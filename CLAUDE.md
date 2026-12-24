@@ -11,6 +11,7 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 - `src/features/*.js` — **one file per feature, auto-discovered** (`import.meta.glob`). A feature is
   `export default { name, order, async init(ctx) {} }`. Lower `order` runs first (environment 0,
   terrain should be 5, buildings 10, water 15, roads 20, furniture 40+). Use `ctx.onUpdate(fn)` for per-frame work.
+- `src/core/loading.js` — knows what the city still waits for; `src/ui/loading-screen.js` stays up until nothing is left.
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
 
@@ -19,6 +20,10 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 `ctx.blockedAt(x,z)`, `ctx.addRoad`, `ctx.nearestRoad(x,z,r,filter)`, `ctx.player`, `ctx.mode`,
 `ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
 switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
+**The city appears finished.** The loading screen waits for every download, `ctx.spare()` step and `ctx.later()` job, and `__game.ready` means that
+all of it is there, or was given up, which the console then says. Whatever else your feature starts itself (a worker, a promise, a timer) must be waited for: `ctx.background(name, promise)`,
+or `ctx.waitFor(name, () => stillBusy)`. Nothing may arrive or pop up once the screen has gone; `tests/loading.mjs` watches that. What is only
+built near the rider is built before a landing or a jump on the map (for at most 4 s; `__game.land` in tests does not wait), and otherwise well ahead of the bike.
 Test hooks: `window.__game` (`ready`, `errors`, `land(x,z)`, `player.autopilot = {throttle, steer, boost}`).
 **The clock runs** (a whole day in 15 minutes, from 19:15). `?t=19.25` in the address or `ctx.sky.setTime(h)` makes it stand still:
 use one of them for every picture, or before and after show different light. Whatever listens to `ctx.sky.onChange` is called in every frame.
@@ -28,7 +33,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 1. Do only your task. Put new code in the files your task names. If you must touch a shared file
    (`src/core/*`, `src/main.js`, `src/bike/bike.js`, `package.json`), keep the edit minimal and additive.
 2. Every frame matters: prefer `InstancedMesh` / merged geometry, no per-object meshes for thousands of things.
-   Don't regress `ctx.timings.ready` (load time) by more than ~10% without saying why in the PR.
+   Don't regress `ctx.timings.ready` (load time, until all of the city is there) by more than ~10% without saying why in the PR.
 3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
    every later push to it, in this order:
    a. Finish the review below, and its repairs. Merge `origin/main`. Commit.
@@ -160,8 +165,8 @@ bounce from sunlit walls (T18).
 *Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the
 switch: `ctx.quality`, set in the game or with `?quality=cinematic`. It is on `main`: use it.
 Expensive work goes behind the switch; it never slows Standard down. Compare both levels from the same camera in the PR.
-**Sizes.** Standard may fetch at most 8 MB of photo textures in all, after the game is playable, and stay within its frame
-budget. Cinematic fetches what is near the rider, through `ctx.later`; keep `public/cinematic/` under 200 MB in all. Textures as
+**Sizes.** Standard may fetch at most 8 MB of photo textures in all, behind the loading screen, and stay within its frame
+budget. Cinematic fetches what is near the rider, through `ctx.later`: round the start behind the loading screen, further places well ahead of the bike; keep `public/cinematic/` under 200 MB in all. Textures as
 WebP at 1k (2k only for what fills the screen), models compressed with meshopt.
 **Keep it portable:** build models as plain geometry with named materials, so they can be exported to glTF for another engine.
 
