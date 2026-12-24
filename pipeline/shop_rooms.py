@@ -25,7 +25,7 @@ ROOMS = [
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
@@ -41,6 +41,7 @@ BLUR = {
     'bottles': [(0.365, 0.323, 0.465, 0.369), (0.454, 0.305, 0.531, 0.444), (0.689, 0.212, 0.739, 0.269)],
     'home': [(0.525, 0.450, 0.648, 0.541)],
     'office': [(0.443, 0.630, 0.463, 0.720), (0.664, 0.555, 0.700, 0.640)],
+    'bikes': [(0.055, 0.310, 0.145, 0.410)],
     'gym': [(0.000, 0.534, 0.039, 0.588)],
     'taps': [(0.199, 0.541, 0.422, 0.609), (0.768, 0.519, 0.895, 0.581), (0.592, 0.344, 0.662, 0.412), (0.698, 0.336, 0.782, 0.431), (0.160, 0.336, 0.224, 0.411)],
 }
@@ -53,8 +54,8 @@ HIDE = {
     'clothes': [((0.208, 0.510, 0.376, 0.625), (0.215, 0.465, 0.365, 0.495))],
 }
 
-# Windows with a sunny garden behind them, in shops that are lit at night too: left, top, right, bottom, and how much of the light stays.
-DIM = {'office': [(0.703, 0.236, 0.974, 0.640, 0.3)]}
+# Windows and doors with a sunny garden behind them, in shops that are lit at night too: left, top, right, bottom, and how much of the light stays.
+DIM = {'office': [(0.703, 0.236, 0.974, 0.640, 0.3)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)]}
 
 
 def panorama(name):
