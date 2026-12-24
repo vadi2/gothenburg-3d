@@ -54,7 +54,7 @@ const hedges = GARDENS.flatMap(([e, gap]) => [[0, gap - GAP], [gap + GAP, e.len]
 
 export default [
   { name: 'Haga, Dickson house of 1892', at: [-625, 930], origin: LO, heading: 0, door: [-615.6 - LO[0], 910 - LO[1]], build: lojtnanten, fine: true, solids: hedges },
-  { name: 'Haga, Dickson house of 1898', at: [-590, 890], origin: MA, heading: 0, door: [-595.5 - MA[0], 886 - MA[1]], build: majoren, fine: true },
+  { name: 'Haga, Dickson house of 1898', at: [-590, 890], origin: MA, heading: 0, door: [-595.5 - MA[0], 886 - MA[1]], build: majoren },
 ];
 
 /** The small panes in the top third of a window whose glass stands 0.18 m back. */
@@ -108,7 +108,7 @@ const chimney = (f, [x, z], y0, y1, w, d, capped) => { f.chimney(x, z, y0, y1, w
 function dress(p, f, drop, i, e) {
   const F = front(f, e), P = on(e), corner = e.len < 4 && !(i in FRONTS), side = !corner && !(i in FRONTS), list = corner ? [[e.len / 2, 'wide']] : side ? [[e.len / 2, 'slit']] : FRONTS[i], gaps = [], holes = [], gabled = corner ? [[0, e.len]] : [];
   const o = { frame: RED, bar: SASH, fw: 0.17, out: 0.045, depth: 0.18, lit: 0.4, arch: 0.12 };
-  const win = (t, y, w, h, n) => { if (y < HALF && y + h > HALF) holes.push([t - w / 2 - 0.17, t + w / 2 + 0.17]); F.window(t, y, w, h, { ...o, bars: [n, 0] }); panes(f, e, t, y, w, h); F.block(t, w + 0.36, y - 0.17, y - 0.02, 0.1, STONE); };
+  const win = (t, y, w, h, n) => { if (y < HALF && y + h > HALF) holes.push([t - w / 2 - 0.17, t + w / 2 + 0.17]); F.window(t, y, w, h, { ...o, bars: [n, 0] }); panes(f, e, t, y, w, h); F.block(t, w + 0.36, y - 0.19, y - 0.02, 0.1, STONE); };
   const cellar = (t) => { const y = Math.max(0.45, p.ground(...at(e, t)) + 0.3); if (y < 0.72) F.window(t, y, 0.5, 1.12 - y, { frame: STONE, fw: 0.05, out: 0.09, bars: [0, 0], glass: DARK, depth: 0.05 }); };
   wall(f, e, -drop, FOOT, STONE); wall(f, e, FOOT, HALF, RED); wall(f, e, HALF, FRIEZE, OCHRE); wall(f, e, FRIEZE, EAVE, RED);
   ledge(f, e, FOOT - 0.14, FOOT, 0.09, STONE);
@@ -141,8 +141,8 @@ function dress(p, f, drop, i, e) {
   let s = 0.3; for (const [a, b] of [...gabled.sort((q, r) => q[0] - r[0]), [e.len - 0.3, 0]]) { if (a - s > 0.8) { fields(f, e, s, a - 0.05, FRIEZE + 0.32, EAVE - 0.4, 0.62, !corner && a - s > 9 ? 5 : 0); } s = b + 0.05; }
   for (const [a, b] of gabled) fields(f, e, a + 0.3, b - 0.3, FRIEZE + 0.25, EAVE - 0.1, 0.55);
   F.brackets(FRIEZE - 0.14, FRIEZE + 0.02, 0.36, 0.17, 0.06, RED); ledge(f, e, FRIEZE + 0.02, FRIEZE + 0.18, 0.07, RED); ledge(f, e, EAVE - 0.28, EAVE - 0.12, 0.08, RED);
-  for (const t of PIERS[i] ?? []) { F.block(t, 0.75, FOOT, EAVE - 0.12, 0.2, RED); F.drain(t < e.len / 2 ? t - 0.55 : t + 0.55, -drop, EAVE - 0.15, PIPE); }
-  if (e.len > 9) F.drain(i === 5 || i === 7 ? e.len - 4.6 + (i === 7 ? 0.1 : 0) : 0.3, -drop, EAVE - 0.15, PIPE);
+  for (const t of PIERS[i] ?? []) { F.block(t, 0.75, FOOT, EAVE - 0.12, 0.2, RED); F.drain(t < e.len / 2 ? t + 0.55 : t - 0.55, -drop, EAVE - 0.15, PIPE); }
+  if (e.len > 9) F.drain(i === 5 ? 10.2 : 0.3, -drop, EAVE - 0.15, PIPE);
 }
 
 function lojtnanten(p, f, drop) {
@@ -161,6 +161,7 @@ function lojtnanten(p, f, drop) {
     skylights(f, m, spread(m.len * 0.33, m.len * 0.67, 5), deep[i] / 2 + 0.45, RIDGE, EAVE); skylights(f, Q[i], spread(Q[i].len * 0.15, Q[i].len * 0.85, 6), deep[i] / 2, RIDGE, EAVE);
     for (const t of [0.36, 0.64]) chimney(f, off(at(m, m.len * t), m.n, -deep[i] / 2 - 1.4), EAVE + 2, EAVE + RIDGE + 1.2, 0.8, 1.2);
   });
+  for (const e of [Y[0], Y[2], Y[4], Y[6]]) { const m = at(e, e.len / 2), far = (q) => Math.hypot(q[0] - m[0], q[1] - m[1]); face(f, TILE, V(e.a, EAVE), V(e.b, EAVE), V(yard.reduce((a, b) => (far(b) < far(a) ? b : a)), EAVE)); } // behind the yard's cut corners
   // Steep sheet roofs over the corner parts, each up to a point beside a tall yellow chimney.
   const go = ([x, z], { n }, d) => [x + n[1] * d, z - n[0] * d]; // `d` metres on along a front
   const parts = [
@@ -174,7 +175,7 @@ function lojtnanten(p, f, drop) {
     g.forEach((a, k) => face(f, SHEET, V(a, EAVE + 0.01), V(g[(k + 1) % g.length], EAVE + 0.01), V(c, tip)));
     const s = [[1, 1], [1, -1], [-1, -1], [-1, 1]][i]; chimney(f, [c[0] + s[0] * 1.3, c[1] + s[1] * 1.3], EAVE + 3, tip + 1.5, 0.95, 1.3, true);
   });
-  for (const [i, t] of [[1, 2.6], [5, 10.2], [7, 1.9], [11, 7.7], [13, 3], [13, 48.8], [15, 2.8], [15, 44]]) { const [x, z] = off(at(E[i], t), E[i].n, -0.75); f.dormer(x, z, ...E[i].n, EAVE + 1.1, 1.7, 0.36, 1.2, SKY, RIM, { rise: 0.16 }); }
+  for (const [i, t] of [[1, 2.6], [5, 10.2], [7, 1.9], [11, 7.7], [13, 3], [13, 48.8], [15, 2.8], [15, 44]]) { const [x, z] = off(at(E[i], t), E[i].n, -0.75); f.dormer(x, z, ...E[i].n, EAVE + 1, 1.7, 0.55, 1.2, RIM, RIM, { rise: 0.16, sill: 0.12, trim: 0.3, frame: RIM, bar: SASH, fw: 0.04, bars: [4, 0] }); }
   bay(p, f, drop, E[3], 14.4);
   // Fore-gardens: a hedge behind an iron fence, open in front of the door.
   for (const [e, gap] of GARDENS) garden(p, f, e, gap);
@@ -232,7 +233,7 @@ function majoren(p, f, drop) {
   }
   // Roof: tiled saddles over the three wings, a gable at the end of each of the outer two, the round corners as fans.
   const arc = (e, d) => [[0, 0], [0.09, 0.42], [0.24, 0.68], [0.76, 0.68], [0.91, 0.42], [1, 0]].map(([u, q]) => off(at(e, e.len * u), e.n, q + d));
-  const [W, , S, , O] = E, half = [5.1, 5.4, 5.4], cut = at(W, END), endE = O.b, H = TOP + RISE;
+  const [W, , S, , O] = E, half = [[W, E[9]], [S, E[8]], [O, E[6]]].map(([e, y]) => Math.max(...[y.a, y.b].map((q) => (e.a[0] - q[0]) * e.n[0] + (e.a[1] - q[1]) * e.n[1])) / 2), cut = at(W, END), endE = O.b, H = TOP + RISE;
   const line = (e, d, q, k) => { const a = off(e.a, e.n, d), u = [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], w = (q[0] - a[0]) * k[0] + (q[1] - a[1]) * k[1], c = u[0] * k[0] + u[1] * k[1]; return [a[0] + (u[0] * w) / c, a[1] + (u[1] * w) / c]; }; // where the line `d` out of a front meets the gable's plane (point q, normal k)
   const cross = (d) => inner([W, S, O, edge(O.b, W.a)], [...d, 0]), rid = cross(half), yard = cross(half.map((h) => h * 2 + 0.3)), dirW = [(W.b[0] - W.a[0]) / W.len, (W.b[1] - W.a[1]) / W.len], nE = E[5].n;
   const wO = line(W, 0.45, cut, dirW), wR = line(W, -half[0], cut, dirW), wI = line(W, -half[0] * 2 - 0.3, cut, dirW), eO = line(O, 0.45, endE, nE), eR = line(O, -half[2], endE, nE), eI = line(O, -half[2] * 2 - 0.3, endE, nE);
@@ -240,13 +241,15 @@ function majoren(p, f, drop) {
   face(f, TILE, V(wO, TOP), V(w1, TOP), V(rid[1], H), V(wR, H)); face(f, TILE, V(s0, TOP), V(s1, TOP), V(rid[2], H), V(rid[1], H)); face(f, TILE, V(e0, TOP), V(eO, TOP), V(eR, H), V(rid[2], H));
   face(f, TILE, V(wI, TOP), V(yard[1], TOP), V(rid[1], H), V(wR, H)); face(f, TILE, V(yard[1], TOP), V(yard[2], TOP), V(rid[2], H), V(rid[1], H)); face(f, TILE, V(yard[2], TOP), V(eI, TOP), V(eR, H), V(rid[2], H));
   for (const [e, r, a, b] of [[E[1], rid[1], w1, s0], [E[3], rid[2], s1, e0]]) { const q = [a, ...arc(e, 0.35).slice(1, 5), b]; for (let i = 0; i < 5; i++) { face(f, TILE, V(q[i], TOP), V(q[i + 1], TOP), V(r, H)); f.quad(RIM, V(q[i], TOP), V(q[i + 1], TOP), V(q[i + 1], TOP - 0.14), V(q[i], TOP - 0.14), N3(e.n)); } }
+  face(f, TILE, V(E[7].a, TOP), V(E[7].b, TOP), V(cross(half.map((h) => h * 2))[2], TOP)); // behind the yard's cut corner
   for (const [a, b] of [[wO, w1], [s0, s1], [e0, eO], [yard[1], wI], [yard[2], yard[1]], [eI, yard[2]]]) { const s = edge(a, b); f.quad(RIM, V(a, TOP), V(b, TOP), V(b, TOP - 0.14), V(a, TOP - 0.14), N3(s.n)); f.quad(RIM, V(a, TOP - 0.14), V(b, TOP - 0.14), V(off(b, s.n, -0.45), TOP - 0.14), V(off(a, s.n, -0.45), TOP - 0.14), [0, -1, 0]); }
+  const inside = line(E[9], 0, cut, dirW); // where the gable behind the terrace meets the yard
   // Gable walls with a raised rim; the western one stands behind the terrace.
   for (const [a, r, b, k] of [[wI, wR, wO, dirW.map((v) => -v)], [eO, eR, eI, nE]]) {
-    const lift = (q, y) => V(off(q, k, 0.02), y); f.tri(RED, lift(a, TOP - 0.1), lift(b, TOP - 0.1), lift(r, H), N3(k)); if (k !== nE) f.quad(RED, V(a, FLOOR), V(b, FLOOR), V(b, TOP), V(a, TOP), N3(k));
+    const lift = (q, y) => V(off(q, k, 0.02), y); f.tri(RED, lift(a, TOP - 0.1), lift(b, TOP - 0.1), lift(r, H), N3(k)); if (k !== nE) f.quad(RED, V(inside, FLOOR), V(cut, FLOOR), V(cut, TOP), V(inside, TOP), N3(k));
     for (const s of [a, b]) { const X = (q, y, d) => V(off(q, k, d), y); f.quad(RIM, X(s, TOP + 0.25, 0.15), X(r, H + 0.25, 0.15), X(r, H + 0.25, -0.25), X(s, TOP + 0.25, -0.25), UP); for (const [d, m] of [[0.15, 1], [-0.25, -1]]) f.quad(RIM, X(s, TOP - 0.1, d), X(r, H - 0.1, d), X(r, H + 0.25, d), X(s, TOP + 0.25, d), N3(k, m)); }
   }
-  const T = [W.a, cut, off(cut, W.n, -10.2), E[10].a, E[11].a]; face(f, SKY, ...T.map((q) => V(q, FLOOR))); // the terrace's floor, its parapet is the wall itself
-  for (const e of [edge(W.a, cut), E[11], E[10]]) { f.quad(OCHRE, V(off(e.a, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), TOP), V(off(e.a, e.n, -0.3), TOP), N3(e.n, -1)); f.quad(RIM, V(off(e.a, e.n, 0.1), TOP), V(off(e.b, e.n, 0.1), TOP), V(off(e.b, e.n, -0.32), TOP), V(off(e.a, e.n, -0.32), TOP), UP); }
+  const T = [W.a, cut, inside, E[10].a, E[11].a]; face(f, SKY, ...T.map((q) => V(q, FLOOR))); // the terrace's floor, its parapet is the wall itself
+  for (const e of [edge(W.a, cut), E[11], E[10], edge(inside, E[9].b)]) { f.quad(OCHRE, V(off(e.a, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), TOP), V(off(e.a, e.n, -0.3), TOP), N3(e.n, -1)); f.quad(RIM, V(off(e.a, e.n, 0.1), TOP), V(off(e.b, e.n, 0.1), TOP), V(off(e.b, e.n, -0.32), TOP), V(off(e.a, e.n, -0.32), TOP), UP); }
   for (const [e, h, ts] of [[W, half[0], [10.5, 17]], [O, half[2], [4.5, 11, 17]], [S, half[1], [14, 25]]]) for (const t of ts) chimney(f, off(at(e, t), e.n, -h + 1), TOP + 2.4, H + 1.1, 0.8, 1.1);
 }
