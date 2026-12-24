@@ -596,11 +596,11 @@ export const extruder = {
       }
 
       /** Walls and a flat roof on top of the house below. */
-      function block(r, y0, y1, style, bits, wall, edge, last, { gable, seed: look = seed } = {}) {
+      function block(r, y0, y1, style, bits, wall, edge, last, { gable, blind, seed: look = seed } = {}) {
         const lined = insetRing(r, COPING), H = y1 - y0;
         if (!lined) return false;
         t.setColor(wall);
-        const count = Math.round(H / FLOOR), ends = gable ? longest(r) * 0.6 : 0;
+        const count = Math.round(H / FLOOR), ends = gable ? longest(r) * (blind ? 2 : 0.6) : 0;
         for (let i = 0; i < r.length; i += 2) {
           const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
           if (L < 0.01) continue;

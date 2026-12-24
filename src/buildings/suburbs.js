@@ -12,7 +12,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`; `deck`: colours of a flat roof; `rail`: colour of the balconies; `glazed`: with glass fronts; `fresh`: windows of after 2000;
  * `eaves`: how far a pitched roof hangs out, in metres; `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows] of the floors at the bottom;
  * `yard`: smooth walls in this colour towards the yard of a bent house; `penny`: the fronts of Pennygången, see districts/penny.js;
- * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
+ * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed`, `gable` and `blind` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
  * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well, which otherwise is a skirt of sheet;
