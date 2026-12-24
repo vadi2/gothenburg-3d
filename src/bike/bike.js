@@ -101,7 +101,9 @@ export function createBike(ctx) {
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
         const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
         if (overCar(at)) {
-          const better = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).find((q) => q && !overCar(q));
+          const near = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).filter(Boolean);
+          // Cars all along: then the other way round.
+          const better = near.find((q) => !overCar(q)) ?? [at, ...near].map((q) => keepRight(ctx, q, q.heading + Math.PI, free, parked)).find((q) => !walled(q) && !overCar(q));
           start(better ?? at);
         }
       } else player.spawn(x, z, 0);

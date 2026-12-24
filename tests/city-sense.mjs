@@ -406,24 +406,25 @@ try {
       const [along, across] = from(c, p);
       return along < c.type.length / 2 && across < c.type.width / 2 && Math.abs(p.y - c.y) < 2.5;
     };
+    // Every car: their number differs from one load to the next, so with every so many you look at others each time.
+    const rows = new Map(), row = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`, eye = new ctx.THREE.Vector3(), aim = new ctx.THREE.Vector3();
+    for (const c of cars) { const k = row(c.x, c.z); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(c); }
+    const carsBy = ({ x, z }) => [-10, 10].flatMap((i) => [-10, 10].flatMap((j) => rows.get(row(x + i, z + j)) ?? [])); // within 10 m at least
     let kerbside = 0;
-    for (const [i, car] of cars.entries()) {
-      if (i % Math.ceil(cars.length / 300)) continue;
-      const near = cars.filter((c) => Math.abs(c.x - car.x) < 60 && Math.abs(c.z - car.z) < 60);
-      const { x, z, rot } = car, s = Math.sin(rot), k = Math.cos(rot), at = player.position;
+    for (const { x, z, rot } of cars) {
+      const s = Math.sin(rot), k = Math.cos(rot), at = player.position;
       window.__game.land(x + 3 * k, z - 3 * s); // by a link or a test, and below as from the air
       for (const facing of [null, rot, rot + Math.PI]) {
         if (facing !== null) player.spawnOnRoad(x + 3 * k, z - 3 * s, facing, true);
         if (Math.hypot(at.x - x, at.z - z) < 12) kerbside++;
-        const line = near.filter((c) => { // cars parked the way the bike faces, in one line with it
+        const near = carsBy(at), line = near.filter((c) => { // cars parked the way the bike faces, in one line with it
           const [along, across] = from(c, at);
           return along < 6 && across < c.type.width / 2 && Math.abs(at.y - c.y) < 2.5 && Math.abs(Math.cos(player.heading - c.rot)) > 0.97;
         });
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
-        ctx._update(0.05);
-        const eye = ctx.camera.position;
-        if (near.some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
+        player.chaseView(eye, aim); // where the camera comes to rest
+        if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
       }
     }
     // People only live around the bike: land in places spread over the map and look at who is there.
@@ -612,7 +613,7 @@ try {
   if (homes.size < 10_000) errors.push(`only ${homes.size} houses with doors were checked`);
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
   if (r.landed < 300) errors.push(`only ${r.landed} landings on ramps and under bridges, too few to check`);
-  if (r.kerbside < 400) errors.push(`only ${r.kerbside} landings beside parked cars, too few to check`);
+  if (r.kerbside < 40000) errors.push(`only ${r.kerbside} landings beside parked cars, too few to check`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {
