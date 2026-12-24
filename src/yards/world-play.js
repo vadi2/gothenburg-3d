@@ -112,7 +112,7 @@ export function* worldPlay(T, h, x0, y0, z0) {
       face([at(s, d0, y), at(s, d1, y), at(e, d1, f), at(e, d0, f)], ORANGE, LOOK.SLATS, [[run, d0], [run, d1], [run + l, d1], [run + l, d0]].map(([u, v], n) => [u, wall ? 100 + (n < 2 ? y : f) - YARD : 0]));
       run += l;
       if (!side) continue;
-      for (const [d, flip] of [[d0, true], [d1, false]]) {
+      for (const [d, flip] of [[d0, false], [d1, true]]) {
         const q = [at(s, d, Math.min(y, ground(s, d)) - 0.1), at(e, d, Math.min(f, ground(e, d)) - 0.1), at(e, d, f), at(s, d, y)], uv = [[s, 0], [e, 0], [e, f], [s, y]].map(([u, v], n) => [u, n < 2 ? q[n][1] + y0 : v]);
         face(flip ? q : [...q].reverse(), wall ? ZINC : '#ffffff', wall ? LOOK.PLAIN : LOOK.MAZE, flip ? uv : [...uv].reverse());
       }
@@ -142,7 +142,7 @@ export function* worldPlay(T, h, x0, y0, z0) {
     for (let i = 0; i < 10; i++) {
       const [t, y] = line[i], [e, f] = line[i + 1], l = Math.hypot(e - t, f - y);
       face([P(t, -W, y), P(t, W, y), P(e, W, f), P(e, -W, f)], ORANGE, LOOK.SLATS, [[run, 0], [run, 0], [run + l, 0], [run + l, 0]]); run += l;
-      for (const w of [-W, W]) { const q = [P(t, w, low - 0.5), P(e, w, low - 0.5), P(e, w, f), P(t, w, y)], uv = [[t, low - 0.5], [e, low - 0.5], [e, f], [t, y]]; face(w < 0 ? q : q.reverse(), '#ffffff', LOOK.MAZE, w < 0 ? uv : uv.reverse()); }
+      for (const w of [-W, W]) { const q = [P(t, w, low - 0.5), P(e, w, low - 0.5), P(e, w, f), P(t, w, y)], uv = [[t, low - 0.5], [e, low - 0.5], [e, f], [t, y]]; face(w > 0 ? q : q.reverse(), '#ffffff', LOOK.MAZE, w > 0 ? uv : uv.reverse()); }
     }
     for (const [i, flip] of [[0, false], [10, true]]) { const [t, y] = line[i], q = [P(t, -W, low - 0.5), P(t, W, low - 0.5), P(t, W, y), P(t, -W, y)], uv = [[0, low - 0.5], [2 * W, low - 0.5], [2 * W, y], [0, y]]; face(flip ? q.reverse() : q, '#ffffff', LOOK.MAZE, flip ? uv.reverse() : uv); }
   }
@@ -157,7 +157,7 @@ export function* worldPlay(T, h, x0, y0, z0) {
   for (let i = 0; i <= 8; i++) add(aim(new T.TorusGeometry(R + 0.03, 0.045, 6, 22), i / 8), i % 3 ? '#d99a1c' : RED);
   { // the trough at its end
     const end = curve.getPointAt(1), dir = curve.getTangentAt(1); dir.y = 0; dir.normalize();
-    const g = new T.CylinderGeometry(R + 0.1, R, 1.7, 14, 1, true, 0, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI / 2); // lies along z, open at the top
+    const g = new T.CylinderGeometry(R + 0.1, R, 1.7, 14, 1, true, Math.PI, Math.PI).rotateY(Math.PI / 2).rotateX(Math.PI / 2); // lies along z, open at the top
     const q = g.toNonIndexed(), m = new T.Matrix4().lookAt(new T.Vector3(), dir.clone().negate(), new T.Vector3(0, 1, 0)).setPosition(end.clone().addScaledVector(dir, 0.8).add(new T.Vector3(0, -0.06, 0)));
     q.applyMatrix4(m); add(q, STEEL);
     const back = q.clone(); for (let i = 0; i < back.attributes.position.count; i += 3) for (const l of ['position', 'normal']) { const w = back.attributes[l]; for (let j = 0; j < 3; j++) { const u = w.array[3 * i + 3 + j]; w.array[3 * i + 3 + j] = w.array[3 * i + 6 + j]; w.array[3 * i + 6 + j] = u; } } for (let i = 0; i < back.attributes.normal.array.length; i++) back.attributes.normal.array[i] *= -1;
