@@ -16,6 +16,7 @@ const CLEAR = 0.1, BEND = 0.09, GROUP = 14; // m from a trunk or a lamp, which t
 const SCRAP = 1.8;                       // m: what is left of a wall between two ways and shorter than this is not drawn
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
 const WIDTH = 2.2;                       // m, the widest net made in one piece
+const PATIENCE = 3000;                   // frames
 const DOOR = 1.5;                        // m around a door without a fence
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
 export const PHOTOS = ['granite-blocks', 'brick-yellow', 'plaster-rough'];
@@ -50,11 +51,13 @@ export default {
       if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], nets: [], meshes: [], fine: [] });
       return cells.get(key);
     };
-    let job = null;
+    let job = null, waited = 0, listed = 0;
     ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
-        if (!ctx.lampHeads || (ctx.buildings && !ctx.buildings.entrances) || ctx.stats.postsMs?.tree === undefined || (!job && ctx.streetDetails && !ctx.streetDetails.done) || (!job && !ctx.postsIndexed)) return; // the trunks, lamps, bikes and benches were there first
+        // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
+        const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
+        if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build();
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         return;
