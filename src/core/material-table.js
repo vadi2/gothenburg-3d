@@ -39,6 +39,7 @@ export const MATERIALS = {
   'forest-floor': { source: 'forest_leaves_02', size: [3, 3], break: 'turn', flat: 0.8, near: true },
   rock: { source: 'mossy_rock', size: [3, 3], break: 'turn', flat: 0.8, near: true },
   bark: { source: 'bark_willow_02', size: [1.6, 1.6], break: 'along', flat: 0.8 },
+  'bark-birch': { source: 'sakura_bark', size: [1.6, 1.6], break: 'along', flat: 0.9 }, // cherry: it has the fine lines across that birch has, and nobody gives away a photo of birch
   denim: { source: 'denmin_fabric_02', size: [0.2, 0.2], break: 'turn', flat: 0.7, standard: false },
   leather: { source: 'brown_leather', size: [0.3, 0.3], break: 'turn', flat: 0.8, standard: false },
 };
