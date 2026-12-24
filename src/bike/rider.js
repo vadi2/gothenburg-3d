@@ -148,6 +148,7 @@ export function buildRider(ctx) {
     outdoors(dt, speed);
     live(dt, ease);
     cranks.rotation.x = turn;
+    g.userData.stand = stand; // sky-contact.js shades the ground under that foot
     // Two links along and back again, which looks like a chain that runs on.
     const slid = ((turn * CHAIN.perTurn) % CHAIN.repeat) - CHAIN.repeat / 2;
     chain[0].position.copy(run.along).multiplyScalar(slid);
@@ -169,7 +170,7 @@ export function buildRider(ctx) {
           let y = -Infinity;
           for (const [ahead, rim] of RIM) {
             const x = p.x + s * (at + ahead * way), z = p.z + c * (at + ahead * way);
-            y = Math.max(y, surface(ctx, x, p.y, z) + rim);
+            y = Math.max(y, surface(ctx, x, p.y, z, true) + rim);
           }
           return y;
         };

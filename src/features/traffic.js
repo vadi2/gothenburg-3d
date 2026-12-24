@@ -9,6 +9,7 @@ import { overLamplight } from '../core/over-lamplight.js';
 import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { crossingPoints } from '../core/crossings.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
@@ -961,11 +962,9 @@ function* buildNetwork(segments, points, free) {
   for (const l of lanes) l.stops.sort((p, q) => p - q);
 
   yield;
-  // Zebra crossings on each lane: metres from its start.
-  const zebras = points.crossing || [];
-  for (let i = 0; i < zebras.length; i += 2) {
-    if (i % 100 === 0) yield;
-    const x = zebras[i] / 10, z = -zebras[i + 1] / 10;
+  // Crossings for people and bikes on each lane, painted or not: metres from its start.
+  for (const { x, z } of crossingPoints(points)) {
+    if (++count % 50 === 0) yield;
     for (const l of new Set(laneGrid.near(x, z, 3))) {
       const h = projectOnLane(l, x, z);
       if (h.dist < 2 && !l.zebras.some((o) => Math.abs(o - h.s) < 4)) l.zebras.push(h.s);
