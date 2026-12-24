@@ -45,6 +45,21 @@ def offsets(segs, kerbs, solid, bays):
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     rails = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "rail" and not s.get("tu")])
     near, out, ends = STRtree(walls), {}, {}
+
+    def walled(by, half, at):
+        """Would a street run through a wall, or closer to one, that far to the side? So it is where the houses do not fit the kerbs."""
+        free = lambda m, by: (lambda p: walls[near.nearest(p)].distance(p))(Point(m[0] + m[2] * by, m[1] + m[3] * by))
+        return abs(by) >= LEAST and walls and any(free(m, by) < min(half + FREE, free(m, 0)) for m in at)
+
+    def by_corner(found, at, corner):
+        """How far the middle lies to the left near this end of a street, or None if fewer than three places there have kerbs."""
+        here = sorted(f[0] for f in found if corner.distance(Point(f[2][:2])) < FADE)
+        if len(here) < 3 or abs(here[len(here) // 2]) > MOST:
+            return None
+        half, at = half_of(found), [m for m in at if corner.distance(Point(m[:2])) < FADE]
+        off = room_for_trams(here[len(here) // 2], half, at, rails)
+        return 0.0 if walled(off, half, at) else off
+
     for k, s in enumerate(segs):
         if not ordinary(s):
             continue
@@ -54,8 +69,7 @@ def offsets(segs, kerbs, solid, bays):
             d = [kerb(edges, streets, m, side) for side in (1, -1)]
             if all(d) and sum(d) <= WIDEST[s["c"]] * 1.15:
                 found.append(((d[0] - d[1]) / 2, sum(d), m))
-        by = [by_corner(found, at, half_of(found), Point(c), rails) for c in (line.coords[0], line.coords[-1])] if found else (None, None)
-        ends[k] = by
+        by = ends[k] = [by_corner(found, at, Point(c)) for c in (line.coords[0], line.coords[-1])]
         if not found or len(found) < SHARE * len(at):
             continue
         found.sort(key=lambda f: f[0])
@@ -63,10 +77,9 @@ def offsets(segs, kerbs, solid, bays):
         if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST or any(e is not None and abs(e - off) > STEADY for e in by):
             continue
         off = room_for_trams(off, half, at, rails)
-        if abs(off) >= LEAST and walls:  # not through a wall, nor closer to one, where the houses do not fit the kerbs
-            free = lambda m, by: (lambda p: walls[near.nearest(p)].distance(p))(Point(m[0] + m[2] * by, m[1] + m[3] * by))
-            if any(free(m, off) < min(half + FREE, free(m, 0)) for m in at):
-                continue
+        if walled(off, half, at):
+            ends[k] = [0.0, 0.0]
+            continue
         out[k] = off if abs(off) >= LEAST else 0.0
         del ends[k]
     return out, ends
@@ -75,14 +88,6 @@ def offsets(segs, kerbs, solid, bays):
 def half_of(found):
     """Half the usual width, m."""
     return sorted(f[1] for f in found)[len(found) // 2] / 2
-
-
-def by_corner(found, at, half, corner, rails):
-    """How far the middle lies to the left near this end of a street, or None if fewer than three places there have kerbs."""
-    here = sorted(f[0] for f in found if corner.distance(Point(f[2][:2])) < FADE)
-    if len(here) < 3 or abs(here[len(here) // 2]) > MOST:
-        return None
-    return room_for_trams(here[len(here) // 2], half, [m for m in at if corner.distance(Point(m[:2])) < FADE], rails)
 
 
 def room_for_trams(off, half, at, rails):
