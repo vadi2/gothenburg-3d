@@ -47,7 +47,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    Look at the screenshots
    in `test-results/` yourself and include a description of what you saw in the PR body.
    For anything visible, add one to three before/after pairs of your main change: take the "before" with the same camera before you start, then run
-   `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
+   `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15" --at=545,800` and paste what it prints into the PR body, unchanged.
+   `--at` is x,z of the place in the picture: visitors of the game will find your change there. Leave it out only if the change has no place of its own. It stores
    them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
    pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
    **Review your own change first, every time** (owner, 24 December: mandatory for every session, and for every agent a session starts). Use the skill
