@@ -39,14 +39,14 @@ export function switchQuality(ctx, level) {
   location.replace(url);
 }
 
-/** After a switch: put the player back. Call once, when the city stands. */
+/** After a switch: put the player back. Call once, when the city stands. Returns whether there was a switch. */
 export function resume(ctx) {
   const saved = attempt(() => {
     const s = JSON.parse(sessionStorage.getItem(RESUME));
     sessionStorage.removeItem(RESUME);
     return s;
   });
-  if (!saved) return;
+  if (!saved) return false;
   if (saved.sky && ctx.sky) { ctx.sky.setTime(saved.sky.time); ctx.sky.setRain(saved.sky.rain); ctx.sky.run(saved.sky.running); }
   if (saved.fly && ctx.fly) {
     const { x, y, z, ...view } = saved.fly;
@@ -55,4 +55,5 @@ export function resume(ctx) {
   }
   if (saved.ride) { ctx.player.spawn(saved.ride.x, saved.ride.z, saved.ride.heading); ctx.mode = 'ride'; }
   else { ctx.mode = 'fly'; ctx.player.model.visible = false; }
+  return true;
 }

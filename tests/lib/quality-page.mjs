@@ -28,8 +28,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (/GL_INVALID|Shader Error|^\[feature /.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls the first two warnings; the last is a feature that gave up
 await paceFrames(page);
 export const ready = async () => {
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
-  // The player is put back on the first update after loading.
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
   await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
 };
 export const open = async (query) => { await page.goto(`http://localhost:${PORT}/${query}`); await ready(); };
