@@ -113,7 +113,8 @@ const CANOPY_DIST = 500;
 /**
  * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,
  * refilled when it has moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of
- * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards. `tinted`: each in the colour the list gives it.
+ * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards. `tinted`: each in the colour the list gives it; the others,
+ * which hold up a tinted part, leave the shadow to that.
  */
 function addNearby(ctx, mat, name, data, dist, build, tinted = true) {
   const { THREE, camera } = ctx;
@@ -132,7 +133,7 @@ function addNearby(ctx, mat, name, data, dist, build, tinted = true) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.userData.noTile = true;
-    mesh.castShadow = !mat.transparent; mesh.receiveShadow = true;
+    mesh.castShadow = !mat.transparent && tinted; mesh.receiveShadow = true;
     holder.add(mesh);
   }
   holder.userData.drop = (test) => {

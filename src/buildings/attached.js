@@ -130,7 +130,7 @@ export function balconySlab(t, d, concrete, steel) {
   t.setColor(steel);
   box(-X, X, 1.01, 1.05, d - 0.045, d);
   for (const x of [-X, X - 0.045]) box(x, x + 0.045, 1.01, 1.05, 0, d - 0.045);
-  for (const x of [-X, -0.36 * X, 0.36 * X - 0.03, X - 0.03]) box(x, x + 0.03, -0.1, 1.01, d - 0.03, d - 0.002, false);
+  for (const x of [-X + 0.01, -0.36 * X, 0.36 * X - 0.03, X - 0.04]) box(x, x + 0.03, -0.1, 1.01, d - 0.036, d - 0.006, false); // just inside the sheet
 }
 
 /** Iron balcony of about 1890: a thin slab on two slanting struts, thin bars between two rails. */
