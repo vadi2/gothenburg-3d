@@ -35,6 +35,17 @@ Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/c
 - At Viktor Rydbergsgatan cars park in bays outside the lane. The game has no room for both yet: no cars park beside a lane.
 - Not in the game yet: the lanes across bridges (Vasabron, Viktoriabron, Residensbron), which draw their own lines.
 
+### Beside a house
+OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
+inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.0 km is left, mostly
+where wall and street leave too little room (the street in the game is too wide, or the path is narrower than drawn), and a little at corners and at points shared with a street.
+A shelter or shed of up to 15 m² counts as a wall only if it stands more than 1 m from the path's line. The script makes a path narrower only if nobody measured it and it is short of room for 30% of its length (six paths).
+- In the aerial photo the usual 4.6 m is about right for divided paths elsewhere: 4 to 5.5 m on most of the longest ones. Only read a width by eye where the photo is clear; on seven clear paths the city has measured, the
+  eye was within 0.4 m, a program that looks for edges was off by 0.7 m in the middle case and by up to 3.6 m.
+- Toltorpsgatan is an exception: 3.2 m for all of its 1.3 km, with the gardens' fence right beside it (photo of 2021, the one of 2025 ends before Mölndal).
+- Mölndalsvägen, (1920, 2462) to (1938, 2515): the line runs right along the front of a new block. In the photo of 2025 the paved path lies up to 2 m further out; how wide it is can't be read in the shadow, the 4.2 m are a guess.
+- For example, two paths go through a gateway under a building: at (1078, 1449) under Humanisten and at (1614, 1755) under the hotel by Liseberg. The path at (1131, 1503) goes through a small tower by mistake: the photo does not show where it runs.
+
 ## Hisingsbron
 Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. From the railing inwards to the road:
 
@@ -63,6 +74,16 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 - To Frihamnen: (-183, -1189) to (-323, -1045). Underpass at (-508, -1535).
 - Along Ringön a pair of one-way paths, (-201, -1500) to (1250, -2116).
 
+## Signs and symbols where paths begin
+- Round blue signs, 60 cm: **D4** a bike (bikes only), **D6** walkers above a bike (everybody shares it), **D7** walkers and bike on either side of a white line,
+  each on the side where they belong ([Transportstyrelsen](https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/pabudsmarken/)).
+- The city's handbook ([Cykeln i staden](https://tekniskhandbok.goteborg.se/Arkiv/2013-1/__site/Content/File/Program_4_Cykeln%20i%20staden_Handbok%20f%C3%B6r%20utformning%20av%20cykelstr%C3%A5k%20i%20G%C3%B6teborgs%20stad.pdf), pages 23 to 25):
+  at least 40 cm from a pole to the asphalt; painted bikes and walkers where paths meet and begin; arrows only on paths for bikes alone; no paint needed on shared paths out of the centre.
+- No open data says where each sign stands. The game puts one where a path begins at a street (`src/features/street-path-signs.js`, some 680), and paints
+  symbols 5 m in and every 90 m (`paintPathSymbols` in `src/core/bike-lanes.js`): the 90 m are a guess.
+- **Lights.** Where OpenStreetMap has traffic lights within 6 m of a crossing, walkers and bikes have their own, red above green, on the far side of the street
+  (`src/features/street-cross-signals.js`, some 400). They hang on the pole of the traffic light where it stands within 3.5 m. Green comes 1.5 s after the cars get red. Cyclists wait for them; people on foot do not yet.
+
 ## Where paths cross streets
 OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 72 places on
 24 December 2026: right about zebras, bare crossings and red asphalt; `dots`, `dashes` and `yes` are all white squares for bikes.
@@ -89,7 +110,7 @@ once paths were as wide as they are, met kerbs and decks without a step, and sto
 |---|---|---|---|
 | No path within 5 m of the real one | 856 m | 666 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
 | Narrower than 2 m | 27.3 km | 330 m | Skånegatan, 320 m |
-| Steps of over 6 cm | 260 places | 43 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
+| Steps of over 6 cm | 260 places | 42 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
 | Wall or water in the way | 2 or 3 places | none | |
 | Something standing on it | 33 places | 8 places | rails at both ends of Älvsborgsbron, -3711, 2247; lamps and signs on Södra Vägen and Skånegatan |
 

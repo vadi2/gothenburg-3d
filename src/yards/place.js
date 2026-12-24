@@ -50,7 +50,7 @@ export function* placeRows(ctx) {
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
-    if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
+    doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
     if (i % 4000 === 0) yield;
   }
   let n = 0;

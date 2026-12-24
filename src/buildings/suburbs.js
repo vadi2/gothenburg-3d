@@ -35,6 +35,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap }.
  * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js.
  * `gable`: end walls without windows, in this colour.
+ * `gates`: a shed or a row of garages has its doors on the wall that faces this way, [east, north], instead of on one by lot.
  * `glazed`: balconies with glass fronts.
  * `h`: height in decimetres and how much it varies.
  * `hall`: so many rows of windows, however high the walls.
