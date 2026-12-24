@@ -22,6 +22,16 @@ export const LANGGATORNA = [-1215, -880, -1050, -790, -890, -770, -880, -860, -9
 export const LANG_BRICK = ['#a8977c', '#9c8a6e', '#77695c', '#6a4438', '#7d5243', '#b0a084'];
 export const LANG_PLASTER = ['#d9d1be', '#cfcdc6', '#c6c0b4', '#ddd8cc', '#c9bfa6'];
 export const LANG_ROOFS = ['#855048', '#7e463f', '#8b574a', '#744340', '#8c5f55', '#855048', '#7a4a44', '#4b4e50'];
+// The two blocks at Vasaplatsen: yellow-brown and pinkish-grey brick, plaster the exception, red sheet roofs (docs/reference/landmarks-compared.md).
+export const VASAPLATSEN = [58, -858, 122, -812, 152, -800, 210, -755, 282, -848, 224, -892, 158, -940, 95, -958];
+export const VASA_BRICK = ['#a08c74', '#8c7b70', '#a89478', '#8d7566', '#988470'];
+export const VASA_PLASTER = ['#d3c7ae', '#cfcabd'];
+export const VASA_ROOFS = ['#8a4a40', '#7e463f', '#91534a', '#8a4a40', '#4b4e50'];
+// Parts of town with colours of their own: `bricks` is the share of houses laid in brick.
+export const QUARTERS = [
+  { ring: LANGGATORNA, bricks: 0.6, brick: LANG_BRICK, plaster: LANG_PLASTER, roofs: LANG_ROOFS },
+  { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS },
+];
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
@@ -54,6 +64,10 @@ export const SEEN = [
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496', towers: [[-228.5, -1046.2, 3.1, 'dome', 1.2, 0]] },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
+  // Vasaplatsen, towards the green: which house has the bay is made up, that some do is seen
+  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, seed: 200, roof: '#8a4a40', bays: [[130.8, -856, 5.2, 3.4]] },
+  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, seed: 160, roof: '#8a4a40', bays: [[143.5, -899.5, 7.8, 4.8]] },
+  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, seed: 215, roof: '#8a4a40', bays: [[179, -833, 7.8, 4.6]] },
   // Linnéplatsen, docs/reference/linneplatsen-and-slottsskogen.md
   { at: [-935, -1808], style: 2, wall: '#a3917a', brick: 1, roof: '#8a5a50', tiles: 1, cap: '#93a39a', towers: [[-928.5, -1812.5, 2.6, 'hood', 1.2, 0], [-939.2, -1839.2, 2.6, 'hood', 1.2, 0]] }, // Malmgården
   // Linnégatan south of the church and at no. 40, docs/reference/linnegatan.md: the brick is what most of the street has, its shade is by eye
