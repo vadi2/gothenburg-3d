@@ -4,7 +4,7 @@
 import { LAMELLA, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const RED = '#86594c', BROWN = '#8f7b72', PALE = '#949da1', SAGE = '#80857b', IRON = '#3a3f42';
+const RED = '#86594c', BROWN = '#8f7b72', PALE = '#7d878c', SAGE = '#80857b', IRON = '#3a3f42';
 const rebuilt = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'hipped', tiles: 1, pitch: 0.3, felt: BROWN, foot: [2.8, RED], balcony: { cols: ['#cfcfc9'], every: 3, min: 9 }, ...more });
 const recent = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], brick: 1, yard: SAGE, roof: 'flat', cap: IRON, felt: '#4b5053', board: 0.3, balcony: { cols: [IRON], every: 3, min: 9 }, ...more });
 
