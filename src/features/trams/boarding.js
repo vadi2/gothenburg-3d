@@ -2,7 +2,7 @@
 //
 // Whoever is outside belongs to people.js, whoever is inside to trams.js: at the sill one hands the person over to the
 // other with the same looks. People who wait at the stop walk to a door, let the others off first, and go to a free seat
-// or a place to stand; passengers get up, step down, and join a footpath or wait on the platform for another tram.
+// or a place to stand, two who came together to a double seat; passengers get up, step down, and join a footpath or wait on the platform for another tram.
 // Places inside are local to a module (+z ahead, doors on the side of -x), like the spots of tram-model.js.
 import { takeSpot } from '../tram-model.js';
 
@@ -63,11 +63,12 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
   }
   function send(g, way, arrive, faces = null) {
     Object.assign(g, { mode: 'led', lead, way, k: 0, arrive, faces, ended: false, waiting: false, pause: 0, ax: 0, az: 0, hold: 9, pace: g.pace ?? between(1.15, 1.45) });
-    g.members[0].pose = 0;
+    for (const p of g.members) p.pose = 0;
   }
   function wait(g) {
     Object.assign(g, { mode: 'stand', waiting: true, speed: 0, idle: g.car ? clock : g.idle, car: null, rise: 0 });
-    g.members[0].pose = rand() < 0.45 ? 1 : 0;
+    if (g.members.length > 1) g.members[0].pose = 2; // talks to the other
+    else g.members[0].pose = rand() < 0.45 ? 1 : 0;
   }
   function stroll(g, p) {
     Object.assign(g, { mode: 'path', e: p.e, s: p.s, i: p.i, dir: p.dir, lane: p.lane, y: p.e.y, run: false, speed: g.pace, car: null, rise: 0, it: null });
@@ -115,7 +116,7 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
       v.doors.push({ t, c, m, dz, out, clear, it, off: 0, queue: [], last: -9, deckY: c.y + c.slope * dz + model.floor + 0.02 });
     }));
     yield;
-    const waits = (g) => g.mode === 'stand' && g.waiting && g.members.length === 1 && crowd.isOut(g) && clock - (g.idle ?? -99) > 25; // not who just got off: they want another line
+    const waits = (g) => g.mode === 'stand' && g.waiting && g.members.length < 3 && !g.members.some((p) => p.child) && crowd.isOut(g) && clock - (g.idle ?? -99) > 25; // not who just got off: they want another line
     const nearest = (g) => v.doors.reduce((best, door) => { const d = Math.hypot(g.x - door.out[0], g.z - door.out[1]); return d < best[0] ? [d, door] : best; }, [REACH, null]);
     // About as many get off as get on, at doors all along the tram.
     let leave = Math.round(between(1, 3) + between(0.6, 1.2) * crowd.groups.filter((g) => waits(g) && nearest(g)[1]).length);
@@ -153,33 +154,66 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
         if (rand() < 0.8) near.push([d, g, door]);
       }
       near.sort((a, b) => a[0] - b[0]);
-      for (const [d, g, door] of near) yield* invite(t, v, g, door, d, spots);
+      for (const [d, g, door] of near) {
+        if (g.members.length < 2) yield* invite(t, v, g, door, d, spots);
+        else for (const one of yield* invitePair(t, v, g, door, d, spots)) asked.add(one);
+      }
     }
   }
 
+  /** Is there time to get to this door, room beside it, and nobody in it who stays there? */
+  function canCome(t, door, d) {
+    if (door.queue.length >= 4 || d / 1.2 > t.dwell - CLOSING - CROSS + HOLD * 0.6) return false;
+    return !t.riders.some((r) => r.module === door.m && !r.leaves && inDoorway(r.spot) && Math.abs(r.spot.z - door.dz) < 1);
+  }
+  /** Where the k-th person waits on one side of a door, so that others can get off, and how they get there; null if they cannot. */
+  function* besideDoor(door, x, z, side, k) {
+    const line = world(door.c, -2.2, door.dz + side * (1 + 0.75 * k));
+    if (door.queue.some((q) => Math.hypot(q.line[0] - line[0], q.line[1] - line[1]) < 0.5)) return null;
+    const way = yield* wayTo(x, z, ...line);
+    return way && { line, way };
+  }
+  /** Two who wait together: to a double seat, whoever sits at the window first. They stay unless there is a way for both. */
+  function* invitePair(t, v, g, door, d, spots) {
+    if (door.queue.length > 1 || !canCome(t, door, d + 1)) return [];
+    const seats = spots[door.m].filter((s) => !s.stand && !v.booked.has(s) && !t.riders.some((r) => r.spot === s && !r.leaves)), doubles = [];
+    for (const s of seats) {
+      const aisle = Math.abs(s.x) > 0.8 && seats.find((o) => o !== s && o.z === s.z && o.x * s.x > 0);
+      if (aisle && !boxedIn(t, door.m, s)) doubles.push([s, aisle]);
+    }
+    if (!doubles.length) return [];
+    doubles.sort((a, b) => Math.abs(a[0].z - door.dz) - Math.abs(b[0].z - door.dz));
+    const [inner, aisle] = doubles[Math.floor(rand() * Math.min(3, doubles.length))], [a, b] = ctx.crowd.placesOf(g);
+    for (const [side, other, k] of [[1, 1, 1], [-1, -1, 1], [1, -1, 0]]) { // both on one side of the door if possible
+      const first = yield* besideDoor(door, ...a, side, 0), second = first && (yield* besideDoor(door, ...b, other, k));
+      yield;
+      if (g.mode !== 'stand' || t.state !== 'dwell') return [];
+      if (!second) continue;
+      const two = ctx.crowd.part(g);
+      goTo(t, v, two[1], door, aisle, second, goTo(t, v, two[0], door, inner, first));
+      return two;
+    }
+    return [];
+  }
   /** Sends somebody who waits to a door, if there is a place inside, time and a clear way. */
   function* invite(t, v, g, door, d, spots) {
-    const { riders } = t, { booked } = v;
-    const n = door.queue.length;
-    if (n >= 4 || d / 1.2 > t.dwell - CLOSING - CROSS + HOLD * 0.6 || g.mode !== 'stand') return;
-    const standsIn = riders.some((r) => r.module === door.m && !r.leaves && inDoorway(r.spot) && Math.abs(r.spot.z - door.dz) < 1);
-    if (standsIn) return; // with nowhere to go, so the door stays blocked
+    const { riders } = t, { booked } = v, n = door.queue.length;
+    if (g.mode !== 'stand' || !canCome(t, door, d)) return;
     const free = spots[door.m].filter((s) => !inDoorway(s) && !booked.has(s) && !riders.some((r) => r.spot === s && !r.leaves) && !boxedIn(t, door.m, s)
       && (s.stand || !spots[door.m].some((o) => booked.has(o) && o.z === s.z && o.x * s.x > 0)));
     free.sort((a, b) => Math.abs(a.z - door.dz) - Math.abs(b.z - door.dz));
     const seats = free.filter((s) => !s.stand).slice(0, 5), stands = free.filter((s) => s.stand && Math.abs(s.z - door.dz) < 1);
     const from = stands.length && (!seats.length || rand() < 0.35) ? stands : seats, spot = from[Math.floor(rand() * from.length)];
     if (!spot) return;
-    const x = g.x - g.px, z = g.z - g.pz;
-    let way = null, line;
-    for (const side of n % 2 ? [-1, 1] : [1, -1]) { // beside the door, so that others can get off
-      line = world(door.c, -2.2, door.dz + side * (1 + 0.75 * (n >> 1)));
-      if (!door.queue.some((q) => Math.hypot(q.line[0] - line[0], q.line[1] - line[1]) < 0.5) && (way = yield* wayTo(x, z, ...line))) break;
-    }
+    let at = null;
+    for (const side of n % 2 ? [-1, 1] : [1, -1]) if ((at = yield* besideDoor(door, g.x - g.px, g.z - g.pz, side, n >> 1))) break;
     yield;
-    if (!way || g.mode !== 'stand' || t.state !== 'dwell') return;
-    booked.add(spot);
-    const q = { g, line, spot, door, home: { x, z, h: g.h }, state: 'comes' };
+    if (at && g.mode === 'stand' && t.state === 'dwell') goTo(t, v, g, door, spot, at);
+    yield;
+  }
+  function goTo(t, v, g, door, spot, { line, way }, after = null) {
+    v.booked.add(spot);
+    const q = { g, line, spot, door, after, home: { x: g.x - g.px, z: g.z - g.pz, h: g.h }, state: 'comes' };
     door.queue.push(q);
     const last = way[way.length - 1];
     last.look = heading(door.c, Math.PI / 2); // to the tram, on the left of its doors' side
@@ -187,11 +221,12 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
     way.push(world(door.c, KERB + 0.1, door.dz), world(door.c, SILL + 0.02, door.dz));
     Object.assign(g, { car: door.c, deckY: door.deckY });
     send(g, way, () => { q.state = 'in'; });
-    yield;
+    return q;
   }
+  const held = (q) => q.after?.state === 'comes'; // the other one takes the seat at the window
   function mayEnter(t, door, q) {
-    if (t.state !== 'dwell' || t.door < 1 || t.dwell < CLOSING + CROSS || door.off || clock - door.last < GAP) return false;
-    if (door.queue.some((o) => o !== q && o.state === 'comes' && o.atDoor && o.since < q.since)) return false;
+    if (t.state !== 'dwell' || t.door < 1 || t.dwell < CLOSING + CROSS || door.off || clock - door.last < GAP || held(q)) return false;
+    if (door.queue.some((o) => o !== q && !held(o) && o.state === 'comes' && o.atDoor && o.since < q.since)) return false;
     door.last = clock; q.state = 'enters';
     ctx.crowd.leavePlace(q.g);
     return true;
@@ -322,9 +357,9 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
       const thin = crowd.stops.filter((it) => Math.hypot(it.x - cam.x, it.z - cam.z) < NEAR && it.taken.length < it.pop * 0.7);
       const it = thin[Math.floor(rand() * thin.length)];
       if (!it) return;
-      const g = crowd.groups.find((g) => g.mode === 'path' && !g.run && !g.pram && !g.e.cross && g.members.length === 1 && !g.members[0].child && g.shown === 1
+      const g = crowd.groups.find((g) => g.mode === 'path' && !g.run && !g.pram && !g.cases && !g.e.cross && g.members.length <= (it.on.w > 1.7 ? 2 : 1) && !g.members.some((p) => p.child) && g.shown === 1
         && it.on.kerb.some((k) => Math.hypot(g.x - k.x, g.z - k.z) < 12) && !(clock - (g.asked ?? -99) < 40) && (g.asked = clock));
-      const place = g && crowd.platformSpot(it, false), free = place && crowd.wayFree(g.x - g.px, g.z - g.pz, place.x, place.z);
+      const place = g && crowd.platformSpot(it, g.members.length > 1), free = place && crowd.wayFree(g.x - g.px, g.z - g.pz, place.x, place.z);
       if (free) { g.pace = g.speed; Object.assign(g, { it, place }); send(g, [[place.x, place.z]], wait, place.h); }
       else if (place) it.taken.splice(it.taken.indexOf(place), 1);
     }
