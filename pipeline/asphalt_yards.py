@@ -1,0 +1,50 @@
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T54).
+
+Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it takes its own areas out first
+Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
+"""
+import json, pathlib, sys
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from build_city import dm
+from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
+
+# x east, z south, in metres; the second ring and on are holes
+YARDS = {
+    "petrol station by Kallebäcksmotet": [[(2216, 1912), (2216, 1930), (2218, 1942), (2223, 1955), (2221, 1962), (2213, 1975), (2211, 1980), (2211, 1988), (2217, 2001), (2223, 2009.5), (2232, 2008), (2239, 2004),
+        (2238, 1998), (2234.5, 1992), (2232, 1988), (2236, 1986.5), (2247, 1988), (2250, 1981), (2254, 1965), (2256, 1958), (2257, 1945), (2257.5, 1930), (2254, 1923), (2249, 1919), (2248, 1914), (2240, 1911), (2228, 1909)]],
+    "garages by Boråsleden": [[(2287, 1988), (2297, 1983), (2292, 1975), (2293, 1964.5), (2297, 1965), (2310, 1990), (2344, 2061), (2336, 2062), (2329, 2054), (2326, 2044), (2303, 1994), (2299, 1993), (2293, 1993.5), (2296, 2000),
+        (2307, 2028), (2304, 2032), (2298, 2028), (2285, 2028), (2280, 2020), (2278, 2016), (2284, 2001), (2288, 1995), (2283, 1992)]],
+    "offices on Omvägen": [[(2371, 2165), (2378, 2172), (2409, 2190), (2418, 2196), (2443, 2210), (2443, 2216), (2434, 2230), (2430, 2238), (2425, 2249), (2418, 2246), (2404, 2268), (2385, 2268), (2393, 2240), (2383, 2236),
+        (2378.5, 2248), (2363, 2242), (2358, 2238), (2354, 2230), (2354, 2212), (2376, 2211)], [(2389.7, 2193), (2391.8, 2193), (2391.8, 2208), (2389.7, 2208)]],
+    "yard of Skårsskolan": [[(2392, 1851), (2400, 1852), (2416, 1843), (2419, 1850), (2417, 1857), (2436, 1881), (2440, 1889), (2445, 1890), (2446, 1900), (2424, 1916), (2421, 1912), (2384, 1868), (2386, 1860)],
+        [(2396, 1870), (2399, 1867), (2402, 1867.5), (2405.5, 1874), (2404, 1876.5), (2401, 1877), (2398, 1874)], [(2407.5, 1884), (2409, 1881), (2412, 1880.5), (2414.5, 1888), (2412, 1889), (2409, 1887)]],
+    "Skårsskolan, by the road": [[(2376, 1919), (2386, 1910), (2407, 1937), (2404, 1943), (2398, 1948), (2390, 1940)]],
+    "in front of Skårs kyrka": [[(2334, 1829), (2347, 1827), (2350.5, 1838), (2344, 1842.5), (2338, 1843)]],
+}
+
+
+def main(out):
+    out = pathlib.Path(out)
+    read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
+    yards = [Polygon(*(lambda rings: (rings[0], rings[1:]))([[(x, -z) for x, z in ring] for ring in rings])) for rings in YARDS.values()]
+    ours = unary_union(yards).buffer(0.5)
+    near = lambda g: g.intersects(ours)
+    blocks = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
+    blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
+    blocks += [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
+    cut = unary_union([b for b in blocks if near(b)])
+    kept = [a for a in read("car-parks", "areas") if not ours.contains(shape(a))]
+    added = []
+    for yard in yards:
+        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
+        added += [[dm(list(r.coords)[:-1]) for r in (q.exterior, *q.interiors)] for q in (p.normalize() for p in polygons(left)) if q.area >= LEAST]
+    areas = sorted(kept + added)
+    (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
+    print(f"{len(added)} areas added, {len(areas)} in all")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:2])
