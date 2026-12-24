@@ -21,10 +21,10 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 
 ## The southern end of Heden (T46; cars T14)
 - **Playground, about 740 to 810 by 680 to 770.** Ground of **pink-brown gravel** `#cebfb0`, no lawn. In it: a **bright blue ball court** `#68a9d4` with its corners at 783,754, 771,765, 754,743 and 767,733; round places in pink rubber `#cc8f8b` (771,710; 787,744) joined by a pink path, sand circles with a pale rim, small grass mounds.
-  About 25 young trees in no order, thin fence round it all. *Game*: lawn, one patch of brown gravel, a small grey court, some fifteen young trees.
+  About 25 young trees in no order, thin fence round it all. *Game*: lawn, one patch of brown gravel, a small grey court, a sand court with nets, and 27 young trees, about as many as in the photo, some very thin.
 - **Two pavilions at 830,672 and 822,712** (T40), a temporary preschool (w), so they may be gone; still on the map. Both **white, two floors**, flat dark roof in strips `#454e5c`, small stair boxes outside; between them a yard with a painted ball court (about 808,700). *Game*: one white, the other red brick.
 - **A pink gravel path** `#a29291`, about 5 m wide (a), with a high net fence between playground and football pitches. The pitches are dark green artificial turf `#49533a`, much darker than the game's grass, with several sets of lines on top of each other.
-- **Trees:** a **dense grove of old trees** from the hotel to Engelbrektsgatan and Sten Sturegatan, about 905,701 to 985,639, the crowns closed over most of it, lawn at the edges; another at the corner of Södra Vägen, about 736,766 to 760,820, and a dense belt of trees on the hotel's west side. *Game*: all three are there. The grove has about twenty large trees, looser than real, and stands **on bare asphalt instead of lawn** (T46).
+- **Trees:** a **dense grove of old trees** from the hotel to Engelbrektsgatan and Sten Sturegatan, about 905,701 to 985,639, the crowns closed over most of it, lawn at the edges; another at the corner of Södra Vägen, about 736,766 to 760,820, and a dense belt of trees on the hotel's west side. *Game*: all three are there. The grove has about twenty large trees, looser than real, and stands **on grey paving instead of lawn** (T46).
 - Parking between playground and street: pale asphalt `#898f99`, white lines, full. The game has this.
 
 ## Hotel Heden, 865,620 (T40)
