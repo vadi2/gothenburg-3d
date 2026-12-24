@@ -22,6 +22,7 @@ const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
 export function buildRider(ctx) {
   const materials = bikeMaterials(ctx.quality, ctx.materials);
+  for (const m of Object.values(materials)) m.userData.town = 0.75;
   const g = new THREE.Group(), lean = new THREE.Group();
   g.add(lean);
   const place = (mesh, parent) => { mesh.castShadow = true; parent.add(mesh); return mesh; };
