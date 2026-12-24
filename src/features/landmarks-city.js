@@ -12,6 +12,7 @@ import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/joha
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { PARK, bowlAt, buildPark, buildParkJets, buildReliefs, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
+import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { addRiders } from './landmarks-city/riders.js';
@@ -228,27 +229,7 @@ export default {
       door.arch(2.68, 5.74, 8, 0.3, 0.4, C.brick); door.box(0, 7.7, 0.24, 3.4, 0.2, 0.5, C.granite);
       for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, PANE, 0.06, C.brickDark, 3);
       for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, PANE, 0.06, C.brickDark, 3);
-      // The heavy square tower: battered brick, belfry openings, stepped copper cap.
-      const cx = 0, cz = -16.6, sq = (h) => [[cx - h, cz - h], [cx + h, cz - h], [cx + h, cz + h], [cx - h, cz + h]];
-      p.walls(sq(6.55), b, 3, C.rubbleDark); p.walls(sq(6.55), 3, 3.25, C.graniteDark, sq(6.3)); // sloping top sheds the rain
-      p.walls(sq(6.3), 1.2, 41, C.brick, sq(5.6));
-      p.walls(sq(5.85), 30.5, 31.1, C.brickDark);
-      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        face(p, cx + nx * 5.7, cz + nz * 5.7, nx, nz).teeth(11.4, 30.1, 0.4, 0.5, 0.17, C.brickDark);
-        const f = face(p, cx + nx * 5.62, cz + nz * 5.62, nx, nz);
-        f.teeth(11.3, 40.6, 0.45, 0.45, 0.3, C.brickDark); f.box(0, 32.2, 0.14, 8, 0.24, 0.5, C.granite);
-      }
-      p.walls(sq(5.95), 41, 42, C.brickDark);
-      p.roof(sq(5.95), 42, 46.5, C.copper, 0.62);
-      p.walls(sq(3.5), 45.5, 50, C.brick);
-      p.roof(sq(3.9), 50, 57, C.copper, 0);
-      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        for (const o of [-2.9, 0, 2.9]) p.window(cx + nx * 5.75 + nz * o, cz + nz * 5.75 + nx * o, nx, nz, 32.4, 1.5, 6, true, C.dark, 0.12, C.brickDark);
-        for (const y of [15, 23]) p.window(cx + nx * 6.05 + nz * 0, cz + nz * 6.05, nx, nz, y, 0.9, 2.6, true, C.dark, 0.12, C.brickDark);
-        for (const o of [-1.4, 1.4]) p.window(cx + nx * 3.5 + nz * o, cz + nz * 3.5 + nx * o, nx, nz, 46.8, 1, 2.2, true, PANE, 0.06, C.brickDark, 3);
-      }
-      p.box(0.16, 3, 0.16, C.gold, cx, 58.3, cz); p.box(1.2, 0.16, 0.16, C.gold, cx, 58.6, cz);
-      p.ball(0.35, C.gold, cx, 57, cz); p.box(0.8, 0.5, 0.1, C.gold, cx, 59.8, cz); // cross and weathercock
+      buildMasthuggTower(THREE, p, b, 0, -16.6, PANE);
     }
 
     // ---------------------------------------------------------------- Poseidon at Götaplatsen

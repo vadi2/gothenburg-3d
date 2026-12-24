@@ -11,8 +11,8 @@
 // It measures the rendered instance matrices and raw data, not what the feature claims about itself.
 // Build first (npm run build). Usage: node tests/bike-share-docks.mjs [outDir] [--part=1/3]
 // --part=1/3 visits every third station, 2/3 and 3/3 the others; run-all.mjs runs all three.
-// Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations (part 1 only: the first one takes
-// ten seconds of building shaders); exits 1 if any station fails.
+// Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations that fail, or with --pictures of 9 all over
+// the city (they take 20 s, nearly all of it for building shaders). Exits 1 if any station fails.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
@@ -21,6 +21,7 @@ const out = args.find((a) => !a.startsWith('--')) || 'test-results';
 const [part, parts] = args.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
 if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/3, 2/3 or 3/3');
 mkdirSync(out, { recursive: true });
+const pictures = args.includes('--pictures');
 const t0 = Date.now();
 let city, exit = 0;
 try {
@@ -29,7 +30,7 @@ try {
   const results = [], shots = [], every = Math.floor(all / 9);
   for (let i = part - 1; i < all; i += parts) {
     results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
-    if (part === 1 && i % every === 0 && i / every < 9) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
+    if (shots.length < 9 && (pictures ? part === 1 && i % every === 0 : results.at(-1).fails.length)) shots.push({ i, url: await page.evaluate((id) => window.__dockTest.shot(id), i) });
   }
   const errors = [...new Set([...await page.evaluate(() => window.__game.errors.filter((e) => e.startsWith('bike-share'))), ...await city.errors()])];
   const expected = Array.from({ length: all }, (_, i) => i).filter((i) => i % parts === part - 1).length;
@@ -138,10 +139,12 @@ async function setup() {
     const r = streetBeside(c);
     if (!r) return [];
     const list = [];
+    ctx.placing = true; // nor may a tram or a car that happens to be there take the place away
     for (const d of [7, 11]) for (const s of [1, -1]) {
       const x = r.x + Math.sin(r.dir) * d * s, z = r.z + Math.cos(r.dir) * d * s;
       if (!ctx.blockedAt(x, z)) list.push([x, z]);
     }
+    ctx.placing = false;
     return list;
   }
   function aim(c, [x, z], far = 150) { // short draw distance culls most of the city, so checks run faster
@@ -206,17 +209,20 @@ async function setup() {
   }
 
   // Unobstructed dock pixels: one depth-tested render with the dock posts in a flat marker colour.
-  // Parked bikes and signs are hidden so only the docks count.
+  // Parked bikes and signs are hidden so only the docks count, and so is what drives: a tram at a stop hides a station from all sides,
+  // sometimes for longer than 15 s, and nobody would move the station for that.
+  const DRIVES = /^(trams|old-tram|tram-(detail|interior|glass|passengers|signs|numbers|beams)|traffic-(?!blocks))/;
   const marker = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0, 1), fog: false, toneMapped: false });
   function dockPixels(c, vp, pos) {
     aim(c, vp);
     const mat = docks.material;
     renderer.shadowMap.autoUpdate = false;
-    for (const e of extras) e.visible = false;
+    const away = [...extras, ...scene.children.filter((o) => o.visible && DRIVES.test(o.name))];
+    for (const e of away) e.visible = false;
     docks.material = marker;
     const a = grab(pos);
     docks.material = mat;
-    for (const e of extras) e.visible = true;
+    for (const e of away) e.visible = true;
     renderer.shadowMap.autoUpdate = true;
     let px = 0;
     for (let i = 0; i < a.length; i += 4) if (a[i] > 250 && a[i + 1] < 5 && a[i + 2] > 250) px++;
@@ -294,11 +300,7 @@ async function setup() {
       if (rail < 1.4) fails.push(`street: docks ${round(rail)} m from a track`);
 
       let dockPx = 0;
-      // A tram that passes may hide it from everywhere (#116): look again a little later, for 15 s of game time at most.
-      for (let look = 0; look < 6 && dockPx < 100; look++) {
-        if (look) for (let i = 0; i < 90; i++) ctx._update(1 / 30);
-        for (const vp of look ? viewpoints(c) : vps) { dockPx = Math.max(dockPx, dockPixels(c, vp, pos)); if (dockPx >= 100) break; }
-      }
+      for (const vp of vps) { dockPx = Math.max(dockPx, dockPixels(c, vp, pos)); if (dockPx >= 100) break; }
       if (dockPx < 100) fails.push(`visible: only ${dockPx} dock pixels from the street`);
       const rideM = ride(c);
       if (rideM < 20) fails.push(`ride: got only ${round(rideM)} m away`);
