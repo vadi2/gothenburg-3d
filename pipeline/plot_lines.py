@@ -44,6 +44,7 @@ def main(raw="data-raw", out="public/data"):
     houses = shapely.union_all([g for g in shapes(out, "buildings") if g.intersects(here)]).buffer(OFF_WALL)
     rails = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "rail"]
     rails = shapely.union_all([r for r in rails if r.intersects(here)]).buffer(OFF_RAILS)
+    elsewhere = [shapely.LineString(np.reshape(l, (-1, 2)) / 10) for n in ("park", "cemetery") for l in json.loads((out / f"{n}-hedges.json").read_text())["hedges"]]  # those layers have them already
     found = {}
     for kind, name in KINDS.items():
         lines = np.array(list(surveyed(pathlib.Path(raw), name)))
@@ -57,7 +58,7 @@ def main(raw="data-raw", out="public/data"):
         for kind, part in (("topped", g.intersection(beside)), ("wall", g.difference(beside))):
             kept[kind] += [p for p in shapely.get_parts(part) if p.geom_type == "LineString" and p.length >= SHORTEST]
     kept["fence"] = once(found["fence"], walls)
-    kept["hedge"] = once(found["hedge"])
+    kept["hedge"] = once(found["hedge"], elsewhere)
     data = {k: sorted([int(v) for v in np.round(np.array(g.coords)[:, :2] * 10).ravel()] for g in v) for k, v in kept.items()}
     path = out / "plot-lines.json"
     path.write_text("{" + ",\n".join(f'"{k}":[\n' + ",\n".join(json.dumps(l, separators=(",", ":")) for l in v) + "]" for k, v in data.items()) + "}\n")

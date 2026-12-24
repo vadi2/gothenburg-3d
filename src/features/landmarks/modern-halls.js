@@ -147,7 +147,7 @@ function church(p, f, drop) {
   const [, sideEast, back, sideWest] = edges(side); // the street is on the side of -z, x falls from west to east
   f.window(-15.9 - 0.9, -29.7, 0, -1, 2.2, 1.1, 4.6, slit); f.window(-3.8, -29.7, 0, -1, 1.4, 1.2, 1.7, { ...wide, bars: [1, 1], lit: 1 });
   f.block(-12.7, -29.7, 0, -1, 0.14, 0, 7, 0.12, GREEN_EDGE);
-  for (const e of [back, sideEast, sideWest]) f.row(e, 3, 1.1, 1.8, 1.5, { ...wide, margin: 1.4 });
+  for (const e of [back, sideEast, sideWest]) f.row(e, 3, 1.1, 1.8, 1.5, { ...wide, margin: 1.4, skip: (i) => e === sideEast && i === 0 }); // a pier of the bell tower stands there
   // The choir: a block of reddish granite outside the east wall, with a strip of small lit panes where they meet.
   const choir = rect(-23.1, -20.45, -28.4, -22.4); f.walls(choir, -drop, 6.1, ROSE_GRANITE); p.prism(p.grow(choir, 0.1), 6.1, 6.3, GREEN_EDGE, GREEN);
   f.window(-20.75, -28.4, 0, -1, 0.7, 0.42, 5.2, { frame: ROSE_GRANITE, fw: 0.05, out: 0.02, bars: [0, 11], lit: 1 });
