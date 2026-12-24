@@ -5,6 +5,12 @@ The fort of the 1690s on top of the hill is seen from Haga, Linnégatan and half
 Sources in [photos.md](photos.md): [skansen-air], a drone photo of June 2025 in low evening sun, from Haga's side; [skansen-winter], February 2026, snow, from the north-west (a). **Seen** = in the photo, (a) = assumed. Colours are from that light, so darker than at noon.
 Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and from -650,1262 at eye level, yaw 300. The other side from -745,1100, 58 m up, yaw 156, on e7b0a16. Not compared in Cinematic.
 
+**A third photo**, [skansen-snow], winter 2017 or 2018 (a), snow and low sun, from the north-west and higher up than [skansen-winter] (a). It adds:
+- **The yard in front of the tower is a wide level field**, at least as broad as two tower widths, with a flagpole, benches and a low round stone in it. The tower's whole wall shows down to the ground, and it is **wider than it is high to the eaves**.
+- The road up is **dark asphalt about 5 m wide in two long hairpins**, through a short tunnel mouth into the yard.
+- Single large trees, 10 to 20 m apart, on open slope; rock shows only on the steep side towards Linnégatan.
+- At the foot a small **pavilion with a pale hipped sheet roof and a round lantern on top**, by the road.
+
 ## The tower (-681,1246)
 | Part | Real | In the game |
 |---|---|---|

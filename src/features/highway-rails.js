@@ -15,6 +15,7 @@ const NARROW = 3.2;      // m: one beam for both directions
 const NEAR = 7;          // m: something hard this close to the asphalt needs a rail
 const DROP = 1.6;        // m: so does ground this much lower 5 m out
 const SHORTEST = 24;     // m
+const STOP = 14, OPEN = 5; // m around a bus stop: no rail that isn't needed, and none at all
 const SHOULDER = 0.25;   // m closer to the asphalt than usual that a rail may come to pass a lamp
 const DIP = [0.72, 0.4, 0.14]; // m: a free end goes down into the ground over its last posts
 const BESIDE = 9;        // m between the asphalt of a ramp and of the highway it joins or leaves: its edge is the outer edge of both
@@ -54,12 +55,13 @@ function* build(ctx, segments, points) {
   while (!trees) yield true;
   // Where a rail would be in the way, and how far around it, m.
   const things = new Grid(10);
-  for (const [list, r] of [[points.bus_stop, 14], [points.traffic_signals, 6], ...trees.map((l) => [l, 2])]) for (let i = 0; i < (list?.length ?? 0); i += 2) {
+  for (const [list, r] of [[points.bus_stop, STOP], [points.traffic_signals, 6], ...trees.map((l) => [l, 2])]) for (let i = 0; i < (list?.length ?? 0); i += 2) {
     const x = list[i] / 10, z = -list[i + 1] / 10;
     things.insert({ x, z, r }, x, z, x, z);
     if (i % 4000 === 0) yield;
   }
   streets.busy = (x, z) => { for (const o of things.near(x, z, 14)) if ((o.x - x) ** 2 + (o.z - z) ** 2 < o.r * o.r) return true; return false; };
+  streets.stopAt = (x, z) => things.near(x, z, OPEN).some((o) => o.r === STOP && (o.x - x) ** 2 + (o.z - z) ** 2 < OPEN * OPEN);
   const runs = [];
   let n = 0;
   for (const line of linesOf(streets.marked)) {
@@ -180,6 +182,7 @@ function heading(line, i, t) {
 function taken(ctx, streets, p, x, z, ground) {
   if (streets.covering(x, z, M_ALL, -0.35)) return 'street';
   if (ctx.blockedAt(x, z)) return 'wall';
+  if (streets.stopAt(x, z)) return 'stop';
   const y = ground(x, z), deck = ctx.bridges?.deckAt(x, z, y);
   if (deck && deck.y - y < 2.6) return 'deck';
   if (ctx.nearestRoad(x, z, 2, (s) => PATHS.has(s.cls) && !s.bridge && !s.level)) return 'path';
