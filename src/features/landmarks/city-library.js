@@ -8,7 +8,7 @@ import { edges, lid, rect } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
 import { STROKES } from './maritime-museum.js';
 
-const BRICK = paint('#cbbc9d', 'brick'), CONCRETE = paint('#aca593', 'ochre'), PALE = paint('#b9b19e', 0), PLINTH = paint('#a4977c', 'brick'), HOLE = paint('#6f6a5e', 0);
+const BRICK = paint('#c8b692', 'brick'), CONCRETE = paint('#aca593', 'ochre'), PALE = paint('#b9b19e', 0), PLINTH = paint('#a4977c', 'brick'), HOLE = paint('#6f6a5e', 0);
 const FRAME = paint('#33363a', 0), SASH = paint('#8f938f', 0), RAIL = paint('#868b8b', 0), LETTER = paint('#eceeec', 0), FELT = paint('#6d706f', 0), PLANT = paint('#b9bcba', 0), SOFFIT = paint('#8d8779', 0);
 const FLAGS = paint('#96928a', 'paving'), GLASS = paint('#35464a', 'pane'), HOME = paint('#3d4f51', 'paneRoom'), DEEP = paint('#262f31', 'pane'), DEEP_LIT = paint('#2c3638', 'paneRoom');
 
@@ -79,7 +79,7 @@ function front(f, fine, e, height, side) {
 /** The ground floor in the shade: dark glass between dark uprights, concrete at the corners. */
 function ground(f, e, side) {
   const n = Math.round(e.len / 0.62), step = e.len / n;
-  for (let i = 0; i < n; i += 2) pane(f, hash01(side * 53 + (i >> 2)) < 0.7 ? DEEP_LIT : DEEP, e, i * step, Math.min(n, i + 2) * step, FLOOR - 0.1, SHELF);
+  for (let i = 0; i < n; i += 2) pane(f, hash01(side * 53 + (i >> 2)) < 0.85 ? DEEP_LIT : DEEP, e, i * step, Math.min(n, i + 2) * step, FLOOR - 0.1, SHELF);
   for (let i = 1; i < n; i++) f.block(...along(e, i * step), ...e.n, 0.07, FLOOR - 0.1, SHELF, 0.16, FRAME);
   f.block(...along(e, e.len / 2), ...e.n, e.len, FLOOR - 0.22, FLOOR - 0.1, 0.2, CONCRETE);
   for (const t of [0.35, e.len - 0.35]) f.block(...along(e, t), ...e.n, 0.74, -2, SHELF, 0.03, CONCRETE);
