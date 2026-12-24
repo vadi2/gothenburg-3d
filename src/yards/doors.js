@@ -62,7 +62,7 @@ export function* placeDoorThings(ctx) {
     if (ctx.blockedAt(x, z) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     if (onPath(x, z) || onPavement(x, z)) return false;
     if (rails.at(x, z).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < 9)) return false;
-    return !ctx.postAt?.(x, z, 0.4, 1, 0.01) && !ctx.postAt?.(x, z, 0.4, -1, -0.01);
+    return !ctx.postAt?.(x, z, 0.4);
   };
   /** Room for something w wide and from z0 to z1 deep in its own metres, on ground that differs by at most `uneven` m. trunk: m to the next tree. */
   const fits = (x, z, rot, w, z0, z1, uneven, trunk = 0.5) => {
