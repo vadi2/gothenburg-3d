@@ -3,9 +3,12 @@
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
+// And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { createFace, faceAt, lookFrom, moveFace } from '../src/features/people/face.js';
 
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
 const BENCHES = [-180, 324];
@@ -14,6 +17,56 @@ const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are hal
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
+
+/** Ten minutes in the life of a face, 30 pictures a second; and do the models say what can move? */
+async function faces() {
+  const wrong = [], f = createFace(), s = new Float32Array(8), step = 1 / 30;
+  const live = (seconds, look, speaks, see) => { for (let i = 0; i < seconds * 30; i++) { moveFace(f, step, look, speaks, 0.3, s, 0); see?.(s); } };
+  let blinks = 0, was = 0, shut = 0, spoke = 0, open = 0;
+  live(600, null, 0, ([lid, , jaw]) => { if (lid > 0.8 && was <= 0.8) blinks++; if (lid > 0.5) shut++; was = lid; spoke = Math.max(spoke, jaw); });
+  if (blinks < 80 || blinks > 400) wrong.push(`${blinks} blinks in ten minutes`);
+  if (shut / 18000 > 0.1) wrong.push(`eyes shut ${Math.round(shut / 180)}% of the time`);
+  if (spoke > 0.01) wrong.push('the mouth moves without speech');
+  live(5, null, 1, ([, , jaw]) => { open = Math.max(open, jaw); });
+  if (open < 0.1) wrong.push('the mouth is still in speech');
+  live(1, [0.4, -0.1], 0);
+  if (Math.hypot(s[4] - 0.4, s[5] + 0.1) > 0.02) wrong.push(`eyes at ${s[4].toFixed(2)}, ${s[5].toFixed(2)} instead of 0.4, -0.1`);
+  if (!s.every(Number.isFinite)) wrong.push('a face that is no number');
+  live(1, null, 0);
+  let far = 0, least = 9, most = 0; const spots = new Set();
+  live(600, null, 0, ([, , , , yaw, pitch]) => { far = Math.max(far, Math.abs(yaw), Math.abs(pitch)); spots.add(Math.round(yaw * 20)); });
+  if (far > 0.35 || spots.size < 4) wrong.push('eyes stare or roll with nothing to look at');
+  if (Math.abs(s[1] - 0.3) > 0.01) wrong.push(`a smile of ${s[1].toFixed(2)} instead of 0.3`);
+  live(5, null, 1, ([, , jaw]) => { least = Math.min(least, jaw); most = Math.max(most, jaw); });
+  if (least > 0.05 || most > 0.6) wrong.push('the mouth does not close, or opens too far, in speech');
+  live(1, null, 0);
+  if (s[2] > 0.01) wrong.push('the mouth stays open after speech');
+  blinks = was = 0; live(60, [0.4, -0.1], 0, ([lid]) => { if (lid > 0.8 && was <= 0.8) blinks++; was = lid; });
+  if (blinks < 5 || blinks > 40) wrong.push(`${blinks} blinks in a minute of looking at something`);
+  live(1, [3, -3], 0);
+  if (Math.abs(s[4]) > 0.65 || Math.abs(s[5]) > 0.45) wrong.push('eyes turned too far');
+  // The way to a point 1 m to the left, 2 m ahead, 0.5 m below the eyes; then with the head turned to it, which leaves only the way down.
+  const a = Math.atan2(1, 1.93), sees = (x, y, z, turn = 0) => lookFrom([Math.cos(turn), 0, Math.sin(turn), 0, 0, 1, 0, 0, -Math.sin(turn), 0, Math.cos(turn), 0], 0, 1, x, y + 0.935, z, []), near = (v, w) => Math.abs(v - w) < 0.02;
+  const [left, down] = sees(1, -0.5, 2), [right, up] = sees(-1, 0.5, 2), [none] = sees(Math.sin(a) * 2, -0.5, Math.cos(a) * 2, a);
+  if (!near(left, a) || !near(right, -a) || !near(down, 0.22) || !near(up, -0.22) || !near(none, 0)) wrong.push(`the eyes miss the rider: ${[left, down, right, up, none].map((v) => v.toFixed(2))}`);
+  if (faceAt(0, 40) !== 480 || faceAt(1, 40) !== 480 + 488) wrong.push('the face stands elsewhere in the row than behind the bones');
+  // The models: lids, skin and eyes that have somewhere to go.
+  await MeshoptDecoder.ready;
+  for (const { name } of JSON.parse(readFileSync('public/cinematic/people/people.json')).people.filter((p) => p.fine)) {
+    const glb = readFileSync(`public/cinematic/people/${name}.glb`), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
+    const { attributes } = meshes.find((m) => m.name === 'level0').primitives[0];
+    const read = (key) => {
+      const { bufferView, byteOffset = 0, count } = accessors[attributes[key]], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
+      MeshoptDecoder.decodeGltfBuffer(all, n, byteStride, glb.subarray(28 + size + from, 28 + size + from + byteLength), mode, filter);
+      return Array.from({ length: count }, (_, i) => new Int8Array(all.buffer, byteOffset + i * byteStride, 4));
+    };
+    if (!('_WAYS' in attributes) || !('_JAW' in attributes)) { wrong.push(`${name}.glb does not say how its face moves`); continue; }
+    const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, ways = read('_WAYS').filter(goes);
+    const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read('_JAW').filter(goes).length;
+    if (Math.min(...moving, jaw) < 100) wrong.push(`${name}.glb: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+  }
+  return wrong;
+}
 
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
@@ -181,6 +234,7 @@ try {
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
+  failures.push(...(await faces()).map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, failures }, null, 1));
   console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);

@@ -20,8 +20,8 @@ HOMES = {"residential", "allotments"}
 SHORTEST = 1.5  # m
 
 
-def surveyed(raw, kind="Häck"):
-    """Every line of the survey's details of the ground that is of this kind ("Häck" is a hedge), in metres on the map."""
+def surveyed(raw, kind="Häck", high=False):
+    """Every line of the survey's details of the ground that is of this kind ("Häck" is a hedge), in metres on the map. high: with the height above the sea as z."""
     folder, names = raw / "city", [f"markdetaljer.{e}" for e in ("shx", "dbf", "shp")]
     folder.mkdir(parents=True, exist_ok=True)
     if not all((folder / n).exists() for n in names):
@@ -34,7 +34,7 @@ def surveyed(raw, kind="Häck"):
             continue
         s = r.shape(i)
         lon, lat = TO_MAP.transform(*np.array(s.points)[:, :2].T)
-        at = np.c_[(lon - ORIGIN[0]) * M_LON, (lat - ORIGIN[1]) * M_LAT]
+        at = np.c_[(lon - ORIGIN[0]) * M_LON, (lat - ORIGIN[1]) * M_LAT, *([s.z] if high else [])]
         yield from (shapely.LineString(part) for part in np.split(at, list(s.parts)[1:]) if len(part) > 1)
 
 
