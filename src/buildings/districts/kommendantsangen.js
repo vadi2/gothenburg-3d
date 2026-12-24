@@ -9,14 +9,14 @@ const town = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, ...mor
 /** Red brick in two floors, bands of yellow brick between them. */
 const workers = (felt, band, more) => ({ style: LAMELLA, plain: 1, walls: ['#99624e', '#94604d', '#9f6a55'], brick: 1, hall: 2, roof: 'gabled', felt, ...(band && { bands: { col: YELLOW_BRICK, from: -band / 2, to: band / 2 } }), ...more });
 
-/** Sveagatan's blocks of the 1970s; `to` is the way their balconies face, [east, north]. */
-const seventies = (to) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#94786c', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to } });
+/** Sveagatan's blocks of the 1970s; `to` is the way their balconies face, [east, north]; `both` keeps the doors on that side too. */
+const seventies = (to, both) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#94786c', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to, both } });
 
 export const LOOKS = {
   koJugend: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
   koBrick72: { style: LAMELLA, plain: 1, walls: ['#90634f'], brick: 1, roof: 'gabled', sheet: RED },
   // 1976 to 1980: brown sheet, balconies on the yard, in the south towards the street. The map's wall colour for two of them is the one read as yellow-brown brick.
-  koSeventies: seventies([-0.97, 0.22]), koSeventiesSouth: seventies([0.21, -0.98]),
+  koSeventies: seventies([-0.97, 0.22]), koSeventiesSouth: seventies([0.21, -0.98], 1),
   // Known from the air only: white sheet, plaster guessed; brown sheet over pale yellow yard walls.
   koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#94786c' },
   koHedlund: town(['#7f5747'], { seed: 104, sheet: RED }),
