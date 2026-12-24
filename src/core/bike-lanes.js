@@ -54,7 +54,7 @@ const FRAME = [
 /** Strokes of a bike, [[x, y], [x, y]] in m: 1.2 wide and 0.8 high before it is stretched for the ground. */
 export const BIKE = [...AXLES.flatMap(ring), ...FRAME];
 /** Somebody walking, seen from the front, 0.6 wide and 1.6 long as painted. A third number: how thick, m. */
-const WALKER = [[[0, 0.62], [0, 0.78], 0.18], [[0, -0.05], [0, 0.5], 0.27], [[-0.1, 0.45], [-0.24, 0.02], 0.08], [[0.1, 0.45], [0.24, 0.02], 0.08], [[-0.07, 0], [-0.13, -0.75], 0.11], [[0.07, 0], [0.15, -0.72], 0.11]];
+export const WALKER = [[[0, 0.62], [0, 0.78], 0.18], [[0, -0.05], [0, 0.5], 0.27], [[-0.1, 0.45], [-0.24, 0.02], 0.08], [[0.1, 0.45], [0.24, 0.02], 0.08], [[-0.07, 0], [-0.13, -0.75], 0.11], [[0.07, 0], [0.15, -0.72], 0.11]];
 const ARROW = [[[0, -0.7], [0, 0.45], 0.1], [[-0.22, 0.2], [0.02, 0.72], 0.1], [[0.22, 0.2], [-0.02, 0.72], 0.1]];
 
 /** Paints strokes at x,z for those who come along ux,uz. up(x, z): m above the ground. */

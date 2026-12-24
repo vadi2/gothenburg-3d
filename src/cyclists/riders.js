@@ -53,8 +53,9 @@ function extend(r, random) {
 /**
  * Looks ahead and sets r.to (metres to the left of the usual line) and r.limit (m/s).
  * movers: [{ x, z, vx, vz, room, who }] near r, everybody but r; cars: [{ x, z, dx, dz, half, room, speed }]; post(x, z, dx, dz, y): does something stand there? Only what is at r's height, not on a bridge above it.
+ * red(x, z): is that on a crossing where the light is red?
  */
-export function think(r, movers, cars, post) {
+export function think(r, movers, cars, post, red = () => false) {
   onRoute(r, MID);
   const e = (r.on = at.e), left = e.base - e.mid + e.half - 0.35; // how far to the left there is still path
   r.limit = 99;
@@ -116,10 +117,11 @@ export function think(r, movers, cars, post) {
     }
   }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
-  if (cars.length) for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
+  const waits = !red(r.x, r.z); // whoever is on the crossing already gets off it
+  for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
     onRoute(r, MID + d);
     const x = at[0] - at[3] * (at.e.base - r.shift), z = at[1] + at[2] * (at.e.base - r.shift);
-    let hit = false;
+    let hit = waits && red(x, z);
     for (const c of cars) {
       const f = (x - c.x) * c.dx + (z - c.z) * c.dz, b = Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx);
       if (b < c.room && f > -c.half - 0.4 && f < c.half + 0.5 + c.speed * YIELD) { hit = true; break; }

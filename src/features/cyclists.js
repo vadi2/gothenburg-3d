@@ -211,7 +211,7 @@ export default {
         if ((frame + r.turn) % 6 === 0) {
           near.length = 0;
           for (let i = 0; i < moving; i++) { const m = movers[i]; if (m.who !== r && Math.abs(m.x - r.x) < 26 && Math.abs(m.z - r.z) < 26 && level(m, r)) near.push(m); }
-          think(r, near, cars.filter((c) => Math.abs(c.x - r.x) < 45 && Math.abs(c.z - r.z) < 45 && level(c, r)), post);
+          think(r, near, cars.filter((c) => Math.abs(c.x - r.x) < 45 && Math.abs(c.z - r.z) < 45 && level(c, r)), post, ctx.streetDetails?.redAt);
           if (uniforms.uNight.value > 0.05) findLamp(r);
         }
         if (dt) move(r, step, r.pace, random);

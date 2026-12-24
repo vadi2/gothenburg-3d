@@ -23,6 +23,7 @@ import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
+import { crossSignal, lampFigure, lampsOf, mayCross, placeCrossSignals, redZones } from './street-cross-signals.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
 import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
@@ -88,6 +89,8 @@ export default {
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
       props = yield* createProps(ctx, group, streets, crossings, points, stone);
+      state.redAt = props.redAt; // for cyclists.js: is it red here for those who cross?
+      state.crossSignals = props.crossSignals;
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
@@ -821,6 +824,18 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
   if (lit) { lit.frustumCulled = false; lit.count = 0; all.add(lit); }
+  const crossSignals = yield* placeCrossSignals(ctx, crossings.list, signals, (q) => free(q.x, q.z) && !streets.walkAt(q.x, q.z) && room.fits(q, post(0.06)));
+  const ownPoles = crossSignals.filter((s) => s.own), crossKinds = [], figures = {};
+  for (const q of ownPoles) room.add(q, post(0.06));
+  for (const what of ['walk', 'ride', 'both']) for (const own of [true, false]) {
+    const k = kind(crossSignal(what, own)(THREE), paint, crossSignals.filter((s) => s.what === what && s.own === own));
+    if (k) crossKinds.push(k);
+  }
+  for (const what of ['walk', 'ride']) {
+    const n = crossSignals.filter((s) => s.what === what || s.what === 'both').length, m = n ? new THREE.InstancedMesh(lampFigure(THREE, what), glow, n) : null;
+    if (m) { m.frustumCulled = false; m.count = 0; all.add(m); figures[what] = m; }
+  }
+  yield;
 
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
@@ -881,10 +896,10 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   yield;
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
-    ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
+    ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['signal', ownPoles, post(0.06)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
     ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
 
-  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, stops: stops.length, shelters: shelters.length };
+  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, crossSignals: crossSignals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
     // The trees have come, some of them a step away from their place on the map: a bin or a post box in a trunk moves over.
     const trunks = new Map(), cell = (x, z) => Math.floor(x / 2) * 8192 + Math.floor(z / 2), boxed = [...bins, ...boxes];
@@ -983,10 +998,26 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     lit.count = n;
     lit.instanceMatrix.needsUpdate = true;
     if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
+    for (const what in figures) figures[what].count = 0;
+    for (const k of crossKinds) for (const s of k.near) {
+      const green = mayCross(clock, s.phase), ground = ctx.heightAt(s.x, s.z);
+      lampsOf(s, green, (what, x, y, z) => {
+        const m = figures[what];
+        o3.position.set(x, ground + y, z);
+        o3.rotation.set(0, s.rot, 0);
+        o3.updateMatrix();
+        m.setMatrixAt(m.count, o3.matrix);
+        m.setColorAt(m.count++, green ? GREEN : RED);
+      });
+    }
+    for (const what in figures) { const m = figures[what]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
 
+  const red = redZones(crossings.list);
   return {
     counts,
+    redAt: (x, z) => red(x, z, clock),
+    crossSignals,
     parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;
