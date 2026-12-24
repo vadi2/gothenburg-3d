@@ -27,6 +27,7 @@ import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
+import * as rambergsstaden from './rambergsstaden.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
@@ -65,6 +66,7 @@ const DISTRICTS = [
   linnegatan,
   lunden,
   olofshojd,
+  rambergsstaden,
   sandarna,
   slakthuset,
   skatberget,
