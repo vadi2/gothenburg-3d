@@ -222,7 +222,7 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
 }
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
- * Attribute `lane` of streets: m from the middle, m along, half the width (0: no paint, -1: gravel, -2: a bed). */
+ * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
 async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause) {
   const parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
@@ -256,7 +256,7 @@ async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, g
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
         pos.push(x + nx * side, (bridge ? Math.max(middle, y, from + (to - from) * i / last) : Math.max(y, middle - half * 0.08)) + lift, z + nz * side);
         nor.push(...up);
-        lane.push(side * half, i * STREET_STEP, kind < PAINTED ? half : kind === PATH ? -1 : kind === BED ? -2 : 0);
+        lane.push(side * half, kind === BED ? s : i * STREET_STEP, kind < PAINTED ? half : kind === PATH ? -1 : kind === BED ? -2 : 0);
       }
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     });
@@ -302,7 +302,7 @@ function streetMaterial(THREE) {
         diffuseColor.rgb *= 1.0 + (texture2D(groundNoise, vOn * 0.027).g - 0.5) * 0.5 + (texture2D(groundNoise, vOn * 0.19).r - 0.5) * 0.35;
         if (vLane.z < -1.5) {
           // Soil, and rows of leaves along the bed: each has its own green, and gaps.
-          float luck = fract(vOn.x * 0.013 + vOn.y * 0.017), leaf = texture2D(groundNoise, vOn * 0.31).r + 0.25 * cos(vLane.x * 14.0);
+          float luck = fract(vLane.y * 0.61803), leaf = texture2D(groundNoise, vOn * 0.31).r + 0.25 * cos(vLane.x * 14.0);
           diffuseColor.rgb = mix(vec3(0.11, 0.072, 0.046), mix(vec3(0.085, 0.18, 0.045), vec3(0.19, 0.26, 0.08), luck), smoothstep(0.4, 0.6, leaf));
         } else if (vLane.z < 0.0) diffuseColor.rgb *= vec3(1.32, 1.3, 1.08); // gravel
         else if (vLane.z > 0.0) {

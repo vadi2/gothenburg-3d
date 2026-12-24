@@ -478,9 +478,10 @@ export function groundSurface(ctx, material, wild) {
         vec4 other = texture2D(beyondMap, there);
         float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
         other.a *= 1.0 - smoothstep(0.3, 0.6, lots);
+        float laid = max(vGround.w, lots);
         // Paving starts and ends at a ragged edge, with grass left in the corners.
-        float yard = smoothstep(0.45, 0.55, max(vGround.w, lots) + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2) * (1.0 - smoothstep(0.2, 0.5, mapped.g));
-        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, max(vOpen, lots), max(vGround.w, lots)), yard);
+        float yard = smoothstep(0.45, 0.55, laid + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2) * (1.0 - smoothstep(0.2, 0.5, mapped.g));
+        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, max(vOpen, lots), laid), yard);
         if (yard < 0.5) { groundPhoto = G_LAWN; groundPhotoOn = 1.0; groundPhotoAt = alongStreets(p); }
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b)); // from 0.04 it looks exactly like the terrain: drape.js counts on that
         base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural);`}
@@ -535,7 +536,7 @@ export function groundSurface(ctx, material, wild) {
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
-        ${wild ? `diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);` : ''}
+        ${wild ? 'diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);' : ''}
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);
