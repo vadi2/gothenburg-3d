@@ -516,9 +516,10 @@ export const extruder = {
         for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
       }
 
-      if (seen?.bays) {
-        const sheet = roofCol.clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.6).clone(), wall = col.set(seen.wall).clone();
-        for (const o of seen.bays) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
+      const gables = seen?.bays ?? look?.bays;
+      if (gables) {
+        const face = seen?.wall ?? look.walls[0], sheet = roofCol.clone(), trim = cap.set(face).lerp(soffitCol, 0.6).clone(), wall = col.set(face).clone();
+        for (const o of gables) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
       }
 
       // ---- dormers along both sides of a ridged roof

@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as egnahem from './egnahem.js';
@@ -44,6 +45,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   bramaregarden,
+  buras,
   cathedral,
   chalmers,
   egnahem,
