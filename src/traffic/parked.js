@@ -309,7 +309,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   carParks().then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
   carParkFill().then((of) => { filled = of; }, (e) => { filled = () => undefined; console.warn(e.message); });
   const paved = [], moved = [];
-  let work = build(), far = [], lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
+  let work = build(), far = [], lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '', clear = 0;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
   const looking = new THREE.Vector3();
 
@@ -454,12 +454,13 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       if (work) return;
       const eye = ctx.camera.position;
       ctx.camera.getWorldDirection(looking);
-      const key = [eye.x, eye.y, eye.z].map((v) => Math.round(v * 2)).join() + [looking.x, looking.z].map((v) => Math.round(v * 40)).join();
+      const fog = Math.ceil((ctx.scene.fog?.far ?? 1e4) / 100) * 100; // m: rain comes and goes while the camera stands still
+      const key = [fog, eye.x, eye.y, eye.z].map((v) => Math.round(v * 2)).join() + [looking.x, looking.z].map((v) => Math.round(v * 40)).join();
       if (key === seen) return;
       seen = key;
-      if (last.distanceToSquared(eye) > 100) {
-        last.copy(eye);
-        const reach = Math.min(farReach(eye.y - ctx.heightAt(eye.x, eye.z)), ctx.scene.fog?.far ?? Infinity);
+      if (fog !== clear || last.distanceToSquared(eye) > 100) {
+        clear = fog; last.copy(eye);
+        const reach = Math.min(farReach(eye.y - ctx.heightAt(eye.x, eye.z)), fog);
         for (const m of [...paved, ...far]) { const { center, radius } = m.boundingSphere ?? m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + reach; } // an InstancedMesh has a sphere of its own, round all its cars
         around = grid.near(eye.x, eye.z, HAND_OVER + 12);
         lines.fill(paintGrid.near(eye.x, eye.z, PAINT_REACH + 12), eye, PAINT_REACH + 12);
