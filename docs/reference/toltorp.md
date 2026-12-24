@@ -29,9 +29,16 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - The red-brown brick of the schools (970,4096) and (1661,3366) is seen, how it is spread over their walls is not.
 - Walls of every house not named here: the game's own choice.
 
+## Heights
+The city's base map ends at the border, so no house here has a surveyed height. 58 houses and 12 parts of houses now have one from the length of their shadow on the
+city's photo of 2021 (CC0), read by eye against lines drawn for 3, 6, 9 m and so on: all blocks, row houses, the school, the care home and the chapel. A metre of wall
+throws 1.68 m of shadow towards 51 degrees east of north, fitted to 215 measured houses just inside the city. Read that way, (1667,3048) and (993,3236) came within half a metre of their
+surveyed 10.7 and 12.9 m; on slopes the reading can be 2 m off. The slabs on Häradsgatan came out at 9 to 11.8 m, where four counted floors had given 13.4.
+The villas keep their guess: twelve picked at random were within about 1.5 m of their shadow, all but one, now set. A program that read the shadows by itself was 2.4 m off and is not used.
+The school, the care home and the new block at the crossing are cut into their parts (`pipeline/blocks/toltorp.py`). The floors of the school's corner block (three) are from its windows in that photo;
+the walls of the care home are a guess, seen from above only.
+
 ## Still wrong
-- **Heights are untouched.** Certainly wrong: the chapel (790,3798) is 13.6 m here, but is a low white wooden hall with a round window under a dark hipped roof; the school
-  (1661,3366) is 13.2 m, but has one or two low floors; (1638,3548) with 19.3 m and (1612,3540) with 15.1 m stand between neighbours of 10.6 to 13.4 m.
 - The block (747,3842) has boards on both ends, not only at the crossing.
 - Eleven roofs are still white: nine at the map's south edge, where houses are being changed in another pull request, (165,3373) and (1999,3848).
 - The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.

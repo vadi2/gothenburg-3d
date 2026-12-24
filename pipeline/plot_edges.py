@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
-MEASURED = ["Grimmered", "Högsbohöjd", "Högsbotorp"]
+MEASURED = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Krokslätt"]
 DISTRICTS = ["Överås", "Kärralund", *MEASURED]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
