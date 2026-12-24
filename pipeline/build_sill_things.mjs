@@ -1,7 +1,7 @@
 // Pictures of what stands on window sills (fSill in src/buildings/facade-shader.js), from scanned models of Poly Haven (CC0), and
-// puts them under the houses across the street that build_houses_across.py made.
+// puts them under the houses across the street that build_houses_across.py made. The rooms of build_rooms.py go below them.
 //
-//   node pipeline/build_sill_things.mjs <models> <houses.webp> <out.webp>
+//   node pipeline/build_sill_things.mjs <models> <houses.webp> <rooms.png> <out.webp>
 //
 // <models> holds one folder for each model named below, <name>/<name>.gltf with its files (https://polyhaven.com/a/<name>, glTF, 1k).
 // Needs sharp (npm i --no-save sharp) and Playwright. Six pictures side by side, each 0.4 m wide and 0.6 m high, seen straight on.
@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import sharp from 'sharp';
 
-const [models, houses, out] = process.argv.slice(2), W = 256, H = 384;
+const [models, houses, rooms, out] = process.argv.slice(2), W = 256, H = 384;
 const { chromium } = createRequire(`${execSync('npm root -g').toString().trim()}/`)('playwright');
 // [model, height in m, x, y of its foot, turn, part of the model]
 const pot = (x, tall) => ['planter_pot_clay', tall, x, 0, x * 9];
@@ -74,7 +74,7 @@ for (const [i, things] of THINGS.entries()) {
   below.push(cell);
 }
 await browser.close(); server.close();
-const top = await sharp(houses).ensureAlpha().raw().toBuffer(), all = Buffer.concat([top, Buffer.alloc(front.width * H * 4)]);
+const pixels = (file) => sharp(file).ensureAlpha().raw().toBuffer(), all = Buffer.concat([await pixels(houses), Buffer.alloc(front.width * H * 4), await pixels(rooms)]);
 for (const [i, cell] of below.entries()) for (let y = 0; y < H; y++) cell.copy(all, ((front.height + y) * front.width + i * W) * 4, y * W * 4, (y + 1) * W * 4);
-await sharp(all, { raw: { width: front.width, height: front.height + H, channels: 4 } }).webp({ quality: 74, alphaQuality: 80, effort: 6, exact: true }).toFile(out);
+await sharp(all, { raw: { width: front.width, height: all.length / front.width / 4, channels: 4 } }).webp({ quality: 74, alphaQuality: 80, effort: 6, exact: true }).toFile(out);
 console.log(out, THINGS.length, 'pictures');
