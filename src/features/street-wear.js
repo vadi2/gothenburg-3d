@@ -380,8 +380,14 @@ export function* createWear(ctx, streets) {
     out.solid.out.push([at, ...order.flatMap((k) => (k < 2 ? [-x, 0, -z] : [x, 0, z]))]);
   }
 
+  /** Red asphalt on a quad: that of a repaired patch, without its seam. */
+  function red(out, a, b, c, d, col) {
+    const [x0, y0, x1, y1] = ITEM.patch;
+    put(out, a, b, c, d, [x0 + 20, y0 + 20, x0 + 20, y1 - 20, x1 - 20, y1 - 20, x1 - 20, y0 + 20], col);
+  }
+
   const fade = (amount) => { mat.opacity = amount; tint.uniforms.shown.value = amount; };
-  return { newOut, track, street, gutter, paint, meshes, fade };
+  return { newOut, track, street, gutter, paint, red, meshes, fade };
 }
 
 /** Soft random blotches, one per unit, 0 to 1. */
