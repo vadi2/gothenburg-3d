@@ -136,11 +136,12 @@ const GLYPHS = {
 export function lettering({ s, side }, text, u, d, y0, high, k, thick = 0.075) {
   const step = 0.86 * high, x0 = -(text.length * step) / 2 + 0.12 * high;
   [...text].forEach((c, i) => {
-    for (const [a, b, e, f] of GLYPHS[c] ?? []) {
+    const strokes = GLYPHS[c] ?? [], joins = (X, Y) => (strokes.filter(([a, b, e, f]) => (a === X && b === Y) || (e === X && f === Y)).length > 1 ? 1 : 0);
+    for (const [a, b, e, f] of strokes) {
       const p = [x0 + i * step + a * high, y0 + b * high], q = [x0 + i * step + e * high, y0 + f * high], l = Math.hypot(q[0] - p[0], q[1] - p[1]), w = thick * high;
-      const n = [(-(q[1] - p[1]) / l) * w, ((q[0] - p[0]) / l) * w], x = [((q[0] - p[0]) / l) * w * 0.7, ((q[1] - p[1]) / l) * w * 0.7];
+      const n = [(-(q[1] - p[1]) / l) * w, ((q[0] - p[0]) / l) * w], x = [((q[0] - p[0]) / l) * w * 0.7, ((q[1] - p[1]) / l) * w * 0.7], A = joins(a, b), B = joins(e, f); // past the end only where another stroke meets it
       const P = (X, Y) => { const at = u - d * X; return [at, d * (side(at, Y) + 0.045), Y]; }; // left to right as seen from that side
-      s.quad(P(p[0] - n[0] - x[0], p[1] - n[1] - x[1]), P(q[0] - n[0] + x[0], q[1] - n[1] + x[1]), P(q[0] + n[0] + x[0], q[1] + n[1] + x[1]), P(p[0] + n[0] - x[0], p[1] + n[1] - x[1]), k);
+      s.quad(P(p[0] - n[0] - A * x[0], p[1] - n[1] - A * x[1]), P(q[0] - n[0] + B * x[0], q[1] - n[1] + B * x[1]), P(q[0] + n[0] + B * x[0], q[1] + n[1] + B * x[1]), P(p[0] + n[0] - A * x[0], p[1] + n[1] - A * x[1]), k);
     }
   });
 }
