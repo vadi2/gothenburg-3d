@@ -72,6 +72,7 @@ function flight(s, [l0, r0], [l1, r1], y0, y1, n) {
 
 export function frihamnenSauna(s, ring) {
   if (!ring) return;
+  s.detailsFirst = true;
   s.finish([...ZINC, ...STAINED, TRIM], 0.42); s.finish([DARK, RUST, TREAD], 0.75); s.finish([RUBBER, BLACK, YELLOW, DOOR], 0.55); s.photo([OLD, WET], 'concrete');
   const E = -578.6, NORTH = 1080.2, TURN = (-17 * Math.PI) / 180;
   s.at(E, NORTH, TURN);

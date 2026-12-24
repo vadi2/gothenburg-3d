@@ -46,6 +46,7 @@ function fields(w, t0, t1, phase, way, foot, tongueFirst) {
 
 export const PAINTED_HALL = { name: 'Yard, painted hall', e: -1130, n: 260, build(s, ring, ground) {
   if (!ring) return;
+  s.detailsFirst = true; // paint before the walls behind it, which then need no shading
   s.finish([RED, RIB, BLACK, BLACK_RIB, WHITE, WHITE_RIB, RAIL, DOOR, ...INK.flat()], 0.6); s.finish([SHEET, SEAM], 0.5); s.finish([STEEL], 0.5, true); s.photo([FOOT], 'concrete'); s.photo([PLASTER], 'plaster-smooth');
   const E = -1117, N = 243, TURN = Math.PI / 6, c = Math.cos(TURN), d = Math.sin(TURN), out = ([u, v]) => [E + u * c - v * d, N + u * d + v * c], floor = (u, v) => ground(...out([u, v]));
   const p = local(s, ring, E, N, 30);
