@@ -62,8 +62,8 @@ const HOUSES = [
   [403, 1606, 'ringFlat'], [439, 1594, 'ringFlat'], [439, 1573, 'ringSheds'], [357, 1429, 'ringNaveGrey'], [383, 1445, 'ringNaveGrey'],
   [367, 1472, 'ringFlat'], [399, 1464, 'ringFlat'], [461, 1447, 'ringGreen'], [461, 1473, 'ringGreen'], [534, 1419, 'ringGreen'],
   [270, 1229, 'ringFlat'], [298, 1223, 'ringFlat'], [283, 1232, 'ringFlat'], [295, 1243, 'ringFlat'], [280, 1202, 'ringDark'],
-  [146, 1579, 'ringRidge'], [180, 1592, 'ringFlat'], [41, 1541, 'ringRidge'], [60, 1524, 'ringFlat'], [-192, 1560, 'ringYellowTiled'],
-  [-169, 1562, 'ringYellow'], [-172, 1619, 'ringFlat'], [-170, 1658, 'ringPale'], [117, 1752, 'ringYellow2'], [77, 1742, 'ringFlat'],
+  [146, 1579, 'ringRidge'], [180, 1592, 'ringFlat'], [41, 1541, 'ringRidge'], [60, 1524, 'ringFlat'], [-192, 1546, 'ringYellowTiled'], [-193, 1562, 'ringYellowTiled'],
+  [-169, 1562, 'ringYellow'], [-172, 1619, 'ringFlat'], [-170, 1649, 'ringPale'], [-188, 1635, 'ringPale'], [117, 1752, 'ringYellow2'], [77, 1742, 'ringFlat'],
   [-74, 1578, 'ringCreamRoof'], [-77, 1590, 'ringNaveBuff'], [-81, 1603, 'ringCreamRoof'], [-94, 1620, 'ringFlat'], [-46, 1600, 'ringNave'],
   [-26, 1606, 'ringNave'], [-29, 1631, 'ringFlat'], [-99, 1648, 'ringFlat'], [-50, 1654, 'ringFlat'], [13, 1636, 'ringFlat'],
   [42, 1667, 'ringFlat'], [-13, 1676, 'ringFlat'], [111, 1651, 'ringFlat'], [107, 1701, 'ringFlat'], [129, 1721, 'ringFlat'],
@@ -75,7 +75,7 @@ const HOUSES = [
   [666, 1765, 'ringFlat'], [622, 1782, 'ringFlat'], [574, 1747, 'ringTent'], [830, 1716, 'ringRidge'], [738, 1715, 'ringRidge'],
   [649, 1738, 'ringFlat'], [47, 1238, 'ringGarage', 2.5, 2], [81, 1243, 'ringGarage', 2.5, 2], [704, 1606, 'ringTent'],
   [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
-  [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'],
+  [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'], [469, 1875, 'ringFlat'],
   // Walls guessed.
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],
   [487, 1975, 'ringRidge'], [693, 1926, 'ringRidge'], [509, 1911, 'ringRidge'],
@@ -97,4 +97,8 @@ const HOUSES = [
   [340, 1224, 'ringRidge'], [268, 1172, 'ringRidge', 5.3, 2], [62, 1172, 'ringRidge', 3, 1], [197, 1127, 'ringRidge'],
 ];
 
-export function settle(buildings) { return settlePostwar(buildings, HOUSES); }
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) if (LOOKS[b.look]) b.e = b.h; // all measured at the eaves: a pitched roof starts there, see isMeasured()
+  return found;
+}
