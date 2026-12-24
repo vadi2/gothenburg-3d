@@ -20,25 +20,25 @@ COLUMNS = 4
 # room in the shops feature, panorama, middle of the view (0 to 1 across the panorama)
 ROOMS = [
     ('cafe', 'comfy_cafe', 0.12), ('counter', 'comfy_cafe', 0.66), ('dining', 'warm_restaurant_night', 0.10), ('booths', 'cowboy_town_saloon', 0.36),
-    ('kitchen', 'aft_lounge', 0.96), ('taps', 'warm_bar', 0.70), ('bottles', 'cowboy_town_saloon', 0.80), ('home', 'decor_shop', 0.42),
+    ('kitchen', 'studio_country_hall', 0.56), ('taps', 'warm_bar', 0.70), ('bottles', 'colorful_studio', 0.95), ('home', 'decor_shop', 0.42),
     ('gallery', 'sculpture_exhibition', 0.58), ('office', 'poly_haven_studio', 0.74),
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
-CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35, 'bikes': 0.8}
+CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'bikes': 0.8}
 # Then colour and brightness (1: as it is), a curve that darkens the shadows, and how much of WARM to add (1 if left out). For rooms with a
 # cast that differs from lamp to lamp, which get one warm light instead, and for pale studios that need a warmer tone.
-TONE = {'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
+TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
         'clothes': (1, 1.0, 1.5, 0.7), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4)}
 WARM = (1.07, 1.0, 0.84)
 # Signs and badges to make unreadable: left, top, right, bottom as parts of the cell.
 BLUR = {
     'booths': [(0.000, 0.164, 0.014, 0.289), (0.021, 0.334, 0.053, 0.459), (0.072, 0.328, 0.146, 0.463), (0.193, 0.328, 0.256, 0.463), (0.156, 0.134, 0.305, 0.194), (0.933, 0.303, 0.980, 0.464)],
-    'bottles': [(0.365, 0.323, 0.465, 0.369), (0.454, 0.305, 0.531, 0.444), (0.689, 0.212, 0.739, 0.269)],
+    'kitchen': [(0.625, 0.415, 0.670, 0.480)],
     'home': [(0.525, 0.450, 0.648, 0.541)],
     'office': [(0.443, 0.630, 0.463, 0.720), (0.664, 0.555, 0.700, 0.640)],
     'bikes': [(0.055, 0.310, 0.145, 0.410)],
@@ -55,7 +55,7 @@ HIDE = {
 }
 
 # Windows and doors with a sunny garden behind them, in shops that are lit at night too: left, top, right, bottom, and how much of the light stays.
-DIM = {'office': [(0.703, 0.236, 0.974, 0.640, 0.3)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)]}
+DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.545, 0.35), (0.897, 0.187, 0.957, 0.570, 0.35)], 'office': [(0.703, 0.236, 0.974, 0.640, 0.3)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)]}
 
 
 def panorama(name):
