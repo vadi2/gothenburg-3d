@@ -5,8 +5,11 @@
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
+import { overLamplight } from '../core/over-lamplight.js';
+import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { crossingPoints } from '../core/crossings.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
 import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
@@ -842,7 +845,7 @@ export default {
       }
       if (parking && !parking.planning && !parking.told) { // after the lanes above have heard of their rows
         parking.told = true;
-        for (const l of net.lanes) l.narrow = l.busClosed || !!l.beside;
+        for (const l of net.lanes) l.narrow = l.busClosed || (!!l.beside && !roomForBuses(l));
         closeTraps(net.lanes, 'narrow');
         for (const l of net.lanes) l.narrowEnd = !l.narrow && !l.to.out.some((o) => o !== l.reverse && !o.narrow);
       }
@@ -958,11 +961,9 @@ function* buildNetwork(segments, points, free) {
   for (const l of lanes) l.stops.sort((p, q) => p - q);
 
   yield;
-  // Zebra crossings on each lane: metres from its start.
-  const zebras = points.crossing || [];
-  for (let i = 0; i < zebras.length; i += 2) {
-    if (i % 100 === 0) yield;
-    const x = zebras[i] / 10, z = -zebras[i + 1] / 10;
+  // Crossings for people and bikes on each lane, painted or not: metres from its start.
+  for (const { x, z } of crossingPoints(points)) {
+    if (++count % 50 === 0) yield;
     for (const l of new Set(laneGrid.near(x, z, 3))) {
       const h = projectOnLane(l, x, z);
       if (h.dist < 2 && !l.zebras.some((o) => Math.abs(o - h.s) < 4)) l.zebras.push(h.s);
@@ -1242,6 +1243,9 @@ function pickType(random) {
 
 /** Is it a one-way street with parked cars on both sides? */
 const squeezed = (lane) => !!lane.beside && !lane.reverse && !lane.shift;
+
+/** Main streets with a row of cars at one kerb only: 8 m less those leaves nearly 3 m each way, 6 m nearly 4 m one way. */
+const roomForBuses = (lane) => lane.seg.c !== 'residential' && !squeezed(lane) && lane.half >= (lane.reverse ? 3.9 : 3);
 
 /** Metres right of the middle of the street, s along the lane: `shift` more beside the rows of parked cars (`beside`: from, to in metres). */
 function offsetAt(lane, s) {
@@ -1592,6 +1596,7 @@ export function vehicleShader(material, night, glass) {
     sh.uniforms.uNight = night; lensUniforms(sh);
     if (!glass) { sh.uniforms.uSigns = { value: plateSigns() }; sh.uniforms.uLiveries = { value: liveries() }; }
     sh.uniforms.uSurroundings = surroundings();
+    Object.assign(sh.uniforms, streetAtNight());
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1661,7 +1666,7 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
@@ -1685,7 +1690,13 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
             }
           #endif`)
         // Glass: what it mirrors hides what is behind it.
-        .replace('#include <opaque_fragment>', `outgoingLight += vLamp${glass ? '' : ' * glow'};
+        .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
+            vec3 eye = normalize(vViewPosition);
+            vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
+            atNight *= vSurface.z * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
+          }
+          outgoingLight += vLamp${glass ? '' : ' * glow'};
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
           diffuseColor.a = clear + (1.0 - clear) * mirror;
           outgoingLight = ((totalDiffuse + vLamp) * clear + totalSpecular) / diffuseColor.a;` : ''}
@@ -1693,7 +1704,7 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
@@ -1721,6 +1732,11 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
             outgoingLight *= 1.0 - 0.6 * vFlakes;
             shine += 0.85 * vFlakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
           }`}
+          if (uLit.x > 0.0) {
+            vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
+            outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
+            shine += vGloss * fresnel * atNight + vFlakes * diffuseColor.rgb * lampBroad;
+          }
           #ifdef SUN_DIRECTION
             float facing = saturate(dot(normal, SUN_DIRECTION));
             float full = dot(SUN_COLOR * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
@@ -1742,7 +1758,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
 function createFleet(ctx) {
   const { THREE } = ctx;
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
-  surroundings(ctx.later);
+  surroundings(ctx.later); streetAtNight(ctx);
   const paint = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle', vertexColors: true }), night, false);
   const pane = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle-glass', vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false }), night, true);
   pane.customProgramCacheKey = () => 'vehicle-glass';
@@ -1763,8 +1779,9 @@ function createFleet(ctx) {
     m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0;
     m.frustumCulled = false; // instances surround the player
-    m.castShadow = !material.transparent;
+    m.castShadow = material !== pane && material !== paneNear;
     m.receiveShadow = true;
+    if (m.castShadow) overLamplight(m); // or tyres look washed out under a street lamp
     ctx.scene.add(m);
     all.push(m);
     return m;
