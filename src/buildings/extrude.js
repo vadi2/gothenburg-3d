@@ -25,6 +25,7 @@ import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
+import { ramp } from './districts/ramps.js';
 import { dressPenny, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -54,6 +55,7 @@ export const extruder = {
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
     let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
     const stacks = [], glazed = [], doorsteps = [], canopies = []; // see addNearby
+    const ramps = []; // outlines of those with a handrail
     const entrances = []; // x, z of the middle of every door at ground level
 
     const meshes = [];
@@ -63,7 +65,7 @@ export const extruder = {
       meshes.push(t.arrays());
     }
     return {
-      tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances),
+      tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances), ramps,
       stats: {
         buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, doorsteps: doorsteps.length / STACK,
         entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, nested: within.size,
@@ -221,9 +223,10 @@ export const extruder = {
             canopies.push(ax + dx * m, base + ch, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
           if (door && !ri) sunny.doors[i] = door;
+          const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
-            if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+            if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), bits = look?.penny || look?.pairs || look?.row ? flags : flags | (door << DOOR_SHIFT);
           const blind = !ri && (look?.blind || L < end); // the windowless end of a slab
@@ -254,7 +257,7 @@ export const extruder = {
               if (b === door - 1 || rise < -0.13 || rise > 0.66) continue;
               if (wallBefore(r, i, b, bays) === STEPS_OUT[0]) continue; // inside the house next door, where nobody sees it
               more.push(m);
-              if (rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+              if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
             }
           }
           if (door && !mh) for (const m of ways.length ? ways.map((o) => (o[0] + o[1]) / 2) : [(door - 0.5) / bays, ...more]) entrances.push(ax + dx * m, -ay - dy * m);
