@@ -24,13 +24,11 @@ export const LOOKS = {
   skarFlat: { style: LAMELLA, walls: LIGHT, roof: 'flat', cap: '#d6d4cd', plain: 1 },
   // Terraces of the middle of the 1940s: one light render from end to end.
   skarTerrace: villa(['#e0ddd3']),
-  skarGablesRow: villa(['#dfd9c8']),
   skarSparrow: villa(['#dedacb']), // Gulsparvsgatan, 1944 to 1946
   skarBlock: villa(['#ddd6c4'], { pitch: 0.42 }),
-  // Skårsskolan, 1950: two floors of red brick. The gym beside it is new.
-  skarSchool: villa(['#8a5a4a'], { brick: 1, hall: 2 }),
-  skarSchoolHipped: villa(['#8a5a4a'], { brick: 1, hall: 2, roof: 'hipped' }),
-  skarHall: { style: LAMELLA, walls: ['#c9c6bd'], roof: 'flat', cap: '#dcdad4', plain: 1, hall: 1 },
+  // The new gym: one white slope, higher in the east, with rows of panels on its lower half.
+  skarHall: { style: LAMELLA, walls: ['#c9c6bd'], roof: 'skillion', pitch: 0.32, falls: [2400, -1920], sheet: '#e2e2da', solar: { to: [-0.8, -0.6] }, plain: 1, hall: 1 },
+  skarPorch: { style: LAMELLA, walls: ['#c9c6bd'], roof: 'flat', cap: '#dcdad4', felt: '#e2e2da', plain: 1, hall: 1 },
   // Skårs gård, probably of the 18th century: a manor of light boards on two floors under a steep tiled roof.
   skarManor: { style: WOOD, walls: ['#d9d2bb'], roof: 'gabled', pitch: 0.95 },
 };
@@ -91,24 +89,17 @@ const HOUSES = {
     [2548, 2200], [2550, 2209], [2583, 2216], [2578, 2194], [2581, 2205], [2586, 2226], [2588, 2237], [2498, 2133], [2500, 2140], [2502, 2146], [2504, 2153], [2508, 2167], [2506, 2160], [2511, 2174],
     [2513, 2181],
   ],
-  skarGablesRow: [
-    [2242, 1619], [2244, 1624], [2240, 1613], [2239, 1608], [2237, 1603], [2236, 1597], [2234, 1592], [2233, 1587], [2245, 1629], [2251, 1649], [2249, 1644], [2254, 1659], [2252, 1654], [2258, 1675],
-    [2256, 1670], [2255, 1665], [2261, 1686], [2259, 1681], [2223, 1551], [2217, 1530], [2218, 1535], [2220, 1541], [2221, 1546], [2229, 1572], [2227, 1567], [2226, 1562], [2224, 1556],
-  ],
   skarSparrow: [
     [2402, 1471], [2405, 1483], [2408, 1495], [2410, 1507], [2413, 1519], [2416, 1531], [2424, 1567], [2421, 1555], [2418, 1543],
   ],
   skarBlock: [
-    [2301, 1847], [2293, 1804], [2282, 1774], [2264, 1712], [2273, 1743],
-  ],
-  skarSchool: [
-    [2436, 1869], [2394, 1903],
-  ],
-  skarSchoolHipped: [
-    [2447, 1906],
+    [2293, 1804], [2282, 1774], [2264, 1712], [2273, 1743],
   ],
   skarHall: [
     [2483, 1866],
+  ],
+  skarPorch: [
+    [2471, 1854],
   ],
   skarManor: [
     [2584, 1795],

@@ -49,7 +49,7 @@ const HOUSES = [
   [3645, -924, 'kallCream'], [3694, -948, 'kallCream'], [3492, -917, 'kallCream'], [3532, -913, 'kallCream'], [3722, -880, 'kallCream'], [3467, -782, 'kallCream'],
   [3459, -744, 'kallCream'], [3568, -772, 'kallCream'], [3643, -748, 'kallCream'], [3609, -802, 'kallCream'], [3648, -775, 'kallCream'], [3681, -793, 'kallCream'],
   [3563, -549, 'kallCream'], [3564, -503, 'kallCream'], [3484, -479, 'kallCream'], [3602, -447, 'kallCream'], [3683, -446, 'kallCream'], [3740, -445, 'kallCream'],
-  [3725, -489, 'kallCream'], [3732, -470, 'kallCream'], [3754, -475, 'kallCream'], [3545, -745, 'kallCream'], [3609, -747, 'kallCream'], [3754, -924, 'kallYellow'],
+  [3725, -489, 'kallCream'], [3732, -470, 'kallCream'], [3756, -475, 'kallCream'], [3545, -745, 'kallCream'], [3609, -747, 'kallCream'], [3756, -924, 'kallYellow'],
   [3491, -720, 'kallYellow'], [3524, -718, 'kallYellow'], [3592, -901, 'kallBeige'], [3459, -474, 'kallBeige'], [3462, -493, 'kallBeige'], [3516, -548, 'kallBeige'],
   [3529, -503, 'kallBeige'], [3601, -502, 'kallPeach'], [3698, -922, 'kallGrey'], [3530, -894, 'kallBlue'], [3594, -747, 'kallBrown'], [3501, -479, 'kallRed'], [3679, -815, 'kallGreen'],
   // Flats of two floors with balconies to the south.
@@ -65,8 +65,8 @@ const HOUSES = [
   [3415, -1584, 'kallTorpaCream'], [3390, -1543, 'kallTorpaCream'], [3431, -1530, 'kallTorpaCream'],
   [3682, -1794, 'kallTorpaBrick'], [3616, -1741, 'kallTorpaBrick'], [3490, -1684, 'kallTorpaBrick'], [3594, -1638, 'kallTorpaBrick'], [3656, -1610, 'kallTorpaBrick'],
   [3754, -1835, 'kallTorpaBrick'], [3753, -1590, 'kallTorpaBrick'], [3728, -1566, 'kallTorpaBrick'], [3631, -1546, 'kallTorpaBrick'], [3673, -1561, 'kallTorpaBrick'], [3667, -1495, 'kallTorpaBrick'],
-  [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3744, -1698, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
-  [3745, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
+  [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3754, -1675, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
+  [3748, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
   [3670, -1457, 'kallTorpaCream'], [3727, -1812, 'kallTorpaBrown'],
   // Nya Munkebäck, about 2020: pale sand-coloured brick, balconies of frosted glass.
   [3503, -1424, 'kallNewSand'], [3516, -1424, 'kallNewSand'], [3496, -1472, 'kallNewSand'], [3535, -1468, 'kallNewSand'], [3543, -1504, 'kallNewSand'], [3575, -1484, 'kallNewSand'],
