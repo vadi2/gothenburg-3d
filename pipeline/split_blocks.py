@@ -10,8 +10,9 @@ import json, pathlib, runpy, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
 
-# The first corner of the outline and its number of corners, to be sure it is the one that was cut; then height in metres and outline, and if need be {what else differs in this piece: "rs", the shape of its roof}
-# in decimetres of each house, and of the courts inside it.
+# The first corner of the outline and its number of corners, to be sure it is the one that was cut; then height in metres and outline
+# in decimetres of each house, and of the courts inside it. Last, where a house is unlike the outline it was cut from, a dict of the
+# fields it gets instead: {"e": 1} for a height measured at the eaves, {"c": "garages", "rs": None} (None takes a field away).
 BLOCKS = [
     # Between Nordhemsgatan and Prinsgatan, docs/reference/linnegatan.md
     ((-10199, -12349), 57, [
@@ -369,7 +370,11 @@ def main(data):
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
-        parts = [{**{k: v for k, v in blds[at].items() if k not in ("ro", "rx")}, "r": [r for r in rings if isinstance(r, list)], "h": round(h * 10), **(rings[-1] if isinstance(rings[-1], dict) else {})} for h, *rings in houses]
+        parts = []
+        for h, *rings in houses:
+            own = rings.pop() if isinstance(rings[-1], dict) else {}
+            gone = {"ro", "rx", *(k for k, v in own.items() if v is None)}
+            parts.append({k: v for k, v in {**blds[at], "r": rings, "h": round(h * 10), **own}.items() if k not in gone})
         blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
     pack.write_layer(path, layer)
 

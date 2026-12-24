@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
+import { outsideTunnel } from '../core/tram-tunnels.js';
 import { surface } from '../bike/ground.js';
 import { pointAt } from './tram-platforms.js';
 
@@ -50,8 +51,7 @@ function* build(ctx) {
   const [{ segments }, { landuse }] = data;
 
   const tracks = new Grid(20), streets = new Grid(20), cycles = new Grid(20), walks = new Grid(20), squares = new Grid(60), paths = [];
-  const lay = (grid, s, r) => {
-    const p = flatToXZArray(s.p);
+  const lay = (grid, s, r, p = flatToXZArray(s.p)) => {
     for (let i = 0; i < p.length - 2; i += 2) {
       const [ax, az, bx, bz] = [p[i], p[i + 1], p[i + 2], p[i + 3]];
       grid.insert({ ax, az, bx, bz, r }, Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
@@ -61,7 +61,7 @@ function* build(ctx) {
   for (const s of segments) {
     if (++n % 400 === 0) yield;
     if (s.tu || s.br) continue;
-    if (s.t === 'rail') { if (s.c === 'tram') lay(tracks, s, OFF - 0.3); }
+    if (s.t === 'rail') { if (s.c === 'tram') for (const p of outsideTunnel(flatToXZArray(s.p))) lay(tracks, s, OFF - 0.3, p); }
     else if (s.t === 'road' && WALK.has(s.c)) { paths.push(s); lay(walks, s, roadWidth(s) / 2); }
     else if (s.t === 'road' && s.c === 'cycleway') lay(cycles, s, roadWidth(s) / 2 + 0.3);
     else if (s.t === 'road' && s.c !== 'steps') lay(streets, s, roadWidth(s) / 2 + 0.3);

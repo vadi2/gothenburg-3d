@@ -16,6 +16,7 @@ from shapely.strtree import STRtree
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from build_city import CLIP, dm, proj_geom
+from car_parks import in_court
 
 KINDS = {None, "surface"}                       # tag parking=
 MADE = {None, "asphalt", "paved", "concrete"}   # surface
@@ -57,7 +58,7 @@ def main(raw, out):
         if r["class"] != "parking" or r["level"] or tags.get("parking") not in KINDS or r["surface"] not in MADE or tags.get("location") == "underground" or tags.get("covered", "no") != "no":
             continue
         g = proj_geom(wkb.loads(r["geometry"]))
-        if g.geom_type not in ("Polygon", "MultiPolygon") or not CLIP.contains(g):
+        if g.geom_type not in ("Polygon", "MultiPolygon") or not CLIP.contains(g) or in_court(g):
             continue
         g = g.buffer(0)
         left = g.difference(unary_union([blocks[k] for k in tree.query(g)])).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
