@@ -76,4 +76,3 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 17 districts. Everywhere else the game still places its own:
   Lindholmen, Rambergsstaden, Majorna, Olskroken, Gamlestaden and the rest. To add one, put its name in `MEASURED` and run the script again.
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
-- **T07** `roof_colours.py`: five roofs are still read off the wrong strip of the aerial photo: (950,1049), (-218,1101), (2095,1008), (2102,1024) and (2461,1036). Each stands on the far side of a seam that suits its neighbours. The outline of (175,1062) takes in a white wall, so its grey roof is near-white. At (1072,2898) neither strip fits: look at the outline there.
