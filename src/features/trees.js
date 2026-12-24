@@ -277,8 +277,8 @@ function* plant(mask, mapped, ctx, segments, tall) {
     const m = mask.at(x, z);
     if (m < FIRM) return true;
     if (m === FIRM) return false;
-    for (const { xz, width } of streets) {
-      const d2 = (width / 2 + 0.5) ** 2;
+    for (const { xz, width, cls } of streets) {
+      const d2 = (cls === 'cycleway' ? Math.max(1.3, width / 2 + 0.25) : width / 2 + 0.5) ** 2; // trees stand right beside the asphalt of a cycle path, but nobody rides into one
       for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
     }
     return !ctx.blockedAt(x + 1.4, z) && !ctx.blockedAt(x - 1.4, z) && !ctx.blockedAt(x, z + 1.4) && !ctx.blockedAt(x, z - 1.4);
@@ -337,9 +337,9 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
-    const size = kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
+    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
     if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
       const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
@@ -354,7 +354,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scrub' || kind === 'pine') continue;
     t.street = kind === 'broad';
     const h = tall(mx, mz);
-    if (h) grow(t, h); else if (kind !== 'scotspine') t.s = (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // a young one, or a kind that stays low
+    if (h) grow(t, h); else if (kind !== 'scotspine' && kind !== 'old') t.s = (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // a young one, or a kind that stays low
   }
   ctx.stats.treesMapped = trees.length;
 

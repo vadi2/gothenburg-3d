@@ -22,6 +22,7 @@ const LIMITS = {
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
+  'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree crown in a house': 26, // 16 on 24 December, of 615; 13 of them clipped trees on Linnégatan
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
@@ -95,7 +96,7 @@ let game, exit = 0;
 try {
   game = await cityPage();
   const { page } = game, errors = [];
-  const r = await page.evaluate(async (names) => {
+  const r = JSON.parse(await page.evaluate(async (names) => { // as text: Playwright takes half a minute for this many small arrays
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
     // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
@@ -182,6 +183,10 @@ try {
         if (o) { list.push(['kerb on a carriageway', x, z, `${p.cls} into ${o.cls ?? 'track'}`]); break; }
       }
     }
+    for (const { kind, items, onDeck } of ctx.posts) if ((kind === 'lamp' || kind === 'mast') && !onDeck) for (const { x, z } of items) {
+      const q = ctx.nearestRoad(x, z, 9, (s) => isStreet(s) && s.level === 0), inside = q && (q.seg.halfAt?.(x, z) ?? q.seg.width / 2) - q.dist;
+      if (q && inside > -0.15 && inside < 0.6) list.push([`${kind} on the kerb`, x, z, `${q.seg.name || q.seg.cls}, ${inside.toFixed(2)} m`]);
+    }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
     masts.forEach((m, i) => { if (masts.some((o, j) => j < i && Math.hypot(o.x - m.x, o.z - m.z) < 2)) list.push(['masts side by side', m.x, m.z]); });
     for (const s of ctx.shops) {
@@ -200,7 +205,8 @@ try {
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
     for (const t of ctx.cafeTables.items) if (!t.seats) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those with seats of their own stand on a deck
-      const off = t.y - ctx.heightAt(t.x + Math.cos(t.rot) * u, t.z - Math.sin(t.rot) * u);
+      const x = t.x + Math.cos(t.rot) * u, z = t.z - Math.sin(t.rot) * u, h = ctx.heightAt(x, z);
+      const off = t.y - h - Math.max(ctx.streetDetails.pavedAt(x, z) || -Infinity, ctx.floor.above(x, z, h)); // below, some are measured against the slabs as drawn
       if (Math.abs(off) > 0.17) { list.push(['café table off the ground', t.x, t.z, `${off.toFixed(2)} m`]); break; }
     }
     // Two hand-built models of the same house: their roofs cover the same ground. Seen from above, metre by metre.
@@ -333,6 +339,17 @@ try {
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
     let people = 0;
+    const ray = new ctx.THREE.Raycaster();
+    /** Is a floor of a hand-built model drawn at this height? It goes on around the person: the seat of a chair is no floor. */
+    const drawnUnder = (x, y, z) => {
+      const models = []; ctx.scene.updateMatrixWorld();
+      ctx.scene.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && m.visible && m.name) models.push(m); });
+      const floorAt = (u, v) => {
+        ray.set(new ctx.THREE.Vector3(x + u, y + 0.3, z + v), new ctx.THREE.Vector3(0, -1, 0)); ray.near = 0.15; ray.far = 0.45;
+        return ray.intersectObjects(models, false).some(({ face }) => face.normal.y > 0.9);
+      };
+      return floorAt(0, 0) && [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].filter(([u, v]) => floorAt(u, v)).length > 2;
+    };
     for (const s of segments) {
       if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
       const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
@@ -352,7 +369,14 @@ try {
           else if (hit === 'water') list.push(['person in the water', px, pz]);
           // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
           const floors = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([u, v]) => [ctx.heightAt(px + u, pz + v, py), ctx.groundAt(px + u, pz + v)]);
-          if (Math.min(...floors.map((y) => Math.abs(py - y))) > 0.6) list.push(['person off the ground', px, pz]);
+          if (Math.min(...floors.map((y) => Math.abs(py - y))) <= 0.6) continue;
+          // heightAt() does not know the decks people sit on. Is there one under this person, within 0.15 m of the feet?
+          const deck = ctx.shops.some((q) => { // of a restaurant; its boards are drawn a little after we land
+            if (!q.terrace || Math.abs(q.y + q.terrace.floor - py) > 0.15) return false;
+            const dx = px - q.x, dz = pz - q.z, out = dx * q.nx + dz * q.nz, along = dx * q.nz - dz * q.nx;
+            return out > 0 && out < q.terrace.depth && Math.abs(along) < q.w / 2;
+          });
+          if (!deck && !drawnUnder(px, py, pz)) list.push(['person off the ground', px, pz]);
         }
       });
     }
@@ -417,12 +441,30 @@ try {
         if (y - hit.point.y > 0.08) list.push(['thing above the ground', x, z, `${name} ${(y - hit.point.y).toFixed(2)} m`]);
       }
     }
+    // Tables and goods outside shops, against the slabs as drawn.
+    let laid = 0;
+    for (const [px, pz] of [[595, 835], [62, 282], [-620, 966]]) {
+      window.__game.land(px, pz);
+      for (let i = 0; i < 300; i++) { ctx._update(1 / 30); if (i % 10 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
+      ctx.scene.updateMatrixWorld(true);
+      const floor = [];
+      ctx.scene.traverseVisible((o) => { let names = ''; for (let p = o; p; p = p.parent) names += `${p.name}/`; if (o.isMesh && !o.isInstancedMesh && /(^|\/)(terrain|landuse|paths|roads|street-details)/.test(names)) floor.push(o); });
+      for (const t of [...ctx.cafeTables.items.filter((o) => !o.seats), ...ctx.posts.find((l) => l.kind === 'goods').items]) {
+        if (Math.hypot(t.x - px, t.z - pz) > 50) continue;
+        down.set(top.set(t.x, t.y + 1, t.z), south);
+        const hit = down.intersectObjects(floor, false)[0];
+        if (!hit) continue;
+        laid++;
+        if (Math.abs(t.y - hit.point.y) > 0.08) list.push(['café table off the ground', t.x, t.z, `${(t.y - hit.point.y).toFixed(2)} m from the slabs`]);
+      }
+    }
+    if (laid < 20) errors.push(`only ${laid} tables on the pavement were measured, too few to check`);
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
-    return { list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
-  }, [...STREETS]);
+    return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
+  }, [...STREETS]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
     const lost = /no building at (-?[\d.]+),(-?[\d.]+)/.exec(text);

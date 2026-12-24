@@ -33,16 +33,17 @@ except ImportError:
 # layer -> [(key, kind, [(field, type[, points])])]. kind: "objects" | "rows" (arrays) | "dict" ({k: p}).
 SPEC = {
     "buildings": [("buildings", "objects", [("r", "rings", "box"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"), ("e", "int"),
-                                            ("n", "str"), ("rs", "str"), ("fc", "str"), ("rc", "str")])],
+                                            ("n", "str"), ("rs", "str"), ("ro", "str"), ("rx", "int"), ("fc", "str"), ("rc", "str")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
-                                       ("no", "int"), ("ow", "int"), ("s", "int")])],
+                                       ("no", "int"), ("ow", "int"), ("s", "int"), ("f", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
                   ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("groves", "objects", [("r", "rings")])],
     "canopy": [("rows", "objects", [("h", "str")])],
+    "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded

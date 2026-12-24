@@ -161,27 +161,76 @@ export function bloomMaterial(THREE, reach) {
   return m;
 }
 
-/** Heads of flowers at the tips of the sprays: small domes. `scale`: about that of the plant, `size`: their radius in m. */
-export function blossoms(THREE, loose, size, scale) {
-  const p = loose.attributes.position, n = loose.attributes.normal, pos = [], nor = [], V = () => new THREE.Vector3(), rand = rng(5);
-  const tip = V(), out = V(), a = V(), b = V(), v = V();
+/**
+ * Heads of flowers near the tips of the sprays: `plume`, the long ones of a butterfly bush, two crossed cards each; otherwise the flat round
+ * clusters of hydrangeas and mock orange. `size`: their length or radius in m, `scale`: about that of the plant. Picture: paintBlossoms.
+ */
+export function blossoms(THREE, loose, size, scale, plume) {
+  const p = loose.attributes.position, n = loose.attributes.normal, pos = [], nor = [], uv = [], lift = [], V = () => new THREE.Vector3(), rand = rng(plume ? 9 : 5);
+  const root = V(), tip = V(), out = V(), way = V(), a = V(), b = V(), v = V();
+  const put = (at, u, w, bend) => { pos.push(at.x, at.y, at.z); uv.push(u, w); lift.push(out.x, out.y, out.z); v.copy(out).addScaledVector(bend, 0.6).normalize(); nor.push(v.x, v.y, v.z); };
   for (let i = 0; i < p.count; i += 6) {
+    root.fromBufferAttribute(p, i).add(v.fromBufferAttribute(p, i + 1)).multiplyScalar(0.5);
     tip.fromBufferAttribute(p, i + 2).add(v.fromBufferAttribute(p, i + 5)).multiplyScalar(0.5);
     if (tip.y < 0.3) continue;
-    out.fromBufferAttribute(n, i).add(v.set(0, 0.5, 0)).normalize();
-    a.set(out.z, 0, -out.x).normalize(); b.crossVectors(out, a);
-    const r = (size * (0.6 + 0.8 * rand())) / scale, turn = rand() * 6.283, edge = (k) => v.copy(tip).addScaledVector(a, r * Math.cos(turn + k * 1.2566)).addScaledVector(b, r * Math.sin(turn + k * 1.2566));
-    for (let k = 0; k < 5; k++) {
-      for (const at of [edge(k).clone(), edge(k + 1).clone(), tip.clone().addScaledVector(out, r * 0.8)]) {
-        pos.push(at.x, at.y, at.z);
-        v.copy(at).sub(tip).normalize().add(out).normalize(); nor.push(v.x, v.y, v.z);
+    out.fromBufferAttribute(n, i);
+    way.copy(tip).sub(root);
+    const at = root.clone().addScaledVector(way, plume ? 0.66 : 0.6 + 0.2 * rand()), r = (size * (0.65 + 0.7 * rand())) / scale; // among the outermost leaves
+    way.normalize().addScaledVector(out, 0.3).normalize();
+    if (plume) {
+      a.crossVectors(way, out).normalize(); b.crossVectors(way, a);
+      const end = at.clone().addScaledVector(way, r);
+      for (const side of [a, b]) {
+        const w = side.clone().multiplyScalar(r * 0.17), c = [at.clone().sub(w), at.clone().add(w), end.clone().add(w), end.clone().sub(w)], U = [[0.5, 0], [1, 0], [1, 1], [0.5, 1]];
+        for (const k of [0, 1, 2, 0, 2, 3]) put(c[k], ...U[k], v.copy(side).multiplyScalar(k === 1 || k === 2 ? 1 : -1).clone());
       }
+    } else for (let twin = 0; twin < 2; twin++) {
+      if (twin && rand() < 0.35) continue;
+      out.fromBufferAttribute(n, i);
+      at.addScaledVector(v.crossVectors(way, out), twin * 2.6 * r * (rand() < 0.5 ? 1 : -1)).addScaledVector(out, twin ? 0 : 0.3 * r);
+      out.add(v.set(0, 0.45, 0)).normalize(); // they turn to the light
+      a.set(out.z, 0, -out.x).normalize(); b.crossVectors(out, a);
+      const turn = rand() * 6.283, top = at.clone().addScaledVector(out, r * 0.55), edge = (k) => { const x = Math.cos(turn + k * 1.0472), y = Math.sin(turn + k * 1.0472), d = a.clone().multiplyScalar(x).addScaledVector(b, y); put(at.clone().addScaledVector(d, r), 0.25 + 0.25 * x, 0.5 + 0.5 * y, d); };
+      for (let k = 0; k < 6; k++) { edge(k); edge(k + 1); put(top, 0.25, 0.5, out); }
     }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  for (const [name, list, size3] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['lift', lift, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size3));
   return g;
+}
+
+/** Generator: pauses often. The picture of both kinds, in shades of white: left a cluster from above, right a plume with its tip at the top. */
+export function* paintBlossoms() {
+  const S = 128, canvas = Object.assign(document.createElement('canvas'), { width: 2 * S, height: S }), g = canvas.getContext('2d'), rand = rng(31);
+  const floret = (x, y, r, light, petals) => {
+    const turn = rand() * 6.283, c = Math.round(255 * light);
+    for (let k = 0; k < petals; k++) {
+      const a = turn + (k * 6.283) / petals;
+      g.fillStyle = `rgb(${c}, ${c}, ${c})`;
+      g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.55, r * 0.42, a, 0, 6.283); g.fill();
+    }
+    g.fillStyle = `rgb(${c * 0.72}, ${c * 0.7}, ${c * 0.42})`;
+    g.beginPath(); g.arc(x, y, r * 0.17, 0, 6.283); g.fill();
+  };
+  // The first lie deepest, in the shade of the others.
+  for (let i = 0; i < 95; i++) { if (i % 24 === 23) yield; const a = rand() * 6.283, d = Math.sqrt(rand()) * (0.36 + 0.09 * Math.sin(3 * a)) * S; floret(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, 8.5 + 2 * rand(), 0.5 + 0.5 * Math.min(1, i / 60) * (0.85 + 0.15 * rand()), 4); }
+  for (let i = 0; i < 420; i++) { if (i % 24 === 23) yield; const up = rand() ** 1.25, wide = 0.4 * (1 - up) ** 0.6 * Math.min(1, 0.55 + 5 * up); floret(S * 1.5 + (rand() * 2 - 1) * wide * S, S * (0.97 - 0.93 * up), 3.4 + 1.5 * rand() * (1 - up), 0.45 + 0.55 * Math.min(1, i / 260) * (0.75 + 0.25 * rand()), 4); }
+  return canvas;
+}
+
+/** They move with the sprays they sit on (sprayMaterial). */
+export function blossomMaterial(THREE, map) {
+  const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.35, side: THREE.DoubleSide });
+  m.name = 'yard-blossom';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 lift;\n${BUMPS}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      ${PLACE}
+      transformed += lift * bumps((instanceMatrix * vec4(position, 1.0)).xyz) / length(instanceMatrix[1].xyz);
+      #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+  };
+  return m;
 }
 
 /** A square of foliage without gaps that repeats, painted from the sprays: dark twigs below, the outermost leaves on top. */

@@ -395,20 +395,28 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         fSun *= 1.0 + round_;
         return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn, u, v, L, H, seed, px, nrm, viewDir);
       }
-      // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
-      float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
+      // Sheet metal: strips between standing seams, which are what one sees. The flat folds across them, at another height in
+      // each strip, hardly show, and all sheets have the same paint: with a shade each they look like a laid floor.
+      float strip = floor(u / 0.6), own = fHash(vec2(strip, seed * 20.0)), lap = v + own * 2.2;
       float sheet = fHash(vec2(strip, floor(lap / 2.2)) + seed * 60.0) - 0.5;
       float streak = fNoise(vec2(u * 1.5 + seed * 40.0, v * 0.2));
-      vec3 c = base * (1.0 + n * 0.08 + sheet * 0.13 * grain + (streak - 0.5) * 0.24);
+      vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);
       if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), 0.45 * smoothstep(0.6, 0.85, streak)); // copper not yet green
       float seam = fLine(u, 0.6, 0.05, px.x);
+      if (close > 0.0) {
+        float across = fract(u / 0.6 + 0.5) - 0.5; // from the nearest seam, in strips
+        if (photoOn > 0.0) c *= mix(vec3(1.0), fSheet(vec2(across + 0.5, v), fract(own * 13.0), 0.3, dx, dy).tint, photoOn * close);
+        // Thin sheet is never quite flat: it buckles between its seams, and is folded up at them.
+        float buckle = (streak - 0.5) * sin(v * 2.6 + own * 40.0);
+        if (abs(dot(viewMatrix[1].xyz, nrm)) < 0.999) fTilt = close * vec2(0.2 * buckle + 0.5 * sign(across) * seam, 0.12 * buckle);
+      }
       fSun *= (1.0 + 0.45 * seam * abs(s.x)) * (1.0 - 0.65 * close * step(0.05, abs(s.x)) * fLine(u + s.x * 0.05, 0.6, 0.04, px.x) * (1.0 - seam));
       #if defined(CINEMATIC) && defined(SKY_IN_GLASS)
         float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
         vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
         fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
       #endif
-      return fRoofLights(c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y)), u, v, L, H, seed, px, nrm, viewDir);
+      return fRoofLights(c * (1.0 - seam * mix(0.36, 0.2, close)) * (1.0 - 0.1 * close * fLine(lap, 2.2, 0.025, px.y)), u, v, L, H, seed, px, nrm, viewDir);
     }
     if (style == 13) {
       // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
@@ -495,14 +503,25 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool rustic = style == 2 && floors > 2.5 && v < g0;
   // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
   bool hewn = rustic && fract(seed * 53.0) < 0.5;
-  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
+  // Landshovdingehus: the "stone" storey under two wooden ones is brick, yellow or red, blocks of stone, or plaster in a colour of its own.
+  // Districts choose with the seed: under 41 (of 255) yellow brick, under 153 red, under 190 stone, above that plaster.
+  int lower = style != 1 || brick || v > g0 ? 0 : seed < 0.16 ? 1 : seed < 0.6 ? 2 : seed < 0.745 ? 3 : 4;
+  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : lower == 1 ? 1 : lower == 2 ? 0 : lower == 3 ? 5 : lower == 4 ? (fract(seed * 7.7) < 0.6 ? 2 : 3) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : style == 6 ? 11 : -1;
   // Brick with arches of dark and light stones in turn over the windows, tied together by a dark band around the house.
   bool banded = style == 2 && brick && floors > 2.5 && fract(seed * 23.1) >= 0.35;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
   if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
-  if (style == 1 && v <= g0) paint = seed < 0.6 ? vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5) : vec3(0.42, 0.4, 0.36);
+  if (lower == 1) paint = vec3(0.4, 0.345, 0.26) * (0.85 + seed * 1.5);
+  else if (lower == 2) paint = vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5);
+  else if (lower == 3) paint = vec3(0.42, 0.4, 0.36);
+  else if (lower == 4) {
+    // Off-white, cream, yellow-white, grey, or the boards' own colour a little deeper.
+    float own = fract(seed * 13.7);
+    paint = (own < 0.3 ? vec3(0.6, 0.56, 0.46) : own < 0.5 ? vec3(0.62, 0.5, 0.33) : own < 0.7 ? vec3(0.52, 0.45, 0.27) : own < 0.85 ? vec3(0.38, 0.36, 0.31) : base * 0.72)
+      * (0.95 + 0.1 * fNoise(p * 0.45 + seed * 90.0));
+  }
   if (!whole || photoOn < 1.0) {
     if (brick && !rustic) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
     else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
@@ -510,10 +529,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
     else if (style == 5) c *= 1.0 - 0.3 * max(fLine(v, fh, 0.05, px.y), seed < 0.75 ? 0.0 : fLine(u, 1.35, 0.03, px.x));
 
-    if (style == 1 && v <= g0) {
-      // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
-      c = seed < 0.6 ? fBricks(vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5), p, vec2(0.27, 0.085), 0.014, px)
-                     : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
+    if (lower > 0) {
+      c = lower < 3 ? fBricks(paint, p, vec2(0.27, 0.085), 0.014, px) : lower == 3 ? fBricks(paint, p, vec2(0.95, 0.45), 0.03, px) : paint;
     } else if (rustic) {
       if (hewn) c = fBricks(paint, p, vec2(1.3, 0.5), 0.05, px);
       else {
@@ -567,12 +584,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0 && style != 5 && style != 0) {
     float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
     float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
-    if ((!brick || rustic) && (style == 2 || style == 3)) {
+    if (lower == 4 || ((!brick || rustic) && (style == 2 || style == 3))) {
       wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
-    if ((brick && !rustic) || (style == 1 && v <= g0 && seed < 0.6)) {
+    if ((brick && !rustic) || lower == 1 || lower == 2) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
       float batch = 0.6 * fNoise(p * vec2(0.9, 1.7) + seed * 61.0) + 0.4 * fNoise(p * vec2(3.1, 7.3) + seed * 17.0) - 0.5;
       c *= 1.0 + near * batch * vec3(0.0, 0.16, 0.22); // some towards orange, some towards plum
@@ -621,7 +638,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- plinth, and the storey a slope lays bare below the street door
   float bay = tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
-  float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground
+  float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground, at the corners in steps of 5 cm: compare it with something in between, or a wall right on a step flickers
   if (abs(below) < 0.02) below = 0.0;
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
   float lift = 0.0;                            // how far it stands above the door's floor there
@@ -631,7 +648,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
     storey = floor(-v / 3.1);
     if (v >= 0.0 && floor(u / bw) != doorBay && bays > 0.5) lift = max(0.0, -shallow - 0.1);
-    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
+    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.475;
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
   bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
@@ -662,13 +679,49 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (base_ > 0.5) { kind = 7; shown = photoOn; p.y = v - 0.42; }
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     v = v0;
-    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.2) {
-      // Too low for a storey: cellar windows.
-      vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
-      float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
-      c = mix(c, vec3(0.36, 0.35, 0.32), fCov(cd - 0.09, px1) * near);
-      c = mix(c, vec3(0.03, 0.036, 0.045) + 0.05 * fCov(abs(q.x) - 0.03, px.x), fCov(cd, px1) * near);
-      shown *= 1.0 - fCov(cd - 0.09, px1) * near;
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.175) {
+      // Too low for a storey: cellar windows, deep in the stone.
+      vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75), h = vec2(0.42, 0.24);
+      float cd = fBox(q, h), seen = 1.0 - smoothstep(0.35, 1.0, px1), hole = fCov(cd, px1) * seen, rim = fCov(cd - 0.09, px1) * seen;
+      // Its surround is one dressed stone, paler than the wall and a finger proud of it, with a rounded edge.
+      c = mix(c, granite * 1.45 * (1.0 - 0.35 * near * smoothstep(0.075, 0.09, cd)), rim);
+      if (sunny) fSun *= 1.0 - 0.7 * near * fCov(fBox(q + toSun * 0.03, h + 0.09), px1 + 0.01) * (1.0 - rim);
+      c *= 1.0 - 0.3 * near * (1.0 - rim) * exp(-max(cd - 0.09, 0.0) * 30.0);
+      if (hole > 0.0) {
+        float id = fHash(vec2(floor(u / bw) + seed * 53.0, seed * 17.0)), own = fract(seed * 61.0), depth = 0.2 * near;
+        vec2 g = q + into * depth, t = (h * sign(into) - q) / (into + sign(into) * 1e-4), onSide = t.x < t.y ? vec2(-sign(into.x), 0.0) : vec2(0.0, -sign(into.y));
+        float side = near > 0.0 ? fCov(-fBox(g, h), px1) : 0.0, deep = clamp(min(t.x, t.y), 0.0, depth);
+        // Two casements that nobody has cleaned for years, or one sheet of frosted glass.
+        vec2 leaf = vec2(abs(g.x) - 0.21, g.y);
+        float wood = max(1.0 - fCov(fBox(leaf, vec2(0.21, 0.24) - 0.045), px1), fCov(abs(g.x) - 0.03, px.x));
+        bool frosted = id > 0.72;
+        float dust = near > 0.0 ? clamp(0.25 + 0.7 * fNoise(g * 9.0 + id * 50.0) - 1.5 * (g.y + 0.1), 0.05, 1.0) : 0.3;
+        vec3 pane = frosted ? vec3(0.2, 0.215, 0.21) * (0.85 + 0.3 * dust) : mix(vec3(0.012, 0.013, 0.014), vec3(0.16, 0.145, 0.12), 0.4 * dust);
+        vec3 sash = fSash(style, base, seed, trim) * (0.75 - 0.2 * dust);
+        float clear = (1.0 - wood) * (1.0 - side) * hole, mirror = (frosted ? 0.05 : 0.13 * (1.0 - 0.6 * dust)) + 0.8 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0);
+        vec3 inside = mix(pane * (1.0 - mirror), sash, wood);
+        fGlow = fMirror(reflect(-viewDir, nrm), nrm, vec2(u, v), seed, 1.0 - near, px1, 0.3) * mirror * clear;
+        float on = step(fHash(vec2(id * 57.0, seed * 31.0)), 0.14 * uNight); // the laundry
+        fGlow += vec3(1.0, 0.62, 0.3) * on * (frosted ? 0.2 : 0.26 * (1.0 - 0.6 * dust)) * (0.25 + 2.6 * (g.y + 0.24) * exp(-3.0 * abs(g.x - 0.3 * (id * 90.0 - floor(id * 90.0) - 0.5)))) * clear;
+        inside *= 1.0 - 0.5 * smoothstep(0.04, 0.24, g.y) * near; // under the lintel
+        // The stone that goes in to it; at the bottom lies what the wind has left there.
+        vec3 reveal = granite * (onSide.y > 0.5 ? 1.15 : onSide.y < -0.5 ? 0.4 : 0.75) * (1.0 - 0.45 * deep / 0.2);
+        inside = mix(inside, reveal, side);
+        if (near > 0.0) {
+          float cut = fCov(fBox(g + toSun * depth, h), px1 + 0.02), cutSide = fCov(fBox(q + (into + toSun) * deep, h + 0.01), px1 + 0.02);
+          float sun = sunny ? mix(mix(cut, 0.4 * cut, 1.0 - wood), clamp(dot(onSide, toSun), 0.0, 2.0) * cutSide, side) : 1.0;
+          fSun = mix(fSun, sun, hole * near);
+        }
+        if (own < 0.6 && px1 < 0.1) { // round iron bars, let into the stone
+          vec2 b = q + into * 0.06 * near;
+          float at = (fract(b.x / 0.14) - 0.5) * 0.14, iron = max(fCov(abs(at) - 0.009, px.x), fCov(abs(b.y) - 0.007, px.y) * 0.9) * fCov(fBox(b, h), px1) * (1.0 - smoothstep(0.04, 0.1, px1));
+          float rust = near > 0.0 ? fNoise(b * vec2(31.0, 13.0) + id * 9.0) : 0.5;
+          inside = mix(inside, mix(vec3(0.03), vec3(0.11, 0.05, 0.025), smoothstep(0.5, 0.8, rust)) * (1.3 - 60.0 * abs(at)), iron);
+          fGlow *= 1.0 - iron; fSun = mix(fSun, 0.8, iron * near);
+        }
+        c = mix(c, inside, hole);
+        shown *= 1.0 - hole * (1.0 - side); // the reveal is the same stone
+      }
     }
   }
 
@@ -695,7 +748,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
     // Render lets go just above the plinth, where the damp sits: first the coat of paint and lime down to a grey undercoat,
     // then that too, down to the bricks. On a few houses, in ragged patches wider than they are high.
-    float neglect = raised || brick || hewn || style != 2 ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    float neglect = raised || brick || hewn || (style != 2 && lower != 4) ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (neglect > 0.6 && kind != 7 && v < 2.4 && px1 < 0.12) {
       vec2 q = p + seed * 83.0;
       float loose = 0.62 * fNoise(q * vec2(0.5, 0.8)) + 0.45 * neglect - 0.2 * (v - 0.42) - 0.665;
