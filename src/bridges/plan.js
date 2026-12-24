@@ -318,11 +318,11 @@ function stayOnBank(pts) {
   }
 }
 
-/** The pavement beside a higher river deck comes up to it, within the slope that its own ends leave it. */
+/** The pavement or cycle path beside a higher river deck comes up to it, within the slope that its own ends leave it. */
 function keepUp(decks) {
   const SLOPE = 0.06, BESIDE = 12, MOST = 2, grid = new Grid(20);
   for (const d of decks) for (const p of d.pts) grid.insert({ d, x: p.x, z: p.z, y: p.base + p.h }, p.x, p.z, p.x, p.z);
-  for (const d of decks) if (PATHS.has(d.s.c)) {
+  for (const d of decks) if (PATHS.has(d.s.c) || d.s.c === 'cycleway') {
     const { pts } = d, end = pts[pts.length - 1], y = pts.map((p) => p.base + p.h), up = [...y];
     pts.forEach((p, i) => {
       for (const o of grid.near(p.x, p.z, BESIDE)) if (o.d !== d && o.y > up[i] && o.y - y[i] < MOST && Math.hypot(o.x - p.x, o.z - p.z) < BESIDE) up[i] = o.y;
