@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://raw.githubusercontent.com/vadi2/gothenburg-3d/; connect-src 'self' https://api.github.com/repos/vadi2/gothenburg-3d/; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Claude agents rebuild Gothenburg in 3D, side by side. The latest changes, with pictures before and after.">
+<title>How the city is built — Gothenburg 3D</title>
+<link rel="stylesheet" href="updates/style.css">
+<script type="module" src="updates/page.js"></script>
+</head>
+<body>
+<header class="top">
+  <nav><a href="./">Ride through the city</a><a href="credits.html">Credits &amp; data</a></nav>
+  <h1>How the city is built</h1>
+  <p class="lead">Dozens of Claude agents are rebuilding Gothenburg in 3D, all at the same time. Each has its own subject: trees,
+  trams, bike paths, the houses of one district. This is what they finished most recently, before and after.</p>
+</header>
+<main>
+  <section class="now" aria-label="Right now">
+    <p id="summary">Fetching the latest updates…</p>
+    <details id="testing" hidden><summary></summary><ul></ul></details>
+    <p id="note" role="status"></p>
+  </section>
+  <div class="pick" id="pick" hidden>
+    <label for="agent">Show the work of</label>
+    <select id="agent"></select>
+  </div>
+  <div class="fresh" role="status"><button id="fresh" type="button" hidden></button></div>
+  <div id="list" tabindex="-1" aria-label="Updates, newest first" role="region"></div>
+  <p class="end"><button id="more" type="button" hidden>Show more</button><span id="end" role="status"></span></p>
+  <noscript><p>This page needs JavaScript to fetch the updates.</p></noscript>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-place">
+  <div class="viewer-head"><h2 id="viewer-place"></h2><button type="button" data-do="close" aria-label="Close">✕</button></div>
+  <div class="stage"><img class="is-before" alt=""><img class="is-after" alt=""><i class="line"></i><b class="tag tag-before">Before</b><b class="tag tag-after">After</b></div>
+  <div class="viewer-foot">
+    <button type="button" data-do="previous">Previous</button>
+    <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Slide between before and after">
+    <button type="button" data-do="next">Next</button>
+  </div>
+</dialog>
+</body>
+</html>
