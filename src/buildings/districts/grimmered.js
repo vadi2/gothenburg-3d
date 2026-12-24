@@ -3,6 +3,7 @@
 // the rest is a guess (docs/reference/grimmered.md).
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
+import { ROOFS } from './grimmered-roofs.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD } from '../styles.js';
 
@@ -91,6 +92,8 @@ const HOUSES = {
   // <table
 };
 
+const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
+
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
@@ -100,6 +103,7 @@ const NEAR = 25; // metres from a garage to the house whose colour it has
 export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
+  const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
   const homes = [], garages = [];
   for (const b of buildings) {
     const r = b.r[0];
@@ -109,8 +113,9 @@ export function settle(buildings, chance) {
     const x = (x0 + x1) / 20, z = -(y0 + y1) / 20;
     if (GARAGES.has(b.c)) { garages.push({ b, x, z }); continue; }
     if (!HOMES.has(b.c) || (x1 - x0) * (y1 - y0) < 5500) continue; // sheds and cabins keep the colours of sheds
-    let k = 'white';
-    for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) k = colours.get(`${Math.round(x) + dx},${Math.round(z) + dz}`) ?? k;
+    b.gables = readAt(roofs, x, z);
+    b.attic = 1;
+    let k = readAt(colours, x, z) ?? 'white';
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
     if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat') b.rs = 'flat'; } // read off the photo, goes before the look's gables
