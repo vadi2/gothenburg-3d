@@ -379,8 +379,8 @@ function recess(lists, openings) {
     const keep = [];
     for (let i = 0; i < l.length; i += 9) {
       const ux = l[i + 3] - l[i], uy = l[i + 4] - l[i + 1], uz = l[i + 5] - l[i + 2], vx = l[i + 6] - l[i], vy = l[i + 7] - l[i + 1], vz = l[i + 8] - l[i + 2];
-      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.sqrt(nx * nx + ny * ny + nz * nz);
-      if (Math.abs(ny) > len * 0.999 && len < 0.25 * Math.sqrt(Math.max(ux * ux + uz * uz, vx * vx + vz * vz))) {
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, len = Math.hypot(nx, ny, nz);
+      if (Math.abs(ny) > len * 0.999 && len < 0.25 * Math.max(Math.hypot(ux, uz), Math.hypot(vx, vz))) {
         const id = ledgeAt.length, b = 4 * id, at = byHeight.get(l[i + 1]);
         ledgeFrom.push(l); ledgeAt.push(i); ledgePolys.push(null);
         ledgeBox[b] = Math.min(l[i], l[i + 3], l[i + 6]) - 1e-3; ledgeBox[b + 1] = Math.max(l[i], l[i + 3], l[i + 6]) + 1e-3;
@@ -389,7 +389,7 @@ function recess(lists, openings) {
         continue;
       }
       if (len < 0.3 || Math.abs(ny) > len * 1e-3) { keep.push(l[i], l[i + 1], l[i + 2], l[i + 3], l[i + 4], l[i + 5], l[i + 6], l[i + 7], l[i + 8]); continue; } // too small to hold a window, or not upright
-      const exact = Math.hypot(nx, ny, nz), X = nx / exact, Z = nz / exact, w = 3 * wallAt.length;
+      const X = nx / len, Z = nz / len, w = 3 * wallAt.length;
       plane[w] = X; plane[w + 1] = Z; plane[w + 2] = l[i] * X + l[i + 2] * Z;
       wallFrom.push(l); wallAt.push(i); wallPolys.push(null);
     }
