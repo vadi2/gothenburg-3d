@@ -21,7 +21,7 @@ STEP = 8.0        # m between those places
 BANK, POND = 48.0, 32.0  # m round the river and canals, and round ponds, where nothing moves
 BRIDGE = 60.0     # m round bridges where nothing moves: which ones are raised, and where their ramps land, hangs on that ground
 MOST = 5.0        # m that the land may be raised or lowered
-EASE = 0.05      # m that it may move for every metre from land that stays, so that no step is left at the edge
+EASE = 0.05       # m that it may move for every metre from land that stays, so that no step is left at the edge
 ROUNDS = 600
 
 
