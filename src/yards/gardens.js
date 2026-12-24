@@ -5,15 +5,16 @@ import { STREETS, BEHIND } from './plots.js';
 
 const LONGEST = 24, SLAB = 0.8; // m, of a path; of one piece of it
 const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16, true], ['collars', 0.2, 1.9, 0.2, true], ['dryer', 0.17, 1.6, 0.6, true], ['compost', 0.18, 0.8, 0.3, true]];
+const ROUND = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // the middle of a spot, six points on its rim and six halfway
 const BESIDE = 0.98;            // m from the middle of a path to the letterbox
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
- * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away.
+ * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away; hedged(x, z, r): is a hedge that near?
  * Returns { path, drive, gate, letterbox, table, trampoline, flagpole, shed, greenhouse, collars, dryer, border, roses, barrel, compost }: lists of { x, z, rot, luck }.
  */
-export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occupy, along, add, rows }) {
+export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hedged, occupy, along, add, rows }) {
   const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [], shed: [], greenhouse: [], collars: [], dryer: [], border: [], roses: [], barrel: [], compost: [] }, houses = new Set();
   for (const list of villas.map.values()) for (const v of list) houses.add(v);
   const PIECE = 1.5; // m, of a flower border
@@ -54,8 +55,13 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
         occupy(px, pz);
         if (stone < many * 0.6 && lawn(px, pz)) things.path.push({ x: px, z: pz, rot, len: step / SLAB, luck });
       }
-      const bx = x + ux * (end - 0.75) - uz * BESIDE * side, bz = z + uz * (end - 0.75) + ux * BESIDE * side;
-      if (free(bx, bz) && !ctx.blockedAt(bx, bz)) { things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz); }
+      // The letterbox: at the gate, or where a hedge fills that spot on the other side, or else a step further in.
+      for (const [back, o] of [[0.75, side], [0.75, -side], [1.35, side], [1.35, -side]]) {
+        const bx = x + ux * (end - back) - uz * BESIDE * o, bz = z + uz * (end - back) + ux * BESIDE * o;
+        if (!free(bx, bz) || ctx.blockedAt(bx, bz) || hedged(bx, bz, 0.72)) continue;
+        things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz);
+        break;
+      }
     }
 
     // A drive beside the house, from the pavement to where the car would stand.
@@ -102,7 +108,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
         const a = 6.283 * hash(v.x + t, v.z, k), d = v.half + r + 1 + 4 * hash(v.x, v.z + t, k), cx = Math.cos(a), cz = Math.sin(a), x = v.x + cx * d, z = v.z + cz * d;
         if (away && cx * sx + cz * sz > 0.2) continue;
         if (away && doors.near(x, z, r + 3.5).some(([a, b]) => Math.hypot(a - x, b - z) < r + 3.5)) continue; // nobody blocks a door
-        if ([0, 1, 2, 3, 4, 5, 6].every((q) => { const e = q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); return { x, z, rot: a, luck: hash(x, z, 45) }; }
+        if (ROUND.every((q) => { const e = q > 6 ? r / 2 : q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); for (let q = 0; q < 6; q++) occupy(x + r * 0.7 * Math.cos(q * 1.047), z + r * 0.7 * Math.sin(q * 1.047)); return { x, z, rot: a, luck: hash(x, z, 45) }; }
       }
       return null;
     };

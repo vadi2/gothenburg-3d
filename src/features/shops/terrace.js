@@ -14,11 +14,13 @@ const STREETS = new Map([
 const EATING = new Set(['restaurang', 'bar', 'kafe', 'snabbmat', 'hotell']);
 const LEAST = 2.3;                               // metres out from the wall, at the very least
 const WALKWAY = 1.7;                             // kept free on each side of the line people walk along
-const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4; // surfaces, as in shops.js
+const PAVING = 0.21;                             // paving lies up to 0.18 above ctx.heightAt: the deck must clear it
+const CLOTH = 1, WOOD = 2, METAL = 4; // surfaces, as in shops.js
 export const GLASS = 0, SCREENS = 1, PARASOLS = 2;
 
 const ROOFS = ['#d9d3c4', '#cfc8b8', '#b9b4a9', '#8f8d88', '#3a3c3f', '#5b2a2c'];
 const METALS = ['#25282a', '#25282a', '#3b3f42', '#d6d4cd', '#2c3a33'];
+const BOARDS = 0.14;                              // metres: how wide a board is, gap included
 const PLANKS = [['#7d6b57', '#71604d'], ['#8a8378', '#7e776d'], ['#6a5442', '#5f4b3a']];
 const SHADES = ['#232426', '#232426', '#77777a', '#d5cfc1'];
 const SEATS = ['#26282a', '#6b4a2e', '#a67c48', '#d8d2c4', '#54585a'];
@@ -77,7 +79,7 @@ function plan(ctx, s, street, trees) {
   if (p && Math.abs((p.x - s.x) * s.nz - (p.z - s.z) * s.nx) < hw + 2 && Math.abs((p.x - s.x) * s.nx + (p.z - s.z) * s.nz) < depth + 2) return; // the rider stands there
   ctx.addCollider(ring, 'terrace', s);
   const k = h('kind');
-  s.terrace = { depth, floor: Math.max(0.1, high + 0.06), low, kind: k < (s.type === 'bar' ? 0 : street.glass) ? GLASS : k < 0.78 && s.type !== 'bar' || k > 0.55 && s.type === 'bar' ? SCREENS : PARASOLS };
+  s.terrace = { depth, floor: Math.max(0.1, high + PAVING), low, kind: k < (s.type === 'bar' ? 0 : street.glass) ? GLASS : k < 0.78 && s.type !== 'bar' || k > 0.55 && s.type === 'bar' ? SCREENS : PARASOLS };
 }
 
 const opening = (hw, door) => { const gate = Math.max(0.75 - hw, Math.min(hw - 0.75, door)); return [gate - 0.6, gate + 0.6]; };
@@ -105,20 +107,21 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
   t.lit = inside.lit = 0.16 * late; // lamps hang over it
 
   // Deck: planks along the wall on a dark skirt, and a step at the opening.
-  const planks = pick(PLANKS, 'planks'), rows = Math.round((D - 0.2) / 0.29), step = (D - 0.2) / rows;
-  const foot = low - 0.2, boards = Math.max(1, Math.round((y - low) / 0.13));
+  const planks = pick(PLANKS, 'planks'), rows = Math.round((D - 0.2) / BOARDS), step = (D - 0.2) / rows;
+  const foot = low - 0.2, boards = Math.max(1, Math.round((y - low) / BOARDS));
+  const tone = (i, l) => '#' + t.c.set(planks[i % 2]).multiplyScalar(l * (0.9 + 0.2 * hash01('p' + i + s.seed))).getHexString();
   for (let i = 0; i < boards; i++) { // boards one above the other, a dark gap between them
-    const q = y - 0.012 - i * 0.13, tone = '#' + t.c.set(planks[i % 2]).multiplyScalar(0.62).getHexString();
-    inside.box(-hw, hw, i === boards - 1 ? foot : q - 0.122, q, 0.2, D, tone);
+    const q = y - 0.012 - i * BOARDS;
+    inside.board(-hw, hw, q - BOARDS + 0.008, q, 0.2, D, tone(i, 0.8), hash01('e' + i + s.seed));
   }
   t.coarse = true; // from afar only this block is left of the deck
-  t.box(-hw + 0.02, hw - 0.02, foot, y - 0.012, 0.2, D - 0.02, '#' + t.c.set(planks[1]).multiplyScalar(0.72).getHexString());
+  t.box(-hw + 0.02, hw - 0.02, foot, y - 0.012, 0.2, D - 0.02, '#' + t.c.set(planks[1]).multiplyScalar(0.3).getHexString());
   t.coarse = false;
   for (let i = 0; i < rows; i++) {
-    const d = 0.2 + i * step, tone = t.c.set(planks[i % 2]).multiplyScalar(0.9 + 0.2 * hash01('p' + i + s.seed)).getHexString();
-    inside.quad([[-hw, y, d + step - 0.008], [hw, y, d + step - 0.008], [hw, y, d], [-hw, y, d]], '#' + tone);
+    const d = 0.2 + i * step;
+    inside.board(-hw, hw, y, y, d, d + step - 0.007, tone(i, 1), hash01('b' + i + s.seed));
   }
-  if (y - low > 0.16) { inside.box(g0, g1, low - 0.2, (y + low) / 2, D, D + 0.32, planks[0]); }
+  if (y - low > 0.16) for (const i of [0, 1]) inside.board(g0, g1, low - 0.2, (y + low) / 2, D + i * 0.16, D + i * 0.16 + 0.153, planks[i], h('s' + i));
 
   // Fields between posts, each side a list of [from, to] along the edge.
   const front = [...split(-hw, g0, 1.5), ...split(g1, hw, 1.5)], sides = split(0.3, D, 1.45);
@@ -225,7 +228,7 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
   if (kind !== GLASS) for (const [a, b] of front) {
     if (b - a < 0.6 || hash01('box' + a.toFixed(1) + s.seed) < 0.15) continue;
     const c = h('box') < 0.5 ? '#33312e' : '#5d4a39', d0 = D - 0.42, d1 = D - 0.1, p = a + 0.07, q = b - 0.07;
-    t.k = BOARD; t.box(p, q, y, y + 0.48, d0, d1, c, true); t.k = 0;
+    for (let i = 0; i < 3; i++) t.board(p, q, y + 0.16 * i, y + 0.16 * i + 0.155, d0, d1, c, hash01('box' + i + a.toFixed(1) + s.seed), true);
     shrub(p, q, d0, d1, y + 0.46);
   }
   function shrub(p, q, d0, d1, y0) {
