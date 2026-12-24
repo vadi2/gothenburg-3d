@@ -186,7 +186,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       if (c.signal) stopLines(ctx, streets, c, wear, flat);
     }
     const made = new THREE.Group();
-    made.userData.beforeTrees = !ctx.trees;
+    made.userData.beforeTrees = !ctx.trees || ctx.baysComing;
     const over = wear.meshes(flat);
     if (!out.pos.length && !over.length) return null;
     if (over.length) made.add(...over);
@@ -218,7 +218,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
         if (d < VIEW && !built.has(k) && k !== job?.k) missing.push({ k, d });
       }
       // Fallen leaves need to know the trees, which are planted during the first seconds.
-      if (!missing.length && !job && ctx.trees) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
+      if (!missing.length && !job && ctx.trees && !ctx.baysComing) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
       group.userData.laid = missing.length || job ? null : { x, z }; // every tile around here is there, for people-floor.js
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
@@ -319,7 +319,7 @@ const hasGarden = ({ ring, data }) => GARDENS.has(data?.c) && Math.hypot(ring[0]
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
-  if (streets.covering(qx(near), qz(near), M_CUT, INSET)) return NONE;
+  if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near))) return NONE; // bays: driven into from the street
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;

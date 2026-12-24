@@ -56,7 +56,7 @@ export function* placeRows(ctx) {
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false) => {
     if (SQUARES.some(([a, c, b, d]) => x > a && x < b && z > c && z < d)) return false;
-    if (ctx.blockedAt(x, z) || ctx.pitchAt?.(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
+    if (ctx.blockedAt(x, z) || ctx.pitchAt?.(x, z) || ctx.baysAt?.(x, z) || !(stone || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
     const road = ctx.nearestRoad(x, z, 3 + room), big = ctx.nearestRoad(x, z, 18, wide);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
     if (big && big.dist < big.seg.width / 2 + Math.max(room, 0.6) + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4)) return false;
