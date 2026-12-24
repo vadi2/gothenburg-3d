@@ -23,7 +23,7 @@ import { skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
-import { FAR, coarsen } from './far-models.js';
+import { FAR, coarse } from './far-models.js';
 import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
@@ -51,7 +51,7 @@ export function optimiseScene(ctx, warm) {
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask, minDist}
-  const fine = [];   // meshes with userData.farVersion that wait for their far version
+  const fine = [];   // meshes with userData.farVersion whose far version has not been asked for yet
   const unmeasured = []; // of `culled`, those that may be tall
   const compacted = [];
   const hidden = skipHidden();
@@ -99,23 +99,30 @@ export function optimiseScene(ctx, warm) {
       }
     }
   }
-  /** Makes the far versions, a little per frame. */
-  function* farVersions() {
-    while (fine.length) {
-      // The largest first: until then a tower beyond the fog is a pale patch in the sky.
-      const size = (o) => o.geometry.boundingSphere?.radius ?? 0;
-      const mesh = fine.splice(fine.reduce((best, o, i) => (size(o) > size(fine[best]) ? i : best), 0), 1)[0];
+  const made = []; // [family, its far versions]: from the worker, not yet in the scene
+  /** Has the far versions of all in `fine` made. */
+  function askForFar() {
+    // The largest first: until then a tower beyond the fog is a pale patch in the sky.
+    const size = (o) => o.geometry.boundingSphere?.radius ?? 0;
+    for (const mesh of fine.splice(0).sort((a, b) => size(b) - size(a))) {
       if (!mesh.parent || mesh.parent.userData.farVersion) continue; // window frames go together with their house
       const family = [mesh, ...mesh.children.filter((o) => o.userData.farVersion)];
       for (const { geometry: g } of family) if (!g.boundingSphere) g.computeBoundingSphere();
-      const made = yield* coarsen(family.map((o) => o.geometry));
+      ctx.background('far-models', coarse(family.map((o) => o.geometry)).then((far) => { made.push([family, far]); }));
+    }
+  }
+  /** Puts them into the scene, a little per frame. */
+  function* farVersions() {
+    while (made.length) {
+      const [family, versions] = made.shift();
+      if (!family[0].parent) continue; // taken away meanwhile
       const tall = new Set();
-      for (const [i, o] of family.entries()) if (yield* markTall(made[i] ?? o.geometry, o.matrixWorld, ctx.heightAt)) tall.add(o);
+      for (const [i, o] of family.entries()) if (yield* markTall(versions[i] ?? o.geometry, o.matrixWorld, ctx.heightAt)) tall.add(o);
       family.forEach((o, i) => {
         const entry = culled.find((c) => c.object === o);
-        if (entry && !made[i]) entry.tall = tall.has(o);
-        if (!made[i] || !entry) return; // no entry: cut into tiles, or without fog
-        const far = new THREE.Mesh(made[i], o.material), reach = FAR[ctx.quality];
+        if (entry && !versions[i]) entry.tall = tall.has(o);
+        if (!versions[i] || !entry) return; // no entry: cut into tiles, or without fog
+        const far = new THREE.Mesh(versions[i], o.material), reach = FAR[ctx.quality];
         far.name = 'far version';
         far.raycast = () => {};
         mirror(far, o);
@@ -206,7 +213,8 @@ export function optimiseScene(ctx, warm) {
     for (const o of roots) if (!known.has(o)) { known.add(o); look.push(o); }
     if (scan(look)) lastFog = -1;
     warm.step();
-    if (fine.length) making ??= farVersions();
+    if (fine.length) askForFar();
+    if (made.length) making ??= farVersions();
     if (unmeasured.length) measuring ??= tallOnes();
     even = !even && stats.farModels > 3; // the largest, then turn and turn about
     if (measuring && (even || !making)) { if (ctx.spare(() => measuring.next().done)) measuring = null; }

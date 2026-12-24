@@ -1,0 +1,61 @@
+// The frames of granite round the graves (src/yards/graves.js) lie in the quarters where photos show them, not in others, and clear of each
+// other, of the paths, the hedges and the stones. No browser or build needed: node tests/framed-graves.mjs
+import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { Grid } from '../src/core/spatial.js';
+import { hedgeParts, placeGraves, quarterAt, stoneParts } from '../src/yards/graves.js';
+import { barsOf, between } from '../src/features/elbow-room.js';
+import { readLayer } from './lib/sense.mjs';
+
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
+
+// As much of the game as the graves ask for: the streets and the mapped trees; no houses, lamps and rock.
+const streets = new Grid(20);
+for (const s of readLayer('roads').segments) {
+  const p = flatToXZArray(s.p), seg = { width: roadWidth(s) };
+  for (let i = 0; i + 3 < p.length; i += 2) streets.insert([p.slice(i, i + 4), seg], Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
+}
+const trees = Object.values(readLayer('trees').trees).flatMap((p) => { const q = flatToXZArray(p); return Array.from({ length: q.length / 2 }, (_, i) => ({ x: q[2 * i], z: q[2 * i + 1] })); });
+const ctx = {
+  load: async (name) => readLayer(name),
+  trees: { list: trees },
+  terrain: {},
+  stats: {},
+  blockedAt: () => false,
+  nearestRoad(x, z, r) {
+    let best = null;
+    for (const [p, seg] of streets.near(x, z, r)) { const dist = Math.sqrt(distSqToSegment(x, z, ...p)); if (dist < r && dist < (best?.dist ?? Infinity)) best = { dist, seg }; }
+    return best;
+  },
+};
+const work = placeGraves(ctx);
+let step;
+while (!(step = work.next()).done) if (step.value === undefined) await new Promise(setImmediate);
+const { graves, hedges } = step.value, framed = graves.filter((g) => g.frame), quarter = quarterAt(readLayer('cemetery-quarters'));
+
+const near = (x, z, r) => graves.filter((g) => Math.hypot(g.x - x, g.z - z) < r);
+for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 958, 60, 0.6, 1], ['Östra kyrkogården, its western ring', 2660, -940, 80, 0.6, 1], ['Stampens kyrkogård', 1324, -229, 120, 0, 0.1]]) {
+  const there = near(x, z, r), share = there.filter((g) => g.frame).length / there.length;
+  check(`${name}: ${least ? 'most' : 'hardly any'} graves have a frame`, there.length > 100 && share >= least && share <= most, `${Math.round(share * 100)}% of ${there.length}`);
+}
+check('No frames outside the quarters that have them', framed.every((g) => 'fg'.includes(quarter(g.x, g.z))), `${framed.length} frames`);
+
+/** A frame as a bar with round ends that lies inside it, 5 cm from its edge. */
+const barOf = ({ x, z, rot, frame: [long, wide], back }) => {
+  const s = Math.sin(rot), c = Math.cos(rot), r = Math.min(long, wide) / 2 - 0.05, [a, b] = [r - back + 0.05, long - back - r - 0.05];
+  return [x + s * a, z + c * a, x + s * b, z + c * b, r];
+};
+const bars = new Grid(4);
+for (const g of framed) { const b = barOf(g); bars.insert({ g, b }, Math.min(b[0], b[2]) - b[4], Math.min(b[1], b[3]) - b[4], Math.max(b[0], b[2]) + b[4], Math.max(b[1], b[3]) + b[4]); }
+const touching = (x, z, bar, not) => bars.near(x, z, 2).some(({ g, b }) => g !== not && between(bar, b) < 0);
+const count = (list, hit) => list.filter(hit).length;
+const overlaps = count(framed, (g) => touching(g.x, g.z, barOf(g), g));
+const stones = count(graves, (g) => touching(g.x, g.z, barsOf(g, stoneParts)[0], g));
+const green = count(hedges, (h) => touching(h.x, h.z, barsOf(h, hedgeParts)[0]));
+const paths = count(framed, (g) => { const [ax, az, bx, bz] = barOf(g); return [0, 0.5, 1].some((t) => { const road = ctx.nearestRoad(ax + (bx - ax) * t, az + (bz - az) * t, 4); return road && road.dist < road.seg.width / 2; }); });
+check('No two frames overlap', !overlaps, `${overlaps} do`);
+check('No stone of another grave stands in a frame', !stones, `${stones} do`);
+check('No hedge grows through a frame', !green, `${green} pieces do`);
+check('No frame lies on a path', !paths, `${paths} do`);
+process.exit(failed ? 1 : 0);

@@ -54,7 +54,8 @@ export default {
   },
 };
 
-const squareOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (SQUARES - 1);
+// Blocks of 16 m stay together, 32 bytes each: whoever asks about one spot asks about the next one too.
+const squareOf = (ix, iz) => ((Math.imul(ix >> 4, 73856093) ^ Math.imul(iz >> 4, 19349663)) & (SQUARES / 256 - 1)) << 8 | (ix & 15) << 4 | (iz & 15);
 const fieldOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (FIELDS - 1);
 
 /** The height of whichever item stands nearest. For the few things that are not on the ground, and asked on touch only. */
