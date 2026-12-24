@@ -4,6 +4,8 @@
 // it is read off the photos, by eye. It is all flat pieces in the mesh of the walls, so it costs no draw calls.
 import { PLAIN, F_RAISED } from '../styles.js';
 
+/** Shorter walls have no stairwell, as in the shader, and with this look no door either. */
+export const STAIRS_FROM = 14; // m
 const GLASS = '#26343a', FRAME = '#e6e3da';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `doors`: the middles of its entrances, as parts of L; `level`: whether the eaves run along it. */

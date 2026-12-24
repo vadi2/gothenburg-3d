@@ -25,7 +25,7 @@ import {
 import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
-import { dressStairwells } from './districts/stairwells.js';
+import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
@@ -237,7 +237,7 @@ export const extruder = {
           if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
           // Stairwells where the look says they are; each has its own door, drawn with its own stretch of wall below.
           const wells = look?.wells && !ri && !fire && L > 14 && L >= end && (!look.balcony || sunny.backs !== sunny.sides.includes(i)) ? wellBays(L, bays, look.wells.every) : null;
-          if (look?.wells || look?.shut) door = 0;
+          if (look?.wells || look?.shut || (look?.stairwell && L <= STAIRS_FROM)) door = 0;
           const yard = !!backs?.includes(i);
           if (yard) door = 0; // no entrances from there
           const clear = (at) => clearIn(r)(i, at, bays);
@@ -366,6 +366,17 @@ export const extruder = {
               t.setColor(col); t.setFac(blind ? LAMELLA | (15 << 4) : kind, seed, count, blind ? flags : own);
               deep(s0); t.vert(px, y0, -py, L * s0, v0, L, crown); deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, crown);
               t.vert(qx, yE, -qy, L * s1, eaves, L, crown); deep(s0); t.vert(px, yE, -py, L * s0, eaves, L, crown); t.quad();
+              continue;
+            }
+            if (look?.stairwell && !gates.length) {
+              // Brick right up to the tiles, without the painted moulding that the shader draws along the eaves.
+              const low = yE - 0.3, H = eaves + 9;
+              deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves); deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
+              t.vert(qx, low, -qy, L * s1, eaves - 0.3, L, eaves); deep(s0); t.vert(px, low, -py, L * s0, eaves - 0.3, L, eaves); t.quad();
+              t.setFac(LAMELLA | (15 << 4), seed, count, own); t.setDepth(0);
+              t.vert(px, low, -py, L * s0, eaves - 0.3, L, H); t.vert(qx, low, -qy, L * s1, eaves - 0.3, L, H);
+              t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, H); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, H); t.quad();
+              t.setFac(kind, seed, count, bits);
               continue;
             }
             deep(s0); t.vert(px, y0, -py, L * s0, v0, L, crown);
