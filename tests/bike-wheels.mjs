@@ -11,8 +11,10 @@ const PLACES = [
   ['path mapped as a bridge', 501, -3], ['motorway bridge on land', -833, -1213], ['street under a bridge', -1109, 1498], ['under a trunk road', 891, -1019],
   ['parking bay', 253.3, 525.2], ['another parking bay', 460.6, -603.3],
 ];
+const SLOPES = [['steep street', -993.85, 1368.4, 1.507], ['kerb of a steep street', 2119.19, -672.52, -0.771]]; // the foot on the ground, facing four ways from this heading
 const STATIONS = [35, 66, 81, 94]; // bike-share stations beside streets without a pavement, one on a lawn: their slab lies just above the ground
 const RISE = 0.12;                // m at most between a slab and the highest ground under it
+const STEP = 0.03;                // m that the sole may be off
 const OFF = 0.08; // m that counts as wrong: bare ground is laid only roughly, and dirt lies 5 cm above the asphalt
 
 const out = process.argv[2] || 'test-results';
@@ -67,6 +69,28 @@ try {
     if (!ok) exit = 1;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${p.name}: ${p.off === null ? 'no ground found' : `${Math.abs(p.off * 100).toFixed(1)} cm ${p.off > 0 ? 'sunk into' : 'above'} ${p.on}`}`);
   }
+  const feet = [];
+  for (const [name, x, z, h] of SLOPES) for (const way of [0, 1, 2, 3]) feet.push({ name, way, ...await page.evaluate(({ x, z, h, way }) => {
+    const { ctx, player } = window.__game, { THREE, scene } = ctx;
+    player.autopilot = { throttle: 0, steer: 0 };
+    player.spawn(x, z, h + (way * Math.PI) / 2);
+    for (let i = 0; i < 1500 && !(i > 60 && ctx.stats.streetProps && ctx.floor && (i > 400 || ctx.floor.slab?.(x, z) !== null)); i++) ctx._update(0.05);
+    for (let i = 0; i < 40; i++) ctx._update(0.05);
+    player.model.updateMatrixWorld(true);
+    const sole = player.model.userData.foot.localToWorld(new THREE.Vector3(0, -0.085, 0)), ground = [];
+    scene.traverseVisible((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !(o.layers.mask & 1) || /sky|cloud|shade|water/.test(o.name) || /street (dirt|wear)/.test(o.material.name)) return;
+      for (let a = o; a; a = a.parent) if (a === player.model) return;
+      ground.push(o);
+    });
+    const hit = new THREE.Raycaster(new THREE.Vector3(sole.x, sole.y + 0.3, sole.z), new THREE.Vector3(0, -1, 0), 0, 2).intersectObjects(ground, false).find((h) => h.face.normal.y > 0.5);
+    return { off: hit ? +(sole.y - hit.point.y).toFixed(3) : null };
+  }, { x, z, h, way }) });
+  for (const f of feet) {
+    const ok = f.off !== null && Math.abs(f.off) <= STEP;
+    if (!ok) exit = 1;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} foot, ${f.name}, facing ${f.way * 90}°: ${f.off === null ? 'no ground found' : `${Math.abs(f.off * 100).toFixed(1)} cm ${f.off < 0 ? 'sunk in' : 'above the ground'}`}`);
+  }
   const slabs = [];
   for (const id of STATIONS) slabs.push({ id, ...await page.evaluate(async (id) => {
     const { ctx, player } = window.__game, { THREE, scene, bikeShare } = ctx, s = bikeShare.stations[id];
@@ -98,7 +122,7 @@ try {
   }
   const errors = await city.errors();
   if (errors.length) { exit = 1; console.error(errors.join('\n')); }
-  writeFileSync(`${out}/bike-wheels-report.json`, JSON.stringify({ early, places, slabs, errors }, null, 1));
+  writeFileSync(`${out}/bike-wheels-report.json`, JSON.stringify({ early, places, feet, slabs, errors }, null, 1));
 } catch (err) {
   console.error(err);
   exit = 1;
