@@ -4,6 +4,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const RED = '#cd8672'; // tiles as an air photo shows them: the map's colours are darkened in the game
+const BLOCK = { style: LAMELLA, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: 'gabled', tiles: 1, balcony: { cols: ['#857d70'], every: 4, min: 9 } };
 
 export const LOOKS = {
   // Nos. 23 to 25, 1934: pale render over a grey floor of shops, black balconies.
@@ -14,8 +15,10 @@ export const LOOKS = {
   eklaBrick: { style: LAMELLA, walls: ['#754a3e'], brick: 1, roof: 'hipped', foot: [3.5, '#d9d8d3'], balcony: { cols: ['#5c4a42'], every: 4, min: 9 } },
   // No. 45: white, with dark window frames.
   eklaWhite: { style: LAMELLA, walls: ['#dfded8'], roof: 'hipped', balcony: { cols: ['#39413c'], every: 3, min: 9 } },
-  // The two blocks round large courtyards, 1934 to 1946: six floors of red brick under red tiles, balconies out over the street.
-  eklaBlock: { style: LAMELLA, felt: RED, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: 'gabled', tiles: 1, balcony: { cols: ['#857d70'], every: 4, min: 9 } },
+  // The two blocks round large courtyards, 1934 to 1946: six floors of red brick under tiles of
+  // another colour on every house (public/data/roofs.json), balconies out over the street. Some have rows of dormers.
+  eklaBlock: BLOCK,
+  eklaDormers: { ...BLOCK, dormers: 1 },
   // Nos. 52 to 72, 1938 to 1939: slabs of pale render under red tiles.
   eklaSlab: { style: LAMELLA, felt: RED, walls: ['#cdb79c'], roof: 'gabled', balcony: { cols: ['#d8cebd'], every: 3, min: 9 } },
   eklaSlabPale: { style: LAMELLA, felt: RED, walls: ['#ded3bd'], roof: 'gabled', balcony: { cols: ['#ddd6c8'], every: 3, min: 9 } },
@@ -39,8 +42,11 @@ export const LOOKS = {
 const HOUSES = [
   // Eklandagatan 23 to 45, west side.
   [1183, 1622, 'eklaPlaster'], [1204, 1684, 'eklaBands'], [1223, 1746, 'eklaBrick'], [1254, 1872, 'eklaWhite'],
-  // Eklandagatan 40 to 50 and Kristinehöjdsgatan: two whole blocks.
-  [1318, 1830, 'eklaBlock'], [1399, 1813, 'eklaBlock'],
+  // Eklandagatan 40 to 50 and Kristinehöjdsgatan: two whole blocks, house by house (pipeline/blocks/krokslatt.py).
+  [1316, 1779, 'eklaDormers'], [1329, 1891, 'eklaDormers'], [1357, 1890, 'eklaDormers'], [1278, 1770, 'eklaBlock'], [1307, 1848, 'eklaBlock'], [1314, 1869, 'eklaBlock'], [1285, 1791, 'eklaBlock'], [1300, 1829, 'eklaBlock'],
+  [1292, 1810, 'eklaBlock'], [1331, 1810, 'eklaBlock'], [1354, 1871, 'eklaDormers'], [1342, 1841, 'eklaDormers'], [1348, 1856, 'eklaBlock'], [1337, 1826, 'eklaBlock'], [1290, 1763, 'eklaBlock'], [1405, 1760, 'eklaDormers'],
+  [1394, 1817, 'eklaBlock'], [1360, 1788, 'eklaBlock'], [1353, 1765, 'eklaBlock'], [1442, 1836, 'eklaBlock'], [1385, 1794, 'eklaBlock'], [1388, 1864, 'eklaDormers'], [1422, 1781, 'eklaBlock'], [1406, 1857, 'eklaDormers'],
+  [1375, 1757, 'eklaBlock'], [1424, 1848, 'eklaDormers'], [1379, 1843, 'eklaBlock'], [1431, 1800, 'eklaBlock'], [1438, 1817, 'eklaDormers'], [1382, 1829, 'eklaBlock'],
   // Eklandagatan 52 to 72.
   [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.

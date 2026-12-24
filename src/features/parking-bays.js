@@ -3,6 +3,7 @@
 // src/traffic/parked.js draws all that with its own bays, and street-details.js leaves out the kerb and the pavement in front (ctx.bays).
 import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { fillKey } from '../traffic/car-park-fill.js';
 import { fillKungstorget, onKungstorget } from '../traffic/kungstorget.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
@@ -70,7 +71,7 @@ function* arrange(ctx, data, tracks) {
     if (into > OUT) continue; // the street of the game covers them
     for (const b of bays) { b.x += nx * into; b.z += nz * into; if (b.gap !== null) b.gap += into; }
     for (const b of bays) b.free = clear(ctx, tracks, b, lx, lz, long, wide);
-    const row = { bays, dx, dz, nx, nz, lx, lz, long, wide, step, half, lined };
+    const row = { key: fillKey([x0, y0, x1, y1]), bays, dx, dz, nx, nz, lx, lz, long, wide, step, half, lined };
     rows.push(row);
     for (const q of split(row).flatMap(quadsOf)) {
       if (!q.open) continue;
@@ -130,7 +131,7 @@ function* fill(ctx, cars, pick, found) {
   let k = 0;
   for (const row of ctx.bays.rows) {
     if (++k % 4 === 0) yield;
-    const { dx, dz, nx, nz, lx, lz, long, wide, step, lined } = row, random = rng(31001 + k * 77), busy = 0.35 + 0.5 * random();
+    const { dx, dz, nx, nz, lx, lz, long, wide, step, lined } = row, random = rng(31001 + k * 77), busy = found.filled(row.key) ?? 0.35 + 0.5 * random();
     for (const b of row.bays) { // those along an aisle and the bike-share stations were there first
       if (b.free && (docks.some((s) => Math.hypot(s.x - b.x, s.z - b.z) < s.halfLen + 3.2) || [-0.45, 0, 0.45].some((u) => inside(have, b.x + lx * long * u, b.z + lz * long * u)))) b.free = false;
     }
@@ -163,7 +164,7 @@ function* fill(ctx, cars, pick, found) {
       const front = ground(x + s * f, z + c * f), rear = ground(x - s * f, z - c * f), left = ground(x + c * 0.8, z - s * 0.8), right = ground(x - c * 0.8, z + s * 0.8);
       if (Math.abs(front - rear) > 0.5 || Math.abs(left - right) > 0.3) return;
       parked.insert({ x, z, s, c, w, l }, x, z, x, z);
-      cars.push({ x, z, y: (front + rear) / 2, rot, pitch: -Math.atan2(front - rear, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random() });
+      cars.push({ x, z, y: (front + rear) / 2, rot, pitch: -Math.atan2(front - rear, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random() });
       stats.cars++;
     });
   }
