@@ -3,7 +3,7 @@
 // and a mast with strings of bulbs. Outlines and roof heights from the city's base map, the roof from its aerial photo of 2025, everything else
 // from four photos of 2018 to 2022 (looked at only). Guesses: the stage house's south side, what stands on the stage, the railings, and heights
 // between floor and roof (read off people in the photos). The name of the hall is left out: the red letters only say what it is for.
-// Local frame: the dance floor's middle, x east, z south; y = 0 on the paving at its south-east.
+// Local frame: the dance floor's middle, x east, z south; y = 0 on the paving round it, which is level but for the south.
 import { paint } from '../../core/landmark-kit.js';
 
 const PANEL = paint('#a3ab8f', 0), PANEL_LINE = paint('#8a927a', 0), WHITE = paint('#e6e6de', 0), CREAM = paint('#e0dbc4', 0), CREAM_DARK = paint('#c4bea6', 0), CEILING = paint('#eceeea', 0), LATTICE = paint('#b3ab8a', 0);
@@ -26,17 +26,16 @@ const strip = (a, b, w) => { const e = side(a, b, [0, 0]), [x, z] = [e.n[0] * w,
 const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
 
 export default [
-  { name: 'Dance pavilion', at: [1703.5, 1388], origin: [1703.5, 1387], heading: 0, door: [6, 3], open: true, hall: true, fine: true, build: pavilion,
+  { name: 'Dance pavilion', at: [1703.5, 1388], origin: [1703.5, 1387], heading: 0, door: [0, -8], open: true, hall: true, fine: true, build: pavilion,
     deck: { ring: ALL.map((k) => D(k, R + 0.25)), y: FLOOR },
-    solids: [RING, ...ALL.filter((k) => k < 3 || k > 7).map((k) => square(D(k), 0.12)), ...RAILS.map((k) => strip(D(k), D(k + 1), 0.06))] },
+    solids: [RING, ...ALL.filter((k) => k < 3 || k > 7).map((k) => square(D(k), 0.12)), ...[4, 6].map((k) => square(D(k, R - 0.2), 0.34)), ...RAILS.map((k) => strip(D(k), D(k + 1), 0.06))] },
 ];
 
 function pavilion(p, f, drop, ground) {
   const flat = (hex, ring, c, y, up) => ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; f.tri(hex, [a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [0, up, 0]); });
-  const face = (g, hex, e, u0, u1, y0, y1, d) => { // a patch on a side, measured from its middle
-    const P = (u, y) => [e.m[0] + ((e.b[0] - e.a[0]) / e.len) * u + e.n[0] * d, y, e.m[1] + ((e.b[1] - e.a[1]) / e.len) * u + e.n[1] * d];
-    g.quad(hex, P(u0, y0), P(u1, y0), P(u1, y1), P(u0, y1), [e.n[0], 0, e.n[1]]);
-  };
+  const at = (v, y) => [v[0], y, v[1]], pt = (e, u, y, d) => [e.m[0] + ((e.b[0] - e.a[0]) / e.len) * u + e.n[0] * d, y, e.m[1] + ((e.b[1] - e.a[1]) / e.len) * u + e.n[1] * d]; // a point on a side, measured from its middle
+  const face = (g, hex, e, u0, u1, y0, y1, d) => g.quad(hex, pt(e, u0, y0, d), pt(e, u1, y0, d), pt(e, u1, y1, d), pt(e, u0, y1, d), [e.n[0], 0, e.n[1]]);
+  const level = (g, hex, e, u0, u1, y, d, up) => g.quad(hex, pt(e, u0, y, -d), pt(e, u1, y, -d), pt(e, u1, y, d), pt(e, u0, y, d), [0, up, 0]);
   const both = (g, hex, e, u0, u1, y0, y1, d = 0.025) => { face(g, hex, e, u0, u1, y0, y1, d); face(g, hex, { ...e, n: [-e.n[0], -e.n[1]] }, u0, u1, y0, y1, d); };
   const centre = [0, 0], ring = ALL.map((k) => D(k)), low = Math.min(0, ...ALL.map((k) => ground(...D(k, R + 0.3)))) - 0.3;
 
@@ -44,6 +43,7 @@ function pavilion(p, f, drop, ground) {
   flat(BOARDS, ALL.map((k) => D(k, R - 0.7)), centre, FLOOR + 0.012, 1);
   flat(RIM, ALL.map((k) => D(k, R + 0.25)), centre, FLOOR, 1);
   f.walls(ALL.map((k) => D(k, R + 0.25)), low, FLOOR, STEP_STONE);
+  for (let k = 0; k < 16; k += 2) p.bare(D(k, R + 0.25), D(k + 1, R + 0.25), D(k + 2, R + 0.25), centre); // no weeds through the floor
 
   // Roof of the dance floor: ceiling, felt, parapet with piers.
   flat(CEILING, ring, centre, SOFFIT, -1);
@@ -53,9 +53,9 @@ function pavilion(p, f, drop, ground) {
     if ((k + (q > 5)) % 2) { const [x, z] = D(k + 0.5, q + 1.4); p.cyl(0.2, 0.2, 0.1, 12, GREY, x, SOFFIT - 0.05, z); p.cyl(0.16, 0.16, 0.03, 12, BULB, x, SOFFIT - 0.11, z); }
   }
   flat(FELT, ring, centre, ROOF, 1);
-  parapet(ALL.map((k) => side(D(k), D(k + 1), centre)), ALL.map((k) => D(k)), centre);
+  parapet(ALL.map((k) => side(D(k), D(k + 1), centre)), ring, centre);
   for (const k of OPEN) {
-    const e = side(D(k), D(k + 1), centre), o = side(D(k, EAVE), D(k + 1, EAVE), centre), [a, b, c, d] = [e.a, e.b, o.b, o.a], N = [e.n[0], 0, e.n[1]], at = (v, y) => [v[0], y, v[1]];
+    const e = side(D(k), D(k + 1), centre), o = side(D(k, EAVE), D(k + 1, EAVE), centre), [a, b, c, d] = [e.a, e.b, o.b, o.a], N = [e.n[0], 0, e.n[1]];
     f.quad(SHEET, at(a, FOLD), at(b, FOLD), at(c, LIP + 0.18), at(d, LIP + 0.18), [0, 1, 0]);
     f.quad(CEILING, at(a, SOFFIT), at(b, SOFFIT), at(c, LIP), at(d, LIP), [0, -1, 0]);
     f.quad(CREAM, at(d, LIP - 0.04), at(c, LIP - 0.04), at(c, LIP + 0.13), at(d, LIP + 0.13), N); f.quad(FLASHING, at(d, LIP + 0.13), at(c, LIP + 0.13), at(c, LIP + 0.18), at(d, LIP + 0.18), N);
@@ -70,7 +70,7 @@ function pavilion(p, f, drop, ground) {
     lattice(e);
     if (RAILS.includes(k)) {
       const h = e.len / 2 - 0.1;
-      both(f, GREY, e, -h, h, FLOOR + 1, FLOOR + 1.07, 0.03); both(f.fine, GREY, e, -h, h, FLOOR + 0.12, FLOOR + 0.16);
+      both(f, GREY, e, -h, h, FLOOR + 1, FLOOR + 1.07, 0.03); level(f, GREY, e, -h, h, FLOOR + 1.07, 0.03, 1); both(f.fine, GREY, e, -h, h, FLOOR + 0.12, FLOOR + 0.16);
       for (const u of [-h, -h / 3, h / 3, h]) both(f, GREY, e, u - 0.025, u + 0.025, FLOOR, FLOOR + 1.02, 0.02);
       for (let u = -h + 0.13; u < h; u += 0.13) both(f.fine, GREY, e, u - 0.007, u + 0.007, FLOOR + 0.14, FLOOR + 1.02, 0.007);
     }
@@ -80,7 +80,7 @@ function pavilion(p, f, drop, ground) {
   /** Frame of slats under the canopy: large squares with a small one inside, tied to each other and to the rails. */
   function lattice(e) {
     const y0 = 3.32, y1 = SOFFIT, t = 0.045, n = 4, h = e.len / 2 - 0.08, w = (2 * h) / n, m = (y0 + y1) / 2;
-    both(f, LATTICE, e, -h, h, y0, y0 + 0.07, 0.035); both(f, LATTICE, e, -h, h, y1 - 0.07, y1, 0.035);
+    both(f, LATTICE, e, -h, h, y0, y0 + 0.07, 0.035); level(f, LATTICE, e, -h, h, y0, 0.035, -1); both(f, LATTICE, e, -h, h, y1 - 0.07, y1, 0.035);
     const box = (u, r, s) => { for (const q of [-1, 1]) { both(f.fine, LATTICE, e, u - r, u + r, m + q * s - t / 2, m + q * s + t / 2); both(f.fine, LATTICE, e, u + q * r - t / 2, u + q * r + t / 2, m - s, m + s); } };
     for (let i = 0; i < n; i++) {
       const u = -h + w * (i + 0.5);
@@ -116,10 +116,10 @@ function pavilion(p, f, drop, ground) {
     for (let i = 0; i < 7; i++) p.limb(string(i / 7), string((i + 1) / 7), 0.009, 0.009, FLASHING, 3);
     for (let i = 1; i < 15; i++) lamp(string(i / 15), 0.08);
   }
-  function lamp([x, y, z], w) { const h = w / 2; f.fine.walls([[x - h, z - h], [x + h, z - h], [x + h, z + h], [x - h, z + h]], y - h, y + h, BULB); f.fine.quad(BULB, [x - h, y - h, z - h], [x + h, y - h, z - h], [x + h, y - h, z + h], [x - h, y - h, z + h], [0, -1, 0]); }
+  function lamp([x, y, z], w) { const h = w / 2; f.fine.walls(square([x, z], h), y - h, y + h, BULB); f.fine.quad(BULB, [x - h, y - h, z - h], [x + h, y - h, z - h], [x + h, y - h, z + h], [x - h, y - h, z + h], [0, -1, 0]); }
 
   // Stage house: cream walls with arched green panels and climbers on trellis, the same parapet above.
-  RING.forEach((a, i) => { const b = RING[(i + 1) % RING.length]; f.tri(FELT, [a[0], ROOF - 0.02, a[1]], [b[0], ROOF - 0.02, b[1]], [S[0], ROOF - 0.02, S[1]], [0, 1, 0]); });
+  flat(FELT, RING, S, ROOF - 0.02, 1);
   const walls = HOUSE.slice(1).map((b, i) => side(HOUSE[i], b, S));
   parapet(walls, HOUSE.slice(1, -1), S, LIP + 0.1);
   walls.forEach((e, i) => {
@@ -127,13 +127,12 @@ function pavilion(p, f, drop, ground) {
     face(f, CREAM, e, -h, h, low, LIP + 0.1, 0);
     f.block(...e.m, ...e.n, e.len, LIP - 0.1, LIP + 0.1, 0.16, WHITE); f.block(...e.m, ...e.n, e.len, low, 0.35, 0.05, CREAM_DARK);
     if (e.len < 3.5) return;
-    const back = i >= 4 && i <= 7, step = -Math.min(0, ground(...e.m)), y = Math.max(0.05, 0.05 - step);
-    if (back) { f.window(...e.m, ...e.n, y, i === 5 ? 1.9 : 1, 2.15, { frame: WHITE, glass: PANEL, bar: PANEL, fw: 0.1, door: true, bars: [i === 5 ? 1 : 0, 0], fan: false, planks: false }); return; }
-    const w = 1.32, spring = 2.6, P = (u, v, d) => [e.m[0] + ((e.b[0] - e.a[0]) / e.len) * u + e.n[0] * d, v, e.m[1] + ((e.b[1] - e.a[1]) / e.len) * u + e.n[1] * d], N = [e.n[0], 0, e.n[1]];
+    if (i >= 4 && i <= 7) { const y = ground(e.m[0] + e.n[0] * 0.4, e.m[1] + e.n[1] * 0.4) + 0.05; f.window(...e.m, ...e.n, y, i === 5 ? 1.9 : 1, 2.2 - y, { frame: WHITE, glass: PANEL, bar: PANEL, fw: 0.1, door: true, bars: [i === 5 ? 1 : 0, 0], fan: false, planks: false }); return; }
+    const w = 1.32, spring = 2.6, P = (u, v, d) => pt(e, u, v, d), N = [e.n[0], 0, e.n[1]];
     face(f, PANEL, e, -w, w, 0.5, spring, 0.02);
     for (let j = 0; j < 10; j++) {
-      const [a, b] = [(j * Math.PI) / 10, ((j + 1) * Math.PI) / 10], q = (g, r) => P(Math.cos(g) * r, spring + Math.sin(g) * r, r > w ? 0.09 : 0.02), o = (g, r) => P(Math.cos(g) * r, spring + Math.sin(g) * r, 0.09);
-      f.tri(PANEL, q(a, w), q(b, w), P(0, spring, 0.02), N); f.quad(WHITE, o(a, w - 0.04), o(b, w - 0.04), o(b, w + 0.14), o(a, w + 0.14), N);
+      const [a, b] = [(j * Math.PI) / 10, ((j + 1) * Math.PI) / 10], q = (g) => P(Math.cos(g) * w, spring + Math.sin(g) * w, 0.02), o = (g, r) => P(Math.cos(g) * r, spring + Math.sin(g) * r, 0.09);
+      f.tri(PANEL, q(a), q(b), P(0, spring, 0.02), N); f.quad(WHITE, o(a, w - 0.04), o(b, w - 0.04), o(b, w + 0.14), o(a, w + 0.14), N);
     }
     for (const s of [-1, 1]) { const [x, , z] = P(s * (w + 0.12), 0, 0); f.block(x, z, ...e.n, 0.3, 0.35, spring, 0.09, WHITE); f.block(x, z, ...e.n, 0.42, spring - 0.12, spring + 0.04, 0.15, WHITE); }
     for (let u = -w + 0.12; u < w; u += 0.24) face(f.fine, TRELLIS, e, u - 0.02, u + 0.02, 0.4, 2.55, 0.07);
@@ -154,7 +153,7 @@ function pavilion(p, f, drop, ground) {
 
   // Service side: a low canopy on brackets over the doors at the back.
   for (let k = 3; k < 7; k++) {
-    const [a, b, c, d] = [H(k), H(k + 1), H(k + 1, 12.2), H(k, 12.2)], at = (v, y) => [v[0], y, v[1]], e = side(d, c, S);
+    const [a, b, c, d] = [H(k), H(k + 1), H(k + 1, 12.2), H(k, 12.2)], e = side(d, c, S);
     f.quad(SHEET, at(a, 3.1), at(b, 3.1), at(c, 2.8), at(d, 2.8), [0, 1, 0]); f.quad(CREAM, at(a, 2.95), at(b, 2.95), at(c, 2.66), at(d, 2.66), [0, -1, 0]); face(f, CREAM, e, -e.len / 2, e.len / 2, 2.62, 2.8, 0);
   }
   for (const [k, s] of [[3, 1], [7, -1]]) { const [a, d] = [H(k), H(k, 12.2)], t = TURN + k * STEP; f.quad(CREAM, [a[0], 2.95, a[1]], [d[0], 2.62, d[1]], [d[0], 2.8, d[1]], [a[0], 3.1, a[1]], [Math.sin(t) * s, 0, -Math.cos(t) * s]); }
@@ -166,17 +165,17 @@ function pavilion(p, f, drop, ground) {
     const h = e.len / 2;
     face(f, PANEL, e, -h, h, FLOOR, SOFFIT, 0); face(f, CREAM_DARK, e, -h, h, FLOOR, 0.9, 0.03);
     face(f, CASE, e, -1.35, 1.35, 1.2, 3.5, 0.05); face(f, MURAL[3], e, -1.27, 1.27, 1.28, 3.42, 0.06);
-    const P = (u, y) => [e.m[0] + ((e.b[0] - e.a[0]) / e.len) * u + e.n[0] * 0.066, y, e.m[1] + ((e.b[1] - e.a[1]) / e.len) * u + e.n[1] * 0.066], N = [e.n[0], 0, e.n[1]], q = e === wing[0] ? 1 : -1;
+    const P = (u, y, d = 0.084) => pt(e, u, y, d), N = [e.n[0], 0, e.n[1]], q = e === wing[0] ? 1 : -1;
     // A painted poster of the worn kind: sky, hills, a sun, a big wheel.
     face(f.fine, MURAL[1], e, -1.27, 1.27, 2.3, 3.42, 0.063);
-    [[-1.27, 2.2, -0.5, 2.75, 0.4, 2.15], [-0.4, 2.15, 0.6, 2.95, 1.27, 2.1], [-1.27, 1.7, 0.1, 2.35, 1.27, 1.8]].forEach(([a, b, c, d, g, h], i) => { f.fine.quad(MURAL[[2, 0, 3][i]], P(a * q, 1.28), P(g * q, 1.28), P(g * q, h), P(a * q, b), N); f.fine.tri(MURAL[[2, 0, 3][i]], P(a * q, b), P(c * q, d), P(g * q, h), N); });
-    for (let j = 0; j < 16; j++) { const [a, b] = [(j * Math.PI) / 8, ((j + 1) * Math.PI) / 8], o = [-0.55 * q, 2.35]; const c = (t, r) => P(o[0] + Math.cos(t) * r, o[1] + Math.sin(t) * r); f.fine.quad(CREAM, c(a, 0.66), c(b, 0.66), c(b, 0.73), c(a, 0.73), N); if (j % 2) f.fine.quad(CREAM, c(a - 0.03, 0.05), c(a + 0.03, 0.05), c(a + 0.01, 0.66), c(a - 0.01, 0.66), N); f.fine.tri(MURAL[2], P(0.75 * q, 3), c(0, 0).map((v, i) => P(0.75 * q + Math.cos(a) * 0.2, 3 + Math.sin(a) * 0.2)[i]), P(0.75 * q + Math.cos(b) * 0.2, 3 + Math.sin(b) * 0.2), N); }
+    [[-1.27, 2.2, -0.5, 2.75, 0.4, 2.15], [-0.4, 2.15, 0.6, 2.95, 1.27, 2.1], [-1.27, 1.7, 0.1, 2.35, 1.27, 1.8]].forEach(([a, b, c, d, g, h], i) => { const o = 0.066 + i * 0.006, hex = MURAL[[2, 0, 3][i]]; f.fine.quad(hex, P(a * q, 1.28, o), P(g * q, 1.28, o), P(g * q, h, o), P(a * q, b, o), N); f.fine.tri(hex, P(a * q, b, o), P(c * q, d, o), P(g * q, h, o), N); });
+    for (let j = 0; j < 16; j++) { const [a, b] = [(j * Math.PI) / 8, ((j + 1) * Math.PI) / 8], o = [-0.55 * q, 2.35]; const c = (t, r) => P(o[0] + Math.cos(t) * r, o[1] + Math.sin(t) * r); f.fine.quad(CREAM, c(a, 0.66), c(b, 0.66), c(b, 0.73), c(a, 0.73), N); if (j % 2) f.fine.quad(CREAM, c(a - 0.03, 0.05), c(a + 0.03, 0.05), c(a + 0.01, 0.66), c(a - 0.01, 0.66), N); f.fine.tri(MURAL[2], P(0.75 * q, 3), P(0.75 * q + Math.cos(a) * 0.2, 3 + Math.sin(a) * 0.2), P(0.75 * q + Math.cos(b) * 0.2, 3 + Math.sin(b) * 0.2), N); }
   }
   for (const k of [4, 6]) { const [x, z] = D(k, R - 0.2); p.cyl(0.34, 0.34, SOFFIT - FLOOR - 0.35, 12, CREAM, x, (SOFFIT + FLOOR - 0.35) / 2, z); p.cyl(0.5, 0.36, 0.35, 12, CREAM_DARK, x, SOFFIT - 0.175, z); for (let j = 0; j < 12; j++) { const a = (j * Math.PI) / 6; f.fine.block(x + Math.cos(a) * 0.32, z + Math.sin(a) * 0.32, Math.cos(a), Math.sin(a), 0.07, FLOOR + 0.2, SOFFIT - 0.4, 0.05, CREAM_DARK); } }
-  const [A, B, C] = [D(4), D(5), D(6)], back = [-Math.cos(TURN + 5 * STEP), -Math.sin(TURN + 5 * STEP)], far = ([x, z]) => [x - back[0] * 5.2, z - back[1] * 5.2], [A2, C2] = [far(A), far(C)], at = (v, y) => [v[0], y, v[1]];
+  const [A, B, C] = [D(4), D(5), D(6)], back = [-Math.cos(TURN + 5 * STEP), -Math.sin(TURN + 5 * STEP)], far = ([x, z]) => [x - back[0] * 5.2, z - back[1] * 5.2], [A2, C2] = [far(A), far(C)];
   f.quad(BLACK, at(A2, G), at(C2, G), at(C2, SOFFIT), at(A2, SOFFIT), [back[0], 0, back[1]]);
   for (const [a, b] of [[A, A2], [C, C2]]) f.quad(BLACK, at(a, G), at(b, G), at(b, SOFFIT), at(a, SOFFIT), [(B[0] - a[0]) , 0, (B[1] - a[1])]);
-  for (const [hex, y, up] of [[BOARDS, G, 1], [BLACK, SOFFIT - 0.01, -1]]) { f.quad(hex, at(A, y), at(B, y), at(C2, y), at(A2, y), [0, up, 0]); f.tri(hex, at(B, y), at(C, y), at(C2, y), [0, up, 0]); }
+  for (const [hex, y, up] of [[BOARDS, G, 1], [BLACK, SOFFIT, -1]]) { f.quad(hex, at(A, y), at(B, y), at(C2, y), at(A2, y), [0, up, 0]); f.tri(hex, at(B, y), at(C, y), at(C2, y), [0, up, 0]); }
   for (const e of [side(A, B, S), side(B, C, S)]) { face(f, BLACK, e, -e.len / 2, e.len / 2, FLOOR, G, 0); face(f, CREAM_DARK, e, -e.len / 2, e.len / 2, G - 0.07, G + 0.02, 0.03); }
   // On it: drums, two loudspeakers, amplifiers, three microphones, a row of coloured lamps.
   const cross = [-back[1], back[0]], on = (u, d) => [B[0] - back[0] * d + cross[0] * u, B[1] - back[1] * d + cross[1] * u]; // u across the stage, d into it
@@ -187,11 +186,12 @@ function pavilion(p, f, drop, ground) {
   for (const u of [-1.5, 0, 1.5]) { const [x, z] = on(u, 1.4); p.cyl(0.013, 0.013, 1.5, 5, GREY, x, G + 0.75, z); p.cyl(0.14, 0.15, 0.03, 10, CASE, x, G + 0.015, z); p.cyl(0.035, 0.025, 0.14, 8, CASE, x, G + 1.55, z); }
   for (let j = 0; j < 8; j++) { const [x, z] = on(-2.9 + j * 0.83, 0.55); p.cyl(0.1, 0.13, 0.24, 8, CASE, x, SOFFIT - 0.2, z); p.cyl(0.09, 0.09, 0.02, 10, SPOTS[j % 4], x, SOFFIT - 0.335, z); }
 
-  // Red letters on the canopy towards the bridge: 'dance'.
+  // Red letters above the canopy, towards the water in the north: 'dance'. Two rods hold them to the parapet.
   const e = side(D(12, R + 0.35), D(13, R + 0.35), centre), GLYPH = { D: [0, 0, 0, 4, 0, 4, 1.3, 4, 1.3, 4, 2, 3, 2, 3, 2, 1, 2, 1, 1.3, 0, 1.3, 0, 0, 0], A: [0, 0, 1, 4, 1, 4, 2, 0, 0.4, 1.4, 1.6, 1.4], N: [0, 0, 0, 4, 0, 4, 2, 0, 2, 0, 2, 4], S: [2, 4, 0, 4, 0, 4, 0, 2, 0, 2, 2, 2, 2, 2, 2, 0, 2, 0, 0, 0] };
-  const word = 'DANS', g = 0.17, wide = word.length * 3 * g - g, along = [-e.n[1], e.n[0]], ux = -along[0], uz = -along[1];
+  const word = 'DANS', g = 0.17, wide = word.length * 3 * g - g, ux = e.n[1], uz = -e.n[0];
   [...word].forEach((ch, i) => { const s = GLYPH[ch]; for (let j = 0; j < s.length; j += 4) {
     const Q = (u, v) => { const t = -wide / 2 + i * 3 * g + u * g; return [e.m[0] + ux * t, 5.02 + v * g, e.m[1] + uz * t]; };
     p.limb(Q(s[j], s[j + 1]), Q(s[j + 2], s[j + 3]), 0.055, 0.055, LETTER, 5);
   } });
+  for (const v of [4.98, 5.74]) { p.limb(pt(e, -wide / 2, v, -0.05), pt(e, wide / 2, v, -0.05), 0.02, 0.02, GREY, 4); for (const u of [-wide / 2 + 0.1, wide / 2 - 0.1]) p.limb(pt(e, u, v, -0.05), pt(e, u, v, -0.36), 0.02, 0.02, GREY, 4); }
 }
