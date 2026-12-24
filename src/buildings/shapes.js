@@ -208,16 +208,24 @@ export function insetFree(r, d, joined) {
     const plain = jog ? withoutJogs(r, jog) : r, kept = keptOf(r, plain);
     if (!kept) continue;
     // An edge of the plain outline is joined if most of what it replaces is.
-    const move = kept.map((i, q) => {
-      let all = 0, part = 0;
-      for (let v = i, end = kept[(q + 1) % kept.length]; ;) { const k = (v + 2) % r.length, l = Math.hypot(r[k] - r[v], r[k + 1] - r[v + 1]); all += l; if (joined[v]) part += l; v = k; if (v === end) break; }
-      return part > all / 2 ? 0 : d;
-    });
+    const move = kept.map((from, q) => (joinedShare(r, from, kept[(q + 1) % kept.length], joined) > 0.5 ? 0 : d));
     const s = insetBy(plain, move), out = s && (jog ? ontoPlain(r, kept, s) : s);
     // Along the neighbour's wall it lies on the line itself, so a little over it is no fault; an overhang (d < 0) is outside anyway.
-    if (out && (d < 0 || !jog || staysIn(r, out, 0.3))) return out;
+    if (out && (d < 0 || staysIn(r, out, 0.3))) return out;
   }
   return null;
+}
+
+/** How much of the wall from corner `from` to corner `to` stands against another house, 0 to 1. */
+function joinedShare(r, from, to, joined) {
+  let all = 0, part = 0, v = from;
+  do {
+    const k = (v + 2) % r.length, l = Math.hypot(r[k] - r[v], r[k + 1] - r[v + 1]);
+    all += l;
+    if (joined[v]) part += l;
+    v = k;
+  } while (v !== to);
+  return part / all;
 }
 
 /** insetRing() with a distance of its own for each edge. */
@@ -226,10 +234,15 @@ function insetBy(r, by) {
   for (let i = 0; i < n; i += 2) {
     const h = (i + n - 2) % n, k = (i + 2) % n, la = Math.hypot(r[i] - r[h], r[i + 1] - r[h + 1]) || 1, lb = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) || 1;
     const ax = (r[i] - r[h]) / la, ay = (r[i + 1] - r[h + 1]) / la, bx = (r[k] - r[i]) / lb, bv = (r[k + 1] - r[i + 1]) / lb, turn = ax * bv - ay * bx, p = by[h / 2], q = by[i / 2];
-    // Where the two moved edges meet; at a shallow bend, where that would be far along the wall, straight inwards by the larger of the two.
+    // Where the two moved edges meet. At a shallow bend that would be far along the wall: there straight inwards, or, if one of the two stays, a short way along that one.
     if (Math.abs(turn) < 0.4) {
-      const w = Math.abs(p) > Math.abs(q) ? p : q;
-      out[i] = r[i] - ay * w; out[i + 1] = r[i + 1] + ax * w;
+      if (ax * bx + ay * bv < 0) return null; // an edge that doubles back
+      const way = turn < 0 ? -1 : 1;
+      if (!p !== !q) {
+        out[i] = r[i] + (bx * p - ax * q) * way; out[i + 1] = r[i + 1] + (bv * p - ay * q) * way;
+      } else {
+        out[i] = r[i] - ay * p; out[i + 1] = r[i + 1] + ax * p;
+      }
     } else {
       out[i] = r[i] + (bx * p - ax * q) / turn; out[i + 1] = r[i + 1] + (bv * p - ay * q) / turn;
     }
