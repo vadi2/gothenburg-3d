@@ -29,6 +29,7 @@ SAME = 0.4                          # m: closer to the usual width than this is 
 LANE = 3.4                          # m, for one-way streets without kerbs that are known: so much for each lane, and half a metre beside them
 STEADY = 1.2                        # m: pieces of a street that differ less than this are equally wide
 FREE = 0.3                          # m between a wall and a street that gets wider
+NOSE = 0.2                          # m between a street and the bays beside it: a long car sticks out a little
 AHEAD = 2.0                         # m: another line nearer than this is the street itself, or meets it here
 
 
@@ -125,7 +126,7 @@ def front(row):
     lx, ly = math.cos(a), math.sin(a)
     dx, dy = (dx / l, dy / l) if l else (-ly, lx)
     end = (long * abs(lx * dx + ly * dy) + wide * abs(lx * dy - ly * dx)) / 2
-    deep = (long * abs(lx * dy - ly * dx) + wide * abs(lx * dx + ly * dy)) / 2
+    deep = (long * abs(lx * dy - ly * dx) + wide * abs(lx * dx + ly * dy)) / 2 + NOSE
     ax, ay, bx, by = ax - dx * end, ay - dy * end, bx + dx * end, by + dy * end
     return line_of([v for x, y, s in ((ax, ay, 1), (bx, by, 1), (bx, by, -1), (ax, ay, -1), (ax, ay, 1)) for v in (x - dy * deep * s, y + dx * deep * s)], 0.1)
 

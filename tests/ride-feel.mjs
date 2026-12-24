@@ -111,7 +111,9 @@ try {
       cam.setViewOffset(320, 180, (320 - N) / 2, (180 - N) / 2, N, N); renderer.setViewport(0, 0, N, N); renderer.shadowMap.autoUpdate = false;
       p.spawn(sign.x + sx * 6, sign.z + sz * 6, sign.rot); p.autopilot = { throttle: 0, steer: 0 };
       for (let n = 0; n < 90; n++) ctx._update(1 / 60);
-      const meshes = []; scene.traverse((o) => { if (o.isInstancedMesh) meshes.push(o); });
+      // Only what stands where the sign does: a lamp further back may show once the sign is gone.
+      const here = (m) => { const a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) if (Math.hypot(a[16 * i + 12] - sign.x, a[16 * i + 14] - sign.z) < 0.2) return true; return false; };
+      const meshes = []; scene.traverse((o) => { if (o.isInstancedMesh && here(o)) meshes.push(o); });
       const res = { there: 0, gone: 0, half: 0 };
       for (let d = 2.4; d < 4.6; d += 0.02) {
         cam.position.set(sign.x + sx * d, y, sign.z + sz * d); cam.lookAt(sign.x, y, sign.z); cam.updateMatrixWorld();
