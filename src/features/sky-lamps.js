@@ -15,8 +15,9 @@ export function addLampGlow(ctx) {
   let group = null;
   // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
   const prepare = () => {
-    // furniture.js sets ctx.lampHeads some time after the start, once it knows which way every lamp points.
-    if (!group && ctx.lampHeads?.length) { group = build(ctx.THREE, ctx); group.visible = false; }
+    // furniture.js sets ctx.lampHeads some time after the start, once it knows which way every lamp points. It builds the posts
+    // after that: until it is done, the lights would hang in the air.
+    if (!group && ctx.lampHeads?.length && ctx.furniture?.done !== false) { group = build(ctx.THREE, ctx); group.visible = false; }
     return group;
   };
   ctx.onUpdate(() => {
