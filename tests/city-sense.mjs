@@ -31,8 +31,9 @@ const LIMITS = {
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 28, // narrow streets without a pavement
+  'thing in front of a door': 8, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 3, // of houses that have doors; one inside the wall of the house next door counts too
-  'house in a lane': 6, 'wall or water in a lane': 1, // more than 1.2 m in from the edge of the street, where you ride into it
+  'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -377,13 +378,13 @@ try {
   }
   for (const f of r.list) found(...f);
   // Every door opens onto something: no wall within 1.5 m, unless the house has no other wall left.
-  const homes = new Map();
+  const homes = new Map(), ways = [];
   for (let i = 0; i < r.doors.length; i += 2) {
     const x = r.doors[i], z = r.doors[i + 1], w = city.wallAt(x, z);
     if (!w) continue;
     const home = homes.get(w.h) ?? { x, z, free: 0 };
     if ([0.25, 0.6, 1, 1.5].some((d) => city.buildingsAt(x + w.nx * d, z + w.nz * d).some((o) => !isOpen(o.b)))) found('door facing a wall', x, z, w.h.b.n ?? w.h.b.c ?? '');
-    else home.free++;
+    else { home.free++; ways.push([x + w.nx * 0.85, z + w.nz * 0.85, x + w.nx * 0.95, z + w.nz * 0.95, 0.35]); }
     homes.set(w.h, home);
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
@@ -401,6 +402,10 @@ try {
       found(names.some((n) => GARDEN.test(n)) ? 'garden thing inside another' : names.includes('rail') && !names.includes('tree') ? 'post in a guard rail' : 'thing inside another', x, z, names.join(' and '));
     }
     standing.insert(b, ...box);
+  }
+  for (const w of ways) {
+    const o = standing.near(w[0], w[1], 0.6).find((q) => between(w, q) < 0);
+    if (o) found('thing in front of a door', w[0], w[1], o[5]);
   }
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
   for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
