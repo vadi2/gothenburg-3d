@@ -37,6 +37,7 @@ export function* placeThickets({ free, crowded, add }) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += LILAC) {
         const px = x + hash(x, z, 81) * 1.2, pz = z + hash(x, z, 82) * 1.2, wide = 2.6 + 0.9 * hash(x, z, 83);
         if (!inside(ring, px, pz) || !free(px, pz, 0.4 + wide * 0.4) || crowded(px, pz, 1.7)) continue;
+        if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !free(px + i * wide * 0.45, pz + j * wide * 0.45, 0.3))) continue; // nothing in its branches
         // Mostly lilac, some hazel and mock orange; taller than a person.
         const kin = hash(x, z, 84);
         Object.assign(add(px, pz, 1, 0, 1.2, 'bush', 'thicket', kin < 0.6 ? 0.05 : kin < 0.8 ? 0.2 : 0.35, 2.4 + 1.1 * hash(x, z, 85)), { wide, rot: 6.283 * hash(x, z, 86) });
