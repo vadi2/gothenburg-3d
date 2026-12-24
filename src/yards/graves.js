@@ -38,10 +38,13 @@ export function* placeGraves(ctx) {
   yield;
 
   const inDoorway = yield* doorways(ctx); // the way out of a chapel
+  const last = { x: 0, z: 0, dist: Infinity }; // the path nearest to the spot asked about before
   const free = (x, z, off, yard) => {
+    if (last.dist + Math.hypot(x - last.x, z - last.z) < off - 0.26) return false; // it is still too near
     if (![[EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]].every(([a, b]) => yard.has(x + a, z + b))) return false;
     if (taken.near(x, z, 1.1).some((q) => Math.hypot(q.x - x, q.z - z) < 1.1) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 1)) return false;
     const road = ctx.nearestRoad(x, z, off + 1);
+    last.x = x; last.z = z; last.dist = road ? road.dist : Infinity;
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
     return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
   };

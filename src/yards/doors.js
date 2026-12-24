@@ -5,9 +5,11 @@ import { flatToXZArray, distSqToSegment, ringBounds, pointInRing } from '../core
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
+import { roadWidth } from '../core/road-width.js';
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
+const STREET = 18, PATH = 6; // m; how far a street with a pavement, and any path or street, can matter
 const DOOR = 1.3;         // m to each side of an entrance that stay free
 const SLAB = 1.05;        // m; the paving under stands and sheds comes in pieces of this size
 const SHEDS = 75, CARPETS = 62; // m apart at least
@@ -27,7 +29,7 @@ export function* placeDoorThings(ctx) {
   const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
   yield;
   const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [], picnic: [], grill: [], pergola: [], pad: [] };
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), taken = new Grid(8), e = ctx.buildings.entrances;
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), taken = new Grid(8), stands = new Grid(8), e = ctx.buildings.entrances;
   let n = 0;
   for (let i = 0; i < e.length; i += 2) { doors.insert({ x: e[i], z: e[i + 1] }, e[i], e[i + 1], e[i], e[i + 1]); if (!(++n % 2000)) yield; }
   for (const t of ctx.trees.list) { trees.insert(t, t.x, t.z, t.x, t.z); if (!(++n % 1000)) yield; }
@@ -39,12 +41,25 @@ export function* placeDoorThings(ctx) {
   }
 
   const kerbed = (s) => KERBED.has(s.cls);
+  // The spots asked about lie close together: from where the last one was one often knows that no path, and no street with a pavement, can be near enough.
+  const clear = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest path or street, at least
+  const onPath = (x, z) => {
+    if (clear.dist - Math.hypot(x - clear.x, z - clear.z) > PATH + 0.01) return false;
+    const path = ctx.nearestRoad(x, z, PATH + 3);
+    clear.x = x; clear.z = z; clear.dist = path ? path.dist : PATH + 3;
+    return path !== null && path.dist < PATH && path.dist < (path.seg.width || 2) / 2 + 0.2;
+  };
+  const widest = data.roads.segments.reduce((w, s) => (KERBED.has(s.c) ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 };
+  const onPavement = (x, z) => {
+    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + PAVED + 0.01) return false;
+    const big = ctx.nearestRoad(x, z, STREET, kerbed);
+    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
+    return big !== null && big.dist < big.seg.width / 2 + PAVED;
+  };
   /** Is (x, z) free ground? */
   const open = (x, z) => {
     if (ctx.blockedAt(x, z) || terrain.rockAt?.(x, z) || terrain.woodAt?.(x, z) > 0.4) return false;
-    const path = ctx.nearestRoad(x, z, 6), big = ctx.nearestRoad(x, z, 18, kerbed);
-    if (path && path.dist < (path.seg.width || 2) / 2 + 0.2) return false;
-    if (big && big.dist < big.seg.width / 2 + PAVED) return false;
+    if (onPath(x, z) || onPavement(x, z)) return false;
     if (rails.at(x, z).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < 9)) return false;
     return !ctx.postAt?.(x, z, 0.4, 1, 0.01) && !ctx.postAt?.(x, z, 0.4, -1, -0.01);
   };
@@ -96,8 +111,9 @@ export function* placeDoorThings(ctx) {
           const [x, z] = at(s * (DOOR + 0.35 + wide / 2), 0.35);
           if (!fits(x, z, rot, wide, 0.1, 2, 0.3)) continue;
           // Across a narrow gap or in an inner corner two stands would push their bicycles into each other.
-          if (out.stand.some((o) => Math.hypot(o.x - x, o.z - z) < 4.5 && Math.cos(o.rot - rot) < 0.95)) continue;
-          const free = add('stand', x, z, rot, 1.2, { free: [] }).free;
+          if (stands.near(x, z, 4.5).some((o) => Math.hypot(o.x - x, o.z - z) < 4.5 && Math.cos(o.rot - rot) < 0.95)) continue;
+          const stand = add('stand', x, z, rot, 1.2, { free: [] }), { free } = stand;
+          stands.insert(stand, x, z, x, z);
           pave(x, z, rot, 2, 2, -0.1);
           const full = 0.25 + 0.65 * taste / 0.72;
           for (let i = 0; i < PLACES; i++) {
