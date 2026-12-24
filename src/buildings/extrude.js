@@ -474,7 +474,7 @@ export const extruder = {
           if (!mh && h > 8 && (look?.dormers || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
-          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
+          t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
         }
         if (roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap)) {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
@@ -744,7 +744,11 @@ export const extruder = {
     /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
     function planRoof(b, style, outer, rings, h, area, perim, r, hut) {
       const flat = { kind: 'flat', eaves: h };
-      const rs = b.rs ?? LOOKS[b.look]?.roof;
+      const rs = b.rs ?? LOOKS[b.look]?.roof, skirt = LOOKS[b.look]?.skirt;
+      if (skirt) {
+        const top = rings.map((q) => insetRing(q, skirt[0]));
+        if (top.every(Boolean)) return { kind: 'inset', eaves: h, rise: skirt[1], top, tris: triangulate(top), inset: skirt[0] };
+      }
       if (rs === 'flat' || h < 2) return flat;
       const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH || hut;
       if (!rs && (!homely || h > 27 || area > 6000)) return flat;
@@ -768,7 +772,7 @@ export const extruder = {
       const width = (2 * area) / perim;
       const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
       if (inset < 0.8) return flat;
-      const slope = style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
+      const slope = LOOKS[b.look]?.tiles && own ? own : style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
       const whole = (d, move) => {
         const top = rings.map(move);
         if (top.some((q) => !q)) return null;

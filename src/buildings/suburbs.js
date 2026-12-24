@@ -15,10 +15,11 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
- * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well, which otherwise is a skirt of sheet;
+ * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well (as steep as `pitch`), which otherwise is a skirt of sheet;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
  * `balcony`: { cols, every, from, min, long, court, wide }, see lookSides(), `wide`: joined into one; `strip`: windows up the `gable`, { from, to, col, seed };
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
+ * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle];
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height; flat roofs only.
