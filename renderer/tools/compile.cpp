@@ -76,11 +76,19 @@ int main(int argc, char** argv) {
     const size_t i = size_t(z) * size_t(cw) + size_t(x), w = size_t(cw); const float a = sheet[i], b = sheet[i + 1], c = sheet[i + w], e = sheet[i + w + 1], u = fx - float(x), v = fz - float(z), y = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + e * u) * v;
     return std::min({a, b, c, e}) > NONE && std::fabs(y - p.y) < .2f ? V3{p.x, y, p.z} : p - V3{0, .055f, 0}; };
   const json& gr = d.j["ground"]; const float* GY = d.raw(gr["at"]); const int gn = gr["n"]; const float gs = gr["step"], gx = d.j["x"], gz = d.j["z"];
-  auto height = [&](float px, float pz) { float y = sheetAt(px, pz); if (y > NONE) return y;
+  // `bed` and `far`, made below: the ground beside the streets, level with the nearest sheet, and how many metres away that sheet is.
+  // `trod`: once the world is built, the surface that really lies there; people are placed after that.
+  std::vector<float> bed, far, trod;
+  auto height = [&](float px, float pz) { const int cx = int((px - bx0) / CELL), cz = int((pz - bz0) / CELL); const bool inside = cx >= 0 && cz >= 0 && cx < cw && cz < ch; const size_t c = inside ? size_t(cz) * size_t(cw) + size_t(cx) : 0;
+    if (inside && !trod.empty() && trod[c] > NONE) return trod[c];
+    float y = sheetAt(px, pz); if (y > NONE) return y;
     float fx = std::clamp((px - gx) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f), fz = std::clamp((pz - gz) / gs + float(gn - 1) / 2, 0.f, float(gn) - 1.01f); int i = int(fx), k = int(fz); float u = fx - float(i), v = fz - float(k); auto at = [&](int a, int b) { return GY[b * gn + a]; };
-    return (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v + LIFT; };
+    y = (at(i, k) * (1 - u) + at(i + 1, k) * u) * (1 - v) + (at(i, k + 1) * (1 - u) + at(i + 1, k + 1) * u) * v + LIFT;
+    // Next to a street the ground leads up to it, see settle() below: whoever stands there stands on that.
+    if (bed.empty() || !inside) return y;
+    const float w = std::clamp((far[c] - 2) / 5, 0.f, 1.f); return w < 1 && bed[c] > NONE ? y * w + (bed[c] - .012f) * (1 - w) : y; };
   // The ground beside the streets: level with the nearest sheet, and from there over a few metres back to the hills. `far` is how many metres away that sheet is.
-  std::vector<float> bed(sheet), far(sheet.size(), 1e9f); {
+  bed = sheet; far.assign(sheet.size(), 1e9f); {
     std::vector<uint32_t> from(sheet.size()); for (size_t i = 0; i < sheet.size(); i++) { from[i] = uint32_t(i); if (sheet[i] > NONE) far[i] = 0; }
     auto take = [&](int x, int z, int dx, int dz) { int a = x + dx, b = z + dz; if (a < 0 || b < 0 || a >= cw || b >= ch) return; size_t i = size_t(z) * size_t(cw) + size_t(x), j = size_t(b) * size_t(cw) + size_t(a); if (far[j] > 1e8f) return;
       int sx = int(from[j] % uint32_t(cw)), sz = int(from[j] / uint32_t(cw)); float q = std::hypot(float(sx - x), float(sz - z)) * CELL; if (q < far[i]) { far[i] = q; from[i] = from[j]; } };
@@ -505,6 +513,10 @@ int main(int argc, char** argv) {
         if (roll() < .8f) { guest(at, to, true); const V3 cup = c + T * (side * .22f) + in * -.12f; tube(world, cup + up * .752f, cup + up * .757f, .07f, 12, china, {1, 1, 1}); tube(world, cup + up * .757f, cup + up * .82f, .026f, 10, china, {1, 1, 1}, .04f); } } }
     printf("%zu shop windows close by, with %zu tables or groups behind them\n", panes.size(), had.size());
   }
+  // The surface people stand on: the highest flat piece of the world within a step of where the ground should be.
+  { std::vector<float> top(sheet.size(), NONE), base(sheet.size(), NONE); auto expected = [&](size_t c) { float& y = base[c]; if (y <= NONE) y = height(bx0 + (float(c % size_t(cw)) + .5f) * CELL, bz0 + (float(c / size_t(cw)) + .5f) * CELL); return y; };
+    for (size_t i = 0; i + 2 < world.index.size(); i += 3) { V3 q[3]; for (size_t k = 0; k < 3; k++) { const float* a = world.verts[world.index[i + k]].p; q[k] = {a[0], a[1], a[2]}; } if (std::fabs(norm(cross(q[1] - q[0], q[2] - q[0])).y) > .9f) cells(q[0], q[1], q[2], [&](size_t c, float y) { if (y > top[c] && std::fabs(y - expected(c)) < .16f) top[c] = y; }); }
+    trod = std::move(top); }
   // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
