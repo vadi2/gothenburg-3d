@@ -25,6 +25,7 @@ same photo are more reliable than any single value.
 | [street-layout.md](street-layout.md) | Widths, lanes and cycle paths: what the open data says, and how far the game follows it |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
+| [bike-paths.md](bike-paths.md) | Asphalt, 3 to 4.5 m, walkers beside a white line; Hisingsbron measured; which source to believe |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
 | [ambassador-bike.md](ambassador-bike.md) | The player's bike: motor in front, battery behind the seat tube, lamp low on the left of the fork |
