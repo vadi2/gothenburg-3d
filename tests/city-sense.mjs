@@ -350,9 +350,11 @@ try {
       };
       return floorAt(0, 0) && [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].filter(([u, v]) => floorAt(u, v)).length > 2;
     };
-    /** On the step of a tram that stands at a stop: somebody who is getting on or off, and no higher than its floor. */
-    const onTramStep = (x, y, z) => ctx.crowd.groups.some((g) => g.rise > 0 && y > ctx.heightAt(x, z, y) - 0.1 && y < g.deckY + 0.05
-      && ctx.trams.list.some((t) => t.state === 'dwell' && t.cars.includes(g.car)) && ctx.crowd.placesOf(g).some(([a, b]) => Math.hypot(a - x, b - z) < 0.1));
+    /** On the step of a tram that stands at a stop, no higher than its floor. By the place, not by who is in ctx.crowd: whoever has just got in is still drawn for a frame. */
+    const onTramStep = (x, y, z) => ctx.trams.list.some((t) => t.state === 'dwell' && t.cars.some((c) => {
+      const dx = x - c.x, dz = z - c.z, side = dx * c.dz - dz * c.dx, along = dx * c.dx + dz * c.dz; // the doors are at -1.3 m
+      return c.visible && Math.abs(along) < 5 && side > -1.9 && side < -1.2 && y > ctx.heightAt(x, z, y) - 0.1 && y < c.y + c.slope * along + 0.85;
+    }));
     for (const s of segments) {
       if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
       const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
