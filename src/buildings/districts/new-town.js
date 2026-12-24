@@ -62,7 +62,7 @@ const HOUSES = [
   [-8, 544, 'quayOffice'],
   [-1186, 1533, 'glasshouse'],
   [-1085, 1532, 'kvilleGrey'],
-  // Between Borstbindaregatan and Långängen, from the west: brick with orange balconies, long grey roofs, Grangläntan, HSB's, South of them stands Klätterträdet, a model (cyklisten.js).
+  // Between Borstbindaregatan and Långängen, from the west: brick with orange balconies, long grey roofs, Grangläntan, HSB's. South of them stands Klätterträdet, a model (cyklisten.js).
   [-1319, 1615, 'kvilleUmber'], [-1304, 1583, 'kvilleRust'], [-1330, 1575, 'kvilleUmber'],
   [-1261, 1592, 'kvillePlain'], [-1228, 1612, 'kvilleRidge'], [-1229, 1570, 'kvilleRidge'],
   [-1183, 1610, 'granGreen'], [-1146, 1596, 'granPale'], [-1190, 1581, 'granBrick'], [-1157, 1566, 'granStone'],
