@@ -11,6 +11,7 @@ const CELL = 8;                           // hashed grid of 8 m cells
 const MARGIN = 0.5;                       // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
 const SQUARES = 2 ** 24;                  // hashed square metres, one bit each (2 MB): does anything stand near?
+const FIELDS = 2 ** 17;                   // hashed 8 m cells, 32 bits each (512 kB): which lists have anything there?
 const SLICE = 8192;                       // bars per step
 export const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js
 
@@ -20,6 +21,7 @@ export default {
   init(ctx) {
     const lists = [], ms = (ctx.stats.postsMs = {});
     const near = new Uint8Array(SQUARES / 8); // of all lists together, so that asking about an empty spot costs next to nothing
+    const which = new Uint32Array(FIELDS); // bit n: list n, n + 32, ... has something near this cell
     let trees = false, docks = false, taken = 0, work = null, spent = 0;
     ctx.onUpdate(() => {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
@@ -27,7 +29,7 @@ export default {
       ctx.postsIndexed = !work && taken === ctx.posts.length; // false while postAt does not know all of them yet
       if (ctx.postsIndexed) return;
       const { kind, items, parts, onDeck, away } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
-      work ??= index(kind, items, parts, near);
+      work ??= index(kind, items, parts, near, which, 1 << (lists.length & 31));
       let step;
       const t0 = performance.now(), finished = ctx.spare(() => (step = work.next()).done);
       spent += performance.now() - t0;
@@ -40,8 +42,10 @@ export default {
     ctx.postAt = (x, z, r, dx, dz, y) => {
       const q = squareOf(Math.floor(x), Math.floor(z));
       if (!(near[q >> 3] & (1 << (q & 7)))) return null;
-      for (const touching of lists) {
-        const hit = touching(x, z, r, dx, dz);
+      const some = which[fieldOf(Math.floor(x / CELL), Math.floor(z / CELL))];
+      for (let n = 0; n < lists.length; n++) {
+        if (!(some & (1 << (n & 31)))) continue; // of some 60 lists, few have anything here
+        const touching = lists[n], hit = touching(x, z, r, dx, dz);
         if (hit && !touching.away?.(hit.x, hit.z) && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
       }
       return null;
@@ -50,6 +54,7 @@ export default {
 };
 
 const squareOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (SQUARES - 1);
+const fieldOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (FIELDS - 1);
 
 /** The height of whichever item stands nearest. For the few things that are not on the ground, and asked on touch only. */
 const nearestHeight = (items) => (x, z) => {
@@ -70,7 +75,7 @@ export function dockRows({ stations, halfLen }) {
 }
 
 /** Counting sort into flat arrays: 117,000 trees in about 40 ms, in slices, and without keeping an object each. */
-function* index(kind, items, parts, near) {
+function* index(kind, items, parts, near, which, bit) {
   const bars = []; // ax, az, bx, bz, r
   let turn = 0;
   for (const it of items) {
@@ -86,7 +91,7 @@ function* index(kind, items, parts, near) {
     const [ax, az, bx, bz, r] = [bars[i], bars[i + 1], bars[i + 2], bars[i + 3], bars[i + 4] + MARGIN];
     const x1 = Math.floor((Math.max(ax, bx) + r) / CELL), z1 = Math.floor((Math.max(az, bz) + r) / CELL);
     for (let ix = Math.floor((Math.min(ax, bx) - r) / CELL); ix <= x1; ix++) {
-      for (let iz = Math.floor((Math.min(az, bz) - r) / CELL); iz <= z1; iz++) fn(cellOf(ix, iz));
+      for (let iz = Math.floor((Math.min(az, bz) - r) / CELL); iz <= z1; iz++) fn(cellOf(ix, iz), ix, iz);
     }
   };
   for (let i = 0; i < 5 * n; i += 5) { // every square metre from which a disc could touch bar i
@@ -98,7 +103,7 @@ function* index(kind, items, parts, near) {
     }
   }
   const start = new Uint32Array(size + 1);
-  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { start[c + 1]++; }); }
+  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c, ix, iz) => { start[c + 1]++; which[fieldOf(ix, iz)] |= bit; }); }
   for (let c = 0; c < size; c++) start[c + 1] += start[c];
   const next = start.slice(), flat = new Float32Array(start[size] * 5);
   for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { const o = 5 * next[c]++; for (let k = 0; k < 5; k++) flat[o + k] = bars[i + k]; }); }

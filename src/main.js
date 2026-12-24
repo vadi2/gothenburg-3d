@@ -8,7 +8,7 @@ import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
-import { warmPrograms } from './core/warm-programs.js';
+import { onePass, warmPrograms } from './core/warm-programs.js';
 import { readQuality } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 
@@ -109,7 +109,7 @@ const compiled = new WeakSet(), warm = warmPrograms(ctx);
 /** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
 function compileNew() {
   const fresh = [];
-  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); ctx.sky?.reflect(o.material); } });
+  scene.traverse((o) => { if (o.material && !compiled.has(o)) { compiled.add(o); fresh.push(o); onePass(o.material); ctx.sky?.reflect(o.material); } });
   renderer.compile({ traverse: (fn) => fresh.forEach(fn), traverseVisible() {} }, camera, scene);
   for (const o of fresh) warm.add(o, true); // and what draws their shadows
   warm.flush();
