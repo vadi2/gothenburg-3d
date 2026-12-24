@@ -5,6 +5,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
+import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
@@ -29,6 +30,7 @@ const DISTRICTS = [
   chalmers,
   eriksberg,
   garda,
+  graberget,
   guldheden,
   hogsbo,
   hogsbohojd,
