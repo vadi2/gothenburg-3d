@@ -16,6 +16,7 @@ export const LOOKS = {
   andersgard: { style: LAMELLA, hall: 3, walls: ['#d9dad8', '#c4c9ce'], foot: [1, '#96584a'], ...TILE, pitch: 0.5 },
   andersPink: { style: LAMELLA, hall: 3, walls: ['#e0cbbb'], ...TILE, pitch: 0.5 },
   ramberg: { style: LAMELLA, hall: 3, walls: ['#dedacd', '#ddd4bc', '#e2ded2', '#d8cda9'], foot: [0.7, '#a39e92'], ...TILE, pitch: 0.5 },
+  rambergBent: { style: LAMELLA, hall: 3, walls: ['#dedacd'], foot: [0.7, '#a39e92'], tiles: 1, pitch: 0.5 }, // no `roof`: a bent plan would get a flat one
   rambergEnd: { style: LAMELLA, hall: 3, walls: ['#d9bf7c'], foot: [0.7, '#a39e92'], ...TILE, pitch: 0.5 }, // yellow in a colour photo from the air
   rambergYellow: { style: LAMELLA, walls: ['#dccf9c'], ...TILE, pitch: 0.6, sheet: ['#6b4a4a'] }, // a roof of wine-red sheet
   rambergWood: { style: WOOD, walls: ['#d8d3c2', '#cfd2d2'], roof: 'gabled', pitch: 0.55 }, // Inlandsgatan, 1944: two floors
@@ -79,7 +80,7 @@ const HOUSES = [
   [-2519, 1465, 'ramberg'], // Oterdahlsgatan 5A
   [-2534, 1505, 'ramberg'], // Anna Lesselsgatan 4A
   [-2573, 1465, 'ramberg'], // Oterdahlsgatan 11C
-  [-2576, 1499, 'ramberg'], // Anna Lesselsgatan 6A
+  [-2576, 1499, 'rambergBent'], // Anna Lesselsgatan 6A
   [-2572, 1421, 'ramberg'], // Oterdahlsgatan 8A
   [-2558, 1377, 'ramberg'], // Oterdahlsgatan 6A
   [-2388, 1418, 'ramberg'], // Mötesplatsen 1

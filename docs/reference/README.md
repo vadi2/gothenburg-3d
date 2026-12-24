@@ -164,7 +164,7 @@ same photo are more reliable than any single value.
 | Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864; the row of limes is missing | playgrounds-and-small-places |
 | Seminarieparken | -712,1757 | The house right since #865; no cherries, no beds | playgrounds-and-small-places |
 | Röhsska museet | 366,772 | Too red, white windows, no gable over the door | playgrounds-and-small-places |
-| Hotel The Pier, Lindholmen | -1130,-440 | Grey panels for black glass in dark red | gotaplatsen-pier-scandinavium |
+| Hotel The Pier, Lindholmen | -1130,-440 | Black glass and dark red since T43; no diamond pattern, terrace railing or sign | gotaplatsen-pier-scandinavium |
 | Götaplatsen at dusk | 686,1019 | No lines of light, Poseidon not lit | gotaplatsen-pier-scandinavium |
 | Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883; no steps under the statue | torget-library-kuggen |

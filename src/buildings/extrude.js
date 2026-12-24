@@ -539,9 +539,9 @@ export const extruder = {
       if (seen?.steps) setBack(seen.steps, seen.wall);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
-        const edge = cap.set(o.cap).clone();
-        block(o.ring, o.ground ? bottom : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
-        fascia(t, [o.ring], base + o.h - 0.8, base + o.h, edge, seed);
+        const edge = cap.set(o.cap).clone(), ring = orient(o.ring, true);
+        block(ring, o.ground ? bottom : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
+        fascia(t, [ring], base + o.h - 0.8, base + o.h, edge, seed);
       }
       // A front of glass balconies across the ends that face one way.
       if (look?.front) for (let i = 0; i < outer.length; i += 2) {

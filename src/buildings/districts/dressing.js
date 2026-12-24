@@ -18,6 +18,8 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, tu, tv, tl, te);
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); at(u0, y0, out); at(u1, y0, out); at(u1, y1, out); at(u0, y1, out); t.quad(); };
   const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
+  /** An upright piece from (a, out p) to (c, out q), with the wall's own pattern from `s` to `e` metres along it. */
+  const clad = (a, p, s, c, q, e, y0, y1) => { at(a, y0, p, s, y0, L, eaves); at(c, y0, q, e, y0, L, eaves); at(c, y1, q, e, y1, L, eaves); at(a, y1, p, s, y1, L, eaves); t.quad(); };
   const portal = (b) => door && Math.abs(b - door + 1) <= 1;
   t.setDepth(0);
 
@@ -68,7 +70,7 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
     // The top floor is closed brick with only a thin row of windows right under the edge of the roof.
     const y1 = eaves - d.high, y0 = y1 - HIGH_ROW, foot = eaves - cell + 0.1, H = HIGH_ROW * 2;
     t.setNormal(nx, 0, nz); t.setColor(col); t.setFac(CLOSED, seed, floors, F_BRICK);
-    at(-0.03, foot, 0.03, 0, foot, L, eaves); at(L + 0.03, foot, 0.03, L, foot, L, eaves); at(L + 0.03, eaves, 0.03, L, eaves, L, eaves); at(-0.03, eaves, 0.03, 0, eaves, L, eaves); t.quad();
+    clad(-0.03, 0.03, 0, L + 0.03, 0.03, L, foot, eaves);
     // Drawn as the upper one of two very low floors.
     t.setFac(MODERN, 200, 2, F_BRICK);
     at(0.3, y0, 0.045, 0, HIGH_ROW, L, H); at(L - 0.3, y0, 0.045, L, HIGH_ROW, L, H); at(L - 0.3, y1, 0.045, L, H, L, H); at(0.3, y1, 0.045, 0, H, L, H); t.quad();
@@ -76,20 +78,18 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   if (d.piers) {
     // Thin upright piers of brick over the floors of glass, some one floor high and some two, at uneven distances.
     const step = 3.2, n = Math.floor(L / step), out = 0.32, top = eaves - 0.7;
-    t.setDepth(0);
     for (let i = 0; i <= n; i++) {
       const luck = hash01(i * 5.7 + L + seed), w = 0.62, u = Math.min(L - w, i * (L - w) / n + (i && i < n ? (luck - 0.5) * 1.6 : 0));
       const mid = (d.from + top) / 2, y0 = luck > 0.8 ? mid : d.from, y1 = luck < 0.2 ? mid : top;
       t.setColor(cap.set(d.piers)); t.setFac(CLOSED, seed, floors, F_BRICK);
-      const side = (a, s) => { t.setNormal(ux * s, 0, -uy * s); const [p, q] = s > 0 ? [out, 0] : [0, out]; at(a, y0, p, 0, y0, L, eaves); at(a, y0, q, out, y0, L, eaves); at(a, y1, q, out, y1, L, eaves); at(a, y1, p, 0, y1, L, eaves); t.quad(); };
-      side(u, -1); side(u + w, 1);
-      t.setNormal(nx, 0, nz); at(u, y0, out, u, y0, L, eaves); at(u + w, y0, out, u + w, y0, L, eaves); at(u + w, y1, out, u + w, y1, L, eaves); at(u, y1, out, u, y1, L, eaves); t.quad();
+      t.setNormal(-ux, 0, uy); clad(u, 0, 0, u, out, out, y0, y1);
+      t.setNormal(ux, 0, -uy); clad(u + w, out, 0, u + w, 0, out, y0, y1);
+      t.setNormal(nx, 0, nz); clad(u, out, u, u + w, out, u + w, y0, y1);
     }
   }
   if (d.slits) {
     // A closed wall of dark boards over a floor of glass, with narrow upright slits of light scattered over it.
-    const wall = (y0, y1, out) => { at(-out, y0, out, 0, y0, L, eaves); at(L + out, y0, out, L, y0, L, eaves); at(L + out, y1, out, L, y1, L, eaves); at(-out, y1, out, 0, y1, L, eaves); t.quad(); };
-    t.setNormal(nx, 0, nz); t.setColor(cap.set(d.boards)); t.setFac(WOOD | (15 << 4), seed, floors, 0); wall(d.from, eaves, 0.05);
+    t.setNormal(nx, 0, nz); t.setColor(cap.set(d.boards)); t.setFac(WOOD | (15 << 4), seed, floors, 0); clad(-0.05, 0.05, 0, L + 0.05, 0.05, L, d.from, eaves);
     paint(d.slits);
     for (let i = 0, n = Math.floor(L / 1.6); i < n; i++) {
       const u = (i + 0.3 + 0.4 * hash01(i * 3.1 + L)) * (L / n), y = 4.8 + hash01(i * 9.7 + L + 1) * (eaves - 9.2);

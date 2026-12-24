@@ -62,10 +62,10 @@ export const LOOKS = {
   apricot: { style: LAMELLA, plain: 1, walls: ['#e4b086'], foot: [1.2, '#8d8a84'], roof: 'hipped', pitch: 0.2, sheet: '#626668' },
   glassHall: { style: MODERN, walls: ['#c9cbc5'], seed: 255, roof: 'flat', cap: '#d3d3cc', deck: ['#a9b4ba'] },
   citadel: { style: LAMELLA, plain: 1, walls: ['#ded0a0'], foot: [3.4, '#b9b3a6'], roof: 'flat', cap: '#6a4a45', deck: ['#8ea896'], set: [5.6, 1.6, '#5d4643'] },
-  // M2, 1958: red-brown brick, red window frames and gutters, very low roofs, the nave higher than the halls on either side.
-  engineWorks: { style: MODERN, walls: ['#8a5a4b'], brick: 1, seed: 140, roof: 'gabled', pitch: 0.1, sheet: '#7f898d', cap: '#8a3d35' },
+  // M2, 1958: red-brown brick, very low roofs, the nave higher than the halls on either side. Its red window frames and gutters are not drawn.
+  engineWorks: { style: MODERN, walls: ['#8a5a4b'], brick: 1, seed: 140, roof: 'gabled', pitch: 0.1, sheet: '#7f898d' },
   // Uni3 by the river. Hotel The Pier is black glass, wine-red sheet towards Planetgatan; the tower beside it has a grid the colour of brass.
-  pierHotel: { style: MODERN, walls: ['#33161c'], seed: 255, roof: 'flat', cap: '#6b2430', deck: ['#5b5f62'], set: [3.5, 2.5, '#6b2430'], gable: '#6b2430', ends: 0.74, strip: { from: 0.12, to: 0.88, col: '#5a1f2a', seed: 140 } },
+  pierHotel: { style: MODERN, walls: ['#33161c'], seed: 255, roof: 'flat', cap: '#6b2430', deck: ['#5b5f62'], set: [3.5, 2.5, '#6b2430'], gable: '#6b2430', ends: 0.72, strip: { from: 0.12, to: 0.88, col: '#5a1f2a', seed: 140 } },
   brassTower: { style: MODERN, walls: ['#978663'], seed: 140, roof: 'flat', cap: '#978663', deck: ['#6a6d6c'], set: [4, 4, '#6f5d40'] },
   tealPiers: { style: MODERN, walls: ['#cfcdc4'], seed: 130, roof: 'flat', cap: '#d6d4cc', deck: ['#b9ab93'] },
   blueGlass: { style: MODERN, walls: ['#2f5277'], seed: 255, roof: 'flat', cap: '#454b52', deck: ['#5a6066'] },

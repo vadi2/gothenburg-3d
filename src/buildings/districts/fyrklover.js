@@ -29,7 +29,7 @@ export const LOOKS = {
   toleredGarage: { style: LAMELLA, plain: 1, walls: ['#7c5a44'], roof: 'flat', cap: '#3f4448', deck: ['#3f4448'] },
   toleredYard: { style: LAMELLA, fresh: 1, walls: ['#c3c9cb'], foot: 0, roof: 'gabled', pitch: 0.4, tiles: 1, sheet: '#5b656d', rail: '#5b656d' },
   toleredPale: slab(['#ddd2ae', '#e0dac9', '#d8cba0', '#dcd6c0']),
-  bjurslattSchool: { style: LAMELLA, plain: 1, walls: ['#bd9f69'], brick: 1, foot: 0, roof: 'hipped', pitch: 0.5, tiles: 1 },
+  bjurslattSchool: { style: LAMELLA, plain: 1, walls: ['#bd9f69'], brick: 1, foot: 0, pitch: 0.5, tiles: 1 }, // no `roof`: its plan has too many corners for a ridge, so it would get a flat one
 };
 
 // A point inside each house (metres east and north), its look, its height in metres (2: measured at the eaves).
