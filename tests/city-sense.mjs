@@ -22,6 +22,7 @@ const LIMITS = {
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
+  'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree crown in a house': 26, // 16 on 24 December, of 615; 13 of them clipped trees on Linnégatan
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
@@ -181,6 +182,10 @@ try {
         const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, o = index.covering(x, z, 1 << 0 | 1 << 3, 0.2); // streets and tracks
         if (o) { list.push(['kerb on a carriageway', x, z, `${p.cls} into ${o.cls ?? 'track'}`]); break; }
       }
+    }
+    for (const { kind, items, onDeck } of ctx.posts) if ((kind === 'lamp' || kind === 'mast') && !onDeck) for (const { x, z } of items) {
+      const q = ctx.nearestRoad(x, z, 9, (s) => isStreet(s) && s.level === 0), inside = q && (q.seg.halfAt?.(x, z) ?? q.seg.width / 2) - q.dist;
+      if (q && inside > -0.15 && inside < 0.6) list.push([`${kind} on the kerb`, x, z, `${q.seg.name || q.seg.cls}, ${inside.toFixed(2)} m`]);
     }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
     masts.forEach((m, i) => { if (masts.some((o, j) => j < i && Math.hypot(o.x - m.x, o.z - m.z) < 2)) list.push(['masts side by side', m.x, m.z]); });
