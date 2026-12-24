@@ -35,6 +35,7 @@ import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
+import * as orgryte from './orgryte.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
@@ -85,6 +86,7 @@ const DISTRICTS = [
   lunden,
   olivedal,
   olofshojd,
+  orgryte,
   olskroken,
   ringon,
   sandarna,

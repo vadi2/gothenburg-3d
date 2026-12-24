@@ -90,6 +90,7 @@ same photo are more reliable than any single value.
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |
 | [tradgardsforeningen.md](tradgardsforeningen.md) | Closed belts of trees, shrubs, beds, wide pink-grey paths, globe lamps; a low restaurant, not a house of six floors |
+| [orgryte.md](orgryte.md) | Örgryte is light: timber terraces with dormers on Sankt Sigfridsgatan and Rangeltorpsgatan, villas of upright boards, brick blocks at Jakobsdalsgatan |
 
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
