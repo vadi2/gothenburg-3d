@@ -56,14 +56,14 @@ export const LOOKS = {
   // West side of Östra Hamngatan, read off three photos in the same survey: glass below everywhere, plaster above. What the photos do not show
   // (the fronts on the side streets and yards) follows the front.
   ochreCorner: shops({ hall: 3, sheet: SLATE, art: [{ kind: 'grid', wall: '#d9bf86', every: 2.45, w: 1.05, h: 1.95, frame: '#cfc8b8', bars: 2, band: [0.9, '#cbc6ba'] }] }),
-  pinkWhite: shops({ hall: 4, sheet: '#7b978b', art: [{ kind: 'grid', wall: '#d9cdc6', every: 2.9, w: 1.05, h: 1.65, frame: '#b9aaa2', bars: 2 }] }),
-  greenMansard: shops({ hall: 3, sheet: '#8fb5a4', skirt: [1.5, 2.6, '#b4cabd'], dormers: 2, art: [
-    { kind: 'grid', wall: '#dbd8d1', every: 2.9, w: 1.1, h: 1.9, frame: '#8f8a83', bars: 2, band: [0.4, '#c4c1ba'] }, { kind: 'balcony', to: EAST, hex: '#2f3133', k: 2, w: 7 }] }),
-  slateCorner: shops({ hall: 2, sheet: SLATE, skirt: [1.3, 3.2, '#b9bdb3'], dormers: 2, art: [
-    { kind: 'grid', to: EAST, wall: '#dedcd5', every: 2.9, w: 1.9, h: 2.1, frame: '#8d8a84', bars: 2, band: [0.4, '#e8e6e0'] }, ...[[-0.28, 0.96], [-0.96, -0.28], [0.28, -0.96]].map((to) => ({ kind: 'grid', to, wall: '#dedcd5', every: 2.8, w: 1.05, h: 1.9, frame: '#8d8a84', bars: 2, band: [0.4, '#e8e6e0'] }))] }),
+  pinkWhite: shops({ hall: 4, sheet: '#7b978b', gable: '#d9cdc6', across: { to: [0.28, -0.96] }, art: [EAST, [-0.96, -0.28]].map((to) => ({ kind: 'grid', to, wall: '#d9cdc6', every: 2.9, w: 1.05, h: 1.65, frame: '#b9aaa2', bars: 2 })) }),
+  greenMansard: shops({ hall: 3, sheet: '#8fb5a4', skirt: [1.5, 2.6, '#b4cabd'], dormers: 1, dormerBay: 2.9, art: [
+    { kind: 'grid', wall: '#dbd8d1', every: 2.9, w: 1.1, h: 1.9, frame: '#8f8a83', bars: 2, band: [0.4, '#c4c1ba'] }, { kind: 'balcony', to: EAST, hex: '#2f3133', k: 2, w: 7, band: 0.4 }] }),
+  slateCorner: shops({ hall: 2, sheet: SLATE, skirt: [1.3, 3.2, '#b9bdb3'], dormers: 1, dormerBay: 2.9, art: [
+    { kind: 'grid', to: EAST, wall: '#dedcd5', every: 2.9, w: 1.9, h: 2.1, frame: '#8d8a84', bars: 2, band: [0.4, '#e8e6e0'] }, { kind: 'grid', to: [-0.28, 0.96], wall: '#dedcd5', every: 2.9, w: 1.05, h: 1.9, frame: '#8d8a84', bars: 2, band: [0.4, '#e8e6e0'] }] }),
   // The cinema Scala of the 1920s: smooth red-brown plaster on the street, white behind.
-  scala: { style: MODERN, walls: ['#d2d0c8'], blind: 1, gable: '#d2d0c8', roof: 'flat', cap: '#dddbd4', board: 0.5, deck: ['#b3b8ae'], art: [{ kind: 'cinema', to: EAST, wall: '#b5897a', trim: '#d8d2c4', attic: 1.6, canopy: '#5d6a62' }] },
-  creamCorner: shops({ hall: 3, sheet: SLATE, skirt: [1.4, 2.8, '#4d5057'], dormers: 2, pyramid: { at: [98, 255], half: 4.5, rise: 2.4, way: EAST }, noPlant: 1, art: [{ kind: 'grid', wall: '#d9cfb0', every: 3, w: 1.1, h: 1.85, frame: '#6b5a4c', bars: 2, band: [0.35, '#e0d9c4'] }] }),
+  scala: { style: MODERN, walls: ['#d2d0c8'], blind: 1, shut: 1, gable: '#d2d0c8', roof: 'flat', cap: '#dddbd4', board: 0.5, deck: ['#b3b8ae'], art: [{ kind: 'cinema', to: EAST, wall: '#b5897a', trim: '#d8d2c4', attic: 1.6, canopy: '#5d6a62' }] },
+  creamCorner: shops({ hall: 3, sheet: SLATE, skirt: [1.4, 2.8, '#4d5057'], dormers: 1, dormerBay: 3, pyramid: { at: [98, 255], half: 4.5, rise: 2.4, way: EAST }, noPlant: 1, art: [{ kind: 'grid', wall: '#d9cfb0', every: 3, w: 1.1, h: 1.85, frame: '#6b5a4c', bars: 2, band: [0.35, '#e0d9c4'] }] }),
   whiteAttic: shops({ hall: 3, sheet: SLATE, skirt: [2.2, 2.2, '#4d5057'], art: [{ kind: 'grid', wall: '#dddad4', every: 2.6, w: 1.1, h: 2.1, frame: '#77726c', bars: 2, band: [2.7, '#c0afa9'] }] }),
 };
 
