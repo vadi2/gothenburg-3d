@@ -1,0 +1,76 @@
+"""Take away the houses that are not there: seen by a machine in old aerial pictures, unknown to everybody who has looked since (T40).
+
+Usage: python3 -I pipeline/ghosts.py public/data                       (after build_city.py, before set_heights.py; needs only ghosts.json)
+       python3 -I pipeline/ghosts.py public/data --find data-raw       writes pipeline/ghosts.json first: needs data-raw/buildings.parquet
+                                                                       and data-raw/city/byggnad_l.* (see measure_heights.py), pyarrow, pyshp, pyproj
+
+Overture fills the gaps in OpenStreetMap with outlines that Microsoft's program found in aerial pictures. The city's own base map (Baskarta, CC0)
+has the edge of every roof, drawn from its own pictures. It knows nine out of ten houses of OpenStreetMap, in every size from the bicycle
+shed up, but only one in three of the machine's. A house that only the machine knows, with no roof of the city's on the spot, is taken away:
+houses torn down since, site huts, containers, tents, lorries. By the same count, some sixty of the thousand may be there all the same.
+
+ghosts.json: [x, y] in decimetres, the first corner of each such outline. Running it twice changes nothing.
+"""
+import json, math, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pack
+
+LIST = pathlib.Path(__file__).with_name("ghosts.json")
+EDGE, ROOF = .4, .3  # share of the outline with an edge of the city's within 2 m, and of the ground under a roof: below both nobody knows it
+# First corners of outlines that a landmark in src/ is built on, or whose look somebody read off a photo.
+KEEP = {(-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
+        (-9677, 1568), (-9239, 1891), (-8262, 1533), (-8237, 1313), (-8232, 1678), (-8134, 1603), (-7667, 7226),
+        (-4855, 8899), (-3819, 8570), (-3315, 6292), (-2658, 8014), (-2046, 10442), (-1757, 9758), (-1713, 10418),
+        (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (13502, -7040)}
+
+
+def find(data, raw):
+    import numpy as np, pyproj, shapefile, shapely
+    import pyarrow.parquet as pq
+    kx, ky = 111_320 * math.cos(math.radians(57.7072)), 111_320
+    local = lambda a: np.c_[(a[:, 0] - 11.9668) * kx, (a[:, 1] - 57.7072) * ky]
+    rows = pq.read_table(raw / "buildings.parquet", columns=["geometry", "sources"]).to_pylist()
+    maps = [shapely.make_valid(shapely.transform(shapely.from_wkb(r["geometry"]), local)) for r in rows]
+    to_map = pyproj.Transformer.from_crs(3007, 4326, always_xy=True)
+    lines = []
+    for s in shapefile.Reader(str(raw / "city" / "byggnad_l.shp")).iterShapes():
+        if len(s.points) < 2:
+            continue
+        a = local(np.c_[to_map.transform(*np.array(s.points).T[:2])])
+        if abs(a[0]).max() < 6000:
+            lines += [shapely.LineString(a[u:v]) for u, v in zip(s.parts, [*s.parts[1:], len(a)]) if v - u > 1]
+    known, edges = shapely.STRtree(maps), shapely.STRtree(lines)
+    out = []
+    for b in json.loads((data / "buildings.json").read_text())["buildings"]:
+        r = b["r"][0]
+        p = shapely.make_valid(shapely.Polygon([(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]))
+        over = [(maps[k].intersection(p).area, k) for k in known.query(p)]
+        if not over or rows[max(over)[1]]["sources"][0]["dataset"] == "OpenStreetMap" or b.get("n") or tuple(r[:2]) in KEEP:
+            continue
+        if any(rows[k]["sources"][0]["dataset"] == "OpenStreetMap" and a > .1 * p.area for a, k in over):
+            continue
+        near = [lines[k] for k in edges.query(p.buffer(40))]
+        ring = p.boundary
+        close = shapely.union_all(near) if near else shapely.Point(1e6, 1e6)
+        seen = np.mean(shapely.distance(close, shapely.line_interpolate_point(ring, np.arange(0, ring.length, 1.5))) < 2)
+        roofs = shapely.union_all(list(shapely.polygonize([shapely.union_all(near)]).geoms)) if near else shapely.Polygon()
+        if seen < EDGE and roofs.intersection(p).area < ROOF * p.area:
+            out.append(r[:2])
+    LIST.write_text("[" + ",\n".join(json.dumps(p) for p in sorted(out)) + "]\n")
+
+
+def main(data, raw=None):
+    if raw:
+        find(data, raw)
+    path, ghosts = data / "buildings.json", {tuple(p) for p in json.loads(LIST.read_text())}
+    layer = json.loads(path.read_text())
+    left = [b for b in layer["buildings"] if tuple(b["r"][0][:2]) not in ghosts or b.get("n")]
+    print(f"{len(layer['buildings']) - len(left)} of {len(layer['buildings'])} buildings taken away")
+    layer["buildings"] = left
+    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
+    pack.write_bin(path, layer)
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[3]) if sys.argv[2:3] == ["--find"] else None)
