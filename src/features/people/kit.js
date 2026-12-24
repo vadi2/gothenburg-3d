@@ -1,4 +1,4 @@
-// What the photographed people carry (Cinematic, see scanned.js): phone, backpack, shoulder bag, tote bag, umbrella.
+// What the photographed people carry (see scanned.js): phone, backpack, shoulder bag, tote bag, umbrella.
 // Everything is part of the person's own geometry, so it costs no extra draw call. Whoever does not carry a thing has it
 // folded into one point by the vertex shader. Straps are laid over each body in its rest pose, taut like a real strap
 // (a convex outline of the slice they lie in), and move with the skin below them.
