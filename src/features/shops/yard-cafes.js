@@ -59,14 +59,19 @@ export function yardMaterial({ THREE, quality, materials }) {
   return boardLook({ materials }, mat);
 }
 
-/** Puts out what fits, adds the tables to ctx.cafeTables and draws it all as one mesh. Call once ctx.cafeTables is there. */
-export function furnishYards(ctx, mat) {
+/**
+ * Puts out what fits, adds the tables to ctx.cafeTables and draws each yard as one mesh. Call once ctx.cafeTables is there.
+ * Yields after every thing, as all of it takes 80 ms. Whoever needs the tables or bicycles waits for ctx.seating.done.
+ */
+export function* furnishYards(ctx, mat) {
   const { THREE } = ctx, room = ctx.furniture?.room, solid = [], deck = builder(THREE);
   for (const [n, yard] of YARDS.entries()) {
     const sin = Math.sin(yard.along), cos = Math.cos(yard.along), shape = builder(THREE), before = solid.length;
     const floor = yard.deck && layDeck(ctx, shape, yard);
+    yield;
     const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
     for (const [i, [sort, u, v, parasol]] of list.entries()) {
+      yield;
       const r = (k) => hash01(`yard${n},${i}${k}`), loose = sort === 'planter' ? 0 : yard.deck ? 0.4 : 1, raised = yard.deck && sort !== 'planter';
       const a = u + loose * 0.3 * (r('u') - 0.5), b = v + loose * 0.3 * (r('v') - 0.5);
       const it = { x: yard.at[0] - cos * a + sin * b, z: yard.at[1] + sin * a + cos * b, rot: yard.along + loose * (sort === 'long' ? 0.08 : 0.7) * (r('t') - 0.5) };
@@ -88,10 +93,12 @@ export function furnishYards(ctx, mat) {
       if (!ctx.blockedAt(x, z)) (ctx.yardBikes ??= []).push({ x, z, rot: yard.along - Math.PI / 2 + turn, id: `yard${n}bike${i}` });
     }
     if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
+    yield;
   }
   if (ctx.scene.getObjectByName('Ship museum')) { // the café on the ship museum's floating deck
     const afloat = builder(THREE);
     for (const [i, [e, n]] of MUSEUM_TABLES.entries()) {
+      yield;
       const r = (k) => hash01(`museum${i}${k}`), it = { x: e, y: MUSEUM_DECK, z: -n, rot: ALONG_DECK + 0.4 * (r('t') - 0.5), parts: SMALL };
       afloat.at(it, () => it.y);
       smallTable(afloat, r);
@@ -104,6 +111,7 @@ export function furnishYards(ctx, mat) {
   // The restaurant on the water by Feskekörka: the level of the water is counted from its quay.
   if (!ctx.scene.getObjectByName('Feskekôrka, floating terrace')) return;
   for (const [i, { e, n, y, turn, long }] of TERRACE_TABLES.entries()) {
+    yield;
     const it = { x: e, z: -n, y: y + ctx.heightAt(TERRACE_QUAY.e, -TERRACE_QUAY.n), rot: turn }, r = (k) => hash01(`terrace${i}${k}`);
     deck.at(it, () => it.y);
     if (long) longTable(deck, r); else smallTable(deck, r);
