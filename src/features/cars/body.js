@@ -9,6 +9,7 @@
 //   the decks  bonnet, boot and the ledge under the side windows, stretched between the wall and the foot of the cabin.
 //   the cabin  a shell between two rows of points, `foot` and `head`; the panes and pillars lie between numbered points.
 // Everything else is laid on those surfaces, so it follows their curves. +z = forward, +x = left, metres, y = 0 is the road.
+import { onPane } from './panes.js';
 import { Mesher, PART as P, interior, wheel } from '../../traffic/models.js';
 
 export const COLOR = {
@@ -310,7 +311,7 @@ export function* buildCar(THREE, spec, detail) {
   yield;
 
   // ---- up close only
-  glass.grid(vs.length - 1, nh + nb + nr, cover, (i, j) => (isOpen(i, j) ? C.PANE : null), both);
+  glass.grid(vs.length - 1, nh + nb + nr, cover, (i, j) => (isOpen(i, j) ? C.PANE : null), { ...both, place: onPane(vs, panes, shell, low, high, K, rows) });
   m.grid(vs.length - 1, nh + nb + nr, (i, j) => { const p = cover(i, j); return [p[0] * 0.985, p[1] - 0.012, p[2] * 0.995]; }, (i, j) => (isOpen(i, j) ? null : j < nh - 1 ? C.DASH : C.LINER), { mirror: true, inside: true });
   const floor = sill + 0.14, y1 = (z) => belt(z) - 0.02, zs = range(6, az + 0.05, bz + 0.05);
   m.grid(6, 1, (i, j) => { const z = zs[i], x = footAt(Math.min(az, Math.max(bz, z))) - 0.045; return [x, j ? y1(z) : floor, z]; }, C.DASH, { mirror: true, inside: true });
