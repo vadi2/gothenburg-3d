@@ -16,7 +16,8 @@ const raised = (brick) => ({ style: LAMELLA, walls: ['#e9e5d9'], gable: '#a3a098
 
 export const LOOKS = {
   lhRow: row(['#e6d08a', '#eae0ca', '#e3cf8f', '#ead9b8', '#d6a671']), lhRowPale: row(['#eae0ca', '#ead9b8', '#d6a671', '#ead9b8', '#d6a671']),
-  lhPeach: plaster('#e0b195', TILES, { hues: { cols: ['#e0b195', '#dcab7a', '#ead9b8'], every: 13 }, plain: 1 }),
+  // Pink gables, the long sides pale and orange at one end.
+  lhPeach: plaster('#e0b195', TILES, { hues: { cols: ['#ead9b8', '#ead9b8', '#dcab7a', '#e0b195'], every: 13 }, plain: 1 }),
   lhYellow: plaster('#dfc476', GREY, { foot: [3, '#d8d4c8'], plain: 1 }),
   lhCream: plaster('#e6d6ae', GREY, { plain: 1 }), lhOchre: plaster('#d8b777', GREY, { plain: 1 }),
   lhSlab: { style: LAMELLA, walls: ['#7c463a'], brick: 1, gable: '#9b978e', foot: [1.2, '#9b978e'], roof: 'flat', felt: '#585c5f', cap: '#8f8c85', ...balconies('#b5b2aa', 4) },
