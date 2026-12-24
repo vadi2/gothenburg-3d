@@ -32,7 +32,8 @@ SHARE, SEEN = 0.6, 0.25  # so much of the edge must lie in one band, and so much
 
 
 def key(b):
-    return f'{b["r"][0][0]},{b["r"][0][1]},{len(b["r"][0]) // 2}'
+    x, y, x1, y1 = b["r"][0][:4]  # two corners: neighbours can begin at the same one
+    return f'{x},{y},{x1},{y1},{len(b["r"][0]) // 2}'
 
 
 def measure(raw, buildings, segments):
