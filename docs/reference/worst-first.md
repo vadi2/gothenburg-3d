@@ -1,7 +1,7 @@
 # Worst first
 
 The largest differences between game and photos in the places looked at so far, largest first, by how much of the picture they spoil. Checked again
-24 December 2026. The build each row was last looked at on: 8a518dc1 (6); fdbdfec9 (8, 12); ada963eb (2, 13); 43847963 (5, 14, 19); 084afdcd (7, 15); a8e7f1d1 (10, 11, 16); 96117bb4 (1, 3, 4, 9, 17, 18); 9d51c52f (20); others "not rechecked". Area = the task that owns it. Photo names: [photos.md](photos.md).
+24 December 2026. The build each row was last looked at on: 78be901e (1, 3, 4, 9, 17, 18, 20); 8a518dc1 (6); fdbdfec9 (8, 12); ada963eb (2, 13); 43847963 (5, 14, 19); 084afdcd (7, 15); a8e7f1d1 (10, 11, 16); others "not rechecked". Area = the task that owns it. Photo names: [photos.md](photos.md).
 **What was said here about missing trees before 24 December, 22:00 UTC, may be wrong** ([why](photos.md)); row 19 is corrected; the old row 14, Trädgårdsföreningen, has moved below the table.
 Fixed one? Say so in your PR; I check and strike it here.
 
