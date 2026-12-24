@@ -76,7 +76,7 @@ export const LOOKS = {
   ovRow80: row('#e5e4de', { ridge: [1, 0] }),
   ovRow80Across: row('#e5e4de', { ridge: [0, 1] }),
   // Smaragdödlan, 1945 to 1948: three floors of yellow brick, tiled roofs that end at the wall, fronts of corrugated sheet on the balconies.
-  ovYellowSlab: slab('#b8a57c', { brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } }),
+  ovYellowSlab: slab('#b8a57c', { stairwell: { sides: 12, stone: '#a39e93', teeth: 1 }, brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } }),
   ovShops: row('#b8a57c', { brick: 1, pitch: 0.3 }), // Bö affärscentrum, and a low house by Smaragdödlan
   ovPaleSlab: slab('#ddd7c8', { pitch: 0.4 }),
   ovWhiteSlab: slab('#e4e2da', { pitch: 0.4 }),

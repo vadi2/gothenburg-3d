@@ -29,7 +29,7 @@ export const LOOKS = {
   kaRedAngle: brick('#8f5a47', { roof: undefined }), // two wings: not a gabled roof but slopes all round
   kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
   // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
-  kaTent: brick('#b9a880', { roof: 'hipped' }),
+  kaTent: brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93' }, roof: 'hipped' }),
   kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
   // Birkagatan, Göketorpsgatan, Lillatorpsgatan: light render today.
   kaYellowRender: slab('#d9c07e'),
