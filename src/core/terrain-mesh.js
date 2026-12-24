@@ -56,10 +56,16 @@ export function groundSink({ cols, rows, cell, x0, z0, h }) {
     for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < rows - 1 && b < cols - 1) down = Math.max(down, cellFit(h, cols, a * cols + b).down);
     return down;
   };
+  const high = (r, c, fu, fv) => { const i = r * cols + c, a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu; return a + (b - a) * fv; };
   return (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r;
-    return (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
+    const down = (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
+    // The triangle it lies in, cut as in terrainTiles().
+    const { n } = cellFit(h, cols, r * cols + c), a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
+    const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
+    const flat = p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
+    return high(r, c, fu, fv) - flat + down;
   };
 }
 
