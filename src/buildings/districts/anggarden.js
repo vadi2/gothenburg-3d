@@ -13,6 +13,11 @@ const brick = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain:
 const render = (walls, more) => ({ style: LAMELLA, walls, plain: 1, sober: 1, ...more });
 
 export const LOOKS = {
+  // At Linnéplatsen: the low pavilion whose pale sheet slopes up to a flat middle (its orange front is what OpenStreetMap says). In Slottsskogen and
+  // beside it: the art school, flat and dark; kindergartens and the boule hall under pale sheet, walls guessed.
+  slotPavilion: { style: MODERN, walls: ['#c9914f'], seed: 60, roof: 'flat', sheet: '#c2c5bd', skirt: [4.6, 1.1, '#6f7273'] },
+  slotDome: render(['#8f7d68'], flat('#3f464c', '#5b6166')),
+  slotPale: render(['#d8d2c4'], flat('#c4c5bf', '#dcdad2')),
   angRowWhite: row(WHITE, 'hipped'), angRowYellow: row(CREAM, 'hipped'), angRowGrey: row(STONE, 'hipped'), angRowGreen: row(MOSS, 'hipped'),
   angBoardWhite: row(WHITE, 'gabled'), angBoardYellow: row(CREAM, 'gabled'), angBoardGrey: row(STONE, 'gabled'), angBoardGreen: row(MOSS, 'gabled'), angBoardPink: row(PINK, 'gabled'),
   // Villas along the wood's edge and south of Apotekaregatan; the tarred ones, and no. 6 in grey-blue.
@@ -63,6 +68,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
+  [-851, 1962, 'slotPavilion'], [-1358, 2384, 'slotDome'], [-2036, 2181, 'slotPale'], [-1229, 1822, 'slotPale'],
   [-973, 2976, 'angRowWhite'], [-975, 2993, 'angRowWhite'], [-974, 2984, 'angRowWhite'], [-976, 3001, 'angRowWhite'], [-977, 3009, 'angRowWhite'], [-977, 3017, 'angRowWhite'], [-978, 3025, 'angRowWhite'],
   [-979, 3033, 'angRowWhite'],
   [-1026, 2989, 'angRowWhite'], [-1027, 2995, 'angRowWhite'], [-1028, 3002, 'angRowWhite'], [-1029, 3009, 'angRowWhite'], [-1030, 3015, 'angRowWhite'], [-1030, 3022, 'angRowWhite'],

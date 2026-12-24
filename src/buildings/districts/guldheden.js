@@ -66,6 +66,17 @@ export const LOOKS = {
   estridNew: { style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] } },
   estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#77805a'], planted: 1 },
   // Guldhedsskolan's hall of 2025 along the tramway: pale salmon render under a steep roof of dark blue-grey sheet, a flat link to the old school; two pavilions by the pitch.
+  // Guldhedsskolan, read off the air photo of 2025: cream render under orange tiles, two white cubes under black felt with a link between them, low
+  // houses under one brown slope with a pale green strip of windows, pale grey pavilions, and three houses under dark felt on Doktor Sven Johanssons backe.
+  schoolTiled: { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1 },
+  schoolCubes: { style: LAMELLA, walls: ['#ece8de'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#43474a'], plain: 1 },
+  schoolBrown: { style: MODERN, walls: ['#b9d3c2'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#7a5d52'], plain: 1 },
+  schoolGym: { style: LAMELLA, walls: ['#c9b3a0'], roof: 'flat', cap: '#6d5348', board: 0.35, deck: ['#85655c'], plain: 1 },
+  schoolCells: { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1 },
+  schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
+  // Workshops at the end of Doktor Hjorts gata: a stair of low ridged roofs in red sheet; the walls are a guess.
+  redSheds: { style: LAMELLA, walls: ['#cfc7b8'], roof: 'gabled', pitch: 0.2, sheet: '#a9635b', plain: 1, sober: 1 },
+  kindergarten: { style: LAMELLA, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.25, felt: '#4a4d50', plain: 1, sober: 1 },
   schoolHall: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'gabled', pitch: 0.5, sheet: '#46535f', trim: 1, plain: 1, sober: 1, gable: '#c9a288' },
   schoolLink: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.5, deck: ['#6b5a50'], plain: 1 },
   schoolWing: { style: LAMELLA, walls: ['#d8d6cf'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#6d6a42'], planted: 1 },
@@ -95,6 +106,9 @@ const HOUSES = [
   [-3, 2814, 'linds'], [51, 2827, 'linds'], [-19, 2877, 'linds'], [28, 2915, 'linds'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
   [169, 2888, 'estridNew'], [190, 2915, 'estridNew'], [211, 2941, 'estridNew'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'],
+  [196, 2237, 'schoolTiled'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolBrown'], [188, 2274, 'schoolGym'],
+  [82, 2176, 'schoolCells'], [64, 2198, 'schoolCells'], [58, 2188, 'schoolCells'], [92, 2187, 'schoolCells'], [73, 2213, 'schoolCells'],
+  [43, 2271, 'schoolFelt'], [67, 2283, 'schoolFelt'], [95, 2297, 'schoolFelt'], [484, 2902, 'redSheds'], [350, 2871, 'kindergarten'],
   [-1, 2206, 'schoolHall'], [12, 2171, 'schoolLink'], [17, 2184, 'schoolWing'], [131, 2175, 'schoolGrey'], [153, 2190, 'schoolPale'],
   // The studio houses on the same street are models of their own: src/features/landmarks/estrid-studios.js.
   [827, 3196, 'forselius'], [745, 3236, 'forselius'],
