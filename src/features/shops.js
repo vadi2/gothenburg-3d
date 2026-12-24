@@ -11,7 +11,7 @@ import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { awning, CANVAS as PLAIN, claddingOf, crownOf, houseOf, houseFront } from './shops/house.js';
 import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
-import { furnishYards } from './shops/yard-cafes.js';
+import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -196,7 +196,7 @@ export default {
   // so terrain, building colliders and roads are all in place by then.
   order: 1,
   async init(ctx) {
-    const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs']);
+    const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs']), yardWood = yardMaterial(ctx);
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
@@ -210,7 +210,7 @@ export default {
       while (ctx.furniture && !ctx.furniture.done) yield true;
       while (ctx.treesComing) yield true;
       yield* publishTables(ctx, shops, atlas);
-      furnishYards(ctx);
+      furnishYards(ctx, yardWood);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
