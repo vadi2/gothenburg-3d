@@ -339,6 +339,44 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     swing.setFromAxisAngle(to, out * palm); settle(elbow, q); // palms down
     for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
   }
+  // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
+  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), FOOT = joint('R_Foot');
+  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK].map(ancestry), LEGS = [...new Set([KNEE[0], FOOT].flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
+  /** Turns the upper body (i: 0) or the head (1) about an axis of the body; everything above goes along. */
+  function bend(q, h, { offset }, i, axis, angle) {
+    for (const j of SPINE[i]) locate(j, q, h, offset);
+    swing.setFromAxisAngle(axis, angle); settle(SPINE[i].at(-1), q);
+  }
+  const chance = (p, k) => (p.seed * k) % 1;
+  const crosses = (p, e) => e.look[2] !== 'SKIRT' && !e.child && chance(p, 17.3) < 0.4, texting = (g, p) => g.members.length < 2 && chance(p, 23.9) < 0.42;
+  const bowed = (g, p, e) => g.members.length < 2 && !crosses(p, e) && !texting(g, p) && chance(p, 41.7) < 0.5; // forearms on the thighs
+  const lap = [V(), V()], C = new Float32Array(J * 4); // where the wrists of the one at hand rest
+  /** Lays hand i in the lap, or only partly. */
+  function rest(q, h, e, i, share, palm) {
+    C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), palm); take(q, C, ARM[LIMB[i].s], share);
+  }
+  function sitting(q, h, g, p, e) {
+    const { offset } = e;
+    for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, offset); lap[i].copy(at[LIMB[i].list[2]]); }
+    if (g.members.length > 1) { // towards each other; model and member count their sides the opposite way
+      const to = Math.sign(p.side);
+      bend(q, h, e, 0, Y, to * (0.12 + 0.2 * chance(p, 9.1))); bend(q, h, e, 1, Y, to * 0.42);
+    } else if (bowed(g, p, e)) { bend(q, h, e, 0, X, 0.62 + 0.16 * chance(p, 9.1)); bend(q, h, e, 1, X, -0.45); }
+    else bend(q, h, e, 0, X, -0.16 * chance(p, 9.1)); // against the back of the bench
+    for (const j of LEGS) locate(j, q, h, offset);
+    const [L, R] = KNEE;
+    if (crosses(p, e)) { // the right knee over the left one, the foot in the air
+      goal.copy(at[L]); goal.y += 0.125; goal.x -= 0.01; goal.z += 0.03;
+      swing.setFromUnitVectors(from.subVectors(at[R], at[THIGH]).normalize(), to.subVectors(goal, at[THIGH]).normalize()); settle(THIGH, q);
+      locate(R, q, h, offset); locate(FOOT, q, h, offset);
+      swing.setFromUnitVectors(from.subVectors(at[FOOT], at[R]).normalize(), to.set(0.3, -1, 0.42).normalize()); settle(R, q);
+      const x = at[R].x, y = at[R].y, z = at[R].z;
+      for (const i of [0, 1]) { lap[i].set(x + (i ? -0.01 : 0.09), y + 0.085, z - 0.1 - i * 0.07); rest(q, h, e, i, 1, 1.2); }
+    } else if (bowed(g, p, e)) {
+      const y = (at[L].y + at[R].y) / 2, z = (at[L].z + at[R].z) / 2, x = (at[L].x + at[R].x) / 2;
+      for (const i of [0, 1]) reach(q, h, e, i, (out) => goal.set(x + out * 0.07, y + 0.1, z + 0.02), 0.5);
+    } else for (const i of [0, 1]) rest(q, h, e, i, 1, 0); // the hands stay where they were when the back moves
+  }
   const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
   function stance(g, p, sex) {
     const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
@@ -372,6 +410,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (up < 1 && go < 1) {
           sample(clips[s.clip], t, A, ha, leg);
           if (s.mix < 1 && s.was) { sample(clips[s.was], t, B, hb, leg); blend(A, ha, B, hb, 1 - s.mix * s.mix * (3 - 2 * s.mix)); }
+          if (g.bench) sitting(A, ha, g, p, e);
         } else sample(clips[`${e.sex}_idle1`], t, A, ha, leg);
         if (up > 0 && up < 1) { sample(clips[`${e.sex}_idle1`], t, B, hb, leg); blend(A, ha, B, hb, up); }
         if (go > 0.02 && (g.mode !== 'sit' || up > 0.5)) {
@@ -379,15 +418,20 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
         }
-        // At a café table: the arms talk while the rest sits; whoever is alone looks at a phone.
-        const talks = g.table && g.members.length > 1 && speaker(g) === p, texts = g.table && g.members.length < 2;
+        // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
+        const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
         s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
         if (s.say > 0) {
           const k = s.say * s.say * (3 - 2 * s.say);
           sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * set.talks)}`], t, B, hb, leg);
           take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
+          if (g.bench) for (const i of [0, 1]) { // an arm that would hang down goes back to the lap
+            for (const j of lineage[i]) locate(j, A, ha, e.offset);
+            const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - at[LIMB[i].list[2]].y) / 0.17));
+            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), 0);
+          }
         }
-        if (texts) { sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, 1); take(A, B, LOOK, 0.8); }
+        if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }
         const rain = wet.value > 0.5 && p.flags & 16 && g.mode !== 'sit';
         if (rain) hold(A, e.sex, 'R', 1);
         if (s.bag === TOTE && (g.mode !== 'sit' || up >= 0.5)) hold(A, e.sex, 'L', 0.6);
