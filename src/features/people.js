@@ -296,7 +296,7 @@ export default {
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
-    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r);
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */

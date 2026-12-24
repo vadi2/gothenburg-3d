@@ -78,8 +78,8 @@ export function createRoadIndex() {
           }
         }
       };
-      return (x, z, r) => {
-        if (known !== segs.length || Math.max(Math.abs(x - x0), Math.abs(z - z0)) + r > reach) collect(x, z, r + AROUND);
+      return (x, z, r = 50) => {
+        if (known !== segs.length || !(Math.max(Math.abs(x - x0), Math.abs(z - z0)) + r <= reach)) collect(x, z, r + AROUND);
         let bd = r * r, at = -1;
         for (let i = 0; i < many; i++) {
           const d = distSqToSegment(x, z, line[4 * i], line[4 * i + 1], line[4 * i + 2], line[4 * i + 3]);

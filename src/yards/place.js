@@ -65,12 +65,12 @@ export function* placeRows(ctx) {
   // postAt knows discs of up to half a metre: a larger one is put together from five.
   const touch = (x, z, r) => ctx.postAt?.(x, z, r);
   const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
-  const anyRoad = ctx.roadsNearby(), wideRoad = ctx.roadsNearby(wide);
+  const anyRoad = ctx.roadsNearby();
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);
     // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
     if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + reach + PAVED + byWall + 0.01) return false;
-    const big = wideRoad(x, z, STREET);
+    const big = ctx.nearestRoad(x, z, STREET, wide);
     far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
     return big !== null && big.dist < big.seg.width / 2 + reach + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4);
   };
