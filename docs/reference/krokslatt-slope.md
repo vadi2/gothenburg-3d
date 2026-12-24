@@ -8,8 +8,7 @@ about a metre or two. Used in `src/buildings/districts/krokslattSlope.js`; the p
 stand out: 6711 black with white corners and orange tiles, 6860 black under pale sheet, 6810 blue, 6876 long and pale green, 6703 and 6845
 red-brown. Two storeys as a rule, gabled; hipped and gambrel roofs where the photo shows them.
 
-**Slabs above them**: four across the slope at x 1200 to 1330 (white, yellow and two beige), balconies on their south side; pale five-storey blocks with
-orange tiles above.
+The slabs and blocks above them are in [eklandagatan.md](eklandagatan.md).
 
 **The mill by the river** (x 1890 to 2010, z 2210 to 2360): yellow brick, tall windows, large hipped roofs of pale grey sheet, low houses with black felt.
 **The brewery** (x 1850 to 1990, z 2085 to 2180): red brick towards the river and the railway with stepped gables, yellow brick along the street, red sheet
