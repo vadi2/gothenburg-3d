@@ -74,22 +74,19 @@ let city, exit = 0;
 try {
   city = await cityPage();
   const { page } = city, places = [];
-  // Everybody who is drawn, as [x, y, z, how they sit (0: not)]: the built figures, and near the camera the photographed people.
+  // Everybody who is drawn, as [x, y, z, how they sit (0: not, 5: on a chair, 7: on a bench), from photos?]: the built figures, and near the camera the photographed people.
   await page.evaluate(() => {
     window.__everybody = () => {
       const { ctx } = window.__game, all = [], seats = ctx.crowd.groups.filter((g) => g.mode === 'sit' && g.up < 0.5);
       // Where exactly those on benches sit: others walk past right beside them, on ground a little lower.
-      const onBench = seats.filter((g) => g.bench).flatMap((g) => g.members.map(({ side, back, near }) => {
-        const s = Math.sin(g.h) * near, c = Math.cos(g.h) * near;
-        return [g.x - c * side - s * back, g.z + s * side - c * back];
-      }));
-      const sitsAt = (x, z) => onBench.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 0.02) || seats.some((g) => !g.bench && Math.hypot(g.x - x, g.z - z) < 1.6);
+      const onBench = seats.filter((g) => g.bench).flatMap((g) => ctx.crowd.placesOf(g));
+      const sitsAt = (x, z) => (onBench.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 0.02) ? 7 : seats.some((g) => !g.bench && Math.hypot(g.x - x, g.z - z) < 1.6) ? 5 : 0);
       for (const layer of ['people-close', 'people-near', 'people-far', 'people-scanned']) {
         const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry?.attributes.aAnim.array;
         for (let i = 0; i < m.count; i++) {
           const [x, y, z] = a.slice(i * 16 + 12, i * 16 + 15);
           // The photographed ones do not tell: whoever is in the place of somebody who sits.
-          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : sitsAt(x, z) ? 5 : 0;
+          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : sitsAt(x, z);
           all.push([x, y, z, sits, !pose]);
         }
       }
@@ -225,15 +222,17 @@ try {
       if (i % 10) continue;
       const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
       for (const [px, py, pz, sits, photo] of window.__everybody()) {
-        const g = sits > 4.9 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
+        const g = sits === 7 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
         if (!g) continue;
         if (photo) photographed++;
         const b = g.bench, seat = b.y + (b.roll || 0) * ((px - b.x) * Math.cos(b.rot) - (pz - b.z) * Math.sin(b.rot)); // a bench on a slope leans with it
-        if (Math.abs(py - seat) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
+        if (!(Math.abs(py - seat) <= 0.02)) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
       }
     }
     const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
-    return { all: all.length, sitting: sitting.length, photographed, sunk, apart, slanted };
+    // Every bench in the city says how high it is and how it leans, or whoever sits there is nowhere to be seen.
+    const vague = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => !Number.isFinite(q.y + q.roll)).map((q) => [Math.round(q.x), Math.round(q.z)]);
+    return { all: all.length, sitting: sitting.length, vague, photographed, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
@@ -248,6 +247,7 @@ try {
   const floating = places.flatMap((p) => p.floating);
   if (floating.length) failures.push(`prams or suitcases off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
   if (benches.all < 5 || !benches.sitting) failures.push(`only ${benches.all} benches to measure, ${benches.sitting} in use`);
+  if (benches.vague.length) failures.push(`${benches.vague.length} benches without a height or a lean: [x, z] ${JSON.stringify(benches.vague.slice(0, 8))}`);
   if (!benches.photographed) failures.push('no photographed people on the benches to measure');
   if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
   if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
