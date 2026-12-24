@@ -12,7 +12,7 @@ import { edge, ledge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0);
-const RED = brick('#ad7765'), OCHRE = plaster('#dcb676'), STONE = granite('#b5ada0'), SHEET = sheet('#a0524c'), RIM = sheet('#8a4640'), TILE = paint('#b9684a', 'tile'), YELLOW = brick('#d3b38c'), CHIM = brick('#c9a878');
+const RED = brick('#ad7765'), OCHRE = plaster('#dbb88a'), STONE = granite('#b5ada0'), SHEET = sheet('#a0524c'), RIM = sheet('#8a4640'), TILE = paint('#b9684a', 'tile'), YELLOW = brick('#d3b38c'), CHIM = brick('#c9a878');
 const SASH = flat('#5d4b40'), GREEN = flat('#5f6a5c'), IRON = flat('#25282a'), PIPE = flat('#2e3033'), DARK = flat('#2c3137'), SKY = flat('#39424b'), HEDGE = flat('#46582f'), OAK = paint('#4f4a36', 'wood');
 const UP = [0, 1, 0], N3 = (n, s = 1) => [n[0] * s, 0, n[1] * s];
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
@@ -48,8 +48,12 @@ const PIERS = { 13: [11.2, 40.6], 15: [11.2, 35.6] }; // brick piers where the r
 const MA = [-579, 887.6];
 const M = from(MA, [[-591.4, 873.7], [-597, 896.8], [-594.8, 899.2], [-564.8, 901.5], [-562.3, 899], [-561, 878.7], [-572, 877.6], [-572.8, 888], [-574.6, 889.5], [-583.7, 888.9], [-581.4, 878.5], [-583.1, 875.8]]);
 
+// The fences of the fore-gardens on Västra Skansgatan and Haga Nygata, each with the place of its gap in front of an entrance.
+const GARDENS = [[2, 5, 10.4], [8, 11, 13.9]].map(([a, b, gap]) => { const n = edge(L[a + 1], L[b - 1]).n; return [edge(off(L[a], n, -0.2), off(L[b], n, -0.2)), gap]; }), GAP = 1.7;
+const hedges = GARDENS.flatMap(([e, gap]) => [[0, gap - GAP], [gap + GAP, e.len]].map(([a, b]) => [at(e, a), at(e, b), off(at(e, b), e.n, -1.15), off(at(e, a), e.n, -1.15)]));
+
 export default [
-  { name: 'Haga, Dickson house of 1892', at: [-625, 930], origin: LO, heading: 0, door: [-615.6 - LO[0], 910 - LO[1]], build: lojtnanten, fine: true },
+  { name: 'Haga, Dickson house of 1892', at: [-625, 930], origin: LO, heading: 0, door: [-615.6 - LO[0], 910 - LO[1]], build: lojtnanten, fine: true, solids: hedges },
   { name: 'Haga, Dickson house of 1898', at: [-590, 890], origin: MA, heading: 0, door: [-595.5 - MA[0], 886 - MA[1]], build: majoren, fine: true },
 ];
 
@@ -73,6 +77,13 @@ function zigzag(f, e, gaps) {
     f.quad(RED, P(a, y1, 0.025), P(a + 2 * k, y1, 0.025), P(m + k, y0, 0.025), P(m - k, y0, 0.025), N3(e.n)); f.quad(RED, P(b - 2 * k, y1, 0.025), P(b, y1, 0.025), P(m + k, y0, 0.025), P(m - k, y0, 0.025), N3(e.n));
   }
 }
+/** Toothed brick course where the plaster begins, broken by the windows in `holes`. */
+function toothed(f, e, holes) {
+  let s = 0; for (const [a, b] of [...holes.sort((q, r) => q[0] - r[0]), [e.len, e.len]]) {
+    const l = a - s, n = Math.round(l / 0.3); if (l > 0.1) f.block(...at(e, (s + a) / 2), ...e.n, l, HALF + 0.02, HALF + 0.12, 0.05, RED);
+    for (let i = 0; i < n; i++) f.block(...at(e, s + (l * (i + 0.5)) / n), ...e.n, 0.15, HALF - 0.1, HALF + 0.02, 0.04, RED); s = b;
+  }
+}
 /** Gable over the eaves at `t`: plaster fields in brick, a sheet roof `deep` metres back into the main one. `clip` = half-hipped. */
 function gable(f, e, t, hw, rise, deep, clip = false) {
   const P = on(e), g = (u, v, d) => P(t + u, EAVE + v, d), D = 0.1, F = 0.36, W = hw + 0.28, c = clip ? 0.42 : 0, vc = rise * (1 - c), R = clip ? -0.7 : F, line = (u) => rise * (1 - Math.abs(u) / hw); // height of the wall at u
@@ -86,7 +97,7 @@ function gable(f, e, t, hw, rise, deep, clip = false) {
   }
   if (c) { face(f, SHEET, g(-c * hw, vc, F), g(c * hw, vc, F), g(0, rise, R)); f.quad(RIM, g(-c * hw, vc, F), g(c * hw, vc, F), g(c * hw, vc - 0.24, F), g(-c * hw, vc - 0.24, F), N3(e.n)); }
 }
-/** Skylights on a slope that rises from the eave line `e` (moved in by nothing) to `rise` at `run` metres in. */
+/** Skylights at `ts` along the eave line `e`, in a slope that rises `rise` over `run` metres. */
 function skylights(f, e, ts, run, rise, y, u = 0.42) {
   const l = Math.hypot(run, rise), s = [rise / l, run / l], P = (t, k, up) => { const [x, z] = off(at(e, t), e.n, -run * k + s[0] * up); return [x, y + rise * k + s[1] * up, z]; };
   for (const t of ts) for (const [w, h, up, hex] of [[0.45, 0.095, 0.06, PIPE], [0.37, 0.075, 0.075, SKY]]) f.quad(hex, P(t - w, u - h, up), P(t + w, u - h, up), P(t + w, u + h, up), P(t - w, u + h, up), UP);
@@ -95,16 +106,16 @@ const chimney = (f, [x, z], y0, y1, w, d, capped) => { f.chimney(x, z, y0, y1, w
 
 /** One of Löjtnanten's fronts. */
 function dress(p, f, drop, i, e) {
-  const F = front(f, e), P = on(e), corner = e.len < 4 && !(i in FRONTS), side = !corner && !(i in FRONTS), list = corner ? [[e.len / 2, 'wide']] : side ? [[e.len / 2, 'slit']] : FRONTS[i], gaps = [], gabled = corner ? [[0, e.len]] : [];
+  const F = front(f, e), P = on(e), corner = e.len < 4 && !(i in FRONTS), side = !corner && !(i in FRONTS), list = corner ? [[e.len / 2, 'wide']] : side ? [[e.len / 2, 'slit']] : FRONTS[i], gaps = [], holes = [], gabled = corner ? [[0, e.len]] : [];
   const o = { frame: RED, bar: SASH, fw: 0.17, out: 0.045, depth: 0.18, lit: 0.4, arch: 0.12 };
-  const win = (t, y, w, h, n) => { F.window(t, y, w, h, { ...o, bars: [n, 0] }); panes(f, e, t, y, w, h); F.block(t, w + 0.36, y - 0.17, y - 0.02, 0.1, STONE); };
+  const win = (t, y, w, h, n) => { if (y < HALF && y + h > HALF) holes.push([t - w / 2 - 0.17, t + w / 2 + 0.17]); F.window(t, y, w, h, { ...o, bars: [n, 0] }); panes(f, e, t, y, w, h); F.block(t, w + 0.36, y - 0.17, y - 0.02, 0.1, STONE); };
   const cellar = (t) => { const y = Math.max(0.45, p.ground(...at(e, t)) + 0.3); if (y < 0.72) F.window(t, y, 0.5, 1.12 - y, { frame: STONE, fw: 0.05, out: 0.09, bars: [0, 0], glass: DARK, depth: 0.05 }); };
   wall(f, e, -drop, FOOT, STONE); wall(f, e, FOOT, HALF, RED); wall(f, e, HALF, FRIEZE, OCHRE); wall(f, e, FRIEZE, EAVE, RED);
-  ledge(f, e, FOOT - 0.14, FOOT, 0.09, STONE); F.brackets(HALF - 0.1, HALF + 0.02, 0.3, 0.15, 0.04, RED); ledge(f, e, HALF + 0.02, HALF + 0.12, 0.05, RED);
+  ledge(f, e, FOOT - 0.14, FOOT, 0.09, STONE);
   const w0 = corner ? 0.3 : 0.42; for (const t of [w0 / 2, e.len - w0 / 2]) F.block(t, w0, HALF, FRIEZE, 0.035, RED);
   for (const [t, kind, over] of list) {
     const G = typeof over === 'number' ? over : 0, trio = kind === 'pair' || kind === 'arch' ? [-0.6, 0.6] : [0], wide = kind === 'wide', w = wide ? (corner ? 1.75 : 1.85) : kind === 'one' || kind === 'door' || kind === 'gate' ? 0.98 : 0.84;
-    if (kind === 'slit') { SILLS.forEach((y, k) => { F.window(t, y + 0.3, 0.38, k ? 0.85 : 1.05, { ...o, arch: false, bars: [0, 0], fw: 0.11 }); F.block(t, 0.7, y + 0.03, y + 0.17, 0.08, STONE); }); cellar(t); continue; }
+    if (kind === 'slit') { holes.push([t - 0.3, t + 0.3]); SILLS.forEach((y, k) => { F.window(t, y + 0.3, 0.38, k ? 0.85 : 1.05, { ...o, arch: false, bars: [0, 0], fw: 0.11 }); F.block(t, 0.7, y + 0.03, y + 0.17, 0.08, STONE); }); cellar(t); continue; }
     SILLS.forEach((y, k) => {
       if (k === 0 && kind === 'arch') { F.window(t, 2.1, 2.7, 1.85, { ...o, fw: 0.24, bars: [3, 0], arch: 0.7 }); F.block(t, 3.3, 1.92, 2.07, 0.1, STONE); return; }
       if (k === 0 && (kind === 'door' || kind === 'gate')) {
@@ -120,7 +131,12 @@ function dress(p, f, drop, i, e) {
     if (G) { F.block(t - G + 0.16, 0.3, HALF, EAVE, 0.1, RED); F.block(t + G - 0.16, 0.3, HALF, EAVE, 0.1, RED); F.block(t, 2 * G, FRIEZE - 0.05, FRIEZE + 0.12, 0.1, RED); gable(f, e, t, G, G * 1.05 + 0.15, 4.2, true); gabled.push([t - G, t + G]); }
     if (over === 'drop') { F.block(t, 1.9, FRIEZE - 0.12, FRIEZE + 0.05, 0.07, RED); for (const s of [-1, 1]) F.block(t + s * 0.88, 0.14, FRIEZE - 0.12, EAVE - 0.25, 0.07, RED); }
   }
-  zigzag(f, e, gaps); if (corner) gable(f, e, e.len / 2, e.len / 2, 2.7, 5);
+  zigzag(f, e, gaps); toothed(f, e, holes);
+  if (corner) { // its gable, with a brick rail, two small windows and a half-round light
+    const m = e.len / 2, y = EAVE + 0.62, N = N3(e.n), arc = (k) => P(m + 0.55 * Math.cos((k * Math.PI) / 6), EAVE + 1.62 + 0.24 * Math.sin((k * Math.PI) / 6), 0.14); gable(f, e, m, m, 2.7, 5);
+    F.block(m, 2.2, y - 0.14, y, 0.13, RED); for (const u of [-0.24, 0.24]) f.quad(DARK, P(m + u - 0.17, y + 0.06, 0.135), P(m + u + 0.17, y + 0.06, 0.135), P(m + u + 0.17, y + 0.6, 0.135), P(m + u - 0.17, y + 0.6, 0.135), N);
+    F.block(m, 1.35, y + 0.68, y + 0.96, 0.13, RED); for (let k = 0; k < 6; k++) f.tri(DARK, P(m, EAVE + 1.62, 0.14), arc(k), arc(k + 1), N);
+  }
   // The frieze: free stretches between the gables, with small windows in the wings.
   let s = 0.3; for (const [a, b] of [...gabled.sort((q, r) => q[0] - r[0]), [e.len - 0.3, 0]]) { if (a - s > 0.8) { fields(f, e, s, a - 0.05, FRIEZE + 0.32, EAVE - 0.4, 0.62, !corner && a - s > 9 ? 5 : 0); } s = b + 0.05; }
   for (const [a, b] of gabled) fields(f, e, a + 0.3, b - 0.3, FRIEZE + 0.25, EAVE - 0.1, 0.55);
@@ -133,7 +149,7 @@ function lojtnanten(p, f, drop) {
   const E = round(L), Y = round(LY); E.forEach((e, i) => dress(p, f, drop, i, e)); f.band(L, EAVE - 0.12, EAVE, 0.45, RIM);
   // Plastered yard walls with brick round the windows.
   for (const e of Y) { wall(f, e, -drop, 1.1, RED); wall(f, e, 1.1, EAVE, OCHRE); ledge(f, e, EAVE - 0.35, EAVE - 0.05, 0.14, RED); ledge(f, e, HALF - 1.4, HALF - 1.2, 0.03, RED); }
-  back(f, Y, [1, 3, 5].concat(7).filter((i) => Y[i].len > 4), SILLS, { frame: RED, bar: SASH, fw: 0.12, arch: 0.12 });
+  back(f, Y, [1, 3, 5, 7], SILLS, { frame: RED, bar: SASH, fw: 0.12, arch: 0.12 });
   // Tiled saddles over the four wings: planes of the street fronts (west, south, east, north) and of the yard, the ridge half way.
   const R = [E[3], E[9], E[13], E[15]], lie = [Y[1], Y[7], Y[5], Y[3]], deep = R.map((e, i) => (e.a[0] - (lie[i].a[0] + lie[i].b[0]) / 2) * e.n[0] + (e.a[1] - (lie[i].a[1] + lie[i].b[1]) / 2) * e.n[1]);
   const out = inner(R, [-0.45, -0.45, -0.45, -0.45]), top = inner(R, deep.map((d) => d / 2)), low = inner(R, deep.map((d) => d + 0.35)), yard = inner(R, deep), Q = R.map((_, i) => edge(yard[(i + 1) % 4], yard[i]));
@@ -144,7 +160,7 @@ function lojtnanten(p, f, drop) {
     for (const t of [0.36, 0.64]) chimney(f, off(at(m, m.len * t), m.n, -deep[i] / 2 - 1.4), EAVE + 2, EAVE + RIDGE + 1.2, 0.8, 1.2);
   });
   // Steep sheet roofs over the corner parts, each up to a point beside a tall yellow chimney.
-  const go = ([x, z], e, d) => [x + ((e.b[0] - e.a[0]) / e.len) * d, z + ((e.b[1] - e.a[1]) / e.len) * d];
+  const go = ([x, z], { n }, d) => [x + n[1] * d, z - n[0] * d]; // `d` metres on along a front
   const parts = [
     [L[1], L[2], go(L[3], E[2], 7), go(L[0], E[15], -10.4), L[0]],
     [L[5], L[6], L[7], L[8], go(L[9], E[8], 7), go(L[4], E[4], -7)],
@@ -159,7 +175,7 @@ function lojtnanten(p, f, drop) {
   for (const [i, t] of [[1, 2.6], [5, 10.2], [7, 1.9], [11, 7.7], [13, 3], [13, 48.8], [15, 2.8], [15, 44]]) { const [x, z] = off(at(E[i], t), E[i].n, -0.75); f.dormer(x, z, ...E[i].n, EAVE + 1.1, 1.7, 0.36, 1.2, SKY, RIM, { rise: 0.16 }); }
   bay(p, f, drop, E[3], 14.4);
   // Fore-gardens: a hedge behind an iron fence, open in front of the door.
-  garden(p, f, edge(off(L[2], E[2].n, -0.2), off(L[5], E[4].n, -0.2)), 10.4); garden(p, f, edge(off(L[8], E[8].n, -0.2), off(L[11], E[10].n, -0.2)), 13.9);
+  for (const [e, gap] of GARDENS) garden(p, f, e, gap);
 }
 /** Three-sided brick bay for the stairs, with a small sheet roof under the second floor's window. */
 function bay(p, f, drop, e, t) {
@@ -167,11 +183,11 @@ function bay(p, f, drop, e, t) {
   for (let i = 0; i < 3; i++) { const s = edge(S[i], S[i + 1]), F = front(f, s); wall(f, s, -drop, FOOT, STONE); wall(f, s, FOOT, top, RED); zigzag(f, s, []); if (i === 1) for (const y of [2.6, 5.4]) { F.window(0.8, y, 0.9, 1.4, { frame: RED, bar: SASH, fw: 0.12, out: 0.03, bars: [1, 1], arch: 0.12 }); F.block(0.8, 1.2, y - 0.16, y - 0.02, 0.09, STONE); } face(f, SHEET, V(off(s.a, e.n, 0.18), top), V(off(s.b, e.n, 0.18), top), V(at(e, t), top + 0.95)); f.quad(RIM, V(off(s.a, e.n, 0.18), top), V(off(s.b, e.n, 0.18), top), V(off(s.b, e.n, 0.18), top - 0.16), V(off(s.a, e.n, 0.18), top - 0.16), N3(s.n)); }
   const F = front(f, e); F.window(t, SILLS[2] + 0.25, 0.98, 1.4, { frame: RED, bar: SASH, fw: 0.17, out: 0.045, bars: [1, 1], arch: 0.12, depth: 0.18 });
 }
-/** Hedge and iron fence along `e`, with a gap of two metres round `gap`. */
+/** Hedge and iron fence along `e`, open round `gap`. */
 function garden(p, f, e, gap) {
-  const n = Math.round(e.len / 2.2), P = on(e);
+  const k = Math.round((gap - GAP) / 2.2), n = k + Math.round((e.len - gap - GAP) / 2.2), P = on(e);
   for (let i = 0; i < n; i++) {
-    const a = (e.len * i) / n, b = (e.len * (i + 1)) / n, m = (a + b) / 2; if (Math.abs(m - gap) < 1.7) continue;
+    const [a, b] = i < k ? [((gap - GAP) * i) / k, ((gap - GAP) * (i + 1)) / k] : [e.len - ((e.len - gap - GAP) * (i - k + 1)) / (n - k), e.len - ((e.len - gap - GAP) * (i - k)) / (n - k)], m = (a + b) / 2;
     const g = p.ground(...at(e, m)), [x, z] = off(at(e, m), e.n, -1.15); f.block(x, z, ...e.n, b - a + 0.01, g - 0.4, g + 1.2, 0.75, HEDGE); f.block(...off([x, z], e.n, 0.02), ...e.n.map((v) => -v), b - a + 0.01, g - 0.4, g + 1.2, 0.02, HEDGE);
     f.block(...off(at(e, a), e.n, -0.03), ...e.n, 0.06, g - 0.4, g + 1.15, 0.06, IRON);
     for (const s of [1, -1]) { const bar = (u0, u1, y0, y1) => f.fine.quad(IRON, P(u0, y0, 0.01 * s), P(u1, y0, 0.01 * s), P(u1, y1, 0.01 * s), P(u0, y1, 0.01 * s), N3(e.n, s)); for (const y of [0.15, 0.9]) bar(a, b, g + y, g + y + 0.03); for (let u = a + 0.12; u < b; u += 0.16) bar(u - 0.009, u + 0.009, g + 0.05, g + 1.02); }
@@ -214,7 +230,7 @@ function majoren(p, f, drop) {
   }
   // Roof: tiled saddles over the three wings, a gable at the end of each of the outer two, the round corners as fans.
   const arc = (e, d) => [[0, 0], [0.09, 0.42], [0.24, 0.68], [0.76, 0.68], [0.91, 0.42], [1, 0]].map(([u, q]) => off(at(e, e.len * u), e.n, q + d));
-  const [W, , S, , O] = E, half = [5.1, 5.4, 5.4], Z = [W, S, O], cut = off(at(W, END), W.n, 0), endE = O.b, H = TOP + RISE;
+  const [W, , S, , O] = E, half = [5.1, 5.4, 5.4], cut = at(W, END), endE = O.b, H = TOP + RISE;
   const line = (e, d, q, k) => { const a = off(e.a, e.n, d), u = [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], w = (q[0] - a[0]) * k[0] + (q[1] - a[1]) * k[1], c = u[0] * k[0] + u[1] * k[1]; return [a[0] + (u[0] * w) / c, a[1] + (u[1] * w) / c]; }; // where the line `d` out of a front meets the gable's plane (point q, normal k)
   const cross = (d) => inner([W, S, O, edge(O.b, W.a)], [...d, 0]), rid = cross(half), yard = cross(half.map((h) => h * 2 + 0.3)), dirW = [(W.b[0] - W.a[0]) / W.len, (W.b[1] - W.a[1]) / W.len], nE = E[5].n;
   const wO = line(W, 0.45, cut, dirW), wR = line(W, -half[0], cut, dirW), wI = line(W, -half[0] * 2 - 0.3, cut, dirW), eO = line(O, 0.45, endE, nE), eR = line(O, -half[2], endE, nE), eI = line(O, -half[2] * 2 - 0.3, endE, nE);
@@ -225,9 +241,8 @@ function majoren(p, f, drop) {
   for (const [a, b] of [[wO, w1], [s0, s1], [e0, eO], [yard[1], wI], [yard[2], yard[1]], [eI, yard[2]]]) { const s = edge(a, b); f.quad(RIM, V(a, TOP), V(b, TOP), V(b, TOP - 0.14), V(a, TOP - 0.14), N3(s.n)); f.quad(RIM, V(a, TOP - 0.14), V(b, TOP - 0.14), V(off(b, s.n, -0.45), TOP - 0.14), V(off(a, s.n, -0.45), TOP - 0.14), [0, -1, 0]); }
   // Gable walls with a raised rim; the western one stands behind the terrace.
   for (const [a, r, b, k] of [[wI, wR, wO, dirW.map((v) => -v)], [eO, eR, eI, nE]]) {
-    const lift = (q, y) => V(off(q, k, 0.02), y); f.tri(RED, lift(a, TOP - 0.1), lift(b, TOP - 0.1), lift(r, H), N3(k)); const g = edge(a, b); if (k !== nE) f.quad(RED, V(a, FLOOR), V(b, FLOOR), V(b, TOP), V(a, TOP), N3(k));
+    const lift = (q, y) => V(off(q, k, 0.02), y); f.tri(RED, lift(a, TOP - 0.1), lift(b, TOP - 0.1), lift(r, H), N3(k)); if (k !== nE) f.quad(RED, V(a, FLOOR), V(b, FLOOR), V(b, TOP), V(a, TOP), N3(k));
     for (const s of [a, b]) { const X = (q, y, d) => V(off(q, k, d), y); f.quad(RIM, X(s, TOP + 0.25, 0.15), X(r, H + 0.25, 0.15), X(r, H + 0.25, -0.25), X(s, TOP + 0.25, -0.25), UP); for (const [d, m] of [[0.15, 1], [-0.25, -1]]) f.quad(RIM, X(s, TOP - 0.1, d), X(r, H - 0.1, d), X(r, H + 0.25, d), X(s, TOP + 0.25, d), N3(k, m)); }
-    void g;
   }
   const T = [W.a, cut, off(cut, W.n, -10.2), E[10].a, E[11].a]; face(f, SKY, ...T.map((q) => V(q, FLOOR))); // the terrace's floor, its parapet is the wall itself
   for (const e of [edge(W.a, cut), E[11], E[10]]) { f.quad(OCHRE, V(off(e.a, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), TOP), V(off(e.a, e.n, -0.3), TOP), N3(e.n, -1)); f.quad(RIM, V(off(e.a, e.n, 0.1), TOP), V(off(e.b, e.n, 0.1), TOP), V(off(e.b, e.n, -0.32), TOP), V(off(e.a, e.n, -0.32), TOP), UP); }
