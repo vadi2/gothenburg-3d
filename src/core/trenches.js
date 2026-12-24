@@ -14,7 +14,10 @@ const COVER = 45, RAIL_COVER = 55; // m a mouth may move out to pass below stree
 const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
+<<<<<<< HEAD
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
+=======
+>>>>>>> origin/main
 const SLOPE = 8;          // m along the road for every metre that half its width changes
 const EASY = 0.08, HARD = 0.12; // slope of a ramp below a stretch that it shares with another road: if there is room, at most
 
