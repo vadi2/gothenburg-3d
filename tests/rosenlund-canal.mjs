@@ -1,7 +1,7 @@
 // The canal beside Feskekörka: the floating terrace, the posts and the boats lie in the water, clear of the sightseeing boats and of
 // what is moored there, and every table stands on the deck. No browser or build needed: node tests/rosenlund-canal.mjs
 import { readFileSync } from 'node:fs';
-import { CANAL_BOATS, HULL, POSTS, TERRACE_TABLES, world } from '../src/landmarks/rosenlund-canal.js';
+import { CANAL_BOATS, HULL, POSTS, STEPS, TERRACE_TABLES, atSteps, world } from '../src/landmarks/rosenlund-canal.js';
 import { readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -27,4 +27,10 @@ check('Nothing else is moored on top of them', near > 3, `nearest ${near.toFixed
 const deck = [[u0 + 0.6, v0 + 0.4], [u1 - 0.6, v0 + 0.4], [u1 - 0.6, v1 - 0.4], [u0 + 0.6, v1 - 0.4]].map(([u, v]) => world(u, v));
 const corners = TERRACE_TABLES.map(({ e, n, turn, long }) => [-1, 1].flatMap((a) => [-1, 1].map((b) => { const u = a * (long ? 1.05 : 0.9), v = b * (long ? 0.75 : 0.35); return [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)]; })));
 check('Every table stands on the deck', corners.every((c) => c.every(([e, n]) => inside(e, n, deck))), `${corners.filter((c) => c.every(([e, n]) => inside(e, n, deck))).length} of ${corners.length}`);
+// The steps, measured from the quay's edge in the map: they end short of the barge, and both ends lie on the edge.
+const shore = pools.flat().flatMap((r) => r.map((p, i) => [r[(i + r.length - 1) % r.length], p])), outer = 0.12 + STEPS.treads * STEPS.deep;
+const room = Math.min(...sides.map(([e, n]) => Math.min(...shore.map((l) => toLine(e, n, l)))));
+check('The steps to the water end before the barge', room > outer - 0.02, `${room.toFixed(2)} m of water, ${outer.toFixed(2)} m of steps`);
+const heads = [STEPS.u0 + 0.1, 0, STEPS.u1 - 0.1].map((u) => { const [e, n] = world(u, -15.79 + 0.0128 * u); return atSteps(e, -n) && Math.min(...shore.map((l) => toLine(e, n, l))) < 0.1; });
+check('The steps follow the edge of the quay', heads.every(Boolean), heads.join(' '));
 process.exit(failed ? 1 : 0);
