@@ -25,6 +25,9 @@ const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
 export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
+/** Is there falling water (kind 13) among these surfaces? A plain loop: a city of houses has millions of corners. */
+const hasSpray = (kinds) => { for (let i = 0; i < kinds.length; i++) if (kinds[i] % 32 === 13) return true; return false; };
+
 /** Everything a landmark feature needs; `closed` = the models have no open undersides,
  * `flood` = strength of the floodlights at night. Call it before `buildings` runs, so the footprints it replaces are not extruded. */
 const indexes = new WeakMap();
@@ -128,7 +131,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     m.name = name;
     m.position.set(x, ground, z); m.rotation.y = rot;
     m.castShadow = m.receiveShadow = true;
-    m.userData.depthFirst = !m.geometry.attributes.aKind.array.some((k) => k % 32 === 13); // water jets have holes
+    m.userData.depthFirst = !hasSpray(m.geometry.attributes.aKind.array); // water jets have holes
     m.userData.farVersion = true; // far away: far-models.js
     group.add(m);
     return m;
