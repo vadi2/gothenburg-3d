@@ -29,8 +29,8 @@ export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, 
       paint(FRAME); flat(u - 0.02, u + 0.02, y - 0.33, y + 0.33, 0.045); flat(u - 0.33, u + 0.33, y - 0.02, y + 0.02, 0.045);
     }
     if (d.stone) {
-      const w = Math.min(0.72, (L / Math.max(1, Math.round(L / 3.3))) * 0.46), h = 2.36; // as wide as the shader draws the door of a post-war house
-      paint(d.stone); flat(u - w - 0.24, u - w, 0, h + 0.24, 0.05); flat(u + w, u + w + 0.24, 0, h + 0.24, 0.05); flat(u - w, u + w, h, h + 0.24, 0.05);
+      const w = 0.72, h = 2.36, side = w + 0.17; // the shader's door of a post-war house, and the lamp beside it stays free
+      paint(d.stone); flat(u - side, u - w, 0, h + 0.24, 0.05); flat(u + w, u + side, 0, h + 0.24, 0.05); flat(u - w, u + w, h, h + 0.24, 0.05);
     }
   }
   if (d.teeth && level && L > 5) {

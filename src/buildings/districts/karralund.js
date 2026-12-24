@@ -18,6 +18,10 @@ export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, pale or planted roofs.
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
+  // The sheds between their gardens. Their walls hardly show: a guess.
+  kaShed: { walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
+  kaShedWhite: { walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
+  kaShedGrey: { walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey.
   kaGreyRidge: fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#565d63' }),
   kaBlueRidge: fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8fa6b5' }),
@@ -84,6 +88,17 @@ const HOUSES = {
   ],
   kaBlockDark: [
     [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930],
+  ],
+  kaShed: [
+    [2915, 289], [2920, 330], [2936, 292], [3031, 373], [3303, 88], [3720, 290],
+  ],
+  kaShedWhite: [
+    [2866, 797], [2869, 802], [2872, 808], [2913, 774], [2916, 779], [2889, 784], [2919, 785], [2922, 791], [2895, 796], [2887, 800], [2902, 808], [2875, 814], [2908, 819], [2878, 820],
+    [2882, 826], [2937, 761], [2943, 772], [2934, 777], [2949, 784], [2941, 789], [2955, 796], [2926, 797], [2929, 803],
+  ],
+  kaShedGrey: [
+    [2794, 838], [2797, 844], [2818, 846], [2803, 854], [2824, 858], [2794, 859], [2809, 866], [2800, 871], [2842, 810], [2832, 815], [2845, 816], [2865, 819], [2835, 821], [2850, 827],
+    [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851],
   ],
   kaGreyRidge: [
     [3014, 732], [3052, 702], [3080, 730], [3037, 754],
