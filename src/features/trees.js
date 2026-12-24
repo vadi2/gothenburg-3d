@@ -32,7 +32,7 @@ const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the r
 const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but slim and high on a bare red-brown stem, with a dark blue-green crown
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg, widest low down: a slim, high crown in a middle one in a broad, low one. The maples are low domes.
-const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.88, 3.2, 1.1]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
+const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
@@ -379,11 +379,11 @@ function* plant(mask, mapped, ctx, segments, tall) {
       continue;
     }
     if (SHAPED[kind]) { // crowns on one stem, deep enough in the ground to have leaves almost down to it
-      const tint = 0.3 + rand() * 0.4;
+      const tint = 0.3 + rand() * 0.4, a = rand() * 6.283;
       for (const [s, sunk, wide] of SHAPED[kind]) {
         const stood = trees.length;
         add(mx, mz, LINDEN, s);
-        if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, tint, deep: 1 }); // deep: none forks
+        if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, tint, a, deep: 1 }); // a: the stems lie in one another. deep: none forks
       }
       continue;
     }
