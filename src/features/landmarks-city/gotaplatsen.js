@@ -36,7 +36,7 @@ const curveAt = (z) => { for (let i = 1; i < CURVE.length; i++) if (z < CURVE[i]
 /** Where the stone lies below our smooth ground, the ground is taken out: convex quads for terrain-trenches.js. */
 const HOLES = [
   [-50.6, -71.2, -38.5, -71.2, -38.5, -39.6, -50.6, -39.6], [-50.6, -39.6, -39.5, -39.6, -39.5, -19.6, -50.6, -19.6], [-50.6, -19.7, 30.8, -19.7, 30.8, 12, -50.6, 12], [-50.9, 12, 30.8, 12, 30.8, 33, -50.9, 33], [-43.1, 33, 30.8, 33, 30.8, 39.3, -43.1, 39.3],
-  [30.8, -19.7, 40.4, -19.7, 43, -13, 30.8, -13], [30.8, -13, 43, -13, 41.4, -7.1, 30.8, -7.1],
+  [30.8, -19.7, 40.4, -19.7, 43, -13, 30.8, -13], [30.8, -13, 43, -13, 41.4, -7.1, 30.8, -7.1], [30.8, -7.1, 33, -7.1, 33, -3.6, 30.8, -3.6], [-24, -26, 25, -26, 25, -19.7, -24, -19.7],
 ].map(toWorld);
 
 /** Height of the stone at a point, steps taken as slopes; undefined beside it. The bike and the people go by this. `park`, `street` = heights at the far ends of the steps in from the park and from the street in the east. */
@@ -240,10 +240,10 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
 
   function court() {
     const { x: half, y, z0, z1, z2, z3, y3, end, yEnd, side, bay } = COURT, curve = (s, far = 39.4) => CURVE.map(([a, b]) => [s * a, Math.min(b, far)]);
-    const left = [[-half, z0], [-half, bay[0]], [-side[1], bay[0]], [-side[1], bay[1]], [-half, bay[1]], ...curve(-1), [-43.2, 39.4], [-43.2, 33], [-51, 33], [-51, -0.4]];
-    const right = [[half, z0], [half, bay[0]], [side[1], bay[0]], [side[1], bay[1]], [half, bay[1]], ...curve(1), [42, 39.4], [42, 37], [30, 37], [30, -0.4]].reverse();
+    const left = [[-half, z0 - 0.28], [-half, bay[0]], [-side[1], bay[0]], [-side[1], bay[1]], [-half, bay[1]], ...curve(-1), [-43.2, 39.4], [-43.2, 33], [-51, 33], [-51, -0.4]];
+    const right = [[half, z0 - 0.28], [half, bay[0]], [side[1], bay[0]], [side[1], bay[1]], [half, bay[1]], ...curve(1), [42, 39.4], [42, 37], [30, 37], [30, -0.4]].reverse();
     floor([...left, ...right], (_, z) => plaza(z));
-    floor([[-half, z1 - 0.1], [-half, bay[0]], [-side[0], bay[0]], [-side[0], bay[1]], [-half, bay[1]], [-half, z2], [half, z2], [half, bay[1]], [side[0], bay[1]], [side[0], bay[0]], [half, bay[0]], [half, z1 - 0.1]], () => y);
+    floor([[-half, z1 - 0.1], [-half, bay[0]], [-side[0], bay[0]], [-side[0], bay[1]], [-half, bay[1]], [-half, z2 - 0.28], [half, z2 - 0.28], [half, bay[1]], [side[0], bay[1]], [side[0], bay[0]], [half, bay[0]], [half, z1 - 0.1]], () => y);
     const flight = (n, ya, yb, put) => { for (let i = 0; i < n; i++) put(i, ya + ((yb - ya) * i) / n); };
     flight(4, plaza(z0), y, (i, h) => p.block(-half, half, y - 0.3, h, z0 - 0.3, z0 + ((z1 - z0) * i) / 3 + 0.02, i % 2 ? C.step : C.granite)); // from the entrance down into the court
     for (const s of [-1, 1]) {

@@ -123,7 +123,7 @@ export default {
     const museum = replace(840, 1180, { solid: false }); // one can ride up to the arches: gotaplatsen.js knows which walls are solid
     if (museum) (ctx.modelled ??= []).push(taken.get(museum));
     replace(765, 1190); // Konsthallen
-    replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low wall, not a house in front of the museum
+    replace(772.8, 1134, { solid: false }); // a 12 x 3 m outline with a guessed height: nothing stands there on the way to the museum
     const basin = { at: poseidon.position, edge: FOUNTAIN.edge, reach: FOUNTAIN.steps * FOUNTAIN.tread, top: FOUNTAIN.top, slope: FOUNTAIN.rise / FOUNTAIN.tread };
     const gota = site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, circle(GOTA.x, GOTA.z, 14), (p) => buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, lights, poseidon: basin }), () => level);
     ctx.lightLines = { base: gota, lines };
