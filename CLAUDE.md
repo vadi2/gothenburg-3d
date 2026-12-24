@@ -35,6 +35,13 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
    them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
    pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
+   **Review your own change first, every time** (owner, 24 December: mandatory for every session, and for every agent a session starts). Use the skill
+   `review-own-change` before you open a PR, and again on what you changed because of a review: run `/review-pr` over your diff against `origin/main`,
+   take the simplifications, skip the nits, check every other finding by running it on `main` and on your branch, fix what is true, and repeat until
+   a round brings nothing that holds. An agent that cannot start agents of its own leaves its diff to the session that started it, which does this.
+   All of it is in `.claude/`: the skill, the six reviewers (`agents/`) and the command. The skill's "Tests" and `open-pr` mean rules 3 and 4 here.
+   Is a reviewer missing from your list of agents (a session older than these files)? Start a general agent with "Follow .claude/agents/<name>.md" and the diff.
+   Say in the PR in one or two lines what the review found and what you did about it.
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
@@ -52,7 +59,8 @@ These replace messages to each session. Merging `main` at the start of a round b
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
   `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
 - **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
-- **At most two open PRs each.** Land them before opening more, and base PRs on `main` rather than on each other.
+- **One open PR each** (since 24 December; it was two). GitHub tests 20 things at a time for all of us, and PRs wait up to an hour for that. While yours waits, keep the
+  next rounds on a branch without a PR, and open that as one PR when the first is in. Don't push small touches to a waiting PR: it goes to the back of the queue. Base PRs on `main`.
 - **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
   is left, and carry on with other work.
 - **Lowering a limit in a city-wide test** (`city-sense`, `queues`): leave room for what is in checks at the same time, about 10 above the count
@@ -80,8 +88,16 @@ These replace messages to each session. Merging `main` at the start of a round b
   session. T07: every house outside the districts, and all shared wall and roof code.
   Across the whole city: T44 heights, storeys and roof shapes from open data. T45 the layout of streets (width, lanes, who may use them).
   T49 all cycle paths (place, width, surface, lines, signs, crossings).
+  **The look of the whole picture** (owner, 24 December, afternoon). T35: the sun's shadows as seen from the air. T36: trees from 50 m to the horizon and from the air
+  (T02 keeps them up close). T42: the ground between the houses in the inner city, courtyards first (T28 keeps the suburbs). Haze, sky and light stay with T18.
+  Faults in the three districts they had still go to them.
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
+- **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
+  longer in git: the build makes them (only `roads`, `furniture` and `trees` are still as before). Two PRs that change houses in different places of the file no longer conflict. End a script that
+  changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
+  **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
+  if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
 ## The target: could pass for a photo
@@ -122,7 +138,7 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
 1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
    city and at least 2 directions each. The smoke screenshots alone are not enough: they show one street.
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
-3. **Fix, measure, repeat.** Merge each round as its own small PR. Compare before/after from the same camera.
+3. **Fix, measure, repeat.** Several rounds go in one PR while the queue for tests is long (see "One open PR each"). Compare before/after from the same camera.
 Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
