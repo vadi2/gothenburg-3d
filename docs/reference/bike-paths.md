@@ -59,6 +59,16 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 - To Frihamnen: (-183, -1189) to (-323, -1045). Underpass at (-508, -1535).
 - Along Ringön a pair of one-way paths, (-201, -1500) to (1250, -2116).
 
+## Where paths cross streets
+OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 72 places on
+24 December 2026: right about zebras, bare crossings and red asphalt; `dots`, `dashes` and `yes` are all white squares for bikes.
+`pipeline/crossing_marks.py` puts it into the furniture layer.
+
+- Squares of 0.5 m, one every 1.1 m, along **both** edges of the path. With a zebra beside it: **one** line, on the side away from the zebra.
+- Red asphalt, faded to pink, fills the path across the street at about every third crossing for bikes.
+- Of 3,519 crossings 1,696 have a zebra and 975 squares, 466 of them both; 1,232 have no paint. The game painted a zebra at all of them.
+- Where bikes and walkers cross side by side, bikes are mostly on the side of the junction. The game does so everywhere until the paths say it themselves.
+
 ## The main routes in the game
 `tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair:
 

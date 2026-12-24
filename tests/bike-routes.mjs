@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 1030, narrow: 28500, step: 312, wall: 13, post: 42 };
+const LIMITS = { missing: 1030, narrow: 28500, step: 312, wall: 12, post: 19 };
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
@@ -92,6 +92,13 @@ const laned = await city.page.evaluate((all) => all.map(([x, z]) => {
   const lined = bikes.filter((b) => b.own && p.lines.some((l) => l.gap === 0 && l.off * b.side > 0 && Math.abs(p.half - Math.abs(l.off) - 1.5) < 0.2));
   return [lined.length, bikes.filter((b) => !b.own).length];
 }), LANES);
+// What is painted at places looked up in the city's aerial photo of 2025: z a zebra, b squares for bikes, r red asphalt, - nothing.
+const PAINT = [[1151, 794, 'b'], [-1936, -1441, 'zbr'], [-477, 1251, 'zbr'], [1273, 1862, 'zb'], [2227, -931, 'b'], [-3257, 1706, 'br'], [741, 828, 'zb'], [-1025, 962, '-'], [2485, -747, '-']];
+const painted = await city.page.evaluate((places) => places.map(([x, z]) => {
+  const near = window.__game.ctx.streetDetails.crossings.filter((c) => Math.hypot(c.x - x, c.z - z) < 5), has = (k) => near.some((c) => c[k]);
+  return near.length ? (has('zebra') ? 'z' : '') + (has('bikes') ? 'b' : '') + (has('red') ? 'r' : '') || '-' : 'no crossing';
+}), PAINT);
+
 const errors = await city.errors();
 await city.close();
 mkdirSync(out, { recursive: true });
@@ -112,5 +119,9 @@ LANES.forEach(([x, z, own, among], i) => {
   const ok = laned[i][0] === own && laned[i][1] === among;
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} bike lanes at ${x},${z}: ${laned[i].join(' with a line, bikes only: ')} (expected ${own}, ${among})`);
+});
+PAINT.forEach(([x, z, want], i) => {
+  if (painted[i] !== want) bad++;
+  console.log(`${painted[i] === want ? 'ok  ' : 'FAIL'} the crossing at ${x},${z} is painted ${painted[i]}, in reality ${want}`);
 });
 process.exit(bad ? 1 : 0);
