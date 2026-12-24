@@ -52,6 +52,28 @@ The plan in the study fits the game's outlines, so the place of each house is su
 - **Bank of the Säveån**: thick bushes and birches down to the water, no quay, no lawn; the water dark `#2a2a1e` and still. In the game: bare paving, a low stone wall, and mown grass. East of the slab a red-brown brick house of two floors with a tiled hipped roof; the game has yellow flats.
 - Blue letters stand on the top box: a brand, so leave them out.
 
+## Homes at Holländareplatsen and SKF's old factory (T41)
+The city's map in the game ends at z = -2538, just north of Holländareplatsen. Looks: `src/buildings/districts/gamlestaden.js`; heights are measured and in the map.
+Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0707/20, pp. 1, 5, 11, 18); the plan for kvarteret Gösen (2017), pp. 16 to 25; the city museum's programme, Gamlestaden (area 40): https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf
+
+| House | Place x,z | Real |
+|---|---|---|
+| Block round a yard on Artillerigatan | 2714,-2485 | Three floors, white, orange-red tiles, arched gables on the street (seen). The blocks are landshövdingehus of 1915 to 1930; most got new cladding and windows in the 1980s (w) |
+| Block west of Holländareplatsen | 2603,-2465 | White and ivory, red-brown tiles (seen); the corner at the square still has its old upright boards, with shops and a gateway below (w, black-and-white photo) |
+| Blocks towards Gamlestads torg | 2474,-2515; 2507,-2484 | Same height; colours (a) |
+| Slabs | 2778,-2502; 2606,-2517 | Cream under orange tiles; yellow under brown tiles (seen) |
+| New house on the square | 2648,-2517 | Brown-grey, flat roof, balconies all round (seen). It took the place of the parish hall of 1957 |
+| Former pharmacy Måsen, 1925 | 2496,-2291 | Two floors of wood, steep hipped roof (w), white (photo). That this is the house is read off its place by the river (a) |
+| **SKF, A-fabriken**, 1909 to 1917 | 2734,-2378 | Four floors, red-brown brick with patterns in light brick (w), 17.6 m. Rounded corner at Hornsgatan. The middle on Artillerigatan is a floor higher, with a **clock tower** and two side towers |
+| SKF, K-fabriken, 1937 to 1943 | 2813,-2440 | Taller, 20.7 m: upright stripes in white and red (seen) |
+| SKF, C-fabriken, 1935 to 1960 | 2974,-2495 | Red brick, close rows of windows (seen), 16.3 m |
+| Offices of 1913 and 1954 | 2797,-2389; 2754,-2376 | Brick, four floors under a steep hipped tile roof (w); yellow-brown brick, flat (seen) |
+| Laboratory, 1915 | 2866,-2311 | Two floors and an attic in a broken tiled roof, brown brick (seen) |
+| M-verkstad 1913, R-fabrik 1929 to 1932, Härden | 2873,-2391; 2937,-2410; 2989,-2425 | One and two floors of red brick. M: long halls under orange tiles; R: a **saw-tooth roof** in grey (seen) |
+| South of the river | 2847,-2111; 2680,-2212; 2662,-2122; 2868,-2207 | D-fabriken 1944 to 1953, red brick; health centre 1949, red brick under green sheet; two dark brown offices (seen) |
+
+Still missing: the clock tower and the round corner, K-fabriken's red stripes, the saw-tooth roof and M-verkstaden's tiles, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
+
 ## Order of work
 1. The tower, its wing and the library: seen from the motorway, the railway and all of the river's east side. One model.
 2. Heights: B22, B27, B21, B14 and B18 are one or two floors; SKF's slab 45 m. Then the walls of B19, B15 and B1, which face the streets.
