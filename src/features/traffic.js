@@ -1631,11 +1631,6 @@ export function vehicleShader(material, night, glass) {
         P = int(part + 0.5);
         bool lettered = P == P_SIGNED && hub.z > 1.5 && hub.z < 3.5; // on the paint of a van or a taxi
         vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
-        if (P == P_PAINTED) { // road dirt low on the sides, more on some than on others
-          float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.08 + 0.34 * fract(looks * 7.0));
-          vColor.rgb = mix(vColor.rgb, vec3(0.1, 0.095, 0.088), dirt);
-          vGloss *= 1.0 - dirt;
-        }
         vFlakes = P == P_PAINTED && fract(looks * 17.0) < 0.7 ? vGloss * (1.0 - smoothstep(0.5, 0.7, vColor.g)) : 0.0; // white is plain paint
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
         vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
@@ -1687,7 +1682,7 @@ ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
-        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film)'};
 // Under the lacquer the paint has no surface of its own that mirrors: only its metal flakes do. Without this black turns milky.
 material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlended -= 0.04 * (1.0 - metalnessFactor) * material.clearcoat; material.specularF90 = mix(1.0, metalnessFactor, material.clearcoat);
 #endif`)
@@ -1707,7 +1702,7 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
-            atNight *= vSurface.z * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            atNight *= vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
             totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
           }
           outgoingLight += vLamp${glass ? '' : ' * glow'};
@@ -1742,24 +1737,25 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
           if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
           float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
-          vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
+          float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = vFlakes${glass ? '' : ' * (1.0 - film)'}; // none through dirt
+          vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
-          ${glass ? '' : `if (vFlakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
+          ${glass ? '' : `if (flakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
             vec4 wide = houseRow(to, 5.0);
-            outgoingLight *= 1.0 - 0.6 * vFlakes;
-            shine += 0.85 * vFlakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
+            outgoingLight *= 1.0 - 0.6 * flakes;
+            shine += 0.85 * flakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
           }`}
           if (uLit.x > 0.0) {
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
             outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
-            shine += vGloss * fresnel * atNight + vFlakes * diffuseColor.rgb * lampBroad;
+            shine += gloss * fresnel * atNight + flakes * diffuseColor.rgb * lampBroad;
           }
           #ifdef SUN_DIRECTION
             float facing = saturate(dot(normal, SUN_DIRECTION));
             float full = dot(SUN_COLOR * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
             float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
-            shine += vGloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
-            ${glass ? '' : 'shine += vFlakes * sunlit * SUN_COLOR * diffuseColor.rgb * 0.8 * pow(saturate(dot(away, SUN_DIRECTION)), 10.0);'}
+            shine += gloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
+            ${glass ? '' : 'shine += flakes * sunlit * SUN_COLOR * diffuseColor.rgb * 0.8 * pow(saturate(dot(away, SUN_DIRECTION)), 10.0);'}
           #endif
           ${glass ? '' : `float soft = length(fwidth(vInside));
           if (isPane) outgoingLight += (1.0 - fresnel) * 0.3 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
