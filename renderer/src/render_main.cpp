@@ -69,11 +69,11 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
   std::vector<int> list; if (exposure <= 0 && from > 2) list.push_back(0); for (int f = std::max(0, from - 2); f <= to; f++) list.push_back(f);
   // The lights in the trees remember some five pictures; a piece from the middle of a shot has to know the ones before it.
   std::vector<float> shows; const float keep = expf(-1 / (o.num("remember", 5) * float(spp)));
-  auto recall = [&](int first, int last) { for (int f = std::max(0, first); f < last; f++) for (uint32_t i = 0; i < spp; i++) { const float ti = float(f) / fps + (float(i) + .5f) / float(spp) * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); r.time = 3 + ti; if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); } addSparks(r, s.sparks, nullptr, 0, &shows, keep); } };
+  auto recall = [&](int first, int last) { for (int f = std::max(0, first); f < last; f++) for (uint32_t i = 0; i < 2; i++) { const float ti = float(f) / fps + (float(i) + .5f) / 2 * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); r.time = 3 + ti; if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); } addSparks(r, s.sparks, nullptr, 0, &shows, powf(keep, float(spp) / 2)); } };
   for (int f : list) {
-    if (f == std::max(0, from - 2)) { shows.clear(); recall(f - 20, f); }
     const float t = float(f) / fps; double t0 = now(); Options q = at(t); const bool warm = f < from, gauge = warm && f == 0 && exposure <= 0 && from > 2;
     if (sky != q.str("env")) { sky = q.str("env"); e = Env{}; if (!loadEnv(sky, e, q.str("tint"))) return false; e.takeSun(r.look.sunCos); r.setEnv(e); }
+    if (f == std::max(0, from - 2)) { shows.clear(); recall(f - 20, f); }
     r.salt = uint32_t(f) * spp; r.bounces = uint32_t(q.num("bounces", 4)); r.clampAt = q.num("clamp", 20); Globals mid{};
     for (uint32_t i = 0; i < spp; i++) { const float ti = t + (float(i) + .5f) / float(spp) * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); applyLook(qi, e, r.look); r.time = 3 + ti; r.frame = i;
       if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); if (i == 0) r.relight(s); }
