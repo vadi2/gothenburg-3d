@@ -4,7 +4,7 @@
 // the middle: 4096 x 1024 in Cinematic (public/cinematic/sky), 2048 x 512 in Standard (public/sky, about 0.2 MB in all).
 // The dome turns it to where the sun of the game stands. Neighbours in the list below fade into each other as the
 // sun moves. Near the horizon the picture melts into the haze colour, so distant houses still fade into it.
-// Only the pictures for the time and weather of the moment are fetched, after the game is playable. Until then, and at
+// Only the pictures for the time and weather of the moment are fetched, behind the loading screen. Until then, and at
 // night, the sky is the drawn one.
 import * as THREE from 'three';
 
