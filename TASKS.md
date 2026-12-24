@@ -68,9 +68,10 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 
 - **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T22** `city-sense`, "person off the ground" (limit 0), now and then fails on people who get on or off a tram: seen in checks at 2457, 3558, a stop on a slope by Göteborgsvägen, where the step of the tram is up to 1.07 m above the street. The test knows restaurant decks but not tram steps (`g.rise` in `people.js`). Accept somebody beside a tram that is standing, no higher than its floor; keep the limit at 0.
-- **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
-  downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
-  into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
+- **T01** Streets no car could climb since the laser-scanned ground (`street too steep` in `city-sense` lists all nine, by the ground's height over 6 m): Celsiusgatan (-3012,201) dips into the cutting
+  of the path below it, 61 %; Slottsberget (-2153,312) 56 %; Solhusgatan (3456,3424) 50 %; Bratteråsgatan (-3138,302) 40 %; Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %.
+- **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), is laid flat (`layFlat` in `src/bridges/raised.js`) and falls with the ground from 9.3 to 1.5 m within 16 m.
+  Högsboleden (-1644,4054): 37 % on the ground just before a deck begins.
 - **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
   headless Chromium, Standard, `?t=14`, at -1606, 2350 facing 225°; pictures at other angles did not show it. Not checked on a real graphics card.
 - **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.

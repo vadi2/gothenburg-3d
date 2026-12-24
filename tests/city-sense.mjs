@@ -27,7 +27,7 @@ const LIMITS = {
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
-  'track without rails': 0, 'street under the ground': 0,
+  'track without rails': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
   'cars drive through a house': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
@@ -323,6 +323,26 @@ try {
       if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
     }
     list.push(...low);
+    // The steepest streets of Gothenburg climb some 20 m in 100. Driveways and garage ramps may be steeper. One find for each hill.
+    const hills = [], RUN = 6;
+    for (const s of segments) {
+      if (s.t !== 'road' || s.tu || s.br || s.lv || s.sunk || s.c === 'service' || !streets.has(s.c)) continue;
+      const line = [];
+      for (let i = 0; i + 3 < s.p.length; i += 2) {
+        const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, bx = s.p[i + 2] / 10, bz = -s.p[i + 3] / 10, n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2));
+        for (let k = 0; k < n; k++) line.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+      }
+      for (let i = 0, k = 0; i < line.length; i++) {
+        const [x, z] = line[i];
+        while (k < line.length && (k < i || Math.hypot(line[k][0] - x, line[k][1] - z) < RUN)) k++;
+        if (k === line.length) break;
+        const [x1, z1] = line[k], slope = Math.abs(ctx.groundAt(x1, z1) - ctx.groundAt(x, z)) / Math.hypot(x1 - x, z1 - z);
+        if (slope < 0.3 || line.slice(i, k + 1).some(([u, v]) => ctx.bridges.deckAt(u, v))) continue;
+        const hill = hills.find((h) => Math.hypot(h.x - x, h.z - z) < 60);
+        if (!hill) hills.push({ x, z, slope, what: s.n ?? s.c }); else if (slope > hill.slope) Object.assign(hill, { x, z, slope, what: s.n ?? s.c });
+      }
+    }
+    for (const h of hills.sort((a, b) => b.slope - a.slope)) list.push(['street too steep', h.x, h.z, `${h.what}, ${Math.round(h.slope * 100)} %`]);
     let landed = 0;
     if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
     // Ramps, bridges and what runs beneath them: you land on the street you picked, not under or above it.
