@@ -1,0 +1,7 @@
+# From the river round the ship and along the quay. Scene: ship
+all env assets/skies/bluehour.hdr tint .62,.95,1.28 wet .4 night 1 fog 0.0012 fogheight .02 envscale .15 lights 1.6 ev -.3 contrast 1.5 snow 1 flakes 0 stop 4
+t 0  eye -66,2.4,-682 at -108,8,-604 focal 36 focus 60
+t 12 eye -22,2.6,-752 at -92,26,-600 focal 30 focus 150
+t 24 eye -110,9,-735 at -92,24,-600 focal 30 focus 130
+t 36 eye -196,14,-690 at -84,20,-600 focal 32 focus 140
+t 48 eye -330,24,-640 at -70,18,-590 focal 40 focus 260
