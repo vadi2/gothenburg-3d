@@ -304,7 +304,7 @@ function ropes(T) {
   return parts;
 }
 
-const line = (r) => [[-1, 0, 1, 0, r]];
+const line = (r) => [[r - 0.88, 0, 0.88 - r, 0, r]]; // ends before the next piece begins
 /** As SORTS in play-models.js. */
 export const PLIKTA_SORTS = {
   whale: { make: (T) => planks(T, true), bars: [[0, -2, 0, 4.3, 1.55], [0, -4.8, 0, -2, 0.7], [0, 5, 0, 5.4, 0.8], [0, 6, 0, 8, 0.4], [2.1, -6.1, 2.1, -6.1, 0.08], [-2.3, -5.85, -2.3, -5.85, 0.08], [1.5, 0.8, 2.5, -0.75, 0.3], [-1.5, 0.8, -2.5, -0.75, 0.3], [-2.2, 2.45, -1.6, 2.45, 0.35]] },
