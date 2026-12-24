@@ -11,13 +11,17 @@ const GLASS = { frame: GREY, fw: 0.07, out: 0.03, depth: 0.12, lit: 0.9 };
 const DECK = [-5.1, 5.1, -12.2, 12.2], UNDER = 4.6, TOP = 5.3; // the deck over the pumps; z along it, to the south
 const ISLANDS = [-7.6, 0, 7.6], island = (z) => rect(-0.6, 0.6, z - 1.9, z + 1.9);
 const SHOP = rect(-4.6, 13.4, 18, 34);
+const PAVILION = [[4.6, -3.4], [4.6, 4.7], ...Array.from({ length: 9 }, (_, i) => { // a quarter of a circle from the south side to the west
+  const a = (i / 8) * (Math.PI / 2), R = 8.4;
+  return [3.6 - Math.sin(a) * R, 4.7 - (1 - Math.cos(a)) * R];
+})];
 const PASSAGE = rect(-4.7, 0.8, -18.5, -3.4); // from the pavilion on Omvägen to the hall behind it
 const site = { origin: [2244.6, 1943.7], heading: -12.3, fine: true };
 
 export default [
   { name: 'Petrol station by Kallebäcksmotet, roof over the pumps', ...site, at: [2244.8, 1943.7], door: [0, 0], open: true, solids: ISLANDS.map(island), build: canopy },
-  { name: 'Petrol station by Kallebäcksmotet, shop', ...site, at: [2243, 1970], door: [2, 18], build: shop },
-  { name: 'Omvägen, entrance to the hall', at: [2366, 2229], origin: [2366, 2229], heading: 0, door: [-1, -3.5], fine: true, solids: [PASSAGE], build: pavilion },
+  { name: 'Petrol station by Kallebäcksmotet, shop', ...site, at: [2243, 1970], door: [2, 18], open: true, solids: [SHOP], build: shop },
+  { name: 'Omvägen, entrance to the hall', at: [2366, 2229], origin: [2366, 2229], heading: 0, door: [-1, -3.5], fine: true, open: true, solids: [PAVILION, PASSAGE], build: pavilion },
 ];
 
 function canopy(p, f) {
@@ -55,20 +59,15 @@ function shop(p, f, drop) {
     for (const s of [-1, 1]) f.tri(COPPER, [x, eave, z + s * half], [x, y, z], [inside, y, z], [0, 1, s]);
     f.tri(RENDER, [x + 0.3, eave, z - half + 0.3], [x + 0.3, eave, z + half - 0.3], [x + 0.3, y - 0.3, z], [-1, 0, 0]);
   };
-  gable(z0 + 3.4, 2.9, 2.6); gable(z0 + 9.6, 2.9, 2.6);
+  gable(z0 + 4.9, 2.9, 2.35); gable(z0 + 11.1, 2.9, 2.35); // nearer an end, or higher, and the ridge would end in the air beside the hip
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; // the small spire
   p.block(cx - 0.8, cx + 0.8, top - 1.2, top + 0.9, cz - 0.8, cz + 0.8, COPPER);
   p.walls(rect(cx - 1, cx + 1, cz - 1, cz + 1), top + 0.9, top + 3, COPPER, rect(cx - 0.02, cx + 0.02, cz - 0.02, cz + 0.02));
 }
 
 function pavilion(p, f, drop) {
-  const foot = -drop - 0.6, h = 3.6, roof = 4.1, R = 8.4;
-  const arc = Array.from({ length: 9 }, (_, i) => { // a quarter of a circle from the south side to the west
-    const a = (i / 8) * (Math.PI / 2);
-    return [3.6 - Math.sin(a) * R, 4.7 - (1 - Math.cos(a)) * R];
-  });
-  const ring = [[4.6, -3.4], [4.6, 4.7], ...arc];
-  for (const [r, step] of [[ring, 1.6], [PASSAGE, 1.8]]) {
+  const foot = -drop - 0.6, h = 3.6, roof = 4.1;
+  for (const [r, step] of [[PAVILION, 1.6], [PASSAGE, 1.8]]) {
     f.walls(r, foot, h, SHADE); f.band(r, foot, 0.3, 0.03, BASE);
     for (const e of edges(r)) if (e.len > 1.2) f.row(e, Math.max(1, Math.round(e.len / step)), 0.4, Math.min(1.35, e.len - 0.25), 2.8, { ...GLASS, bars: [0, 0], lit: 0.5 });
     p.prism(p.grow(r, 0.35), h, roof, WHITE, WHITE);
