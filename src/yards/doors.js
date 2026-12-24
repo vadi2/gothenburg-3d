@@ -1,10 +1,10 @@
-// What stands outside the doors of the post-war blocks: bicycle stands, benches and bins at the entrances, and one bin shed and one
-// frame for beating carpets per yard. The map knows none of them; they are invented, always in the same places.
+// What stands outside the doors of the post-war blocks: bicycle stands, benches and bins at the entrances, one bin shed and one
+// frame for beating carpets per yard, and a place to sit with a table and a barbecue. The map knows none of them; they are invented, always in the same places.
 import { Grid } from '../core/spatial.js';
-import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { flatToXZArray, distSqToSegment, ringBounds, pointInRing } from '../core/geo.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
-import { estates } from './estates.js';
+import { estates, OTHERS } from './estates.js';
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
@@ -12,6 +12,9 @@ const DOOR = 1.3;         // m to each side of an entrance that stay free
 const SLAB = 1.05;        // m; the paving under stands and sheds comes in pieces of this size
 const SHEDS = 75, CARPETS = 62; // m apart at least
 const TRIES = 26;
+const NOT_HERE = new Set(['cemetery', 'grave_yard', 'pitch', 'track', 'playground', 'allotments', 'kindergarten', 'school', 'tee', 'fairway', 'golf_course', 'construction', 'railway']); // no yards of flats
+const SEATS = 58;         // m between two places to sit at least
+export const PAD = { w: 5.25, d: 4.2 }; // m, the paved ground of such a place, its front towards the path
 export const PLACES = 5, APART = 0.42; // bicycles in a stand, m between them
 const PAINTS = ['#1f2123', '#1f2123', '#33373b', '#33373b', '#7f2b27', '#2b4766', '#cfcbbf', '#3c5c47', '#767c80', '#6d8fa3', '#b9a27a', '#58293d'];
 
@@ -23,7 +26,7 @@ export function* placeDoorThings(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
   yield;
-  const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [] };
+  const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [], picnic: [], grill: [], pergola: [], pad: [] };
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), taken = new Grid(8), e = ctx.buildings.entrances;
   let n = 0;
   for (let i = 0; i < e.length; i += 2) { doors.insert({ x: e[i], z: e[i + 1] }, e[i], e[i + 1], e[i], e[i + 1]); if (!(++n % 2000)) yield; }
@@ -144,6 +147,38 @@ export function* placeDoorThings(ctx) {
       const it = add(sort, x, z, rot, sort === 'shed' ? 2.6 : 1.5);
       spread[sort].insert(it, x, z, x, z);
       if (sort === 'shed') pave(x, z, rot, 4, 4, -1.6);
+      break;
+    }
+  }
+
+  // A place to sit, in most yards: paved, a table with benches, somewhere to grill; now and then a pergola over the table.
+  const seats = new Grid(40), others = new Grid(40);
+  for (const l of data.landuse.landuse) if (NOT_HERE.has(l.c)) { const r = flatToXZArray(l.r[0]), b = ringBounds(r); others.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
+  for (const { ring, x0, z0 } of houses) {
+    yield;
+    if (hash(x0, z0, 50) < 0.2 || OTHERS.some(([a, b, c, d]) => x0 > a && x0 < c && z0 > b && z0 < d)) continue;
+    for (let t = 0; t < TRIES; t++) {
+      if (t % 4 === 3) yield;
+      const h = (q) => hash(x0 + t, z0 - t, q + 50), i = 2 * Math.floor(h(1) * 0.999 * (ring.length / 2)), k = (i + 2) % ring.length;
+      const ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az), far = 7.5 + 15 * h(2), m = h(3);
+      if (L < 6) continue;
+      let x = ax + (ring[k] - ax) * m + ((ring[k + 1] + az) / L) * far, z = az + (-ring[k + 1] - az) * m + ((ring[k] - ax) / L) * far;
+      if (seats.near(x, z, SEATS).some((o) => Math.hypot(o.x - x, o.z - z) < SEATS)) continue;
+      const way = ctx.nearestRoad(x, z, 14, (s) => s.level === 0 && s.cls !== 'steps');
+      if (!way || way.dist < 0.5 || kerbed(way.seg)) continue; // beside a path of the yard, not at the street
+      const rot = Math.atan2(way.x - x, way.z - z), s = Math.sin(rot), c = Math.cos(rot), move = way.dist - (way.seg.width || 2) / 2 - 0.3 - PAD.d / 2;
+      x += s * move; z += c * move;
+      if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => ctx.blockedAt(x + 4.5 * Math.cos(q * 0.785), z + 4.5 * Math.sin(q * 0.785))) || !fits(x, z, rot, PAD.w, -PAD.d / 2, PAD.d / 2, 0.4, 0.4)) continue;
+      if (others.at(x, z).some((r) => pointInRing(x, z, r))) continue;
+      const side = h(4) < 0.5 ? 1 : -1, at = (u, v) => [x + c * u * side + s * v, z - s * u * side + c * v], roof = h(5) < 0.35, put = (sort, u, v, turn) => add(sort, ...at(u, v), rot + turn, 0, { wood });
+      const wood = h(10); // all of it of one age
+      const place = add('pad', x, z, rot, 3.2);
+      seats.insert(place, x, z, x, z);
+      pave(x, z, rot, 5, 4, -PAD.d / 2);
+      if (roof) put('pergola', -0.75, -0.5, 0);
+      put('picnic', -0.75, roof ? -0.45 : -0.3, roof ? 0 : 0.16 * (h(6) - 0.5));
+      if (h(7) < 0.75) put('grill', 1.95, h(8) * 0.5 - 1.1, 0);
+      if (h(9) < 0.55) put('bench', 1.85, 1.1, -side * Math.PI / 2);
       break;
     }
   }
