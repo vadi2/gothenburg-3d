@@ -40,6 +40,7 @@ import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../b
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
+import { byShed } from '../landmarks/moat-boat.js';
 import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan, onwards } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
@@ -158,7 +159,7 @@ export default {
     const moat = shore.edges.filter((e) => e.side);
     ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts);
-    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null);
+    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || byShed(x, z));
 
     // The loop already renders behind the loading screen; don't make every later feature pay for drawing this.
     const group = new THREE.Group();
@@ -361,7 +362,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
       float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
       .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      float rough = 0.9, metal = 0.0;
+      float rough = 0.9, metal = 0.0, upward = 0.0;
       Photo hewn = PHOTO_NONE;
       vec3 hewnRight = vec3(0.0), hewnUp = vec3(0.0);
       vec2 laidX = vec2(0.0), laidY = vec2(0.0);
@@ -446,6 +447,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           diffuseColor.rgb = mix(diffuseColor.rgb * (0.8 + 0.4 * soft), vec3(0.115, 0.092, 0.064), bare) * mix(0.6 + 0.8 * grit, 1.0, 0.6 * photoOn);
           diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.62, 0.8, vWay.x);
           sort = bare > 0.5 ? 7 : 6;
+          if (level) upward = 0.65; // the brink is rounded: no hard line where the lawn begins to fall
           rough = mix(0.95, 0.75, smoothstep(0.6, 0.8, vWay.x));
         } else if (kind == ${STEEL}) {
           rough = 0.62; metal = 0.6; // worn by the wheels, with dirt in the groove
@@ -507,6 +509,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
       }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(mix(normal, mat3(viewMatrix) * vec3(0.0, 1.0, 0.0), upward));
         if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);
         else if (dot(hewn.tilt, hewn.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, hewn.tilt * photoOn);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);');
