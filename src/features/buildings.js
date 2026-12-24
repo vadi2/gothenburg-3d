@@ -12,7 +12,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
 import { extruder } from '../buildings/extrude.js';
-import { balcony, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
+import { balcony, balconySlab, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
 import { PLAIN, F_RAISED } from '../buildings/styles.js';
 import { STACK } from '../buildings/roofs.js';
 
@@ -58,9 +58,13 @@ export default {
     }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, ramps, stats }) => {
       group.clear();
       tiles.forEach(add);
-      if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+      const colour = (hex) => new THREE.Color(hex);
+      if (stacks.length) {
+        group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
+        group.add(addNearby(ctx, mat, 'balcony slabs', stacks, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+      }
       if (glazed.length) {
-        const colour = (hex) => new THREE.Color(hex), part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
+        const part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
         const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
         group.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
       }
@@ -101,6 +105,7 @@ function extrudeInWorker(job) {
 }
 
 const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
+const SLAB_DIST = 260;       // the slab under it and its handrail
 const STEPS_DIST = 200;
 const IRON_DIST = 260;
 const CANOPY_DIST = 500;
@@ -108,9 +113,9 @@ const CANOPY_DIST = 500;
 /**
  * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,
  * refilled when it has moved on. There are tens of thousands in the city; as geometry they would cost 100 ms of
- * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards.
+ * loading. `build` draws one of them into a TileBuffer, from x = -1 to 1 along the wall and z outwards. `tinted`: each in the colour the list gives it.
  */
-function addNearby(ctx, mat, name, data, dist, build) {
+function addNearby(ctx, mat, name, data, dist, build, tinted = true) {
   const { THREE, camera } = ctx;
   const t = new TileBuffer(64);
   t.setColor(new THREE.Color(1, 1, 1)); t.setFac(PLAIN, 0, 1, F_RAISED);
@@ -158,7 +163,7 @@ function addNearby(ctx, mat, name, data, dist, build) {
         m[o + 4] = 0; m[o + 5] = 1; m[o + 6] = 0; m[o + 7] = 0;
         m[o + 8] = dy; m[o + 9] = 0; m[o + 10] = dx; m[o + 11] = 0;
         m[o + 12] = data[i]; m[o + 13] = data[i + 1] + f * data[i + 6]; m[o + 14] = data[i + 2]; m[o + 15] = 1;
-        c[k * 3] = data[i + 8]; c[k * 3 + 1] = data[i + 9]; c[k * 3 + 2] = data[i + 10];
+        for (let q = 0; q < 3; q++) c[k * 3 + q] = tinted ? data[i + 8 + q] : 1;
       }
     }
     mesh.count = n;
