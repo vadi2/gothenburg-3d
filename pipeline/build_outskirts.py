@@ -31,6 +31,7 @@ from scipy import ndimage as ndi
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, in_city, proj_geom
 from build_terrain import QUAY, bare_ground, pack_heights
+from level_streets import pack
 from extract_overture import RELEASE, THEMES
 
 REACH = 1584.0   # m beyond the height grid of terrain.bin, which itself reaches 1 km beyond the play area
@@ -262,7 +263,7 @@ def main(raw, data):
     head = {"x0": x0, "z0": -top, "cell": CELL, "cols": thin.shape[1], "rows": thin.shape[0], "scale": SCALE, "pixel": PIXEL, "width": W, "height": H,
             "houses": len(out), "streets": len(pieces), "points": len(step2), "widths": list(STREETS.values()), "unit": UNIT, "kinds": KINDS, "source": f"Overture Maps {RELEASE}, Copernicus DEM GLO-30"}
     parts = [json.dumps(head, separators=(",", ":")).encode() + b"\n", pack_heights(thin), ground.tobytes(), *columns, *street]
-    whole = gzip.compress(b"".join(parts), 9, mtime=0)
+    whole = pack(b"".join(parts))
     (data / "outskirts.bin").write_bytes(whole)
     print(f"{len(whole) / 1e3:.0f} kB: heights {len(gzip.compress(parts[1])) / 1e3:.0f}, ground {len(gzip.compress(parts[2])) / 1e3:.0f}, "
           f"{len(out)} house boxes {len(gzip.compress(b''.join(columns))) / 1e3:.0f}; kinds {np.bincount(out[:, 6].astype(int))}, "

@@ -18,7 +18,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import car_parks, clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_room, yard_ways
+import car_parks, clear_doorsteps, cycle_paths, future_roads, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_room, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -260,9 +260,11 @@ def roads(raw, blds):
     street_room.fix(segs, blds)  # after the widths: a street is measured against the houses beside it
     return segs
 
+MODELLED = shapely.MultiPoint([(2080.9, 2536)])  # across the edge, and built by hand: Slakthuset's northern gatehouse (landmarks/slakthuset.js)
+
 def in_city(p):
     """Is this house across the edge of the map kept, and whole? If less than a quarter of it is inside, build_outskirts.py draws it."""
-    return CLIP.contains(p) or p.intersection(CLIP).area > p.area / 4
+    return CLIP.contains(p) or p.intersection(CLIP).area > p.area / 4 or p.intersects(MODELLED)
 
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
@@ -295,6 +297,11 @@ def main(raw, out):
 
     # ---------------- roads, paths, rail
     segs = roads(raw, blds)
+    layout = cycle_paths.read(raw)
+    if layout:
+        cycle_paths.fix(segs, *layout)
+    else:
+        print("no osm_ways.json and kerbs.json: cycle paths stay footpaths. Run extract_layout.py first")
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     # ---------------- water + land use (parks, grass, plazas...)

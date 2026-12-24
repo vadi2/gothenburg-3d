@@ -117,7 +117,18 @@ export function outdoors(material, soak, relief = null, photo = null) {
         #ifdef USE_CLEARCOAT
           clearcoatRadiance = mix(clearcoatRadiance, vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), town);
         #endif
-      #endif`).replace('#include <common>', /* glsl */`#include <common>
+        // The same for the sheen of a low sun: black paint has no colour of its own against so much orange, and looked like copper.
+        reflectedLight.directSpecular = mix(reflectedLight.directSpecular, vec3(dot(reflectedLight.directSpecular, vec3(0.2126, 0.7152, 0.0722))), town);
+        #ifdef USE_CLEARCOAT
+          clearcoatSpecularDirect = mix(clearcoatSpecularDirect, vec3(dot(clearcoatSpecularDirect, vec3(0.2126, 0.7152, 0.0722))), town);
+        #endif
+      #endif
+      { // tyres, grips and straps: dark and grey, so the same light would make them brown. Things with a colour, and pale ones, keep it.
+        float most = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), least = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+        float black = town * (1.0 - smoothstep(0.03, 0.12, most)) * (1.0 - smoothstep(0.3, 0.6, (most - least) / max(most, 1e-4)));
+        reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, vec3(dot(reflectedLight.directDiffuse, vec3(0.2126, 0.7152, 0.0722))), black);
+        reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(0.2126, 0.7152, 0.0722))), black);
+      }`).replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
       varying float vOwn, vGrime;
       uniform float wet, soak, town; uniform vec3 wetSky;
