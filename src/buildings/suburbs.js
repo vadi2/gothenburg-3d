@@ -15,7 +15,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `iron`: 1 for stacks of iron balconies on a STONE house;
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
- * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
+ * `dormers`: small ones in the colour of the walls along both sides of a ridged roof (a number above 1: so many to a side), and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
  * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well (as steep as `pitch`), which otherwise is a skirt of sheet;
  * `wide`: one ridge over a house up to 44 m deep, which otherwise gets a flat middle;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
