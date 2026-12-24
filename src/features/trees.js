@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
@@ -47,7 +48,7 @@ const DETAIL = {
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const UPRIGHT = 20;      // cards only below this height: seen from above, an upright picture looks squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
-const FAR = 1600;        // matches the fog: nothing is visible beyond
+const FAR = CLEAR;       // from the street nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get

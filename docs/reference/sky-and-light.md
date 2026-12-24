@@ -52,7 +52,8 @@ itself gets a little darker and bluer with height above the sea, on ground, hous
 ground beyond the reach of the fog as one coarse mesh in just that colour. In rain they are lost, as in life.
 From high up (round 37) the haze over land is darker and bluer than the horizon, on the dome below the horizon too, and above some 80 m it lets a little
 of the ground through: the mesh carries a small map of the city, so river, parks and roofs run on to the edge of the map.
-On a dry day the haze begins at 600 m on the ground and 2 m further out for every metre up (round 39): from 317 m up it begins at 1.2 km and is complete at 2.4.
+On a dry day the haze begins at 600 m on the ground and 2 m further out for every metre up (round 39): from 317 m up it begins at 1.2 km and is complete at 2.4. That is Standard; Cinematic sees 600 m further
+(`CLEAR` in `tall-fog.js`). In Standard that would cost 25 to 45% more triangles, and three times as many from Ramberget (round 40). Rain is as thick in both.
 Measure it with the player's own fly camera (`ctx.fly`): a camera moved by a test after the frame's updates keeps the haze of street level.
 Whatever multiplies or adds to the picture in a shader of its own must fade with the fog as well: the shade on the floors of gateways stood as black specks in the haze.
 
