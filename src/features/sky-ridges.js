@@ -9,7 +9,7 @@ export default {
   name: 'sky-ridges',
   order: 7, // after the terrain
   async init(ctx) {
-    if (!ctx.terrain) return;
+    if (!ctx.terrain || !ctx.scene.fog) return; // without the sky feature the ground is in view all the way
     const { THREE, scene } = ctx, work = build(ctx);
     let mesh = null, step = null;
     ctx.onUpdate(() => {
@@ -70,9 +70,13 @@ function hazeOnly({ THREE, sky }) {
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', 'uniform vec3 horizon, glow, sunDir;\nuniform float glowI;\nvarying vec3 vWay;\nvoid main() {')
       .replace('#include <fog_fragment>', `
+        #ifndef USE_FOG
+          discard; // someone took the fog away: the ground is in view all the way
+        #else
         if ( vFogDepth < fogFar ) discard;
         float toSun = max( 0.0, dot( normalize( vWay.xz ), normalize( sunDir.xz ) ) );
-        gl_FragColor.rgb = mix( horizon, glow, glowI * 0.85 * toSun * toSun * toSun ) * hillShade();`);
+        gl_FragColor.rgb = mix( horizon, glow, glowI * 0.85 * toSun * toSun * toSun ) * hillShade();
+        #endif`);
   };
   return material;
 }
