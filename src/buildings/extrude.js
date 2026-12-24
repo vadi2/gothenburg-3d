@@ -552,9 +552,10 @@ export const extruder = {
         block(ring, bottom, yE, MODERN, 0, col.set(o.wall).clone(), edge, false, o);
         fascia(t, [ring], yE - 0.5, yE, edge, seed);
       }
-      if (seen?.towers) {
-        const sheet = cap.set(seen.cap ?? seen.roof).clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(seen.wall).clone();
-        for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
+      const corners = seen?.towers ? seen : look?.towers ? { ...look, wall: look.walls[0] } : null;
+      if (corners) {
+        const sheet = cap.set(corners.cap ?? corners.roof).clone(), trim = cap.set(corners.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(corners.wall).clone();
+        for (const o of corners.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
       }
 
       const gables = seen?.bays ?? look?.bays;
