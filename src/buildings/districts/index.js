@@ -131,7 +131,6 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
-  torpa,
   valhalla,
   parks,
   wieselgren,
