@@ -13,7 +13,8 @@ import { bay, edge, ledge, off, rail } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), wood = (h) => paint(h, 'wood'), flat = (h) => paint(h, 0);
-const OAK = wood('#4d3529'), DARK = flat('#23262a'), SASH = flat('#4a3a34'), RED = sheet('#8c4f47'), PALE = sheet('#c9cbc8'), YARD = plaster('#d9c795'), CHIM = brick('#a07565'), PIPE = flat('#a9a59c');
+const OAK = wood('#4d3529'), DARK = flat('#23262a'), SASH = flat('#4b3b34'), RED = sheet('#8c4f47'), PALE = sheet('#c9cbc8'), YARD = plaster('#d9c795'), CHIM = brick('#a07565'), PIPE = flat('#a9a59c');
+// A colour keeps one surface for the whole game (paint), so SASH is a shade that no other file has.
 const TILES = ['#758a7e', '#b0905f', '#8b5c4e'].map(flat);
 
 // Every plan starts at the front's north end and runs south along the street, then round the back. The middle house takes in its part of the yard,
