@@ -28,7 +28,7 @@ export default {
     // x: 0 = on grass, 0.25 = on bare rock, 1 = in paving; y: chance; z: 1 = under a spruce; w: size of the tree
     const kinds = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
     square.setAttribute('bed', kinds);
-    const mesh = new THREE.InstancedMesh(square, bedMaterial(THREE, reach), ROOM);
+    const mesh = new THREE.InstancedMesh(square, bedMaterial(THREE, reach, ctx.materials.use(['soil'], { pick: 'bed' })), ROOM);
     mesh.name = 'tree-beds';
     mesh.count = 0;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -112,11 +112,11 @@ function buildGreen(landuse) {
   };
 }
 
-function bedMaterial(THREE, reach) {
+function bedMaterial(THREE, reach, photo) {
   const m = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   m.name = 'tree-bed';
   m.onBeforeCompile = (s) => {
-    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    Object.assign(s.uniforms, photo.uniforms, { groundNoise: { value: groundNoise(THREE) } });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 bed; attribute float foot;\nvarying float vFoot; varying vec4 vBed; varying vec4 vSpot;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -126,11 +126,14 @@ function bedMaterial(THREE, reach) {
         vSpot = vec4((instanceMatrix * vec4(position, 1.0)).xz, 0.0, 0.0);
         vSpot.zw = (vSpot.xy - middle.xz) / max(1.0 - smoothstep(${(reach * 0.65).toFixed(1)}, ${reach.toFixed(1)}, distance(middle.xz, cameraPosition.xz)), 0.01);`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vFoot; varying vec4 vBed; varying vec4 vSpot; uniform sampler2D groundNoise;')
+      .replace('#include <common>', '#include <common>\nvarying float vFoot; varying vec4 vBed; varying vec4 vSpot; uniform sampler2D groundNoise;\n' + photo.glsl)
       .replace('#include <color_fragment>', `
         vec3 fine = texture2D(groundNoise, vSpot.xy * 0.9).rgb - 0.5, soft = texture2D(groundNoise, vSpot.xy * 0.23 + vBed.y).rgb - 0.5;
         float from = max(length(vSpot.zw) - vFoot, 0.0);
-        vec3 soil = mix(vec3(0.1, 0.077, 0.052), vec3(0.17, 0.136, 0.09), clamp(0.5 + soft.g + fine.g, 0.0, 1.0)) * (1.0 + fine.r * 1.1);
+        vec3 soil = mix(vec3(0.1, 0.077, 0.052), vec3(0.17, 0.136, 0.09), clamp(0.5 + soft.g + fine.g, 0.0, 1.0)) * (1.0 + fine.r * mix(1.1, 0.3, photoOn));
+        // Clods and cracks from the photo; the parts that are thrown away, or are leaves or granite, don't read it.
+        vec2 dx = dFdx(vSpot.xy), dy = dFdy(vSpot.xy), tilt = vec2(0.0);
+        bool earth = true;
         // Leaves, a few cm each, brown to yellow; needles lie closer together and are redder.
         vec2 cell = vSpot.xy * mix(17.0, 30.0, vBed.z), id = floor(cell);
         float luck = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453), other = fract(luck * 57.31), way = luck * 40.0;
@@ -148,6 +151,7 @@ function bedMaterial(THREE, reach) {
           float many = 0.7 * (1.0 - smoothstep(0.5, 1.8, from / vBed.w)) * smoothstep(-0.18, 0.14, soft.r + soft.g * 0.5 + 0.15 * (1.0 - from / vBed.w));
           bool leafy = lies * sharp > 0.5 && fract(luck * 23.17) < many;
           if (from > rim && !leafy) discard;
+          earth = !leafy;
           diffuseColor.rgb = leafy ? dry * (0.8 + 0.5 * fine.r) : soil;
         } else {
           // In paving: a square of soil, laid like the slabs of the yards, in a granite edge.
@@ -155,6 +159,7 @@ function bedMaterial(THREE, reach) {
           float side = max(q.x, q.y);
           if (side > 0.74) discard;
           bool leafy = lies * sharp > 0.5 && other > 0.5;
+          earth = !leafy && side < 0.62;
           diffuseColor.rgb = leafy ? dry : soil;
           float weeds = smoothstep(0.12, 0.2, soft.g + fine.g * 0.4) * smoothstep(0.25, 0.45, side);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.14, 0.04) * (1.0 + fine.r), weeds);
@@ -164,8 +169,14 @@ function bedMaterial(THREE, reach) {
           }
           diffuseColor.rgb *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.05, 0.62 - side)) * step(side, 0.62); // it lies a little lower
         }
+        if (earth && photoOn > 0.0) {
+          Photo ground = bedFixed(0, vSpot.xy, dx, dy);
+          diffuseColor.rgb *= mix(vec3(1.0), ground.tint * ground.occlusion, photoOn);
+          tilt = ground.tilt * photoOn;
+        }
         diffuseColor.rgb *= diffuse * (0.55 + 0.45 * smoothstep(0.15, 0.75, from)); // the light the trunk takes
-      `);
+      `)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = photoBend(normal, mat3(viewMatrix) * vec3(1.0, 0.0, 0.0), mat3(viewMatrix) * vec3(0.0, 0.0, 1.0), tilt);');
   };
   return m;
 }
