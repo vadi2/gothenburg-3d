@@ -9,4 +9,6 @@ Source: the City of Gothenburg's aerial photo of 2025 (CC0) and its survey of wa
 - **Court** at (2565, 2715) (`src/yards/kalleback-court.js`): beige paving with single darker slabs, a lawn, a terrace of grey slabs with a bed, a dry bed and a dark roof in the north, two planters. *Seen.* The slabs' exact pattern, the
   height of the roof (2.5 m) and all plants are a **guess**. **Not done:** the wall and slope north of it, tables and benches.
 - **A small flat house** at (2941, 2989), 9 by 9 m: outline seen, 4.4 m high after its shadow (the slab beside it is 9.6 m, measured, with a shadow of 12.5 m). What it is for, and its walls, are a **guess**.
+- **The building site** (2555, 3005) (`src/yards/kalleback-site.js`, `src/features/kalleback-site.js`), as on the photo of 2025: gravel and earth, seven heaps, eight containers, cabins of 23 by 8 m, a hoarding all round. *Seen*: places and sizes on
+  the ground. *Guess*: heights (hoarding 2 m, cabins two floors, heaps 1.6 to 3.4 m) and walls. A newer photo will show houses there. East of it paving with four long planted beds along Kallebäcks Torggata: *seen*, edges of rusty steel a *guess*.
 - **Gardens and lawns** instead of paving: `AREAS` in `pipeline/garden_ground.py`. **Walls, fences and hedges**: `DISTRICTS` in `pipeline/plot_edges.py`.
