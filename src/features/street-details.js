@@ -821,6 +821,9 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
   let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
 
+  /** More of the same shelters, for the tram platforms (tram-platforms.js), which are laid later. rot: their open side faces +z turned by it. */
+  if (farShelter) ctx.streetDetails.addShelters = (list) => { shelters.push(...list); ctx.posts.push({ kind: 'shelter', items: list, parts: GLASS }); lx = Infinity; };
+
   function refill(x, z) {
     for (const k of kinds) {
       let n = 0;
