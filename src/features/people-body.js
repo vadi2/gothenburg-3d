@@ -293,6 +293,11 @@ void pplYaw(inout vec3 p, inout vec3 n, float a) {
   p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s);
   n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s);
 }
+/** Shoulder and elbow angle that bring the palm to a point so far ahead of the shoulder and below it. Upper arm 0.26, forearm to the palm 0.29. */
+vec2 pplReach(vec2 to) {
+  float l = min(length(to), 0.546), elbow = acos(clamp((l * l - 0.1517) / 0.1508, -1.0, 1.0));
+  return vec2(atan(to.x, to.y) - asin(clamp(0.29 * sin(elbow) / l, -1.0, 1.0)), elbow);
+}
 float pplBell(float d, float w) { d /= w; return exp(-d * d); }
 /** Hip angle of a leg while walking. */
 float pplHip(float a, float amp) { return ${SWING.toFixed(3)} * amp * sin(a) + amp * (0.08 + 0.95 * max(0.0, cos(a))) * 0.28; }
@@ -364,9 +369,17 @@ void pplPose(inout vec3 p, inout vec3 n) {
   // Nobody stands like the next one either: feet apart or together, where the free foot goes, how far the shoulders are turned.
   vec4 stance = fract(aAnim.w * vec4(6.7, 12.1, 18.3, 22.9));
   float apart = still * (0.075 * stance.x * (1.0 - 0.5 * f) - 0.008);
-  bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995, quiet = aAnim.z > 5.995; // pose 6: like 5, both hands resting on the lap (trams.js)
+  bool lounge = aAnim.z > 3.995 && aAnim.z < 4.995, bench = aAnim.z > 4.995, quiet = aAnim.z > 5.995 && aAnim.z < 6.995; // pose 6: like 5, both hands resting on the lap (trams.js); 7: like 5, no table in front
   // On a chair or bench nobody sits like the next one: 0 to 0.3 hands forward, to 0.55 in the lap, to 0.8 arms folded in front, then chin on a hand.
   float manner = bench && !quiet ? fract(aAnim.w * 13.7) : -1.0;
+  // On a bench: hands on the thighs, together in the lap, arms folded, or bent forward with the elbows on the knees.
+  bool open = aAnim.z > 6.995, over = open && manner > 0.8;
+  // Legs: one over the other, or knees apart; the rest keep them side by side.
+  float legsSit = manner >= 0.0 ? fract(aAnim.w * 21.1) : 1.0;
+  float cross = legsSit < 0.36 && !over ? (fract(aAnim.w * 31.7) < 0.5 ? -1.0 : 1.0) : 0.0; // the side of the leg on top
+  float spread = manner < 0.0 || cross != 0.0 ? 0.0 : over ? 0.22 : legsSit > 0.62 ? (0.12 + 0.6 * (legsSit - 0.62)) * (1.0 - 0.75 * f) : 0.0;
+  float slouch = 0.17 * fract(aAnim.w * 3.3) * (1.0 - run); // some backs are straighter than others
+  float tilt = over ? -0.42 : open ? (manner > 0.6 ? 0.1 : 0.05 + 0.09 * stance.x) : manner > 0.55 ? -0.13 : manner > 0.0 ? 0.13 - 0.35 * manner : bench ? 0.06 : lounge ? 0.27 : -0.12; // sitting: + leans back
   float swing = ${SWING.toFixed(3)} * amp, walk = min(1.0, amp);
   // Nobody walks like the next one: how far the arms swing, how bent they are, how much the body sways, how far it leans.
   // Not with both hands or one on a handle, which the pram or suitcase has worked out already.
@@ -382,6 +395,8 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (manner >= 0.0) { // a foot forward or drawn in under the seat, the thigh a little lower so that it still reaches the ground
       float to = mix(-0.42, 0.32, fract(aAnim.w * (bone > 1.5 ? 17.3 : 11.9)));
       hip -= 0.5 * to * to * sit; bend = 1.343 + to;
+      if (cross == s) { hip = mix(hip, 1.72, sit); bend = 1.47; } // on top: the shin hangs down past the other knee
+      else if (cross != 0.0) { hip = mix(hip, 1.3, sit); bend = 1.3; }
     }
     knee = mix(knee, bend, sit);
     p.x *= 1.0 - 0.13 * sit * smoothstep(0.66, 0.84, p.y); // the top of the thigh goes in under the jumper, not out through its side
@@ -390,10 +405,11 @@ void pplPose(inout vec3 p, inout vec3 n) {
     }
     p.x += s * apart * smoothstep(0.92, 0.05, p.y);
     // The foot stays flat while it carries the weight, rolls off the toes, and lands on the heel.
-    float ankle = mix((knee - hip) * max(still, smoothstep(0.35, -0.35, cos(a) + 0.5 * sin(a))) + 0.12 * walk * max(0.0, cos(a)), lounge ? 0.0 : knee - hip, sit);
+    float ankle = mix((knee - hip) * max(still, smoothstep(0.35, -0.35, cos(a) + 0.5 * sin(a))) + 0.12 * walk * max(0.0, cos(a)), lounge ? 0.0 : knee - hip - (cross == s ? 0.35 : 0.0), sit);
     pplTurn(p, n, 0.085, ankle * (1.0 - smoothstep(0.07, 0.115, p.y)));
     pplTurn(p, n, 0.48, -knee * (1.0 - smoothstep(0.42, 0.54, p.y)));
     pplTurn(p, n, 0.90, hip);
+    if (sit > 0.0 && manner >= 0.0) { p.x -= cx; pplYaw(p, n, s * (cross == s ? -0.62 : cross != 0.0 ? -0.2 : spread) * sit); p.x += cx; }
   } else if (arm > 0.5) {
     bool right = bone > 3.5;
     float a = ph + (right ? 0.0 : 3.14159), up = -0.85 * swing * sin(a), elbow = mix(0.16 + 0.2 * amp - 0.22 * walk * sin(a), 1.6, run);
@@ -404,16 +420,12 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (aAnim.z < -0.5 && !right) { up = -4.0 * (aAnim.z + 1.0); elbow = 3.1 - up; } // pose -1 - up / 4: holding a rail overhead (trams.js)
     if (aAnim.z > 2.6 && aAnim.z < 2.8) { // pushing a pram: the hand goes to the handle, wherever it is (people/pram.js)
       vec2 to = vec2(0.29, 0.345 - 4.0 * (aAnim.z - 2.7));
-      float l = min(length(to), 0.545);
-      elbow = acos(clamp((l * l - 0.1517) / 0.1508, -1.0, 1.0)); // upper arm 0.26, forearm to the palm 0.29
-      up = atan(to.x, to.y) - asin(clamp(0.29 * sin(elbow) / l, -1.0, 1.0));
+      vec2 bent = pplReach(to); up = bent.x; elbow = bent.y;
     }
     if (right && aAnim.z > 2.81 && aAnim.z < 2.89) { // pulling a suitcase, or one hand on it: people/luggage.js
       float t = smoothstep(2.82, 2.88, aAnim.z);
       vec2 to = mix(vec2(-0.19, 0.51), vec2(0.28, 0.41), t);
-      float l = min(length(to), 0.548);
-      elbow = acos(clamp((l * l - 0.1517) / 0.1508, -1.0, 1.0));
-      up = atan(to.x, to.y) - asin(clamp(0.29 * sin(elbow) / l, -1.0, 1.0));
+      vec2 bent = pplReach(to); up = bent.x; elbow = bent.y;
     }
     if (sit > 0.0) { // hands in the lap, leaning back on them, or arms around the knees; now and then a gesture
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
@@ -424,7 +436,17 @@ void pplPose(inout vec3 p, inout vec3 n) {
     if (manner > 0.3) {
       vec3 arms = manner < 0.55 ? vec3(0.12, 0.98, 0.45) : manner < 0.8 ? vec3(right ? 0.5 : 0.56, 0.86, right ? 0.95 : 1.05)
         : right == (manner > 0.9) ? vec3(0.66, 2.5, 0.5) : vec3(0.5, 0.86, 1.0); // upper arm, elbow, forearm turned in
+      if (open) arms = vec3(right ? 0.16 : 0.24, right ? 1.42 : 1.26, right ? 1.42 : 1.36);
       up = mix(up, arms.x, sit); elbow = mix(elbow, arms.y, sit); fold = arms.z * sit;
+    }
+    if (open && (manner < 0.6 || over)) { // the hand goes to its place, however the back leans: height above the ground, how far ahead
+      vec3 at = over ? vec3(right ? 0.44 : 0.41, 0.62, 0.5) : manner < 0.3 ? vec3(0.3 + 0.06 * stance.y, 0.65, 0.25) : vec3(0.21, right ? 0.66 : 0.64, 0.62);
+      if (cross != 0.0) at = right ? vec3(0.27, 0.74, 0.6) : vec3(0.25, 0.71, 0.6);
+      at.y += 0.325;
+      float c = cos(slouch), o = -sin(slouch); at.y -= 1.16; at.xy = vec2(at.x * c + at.y * o, at.y * c - at.x * o); at.y += 1.16;
+      c = cos(tilt); o = sin(tilt); at.y -= 0.9; at.xy = vec2(at.x * c + at.y * o, at.y * c - at.x * o); at.y += 0.9;
+      vec2 bent = pplReach(vec2(at.x, 1.41 - at.y));
+      up = mix(up, bent.x, sit); elbow = mix(elbow, bent.y, sit); fold = at.z * sit;
     }
     float lower = 1.0 - smoothstep(1.09, 1.21, p.y), habit = fract(aAnim.w * 13.7);
     bool talks = aAnim.z > 1.5 && aAnim.z < 2.5;
@@ -477,6 +499,7 @@ void pplPose(inout vec3 p, inout vec3 n) {
     p.y = 1.5 + (p.y - 1.5) * mix(1.0, aLook.y, skull); p.xz *= mix(1.0, aLook.y * mix(1.0, 0.955, f), skull);
     float yaw = (1.0 - 0.7 * walk) * 0.55 * sin(idle * 0.45) * sin(idle * 0.17);
     pplYaw(p, n, yaw * skull);
+    pplTurn(p, n, 1.52, (0.8 * slouch + (over ? 0.3 * sit : 0.0)) * skull); // stays up when the back is bent
     if (aAnim.z > 0.5 && aAnim.z < 1.5) pplTurn(p, n, 1.52, -0.4 * skull); // looking at the phone
   }
   if ((bone < 0.5 || (bone > 5.5 && bone < 6.5)) && p.y < 0.92 && sit <= 0.0) { // cloth is pushed ahead by one thigh and drawn back by the other
@@ -487,11 +510,9 @@ void pplPose(inout vec3 p, inout vec3 n) {
     p.z += drop * sin(h) * (bone > 5.5 ? 1.0 : 1.15 + 0.4 * run * ahead) + drop * 0.12 * walk * (ahead * 2.0 - 1.0);
     p.y += drop * (1.0 - cos(h)) * 0.8;
   }
-  if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * (manner > 0.55 ? -0.13 : manner > 0.0 ? 0.13 - 0.35 * manner : bench ? 0.06 : lounge ? 0.27 : -0.12));
+  if (sit > 0.0 && (bone < 0.5 || bone > 2.5)) pplTurn(p, n, 0.90, sit * tilt * (over && bone < 0.5 ? smoothstep(0.82, 1.05, p.y) : 1.0)); // bent forward, the hem stays on the seat
   if (bone < 0.5 || bone > 2.5) pplTurn(p, n, 0.90, -0.12 * run - 0.07 * gait.w * walk);
-  float slouch = 0.17 * fract(aAnim.w * 3.3) * (1.0 - run);
-  if ((bone < 0.5 && p.y > 1.05) || (bone > 2.5 && bone < 8.5 && abs(bone - 6.0) > 0.5)) { // some backs are straighter than others; the head stays up
-    if (bone > 4.5 && bone < 5.5) pplTurn(p, n, 1.52, 0.8 * slouch * smoothstep(1.5, 1.56, p.y));
+  if ((bone < 0.5 && p.y > 1.05) || (bone > 2.5 && bone < 8.5 && abs(bone - 6.0) > 0.5)) {
     pplTurn(p, n, 1.16, -slouch * (bone < 0.5 ? smoothstep(1.05, 1.36, p.y) : 1.0));
   }
   if (still > 0.0) { // weight on one leg: hips out to that side and up, shoulders the other way

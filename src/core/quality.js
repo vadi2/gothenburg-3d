@@ -31,7 +31,7 @@ export function switchQuality(ctx, level) {
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
     ride: ctx.mode === 'ride' && { x, z, heading },
     fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
-    sky: sky && { time: sky.time, rain: sky.rain },
+    sky: sky && { time: sky.time, rain: sky.rain, running: sky.running },
   })));
   // In the address too, or an older ?quality= there would win; and it still works without storage.
   const url = new URL(location.href);
@@ -47,7 +47,7 @@ export function resume(ctx) {
     return s;
   });
   if (!saved) return;
-  if (saved.sky && ctx.sky) { ctx.sky.setTime(saved.sky.time); ctx.sky.setRain(saved.sky.rain); }
+  if (saved.sky && ctx.sky) { ctx.sky.setTime(saved.sky.time); ctx.sky.setRain(saved.sky.rain); ctx.sky.run(saved.sky.running); }
   if (saved.fly && ctx.fly) {
     const { x, y, z, ...view } = saved.fly;
     ctx.fly.target.set(x, y, z);
