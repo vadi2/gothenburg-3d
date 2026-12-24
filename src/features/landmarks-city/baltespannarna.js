@@ -6,8 +6,8 @@ import { KIND, paint } from '../../core/landmark-kit.js';
 
 const TAU = Math.PI * 2;
 /** Local x runs along Avenyn to the south-east, local z out towards it. */
-export const PARK = { x: 302.5, z: 458.8, rot: Math.atan2(-0.795, 0.606), solid: 5.4 };
-const BOWL = 12.4, WET = 7.2;
+export const PARK = { x: 302.5, z: 458.8, rot: Math.atan2(-0.795, 0.606), solid: 5.4, bowl: 12.4 }; // bowl: how far out it is laid
+const BOWL = PARK.bowl, WET = 7.2;
 const STATUE = { x: 0.85, z: 18.35 }, BEDS = [{ x: -8.6, z: 19.4 }, { x: 8.45, z: 19.2 }], BED = 2.35; // half as wide
 const LIFT = [[0, 0.035], [1.8, 0.035], [3.6, 0.035], [5.4, 0.035], [WET, 0.036], [9, 0.045], [10.6, 0.055], [12, 0.07], [BOWL, 0.075]]; // how far out, how high above the setts, m
 /** How high the bowl lies above the ground at a place in the world: wheels and feet stand on it. */

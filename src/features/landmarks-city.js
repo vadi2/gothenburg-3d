@@ -5,6 +5,7 @@
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { inflate } from '../core/unpack.js';
+import { ringBounds } from '../core/geo.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
 import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
@@ -97,7 +98,7 @@ export default {
     ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
       if (raise.done) return;
       raise.done = true;
-      ctx.raiseGround((x, z, h) => h + bowlAt(x, z));
+      ctx.raiseGround((x, z, h) => h + bowlAt(x, z), { minx: PARK.x - PARK.bowl, maxx: PARK.x + PARK.bowl, minz: PARK.z - PARK.bowl, maxz: PARK.z + PARK.bowl });
     });
     ctx.hedges = [...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)]; // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
@@ -454,6 +455,9 @@ export default {
         raise.done = true;
         // The terraces' trees, planted by trees.js with all the others: this runs before its own wait for the same file is over.
         ctx.load('trees').then(({ trees }) => { for (const [x, z] of TREES) { const [u, v] = gotaWorld(x, z); trees.broad.push(Math.round(u * 10), Math.round(-v * 10)); } }).catch(() => {});
+        const { x, z } = poseidon.position, r = FOUNTAIN.edge + FOUNTAIN.steps * FOUNTAIN.tread, wide = Math.max(half + run, ...BEDS.map((b) => b.x));
+        const corners = [[-wide, -0.2], [wide, -0.2], [wide, COURT.end], [-wide, COURT.end]].flatMap((v) => gotaWorld(...v));
+        const box = ringBounds([...corners, x - r, z - r, x + r, z + r]); // round all that stone() knows, the side flight and the fountain
         ctx.raiseGround((wx, wz, h) => {
           const [lx, lz] = gotaLocal(wx, wz);
           const round = Math.hypot(wx - poseidon.position.x, wz - poseidon.position.z) - FOUNTAIN.edge;
@@ -461,7 +465,7 @@ export default {
           const s = stone(lx, lz);
           if (s !== undefined) return Math.max(h, level + s);
           return lx > -half - run && lx < 0 && lz > SIDE.z0 && lz < SIDE.z1 ? Math.max(h, level + sideY(-half - lx)) : h;
-        });
+        }, box);
       });
     }
 
