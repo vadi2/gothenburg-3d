@@ -5,7 +5,7 @@
 // Build first (npm run build). Usage: node tests/houses-drawn.mjs [outDir]
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
-import { drawing, screenshot, startUndrawn } from './lib/frames.mjs';
+import { drawing, drawOnce, screenshot, startUndrawn } from './lib/frames.mjs';
 import { check, finish, out, page } from './lib/quality-page.mjs';
 
 const files = (level) => Object.keys(MATERIALS).filter((n) => level === 'cinematic' || MATERIALS[n].standard !== false)
@@ -64,13 +64,14 @@ await page.waitForFunction(() => window.__game.ctx.timings['later:material fores
 const failed = await page.evaluate(() => window.__game.ctx.stats.later.failed);
 check('a photo for few places comes when one is near', before === 0 && fetched() === 2 && failed === 0, JSON.stringify([before, fetched(), failed]));
 await page.evaluate(() => window.__game.land(0, 0));
-await drawing(page, true);
 await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
-await screenshot(page, { path: `${out}/materials.png`, timeout: 120_000 });
+await drawOnce(page);
+await screenshot(page, { path: `${out}/materials.png`, style: '#hud-help { display: none }', timeout: 120_000 }); // the keys fade out later
 
-// ---------- 2. Coarse houses far away, seen from the air. From here on only the pictures that are looked at are drawn.
+// ---------- 2. Coarse houses far away, seen from the air.
 await page.keyboard.press('KeyF');
 check('F takes off', await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); return window.__game.ctx.mode; }) === 'fly');
+await drawing(page, true); // from here on only `picture` draws
 await page.setViewportSize({ width: 960, height: 540 });
 const far = await page.evaluate(async () => {
   const { ctx, land } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
