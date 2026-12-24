@@ -309,10 +309,10 @@ export function* createWear(ctx, streets) {
   function street(p, out) {
     if (p.kind !== MAJOR) return;
     if (p.setts) return manholes(p, out);
-    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.worn?.at ?? [0];
+    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.driven?.at ?? [0];
     // Every street has its age: a third are new enough to be whole, and some have had their cracks sealed with tar.
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
-    const w = Math.min(2.5, (p.worn?.w ?? p.hw) * 0.86), n = Math.max(1, Math.round(p.len / step));
+    const w = Math.min(2.5, (p.driven?.w ?? p.hw) * 0.86), n = Math.max(1, Math.round(p.len / step));
     for (const d of lanes) {
       const on = [];
       for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
