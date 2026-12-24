@@ -2,7 +2,8 @@
 
 The hill between Kapellplatsen and Guldheden (x -259 to 392, z 1211 to 1925). From photos on Wikimedia Commons ("Kapellplatsen 2 i Göteborg", "Kapellplatsen i
 Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "Landalagatan 8-20", "Landala kapell", "Fjäderborgen"), the city museum's
-*Kulturhistoriskt värdefull bebyggelse*, part 1, the city's base map (Baskarta, CC0) and its aerial picture of 2025. The photos were used as reference only.
+*Kulturhistoriskt värdefull bebyggelse*, part 1, the city's base map (Baskarta, CC0) and its aerial picture of 2025. The heritage report for Karl Gustavsgatan
+(city of Göteborg, 2015) shows the pump house. The photos were used as reference only.
 
 **Seen.**
 
@@ -21,6 +22,11 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 | Fjäderborgen | a foot of boulders, grey-green boards with blue fields | sheet with a white edge |
 | The old Holtermanska hospital, 1894 | yellow render with red brick | pale sheet |
 
+| Aschebergsgatan 23 to 31 and Föreningsgatan 39 to 41, 1910s | red-brown brick | tiles with dormers towards the streets; red, pink, grey or brown sheet behind, a new colour at each house |
+| Erik Dahlbergsgatan 40 to 48 | *landshövdingehus* as further south | orange tiles, red sheet behind |
+| The four houses by the pond (239,2017 to 358,2128) | three floors of white or cream render on a foot of stone | tiles with hips |
+| The pump house of 1905, 15,1436 | white render, brown stone at corners and arches | dark, with hips |
+
 **Measured.** Where one house ends and the next begins in the two old blocks: read off the roofs in the aerial picture, to about half a metre
 (`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan. Eaves above the street: 17.2 and 19.8 m, and 11.2 m along Erik Dahlbergsgatan.
 
@@ -31,3 +37,4 @@ every wall that only the aerial picture shows.
 Kapellgången have no stacks of balconies. 
 Three outlines by the hospital were houses that are gone (286,1882; 274,1863; 307,1894): the chapel's model removes them. The one at 251,1871 is a real shed with
 moss on its roof.
+A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.

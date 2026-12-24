@@ -49,14 +49,14 @@ export const LOOKS = {
   ltCentre: { style: MODERN, walls: ['#a79d8a'], seed: 60, foot: [4, '#5f2c28'], roof: 'flat', cap: '#6b4a40', board: 0.9 },
   ltSixties: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, felt: '#a9684c', tiles: 1 },
   ltCopper: { style: LAMELLA, walls: ['#6f4c3f'], brick: 1, sheet: '#7fc0ad' },
-  ltPump: { style: STONE, walls: ['#d5cbb4'], seed: 40, roof: 'hipped', tiles: 1, felt: '#7d5b4c', pitch: 0.8 }, // the pumping station of 1905
+  ltPump: { style: STONE, walls: ['#dfdcd2'], seed: 40, roof: 'hipped', tiles: 1, felt: '#5a5250', pitch: 0.8, foot: [1.4, '#8b857b'] }, // the pumping station of 1905
 };
 
 const HOUSES = [
   [228, 1802, 'ltSlab'], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'],
   [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlabGrey'],
-  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDark'], [-40.8, 1465.3, 'ltDark'], [30.4, 1539.5, 'ltDark'],
-  [102.5, 1362.4, 'ltBrick'], [156.8, 1356.4, 'ltBrick'], [198.7, 1452.5, 'ltBrick'], [180.2, 1480.8, 'ltBrick'],
+  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDark'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
+  [102.5, 1362.4, 'ltBrick'], [151.7, 1334.3, 'ltBrick'], [164.8, 1382.7, 'ltBrick'], [198.7, 1452.5, 'ltBrick'], [180.2, 1480.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryEast'],
   [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingBrown'],
   [216, 1271, 'ltErikRed'], [228, 1291, 'ltErikRed'], [240.3, 1311.5, 'ltErikRed'], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
@@ -66,7 +66,7 @@ const HOUSES = [
   [292.6, 1366.0, 'ltRedStreet'], [308.9, 1400.7, 'ltRedStreet'], [319.8, 1441.8, 'ltRedStreet'], [310.6, 1468.5, 'ltYellowStrips'], [287.4, 1489.0, 'ltYellow'], [275.4, 1459.5, 'ltErikBrown'], [275.4, 1440.7, 'ltErikBrown'], [273.6, 1422.2, 'ltErikBrown'], [271.0, 1404.4, 'ltErikBrown'], [266.2, 1385.5, 'ltErikBrown'], [266.4, 1368.6, 'ltRedStreet'],
   [344.6, 1789.3, 'ltSwanPale'], [353.1, 1782.5, 'ltSwanPale'], [365.8, 1779.8, 'ltSwanPale'], [384.9, 1765.7, 'ltSwanPale'], [392.8, 1779.4, 'ltSwanPale'], [388.4, 1800.8, 'ltSwanPale'], [389.2, 1819.5, 'ltSwanPale'], [388.6, 1829.8, 'ltSwanRed'], [351.6, 1801.8, 'ltSwanRed'], [360.6, 1812.4, 'ltSwanRed'], [366.8, 1824.2, 'ltSwanRed'], [374.6, 1835.7, 'ltSwanRed'], [383.1, 1852.8, 'ltSwanRed'],
   [314.9, 1822.8, 'ltHospital'], [280.8, 1836.3, 'ltHospital'], [308.8, 1862, 'ltHospital'], [348.4, 1871.2, 'ltHospital'], [325.9, 1848.8, 'ltPassage'],
-  [254.9, 1623, 'ltSchool'], [240.1, 1566.8, 'ltCentre'], [112.9, 1513.9, 'ltSixties'], [52.9, 1482.8, 'ltSixties'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
+  [254.9, 1623, 'ltSchool'], [240.1, 1566.8, 'ltCentre'], [127.1, 1507.6, 'ltSixties'], [104.5, 1518.1, 'ltSixties'], [41, 1483, 'ltSixties'], [64, 1482, 'ltSixties'], [52.9, 1482.8, 'ltSixties'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
 ];
 
 /** Sets the look of the houses above, and no height. Returns how many were found. */

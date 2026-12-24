@@ -36,6 +36,13 @@ export const LOOKS = {
   njStation: { style: MODERN, walls: ['#cfcac4'], seed: 140, roof: 'hipped', pitch: 0.5, sheet: '#5b6066', foot: [1, '#8b8782'] },
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
+  // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
+  njBlack: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#34383a'], roof: 'flat', cap: '#2e3133', deck: ['#45494c'] },
+  njLab: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dfe2e1'], roof: 'flat', cap: '#3e4346', deck: ['#565b5f'] },
+  // The water tower of 1924 by E Thorburn: render on a foot of rough grey stone, homes for students since 1995.
+  njWater: { style: STONE, plain: 1, walls: ['#d6ccb6'], foot: [4.5, '#87847e'], roof: 'flat', cap: '#9aa7ad', deck: ['#a9b5ba'] },
+  // The parish house beside Johannebergskyrkan, brick under orange tiles, and the link to the church under copper.
+  njParish: { ...plain, roof: 'gabled', plain: 1 }, njParishLink: { style: MODERN, walls: ['#785543'], brick: 1, seed: 60, roof: 'flat', cap: '#6fb0a0', deck: ['#6fb0a0'] },
   // The student home Viktor Rydberg, 1952.
   njStudents: { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#a98c63'], plain: 1 },
 };
@@ -47,6 +54,8 @@ const BLOCKS = [
 const HOUSES = [
   [437.6, 1565.7, 'njWard'], [471.1, 1549.8, 'njWard'], [504.8, 1534.4, 'njWard'], [488.2, 1542.5, 'njWardGlass'], [454.6, 1558.3, 'njWardLink'],
   [542.2, 1702.9, 'njSlate'], [576.3, 1709.2, 'njSlate'], [586.6, 1748, 'njSlate'], [626.5, 1709.3, 'njCopperTop'], [649.3, 1737.6, 'njStation'],
+  [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
+  [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],
   [643.9, 1621.3, 'njPlain', 0, 0, '#c98a5f'], [653.5, 1641.3, 'njPlain', 0, 0, '#cf8d5e'], [662.6, 1656.8, 'njPlain', 0, 0, '#c98a5f'], [671.5, 1671.7, 'njPlain', 0, 0, '#b05550'],
   [690.1, 1467.4, 'njTerrace', 0, 0, '#d08c5c'], [720.4, 1475.5, 'njTerraceDormers', 0, 0, '#d08c5c'], [685, 1455.5, 'njTerrace', 0, 0, '#d08c5c'], [673.2, 1443.3, 'njTerrace', 0, 0, '#d08c5c'], [681.2, 1417.2, 'njTerrace', 0, 0, '#d08c5c'], [689.9, 1398.5, 'njTerrace', 0, 0, '#d08c5c'],
   [695.4, 1378.2, 'njTerrace', 0, 0, '#d08c5c'], [719.6, 1384.7, 'njTerrace', 0, 0, '#d08c5c'], [733.8, 1404.8, 'njTerrace', 0, 0, '#d08c5c'], [738.2, 1435, 'njTerraceDormers', 0, 0, '#d08c5c'], [734.3, 1465.2, 'njTerraceDormers', 0, 0, '#d08c5c'],

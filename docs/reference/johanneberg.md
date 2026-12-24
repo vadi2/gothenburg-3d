@@ -41,6 +41,9 @@ clay tiles, some with small dormers of red sheet. The two blocks at Terrassgatan
 (Lagerbringsgatan) of 1935 to 1938 is plainer. The slabs east of Viktor Rydbergsgatan belong to Övre Johanneberg: pale render. Those between Engdahlsgatan and
 Eklandagatan have saddle roofs; their end walls are white in the aerial photo.
 
+**Terrassgatan's block** (1924 to 1928) is one outline on the map. It is cut into eleven wings, each with a ridge of its own (`pipeline/blocks/johanneberg.py`). Roof edges in the base
+map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the south-west.
+
 **Assumed.** Which house has iron balconies, the shade of brick and of render house by house.
 
 # Around Kårhuset and Kopparbunken
@@ -49,3 +52,24 @@ From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both side
 six rooflights in the felt before it. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
+
+# The old hospital, the water tower and the campus houses round them
+
+From the city museum's book, the aerial photo of 2025, the base map, "Gibraltargatan 3" on Wikimedia Commons, and pictures by the owners of the student housing and the architects of the
+living lab (reference only).
+
+| House | Seen or written | Assumed |
+|---|---|---|
+| 471,1550, the workhouse of 1888 (A C Peterson), later Vasa hospital | three long houses under green copper with hips, the yard between two of them under a glazed roof, a link to the third | pale render, the slope of the roofs |
+| 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing, about 4 floors lower than the tower |
+| 627,1709, Gibraltargatan 1 C | yellow-brown brick, a floor of copper set back on top | |
+| 649,1738, Gibraltargatan 3, the old electricity station | three floors of light grey render, small square windows in grey frames, a dark roof with hips | |
+| 760,1957, guest house of the university | black, windows in rows; one end is all glass in a net of white diagonals, not in the game yet | |
+| 759,2249, living lab, 2016 | large white panels, windows here and there | |
+| 1033,1776, the water tower of 1924 (E Thorburn) | render over a round foot of rough grey stone; students' homes since 1995 | the tint, where the windows are |
+| 710,1973; 743,2051; 778,2127, lecture halls | yellow brick, a broad pale roof edge, dark felt | how the windows sit |
+| 476,1783, the laboratory of 2000 | roof of pale grey sheet in several slopes | grey sheet on the walls |
+| 677,2380, offices | terraces with moss, solar panels on top | the walls |
+| 624,2091 to 691,2248, the long row by Rännvägen | dark low roofs with a pale edge | brick |
+
+**Measured.** Roof edges: 52.1 m above the sea at the workhouse, 50.5 m on the glazed yard; 60.5 m and 78.9 m on the student housing's west wing and tower.
