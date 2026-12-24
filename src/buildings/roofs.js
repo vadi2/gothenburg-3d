@@ -262,20 +262,27 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
 /** Coping of a chimney: a slab a little wider than the stack. */
 export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, hu + 0.07, hv + 0.07, z - 0.16, z + 0.02); }
 
+/** The wall of `ring` nearest to (cx, cy) that is at least `w` long: its direction, the spot on it, how far along that lies (`s`), and its length. */
+export function wallNear(ring, cx, cy, w) {
+  const n = ring.length;
+  let near = Infinity, best = { ux: 1, uy: 0, mx: cx, my: cy, s: w / 2, L: w };
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
+    if (L < w) continue;
+    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), mx = ring[i] + (dx / L) * s, my = ring[i + 1] + (dy / L) * s, d = Math.hypot(mx - cx, my - cy);
+    if (d < near) { near = d; best = { ux: dx / L, uy: dy / L, mx, my, s, L }; }
+  }
+  return best;
+}
+
 /**
  * A flat bay with a pointed gable over it, on the wall nearest to a point: [x, y, width, metres from its top floor to the tip, floors left out at the
  * foot, metres it ends above the eaves]. It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
 export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const n = ring.length, OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
-  let near = Infinity, ux = 1, uy = 0, mx = cx, my = cy;
-  for (let i = 0; i < n; i += 2) {
-    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
-    if (L < w) continue;
-    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), x = ring[i] + (dx / L) * s, y = ring[i + 1] + (dy / L) * s, d = Math.hypot(x - cx, y - cy);
-    if (d < near) { near = d; ux = dx / L; uy = dy / L; mx = x; my = y; }
-  }
+  const OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
+  const { ux, uy, mx, my } = wallNear(ring, cx, cy, w);
   const nx = uy, ny = -ux; // out of the wall
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));

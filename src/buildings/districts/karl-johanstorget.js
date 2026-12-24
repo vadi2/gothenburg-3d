@@ -23,6 +23,15 @@ export const LOOKS = {
   // of 1929 that got thicker walls in 1985 to 1987. Not known: the colour of the boards; from the air those that face south look pale.
   plutoSouth: { style: LANDSHOVDING, walls: ['#ddd3bd', '#d6d5cc'], seed: 120, sheet: '#8c4a40', cap: '#8c4a40' },
   plutoNorth: { style: LANDSHOVDING, walls: ['#d9cdb0'], seed: 205, tiles: 1, felt: '#9a8074' }, // the tiles' colour: the narrow part between the wings was read off the red sheet beside it
+  // Kvarteret Standaret, Arvid Fuhre's house of 1922 and 1923 along the south side of the square (page 294, with a photo): upright boards down to a low
+  // base of plaster, the middle a storey higher under a wide low gable of red sheet, six pilasters and an open lantern of copper. Not known: its colours.
+  standaret: { style: WOOD, walls: ['#d9c186'], foot: [1.3, '#b9b0a0'], tiles: 1, dormers: 3, frontons: [{ at: [-2319.1, -1463.6], bays: 7, storey: 1, gable: [[1, 0], [0, 2.7]], sheet: '#9c5f56',
+    pilasters: { at: [0, 1, 3, 4, 6, 7], foot: 1.3, wide: 0.45, col: '#ece6d6' }, lantern: { sides: 4, r: 1.25, h: 2.9, back: 3, col: '#a9bdb0', cap: '#86a899' } }] },
+  // Vagnborgen's older house, 1916 and 1917, O G Westerberg (the same page): plaster below, boards above, a curved gable over the middle, two pilasters, a
+  // small dark lantern; the red sheet behind the gable shows on the aerial photo, towards the yard as well. Left out: the carved frame with the name.
+  vagnborgenOld: { style: LANDSHOVDING, walls: ['#d8c79c'], seed: 205, tiles: 1, frontons: [
+    { at: [-2428, -1439], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 6, sheet: '#a8625a', pilasters: { at: [0, 5], foot: 3.6, wide: 0.55, col: '#ece6d6' }, lantern: { sides: 8, r: 1, h: 1.3, back: 1.6, col: '#4a4540', cap: '#3f403f' } },
+    { at: [-2439, -1441], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 6, sheet: '#a8625a' }] },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
@@ -30,10 +39,9 @@ export const LOOKS = {
 const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
 // Middle of each block on the map (x east, z south, metres).
 const TILE = [
-  [-2575, 1470], [-2521, 1459], [-2424, 1527], [-2537, 1542], [-2501, 1531], [-2513, 1575], [-2463, 1568], [-2470, 1523], [-2402, 1588], [-2434, 1596], [-2326, 1589], [-2314, 1478],
+  [-2575, 1470], [-2521, 1459], [-2424, 1527], [-2537, 1542], [-2501, 1531], [-2513, 1575], [-2463, 1568], [-2470, 1523], [-2402, 1588], [-2434, 1596], [-2326, 1589],
   [-2182, 1578], [-2201, 1472], [-2237, 1684], [-2201, 1762], [-2137, 1722], [-2113, 1780], [-2068, 1849], [-2174, 1858], [-2252, 1794], [-2169, 1889], [-2160, 1664], [-2249, 1870],
   [-2218, 1915], [-2232, 1988], [-2245, 2061], [-2255, 2135], [-2260, 2206], [-2172, 2199], [-2097, 1317], [-1980, 1356], [-2018, 1288],
-  [-2433, 1440], // Vagnborgen's older house, 1916, along the square
 ];
 const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
 const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2024.95, 1397.65], [-2033.85, 1408.05], [-2047.75, 1407.55], [-2052.05, 1392.9], [-2056.1, 1379.9]];
@@ -41,5 +49,5 @@ const SHEET = [[-2153, 1214]]; // Kolumbus
 
 export function settle(buildings) {
   const all = (list, look) => list.map(([x, z]) => [x, z, look, THREE_FLOORS, 1]);
-  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
+  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
 }

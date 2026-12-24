@@ -22,6 +22,7 @@ import {
   roofPlanes,
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
+import { fronton } from './districts/fronton.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
@@ -512,7 +513,7 @@ export const extruder = {
               t.quad();
             }
           }
-          if (!mh && h > 8 && (look?.dormers || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          if (!mh && h > 8 && (look?.dormers || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed, look?.dormers);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA && style !== LANDSHOVDING) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
@@ -562,6 +563,11 @@ export const extruder = {
       if (gables) {
         const face = seen?.wall ?? look.walls[0], sheet = roofCol.clone(), trim = cap.set(face).lerp(soffitCol, 0.6).clone(), wall = col.set(face).clone();
         for (const o of gables) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
+      }
+
+      if (look?.frontons) {
+        const wall = col.set(look.walls[0]).clone(), trim = cap.set(look.walls[0]).lerp(soffitCol, 0.6).clone();
+        for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
       // ---- two boxes of sheet with a window for every home of a row, on both sides of its roof
@@ -668,8 +674,8 @@ export const extruder = {
       }
 
       /** Dormers above the windows of the top floor, every bay or every other one. */
-      function addDormers(r, y, slope, seed) {
-        const n = r.length, sill = 0.45, every = (j * 71) % 1 < 0.4 ? 1 : 2;
+      function addDormers(r, y, slope, seed, spread) {
+        const n = r.length, sill = 0.45, every = spread > 1 ? spread : (j * 71) % 1 < 0.4 ? 1 : 2;
         cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
