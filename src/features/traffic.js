@@ -215,7 +215,8 @@ export default {
           for (const o of m.vehicles) {
             const by = d - (far - o.s);
             if (by < 0 || (by === 0 && !second) || !o.route.includes(n)) continue;
-            if (!l.ramp && !root.ramp ? v.side === joinSide(l) && o.side === joinSide(root) && v.side !== o.side : (l.lanes && v.side !== 1) || (root.lanes && o.side !== 1)) continue; // ramps join on the right
+            const at = l.ramp ? rampSide(l) : rampSide(root);
+            if (!l.ramp && !root.ramp ? v.side === joinSide(l) && o.side === joinSide(root) && v.side !== o.side : (l.lanes && v.side !== at) || (root.lanes && o.side !== at)) continue;
             const gap = by - (o.type.length + v.type.length) / 2;
             if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
           }
@@ -270,6 +271,8 @@ export default {
       if (!x || lane.internal) return true;
       const red = x.signal && !isGreen(lane, lampTime);
       if (x.holders.has(v)) {
+        // A short street between two corners of one crossing: having been let in at this end is no leave to drive out at the other.
+        if (line > 1 && x.holders.get(v).to === lane) return false;
         // The lights changed on the way there: stop after all, unless that takes hard braking.
         const i = red && line > 0 && v.speed * v.speed < 2 * BRAKE * line ? v.held.findIndex((h) => h.crossing === x && !h.entered) : -1;
         if (i < 0) return true;
@@ -447,7 +450,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = 1; /* joins in the right lane */ if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -940,6 +943,8 @@ function* buildNetwork(segments, points, free) {
   for (const l of lanes) l.free = free;
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
+  yield;
+  for (const l of lanes) if (l.wide && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
   return { nodes, lanes, laneGrid };
 }
 
@@ -972,7 +977,7 @@ function makeLane(g, xz, from, to) {
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
-    splits: null,                            // see findSplits
+    splits: null, apart: null,               // see findSplits, keepApart
     narrowEnd: false,                        // from here buses and lorries can only turn around
     narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
@@ -1241,6 +1246,31 @@ function splitAt(lane, s) {
   return SPLIT.k > 0 ? SPLIT : null;
 }
 
+/**
+ * The two halves of a street often lie closer together than their left lanes need. There the left lane moves over to its own
+ * side of the middle between them. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
+ */
+const APART = 4, HALF_WIDE = 1.45; // half a bus and a hand's breadth
+function keepApart(lane, laneGrid) {
+  const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {};
+  let any = false;
+  for (let i = 0; i < n; i++) {
+    pointOnLane(lane, i * APART, 0, p);
+    const dir = Math.atan2(p.dx, p.dz);
+    for (const o of laneGrid.near(p.x, p.z, 8)) {
+      if (o === lane || o.reverse || o.highway) continue;
+      const h = projectOnLane(o, p.x, p.z);
+      if (h.right > 0.3 || h.dist > 8 || Math.abs(wrap(h.dir - dir)) < 2.6) continue; // not oncoming, or on our right
+      const need = o.wide ? HALF_WIDE - h.dist / 2 : 2 * HALF_WIDE - h.dist; // a narrow half has its cars in the middle
+      if (need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }
+    }
+  }
+  if (!any) return;
+  for (let i = 1; i < n; i++) least[i] = Math.max(least[i], least[i - 1] - 0.5); // no sudden swerves
+  for (let i = n - 2; i >= 0; i--) least[i] = Math.max(least[i], least[i + 1] - 0.5);
+  lane.apart = least;
+}
+
 /** Point at distance s along the lane, `right` metres to the right of its middle, on the driving side. Also returns the direction (dx, dz). */
 function pointOnLane(lane, s, right, out = {}) {
   const { xz, cum } = lane;
@@ -1260,6 +1290,10 @@ function pointOnLane(lane, s, right, out = {}) {
     dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
     const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   }
+  if (lane.apart) {
+    const at = s / APART, j = Math.min(lane.apart.length - 2, Math.floor(at)), a = lane.apart[j];
+    right = Math.max(right, a + (lane.apart[j + 1] - a) * (at - j) || -Infinity);
+  }
   const split = lane.splits && splitAt(lane, s);
   if (split) right += (split.offset - right) * split.k;
   const off = clearOfWalls(lane, s, offsetAt(lane, s) + right); // to the right: Sweden drives on the right
@@ -1267,11 +1301,20 @@ function pointOnLane(lane, s, right, out = {}) {
   return out;
 }
 
+/** On which side the ramp l joins a highway: 1 = into its right lane, as nearly all do, -1 = into the left one. */
+function rampSide(l) {
+  if (l.joins) return l.joins;
+  const m = l.ramp && l.to.in.find((o) => o !== l && o.lanes && !o.ramp), back = m ? Math.min(30, l.length, m.length) : 0;
+  if (!m) return (l.joins = 1);
+  const a = pointOnLane(m, m.length - back, 0), b = pointOnLane(l, l.length - back, 0);
+  return (l.joins = (b.z - a.z) * a.dx - (b.x - a.x) * a.dz < 0 ? -1 : 1);
+}
+
 const P0 = {}, P1 = {}, P2 = {}, E = {};
 /** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap : 0;
+  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap * rampSide(l) : 0;
   return l.laneGap * v.side;
 }
 /** Where v drives on l: on highways it glides from lane to lane, on city streets it keeps to one and turns with it. */

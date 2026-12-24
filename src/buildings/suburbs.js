@@ -11,6 +11,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * windows, in this colour, or all walls with `blind`; `ends`: which walls are ends, as a part of the longest; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
  * `set`: a top floor set back, [height, metres in from the edge, wall]; `deck`: colours of a flat roof; `rail`: colour of the balconies; `glazed`: with glass fronts; `fresh`: windows of after 2000;
  * `eaves`: how far a pitched roof hangs out, in metres; `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour] of darker floors at the bottom;
+ * `yard`: smooth walls in this colour towards the yard of a bent house;
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: a flat one;
