@@ -2,6 +2,7 @@
 // For street-details.js, which draws all of it; the paving is in street-surfaces.js and street-details.js.
 // After docs/reference: low granite bollards keep the traffic out, small trees stand in black pots every few metres,
 // between concrete benches with a wooden seat.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { M_MAJOR, M_ALL } from './street-index.js';
@@ -146,4 +147,20 @@ export const crownGeo = (T) => {
   const g = new T.BufferGeometry();
   for (const [name, data, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(name, new T.Float32BufferAttribute(data, n));
   return g;
+};
+
+/** The square planters in Kronhuset's yard: how far along the house from its door and out from its front, m, and how they are turned. */
+export const TUBS = [[-18, 4.7, 0.1], [-8.4, 4.8, -0.06], [6.6, 4.9, 0.05], [19.1, 4.8, 0]];
+/** A dark grey cube with a rim and soil. */
+export const tubGeo = (T) => weathered(model(T, [
+  [box(T, 0.8, 0.8, 0.8, 0, 0.41, 0), '#3d3f42'],
+  ...[-1, 1].flatMap((s) => [[box(T, 0.84, 0.05, 0.06, 0, 0.815, s * 0.39), '#484a4d'], [box(T, 0.06, 0.05, 0.72, s * 0.39, 0.815, 0), '#484a4d']]),
+  [box(T, 0.73, 0.02, 0.73, 0, 0.81, 0), '#3b2f25'],
+]), 0.8);
+/** What grows in it: a low mound, and ivy hanging over its sides. Made of the leaves of crownGeo. */
+export const ivyGeo = (T) => {
+  const mound = crownGeo(T).translate(0, -2.05, 0).scale(0.72, 0.3, 0.72).translate(0, 0.92, 0);
+  const ivy = crownGeo(T).translate(0, -2.05, 0).rotateY(1).scale(1.02, 0.42, 1.02).translate(0, 0.62, 0), dark = ivy.attributes.color;
+  for (let i = 0; i < dark.array.length; i++) dark.array[i] *= 0.7;
+  return mergeGeometries([mound, ivy]);
 };

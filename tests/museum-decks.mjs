@@ -30,7 +30,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } }), errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await startUndrawn(page);
-  await page.goto(`http://localhost:${PORT}/?ride&x=-362&z=-251.8&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`);
+  await page.goto(`http://localhost:${PORT}/?ride&x=-362&z=-251.8&t=13&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   const on = (o, g) => (u, v) => [o[0] + u * Math.cos(g) - v * Math.sin(g), o[1] + u * Math.sin(g) + v * Math.cos(g), DECK];
   const a = on([-370.2, 281.6], ALONG_DECK), b = on([-406, 224], Math.atan2(348, 214)), quay = ([[e, n], [p, q]]) => { const l = Math.hypot(p - e, q - n); return [e - (3 * (p - e)) / l, n - (3 * (q - n)) / l, 0]; };

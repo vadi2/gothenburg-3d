@@ -19,9 +19,10 @@ export default {
     ctx.hedgesComing = true;
     const { hedges } = await ctx.load('park-hedges');
     const job = place(ctx, hedges.map(flatToXZArray));
-    let done = false;
+    let done = false, started = false;
     ctx.onUpdate(() => {
-      if (done || !ctx.trees || !ctx.lampHeads) return; // they were there first
+      if (done || !ctx.trees || !ctx.lampHeads || !ctx.stats.playgrounds || (!started && !ctx.postsIndexed)) return; // trees, lamps, benches and playgrounds were there first
+      started = true;
       ctx.spare(() => (done = !!job.next().done));
       if (done) ctx.hedgesComing = false;
     });
@@ -38,6 +39,7 @@ function* place(ctx, lines) {
     const path = ctx.nearestRoad(x, z, 8, (s) => !s.bridge);
     return !(path && path.dist < path.seg.width / 2 + half) && !ctx.blockedAt(x, z);
   };
+  const post = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
   const along = (r, t) => [r.x + Math.sin(r.rot) * r.len * t, r.z + Math.cos(r.rot) * r.len * t];
   for (const p of lines) {
     const luck = hash(p[0], p[1], 1), wide = WIDE[0] + (WIDE[1] - WIDE[0]) * hash(p[0], p[1], 2), h = HIGH[0] + (HIGH[1] - HIGH[0]) * hash(p[0], p[1], 3);
@@ -48,9 +50,9 @@ function* place(ctx, lines) {
       for (let k = 0; k < many; k++) {
         const r = { x: p[i] + (dx * (k + 0.5)) / many, z: p[i + 1] + (dz * (k + 0.5)) / many, rot: Math.atan2(dx, dz), len: L / many + 0.1, kind: 'hedge', luck, h, wide };
         if (Math.hypot(r.x - LABYRINTH.x, r.z - LABYRINTH.z) < 16) Object.assign(r, { h: TALL, luck: GREEN });
-        if ([-0.5, 0, 0.5].some((t) => !clear(...along(r, t), 0.3))) continue;
+        if ([-0.5, 0, 0.5].some((t) => !clear(...along(r, t), 0.3)) || [-0.5, -0.25, 0, 0.25, 0.5].some((t) => post(...along(r, t), wide / 2 + 0.1))) continue;
         if (old.near(r.x, r.z, APART + 2).some((o) => Math.hypot(o.x - r.x, o.z - r.z) < APART + o.len / 2)) continue;
-        if (trees.near(r.x, r.z, 2).some((t) => Math.abs((t.x - r.x) * Math.cos(r.rot) - (t.z - r.z) * Math.sin(r.rot)) < 0.5 && Math.hypot(t.x - r.x, t.z - r.z) < r.len / 2 + 0.3)) continue;
+        if (trees.near(r.x, r.z, 2).some((t) => Math.abs((t.x - r.x) * Math.cos(r.rot) - (t.z - r.z) * Math.sin(r.rot)) < wide / 2 + 0.45 && Math.hypot(t.x - r.x, t.z - r.z) < r.len / 2 + 0.6)) continue;
         rows.push(r);
       }
     }
@@ -61,7 +63,7 @@ function* place(ctx, lines) {
     const many = Math.round(2 * Math.PI * ring / 0.8);
     for (let k = 0; k < many; k++) {
       const a = (k / many) * 2 * Math.PI, x = LABYRINTH.x + Math.sin(a) * ring, z = LABYRINTH.z + Math.cos(a) * ring;
-      if (clear(x, z, 0.1)) rows.push({ x, z, rot: a + Math.PI / 2, len: (2 * Math.PI * (ring + wide / 2)) / many, kind: 'hedge', luck: GREEN, h: TALL, wide });
+      if (clear(x, z, 0.1) && !post(x, z, wide / 2)) rows.push({ x, z, rot: a + Math.PI / 2, len: (2 * Math.PI * (ring + wide / 2)) / many, kind: 'hedge', luck: GREEN, h: TALL, wide });
     }
   }
   there.push(...rows);
