@@ -456,6 +456,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int flags = int(vFac.w + 0.5);
   float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
+  bool stained = style == 4 && brick; // boards in brown wood tar or stain: nothing white on them but the windows, no paint to flake
+  if (stained) brick = false;
   // One window of several panes in a home: they share a room and its lamp. Its seed is not that of a house.
   float luck = seed;
   bool home = style == 5 && doorBay > ${HOME - 1.5};
@@ -582,7 +584,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 + near * wear;
 
     // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.
-    float age = raised || fresh ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    float age = raised || fresh || stained ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (age > 0.0) {
       // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
       // start under the eaves, sway a little and end where they dried.
@@ -716,7 +718,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
     // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
     // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
-    float age = smoothstep(0.45, 1.0, fract(seed * 47.3));
+    float age = stained ? 0.0 : smoothstep(0.45, 1.0, fract(seed * 47.3));
     if (kind == 4 && age > 0.0 && px1 < 0.12) {
       float nth = floor((p.x + seed * 37.0) / ${BOARD}), board = fHash(vec2(nth, seed * 71.0)), patchy = fNoise(p * vec2(0.6, 0.45) + seed * 57.0);
       float foot = 1.0 - smoothstep(0.0, 1.6, v - (style == 1 ? g0 : 0.42) + 0.5 * board);
@@ -1030,7 +1032,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float sunWas = fSun, reliefWas = fRelief;
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
-    vec3 paint = style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
+    vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
     if (v > H - 1.6) {
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
@@ -1039,7 +1041,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   if (style == 4) {
     // White corner boards.
-    c = mix(c, vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * step(0.42, v) * (1.0 - smoothstep(0.2, 0.8, px.x)));
+    c = mix(c, stained ? c * 0.85 : vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * step(0.42, v) * (1.0 - smoothstep(0.2, 0.8, px.x)));
   }
   // ---- stone houses: hoods and pediments over the windows, keystones in the arches, dressed corners
   if (style == 2 && floors > 2.5 && bays > 0.5 && blank == 0 && !raised && px1 < 0.3 && v > 0.42 && v < H - 0.6) {

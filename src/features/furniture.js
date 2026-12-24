@@ -11,7 +11,7 @@ import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js'
 import { model, box, cyl } from './street-models.js';
 import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, gardenFine, shining } from './furniture-fine.js';
 import { inInnerCity, onTorget } from '../core/street-stone.js';
-import { inGarden } from '../core/garden.js';
+import { inGarden, inSeminaryPark } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
@@ -280,7 +280,7 @@ export function* racksOffPaths(ctx, streets, racks) {
 }
 
 function* placeBenches(ctx, flat, streets, room) {
-  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c));
+  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#5d4b38'); // the last: in Seminarieparken
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
@@ -317,7 +317,7 @@ function* placeBenches(ctx, flat, streets, room) {
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;
     }
-    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
   return items;
 }
@@ -354,6 +354,22 @@ function* createTiles(ctx, group, items) {
     }
   }
 
+  /** Then, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
+  let settled = 0;
+  const seats = list.flatMap((t) => t.kinds[BENCH]);
+  function lift(it) {
+    const h = ctx.heightAt(it.x, it.z), up = h + ctx.floor.above(it.x, it.z, h) - it.y;
+    if (up < 0.03 || up > 0.5) return;
+    it.y += up;
+    if (it.near) near.reset(); else show(it, true);
+  }
+  function settle() {
+    for (const end = Math.min(seats.length, settled + 25); settled < end; settled++) lift(seats[settled]);
+    // The slabs of a pavement are laid as the rider comes near: once more, when they are there.
+    const it = near.items().find((q) => q.kind === BENCH && !q.firm && ctx.floor.knows(q.x, q.z));
+    if (it) { it.firm = true; lift(it); }
+  }
+
   /** The simple model of an item: hidden (of no size) while the detailed one stands in its place. */
   function show(it, on) {
     if (!it.mesh) return;
@@ -384,6 +400,7 @@ function* createTiles(ctx, group, items) {
   return {
     update({ x, y, z }) {
       if (!raised && ctx.platformAt) { raise(); near.reset(); }
+      if (raised && ctx.floor) settle();
       near.update(x, y, z, show);
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
@@ -441,6 +458,7 @@ function* createNear(ctx, group, items) {
   }, { standard: true });
   return {
     reset() { lx = Infinity; },
+    items: () => now,
     update(x, y, z, show) {
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 144) return;
       lx = x; ly = y; lz = z;
