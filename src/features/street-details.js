@@ -699,7 +699,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
-  const walked = (s) => s.cls !== 'steps' && s.level === 0 && s.width < 6;
+  const walked = (s) => s.cls !== 'steps' && s.level === 0 && (s.width < 6 || s.cls === 'cycleway');
   function kerbside(x, z, p, dir, from) {
     const ux = p.ux * dir, uz = p.uz * dir;
     let first = null;

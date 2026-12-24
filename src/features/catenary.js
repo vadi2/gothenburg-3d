@@ -6,7 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { MAST } from './elbow-room.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
-import { ROAD_WIDTH } from '../core/road-width.js';
+import { alsoWalked, ROAD_WIDTH } from '../core/road-width.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
@@ -271,7 +271,7 @@ function* build(ctx) {
   const bins = new Grid(10), bin = points.waste_basket || []; // they come later, up to 2 m from where the map has them
   for (let i = 0; i < bin.length; i += 2) { const o = { x: bin[i] / 10, z: -bin[i + 1] / 10 }; bins.insert(o, o.x, o.z, o.x, o.z); }
   const vacant = (x, z) => (furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true) && !bins.near(x, z, 2.5).some((o) => Math.hypot(o.x - x, o.z - z) < 2.5);
-  const drivable = (s) => !FOOT.has(s.cls);
+  const drivable = (s) => !FOOT.has(s.cls) && !alsoWalked(s.way);
   /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
   function mastSpot(x, z, nx, nz, max) {
     for (let d = MAST_CLEAR; d <= max; d += 0.9) {
