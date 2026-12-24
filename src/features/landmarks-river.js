@@ -2,7 +2,8 @@
 // the Eriksberg gantry crane, the Stenpiren terminal with its shelters, the ship moored next to it, two harbour sheds,
 // the cranes, sheds and halls of the old Götaverken yard, Karlatornet and Kuggen at Lindholmen, four buildings between Stigberget and Klippan,
 // the Dome of Visions, the sauna in Frihamnen, the old post office,
-// the brewery and the quay at Klippan (../landmarks/klippan-quay.js) and the sugar works behind them (../landmarks/sugar-works.js).
+// the brewery and the quay at Klippan (../landmarks/klippan-quay.js) and the sugar works behind them (../landmarks/sugar-works.js), the church and the port's sheds in Frihamnen
+// (../landmarks/frihamnen.js).
 // The museum ships and houseboats are in ../landmarks/ships.js.
 // Hand-built low-poly models at their real positions. Runs before `buildings` so it can flatten the
 // auto-extruded footprints it replaces (they stay in the data as thin slabs, so colliders still work).
@@ -27,6 +28,7 @@ import { barsMesh } from '../landmarks/bars.js';
 import { carve, gateBlocks, gatesOf, inBlocks } from '../landmarks/gateways.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 import { SUGAR_WORKS } from '../landmarks/sugar-works.js';
+import { FRIHAMNEN } from '../landmarks/frihamnen.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
@@ -75,6 +77,7 @@ export default {
       ...KLIPPAN_QUAY,
       ...SUGAR_WORKS,
       ...KVILLEPIREN,
+      ...FRIHAMNEN,
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
@@ -1669,8 +1672,10 @@ function sculptor(THREE) {
     lancetU(e, d, v, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [e + d * o, v + d * x, y], y0, y1, w, k, frame, bars); },
     /** The same on a wall facing ±v. */
     lancetV(u, v, d, y0, y1, w, k, frame, bars) { lancet((x, y, o) => [u - d * x, v + d * o, y], y0, y1, w, k, frame, bars); },
+    /** Set `detailsFirst` when windows lie on whole walls: drawn before them, they save shading the wall behind. */
     geometry() {
       const g = new THREE.BufferGeometry();
+      if (s.detailsFirst) [[pos, 9], [col, 9], [nor, 9], [gla, 6]].forEach(([a, n]) => { for (let i = 0, j = (corners / 3 - 1) * n; i < j; i += n, j -= n) for (let k = 0; k < n; k++) { const q = a[i + k]; a[i + k] = a[j + k]; a[j + k] = q; } });
       g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, corners * 3), 3));
       g.setAttribute('color', new THREE.BufferAttribute(col.slice(0, corners * 3), 3));
       g.setAttribute('normal', new THREE.BufferAttribute(nor.slice(0, corners * 3), 3));

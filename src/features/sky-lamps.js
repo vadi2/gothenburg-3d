@@ -1,8 +1,14 @@
 // Street lamps glow at night: a halo at every lamp head and a pool of light under it.
 // Two draw calls for the mapped lamps and two for those of sky-hung-lamps.js, built the first time it gets dark and hidden during the day.
 // The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
+import { M_RAIL } from './street-index.js';
+
 const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
 const CANDELA = 60;
+const POOL = 8.5;                  // m, radius of the pool of light under a lamp
+const OVER_KERB = 0.32, OVER_DRIVE = 0.23, OVER_PATH = 0.18; // m above the ground: over pavements (0.22) and platforms (0.3); streets without a kerb; paths
+const FOOTWAY = 2.1;               // m, kerb and pavement beside a street
+const LOW = new Set(['footway', 'path', 'cycleway', 'steps', 'bridleway', 'track', 'service', 'unknown']); // have no pavement
 
 export function addLampGlow(ctx) {
   let group = null;
@@ -24,11 +30,16 @@ function build(THREE, ctx) {
   const uniforms = { night: ctx.sky.uniforms.lamps, pxPerM: { value: 600 }, fade: { value: 700 }, aloft: { value: 0 } };
   const group = new THREE.Group(), size = new THREE.Vector2();
   group.name = 'lamp-glow';
+  const settling = [];
   let shown = 0;
   /** More lamps can be added at the end of ctx.lampHeads: only those get new meshes. */
   const catchUp = () => {
     if (ctx.lampHeads.length <= shown) return;
-    for (const o of glow(THREE, ctx, ctx.lampHeads.subarray(shown), uniforms, shown / 3)) { o.frustumCulled = false; o.raycast = () => {}; group.add(o); }
+    for (const o of glow(THREE, ctx, ctx.lampHeads.subarray(shown), uniforms, shown / 3)) {
+      o.frustumCulled = false; o.raycast = () => {}; group.add(o);
+      const { at, slope } = o.geometry.attributes;
+      if (at) settling.push(settle(ctx, at, slope));
+    }
     shown = ctx.lampHeads.length;
   };
   catchUp();
@@ -37,12 +48,42 @@ function build(THREE, ctx) {
   ctx.onUpdate(() => {
     if (!group.visible) return;
     catchUp();
+    if (settling.length && ctx.spare(() => settling[0].next().done)) settling.shift();
     ctx.renderer.getDrawingBufferSize(size);
     uniforms.pxPerM.value = (size.y * ctx.camera.projectionMatrix.elements[5]) / 2;
     uniforms.fade.value = 450 + Math.max(0, ctx.camera.position.y) * 2;
     uniforms.aloft.value = ctx.sky.aloft;
   });
   return group;
+}
+
+/**
+ * Lowers the pools that need not lie OVER_KERB: they are flat sheets, and whatever is lower than the sheet, grass, flowers or
+ * the foot of a gravestone, looks washed out. Generator, a lamp at a time: all of them at once would be a hitch at nightfall.
+ */
+function* settle(ctx, pools, slopes) {
+  const at = pools.array;
+  for (let i = 0; i < pools.count; i++) {
+    if (at[3 * i + 1] > -1e4) at[3 * i + 1] += poolLift(ctx, at[3 * i], at[3 * i + 2], slopes.array[2 * i], slopes.array[2 * i + 1]) - OVER_KERB;
+    yield;
+  }
+  pools.needsUpdate = true;
+}
+
+/** How far above the ground the pool of a lamp at x,z must lie to clear all it shines on. */
+function poolLift(ctx, x, z, sx, sz) {
+  const kerb = ctx.nearestRoad(x, z, POOL + FOOTWAY + 4, (s) => s.bridge || !LOW.has(s.cls));
+  if (kerb && kerb.dist < POOL + FOOTWAY + kerb.seg.width / 2) return OVER_KERB;
+  const streets = ctx.streetIndexJob?.result; // there since the lamps are; it knows the tracks too, with platforms beside them
+  if (!streets || streets.nearest(x, z, POOL + 4, M_RAIL)) return OVER_KERB;
+  const drive = ctx.nearestRoad(x, z, POOL + 4, (s) => s.top > 0.11), y = ctx.heightAt(x, z);
+  const lift = drive && drive.dist < POOL + drive.seg.width / 2 ? OVER_DRIVE : OVER_PATH;
+  let bulge = 0; // where the ground rises above the slope at the lamp, a sheet this low would dip into it
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4, r = POOL * (k & 1 ? 0.7 : 0.4), dx = Math.cos(a) * r, dz = Math.sin(a) * r;
+    bulge = Math.max(bulge, ctx.heightAt(x + dx, z + dz) - y - dx * sx - dz * sz);
+  }
+  return Math.min(OVER_KERB, lift + bulge);
 }
 
 /** Halos and pools of light for these lamps (x, y, z each), `first` being the number of the first one.
@@ -53,10 +94,9 @@ function glow(THREE, ctx, lights, uniforms, first) {
   for (let i = 0; i < n; i++) {
     const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
-    // Above pavements (0.22) and tram platforms (0.3); far away = not drawn.
-    pools.set([x, ctx.lampsNoPool?.has(first + i) || ctx.bridges?.humped(x, z) ? -1e5 : y + 0.32, z], 3 * i);
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
+    pools.set([x, ctx.lampsNoPool?.has(first + i) || ctx.bridges?.humped(x, z) ? -1e5 : y + OVER_KERB, z], 3 * i); // far away = not drawn
   }
   const common = { uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false };
 
@@ -65,23 +105,25 @@ function glow(THREE, ctx, lights, uniforms, first) {
   const halos = new THREE.Points(haloGeo, new THREE.ShaderMaterial({
     ...common,
     vertexShader: /* glsl */`
-      uniform float pxPerM, fade; varying float vA;
+      uniform float pxPerM, fade; varying float vA, vPx;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         float dist = length(mv.xyz);
         mv.xyz *= 1.0 - min(0.5, 0.6 / dist); // in front of its own lamp head
         gl_Position = projectionMatrix * mv;
         float px = 2.6 * pxPerM / max(0.1, -mv.z);
-        gl_PointSize = clamp(px, 3.0, 160.0);
-        vA = min(1.0, 0.35 + px / 12.0) * (1.0 - smoothstep(fade, fade * 3.0, dist));
+        gl_PointSize = clamp(px, 4.0, 160.0);
+        vPx = 2.0 / gl_PointSize; // a pixel, as a share of the radius
+        vA = min(1.0, 0.7 + px / 12.0) * (1.0 - smoothstep(fade, fade * 3.0, dist));
       }`,
     fragmentShader: /* glsl */`
-      uniform float night; varying float vA;
+      uniform float night; varying float vA, vPx;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
         if (r > 1.0) discard;
+        // Far away the lamp itself is smaller than a pixel: it spreads over those around it, or it would fall between them.
         float halo = (1.0 - r) * (1.0 - r);
-        gl_FragColor = vec4(mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.93, 0.78), smoothstep(0.35, 0.0, r)), (halo * 0.55 + smoothstep(0.22, 0.08, r)) * vA * night);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.93, 0.78), smoothstep(0.35, 0.0, r)), (halo * 0.55 + smoothstep(max(0.22, 1.5 * vPx), max(0.08, 0.3 * vPx), r)) * vA * night);
       }`,
   }));
 
@@ -100,7 +142,7 @@ function glow(THREE, ctx, lights, uniforms, first) {
         vP = position.xz;
         float dist = distance(cameraPosition, at);
         vA = 1.0 - smoothstep(fade * 0.5, fade, dist);
-        vec2 o = position.xz * (8.5 + 3.0 * aloft);
+        vec2 o = position.xz * (${POOL.toFixed(1)} + 3.0 * aloft);
         // Lamps too far away to matter collapse to nothing and cost no pixels.
         gl_Position = vA <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
           : projectionMatrix * viewMatrix * vec4(at + vec3(o.x, dot(o, slope), o.y), 1.0);

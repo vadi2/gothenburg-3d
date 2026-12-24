@@ -190,9 +190,9 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
       t.vert(cx + Math.cos(a) * r, yE, -cy - Math.sin(a) * r, 0, H, L, H);
       t.quad();
     }
-    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
+    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
   }
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED);
+  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
   drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, yE);
   // The cornice is as round as the cap and flares out from inside the flat sides, so neither shows an open underside.
   drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
@@ -260,3 +260,51 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
 
 /** Coping of a chimney: a slab a little wider than the stack. */
 export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, hu + 0.07, hv + 0.07, z - 0.16, z + 0.02); }
+
+/**
+ * A flat bay with a pointed gable over it, on the wall nearest to a point: [x, y, width, metres from its top floor to the tip, floors left out at the
+ * foot]. It stands half a metre out and ends one floor above the eaves, so its windows line up with those beside it.
+ */
+export function gabledBay(t, [cx, cy, w, tip, skip = 1], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
+  const n = ring.length, OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, H = yE - y0 + fh, foot = y0 + fh * skip, yS = y0 + H, yT = yS + tip;
+  let near = Infinity, ux = 1, uy = 0, mx = cx, my = cy;
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
+    if (L < w) continue;
+    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), x = ring[i] + (dx / L) * s, y = ring[i + 1] + (dy / L) * s, d = Math.hypot(x - cx, y - cy);
+    if (d < near) { near = d; ux = dx / L; uy = dy / L; mx = x; my = y; }
+  }
+  const nx = uy, ny = -ux; // out of the wall
+  const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
+  const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));
+  const h = w / 2, sl = Math.hypot(h, tip);
+  t.setColor(wall); t.setFac(style, seed, floors + 1, flags | F_RAISED);
+  face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
+  // The cheeks and the gable itself have no windows.
+  t.setFac(style | (15 << 4), seed, floors + 1, flags | F_RAISED);
+  const G = H + 20; // the moulding under the eaves stays off the gable
+  face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();
+  face(1, 0, 0); v(h, OUT, foot, 0, foot - y0, DEEP + OUT, G); v(h, -DEEP, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(h, -DEEP, yS, DEEP + OUT, H, DEEP + OUT, G); v(h, OUT, yS, 0, H, DEEP + OUT, G); t.quad();
+  face(0, 0, 1); const a = t.nv; v(-h, OUT, yS, 0, H, w, G); v(h, OUT, yS, w, H, w, G); v(0, OUT, yT, h, H + tip, w, G); t.tri(a, a + 1, a + 2);
+  face(0, 0, -1); v(h, -DEEP, yE, 0, H - fh, w, G); v(-h, -DEEP, yE, w, H - fh, w, G); v(-h, -DEEP, yS, w, H, w, G); v(h, -DEEP, yS, 0, H, w, G); t.quad();
+  const b = t.nv; v(h, -DEEP, yS, 0, H, w, G); v(-h, -DEEP, yS, w, H, w, G); v(0, -DEEP, yT, h, H + tip, w, G); t.tri(b, b + 1, b + 2);
+  // Underside, and a coping along both slopes that stands a little proud.
+  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
+  face(0, -1, 0); v(-h, 0, foot, 0, 0, w, 9); v(h, 0, foot, w, 0, w, 9); v(h, OUT, foot, w, 0.5, w, 9); v(-h, OUT, foot, 0, 0.5, w, 9); t.quad();
+  const C = 0.32, P = OUT + 0.1, top = (C * sl) / h; // as wide as this, and as far out
+  for (const e of [-1, 1]) {
+    const x0 = e * h, up = [[x0, yS - 0.25], [x0, yS + top - 0.12], [0, yT + top - 0.12], [0, yT - 0.12]];
+    face(0, 0, 1); for (const [x, y] of e < 0 ? up.slice().reverse() : up) v(x, P, y, x + h, y - y0, w, G);
+    t.quad();
+    face((e * tip) / sl, h / sl, 0); // its top
+    for (const [x, y, d] of e < 0 ? [[x0, up[1][1], P], [0, up[2][1], P], [0, up[2][1], P - 0.45], [x0, up[1][1], P - 0.45]] : [[0, up[2][1], P], [x0, up[1][1], P], [x0, up[1][1], P - 0.45], [0, up[2][1], P - 0.45]]) v(x, d, y, d, y - y0, w, G);
+    t.quad();
+  }
+  t.setColor(sheet); t.setFac(sheetStyle, seed, 0, 0);
+  for (const e of [-1, 1]) {
+    face((e * tip) / sl, h / sl, 0);
+    const q = [[e * h, OUT, yS], [0, OUT, yT], [0, -DEEP, yT], [e * h, -DEEP, yS]];
+    for (const [x, d, y] of e < 0 ? q : [q[1], q[0], q[3], q[2]]) v(x, d, y, d, x ? 0 : sl, 0, 0);
+    t.quad();
+  }
+}
