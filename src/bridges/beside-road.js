@@ -1,12 +1,15 @@
 // A footway of its own that lies on a ramp for cars, along its edge or across it: paving and asphalt are at the same height
 // there, or nearly, and came through each other in patches. The paving ends where the roadway begins. No three.js.
 
-const SAME = 0.5;   // m between the two: further apart, one passes over the other
+const SAME = 1;     // m between the two: further apart, one passes over the other
 const STEP = 0.5;   // m along the footway from one cut to the next
+const KEEP = 1.3;   // m of a footway along the edge of a roadway that stay, a kerb higher, where the roadway is drawn over nearly all of it
+const KERB = 0.08;
 const SLIVER = 0.2; // m: paving narrower than this is left out
 
-/** Returns cuts(a, b, hw): for the stretch a to b of a footway its parts [{ a, b, free: [[r, l, r2, l2], …] }], or null where no
- *  roadway touches it. free: from the right edge to the left edge at a and at b, m to the left of the middle. roads: decks for cars. */
+/** Returns cuts(a, b, hw): for the stretch a to b of a footway its parts [{ a, b, free: [[r, l, r2, l2, up], …] }], or null where no
+ *  roadway touches it. free: from the right edge to the left edge at a and at b, m to the left of the middle, and how far above it.
+ *  wide: m to look to each side, the footway itself is hw. roads: decks for cars. */
 export function besideRoads(roads) {
   const list = roads.map((d) => {
     const box = [Infinity, Infinity, -Infinity, -Infinity], pts = d.drawn ?? d.pts;
@@ -14,7 +17,7 @@ export function besideRoads(roads) {
     return { pts, hw: d.hw, box };
   });
   // Where the line across the footway at p runs over roadways, as [from, to] in m to its left.
-  const taken = (p, hw, near) => {
+  const taken = (p, hw, near, own) => {
     const out = [];
     for (const { pts, hw: wide } of near) for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz);
@@ -29,30 +32,39 @@ export function besideRoads(roads) {
       }
       if (to - from < 0.01) continue;
       const o = (from + to) / 2, t = Math.max(0, Math.min(1, ((x + p.nx * o) * ux + (z + p.nz * o) * uz) / l));
-      if (Math.abs(a.y + (b.y - a.y) * t - p.y) < SAME) out.push([from, to]);
+      const y = a.y + (b.y - a.y) * t;
+      if (Math.abs(y - p.y) >= SAME) continue;
+      let up = 0;
+      // Side by side, its middle well to one side: the other edge of the footway stays.
+      const middle = -(x * uz - z * ux) / (p.nx * uz - p.nz * ux);
+      if (Math.abs(p.nx * ux + p.nz * uz) < 0.3 && Math.abs(middle) > wide / 2) {
+        const left = middle < 0, over = left ? to - (own - KEEP) : KEEP - own - from;
+        if (over > 0 && (left ? from : -to) < own - KEEP) { if (left) to -= over; else from += over; up = Math.max(0, y - p.y + KERB); }
+      }
+      out.push([from, to, up]);
     }
     return out.sort((s, t) => s[0] - t[0]);
   };
-  const free = (p, hw, near) => {
-    const out = [];
+  const free = (p, hw, near, own) => {
+    const out = [], all = taken(p, hw, near, own), up = Math.max(0, ...all.map((t) => t[2]));
     let at = -hw;
-    for (const [from, to] of taken(p, hw, near)) { if (from - at > SLIVER) out.push([at, from]); at = Math.max(at, to); }
-    if (hw - at > SLIVER) out.push([at, hw]);
+    for (const [from, to] of all) { if (from - at > SLIVER) out.push([at, from, up]); at = Math.max(at, to); }
+    if (hw - at > SLIVER) out.push([at, hw, up]);
     return out;
   };
-  return (a, b, hw) => {
+  return (a, b, hw, own = hw) => {
     const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
     const near = list.filter(({ box, hw: w }) => box[0] < x1 + w + hw && box[2] > x0 - w - hw && box[1] < z1 + w + hw && box[3] > z0 - w - hw);
     if (!near.length) return null;
     const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / STEP));
     const at = (k) => (k === 0 ? a : k === n ? b : { ...a, ...Object.fromEntries(['x', 'y', 'z', 'nx', 'nz', 's', 'tilt'].map((c) => [c, (a[c] || 0) + (((b[c] || 0) - (a[c] || 0)) * k) / n])) });
-    const cut = Array.from({ length: n + 1 }, (_, k) => { const p = at(k); return { p, free: free(p, hw, near) }; });
+    const cut = Array.from({ length: n + 1 }, (_, k) => { const p = at(k); return { p, free: free(p, hw, near, own) }; });
     const whole = (f) => f.length === 1 && f[0][0] === -hw && f[0][1] === hw;
     if (cut.every((c) => whole(c.free))) return null;
     return cut.slice(1).map((c, k) => {
       const f = cut[k].free, g = c.free;
       // As many parts at both ends: each runs over into its own. Otherwise what is free at the end with the fewest.
-      const parts = f.length === g.length ? f.map((s, i) => [...s, ...g[i]]) : (f.length < g.length ? f : g).map((s) => [...s, ...s]);
+      const parts = f.length === g.length ? f.map(([r, l, up], i) => [r, l, g[i][0], g[i][1], Math.max(up, g[i][2])]) : (f.length < g.length ? f : g).map(([r, l, up]) => [r, l, r, l, up]);
       return { a: cut[k].p, b: c.p, free: parts };
     });
   };

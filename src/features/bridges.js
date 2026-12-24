@@ -765,10 +765,18 @@ const SAME_FLOOR = 0.5; // m between a footway and the roadway beside it: how fa
 
 /** Does a footway lie across the gap on this side (1: left) of a ramp for cars? */
 function footwayAt(d, a, b, side, gap, w, deckAt) {
-  if (gap === null || !d.land || d.rail || PATHS.has(d.s.c) || d.s.c === 'cycleway') return false;
+  if (gap === null || gap > WIDER || !d.land || d.rail || PATHS.has(d.s.c) || d.s.c === 'cycleway') return false;
   const o = side * (w + 0.3), n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, (a.y + b.y) / 2, d);
   return !!n && n.piece.d.land && !n.piece.d.rail && (PATHS.has(n.piece.d.s.c) || n.piece.d.s.c === 'cycleway') && Math.abs(n.y - (a.y + b.y) / 2) < SAME_FLOOR;
 }
+
+const WIDER = 2.5; // m that the paving of a footway may reach out to a roadway: further, and it would be a square
+/** How far the paving of a footway goes to the left and right of its middle. more: m on top, as gaps are measured in steps. */
+const reach = (q, hw, more) => [[q.gapL, q.l], [q.gapR, q.r]].map(([gap, w]) => (gap === null ? w : gap <= WIDER ? w + more : hw));
+/** A free part of a footway, no further out than that, from right to left at both ends. */
+const within = ([r0, l0, r1, l1, up], left, right) => [...[r0, l0, r1, l1].map((o) => Math.max(-right, Math.min(left, o))), up];
+/** Is it only what two roadways leave open between them? */
+const between = ([r0, l0, r1, l1], wide) => Math.min(r0, r1) > 0.01 - wide && Math.max(l0, l1) < wide - 0.01 && l0 - r0 + l1 - r1 < 3;
 
 /** Is the edge of a footway on this side (1: left) clear of roadways for the most part? cut: from bridges/beside-road.js. */
 const edgeFree = (cut, side, w) => cut.filter(({ free }) => free.some((f) => f[side > 0 ? 1 : 0] * side > w - 0.01)).length * 2 > cut.length;
@@ -798,9 +806,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   if (d.land && !rail && (PATHS.has(s.c) || s.c === 'cycleway')) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const piece = last ? q.piece : p.piece, l = Math.hypot(p.x - q.x, p.z - q.z) || 1, e = { ...p, x: p.x + (p.x - q.x) / l, z: p.z + (p.z - q.z) / l };
     if (!piece || (piece.gapL === null && piece.gapR === null) || !deckAt(e.x, e.z, p.y + 1, d)) continue;
-    const left = piece.gapL === null ? hw : piece.l + 1, right = piece.gapR === null ? hw : piece.r + 1;
-    for (const { a, b, free } of cuts(last ? p : e, last ? e : p, Math.max(left, right)) ?? []) for (const f of free) {
-      const [r0, l0, r1, l1] = f.map((o) => Math.max(-right, Math.min(left, o)));
+    const [left, right] = reach(piece, hw, 1);
+    for (const { a, b, free } of cuts(last ? p : e, last ? e : p, Math.max(left, right), hw) ?? []) for (const f of free) {
+      const [r0, l0, r1, l1] = within(f, left, right);
       if (l0 > r0 || l1 > r1) structure.slant(a, b, l0, r0, l1, r1, -0.03, colour);
     }
   }
@@ -814,18 +822,19 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
     // A footway on a ramp for cars ends where the roadway begins, and reaches up to it where there is a gap: see beside-road.js.
-    const path = d.land && !rail && (PATHS.has(s.c) || s.c === 'cycleway'), reachL = q.l + (q.gapL === null ? 0 : 1), reachR = q.r + (q.gapR === null ? 0 : 1); // gaps are measured in steps
-    const cut = path ? cuts(a, b, Math.max(reachL, reachR)) : null;
+    const path = d.land && !rail && (PATHS.has(s.c) || s.c === 'cycleway'), [reachL, reachR] = reach(q, hw, 1);
+    const cut = path ? cuts(a, b, Math.max(reachL, reachR), hw) : null;
     if (rail && s.c === 'tram') for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else if (rail) railStrips((o, half, up, c) => surface.strip(a, b, o + half, o - half, 0.13 + up, c), s.c === 'unknown');
     else if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) {
-      const [r0, l0, r1, l1] = f.map((o) => Math.max(-reachR, Math.min(reachL, o)));
+      const [r0, l0, r1, l1, up] = within(f, reachL, reachR);
       if (l0 <= r0 && l1 <= r1) continue;
-      surface.slant(p, e, l0, r0, l1, r1, 0, colour);
-      for (const [o0, o1, side, end] of [[l0, l1, 1, reachL], [r0, r1, -1, -reachR]]) if (Math.abs(o0 - end) > 0.01 || Math.abs(o1 - end) > 0.01) { // a kerbstone
+      if (between(f, Math.max(reachL, reachR))) { surface.slant(p, e, l0, r0, l1, r1, 0, 'asphalt'); continue; }
+      surface.slant(p, e, l0, r0, l1, r1, up, colour);
+      for (const [o0, o1, side] of [[l0, l1, 1], [r0, r1, -1]]) if (Math.abs(o0 - side * hw) > 0.01 || Math.abs(o1 - side * hw) > 0.01) { // a kerbstone
         const m = o0 - side * 0.15, n = o1 - side * 0.15;
-        surface.slant(p, e, Math.max(o0, m), Math.min(o0, m), Math.max(o1, n), Math.min(o1, n), 0.012, 'granite');
-        structure.slantWall(p, e, o0, o1, -SAME_FLOOR, 0.012, 'granite');
+        surface.slant(p, e, Math.max(o0, m), Math.min(o0, m), Math.max(o1, n), Math.min(o1, n), up + 0.012, 'granite');
+        structure.slantWall(p, e, o0, o1, -SAME_FLOOR, up + 0.012, 'granite');
       }
     } else {
       for (const [p, e] of untwisted(a, b, 2 * hw)) {
@@ -856,7 +865,10 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     // Beside a footway the asphalt ends at its own edge.
     const footL = footwayAt(d, a, b, 1, q.gapL, q.l, deckAt), footR = footwayAt(d, a, b, -1, q.gapR, q.r, deckAt);
     for (const [k, side] of [[footL, 1], [footR, -1]]) if (k) structure.wall(a, b, side * hw, -SAME_FLOOR, 0, colour);
-    if (!cut) structure.strip(a, b, kerbL || footL ? hw : q.l, kerbR || footR ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
+      const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
+      if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
+    } else structure.strip(a, b, kerbL || footL ? hw : q.l, kerbR || footR ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
