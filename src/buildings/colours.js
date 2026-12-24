@@ -115,6 +115,8 @@ export const SEEN = [
 export const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 export const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];
 export const METAL_ROOF = ['#4a4d50', '#45443f', '#8b9294', '#7a463c', '#8b9e86', '#824e44', '#a0a7a8'];
+/** Is a roof of this colour, '#rrggbb', red or brown like fired clay? Grey, black and verdigris ones are sheet on a stone house. */
+export const clay = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r > g * 1.18 && r > b * 1.12; };
 export const SOFFIT = '#d9d4c6', STEP = { r: 0.3, g: 0.29, b: 0.27 }; // granite, linear
 export const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
 export const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];

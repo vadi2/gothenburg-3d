@@ -28,6 +28,7 @@ const LIMITS = {
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'cars drive through a house': 0,
+  'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
@@ -94,7 +95,7 @@ let game, exit = 0;
 try {
   game = await cityPage();
   const { page } = game, errors = [];
-  const r = await page.evaluate(async (names) => {
+  const r = JSON.parse(await page.evaluate(async (names) => { // as text: Playwright takes half a minute for this many small arrays
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
     // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
@@ -332,6 +333,17 @@ try {
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
     let people = 0;
+    const ray = new ctx.THREE.Raycaster();
+    /** Is a floor of a hand-built model drawn at this height? It goes on around the person: the seat of a chair is no floor. */
+    const drawnUnder = (x, y, z) => {
+      const models = []; ctx.scene.updateMatrixWorld();
+      ctx.scene.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && m.visible && m.name) models.push(m); });
+      const floorAt = (u, v) => {
+        ray.set(new ctx.THREE.Vector3(x + u, y + 0.3, z + v), new ctx.THREE.Vector3(0, -1, 0)); ray.near = 0.15; ray.far = 0.45;
+        return ray.intersectObjects(models, false).some(({ face }) => face.normal.y > 0.9);
+      };
+      return floorAt(0, 0) && [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].filter(([u, v]) => floorAt(u, v)).length > 2;
+    };
     for (const s of segments) {
       if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
       const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
@@ -351,10 +363,35 @@ try {
           else if (hit === 'water') list.push(['person in the water', px, pz]);
           // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
           const floors = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([u, v]) => [ctx.heightAt(px + u, pz + v, py), ctx.groundAt(px + u, pz + v)]);
-          if (Math.min(...floors.map((y) => Math.abs(py - y))) > 0.6) list.push(['person off the ground', px, pz]);
+          if (Math.min(...floors.map((y) => Math.abs(py - y))) <= 0.6) continue;
+          // heightAt() does not know the decks people sit on. Is there one under this person, within 0.15 m of the feet?
+          const deck = ctx.shops.some((q) => { // of a restaurant; its boards are drawn a little after we land
+            if (!q.terrace || Math.abs(q.y + q.terrace.floor - py) > 0.15) return false;
+            const dx = px - q.x, dz = pz - q.z, out = dx * q.nx + dz * q.nz, along = dx * q.nz - dz * q.nx;
+            return out > 0 && out < q.terrace.depth && Math.abs(along) < q.w / 2;
+          });
+          if (!deck && !drawnUnder(px, py, pz)) list.push(['person off the ground', px, pz]);
         }
       });
     }
+    // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
+    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'], walkways = ctx.walkways ?? [];
+    let walked = 0; // km
+    for (const e of walkways) {
+      walked += e.len / 1000;
+      if (e.cross || e.y > 0.2) continue; // or on a bridge
+      for (let i = 0, run = 0; i + 3 < e.xz.length; i += 2) {
+        const [ax, az, bx, bz] = e.xz.slice(i, i + 4), l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 2);
+        for (let k = 0; k < n; k++) {
+          const x = ax + (bx - ax) * (k + 0.5) / n, z = az + (bz - az) * (k + 0.5) / n, q = ctx.nearestRoad(x, z, 9, (g) => KERBED.includes(g.cls) && g.level === 0);
+          const along = q && q.dist < q.seg.width / 2 - 1 && Math.abs(Math.sin(q.dir) * (bx - ax) + Math.cos(q.dir) * (bz - az)) > 0.85 * l;
+          if (!along) { run = 0; continue; }
+          if (run < 8 && run + l / n >= 8) list.push(['people walk in the carriageway', x, z, q.seg.name || q.seg.cls]);
+          run += l / n;
+        }
+      }
+    }
+    if (walked < 100) errors.push(`only ${Math.round(walked)} km of walkways, too few to check`);
     // Every lane, on the path that cars take: both sides of a car stay out of the houses. One find for each stretch.
     for (let i = 0; i < 4000 && !ctx.traffic.network; i++) { ctx._update(0.05); if (i % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
     const paths = ctx.traffic.network?.lanes ?? [], car = {};
@@ -402,8 +439,8 @@ try {
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
-    return { list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
-  }, [...STREETS]);
+    return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
+  }, [...STREETS]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
     const lost = /no building at (-?[\d.]+),(-?[\d.]+)/.exec(text);

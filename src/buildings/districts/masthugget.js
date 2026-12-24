@@ -1,7 +1,8 @@
 // Masthuggsterrassen, 1966 to 1968 (Johansson and Serneblad, Riksbyggen), from the city museum's Moderna Göteborg (pages 290 to 297, with photos):
 // nineteen slabs of six floors, most of them bent into a V, on a terrace over the street. Ribbed aluminium sheet, painted since 2014: pale grey
 // outside, yellow between the windows towards the yards; white balconies there; nearly flat roofs. On top of the hill, round the church, the
-// student home of 1968 (Branzell): three floors of concrete with bare pebbles and light brown sheet under the windows, flat roofs of felt.
+// student home of 1968 (Branzell): three floors of concrete with bare pebbles and light brown sheet under the windows, nearly flat roofs of pale
+// sheet (aerial photo of 2025).
 // Not known: whether every yard is yellow (one is in the photo, others were brown before the painting), and what the shops' fronts are made of.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -11,7 +12,7 @@ export const LOOKS = {
   terraceBent: { ...SHEET, yard: '#d3a243', balcony: { cols: ['#e6e8e6'], court: 1, min: 9, every: 2, from: 1 } },
   terraceSlab: { ...SHEET, plain: 1 },
   terraceShops: { style: MODERN, walls: ['#a9a79f'], seed: 60, roof: 'flat', cap: '#5f6260', deck: ['#8d8c86'] },
-  studentHome: { style: LAMELLA, plain: 1, hall: 3, walls: ['#a59d92'], bands: { col: '#a5886a', from: 0.02, to: 0.3 }, roof: 'flat', cap: '#6c675f', felt: '#5a5a58' },
+  studentHome: { style: LAMELLA, plain: 1, hall: 3, walls: ['#a59d92'], bands: { col: '#a5886a', from: 0.02, to: 0.3 }, roof: 'flat', cap: '#6c675f', felt: '#bcc6c6' },
 };
 
 // Middle of each house on the map (x east, z south, metres). Heights are the measured ones.
