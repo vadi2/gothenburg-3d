@@ -74,7 +74,7 @@ function eriksbergshallen(s, ring, ground) {
         continue;
       }
       if (middle) { // the doors, in a window that reaches the ground
-        steelWindow(x, t, 0.15, wide, 5.05, 8, 8);
+        steelWindow(x, t, 0.25, wide, 5.05, 8, 8);
         x.face(t - 1.35, t + 1.35, 0.15, 3.1, STEEL, 0.1);
         for (const d of [-1, 1]) { x.face(t + d * 0.66 - 0.5, t + d * 0.66 + 0.5, 0.45, 2.95, PANE, 0.13); for (let i = 1; i < 5; i++) x.face(t + d * 0.66 - 0.5, t + d * 0.66 + 0.5, 0.42 + i * 0.5, 0.48 + i * 0.5, STEEL, 0.15); x.face(t + d * 0.66 - 0.03, t + d * 0.66 + 0.03, 0.45, 2.95, STEEL, 0.15); }
       } else steelWindow(x, t, 1.3, wide, 3.9, 8, 6);

@@ -16,8 +16,8 @@ const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
 export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
 const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
-// hill: height of the ground where it lands; crest: m above that; reach: how far from the middle the hills are looked for.
-export const HIGH = { hill: 29, crest: 14, reach: 700 };
+// north, south: height of the ground where it lands; crest: m above the line between them; reach: how far from the middle the hills are looked for.
+export const HIGH = { north: 31, south: 35.5, crest: 11, reach: 700 };
 const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 
 /** The deck of street s, without its course. */
@@ -30,6 +30,9 @@ function deckOf(s, wet, profile, major, land = false) {
     kerb: rail || land ? 0 : path ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
   };
 }
+
+/** Whether two lines of the map (dm) have an end in common. */
+const sharesEnd = (p, q) => [0, p.length - 2].some((i) => [0, q.length - 2].some((j) => p[i] === q[j] && p[i + 1] === q[j + 1]));
 
 function plan({ segments, shore, ground }) {
   // ---------- Which segments cross water?
@@ -73,12 +76,24 @@ function plan({ segments, shore, ground }) {
     }
   }
 
+  // The map cuts a high bridge where its roads part, over dry land already: those pieces belong to it, up to the hill.
+  for (let i = 0; i < decks.length; i++) { // grows as it goes
+    const { s: a, profile } = decks[i];
+    if (profile !== HIGH || PATHS.has(a.c)) continue;
+    for (const s of segments) {
+      if (s === a || owned.has(s) || !s.br || s.tu || s.t !== 'road' || s.c !== a.c || !sharesEnd(a.p, s.p)) continue;
+      decks.push({ ...deckOf(s, 0, HIGH, true), xz: flatToXZArray(s.p) });
+      owned.add(s);
+    }
+  }
   const longer = spanHills(decks.filter((d) => d.profile === HIGH), ground);
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
   for (const d of decks) sampleDeck(d, majors, shore, ground);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
+  for (const d of majors) if (!d.line) stayOnBank(d.pts);
+  keepUp(majors.filter((d) => !d.line));
   for (const d of decks) if (d.rail && d.s.c !== 'tram') stayUp(d);
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
@@ -217,16 +232,18 @@ function spanHills(decks, ground) {
     const dx = xz[i] - xz[i - 2], dz = xz[i + 1] - xz[i - 1], e = Math.hypot(dx, dz);
     if (e > l) { l = e; ux = dx / e; uz = dz / e; mx = xz[i] - dx / 2; mz = xz[i + 1] - dz / 2; }
   }
-  const hill = (way) => { let t = 0; while (t < HIGH.reach && ground(mx + ux * t * way, mz + uz * t * way) < HIGH.hill) t += 2; return t * way; };
+  const landing = (way) => (uz * way > 0 ? HIGH.south : HIGH.north);
+  const hill = (way) => { let t = 0; while (t < HIGH.reach && ground(mx + ux * t * way, mz + uz * t * way) < landing(way)) t += 2; return t * way; };
   const u0 = hill(-1), u1 = hill(1), along = (x, z) => (x - mx) * ux + (z - mz) * uz;
   const line = (x, z) => {
     const u = along(x, z), t = (u - u0) / (u1 - u0);
-    return HIGH.hill + (t > 0 && t < 1 ? HIGH.crest * 4 * t * (1 - t) : -0.05 * Math.max(u0 - u, u - u1));
+    return landing(-1) + (landing(1) - landing(-1)) * Math.min(1, Math.max(0, t)) + (t > 0 && t < 1 ? HIGH.crest * 4 * t * (1 - t) : -0.05 * Math.max(u0 - u, u - u1));
   };
   const longer = [];
   for (const d of decks) {
     const { s } = d, p = [...s.p], n = p.length;
     const on = (i, j) => { // the point to add behind vertex i, reached from vertex j
+      if (decks.some((o) => o !== d && [0, o.s.p.length - 2].some((k) => o.s.p[k] === p[i] && o.s.p[k + 1] === p[i + 1]))) return []; // the map goes on by itself
       const x = p[i] / 10, z = -p[i + 1] / 10, u = along(x, z), way = Math.sign(u - along(p[j] / 10, -p[j + 1] / 10)), to = (way > 0 ? u1 : u0) - u;
       return to * way > 1 && to * way < 200 ? [Math.round((x + ux * to) * 10), Math.round(-(z + uz * to) * 10)] : [];
     };
@@ -272,6 +289,36 @@ function sampleDeck(d, majors, shore, ground) {
       }
       for (const p of pts) p.h *= Math.max(0, Math.min(1, ((e.first ? p.s : s - p.s) - flat) / TAPER));
     }
+  }
+}
+
+/** A river bridge leaves the top of its bank straight on: it doesn't follow the slope down to the quay and climb again from there. */
+function stayOnBank(pts) {
+  const last = pts.length - 1;
+  for (const way of [1, -1]) {
+    let top = -Infinity;
+    for (let k = 0; k <= last / 2; k++) {
+      const p = pts[way > 0 ? k : last - k];
+      if (!p.wet) top = Math.max(top, p.base);
+      else if (p.base + p.h >= top) break;
+      p.h = Math.max(p.h, top - p.base);
+    }
+  }
+}
+
+/** The pavement beside a higher river deck comes up to it, within the slope that its own ends leave it. */
+function keepUp(decks) {
+  const SLOPE = 0.06, BESIDE = 12, MOST = 2, grid = new Grid(20);
+  for (const d of decks) for (const p of d.pts) grid.insert({ d, x: p.x, z: p.z, y: p.base + p.h }, p.x, p.z, p.x, p.z);
+  for (const d of decks) if (PATHS.has(d.s.c)) {
+    const { pts } = d, end = pts[pts.length - 1], y = pts.map((p) => p.base + p.h), up = [...y];
+    pts.forEach((p, i) => {
+      for (const o of grid.near(p.x, p.z, BESIDE)) if (o.d !== d && o.y > up[i] && o.y - y[i] < MOST && Math.hypot(o.x - p.x, o.z - p.z) < BESIDE) up[i] = o.y;
+      up[i] = Math.max(y[i], Math.min(up[i], y[0] + p.s * SLOPE, y[y.length - 1] + (end.s - p.s) * SLOPE));
+    });
+    for (let i = 1; i < pts.length; i++) up[i] = Math.max(up[i], up[i - 1] - (pts[i].s - pts[i - 1].s) * SLOPE);
+    for (let i = pts.length - 2; i >= 0; i--) up[i] = Math.max(up[i], up[i + 1] - (pts[i + 1].s - pts[i].s) * SLOPE);
+    pts.forEach((p, i) => { p.h += up[i] - y[i]; });
   }
 }
 
@@ -330,6 +377,7 @@ function finishDeck(d) {
   dress(d);
 }
 
+const CREST = 26; // m that it stays nearly level, clear of the street just beyond the end
 /** Where a raised railway on land runs into the track of a bridge over water, that track comes down from there gently. */
 function carryOn(decks, end) {
   for (const d of decks) {
@@ -339,12 +387,13 @@ function carryOn(decks, end) {
     if (at < 0) continue;
     d.raised = true;
     for (const step of [-1, 1]) {
-      let y = end.y + lift;
+      let y = end.y + lift, m = 0;
       for (let i = at; pts[i]; i += step) {
         const p = pts[i], q = pts[i + step];
         if (p.y >= y && i !== at) break;
         p.h += Math.max(0, y - p.y); p.y = Math.max(p.y, y); p.up = p.h > 0.05 || p.wet;
-        if (q) y -= 0.05 * Math.hypot(q.x - p.x, q.z - p.z);
+        const l = q ? Math.hypot(q.x - p.x, q.z - p.z) : 0;
+        y -= (m < CREST ? 0.02 : 0.055) * l; m += l;
         if (y <= p.base + lift && !p.wet) break;
       }
     }

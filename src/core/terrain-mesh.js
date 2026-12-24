@@ -149,12 +149,17 @@ export function terrainTiles(T, low, high, water = []) {
     shores[spot(r, c)] = pieces;
   }
 
+  /** How often such a piece is split each way, for steps as short as those of a whole cell. */
+  const parts = (p, r, c) => {
+    const n = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1 ? split[r * cols + c] : 1;
+    return n < 2 ? 1 : Math.max(1, Math.ceil(n * Math.max(Math.abs(p[2] - p[0]), Math.abs(p[4] - p[6]), Math.abs(p[7] - p[1]), Math.abs(p[5] - p[3]), Math.abs(p[4] - p[2]), Math.abs(p[6] - p[0])) / cell - 0.1));
+  };
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
   for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
     const w = c1 - c0 + 1;
     let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
-    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const n = shores[spot(r, c)]?.length ?? 0; verts += 4 * n; quads += n; }
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { for (const p of shores[spot(r, c)] ?? []) { const n = parts(p, r, c); verts += (n + 1) ** 2; quads += n * n; } }
     for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
       const n = split[r * cols + c];
       if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
@@ -186,12 +191,14 @@ export function terrainTiles(T, low, high, water = []) {
       const pieces = shores[spot(r, c)];
       if (pieces) {
         for (const p of pieces) {
-          const first = k / 3;
-          for (const i of [0, 2, 6, 4]) { // sunk as much as the whole cells next to it
-            const u = (p[i] - px(c)) / (px(c + 1) - px(c)), v = (p[i + 1] - pz(r)) / (pz(r + 1) - pz(r)), at = (a, b) => sink[clamp(b, rows) * cols + clamp(a, cols)];
-            vertex(p[i], p[i + 1], T.heightAt(p[i], p[i + 1]), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
+          const first = k / 3, n = parts(p, r, c);
+          for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
+            const s = a / n, t = b / n, mix = (j) => (p[j] * (1 - s) + p[2 + j] * s) * (1 - t) + (p[6 + j] * (1 - s) + p[4 + j] * s) * t, x = mix(0), z = mix(1);
+            // sunk as much as the whole cells next to it
+            const u = (x - px(c)) / (px(c + 1) - px(c)), v = (z - pz(r)) / (pz(r + 1) - pz(r)), at = (e, f) => sink[clamp(f, rows) * cols + clamp(e, cols)];
+            vertex(x, z, T.heightAt(x, z), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
+            if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
           }
-          quad(first, 2);
         }
         continue;
       }
