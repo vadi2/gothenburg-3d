@@ -332,7 +332,7 @@ export default {
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
     }
     let groups = [], count = 0, nextId = 0;
-    // Cinematic: photographed people near the camera, once they are downloaded. Whoever sits on the grass stays a built figure.
+    // Photographed people near the camera, once they are downloaded. Whoever sits on the grass stays a built figure.
     let scanned = null, scanReach = 0;
     function embody(g) {
       for (const p of g.members) {
@@ -343,12 +343,11 @@ export default {
     }
     const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
-      const { createScanned, REACH } = await import('./people/scanned.js'); // Cinematic only, so not in the main download
-      scanReach = REACH;
+      const { createScanned } = await import('./people/scanned.js'); // after the game is playable, so not in the main download
       const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
-      scanned = s; ctx.scene.add(s.feet);
+      scanned = s; scanReach = s.reach; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
-    });
+    }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
     const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
