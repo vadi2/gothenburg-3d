@@ -73,6 +73,7 @@ async function coarser(px, w, h, pause) {
       to[i] = best;
     }
     px = new Uint8Array(to.buffer); w = W; h = H;
+    await pause();
     await shoreColours(px, w, h, pause);
     levels.push({ data: px, width: w, height: h });
   }
