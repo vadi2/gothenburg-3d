@@ -13,7 +13,7 @@ const SPACES = {
 const names = Object.keys(SPACES);
 const MIRRORED = { barber: 'salon' }; // the same room the other way round
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
-// metres from one to the next, metres behind the glass, and how many to go on in the picture from one to the next.
+// at least how many metres from one to the next (they spread out over the window), metres behind the glass, and how many to go on in the picture from one to the next.
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2] };
 const STAGED = ['bikes', 'clothes', 'shoes']; // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + 1 + Math.max(...Object.values(STANDS).map((s) => s[0]))) / COLUMNS);

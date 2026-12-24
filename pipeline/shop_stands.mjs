@@ -12,11 +12,12 @@ import { createServer } from 'vite';
 const root = new URL('..', import.meta.url).pathname;
 const { chromium } = createRequire('/opt/')('playwright');
 const CHAIR = `${root}data-raw/barber/`, AGENT = { headers: { 'User-Agent': 'asset-fetch/1.0' } };
+const get = async (url) => { const r = await fetch(url, AGENT); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
 if (!existsSync(`${CHAIR}chair.gltf`)) {
-  const { url, include } = (await (await fetch('https://api.polyhaven.com/files/BarberShopChair_01', AGENT)).json()).gltf['1k'].gltf;
+  const { url, include } = (await (await get('https://api.polyhaven.com/files/BarberShopChair_01')).json()).gltf['1k'].gltf;
   for (const [file, from] of [...Object.entries(include).map(([f, v]) => [f, v.url]), ['chair.gltf', url]]) {
     mkdirSync(dirname(CHAIR + file), { recursive: true });
-    writeFileSync(CHAIR + file, Buffer.from(await (await fetch(from, AGENT)).arrayBuffer()));
+    writeFileSync(CHAIR + file, Buffer.from(await (await get(from)).arrayBuffer()));
   }
 }
 const server = await createServer({ root, server: { port: 0, hmr: false }, logLevel: 'error' });
@@ -24,8 +25,9 @@ await server.listen();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const page = await browser.newPage();
-  page.on('pageerror', (e) => console.error(String(e)));
-  page.on('console', (m) => m.type() === 'error' && console.error(m.text()));
+  const wrong = (text) => { console.error(text); process.exitCode = 1; };
+  page.on('pageerror', (e) => wrong(String(e)));
+  page.on('console', (m) => m.type() === 'error' && wrong(m.text()));
   const { port } = server.httpServer.address(), base = `http://localhost:${port}`;
   await page.route(`${base}/studio`, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>studio</title>' }));
   await page.route(`${base}/chair/**`, (r) => r.fulfill({ body: readFileSync(CHAIR + new URL(r.request().url()).pathname.slice(7)) }));
@@ -38,21 +40,21 @@ try {
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
 
-    /** The picture of `things`, a soft shadow of `r` metres under each of `n` places. */
-    const picture = (things, n, r) => {
+    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. */
+    const picture = (things, feet, r) => {
       const scene = new THREE.Scene();
       scene.environment = env; scene.environmentIntensity = 0.5;
       for (const [x, y, z, power] of [[2, 5, 4, 1.6], [-4, 3, 2, 0.5]]) { const l = new THREE.DirectionalLight('#fff3e2', power); l.position.set(x, y, z); scene.add(l); }
       scene.add(...things);
-      const camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, H, 0, 0.1, 30), tip = 0.09; // from a little above, the floor in the middle on the lower edge
+      const camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, H, 0, 0.1, 30), tip = 0.09; // from a little above; the floor under the things is 7.5 cm above the lower edge
       camera.position.set(0, 10 * Math.sin(tip) - 0.075, 10 * Math.cos(tip)); camera.rotation.x = -tip;
       renderer.render(scene, camera);
       const out = document.createElement('canvas'); out.width = renderer.domElement.width; out.height = renderer.domElement.height;
       const c = out.getContext('2d'), m = PX / WIDE;
       c.drawImage(renderer.domElement, 0, 0);
       c.globalCompositeOperation = 'destination-over';
-      for (let i = 0; i < n; i++) {
-        c.save(); c.translate((i + 0.5) * WIDE / n * m, out.height - 0.075 * m); c.scale(1, 0.07 / r);
+      for (const x of feet) {
+        c.save(); c.translate((x + WIDE / 2) * m, out.height - 0.075 * m); c.scale(1, 0.07 / r);
         const f = c.createRadialGradient(0, 0, 0.17 * r * m, 0, 0, r * m); f.addColorStop(0, 'rgba(12,10,8,.6)'); f.addColorStop(1, 'rgba(12,10,8,0)');
         c.fillStyle = f; c.beginPath(); c.arc(0, 0, r * m, 0, 7); c.fill(); c.restore();
       }
@@ -105,7 +107,9 @@ try {
         // 2: skin for certain (cuffs belong to the hand too, but are further from the knuckles), 1: skin if it has the colour of skin.
         const skin = new Float32Array(geo.attributes.position.count).map((_, v) => {
           const p = at(v);
-          return part(v, /Finger/) > 0.1 || (part(v, /Hand/) > 0.5 && knuckles.some((k) => k.distanceTo(p) < 0.085)) ? 2 : part(v, /Hand/) > 0.2 || p.distanceTo(mid) < open || (bare && part(v, bare) > 0.3) ? 1 : 0;
+          const hand = part(v, /Hand/);
+          if (part(v, /Finger/) > 0.1 || (hand > 0.5 && knuckles.some((k) => k.distanceTo(p) < 0.085))) return 2;
+          return hand > 0.2 || p.distanceTo(mid) < open || (bare && part(v, bare) > 0.3) ? 1 : 0;
         });
         geo.setAttribute('skin', new THREE.BufferAttribute(skin, 1));
         mesh.frustumCulled = false; mesh.material.side = THREE.DoubleSide;
@@ -127,10 +131,14 @@ try {
 
     const chairs = async () => {
       const { scene: chair } = await loader.loadAsync('/chair/chair.gltf');
-      return [0.6, -2.5, -0.75].map((turn, i) => { const c = chair.clone(); c.position.x = (i - 1) * WIDE / 3; c.rotation.y = turn; return c; });
+      return [0.6, -2.5, -0.75].map((turn, i) => { // its footrest sticks out: the middle of the whole chair to the middle of its place, or it would reach into the next one
+        const c = chair.clone(); c.rotation.y = turn;
+        c.position.x = (i - 1) * WIDE / 3 - new THREE.Box3().setFromObject(c, true).getCenter(new THREE.Vector3()).x; return c;
+      });
     };
 
-    return { bikes: picture(bikes(), 3, 0.58), clothes: picture(await clothes(), 6, 0.3), chairs: picture(await chairs(), 3, 0.5) };
+    const middles = (n) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * WIDE), seats = await chairs();
+    return { bikes: picture(bikes(), middles(3), 0.58), clothes: picture(await clothes(), middles(6), 0.3), chairs: picture(seats, seats.map((s) => s.position.x), 0.5) };
   });
   mkdirSync(`${root}data-raw/rooms`, { recursive: true });
   for (const [name, url] of Object.entries(pictures)) {

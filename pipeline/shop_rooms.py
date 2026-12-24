@@ -1,9 +1,10 @@
 """Real rooms behind the shop windows: photographed panoramas from Poly Haven (CC0), packed into one picture per level.
 
-Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each cell is the half of a panorama that
-lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
+Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each room's cell is the half of a panorama
+that lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
 middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
-Usage: python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
+The last three cells are what stands in front of the rooms, from pipeline/shop_stands.mjs.
+Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
 """
 import pathlib
 import urllib.parse
@@ -22,14 +23,15 @@ ROOMS = [
     ('kitchen', 'aft_lounge', 0.96), ('taps', 'warm_bar', 0.70), ('bottles', 'cowboy_town_saloon', 0.80), ('home', 'decor_shop', 0.42),
     ('gallery', 'sculpture_exhibition', 0.58), ('office', 'poly_haven_studio', 0.92),
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
-    ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.12), ('salon', 'yoga_room', 0.13),
+    ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
 STANDS = ['bikes', 'clothes', 'chairs']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
 CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35, 'bikes': 0.8}
-# Then how much colour and brightness to keep, and a curve that darkens the shadows, for the ones with a cast that differs from lamp to lamp; they get one warm light instead, or a part of it.
+# Then colour and brightness (1: as it is), a curve that darkens the shadows, and how much of WARM to add (1 if left out). For rooms with a
+# cast that differs from lamp to lamp, which get one warm light instead, and for pale studios that need a warmer tone.
 TONE = {'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
         'clothes': (1, 1.0, 1.5, 0.7), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4)}
 WARM = (1.07, 1.0, 0.84)
@@ -69,6 +71,16 @@ def bilinear(a, x, y):
     return np.round(top * (1 - v) + (a[j + 1][:, i] * (1 - u) + a[j + 1][:, i + 1] * u) * v).astype(np.uint8)
 
 
+def pixels(box, w, h):
+    return tuple(round(v * size) for v, size in zip(box, (w, h, w, h)))
+
+
+def soft_mask(box, w, h, blur):
+    mask = Image.new('L', (w, h))
+    mask.paste(255, pixels(box, w, h))
+    return mask.filter(ImageFilter.GaussianBlur(blur))
+
+
 def cell(room, name, middle, w, h):
     pano = panorama(name)
     W, H = min(pano.width, w * 6), min(pano.height, w * 3)
@@ -83,16 +95,10 @@ def cell(room, name, middle, w, h):
     y = H / 2 - np.arcsin(high + (low - high) * (np.arange(2 * h) + 0.5) / (2 * h)) / np.pi * H
     out = Image.fromarray(bilinear(a, x, y)).resize((w, h), Image.LANCZOS)
     for place, beside in HIDE.get(room, []):
-        box, near = (tuple(round(v * (h if i % 2 else w)) for i, v in enumerate(b)) for b in (place, beside))
-        mask = Image.new('L', (w, h))
-        mask.paste(255, box)
-        mean = tuple(np.asarray(out.crop(near)).reshape(-1, 3).mean(axis=0).round().astype(int).tolist())
-        out = Image.composite(Image.new('RGB', (w, h), mean), out, mask.filter(ImageFilter.GaussianBlur(w / 400)))
-    for x0, y0, x1, y1 in BLUR.get(room, []):
-        box = tuple(round(v) for v in (x0 * w, y0 * h, x1 * w, y1 * h))
-        mask = Image.new('L', (w, h))
-        mask.paste(255, box)
-        out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 70)), out, mask.filter(ImageFilter.GaussianBlur(w / 200)))
+        mean = tuple(np.asarray(out.crop(pixels(beside, w, h))).reshape(-1, 3).mean(axis=0).round().astype(int).tolist())
+        out = Image.composite(Image.new('RGB', (w, h), mean), out, soft_mask(place, w, h, w / 400))
+    for box in BLUR.get(room, []):
+        out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 70)), out, soft_mask(box, w, h, w / 200))
     if room not in TONE:
         return out
     colour, light, curve, warm = (*TONE[room], 1)[:4]
