@@ -61,8 +61,13 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
       const at = (i) => { const q = z0 + (z1 - z0) * (i / n); return [X, k.roofAt(X, q) + (i === 0 || i === n ? 0 : 0.028), q]; };
       for (const s of [-1, 1]) for (let i = 0; i < n; i++) k.m.bar([s * at(i)[0], ...at(i).slice(1)], [s * at(i + 1)[0], ...at(i + 1).slice(1)], 0.013, spec.rails, near ? 6 : 3);
     }
-    // A thin bright line round the side windows.
-    if (near && chrome) for (const p of spec.cabin.panes.slice(1, -1)) patch(p.from - 0.03, p.to + 0.03, 0.02, 0.05, C.CHROME, { n: 8, k: 1, out: 0.008 });
+    // Black seals round the glass; below it, clear of the shoulder, a thin bright line.
+    if (near) for (const p of spec.cabin.panes.slice(1, -1)) {
+      const low = spec.cabin.low ?? 0.08, bright = chrome ? 0.018 : 0;
+      k.trim(p, C.BLACK, 0.014, 0.005);
+      patch(p.from - 0.03, p.to + 0.03, low + bright, low + bright + 0.028, C.BLACK, { n: 8, k: 1, out: 0.007 });
+      if (chrome) patch(p.from - 0.03, p.to + 0.03, low - 0.012, low + bright, C.CHROME, { n: 8, k: 1, out: 0.009 });
+    }
   };
 }
 
