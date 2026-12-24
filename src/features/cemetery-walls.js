@@ -46,12 +46,13 @@ export default {
       if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], nets: [], meshes: [], fine: [] });
       return cells.get(key);
     };
-    let job = null, done = false;
+    let job = null;
+    ctx.wallsComing = true; // only now: without the file the graves must not wait
     ctx.onUpdate(() => {
-      if (!done) {
+      if (ctx.wallsComing) {
         if (!ctx.lampHeads || ctx.stats.postsMs?.tree === undefined || (!job && !ctx.postsIndexed)) return; // the trunks and lamps were there first
         job ??= build();
-        ctx.spare(() => (done = !!job.next().done));
+        ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         return;
       }
       const { x, y, z } = camera.position;
