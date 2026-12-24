@@ -2,7 +2,8 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { chance, classify, isMeasured } from '../buildings/classify.js';
+import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
+import { LOOKS } from '../buildings/suburbs.js';
 import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -616,7 +617,8 @@ function facadeSlots(ctx, { b }, runs) {
  */
 function balconiesOf(b) {
   const h = b.h / 10, f = b.r[0], j = chance(b);
-  if (h < 8 || h > 41 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
+  const above = LOOKS[b.look]?.set?.[0] ?? 0, floors = storeys(b, h - above, LAMELLA, b.look, above);
+  if (floors < 3 || floors > 12 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
   let area = 0, best = 0, ccw = true;
   for (const r of b.r) {
     let a = 0;
