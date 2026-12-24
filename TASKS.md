@@ -43,6 +43,7 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T31 | **Make it faster, round 2** (two agents, same mission as T05/T06 on the new, heavier city). |
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
+| T38 | **Close up.** How walls, people and cars look from 1 to 15 m: the wall surface (`facade-shader.js`, `wall-material.js`, `core/materials.js`), skin, hair and cloth, car paint, glass and rubber. Not which houses, people or cars there are. |
 
 ## Ideas for the downloadable version
 

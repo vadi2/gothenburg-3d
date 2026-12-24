@@ -12,7 +12,7 @@ const ORIGIN = [130, -150], TURN = (15.9 * Math.PI) / 180, C = Math.cos(TURN), S
 const local = (x, z) => [(x - ORIGIN[0]) * C - (z - ORIGIN[1]) * S, (x - ORIGIN[0]) * S + (z - ORIGIN[1]) * C];
 const world = (a, b) => [ORIGIN[0] + a * C + b * S, ORIGIN[1] - a * S + b * C];
 
-const FLOOR = 0.16, HIGH = 7.9;   // m above the ground: the floor, just over the paving, and the ceiling where Postgatan comes in
+const FLOOR = 0.17, HIGH = 7.9;   // m above the ground: the floor, just over the paving, and the ceiling where Postgatan comes in
 const DOOR = [46, -100];          // there: the ceiling is level, just under the roofs that landmarks/nordstan.js measures from this spot
 const LOW = 3.75;                 // the way through the car park
 const SIGN = 3.6, UPPER = 4.45;   // top of the shops' name boards; the windows over them start here
@@ -180,7 +180,7 @@ function* shape(ctx, things) {
   for (const way of WAYS) { // floor and ceiling in pieces that follow the ground
     const { ring: [p0, p1, p2, p3], axis, mid, half, low, square } = way;
     const long = axis === 'a', mix = (s, t) => [0, 1].map((i) => (p0[i] * (1 - s) + p1[i] * s) * (1 - t) + (p3[i] * (1 - s) + p2[i] * s) * t);
-    const n = Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 6), m = Math.ceil(Math.hypot(p3[0] - p0[0], p3[1] - p0[1]) / 6), high = low ? LOW : HIGH;
+    const n = Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 2.5), m = Math.ceil(Math.hypot(p3[0] - p0[0], p3[1] - p0[1]) / 2.5), high = low ? LOW : HIGH;
     const surf = [(long ? 0 : 8), half, high, low ? 2 : square ? 1 : 0], at = ([a, b]) => (long ? [a, b - mid] : [b, a - mid]);
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
       const c = [mix(i / n, j / m), mix((i + 1) / n, j / m), mix((i + 1) / n, (j + 1) / m), mix(i / n, (j + 1) / m)], uv = c.map(at);

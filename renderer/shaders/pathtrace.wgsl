@@ -485,9 +485,11 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
       lens = c * G.lens.xy; break;
     }
     let target_ = G.eye + dir * G.focus; let from_ = G.eye + G.right * lens.x + G.up * lens.y;
-    let p = path(from_, normalize(target_ - from_), 2.0 * G.tanY / f32(G.res.y));
-    if (all(p.L >= vec3f(0.0)) && all(p.L < vec3f(1e9))) {
-      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0); sum.direct.w = p.actor;
+    // Now and then a ray ends in a division by nothing. The live picture has only this one: without another try it would show a black dot.
+    for (var again = 0u; again < 3u; again++) {
+      let p = path(from_, normalize(target_ - from_), 2.0 * G.tanY / f32(G.res.y));
+      if (!(all(p.L >= vec3f(0.0)) && all(p.L < vec3f(1e9)))) { sampleIndex += 7919u; continue; }
+      sum.sum += vec4f(p.L, 1.0); sum.albedo += vec4f(p.albedo, 0.0); sum.normal += vec4f(p.normal, 0.0); sum.albedo.w = p.dist; sum.direct += vec4f(p.direct, 0.0); sum.direct.w = p.actor; break;
     }
   }
   sum.normal.w += f32(raysCast);
