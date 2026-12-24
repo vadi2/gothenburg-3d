@@ -45,13 +45,18 @@ STRIP = 2 * PIXEL  # m
 KINDS = ["grass", "wood", "meadow", "yard", "water", "rock"]
 SMALL = 40.0     # m2: sheds and garages smaller than this are left out ...
 NEAR = 250.0     # ... beyond this distance (m) from the play area
+HOMES = {"allotment_house", "detached", "semidetached_house", "house", None}
 COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags"],
            "water": ["geometry", "class"], "land": ["geometry", "class"], "land_use": ["geometry", "class"], "land_cover": ["geometry", "subtype"]}
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
-         "service": 4, "pedestrian": 5}  # paths are too narrow to see
-STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5}  # m
-MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels
+         "service": 4, "pedestrian": 5}  # m, in the ground map; paths are too narrow for it
+STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5,
+           "service": 3.6, "path": 1.8, "hedge": 0.9}  # m; the last is no street, but is kept the same way
+PATHS = {"path", "footway", "cycleway", "track", "bridleway"}
+MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
+LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
+GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
 
@@ -89,9 +94,9 @@ def span(rule):
 def streets(roads, play, frame):
     """Centre lines beyond the play area as [(place in STREETS, on a bridge?, line)], tunnels left out, and what is left for the ground map."""
     names, kept, rest = list(STREETS), {}, []
-    small, near = names.index("unclassified"), play.buffer(MINOR)
+    small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)) for k in names}
     for g, subtype, cls, flags in zip(roads["geometry"], roads["subtype"], roads["class"], roads["road_flags"]):
-        if subtype != "road" or cls not in WIDTH or play.contains(g):
+        if subtype != "road" or cls not in WIDTH and cls not in PATHS or play.contains(g):
             continue
         # Fractions of the length where something begins or ends
         rules = [(*span(f), set(f.get("values") or ())) for f in flags or []]
@@ -101,12 +106,14 @@ def streets(roads, play, frame):
             if here & {"is_tunnel", "is_under_construction", "is_indoor"}:
                 continue
             part = shapely.ops.substring(g, a, b, normalized=True).intersection(frame).difference(play)
-            kind = names.index("link" if "is_link" in here else cls) if cls in STREETS else None
+            name = "link" if "is_link" in here else "path" if cls in PATHS else cls
+            kind = names.index(name) if name in STREETS else None
             for line in shapely.get_parts(part):
                 if line.geom_type != "LineString" or line.length < 0.5:
                     continue
-                if kind is None or kind >= small and not line.intersects(near):
-                    rest.append((cls, line))
+                if kind is None or kind >= small and not line.intersects(near[name]):
+                    if cls in WIDTH:
+                        rest.append((cls, line))
                 else:
                     kept.setdefault((kind, "is_bridge" in here), []).append(line)
     lines = []
@@ -121,6 +128,47 @@ def streets(roads, play, frame):
                 on, line = False, shapely.ops.substring(line, *((0, LANDING) if ends[0] > ends[1] else (max(line.length - LANDING, 0), line.length)))
             lines.append((kind, on, line.simplify(1.0 if kind < small else 1.5)))
     return lines, rest
+
+
+def gardens(houses, use, blocked, lines, area):
+    """Hedges round the houses that have a garden, as lines, and places for a tree in each. No map has them: the land is shared out
+    so that every spot belongs to the nearest house, and the hedges stand where two gardens or a garden and a street meet."""
+    random = np.random.default_rng(39)
+    land = shapely.union_all([g.intersection(area) for g, c in zip(use["geometry"], use["class"]) if c in ("residential", "allotments") and g.area and g.intersects(area)])
+    shapely.prepare(land)
+    walls = [g for g in houses["geometry"] if g.intersects(area)]
+    sites = [g for g, c in zip(houses["geometry"], houses["class"]) if c in HOMES and (12 if c == "allotment_house" else 60) < g.area < 260 and land.contains(g.centroid)]
+    # Another building within a garden takes no land of its own, but one too large to have a garden does.
+    others = [g for g in walls if g.area >= 260]
+    points = shapely.centroid(sites + others)
+    cells = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(points)))
+    owner = shapely.STRtree(points).query(cells, predicate="contains")
+    ways = shapely.union_all([g.buffer(list(STREETS.values())[k] / 2 + 1.2, cap_style="flat") for k, bridge, g in lines if g.intersects(area)])
+    free = land.difference(shapely.union_all([ways, blocked]))
+    shapely.prepare(free)
+    cut = area.boundary.buffer(1.5)  # where the land ends only because the map does
+    hedges, trees = [], []
+    solid = shapely.STRtree(walls)
+    for c, i in owner.T:
+        if i >= len(sites) or cells[c].area > 3000:
+            continue
+        house = sites[i]
+        plot = max(shapely.get_parts(cells[c].intersection(free).buffer(0)), key=lambda p: p.area, default=None)
+        if plot is None or plot.area < 60 or not plot.intersects(house):
+            continue
+        rim = plot.exterior.simplify(0.8)
+        gate = shapely.ops.nearest_points(house.centroid, ways)[1].buffer(2.4)
+        near = house.buffer(11 if house.area < 60 else 20)  # no hedges out in the open, far from any house
+        hedges.append(rim.intersection(near).difference(gate).difference(cut))
+        for _ in range(1 if plot.area < 500 else 2):
+            spot = shapely.Point(random.uniform(plot.bounds[0], plot.bounds[2]), random.uniform(plot.bounds[1], plot.bounds[3]))
+            if plot.contains(spot) and spot.distance(rim) > 2 and not len(solid.query(spot, predicate="dwithin", distance=6)):
+                trees.append(spot.coords[0])
+    # Neighbours share a hedge; one in three has none, or a fence too thin to see from here.
+    parts = shapely.get_parts(shapely.line_merge(shapely.union_all(hedges, grid_size=0.5)))
+    tight = shapely.union_all([g.buffer(0.8) for g in walls])
+    kept = [p for h in parts if h.length > 4 and random.random() > 0.33 for p in shapely.get_parts(h.difference(tight)) if p.length > 3]
+    return [p.simplify(0.8) for p in kept], np.array(trees)
 
 
 def boxes(shape, depth=2):
@@ -160,12 +208,13 @@ def main(raw, data):
     ground = np.zeros((H, W), np.uint8)
     wet = [g for g, c in zip(water["geometry"], water["class"]) if g.area > 400 and c not in ("swimming_pool", "bay", "strait", "cape")]
     classes = lambda t, wanted, key="class": [g for g, c in zip(t["geometry"], t[key]) if c in wanted and g.area > 0]
-    for kind, shapes in [("yard", classes(use, YARD)), ("meadow", classes(use, MEADOW) + classes(land, MEADOW) + classes(cover, {"crop"}, "subtype")),
+    for kind, shapes in [("yard", classes(use, YARD)), ("grass", classes(use, {"grass"})), ("meadow", classes(use, MEADOW) + classes(land, MEADOW) + classes(cover, {"crop"}, "subtype")),
                          ("wood", classes(land, {"forest", "wood"})),
                          ("rock", classes(land, {"bare_rock", "rock"})), ("water", wet)]:
         ground[raster(shapes, PIXEL, W, H) > 0] = KINDS.index(kind)
     SUB = 4  # of roads, how much of a pixel they cover
-    lines, rest = streets(roads, shapely.box(west, south, east, north), shapely.box(x0 + 10, bottom + 10, x1 - 10, top - 10))
+    play = shapely.box(west, south, east, north)
+    lines, rest = streets(roads, play, shapely.box(x0 + 10, bottom + 10, x1 - 10, top - 10))
     strips = [g.buffer(WIDTH[c] / 2, cap_style="flat") for c, g in rest]
     share = raster(strips, PIXEL / SUB, W * SUB, H * SUB).reshape(H, SUB, W, SUB).mean(axis=(1, 3))
     ground |= np.round(share * 3).astype(np.uint8) << 3
@@ -173,6 +222,11 @@ def main(raw, data):
     verges = raster([g.buffer(list(STREETS.values())[k] / 2 + 3, cap_style="flat") for k, bridge, g in lines if not bridge], PIXEL, W, H)
     ground[(verges > 0) & ((ground & 7) == KINDS.index("wood"))] &= 0b11111000
     trees = shapely.get_coordinates([g for g, c in zip(land["geometry"], land["class"]) if c == "tree" and g.geom_type == "Point"])
+    houses = table(raw, "buildings")
+    around = play.buffer(GARDENS).difference(play)
+    hedges, planted = gardens(houses, use, shapely.union_all([g for g in classes(land, {"forest", "wood", "bare_rock"}) + wet if g.intersects(around)]), lines, around)
+    lines += [(list(STREETS).index("hedge"), False, h) for h in hedges]
+    trees = np.concatenate([trees, planted])
     c, r = ((trees[:, 0] - x0) / PIXEL).astype(int), ((top - trees[:, 1]) / PIXEL).astype(int)
     ok = (c >= 0) & (r >= 0) & (c < W) & (r < H)
     ground[r[ok], c[ok]] |= 32
@@ -189,7 +243,6 @@ def main(raw, data):
     dsm, tr = merge([rasterio.open(p) for p in sorted((raw / "dem").glob("*.tif"))], bounds=(*(lo - 0.01), *(hi + 0.01)))
     c, r = ~tr * (ORIGIN[0] + X / k[0], ORIGIN[1] + Y / k[1])
     z = ndi.map_coordinates(dsm[0].astype(float), [r - 0.5, c - 0.5], order=1, mode="nearest")
-    houses = table(raw, "buildings")
     built = rasterize(houses["geometry"], (rows * 4, cols * 4), transform=Affine(cell / 4, 0, x0 - cell / 2, 0, -cell / 4, top + cell / 2), dtype="uint8")
     built = built.reshape(rows, 4, cols, 4).mean(axis=(1, 3))
     h = np.maximum(bare_ground(z, built) - QUAY, 0)
