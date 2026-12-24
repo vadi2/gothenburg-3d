@@ -10,6 +10,8 @@ a sign closes them. The field "ow" is for one-way streets:
   2  against it
 Only the classes in STREETS have these fields: there is no traffic on the others, "pedestrian" among them.
 """
+import collections
+
 STREETS = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street"}
 CAR = {"motor_vehicle", "vehicle", "car"}
 NO_CARS, ONLY_BUSES, CLOSED = 1, 2, 3
@@ -21,6 +23,47 @@ CORRECTED = {
     ("Kanaltorgsgatan", CLOSED): None,         # open again: way 1539522250 has no access tag any more
     ("Åkareplatsen", NO_CARS): ONLY_BUSES,     # the bus station: ways 176886061 and 1362622291 say psv=yes, which Overture drops
 }
+
+
+def from_osm(segs, ways):
+    """Adds what Overture leaves out and extract_layout.py reads from OpenStreetMap: which way round a roundabout goes, one-way streets, and
+    streets for buses only. It takes nothing away: Overture also knows of streets that are one-way for motor traffic alone. Run it before
+    anything moves the streets. Returns (streets that became one-way, streets for buses only)."""
+    from cycle_paths import STRtree, line_of
+    ways = [w for w in ways if w["t"].get("highway", "").removesuffix("_link") in STREETS]
+    shapes = [line_of(w["g"]) for w in ways]
+    tree = STRtree(shapes)
+    one, buses = 0, 0
+    for s in segs:
+        if s["t"] != "road" or s["c"] not in STREETS or s.get("tu"):
+            continue
+        line, votes = line_of(s["p"], 0.1), collections.Counter()
+        for f in (0.1, 0.3, 0.5, 0.7, 0.9):
+            m = line.interpolate(f, normalized=True)
+            i = tree.nearest(m)
+            if shapes[i].distance(m) > 1.2:
+                continue
+            t, (ax, ay), (bx, by) = ways[i]["t"], heading(line, m), heading(shapes[i], m)
+            on = ax * bx + ay * by
+            way = 1 if t.get("oneway") in ("yes", "1") or t.get("junction") == "roundabout" else -1 if t.get("oneway") == "-1" else 0
+            votes[(1 if way * on > 0 else 2) if way and on else None, t.get("access") == "no" and t.get("psv") == "designated"] += 1
+        if not votes:
+            continue
+        (ow, bus), n = votes.most_common(1)[0]
+        if n < 3:
+            continue
+        if ow and not s.get("ow"):
+            s["ow"], one = ow, one + 1
+        if bus and s.get("no") != ONLY_BUSES:
+            s["no"], buses = ONLY_BUSES, buses + 1
+    return one, buses
+
+
+def heading(line, p):
+    """Which way a line goes where it is nearest to a point."""
+    d = min(max(line.project(p), 0.5), line.length - 0.5)
+    a, b = line.interpolate(d - 0.5), line.interpolate(d + 0.5)
+    return b.x - a.x, b.y - a.y
 
 
 def applies(when, modes):

@@ -1,0 +1,259 @@
+"""Streets in the middle between their kerbs (T45).
+
+Usage: python3 -I pipeline/street_middles.py data-raw public/data    moves them in place, and the crossings and signals on them
+Run it before street_widths.py, which sets "w": a street that already has a width stays where street_room.py put it.
+data-raw holds kerbs.json of extract_layout.py.
+
+A street on the map is a line that somebody has drawn by eye, often along the lane or the tram track. This measures how far the kerbs are on
+either side, as street_widths.py does, and moves the line to the middle where it is off by the same distance along most of its length. The
+corners it shares with other streets and paths move with it, so that everything that was joined stays joined. Highways, ramps, bridges and
+tunnels stay where they are, and a street that ends at one runs back to it.
+build_city.py calls fix() if data-raw has the files.
+"""
+import collections, heapq, json, math, pathlib, sys
+
+from shapely import STRtree
+from shapely.geometry import Point
+
+from cycle_paths import Lines, line_of, marks, read
+from street_widths import EDGE, FREE, REACH, USUAL, WIDEST, beyond, front, rings
+
+LEAST = 0.4       # m: less than this is left alone
+MOST = 4.0
+STEADY = 1.2      # m: four of five places along a street agree within this
+SHARE = 0.4       # of the places along it that must have a kerb on both sides
+FADE = 40.0       # m along which a street that has not been measured runs back to its own place
+SLANT = 8.0       # m along the street for each metre that it moves to the side, near what stays
+ON_TRACK = 0.5    # m
+BEND = 0.3        # how much further one place may move than the next, for each metre between them
+PINNED = {"motorway", "trunk"}
+ON_STREETS = ("crossing", "traffic_signals")   # the points of furniture.json that lie on the middle of a street
+
+
+def movable(s):
+    return s["t"] == "road" and s["c"] in USUAL and s.get("sc") != "link" and not s.get("tu") and not s.get("br") and "w" not in s
+
+
+def points(s):
+    return [tuple(s["p"][i:i + 2]) for i in range(0, len(s["p"]), 2)]
+
+
+def offsets(segs, kerbs, solid, bays):
+    """{index of a segment: m that its middle lies to the left of it}, 0 for those that lie right."""
+    edges = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)] + [front(row) for row in bays])
+    streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
+    walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
+    near, out = STRtree(walls), {}
+    for k, s in enumerate(segs):
+        if not movable(s):
+            continue
+        line, found = line_of(s["p"], 0.1), []
+        at = marks(line)
+        for m in at:
+            d = [edges.beside(m, side, REACH) for side in (1, -1)]
+            if all(d) and sum(d) <= WIDEST[s["c"]] * 1.15 and all(o is None or o > e for e, o in zip(d, (beyond(streets, m, side) for side in (1, -1)))):
+                found.append(((d[0] - d[1]) / 2, sum(d), m))
+        if not found or len(found) < SHARE * len(at):
+            continue
+        found.sort(key=lambda f: f[0])
+        off, half = found[len(found) // 2][0], sorted(f[1] for f in found)[len(found) // 2] / 2
+        if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST:
+            continue
+        if abs(off) >= LEAST and walls:  # not through a wall, where the houses do not fit the kerbs
+            x, y, nx, ny = found[len(found) // 2][2]
+            p = Point(x + nx * off, y + ny * off)
+            if walls[near.nearest(p)].distance(p) < half + FREE:
+                continue
+        out[k] = off if abs(off) >= LEAST else 0.0
+    return out
+
+
+def normals(p, i):
+    """The normals (to the left) of the pieces of a line that meet at its point i, with their lengths."""
+    for a, b in ((i - 1, i), (i, i + 1)):
+        if a >= 0 and b < len(p):
+            dx, dy = p[b][0] - p[a][0], p[b][1] - p[a][1]
+            l = math.hypot(dx, dy)
+            if l:
+                yield -dy / l, dx / l, min(l, 300)
+
+
+def solve(wishes):  # in dm
+    """The shift that comes nearest to all wishes (nx, ny, how far, how much it counts)."""
+    a = b = c = u = v = 0.0
+    for nx, ny, off, w in wishes:
+        a += w * nx * nx; b += w * nx * ny; c += w * ny * ny; u += w * nx * off; v += w * ny * off
+    hold = 0.02 * (a + c)  # nothing asks for it along the street: stay
+    a, c = a + hold, c + hold
+    det = a * c - b * b
+    x, y = ((c * u - b * v) / det, (a * v - b * u) / det) if det else (0.0, 0.0)
+    l = math.hypot(x, y)
+    most = MOST * 10
+    return (x * most / l, y * most / l) if l > most else (x, y)
+
+
+def split(p, most):
+    """More points on a line, at most `most` dm apart."""
+    out = [p[0]]
+    for a, b in zip(p, p[1:]):
+        n = math.ceil(math.dist(a, b) / most)
+        out += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n)] + [b]
+    return out
+
+
+def fix(segs, kerbs, solid=(), bays=()):
+    """Moves the streets. Returns the km moved, by class, and a function that takes along points [x, y, x, y ...] that lie on them, such as crossings."""
+    off = offsets(segs, kerbs, solid, bays)
+    roads = [k for k, s in enumerate(segs) if s["t"] == "road"]
+    users = collections.defaultdict(set)
+    for k in roads:
+        for p in points(segs[k]):
+            users[p].add(k)
+    pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br") for k in ks)}
+    tracks = [line_of(s["p"], 0.1) for s in segs if s["t"] == "rail"]
+    rails = STRtree(tracks)
+    for k in roads:  # a road that a tram drives on goes on as a track
+        if not movable(segs[k]):
+            ps = points(segs[k])
+            if any(len(rails.query(Point(p[0] / 10, p[1] / 10), predicate="dwithin", distance=ON_TRACK)) for p in (ps[0], ps[-1])):
+                pinned.update(ps)
+    wishes = collections.defaultdict(list)
+    for k in roads:
+        s = segs[k]
+        if not movable(s):
+            continue
+        ps, known = points(s), k in off
+        for i, p in enumerate(ps):
+            if known or len(users[p]) > 1:
+                for nx, ny, l in normals(ps, i):
+                    wishes[p].append((nx, ny, off.get(k, 0.0) * 10, l if known else l * 0.05))
+    shift = {p: solve(w) for p, w in wishes.items() if p not in pinned and any(o[2] for o in w)}
+    shift = {p: v for p, v in shift.items() if math.hypot(*v) >= 1}
+    spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not movable(segs[k])])
+
+    old = [line_of(segs[k]["p"]) for k in roads]
+    done, moved, places = collections.Counter(), {}, {}  # moved: how far each place goes; places: along each street, [its key in moved, where it was]
+    for k in roads:
+        s, ps = segs[k], points(segs[k])
+        if not any(p in shift for p in ps):
+            continue
+        if movable(s):
+            ends = [shift.get(ps[0], (0, 0)), shift.get(ps[-1], (0, 0))]
+            rough = k not in off or ps[0] in pinned or ps[-1] in pinned
+            whole = split(ps, 100) if rough else ps
+            along = [0.0]
+            for a, b in zip(whole, whole[1:]):
+                along.append(along[-1] + math.dist(a, b))
+            full, own, places[k] = along[-1], off.get(k), []
+            for i, (p, d) in enumerate(zip(whole, along)):
+                v = shift.get(p)
+                if v is None and p in users and (own is None and len(users[p]) > 1 or p in pinned):
+                    v = (0, 0)
+                elif v is None and own is not None:
+                    v = solve([(nx, ny, own * 10, l) for nx, ny, l in normals(whole, i)])
+                elif v is None:
+                    f, g = max(0, 1 - d / min(FADE * 10, full)), max(0, 1 - (full - d) / min(FADE * 10, full))
+                    v = (ends[0][0] * f + ends[1][0] * g, ends[0][1] * f + ends[1][1] * g)
+                if own is not None and len(users.get(p, ())) < 2:  # back to what stays, at a slant
+                    room = min([d] * (ps[0] in pinned) + [full - d] * (ps[-1] in pinned) + [1e9]) / SLANT
+                    l = math.hypot(*v)
+                    if l > room:
+                        v = (v[0] * room / l, v[1] * room / l)
+                key = p if p in users else (k, i)
+                moved[key] = v
+                places[k].append((key, p))
+            if own:
+                done[s["c"]] += full / 10000
+        else:
+            places[k] = [(p, p) for p in ps]
+            moved.update((p, shift.get(p, (0, 0))) for p in ps)
+    even(moved, pinned | {p for k in roads if k not in places for p in points(segs[k])}, places.values())
+    new = {}
+    for k, at in places.items():
+        out = [(p[0] + moved[key][0], p[1] + moved[key][1]) for key, p in at]
+        if any(key != p for key, p in at):
+            out = thin(out, [p for _, p in at], users)
+        new[k] = [round(v) for p in out for v in p]
+    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if movable(segs[k])}
+    for k, p in new.items():
+        segs[k]["p"] = p
+
+    def take_along(pts):
+        for i in range(0, len(pts), 2):
+            p = (pts[i], pts[i + 1])
+            v = moved.get(p)
+            if v is None:
+                there = [roads[j] for j in tree.query_nearest(Point(p), max_distance=15) if roads[j] in streets]
+                if not there:
+                    continue
+                was, now = streets[there[0]]
+                a = was.interpolate(was.project(Point(p)))
+                b = now.interpolate(now.project(a))
+                v = (b.x - a.x, b.y - a.y)
+            pts[i], pts[i + 1] = round(p[0] + v[0]), round(p[1] + v[1])
+
+    return done, take_along
+
+
+def spread(shift, stay, ways):
+    """What joins a street that moves, a path say, bends towards it at a slant and not all at its last point. Adds those points to shift."""
+    beside = collections.defaultdict(list)
+    for ps in ways:
+        for a, b in zip(ps, ps[1:]):
+            beside[a].append(b)
+            beside[b].append(a)
+    todo = [(-math.hypot(*v), p, v) for p, v in shift.items() if p in beside]
+    heapq.heapify(todo)
+    while todo:  # the largest shift first
+        l, a, v = heapq.heappop(todo)
+        if shift[a] != v:
+            continue
+        for b in beside[a]:
+            left = -l - math.dist(a, b) / SLANT
+            if b in stay or left < 1 or b in shift:
+                continue
+            shift[b] = (v[0] * left / -l, v[1] * left / -l)
+            heapq.heappush(todo, (-left, b, shift[b]))
+
+
+def even(moved, stay, streets):
+    """Two places that are close to each other move about as far, or the line between them would turn or even fold back."""
+    pairs = [(a, b, math.dist(p, q) * BEND) for at in streets for (a, p), (b, q) in zip(at, at[1:])]
+    for _ in range(200):
+        calm = True
+        for a, b, most in pairs:
+            (ax, ay), (bx, by) = moved[a], moved[b]
+            far = math.hypot(bx - ax, by - ay)
+            if far <= most + 0.5 or a in stay and b in stay:
+                continue
+            calm, share = False, (far - most) / far
+            f, g = (0, share) if a in stay else (share, 0) if b in stay else (share / 2, share / 2)
+            moved[a] = ax + (bx - ax) * f, ay + (by - ay) * f
+            moved[b] = bx - (bx - ax) * g, by - (by - ay) * g
+        if calm:
+            break
+
+
+def thin(out, was, users):
+    """Without the points that split() added and that turned out to lie on a straight line."""
+    line = line_of([v for p in out for v in p]).simplify(1.0)
+    keep = set(line.coords)
+    return [p for p, w in zip(out, was) if w in users or p in keep]
+
+
+def main(raw, folder):
+    def load(name):
+        return json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+    roads, furniture = load("roads"), load("furniture")
+    pts = furniture["points"]
+    done, take_along = fix(roads["segments"], read(raw)[1], rings(load("buildings")["buildings"], load("water")["water"]), load("bays")["rows"])
+    for name in ON_STREETS:
+        take_along(pts[name])
+    for c, km in done.most_common():
+        print(f"{c}: {km:.1f} km")
+    for name, data in (("roads", roads), ("furniture", furniture)):
+        (folder / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main(*map(pathlib.Path, sys.argv[1:3]))
