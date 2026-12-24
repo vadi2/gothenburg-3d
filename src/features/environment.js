@@ -14,7 +14,7 @@
 // sky-photo.js lays a photographed sky over the drawn one once it has arrived.
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
 // between features, so four features would load noticeably slower than one.
-import { LOOK_DOWN } from '../core/tall-fog.js';
+import { CLEAR, LOOK_DOWN } from '../core/tall-fog.js';
 import { sunAt, paletteAt } from './sky-model.js';
 import { addLampGlow } from './sky-lamps.js';
 import { addRain } from './sky-rain.js';
@@ -29,7 +29,8 @@ import './sky-bounce.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
 const DAY = 15;             // minutes that a whole day takes
-const FOG_NEAR = 600, RAIN_NEAR = 250, FOG_FAR = 1600; // m; on a clear day roofs a kilometre away are as sharp as those in front
+// Metres. On a clear day the fog ends at CLEAR (tall-fog.js), and roofs a kilometre away are as sharp as those in front.
+const FOG_NEAR = 600, RAIN_NEAR = 150, RAIN_FAR = 960;
 
 export default {
   name: 'environment',
@@ -37,7 +38,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx;
     const srgb = THREE.SRGBColorSpace;
-    scene.fog = new THREE.Fog('#b7cbdc', FOG_NEAR, FOG_FAR);
+    scene.fog = new THREE.Fog('#b7cbdc', FOG_NEAR, CLEAR);
 
     const hemi = new THREE.HemisphereLight('#ffffff', '#777777', 1.4);
     // One directional light plays both sun and moon: its intensity passes through 0 at dusk, where it swaps.
@@ -155,9 +156,8 @@ export default {
       scene.fog.color.setRGB(h.x + (g.x - h.x) * k, h.y + (g.y - h.y) * k, h.z + (g.z - h.z) * k, srgb);
       // Thinner haze from high up, or a zoomed-out city would vanish in it.
       const high = Math.max(0, height - 15); // constant while riding: perf.js re-culls when fog.far changes
-      const thick = sky.rain ? 0.6 : 1;
-      scene.fog.near = sky.rain ? (RAIN_NEAR + high * 1.2) * thick : FOG_NEAR + high * 2;
-      scene.fog.far = (FOG_FAR + high * 2.5) * thick;
+      scene.fog.near = sky.rain ? RAIN_NEAR + high * 0.72 : FOG_NEAR + high * 2;
+      scene.fog.far = sky.rain ? RAIN_FAR + high * 1.5 : CLEAR + high * 2.5;
     });
 
     const params = new URLSearchParams(location.search);
