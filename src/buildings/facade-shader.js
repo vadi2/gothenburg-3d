@@ -115,12 +115,13 @@ float fCourse(vec2 p, vec2 size, float wide, float cut, out vec2 way) {
   vec2 d = vec2(1e3, (fract(p.y / size.y) - 0.5) * size.y);
   if (size.x > 0.0) d.x = (fract(p.x / size.x + 0.5 * mod(row, 2.0)) - 0.5) * size.x;
   vec2 to = vec2(size.x > 0.0 ? 0.5 * size.x - abs(d.x) : 1e3, 0.5 * size.y - abs(d.y)); // to the middle of the joints
+  if (p.y < 0.5 * size.y) to.y = 1e3;                                                        // the lowest course stands straight on the plinth
   float near = min(to.x, to.y), k = clamp(1.0 - near / wide, 0.0, 1.0);
   way = to.x < to.y ? vec2(sign(d.x), 0.0) : vec2(0.0, sign(d.y));
   return -cut * k * k * (3.0 - 2.0 * k);
 }
 
-// Something that sticks out from the wall between the heights lo and hi: seen from below it shows its
+// Something that sticks out \`d\` metres from the wall between the heights lo and hi: seen from below it shows its
 // underside, from above its top, and it throws a shadow on the wall beneath it. \`near\` fades that out with distance.
 void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, float px, float near) {
   float lift = clamp(fInto.y, -3.0, 3.0) * d * near;
