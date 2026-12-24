@@ -148,7 +148,7 @@ def seen_from_space(raw, out, mapped):
             taken.append(g.buffer(room, 4))
     union = lambda shapes: shapely.union_all([shapely.make_valid(g) for g in shapes])
     opened = lambda g, r, least: [p for p in polys(g.buffer(-r, 4).buffer(r, 4)) if p.area > least]
-    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY + PARK + BELTS + [STRIP], lawns, houses))
+    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY + PARK + BELTS, lawns, houses))
     # No strips narrower than 12 m, or 8 m. Beside rock the wood comes right up to the walls.
     woods = cover.difference(houses.buffer(HOUSE, 4)).union(wild.difference(houses.buffer(4, 4))).difference(lawns).union(leafy.difference(houses.buffer(4, 4))).difference(taken)
     return opened(woods, 6, 700), opened(cover.union(wild).difference(union(bare)).union(leafy), 4, 400)  # in the photographed places trees grow between the rocks

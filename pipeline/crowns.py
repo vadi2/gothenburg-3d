@@ -248,10 +248,11 @@ def main(raw="data-raw", out="public/data"):
     data["cover"] = [{"r": rg} for p in shapes if (rg := rings(p.simplify(5)))]
     print(f"crowns on {sum(p.area for p in shapes) / 1e4:.0f} ha, {len(data['cover'])} shapes, {sum(len(r) // 2 for c in data['cover'] for r in c['r'])} corners")
 
-    new = cKDTree(known).query(city)[0] > SAME
+    gap = cKDTree(known).query(city)[0]
+    new = gap > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
-    new &= needle | ~shapely.contains_xy(shapely.union_all(BELTS + [STRIP]), city) | (cKDTree(known).query(city)[0] > BELT_ROOM)  # no small ones squeezed in between the large
+    new &= needle | ~shapely.contains_xy(shapely.union_all(BELTS + [STRIP]), city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
