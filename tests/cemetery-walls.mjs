@@ -17,11 +17,11 @@ const { stats, across, shut } = await city.page.evaluate(async () => {
       if (road && road.dist < road.seg.width / 2 - 0.3) { across.push(`${kind} at ${px.toFixed(0)},${pz.toFixed(0)}`); break; }
     }
   }
-  // From the middle of each pitch: can the bike get 60 m away?
+  // From the middle of each pitch: can the bike get 60 m away, or is a fence in the way? Some lie in a hall or a closed courtyard.
   const STEP = 0.3, shut = [];
   for (const [e, n] of (await ctx.load('pitches')).pitches) {
     const x = e / 10, z = -n / 10, seen = new Set([0]), todo = [[0, 0]];
-    let out = false;
+    let out = false, fenced = false;
     while (todo.length && !out && seen.size < 150_000) {
       const [i, j] = todo.pop();
       out = Math.hypot(i, j) * STEP > 60;
@@ -30,16 +30,18 @@ const { stats, across, shut } = await city.page.evaluate(async () => {
         const key = (i + a) * 8192 + j + b, px = x + (i + a) * STEP, pz = z + (j + b) * STEP;
         if (seen.has(key)) continue;
         seen.add(key);
-        if (!ctx.blockedAt(px, pz) && !ctx.postAt(px, pz, 0.3, a, b)) todo.push([i + a, j + b]);
+        const post = ctx.postAt(px, pz, 0.3, a, b);
+        fenced ||= post?.kind === 'barrier';
+        if (!post && !ctx.blockedAt(px, pz)) todo.push([i + a, j + b]);
       }
     }
-    if (!out) shut.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+    if (!out && fenced) shut.push(`${x.toFixed(0)},${z.toFixed(0)}`);
   }
   return { stats: ctx.stats.cemeteryWalls, across, shut };
 });
 check('The walls and fences are there', stats?.wall > 8000 && stats?.fence > 28_000, JSON.stringify(stats));
 check('None stands in a street or path', !across.length, across.slice(0, 8).join(' | ') || 'none');
-check('Every pitch has a way in', !shut.length, shut.slice(0, 8).join(' | ') || 'none');
+check('No fence shuts a pitch', !shut.length, shut.slice(0, 8).join(' | ') || 'none');
 const errors = await city.errors();
 check('No errors', !errors.length, errors.join(' | ') || 'none');
 await city.close();

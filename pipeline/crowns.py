@@ -56,7 +56,12 @@ GROVES = [(-2330, 580, -1350, 1490),   # Ramberget and Keillers park
           (2295, -1070, 2460, -870), (895, -1480, 1010, -1395), (-200, -1275, -65, -1160), (2080, 1095, 2250, 1220), (2445, 1075, 2530, 1230),
           (495, -1335, 585, -1190), (-2015, -1075, -1910, -965), (-1767, -1587, -1697, -1470),
           (870, 1820, 1000, 1950), (2097, -2215, 2160, -2105), (-3910, -2460, -3738, -2250)]  # beside main roads
+# The hill round the water tower in Guldheden, one bare rock on the map (5 ha). In the photo it is a wood of oaks with rock between them: wood where
+# the crowns seen from space close, and that is taken out of rocks.json.
+OVERGROWN = [(-80, -3190, 320, -2840)]
+CLOSED = (2, 13, 0.3)              # m, the lowest crown (scrub counts); m, the ground looked at; how much of it is under crowns
 DEEP, GROVE = 4, 3500              # squares from the middle to the edge, and m2: narrower and smaller ones are rows and clumps
+SCRAP = 40                         # m2, the smallest rock, as in build_rocks.py
 RAILS = 7                          # m from the middle of a track to a wood
 FINE = 2                           # m, the squares for evergreens
 BRIGHT = 0.31                      # outside woods a green square this light is grass
@@ -269,6 +274,11 @@ def main(raw="data-raw", out="public/data"):
     woods, looked = paint(w["r"] for w in data["woods"]), np.zeros((SIDE, SIDE), bool)
     for q in GROVES:
         looked[(NORTH - q[3]) // CELL:(NORTH - q[1]) // CELL + 1, max(0, (q[0] - WEST) // CELL):(q[2] - WEST) // CELL + 1] = True
+    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
+    for q in OVERGROWN:
+        at = np.s_[(NORTH - q[3]) // CELL:(NORTH - q[1]) // CELL, (q[0] - WEST) // CELL:(q[2] - WEST) // CELL]
+        high = ndimage.uniform_filter((tall[tuple(slice(s.start * CELL, s.stop * CELL) for s in at)] >= CLOSED[0]).astype(np.float32), CLOSED[1])[CELL // 2::CELL, CELL // 2::CELL]
+        crowns[at], looked[at] = (high > CLOSED[2]) & ~houses[at] & ~water[at], True
     ours = crowns & ~woods & ~paint(l["r"] for l in land if l["c"] in TENDED)
     rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and len(g["p"]) > 3]
     ours &= ~paint([(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(shapely.union_all(shapely.buffer(rails, RAILS))))  # boulders and logs lie about in a wood
@@ -277,6 +287,12 @@ def main(raw="data-raw", out="public/data"):
     groves &= (np.bincount(parts.ravel()) * CELL ** 2 >= GROVE)[parts]
     shapes = outlines(groves)
     data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p.simplify(5)))]
+    hills = shapely.union_all([shapely.box(*q) for q in OVERGROWN])
+    leaves, rocks = shapely.union_all([p.simplify(5) for p in shapes]).intersection(hills), []
+    for rock in layer("rocks")["rocks"]:
+        g = shapely.make_valid(shapely.Polygon(np.reshape(rock["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in rock["r"][1:]]))
+        rocks += [{"r": rings(p)} for p in polys(g.difference(leaves)) if p.area > SCRAP] if g.intersection(leaves).area > SCRAP else [rock]
+    write(out / "rocks.json", {"rocks": rocks})
     print(f"{len(data['groves'])} woods that no map has, {sum(p.area for p in shapes) / 1e4:.0f} ha")
 
     new = cKDTree(known).query(city)[0] > SAME
@@ -298,7 +314,6 @@ def main(raw="data-raw", out="public/data"):
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
-    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
     metres = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
     forest = metres(woods | groves)
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])

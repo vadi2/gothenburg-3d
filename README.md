@@ -55,6 +55,7 @@ python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from 
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
+python3 -I pipeline/painted_court.py public/data             # a painted ball court that no map has
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
