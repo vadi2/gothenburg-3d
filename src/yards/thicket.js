@@ -2,9 +2,16 @@
 // and young maples, in clumps. The outlines are read off the photos; the single bushes are invented. Rows for yards.js, placed by place.js.
 import { inside } from './park.js';
 
-// x, z pairs, m. The trees between them: HILLS in pipeline/build_trees.py, the same outline.
+// x, z pairs, m. The trees between them: HILLS and THICKETS in pipeline/build_trees.py, the same outlines.
 const WOODS = [
   [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -606, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
+  // Eriksberg: birch, willow and bushes between the roads (docs/reference/eriksberg.md)
+  [-2915, 323, -2925, 294, -2935, 274, -2940, 262, -2942, 247, -2938, 226, -2958, 226, -2964, 246, -2958, 256, -2952, 266, -2942, 288, -2929, 322, -2917, 350],
+  [-2860, 373, -2879, 340, -2905, 331, -2915, 329, -2917, 350, -2902, 357, -2868, 379],
+  [-2881, 315, -2890, 318, -2898, 300, -2907, 286, -2915, 270, -2922, 258, -2926, 247, -2927, 228, -2918, 228, -2916, 248, -2909, 265, -2900, 281, -2892, 295],
+  [-2840, 358, -2861, 342, -2876, 334, -2874, 341, -2858, 366, -2844, 388, -2833, 388],
+  [-2961, 340, -2976, 331, -2979, 310, -2972, 310, -2965, 328],
+  [-2970, 286, -2981, 286, -2981, 272, -2977, 258, -2969, 260, -2968, 276],
 ];
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
@@ -20,7 +27,7 @@ export function* placeThickets({ free, crowded, add }) {
     for (let z = Math.min(...zs); z < Math.max(...zs); z += STEP) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) {
         const px = x + hash(x, z, 71) * STEP, pz = z + hash(x, z, 72) * STEP;
-        // Clumps of one sort some 8 m wide; a third of the wood stays open to look and walk through.
+        // Clumps of one sort some 8 m wide; a third of a wood stays open to look and walk through.
         const cx = Math.floor(px / 8), cz = Math.floor(pz / 8);
         if (!inside(ring, px, pz) || hash(cx, cz, 73) < 0.3) continue;
         const sort = SORTS[Math.floor(hash(cx, cz, 74) * 0.999 * SORTS.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
