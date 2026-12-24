@@ -54,7 +54,7 @@ GROVES = [(-2330, 580, -1350, 1490),   # Ramberget and Keillers park
           (-4000, -1300, -3560, -900), # Färjenäsparken
           (2295, -1070, 2460, -870), (895, -1480, 1010, -1395), (-200, -1275, -65, -1160), (2080, 1095, 2250, 1220), (2445, 1075, 2530, 1230),
           (495, -1335, 585, -1190), (-2015, -1075, -1910, -965), (-1767, -1587, -1697, -1470),
-          (3220, 1905, 3390, 1970), (870, 1820, 1000, 1950), (1685, 552, 1783, 680), (2097, -2215, 2160, -2105), (-3910, -2460, -3738, -2250)]  # beside main roads
+          (870, 1820, 1000, 1950), (2097, -2215, 2160, -2105), (-3910, -2460, -3738, -2250)]  # beside main roads
 DEEP, GROVE = 4, 3500              # squares from the middle to the edge, and m2: narrower and smaller ones are rows and clumps
 RAILS = 7                          # m from the middle of a track to a wood
 FINE = 2                           # m, the squares for evergreens
