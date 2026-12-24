@@ -4,6 +4,7 @@ import { packRibbons } from '../core/ribbons.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
+import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -22,7 +23,8 @@ export default {
     ctx.progress('Paving streets', 0.6);
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
-      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
+      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18);
+    const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments);
@@ -41,7 +43,7 @@ export default {
         for (const line of lines) {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
-            for (const run of splitRuns(line, squares)) {
+            for (const run of splitRuns(cutAtEdges(line, squares), squares)) {
               if (run.on?.r === STONE_RED.pier) continue; // its bands would break at the ribbon, which lies higher
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
@@ -65,7 +67,10 @@ export default {
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
-        for (const line of lines) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: steel });
+        for (const line of lines) {
+          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: tramRail });
+          else railStrips((off, half, up, colour) => rails.push({ xz: offset(line, off), width: 2 * half, y: 0.18 + y + up, color: iron[colour] }), s.c === 'unknown');
+        }
         if (s.br) bridges.push({ xz, width: 4 });
       }
     }
@@ -228,6 +233,24 @@ function indexSquares(landuse, color) {
     grid.insert({ rings, color: c }, b.minx, b.minz, b.maxx, b.maxz);
   }
   return (x, z) => grid.at(x, z).find(({ rings }) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)))?.color ?? null;
+}
+
+/** Extra points in the long stretches of a line on which test(x, z) changes, so that splitRuns() cuts them within 1.5 m of the edge. */
+function cutAtEdges(xz, test) {
+  let out = null, on; // on: the answer at this corner, where the last stretch has asked for it
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, len = Math.hypot(dx, dz);
+    if (len <= 6) { out?.push(ax, az); on = undefined; continue; }
+    if (on === undefined) on = test(ax, az);
+    const next = test(ax + dx, az + dz);
+    if (next !== on || test(ax + dx / 2, az + dz / 2) !== on) {
+      out ??= [...xz.subarray(0, i)];
+      const n = Math.ceil(len / 3);
+      for (let k = 0; k < n; k++) out.push(ax + (dx * k) / n, az + (dz * k) / n);
+    } else out?.push(ax, az);
+    on = next;
+  }
+  return out ? Float64Array.from([...out, xz[xz.length - 2], xz[xz.length - 1]]) : xz;
 }
 
 /** Cuts a polyline where test(x, z), taken at the middle of each piece, changes. */

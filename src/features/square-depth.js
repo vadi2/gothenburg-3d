@@ -18,11 +18,19 @@ export default {
       }
       const mat = new THREE.MeshBasicMaterial({ name: 'square-depth', colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
       mat.onBeforeCompile = (sh) => { // the same outline to the pixel, or its edge would leave a line of holes: only the depth is that of a lower square
-        sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-          vec4 sunk = projectionMatrix * (mvPosition - vec4(viewMatrix[1].xyz * ${SUNK}, 0.0));
-          if (gl_Position.w > 0.1 && sunk.w > 0.1) gl_Position.z = sunk.z / sunk.w * gl_Position.w;`);
+        // How much further away the lower square is depends only on the camera's height above the triangle's plane, the same at all three corners.
+        // Worked out for each corner on its own, a triangle that reached behind the camera got a depth in front of its own stones: a black hole.
+        sh.vertexShader = `attribute vec2 slope;\n${sh.vertexShader}`.replace('#include <project_vertex>', `#include <project_vertex>
+          float above = max(cameraPosition.y - position.y - dot(slope, cameraPosition.xz - position.xz), 0.0);
+          gl_Position.z -= projectionMatrix[3][2] * ${SUNK} / (above + ${SUNK});`);
       };
-      const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3)), mat);
+      const slope = new Float32Array((out.length / 3) * 2); // of the triangle at each corner: metres up per metre east and south
+      for (let i = 0; i < out.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = out.slice(i, i + 9), ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az, d = ux * vz - uz * vx;
+        if (Math.abs(d) < 1e-6) continue; // no area, nothing to paint
+        for (let k = 0; k < 3; k++) { slope[(i / 9) * 6 + k * 2] = (uy * vz - uz * vy) / d; slope[(i / 9) * 6 + k * 2 + 1] = (ux * vy - uy * vx) / d; }
+      }
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3)).setAttribute('slope', new THREE.BufferAttribute(slope, 2)), mat);
       mesh.name = 'square-depth';
       mesh.raycast = () => {};
       scene.add(mesh);

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { FRONT, GRIP } from './city-bike.js';
 import { WAIST, helmetStraps, packStraps, trainer } from './rider-body.js';
 import { outdoors } from './materials.js';
+import { overLamplight } from '../core/over-lamplight.js';
 
 const SOAK = { backpack: 0.25, 'rider-clothes': 0.34, 'rider-head': 0, 'rider-hair': 0.3 };
 // Left hand on the grip, which runs front to back: out of the palm, and how far the fingers point forwards along the bar.
@@ -74,9 +75,9 @@ export async function photoRider({ model, add }, quality, { lean, fork, rake, bo
   helmet.position.set(...HELMET.at); helmet.scale.setScalar(HELMET.scale); helmet.rotation.x = HELMET.tilt;
   for (const thing of [bag, helmet]) {
     thing.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; outdoors(o.material, SOAK[o.material.name] ?? 0); } });
-    await add(thing, new THREE.Group()); // not on the drawn rider, who is still there
+    await add(overLamplight(thing), new THREE.Group()); // not on the drawn rider, who is still there
   }
-  await add(group, lean);
+  await add(overLamplight(group), lean);
   bones.chest.add(bag); bones.head.add(helmet);
   for (const mesh of [chin, pack, ...shoes]) mesh.visible = true;
   return { size, blink: (shut) => { for (const m of found) m.morphTargetInfluences[0] = shut; } };

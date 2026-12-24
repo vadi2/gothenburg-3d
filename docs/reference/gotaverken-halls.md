@@ -15,6 +15,8 @@ Compared in Standard on d2d38ca, the first also in Cinematic on 7dd0c56 (same fa
 | **Transformatorstationen**, 1945 | -1210,-162 | 7.2 m, sheet metal | A closed box of **dark brown-red brick** `#5a4a4b` in shade on a bare concrete foot of 1.5 m, hardly a window; flat grey roof edge; steel spiral stair on the west end; red creeper over the whole east end. Clearly higher than 7 m, about 11 (a, from its doors) |
 | **Härderiet**, 1962 | -1283,-274 | 20.3 m, guessed; palace | About 10 m (a). Brick ends, long sides in **glossy dark red ribbed sheet**, roof sloping one way, a window band under it. Bare asphalt and parked cars round it |
 
+**House 19374, the boiler shop's outline:** its north-east end and north-west side are painted in upright fields from turquoise to orange, see [Hisingen compared](hisingen-compared.md#the-painted-hall-house-19374--1102-269).
+
 ## M1 (elevations of 1946 and today in the study, PDF pages 52 to 57)
 Scale: the north front is 124 m long in the data; the heights come from that and agree with the west front's width within a metre (a: ±1 m).
 Order along the **west front**, from north to south, 69.5 m in all:
