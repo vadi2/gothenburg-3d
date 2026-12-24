@@ -51,6 +51,7 @@ import * as sandarna from './sandarna.js';
 import * as farjenas from './farjenas.js';
 import * as sannegard from './sannegard.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
+import * as skar from './skar.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -108,6 +109,7 @@ const DISTRICTS = [
   parkgatan,
   ringon,
   sandarna,
+  skar,
   slakthuset,
   skanstorget,
   skatberget,
