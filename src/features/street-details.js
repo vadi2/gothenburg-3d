@@ -342,9 +342,24 @@ function wallAt(ctx, [x, z, ex, ez], from, to) {
   return best;
 }
 
-/** A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. */
 const GARDENS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']), SUBURBS = 1500; // m from Gustaf Adolfs torg, as in yards/plots.js
-const hasGarden = ({ ring, data }) => GARDENS.has(data?.c) && Math.hypot(ring[0], ring[1]) > SUBURBS;
+const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set(['apartments', 'residential', 'dormitory', undefined]), SHOP = 6; // m
+/**
+ * A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. Villas always have one,
+ * flats in a side street if they stand further back than one strip of slabs (k) and have no shop where the pavement meets them, at x,z.
+ */
+function hasGarden(ctx, { ring, data }, p, k, x, z) {
+  if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
+  return GARDENS.has(data?.c) || (SIDE_STREETS.has(p.cls) && k > 1 && FLATS.has(data?.c) && !shopAt(ctx, x, z));
+}
+const shopCells = new WeakMap();
+function shopAt(ctx, x, z) {
+  if (!ctx.shops) return false;
+  let cells = shopCells.get(ctx.shops);
+  if (!cells) shopCells.set(ctx.shops, cells = new Set(ctx.shops.map((s) => `${Math.round(s.x / SHOP)},${Math.round(s.z / SHOP)}`)));
+  for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (cells.has(`${Math.round(x / SHOP) + i},${Math.round(z / SHOP) + j}`)) return true;
+  return false;
+}
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -386,7 +401,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
-    if (wall) return wall.kind === 'building' && !hasGarden(wall) ? state | (k << 3) : state | OPEN;
+    if (wall) return wall.kind === 'building' && !hasGarden(ctx, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
   }
   return state | OPEN;
 }
