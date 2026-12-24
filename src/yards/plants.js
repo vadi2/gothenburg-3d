@@ -33,15 +33,17 @@ export function hedge(THREE, fine) {
   return Object.assign(geometry(THREE, pos, nor, index, out), { boundary }); // the first corner of the ends
 }
 
-/** A shrub about 1 m wide and 1 m high, with the lumps of its branches; no underside. */
+/** A shrub about 1 m wide and 1 m high, uneven as it grows; its shoots (sprays) make the outline. No underside. */
 export function shrub(THREE, fine) {
   const around = fine ? 18 : 10, up = fine ? 9 : 5, pos = [], nor = [], index = [];
-  const lumps = Array.from({ length: 9 }, (_, i) => { const y = 0.1 + 0.85 * ((i * 0.618) % 1), a = i * 2.4; return [Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y)]; });
+  // Where boughs push out: direction, how far, how wide (the cosine at which it ends). None alike, or it looks like a pile of balls.
+  const boughs = [[0.4, 0.95, 0.24, 0.55], [2.1, 0.7, 0.3, 0.7], [3.3, 1.1, 0.2, 0.6], [4.6, 0.55, 0.26, 0.75], [5.6, 0.85, 0.16, 0.5], [1.2, 0.2, 0.22, 0.7], [3, 0.1, 0.24, 0.65], [5, 0, 0.18, 0.7]]
+    .map(([a, h, by, wide]) => [Math.cos(a) * Math.cos(h), Math.sin(h), Math.sin(a) * Math.cos(h), by, wide]);
   for (let j = 0; j <= up; j++) for (let i = 0; i <= around; i++) {
-    const a = (i / around) * 2 * Math.PI, h = -0.25 + (0.5 * Math.PI + 0.25) * (j / up), x = Math.cos(a) * Math.cos(h), y = Math.sin(h), z = Math.sin(a) * Math.cos(h);
-    let r = 0.8;
-    for (const [p, q, s] of lumps) r = Math.max(r, 0.8 + 0.26 * Math.max(0, (x * p + y * q + z * s - 0.8) / 0.2) ** 0.7);
-    pos.push(x * r * 0.52, Math.max(0, 0.3 + y * r * 0.72), z * r * 0.52); nor.push(x, y, z);
+    const a = ((i % around) / around) * 2 * Math.PI, h = -0.25 + (0.5 * Math.PI + 0.25) * (j / up), x = Math.cos(a) * Math.cos(h), y = Math.sin(h), z = Math.sin(a) * Math.cos(h);
+    let r = 0.7 + 0.05 * Math.sin(3 * a + 1) * Math.cos(h) + 0.05 * Math.sin(4 * h + 2 * a) * Math.cos(h);
+    for (const [p, q, s, by, wide] of boughs) { const t = Math.max(0, (x * p + y * q + z * s - wide) / (1 - wide)); r += by * t * t * (3 - 2 * t); }
+    pos.push(x * r * 0.52, Math.max(0, 0.28 + y * r * 0.72), z * r * 0.52); nor.push(x, y, z);
     if (i < around && j < up) { const b = j * (around + 1) + i, c = b + around + 1; index.push(b, c, b + 1, c, c + 1, b + 1); }
   }
   const g = geometry(THREE, pos, nor, index), round = g.attributes.normal.array.slice();
