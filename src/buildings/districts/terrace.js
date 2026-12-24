@@ -10,9 +10,10 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * home has on the walls that face `to` [east, north]. A part is { u, w } from the edge of the home that it shares with its twin, and
  * { win: panes, y: [from, to] }, { board: colour, y } a field of boards, { door: colour, over: 1 with a light above it },
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. Returns where the doors are, in metres along it.
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. Returns where the doors are, in metres along it; `solid` gets
+ * the outline [x, z, ...] of every box.
  */
-export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, ground }) {
+export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, ground }, solid) {
   const nx = uy, nz = ux, front = d.fronts.find((f) => nx * f.to[0] - nz * f.to[1] > 0.8), doors = [];
   if (!front || L < d.unit * 0.8) return doors;
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
@@ -26,7 +27,7 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
     if (low((u0 + u1) / 2) > y0 + 0.1) return; // the lawn reaches over its sill
     const H = y1 - y0, to = n * 1.35, l = Math.max(2, n) * 1.35;
     paint(d.white); flat(u0 - 0.08, u1 + 0.08, y0 - 0.08, y1 + 0.08, o);
-    t.setColor(cap.set(d.white)); t.setFac(MODERN, own, 2, LAMPLIT); t.setNormal(nx, 0, nz);
+    t.setFac(MODERN, own, 2, LAMPLIT); t.setNormal(nx, 0, nz);
     P(u0, y0, o + 0.01, 0, H, l, 2 * H); P(u1, y0, o + 0.01, to, H, l, 2 * H); P(u1, y1, o + 0.01, to, 2 * H, l, 2 * H); P(u0, y1, o + 0.01, 0, 2 * H, l, 2 * H); t.quad();
     paint(d.white); for (let i = 1; i < n; i++) { const u = u0 + (i * (u1 - u0)) / n; flat(u - 0.035, u + 0.035, y0, y1, o + 0.018); }
   };
@@ -46,10 +47,11 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
         t.setNormal(-nx, 0, -nz); P(u1, p.y, p.deep + 0.01); P(u0, p.y, p.deep + 0.01); P(u0, p.y + 0.95, p.deep + 0.01); P(u1, p.y + 0.95, p.deep + 0.01); t.quad();
         side(u0 + 0.02, p.y, p.y + 0.95, 0, p.deep, 1); side(u1 - 0.02, p.y, p.y + 0.95, 0, p.deep, -1);
       } else if (p.box) {
-        const foot = bottom - base, inner = i % 2 ? u0 : u1, far = inner === u0 ? u1 + (p.canopy ?? 0) : u0 - (p.canopy ?? 0);
+        const foot = bottom - base, reach = p.canopy ?? 0, [r0, r1] = i % 2 ? [u0, u1 + reach] : [u0 - reach, u1];
         paint(p.box, 0); flat(u0, u1, foot, p.h, p.deep); side(u0, foot, p.h, 0, p.deep, -1); side(u1, foot, p.h, 0, p.deep, 1);
         paint(p.door, F_RAISED, luck(9), GARAGE_DOORS); flat(u0 + 0.35, u1 - 0.35, low(mid), p.h - 0.3, p.deep + 0.02);
-        paint(p.roof); slab(Math.min(inner, far), Math.max(inner, far), p.h, p.h + 0.16, p.deep + 0.25);
+        paint(p.roof); slab(r0, r1, p.h, p.h + 0.16, p.deep + 0.25);
+        solid.push([[u0, 0], [u1, 0], [u1, p.deep], [u0, p.deep]].flatMap(([u, o]) => [ax + ux * u + nx * o, -ay - uy * u + nz * o]));
       } else {
         paint(d.white); flat(u0 - 0.09, u1 + 0.09, Math.min(0, g), g + (p.over ? 2.6 : 2.2), 0.04);
         paint(p.door, F_RAISED, luck(n)); flat(u0, u1, Math.min(0, g) + 0.03, g + 2.1, 0.05);

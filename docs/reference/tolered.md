@@ -13,12 +13,13 @@ Read off the photo: where the steps are (the outline is cut there), dark roofs, 
 Assumed: which shade each step has; that red and green garages take turns; size and place of every window but the large one by the door;
 that the garage doors face the yard (it is paved, and shrubs grow along the street side of several).
 Not made: the passage, the butterfly roofs (flat behind a raised edge here), felt as such (the roof has the seams of sheet).
-The map ends at z -2538, a few metres before the row does.
+The map ends at z -2538, a few metres before the row does: 32 homes are on it, and the first piece, cut off by that edge, has a flat roof.
 
 ## Holmbergsgatan and Strängnäsgatan (houses at -3369, -1546 and -3338, -1507)
 Read in the register: two rows of six homes each, early 1960s, by Svenska Trähus; two floors, yellow facing brick with parts in white boards, a
 low ridged roof in black concrete tiles. Street side: low garages in pairs in white boards, their black sheet roof runs on over the doors as a canopy.
 Garden side: balconies as wide as the room with green, narrowly corrugated fronts, white boards round the large panes. All other windows are of one wide, lying type.
-Read off the photo: three stacks on each roof, garages at every other party wall, single ones at the ends of the row at Holmbergsgatan. At
+Read off the photo: three stacks on each roof (two are drawn), garages at every other party wall, single ones at the ends of the row at Holmbergsgatan
+(here the pairs start at the end of the row). At
 Strängnäsgatan the garages lie in the shadow of the house; the cars before them stand at the same intervals.
 Assumed: depth of the garages (1.9 m outside the wall), colours of doors and garage doors, the exact places of the windows.

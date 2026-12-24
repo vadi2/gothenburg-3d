@@ -5,7 +5,7 @@ import { settleHouses } from './settle.js';
 
 const SOUND = 6; // of the shader's details: gutters that hold
 const FELT = '#4d5455', WHITE = '#e2e1da', TEAK = '#7a4e33', BOARDS = '#d9d8d0';
-// 34 homes of two floors, planned 1961: plaster in shades of light beige. Doors and gardens to the south-west, few windows to the traffic.
+// 34 homes of two floors, planned 1961: plaster in shades of light beige. Doors and gardens to the south-west, smaller windows to the traffic.
 const beige = (wall) => ({ style: LAMELLA, seed: SOUND, walls: [wall], blind: 1, gable: wall, roof: 'gabled', pitch: 0.2, sheet: FELT, trim: 1, plain: 1,
   terrace: { unit: 6.2, white: WHITE, fronts: [
     { to: [-0.6, -0.8], parts: [{ door: TEAK, u: 0.7, w: 0.95, over: 1 }, { win: 3, u: 2.3, w: 2.9, y: [0.45, 2.3] }, { win: 1, u: 0.7, w: 1, y: [3.35, 4.65] }, { win: 2, u: 2.9, w: 2, y: [3.35, 4.65] }] },
