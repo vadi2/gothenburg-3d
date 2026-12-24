@@ -11,6 +11,7 @@ import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
 import { placeGardens } from './gardens.js';
 import { placePlanters } from './planters.js';
+import { placePark } from './park.js';
 import { placeAllotments } from './allotments.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
@@ -37,7 +38,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, koloni: 0, seat: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, koloni: 0, seat: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -99,6 +100,7 @@ export function* placeRows(ctx) {
     if (side) row(side * by, -PAD.d / 2 + 0.6, 0, 1, PAD.d - 0.8);
     yield;
   }
+  yield* placePark(data.roads.segments, { free, crowded, add });
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, free: (x, z) => free(x, z, 0.6, 0, true) });
