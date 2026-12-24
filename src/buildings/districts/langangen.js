@@ -1,6 +1,6 @@
 // Långängen: the ground between Hjalmar Brantingsgatan, Wieselgrensplatsen, Björlandavägen and Kvillebäcken.
 // Seen in: two postcards of Göteborgs stadsmuseum (GhmB:17887, Hjalmar Brantingsgatan about 1950; GMA:14154:36, from the air), the
-// city's aerial photo of 2025 for every roof, and OpenStreetMap, which has the material and colour of most slabs. Heights are the map's.
+// city's aerial photo of 2025 for every roof, and OpenStreetMap, which has the material and colour of most slabs. Heights are the map's, but for four slabs measured at the eaves (2 after the height).
 // Guesses: the walls of the closed blocks one by one, of the houses of two floors, of Hisinge Hus and of the care home.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
@@ -15,6 +15,7 @@ export const LOOKS = {
   langangenRed: slab(['#a5503f']),
   langangenBrick: slab(['#b89f74'], { brick: 1 }),
   langangenPale: slab(['#dedacb', '#dbd3bb']),
+  langangenYard: slab(['#dedacb'], { roof: undefined }), // no `roof`: its plan has too many corners for a ridge, so it would get a flat one
   twoPale: slab(['#ddd8c6', '#dccfa6', '#e0dccf']),
   twoYellow: slab(['#dfc67d']),
   twoRow: slab(['#dcd4bd', '#d9c9a0'], { plain: 1 }),
@@ -34,12 +35,12 @@ const HOUSES = [
   [-1357, 1592, 'langBlockPale'], [-1358, 1564, 'langBlockPale'], [-1366, 1530, 'langBlockPale'], [-1398, 1542, 'langBlockPale'], [-1396, 1584, 'langBlockPale'],
   [-1397, 1557, 'langBlockPale'],
   // Långängen and the park behind: slabs of the 1940s, material and colour of each as the map has them.
-  [-1702, 1729, 'langangenYellow'], [-1737, 1730, 'langangenYellow'], [-1699, 1781, 'langangenYellow'], [-1737, 1783, 'langangenYellow'], [-1662, 1729, 'langangenYellow'],
-  [-1665, 1676, 'langangenYellow'],
+  [-1702, 1729, 'langangenYellow', 11.3, 2], [-1737, 1730, 'langangenYellow', 11.8, 2], [-1699, 1781, 'langangenYellow'], [-1737, 1783, 'langangenYellow'], [-1662, 1729, 'langangenYellow', 11.5, 2],
+  [-1665, 1676, 'langangenYellow', 11.5, 2],
   [-1514, 1722, 'langangenPink'], [-1555, 1671, 'langangenPink'], [-1551, 1776, 'langangenPink'], [-1588, 1777, 'langangenPink'], [-1592, 1673, 'langangenPink'],
   [-1553, 1723, 'langangenRed'], [-1591, 1725, 'langangenRed'],
   [-1516, 1669, 'langangenBrick'], [-1477, 1715, 'langangenBrick'],
-  [-1627, 1720, 'langangenPale'], [-1774, 1776, 'langangenPale'], [-1354, 1682, 'langangenPale'], [-1433, 1652, 'langangenPale'], [-1432, 1692, 'langangenPale'],
+  [-1627, 1720, 'langangenYard'], [-1774, 1776, 'langangenPale'], [-1354, 1682, 'langangenPale'], [-1433, 1652, 'langangenPale'], [-1432, 1692, 'langangenPale'],
   [-1388, 1672, 'langangenPale'],
   // Two floors, between Gamla Björlandavägen and Björlandavägen.
   [-1478, 2072, 'twoPale'], [-1531, 2078, 'twoPale'], [-1583, 2078, 'twoPale'], [-1583, 2107, 'twoPale'], [-1594, 2148, 'twoPale'],

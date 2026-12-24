@@ -84,8 +84,8 @@ fn room(p: vec2f, into: vec3f, half_: vec2f, seed: u32, lit: f32, day: vec3f) ->
 // Below the 7 rows of drawings may lie rows of photographs, 4 beside each other and 1024 x 640 each: half panoramas, 180 degrees wide, from 72 degrees down to 45 up (src/features/shops/rooms.js).
 fn drawnShare() -> f32 { let n = vec2f(textureDimensions(rooms)); return select(1.0, 0.875 * n.x / n.y, n.y > n.x); }
 const PHOTO_OF = array<i32, 28>(-1, 0, 2, 6, -1, -1, -1, -1, -1, -1, 7, -1, -1, 8, 9, 11, 3, 4, 1, -1, 5, -1, 12, 10, -1, -1, -1, -1);
-const SPACE_OF = array<vec4f, 13>(vec4f(3.2, 2.7, 1.5, 1.6), vec4f(3.4, 3.6, 1.5, 1.6), vec4f(5.0, 5.0, 1.5, 2.6), vec4f(4.5, 4.5, 1.5, 1.9), vec4f(4.5, 3.4, 1.5, 2.4), vec4f(4.5, 2.6, 1.5, 2.4),
-  vec4f(4.5, 4.2, 1.5, 1.9), vec4f(4.0, 3.6, 1.5, 1.7), vec4f(5.0, 5.0, 1.5, 1.9), vec4f(3.2, 3.0, 1.5, 1.4), vec4f(2.6, 2.3, 1.5, 1.3), vec4f(4.0, 4.5, 1.5, 1.5), vec4f(5.0, 5.0, 1.5, 1.9)); // half the width, depth, height of the lens, from there to the ceiling
+const SPACE_OF = array<vec4f, 13>(vec4f(3.2, 2.7, 1.5, 1.6), vec4f(3.4, 3.6, 1.5, 1.6), vec4f(5.0, 5.0, 1.5, 2.6), vec4f(4.5, 4.5, 1.5, 1.9), vec4f(3.0, 4.2, 1.5, 1.7), vec4f(4.5, 2.6, 1.5, 2.4),
+  vec4f(4.0, 4.0, 1.5, 1.9), vec4f(4.0, 3.6, 1.5, 1.7), vec4f(5.0, 5.0, 1.5, 1.9), vec4f(3.2, 3.0, 1.5, 1.4), vec4f(2.6, 2.3, 1.5, 1.3), vec4f(4.0, 4.5, 1.5, 1.5), vec4f(5.0, 5.0, 1.5, 1.9)); // half the width, depth, height of the lens, from there to the ceiling
 var<private> photoTurn = 1.0; // -1: the shop's drawing runs from right to left, but a photo must not be mirrored
 fn shopPhoto(k: i32, o: vec3f, d: vec3f, w: f32, cone: f32, night: f32) -> vec3f {
   let s = SPACE_OF[k]; let p = vec3f((o.x - 0.5 * w) * 0.45, max((o.y - 0.44 - s.z) * 0.45, 0.02 - s.z), 0.0); // the walls are a plain box: from far beside the lens the furniture would smear, so go only part of the way
@@ -95,7 +95,7 @@ fn shopPhoto(k: i32, o: vec3f, d: vec3f, w: f32, cone: f32, night: f32) -> vec3f
   let rows = round((1.0 - share) * size.y / (0.625 * cell)); // the game's sheet grows: 4 in scenes exported before 24 December 2026, 7 and more since
   let lod = clamp(log2(max(cone / max(length(h), 0.5) * cell / PI, 1e-4)), 0.0, 4.0);
   var c = textureSampleLevel(rooms, smooth_, vec2f((f32(k % 4) + at.x) / 4.0, share + (1.0 - share) * (f32(k / 4) + at.y) / rows), lod).rgb;
-  if (k == 6 && at.x > 0.413 && at.x < 0.48 && at.y > 0.309 && at.y < 0.334) { c = vec3f(0.02, 0.022, 0.02); } // a real name on a fridge
+  if (k == 6 && rows < 6.5 && at.x > 0.413 && at.x < 0.48 && at.y > 0.309 && at.y < 0.334) { c = vec3f(0.02, 0.022, 0.02); } // a real name on a fridge, in the photo of older sheets
   if (k == 9 && rows < 6.5) { // the office has windows of its own, photographed by day; its screens stay on. Sheets of 7 rows show it from another side, with its windows already dark
     let lo = vec4f(0.275, 0.222, 0.672, 0.212); let hi = vec4f(0.536, 0.53, 1.1, 0.462); let e = vec4f(0.006);
     let q = smoothstep(lo - e, lo + e, at.xyxy) * (1.0 - smoothstep(hi - e, hi + e, at.xyxy)); let screen = select(1.0, 0.0, at.x < 0.713 && at.x > 0.625 && at.y > 0.355);
