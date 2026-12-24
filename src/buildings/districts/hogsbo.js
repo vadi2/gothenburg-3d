@@ -14,17 +14,17 @@ export const LOOKS = {
   // Axel Dahlströms torg: pale render round the community house and the tower, which are models: src/features/landmarks/axel-dahlstrom.js.
   axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'flat', cap: '#8b9092', felt: '#6d7173', board: 0.3, balcony: { cols: ['#d8d5ca'], every: 3 } },
   axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'flat', cap: '#8b9092', felt: '#6d7173', board: 0.3, balcony: { cols: ['#cfcabb'], every: 2 } },
-  shed: { style: MODERN, walls: ['#8d8a80'], roof: 'flat', cap: '#5d6163', felt: '#5d6163', board: 0.2, plain: 1 },
-  school: { style: LAMELLA, walls: ['#a8946c'], brick: 1, roof: 'flat', cap: COPPER, board: 0.4, plain: 1 },
+  hogsboShed: { style: MODERN, walls: ['#8d8a80'], roof: 'flat', cap: '#5d6163', felt: '#5d6163', board: 0.2, plain: 1 },
+  hogsboSchool: { style: LAMELLA, walls: ['#a8946c'], brick: 1, roof: 'flat', cap: COPPER, board: 0.4, plain: 1 },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
   [-1926, 3722, 'marklands'], [-2020, 3759, 'marklands'],
   [-1902, 3819, 'marklandsNew'], [-1849, 3902, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
-  [-1924, 4045, 'school'],
-  [-2373, 4006, 'axelWhite'], [-2294, 4048, 'axelCream'], [-2341, 4002, 'shed', 30],
-  [-1750, 3655, 'shed', 32], [-1762, 3674, 'shed', 27], // small sheds by the tram stop, which the map does not know the height of
+  [-2373, 4006, 'axelWhite'], [-2294, 4048, 'axelCream'], [-2341, 4002, 'hogsboShed', 30],
+  [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
+  [-1924, 4045, 'hogsboSchool'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
   [-3013, 3623, 'pennygangen'], [-3043, 3572, 'pennygangen'], [-3083, 3579, 'pennygangen'], [-2871, 3631, 'pennygangen'],
 ];

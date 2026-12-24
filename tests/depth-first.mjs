@@ -1,13 +1,16 @@
 // Walls close by are drawn as bare depth first (src/core/depth-first.js). That saves work, and must never show.
 // Build first (npm run build). Usage: node tests/depth-first.mjs [outDir]
+import { drawing, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, page } from './lib/quality-page.mjs';
 
 await page.setViewportSize({ width: 480, height: 270 });
+await startUndrawn(page); // the loop's own frames are not looked at
 await open('?ride&x=0&z=0&t=13&only=environment,terrain,buildings,landmarks-buildings,landmarks-city');
+await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
+await drawing(page, true);
 
 const seen = await page.evaluate(() => {
   const { ctx, land, player } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
-  renderer.setAnimationLoop(null);
   const size = gl.drawingBufferWidth * gl.drawingBufferHeight * 4;
   const picture = () => {
     const px = new Uint8Array(size);
