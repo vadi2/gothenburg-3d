@@ -246,6 +246,7 @@ def roads(raw, blds):
     clear_doorsteps.fix(segs)  # no cars on the steps of the exchange and the town hall
     separate_tracks.fix(segs)  # room for trams to pass each other
     round_bends.fix(segs)  # highways and ramps bend smoothly
+    round_bends.flow(segs)  # and run into each other without a corner
     for s in segs:             # bridges of railways: [from, to, ...] in dm along "p", which fix() may have moved a little
         if "bs" in s:
             on_bridge, length = s["bs"]

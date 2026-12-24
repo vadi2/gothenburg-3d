@@ -1,11 +1,12 @@
 """Highways and their ramps bend smoothly, not corner by corner (T24).
 
-Usage: python3 -I pipeline/round_bends.py public/data/roads.json           fix the file in place, then run pack.py
+Usage: python3 -I pipeline/round_bends.py public/data/roads.json           fix the file in place, with its packed copy
+       python3 -I pipeline/round_bends.py public/data/roads.json --flow    only the ends of ramps, see flow(): fine on a file that was rounded before
        python3 -I pipeline/round_bends.py public/data/roads.json --check   only report
 
 Maps draw a bend as a few straight lines. On a ramp ten metres wide every corner shows in the edge line, the asphalt and
 the railing. New points go on the smooth curve through the mapped ones (centripetal Catmull-Rom). Mapped points stay where
-they are, so roads still meet; a road that goes on in the next piece bends through the joint. build_city.py calls fix().
+they are, so roads still meet; a road that goes on in the next piece bends through the joint. build_city.py calls fix() and flow().
 Run it once on fresh data: a second run rounds what is left a little more.
 Points are stored in decimetres, so they stay far enough apart that rounding them does not show as a new kink.
 """
@@ -18,6 +19,9 @@ APART = 2.5   # m between new points, at least
 TIGHT = 10    # degrees; next to a sharper corner than this
 CLOSE = 1.5   # m is enough: there the corner shows more than the rounding
 SHARP = 60    # degrees; a sharper corner is a real one
+MEET = 12     # degrees between a ramp and the road it runs into or comes from; more is a corner
+MOVE = 3      # m that a ramp may move for that
+MOVE_IN = 7   # m at a highway: a ramp that runs beside it starts to come nearer (or leaves) further away
 
 
 def bends(s):
@@ -85,6 +89,75 @@ def fix(segments):
     return added, furthest
 
 
+def flow(segments):
+    """Ramps that meet another road at a corner run into its direction instead, in place. Returns (ends bent, ends that met at a corner, furthest from the old line in m)."""
+    lines = {i: list(zip(s["p"][::2], s["p"][1::2])) for i, s in enumerate(segments) if s["t"] == "road"}
+    used = collections.Counter(p for l in lines.values() for p in set(l))
+    ends = collections.defaultdict(list)
+    for i, l in lines.items():
+        if bends(segments[i]) and len(l) > 1:
+            ends[l[0]].append((i, 0, l[1]))
+            ends[l[-1]].append((i, 1, l[-2]))
+    todo = []
+    for at, here in ends.items():
+        for i, end, q in here:
+            s = segments[i]
+            if s.get("sc") != "link" or any(s.get(k) for k in ("br", "tu", "lv")):
+                continue
+            turn, on, j = min(((angle(q, at, o), o, j) for j, e, o in here if j != i and e != end), default=(0, None, None))
+            if MEET < turn < SHARP:
+                todo.append((i, end, on, turn, MOVE if segments[j].get("sc") == "link" else MOVE_IN))
+    bent, furthest = 0, 0
+    for i, end, on, turn, move in todo:  # directions from before any of them moved
+        l = lines[i][::-1] if end == 0 else lines[i]  # now it ends at the joint
+        shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
+        tries = [(max(angle(*q) for q in zip(new, new[1:], [*new[2:], on])), off, new)
+                 for reach in range(100, 1000, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
+        worst, off, new = min(tries, default=(SHARP, 0, None))
+        if worst > turn * 0.6:
+            continue
+        lines[i] = new[::-1] if end == 0 else new
+        segments[i]["p"] = [v for p in lines[i] for v in p]
+        bent, furthest = bent + 1, max(furthest, off)
+    return bent, len(todo), furthest
+
+
+def arrive(l, first, on, reach):
+    """Line l with its last `reach` dm bent so that it ends in the direction of `on`, and how far it moves in m; not before point `first`."""
+    k, left = len(l) - 1, reach
+    while k > first and math.dist(l[k - 1], l[k]) <= left:
+        left -= math.dist(l[k - 1], l[k])
+        k -= 1
+    if k == first and (k or left):
+        return (None, 0) if k == len(l) - 1 or k == 0 else bow(l, k, l[k], on)
+    f = left / math.dist(l[k - 1], l[k])
+    return bow(l, k, tuple(l[k][c] + (l[k - 1][c] - l[k][c]) * f for c in (0, 1)), on)
+
+
+def bow(l, k, start, on):
+    a, b, far = unit(l[k - 1], l[k]), unit(l[-1], on), math.dist(start, l[-1])
+    n, new = max(3, round(far / 10 / APART)), []
+    for m in range(n + 1):  # Hermite: leaves in the direction the line had there, arrives in that of the road ahead
+        t = m / n
+        h = 2 * t**3 - 3 * t**2 + 1, (t**3 - 2 * t**2 + t) * far, 3 * t**2 - 2 * t**3, (t**3 - t**2) * far
+        new.append(tuple(round(h[0] * start[c] + h[1] * a[c] + h[2] * l[-1][c] + h[3] * b[c]) for c in (0, 1)))
+    old = [start, *l[k:]]
+    keep = l[:k] if k < 2 or math.dist(l[k - 1], new[0]) > 10 else l[:k - 1]
+    return [*keep, *new], max(min(apart(p, *q) for q in zip(old, old[1:]) if q[0] != q[1]) for p in new) / 10
+
+
+def unit(a, b):
+    d = math.dist(a, b)
+    return (b[0] - a[0]) / d, (b[1] - a[1]) / d
+
+
+def apart(p, a, b):
+    """From p to the stretch between a and b."""
+    x, y = b[0] - a[0], b[1] - a[1]
+    t = max(0, min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / ((x * x + y * y) or 1)))
+    return math.dist(p, (a[0] + x * t, a[1] + y * t))
+
+
 def report(segments):
     """How many corners sharper than 3, 5, 10 and 20 degrees there are on highways and ramps."""
     turns = [angle(*q) for s in segments if bends(s) for l in [list(zip(s["p"][::2], s["p"][1::2]))]
@@ -97,6 +170,10 @@ if __name__ == "__main__":
     data = json.loads(path.read_text(encoding="utf-8"))
     print("corners sharper than 3 / 5 / 10 / 20 degrees:", report(data["segments"]))
     if "--check" not in sys.argv:
-        print("added %d points, up to %.2f m from the old line" % fix(data["segments"]))
+        if "--flow" not in sys.argv:
+            print("added %d points, up to %.2f m from the old line" % fix(data["segments"]))
+        print("%d of %d ends of ramps run into the next road without a corner, up to %.2f m from the old line" % flow(data["segments"]))
         print("now:", report(data["segments"]))
-        path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        sys.path.insert(0, str(pathlib.Path(__file__).parent))
+        import pack
+        pack.write_layer(path, data)
