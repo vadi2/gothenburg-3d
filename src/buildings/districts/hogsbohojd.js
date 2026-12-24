@@ -1,18 +1,22 @@
 // Högsbohöjd round Pennygången: the blocks on Växelmyntsgatan, rebuilt in the 1990s in pale plaster on a brick-red ground floor, some of them
 // ochre or orange under tiles, and the new blocks of about 2020 on what used to be Pennygången's car park: brick to the street, sage green to
 // the yard. Pennygången itself is in hogsbo.js. Sources and what is assumed: docs/reference/suburbs.md.
-import { LAMELLA } from '../styles.js';
+import { LAMELLA, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const RED = '#86594c', TILES = '#a87762', SAGE = '#80857b', IRON = '#3a3f42';
-const rebuilt = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', cap: '#8d9192', felt: '#54585b', board: 0.35, foot: [2.8, RED], balcony: { cols: ['#cfcfc9'], every: 3, min: 9 }, ...more });
+const RED = '#86594c', BROWN = '#8f7b72', PALE = '#7d878c', SAGE = '#80857b', IRON = '#3a3f42';
+const rebuilt = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'hipped', tiles: 1, pitch: 0.3, felt: BROWN, foot: [2.8, RED], balcony: { cols: ['#cfcfc9'], every: 3, min: 9 }, ...more });
 const recent = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], brick: 1, yard: SAGE, roof: 'flat', cap: IRON, felt: '#4b5053', board: 0.3, balcony: { cols: [IRON], every: 3, min: 9 }, ...more });
 
 export const LOOKS = {
   vaxelPale: rebuilt('#c6c5be'),
   vaxelOchre: rebuilt('#c2a67c'),
-  vaxelTiled: rebuilt('#b98a70', { roof: 'gabled', felt: TILES }),
-  vaxelPaleTiled: rebuilt('#c9c6bb', { roof: 'gabled', felt: TILES }),
+  vaxelTiled: rebuilt('#b98a70'),
+  // The same blocks under pale sheet.
+  vaxelSheet: rebuilt('#c6c5be', { pitch: 0.2, sheet: PALE }),
+  vaxelOchreSheet: rebuilt('#c2a67c', { pitch: 0.2, sheet: PALE }),
+  // Garages between the rows, each under a small hipped roof.
+  vaxelGarage: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'hipped', felt: BROWN, plain: 1 },
   hojdenWhite: recent('#bfbdb7'),
   hojdenRose: recent('#9c897f'),
   hojdenPoint: recent(SAGE, { brick: 0, yard: undefined }),
@@ -23,9 +27,11 @@ export const LOOKS = {
 
 const LOW = 31;
 const HOUSES = [
-  [-3152, 3834, 'vaxelPale', 128], [-3166, 3897, 'vaxelPale', 128], [-3144, 3967, 'vaxelPaleTiled', 128], [-3093, 3881, 'vaxelOchre', 128],
-  [-3029, 3892, 'vaxelPale', 128], [-2975, 3874, 'vaxelPale', 128], [-2985, 3931, 'vaxelOchre', 128], [-2905, 3888, 'vaxelTiled', 128],
-  [-2838, 3890, 'vaxelPale', 128], [-2929, 3997, 'vaxelTiled', 128], [-2899, 4028, 'vaxelPaleTiled', 128], [-3017, 3989, 'vaxelPale'],
+  [-3152, 3834, 'vaxelPale', 128], [-3166, 3897, 'vaxelPale', 128], [-3144, 3967, 'vaxelSheet', 128], [-3093, 3881, 'vaxelOchre', 128],
+  [-3029, 3892, 'vaxelPale', 128], [-2975, 3874, 'vaxelSheet', 128], [-2985, 3931, 'vaxelOchreSheet', 128], [-2905, 3888, 'vaxelTiled', 128],
+  [-2838, 3890, 'vaxelPale', 128], [-2929, 3997, 'vaxelTiled', 128], [-2899, 4028, 'vaxelPale', 128], [-3017, 3989, 'vaxelSheet'],
+  [-3220, 3909, 'vaxelSheet', 128], [-3220, 3812, 'vaxelSheet', 128],
+  [-2937, 3906, 'vaxelGarage'], [-2944, 3941, 'vaxelGarage'], [-2951, 3959, 'vaxelGarage'], [-2952, 3988, 'vaxelGarage'],
   [-2871, 3631, 'hojdenWhite', 245], [-2892, 3648, 'hojdenPoint', 218], [-2856, 3654, 'hojdenPoint', 218], [-2905, 3550, 'hojdenCare', 200],
   [-3043, 3572, 'hojdenRose', 218], [-3083, 3579, 'hojdenRose', 190], [-3056, 3618, 'hojdenPoint', 218],
   [-3130, 3539, 'courtHouse', LOW], [-3178, 3760, 'courtHouse', LOW], [-2875, 3725, 'courtHouse', LOW], [-2974, 3676, 'courtHouse', LOW],

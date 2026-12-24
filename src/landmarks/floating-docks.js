@@ -1,7 +1,10 @@
 // The two floating docks of the shipyard on Ringön, the last ones in Gothenburg: a small one, bought in Holland in 1969, and a large one of
 // 1977. The map has them as houses (ships.js takes them out). Places from OpenStreetMap, shapes and colours from the city's aerial photo of 2025 and the photos in
 // "Hamn- och industrimiljöer i Göteborg: Ringön" (2020). How high the side walls are is judged from those photos, with a ship between them.
+// On the wall of the large one rides a tower crane (ringon-cranes.js); a red and a yellow gangway cross from wall to wall.
 // Local frame: u along the dock towards the yard, v across, y up from the water.
+
+import { dockCrane } from './ringon-cranes.js';
 
 const RUST = ['#6b4f42', '#735546', '#5f473c', '#7b5b49', '#65503f'], EDGE = '#4d3c34', DECK = '#77706a', APRON = '#8a7361', RAIL = '#c79a2e', BLOCK = '#6a5138', TYRE = '#26272a';
 const RED = '#7c3b33', HULL = '#2f5577', GREEN = '#3f7459', WHITE = '#dcdcd4', MAST = '#c9a24a', PANE = { hex: '#3f5a68', g: 1, lit: 0 };
@@ -34,7 +37,19 @@ function floatingDock(s, { e, n, to, half, beam, high, apron, ship, point }) {
     s.box(-x - 1.6, -x + 1.6, lo + 0.5, hi - 0.5, top, top + 2.2, d > 0 ? WHITE : RAIL, EDGE);
   }
   for (let u = -half + 6; u < half - 5; u += 2.4) s.box(u - 0.4, u + 0.4, -0.7, 0.7, floor, floor + 0.9, BLOCK); // blocks for the keel
+  gangway(s, ship ? 5.3 : 37.5, beam - thick, top, ship ? RED : RAIL);
+  if (point) { dockCrane(s, top); s.at(e, n, Math.atan2(to[1], to[0])); }
   if (ship) tug(s, -half * 0.42, floor + 0.9);
+}
+
+/** Open framework across the dock at `u`, from wall to wall, with a plank to walk on. */
+function gangway(s, u, reach, y, k) {
+  const r = reach + 1.2, n = 9, at = (i) => -r + (2 * r * i) / n;
+  s.box(u - 0.4, u + 0.4, -r, r, y + 0.1, y + 0.18, k, DECK);
+  for (const d of [-0.42, 0.42]) {
+    for (const q of [0.12, 1.15]) s.beam([u + d, -r, y + q], [u + d, r, y + q], 0.06, 0.06, k, 4);
+    for (let i = 0; i <= n; i++) { s.beam([u + d, at(i), y + 0.12], [u + d, at(i), y + 1.15], 0.04, 0.04, k, 4); if (i < n) s.beam([u + d, at(i), y + (i % 2 ? 1.15 : 0.12)], [u + d, at(i + 1), y + (i % 2 ? 0.12 : 1.15)], 0.035, 0.035, k, 4); }
+  }
 }
 
 /** A harbour tug on the blocks, bow to the river: `at` along the dock, its keel at height `y0`. */

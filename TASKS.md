@@ -68,6 +68,8 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 
 - **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T22** `city-sense`, "person off the ground" (limit 0), now and then fails on people who get on or off a tram: seen in checks at 2457, 3558, a stop on a slope by Göteborgsvägen, where the step of the tram is up to 1.07 m above the street. The test knows restaurant decks but not tram steps (`g.rise` in `people.js`). Accept somebody beside a tram that is standing, no higher than its floor; keep the limit at 0.
+- **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
+  headless Chromium, Standard, `?t=14`, at -1606, 2350 facing 225°; pictures at other angles did not show it. Not checked on a real graphics card.
 - **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.

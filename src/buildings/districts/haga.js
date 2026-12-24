@@ -23,6 +23,12 @@ export const LOOKS = {
   haPlaster: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
   haPlaster3: { style: STONE, walls: ['#d9d2c0'], hall: 3, sheet: RED },
   haLabor: { style: STONE, walls: ['#d6cdb6'], hall: 3, sheet: '#8fae9f' },
+  // New blocks of the 1980s, as tall as the old ones: plain windows in even rows. Walls and roofs read off the aerial photo.
+  haNewOchre: { style: LAMELLA, walls: ['#9d8259'], brick: 1, sheet: '#8d5a52', tiles: 1, felt: '#8d5a52', balcony: { cols: ['#c9c4b8'], every: 4, court: 1, min: 6 } },
+  haNewBrown: { style: LAMELLA, walls: ['#9d8259', '#a58b64'], brick: 1, tiles: 1, felt: '#75645e', balcony: { cols: ['#d3cdbd'], every: 4, court: 1, min: 6 } },
+  haNewOrange: { style: LAMELLA, walls: ['#a87f52'], brick: 1, sheet: '#a9bcae', tiles: 1, felt: '#a9bcae', balcony: { cols: ['#d8d4c8'], every: 3, min: 6 } },
+  haNewCream: { style: LAMELLA, walls: ['#d2c0a0'], tiles: 1, felt: CLAY, balcony: { cols: ['#d8d4c8'], every: 4, court: 1, min: 6 } },
+  haRisas: { style: STONE, walls: ['#d3c8b2'], hall: 4, sheet: RED }, haRisasOld: { style: STONE, walls: ['#a98b66'], brick: 1, seed: 91, hall: 4, tiles: 1, felt: CLAY },
   haSchool: { style: LAMELLA, plain: 1, walls: ['#d3c6ad'], tiles: 1, felt: CLAY },
 };
 
@@ -47,6 +53,11 @@ const HOUSES = [
   [-672, 964, 'haWood'], [-652, 969, 'haWood'], [-632, 974, 'haWood'], [-689, 1019, 'haWood'],
   // Block 14, the school of 1988, 2 m high on the map.
   [-603, 1008, 'haSchool', 72, 1],
+  // North half of block 10, 1986; block 15, 1980s; block 16, 1985, but for the corner of 1906 and the front on Linnégatan; block 17, 1983.
+  [-839.2, 950.5, 'haNewOchre'], [-817.3, 1073, 'haNewCream'], [-868.7, 1048, 'haNewBrown'], [-863.6, 1071.5, 'haNewBrown'], [-877.9, 1101.3, 'haNewBrown'],
+  [-882.9, 1147.3, 'haNewOrange'], [-898.5, 1166.6, 'haNewOrange'],
+  // Block 18 under the hill: Risåsgatan 23 to 25, of 1935 and 1909. The car park beside them is a model of its own, landmarks/haga-car-park.js.
+  [-851, 1160.9, 'haRisas'], [-844.9, 1182.8, 'haRisasOld'],
   // Block 26: Haga Nygata 14, 1887, plaster of three floors; no. 12, wood.
   [-538, 968, 'haPlaster3'], [-521, 971, 'haWood'], [-505, 969, 'haWood'],
 ];
