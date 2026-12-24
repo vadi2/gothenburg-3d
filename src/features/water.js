@@ -35,8 +35,9 @@ export default {
     g.setAttribute('color', new THREE.Float32BufferAttribute(kinds, 3));
     g.computeVertexNormals();
     const lamps = mirroredLamps(ctx, water);
-    const banks = ctx.quality === 'cinematic' ? null : { ...mirrorBanks(ctx, water), ...shoreLights(ctx, water.filter((w) => w.r && !STILL.has(w.c) && !narrow(w)), () => lamps.quay) };
-    const mat = waterMaterial(ctx, deep, lamps, mouths(THREE, water), banks);
+    const banks = ctx.quality === 'cinematic' ? null : mirrorBanks(ctx, water);
+    const shore = shoreLights(ctx, water.filter((w) => w.r && !STILL.has(w.c) && !narrow(w)), () => lamps.quay); // in both levels: in the mirror image distant lamps get lost
+    const mat = waterMaterial(ctx, deep, lamps, mouths(THREE, water), { ...banks, ...shore });
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';
     mesh.receiveShadow = true;
@@ -169,7 +170,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         uniform float uTime, uGlowI, uRain, uNight;
         uniform vec4 uLamps[${LAMPS}], uMouths[${MOUTHS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
-        ${mirror ? MIRROR_GLSL : BANKS_GLSL + SHORE_GLSL}`)
+        ${mirror ? MIRROR_GLSL : BANKS_GLSL}${SHORE_GLSL}`)
       // Ponds are brown and dark, a pool shows its painted floor.
       .replace('#include <color_fragment>', `
         float still = vColor.r;
@@ -250,8 +251,8 @@ ${mirror ? `
             vec3 h = normalize(to * inversesqrt(d2) + eye);
             sum += uLamps[i].w * exp(-sharp * (1.0 - dot(h, wn))) / (1.0 + d2 / 2500.0);
           }
-          gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));${mirror ? '' : `
-          if (still < 0.4) gl_FragColor.rgb += shoreLight(vWater, wn) * (uNight * (0.15 + fres) * (1.0 - smoothstep(0.1, 0.4, still)));`}
+          gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));
+          if (still < 0.4) gl_FragColor.rgb += shoreLight(vWater, wn) * (uNight * (0.15 + fres) * (1.0 - smoothstep(0.1, 0.4, still)));
         }
         // Grass grows where the ground looks green from straight above (terrain-grass.js), and the river's clay is greenish.
         if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);`);

@@ -1,56 +1,19 @@
-// Along the moat and in Vasaparken: Stora Teatern, Stora Saluhallen, Palmhuset and the university's main building.
+// Along the moat and in Vasaparken: Stora Saluhallen, Palmhuset and the university's main building.
 // Plans follow the map outlines. Heights, colours, window counts and ornaments are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
-const VERDIGRIS = metal('#86b3a0'), TIN = metal('#565b5e'), ZINC = metal('#8d9698'), DOOR = paint('#4a3324', 'wood'), STONE = stone('#c5baa3');
-const BUFF = plaster('#e3d5b4'), BUFF_LOW = plaster('#d6c6a2'), YELLOW = brick('#b99f6c'), YELLOW_DARK = brick('#8f6f4c');
+const VERDIGRIS = metal('#86b3a0'), ZINC = metal('#8d9698'), DOOR = paint('#4a3324', 'wood'), STONE = stone('#c5baa3');
+const YELLOW = brick('#b99f6c'), YELLOW_DARK = brick('#8f6f4c');
 const BROWN = brick('#8d6b52'), BROWN_DARK = brick('#73543f');
 const PANE = paint('#9db9b4', 'pane'), PANE_GREEN = paint('#5d7d61', 'pane'), PANE_LIT = paint('#8ea9a3', 'paneLit'), IRON = paint('#eef1ec', 0), GREEN_IRON = paint('#3f5c4e', 0);
 
 export default [
-  { name: 'Stora Teatern', at: [228.9, 519.1], origin: [228.9, 519.1], heading: 39.8, door: [31.5, 0], build: theatre },
   { name: 'Stora Saluhallen', at: [64.6, 408.5], origin: [64.6, 408.5], heading: 29.2, door: [0, 20.5], hall: true, build: marketHall },
   { name: 'Palmhuset', at: [533.8, 181.6], origin: [533.8, 181.6], heading: 35.5, door: [0, 17], hall: true, build: palmHouse },
   { name: 'Göteborgs universitet', at: [277, 968], origin: [277, 968], heading: 220, door: [2.9, 23], build: university },
 ];
-
-/** Stora Teatern, 1859: pale plaster, arcaded foyer towards the park, the auditorium and stage house stepping up behind. */
-function theatre(p, f, drop) {
-  const main = rect(-23.8, 23.5, -15.6, 15.2), foyer = rect(23.5, 30, -10.2, 10.9), rear = rect(-27.9, -23.8, -10.5, 10.6), EAVE = 10.6;
-  const coat = (r, eave) => {
-    f.band(r, -drop, 0.8, 0.14, C.granite); f.walls(r, 0.8, eave, BUFF);
-    for (let y = 1.4; y < 4.7; y += 0.66) f.band(r, y, y + 0.54, 0.05, BUFF_LOW);
-    f.band(r, 5, 5.4, 0.28, C.trim); f.band(r, eave - 0.55, eave, 0.45, C.trim); f.band(r, eave, eave + 0.22, 0.7, C.trim);
-  };
-  coat(main, EAVE); coat(foyer, EAVE); coat(rear, 9);
-  f.hip(...[-23.8, 23.5, -15.6, 15.2], EAVE + 0.2, 14.6, TIN, { over: 0.6 }); f.hip(-27.9, -20, -10.5, 10.6, 9.2, 11.6, TIN, { over: 0.5 });
-  const low = { arch: true, fw: 0.2, proud: 0.06, bars: [1, 2] }, high = { fw: 0.22, sill: 0.25, hood: 0.3, bars: [1, 2], lit: 0.6 };
-  const [north, , south] = edges(main);
-  for (const e of [north, south]) {
-    f.row(e, 13, 1.5, 1.5, 2.9, { ...low, at: (i) => (i === 6 ? { glass: DOOR, bars: [1, 0] } : {}) });
-    f.row(e, 13, 6.2, 1.35, 2.9, { ...high, at: (i) => (i % 2 ? {} : { pediment: 0.45 }) });
-    for (let i = 0; i <= 13; i++) f.pilaster(e, Math.min(Math.max((e.len * i) / 13, 0.45), e.len - 0.45), 5.4, EAVE - 0.5, 0.55, 0.13, C.trim);
-    f.drains(e, (e.len * 2) / 13 + 0.46, -drop, EAVE - 0.55, { out: 0.29 });
-  }
-  for (const s of [-1, 1]) for (const y of [1.5, 6.2]) f.window(23.5, s * 12.9, 1, 0, y, 1.35, 2.9, y > 5 ? high : low);
-  f.row(edges(rear)[3], 5, 1.6, 1.3, 2.5, low); f.row(edges(rear)[3], 5, 6, 1.2, 2, { ...high, hood: 0 });
-  // The front: five arched doors under five arched foyer windows between half columns, and a gable over the middle.
-  const front = edges(foyer)[1], mid = 0.35;
-  f.row(front, 5, 0.9, 1.9, 3.6, { arch: true, fw: 0.22, glass: DOOR, panes: true, bars: [1, 1], proud: 0.06 });
-  f.row(front, 5, 6, 2, 3.7, { arch: true, fw: 0.24, bars: [1, 2], lit: 1 });
-  for (let i = 0; i <= 5; i++) { const z = Math.min(Math.max(-10.2 + 4.22 * i, -9.7), 10.4); p.cyl(0.3, 0.35, 4.2, 10, C.trim, 30.2, 7.75, z); p.box(0.9, 0.3, 0.9, C.trim, 30.2, 5.55, z); p.box(0.85, 0.3, 0.85, C.trim, 30.2, 9.9, z); }
-  for (const e of [edges(foyer)[0], edges(foyer)[2]]) { f.row(e, 2, 1.4, 1.5, 3, low); f.row(e, 2, 6, 1.7, 3.5, { arch: true, fw: 0.22, bars: [1, 2], lit: 1 }); }
-  f.hip(16, 30, -10.2, 10.9, EAVE + 0.2, 13.4, TIN, { over: 0.6 });
-  f.block(30, mid, 1, 0, 14.2, EAVE + 0.2, EAVE + 1.5, 0.35, BUFF); f.back(29.9, mid, 1, 0, 14.2, EAVE, EAVE + 1.5, BUFF); f.pediment(30.1, mid, 1, 0, 14.2, EAVE + 1.7, 2.6, 8, BUFF, C.trim, TIN, 0.5);
-  p.steps(30.15, mid, 1, 0, 19, 0.9, 1);
-  // Stage house.
-  const stage = rect(-21, -3, -9.4, 9.4);
-  f.walls(stage, EAVE, 18, BUFF); f.band(stage, 17.4, 18, 0.35, C.trim); f.hip(-21, -3, -9.4, 9.4, 18, 21, TIN, { over: 0.5 });
-  for (const e of edges(stage)) f.row(e, 5, 15, 1.1, 1.5, { arch: 0.3, fw: 0.16, bars: [1, 0], lit: 0.2 });
-  for (const [x, z] of [[10, -9], [10, 9], [-23, 8]]) f.chimney(x, z, 11, 15.2, 1, 1.6, BUFF_LOW);
-}
 
 /** Stora Saluhallen, 1889: low yellow-brick walls with arched windows, and an iron and glass vault high over the middle aisle. */
 function marketHall(p, f, drop) {
