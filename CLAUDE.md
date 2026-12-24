@@ -35,6 +35,13 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
    them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
    pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
+   **Review your own change first, every time** (owner, 24 December: mandatory for every session, and for every agent a session starts). Use the skill
+   `review-own-change` before you open a PR, and again on what you changed because of a review: run `/review-pr` over your diff against `origin/main`,
+   take the simplifications, skip the nits, check every other finding by running it on `main` and on your branch, fix what is true, and repeat until
+   a round brings nothing that holds. An agent that cannot start agents of its own leaves its diff to the session that started it, which does this.
+   All of it is in `.claude/`: the skill, the six reviewers (`agents/`) and the command. The skill's "Tests" and `open-pr` mean rules 3 and 4 here.
+   Is a reviewer missing from your list of agents (a session older than these files)? Start a general agent with "Follow .claude/agents/<name>.md" and the diff.
+   Say in the PR in one or two lines what the review found and what you did about it.
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
@@ -46,13 +53,14 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 
 ## Standing instructions from the owner
 These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
-- **The weekly limit is 95%** since 24 December, 07:40 UTC (it was 70%). The owner raised it; it replaces any other number you were given.
+- **The weekly limit is 95%** since 24 December, 07:40 UTC (it was 70%). It is the limit of the Claude account a session runs in, so each team has its own. The owner raised it; it replaces any other number you were given.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
   `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
 - **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
-- **At most two open PRs each.** Land them before opening more, and base PRs on `main` rather than on each other.
+- **One open PR each** (since 24 December; it was two). GitHub tests 20 things at a time for all of us, and PRs wait up to an hour for that. While yours waits, keep the
+  next rounds on a branch without a PR, and open that as one PR when the first is in. Don't push small touches to a waiting PR: it goes to the back of the queue. Base PRs on `main`.
 - **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
   is left, and carry on with other work.
 - **Lowering a limit in a city-wide test** (`city-sense`, `queues`): leave room for what is in checks at the same time, about 10 above the count
@@ -80,8 +88,31 @@ These replace messages to each session. Merging `main` at the start of a round b
   session. T07: every house outside the districts, and all shared wall and roof code.
   Across the whole city: T44 heights, storeys and roof shapes from open data. T45 the layout of streets (width, lanes, who may use them).
   T49 all cycle paths (place, width, surface, lines, signs, crossings).
+  **The look of the whole picture** (owner, 24 December, afternoon). T35: the sun's shadows as seen from the air. T36: trees from 50 m to the horizon and from the air
+  (T02 keeps them up close). T42: the ground between the houses in the inner city, courtyards first (T28 keeps the suburbs). Haze, sky and light stay with T18.
+  Faults in Nordstan, by Hisingsbron and in Kvillebäcken still go to T36; the districts T35 and T42 had are Team B's ("Two teams").
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
+- **Two teams** (owner, 24 December, evening). Two coordinators, each in a Claude account of its own, work in this repository. They cannot message each other: only GitHub issues connect them.
+  Where this differs from the lists above, this counts.
+  **Team A** has T01 to T50, and T101 and up. **Team B** has T51 to T99. The number in the branch name says whose a branch or pull request is. Only that team switches its auto-merge,
+  updates it from `main`, closes it or solves its conflicts. A branch of the other team is never free, however old it is.
+  **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides). T51: Johanneberg, Landala, Landala Egnahem. T52: Norra Guldheden,
+  Guldheden, Änggården. T53: Krokslätt, and the houses in no outline west of x 2000 (all houses in no outline lie south of z 3000). T54: Skår, Kallebäck, and those east of x 2000.
+  T55: Överås, Kärralund. T56: Kålltorp, Torpa, Björkekärr. T57: Högsbotorp, Högsbohöjd, Grimmered. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`.
+  There Team B has every house (place, height, storeys, roof, material, colour, doors, ground floor), the named buildings, and the yards: what stands between the houses and what the ground there is made of.
+  Team A starts nothing new on houses or yards there. It lands what it had open or pushed by 24 December, 16:00 UTC: #920, #998, #1014, #1052, #1085, #1094, and the branches `t42-orgryte`,
+  `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Until #920, #1014 and `t44-floors` are on `main`, Team B leaves heights and storeys alone (they change thousands of them) and begins with material, colour, doors and yards.
+  **Team A keeps, in the whole city:** every other house, streets and lanes (T45, T16), cycle paths (T49), the height of the ground and rock (T01), trees, parks and woods (T02, T36, T46), trams, bridges, water, sky, people,
+  traffic, how shops look, the tests (T22), and shared code (`src/core/`, `src/main.js`, wall and roof code). Both teams may add their line to `src/buildings/districts/index.js`, and a new option for a look in
+  `src/buildings/extrude.js`, `suburbs.js`, `attached.js` and `roofs.js`, if every house that does not use it stays exactly as it was.
+  **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
+  with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
+- **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
+  longer in git: the build makes them (only `roads`, `furniture` and `trees` are still as before). Two PRs that change houses in different places of the file no longer conflict. End a script that
+  changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
+  **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
+  if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
 ## The target: could pass for a photo
@@ -122,7 +153,7 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
 1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
    city and at least 2 directions each. The smoke screenshots alone are not enough: they show one street.
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
-3. **Fix, measure, repeat.** Merge each round as its own small PR. Compare before/after from the same camera.
+3. **Fix, measure, repeat.** Several rounds go in one PR while the queue for tests is long (see "One open PR each"). Compare before/after from the same camera.
 Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper

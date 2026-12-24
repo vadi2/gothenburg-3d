@@ -35,12 +35,16 @@ along them, mended rectangles and puddles, weeds along the fence. At the stop th
 platform's letter in white on a black disc, beside it up to four lines, each number in its line's colour with the destination in white. Posts are thick and nearly black. The
 operator's logo under the letter is left out in the game. Drawn on every platform since T10 round 38. Not drawn yet: black-and-yellow posts at the end of the platform, dark brick-red paving.
 **Long roofs** [the same photos]: over the whole platform, on both sides of the tracks and doubled on the south side: milky plastic sheets bent over thin black ribs, a nearly black steel frame, one row of
-thick square posts, arms rising from each to both eaves. Drawn since T10 round 44 (`src/features/trams/barrel-roof.js`), 2.4 m wide, 3.05 m up to the eaves and 0.5 m of rise, all by eye.
+thick square posts, arms rising from each to both eaves. Drawn since T10 round 44 (`src/features/trams/barrel-roof.js`), 2 m wide (two of them stand 2.1 m apart), 3.05 m up to the eaves and 0.42 m of rise, all by eye.
 **Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.
 
 More on Avenyn [bf A2, A5]: tracks flush in asphalt that is browner between the rails (`#999089`), long dark cracks beside the rails and
 rectangular patches. The older tram in sun: blue `#7bcefd`, cream-white `#fffbef`, yellow step edges, black window surrounds with round corners, rivets and
 hatches in the skirt, slight dirt low down.
+
+**Tram bridges and what is below**: by Axel Dahlströms torg the bridge (map level 1) crosses a parking house whose height the map does not give; the game
+guessed 13 m, later 8.8 m, and trams drove into its wall. It is one low storey now, dug into the slope (`pipeline/blocks/axel_dahlstroms_torg.py`); how it looks is assumed, no photo was
+found. Where raised tracks cross or part, their decks are brought to one height (`src/bridges/tram-decks.js`); where one still lies up to 0.5 m higher, the rails lie on that (`onTop()` in `src/features/bridges.js`).
 
 **Curves and switches**: a branch leaves its main track in the same direction and bends away at about 25 m radius in streets; the map draws a corner there. `pipeline/smooth_tracks.py` lays
 such curves in the data (T10 round 39), and `street-wear.js` bends the rails between the points. Not drawn: the tongues, the frog and the point heating box of a real switch.

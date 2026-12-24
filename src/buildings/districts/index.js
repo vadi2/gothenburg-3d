@@ -4,6 +4,7 @@ import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as bruksgatan from './bruksgatan.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -11,6 +12,7 @@ import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
+import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
@@ -18,6 +20,7 @@ import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
+import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -26,6 +29,7 @@ import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
+import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
@@ -39,10 +43,12 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
+import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
+import * as skar from './skar.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -58,13 +64,16 @@ const DISTRICTS = [
   bagaregarden,
   backaplan,
   bramaregarden,
+  bruksgatan,
   buras,
   cathedral,
   chalmers,
   chapmans,
+  hangmattan,
   egnahem,
   eklandagatan,
   eriksberg,
+  gamlestaden,
   garda,
   graberget,
   guldheden,
@@ -81,6 +90,7 @@ const DISTRICTS = [
   lindholmen,
   sannegard,
   landala,
+  langangen,
   langgatorna,
   pustervik,
   langstromsgatan,
@@ -90,8 +100,10 @@ const DISTRICTS = [
   olivedal,
   olofshojd,
   olskroken,
+  parkgatan,
   ringon,
   sandarna,
+  skar,
   slakthuset,
   skanstorget,
   skatberget,

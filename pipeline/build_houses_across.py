@@ -1,7 +1,11 @@
 """The houses across the street that window panes mirror (fAcross in src/buildings/facade-shader.js), from three Poly Haven
 panoramas (CC0).
 
-    python3 pipeline/build_houses_across.py data-raw/skies public/sky/houses.webp
+    python3 pipeline/build_houses_across.py data-raw/skies data-raw/houses.webp
+    python3 pipeline/build_rooms.py data-raw/rooms data-raw/rooms.png
+    node pipeline/build_sill_things.mjs <models> data-raw/houses.webp data-raw/rooms.png public/sky/houses.webp
+
+The last step puts pictures of what stands on window sills and of the rooms behind them below the houses; the game needs all three.
 
 First download zawiszy_czarnego, urban_street_04 and urban_street_03 from https://polyhaven.com/a/<name>, 4k .hdr, as
 <name>_4k.hdr. Turns each front into a picture taken straight on, 19 m wide and 16 m high with the pavement at the bottom, and

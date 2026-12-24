@@ -10,8 +10,10 @@ import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
+import { alongKungstorget, onKungstorget } from './kungstorget.js';
 import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
+import { carParks, GROUND_LIFT } from './car-park-ground.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
@@ -86,7 +88,7 @@ function* plan(ctx, segments, landuse, pick) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || onSkanstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -282,6 +284,15 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   return { cars, moved };
 }
 
+/** Float32Arrays end to end. */
+function joined(arrays) {
+  if (arrays.length === 1) return arrays[0];
+  const all = new Float32Array(arrays.reduce((n, a) => n + a.length, 0));
+  let at = 0;
+  for (const a of arrays) { all.set(a, at); at += a.length; }
+  return all;
+}
+
 /**
  * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
  * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(),
@@ -290,8 +301,9 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
 export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
   const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
-  let blocks = null, recorded;
+  let blocks = null, recorded, outlined;
   kerbParking().then((at) => { recorded = at; }, (e) => { recorded = null; console.warn(e.message); });
+  carParks().then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
   const paved = [], moved = [];
   let work = build(), lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
@@ -323,8 +335,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     return m;
   }
 
-  /** The asphalt under the bays: what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
-  function* lay(rows) {
+  /** The asphalt under the bays, and of whole car parks (`areas`: rings of each): what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
+  function* lay(rows, areas) {
     const streets = ctx.scene.getObjectByName('roads'), material = streets?.material ?? streets?.children[0]?.material;
     if (!material || !ctx.terrain) return;
     const tiles = new Map(), { r, g, b } = new THREE.Color('#4b4e53');
@@ -335,8 +347,23 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) tiles.get(key).push(q[2 * i], 0, q[2 * i + 1]);
     }
     for (const ring of OPEN) tiles.set(ring, triangulateRings([ring.flatMap(([x, z]) => [x * 10, -z * 10])], 0));
-    for (const flat of tiles.values()) {
-      const made = drape({ position: flat, color: null, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
+    // The car parks themselves, below the bays.
+    const low = new Map();
+    let n = 0;
+    for (const rings of areas) {
+      const key = `${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(-rings[0][1] / 10 / TILE)}`;
+      if (!low.has(key)) low.set(key, []);
+      for (const v of triangulateRings(rings, 0)) low.get(key).push(v);
+      if (++n % 20 === 0) yield;
+    }
+    for (const key of new Set([...low.keys(), ...tiles.keys()])) { // one mesh per tile
+      const parts = [];
+      for (const [flat, lift] of [[low.get(key), GROUND_LIFT], [tiles.get(key), LIFT]]) {
+        if (!flat) continue;
+        parts.push(drape({ position: flat, color: null, lift, tol: lift / 2 }, ctx.terrain));
+        yield;
+      }
+      const made = { position: joined(parts.map((p) => p.position)), normal: joined(parts.map((p) => p.normal)) }, geo = new THREE.BufferGeometry();
       const color = new Float32Array(made.position.length);
       for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
       for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
@@ -353,7 +380,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
-    while (ctx.baysComing || recorded === undefined) yield 'wait'; // parking-bays.js
+    while (ctx.baysComing || recorded === undefined || outlined === undefined) yield 'wait'; // parking-bays.js
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
@@ -374,11 +401,14 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
     const asphalt = [...found.rows, ...found.strips];
-    yield* lay(asphalt);
+    yield* lay(asphalt, outlined?.areas ?? []);
     const bays = new Grid(20);
     for (const q of asphalt) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
-    /** How far the asphalt under the bays lies above ctx.heightAt; 0: none here. */
-    ctx.baysAt = (x, z) => (bays.at(x, z).some((q) => pointInRing(x, z, q)) ? LIFT : 0);
+    /** How far the asphalt under the bays, or of the car park round them, lies above ctx.heightAt; 0: none here. */
+    ctx.baysAt = (x, z) => {
+      if (bays.at(x, z).some((q) => pointInRing(x, z, q))) return LIFT;
+      return outlined?.on(x, z) ? GROUND_LIFT : 0;
+    };
     ctx.bayRows = found.rows; // four corners each, the last two at the back: yards/place.js plants hedges there
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
@@ -387,7 +417,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     ctx.stats.parked = found.cars.length;
     ctx.mark('parked');
     last.x = Infinity;
-    moved.push(...along.moved);
+    moved.push(...along.moved, ...lanes.filter((l) => alongKungstorget(l) && !along.moved.some(([lane]) => lane === l)).map((l) => [l, l.offset])); // there they stay where they are, but nobody pulls over
   }
 
   /** Generator: the shapes, one at a time. */
