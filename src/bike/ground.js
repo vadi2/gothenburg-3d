@@ -4,7 +4,7 @@ import { distSqToSegment } from '../core/geo.js';
 // How far above ctx.heightAt the ground is drawn: street-details.js for pavements, terrain-drape.js for lawns and plazas,
 // terrain.js for the rest. Streets and paths say it themselves (roads.js), and the deck of a bridge is ctx.heightAt.
 export const STREET = 0.14;
-const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, LAWN = -0.02, OPEN = -0.1;
+const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 
@@ -30,5 +30,5 @@ export function surface(ctx, x, y, z) {
   const slab = ctx.floor?.slab(x, z) ?? null; // people-floor.js reads the slabs as drawn: some reach the wall, some streets have none
   const paved = slab === null ? (pavement ? PAVEMENT : -1) : slab - ctx.heightAt(x, z);
   if (paved > 0 && paved < 0.6) return Math.max(paved, path);
-  return path > 0 ? path : ctx.lawnAt?.(x, z) ? LAWN : OPEN;
+  return path > 0 ? path : -(ctx.sunkAt?.(x, z) ?? 0.02);
 }
