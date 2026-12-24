@@ -1,0 +1,32 @@
+// The restaurant boat below Kungsportsbron: it lies where the map has it, clear of the quay, the bridge, the sightseeing boats and all
+// that is moored there, and the shed stands beside the street. No browser or build needed: node tests/moat-boat.mjs
+import { readFileSync } from 'node:fs';
+import { SHED, atTourBoats, outline, tourCorners, world } from '../src/landmarks/moat-boat.js';
+import { isShip } from '../src/landmarks/ships.js';
+import { distSqToSegment, pointInRing } from '../src/core/geo.js';
+import { readLayer } from './lib/sense.mjs';
+
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
+const toLine = (e, n, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, Math.sqrt(distSqToSegment(e * 10, n * 10, p[i - 2], p[i - 1], p[i], p[i + 1])) / 10); return d; };
+/** Points every half metre along a ring of [e, n]. */
+const along = (ring) => ring.flatMap(([x, y], i) => { const [a, b] = ring[(i + 1) % ring.length], k = Math.ceil(Math.hypot(a - x, b - y) * 2); return Array.from({ length: k }, (_, j) => [x + ((a - x) * j) / k, y + ((b - y) * j) / k]); });
+
+const house = readLayer('buildings').buildings.find((b) => b.n === 'Floating Saigon'), hull = along(outline().map((p) => world(...p)));
+check('The map has it, and it is a ship to the game', !!house && isShip(house), house?.n);
+const edge = [...house.r[0], ...house.r[0].slice(0, 2)], off = Math.max(...hull.map(([e, n]) => toLine(e, n, edge)));
+check('The hull follows the outline on the map', off < 2, `at most ${off.toFixed(1)} m off`);
+
+const { water } = readLayer('water'), wet = ([e, n]) => water.some((w) => w.r && pointInRing(e * 10, n * 10, w.r[0]) && !w.r.slice(1).some((h) => pointInRing(e * 10, n * 10, h)));
+const tours = tourCorners(), open = tours.flatMap(along);
+check('Boat and open boats lie in the water', [...hull, ...open].every(wet), `${[...hull, ...open].filter(wet).length} of ${hull.length + open.length} places`);
+const { loop, moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8')), least = (list) => Math.min(...list.map(([e, n]) => toLine(e, n, loop.p)));
+check('Sightseeing boats pass well clear', least(hull) > 4 && least(open) > 4, `boat ${least(hull).toFixed(1)} m, open boats ${least(open).toFixed(1)} m from their course`);
+const others = Array.from({ length: moored.length / 4 }, (_, i) => [moored[4 * i + 1] / 10, moored[4 * i + 2] / 10]).filter(([e, n]) => !atTourBoats(e, -n));
+const gap = (a, b) => a.reduce((d, [e, n]) => b.reduce((m, [x, y]) => Math.min(m, Math.hypot(e - x, n - y)), d), Infinity);
+const near = gap(others, [...hull, ...open]), between = gap(open, hull);
+check('Nothing is moored on top of them', near > 2.5 && between > 1, `nearest boat ${near.toFixed(1)} m, open boats ${between.toFixed(1)} m from the hull`);
+const { segments } = readLayer('roads'), shed = along([[SHED.u0, SHED.v0], [SHED.u1, SHED.v0], [SHED.u1, SHED.v1], [SHED.u0, SHED.v1]].map((p) => world(...p)));
+const road = Math.min(...segments.filter((r) => r.t === 'road' && r.c !== 'footway').map((r) => Math.min(...shed.map(([e, n]) => toLine(e, n, r.p)))));
+check('The shed stands beside the street', road > 3.5, `${road.toFixed(1)} m from the middle of it`);
+process.exit(failed ? 1 : 0);

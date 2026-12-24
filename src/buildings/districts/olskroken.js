@@ -1,0 +1,55 @@
+// Olskroken round Redbergsparken, and the margarine works at Svangatan: docs/reference/olskroken.md. Heights are in the map, measured.
+import { LAMELLA, LANDSHOVDING, STONE, WOOD } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+// Upright boards on a ground floor of brick (`seed` under 153) or stone, under tiles.
+const boards = (walls, seed) => ({ style: LANDSHOVDING, walls: [walls], seed, roof: 'gabled', tiles: 1 });
+const slab = (walls) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1 });
+
+export const LOOKS = {
+  // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner two houses of 1981 in yellow brick.
+  dromYellow: boards('#cdb26c', 124), dromSand: boards('#cbbd98', 76), dromGrey: boards('#b9bab2', 124), dromPale: boards('#dcd6c4', 76),
+  drom1981: { style: LAMELLA, plain: 1, walls: ['#bd9560'], brick: 1, roof: 'gabled', tiles: 1 },
+  // Kvarteret Renen at Redbergsplatsen, 1890 to 1925: every house another.
+  renenSand: boards('#cfc09a', 205), renenGreen: boards('#aeb6a0', 76), renenWhite: boards('#dedace', 205), renenOchre: boards('#bf9f66', 124),
+  renen1947: { style: LAMELLA, plain: 1, walls: ['#d6d0bf'], roof: 'gabled', tiles: 1 }, // brick, plastered in the 1980s
+  // Övre Olskroksgatan, 1928 to 1945: slabs of dark red or yellow brick under hipped tile roofs.
+  upperRed: slab(['#6f4438', '#774a3c']), upperYellow: slab(['#b2966a', '#a98c60']),
+  killingen: { ...slab(['#96553f']), rail: '#b7c3ac' },                      // orange-red, pale green balconies
+  // The city's own houses.
+  anasSchool: { style: STONE, walls: ['#bd9f69'], brick: 1, roof: 'hipped', tiles: 1, hall: 4 }, // 1902: four tall floors
+  anasGym: { style: LAMELLA, plain: 1, walls: ['#bd9f69'], brick: 1, roof: 'hipped', tiles: 1 },
+  caretaker: { style: WOOD, walls: ['#7a5a40'], roof: 'hipped', sheet: '#7d4a40' },
+  redbergSchool: { style: STONE, walls: ['#86493a'], brick: 1, roof: 'gabled', tiles: 1, hall: 4 }, // 1879
+  railwayHouse: { style: STONE, walls: ['#8f4f3c'], brick: 1, foot: [2.6, '#8d8a84'], roof: 'gabled', sheet: '#7d4a40' }, // 1899
+  falken: { style: LAMELLA, plain: 1, walls: ['#b89a66'], brick: 1, roof: 'flat', cap: '#6f8078' }, // police house, 1932
+  anasPlaster: { style: LAMELLA, walls: ['#d9d2bd', '#cfc6ac'], roof: 'hipped', tiles: 1 }, // 1938 and 1947
+  // Pellerin's margarine works, 1895 on: red brick, two floors and an attic.
+  margarine: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#8a4a3c', hall: 3 },
+  margarineEast: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', tiles: 1 },
+  margarineYard: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#3f4041' },
+  // Ejdergatan and Ånäsvägen north of the works.
+  ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
+  anas1905: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c' },                 // richly carved, under black sheet
+};
+
+// The middle of the box round each house (metres east and south) and its look.
+const HOUSES = [
+  [2206, -1409, 'drom1981'], [2226, -1411, 'drom1981'], [2251, -1401, 'dromYellow'], [2280, -1392, 'dromYellow'], // along Svangatan
+  [2281, -1360, 'dromSand'], [2275, -1325, 'dromGrey'], [2271, -1299, 'dromPale'], [2260, -1274, 'dromSand'],      // along Ånäsvägen
+  [2233, -1275, 'dromGrey'], [2235, -1296, 'dromYellow'], [2234, -1324, 'dromPale'], [2219, -1347, 'dromSand'],    // along Sparvgatan
+  [2217, -1362, 'dromGrey'], [2203, -1383, 'dromPale'], [2239, -1376, 'dromSand'],
+  [2187, -967, 'renenSand'], [2207, -1000, 'renenGreen'], [2211, -1012, 'renenWhite'], [2217, -1029, 'renen1947'], // Ånäsvägen 4 to 16
+  [2221, -1043, 'renenOchre'], [2224, -1053, 'renenWhite'], [2228, -1063, 'renenGreen'], [2222, -1080, 'renenSand'], [2197, -1021, 'renenWhite'],
+  [2102, -1361, 'upperRed'], [2081, -1320, 'upperRed'], [2073, -1273, 'upperRed'], [2052, -1229, 'upperRed'], [2141, -1405, 'killingen'],
+  [2104, -1258, 'upperYellow'], [2090, -1216, 'upperYellow'], [2073, -1173, 'upperYellow'], [2039, -1137, 'upperYellow'],
+  [2168, -1324, 'anasSchool'], [2118, -1304, 'anasGym'], [2199, -1281, 'caretaker'],
+  [2132, -966, 'redbergSchool'], [2168, -1016, 'redbergSchool'], [2033, -1181, 'railwayHouse'],
+  [2242, -1237, 'falken'], [2224, -1233, 'falken'], [2249, -1196, 'anasPlaster'], [2245, -1160, 'anasPlaster'],
+  [2163, -1450, 'margarine'], [2164, -1456, 'margarine'], [2165, -1463, 'margarine'], [2167, -1469, 'margarine'],
+  [2211, -1455, 'margarineEast'], [2273, -1444, 'margarineEast'], [2266, -1483, 'margarineYard'],
+  [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anas1905'], [2297, -1545, 'anas1905'],
+];
+
+/** Sets the look of the houses above. Returns how many were found. */
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
