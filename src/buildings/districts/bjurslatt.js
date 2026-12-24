@@ -48,7 +48,7 @@ const HOUSES = [
   [-2580, 2491, 'bjurSlab'], // Arvid Lindmansgatan 22A
   [-2459, 2472, 'bjurSlab'], // Arvid Lindmansgatan 17A
   [-2565, 2531, 'bjurSlab'], // Arvid Lindmansgatan 21D
-  [-2437, 2528, 'bjurSlab'], [-2482, 2513, 'bjurSlab'], [-2520, 2502, 'bjurSlab'], // Arvid Lindmansgatan 19
+  [-2446, 2533, 'bjurSlab'], [-2480, 2516, 'bjurSlab'], [-2520, 2500, 'bjurSlab'], // Arvid Lindmansgatan 19
   [-2053, 2517, 'bjurPoint'], // Scholandersgatan 2
   [-2128, 2531, 'bjurPoint'],
   [-2091, 2524, 'bjurPoint'], // Scholandersgatan 4
