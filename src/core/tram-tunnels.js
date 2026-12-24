@@ -17,8 +17,8 @@ export function tunnelIn(xz) {
 function along(xz, x, z) {
   let best = 1, at = null, m = 0;
   for (let i = 0; i + 3 < xz.length; i += 2) {
-    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], l = Math.hypot(dx, dz) || 1;
-    const t = Math.max(0, Math.min(1, ((x - xz[i]) * dx + (z - xz[i + 1]) * dz) / (l * l))), d = Math.hypot(xz[i] + dx * t - x, xz[i + 1] + dz * t - z);
+    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], l = Math.hypot(dx, dz);
+    const t = Math.max(0, Math.min(1, ((x - xz[i]) * dx + (z - xz[i + 1]) * dz) / (l * l || 1))), d = Math.hypot(xz[i] + dx * t - x, xz[i + 1] + dz * t - z);
     if (d < best) { best = d; at = m + l * t; }
     m += l;
   }
