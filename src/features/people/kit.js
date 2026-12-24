@@ -256,11 +256,19 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     hung = spot;
     // The strap comes down to a ring at each upper corner of the bag; pts goes up the front and down the back.
     const ahead = V(-face.z, 0, face.x), ring = (s) => spot.clone().addScaledVector(ahead, s * 0.118 * k).add(V(0, 0.088 * k, 0)), above = pts.slice(2, -2).filter(([p]) => p.y > spot.y + 0.15 * k);
-    // From a ring to the body it hangs free, turns gradually from the bag's side to the body's, and goes round a belly.
-    const worn = drape(above, 0.002, true).slice(2, -2), free = (s, [to, o]) => Array.from({ length: 12 }, (_, i) => {
-      const t = i / 12, p = ring(s).lerp(to, t), n = face.clone().lerp(o, t).normalize(), deep = i ? sunk([p, n]) : 0;
-      return [p.addScaledVector(n, deep && deep + 0.003), n];
-    }), whole = [...free(1, worn[0]), ...worn, ...free(-1, worn[worn.length - 1]).reverse()];
+    // From a ring to the body it hangs free and turns gradually from the bag's side to the body's.
+    const worn = drape(above, 0.007, true).slice(2, -2), free = (s, [to, o]) => Array.from({ length: 12 }, (_, i) => [ring(s).lerp(to, i / 12), face.clone().lerp(o, i / 12).normalize()]);
+    // Pulled tight, it has no corner where it meets the body: each end is evened out over half a metre, then goes round the belly.
+    const tight = (end) => {
+      for (let n = 0; n < 40; n++) end = soften(end);
+      const last = end.length - 1, deep = end.map((q, i) => { const d = i && i < last ? sunk(q) : 0; return d && d + 0.003; });
+      return end.map(([p, o], i) => { // a push at one point eases off over the next ten
+        let push = 0;
+        for (let d = -10; d <= 10; d++) push = Math.max(push, (deep[i + d] ?? 0) * Math.cos((d / 20) * Math.PI) ** 2);
+        return [p.clone().addScaledVector(o, push * Math.min(1, i / 4, (last - i) / 4)), o];
+      });
+    };
+    const half = worn.length >> 1, long = Math.min(28, half), whole = [...tight([...free(1, worn[0]), ...worn.slice(0, long)]), ...worn.slice(long, -long), ...tight([...free(-1, worn[worn.length - 1]), ...worn.slice(-long).reverse()]).reverse()];
     strap(soften(whole).map(([p, o]) => [p, o, 0.036 * k]), 0.003, BAG, STRAP, 'Bip01_Spine');
     if (detail === 2) for (const e of [1, -1]) box(ring(e).add(V(0, 0.004 * k, 0)), face, V(0, 1, 0), [0.044 * k, 0.014 * k, 0.012 * k], BAG, METAL, rigid('Bip01_Spine'), 0.5);
     /** Filled canvas: it sags at the foot and bulges in front. Its uv unrolls it: metres from the middle of its front. */
