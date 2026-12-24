@@ -32,6 +32,7 @@ The pier is read off the photo (a); the map marks her at -2855,705. Not known wh
 - **Behind**: blocks in brick red, cream and yellow, seven to eight floors, white glazed balconies, stepped roofs. *Game*: evenly brick red or cream, flat fronts.
 
 ## The hotel at Kungstorget, house 16158, from 128,364 facing yaw 308
+**Built since, and right on a8e7f1d1** (#1204; the flags are missing). What follows describes the game before.
 Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Månsson ([strawberryhotels.com](https://www.strawberryhotels.com/hotels/sweden/gothenburg/avalon-hotel/about-the-hotel)), on the narrow plot between Kungstorget and Vallgatan (w).
 - **A modern house of six floors and a roof terrace.** *Game*: a cream house around 1900 with cornices, small-paned windows, a mansard with dormers and four shops.
 - **Short front to the east**, about 11 m: **bands of dark glass from edge to edge** `#426486`, one per floor, between thin cream floor edges; the front is bent inwards a little in the middle. The top floor's right half is an open balcony.
@@ -41,6 +42,7 @@ Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Må
 - Lamps on the square: two arms bent like a bow with white domes hanging from them.
 
 ## A corner on Kaponjärgatan in Haga, probably house 15548, from -612,928 facing yaw 35
+**Built since** as `src/features/landmarks/haga-kaptenen.js` (T47): the corner house, at Kaponjärgatan 4 (the city museum's *Gatuliv kring Järntorget*, p. 12). The house across the side street is not.
 Photo [haga-corner], July 2026 (a), evening sun. The house is a guess from the place on the map (-597,910).
 - **Two kinds of brick, one above the other**: ground floor in **dark red brick**, above it, from a small toothed cornice, **mottled yellow brick** `#f0caa8` with single darker bricks and red-brown bands at window height; flat arches of upright bricks.
   *Game*: dark red brick above, a grey stone ground floor with a shop, white window frames with gables.

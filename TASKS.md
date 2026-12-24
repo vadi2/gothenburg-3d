@@ -67,19 +67,15 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-- **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
-- **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all, two are under T24). Celsiusgatan (-3012,201), 61 %, and
+- **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all). Celsiusgatan (-3012,201), 61 %, and
   Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
   Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %; Oscarsleden (-2887,1393) 31 %, below the bridges of Taubegatan.
 - **T01** The pit of the railway tunnel at Haga station is still in the ground: 2.3 m above the sea at -272, 1120, streets round it at 9 to 12. It is under the new school of business and open in the yard behind it.
   An entry in `PITS` of `pipeline/real_ground.py` is missing, about [-300, -1146, -250, -1088] (east, north), pit below 8 m. `fill_pits` leaves a pit alone where the land beside it is above `LOWLAND + 3`, 9 m, as here: raise that limit for this one.
-- **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
-  the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
-- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
-- **T09** Bjurslätts Torg (-2360,-2480) is a meadow in the game. In the city's aerial photo of 2025 it is paved, with a round of setts in the middle, planted beds and tall narrow trees round it.
+- **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
 - **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
   rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
   shows how to plant them (it does so for the parks only).

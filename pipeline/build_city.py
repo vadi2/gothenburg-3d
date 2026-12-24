@@ -247,6 +247,7 @@ def roads(raw, blds):
     clear_doorsteps.fix(segs)  # no cars on the steps of the exchange and the town hall
     separate_tracks.fix(segs)  # room for trams to pass each other
     round_bends.fix(segs)  # highways and ramps bend smoothly
+    round_bends.flow(segs, round_bends.solid(blds))  # and run into each other without a corner
     for s in segs:             # bridges of railways: [from, to, ...] in dm along "p", which fix() may have moved a little
         if "bs" in s:
             on_bridge, length = s["bs"]
@@ -262,6 +263,13 @@ def roads(raw, blds):
     street_room.fix(segs, blds)  # after the widths: a street is measured against the houses beside it
     return segs
 
+MODELLED = Point(2080.9, 2536)  # across the edge, and built by hand: Slakthuset's northern gatehouse (landmarks/slakthuset.js)
+
+def in_city(p):
+    """Does this house belong to the city? Then it is kept whole, even across the edge of the map: more than a quarter of it is inside, or it is
+    MODELLED. The others are left to build_outskirts.py."""
+    return p.intersection(CLIP).area > p.area / 4 or p.intersects(MODELLED)
+
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -272,9 +280,8 @@ def main(raw, out):
     for r in pq.read_table(raw / "buildings.parquet").to_pylist():
         if r.get("is_underground"):
             continue
-        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
-        for p in polys(g):
-            if p.area < 6:
+        for p in polys(proj_geom(wkb.loads(r["geometry"]))):
+            if p.area < 6 or not in_city(p):
                 continue
             rg = rings(p)
             if not rg:

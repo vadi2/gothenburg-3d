@@ -30,6 +30,7 @@ The house itself was built well by hand (`waterfront-park.js`), but **the ground
 - Ground: a straight path of grey slabs about 3 m wide from the gate, thin worn grass with yellow leaves under the limes, bare earth round the trunks. *Game*: green lawn up to the wall.
 
 ## Victoriapassagen on Vallgatan, house 15947, from -76,382 facing yaw 164
+**Built since, and right on a8e7f1d1** (#1157; the passages lie at the outer ends; real one arched shop window from the black house, and that arch is missing). What follows describes the game before.
 Photo [victoriapassagen], October, cloud. The passage lies left of a narrow house in black; the game has a gateway in about the right place (a).
 - **Cream yellow plaster** `#f5e6cf`, the ground floor in flat stone joints of the same colour. *Game*: orange-pink plaster over pink granite.
 - **Windows red-brown** `#533427`, in pairs of tall panes with a cross bar, each with a **moulded cap and side pieces**; first-floor windows taller than wide, about 1.2 x 2 m (a).
@@ -56,6 +57,6 @@ Photos [moat-steps], September, and [moat-paddan], July. Places not certain.
 - Water brown-black `#1e2019` in shade, with small broken reflections; no blue in it.
 
 ## Smaller things
-- **Mariagatan's corner with the café** (house 792 (a), photo [mariagatan-corner]): the ground floor in rough brown-red brick, **white upright boards** above it, a **bay window with slanting sides** hanging over the pavement, frames in dark red with beige surrounds, shop windows down to knee height, the entrance across the corner, long blue tables outside. *Game* from -2975,2548 facing yaw 315: brick and boards are right; the boards are yellow, there is no bay and no corner shop.
+- **Mariagatan's corner with the café** (house 792 (a), photo [mariagatan-corner]): the ground floor in rough brown-red brick, **white upright boards** above it, a **bay window with slanting sides** hanging over the pavement, frames in dark red with beige surrounds, shop windows down to knee height, the entrance across the corner, long blue tables outside. *Game* from -2968,2541 facing yaw 290: white boards, two bays with straight sides; the corner shop is a burger place without the blue tables.
 - **Haga, a grey wooden shop front** (photo [haga-cafe]): boards `#938c85` with battens, frames dark red, a moulded cap over each window, a granite step; small folding tables and chairs, all different, on red-brown setts.
 - **Sjömanskyrkan** once more [skeppet]: the brick is yellow-brown, laid with every tenth stone or so darker; a granite porch with two thick columns, a balcony with an iron rail on it, six wide steps.

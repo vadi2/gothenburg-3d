@@ -24,7 +24,7 @@ export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0 }, 
     const under = [-0.95, -0.5, 0, 0.5, 0.95].some((u) => [-0.95, 0, 0.95].some((v) => { const px = cx + s * l * u + c * w * v, pz = cz + c * l * u - s * w * v; return ctx.blockedAt(px, pz) || solid(px, pz) || off(px, pz); }));
     if (under || trees.some((t) => Math.abs((t.x - cx) * s + (t.z - cz) * c) < l + 0.3 && Math.abs((t.x - cx) * c - (t.z - cz) * s) < w + 0.3)) continue;
     const f = type.wheelbase / 2, front = high(cx + s * f, cz + c * f), back = high(cx - s * f, cz - c * f), left = high(cx + c * 0.8, cz - s * 0.8), right = high(cx - c * 0.8, cz + s * 0.8);
-    cars.push({ x: cx, z: cz, y: (front + back) / 2 + floor, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random(), lot: true });
+    cars.push({ x: cx, z: cz, y: (front + back) / 2 + floor, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), lot: true });
     stats.cars++;
   }
   return stats;

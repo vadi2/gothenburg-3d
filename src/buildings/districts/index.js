@@ -2,7 +2,6 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
-import * as bjurslatt from './bjurslatt.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
@@ -14,7 +13,6 @@ import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
-import * as fyrklover from './fyrklover.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -45,31 +43,46 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as bjurslatt from './bjurslatt.js';
+import * as fyrklover from './fyrklover.js';
+import * as lundbypark from './lundbypark.js';
+import * as propellern from './propellern.js';
+import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
+import * as kallebackOffice from './kalleback-office.js';
+import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
+import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
+import * as fiskhamnen from './fiskhamnen.js';
+import * as masthugget from './masthugget.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as olskroken from './olskroken.js';
+import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
+import * as tradeFair from './trade-fair.js';
 import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
-import * as lundbypark from './lundbypark.js';
-import * as propellern from './propellern.js';
-import * as rambergsstaden from './rambergsstaden.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as skarSouth from './skar-south.js';
+import * as jakobsdal from './jakobsdal.js';
+import * as rangeltorp from './rangeltorp.js';
+import * as skarPairs from './skar-pairs.js';
+import * as skarNorth from './skar-north.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -85,7 +98,6 @@ import * as works from './works.js';
 const DISTRICTS = [
   avenyn,
   bagaregarden,
-  bjurslatt,
   backaplan,
   bramaregarden,
   bruksgatan,
@@ -98,7 +110,6 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
-  fyrklover,
   gamlestaden,
   garda,
   graberget,
@@ -112,14 +123,17 @@ const DISTRICTS = [
   jattesten,
   johanneberg,
   kalleback,
+  kallebackOffice,
+  kallebackHill,
   krokslattSlope,
+  molndalsvagen,
   krokslatt,
   kungSverre,
   kyrkbyn,
   kiosks,
   vallgraven,
   newTown,
-  lindholmen,
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
   landala,
   langangen,
@@ -127,24 +141,31 @@ const DISTRICTS = [
   pustervik,
   langstromsgatan,
   majorna,
+  majornaParts,
   linnegatan,
   lunden,
-  lundbypark,
+  lundenPark,
   olivedal,
+  fiskhamnen,
+  masthugget,
   norraGuldheden,
   olofshojd,
-  rambergsstaden,
-  propellern,
+  jakobsdal,
+  rangeltorp,
+  skarNorth,
   orgryte,
   olskroken,
+  olskrokstorget,
   osterOmHeden,
+  tradeFair,
   overas,
   karralund,
   parkgatan,
   molndal,
   ringon,
   sandarna,
-  skarSouth, // before skar: it takes the gabled terraces and the house with shops from it
+  skarPairs, // only turns ridges
+  skarSouth,
   skar,
   slakthuset,
   skanstorget,

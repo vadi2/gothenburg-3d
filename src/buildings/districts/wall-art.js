@@ -134,9 +134,9 @@ const KINDS = {
     paint('#3b414d'); box(0, L, eaves / floors - 0.18, eaves / floors + 0.18, 0.1);
     paint(hex); for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)); box(u - 0.035, u + 0.035, 0.05, top, 0.32, 0.08); }
   },
-  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide. */
+  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left. */
   grid({ paint, flat, pane, box, nx, ny }, a, { L, eaves, floors }) {
-    const fh = eaves / floors, n = Math.max(1, Math.round(L / a.every)), bw = L / n, cut = a.wall2 ? Math.round(n * a.split) * bw : L, f = 0.09;
+    const top = eaves - (a.band?.[0] ?? 0), fh = top / floors, n = Math.max(1, Math.round(L / a.every)), bw = L / n, cut = a.wall2 ? Math.round(n * a.split) * bw : L, f = 0.09;
     paint(a.wall); flat(0, cut, fh, eaves, 0.02);
     if (cut < L) { paint(a.wall2); flat(cut, L, fh, eaves, 0.02); }
     if (a.joints) { paint(a.joints); for (let i = 1; i < n; i++) flat(i * bw - 0.03, i * bw + 0.03, fh, eaves, 0.03); for (let k = 1; k < floors; k++) flat(0, L, k * fh - 0.03, k * fh + 0.03, 0.03); }
@@ -148,6 +148,7 @@ const KINDS = {
       if (a.glass) { paint(a.glass); flat(u0, u1, y0, y1, 0.07); } else pane(u0, u1, y0, y1, 0.07);
       if (a.bars) { paint(a.frame); for (let q = 1; q < a.bars; q++) { const u = u0 + (a.w * q) / a.bars; flat(u - 0.035, u + 0.035, y0, y1, 0.09); } }
     }
+    if (a.band) { paint(a.band[1]); box(0, L, top, eaves, 0.1); }
     const c = a.canopy;
     if (c && nx * c.to[0] + ny * c.to[1] > 0.9) { paint('#d9d8d2'); box(L / 2 - c.w / 2 + 0.3, L / 2 + c.w / 2 - 0.3, fh - 0.25, fh + 0.05, 2.5); paint(c.hex); box(L / 2 - c.w / 2, L / 2 + c.w / 2, fh + 0.05, fh + 0.55, 2.8); }
   },
@@ -168,11 +169,37 @@ const KINDS = {
     quad([[m - 0.28, y + H + 1.15], [m + 0.28, y + H + 1.15], [m + 0.04, y + H + 1.75], [m - 0.04, y + H + 1.75]], D * 0.3);
     for (const s of [-1, 0.06]) pane(m + s * (w - 0.08), m + (s + 0.94) * (w - 0.08), y + 0.75, y + H - 0.15, D + 0.015);
   },
+  /** An iron balcony before the windows of floor `k`, in the middle of the wall; `band` as high as that of the wall's `grid`. */
+  balcony({ t, at, nx, ny, paint, box }, { hex, k, w, band = 0 }, { L, eaves, floors }) {
+    const y = (k * (eaves - band)) / floors, a = L / 2 - w / 2, b = L / 2 + w / 2, n = Math.round(w / 0.28);
+    // The rail stands free, so it has a back as well.
+    const rail = (u0, u1, y0, y1, out, from) => { box(u0, u1, y0, y1, out, from); t.setNormal(-nx, 0, ny); at(u1, y0, from); at(u0, y0, from); at(u0, y1, from); at(u1, y1, from); t.quad(); };
+    paint(hex); box(a, b, y - 0.15, y, 1.1); rail(a, b, y + 0.92, y + 1, 1.1, 1.03);
+    for (let i = 0; i <= n; i++) { const u = a + ((w - 0.05) * i) / n; rail(u, u + 0.05, y, y + 0.92, 1.09, 1.04); }
+    for (const u of [a, b - 0.05]) { box(u, u + 0.05, y + 0.92, y + 1, 1.03); for (const d of [0.22, 0.49, 0.76]) rail(u, u + 0.05, y, y + 0.92, d + 0.05, d); }
+  },
+  /** The front of a cinema of the 1920s: three high narrow windows between pilasters, a pale attic above, glass doors under a flat canopy. */
+  cinema({ paint, flat, pane, box }, { wall, trim, attic, canopy }, { L, eaves }) {
+    const top = eaves - attic, foot = 4.3, bw = L / 3, P = 0.42;
+    paint(wall); flat(0, L, -0.5, top, 0.02);
+    for (let i = 0; i <= 3; i++) { const u = Math.min(Math.max(i * bw, P), L - P); box(u - P, u + P, foot + 0.5, top - 0.5, 0.28); }
+    for (let i = 0; i < 3; i++) {
+      const m = (i + 0.5) * bw, w = 0.62;
+      paint(trim); flat(m - w - 0.13, m + w + 0.13, foot + 0.85, top - 0.85, 0.05); pane(m - w, m + w, foot + 0.98, top - 0.98, 0.07);
+      paint(trim); flat(m - 0.03, m + 0.03, foot + 0.98, top - 0.98, 0.09);
+      paint('#2f2b28'); flat(m - bw * 0.36, m + bw * 0.36, -0.5, 3.1, 0.05); for (const s of [-1, 0]) pane(m + s * bw * 0.34 + 0.04, m + (s + 1) * bw * 0.34 - 0.04, -0.3, 2.95, 0.07);
+    }
+    paint(trim); box(0, L, top - 0.5, top - 0.15, 0.35); box(0, L, top - 0.15, top, 0.55); box(0, L, foot + 0.2, foot + 0.5, 0.32);
+    paint(canopy); box(0.5, L - 0.5, 3.35, 3.65, 1.5);
+  },
   /** Part of the front goes on above the edge of the roof as a gable with a rounded top and a half-round window. */
-  gable({ paint, quad, box, pane }, { hex, from, w, up }, { eaves }) {
-    const m = from + w / 2, r = w * 0.36, top = eaves + up - r, back = -1.4;
+  gable({ t, at, nx, ny, paint, quad, box, pane }, { hex, from, w, up, deep = 1.4 }, { eaves }) {
+    const m = from + w / 2, r = w * 0.36, top = eaves + up - r, back = -deep;
     paint(hex); box(from, from + w, eaves - 0.3, eaves + up * 0.45, 0.1, back); box(m - r - 0.2, m + r + 0.2, eaves + up * 0.45, top, 0.1, back);
     for (let i = 0; i < 4; i++) { const p = (i / 4) * Math.PI / 2, q = ((i + 1) / 4) * Math.PI / 2, R = r + 0.2; box(m - Math.cos(q) * R - 0.02, m + Math.cos(q) * R + 0.02, top + Math.sin(p) * R, top + Math.sin(q) * R, 0.1, back); }
+    // Its back, for whoever flies past: higher than the roof behind it.
+    t.setNormal(-nx, 0, ny);
+    for (const [a, b, y0, y1] of [[from, from + w, eaves, eaves + up * 0.45], [m - r - 0.2, m + r + 0.2, eaves + up * 0.45, top], [m - r * 0.8, m + r * 0.8, top, top + r * 0.8]]) { at(b, y0, back); at(a, y0, back); at(a, y1, back); at(b, y1, back); t.quad(); }
     pane(m - r * 0.85, m + r * 0.85, eaves + 0.3, eaves + 1.7, 0.115);
     paint('#8f9aa0'); quad([[m - r * 0.8, top - 0.1], [m + r * 0.8, top - 0.1], [m + r * 0.5, top + r * 0.6], [m - r * 0.5, top + r * 0.6]], 0.115);
   },

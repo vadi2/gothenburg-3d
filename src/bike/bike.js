@@ -59,7 +59,7 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
-      const fits = (px, pz) => clear(px, pz) && !ctx.penAt?.(px, pz) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
+      const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
         const other = new Set();
@@ -68,33 +68,42 @@ export function createBike(ctx) {
           other.add(q.seg);
         }
       }
-      // Some streets run through a building or water (passages, piers), or behind the shut gates of the animal park: the bike would be stuck there for good.
+      // Some streets run through a building or water (passages, piers), or behind the shut gates of the animal park: the bike would be stuck there for good. Some lanes run through parked cars.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
-      for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
+      for (let d = 6; r && !fits(r) && d < 250; d *= 1.5) {
         let best = null, bd = Infinity;
         for (let a = 0; a < 12; a++) {
           const q = ctx.nearestRoad(x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d, 60, rideable);
           const qd = q ? Math.hypot(q.x - x, q.z - z) : Infinity;
-          if (qd < bd && fits(q.x, q.z)) { best = q; bd = qd; }
+          if (qd < bd && fits(q)) { best = q; bd = qd; }
         }
         if (best) r = best;
       }
       if (r) {
         const free = (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), surfaceOf(r.seg, px, pz));
-        let at = keepRight(ctx, r, facing, free);
+        const parked = (px, pz, by) => ctx.parkedAt?.(px, pz, surfaceOf(r.seg, px, pz), by);
+        let at = keepRight(ctx, r, facing, free, parked);
         // Coming down to a dead end, a yard or the foot of a gangway: rather face the open street than the wall.
         if ((outside || facing === null) && roomAhead(ctx, at, DEAD_END) < DEAD_END) {
-          const back = keepRight(ctx, r, at.heading + Math.PI, free);
+          const back = keepRight(ctx, r, at.heading + Math.PI, free, parked);
           if (roomAhead(ctx, back, WAY_OUT) === WAY_OUT) at = back;
         }
         // The camera comes down behind the bike. With a wall there, start a little further along the street.
-        const walled = (q) => [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
-        for (let d = 3, first = at; outside && d <= 15 && walled(at); d += 3) {
+        const walled = (q) => outside && [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
+        const first = at, along = (d) => {
           const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
-          const next = q && fits(q.x, q.z) ? keepRight(ctx, q, first.heading, free) : null;
-          if (next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9) at = next; // not round a corner
+          if (!q || !fits(q) || Math.abs(surfaceOf(q.seg, q.x, q.z) - surfaceOf(first.seg, first.x, first.z)) > 3) return null; // the street beside a ramp, not on it
+          const next = keepRight(ctx, q, first.heading, free, parked);
+          return !walled(next) && Math.cos(next.heading - first.heading) > 0.9 ? next : null; // not round a corner
+        };
+        for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
+        const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
+        // Nor over a parked car. It leans to the open side of the street, so ask where it is.
+        const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
+        if (overCar(at)) {
+          const better = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).find((q) => q && !overCar(q));
+          start(better ?? at);
         }
-        player.spawn(at.x, at.z, at.heading, surfaceOf(at.seg, at.x, at.z));
       } else player.spawn(x, z, 0);
       return !!r;
     },
@@ -103,7 +112,7 @@ export function createBike(ctx) {
   };
   ctx.player = player;
 
-  const chase = createChaseCamera(ctx, player);
+  const chase = createChaseCamera(ctx, player), eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let lean = 0;        // radians into the corner
 
   /** Height to stand at on street `seg` itself: up on its ramp or bridge, or under the one that crosses it. */

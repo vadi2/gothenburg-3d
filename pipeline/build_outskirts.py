@@ -29,7 +29,7 @@ from rasterio.transform import Affine
 from scipy import ndimage as ndi
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, proj_geom
+from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, in_city, proj_geom
 from build_terrain import QUAY, bare_ground, pack_heights
 from level_streets import pack
 from extract_overture import RELEASE, THEMES
@@ -51,7 +51,7 @@ COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
          "service": 4, "pedestrian": 5}  # m, in the ground map; paths are too narrow for it
 STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5,
-           "service": 3.6, "path": 1.8, "hedge": 0.9}  # m; the last is no street, but is kept the same way
+           "service": 3.6, "path": 1.8, "hedge": 0.9, "bed": 1.3}  # m; the last two are no streets, but are kept the same way
 PATHS = {"path", "footway", "cycleway", "track", "bridleway"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
@@ -131,12 +131,15 @@ def streets(roads, play, frame):
 
 
 def gardens(houses, use, blocked, lines, area):
-    """Hedges round the houses that have a garden, as lines, and places for a tree in each. No map has them: the land is shared out
-    so that every spot belongs to the nearest house, and the hedges stand where two gardens or a garden and a street meet."""
+    """Hedges round the houses that have a garden, beds in allotments, both as lines, and places for a tree in each. No map has them:
+    the land is shared out so that every spot belongs to the nearest house, and the hedges stand where two gardens or a garden and a
+    street meet."""
     random = np.random.default_rng(39)
     land = shapely.union_all([g.intersection(area) for g, c in zip(use["geometry"], use["class"]) if c in ("residential", "allotments") and g.area and g.intersects(area)])
     shapely.prepare(land)
     walls = [g for g in houses["geometry"] if g.intersects(area)]
+    plots = shapely.union_all([g for g, c in zip(use["geometry"], use["class"]) if c == "allotments" and g.intersects(area)])
+    shapely.prepare(plots)
     sites = [g for g, c in zip(houses["geometry"], houses["class"]) if c in HOMES and (12 if c == "allotment_house" else 60) < g.area < 260 and land.contains(g.centroid)]
     # Another building within a garden takes no land of its own, but one too large to have a garden does.
     others = [g for g in walls if g.area >= 260]
@@ -147,7 +150,7 @@ def gardens(houses, use, blocked, lines, area):
     free = land.difference(shapely.union_all([ways, blocked]))
     shapely.prepare(free)
     cut = area.boundary.buffer(1.5)  # where the land ends only because the map does
-    hedges, trees = [], []
+    hedges, trees, beds, rows = [], [], [], []
     solid = shapely.STRtree(walls)
     for c, i in owner.T:
         if i >= len(sites) or cells[c].area > 3000:
@@ -160,6 +163,18 @@ def gardens(houses, use, blocked, lines, area):
         gate = shapely.ops.nearest_points(house.centroid, ways)[1].buffer(2.4)
         near = house.buffer(11 if house.area < 60 else 20)  # no hedges out in the open, far from any house
         hedges.append(rim.intersection(near).difference(gate).difference(cut))
+        if plots.contains(house.centroid):
+            # Beds side by side, square to the cottage, on whichever side of it has room; now and then a row of berry bushes.
+            *_, a = boxes(house, 0)[0]
+            u = np.array([np.cos(np.radians(a)), np.sin(np.radians(a))])
+            v, middle = np.array([-u[1], u[0]]), np.array(house.centroid.coords[0])
+            long, room = random.uniform(4, 7), plot.buffer(-1.5).difference(house.buffer(2))
+            for i in range(-8, 9):
+                for side in (-1, 1):
+                    at = middle + u * i * 2.1 + v * side * (6 + long / 2)
+                    line = shapely.LineString([at - v * long / 2, at + v * long / 2])
+                    if room.contains(line) and random.random() < 0.8:
+                        (rows if random.random() < 0.2 else beds).append(line)
         for _ in range(1 if plot.area < 500 else 2):
             spot = shapely.Point(random.uniform(plot.bounds[0], plot.bounds[2]), random.uniform(plot.bounds[1], plot.bounds[3]))
             if plot.contains(spot) and spot.distance(rim) > 2 and not len(solid.query(spot, predicate="dwithin", distance=6)):
@@ -168,7 +183,8 @@ def gardens(houses, use, blocked, lines, area):
     parts = shapely.get_parts(shapely.line_merge(shapely.union_all(hedges, grid_size=0.5)))
     tight = shapely.union_all([g.buffer(0.8) for g in walls])
     kept = [p for h in parts if h.length > 4 and random.random() > 0.33 for p in shapely.get_parts(h.difference(tight)) if p.length > 3]
-    return [p.simplify(0.8) for p in kept], np.array(trees)
+    clear = lambda lines: [g for g in lines if not len(solid.query(g, predicate="dwithin", distance=1.2))]
+    return [p.simplify(0.8) for p in kept] + clear(rows), clear(beds), np.array(trees)
 
 
 def boxes(shape, depth=2):
@@ -224,8 +240,8 @@ def main(raw, data):
     trees = shapely.get_coordinates([g for g, c in zip(land["geometry"], land["class"]) if c == "tree" and g.geom_type == "Point"])
     houses = table(raw, "buildings")
     around = play.buffer(GARDENS).difference(play)
-    hedges, planted = gardens(houses, use, shapely.union_all([g for g in classes(land, {"forest", "wood", "bare_rock"}) + wet if g.intersects(around)]), lines, around)
-    lines += [(list(STREETS).index("hedge"), False, h) for h in hedges]
+    hedges, beds, planted = gardens(houses, use, shapely.union_all([g for g in classes(land, {"forest", "wood", "bare_rock"}) + wet if g.intersects(around)]), lines, around)
+    lines += [(list(STREETS).index("hedge"), False, h) for h in hedges] + [(list(STREETS).index("bed"), False, b) for b in beds]
     trees = np.concatenate([trees, planted])
     c, r = ((trees[:, 0] - x0) / PIXEL).astype(int), ((top - trees[:, 1]) / PIXEL).astype(int)
     ok = (c >= 0) & (r >= 0) & (c < W) & (r < H)
@@ -271,7 +287,7 @@ def main(raw, data):
         if g.geom_type != "Polygon" or cls in ("roof", "shelter", "carport"):
             continue
         x, y = g.centroid.coords[0]
-        if not (x0 + 30 < x < x1 - 30 and bottom + 30 < y < top - 30) or play.contains(g.centroid):
+        if not (x0 + 30 < x < x1 - 30 and bottom + 30 < y < top - 30) or in_city(g):
             continue
         d = np.hypot(max(west - x, x - east, 0), max(south - y, y - north, 0))
         if g.area < SMALL and d > NEAR or g.area < 12:

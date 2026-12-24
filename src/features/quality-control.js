@@ -1,7 +1,7 @@
 // The Standard / Cinematic switch: at the top left, and in the time-and-weather panel (key T) for small screens.
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
-import { cinematicPixelRatio, resume, switchQuality } from '../core/quality.js';
+import { cinematicPixelRatio, switchQuality } from '../core/quality.js';
 
 const CHOPPY = 25, PATIENCE = 10; // fps; seconds in a row below it before asking
 const KEEP = 'gothenburg3d.keepCinematic', TOLD = 'gothenburg3d.toldCinematic';
@@ -49,10 +49,10 @@ export default {
       addEventListener('resize', sharpen);
     }
     const watch = cinematic && !stored(KEEP) ? choppy(() => ask(ctx)) : null;
-    // Updates start once every feature has been built.
     let first = true;
     ctx.onUpdate(() => {
-      if (first) { first = false; resume(ctx); if (!cinematic && !stored(TOLD) && strongCard(ctx.renderer)) tell(ctx); }
+      if (ctx.loading.active) return; // nothing to measure yet, nor anyone to tell
+      if (first) { first = false; if (!cinematic && !stored(TOLD) && strongCard(ctx.renderer)) tell(ctx); }
       watch?.();
     });
   },
