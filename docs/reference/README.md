@@ -25,7 +25,17 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
 | [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
+| [tolered.md](tolered.md) | The 200 m row at Gamla Björlandavägen with red and green garages; two rows of yellow brick with green balconies |
+| [villa-walls.md](villa-walls.md) | Colours of the villas on western Hisingen, read house by house off leaning aerial photos: most of what can be read is white |
 | [kung-sverre.md](kung-sverre.md) | Row houses of about 1970 in a valley: red brick, dark boards, steep dark roofs with pairs of zinc dormers |
+| [ovre-eriksberg.md](ovre-eriksberg.md) | White, cream and yellow plaster in every slab and block between Biskopsgatan and Säterigatan, no brick; which have balconies or box dormers |
+| [sannegarden-slabs.md](sannegarden-slabs.md) | Light plaster slabs of the 1940s without balconies, box dormers near the ends; two in dark brick |
+| [farjenas.md](farjenas.md) | A landshövdingehus by the ferry: brick with round-topped windows, white boards, grey sheet roof |
+| [kubhusen.md](kubhusen.md) | 121 own homes of 1953 of one type: tall, nearly cubes, cellar half above ground; rows that step up the slope, home by home |
+| [small-rows.md](small-rows.md) | Row houses of the 1940s in Tolered and Bräcke: homes 6 m wide, a chimney each, tiles in a colour of their own from home to home |
+| [danaplatsen.md](danaplatsen.md) | The block of 2025 at Danaplatsen: three parts in slate, pale sheet and plaster, a tall dark roof on the middle |
+| [odd-houses.md](odd-houses.md) | Four places on western Hisingen that are no ordinary flats: a brick office of seven parts, a bare brick house, flats with a low side, Jättestensskolan |
+| [schools-west.md](schools-west.md) | Twenty schools, preschools, a care home and shops on western Hisingen: their parts, roof edges measured by the city, roofs and walls |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
@@ -217,7 +227,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Old city library, Vasagatan | -301,1062 | Built since (#949) | curiosa-artilleriet-old-library |
 | World Culture Museum | 1306,1319 | The house right since #1104, the playground since #1113 | museum-theatre-moat-from-above |
 | Stadsteatern's doors | 776,1099 | Right since #1228 | museum-theatre-moat-from-above |
-| Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
+| Färjenäs café | -3900,1303 | Built since (#1089), not looked at yet: grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, birches for low trees; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
 | The department store's block | 99,214; 216,150 | The front of 1971 is right since #1157 but goes round all four sides; five more houses are missing | kvarteret-varnamo |
