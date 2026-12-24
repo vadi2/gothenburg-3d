@@ -6,8 +6,10 @@ import { settleHouses } from './settle.js';
 const COPPER = '#8ba494';
 
 // Högsbotorp's three-floor slabs of 1951 to 1955: brick (the city's culture office), under gabled roofs of brown tiles (aerial photo), which hardly hang out over the ends.
-const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#7f655e', eaves: 0.35, balcony: { cols: ['#cfcabb'], every: 3, to: [-0.5, -0.85] }, ...more });
+const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, hall: 3, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#7f655e', eaves: 0.35, balcony: { cols: ['#cfcabb'], every: 3, to: [-0.5, -0.85] }, ...more });
 const point = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
+const garage = (roof) => ({ style: PLAIN, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
+const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
 
 const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
   penny: { frame: '#b0803f', white: '#e6e5e0', sheet: '#c3c3bd', hatch: '#937a5a', seam: '#7d6748', pipe: '#26292b',
@@ -23,19 +25,21 @@ export const LOOKS = {
   // Axel Dahlströms torg: pale render round the community house and the tower, which are models: src/features/landmarks/axel-dahlstrom.js.
   axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#d8d5ca'], every: 3 } },
   axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#cfcabb'], every: 2 } },
-  // The colours of the brick on Riksdalersgatan are those the map gives five of the houses; for the others the red is a guess.
+  // Three staggered houses beside it; their ridge runs across them, from north-west to south-east.
+  axelStep: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'gabled', pitch: 0.34, ridge: [0.83, -0.55], tiles: 1, felt: '#7d6a60', balcony: { cols: ['#d8d5ca'], every: 2, to: [0.83, 0.55] } },
+  // Three floors, four on the pale ones (OpenStreetMap). The colours of the brick on Riksdalersgatan are those the map gives five of the houses; for the others the red is a guess.
   torpRed: slab('#7c5d53'),
   torpBrown: slab('#745949'),
-  torpPale: slab('#ab8870'),
+  torpPale: slab('#ab8870', { hall: 4 }),
   torpOrange: slab('#7c5d53', { felt: '#a8785f' }),
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
-  torpGarage: { style: PLAIN, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: '#8d6257', plain: 1 },
-  torpGarageGreen: { style: PLAIN, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: '#9aa695', plain: 1 },
+  torpGarage: garage('#8d6257'),
+  torpGarageGreen: garage('#9aa695'),
   // The blocks of about 2020 between Guldmyntsgatan and Riksdalersgatan, white or dark roofs as in the aerial photo; the pale walls are a guess.
-  mintWhite: { style: LAMELLA, fresh: 1, walls: ['#c9c5bc'], roof: 'flat', felt: '#c6cac9', cap: '#8d9192', board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } },
-  mintDark: { style: LAMELLA, fresh: 1, walls: ['#b9b0a2'], roof: 'flat', felt: '#565e66', cap: '#4b5054', board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } },
+  mintWhite: mint('#c9c5bc', '#c6cac9', '#8d9192'),
+  mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
   // The long terrace down to the wood: low ridges of dark grey, a step at every few homes. The walls are not seen in any source: a guess.
-  torpTerrace: { style: LAMELLA, walls: ['#9b8b7b'], brick: 1, roof: 'gabled', pitch: 0.12, felt: '#686c77', plain: 1 },
+  torpTerrace: { style: LAMELLA, walls: ['#9b8b7b'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.12, felt: '#686c77', plain: 1 },
   // The brick point houses on Bankogatan (Å. Wahlberg, 1952), a hipped tiled roof over each wing (book, aerial photo). Which of them is red and which yellow is a guess.
   bankRed: point('#7f5a4f'),
   bankYellow: point('#a8946f'),
@@ -52,7 +56,7 @@ const HOUSES = [
   [-1926, 3722, 'marklands'], [-2062, 3815, 'marklands'], [-1849, 3902, 'marklands'],
   [-2044, 3927, 'torpCourt'], [-2039, 4049, 'torpCourt'],
   [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
-  [-2373, 4006, 'axelWhite'], [-2294, 4028, 'axelCream'], [-2305, 4085, 'axelCream'], [-2341, 4002, 'hogsboShed', 30],
+  [-2373, 4006, 'axelWhite'], [-2294, 4030, 'axelCream'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'hogsboShed', 30],
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
@@ -62,7 +66,8 @@ const HOUSES = [
   [-2572, 4104, 'torpRed'], [-2552, 3644, 'torpRed'], [-2547, 3976, 'torpRed'], [-2512, 3654, 'torpRed'], [-2446, 3667, 'torpRed'],
   [-2715, 3646, 'torpOrange'], [-2659, 3666, 'torpOrange'], [-2364, 3630, 'torpOrange'], [-2351, 3683, 'torpOrange'], [-2384, 3702, 'torpOrange'],
   [-2379, 3780, 'torpPale'], [-2356, 3812, 'torpPale'], [-2336, 3837, 'torpPale'], [-2317, 3730, 'torpRed'],
-  [-2291, 3931, 'torpBrown'], [-2226, 3920, 'torpBrown'], [-2273, 3865, 'torpBrown'], [-2175, 3807, 'torpBrown'],
+  [-2291, 3931, 'torpBrown'], [-2207, 3890, 'torpBrown'], [-2208, 3929, 'torpBrown'], [-2229, 3959, 'torpBrown'], [-2273, 3865, 'torpBrown'],
+  [-2157, 3784, 'torpBrown'], [-2180, 3819, 'torpBrown'],
   [-2312, 3690, 'torpRed'], [-2299, 3682, 'torpRed'], [-2287, 3675, 'torpRed'], [-2274, 3667, 'torpRed'], [-2260, 3676, 'torpRed'],
   [-2252, 3688, 'torpRed'], [-2243, 3700, 'torpRed'], [-2235, 3713, 'torpRed'], [-2228, 3725, 'torpRed'], [-2220, 3738, 'torpRed'],
   [-2487, 3762, 'mintWhite'], [-2461, 3800, 'mintWhite'], [-2495, 3833, 'mintWhite'], [-2431, 3834, 'mintWhite'], [-2537, 3790, 'mintWhite'],
