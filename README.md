@@ -64,4 +64,4 @@ The game loads small binary copies (`public/data/*.bin`); `npm run build` and `n
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 
-Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html`.
+Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.
