@@ -1,4 +1,5 @@
-// Eriksberg east of the crane, homes and offices round the old shipyard: docs/reference/eriksberg.md, read off one hazy photo from the air.
+// Eriksberg east of the crane, homes and offices round the old shipyard: docs/reference/eriksberg.md, read off one hazy photo from the air
+// and one of the harbour west of it.
 // Which house is which goes by their order in that picture. The blocks not named here get their looks in sannegard.js.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
@@ -15,6 +16,10 @@ export const LOOKS = {
   quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   quayCreamRoof: { style: LAMELLA, fresh: 1, walls: ['#ddd3b8'], roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   greyTower: { style: LAMELLA, fresh: 1, walls: ['#a9a8a2'], brick: 1, roof: 'flat', cap: '#77736b', deck: PALE, balcony: { cols: ['#6f6a62'], every: 3, min: 12 }, set: [3.6, 3.5, '#8fa3ab'] },
+  // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
+  crownTower: { style: MODERN, walls: ['#6e5850'], brick: 1, seed: 140, roof: 'flat', cap: '#8a7a72', deck: PALE, set: [9.6, 1.6, '#8ea3b0'] },
+  hallsRed: { style: LAMELLA, fresh: 1, walls: ['#7b5a50', '#6a4c46'], brick: 1, roof: 'flat', cap: '#6d625c', deck: PALE, balcony: { cols: ['#e2e4e2'], every: 1, min: 14 } },
+  hallsOffice: { style: MODERN, walls: ['#6a4c46'], brick: 1, seed: 160, roof: 'flat', cap: '#6d625c', deck: PALE },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
@@ -26,6 +31,7 @@ const HOUSES = [
   [-2771, -450, 'redLong'],
   [-2735, -522, 'quayBrick'], [-2791, -515, 'quayCreamRoof'], [-2850, -553, 'quayBrick'], [-2930, -580, 'quayCreamRoof', 17],
   [-2960, -411, 'greyTower'],
+  [-3129, -512, 'crownTower'], [-3098, -537, 'hallsOffice', 17], [-3095, -453, 'hallsRed', 17], [-3060, -523, 'hallsRed', 17], [-3041, -545, 'hallsRed', 14],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
