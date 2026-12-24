@@ -27,6 +27,7 @@ import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
+import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
@@ -45,6 +46,7 @@ import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
+import * as skar from './skar.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -84,6 +86,7 @@ const DISTRICTS = [
   lindholmen,
   sannegard,
   landala,
+  langangen,
   langgatorna,
   pustervik,
   langstromsgatan,
@@ -96,6 +99,7 @@ const DISTRICTS = [
   parkgatan,
   ringon,
   sandarna,
+  skar,
   slakthuset,
   skanstorget,
   skatberget,
