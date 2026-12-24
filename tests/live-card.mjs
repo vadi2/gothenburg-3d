@@ -298,7 +298,7 @@ async function pins() {
   await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650 }); window.__game.ctx.mode = 'fly'; });
   await played(page, 1);
   check('back in the air: pins again', await page.locator('#change-pins .note').isVisible() && await onScreen.count() > 0);
-  await page.locator('#change-pins .note button').click();
+  await page.locator('#change-pins .note button:last-child').click();
   await page.evaluate(() => new Promise(requestAnimationFrame));
   check('hidden for good', !(await page.locator('#change-pins').count()) && await page.evaluate(() => !!localStorage.getItem('gothenburg3d.hiddenPins')));
   await page.context().close();
@@ -344,6 +344,39 @@ async function pins() {
   await both.page.waitForTimeout(300);
   same('and the pins go on without the card', both.asked.filter((u) => u.startsWith(API)).length, 2);
   await both.page.context().close();
+
+  // The only pin lies behind the card: nobody can see it, so the line does not say "here", and its button leads there.
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(16, 'Far away', 45, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
+    await hid.waitForSelector('#change-pins .note', { state: 'visible' });
+    await hid.waitForSelector('#live-card li', { state: 'visible' });
+    await hid.evaluate(() => { // seen from straight above, with the pin under the middle of the card
+      const { fly, camera } = window.__game.ctx, r = document.querySelector('#live-card').getBoundingClientRect();
+      const metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+      Object.assign(fly, { dist: 650, yaw: 0, pitch: 1.55, still: true });
+      fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
+    });
+    await played(hid, 1);
+    const line = () => hid.locator('#change-pins .note span').textContent(), toNearest = hid.locator('#change-pins .go'), pin = hid.locator('#change-pins .pin[title=Behind]');
+    same('a pin behind the card is not "here"', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', true]);
+    await toNearest.focus();
+    await hid.keyboard.press('Enter');
+    if (reducedMotion === 'reduce') { await played(hid, 0.1); check('without motion at once', await hid.evaluate(() => Math.hypot(window.__game.ctx.fly.target.x, window.__game.ctx.fly.target.z) < 0.01)); }
+    await played(hid, 3);
+    const { x, y } = await pin.boundingBox();
+    check('its button leads to the nearest one, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
+    same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await toNearest.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here changed in the last hour', false, true, 'fly']);
+    await hid.evaluate(() => { window.__game.ctx.fly.target.x = 900; });
+    await played(hid, 1);
+    await toNearest.click();
+    await hid.keyboard.down('KeyD');
+    await played(hid, 0.3);
+    await hid.keyboard.up('KeyD');
+    await played(hid, 1);
+    check('whoever steers takes over', await hid.evaluate(() => window.__game.ctx.fly.target.x) > 800);
+    same('no errors (behind the card)', wrong, []);
+    await hid.context().close();
+  }
   same('no errors (pins)', errors, []);
 }
 

@@ -7,6 +7,7 @@ import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './liv
 import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
 
 /** What changed in the last hours and says where, newest first: one item for each place of a change. */
@@ -30,12 +31,14 @@ export function createPins(ctx) {
   root.setAttribute('aria-label', 'What has changed here');
   root.setAttribute('role', 'group');
   panel.hidden = note.hidden = true;
-  note.append(words, button('', '×', 'Hide the pins for good', hide));
+  const toNearest = button('go', 'Show', 'Show the nearest one', go);
+  note.append(words, toNearest, button('', '×', 'Hide the pins for good', hide));
   root.append(note, panel);
   document.body.append(root);
   for (const part of [note, panel]) keepToItself(part);
 
   let pins = [], dist = 0, wait = 0, gone = false;
+  let goal = null; // the pin the camera glides to
   let shown = null; // the open panel: { pin, item, keyboard, w, h }
   const point = new THREE.Vector3();
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
@@ -91,21 +94,50 @@ export function createPins(ctx) {
     if (on) pin.node.style.transform = `translate(${pin.left.toFixed(1)}px, ${pin.top.toFixed(1)}px)`;
   }
 
-  /** "4 places here changed in the last hour": what can be seen now, and only if there is any. */
-  function tell() {
-    const last = pins.filter((p) => p.on && p.items[0].update.at > Date.now() - HOUR), next = last.filter((p) => !isHere(p.items[0].update)).length;
-    note.hidden = !pins.some((p) => p.on);
-    const later = !next ? '' : next === last.length ? ', to be seen in the next version' : `, ${next} of them in the next version`;
-    const text = last.length ? `${plural(last.length, 'place')} here changed in the last hour${later}` : 'Changed in the last hours';
-    if (words.textContent !== text) words.textContent = text;
+  /** In sight, and not behind the card, the map or another panel. */
+  function isClear(pin) {
+    const top = pin.on && document.elementFromPoint(pin.left, pin.top);
+    return !!top && (top === ctx.renderer.domElement || !!top.closest('#change-pins :is(.pin, .panel)'));
   }
+  const newest = () => pins.filter((p) => p.items[0].update.at > Date.now() - HOUR);
+
+  /** "4 places here changed in the last hour": what can be seen now. If nothing can, how many there are elsewhere, and a button that goes there. */
+  function tell() {
+    const clear = new Set(pins.filter(isClear)), last = newest(), here = last.filter((p) => clear.has(p)), told = here.length ? here : last;
+    const next = told.filter((p) => !isHere(p.items[0].update)).length;
+    const later = !next ? '' : next === told.length ? ', to be seen in the next version' : `, ${next} of them in the next version`;
+    const text = told.length ? `${plural(told.length, 'place')} ${here.length ? 'here ' : ''}changed in the last hour${later}` : 'Changed in the last hours';
+    if (words.textContent !== text) words.textContent = text;
+    const away = last.length ? !here.length : !clear.size;
+    if (!away && document.activeElement === toNearest) [...clear].find((p) => p.node && !p.node.hidden)?.node.focus(); // or the next Enter would land
+    toNearest.hidden = !away;
+    note.hidden = !pins.length;
+  }
+
+  /** To the nearest place that changed in the last hour, or else in the last hours. */
+  function go() {
+    const { target } = ctx.fly, far = (p) => Math.hypot(p.x - target.x, p.z - target.z), last = newest();
+    [goal] = [...(last.length ? last : pins)].sort((a, b) => far(a) - far(b));
+    ctx.fly.still = true;
+  }
+  /** Whoever steers takes over. */
+  function glide(dt) {
+    if (ctx.fly.keys.size) { goal = null; return; }
+    const { target, dist: height } = ctx.fly, part = calm.matches ? 1 : 1 - Math.exp(-4 * dt);
+    target.x += (goal.x - target.x) * part;
+    target.z += (goal.z - target.z) * part;
+    if (Math.hypot(goal.x - target.x, goal.z - target.z) < height * 0.005) goal = null;
+  }
+  const stop = () => { goal = null; };
+  addEventListener('pointerdown', stop, { capture: true });
 
   /** Called in every frame. */
   function follow(dt) {
     if (gone) return;
     const on = looking();
-    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else close(); }
+    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; } }
     if (!on) return;
+    if (goal) glide(dt);
     ctx.camera.updateMatrixWorld();
     if (dist && Math.abs(Math.log(ctx.fly.dist / dist)) > 0.25) arrange();
     let n = 0;
@@ -173,6 +205,7 @@ export function createPins(ctx) {
   function hide() {
     close();
     gone = true;
+    removeEventListener('pointerdown', stop, { capture: true });
     try { localStorage.setItem('gothenburg3d.hiddenPins', '1'); } catch { /* then until the next visit */ }
     leave();
     root.remove();
