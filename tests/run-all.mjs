@@ -23,10 +23,43 @@ const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
-const SECONDS = {
-  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 130, cinematic: 99, cyclists: 95, 'wet-streets': 88, queues: 75,
-  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, 'short-run': 2, 'hip-roofs': 5, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
+const SECONDS = { // by name, one a line: two branches that each add a test rarely meet here
+  audio: 14,
+  'audio-ride': 103,
+  'bike-share-docks': 115,
+  'bike-wheels': 17,
+  'bridge-heights': 3,
+  cinematic: 99,
+  city: 133,
+  'city-sense': 130,
+  clock: 18,
+  'closed-streets': 65,
+  cyclists: 95,
+  gamepad: 36,
+  'harbour-decks': 33,
+  'hard-shoulder': 1,
+  heights: 1,
+  'hip-roofs': 5,
+  'houses-drawn': 132,
+  keyboard: 15,
+  later: 70,
+  'live-card': 45,
   loading: 175,
+  'look-around': 37,
+  map: 133,
+  'merge-layers': 3,
+  'people-feet': 27,
+  quality: 36,
+  queues: 75,
+  reflections: 47,
+  'ride-feel': 117,
+  'short-run': 2,
+  smoke: 148,
+  'touch-controls': 121,
+  'tram-boarding': 40,
+  'tram-decks': 5,
+  'updates-page': 15,
+  'wet-streets': 88,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
@@ -93,7 +126,7 @@ async function nextPort() {
 function copy(name) {
   const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
   folders.add(dir);
-  for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['dist', 'src', 'tests', 'public', 'scripts', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   return dir;
 }
