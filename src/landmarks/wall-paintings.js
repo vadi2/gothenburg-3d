@@ -36,10 +36,11 @@ function spray(g, x, y, s, c, a, p) {
 /** Draws around (x, y), turned and scaled; flip = -1 mirrors it left to right. */
 const place = (g, x, y, turn, s, draw, flip = 1) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(s * flip, s); draw(); g.restore(); };
 
+const FISH = [[0.5, 0], [0.25, 0.12], [-0.05, 0.13], [-0.38, 0.02], [-0.38, -0.02], [-0.05, -0.12], [0.25, -0.11]]; // its body
 /** A fish one metre long, nose to the right. */
 function fish(g, body, back, line) {
   poly(g, [[-0.34, 0], [-0.52, 0.15], [-0.46, 0], [-0.52, -0.15]], back);
-  blob(g, [[0.5, 0], [0.25, 0.12], [-0.05, 0.13], [-0.38, 0.02], [-0.38, -0.02], [-0.05, -0.12], [0.25, -0.11]], body, line, 0.022);
+  blob(g, FISH, body, line, 0.022);
   blob(g, [[0.42, 0.045], [0.2, 0.115], [-0.1, 0.11], [-0.36, 0.015], [-0.1, 0.05], [0.2, 0.05]], back);
   g.strokeStyle = line; g.lineWidth = 0.016;
   g.beginPath(); g.arc(0.2, 0, 0.1, -1.1, 1.1); g.stroke();
@@ -61,7 +62,7 @@ function shoal(g, r) {
   const yellow = ['#e2b93c', '#d9a92c', '#ecca5c', '#cf9a2a'];
   for (const [d, n, s] of [[3.25, 17, 1.12], [2.45, 13, 1.02], [1.7, 9, 0.98], [1.0, 6, 0.8]]) for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + d * 0.9;
-    place(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, a + Math.PI / 2 + r(-0.08, 0.08), s * r(0.94, 1.05), () => { fish(g, yellow[Math.floor(r(0, 4))], '#a87c22', '#17161a'); spray(g, 0.1, -0.05, 0.3, '255,240,180', 0.4, [[0.5, 0], [0.25, 0.12], [-0.05, 0.13], [-0.38, 0.02], [-0.38, -0.02], [-0.05, -0.12], [0.25, -0.11]]); });
+    place(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, a + Math.PI / 2 + r(-0.08, 0.08), s * r(0.94, 1.05), () => { fish(g, yellow[Math.floor(r(0, 4))], '#a87c22', '#17161a'); spray(g, 0.1, -0.05, 0.3, '255,240,180', 0.4, FISH); });
   }
   dot(g, cx, cy, 0.42, '#ecca5c');
   for (let i = 0; i < 40; i++) { const a = r(0, TAU), d = r(0.6, 3.6); dot(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, r(0.02, 0.05), '#d9a92c'); }
@@ -72,15 +73,15 @@ function lighthouse(g, r) {
   g.clearRect(-1, -1, 20, 20);
   const mint = '#8fd3b1';
   poly(g, [[0.6, 0.1], [12.0, 0.1], [12.0, 7.2], [7.9, 8.9], [0.6, 4.6]], mint);
-  g.save(); g.beginPath(); g.moveTo(0.6, 0.1); g.lineTo(12, 0.1); g.lineTo(12, 7.2); g.lineTo(7.9, 8.9); g.lineTo(0.6, 4.6); g.clip();
+  g.save(); g.clip(); // to the sky just drawn: its outline is still the current path
   for (let i = 0; i < 26; i++) spray(g, r(0, 12), r(0, 9), r(1, 2.6), i % 2 ? '196,236,214' : '74,168,150', 0.22);
   g.globalAlpha = 0.5; poly(g, [[7.7, 7.9], [-2, 5.4], [-2, 2.6]], '#c4ecd6'); g.globalAlpha = 1; // its beam
   for (const [x, y, s] of [[2.2, 4.6, 0.8], [11.2, 4.7, 0.75], [4.9, 3.5, 0.6]]) for (const [a, b, q] of [[-0.9, 0, 0.45], [-0.3, 0.25, 0.6], [0.35, 0.15, 0.55], [0.9, 0, 0.4]]) spray(g, x + a * s, y + b * s, q * s * 1.5, '240,240,226', 0.55);
   g.fillStyle = '#58b2a0'; g.fillRect(0, 0, 13, 1.9); for (let i = 0; i < 14; i++) spray(g, r(0, 12), r(0, 1.7), r(0.5, 1.4), i % 2 ? '28,98,104' : '170,226,204', 0.3);
   for (let i = 0; i < 9; i++) stroke(g, Array.from({ length: 15 }, (_, k) => [k * 0.9, 0.5 + i * 0.2 + 0.07 * Math.sin(k * 1.9 + i * 1.3)]), i % 2 ? '#2f8a86' : '#b4e4cc', r(0.05, 0.11));
   g.restore();
-  blob(g, [[4.7, 0.15], [5.0, 1.1], [5.9, 1.75], [7.2, 2.0], [8.8, 1.9], [10.0, 1.4], [11.1, 0.9], [11.4, 0.15]], '#a08a86');
   const rock = [[4.7, 0.15], [5.0, 1.1], [5.9, 1.75], [7.2, 2.0], [8.8, 1.9], [10.0, 1.4], [11.1, 0.9], [11.4, 0.15]];
+  blob(g, rock, '#a08a86');
   for (let i = 0; i < 16; i++) spray(g, r(4.8, 11.3), r(0.1, 1.9), r(0.4, 1.1), i % 2 ? '84,62,74' : '226,196,184', 0.45, rock);
   for (const c of [[[5.5, 1.5], [6.1, 0.9], [6.0, 0.3]], [[7.4, 1.9], [7.1, 1.2], [7.7, 0.5]], [[9.3, 1.6], [9.0, 0.9], [9.6, 0.2]]]) stroke(g, c, '#57434f', 0.05);
   for (let i = 0; i < 22; i++) dot(g, r(4.5, 11.6), r(0.1, 0.42), r(0.08, 0.2), '#eef3ec'); // foam
@@ -109,7 +110,7 @@ function cranes(g, r) {
     const cream = '#efe3cc', shade = '#d8b493', salmon = '#d9805f', ink = '#26201f';
     stroke(g, [[-0.15, 1.9], [-0.2, 1.0], [-0.12, 0.02]], salmon, 0.075); stroke(g, [[0.12, 1.9], [0.62, 1.25], [0.3, 0.72]], salmon, 0.075);
     for (let i = 0; i < 6; i++) blob(g, [[-0.5, 2.25], [-1.05 - i * 0.05, 2.2 - i * 0.14], [-1.5 + i * 0.09, 1.75 - i * 0.13], [-0.95, 1.95 - i * 0.05]], i % 2 ? shade : ink); // tail plumes
-    blob(g, [[-0.75, 2.25], [-0.2, 2.62], [0.45, 2.6], [0.68, 2.3], [0.35, 1.9], [-0.35, 1.8]], cream); spray(g, 0, 1.85, 0.6, '176,96,64', 0.6, [[-0.75, 2.25], [-0.2, 2.62], [0.45, 2.6], [0.68, 2.3], [0.35, 1.9], [-0.35, 1.8]]);
+    const body = [[-0.75, 2.25], [-0.2, 2.62], [0.45, 2.6], [0.68, 2.3], [0.35, 1.9], [-0.35, 1.8]]; blob(g, body, cream); spray(g, 0, 1.85, 0.6, '176,96,64', 0.6, body);
     for (let i = 0; i < 9; i++) blob(g, [[-0.05 - i * 0.05, 2.45], [-0.45 - i * 0.13, 3.35 - i * 0.05], [-0.95 - i * 0.12, 4.0 - i * 0.2], [-0.7 - i * 0.08, 3.1 - i * 0.12]], i % 2 ? cream : shade, ink, 0.02); // the raised wing
     blob(g, [[0.3, 2.62], [0.95, 3.0], [0.85, 3.55], [0.72, 3.95], [0.95, 4.2], [1.12, 4.02], [1.0, 3.85], [1.16, 3.4], [1.12, 2.8], [0.6, 2.25]], cream);
     stroke(g, [[0.98, 3.8], [1.13, 3.35], [1.05, 2.85]], ink, 0.09);
@@ -132,8 +133,8 @@ function ship(g, r) {
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(x, 12.1 - i * 1.1); g.lineTo(x + s * (1.05 - i * 0.05), 5.6); g.stroke(); }
   g.lineWidth = 0.16; g.beginPath(); g.moveTo(x, 5.5); g.lineTo(x, 12.4); g.stroke();
   [[6.75, 2.35, 1.55], [8.45, 2.0, 1.4], [9.95, 1.55, 1.1], [11.15, 1.05, 0.75]].forEach(([y, w, h], i) => { // sails, one above the other, each in five cloths
-    blob(g, [[x - w * 0.86, y + h], [x, y + h * 1.04], [x + w * 0.86, y + h], [x + w * 1.06, y + h * 0.45], [x + w, y], [x, y + h * 0.17], [x - w, y], [x - w * 1.06, y + h * 0.45]], copper[i % 3], ink, 0.07);
     const cloth = [[x - w * 0.86, y + h], [x, y + h * 1.04], [x + w * 0.86, y + h], [x + w * 1.06, y + h * 0.45], [x + w, y], [x, y + h * 0.17], [x - w, y], [x - w * 1.06, y + h * 0.45]];
+    blob(g, cloth, copper[i % 3], ink, 0.07);
     for (const s of [-0.75, -0.36, 0, 0.36, 0.75]) { spray(g, x + w * s, y + h * 0.6, h * 0.5, '250,214,160', 0.5, cloth); spray(g, x + w * (s + 0.18), y + h * 0.15, h * 0.4, '70,34,22', 0.4, cloth); }
     for (const s of [-0.55, -0.18, 0.18, 0.55]) stroke(g, [[x + w * s * 0.9, y + h * 0.98], [x + w * s * 1.08, y + h * 0.5], [x + w * s, y + h * 0.13]], ink, 0.03);
     g.strokeStyle = ink; g.lineWidth = 0.1; g.beginPath(); g.moveTo(x - w, y + h + 0.03); g.lineTo(x + w, y + h + 0.03); g.stroke();

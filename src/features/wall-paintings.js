@@ -18,11 +18,8 @@ export default {
     // has replaced is not noticed here, and an entry without `house` is always painted.
     const all = PAINTINGS.filter((p) => !p.house || found.has(p)).map((p) => ({ p, geo: outline(THREE, ctx, p) }));
     ctx.stats.wallPaintings = all.length;
-    // Both kinds of paint get their shader program while the player still looks down at the city: a blank picture stands in for the drawing.
-    const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1), look = { map: blank, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
-    blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
-    const solid = new THREE.MeshLambertMaterial(look), bare = new THREE.MeshLambertMaterial({ ...look, transparent: true, premultipliedAlpha: true });
-    for (const m of [solid, bare]) { const like = likeMesh(m); like.receiveShadow = true; ctx.prepare(like); }
+    // Both kinds of paint get their shader program while the player still looks down at the city: an empty texture stands in for the drawing.
+    for (const bare of [false, true]) ctx.prepare(likeMesh(paintLook(THREE, bare)));
     let job = null;
     ctx.onUpdate(() => {
       if (!job) {
@@ -34,15 +31,27 @@ export default {
     });
 
     function* paint(a) {
-      a.mesh = new THREE.Mesh(a.geo, (a.p.bare ? bare : solid).clone());
+      a.mesh = new THREE.Mesh(a.geo, paintLook(THREE, a.p.bare));
       const canvas = paintWall(a.p);
       yield;
-      a.mesh.material.map = yield* uploadCanvas(THREE, renderer, canvas, { colorSpace: THREE.SRGBColorSpace, premultiplyAlpha: !!a.p.bare, anisotropy: 8, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+      a.mesh.material.map = yield* uploadCanvas(THREE, renderer, canvas, { colorSpace: a.p.bare ? THREE.NoColorSpace : THREE.SRGBColorSpace, premultiplyAlpha: !!a.p.bare, anisotropy: 8, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
       a.mesh.name = `painting ${a.p.name}`; a.mesh.receiveShadow = true;
       scene.add(a.mesh);
     }
   },
 };
+
+/**
+ * `bare`: a drawing one can see the wall through. Its empty pixels are black, and where the picture is made smaller they would darken every edge.
+ * So it is uploaded multiplied by its alpha, without a colour space, and divided again once it has been read.
+ */
+function paintLook(THREE, bare) {
+  const material = new THREE.MeshLambertMaterial({ map: new THREE.Texture(), transparent: !!bare, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  if (bare) material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', 'vec4 paint = texture2D( map, vMapUv );\ndiffuseColor *= sRGBTransferEOTF( vec4( paint.rgb / max( paint.a, 0.004 ), paint.a ) );');
+  };
+  return material;
+}
 
 function outline(THREE, ctx, { path, shape, strip, size, out = OUT }) {
   const pos = [], uv = [], index = [];
