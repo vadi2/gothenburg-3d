@@ -26,6 +26,7 @@ import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
+import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
 import { ramp } from './districts/ramps.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
@@ -153,7 +154,7 @@ export const extruder = {
       for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
-      const base = lo + (low ? drop * 0.6 : h < 3 ? 0 : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      const base = lo + (low ? drop * 0.6 : h < 3 ? Math.max(0, Math.min(drop * 0.6, drop - 1.5)) : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
       const bottom = mh ? base : lo - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
@@ -186,7 +187,7 @@ export const extruder = {
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
       const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, footed = street && quarter?.foot ? [street, quarter.foot[Math.floor(j2 * 7919) % quarter.foot.length], 0] : null;
-      const iron = street && !mh && (j * 631) % 1 < (quarter?.iron ?? 0);
+      const iron = street && !mh && (j * 631) % 1 < (seen?.iron ?? look?.iron ?? quarter?.iron ?? 0);
       const next = !mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null; // the houses along each wall
       const isEnd = (r, i, L) => { // a wall of `gable`: a short one, or one that faces along `across`
         const k = (i + 2) % r.length, to = look?.across?.to;
@@ -379,6 +380,7 @@ export const extruder = {
             for (const u of dressSlab(t, look.slab, at)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
           if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
+          if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (own) { col.copy(own); t.setColor(col); }
           if (iron && !ri && !fire && bays > 4) {
