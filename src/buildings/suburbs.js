@@ -20,7 +20,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `cap`: colour of the roof edge, on small houses too.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
- * `dormerBay`: metres from one of those dormers to the next, to match the windows of a `grid`.
+ * `dormerBay`: metres from one dormer to the next, to match the windows of a `grid`.
  * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable.
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
