@@ -41,6 +41,7 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
+import * as ovreEriksberg from './ovre-eriksberg.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
@@ -108,6 +109,7 @@ const DISTRICTS = [
   stigberget,
   tolered,
   valhalla,
+  ovreEriksberg,
   parks,
   wieselgren,
   works,

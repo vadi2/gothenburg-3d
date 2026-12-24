@@ -1,0 +1,21 @@
+# Övre Eriksberg: slabs and closed blocks between Biskopsgatan and Säterigatan (x -3570 to -2910, z -375 to 280)
+
+Source: the city's aerial photos of 2015, 2017, 2021, 2023 and 2025 (open data). Each leans another way: 2015 shows walls to the south and west,
+2017 those to the south and east, 2023 to the north, 2025 to the south. No street photo was found. The one written source is the energy declaration of
+Bautastensgatan 5 A to C, which gives 1940 as its year.
+
+Read off the photos, house by house in `src/buildings/districts/ovre-eriksberg.js`:
+- **No brick anywhere:** every wall that shows is plaster, white, cream or yellow. (The game had about half of them in red or yellow-brown brick.)
+- Prebendegatan: five short cream slabs under orange or brown tiles, no balconies.
+- Bautastensgatan: four long cream slabs under low grey sheet with vents in rows; three more under tiles, of which the western has white balconies on both
+  sides. Seven short white, cream or yellow slabs north of the street; (-3269,76) has balconies to the west, (-3202,71) box dormers.
+- Danagatan: two bent blocks and a slab, cream-yellow, one roof of red felt or tiles without windows, balconies and planted ledges to the courts.
+- North of Biskopsgatan's bend: eight slabs in two rows. Four have large red box dormers, on three of them over a brown roof.
+- Two closed blocks (-3134,-218 and -3049,-219), about ten houses each, white to the south, under tiles that change from house to house.
+- Round the rock east of them: yellow slabs, two with red balconies to the south; two white ones with zinc dormers; three cream houses in a row under hipped grey sheet.
+- Five white houses of about 2010 on the slope north of the road, with roofs of sedum and a higher part with solar panels to the south.
+
+Assumed: the pitch of the roofs, the grey plinth, the shade within white and cream, how many balconies there are, where the doors are, all storeys and heights
+(they stay as the map has them).
+Not made: the houses inside the closed blocks in their own colours (the northern yard wall of the western one is yellow), its dormers, the higher part and the
+stepped back of the white houses, the round tops of the zinc dormers. **Unsure, left alone:** the day nursery at (-3358,311), reddish walls with pale bands.

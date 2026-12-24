@@ -863,7 +863,7 @@ export const extruder = {
       };
       // `tiles`: slopes that all but meet at the ridge, as far as the outline allows it.
       if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) {
-        const d = width * part, steep = whole(d, (q) => insetRing(q, d));
+        const d = width * part, steep = whole(d, (q) => insetRing(q, d)) ?? whole(d, (q) => insetPlain(q, d, 2) ?? insetRing(q, d)); // or without its small jogs
         if (steep) return { kind: 'inset', eaves: eavesFor(d * slope), rise: d * slope, ...steep };
       }
       let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
