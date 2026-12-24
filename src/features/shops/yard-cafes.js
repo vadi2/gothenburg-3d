@@ -2,6 +2,7 @@
 // and a few parasols. Shops only furnish the strip along their own front; these stand out in the yard itself.
 // The guests come from people.js, by way of ctx.cafeTables.
 import { hash01 } from '../../core/geo.js';
+import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
@@ -26,10 +27,18 @@ const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 
 // Two who come together face each other. [across, back, which way they look from the table's own direction]
 const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
 const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
+const GRAIN = new Map([...WOODS, CHAIRS[0], CHAIRS[3]].map((c) => [c, BARE]).concat([CHAIRS[1], CHAIRS[2]].map((c) => [c, PAINTED])));
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#71894a'];
 
+/** For the furniture of the yards. Call in init: that is when photos can be asked for. */
+export function yardMaterial({ THREE, quality, materials }) {
+  const mat = quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.name = 'yard-furniture'; mat.side = THREE.DoubleSide;
+  return boardLook({ materials }, mat);
+}
+
 /** Puts out what fits, adds the tables to ctx.cafeTables and draws it all as one mesh. Call once ctx.cafeTables is there. */
-export function furnishYards(ctx) {
+export function furnishYards(ctx, mat) {
   const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE);
   for (const [n, yard] of YARDS.entries()) {
     const sin = Math.sin(yard.along), cos = Math.cos(yard.along);
@@ -54,8 +63,6 @@ export function furnishYards(ctx) {
   }
   if (!solid.length) return;
   ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
-  const mat = ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
-  mat.name = 'yard-furniture'; mat.side = THREE.DoubleSide;
   const mesh = new THREE.Mesh(shape.done(), mat);
   mesh.name = 'yard-cafes'; mesh.castShadow = mesh.receiveShadow = true;
   ctx.scene.add(mesh);
@@ -118,15 +125,15 @@ function planter(t, r) {
 
 /** Collects boxes, bars and quads in the space of one thing after the other. A height of null: down to the ground there. */
 function builder(THREE) {
-  const pos = [], nor = [], col = [], color = new THREE.Color();
-  let it, sin, cos, ground;
+  const pos = [], nor = [], col = [], wood = [], color = new THREE.Color();
+  let boards = 0, it, sin, cos, ground;
   const floor = (x, z) => ground(x, z) - it.y - 0.01;
   function vertex([x, y, z], n) {
     pos.push(it.x + x * cos + z * sin, it.y + y, it.z - x * sin + z * cos);
     nor.push(n[0] * cos + n[2] * sin, n[1], -n[0] * sin + n[2] * cos);
     col.push(color.r, color.g, color.b);
   }
-  function quad(q, tone, bright = 1, normal = null) {
+  function quad(q, tone, bright = 1, normal = null, kind = 0) {
     let n = normal;
     if (!n) {
       const [a, b, c, d] = q, p = [0, 1, 2].map((i) => c[i] - a[i]), o = [0, 1, 2].map((i) => d[i] - b[i]);
@@ -135,13 +142,18 @@ function builder(THREE) {
     const l = Math.hypot(...n) || 1;
     n = n.map((k) => k / l);
     color.set(tone).multiplyScalar(bright);
-    for (const i of [0, 1, 2, 0, 2, 3]) vertex(q[i], n);
+    const long = (i) => Math.hypot(...[0, 1, 2].map((k) => q[i][k] - q[0][k])), wide = long(1), tall = long(3), up = tall >= wide;
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      vertex(q[i], n);
+      const u = (i === 1 || i === 2 ? wide : 0), v = (i > 1 ? tall : 0);
+      if (kind) wood.push(up ? u - wide / 2 : v - tall / 2, up ? v : u, kind); else wood.push(0, 0, 0); // see grain() in board-look.js
+    }
   }
   function box(x0, x1, y0, y1, z0, z1, tone, bright) {
     const b = y0 ?? floor((x0 + x1) / 2, (z0 + z1) / 2);
-    const p = (x, y, z) => [x ? x1 : x0, y ? y1 : b, z ? z1 : z0];
+    const p = (x, y, z) => [x ? x1 : x0, y ? y1 : b, z ? z1 : z0], kind = GRAIN.has(tone) ? GRAIN.get(tone) + hash01(`board${boards++}`) * 0.98 : 0;
     for (const f of [[[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]], [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]],
-      [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]]) quad(f.map((v) => p(...v)), tone, bright);
+      [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]]) quad(f.map((v) => p(...v)), tone, bright, null, kind);
   }
   /** Flat steel from a to b, both at the same z. */
   function bar(a, b, w, tone) {
@@ -154,7 +166,7 @@ function builder(THREE) {
     at(item, heights) { it = item; ground = heights; sin = Math.sin(it.rot); cos = Math.cos(it.rot); },
     done() {
       const g = new THREE.BufferGeometry();
-      for (const [name, list] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+      for (const [name, list] of [['position', pos], ['normal', nor], ['color', col], ['grain', wood]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
       g.computeBoundingSphere();
       return g;
     },
