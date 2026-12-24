@@ -70,8 +70,8 @@ export default {
       for (const v of ctx.traffic?.vehicles || []) {
         if (!v.gone && Math.abs(v.x - eye.x) < REACH && Math.abs(v.z - eye.z) < REACH) patches.add(v.x, v.y + 0.02, v.z, v.type.width / 2 - 0.12, v.type.length / 2 - 0.1, v.heading, DARK.vehicle);
       }
-      // They appear some time after the start. A search goes through the whole scene, so once a second until all are found.
-      if (crowds.length < CROWDS.length && (seek -= dt) < 0) { seek = 1; crowds = CROWDS.map((name) => ctx.scene.getObjectByName(name)).filter(Boolean); }
+      // They appear some time after the start. Once a second until all are found.
+      if (crowds.length < CROWDS.length && (seek -= dt) < 0) { seek = 1; crowds = CROWDS.map((name) => ctx.scene.children.find((o) => o.name === name)).filter(Boolean); }
       for (const crowd of crowds) {
         const m = crowd.instanceMatrix.array;
         for (let i = 0, o = 0; i < crowd.count; i++, o += 16) {
