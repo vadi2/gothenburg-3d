@@ -12,6 +12,19 @@ const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more }
 // Brick with tall windows. White panels below them (`dress`) and white bands from floor to floor (`bands`) only where a look adds them.
 const mill = (walls, more) => ({ style: MODERN, seed: 150, brick: 1, hall: 3, walls, roof: 'flat', cap: BLACK, ...more });
 
+// The cars on the deck of the black hall as they stood in 2021: x, z, how far the car is turned (0: east-west), paint.
+const DECK_CARS = [
+  [2576.7, 3782.7, 1.4, 0], [2579.1, 3782.5, 1.4, 0], [2581.5, 3782.3, 1.4, 3], [2584.0, 3782.0, 1.4, 4], [2586.4, 3781.8, 1.4, 0], [2588.8, 3781.6, 1.4, 1], [2591.2, 3781.4, 1.4, 4],
+  [2593.7, 3781.1, 1.4, 0], [2571.9, 3787.1, -0.17, 1], [2573.1, 3789.2, -0.2, 1], [2572.8, 3792.9, -0.55, 0], [2573.5, 3795.5, -0.55, 0], [2573.8, 3798.2, -0.55, 1], [2574.2, 3801.3, -0.55, 0],
+  [2574.9, 3803.7, -0.55, 1], [2575.2, 3806.5, -0.55, 0], [2575.8, 3809.4, -0.55, 0], [2576.1, 3812.1, -0.55, 0], [2577.0, 3814.7, -0.55, 2], [2587.1, 3796.0, 0.05, 1], [2583.0, 3802.5, 0.05, 1],
+  [2583.5, 3805.3, 0.05, 1], [2588.4, 3803.9, 0.05, 1], [2588.3, 3806.8, 0.05, 0], [2584.1, 3810.9, 0.05, 0], [2585.4, 3813.3, 0.05, 2], [2594.8, 3792.9, -0.55, 0], [2596.0, 3798.1, -0.55, 1],
+  [2596.3, 3800.9, -0.55, 1], [2596.5, 3803.6, -0.55, 0], [2597.1, 3806.4, -0.55, 1], [2597.5, 3809.0, -0.55, 2], [2597.9, 3811.5, -0.55, 0], [2616.9, 3809.4, -0.17, 1],
+  [2617.5, 3811.9, -0.17, 1], [2618.4, 3815.4, -0.17, 1], [2618.3, 3818.1, -0.17, 0], [2619.0, 3820.3, -0.17, 1], [2619.7, 3825.2, -0.17, 0], [2620.2, 3827.9, -0.17, 0],
+  [2620.5, 3830.6, -0.17, 1], [2621.3, 3832.7, -0.17, 0], [2582.1, 3824.2, 1.4, 1], [2584.2, 3823.9, 1.4, 1], [2586.5, 3823.7, 1.4, 0], [2588.9, 3823.3, 1.4, 0], [2591.4, 3823.1, 1.4, 1],
+  [2593.6, 3822.6, 1.4, 4], [2595.9, 3821.7, 1.4, 4], [2598.4, 3821.2, 1.4, 0], [2601.0, 3820.6, 1.4, 0], [2603.4, 3820.3, 1.4, 1], [2605.5, 3820.0, 1.4, 1], [2608.0, 3819.8, 1.4, 0],
+  [2613.6, 3837.3, 1.4, 0], [2616.2, 3837.0, 1.4, 1], [2618.7, 3836.5, 1.4, 2],
+];
+
 export const LOOKS = {
   // Krokslätts Fabriker, 1890 to 1907, listed since 1991: the weaving mill of 1904, the spinning mill of 1907, the houses between them and the office.
   edgeWeaving: mill(['#a05a40'], { dress: { panel: CREAM, sill: 0.6 }, bands: { col: CREAM, from: -0.04, to: 0.03 }, roof: 'gabled', pitch: 0.2, span: 18, sheet: '#a9adae' }),
@@ -35,14 +48,22 @@ export const LOOKS = {
   edgeHallGreen: hall(['#d3d4d1'], { felt: '#b7cdc4', cap: '#c6d6cf' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
+  edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
   edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
   // The black hall: a deck full of cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
-  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#74716d' }),
-  edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
-  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#5b5855', noPlant: 1 }),
-  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#5f6265', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
+  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#5c6163' }),
+  edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1, cars: DECK_CARS }),
+  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#474b4b', noPlant: 1 }),
+  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#565b5d', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
   edgeRedShed: hall(['#8d4537']),
+  // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
+  edgePaleHalf: villa(['#d9d8d2'], { roof: 'hipped', tiles: undefined, pitch: 0.4, sheet: '#b4b7b7' }),
+  edgeOrangeHalf: villa(['#d9d8d2'], { felt: '#c9764f', pitch: 0.4 }),
+  edgeAnnexe: flat(['#d9d8d2'], { felt: '#6b6d6b', hall: 1 }),
+  edgeYardBlack: hall(['#c4c3bd'], { felt: '#3d4344', noPlant: 1 }),
+  edgeYardDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.12, sheet: '#565b5a' }),
+  edgeYardPale: hall(['#c4c3bd'], { roof: 'skillion', pitch: 0.06, sheet: '#a4acae', falls: [3000, -4100] }),
   edgeCanopy: flat(['#e2e2de'], { cap: '#e2e2de', hall: 1 }),
 
   // Two churches as low as the villas round them, and the school in the wood: roofs off the photo, walls a guess.
@@ -52,7 +73,7 @@ export const LOOKS = {
   edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60' }),
   edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
   edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
-  edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#6f7376' }),
+  edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#4a5054' }),
 
   // Villas, nearly all in light render.
   edgeVilla: villa(LIGHT),
@@ -103,13 +124,16 @@ const HOUSES = {
     [2757, 3811, 70],
   ],
   edgeHallGrey: [
-    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768],
+    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768], [2222.8, 3738.2, 65],
   ],
   edgeHallGreen: [
     [2785, 3724, 78],
   ],
   edgeHallDark: [
-    [2667, 3592, 73], [2256, 3704, 50], [2274, 3727, 58],
+    [2667, 3592, 73],
+  ],
+  edgeHallSlate: [
+    [2256, 3704, 50], [2274, 3727, 58], [2299.6, 3694.9, 67], [2196.2, 3748.9, 65],
   ],
   edgeTiledHall: [
     [2718, 3674, 90],
@@ -131,6 +155,24 @@ const HOUSES = {
   ],
   edgeRedShed: [
     [2960, 4138, 60],
+  ],
+  edgePaleHalf: [
+    [2703.2, 3746.7],
+  ],
+  edgeOrangeHalf: [
+    [2707.3, 3765.7],
+  ],
+  edgeAnnexe: [
+    [2708.9, 3738.7],
+  ],
+  edgeYardBlack: [
+    [2668.6, 4079.1], [2669.1, 4110.9],
+  ],
+  edgeYardDark: [
+    [2667.3, 4087.6],
+  ],
+  edgeYardPale: [
+    [2673.2, 4099.6],
   ],
   edgeCanopy: [
     [2538, 3946],
