@@ -3,7 +3,7 @@ import { inside } from './shapes.js';
 
 const CELL = 400, OUT = 0.6, SAMPLES = [0.15, 0.5, 0.85]; // decimetres; metres in front of the wall; along it
 export const SHOWS = 1.5; // metres above the neighbour from where a bare side counts
-const STEPS_OUT = [0.25, 0.6, 1, 1.5]; // metres in front of a door
+export const STEPS_OUT = [0.25, 0.6, 1, 1.5]; // metres in front of a door
 const DEEP = 24; // metres: no house is deeper
 // What a bare side is clad in: ribbed sheet, or [paint]; the others keep the plaster or brick of the house.
 export const FIRE_SHEET = ['#c6c8c5', '#b7b9b5', '#cfcdc4'], FIRE_PAINT = '#5f3f3c';
@@ -26,15 +26,15 @@ function gridOf(buildings, solid) {
 const key = (x, y) => Math.floor(x / CELL) * 65536 + Math.floor(y / CELL);
 const holds = (b, x, y) => b.r.every((r, q) => inside(r, x, y) === !q);
 
-/** Returns (x, y, nx, ny): whether a door there, in metres and opening towards (nx, ny), would open onto a wall. */
+/** Returns (x, y, nx, ny): how many metres in front of a door there, in metres and opening towards (nx, ny), a wall stands; 0 if none is near. */
 export function wallsAhead(buildings) {
   const cells = gridOf(buildings, (b) => !b.open && !b.mh && b.c !== 'roof');
   return (x, y, nx, ny) => {
     for (const d of STEPS_OUT) {
       const px = (x + nx * d) * 10, py = (y + ny * d) * 10;
-      for (const o of cells.get(key(px, py)) ?? []) if (holds(buildings[o], px, py)) return true;
+      for (const o of cells.get(key(px, py)) ?? []) if (holds(buildings[o], px, py)) return d;
     }
-    return false;
+    return 0;
   };
 }
 

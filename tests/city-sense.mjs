@@ -28,7 +28,7 @@ const LIMITS = {
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 28, // narrow streets without a pavement
-  'door facing a wall': 104, 'house without a free door': 19, // of houses that have doors; one inside the wall of the house next door counts too
+  'door facing a wall': 11, 'house without a free door': 3, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 6, 'wall or water in a lane': 1, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
