@@ -47,7 +47,9 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 
 **Far away** (row 17 of worst-first.md): by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33
 (`src/core/tall-fog.js`): what is taller than 48 m keeps up to a third of its colour in the haze, more the higher up, and its foot goes under with the
-houses round it. In rain only the tallest show. The hills beyond the fog are not drawn yet.
+houses round it. In rain only the tallest show. The hills are in the game since round 35: the haze
+itself gets a little darker and bluer with height above the sea, on ground, houses and trees alike, and `src/features/sky-ridges.js` draws the high
+ground beyond the reach of the fog as one coarse mesh in just that colour. In rain they are lost, as in life.
 
 ## Winter
 Seen [haga-snow, haga-winter]. The game has no winter; these are for whoever builds one.
