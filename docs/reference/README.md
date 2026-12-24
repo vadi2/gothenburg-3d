@@ -63,6 +63,7 @@ same photo are more reliable than any single value.
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the tables and brick on Tredje Långgatan |
 | [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
+| [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
@@ -72,7 +73,7 @@ same photo are more reliable than any single value.
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
 |---|---|---|---|
-| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | houses, walls, streets, shops |
+| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | haga, houses, walls, streets, shops |
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
