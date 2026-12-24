@@ -44,6 +44,7 @@ const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which 
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
 const ONLY_BUSES = 2;                     // the field "no" of a street, see pipeline/street_access.py: 1 and 3 are closed to all traffic
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
+const LEAN = 0.25;                      // the steepest a street leans sideways: 14 degrees
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = [...Object.entries({ hatch: 0.144, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
@@ -746,14 +747,17 @@ export default {
             v.steer += (want - v.steer) * Math.min(1, dt * 6);
           }
         }
-        v.pitch = -Math.atan2(ya - yb, l);
       } else if (v.heading === null) v.heading = 0;
+      v.pitch = -Math.atan2(ya - yb, 2 * half); // not over l: on the inside of a sharp corner the two points nearly meet, the axles never do
       const cos = Math.cos(v.heading), sin = Math.sin(v.heading);
       v.x -= cos * v.dodge; v.z += sin * v.dodge;
       // Lean with streets that slope sideways, so that no wheel sinks into the asphalt or hangs over it.
       const w = v.type.width * 0.42;
-      const yl = floor(v.x + cos * w, v.z - sin * w, v.s), yr = floor(v.x - cos * w, v.z + sin * w, v.s);
-      if (Math.abs(yl - yr) > 0.8) { v.tilt = 0; return; } // one side is past the edge of a deck
+      const middle = (ya + yb) / 2, level = (y) => Math.abs(y - middle) < w * LEAN;
+      let yl = floor(v.x + cos * w, v.z - sin * w, v.s), yr = floor(v.x - cos * w, v.z + sin * w, v.s);
+      // No street leans more than that: such a side is past the edge of its own, over a ditch or on the ramp beside it.
+      if (!level(yl)) yl = level(yr) ? 2 * middle - yr : middle;
+      if (!level(yr)) yr = 2 * middle - yl;
       v.tilt = Math.atan2(yl - yr, 2 * w);
       v.y = Math.max(ya + yb, yl + yr) / 2;
     }
