@@ -243,7 +243,7 @@ export const extruder = {
           if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
           // Stairwells where the look says they are; each has its own door, drawn with its own stretch of wall below.
           const wells = look?.wells && !ri && !fire && L > 14 && L >= end && (!look.balcony || sunny.backs !== sunny.sides.includes(i)) ? wellBays(L, bays, look.wells.every) : null;
-          if (look?.wells) door = 0;
+          if (look?.wells || look?.shut) door = 0;
           const yard = !!backs?.includes(i);
           if (yard) door = 0; // no entrances from there
           const clear = (at) => clearIn(r)(i, at, bays);
@@ -544,8 +544,8 @@ export const extruder = {
               t.quad();
             }
           }
-          if (!mh && h > 8 && (look?.dormers || rounded || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0);
-          const stacked = !look?.fresh && (homes || style === LAMELLA) ? addStacks(top, yT, area) : [];
+          if (!mh && (h > 8 ? look?.dormers ?? (rounded || (style === STONE && (j * 389) % 1 < 0.65)) : look?.dormers && look.skirt)) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0);
+          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -694,6 +694,7 @@ export const extruder = {
 
       /** Chimneys on the flat middle of a roof, a little way in from its edge; on a joined roof, which has next to no flat middle, on the ridge itself. */
       function addStacks(rs, y, area) {
+        if (look?.fresh) return []; // flats of after 2000 have no chimneys
         const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
         for (let i = 0; i < n && put.length < most; i += 2) {
