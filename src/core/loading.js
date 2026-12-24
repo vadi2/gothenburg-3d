@@ -13,7 +13,7 @@ const STILL = 60_000;    // ms in which nothing at all moved; a worker may be bu
 const MOST = 400_000;    // ms for one settling, however busy it is: only against something that never gets done
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
-const TIDY = 1500;        // ms for the browser to clear up what loading left behind
+const TIDY = 1500;       // ms for the browser to clear up what loading left behind
 const SCRAP = 16 * 2 ** 20; // bytes: thrown away a few dozen times, these make it do so
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 
@@ -134,7 +134,7 @@ function createLoading() {
     clearing.register(old);
     old = null;
     while (!cleared && performance.now() - from < TIDY) {
-      state.scrap = new ArrayBuffer(SCRAP); // never written to, so it takes no real memory
+      try { state.scrap = new ArrayBuffer(SCRAP); } catch { break; } // never written to, so it takes hardly any real memory. No room even so: go on without
       await new Promise((r) => { setTimeout(r, 5); });
     }
     state.scrap = null;
