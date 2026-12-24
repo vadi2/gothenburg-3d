@@ -370,6 +370,9 @@ try {
       };
       return floorAt(0, 0) && [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].filter(([u, v]) => floorAt(u, v)).length > 2;
     };
+    /** On the step of a tram that stands at a stop: somebody who is getting on or off, and no higher than its floor. */
+    const onTramStep = (x, y, z) => ctx.crowd.groups.some((g) => g.rise > 0 && y > ctx.heightAt(x, z, y) - 0.1 && y < g.deckY + 0.05
+      && ctx.trams.list.some((t) => t.state === 'dwell' && t.cars.includes(g.car)) && ctx.crowd.placesOf(g).some(([a, b]) => Math.hypot(a - x, b - z) < 0.1));
     for (const s of segments) {
       if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
       const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
@@ -396,7 +399,7 @@ try {
             const dx = px - q.x, dz = pz - q.z, out = dx * q.nx + dz * q.nz, along = dx * q.nz - dz * q.nx;
             return out > 0 && out < q.terrace.depth && Math.abs(along) < q.w / 2;
           });
-          if (!deck && !drawnUnder(px, py, pz)) list.push(['person off the ground', px, pz]);
+          if (!deck && !onTramStep(px, py, pz) && !drawnUnder(px, py, pz)) list.push(['person off the ground', px, pz]);
         }
       });
     }
