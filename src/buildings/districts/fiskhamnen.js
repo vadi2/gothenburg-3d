@@ -7,13 +7,13 @@ import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const YELLOW = ['#96825c'], GREEN = '#a9bfae', COLD = { roof: 'flat', cap: '#50565a', felt: '#66696a' };
+const PORT = { style: LAMELLA, plain: 1, walls: YELLOW, brick: 1, roof: 'flat', cap: '#3f3f3d', felt: '#5c5c5a' };
 export const LOOKS = {
   cannery: { style: LAMELLA, plain: 1, hall: 5, walls: YELLOW, brick: 1, roof: 'hipped', pitch: 0.55, sheet: '#a3b5a3', cap: '#a3b5a3' },
   canneryYard: { style: LAMELLA, plain: 1, walls: YELLOW, brick: 1, roof: 'flat', cap: '#a3b5a3', felt: '#66696a' },
   coldStore: { ...COLD, style: MODERN, seed: 60, walls: ['#3d4247'], foot: [11.5, GREEN] },
   coldStairs: { ...COLD, style: LAMELLA, plain: 1, walls: [GREEN] },
-  portOffice: { style: LAMELLA, plain: 1, hall: 3, walls: YELLOW, brick: 1, roof: 'flat', cap: '#3f3f3d', felt: '#5c5c5a' },
-  portDock: { style: LAMELLA, plain: 1, hall: 1, walls: YELLOW, brick: 1, roof: 'flat', cap: '#3f3f3d', felt: '#5c5c5a' },
+  portOffice: { ...PORT, hall: 3 }, portDock: { ...PORT, hall: 1 },
   fisketsHus: { style: LAMELLA, plain: 1, hall: 3, walls: ['#d3d5d2'], roof: 'gabled', felt: '#c96f45', tiles: 1, cap: '#5f8a74' },
   harbourPlain: { style: LAMELLA, plain: 1, walls: ['#c9c8c1'], roof: 'flat', cap: '#6b6d6c', felt: '#6a6b6a' },
   fishHall: { style: INDUSTRY, walls: ['#e4e4df'], roof: 'gabled', pitch: 0.2, sheet: '#c9cac6', cap: '#e4e4df' },

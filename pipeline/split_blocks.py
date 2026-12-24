@@ -1,8 +1,8 @@
 """Cuts up what the map draws as one outline, though it is many houses, or steps down a slope: each part gets walls, a height and a roof of its own.
 
 Usage: python3 -I pipeline/split_blocks.py [DATA_DIR]   (default: public/data)
-Run after build_city.py. The pieces were cut along the courtyards and every 20 to 25 m along the street; where exactly one house ends,
-and how high each is, is a guess. Running it twice changes nothing.
+Run after build_city.py. The pieces in the list below were cut along the courtyards and every 20 to 25 m along the street; where
+exactly one house ends, and how high each is, is a guess. Running it twice changes nothing.
 A new place gets a file of its own, pipeline/blocks/<place>.py, with a list BLOCKS like the one below.
 """
 import json, pathlib, runpy, sys

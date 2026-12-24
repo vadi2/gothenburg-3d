@@ -8,6 +8,8 @@ import { settleHouses } from './settle.js';
 
 const FELT = '#6a6d6e', PALE = ['#d8d4c8'], YELLOW = ['#b8975a'], SLATE = '#77736d';
 const flat = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'flat', cap: '#55585a', felt: FELT, ...more });
+const hall = (cap, felt) => ({ style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap, felt });
+const OCHRE = { cols: ['#c4a24e'], every: 3, min: 9 };
 export const LOOKS = {
   // Karl Johansskolan. Gunnar Asplund's house of 1922 to 1925: yellow brick, four floors, a low slate roof that hangs far out; the school of 1875: red brick.
   asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, wide: 1, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },
@@ -19,9 +21,7 @@ export const LOOKS = {
   // The brewery Kronan, 1891: red brick over a plastered ground floor, a low roof of sheet.
   kronan: { style: LAMELLA, plain: 1, hall: 4, walls: ['#8a5142'], brick: 1, foot: [3.8, '#cfc3b0'], roof: 'gabled', pitch: 0.4, sheet: '#6f7578', cap: '#6f7578' },
   kronanYard: flat(['#8a5142'], { brick: 1 }),
-  hallGreen: { style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap: '#8fa79b', felt: '#a3b8ac' },
-  hallMoss: { style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap: '#5f6a5e', felt: '#59655a' },
-  hallPale: { style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap: '#8a8f91', felt: '#a8adb0' },
+  hallGreen: hall('#8fa79b', '#a3b8ac'), hallMoss: hall('#5f6a5e', '#59655a'), hallPale: hall('#8a8f91', '#a8adb0'),
   // Karl Johansgatan 13 and 17, 1881 and 1882, and between and behind them what was built after 1985.
   oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], roof: 'gabled', sheet: '#5f6467' },
   oktantenTiles: { style: LANDSHOVDING, walls: ['#dac591'], roof: 'gabled', tiles: 1, felt: '#c07b5f' },
@@ -33,22 +33,22 @@ export const LOOKS = {
   bangatanYard: { style: LANDSHOVDING, walls: ['#d6d5cc'], roof: 'gabled', sheet: '#3f4447' },
   bangatan16: { style: STONE, walls: ['#83503f'], brick: 1, roof: 'gabled', sheet: '#a34638', cap: '#a34638' },
   bangatan18: { style: WOOD, walls: ['#d5cdb9'], roof: 'gabled', tiles: 1, felt: '#c58672' },
-  bangatan6: { style: LAMELLA, plain: 1, walls: ['#d9d2c0'], roof: 'gabled', sheet: '#a85a4e' },
+  bangatan6: { style: LAMELLA, plain: 1, walls: ['#d9d2c0'], roof: 'gabled', pitch: 0.42, sheet: '#a85a4e' },
   bangatan8: { style: STONE, walls: ['#d6cdb6'], roof: 'gabled', sheet: '#b4c0c6', cap: '#b4c0c6' },
   asgatan: { style: LAMELLA, walls: ['#dcc684'], roof: 'gabled', tiles: 1, felt: '#a8705a' },
   // Mariaplan: a slab under tiles, a row of shops in front of it.
   mariaplanSlab: { style: LAMELLA, walls: ['#c9a77c'], roof: 'gabled', tiles: 1, felt: '#a9735f' },
   mariaplanShops: flat(['#c9a77c'], { style: MODERN, seed: 60, felt: '#9fb6a6', cap: '#9fb6a6' }),
-  graHome: flat(['#b08d55'], { plain: 0, brick: 1, glazed: 1, cap: '#4a4038', felt: '#55524f' }), // 1979: yellow brick, brown sheet, glazed balconies
+  graHome: flat(['#b08d55'], { plain: 0, brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, cap: '#4a4038', felt: '#55524f' }), // 1979: yellow brick, brown sheet, glazed balconies
   graHomeLow: { style: LAMELLA, plain: 1, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.35, sheet: '#a3bfae', cap: '#a3bfae' },
   graOldSlab: { style: LAMELLA, walls: ['#c9ae9f'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
   koopmans: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#bd7857' },
   koopmansHall: flat(PALE, { felt: '#a5bdb0', cap: '#a5bdb0' }),
   // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan and at Fixfabriken's old works (after 2020; the tower has twelve floors).
-  fjallgatan2: { style: LAMELLA, walls: YELLOW, brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#5b6367', cap: '#5b6367' },
-  jungmansgatan: { style: LAMELLA, walls: YELLOW, brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#7d706e', cap: '#7d706e' },
-  bruksTower: flat(['#b89c70'], { plain: 0, brick: 1, fresh: 1, cap: '#6d5b4e' }),
-  bruksgatan: { style: LAMELLA, fresh: 1, walls: ['#b89c70'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#6d5a4c', cap: '#6d5a4c' },
+  fjallgatan2: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#5b6367', cap: '#5b6367' },
+  jungmansgatan: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#7d706e', cap: '#7d706e' },
+  bruksTower: flat(['#b89c70'], { plain: 0, brick: 1, balcony: OCHRE, fresh: 1, cap: '#6d5b4e' }),
+  bruksgatan: { style: LAMELLA, fresh: 1, walls: ['#b89c70'], brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#6d5a4c', cap: '#6d5a4c' },
   bruksLow: flat(['#b89c70'], { plain: 0, brick: 1, fresh: 1, felt: '#5e5f5c' }),
   andraLang: { style: LAMELLA, walls: ['#b7a48e'], roof: 'gabled', tiles: 1, felt: '#b9664a' }, // 1978
   andraLangShop: flat(PALE, { style: MODERN, seed: 60, felt: '#8d857d' }),
@@ -60,7 +60,7 @@ const THREE = 103; // dm, landshövdingehus
 // Middle of each house on the map (x east, z south, metres), its look, its height where it is known better than by measure.
 const HOUSES = [
   [-2217, 1381, 'asplund'], [-2201, 1337, 'asplundWing'], [-2165, 1346, 'school1875'],
-  [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3123, 2455, 'sanna'],
+  [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3131, 2446, 'sanna'],
   [-2391, 1133, 'kronan'], [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2493, 1172, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2435, 1158, 'hallPale'],
   [-2266, 1059, 'oktantenSheet', THREE, 1], [-2228, 1038, 'oktantenTiles', THREE, 1], [-2244, 1053, 'oktantenNew'], [-2268, 1033, 'oktantenNew'], [-2242, 1031, 'oktantenFlat'],
   [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
@@ -68,10 +68,10 @@ const HOUSES = [
   [-2676, 2195, 'mariaplanSlab'], [-2677, 2204, 'mariaplanShops'],
   [-2640, 1943, 'graHome'], [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
   [-2120, 1376, 'koopmans'], [-2134, 1382, 'koopmansHall'],
-  [-1292, 1246, 'fjallgatan2'], [-1254, 1295, 'jungmansgatan'],
+  [-1306, 1246, 'fjallgatan2'], [-1254, 1295, 'jungmansgatan'],
   [-3430, 2296, 'bruksTower'], [-3397, 2306, 'bruksgatan'], [-3415, 2277, 'bruksLow'],
   [-1328, 972, 'andraLang'], [-1320, 994, 'andraLangShop'],
-  [-2019, 1010, 'allmanna2'], [-1998, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'],
+  [-2019, 1010, 'allmanna2'], [-2002, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
