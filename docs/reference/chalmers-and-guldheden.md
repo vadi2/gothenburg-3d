@@ -113,9 +113,16 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 - *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.
 - *Doktor Liborius gata*, the comb (632,2699) and the long angled row (604,2852): **three** floors of **red brick** under **hipped tile roofs**, five half-closed courts; eaves with visible rafters, a few small windows with
   decorative bars. In the photo (PDF page 183) dark balconies stand in the middle of the end walls, one a floor. The map draws the comb as one house and the ground falls 11 m along it: `pipeline/split_blocks.py` cuts it into
-  the eleven rectangles it is made of. That each stands at a height of its own is assumed.
+  the eleven rectangles it is made of. Each roof stands at a height of its own, stepping down the hill: seen in air photos in the two city documents below.
 - *Doktor Bex gata* (396,2779): 200 m round five half-closed courts, three to five floors, hipped tile roofs; **the outer ends of the wings are higher and stand out as volumes of their own**, five floors against four in the photo
-  (PDF page 179), pale balcony fronts, chimneys. In the game three floors and four. The photos are black and white: that the brick is yellow is assumed.
+  (PDF page 179), pale balcony fronts, chimneys. In the game three floors and four. The brick is a grey, olive yellow (`#8f8368` to `#958a72` in an air photo), the tiles orange-red, with many small chimneys along the ridges.
+- *Doktor Allards gata*, from air photos in the city plan "Detaljplan för äldreboende med mera vid Doktor Allards Gata" (planbeskrivning, pages 9 to 11 and 19) and its
+  "Kulturmiljöutredning" (page 37):
+  - **Neuberghska, the care home** (605,2538), 1993: render in a flamed, pale red (page 14), three to four floors; the wings under ridged roofs of red-brown tiles, between them and round the court lower parts under blue-grey sheet;
+    a round tower with a sheet cone at the north-west corner (not in the game).
+  - **The students' wedge** (560,2584): five floors of grey-green panels with small windows, the south-east end lilac-white, one nearly flat white roof with a field of solar panels (not in the game).
+  - **Teknikparken** (670,2532): 220 m long, pale, strips of glass, a green roof, dark boxes on it.
+  - **Mossen's slabs** (735,2730): grey, a pale band and a dark strip of windows on every floor, dark roofs.
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.

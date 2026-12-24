@@ -1,5 +1,5 @@
-// Cinematic: people modelled and photographed for the Microsoft Rocketbox library take the place of the built figures near the
-// camera (see pipeline/build_people.mjs). people.js decides who is where; this file dresses, moves and draws them.
+// People modelled and photographed for the Microsoft Rocketbox library take the place of the built figures near the camera
+// (see pipeline/build_people.mjs; scripts/people-standard.mjs makes the small set for Standard). people.js decides who is where; this file dresses, moves and draws them.
 //
 //  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
 //  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
@@ -11,10 +11,13 @@ import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 import { overLamplight } from '../../core/over-lamplight.js';
 
-const DIR = 'cinematic/people/';
-const ROWS = 256, ROOM = 48;            // people moving at once; per person and detail level
-export const REACH = 75;                // m; beyond it stands the built figure in the same colours
-const LEVELS = [13, 32, REACH];         // m, to where each detail level is used
+const SETS = {
+  // rows: people moving at once; room: per person and detail level; shapes: which of the detail levels in the file, and to how many
+  // metres each is used. Beyond the last one stands the built figure in the same colours. often: m, to where everybody moves
+  // in every frame, and in every second one. walks ...: how many of each movement there are for each sex.
+  cinematic: { dir: 'cinematic/people/', rows: 256, room: 48, shapes: [['level0', 13], ['level1', 32], ['level2', 75]], often: [25, 45], walks: 5, idles: 4, talks: 3, listens: 2, sits: 3 },
+  standard: { dir: 'models/people/', rows: 72, room: 24, shapes: [['level1', 9], ['level2', 26]], often: [10, 40], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
+};
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
 // What can be dyed without looking odd, and the height where the top ends (m). look: [hair style, top, legs] of the built figure,
@@ -68,14 +71,21 @@ mat4 scanBone(float j) {
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
 ${KIT_VERTEX}`;
 
+// Standard has no photos of denim and leather: bags are plain there.
+const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; const float photoOn = 0.0;
+  Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }
+  Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
+
 function materials(ctx, person, texture, bones, night, grips, photo) {
-  const { THREE } = ctx, own = CAST[person.name];
+  const { THREE } = ctx, rich = !!photo, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
   const uniforms = { ...grips, uBones: bones, uNight: night, uHem: { value: own.hem }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
-  const mat = new THREE.MeshStandardMaterial({ name: 'people-scanned', map: texture.map, normalMap: texture.normalMap, roughness: 0.86, side: THREE.DoubleSide });
+  photo ||= NO_PHOTO;
+  const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
+  const mat = rich ? new THREE.MeshStandardMaterial({ ...look, normalMap: texture.normalMap, roughness: 0.86 }) : new THREE.MeshLambertMaterial(look);
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}
@@ -119,7 +129,7 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
         else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
-      .replace('#include <normal_fragment_maps>', `vec3 plain = normal;
+      .replace('#include <normal_fragment_maps>', !rich ? '' : `vec3 plain = normal;
         #include <normal_fragment_maps>
         if (kit) {
           vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), east = px * kitY.y - py * kitX.y, south = py * kitX.x - px * kitY.x;
@@ -143,9 +153,9 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
 
 /** Downloads everybody. Returns { cast(p), draw(...), begin(dt), end() } once they can be drawn. */
 export async function createScanned(ctx, tools, { night, seconds, wet, photo, clearLens }) {
-  const { THREE } = ctx;
-  const info = await (await fetch(`${import.meta.env.BASE_URL}${DIR}people.json`)).json();
-  const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${DIR}${n}.glb`)));
+  const { THREE } = ctx, set = SETS[ctx.quality] ?? SETS.standard, { rows: ROWS, room: ROOM, shapes } = set;
+  const info = await (await fetch(`${import.meta.env.BASE_URL}${set.dir}people.json`)).json();
+  const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${set.dir}${n}.glb`)));
 
   // ---------- Joints, parents first, and the recorded movements as plain arrays.
   const joints = [];
@@ -178,13 +188,13 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   const everybody = [];
   for (const [i, person] of info.people.entries()) {
     const { scene } = models[i];
-    const parts = [0, 1, 2].map((l) => scene.getObjectByName(`level${l}`)), { skeleton, material } = parts[0];
+    const parts = shapes.map(([name]) => scene.getObjectByName(name)), { skeleton, material } = parts[0];
     material.map.anisotropy = 4;
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
     const foot = { value: null };
     const { mat, depth } = materials(ctx, person, material, bones, night, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo);
-    ctx.sky?.reflect?.(mat);
+    if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
     skeleton.bones.forEach((b, i) => { b.position.toArray(offset, index[i] * 3); skeleton.boneInverses[i].toArray(inverse, index[i] * 16); });
@@ -195,7 +205,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     });
     const levels = [];
     for (const [l, body] of plain.entries()) { // 7 ms for the three levels of a person: no pause in between, each can take half a second
-      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: 2 - l });
+      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l });
       const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.45);
@@ -210,7 +220,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     }
     everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
     // To the graphics card, a few per frame.
-    ctx.renderer.initTexture(material.map); ctx.renderer.initTexture(material.normalMap);
+    ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await new Promise((done) => requestAnimationFrame(() => done()));
   }
   overLamplight(group);
@@ -228,7 +238,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * 5) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0 };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0 };
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
@@ -332,28 +342,28 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
   function stance(g, p, sex) {
     const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
-    if (g.mode === 'sit') return `${sex}_sit${n(3)}`;
+    if (g.mode === 'sit') return `${sex}_sit${n(set.sits)}`;
     if (p.pose === 2 || (g.mode === 'stand' && g.members.length > 1)) { // they take turns to talk
-      return speaker(g) === p ? `${sex}_talk${n(3)}` : `${sex}_listen${n(2)}`;
+      return speaker(g) === p ? `${sex}_talk${n(set.talks)}` : `${sex}_listen${n(set.listens)}`;
     }
     if (!p.pram && !p.luggage && (p.pose === 1 || g.pause > 1)) return `${sex}_phone1`;
-    return `${sex}_idle${n(4)}`;
+    return `${sex}_idle${n(set.idles)}`;
   }
 
   let frame = 0, dt = 0, moved = false;
   // sky-contact.js puts a soft shadow under everybody listed here.
   const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
   return {
-    everybody, cast, feet,
+    everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },
     /** Draws p, or returns false if there is no room (the built figure is drawn then). d: metres from the camera. */
     draw(g, p, x, y, z, h, d) {
-      const s = p.scan, { e } = s, level = e.levels[d < LEVELS[0] ? 0 : d < LEVELS[1] ? 1 : 2];
+      const s = p.scan, { e } = s, level = e.levels[Math.max(0, shapes.findIndex(([, far]) => d < far))];
       if (level.n === ROOM) return false;
       const fresh = s.row < 0;
       if (fresh) { if (!free.length) return false; s.row = free.pop(); holders.add(s); }
       s.seen = frame; s.wait += dt;
-      const every = d < 25 ? 1 : d < 45 ? 2 : 3;
+      const every = d < set.often[0] ? 1 : d < set.often[1] ? 2 : 3;
       if (fresh || (frame + s.row) % every === 0) {
         const want = stance(g, p, e.sex), step = s.wait; s.wait = 0;
         if (want !== s.clip) { s.was = fresh ? null : s.clip; s.clip = want; s.mix = s.was ? 0 : 1; }
@@ -374,7 +384,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
         if (s.say > 0) {
           const k = s.say * s.say * (3 - 2 * s.say);
-          sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * 3)}`], t, B, hb, leg);
+          sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * set.talks)}`], t, B, hb, leg);
           take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
         }
         if (texts) { sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, 1); take(A, B, LOOK, 0.8); }
