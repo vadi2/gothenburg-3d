@@ -4,6 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { ROOM, UNLIT } from './facade.js';
+import { GRAVEL, sedum, terrace } from './roof-garden.js';
 import { BLIND, SEAM, STEEL, flatRoof, onWall } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), pane = (hex) => paint(hex, 'pane');
@@ -19,6 +20,7 @@ function wallOf(a, b, from) {
 function platinan(p, f) {
   const X = 32.45, N = -51.4, S = 51.2, IN = 36.2, H = 4.1, y = (k) => (k ? 7 + (k - 1) * H : 0);
   const FRIT = paint('#8fa5b0', 'enamel'), EDGE = flat('#c3cdd1'), FIN = flat('#8d9ea8'), SOFFIT = flat('#c9cecd'), LINE = flat('#7d8382'), CONCRETE = paint('#a59f90', 'step'), TOP = flat('#c3cacb');
+  const CLEAR = ['#1c2a32', '#263740', '#12202a'].map(pane), OFFICE = ['#22323b', '#17262f'].map((hex) => paint(hex, 'paneRoom')); // clear glass: dark by day, each room a little different
   let seed = 11;
   /** A glass front over floors k0 to k1: clear glass behind fins, a fritted strip over each floor, and a glass parapet. */
   const skin = (a, b, from, k0, k1, { parapet = true, dark = false } = {}) => {
@@ -27,7 +29,7 @@ function platinan(p, f) {
       const y0 = y(k) + (k ? 0.75 : 0), y1 = y(k + 1) - 0.45;
       for (let i = 0; i < n; i++) {
         const h = hash01(seed * 977 + k * 131 + i * 17), office = hash01(seed * 31 + k * 7 + (i >> 2)) < 0.5; // rooms are lit in groups
-        w.quad(!dark && h < 0.12 ? BLIND : office ? ROOM : UNLIT, s * i, s * (i + 1), y0, y1);
+        w.quad(!dark && h < 0.05 ? BLIND : office ? OFFICE[(i >> 2) % 2] : CLEAR[Math.floor(h * 60) % 3], s * i, s * (i + 1), y0, y1);
       }
       if (k) w.quad(dark ? STEEL : FRIT, 0, w.len, y(k), y0, 0.02);
       if (k + 1 < k1 || !parapet) w.quad(dark ? STEEL : FRIT, 0, w.len, y1, y(k + 1), 0.02);
@@ -41,7 +43,9 @@ function platinan(p, f) {
       for (const [q, e] of [[-0.03, -1], [0.03, 1]]) (f.fine ?? f).quad(FIN, w.P(t + q, low, 0), w.P(t + q, low, d), w.P(t + q, top, d), w.P(t + q, top, 0), [((b[0] - a[0]) / w.len) * e, 0, ((b[1] - a[1]) / w.len) * e]);
     }
   };
-  const roof = (x0, x1, z0, z1, k, busy = 1, taken = null) => flatRoof(p, f, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y(k) + 1.2, { up: 1.2, edge: 0.12, coping: TOP, inside: TOP, busy, taken });
+  const roof = (x0, x1, z0, z1, k, busy = 1, taken = null, deck = GRAVEL) => flatRoof(p, f, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y(k) + 1.2, { up: 1.2, edge: 0.12, coping: TOP, inside: TOP, busy, taken, deck });
+  /** Plants on such a roof, a step in from its edges. */
+  const green = (x0, x1, z0, z1, k, free) => sedum(f, [x0 + 0.9, x1 - 0.9, z0 + 0.9, z1 - 0.9], y(k), { free, seed: seed++ });
   /** Underside of a box: grey sheets with dark joints, and a lighter rim. */
   const soffit = (x0, x1, z0, z1, k) => {
     const h = y(k) - 0.05, sheet = (hex, a, b, c, d, dy) => f.quad(hex, [a, h - dy, c], [b, h - dy, c], [b, h - dy, d], [a, h - dy, d], DOWN);
@@ -56,10 +60,13 @@ function platinan(p, f) {
   roof(-X, -14, N, IN, 9, 0.6, [-31, -45, -16, -45, -16, 34, -31, 34]);
   const t0 = [-29.6, -40], t1 = [-17, 33], m = [-23, 0];
   skin(t0, [t0[0], t1[1]], m, 9, 10); skin([t0[0], t1[1]], t1, m, 9, 10); skin(t1, [t1[0], t0[1]], m, 9, 10); skin([t1[0], t0[1]], t0, m, 9, 10); roof(t0[0], t1[0], t0[1], t1[1], 10);
+  green(-X, -14, N, IN, 9, [[-30.2, -40.6, -16.4, -40.6, -16.4, 33.6, -30.2, 33.6]]); green(t0[0], t1[0], t0[1], t1[1], 10);
   // The block behind it, two floors lower, with a set-back top of its own and a terrace to the south
   skin([-14, N], [X, N], c, 0, 7); skin([X, N], [X, 47], c, 0, 7); skin([X, 47], [X, S], c, 0, 5); skin([-12, 47], [X, 47], c, 5, 7); skin([4, S], [X, S], c, 0, 5); skin([-12, IN], [-12, 47], c, 5, 7);
-  roof(-14, X, N, 47, 7, 1, [6, -34, 28, -34, 28, 34, 6, 34]); roof(4, X, 46.9, S, 5, 0); soffit(-12, 4, IN, 47, 5);
+  roof(-14, X, N, 47, 7, 1, [6, -34, 28, -34, 28, 34, X, 34, X, 47, -14, 47, -14, 33, 6, 33]); roof(4, X, 46.9, S, 5, 0); green(4, X, 46.9, S, 5); soffit(-12, 4, IN, 47, 5);
   const q = [16, 0]; skin([8, -32], [8, 32], q, 7, 8); skin([8, 32], [26, 32], q, 7, 8); skin([26, 32], [26, -32], q, 7, 8); skin([26, -32], [8, -32], q, 7, 8); roof(8, 26, -32, 32, 8);
+  const deck = [-11, 31.4, 34.6, 45.8]; green(-14, X, N, 47, 7, [[7, -33, 27, -33, 27, 33, 7, 33], [deck[0] - 0.5, deck[2] - 0.5, X, deck[2] - 0.5, X, 47, deck[0] - 0.5, 47]]); green(8, 26, -32, 32, 8);
+  terrace(p, f, deck, y(7), 5);
   skin([35, -37.4], [35, -11.3], c, 0, 1); skin([X, -37.4], [35, -37.4], c, 0, 1); skin([X, -11.3], [35, -11.3], [33, -20], 0, 1); roof(X, 35, -37.4, -11.3, 1, 0); // entrance to the east
   // The open corner: dark glass well back from the street, and boxes of two floors that hang over it
   skin([-X, IN], [-14, IN], c, 0, 9, { dark: true, parapet: false }); skin([-14, IN], [4, IN], c, 0, 5, { dark: true, parapet: false }); skin([4, IN], [4, S], [20, 40], 0, 5, { dark: true, parapet: false });
@@ -67,7 +74,7 @@ function platinan(p, f) {
     const o = [(x0 + x1) / 2, IN];
     if (x0 === -X) skin([x0, IN], [x0, z1], o, k, k + 2); else skin([x0, IN], [x0, z1], o, k, k + 2);
     skin([x0, z1], [x1, z1], o, k, k + 2); if (x1 < 4) skin([x1, z1], [x1, IN], o, k, k + 2);
-    soffit(x0, x1, IN, z1, k); roof(x0, x1, IN, z1, k + 2, 0);
+    soffit(x0, x1, IN, z1, k); roof(x0, x1, IN, z1, k + 2, 0); green(x0, x1, IN, z1, k + 2);
   }
   for (const [x, z] of [[-22, 46], [-12, 47.5]]) p.box(0.8, y(1) + 1.5, 0.8, CONCRETE, x, y(1) / 2 - 0.75, z);
   for (const e of [[-X, N, -X, IN], [-14, N, X, N], [X, N, X, S], [4, S, X, S]]) { const w = onWall(f, wallOf(e.slice(0, 2), e.slice(2), c), 0, 1); w.quad(STEEL, 0, w.len, -1.5, 0.25, 0.36); } // plinth on sloping ground
