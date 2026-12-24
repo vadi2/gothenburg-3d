@@ -49,6 +49,7 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     while (most.length < 4) { most.push([0]); w.push(0); }
     return [most.map((m) => m[0]), w];
   };
+  const CELL = 0.06, cell = (x, y, z) => (Math.floor(x / CELL) + 64) * 65536 + (Math.floor(y / CELL) + 64) * 256 + Math.floor(z / CELL) + 64;
   // Where the skin is, also between the corners of its triangles: a light body has few of them.
   const feel = () => {
     const felt = [], under = [], share = [], ours = new Uint8Array(shape.position.count), T = shape.index.array;
@@ -64,23 +65,20 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
         under.push(i, j, k); share.push(f, g, h);
       }
     }
-    return { felt: Float32Array.from(felt), under: Uint32Array.from(under), share: Float32Array.from(share), cells: null, near: new Map() };
+    const at = Float32Array.from(felt), cells = new Map();
+    for (let i = 0; i < at.length; i += 3) { const c = cell(at[i], at[i + 1], at[i + 2]); if (cells.has(c)) cells.get(c).push(i); else cells.set(c, [i]); }
+    return { felt: at, under: Uint32Array.from(under), share: Float32Array.from(share), cells, near: new Map(), cuts: new Map() };
   };
-  const { felt, under, share } = shape.felt ??= feel(); // the same for every level of a person
+  const { felt, under, share, cells, near, cuts } = shape.felt ??= feel(); // the same for every level of a person
   /** Where in felt the points are that lie within 6 cm of p (and some more). */
-  const CELL = 0.06, cell = (x, y, z) => (Math.floor(x / CELL) + 64) * 65536 + (Math.floor(y / CELL) + 64) * 256 + Math.floor(z / CELL) + 64;
   const about = (p) => {
-    const at = shape.felt, key = cell(p.x, p.y, p.z);
-    if (!at.cells) {
-      at.cells = new Map();
-      for (let i = 0; i < felt.length; i += 3) { const c = cell(felt[i], felt[i + 1], felt[i + 2]); if (at.cells.has(c)) at.cells.get(c).push(i); else at.cells.set(c, [i]); }
-    }
-    if (!at.near.has(key)) {
+    const key = cell(p.x, p.y, p.z);
+    if (!near.has(key)) {
       const all = [];
-      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) all.push(...(at.cells.get(key + a * 65536 + b * 256 + c) ?? []));
-      at.near.set(key, all.length ? all : Array.from({ length: felt.length / 3 }, (_, i) => i * 3));
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) all.push(...(cells.get(key + a * 65536 + b * 256 + c) ?? []));
+      near.set(key, all.length ? all : Array.from({ length: felt.length / 3 }, (_, i) => i * 3));
     }
-    return at.near.get(key);
+    return near.get(key);
   };
   const rigid = (name) => () => [[at(name)[0], 0, 0, 0], [255, 0, 0, 0]];
   const skin = (p) => { // moves like the spot of the body below it
@@ -207,11 +205,14 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   sack(mid, [0.3 * k, tall, deep * 1.12], [0.145, 0.24], SACK, 0.8, 0.12);
   sack(V(0, mid.y - tall * 0.19, mid.z - deep * 0.44), [0.235 * k, tall * 0.48, 0.085 * k], [0.115, 0.115], POCKET, 0.9, 0.1);
   if (detail === 2) band(soften(Array.from({ length: 7 }, (_, i) => { const a = (i / 6) * Math.PI; return [V(Math.cos(a) * 0.045, mid.y + tall * 0.47 + Math.sin(a) * 0.045, mid.z + deep * 0.3), V(Math.cos(a), Math.sin(a), 0)]; })), 0.02, 0.005, PACK, WEBBING, rigid('Bip01_Spine2'));
-  const spots = Array.from({ length: felt.length / 3 }, (_, i) => i), slice = (near, a, b) => outline(spots.filter(near).map((i) => [a(i), b(i)]));
+  const slice = (name, among, a, b) => { // the outline of a slice through the body
+    if (!cuts.has(name)) { const cut = []; for (let i = 0; i < felt.length / 3; i++) if (among(i)) cut.push([a(i), b(i)]); cuts.set(name, outline(cut)); }
+    return cuts.get(name);
+  };
   const x = (i) => felt[i * 3], y = (i) => felt[i * 3 + 1], z = (i) => felt[i * 3 + 2], arc = 13;
-  const levels = new Map(), level = (h) => { const n = Math.round(h * 50); if (!levels.has(n)) levels.set(n, slice((i) => Math.abs(y(i) - n / 50) < 0.03, x, z)); return levels.get(n); };
+  const level = (h) => { const n = Math.round(h * 50); return slice(n, (i) => Math.abs(y(i) - n / 50) < 0.03, x, z); };
   for (const side of [1, -1]) {
-    const sx = side * 0.09 * k, chest = slice((i) => Math.abs(x(i) - sx) < 0.035 && y(i) > low - 0.05, z, y);
+    const sx = side * 0.09 * k, chest = slice(`chest${side}`, (i) => Math.abs(x(i) - sx) < 0.035 && y(i) > low - 0.05, z, y);
     if (chest.length < 3) continue;
     const pit = low + (neck - low) * 0.56, c = [-0.01, (low + neck) / 2 - 0.03], pad = 0.056 * k, pts = [];
     for (let i = 0; i <= arc; i++) { // from behind, over the top, to the front
@@ -238,14 +239,14 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   // ---------- Shoulder bag: the strap runs from the right shoulder to the left hip, where the bag hangs, a little to the back.
   let hung = null;
   const top = V(-0.07 * k, neck - 0.02, 0), hip = V(0.16 * k, waist - 0.07, 0), down = V().subVectors(hip, top).normalize(), off = (i) => (x(i) - top.x) * down.y - (y(i) - top.y) * down.x;
-  const loop = slice((i) => Math.abs(off(i)) < 0.035, (i) => (x(i) - top.x) * down.x + (y(i) - top.y) * down.y, z);
+  const loop = slice('loop', (i) => Math.abs(off(i)) < 0.035, (i) => (x(i) - top.x) * down.x + (y(i) - top.y) * down.y, z);
   if (loop.length > 2) {
     const c = [top.distanceTo(hip) / 2, 0], turn = 40, pts = [];
     for (let i = 0; i <= turn; i++) {
       const a = (i / turn) * 2 * Math.PI, dt = Math.cos(a), dz = Math.sin(a), r = reach(loop, c, dt, dz) + 0.006;
       pts.push([top.clone().addScaledVector(down, c[0] + dt * r).add(V(0, 0, dz * r)), down.clone().multiplyScalar(dt).add(V(0, 0, dz))]);
     }
-    strap(drape(pts.map(([p, o]) => [p, o]), 0.004, true).map(([p, o]) => [p, o, 0.032 * k]), 0.004, BAG, STRAP);
+    strap(drape(pts, 0.004, true).map(([p, o]) => [p, o, 0.032 * k]), 0.004, BAG, STRAP);
     const a = -0.35, r = reach(loop, c, Math.cos(a), Math.sin(a)), spot = top.clone().addScaledVector(down, c[0] + Math.cos(a) * r).add(V(0, -0.085 * k, Math.sin(a) * r)), face = V(Math.cos(a), 0, Math.sin(a) * 1.3).normalize();
     spot.addScaledVector(face, 0.045 * k);
     hung = spot;

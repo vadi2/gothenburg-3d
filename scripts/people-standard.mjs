@@ -6,7 +6,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions';
-import { prune, reorder, resample } from '@gltf-transform/functions';
+import { compactPrimitive, prune, reorder, resample } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 const FROM = 'public/cinematic/people', TO = 'public/models/people';
@@ -35,15 +35,10 @@ function lighter(doc) {
   idx = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, attrs, 5, [0.15, 0.15, 0.15, 1, 1], face, Math.floor(f0 + (all - f0) * REST) * 3, 0.1, [])[0];
   const others = idx.length / 3 - faces();
   idx = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, attrs, 5, [0.3, 0.3, 0.3, 1.5, 1.5], rest, (others + FACE) * 3, 0.1, [])[0];
-  const used = new Map(), out = new Uint16Array(idx.length);
-  idx.forEach((i, k) => { let u = used.get(i); if (u === undefined) used.set(i, (u = used.size)); out[k] = u; });
-  to.getIndices().setArray(out);
-  for (const key of to.listSemantics()) {
-    const a = from.getAttribute(key), b = to.getAttribute(key), size = a.getElementSize(), src = a.getArray(), arr = new src.constructor(used.size * size);
-    for (const [i, u] of used) for (let k = 0; k < size; k++) arr[u * size + k] = src[i * size + k];
-    b.setArray(arr).setNormalized(a.getNormalized());
-  }
-  return `${out.length / 3} triangles, ${faces()} of them the head`;
+  to.setIndices(from.getIndices().clone().setArray(idx));
+  for (const key of to.listSemantics()) to.setAttribute(key, from.getAttribute(key));
+  compactPrimitive(to);
+  return `${idx.length / 3} triangles, ${faces()} of them the head`;
 }
 const save = async (name, doc) => {
   const glb = await io.writeBinary(doc); sum += glb.length;

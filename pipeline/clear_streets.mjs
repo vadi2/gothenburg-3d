@@ -97,8 +97,5 @@ console.log(`${gone.size} left out, ${moved.size} moved of ${data.buildings.leng
 if (!dry && gone.size + moved.size) {
   data.buildings = city.all.filter((h) => !gone.has(h)).map((h) => h.b);
   writeFileSync(`${folder}/buildings.json`, JSON.stringify(data));
-  const meta = readLayer('meta', folder);
-  meta.counts.buildings = data.buildings.length;
-  writeFileSync(`${folder}/meta.json`, JSON.stringify(meta));
   execFileSync('python3', ['-I', 'pipeline/pack.py', folder], { stdio: 'inherit' });
 }
