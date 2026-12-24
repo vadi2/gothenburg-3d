@@ -21,7 +21,7 @@ function clip(p, fn) {
 }
 
 /** Places the frame at (e, n), turned by `deg`, and gives the outline in it. */
-function local(s, ring, e, n, deg) {
+export function local(s, ring, e, n, deg) {
   const A = (deg * Math.PI) / 180, c = Math.cos(A), d = Math.sin(A);
   s.at(e, n, A);
   return ring.map(([x, y]) => [(x - e) * c + (y - n) * d, (y - n) * c - (x - e) * d]);
@@ -228,7 +228,6 @@ export const YARD_HOUSES = [
   { name: 'Yard, machine hall', e: -1131.2, n: 150, build: machineHall },
   { name: 'Yard, nave', e: -1078.7, n: 176.5, build: nave, extra: [[-1035, 203], [-1078, 203]] },
   { name: 'Yard, red hall', e: -1160, n: 60, build: naves(-1157.3, 46.4, -60.1, -70, 55, [[-46.6, -21], [-21, 4.85], [4.85, 15.7, -3.4]], 10.6), extra: [[-1189, -3]] },
-  { name: 'Yard, north halls', e: -1130, n: 260, build: naves(-1117, 243, 30, -88, 132, [[-28.6, -7.6], [-7.6, 19], [19, 45.6]], 8) },
   { name: 'Yard, yellow office', e: -1085.7, n: 52.4, build: yellowOffice, extra: [[-1080, 90]] },
   { name: 'Yard, white house', e: -1018, n: 63, build: smallHouse(-1015.8, 61.2, 68.9, 7.2) },
   { name: 'Yard, gatehouse', e: -993, n: 77.5, build: smallHouse(-996.5, 75.6, 73, 3.8) },
