@@ -1,6 +1,6 @@
-// The slope between Olofshöjd and Burås in Krokslätt, villa by villa, and the works by Mölndalsån below it: the yellow-brick mill and the brewery.
+// The slope between Olofshöjd and Burås in Krokslätt, villa by villa, and the works by Mölndalsån below it that are not built by hand (almedal.js, lyckholms.js).
 // Colours, floors and roofs after an air photo of 2013; see docs/reference/krokslatt-slope.md, also for what is a guess.
-import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', DARK = '#4b4d52'; // roofs, before the game darkens them
@@ -58,15 +58,10 @@ export const LOOKS = {
   slopeLowWhite: block('#e2e2de', BROWN, { roof: 'hipped' }),
   slopeTwins: block('#e3e3df', '#b3aca2'),
   slopeSchool: { style: LAMELLA, walls: ['#cfd2d0'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
-  // The mill: yellow brick, pale sheet on the large houses and black felt on the low ones.
+  // Two stores of the mill: yellow brick under pale sheet. A slab beside them.
   worksYellowSheet: works('#a59676', { roof: 'hipped', sheet: '#8b9295' }),
-  worksYellowFelt: works('#a59676', { roof: 'flat', felt: DARK, cap: '#6b6353' }),
   worksSlab: { style: MODERN, walls: ['#a8a08c'], roof: 'flat', felt: '#5d6064', cap: DARK, bands: { col: '#e4e5e2', from: 0, to: 0.3 }, plain: 1 },
-  // The brewery: red brick towards the river and the railway, yellow along the street, red sheet over all of it.
-  worksYellowRed: works('#ab9c7c', { roof: 'gabled', sheet: '#93504a' }),
-  worksBrewery: works('#8f5140', { roof: 'gabled', sheet: '#93504a' }),
-  worksCellar: works('#8d5444', { style: INDUSTRY, fresh: 0, hall: 1, seed: 255, roof: 'gabled', sheet: '#93504a' }), // seed 255: arched windows
-  worksGable: works('#8d5444', { style: INDUSTRY, fresh: 0, hall: 2, seed: 255, roof: 'gabled', sheet: '#a39c8c' }),
+  // The villa in the brewery's yard.
   worksVilla: { style: LAMELLA, walls: ['#a98778'], roof: 'hipped', sheet: '#84ab9b', plain: 1 },
   // The offices across the river: yellow brick at both ends of a dark hall with a glass roof.
   riverBrown: block('#b09e78', BROWN, { brick: 1 }),
@@ -134,12 +129,7 @@ const HOUSES = [
   [1241, 1807, 'slopeLowWhite'],
   [1408, 1995, 'slopeTwins'], [1399, 1964, 'slopeTwins'],
   [989, 2598, 'slopeSchool'],
-  [1973, 2293, 'worksYellowSheet'], [1910, 2233, 'worksYellowSheet'], [1939, 2292, 'worksYellowSheet'],
-  [1971, 2333, 'worksYellowFelt'], [1940, 2331, 'worksYellowFelt'], [1931, 2181, 'worksYellowFelt'],
-  [1913, 2176, 'worksYellowRed'], [1906, 2166, 'worksYellowRed'], [1925, 2159, 'worksYellowRed'],
-  [1873, 2159, 'worksBrewery'],
-  [1966, 2133, 'worksCellar'],
-  [1947, 2167, 'worksGable'],
+  [1910, 2233, 'worksYellowSheet'], [1905, 2246, 'worksYellowSheet'],
   [1894, 2106, 'worksVilla'],
   [1971, 2235, 'worksSlab'],
   [1818, 2186, 'riverBrown'],

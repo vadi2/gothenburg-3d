@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // What lacquer and glass mirror, seen from below as in a fisheye picture: the zenith in the middle, the horizon at 0.64 of the
 // edge, the road outside that. Colour: houses, trees, parked cars and road, half = average; in the sky how much cloud. Alpha:
 // 1 = sky, 0.5 = anything else. The mipmaps calm it far away. A photographed street (pipeline/build_street_mirror.py) takes the
-// place of this plain row of blocks once the city is playable.
+// place of this plain row of blocks before the loading screen goes.
 let around;
 export function surroundings(later) {
   if (!around) {

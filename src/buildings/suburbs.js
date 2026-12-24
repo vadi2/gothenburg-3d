@@ -28,6 +28,8 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle];
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres;
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
+ * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js;
+ * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round;
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js;
  * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a hipped roof instead, see hip-roof.js;
  * `sober`: 1 for no moulding under the eaves and no windows in the roof;
