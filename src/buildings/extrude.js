@@ -181,7 +181,7 @@ export const extruder = {
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       const lower = bowls.find((o) => o.tiers.includes(b));
-      if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, lo - 0.5, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
+      if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, bottom, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
 
       // ---- walls
       const runs = gateways.get(bi);

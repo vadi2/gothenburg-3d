@@ -363,7 +363,8 @@ try {
       landed++;
       if (Math.hypot(p.x - x, p.z - z) < 8 && Math.abs(p.y - on(p.x, p.z)) > 1.5) list.push(['landing under or above the street', x, z, `${s.n || s.c}, ${(p.y - on(p.x, p.z)).toFixed(1)} m`]);
     }
-    // No daylight under a wall: a house's lowest corner, as it is drawn, against the ground along all its walls.
+    // No daylight under a wall: the foot of a house, as it is drawn, against the ground along all its walls.
+    // The middle one of its corners: a neighbour may go lower at a shared one, and above a gateway a wall starts higher up.
     const feet = new Map(), corner = (x, z) => Math.round(x * 10) * 1e6 + Math.round(z * 10), v = new ctx.THREE.Vector3();
     ctx.scene.getObjectByName('buildings').traverse((m) => {
       if (!m.isMesh || m.isInstancedMesh) return;
@@ -377,8 +378,11 @@ try {
     let footed = 0;
     for (const b of (await ctx.load('buildings')).buildings) {
       if (b.mh) continue; // starts in the air
-      const foot = Math.min(...b.r.flatMap((r) => r.filter((_, i) => i % 2 === 0).map((x, i) => feet.get(corner(x / 10, -r[2 * i + 1] / 10)) ?? Infinity)));
-      if (foot === Infinity) continue; // a model of its own
+      const corners = [];
+      for (const r of b.r) for (let i = 0; i < r.length; i += 2) corners.push(feet.get(corner(r[i] / 10, -r[i + 1] / 10)));
+      const drawn = corners.filter((y) => y !== undefined).sort((p, q) => p - q);
+      if (!drawn.length) continue; // a model of its own
+      const foot = drawn[(drawn.length - 1) >> 1];
       footed++;
       let gap = 0.1, at = null;
       for (const r of b.r) for (let i = 0; i < r.length; i += 2) {

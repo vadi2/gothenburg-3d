@@ -92,8 +92,9 @@ export function createBike(ctx) {
         const walled = (q) => outside && [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
         const first = at, along = (d) => {
           const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
-          const next = q && fits(q) ? keepRight(ctx, q, first.heading, free, parked) : null;
-          return next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9 ? next : null; // not round a corner
+          if (!q || !fits(q) || Math.abs(surfaceOf(q.seg, q.x, q.z) - surfaceOf(first.seg, first.x, first.z)) > 3) return null; // the street beside a ramp, not on it
+          const next = keepRight(ctx, q, first.heading, free, parked);
+          return !walled(next) && Math.cos(next.heading - first.heading) > 0.9 ? next : null; // not round a corner
         };
         for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
         const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
