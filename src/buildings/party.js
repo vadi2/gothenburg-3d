@@ -38,6 +38,9 @@ export function wallsAhead(buildings) {
   };
 }
 
+/** Is `o` a lower part of the same house as `b`, by its name? A house has windows above its own low parts. */
+const ownLower = (b, o) => b.n && b.n === o.n && b.h - o.h >= 28;
+
 /** Returns (bi, ring): for each wall of an outline in metres, how high the lowest house along it stands (metres), 0 where it is free or has windows above a low neighbour. */
 export function partyWalls(buildings) {
   const cells = gridOf(buildings, (b) => !b.open && !b.mh && b.h >= 45 && b.c !== 'roof');
@@ -50,7 +53,7 @@ export function partyWalls(buildings) {
       for (const s of SAMPLES) {
         const x = (ring[i] + dx * s + (dy / L) * OUT) * 10, y = (ring[i + 1] + dy * s - (dx / L) * OUT) * 10;
         let h = 0;
-        for (const o of cells.get(key(x, y)) ?? []) if (o !== bi && buildings[o].h > h && holds(buildings[o], x, y)) h = buildings[o].h;
+        for (const o of cells.get(key(x, y)) ?? []) if (o !== bi && buildings[o].h > h && holds(buildings[o], x, y) && !ownLower(buildings[bi], buildings[o])) h = buildings[o].h;
         if (!h) { low = 0; break; }
         low = Math.min(low, h / 10);
       }
