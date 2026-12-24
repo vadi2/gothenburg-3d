@@ -40,4 +40,4 @@ yard on sand, a round one on gravel, two beds, a green mat; west of the pitch as
 
 ## The gardens
 In the photo of 2025 the ground behind every row and villa is lawn, beds and fruit trees; the game's coarse map of paved ground made it a yard of stone. `pipeline/anggarden_gardens.py` clears it.
-The hedges, fences and walls between the gardens are the surveyed ones (`pipeline/plot_edges.py`, since this round also for Norra Guldheden, Guldheden and Änggården). `src/yards/anggarden.js` sets sheds and greenhouses at the ends of some strips. **Guess:** which strip has one, and the paint and height of the edges.
+The hedges, fences and walls between the gardens are the surveyed ones (`pipeline/plot_edges.py`, walls as high as the city's ground model of 2022 has them, since this round also for Norra Guldheden, Guldheden and Änggården). `src/yards/anggarden.js` sets sheds and greenhouses at the ends of some strips. **Guess:** which strip has one, and the paint and height of the edges.
