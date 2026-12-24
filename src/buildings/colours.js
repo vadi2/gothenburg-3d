@@ -81,7 +81,7 @@ export const SEEN = [
   { at: [-915, -1118], style: 2, wall: '#8d674f', brick: 1, seed: 91, roof: '#8fae9f', cap: '#8fae9f', towers: [[-914.8, -1121.8, 2.7, 'dome', 1.8]] }, // Haga's corner at Linnégatan, 1906
   // Vasastaden, facing the park
   { at: [-188, -877], style: 3, wall: '#cfc0a8' },
-  { at: [-199, -881], style: 3, wall: '#cfc0a8' }, // the same house, cut by cut_levels.py
+  { at: [-202, -874], style: 3, wall: '#cfc0a8' }, // the same house, cut by cut_levels.py
   { at: [-211, -933], style: 2, wall: '#d3d2cc', roof: '#3f4143' },
   { at: [-208, -960], style: 2, wall: '#d6c9b5', roof: '#5b4a45' },
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },

@@ -27,6 +27,7 @@ const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory'
 
 export function classify(b, h, area, dist) {
   const c = b.c;
+  if (b.wa) { h = b.wh / 10; area = b.wa; } // a part of one building (pipeline/cut_levels.py): all parts are of the same kind
   if (b.look) return LOOKS[b.look].style;
   if (CHURCHES.has(c)) return CHURCH;
   if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;

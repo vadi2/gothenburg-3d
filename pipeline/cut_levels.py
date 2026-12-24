@@ -9,7 +9,8 @@ roof and spots on the ground, with their height above the sea. taken.json there 
 modelled or dressed by hand in src/: those are not cut. In SEEN of src/buildings/colours.js each piece has a line of its own instead. Measure on data that has not been cut yet.
 
 Each piece gets the height of its own eaves, marked "e": 1 as in set_heights.py. "s" is the dice roll that the pieces of one building share,
-so that they get the same colours. Inside the moat an outline is many houses, and each piece gets its own. It also tells set_heights.py that
+so that they get the same colours; "wa" and "wh" are the area (m2) and height (dm) of the whole, by which classify.js
+settles what kind of house all of them are. Inside the moat an outline is many houses, and each piece gets its own. It also tells set_heights.py that
 this house is a piece.
 """
 import json, math, pathlib, sys
@@ -182,6 +183,10 @@ def dice(ring):  # as chance() in classify.js
     return abs(ring[0] * 31 + ring[1] * 17 + len(ring)) % 1000003
 
 
+def size(r):  # m2
+    return abs(sum(r[i - 2] * r[i + 1] - r[i] * r[i - 1] for i in range(0, len(r), 2))) / 200
+
+
 def apply(buildings, table):
     outlines = pieces = 0
     new = {}
@@ -190,6 +195,7 @@ def apply(buildings, table):
         whole = {k: v for k, v in b.items() if k not in ("g", "f", "rx")}  # the floors and the ridge of the whole are not those of a piece
         x, y = b["r"][0][:2]
         one = b.get("n") or y < MOAT or x > -10 * AREA[0]
+        if one: whole |= {"wa": round(size(b["r"][0])), "wh": b["h"]}
         buildings[i], *others = [{**whole, "r": rings, "h": h, "e": 1, "s": dice(b["r"][0] if one else rings[0])} for h, rings in table[key(b)]]
         new[i] = [{**p, "new": 1} for p in others]
         outlines += 1; pieces += len(table[key(b)])
