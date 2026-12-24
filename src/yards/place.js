@@ -121,11 +121,13 @@ export function* placeRows(ctx) {
   /** Where the survey has a wall and the city around it, which is not all surveyed, needs an opening: ways, tracks, doors, trunks, lamps, houses, water. */
   const open = (x, z, dx, dz, kind) => {
     if (onTrack(x, z)) return true;
+    const beside = (road) => Math.abs(Math.sin(road.dir) * dx + Math.cos(road.dir) * dz) >= 0.9;
     const half = kind === 'hedge' ? 0.4 : 0.2, street = ctx.nearestRoad(x, z, 8, (s) => s.width > 3.5 && s.level === 0);
-    if (street && street.dist < street.seg.width / 2 + half + 0.15) return true;
+    // Pavements are wider here than many really are: a wall that comes from the garden ends where they begin, one along the street may stand on their edge.
+    if (street && street.dist < street.seg.width / 2 + (KERBED.has(street.seg.cls) && !beside(street) ? PAVED : half + 0.15)) return true;
     // Many a wall runs along a path, and the path is on the map a metre beside where it is: only what crosses it has to give way.
     const path = ctx.nearestRoad(x, z, 3, (s) => s.width <= 3.5 && s.level === 0);
-    if (path && path.dist < (Math.abs(Math.sin(path.dir) * dx + Math.cos(path.dir) * dz) < 0.9 ? path.seg.width / 2 + 0.6 : half + 0.4)) return true;
+    if (path && path.dist < (beside(path) ? half + 0.4 : path.seg.width / 2 + 0.6)) return true;
     return doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < half + 0.5)
       || !!ctx.blockedAt(x, z) || !!touch(x, z, half + 0.25)
       || kind === 'hedge' && taken.near(x, z, 0.8).some((q) => q[2] !== 'hedge' && Math.hypot(q[0] - x, q[1] - z) < 0.8); // the wall or the fence it runs into

@@ -22,7 +22,9 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
   of different materials (book, volume 2, part 1, page 131). Cut into 36 houses where the roof changes on the photo of 2025 (`pipeline/blocks/jakobsdalsgatan.py`); roof colours read off it. Whether a house is red or yellow is
   *seen* only where its wall leans into the photo, on the south and west sides; elsewhere it is a guess, as are the balconies.
 - **Rangeltorpsgatan**, 1927 to 1930, by G. Ålander and R. Hall (`districts/rangeltorp.js`): wooden houses with standing boards and small panes (same book, page 132). West of the street rows of five under one tiled roof with a dormer to
-  each side of every home, two in the row at (2434, 1390); east of it pairs under broken roofs, without dormers on the photo. Walls that show are white, pale grey and twice pale red; the others are given the same pale colours.
+  each side of every home, two in the row at (2434, 1390); east of it pairs under one broken roof (broken: book; one ridge through both homes: photo), without dormers on the photo. Walls that show are white, pale grey and twice pale red; the others are given the same pale colours.
+- **Double houses**, 57 in Skår and Bö (`districts/skar-pairs.js`): one roof over both homes, its ridge running through the wall between them, checked one by one on the photo of 2025. The six pairs in the garden of Stora Gårda
+  do have two ridges. Three have ends that slope as well, at (2112, 1214), (2124, 1240) and (2128, 1392): not done, theirs are gables.
 - **The stepped terrace** at (2127, 1313): flat roofs in a pale sand colour (photo); walls guessed. **The brick house** at (1884, 1110): brick with an edge of brick round grey roofs (photo); its four heights are not done.
 - **Skårsskolan's roofs**: orange tiles on two, solar panels on the west side of the long one, grey-brown on the northern one (photo; `districts/skar-north.js`).
 - **Örgryte gamla kyrka** (1790, 964) (`landmarks/round-town.js`): whitewashed (book, page 123); red tiles, the arm to the north hipped and the one to the south gabled, a white tower under a square rounded hood of green copper that
