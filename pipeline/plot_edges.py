@@ -25,6 +25,7 @@ BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
+ELSEWHERE = {"hedge": ("park-hedges", "cemetery-hedges"), "fence": ("park-fences",)}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 HOMES = VILLAS | {"apartments", "residential", "dormitory"}
@@ -84,7 +85,7 @@ def wall_height(g, height):
 
 def drawn_already(out, land):
     """(for walls, for fences): where the game has edges from other sources: bridges and what runs along highways, quays, cemeteries, preschools, single landmarks.
-    The high cages round pitches are left out as well: a garden fence would stand in their place."""
+    The high fences round pitches come from park-fences."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
     flat = lambda p, n=2: np.reshape(p, (-1, n))[:, :2] / 10
     segments = [(s, shapely.LineString(flat(s["p"]))) for s in read("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
@@ -125,9 +126,10 @@ def main(raw="data-raw", out="public/data"):
         lines = pieces(shapely.difference(lines, others.get(name, others["wall"])))
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
             lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
-        if name == "hedge":  # those of parks and cemeteries are set out from layers of their own (cemetery_hedges.py)
-            clipped = [shapely.LineString(np.reshape(p, (-1, 2)) / 10) for f in ("park-hedges", "cemetery-hedges") for p in json.loads((out / f"{f}.json").read_text())["hedges"]]
-            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in clipped if g.intersects(land)]).buffer(1)))
+        if name in ELSEWHERE:  # those of parks, pitches and cemeteries are set out from layers of their own (cemetery_hedges.py, park_fences.py)
+            theirs = [o for f in ELSEWHERE[name] for o in json.loads((out / f"{f}.json").read_text())[f"{name}s"]]
+            theirs = [shapely.LineString(np.reshape(o["p"] if name == "fence" else o, (-1, 2)) / 10) for o in theirs]
+            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in theirs if g.intersects(land)]).buffer(1)))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
     data["high"] = [0] * len(data["wall"])
