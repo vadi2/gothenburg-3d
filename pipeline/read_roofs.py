@@ -154,11 +154,15 @@ def main(raw, data):
     here = pathlib.Path(__file__).parent
     buildings = json.loads((pathlib.Path(data) / "buildings.json").read_text())["buildings"]
     at = [tuple(middle(b)) for b in buildings]
-    by_eye = {(x, y): pitched for x, y, pitched in json.loads((here / "roofs-by-eye.json").read_text())}
+    by_eye, taught_by = {}, set()
+    for x, y, pitched, *learn_from in json.loads((here / "roofs-by-eye.json").read_text()):  # a fourth value 0: a result, but no example
+        by_eye[x, y] = pitched
+        if learn_from != [0]:
+            taught_by.add((x, y))
     area = [shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10).area for b in buildings]
-    known = {i: by_eye[at[i]] for i in range(len(at)) if at[i] in by_eye}
+    known = {i: by_eye[at[i]] for i in range(len(at)) if at[i] in taught_by}
     for shapes, value, most in (({"flat"}, 0, 10 ** 6), (PITCHES, 1, TAGGED)):
-        tagged = [i for i, b in enumerate(buildings) if b.get("rs") in shapes and i not in known and area[i] > SMALL]
+        tagged = [i for i, b in enumerate(buildings) if b.get("rs") in shapes and at[i] not in by_eye and area[i] > SMALL]
         known.update({i: value for i in tagged[::max(1, len(tagged) // most)]})
     want = [i for i, b in enumerate(buildings) if i in known or not b.get("rs") and not b.get("mh") and area[i] > SMALL and b["c"] not in ("roof", "stadium", "shelter")]
     want.sort(key=lambda i: (at[i][0] // 5000, at[i][1]))  # neighbours share a piece of the photo
@@ -169,7 +173,7 @@ def main(raw, data):
     want = [i for i in want if shift[i]]
     x = describe(raw, [(rings[i], shift[i]) for i in want])
     taught = np.array([i in known for i in want])
-    sure = learn(x[taught], np.array([known[i] for i in want if i in known]), np.array([at[i] in by_eye for i in want if i in known])).predict_proba(x)[:, 1]
+    sure = learn(x[taught], np.array([known[i] for i in want if i in known]), np.array([at[i] in taught_by for i in want if i in known])).predict_proba(x)[:, 1]
     rows = []
     for i, p in zip(want, sure):
         p = by_eye.get(at[i], p)
