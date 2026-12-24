@@ -276,6 +276,12 @@ const COMMON = (deep) => /* glsl */`
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
+    if (kind > 3.5) { // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat; the lawn is cut sharp and stands a little higher
+      vec3 grain = asphalt(0.0, 2); float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;
+      if (rim < 0.0) discard;
+      vec3 c = mix(vec3(0.4, 0.325, 0.29), vec3(0.5, 0.41, 0.37), smoothstep(0.1, 1.2, edge - 0.5 * blotch.x)) * (0.38 + 0.66 * grain) * (0.94 + 0.12 * blotch.z);
+      return c * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
+    }
     if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
       if (rim < 0.0) discard;
