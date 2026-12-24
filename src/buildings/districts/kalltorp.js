@@ -37,7 +37,7 @@ export const LOOKS = {
   kallSlab: flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), kallSlabCream: flats(['#e4d8bb', '#e2d3ae'], sunny('#d9d7cf')), kallSlabYellow: flats(['#c6ac78', '#c9b181'], { brick: 1, ...sunny('#d9d6cb') }),
   kallShop: { style: LAMELLA, plain: 1, walls: ['#c3a871'], brick: 1, hall: 1 },
   kallTorpaBrick: flats(['#c9ad74', '#c4a66b'], { brick: 1, ...sunny('#e2e1db') }), kallTorpaCream: flats(['#e5dcc2', '#e3d8bd'], sunny('#e2e1db')), kallTorpaBrown: flats(['#e7e5dd'], sunny('#7d5040')),
-  ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewShed: { style: WOOD, walls: ['#6f6353', '#7a6d5b'], roof: 'flat', felt: MOSS },
+  ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewShed: { style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')),
