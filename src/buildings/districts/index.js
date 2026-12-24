@@ -2,10 +2,12 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
@@ -14,15 +16,19 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
+import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
+import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
+import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
@@ -50,10 +56,12 @@ import * as works from './works.js';
 const DISTRICTS = [
   avenyn,
   bagaregarden,
+  backaplan,
   bramaregarden,
   buras,
   cathedral,
   chalmers,
+  chapmans,
   egnahem,
   eklandagatan,
   eriksberg,
@@ -63,15 +71,18 @@ const DISTRICTS = [
   hogsbo,
   hogsbohojd,
   karlJohanstorget,
+  jattesten,
   johanneberg,
   krokslattSlope,
   krokslatt,
+  kungSverre,
   kyrkbyn,
   newTown,
   lindholmen,
   sannegard,
   landala,
   langgatorna,
+  pustervik,
   langstromsgatan,
   majorna,
   linnegatan,
@@ -90,6 +101,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  annedalSlabs,
   konstepidemin,
   kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken

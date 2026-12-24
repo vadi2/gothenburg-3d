@@ -4,6 +4,7 @@
 // moved to the closest kerb spot that is clear. Checked by tests/bike-share-docks.mjs.
 import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { alsoWalked } from '../core/road-width.js';
 import { crossingPoints } from '../core/crossings.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
@@ -165,16 +166,16 @@ function createPlacer(ctx, points, segments) {
 
   return function place(ox, oz) {
     // Every road around, via the filter hook (nearestRoad itself only returns one).
-    const roads = new Set(), paths = new Set();
+    const roads = new Set(), paths = new Set(), ridden = new Set(); // ridden: no rack on it, but it is no street to stand along
     let best = null;
     // Most stations have a good kerb close by; only widen the search for the others.
     for (const reach of [15, SEARCH]) {
-      ctx.nearestRoad(ox, oz, reach + 15, (s) => { (PATHS.has(s.cls) ? paths : roads).add(s); return false; });
-      best = search(ox, oz, reach, roads, roads, paths);
+      ctx.nearestRoad(ox, oz, reach + 15, (s) => { (PATHS.has(s.cls) ? paths : alsoWalked(s.way) ? ridden : roads).add(s); return false; });
+      best = search(ox, oz, reach, roads, [...roads, ...ridden], paths);
       if (best && best.total <= reach) break; // nothing further out can beat it
     }
     // Paths are a last resort, for stations in parks and on Heden with no usable street in range.
-    best ||= search(ox, oz, SEARCH, paths, roads, paths);
+    best ||= search(ox, oz, SEARCH, [...paths, ...ridden], [...roads, ...ridden], paths);
     if (!best) return { ok: false, x: ox, z: oz, heading: 0, facing: Math.PI / 2, raised: false, slope: 0, tilt: 0, base: ctx.heightAt(ox, oz), street: { x: ox, z: oz } };
     taken.push(best);
     // A pavement may belong to another street than the one the rack faces.
@@ -239,10 +240,10 @@ function createPlacer(ctx, points, segments) {
       const dx = t.x - s.x, dz = t.z - s.z;
       if (Math.abs(dx * s.ux + dz * s.uz) < HALF_LEN + t.r && Math.abs(dx * s.vx + dz * s.vz) < HALF_DEPTH + t.r) c += t.cost ?? 6;
     }
-    // Crossing points lie mid-street; keep the whole kerb in front of the zebra free.
+    // Crossing points lie mid-street; keep the whole kerb at the zebra free, and not only in front: a cycle path may run behind the rack.
     for (const t of new Set(crossings.near(s.x, s.z, 12))) {
       const dx = t.x - s.x, dz = t.z - s.z, out = dx * s.vx + dz * s.vz;
-      if (Math.abs(dx * s.ux + dz * s.uz) < HALF_LEN + ZEBRA && out > -3 && out < 9) c += 30;
+      if (Math.abs(dx * s.ux + dz * s.uz) < HALF_LEN + ZEBRA && Math.abs(out) < 9) c += 60; // rather another 30 m to walk than a rack in front of a crossing
     }
     return c;
   }

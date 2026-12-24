@@ -6,7 +6,7 @@ import { uv } from './graffiti.js';
 
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const TAU = Math.PI * 2, PANE = glass('#3f5260', 1, 0.35), HALL = glass('#5f7884', 1, 0.8), LIGHT = glass('#f3efe2', 0.05, 1.2);
-const DIM = glass('#3f5260', 1, 0), BRIGHT = glass('#3f5260', 1, 1.01); // for windows that are lit as a whole or not at all
+const MILK = glass('#93a3a8', 1, 1.01), DIM = glass('#3f5260', 1, 0), BRIGHT = glass('#3f5260', 1, 1.01); // for windows that are lit as a whole or not at all
 const chance = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5453) % 1;
 
 /** Frame of a roughly rectangular outline: u along its longest wall, +v to the side facing `north` most. */
@@ -89,8 +89,8 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
-  const BRICK = '#8a5b48', BLACK = '#29282a', TAR = '#262527', ROOF = '#4b4a49', EDGE = '#8c8780', FRAME = '#34383a', PALE = '#c4c2ba', BLIND = '#d8d6cf', H = 13.4, B = 3.9;
-  s.photo([BRICK], 'brick-red'); s.photo([BLACK], 'brick-yellow', 0.7); // black paint on the bricks
+  const BRICK = '#9c7056', BLACK = '#29282a', TAR = '#262527', ROOF = '#4b4a49', EDGE = '#8c8780', FRAME = '#34383a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', H = 13.4, B = 3.9;
+  s.photo([BRICK, BLACK], 'brick-yellow', 0.8); // black paint on the bricks
   s.finish([TAR, FRAME, PALE, EDGE], 0.5);
   s.at(0, 0, 0);
   s.skin(ring, () => -3, ring, () => B, BLACK);
@@ -102,7 +102,7 @@ export function rodaSten(s, ring, ground, extra = []) {
   /** Steel window: `rows` high, two panes wide. */
   const pane = (u, w, y0, y1, rows, frame = FRAME) => {
     wall(u - w / 2 - 0.09, u + w / 2 + 0.09, y0 - 0.09, y1 + 0.09, 0.03, frame);
-    for (let i = 0; i < rows; i++) for (const d of [-1, 1]) wall(u + (d < 0 ? -w / 2 : 0.03), u + (d < 0 ? -0.03 : w / 2), y0 + ((y1 - y0) * i) / rows + 0.03, y0 + ((y1 - y0) * (i + 1)) / rows - 0.03, 0.05, chance(u * 1.7 + y0) < 0.62 ? BRIGHT : DIM);
+    for (let i = 0; i < rows; i++) for (const d of [-1, 1]) wall(u + (d < 0 ? -w / 2 : 0.03), u + (d < 0 ? -0.03 : w / 2), y0 + ((y1 - y0) * i) / rows + 0.03, y0 + ((y1 - y0) * (i + 1)) / rows - 0.03, 0.05, i % 3 < 2 && chance(u * 2.3 + y1) < 0.6 ? MILK : chance(u * 1.7 + y0) < 0.62 ? BRIGHT : DIM);
     s.box(u - w / 2 - 0.15, u + w / 2 + 0.15, -0.14, 0, y0 - 0.2, y0 - 0.1, frame); // sill
   };
   const side = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]), len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -119,14 +119,13 @@ export function rodaSten(s, ring, ground, extra = []) {
       if (e !== north ? i % 2 : i < 4 && i !== 2) pane(u, 1.4, 1.3, 2.6, 2);
     }
   }
-  // River front: the black box over the glass doors, a gate, a banner that says nothing.
+  // River front: the black box over the glass doors, a gate.
   s.along(...north);
   s.box(-1.2, 10.3, -1.7, 0, 2.95, 7, TAR);
   for (const y of [3.02, 6.93]) s.box(-1.25, 10.35, -1.75, 0, y - 0.05, y + 0.05, FRAME);
   s.box(3, 6.2, -0.1, 0, 0, 2.9, FRAME); for (const u of [3.85, 5.35]) wall(u - 0.68, u + 0.68, 0.1, 2.75, 0.13, BRIGHT);
   for (const u of [0.6, 4.6, 8.6]) { s.box(u - 0.15, u + 0.15, -1.25, -0.95, 2.86, 2.95, LIGHT); s.lamp(u, -1.1, 2.8, 0, -1); }
   s.box(11, 13.4, -0.08, 0, 0, 3.2, FRAME); for (let y = 0.4; y < 3.2; y += 0.4) wall(11.05, 13.35, y - 0.02, y + 0.02, 0.1, EDGE);
-  s.box(-17.6, -16, -0.35, -0.25, 4.1, 11.8, TAR); for (const y of [4.6, 8, 11.4]) s.beam([-16.8, 0, y], [-16.8, -0.3, y], 0.04, 0.04, FRAME, 4);
   // West end: one tall pale-framed window on each side of the annex, paint where people can reach and where they climbed.
   const art = (u0, u1, y0, y1, out, part, x0 = 0, x1 = 1) => s.art([[u0, -out, y0], [u1, -out, y0], [u1, -out, y1], [u0, -out, y1]], [[x0, 0], [x1, 0], [x1, 1], [x0, 1]].map((p) => uv(part, ...p)));
   if (west) {
@@ -143,6 +142,11 @@ export function rodaSten(s, ring, ground, extra = []) {
       const q = r.ring[(i + 1) % r.ring.length], l = len([p, q]);
       if (!hut && west && i >= 0) { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], [a, b] = west; if (Math.abs((b[0] - a[0]) * (m[1] - a[1]) - (b[1] - a[1]) * (m[0] - a[0])) / len(west) < 0.6) return; }
       s.along(p, q);
+      // The black paint has come off with its plaster, mostly up at the corners; lower down it was painted over in grey.
+      if (!hut) for (let k = 0, n = Math.round(l * 4); k < n; k++) {
+        const f = (j) => chance(k * 3.7 + i * 11.3 + j * 5.1), high = k % 3 > 0, u = (high ? (f(1) < 0.5 ? -1 : 1) * (0.5 - f(2) * f(2) * 0.3) : f(1) - 0.5) * (l - 0.9), z = high ? top - 0.5 - f(3) * f(4) * 4.5 : 2.6 + f(3) * 2.6, r = high ? 0.1 + f(5) * f(6) * 0.5 : 0.5 + f(5) * 0.7;
+        s.poly(Array.from({ length: 9 }, (_, j) => { const t = (j / 9) * TAU, q = r * (0.6 + 0.5 * f(j + 7)); return [u + Math.max(-l / 2 - u, Math.min(l / 2 - u, Math.cos(t) * q)), high ? -0.045 : -0.03 - k * 1e-4, z + Math.sin(t) * q * (high ? 1.3 : 0.6)]; }), high ? BARE : GREY);
+      }
       if (hut) art(-l / 2, l / 2, H + 0.35, top - 0.2, 0.05, 'piece', 0.5, 1); else art(-l / 2 + 0.1, l / 2 - 0.1, 0.2, 2.1, 0.05, 'outline', i % 2 ? 0 : 0.43, i % 2 ? 0.4 : 0.97);
     });
   }
