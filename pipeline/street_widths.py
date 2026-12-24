@@ -14,7 +14,7 @@ build_city.py calls fix() if data-raw has the files.
 import collections, json, math, pathlib, sys
 
 from shapely import STRtree
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point, Polygon
 
 from cycle_paths import Lines, line_of, marks, read
 
@@ -37,7 +37,7 @@ AHEAD = 2.0                         # m: another line nearer than this is the st
 def fix(segs, ways, kerbs, solid=(), bays=()):
     """Sets "w" on the streets with kerbs that are known, and "ln". Returns the length in km of what was set, per class.
     solid: rings (dm) of houses and water. bays: the rows of bays.json, which the game paves by itself beside the carriageway."""
-    edges = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)] + [front(row) for row in bays])
+    edges = Edges(kerbs, bays)
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     near = STRtree(walls)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
@@ -96,6 +96,22 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
             if abs(mine - usual) >= SAME:
                 segs[k]["w"] = round(mine * 10)
     return done
+
+
+class Edges:
+    """The edges of carriageways: kerbs, and rows of parking bays."""
+
+    def __init__(self, kerbs, bays):
+        self.kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
+        self.bays = [Polygon(front(row)) for row in bays]
+        self.tree = STRtree(self.bays)
+
+    def beside(self, mark, side, reach):
+        """How far away the edge is on that side, or None. A row drawn across the middle of the street itself tells nothing: the game moves it."""
+        x, y, nx, ny = mark
+        ray, start = LineString([(x, y), (x + nx * side * reach, y + ny * side * reach)]), Point(x, y)
+        away = [self.bays[i].distance(start) and self.bays[i].boundary.intersection(ray).distance(start) for i in self.tree.query(ray, predicate="intersects")]
+        return min((d for d in (self.kerbs.beside(mark, side, reach), *away) if d), default=None)
 
 
 def lanes(segs, ways):
