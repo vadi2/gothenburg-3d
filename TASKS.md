@@ -59,4 +59,3 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-**T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place
