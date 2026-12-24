@@ -1,6 +1,7 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
+import * as bagaregarden from './bagaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as eriksberg from './eriksberg.js';
@@ -9,6 +10,8 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as landala from './landala.js';
+import * as johanneberg from './johanneberg.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
@@ -26,6 +29,7 @@ import * as works from './works.js';
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
   avenyn,
+  bagaregarden,
   cathedral,
   chalmers,
   eriksberg,
@@ -34,9 +38,11 @@ const DISTRICTS = [
   guldheden,
   hogsbo,
   hogsbohojd,
+  johanneberg,
   newTown,
   lindholmen,
   sannegard,
+  landala,
   langgatorna,
   majorna,
   linnegatan,

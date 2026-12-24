@@ -34,8 +34,8 @@ Photos [seminarie-house], [seminarie-path], April 2023; [seminarie-arch], August
 |---|---|---|
 | **The seminary, house 4956**, built since #865 and right (c5f136f0) | **Pale yellow plaster**, `#e0c6a4` in sun, with white bands and corners. A **tower at each end**, one step forward, with a white gable and a steep tiled hood cut off at the top. Between them a roof in two slopes of red tile, lower part steep and dark, upper part `#cc9986`; in the middle a **round gable with a clock**. Windows tall, white, with many small panes, singly | Before #865 a flat-roofed block of brick |
 | Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Tall park trees with crowns from 4 m |
-| Main path | 4 m wide, straight, pale grey fine gravel with an edge of small setts | Several narrow winding paths over lawn |
-| Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Lawn, green and red park benches |
+| Paths | Pale grey fine crushed stone between **flat granite edging** (seen in [seminarie-arch] and [seminarie-path]). The gaps between the mapped lawns are **2.0 to 2.9 m**; the main one looks wider in the photo, up to 4 m (a) | Right since T16's round 29: 2.5 m of gravel and 0.18 m of granite on each side |
+| Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Lawn. The benches are brown since round 29 |
 | Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Missing |
 
 Position and direction of the first photo are from the outline: the side with two small steps faces the park.
