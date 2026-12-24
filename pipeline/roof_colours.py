@@ -1,8 +1,9 @@
-"""Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to buildings.json as `rc`.
+"""Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to roofs.json: [{p: middle of the house in m, k: colour}].
 
 Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow and numpy)
 Run after split_blocks.py and set_heights.py: tall houses lean in the photo, so their heights matter. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
-A roof too small or too shaded to read keeps the colour the map gives it, if any. Running it twice changes nothing.
+src/buildings/roof-colours.js gives the colours to the houses. It changes nothing in buildings.json, so it can run again whenever houses have changed.
+A roof too small or too shaded to read is left out and keeps the colour the map gives it, if any. Running it twice changes nothing.
 """
 import json, math, pathlib, sys, time, urllib.request
 
@@ -89,6 +90,12 @@ def middle(b):
     return (min(r[::2]) + max(r[::2])) / 20, (min(r[1::2]) + max(r[1::2])) / 20
 
 
+def middle_m(b):
+    """As middle() in src/buildings/roof-colours.js: whole metres, the key of a house in roofs.json."""
+    r = b["r"][0]
+    return (min(r[::2]) + max(r[::2])) // 20, (min(r[1::2]) + max(r[1::2])) // 20
+
+
 def roof_pixels(b, photo, choose=None):
     """The roof's pixels with the house moved by leans()[choose]; without `choose`, how well each of the leans fits."""
     k, r, tall = PX / TILE, b["r"][0], b["h"] / 10
@@ -146,21 +153,22 @@ def strips(buildings, photo):
 
 
 def main(raw, data):
-    path = data / "buildings.json"
-    obj = json.loads(path.read_text())
+    obj = json.loads((data / "buildings.json").read_text())
     photo = Photo(fetch(raw / "orto", json.loads((data / "meta.json").read_text())))
     strip = strips(obj["buildings"], photo)
-    read = 0
+    roofs = {}
     for i, b in enumerate(obj["buildings"]):
         col = dominant(roof_pixels(b, photo, strip.get(i, 0)))
         if col is None:
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
-        b["rc"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
-        read += 1
-    path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, obj)
-    print(f"{read} of {len(obj['buildings'])} roofs read")
+        x, y = middle_m(b)
+        roofs[x // 256, y, x] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
+    layer = {"roofs": [{"p": [x, y], "k": k} for (_, y, x), k in sorted(roofs.items())]}  # in strips 256 m wide: neighbours pack smaller
+    path = data / "roofs.json"
+    path.write_text(json.dumps(layer, separators=(",", ":")).replace("},", "},\n"))
+    pack.write_bin(path, layer)
+    print(f"{len(roofs)} of {len(obj['buildings'])} roofs read")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,8 @@ Where the height of a house in `public/data/buildings.json` comes from, how good
 1. A value set by hand from a photo (`src/buildings/`: `look`, the named houses, the district tables).
 2. `e: 1`: **measured** height of the eaves above the ground, from the city's base map. The roof comes on top of it.
 3. A height or number of floors that the map (Overture, OpenStreetMap) gives.
-4. `g: 1` without `e`: a **guess** from the kind and size of the house and its neighbours.
+4. `g: 1` without `e`: a **guess**: the middle height of the 25 measured houses most like it in class, size, width and surroundings
+   (`pipeline/guess_heights.py`, called by `set_heights.py`).
 
 `g` stays on a measured house, so that hand-set tables that only touch guesses still work. Code that makes up a height must leave
 houses with `e` alone (`isMeasured(b)` in `src/buildings/classify.js`).
@@ -15,7 +16,7 @@ houses with `e` alone (`isMeasured(b)` in `src/buildings/classify.js`).
 `pipeline/measure_heights.py` downloads two open datasets and writes `pipeline/heights.json` (centre of the house, eaves height, in decimetres).
 `pipeline/set_heights.py` puts them into `buildings.json`; it needs no download, so a build without the network gives the same city.
 - **Göteborgs Stad, Baskarta** (CC0): outlines of roofs whose corners carry a height above sea level, one for each part of a house. It is the
-  *eaves*, not the ridge: checked against houses with known floors. The map holds no ridges, so it says nothing about the shape of a roof.
+  *eaves*, not the ridge: checked against houses with known floors. The map holds no ridges, so it says nothing about the shape of a roof; for that see below.
 - **Göteborgs Stad, Höjdmodell 2022** (CC0): the ground, at 2 m here. It agrees with the city's own spot heights within 0.2 m.
 
 A house gets the height that 40% of about a hundred points inside it stay under, each with the height of the nearest roof edge. A tower on a wide
@@ -27,8 +28,11 @@ low base therefore gets the height of its larger part. For 71 houses the map's o
 | Buildings on a guess, of 23,736 | 19,601 (83%) | 4,851 (20%) |
 | Share of the wall area on a guess | 67% | 8% |
 
+The guesses that are left were tried blind on 14,644 measured houses, each square kilometre guessed from the others: 2.7 m off along the
+walls where the old rule was 4.3 m off; 0.7 m off for the middle house (was 2.0). Worst are offices (5.3 m) and industry (3.6 m).
+
 What is left is mostly in Mölndal, outside the city's map: Toltorp (all), Toltorpsdalen (90%), a quarter of Krokslätt and Kallebäck.
-The guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt and Annedal; in Vasastaden 1 m too low.
+The old guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt and Annedal; in Vasastaden 1 m too low.
 
 ## Checked against sources that were not used to make them
 | | houses | before | after |
@@ -40,6 +44,32 @@ The guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt 
 
 A floor is not a height, so 1 to 1.5 m of what remains is the ruler's own error.
 Median eaves by number of floors: 1: 3.9 m, 2: 6.5, 3: 10.1, 4: 12.2, 5: 15.8, 6: 18.9, 7: 19.9, 8: 21.9, 10: 29.4, 12: 32.
+
+## Flat or pitched
+Which roof a house gets: the shape that a person tagged on the map (`rs`, 4,900 houses), then one set by hand in `src/buildings` (`LOOKS[..].roof`), then
+`ro`: `"flat"` or `"pitched"`, **read by a program off the city's aerial photo** (Göteborgs Stad, Ortofoto 2025, CC0, 0.25 m), then the rule in
+`planRoof` for the style of the house. `pipeline/read_roofs.py` downloads the photo, looks at each roof of more than 60 m2 and writes `pipeline/roofs.json`;
+`pipeline/set_roofs.py` puts that into `buildings.json` and needs no download. The program learnt from tagged roofs and from 360 that were read by eye
+(`pipeline/roofs-by-eye.json`: x, y, pitched). A wrong roof is best corrected by a line there: it goes before what the program thinks.
+
+It is sure about 6,775 roofs; the others keep the rule. The game now draws 675 houses flat that had a slope, and 255 with a slope that were flat:
+together 8% of the length of all walls.
+
+| Check | Result |
+|---|---|
+| 100 of the roofs it would change, read by eye before its answers were looked at | to flat: 46 right, 2 wrong, 17 not to be told on the photo; to pitched: 29 right, 0 wrong, 6 not to be told |
+| 147 houses drawn by lot, each judged by a program that had not seen its part of the city: wrong kind of roof | before 35 (24%), after 22 (15%) |
+| of these, the flat ones that the game drew with a slope | before 19 of 39, after 11 |
+
+What is still wrong is mostly among the roofs it was not sure of: low slopes in felt or sheet metal, and houses in the shadow of a higher one.
+It knows no angle, and does not tell a gable from a hip. On 167 houses the outline is too crooked for the
+roofs the game can build, so they stay flat although the photo shows a slope.
+
+## Which way the ridge runs
+The game lays the ridge along the longer side of a house. In a row of houses deeper than they are wide that is wrong: the ridge runs along the street,
+from one party wall to the next. `set_roofs.py` finds these from the outlines alone (a neighbour along both long sides, both ends free; the last house
+does as its neighbour does) and sets `rx: 1`: 942 houses, most in Kungsladugård, Lunden, Örgryte and the terraces north of the river. Of 60 drawn by lot and
+looked at on the photo, about 50 have a slope; on all but three or four of these the ridge does run along the row. `b.way`, set by hand, goes first.
 
 ## Sources that were not used
 | Source | What it would give | Why not |
