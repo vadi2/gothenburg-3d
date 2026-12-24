@@ -1,10 +1,11 @@
-// What stands on the flat roofs of factories: north-lights in rows, long low ridges, plant, solar panels. Where and what: `works` of a look.
-// Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js.
+// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds. Where and what: `works` of a look.
+// Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
 import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
 
 // Colour, and what the shader makes of it.
 const SKIN = {
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
+  slate: ['#5b6e80', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT], moss: ['#66632f', ROOF_FLAT],
   dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT],
   glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS],
 };

@@ -4,6 +4,7 @@
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { settleHouses } from './settle.js';
+import * as MUNKEBACK from './kalltorp-roofs.js';
 
 const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
@@ -21,6 +22,11 @@ const hall = (wall) => ({ style: MODERN, walls: [wall], roof: 'flat', hall: 1 })
 /** One house of a long row that ends in gables; the houses beside it share its ridge. */
 const row = (wall) => ({ style: LANDSHOVDING, walls: [wall], seed: RENDER, tiles: 1, roof: 'gabled' });
 
+/** Nya Munkebäck, about 2020: pale sand-coloured brick in rows of level grooves, dark windows, frosted glass round the balconies, a planted roof in the colour `felt`. */
+const planted = (felt, works) => ({ style: LAMELLA, walls: ['#c4b7a1', '#bdb09b', '#c9bda8'], brick: 1, fresh: 1, roof: 'flat', cap: '#6f6c66', felt, works, balcony: { cols: ['#cfd6d4'], every: 3, from: 1, min: 9 } });
+const SEDUM = '#846152', MOSS = '#6e6345';
+const NEW_ROOFS = Object.fromEntries(Object.entries(MUNKEBACK).map(([name, works]) => [`kall_${name}`, planted(name.startsWith('GARDEN') && name !== 'GARDEN_LONG' ? MOSS : SEDUM, works)]));
+
 export const LOOKS = {
   kallHofWhite: court('#e6e3d9'), kallHofCream: court('#e5dcc3'), kallHofLemon: court('#e8e1bd'), kallHofYellow: court('#dfc489'), kallHofYellowBrick: court('#dfc489', BRICK), kallHofWhiteBrick: court('#e6e3d9', BRICK),
   kallHofGreen: court('#b4bcab'), kallHofBlue: court('#a9b7c0', BRICK), kallHofPeach: court('#dcae8c'), kallHofLilac: court('#cfd0dc', BRICK), kallHofGrey: court('#c5bfb0'),
@@ -31,8 +37,7 @@ export const LOOKS = {
   kallSlab: flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), kallSlabCream: flats(['#e4d8bb', '#e2d3ae'], sunny('#d9d7cf')), kallSlabYellow: flats(['#c6ac78', '#c9b181'], { brick: 1, ...sunny('#d9d6cb') }),
   kallShop: { style: LAMELLA, plain: 1, walls: ['#c3a871'], brick: 1, hall: 1 },
   kallTorpaBrick: flats(['#c9ad74', '#c4a66b'], { brick: 1, ...sunny('#e2e1db') }), kallTorpaCream: flats(['#e5dcc2', '#e3d8bd'], sunny('#e2e1db')), kallTorpaBrown: flats(['#e7e5dd'], sunny('#7d5040')),
-  // Rows of level grooves in the brick and dark windows; the glass of the balconies is frosted.
-  kallNewSand: { style: LAMELLA, walls: ['#c4b7a1', '#bdb09b', '#c9bda8'], brick: 1, fresh: 1, roof: 'flat', cap: '#6f6c66', balcony: { cols: ['#cfd6d4'], every: 3, from: 1, min: 9 } },
+  ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewShed: { style: WOOD, walls: ['#6f6353', '#7a6d5b'], roof: 'flat', felt: MOSS },
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')),
@@ -77,10 +82,13 @@ const HOUSES = [
   [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3744, -1698, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
   [3745, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
   [3670, -1457, 'kallTorpaCream'], [3727, -1812, 'kallTorpaBrown'],
-  // Nya Munkebäck, about 2020: pale sand-coloured brick, balconies of frosted glass.
-  [3503, -1424, 'kallNewSand'], [3516, -1424, 'kallNewSand'], [3496, -1472, 'kallNewSand'], [3535, -1468, 'kallNewSand'], [3543, -1504, 'kallNewSand'], [3575, -1484, 'kallNewSand'],
-  [3542, -1420, 'kallNewSand'], [3552, -1601, 'kallNewSand'], [3567, -1550, 'kallNewSand'], [3537, -1530, 'kallNewSand'], [3490, -1540, 'kallNewSand'], [3486, -1567, 'kallNewSand'],
-  [3530, -1564, 'kallNewSand'], [3524, -1590, 'kallNewSand'], [3483, -1596, 'kallNewSand'],
+  // Nya Munkebäck: roof by roof, the low links between the slabs, the garden deck, bicycle sheds.
+  [3483, -1596, 'kall_SLAB_NORTH'], [3490, -1540, 'kall_SLAB_MIDDLE'], [3496, -1472, 'kall_SLAB_SOUTH'], [3503, -1424, 'kall_TOWER_ROOF'], [3525, -1623, 'kall_ROW_NORTH'],
+  [3524, -1590, 'kall_ROW_SECOND'], [3552, -1601, 'kall_EAST_HOUSE'], [3530, -1564, 'kall_GARDEN_NORTH'], [3537, -1530, 'kall_GARDEN_MIDDLE'], [3567, -1550, 'kall_GARDEN_EAST'],
+  [3543, -1504, 'kall_GARDEN_SOUTH'], [3535, -1468, 'kall_GARDEN_LAST'], [3575, -1484, 'kall_GARDEN_LONG'], [3542, -1420, 'kall_NURSERY_ROOF'],
+  [3486, -1567, 'kallNewSand'], [3493, -1514, 'kallNewSand'], [3516, -1424, 'kallNewSand'],
+  [3557, -1587, 'kallNewShed'], [3573, -1520, 'kallNewShed'], [3517, -1546, 'kallNewShed'], [3512, -1542, 'kallNewShed'], [3503, -1543, 'kallNewShed'], [3500, -1558, 'kallNewShed'],
+  [3496, -1589, 'kallNewShed'], [3513, -1465, 'kallNewShed'],
   // Terraces by the fire station and the long house of flats beside them: pale, flat roofs.
   [3711, -1220, 'kallTerrace'], [3704, -1220, 'kallTerrace'], [3717, -1220, 'kallTerrace'], [3724, -1220, 'kallTerrace'], [3635, -1225, 'kallLong'], [3685, -1221, 'kallTerrace'],
   [3698, -1220, 'kallTerrace'], [3691, -1221, 'kallTerrace'],
