@@ -16,7 +16,7 @@ const PLINTH = 0.8, BOX = [3.05, 5.3];
 const SLIT = { frame: DARK, fw: 0.06, out: 0.02, depth: 0.2, bars: [0, 0], lit: 0.4 }, PANE = { ...SLIT, bars: [1, 0] };
 
 export default [
-  { name: 'Skårs kyrka', at: [2371, 1819], origin: [2380, 1819], heading: 37, door: [-15.6, -3.8], fine: true, solids: [TOWER, SIDE, FRONT], build },
+  { name: 'Skårs kyrka', at: [2371, 1819], origin: [2380, 1819], heading: 37, door: [-15.6, -3.8], fine: true, open: true, solids: [rect(...NAVE), rect(...WING), rect(...APSE), TOWER, SIDE, FRONT], build },
 ];
 
 function build(p, f, drop) {
@@ -70,7 +70,7 @@ function wing(f, foot) {
 
   f.row({ ...front, b: [-18, z1], a: [x0, z1], len: -18 - x0 }, 9, 0.75, 0.9, 0.85, SLIT); // under the eaves towards the forecourt
   f.window(-15.7, z1, 0, 1, -0.35, 2.6, 2.2, { ...PANE, bars: [2, 0], lit: 1 }); // the entrance, all glass, beside the gable
-  f.row(back, 12, 1.1, 1.2, 1.1, { ...PANE, margin: 1.5 });
+  f.row(back, 12, 1.45, 1.2, 0.9, { ...PANE, margin: 1.5 }); // high up: the ground rises over a metre on that side
   f.row(left, 2, 0.6, 1.3, 1.2, { ...PANE, margin: 1 }); f.row(right, 1, 0.9, 1.2, 1.1, PANE);
 }
 

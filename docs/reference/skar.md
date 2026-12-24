@@ -11,12 +11,12 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
 - **Skårsskolan**, 1950: two floors, red brick, tiled roof, an entrance framed in stone. Extended after 2000 and in 2015.
 - **Skårs gård**, probably 18th century: wood, two floors, a steep tiled roof, corners covered with boards, a half-round window in the gable.
 - **Skårs kyrka**, 1959, by Johan Tuvert (`src/features/landmarks/skars-kyrka.js`): a gable of brick under a steep slate roof that comes down almost to the ground, the ridge along the street, ten windows low in the street side,
-  a copper cross with a figure on the gable, a round choir in the northeast; a low wing under a copper roof to the west; in front of it an open bell tower: a box of upright sheets on four white posts. Text: Bebyggelseregistret of
+  a copper cross with a figure on the gable, a small square choir under copper in the northeast; a low wing under a copper roof to the west; in front of it an open bell tower: a box of upright sheets on four white posts. Text: Bebyggelseregistret of
   Riksantikvarieämbetet (CC0) and the city museum's book. Plan and roofs measured on the aerial photo of 2025; heights read off a photo of the parish with that plan as the scale, good to about half a metre.
 - **Sankt Sigfridsgatan 83**, 2007: three houses on the hill, flat dark sheet roofs, balconies the whole way along the side to the woods (aerial photo).
 - **The terraces north of the church**: 27 homes, each with a gable of its own over the eaves to the east (aerial photo).
 - **Sankt Sigfridsgatan by the roundabout** (2301, 1847): five gabled dormers in the middle of the front to the west (aerial photo).
-- **The petrol station by Kallebäcksmotet** (`landmarks/skar-station.js`): a long canopy with twelve rows of solar cells over three islands, a shop under a hipped green copper roof with two gables and a small spire (aerial photo). No brand.
+- **The petrol station by Kallebäcksmotet** (`landmarks/skar-station.js`): a long canopy with twelve rows of solar cells over three islands, a shop under a hipped green copper roof with two gables and a small spire (aerial photos of 2021 and 2025). No brand.
 - **Omvägen**: an office with a hipped roof and, east of it, a glazed pavilion with a curved front and a passage to the hall behind; two nurseries of one floor (aerial photo).
 - **Yards of asphalt**: the station, the garages by Boråsleden, the offices, the school, the front of the church; outlined on the aerial photo in `pipeline/asphalt_yards.py`, which adds them to `public/data/car-parks.json`.
 
