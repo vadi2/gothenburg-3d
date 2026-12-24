@@ -291,7 +291,7 @@ export const extruder = {
           const parts = !ri && !fire && (blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip) : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);
           if (parts) cuts = [...new Set([...cuts, parts.from, parts.to])].sort((p, q) => p - q);
           if (wells) cuts = [...new Set([...cuts, ...wells.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
-          const bands = look?.bands && !ri && !fire && !roof.planes ? floorBands(look.bands, eaves, floors) : null;
+          const bands = look?.bands && !ri && !fire ? floorBands(look.bands, eaves, floors) : null;
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
@@ -315,8 +315,8 @@ export const extruder = {
                 t.setColor(on ? cap.set(yard ? look.penny.panel : look.bands.col) : col);
                 const b = low ?? y0 - base, top = high ?? eaves;
                 deep(s0); t.vert(px, base + b, -py, L * s0, b, L, eaves);
-                deep(s1); t.vert(qx, base + b, -qy, L * s1, b, L, eaves); t.vert(qx, base + top, -qy, L * s1, top, L, eaves);
-                deep(s0); t.vert(px, base + top, -py, L * s0, top, L, eaves); t.quad();
+                deep(s1); t.vert(qx, base + b, -qy, L * s1, b, L, eaves); t.vert(qx, base + top + (high ? 0 : e1), -qy, L * s1, top + (high ? 0 : e1), L, eaves);
+                deep(s0); t.vert(px, base + top + (high ? 0 : e0), -py, L * s0, top + (high ? 0 : e0), L, eaves); t.quad();
               }
               t.setColor(col); continue;
             }
