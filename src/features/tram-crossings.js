@@ -6,6 +6,7 @@ import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core
 import { Grid } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { surface } from '../bike/ground.js';
+import { pointAt } from './tram-platforms.js';
 
 const OFF = 2.3;                        // m from the middle of the track to the middle of the line: a tram is 1.33 m wide on each side
 const DEEP = 0.35, JOINT = 0.012;       // m, one slab, and the gap to the next
@@ -70,10 +71,10 @@ function* build(ctx) {
   const within = (grid, x, z) => { for (const { ax, az, bx, bz, r } of grid.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) return true; return false; };
   const elsewhere = (x, z) => within(streets, x, z) || [...squares.at(x, z)].some(({ ring }) => pointInRing(x, z, ring));
 
-  const stops = (ctx.trams?.network.edges ?? []).flatMap((e) => e.stops.map(({ s }) => pointOn(e, Math.max(0, s - 16)))); // the middle of a tram that stands there
+  const stops = (ctx.trams?.network.edges ?? []).flatMap((e) => e.stops.map(({ s }) => pointAt(e, Math.max(0, s - 16)))); // the middle of a tram that stands there
   const lines = [], posts = [], bars = [];
   for (const s of paths) {
-    const p = flatToXZArray(s.p), width = Math.min(roadWidth(s), 6), hits = [];
+    const p = flatToXZArray(s.p), width = Math.min(roadWidth(s), 6), hits = []; // the tracks it crosses on their own ground
     for (let i = 0, d = 0; i < p.length - 2; i += 2) {
       const [x, z] = [p[i], p[i + 1]], dx = p[i + 2] - x, dz = p[i + 3] - z, l = Math.hypot(dx, dz);
       if (l < 0.01) continue;
@@ -83,7 +84,8 @@ function* build(ctx) {
         if (Math.abs(turn) < SQUARE_ON * l * m) continue;
         const t = ((ax - x) * ez - (az - z) * ex) / turn, u = ((ax - x) * dz - (az - z) * dx) / turn;
         if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
-        hits.push({ at: d + t * l, x: x + dx * t, z: z + dz * t, ux: dx / l, uz: dz / l, tx: ex / m, tz: ez / m, sine: Math.abs(turn) / l / m });
+        const hx = x + dx * t, hz = z + dz * t;
+        if (!elsewhere(hx, hz)) hits.push({ at: d + t * l, x: hx, z: hz, ux: dx / l, uz: dz / l, tx: ex / m, tz: ez / m, sine: Math.abs(turn) / l / m });
       }
       d += l;
     }
@@ -92,11 +94,10 @@ function* build(ctx) {
     for (let i = 0, first = 0; i < hits.length; i++) {
       const h = hits[i];
       if (!(h.at - hits[i - 1]?.at < TOGETHER)) first = i;
-      if (elsewhere(h.x, h.z)) continue;
       if (first === i) mark(h, -1, width, p);
       if (hits[i + 1]?.at - h.at < TOGETHER) continue;
       mark(h, 1, width, p);
-      if (stops.some(([x, z]) => Math.hypot(x - h.x, z - h.z) < AT_STOP)) zebra(hits[first], h, width, p);
+      if (stops.some(({ x, z }) => Math.hypot(x - h.x, z - h.z) < AT_STOP)) zebra(hits[first], h, width, p);
     }
     yield;
   }
@@ -161,14 +162,6 @@ function* build(ctx) {
   ctx.stats.tramCrossings = { lines: lines.length, bars: bars.length, bollards: posts.length };
 }
 
-/** The place s metres along an edge of the tram network. */
-function pointOn({ pts, cum }, s) {
-  let k = 0;
-  while (k < cum.length - 2 && cum[k + 1] < s) k++;
-  const t = (s - cum[k]) / (cum[k + 1] - cum[k] || 1);
-  return [pts[2 * k] + (pts[2 * k + 2] - pts[2 * k]) * t, pts[2 * k + 1] + (pts[2 * k + 3] - pts[2 * k + 1]) * t];
-}
-
 /** The place d metres along the path p; past its ends straight on. */
 function along(p, d) {
   for (let i = 0; ; i += 2) {
@@ -181,12 +174,12 @@ function along(p, d) {
 /** The slabs of one line, or the paint of one bar, in pieces that each follow the paving below. */
 function slabs(THREE, { x, z, half, tx, tz }, top, deep, joint, colour) {
   const n = Math.max(1, Math.round(2 * half / DEEP)), wide = 2 * half / n, pos = [], idx = [];
+  const column = (o) => { for (const w of [-deep / 2, deep / 2]) { const a = x + tx * o - tz * w, b = z + tz * o + tx * w; pos.push(a, top(a, b) + 0.012, b); } };
   for (let i = 0; i < n; i++) {
-    const v = pos.length / 3, from = -half + i * wide;
-    for (const o of [from, from + wide - joint]) for (const w of [-deep / 2, deep / 2]) {
-      const a = x + tx * o - tz * w, b = z + tz * o + tx * w;
-      pos.push(a, top(a, b) + 0.012, b);
-    }
+    const from = -half + i * wide;
+    if (joint || !i) column(from); // paint goes on where the last piece ended
+    column(from + wide - joint);
+    const v = pos.length / 3 - 4;
     idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
   }
   const g = new THREE.BufferGeometry();

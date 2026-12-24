@@ -169,6 +169,8 @@ function* build(ctx, photo) {
       while (j < kinds.length && kinds[j] !== NONE && kinds[j] < SETTS) j++;
       if (j < kinds.length && pts[j].d - pts[i].d < SCRAP) kinds.fill(ASPHALT, i, j);
     }
+    // Each piece takes the kind of the section it starts in, so paving starts one section early: a path must not end in ballast.
+    if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1])) kinds[i] = kinds[i + 1];
     pts.forEach((q, i) => { // a piece of paving ends in the section where the next kind begins
       if (paved(kinds[i]) || paved(kinds[i - 1])) { q.l = level(s, q, 1); q.r = level(s, q, -1); }
     });
@@ -465,6 +467,7 @@ function tramPlaces(ctx) {
     put(x, z, r, kind);
   };
   for (const [x, z, r] of GREEN) put(x, z, r, GRASS);
+  for (const [x, z] of PAVED) put(x, z, 22, RED); // also where no tram of the game stops
   for (const e of ctx.trams?.network.edges || []) {
     for (const { s } of e.stops) add(e, Math.max(0, s - 16), 22, RED); // a tram stands with its nose at s
     if (e.tunnel) for (let s = e.tunnel[0]; s <= e.tunnel[1]; s += 3) add(e, s, 3, NONE);

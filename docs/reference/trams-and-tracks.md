@@ -39,7 +39,8 @@ are flat too: the same pinkish paving goes on between the rails, no setts. All t
 NCS 8502-Y (nearly black), at its middle and as far out as possible at both ends, with a yellow reflector that shows a tram. Drawn since round 45 (`src/features/tram-crossings.js`) where a
 footpath crosses track on its own ground. The sheet does not say how far from the rails the line lies: 2.3 m from the middle of the track is assumed. That every such crossing has one is assumed too.
 Next to stops the aerial photo shows **broad, faded yellow bars** parallel to the rails, across all tracks, for example at (-2031,3321), (-2766,2309) and (2947,682): about 0.7 m wide, one every metre
-(measured in the photo, 1 pixel is about 0.2 m). Not every stop has them; drawn at each footpath within 45 m of one.
+(measured in the photo, 1 pixel is about 0.2 m). Not every stop has them; drawn at each footpath within 45 m of one, not on cycle paths
+(the crossing at (-2031,3321) is one on the map, so it has none in the game).
 
 **Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
 **Stop signs** [the Marklandsgatan photos above]: a wide dark board, about 1.3 m by 0.45 m (judged by eye), at head height and a half: a light blue square `#38a3cd` with the
