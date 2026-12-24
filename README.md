@@ -15,7 +15,7 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 npm run build && npm run smoke    # headless boot + short ride, screenshots in test-results/
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 node tests/city-sense.mjs         # houses on streets, lamps in walls and other nonsense, about 15 s
-node tests/run-all.mjs            # every test on the last commit, in a folder of its own; fits in 16 GB, ends with one line for the pull request
+node tests/run-all.mjs            # every test on the last commit, in a folder of its own; fits in 16 GB, ends with one line for the pull request. After a merge of main: a short run
 ```
 
 ## CI and deploy
@@ -66,6 +66,7 @@ python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: 
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
+python3 -I pipeline/atrium_gardens.py public/data           # gardens in the atrium homes of Högsbohöjd
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
