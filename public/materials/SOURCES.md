@@ -17,6 +17,7 @@ The last columns are the md5 sums of the files used (2k JPG from Poly Haven): co
 | setts | [Cobblestone Square](https://polyhaven.com/a/cobblestone_square) | Rob Tuytel | CC0 1.0 | 1aaa1ed345fa084aea5f64a5b0d7b41f | 99ad6e0ad2103e2ff0e3b0538d0425fb | 2aa2659da793b0bb203308cbb0527ed2 |
 | setts-arcs | Photo of the ground in Gothenburg, Kungstorget | the owner of this game | for this game | 0d915b3259d81893b151cf531ef02ba2 | ec71c53f67f40a1e3fa49d12c5941ea1 | 872b0588b4c98ab61b97cb18047331c2 |
 | cobbles | [Cobblestone 02](https://polyhaven.com/a/cobblestone_02) | Amal Kumar | CC0 1.0 | 797154f1b29b0a777f7dd415cd3b4256 | b96a31e99f074033f6ac16ed01fe9ce3 | f676aa98160ffec39ed89838bc55b6d9 |
+| rubble | [Stone Wall](https://polyhaven.com/a/stone_wall) | Dario Barresi, Charlotte Baglioni | CC0 1.0 | df58e460d6662a67cdee60c9aacdd023 | c67918d84b0c5da26b03f46c0016075b | 833382bf3bff30b68cbc37a6d68ea26d |
 | concrete-slabs | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | Charlotte Baglioni | CC0 1.0 | d0aa888aa34ab72209591e0190d23b67 | 6d631458c9c41566ece8ffd479cdf41f | 57d3d0757ba5e46fe1cf198337c2ffd3 |
 | asphalt-new | Photo of the ground in Gothenburg | the owner of this game | for this game | ae680e848a9aa8483c8f16db1a0440f8 | 696ba00372ada2217881c8332500edc6 | 8f39eada63b34c1ac55ab280590326b4 |
 | asphalt-worn | [Asphalt 04](https://polyhaven.com/a/asphalt_04) | Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | a9c6f84cfd568368607898351fce9b51 | 7c908104ea09ed7749d287a85bdae485 | 86aa0c868aa1a4c3a0bc0e96732b506a |

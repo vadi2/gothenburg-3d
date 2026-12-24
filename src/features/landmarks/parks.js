@@ -1,4 +1,4 @@
-// By the moat and in Vasaparken: Palmhuset and the university's main building.
+// In Vasaparken: the university's main building. (Palmhuset: palm-house.js.)
 // Plans follow the map outlines. Heights, colours, window counts and ornaments are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
@@ -6,42 +6,10 @@ import { edges, rect } from './facade.js';
 const metal = (hex) => paint(hex, 'copper'), plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
 const VERDIGRIS = metal('#86b3a0'), DOOR = paint('#4a3324', 'wood'), STONE = stone('#c5baa3');
 const BROWN = brick('#8d6b52'), BROWN_DARK = brick('#73543f');
-const PANE = paint('#9db9b4', 'pane'), PANE_GREEN = paint('#5d7d61', 'pane'), IRON = paint('#eef1ec', 0);
 
 export default [
-  { name: 'Palmhuset', at: [533.8, 181.6], origin: [533.8, 181.6], heading: 35.5, door: [0, 17], hall: true, build: palmHouse },
   { name: 'Göteborgs universitet', at: [277, 968], origin: [277, 968], heading: 220, door: [2.9, 23], build: university },
 ];
-
-/** Palmhuset, 1878: a white cast-iron glasshouse, tall centre, lower wings and end pavilions, all vaulted. */
-function palmHouse(p, f, drop) {
-  const house = (x0, x1, z0, z1, eave, rise, along, { purlins = 5, step = 1.05, rows = 3, end = PANE } = {}) => {
-    const r = rect(x0, x1, z0, z1);
-    f.band(r, -drop, 0.75, 0.12, C.granite); f.walls(r, 0.75, Math.min(2.9, eave), PANE_GREEN); if (eave > 2.9) f.walls(r, 2.9, eave, PANE);
-    for (const e of edges(r)) f.grid(e, 0.75, eave, step, rows, IRON, 0.07);
-    f.band(r, eave - 0.12, eave + 0.16, 0.14, IRON);
-    f.barrel(x0, x1, z0, z1, eave + 0.1, rise, PANE, along, { ribs: IRON, pitch: step, purlins, end, n: 12 });
-  };
-  const fan = (x, z, nx, nz, r, y, rise) => { // sunburst bars in a gable
-    const P = (u, v) => [x + nz * u + nx * 0.05, y + v, z - nx * u + nz * 0.05];
-    for (let i = 1; i < 8; i++) { const a = (Math.PI * i) / 8, c = Math.cos(a), s = Math.sin(a), b = 0.045; f.quad(IRON, P(c * r * 0.3 - s * b, s * rise * 0.3 + c * b), P(c * r - s * b, s * rise + c * b), P(c * r + s * b, s * rise - c * b), P(c * r * 0.3 + s * b, s * rise * 0.3 - c * b), [nx, 0, nz]); }
-    for (const k of [0.3, 0.68, 1]) for (let i = 0; i < 12; i++) { const a = (Math.PI * i) / 12, b = (Math.PI * (i + 1)) / 12, q = (t, o) => P(Math.cos(t) * r * (k + o), Math.sin(t) * rise * (k + o)); f.quad(IRON, q(a, -0.012), q(b, -0.012), q(b, 0.012), q(a, 0.012), [nx, 0, nz]); }
-  };
-  house(-6.3, 6.4, -16, 15.7, 7, 5.4, 'z', { purlins: 7, rows: 5 }); fan(0.05, 15.7, 0, 1, 6.35, 7.1, 5.4); fan(0.05, -16, 0, -1, 6.35, 7.1, 5.4);
-  for (const s of [-1, 1]) {
-    const o = (a, b) => (s < 0 ? [-b, -a] : [a, b]);
-    house(...o(6.4, 21.7), -5.8, 5.8, 3.6, 3.4, 'x', { end: null }); house(...o(21.7, 29.8), -9.5, 9.3, 4.4, 3.6, 'z', { rows: 4 });
-    fan(s * 25.75, 9.3, 0, 1, 4.05, 4.5, 3.6); fan(s * 25.75, -9.5, 0, -1, 4.05, 4.5, 3.6);
-  }
-  // Ventilator lantern with a crest along the top of the middle house, and the porch.
-  f.walls(rect(-1.1, 1.2, -13, 12.7), 12.2, 13.2, PANE); for (const e of edges(rect(-1.1, 1.2, -13, 12.7))) f.grid(e, 12.3, 13.2, 1.05, 1, IRON, 0.07);
-  f.barrel(-1.1, 1.2, -13, 12.7, 13.2, 0.7, IRON, 'z', { n: 6, over: 0.2 });
-  for (let z = -12.8; z < 12.8; z += 0.8) f.pinnacle(0.05, z, 13.8, 14, 0.4, 0.07, IRON, IRON);
-  for (const z of [-13.1, 12.8]) { p.limb([0.05, 13.8, z], [0.05, 16, z], 0.07, 0.03, IRON, 6); p.ball(0.16, C.gold, 0.05, 16.05, z); }
-  f.block(0.05, 15.7, 0, 1, 4.2, -drop, 3.5, 2.2, PANE); f.barrel(-2.05, 2.15, 15.8, 17.9, 3.5, 1.4, PANE, 'z', { ribs: IRON, pitch: 1.05, purlins: 3, end: PANE, over: 0.05, n: 8 });
-  for (const e of [{ a: [-2.05, 17.9], b: [2.15, 17.9], n: [0, 1], len: 4.2 }, { a: [2.15, 15.7], b: [2.15, 17.9], n: [1, 0], len: 2.2 }, { a: [-2.05, 15.7], b: [-2.05, 17.9], n: [-1, 0], len: 2.2 }]) f.grid(e, 0.1, 3.5, 1.05, 3, IRON, 0.09);
-  f.window(0.05, 17.9, 0, 1, 0.1, 1.7, 2.6, { frame: IRON, fw: 0.14, glass: PANE_GREEN, bars: [1, 1], proud: 0.04 });
-}
 
 /** The university's main building, 1907: brick on a granite ground floor, stone trim, a five-bay centre and copper roofs. */
 function university(p, f, drop) {
