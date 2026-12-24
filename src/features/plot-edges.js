@@ -20,11 +20,11 @@ export default {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, close = CLOSE[ctx.quality] ?? CLOSE.standard;
     const material = plotLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), meshes = {};
     for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['plain', plainWall], ['far-fence', farPicketFence], ['far-wall', farStoneWall]]) {
-      const room = kind.startsWith('far-') ? 2 * ROOM[ctx.quality] : ROOM[ctx.quality];
+      const far = kind.startsWith('far-'), room = (far ? 2 : 1) * (ROOM[ctx.quality] ?? ROOM.standard);
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
-      Object.assign(mesh, { name: `plot-${kind}`, count: 0, visible: false, frustumCulled: false, castShadow: true, receiveShadow: true });
+      Object.assign(mesh, { name: `plot-${kind}`, count: 0, visible: false, frustumCulled: false, castShadow: !far, receiveShadow: true });
       mesh.userData.noTile = true;
       scene.add(mesh);
     }
