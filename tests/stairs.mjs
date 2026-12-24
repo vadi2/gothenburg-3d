@@ -1,0 +1,131 @@
+// Outdoor stairs (src/core/stair-steps.js): no step higher than a leg lifts, none too short for a foot, nothing far below or above
+// the ground, no gaps, landings at corners, none on a street. First on hills made for it, then every stair of the city.
+// Needs no browser. Usage: node tests/stairs.mjs
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import stairsFeature from '../src/features/stairs.js';
+import { levelsOf, offTheStreet, wayOf } from '../src/core/stair-steps.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { flatToXZArray, distSqToSegment } from '../src/core/geo.js';
+import { createRoadIndex } from '../src/core/road-index.js';
+import { readLayer } from './lib/sense.mjs';
+
+let failed = 0;
+const check = (ok, what) => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+const HALF = 1;
+
+/** The worst of a stair: gap between levels, rise, shortest tread but the last ones, ground above the middle and the edges, lead over the ground, first and last step. */
+function measure(way, half, ground, levels) {
+  if (!levels.length) return { gap: NaN, rise: NaN, tread: NaN, bury: NaN, side: NaN, lead: NaN, end: NaN }; // no check holds
+  const w = { gap: Math.abs(levels[0].s0) + Math.abs(levels.at(-1).s1 - way.length), rise: 0, tread: Infinity, bury: 0, side: 0, lead: 0, end: 0 };
+  levels.forEach((l, i) => {
+    if (i) { w.gap = Math.max(w.gap, Math.abs(l.s0 - levels[i - 1].s1)); w.rise = Math.max(w.rise, Math.abs(l.y - levels[i - 1].y)); }
+    if (i && i < levels.length - 1) w.tread = Math.min(w.tread, l.s1 - l.s0);
+    for (let s = l.s0; s <= l.s1; s += 0.05) {
+      const [x, z, nx, nz] = way.at(s), h = ground(x, z);
+      w.bury = Math.max(w.bury, h - l.y); w.lead = Math.max(w.lead, l.y - h);
+      for (const o of [-half, half]) w.side = Math.max(w.side, ground(x + nx * o, z + nz * o) - l.y);
+    }
+  });
+  w.end = Math.max(Math.abs(levels[0].y - ground(...way.at(0))), Math.abs(levels.at(-1).y - ground(...way.at(way.length))));
+  return w;
+}
+
+for (const [name, slope] of Object.entries({ 'gentle hill': 0.12, hill: 0.3, 'steep hill': 0.5 })) for (const [sort, line] of [['straight', [0, 0, 30, 0]], ['with a corner', [0, 0, 15, 0, 25, 8]], ['down', [30, 0, 0, 0]], ['down round a corner', [25, 8, 15, 0, 0, 0]]]) {
+  const way = wayOf(line), ground = (x) => slope * x, levels = levelsOf(way, HALF, ground), w = measure(way, HALF, ground, levels);
+  check(w.gap < 1e-6, `${name}, ${sort}: steps from one end to the other`);
+  check(levels.length > 6 && w.rise < 0.32, `${name}, ${sort}: no step too high (${w.rise.toFixed(2)} m)`);
+  check(w.tread > 0.2, `${name}, ${sort}: no tread too short`);
+  check(w.bury < 0.08, `${name}, ${sort}: no tread in the ground`);
+  check(w.lead < 1.3, `${name}, ${sort}: never far above the ground (${w.lead.toFixed(2)} m)`);
+}
+check(levelsOf(wayOf([0, 0, 8, 0]), HALF, () => 3).length === 1, 'flat ground: no steps');
+check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0, 'a rock face: no stair');
+{
+  const way = wayOf([0, 0, 20, 0]), tent = (x) => 0.4 * Math.min(x, 20 - x);
+  for (const [name, ground, top] of [['over a hill', tent, 1], ['through a dip', (x) => -tent(x), -1]]) {
+    const levels = levelsOf(way, HALF, ground), w = measure(way, HALF, ground, levels), turns = levels.slice(1, -1).filter((l, i) => (l.y - levels[i].y) * (levels[i + 2].y - l.y) < 0);
+    check(w.rise < 0.32 && w.lead < 0.6 && turns.length === 1 && Math.abs((turns[0].s0 + turns[0].s1) / 2 - 10) < 1 && Math.sign(turns[0].y) === top, `${name}: turns once, in the middle`);
+  }
+}
+{
+  const ground = (x, z) => 0.3 * x + 0.3 * z, way = wayOf([0, 0, 20, 0]), w = measure(way, HALF, ground, levelsOf(way, HALF, ground));
+  check(w.end < 0.3 && w.side < 0.3 && w.bury < 0.05, `across a slope: level with the path at the ends (${w.end.toFixed(2)} m), hardly in the ground at the side (${w.side.toFixed(2)} m)`);
+}
+{
+  const levels = levelsOf(wayOf([0, 0, 10, 0, 10, 10]), HALF, (x, z) => 0.3 * (x + z)), at = levels.find((l) => l.s1 > 10);
+  check(at.s0 <= 9 && at.s1 >= 11, `at a corner: a landing as long as the stair is wide (${at.s0.toFixed(1)} to ${at.s1.toFixed(1)} m, corner at 10)`);
+}
+{
+  const way = wayOf([0, 0, 10, 0, 10, 10]), [, , nx, nz] = way.at(10);
+  check(Math.abs(nx + 1) < 1e-6 && Math.abs(nz - 1) < 1e-6, 'at a corner: the edges meet in a mitre');
+  check(way.near(5, 0.5).join() === '5,0.5' && way.near(-0.1, 0)[1] === Infinity && way.near(10, 10.9)[1] === Infinity && way.near(10.2, -0.2)[1] < 0.3, 'a stair stops at its ends, not at its corners');
+}
+{
+  const street = { cls: 'residential', width: 6, drawn: [[0, -20, 0, 20]] }, ctx = (...segs) => ({ nearestRoad: (x, z, r, visit) => segs.forEach(visit) }), short = (parts) => parts.map((p) => [...p].map((v) => v.toFixed(1)).join()).join(' ');
+  const line = [-10, 0, 10, 0], across = offTheStreet(ctx(street), line, HALF);
+  check(short(across) === '-10.0,0.0,-3.5,0.0 3.5,0.0,10.0,0.0', `a street in the middle: a stair on either side (${short(across)})`);
+  check(short(offTheStreet(ctx(street), [0, 0, 10, 0], HALF)) === '3.5,0.0,10.0,0.0', 'a street at the end: the stair begins at its kerb');
+  const [[x]] = offTheStreet(ctx(street), [0, 0, 10, 10], HALF);
+  check(x > 3.7 && x < 4, `a street at an angle: the edges stay clear of it too (from ${x.toFixed(2)} m)`);
+  check(short(offTheStreet(ctx(street), [3.5, -8, 3.5, 8], HALF)) === '3.5,-8.0,3.5,8.0', 'close along a street: the stair stays');
+  check(short(offTheStreet(ctx(street), [3.5, -1, 3.5, 1], HALF)) === '3.5,-1.0,3.5,1.0', 'a short one beside a street: it stays too');
+  check(offTheStreet(ctx({ ...street, drawn: [[0, -0.1, 0, 0.1]] }), [3.95, -20, 3.95, 20], HALF).length === 1, 'an edge that grazes a street half way: no hole');
+  check(offTheStreet(ctx(street), [-2, 0, 2, 0], HALF).length === 0, 'all on the street: no stair');
+  check(offTheStreet(ctx({ ...street, cls: 'footway' }, { ...street, bridge: true }), line, HALF)[0] === line, 'footways and bridges: the line as it is');
+  check(offTheStreet(ctx(), [0, 0, 10, 0, 0, 1], HALF).length === 2, 'a hairpin: two stairs');
+}
+
+// The feature itself, with one stair up a hill: how high one stands on it, and that a landmark keeps its own steps.
+for (const [name, raised, solid] of [['alone', 0, false], ['where a landmark raised the ground', 0.3, false], ['through the steps of a landmark', 0, true]]) {
+  const slope = (x) => 0.4 * x, landmark = (x) => x > 4 && x < 8;
+  let tick;
+  const ctx = {
+    THREE, scene: new THREE.Scene(), camera: new THREE.Object3D(), quality: 'standard', stats: {}, materials: { use: () => ({ uniforms: {}, glsl: '' }) },
+    bareAt: slope, heightAt: (x) => slope(x) + (landmark(x) ? raised : 0), blockedAt: (x) => (solid && landmark(x) ? { kind: 'landmark' } : null),
+    onUpdate(fn) { tick = fn; }, spare(step) { while (!step()); }, nearestRoad(x, z, r, visit) { visit({ cls: 'steps', width: 2, drawn: [Float64Array.of(0, 0, 12, 0)] }); },
+  };
+  await stairsFeature.init(ctx);
+  tick();
+  if (raised || solid) check(ctx.stats.stairs === 0 && ctx.stairAt(2, 0) === 0, `a stair ${name}: not built`);
+  else check(ctx.stats.stairs === 1 && [0.5, 6, 11.5].every((x) => ctx.stairAt(x, 0) > 0.05 && ctx.stairAt(x, 0) < 0.7) && [[-0.5, 0], [12.5, 0], [6, 1.2]].every((p) => ctx.stairAt(...p) === 0 && ctx.stairAt(...p, true) === 0), `a stair ${name}: one stands on it, and on the ground just beside it`);
+}
+
+// The city: its own hills, streets and stairs.
+const data = new URL('../public/data/', import.meta.url), bin = (n) => { const b = readFileSync(new URL(n, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const hill = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await bin('terrain.bin'), await bin('terrain-fine.bin'));
+const roads = createRoadIndex(), stairs = [], ground = (x, z) => hill.heightAt(x, z) + 0.13;
+for (const s of readLayer('roads').segments) {
+  if (s.t !== 'road' || s.tu) continue;
+  const xz = flatToXZArray(s.p).slice(), seg = { xz, cls: s.c, bridge: !!s.br, width: roadWidth(s), level: s.lv || 0, drawn: [xz] };
+  roads.add(seg);
+  if (s.c === 'steps' && !s.br && !(s.lv < 0)) stairs.push(seg);
+}
+const ctx = { nearestRoad: (...a) => roads.nearest(...a) }, PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
+const onAsphalt = (x, z) => {
+  let on = false;
+  roads.nearest(x, z, 15, (s) => { if (!PATHS.has(s.cls) && !s.bridge && !s.level) for (let k = 0; k + 3 < s.xz.length; k += 2) if (distSqToSegment(x, z, s.xz[k], s.xz[k + 1], s.xz[k + 2], s.xz[k + 3]) < (s.width / 2) ** 2) on = true; return false; });
+  return on;
+};
+const MOST = { rise: 0.32, bury: 0.18, side: 0.63, lead: 1.53, end: 0.45 }; // m
+let built = 0;
+const wrong = { gap: [], rise: [], tread: [], bury: [], side: [], lead: [], end: [], street: [], beyond: [] };
+for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz, seg.width / 2)) {
+  const way = wayOf(line), half = seg.width / 2 + 0.02;
+  if (way.length < 0.8) continue;
+  const levels = levelsOf(way, half, ground);
+  if (levels.length < 3) continue;
+  built++;
+  const w = measure(way, half, ground, levels), at = `${line[0].toFixed(1)},${line[1].toFixed(1)}`;
+  if (w.gap > 1e-6) wrong.gap.push(at);
+  for (const k in MOST) if (w[k] > MOST[k]) wrong[k].push(`${at} (${w[k].toFixed(2)})`);
+  if (w.tread < 0.19) wrong.tread.push(`${at} (${w.tread.toFixed(2)})`);
+  for (let s = 0.3; s < way.length - 0.3; s += 0.25) if (onAsphalt(...way.at(s))) { wrong.street.push(at); break; }
+  for (const [s, to] of [[0, -0.5], [way.length, 0.5]]) { const [x, z, nx, nz] = way.at(s), off = way.near(x + nz * to, z - nx * to)[1]; if (off <= half && way.length > 3 && !way.corners.length) wrong.beyond.push(at); }
+}
+check(built > 1000, `the city: ${built} stairs`);
+const SAY = { gap: 'gaps', rise: 'steps too high', tread: 'treads too short for a foot', bury: 'treads in the ground', side: 'edges deep in the ground', lead: 'treads far above the ground', end: 'ends out of reach', street: 'stairs on a street', beyond: 'stairs that go on past their ends' };
+for (const k in wrong) check(!wrong[k].length, `the city: no ${SAY[k]}${wrong[k].length ? `, but ${wrong[k].length}: ${wrong[k].slice(0, 5).join(' ')}` : ''}`);
+process.exit(failed ? 1 : 0);
