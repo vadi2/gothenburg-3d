@@ -51,6 +51,7 @@ import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
+import * as olskrokstorget from './olskrokstorget.js';
 import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
@@ -119,6 +120,7 @@ const DISTRICTS = [
   olivedal,
   olofshojd,
   olskroken,
+  olskrokstorget,
   overas,
   karralund,
   parkgatan,

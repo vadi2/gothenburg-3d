@@ -24,3 +24,14 @@ The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/s
 **Guessed:** the colours of Renen, of Dromedaren away from Svangatan and of the caretaker's house; the flat roof of Falken; where long rows without a step in the roof are cut.
 
 **Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers and bays on the wooden houses.
+
+## Olskrokstorget and the blocks north of Redbergsvägen
+In `src/buildings/districts/olskrokstorget.js`. Twelve houses that were all the same yellow-brown brick without balconies.
+
+| Source | What it gives |
+|---|---|
+| City of Gothenburg, aerial photo 2025 (CC0) | Walls that face south lean into view: pale sand to apricot (`#dfc399` to `#ebc9a3` in full sun), smooth, with stacks of white balconies. Brown-grey roofs with red sheet on bays and dormers; the long house at 1820,-843 under red sheet with set-back floors |
+| Brokers' listings for Hökegatan 12 to 18, text only | Built 1981–82 |
+
+**Guessed:** that the walls are plaster and not pale brick (none shows in the photo); the colour of walls that face north; which bays have balconies.
+**Still missing:** the red dormers and bay roofs, shops on the ground floor towards the square, the set-back floors at 1820,-843 and on the terraced block at 2109,-921, which is still plain white.
