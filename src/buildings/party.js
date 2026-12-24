@@ -3,15 +3,16 @@ import { inside } from './shapes.js';
 
 const CELL = 400, OUT = 0.6, SAMPLES = [0.15, 0.5, 0.85]; // decimetres; metres in front of the wall; along it
 export const SHOWS = 1.5; // metres above the neighbour from where a bare side counts
+export const STEPS_OUT = [0.25, 0.6, 1, 1.5]; // metres in front of a door
 const DEEP = 24; // metres: no house is deeper
 // What a bare side is clad in: ribbed sheet, or [paint]; the others keep the plaster or brick of the house.
 export const FIRE_SHEET = ['#c6c8c5', '#b7b9b5', '#cfcdc4'], FIRE_PAINT = '#5f3f3c';
 
-/** Returns (bi, ring): for each wall of an outline in metres, how high the lowest house along it stands (metres), 0 where it is free or has windows above a low neighbour. */
-export function partyWalls(buildings) {
-  const cells = new Map(), key = (x, y) => Math.floor(x / CELL) * 65536 + Math.floor(y / CELL);
+/** Which houses stand in each square of the map. */
+function gridOf(buildings, solid) {
+  const cells = new Map();
   buildings.forEach((b, i) => {
-    if (b.open || b.mh || b.h < 45 || b.c === 'roof') return;
+    if (!solid(b)) return;
     const o = b.r[0];
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let k = 0; k < o.length; k += 2) { x0 = Math.min(x0, o[k]); x1 = Math.max(x1, o[k]); y0 = Math.min(y0, o[k + 1]); y1 = Math.max(y1, o[k + 1]); }
@@ -20,6 +21,26 @@ export function partyWalls(buildings) {
       if (list) list.push(i); else cells.set(k, [i]);
     }
   });
+  return cells;
+}
+const key = (x, y) => Math.floor(x / CELL) * 65536 + Math.floor(y / CELL);
+const holds = (b, x, y) => b.r.every((r, q) => inside(r, x, y) === !q);
+
+/** Returns (x, y, nx, ny): how many metres in front of a door there, in metres and opening towards (nx, ny), a wall stands; 0 if none is near. */
+export function wallsAhead(buildings) {
+  const cells = gridOf(buildings, (b) => !b.open && !b.mh && b.c !== 'roof');
+  return (x, y, nx, ny) => {
+    for (const d of STEPS_OUT) {
+      const px = (x + nx * d) * 10, py = (y + ny * d) * 10;
+      for (const o of cells.get(key(px, py)) ?? []) if (holds(buildings[o], px, py)) return d;
+    }
+    return 0;
+  };
+}
+
+/** Returns (bi, ring): for each wall of an outline in metres, how high the lowest house along it stands (metres), 0 where it is free or has windows above a low neighbour. */
+export function partyWalls(buildings) {
+  const cells = gridOf(buildings, (b) => !b.open && !b.mh && b.h >= 45 && b.c !== 'roof');
   return (bi, ring) => {
     const n = ring.length, out = new Float32Array(n);
     for (let i = 0; i < n; i += 2) {
@@ -29,7 +50,7 @@ export function partyWalls(buildings) {
       for (const s of SAMPLES) {
         const x = (ring[i] + dx * s + (dy / L) * OUT) * 10, y = (ring[i + 1] + dy * s - (dx / L) * OUT) * 10;
         let h = 0;
-        for (const o of cells.get(key(x, y)) ?? []) if (o !== bi && buildings[o].h > h && buildings[o].r.every((r, q) => inside(r, x, y) === !q)) h = buildings[o].h;
+        for (const o of cells.get(key(x, y)) ?? []) if (o !== bi && buildings[o].h > h && holds(buildings[o], x, y)) h = buildings[o].h;
         if (!h) { low = 0; break; }
         low = Math.min(low, h / 10);
       }

@@ -104,6 +104,18 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
 | storan-front | goteborg.com guides (`Stora-Teatern_2505`) | © goteborg.com | May 2025 (a) | Front of Stora Teatern | 290,462 / 226 (a) |
 | sjomanskyrkan | goteborg.com guides (`Skeppet_2305-5`) | © goteborg.com | May 2023 (a) | Sjömanskyrkan | -1928,874 / 8 (a) |
+| eriksberg-harbour | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Facade-exterior-drone-view-qualityhotel11`) | © goteborg.com | date unknown, after 2023 (a, Kronjuvelen finished), evening sun | Eriksberg's halls, the villa, Kronjuvelen | -3060,900, 70 m up / 355 (a) |
+| slakthuset | goteborg.com guides (`GKH-Slakthuset_43`) | © goteborg.com | date unknown | A yard with halls and planters | about 2040,-2400 (a), direction not known |
+| slakthuset-plan | [Göteborgs slakthus, antikvarisk varsamhetsplan (PDF)](https://www.higab.se/app/uploads/2015/11/Varsamhetsplan-Slakthuset.pdf), pages 13 to 35 | Johanna Lange, Lindholm Restaurering AB for Higab, © | June 2015; some photos earlier (a) | Every old house, close up; plan and elevations of 1902 | 2145,-2368 and round it |
+| domkyrkan-west | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Domkyrkan_Peter-Kvarnstrom_2305_02`) | Peter Kvarnström, © | May 2023 (a) | West front and yard | -182,300 / 85 (a) |
+| domkyrkan-roof | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Domkyrkan_Peter-Kvarnstrom_2605-3`) | Peter Kvarnström, © | May 2026 (a) | Nave roof and the city from the tower | -100,297, 48 m up / 100 (a) |
+| masthugg-winter | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Masthuggskyrkan_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), snow | Tower, cap and roof | -1500,900, 45 m up / 226 (a) |
+| saluhallen | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Saluhallen_Peter-Kvarnstrom_1912-2`) | Peter Kvarnström, © | Dec 2019 (a) | Market hall, barrel roof and awnings | 128,462 / 318 (a) |
+| kronhuset | goteborg.com guides (`Kronhusomradet_-Kvarnstrom_2311-5`) | Peter Kvarnström, © (a) | Nov 2023 (a) | Kronhuset and its yard | -150,-15 / 325 (a) |
+| vattentornet | goteborg.com guides (`Vattentornet-i-Slottsskogen_Higab-Hans-Wretling`) | Higab, Hans Wretling, © | date unknown | The water tower in Slottsskogen | -1475,2425 / 325 (a) |
+| hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 610,1000 / 45 (a) |
+| balte | goteborg.com guides (`baltesspannarparken-43-1`) | © goteborg.com | date unknown, summer | The park, its fountain, Stora Teatern | 430,575, 70 m up / 312 (a) |
+| jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -520,-1000, 28 m up / 318 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
