@@ -19,6 +19,7 @@ KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
+TURNTABLE = shapely.Point(3086, 2022).buffer(14)  # of the roundhouse in Torpa: the rim of its pit lies under the tracks
 
 
 def pieces(geoms):
@@ -47,7 +48,7 @@ def main(raw="data-raw", out="public/data"):
     out = pathlib.Path(out)
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
     areas = [shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS]
-    land = shapely.union_all(areas)
+    land = shapely.union_all(areas) - TURNTABLE
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
     houses = [(c, g) for c, g in houses if g.intersects(land)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
