@@ -223,8 +223,9 @@ export function* worldPlay(T, h, x0, y0, z0) {
   return { solid, rock: yield* cliff(T, ground, at) };
 }
 
-/** m the rubber lies over ctx.heightAt: the ground is drawn in large triangles that stand up to 8 cm over it here, and 11 at one ridge. */
-const lift = (s, d) => 0.075 + 0.06 * Math.exp(-((s - 13.3) ** 2 + (d - 15.8) ** 2) / 5);
+/** m the rubber lies over ctx.heightAt: the ground is drawn in large triangles that stand up to 8 cm over it here, and 12 at two ridges. */
+const RIDGES = [[30.6, 18.6, 0.075], [26.5, 6.2, 0.06]]; // s, d, m more
+const lift = (s, d) => RIDGES.reduce((y, [a, b, up]) => y + up * Math.exp(-((s - a) ** 2 + (d - b) ** 2) / 5), 0.075);
 
 /** The coloured ground: a net over the yard, cut to its outline by the shader, which also paints the fields. look = kind, s, d. */
 export function rubber(T, h, x0, y0, z0) {
