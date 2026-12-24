@@ -2,14 +2,13 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// It arrives after the game is playable. Everything is cut into cells, and far ones draw fewer trees.
+// It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
-const PATIENCE = 60;                   // s to wait for the streets at most
 const STINT = 8;                       // ms of work at a time
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
@@ -37,13 +36,7 @@ export default {
   name: 'outskirts',
   order: 6,
   init(ctx) {
-    // The streets around the rider come first: trees, kerbs and parked bikes are still being placed in the first seconds.
-    let waited = 0, asked = false;
-    ctx.onUpdate((dt) => {
-      if (asked || ((waited += dt) < PATIENCE && !(ctx.trees && ctx.stats.streetProps))) return;
-      asked = true;
-      ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true, first: true }); // Cinematic has a long queue of textures
-    });
+    ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true, first: true });
   },
 };
 

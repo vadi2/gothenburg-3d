@@ -67,7 +67,7 @@ export default {
     const { segments } = await ctx.load('roads');
     const [{ points }, { landuse }] = await Promise.all([ctx.load('furniture'), ctx.load('landuse')]);
     const random = rng(1404);
-    // Built in slices of a few ms per frame once the game runs, so traffic doesn't delay loading.
+    // Built in slices, once all features are there.
     let net = null;
     const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building');
     const fleet = createFleet(ctx);
@@ -1830,7 +1830,7 @@ function createFleet(ctx) {
         const near = [mesh(`traffic-${type.name}-near`, body, paintNear, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, paneNear, MAX_NEAR)];
         yield;
         // New shaders: have them ready before the first frame that needs them.
-        Promise.all(near.map((m) => ctx.renderer.compileAsync(m, ctx.camera, ctx.scene))).then(() => { models.get(type).near = near; });
+        ctx.background('traffic', Promise.all(near.map((m) => ctx.renderer.compileAsync(m, ctx.camera, ctx.scene))).then(() => { models.get(type).near = near; }));
         yield;
       }
     },
