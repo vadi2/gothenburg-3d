@@ -105,9 +105,11 @@ Photo saluhallen, December 2019; game 128,462 facing yaw 318.
 Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
 - **Dark red brick with buttresses**, granite foot. **Green shutters beside every window**: the strongest thing in the picture, and missing in the game. The game's roof is too light a green.
 - Arched stone portal with a carved shell; double doors.
-- The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete. Round it low yellow plaster houses with red tile roofs.
+- The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete, until T16's round 30. Round it low yellow plaster houses with red tile roofs.
 
-From the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57). **On c5f136f0 the brick, the buttresses, the shutters and the dark windows are right**; the roof, the ground, the lamp, the van and the pale pink low house are as described:
+**The yard, the lamps, the benches, the planters and the low houses are built** (T16, round 30): setts with lines of cobbles, a strip of field stones along the wall, no van or asphalt. Three of the four low houses are not in the photo and were made like the one that is. Left: the roof's green, the wide gateway of the low house in the west, its grey-blue casements.
+
+What was seen before that, from the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57). **On c5f136f0 the brick, the buttresses, the shutters and the dark windows are right**; the roof, the ground, the lamp, the van and the pale pink low house are as described:
 - The brick runs from orange-brown `#9b6f5b` to nearly black, in rough courses. **Flat buttresses up to the eaves** divide the wall into bays of one window; in the game a flat even red wall.
 - **Shutters of weathered copper-green sheet**, `#5e7670` with dark streaks, as tall as the window, one on each side, standing open. Windows dark with small panes, **no white frames**, each under a round relieving arch of brick.
 - The portal is grey stone, 4 to 5 m high, set in a projecting stone frame; the door is dark, not green.

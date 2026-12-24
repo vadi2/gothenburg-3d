@@ -1,4 +1,4 @@
-// Röhsska museet on Vasagatan, Hvitfeldtska gymnasiet on its hill, and Gathenhielmska huset by Stigbergstorget.
+// Röhsska museet on Vasagatan and Hvitfeldtska gymnasiet on its hill.
 // Outlines come from the map data. Heights, storeys, window rows, roof shapes, portals and colours are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
@@ -6,14 +6,12 @@ import { edges, rect } from './facade.js';
 const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), metal = (hex) => paint(hex, 'copper');
 const HAND = brick('#836154'), HAND_LIGHT = brick('#8f6d5e'), HAND_DARK = brick('#62483f'), PALE = stone('#b3aa9a'), PAN = paint('#86503f', 'tile'), LION = paint('#c9c3b4', 0), PUTTY = paint('#d8cfbc', 0);
 const SCHOOL = brick('#8d6757'), SCHOOL_DARK = brick('#6d4f45'), SAND = stone('#bcb09a'), SCHOOL_TILE = paint('#7a4537', 'tile'), VERDIGRIS = metal('#83b0a0');
-const TIMBER = paint('#cdc4ad', 0), JOINT = paint('#a79e88', 0), CARVED = paint('#e6dfcd', 0), MANSARD = paint('#8c5443', 'tile'), GREEN_DOOR = paint('#3b4a3e', 'wood'), GREEN_BAR = paint('#516354', 'wood');
 const OAK = paint('#46301f', 'wood'), OAK_BAR = paint('#654630', 'wood'), IRON = paint('#24272a', 0), LAMP = paint('#d2bb88', 'paneLit');
 
 const LIONS = [-4.3, 4.3];
 export default [
   { name: 'Röhsska museet', at: [395, 811], origin: [391, 805], heading: -142.2, door: [0.8, 3], solids: LIONS.map((x) => rect(x + 0.8 - 0.55, x + 0.8 + 0.55, 1.2, 2.9)), build: designMuseum },
   { name: 'Hvitfeldtska gymnasiet', at: [449, 1246], origin: [449, 1251], heading: 25, door: [0, 2.5], build: school },
-  { name: 'Gathenhielmska huset', at: [-1944.5, 960.6], origin: [-1944.5, 960.6], heading: -163.2, door: [0, 8.5], build: captainsHouse },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -114,33 +112,3 @@ function school(p, f, drop) {
   for (const [x, z] of [[-20, -8.5], [20, -8.5], [-37.5, 20], [-37.5, 40]]) f.chimney(x, z, 18, 25.6, 2, 1.1, SCHOOL_DARK);
 }
 
-/** Gathenhielmska huset, 1740s: a timber house dressed up as a stone one, with painted joints, pilasters and a high broken roof. */
-function captainsHouse(p, f, drop) {
-  const A = 11.4, B = 6.05, R = rect(-A, A, -B, B), EAVE = 8, BASE = 0.85, [back, right, front, left] = edges(R);
-  const w = { frame: CARVED, fw: 0.17, bars: [1, 3], bar: CARVED, sill: 0.14, lit: 0.45 };
-  f.band(R, -drop, BASE, 0.12, C.granite); f.walls(R, BASE, EAVE, TIMBER); f.band(R, 4.3, 4.52, 0.1, CARVED); f.band(R, EAVE - 0.75, EAVE - 0.62, 0.08, CARVED); f.band(R, EAVE - 0.32, EAVE, 0.45, CARVED);
-  // Boards cut to look like blocks of stone: level joints all round, upright ones in the piers between the windows.
-  const rows = []; for (let y = BASE + 0.42; y < EAVE - 0.8; y += 0.46) if (Math.abs(y - 4.4) > 0.2) rows.push(y);
-  for (const y of rows) f.walls(p.grow(R, 0.012), y - 0.016, y + 0.016, JOINT);
-  for (const [e, n] of [[front, 9], [back, 9], [right, 4], [left, 4]]) {
-    const m = 0.9, step = (e.len - 2 * m) / n, mid = e === front || e === back ? 4 : -1;
-    f.row(e, n, 1.55, 1.15, 2.05, { ...w, margin: m, skip: (i) => i === mid }); f.row(e, n, 5, 1.15, 2, { ...w, margin: m });
-    for (let k = 0; k <= n; k++) for (const [j, y] of rows.entries()) { const t = Math.min(e.len - 0.75, Math.max(0.75, m + step * k)) + (j % 2 ? 0.17 : -0.17); const [x, z] = at(e, t), dx = e.n[1] * 0.014, dz = -e.n[0] * 0.014, X = x + e.n[0] * 0.012, Z = z + e.n[1] * 0.012; f.quad(JOINT, [X - dx, y, Z - dz], [X + dx, y, Z + dz], [X + dx, y + 0.44, Z + dz], [X - dx, y + 0.44, Z - dz], [e.n[0], 0, e.n[1]]); }
-    for (const t of [0.33, e.len - 0.33]) f.pilaster(e, t, BASE, EAVE - 0.75, 0.55, 0.12, CARVED);
-    if (mid === 4) for (const t of [m + step * 4, m + step * 5]) f.pilaster(e, t, BASE, EAVE - 0.75, 0.45, 0.12, CARVED);
-    for (let i = 0, k = Math.round(e.len / 0.5); i < k; i++) f.block(...at(e, ((i + 0.5) * e.len) / k), ...e.n, 0.18, EAVE - 0.52, EAVE - 0.32, 0.26, CARVED); // dentils
-    if (e.len > 14) f.drains(e, 0.75, -drop, EAVE - 0.3, { out: 0.14 });
-  }
-  // The broken roof: a steep lower part and a flatter hip on top.
-  const g = p.grow(R, 0.55), t = p.grow(R, -1.9);
-  g.forEach((a, i) => { const j = (i + 1) % 4, n = edges(R)[i].n; f.quad(MANSARD, [a[0], EAVE, a[1]], [g[j][0], EAVE, g[j][1]], [t[j][0], 11.2, t[j][1]], [t[i][0], 11.2, t[i][1]], [n[0], 0.6, n[1]]); });
-  f.band(t, 11.1, 11.25, 0.18, CARVED); f.hip(-A + 1.9, A - 1.9, -B + 1.9, B - 1.9, 11.25, 13.7, MANSARD, { over: 0.25, end: 3.6 });
-  for (const [z, nz] of [[B - 0.35, 1], [-B + 0.35, -1]]) for (const x of nz > 0 ? [-6.4, 6.4] : [-6.4, 0, 6.4]) f.dormer(x, z, 0, nz, 8.75, 1.35, 1.55, 1.7, CARVED, MANSARD, { frame: CARVED, rise: 0.5, bars: [1, 2], lit: 0.4 });
-  for (const x of [-5.6, 5.6]) f.chimney(x, 0, 12, 15.6, 1.5, 0.9, TIMBER);
-  // Portal with a curved top, a shield held by scrolls, and a stair from both sides.
-  f.window(0, B, 0, 1, BASE, 1.35, 2.75, { glass: GREEN_DOOR, frame: CARVED, fw: 0.26, out: 0.2, bars: [1, 1], bar: GREEN_BAR, arch: 0.3 });
-  f.block(0, B, 0, 1, 2.5, 3.98, 4.2, 0.5, CARVED); for (const s of [-1, 1]) { f.block(s * 1.05, B, 0, 1, 0.24, 3.45, 3.98, 0.4, CARVED); p.limb([s * 1.1, 4.25, B + 0.28], [s * 0.42, 4.7, B + 0.24], 0.1, 0.14, CARVED, 7); p.ball(0.15, CARVED, s * 1.08, 4.32, B + 0.3); }
-  p.disc(0.36, CARVED, 0, 4.62, B, 0, 1, 0.24); p.disc(0.27, paint('#58707d', 0), 0, 4.62, B, 0, 1, 0.27); p.ball(0.12, C.gold, 0, 5.02, B + 0.24);
-  p.terrace(0, B + 0.12, 0, 1, 1.4, 1.5, BASE, [-1, 1]);
-  f.window(0, -B, 0, -1, BASE, 1.2, 2.4, { glass: GREEN_DOOR, frame: CARVED, fw: 0.2, bars: [1, 1], bar: GREEN_BAR }); p.steps(0, -B - 0.12, 0, -1, 1.8, BASE, 0.9);
-}

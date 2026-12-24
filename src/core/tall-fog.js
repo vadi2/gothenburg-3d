@@ -28,11 +28,11 @@ vec3 hillShade() {
   return 1.0 - vec3( 0.2, 0.15, 0.1 ) * share;
 }`);
 patch('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
-  float tallShare = smoothstep( 14.0, 74.0, vTall );
-  float tallMost = mix( 1.0, min( 1.0, 0.62 + 0.12 * vFogDepth / fogFar + 0.3 * max( 0.0, 1.0 - fogFar / 1600.0 ) ), tallShare );
+  float tallShare = smoothstep( 6.0, 80.0, vTall );
+  float tallMost = mix( 1.0, min( 1.0, 0.55 + 0.07 * vFogDepth / fogFar + 0.6 * max( 0.0, 1.0 - fogFar / 1600.0 ) ), tallShare );
   // Air in front of something dark is not as bright as the whole sky behind it.
-  float tallShade = 1.0 - 0.2 * smoothstep( tallMost, 1.0, fogFactor ) * tallShare * smoothstep( 1.0, 0.8, tallMost );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * min( vec3( tallShade ), hillShade() ), min( fogFactor, tallMost ) );`);
+  vec3 tallShade = 1.0 - vec3( 0.36, 0.29, 0.21 ) * smoothstep( tallMost, 1.0, fogFactor ) * tallShare * smoothstep( 1.0, 0.8, tallMost );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * min( tallShade, hillShade() ), min( fogFactor, tallMost ) );`);
 
 const made = new WeakMap(); // position -> aTall; tiles of one mesh share their corners
 
@@ -54,7 +54,7 @@ export function* markTall(geometry, m, heightAt) {
   if (top - low < TALL || up(best) < TALL) return false;
   let tall = made.get(p);
   if (!tall) {
-    const to = new Float32Array(p.count), share = Math.min(1, 0.45 + (up(best) - TALL) / 80);
+    const to = new Float32Array(p.count), share = Math.min(1, 0.3 + (up(best) - TALL) / 90);
     for (let v = 0; v < p.count; v++) { to[v] = Math.max(0, up(v)) * share; if (v % AT_ONCE === 0) yield; }
     made.set(p, (tall = new BufferAttribute(to, 1)));
   }
