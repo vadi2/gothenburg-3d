@@ -95,6 +95,7 @@ fn shopPhoto(k: i32, o: vec3f, d: vec3f, w: f32, cone: f32, night: f32) -> vec3f
   let rows = round((1.0 - share) * size.y / (0.625 * cell)); // the game's sheet grows: 4 in scenes exported before 24 December 2026, 7 and more since
   let lod = clamp(log2(max(cone / max(length(h), 0.5) * cell / PI, 1e-4)), 0.0, 4.0);
   var c = textureSampleLevel(rooms, smooth_, vec2f((f32(k % 4) + at.x) / 4.0, share + (1.0 - share) * (f32(k / 4) + at.y) / rows), lod).rgb;
+  if (k == 6 && rows < 6.5 && at.x > 0.413 && at.x < 0.48 && at.y > 0.309 && at.y < 0.334) { c = vec3f(0.02, 0.022, 0.02); } // a real name on a fridge, in the photo of older sheets
   if (k == 9 && rows < 6.5) { // the office has windows of its own, photographed by day; its screens stay on. Sheets of 7 rows show it from another side, with its windows already dark
     let lo = vec4f(0.275, 0.222, 0.672, 0.212); let hi = vec4f(0.536, 0.53, 1.1, 0.462); let e = vec4f(0.006);
     let q = smoothstep(lo - e, lo + e, at.xyxy) * (1.0 - smoothstep(hi - e, hi + e, at.xyxy)); let screen = select(1.0, 0.0, at.x < 0.713 && at.x > 0.625 && at.y > 0.355);

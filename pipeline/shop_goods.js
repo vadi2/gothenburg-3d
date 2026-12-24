@@ -1,5 +1,5 @@
-// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, and the tables of restaurants and cafés, for pipeline/shop_stands.mjs: three places of 1.3 m each,
-// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets, what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
+// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
+// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets, most of what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
   'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'anthurium_botany_01', 'calathea_orbifolia_01', 'flower_gazania', 'planter_pot_clay',
@@ -379,7 +379,7 @@ export function createGoods(THREE, models, timber) {
 
     /** Laid tables of restaurants and cafés, two places of 1.95 m: a square one with dark leather chairs, a round one with wooden chairs. */
     tables() {
-      const china = paint('#ece8de', 0.25), linen = paint('#f1ece0', 0.95), steel = paint('#c9cbcd', 0.25, 1), brass = paint('#a67c3a', 0.35, 1), clear = new THREE.MeshStandardMaterial({ color: '#dfe8ea', roughness: 0.05, transparent: true, opacity: 0.16, side: THREE.DoubleSide }), red = paint('#4a0f16', 0.15);
+      const china = paint('#ece8de', 0.25), linen = paint('#f1ece0', 0.95), steel = paint('#c9cbcd', 0.25, 1), clear = new THREE.MeshStandardMaterial({ color: '#dfe8ea', roughness: 0.05, transparent: true, opacity: 0.16, side: THREE.DoubleSide }), red = paint('#4a0f16', 0.15);
       const flame = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), glow = new THREE.MeshStandardMaterial({ color: '#7a3a1c', emissive: '#b5561f', emissiveIntensity: 0.5, roughness: 0.3 });
       const plate = (r) => lathe([[0, 0.006], [r * 0.62, 0.006], [r, 0.02], [r, 0.023], [r * 0.6, 0.01], [0, 0.01]], 56, china);
       const wine = (full) => group(lathe([[0, 0], [0.034, 0.002], [0.005, 0.008], [0.0035, 0.09], [0.022, 0.105], [0.037, 0.14], [0.036, 0.17], [0.029, 0.215]], 40, clear), ...(full ? [lathe([[0, 0.096], [0.021, 0.107], [0.0355, 0.14], [0, 0.14]], 40, red)] : []));
@@ -390,13 +390,13 @@ export function createGoods(THREE, models, timber) {
       const cup = () => group(lathe([[0, 0.004], [0.045, 0.006], [0.07, 0.016]], 44, china), lathe([[0.022, 0.012], [0.036, 0.035], [0.041, 0.068], [0.037, 0.068], [0.02, 0.02]], 40, china), at(new THREE.Mesh(new THREE.CircleGeometry(0.038, 32), paint('#4a2d1b', 0.3)).rotateX(-Math.PI / 2), 0, 0.06, 0), at(new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.0045, 10, 24), china), 0.052, 0.042, 0));
       const posy = () => group(lathe([[0, 0], [0.028, 0.002], [0.034, 0.04], [0.014, 0.085], [0.018, 0.11]], 36, paint('#5f7f86', 0.3)), ...Array.from({ length: 9 }, (_, k) => { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(between(0.013, 0.02), 1), paint(k % 3 ? '#e9dfca' : '#4f6b3c', 0.9)); return at(f, between(-0.04, 0.04), between(0.13, 0.2), between(-0.03, 0.03)); }));
       const seat = (model, x, turn, tint) => { const c = thing(model, '', 1, tint); c.rotation.y = turn; return at(c, x, 0, 0); };
-      /** The place of one guest on the side `s` of the table, `r` metres from its middle. */
-      const laid = (s, r) => { const g = group(plate(0.13), at(napkin(), 0, 0.012, 0), cutlery(-0.165), cutlery(0.165)); g.rotation.y = s * Math.PI / 2; return at(g, s * r, 0, 0); };
+      /** The place of one guest on the side `s` (-1 or 1) of the square table. */
+      const laid = (s) => { const g = group(plate(0.13), at(napkin(), 0, 0.012, 0), cutlery(-0.165), cutlery(0.165)); g.rotation.y = s * Math.PI / 2; return at(g, s * 0.25, 0, 0); };
       const square = () => {
         const top = 0.75, legs = [-1, 1].flatMap((a) => [-1, 1].map((b) => at(solid(0.045, top - 0.03, 0.045, dark), a * 0.35, 0, b * 0.3)));
         return group(board(0.8, 0.035, 0.7, dark, 0, top - 0.0175, 0), board(0.7, 0.07, 0.6, dark, 0, top - 0.07, 0), ...legs,
-          at(group(laid(-1, 0.25), laid(1, 0.25), at(wine(true), -0.13, 0, -0.2), at(wine(false), 0.13, 0, 0.17), at(tumbler(), -0.2, 0, 0.2), at(tumbler(), 0.22, 0, -0.2), at(light(), 0.02, 0, 0.03), at(thing('brass_candleholders', 'brass_candleholder_01', 0.8), -0.02, 0, -0.14)), 0, top, 0),
-          seat('dining_chair_02', -0.62, Math.PI / 2 - 0.12, ''), seat('dining_chair_02', 0.62, -Math.PI / 2 - 0.2, ''));
+          at(group(laid(-1), laid(1), at(wine(true), -0.13, 0, -0.2), at(wine(false), 0.13, 0, 0.17), at(tumbler(), -0.2, 0, 0.2), at(tumbler(), 0.22, 0, -0.2), at(light(), 0.02, 0, 0.03), at(thing('brass_candleholders', 'brass_candleholder_01', 0.8), -0.02, 0, -0.14)), 0, top, 0),
+          seat('dining_chair_02', -0.62, Math.PI / 2 - 0.12), seat('dining_chair_02', 0.62, -Math.PI / 2 - 0.2));
       };
       const round = () => {
         const table = thing('round_wooden_table_01', '', [0.54, 0.735, 0.54]), top = table.userData.size.y;
