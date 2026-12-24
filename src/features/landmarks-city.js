@@ -8,6 +8,7 @@ import { inflate } from '../core/unpack.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
 import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
+import { PARK, bowlAt, buildPark, buildParkJets, buildReliefs, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { addRiders } from './landmarks-city/riders.js';
@@ -87,7 +88,18 @@ export default {
       core.position.copy(basin.position);
       group.add(core);
     }
-    ctx.hedges = PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])); // yards.js plants them
+    const jets = solid(PARK.x, PARK.z, PARK.solid, 20), middle = () => ctx.heightAt(PARK.x, PARK.z);
+    const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
+    const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
+    reliefs.castShadow = reliefs.userData.depthFirst = false;
+    site('Bältespännarparken, jets', PARK.x, PARK.z, PARK.rot, jets, (p) => buildParkJets(THREE, p), middle).castShadow = false;
+    for (const ring of parkSolids()) ctx.addCollider(ring, 'landmark');
+    ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
+      if (raise.done) return;
+      raise.done = true;
+      ctx.raiseGround((x, z, h) => h + bowlAt(x, z));
+    });
+    ctx.hedges = [...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)]; // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
     for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {
@@ -130,6 +142,7 @@ export default {
       if (arcade) for (const [name, places] of terraceBronzes(arcade.axis, arcade.bay)) gota.add(statue(THREE, mat, figures[name], places, '#5f7364', UNLIT));
       gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
       karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
+      park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
