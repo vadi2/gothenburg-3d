@@ -16,7 +16,7 @@ from shapely import STRtree
 from shapely.geometry import Point
 
 from cycle_paths import Lines, line_of, marks, read
-from street_widths import EDGE, FREE, REACH, USUAL, WIDEST, beyond, front, rings
+from street_widths import FREE, REACH, USUAL, WIDEST, Edges, beyond, rings
 
 LEAST = 0.7       # m: less than this is left alone
 MOST = 4.0
@@ -40,7 +40,7 @@ def points(s):
 
 def offsets(segs, kerbs, solid, bays):
     """{index of a segment: m that its middle lies to the left of it}, 0 for those that lie right."""
-    edges = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)] + [front(row) for row in bays])
+    edges = Edges(kerbs, bays)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     near, out = STRtree(walls), {}
