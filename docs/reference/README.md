@@ -44,6 +44,7 @@ same photo are more reliable than any single value.
 | [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
+| [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the tables and brick on Tredje Långgatan |

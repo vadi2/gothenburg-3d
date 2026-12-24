@@ -3,7 +3,7 @@
 //
 //   const geometry = grain(THREE, model(THREE, parts), parts, (colour) => (WOOD.includes(colour) ? BARE : 0));   // parts: [geometry, colour][], with uv (or userData.uv)
 //   boardLook(ctx, material);   // in init. What has no `grain` stays as it is, so other shapes may share the material
-export const BARE = 1, PAINTED = 2; // PAINTED: matt paint that has soaked in, like the red of Falun. The grain shows, but less
+export const BARE = 1, PAINTED = 2, COVERED = 3; // PAINTED: matt paint that has soaked in, like the red of Falun. The grain shows, but less. COVERED: under white oil paint, only just
 
 const BOARD = 0.3, luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
@@ -50,7 +50,7 @@ export function boardLook(ctx, material) {
         vec2 boardX = dFdx(vBoard.xy), boardY = dFdy(vBoard.xy);
         if (vBoard.z > 0.5 && photoOn > 0.0) {
           board = boardFixed(0, vBoard.xy, boardX, boardY);
-          if (vBoard.z > 1.5) board.tint = mix(vec3(1.0), vec3(dot(board.tint, vec3(0.333))), 0.6);
+          if (vBoard.z > 1.5) board.tint = mix(vec3(1.0), vec3(dot(board.tint, vec3(0.333))), vBoard.z > 2.5 ? 0.2 : 0.6);
           diffuseColor.rgb *= mix(vec3(1.0), board.tint, photoOn);
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
