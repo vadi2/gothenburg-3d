@@ -39,6 +39,8 @@ same photo are more reliable than any single value.
 | [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
 | [norra-guldheden.md](norra-guldheden.md) | T-shaped brick towers with a small house on the roof; aerial photos of different years show different walls |
+| [sahlgrenska.md](sahlgrenska.md) | The slab is 141 m long and 12 deep: yellow brick to the north, red to the south; copper on the wings |
+| [anggarden.md](anggarden.md) | Painted boards in pale colours under tiles, not barn red; every roof of three districts compared with the base map |
 | [skar.md](skar.md) | Skår is light render throughout, not one red wooden house: Skårsgatan's white villas with almost flat tent roofs, terraces, a school of red brick; what the church looks like |
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
@@ -153,7 +155,7 @@ same photo are more reliable than any single value.
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
 | New Central Station, Park Central | 385,-530; 560,-560 | Right since #612 | building sites |
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
-| Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
+| Sahlgrenska | -329,2800 | Slab, wings and roofs measured since; walls of later houses are guesses | sahlgrenska |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
 | Feskekörka and the canal | -447,742; -583,720 | No cars on the south quay, plaster for brick, a stone house for the glass one behind | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Right since #888 | landmarks-compared |

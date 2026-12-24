@@ -61,6 +61,14 @@ export const LOOKS = {
   // Johanneberg Science Park, 2015, two houses: dark brown bands round level glass, terraces of rusty sedum; the lower one in copper brown.
   scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
   scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
+  // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete.
+  estridNew: { style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] } },
+  estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#77805a'], planted: 1, plain: 1 },
+  // Guldhedsskolan's hall of 2025 along the tramway: pale salmon render under a steep roof of dark blue-grey sheet, a flat link to the old school; two pavilions by the pitch.
+  schoolHall: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'gabled', pitch: 0.5, sheet: '#4a5d72', trim: 1, plain: 1, sober: 1 },
+  schoolLink: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.5, deck: ['#6b5a50'], plain: 1 },
+  schoolGrey: { style: MODERN, walls: ['#a3a7a3'], seed: 60, roof: 'flat', cap: '#59616a', board: 0.4, deck: ['#6d777a'], plain: 1 },
+  schoolPale: { style: MODERN, walls: ['#d3d1c8'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#c9cdcf'], plain: 1 },
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 3, min: 20 } },
 };
 
@@ -68,6 +76,8 @@ export const LOOKS = {
 const HOUSES = [
   [-3, 2814, 'linds'], [51, 2827, 'linds'], [-19, 2877, 'linds'], [28, 2915, 'linds'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
+  [169, 2888, 'estridNew'], [190, 2915, 'estridNew'], [211, 2941, 'estridNew'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'],
+  [-1, 2206, 'schoolHall'], [12, 2171, 'schoolLink'], [131, 2175, 'schoolGrey'], [153, 2190, 'schoolPale'],
   // The studio houses on the same street are models of their own: src/features/landmarks/estrid-studios.js.
   [827, 3196, 'forselius'], [745, 3236, 'forselius'],
   [41, 2450, 'belfrage', 220],

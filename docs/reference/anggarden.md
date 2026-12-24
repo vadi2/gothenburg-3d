@@ -1,0 +1,33 @@
+# Änggården and Medicinareberget, and a check of every roof in three districts
+
+x -2035 to 64, z 1523 to 4007. **Written** = the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, volume 1 part 2; **photo** = the city's aerial photo of
+2025, others where named (Ortofoto, CC0); **map** = the city's base map of December 2026 (Baskarta, CC0); a **guess** is marked.
+Looks: `src/buildings/districts/anggarden.js`.
+
+## The garden suburb
+- **North part, 1915 to 1922** (written). Änggårdsplatsen, -809,2494: eleven homes of 1915 in one rendered row under a very steep tiled roof, white windows with small panes. Two rows in
+  wood on Carl Skottsbergs gata, 1921. Villas of 1915 to 1920; those along Apotekaregatan are tarred, no. 6 is grey-blue.
+- **South part** (written). 1920s: rows and pairs of two floors in painted upright boards, hipped tiles, single small dormers in red sheet. 1930s: boards with battens, ridged tiles, sparse
+  decoration. The two rows of 1939 have wooden fronts of 1989. Three white villas of 1938. Eight rendered slabs of 1944 to 1945.
+- **Photo:** the walls that show are white or pale, none is barn red. New orange tiles on most of the slabs.
+- **Guess:** which row has which colour. No source found names them; the game has white, pale yellow, grey, green and pink. Also the colours of garages.
+- **Missing:** the gabled door surrounds and glazing bars, the porches and verandas of Änggårdsplatsen, front gardens.
+
+## The Botanical Garden
+Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern part, green copper round the corner, grey sheet at the south-west end). Gatehouses of 1928 and marine botany of
+1954, red brick (written). **Missing:** the new greenhouses, a building site in the photo of 2025; the old ones are still in the game.
+
+## Medicinareberget
+- **Hälsovetarbacken**, the children's hospital of 1907 to 1909 (written: brownish yellow brick, hipped tiles). One outline on our map; photo and base map show three old houses, a white flat-roofed
+  slab, a hall of glass, a flat grey part, a passage under red sheet and a lift tower. Cut so in `pipeline/blocks/anggarden.py`. **Guess:** the walls of the newer parts.
+- **Zoologen**, -460,2097 and -438,2087: two long houses with a gap, joined at the south-east end (photo). Eaves 16 and 19 m (map).
+- **Annedalskyrkan**, -758,2231: the roof is slate grey, not tiles (photo).
+
+## Every roof compared with the base map
+Method: `pipeline/guldheden_houses.py` tells it. In Guldheden, Norra Guldheden and Änggården the base map has 1,462 roofs. **183 were missing** from ours and are added: the new hall of
+Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), garages, a terrace on Syster Estrids gata, and 166 sheds and small garages.
+**Eight of ours are not there** and are gone: parked cars, a café's tables, and houses that stand a few metres further on.
+Our outlines lie within 1 to 2 m of the base map's. Left out: roofs under 6 m² or lower than 1.5 m, and one shed that our street runs through, -1351,2994.
+- **Syster Estrids gata, west side**, 169,2888 · 190,2915 · 211,2941: three alike, being built in the photo of 2019. White walls, low roofs of pale sheet, long balconies to the south (photo of 2023).
+  The grey and blue strips in the photo of 2025 are the north front and the shaded slope of the roof, not steps in it.
+- **Guess:** the walls of the pavilions and what the new school hall holds. Its gable is pale salmon in the photo of 2025.

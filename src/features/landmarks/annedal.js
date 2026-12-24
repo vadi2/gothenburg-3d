@@ -5,7 +5,7 @@ import { edges, rect } from './facade.js';
 import { buttress, corbels, cross, feet, gableCorbels, lantern, niches, steppedBase } from './masonry.js';
 
 const brick = (hex) => paint(hex, 'brick');
-const RED = brick('#8a6050'), RED_DARK = brick('#6a493e'), TILE = paint('#7d574a', 'tile'), COPPER = paint('#86b3a0', 'copper');
+const RED = brick('#8a6050'), RED_DARK = brick('#6a493e'), TILE = paint('#64737c', 'slate'), COPPER = paint('#86b3a0', 'copper');
 const ROCK = paint('#8f897f', 'granite'), STONE = paint('#b3aa9a', 'step'), OAK = paint('#4a3324', 'wood'), OAK_BAR = paint('#6a4c35', 'wood'), LOUVRE = paint('#2b2d2c', 'wood'), LEAD = paint('#5d6262', 0);
 
 export function annedal(p, f, drop) {

@@ -1,6 +1,6 @@
 // Änggården's garden suburb of 1915 to 1950, the Botanical Garden's houses and the university's on Medicinareberget, house by house: two floors of
 // painted boards under tiles, not barn red. What is written, measured and guessed is in docs/reference/anggarden.md.
-import { LAMELLA, WOOD } from '../styles.js';
+import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const RED_SHEET = { col: '#9a5a4b', every: 7 }, TILES = '#c07a5c', GREY = '#7d868a', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
@@ -34,9 +34,12 @@ export const LOOKS = {
   angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75, felt: TILES },
   angSlab: render(['#e0dac8'], { roof: 'gabled', felt: '#cd8556', pitch: 0.4, eaves: 0.4 }),
   // Änggårdsplatsen, 1915: one rendered floor under very steep tiles.
-  angPlats: render(['#e8e4d8'], { roof: 'hipped', tiles: 1, pitch: 1.1, felt: TILES }),
-  // The Botanical Garden: office, gatehouses and marine botany in red brick under high tiled hips, sheds and stores in sheet.
-  botOffice: brick(BRICK, { roof: 'hipped', tiles: 1, pitch: 0.85, felt: '#c9805a' }),
+  angPlats: render(['#e8e4d8'], { roof: 'hipped', sober: 0, wings: 1, pitch: 0.95, eaves: 0.3, felt: TILES }),
+  // The Botanical Garden: office, gatehouses and marine botany in red brick under high hips of tiles, the office's older wing in copper, its end in
+  // sheet; sheds and stores in sheet.
+  botOffice: brick(BRICK, { roof: 'hipped', pitch: 0.85, eaves: 0.4, felt: '#c9805a' }),
+  botCopper: brick(BRICK, { roof: 'hipped', wings: 1, pitch: 0.6, eaves: 0.4, sheet: '#93bfae' }),
+  botEnd: brick(BRICK, { roof: 'hipped', pitch: 0.3, sheet: '#9aa3ab' }),
   botGate: brick(BRICK, { roof: 'hipped', pitch: 0.9, eaves: 0.4, felt: '#b56a52' }),
   botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b0745a' }),
   botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3, sober: 1 },
@@ -44,7 +47,11 @@ export const LOOKS = {
   botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', felt: TILES, pitch: 0.8, sober: 1 },
   botInstitute: brick('#a08c78', flat('#c3c9cb', '#a9b0b3')),
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
-  uniChildren: brick('#b0935f', { roof: 'hipped', tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
+  uniChildren: brick('#a08d72', { roof: 'hipped', wings: 1, tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
+  uniPassage: brick('#a08d72', { roof: 'gabled', sheet: '#a5624f', pitch: 0.3 }),
+  uniGlass: { style: MODERN, walls: ['#a9b9bd'], glazed: 1, ...flat('#cfd9da', '#e4e7e6') },
+  uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#8f9ba2', '#6c777c') },
+  uniCrown: render(['#cfc6b2'], flat('#4e5357', '#c9cbc8')),
   uniYellow: brick(YELLOW, flat('#aeb7bc', '#8b9599')),
   uniRed: brick(BRICK, flat('#8f9aa2', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#4e5357', '#c9cbc8')),
@@ -126,14 +133,16 @@ const HOUSES = [
   [-1107, 2860, 'angTeachers'],
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab'],
   [-1343, 3192, 'angSlab'],
-  [-808, 2493, 'angPlats'],
+  [-809, 2494, 'angPlats'],
   // Lilla Änggården, 1780 and later; the depot by the tramway; Stora Änggården's store with its bell.
   [-1172, 3345, 'angVillaOld'], [-1366, 3008, 'angSheet'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
-  [-965, 2665, 'botOffice'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-909, 2646, 'botPlanted'],
+  [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-976, 2828, 'botInstitute'], [-770, 2435, 'uniWhite'],
   // Medicinareberget.
-  [-668, 2267, 'uniChildren'], [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-490, 2043, 'uniRed'], [-449, 2088, 'uniWhite'], [-492, 2157, 'uniWhite'], [-648, 2376, 'uniWhite'],
+  [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniWhite'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
+  [-684, 2236, 'uniWhite'], [-636, 2252, 'uniLift'], [-460, 2097, 'uniCrown'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
+  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-490, 2043, 'uniRed'], [-492, 2157, 'uniWhite'], [-648, 2376, 'uniWhite'],
   [-485, 2324, 'uniYellow'], [-512, 2303, 'uniYellow'], [-458, 2269, 'uniYellow'], [-454, 2340, 'uniYellow'], [-492, 2375, 'uniYellow'], [-522, 2388, 'uniYellow'], [-514, 2289, 'uniYellow'],
 ];
 
