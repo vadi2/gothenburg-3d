@@ -65,18 +65,19 @@ export const LOOKS = {
   // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete.
   estridNew: { style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] } },
   estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#77805a'], planted: 1 },
-  // Guldhedsskolan's hall of 2025 along the tramway: pale salmon render under a steep roof of dark blue-grey sheet, a flat link to the old school; two pavilions by the pitch.
-  // Guldhedsskolan, read off the air photo of 2025: cream render under orange tiles, two white cubes under black felt with a link between them, low
-  // houses under one brown slope with a pale green strip of windows, pale grey pavilions, and three houses under dark felt on Doktor Sven Johanssons backe.
+  // Guldhedsskolan, read off the air photo of 2025: cream render under orange tiles, two white cubes under black felt (one plain box here), a low
+  // house under one brown slope with a pale green strip of windows, pale grey pavilions, and three houses under dark felt at Doktor Saléns gata.
   schoolTiled: { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1 },
   schoolCubes: { style: LAMELLA, walls: ['#ece8de'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#43474a'], plain: 1 },
   schoolBrown: { style: MODERN, walls: ['#b9d3c2'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#7a5d52'], plain: 1 },
   schoolGym: { style: LAMELLA, walls: ['#c9b3a0'], roof: 'flat', cap: '#6d5348', board: 0.35, deck: ['#85655c'], plain: 1 },
   schoolCells: { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1 },
   schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
-  // Workshops at the end of Doktor Hjorts gata: a stair of low ridged roofs in red sheet; the walls are a guess.
+  // Workshops at the southern end of Doktor Bex gata: a stair of low ridged roofs in red sheet; the walls are a guess.
   redSheds: { style: LAMELLA, walls: ['#cfc7b8'], roof: 'gabled', pitch: 0.2, sheet: '#a9635b', plain: 1, sober: 1 },
+  // The kindergarten west of Doktor Håléns gata: a low ridge of dark felt, walls guessed.
   kindergarten: { style: LAMELLA, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.25, felt: '#4a4d50', plain: 1, sober: 1 },
+  // Guldhedsskolan's hall of 2025 along the tramway: pale salmon render under a steep roof of dark blue-grey sheet, a flat link to the old school; two pavilions by the pitch.
   schoolHall: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'gabled', pitch: 0.5, sheet: '#46535f', trim: 1, plain: 1, sober: 1, gable: '#c9a288' },
   schoolLink: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.5, deck: ['#6b5a50'], plain: 1 },
   schoolWing: { style: LAMELLA, walls: ['#d8d6cf'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#6d6a42'], planted: 1 },
@@ -84,7 +85,7 @@ export const LOOKS = {
   schoolPale: { style: MODERN, walls: ['#d3d1c8'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#c9cdcf'] },
   // Doktor Westrings gata: point houses of dark red brick under two gabled roofs that cross, a small lantern where they meet.
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', cross: 1, pitch: 0.5, tiles: 1, felt: '#c07d5c', sober: 1, hood: [1.3, 1.1, 1, '#8b979f', 0, '#9aa8b2'], balcony: { cols: WHITE, every: 2, min: 13 } },
-  // Four white slabs on the slope above the valley, each under one dark grey slope; a low shop between the first two, and a row of garages across the street.
+  // Doktor Forselius gata: six white slabs down the slope above the valley, each under one dark grey slope; a low shop between the third and the fourth, two rows of garages across the street.
   whiteSlab: { style: LAMELLA, walls: ['#e9e8e3'], roof: 'skillion', sheet: '#50575c', falls: [0, -2950], fresh: 1, trim: 1, balcony: { cols: ['#e4e4df'], every: 2, long: 1 } },
   // Doktor Forselius backe: two slabs, one roof planted, one full of solar cells. Two rows between Gunvors backe and Syster Estrids gata, dark felt, walls guessed;
   // the kindergartens at Doktor Bex gata and Doktor Lidforss af Geijerstams gångväg, under dark roofs.

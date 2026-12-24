@@ -73,7 +73,7 @@ function frolundaborg(p, f) {
 const A = frame([-1877.4, 3382.6], [-1776.6, 3353.7]), A0 = 18.1;
 const TRACK = [[-1864, 3377.8], [-1777.9, 3349], [-1759.6, 3413.2], [-1846.7, 3438.5]].map(A.at), WEST = [[-1877.6, 3381.8], [-1864, 3377.8], [-1846.7, 3437.5], [-1860.4, 3441.5]].map(A.at);
 function athletics(p, f) {
-  const z1 = Math.max(...TRACK.map((v) => v[1])), top = vault(p, f, TRACK, { north: 20.7 - A0, south: 23.2 - A0, rise: 6, wall: WHITE_WALL, roof: (z) => (z > z1 - 11.5 ? CREAM : WHITE_ROOF), n: 24 });
+  const z1 = Math.max(...TRACK.map((v) => v[1])), top = vault(p, f, TRACK, { north: 20.5 - A0, south: 23.2 - A0, rise: 6, wall: WHITE_WALL, roof: (z) => (z > z1 - 11.5 ? CREAM : WHITE_ROOF), n: 24 });
   for (const z of [21, 38]) for (let x = 24; x < 95; x += 7) onRoof(f, top, x, x + 1.8, z, z + 1.3, FRAME, 0.08);
   for (let x = 17; x < 100; x += 5.6) onRoof(f, top, x, x + 0.12, z1 - 11, z1 - 0.6, SEAM, 0.05);
   vault(p, f, WEST, { north: 26.7 - A0, south: 23.2 - A0, rise: 0, wall: WHITE_WALL, roof: (z) => (z > z1 - 11.5 ? CREAM : GREEN_GREY) });

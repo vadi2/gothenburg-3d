@@ -14,7 +14,7 @@ const render = (walls, more) => ({ style: LAMELLA, walls, plain: 1, sober: 1, ..
 
 export const LOOKS = {
   // At Linnéplatsen: the low pavilion whose pale sheet slopes up to a flat middle (its orange front is what OpenStreetMap says). In Slottsskogen and
-  // beside it: the art school, flat and dark; kindergartens and the boule hall under pale sheet, walls guessed.
+  // beside it: the art school, flat and dark; two kindergartens under pale sheet, walls guessed.
   slotPavilion: { style: MODERN, walls: ['#c9914f'], seed: 60, roof: 'flat', sheet: '#c2c5bd', skirt: [4.6, 1.1, '#6f7273'] },
   slotDome: render(['#8f7d68'], flat('#3f464c', '#5b6166')),
   slotPale: render(['#d8d2c4'], flat('#c4c5bf', '#dcdad2')),

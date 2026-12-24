@@ -2,7 +2,7 @@
 // Measured on the city's base map: outlines and the top edge of each. Read off its photo of 2025: the rows of bays, the solar cells, the lawn on one
 // deck, the ramp cut into another, stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
 // solar roof stands. docs/reference/medicinareberget.md
-// Frame of each: x along its first short side, z along the long one to the right of it, y = 0 on the ground at the corner between them.
+// Frame of each: x along its first side, z along the next one to the right of it, y = 0 on the ground at the corner between them.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';

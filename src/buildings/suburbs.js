@@ -25,6 +25,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, whose `pitch` then holds however low the walls; `to`: only on the slope that faces this way, [east, north]; `tip`: the gable above the eaves in boards of this colour;
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way;
  * `cross`: 1 for two gabled roofs that cross, one from side to side and one from front to back, both as high, the narrower one as steep as `pitch`;
+ * `trim`: 1 for a pitched roof that ends flush with the walls; `falls`: [east, north] in metres, the point that a roof with one slope falls towards;
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle];
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres;
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;

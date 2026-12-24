@@ -1,4 +1,4 @@
-// Änggården's rows of the 1920s and 1930s: every house has its own strip of garden behind it, with a shed or a greenhouse at the end of some. The hedges and
+// Änggården's rows of the 1920s and 1930s: every house has its own strip of garden behind it, with a shed or a greenhouse 11 m from the house in some. The hedges and
 // fences between them are the surveyed ones (surveyed-edges.js); the city's aerial photo of 2025 shows sheds, but which strips have one is invented, always the same.
 import { Grid } from '../core/spatial.js';
 

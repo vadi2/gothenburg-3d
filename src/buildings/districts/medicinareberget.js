@@ -22,7 +22,7 @@ export const LOOKS = {
   // The conference centre of 1994 in red brick under pale blue sheet, Academicum of 2004 under pale green.
   mbLyktan: brick('#9a5f4a', '#8796a4', '#a9b4bd'),
   mbAcademicum: later('#6f756f', 80, '#a8b9b5', '#646b64'),
-  // The laboratories of the 1990s on the slope, a glass roof along their northern side; the low houses of the administration; machines.
+  // The laboratories of the 1990s on the slope (the glass roof along their northern side is not built); the low houses of the administration; machines.
   mbLab: later('#d6cfbf', 60, '#e3e4e0', '#b7bdbd'),
   mbOffice: { style: LAMELLA, walls: ['#7b6a5b'], plain: 1, sober: 1, roof: 'flat', deck: ['#6b5a50'], cap: '#4b423c', board: 0.4 },
   mbCooling: later('#56666e', 80, '#3d4f59', '#7d8c93', { blind: 1, gable: '#56666e' }),
