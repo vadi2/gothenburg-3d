@@ -11,6 +11,7 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
+import { MARKET_FOLK } from './landmarks/kville-square.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
 import { createPavements } from './people/pavement.js';
@@ -273,6 +274,7 @@ export default {
       for (let i = 0; i < stops.length; i += 2) addStop(i);
       for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') addPlaza(l);
       for (const p of SUN_SPOTS) { const c = cellAt(p.x, p.z), pop = 0.85; c.items.push({ ...p, kind: 'boards', pop }); c.pop += pop; }
+      for (const p of MARKET_FOLK) { const c = cellAt(p.x, p.z); c.items.push({ ...p, kind: 'stall' }); c.pop += p.pop; }
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
       for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
@@ -462,6 +464,10 @@ export default {
         const members = seats.slice(0, n).map(([side, back, turn = Math.atan2(side, back)]) => person(side, back, turn + between(-0.12, 0.12), POSE_CHAIR)); // faces the table
         for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
         addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: 0, deck: table.y, up: 0, rug: null, room: 1.15, members });
+      } else if (it.kind === 'stall') { // behind a market stall, or before it
+        const p = person(0, 0, between(-0.15, 0.15), rand() < 0.4 ? POSE_TALK : POSE_NONE);
+        if (it.sells) p.flags &= ~(F_PACK | F_BAG | F_TOTE | F_UMBRELLA);
+        addGroup({ mode: 'stand', x: it.x, z: it.z, y: 0.05, h: it.h, rank: it.sells ? 0.1 : rand(), members: [p] });
       } else if (it.kind === 'boards') { // at the harbour pool, on a towel or on the steps
         const members = it.h === undefined ? picnic().slice(0, 2) : [person(0, 0, between(-0.3, 0.3), POSE_KNEES)], rug = it.h === undefined ? person(0, 0, 0) : null;
         if (rug) Object.assign(rug, { flags: F_RUG, shirt: packed(pick(RUGS), 0.15), size: 1, girth: 1 });
@@ -1008,7 +1014,7 @@ export default {
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
           let x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // The way is free for the middle of the group. A companion with a wall in their place comes closer, and moves out again after it.
-          if (side || back) {
+          if ((side || back) && !g.table) { // chairs were free when they were put out, and a terrace or a parasol is solid as a whole
             const blocked = (k) => solidAt(g.x + (x - g.x) * k, g.z + (z - g.z) * k);
             if (p.near < 1) { const k = Math.min(1, p.near + dt * 0.7); if (!blocked(k)) p.near = k; }
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
