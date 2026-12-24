@@ -1,7 +1,8 @@
-// The board fences along Toltorpsgatan and the streets beside it, south of the city's border: over a kilometre of them, and what one sees of the
-// street there. The lines are read off the city's aerial photos, but the southern one stands up to 2.5 m further out, clear of the cycle path as the game
-// has it, and three northern ones up to half a metre back, clear of its street lamps; the look and the heights are off street photos: docs/reference/toltorp.md. Red and grey: upright boards, every second one in front of its
-// neighbours, between posts of rough concrete on a foot of concrete. Green and white: wooden posts. All follow the slope bay by bay.
+// The board fences along Toltorpsgatan and the streets beside it, south of the city's border: over a kilometre of them, and what one sees of the street
+// there. The lines are read off the city's aerial photos, but the southern one stands up to 2.5 m further out, clear of the cycle path as the game has it,
+// and three northern ones up to half a metre back, clear of its street lamps; the look and the heights are off street photos: docs/reference/toltorp.md. Red
+// and grey: upright boards, every second one in front of its neighbours, between posts of rough concrete on a foot of concrete. Green and white: wooden
+// posts. All follow the slope bay by bay.
 import { BARE, COVERED, PAINTED, boardLook } from '../core/board-look.js';
 
 // Kind, height in metres, and the line: x, z, x, z, ...
