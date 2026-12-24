@@ -11,7 +11,7 @@ const RUST = paint('#85594f', 0), PANE = paint('#8fa3ab', 0), PALE = paint('#c0b
 
 export default [
   { name: 'Almedal, weaving mill', at: [1973, 2292], origin: [1948.8, 2260.1], heading: -39.8, door: [15, 0], build: weaving },
-  { name: 'Almedal, boiler house', at: [1941, 2294], origin: [1932.7, 2280], heading: -42, door: [15, 10], build: boiler },
+  { name: 'Almedal, boiler house', at: [1941, 2294], origin: [1932.7, 2280], heading: -42, door: [15, 10], solids: [rect(-4.6, -0.2, -4.4, 0)], build: boiler },
   { name: 'Almedal, finishing house', at: [1971, 2333], origin: [1952.9, 2318.5], heading: 24.2, door: [0, 10], build: finishing },
   { name: 'Almedal, dye house', at: [1932, 2335], origin: [1916, 2314.6], heading: 25.6, door: [8, 0], build: dyeing },
 ];

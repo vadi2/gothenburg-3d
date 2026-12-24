@@ -11,7 +11,7 @@ const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN
 const GRAVEL = paint('#a3968b', 0), BARK = paint('#4a3a32', 0), KERB = paint('#a9a69e', 'granite'), PAVED = paint('#aeaaa1', 'step'), LEAVES = paint('#66803c', 0);
 
 export default [
-  { name: 'Carlanderska', at: [1328, 1685], origin: [1311, 1659], heading: 26.8, door: [35, 6], build },
+  { name: 'Carlanderska', at: [1328, 1685], origin: [1311, 1659], heading: 26.8, door: [35, 6], solids: [rect(4.4, 42.4, 56.2, 70.8), rect(42.4, 63.6, 55.4, 70)], build },
 ];
 
 const white = { frame: CREAM, bar: CREAM, fw: 0.1, out: 0.04, depth: 0.12, bars: [1, 2], lit: 0.25 };
@@ -50,7 +50,7 @@ function modern(p, f, drop) {
     f.row(e, n, 4.2, 1.8, 1.9, { ...dark, skip: (i) => skips[1].includes(i) });
     f.row(e, n, 7.6, 1.7, 1.8, { ...dark, skip: (i) => skips[2].includes(i) });
   };
-  rows(court, 12, [[], [3, 8], [1, 2, 4, 6, 7, 9, 11]], true); rows(west, 12, [[2], [], [4, 8]], true); rows(nn, 8, [[0], [], []]);
+  rows(court, 12, [[], [3, 7, 8], [1, 2, 4, 6, 7, 9, 11]], true); rows(west, 12, [[2], [], [4, 8]], true); rows(nn, 8, [[0], [], []]);
   rows(ee, 4, [[0, 1, 2, 3], [0, 3], [0, 3]]); f.window(...at(ee, 8.7), ...ee.n, 11.6, 1.2, 1.6, dark);
   rows(edges(rect(18.2, 29.4, -17.4, 0))[2], 3, [[], [], []]);
   // Down the slope the western walls have a floor more: the restaurant, all glass.
@@ -69,7 +69,7 @@ function longWing(p, f, drop) {
   p.box(0.7, 0.16, z1 - z0, GREEN, m, TOP + 0.02, (z0 + z1) / 2);
   for (const [e, n] of [[west, 20], [east, 20]]) {
     f.row(e, n, 1.2, 1.05, 1.7, { ...white, arch: 0.25 });
-    for (const y of [4.4, 7.2]) f.row(e, n, y, 1.1, 1.8, white);
+    for (const y of [4.4, 7.2]) f.row(e, n, y, 1.1, 1.8, { ...white, skip: (i) => e === west && (i === 8 || i === 9) }); // there the bridge arrives
     f.row(e, n, 9.8, 1, 1.2, { ...white, bars: [1, 1] });
     if (e === east && drop > 3) f.row(e, n, -2.8, 1, 1.5, white);
   }
@@ -147,7 +147,7 @@ function low(p, f, drop) {
 /** The bridge across the court: glass with a pattern of rhombs, boards of copper below, one straight pillar and one like a V. */
 function bridge(p, f, ground) {
   const x0 = 18.1, x1 = 42.5, z0 = 26.2, z1 = 30, Y = 5.1, T = 9, n = 14, step = (x1 - x0) / n;
-  p.prism(rect(x0, x1, z0, z1), Y, Y + 0.25, BROWN, BROWN); p.prism(rect(x0, x1, z0, z1), T - 0.2, T, DARK, DARK);
+  const slab = rect(x0, x1, z0 + 0.03, z1 - 0.03); p.prism(slab, Y, Y + 0.25, BROWN, BROWN); p.prism(slab, T - 0.2, T, DARK, DARK);
   for (const [z, s] of [[z0, -1], [z1, 1]]) {
     f.quad(PANE, [x0, Y + 0.2, z], [x1, Y + 0.2, z], [x1, T - 0.1, z], [x0, T - 0.1, z], [0, 0, s]);
     for (let i = 0; i <= n; i++) p.box(0.06, T - Y, 0.08, IRON, x0 + i * step, (Y + T) / 2, z + s * 0.02);

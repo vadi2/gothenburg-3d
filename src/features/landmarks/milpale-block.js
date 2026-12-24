@@ -7,7 +7,8 @@ import { balconies, flat, floors, vents } from './buras-steps.js';
 const BRICK = paint('#a59d91', 'brick'), DARK = paint('#46474a', 0), GRASS = paint('#6b6040', 0), RUST = paint('#6d5744', 0), SHEET = paint('#6e7a85', 18), DECK = paint('#c4bdaf', 0), WHITE = paint('#d9dad6', 0), PAVED = paint('#b7aa97', 'step');
 const LAWN = paint('#5d7a35', 0), BED = paint('#5a4a3b', 0), PANE = paint('#9fb7bf', 0), IRON = paint('#2f3133', 0), WOOD = paint('#a98f6c', 'wood'), LEAVES = paint('#53702f', 0);
 
-export default [{ name: 'Milpålegatan, new block', at: [1883, 2490], origin: [1876.5, 2474.7], heading: 18.5, door: [-2, 30], build }];
+const EAST = [[30.1, 43.9, -1.7, 7.6], [30.4, 44.2, 7.4, 29.4], [31, 44.9, 29.2, 61.5]]; // the houses along the tracks
+export default [{ name: 'Milpålegatan, new block', at: [1883, 2490], origin: [1876.5, 2474.7], heading: 18.5, door: [-2, 30], solids: EAST.map((r) => rect(...r)), build }];
 
 const pane = { frame: IRON, bar: IRON, fw: 0.06, out: 0.02, depth: 0.2, bars: [1, 0], lit: 0.35 };
 
@@ -36,7 +37,7 @@ function build(p, f, drop, ground) {
   const s = box(0.9, 26.4, 50.4, 61.8, T6 - 3.05, DECK), st = box(1.9, 25, 52, 60, T6, GRASS); front(s[2], T6 - 3.05, { bays: [1, 4, 6] }); front(s[1], T6 - 3.05, { shop: false }); front(s[3], T6 - 3.05); front(s[0], T6 - 3.05, { shop: false, to: 25.5, from: 13.5, bays: [1] });
   for (const e of [st[2], st[0]]) f.row(e, 7, T6 - 2.7, 2.2, 2.1, pane); vents(p, T6, [8, 54], [13.5, 56]);
   // East, along the tracks: five, six and seven floors from the north.
-  const e1 = box(30.1, 43.9, -1.7, 7.6, T5, GRASS), e2 = box(30.4, 44.2, 7.4, 29.4, T5, DECK), e3 = box(31, 44.9, 29.2, 61.5, T6, DECK), m2 = box(32, 42.4, 7.6, 29.6, T6 + 0.4, GRASS), m3 = box(32.6, 43, 30.4, 59.6, T7, SHEET);
+  const e1 = box(...EAST[0], T5, GRASS), e2 = box(...EAST[1], T5, DECK), e3 = box(...EAST[2], T6, DECK), m2 = box(32, 42.4, 7.6, 29.6, T6 + 0.4, GRASS), m3 = box(32.6, 43, 30.4, 59.6, T7, SHEET);
   front(e1[0], T5, { bays: [1] }); front(e1[1], T5); front(e2[1], T5, { bays: [1, 4] }); front(e3[1], T6, { bays: [2, 5, 8] }); front(e3[2], T6, { bays: [1] }); front(e1[3], T5, { shop: false }); front(e2[3], T5, { shop: false, bays: [1, 4] }); front(e3[3], T6, { shop: false, bays: [2, 5, 8] });
   for (const e of [m2[1], m2[3]]) f.row(e, 6, T5 + 0.4, 2.2, 2.1, pane); for (const e of [m3[1], m3[3]]) f.row(e, 8, T6 + 0.35, 2.2, 2.1, pane); f.row(m3[2], 3, T6 + 0.35, 2.2, 2.1, pane);
   flat(p, f, rect(38, 42, 7.8, 10.8), T6, T6 + 2.6, DARK, SHEET, DARK, 0.1); vents(p, T6 + 0.4, [36.5, 13], [39.5, 14.5]); vents(p, T7, [39.5, 34], [37.5, 45], [40.5, 47], [35, 48.5], [38, 51]);

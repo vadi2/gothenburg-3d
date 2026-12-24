@@ -54,7 +54,7 @@ function malthouse(p, f, drop) {
   f.walls(ring, -drop, 3.1, FOOT); f.walls(ring, 3.1, EAVE, RED); f.band(ring, 3, 3.3, 0.14, PALE);
   for (const y of [3.75, 4.2, 4.65, 5.1, 5.55]) f.band(ring, y, y + 0.1, 0.012, PALE);
   for (const y of [5.95, 8.75, 11.15]) f.band(ring, y, y + 0.14, 0.07, TAR);
-  f.band(ring, 13.4, 13.65, 0.06, PALE); f.band(ring, EAVE - 0.3, EAVE, 0.4, RED);
+  f.band(ring, 13.4, 13.65, 0.06, PALE); f.band(ring, EAVE - 0.3, EAVE, 0.36, RED);
   // One window in every bay; two side by side near the corners, under a flat arch, and in the row below the frieze.
   const side = (e, n, pair) => {
     for (let i = 0; i < n; i++) {
@@ -80,7 +80,7 @@ function malthouse(p, f, drop) {
   f.tri(RED, arm(0, 0, EAVE), arm(0, 12.9, EAVE), arm(0, 6.4, EAVE + 3.8), [yard.n[0], 0, yard.n[1]]);
   // The corner of the kiln: its upper floors stand out, and above them the stepped gable clad in zinc.
   const corner = (e, m, clad) => {
-    piece(p, e, m - 4.3, m + 4.3, 11.1, 13.4, 0, 0.35, RED); piece(p, e, m - 4.5, m + 4.5, 13.3, 13.7, 0, 0.5, PALE); piece(p, e, m - 4.3, m + 4.3, 13.7, EAVE + 0.3, 0.2, 0.4, RED);
+    piece(p, e, m - 4.3, m + 4.3, 11.1, 13.4, 0, 0.35, RED); piece(p, e, m - 4.5, m + 4.5, 13.3, 13.7, 0, 0.5, PALE); piece(p, e, m - 4.3, m + 4.3, 13.7, EAVE + 0.3, 0.2, 0.38, RED);
     for (const du of [-3, -1.9, -0.55, 0.55, 1.9, 3]) f.window(...at(e, m + du), ...e.n, 11.6, 0.62, 1.4, { ...slit, arch: 0.3, proud: 0.36, depth: 0.02 });
     if (clad) steps(p, e, m, 4.3, EAVE + 0.3, 7, 1.02, ZINC, { deep: 0.5, out: 0.42, tip: 0.14 });
     else steps(p, e, m, 3.6, EAVE + 0.3, 5, 0.85, RED, { deep: 0.5, out: 0.42, tip: 0.2 });
@@ -134,7 +134,8 @@ function row(p, f, drop) {
   for (const x of [26, 28, 41, 44]) p.cyl(0.22, 0.22, 1.7, 8, SHEET, x, HIGH + 2.2, 6.1);
   // The fermenting cellar: iron windows in two rows, a hoist with a small roof over the yard, vents along the eaves.
   pilasters(f, K[0], 6, 0.5, CELLAR - 0.6, YELLOW); pilasters(f, K[2], 7, 0.5, CELLAR - 0.6, YELLOW);
-  f.row(K[2], 7, 4.4, 1.35, 1.7, { ...iron, arch: 0.3 }); f.row(K[2], 7, 7.4, 0.85, 1.3, { ...iron, arch: 0.25 }); f.row(K[2], 7, 1.4, 0.55, 1.5, { ...iron, glass: BLIND, bars: [0, 0], door: false });
+  const open = { ...iron, skip: (i) => at(K[2], ((i + 0.5) * K[2].len) / 7)[0] < 49 }; // the first is behind the house of 1951
+  f.row(K[2], 7, 4.4, 1.35, 1.7, { ...open, arch: 0.3 }); f.row(K[2], 7, 7.4, 0.85, 1.3, { ...open, arch: 0.25 }); f.row(K[2], 7, 1.4, 0.55, 1.5, { ...open, glass: BLIND, bars: [0, 0], door: false });
   f.row(K[0], 6, 4.4, 1.2, 1.6, { ...iron, arch: 0.3 }); f.row(K[0], 6, 7.4, 0.85, 1.3, { ...iron, arch: 0.25, skip: (i) => i === 4 });
   slopes(f, p, 46.5, 69.9, 0, 12, CELLAR + 0.05, CELLAR + 2.8, 'x', SHEET);
   { const [x] = at(K[0], K[0].len * 0.75); f.block(x, 0, 0, -1, 2.3, 7, 10.6, 0.25, WOOD); f.dormer(x, -0.9, 0, -1, 10.4, 2.8, 0.4, 4, WOOD, SHEET, { rise: 1.3, sill: 0, trim: 2.4, bars: [0, 0], fw: 0 }); }
@@ -142,7 +143,7 @@ function row(p, f, drop) {
   for (const z of [1.3, 10.7]) for (let x = 48.5; x < 69; x += 3.4) { p.box(0.55, 1.1, 0.55, SHEET, x, CELLAR + 0.9, z); p.box(0.75, 0.12, 0.75, SHEET, x, CELLAR + 1.5, z); }
 
   // 1951: a plain cube of yellow brick with tall iron windows and a deep flat eaves.
-  const late = [[31.4, 12.1], [48, 12.1], [47.8, 21.6], [31.4, 20.2]], L = edges(late), T = 11.4; f.walls(late, -drop, T, YELLOW); f.band(late, -drop, 0.4, 0.05, GREY); f.band(late, T, T + 0.2, 0.55, GREY); p.prism(p.grow(late, 0.55), T + 0.1, T + 0.2, GREY, ZINC);
+  const late = [[31.4, 12.1], [48, 12.1], [47.8, 21.6], [31.4, 20.2]], L = edges(late), T = 11.4; f.walls(late, -drop, T, YELLOW); f.band(late, -drop, 0.4, 0.05, GREY); f.band(late, T, T + 0.16, 0.55, GREY); p.prism(p.grow(late, 0.55), T + 0.1, T + 0.2, GREY, ZINC);
   L.forEach((e) => { if (e.n[1] < -0.5) return; const wide = Math.abs(e.n[1]) > 0.5, n = wide ? 5 : 2; f.row(e, n, 3.1, 1.5, 4.7, { ...iron, bars: [2, 6], margin: 0.9 }); f.row(e, n, 9.2, 1.2, 1.2, { ...iron, bars: [1, 1], margin: 0.9 }); f.row(e, n, 1, 1.4, 0.9, { ...iron, bars: [1, 0], glass: PALE, door: false, margin: 0.9 }); });
 
   // The yard: the boiler house, the foot of its chimney, the transformer, and the engine room like a small basilica.

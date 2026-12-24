@@ -2,7 +2,7 @@
 // beside it. Outlines and heights off the city's base map, steps and slopes of the roofs off its aerial photo of 2025, bricks off the city
 // museum's book; docs/reference/buras.md says what is a guess.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { edges, rect, wall } from './facade.js';
 import { piece } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
@@ -11,11 +11,16 @@ const RED = paint('#7f6a62', 'brick'), YELLOW = paint('#9d917e', 'brick'), FELT 
 const HILL = { origin: [1459.4, 2450.4], heading: -2 }, COURT = { origin: [1441.7, 2668.2], heading: 13.4 };
 /** The car park in front of the comb: level with the lane at its upper end, a storey above the grass at the other. */
 const DECK = [[8, -4.6], [54.2, -4.6], [54, 9.2], [7.7, 8.4]];
+/** The comb: a point `u` along a wing and `v` in from its outer eave; the ends of each wing and of its teeth. */
+const LEAN = 1.1666, WINGS = [
+  { F: (u, v) => [u, -5.4 - v], ends: [0.1, 58.5], teeth: [[0.2, 15.5], [21.5, 34.7]] },
+  { F: (u, v) => [u * Math.cos(LEAN) + (50.7 - v) * Math.sin(LEAN), -u * Math.sin(LEAN) + (50.7 - v) * Math.cos(LEAN)], ends: [38.5, 91.4], teeth: [[33.5, 46.4], [56.6, 67.3], [77.4, 88.8]] },
+], TIP = 20.3; // how far in the teeth reach
 export default [
   { ...HILL, name: 'Stepped house 1', at: [1472, 2440], door: [21, -10], build: (p, f, drop) => hill(p, f, drop, 0, 0, 45.4) },
   { ...HILL, name: 'Stepped house 2', at: [1443, 2473], door: [-29, 25], build: (p, f, drop) => hill(p, f, drop, -27.6, 30.4, 44.9) },
   { ...HILL, name: 'Stepped house 3', at: [1502, 2460], door: [54, 0], build: hillEast },
-  { ...COURT, name: 'Stepped comb', at: [1500, 2620], door: [30, -3.5], deck: { ring: DECK, y: 0.3 }, build: comb },
+  { ...COURT, name: 'Stepped comb', at: [1500, 2620], door: [30, -3.5], deck: { ring: DECK, y: 0.3 }, solids: WINGS.flatMap(({ F, teeth }) => teeth.map(([a, b]) => [F(a, 8.5), F(b, 8.5), F(b, TIP), F(a, TIP)])), build: comb },
   { ...COURT, name: 'Stepped tower', at: [1440, 2620], door: [10, -34], build: tower },
 ];
 
@@ -62,18 +67,18 @@ function hillEast(p, f, drop) {
   flat(p, f, tall, -drop, TOP, RED); vents(p, TOP, [43, 2.2], [46.5, 3], [44, 10]);
   const N = edges(north), S = edges(south), W = edges(west), D = edges(side);
   floors(f, N[0], 3, sills(LOW), 1.5, 1.35, pane); floors(f, N[1], 2, sills(LOW), 1.5, 1.35, pane); floors(f, D[1], 3, sills(LOW), 1.5, 1.35, pane); floors(f, S[2], 3, sills(HIGH), 1.6, 1.35, pane);
-  floors(f, W[3], 3, sills(HIGH), 1.5, 1.35, { ...pane, skip: (i) => i === 1 }); floors(f, W[2], 1, sills(HIGH), 1.4, 1.35, pane);
+  floors(f, W[3], 3, sills(HIGH), 1.5, 1.35, { ...pane, skip: (i) => i === 1 }); for (const y of sills(HIGH)) f.window(34.4, 14.5, 0, 1, y, 1.4, 1.35, pane); // the rest of that wall is behind the southern part
   const slabs = [3.1, 6, 8.9];
   balconies(p, W[3], 5, 3, slabs, GLASS); balconies(p, S[1], 4.8, 3, slabs, GLASS, 1.6); balconies(p, D[2], 1.9, 3.4, slabs, GLASS, 1.8); balconies(p, N[3], 2, 3.4, slabs, GLASS, 1.8);
 }
 
 /**
  * One wing of the comb. Along the outer wall runs a slope that rises to the ridges; towards the court narrow slopes fall the other way, with an
- * upright strip of glass between them. `F(u, v)` = a point `u` along the wing and `v` in from its outer eave.
+ * upright strip of glass between them.
  */
-function wing(p, f, drop, F, [u0, u1], teeth) {
+function wing(p, f, drop, { F, ends: [u0, u1], teeth }) {
   const E = 55.8 - 41.7, rows = [-1.9, 0.95, 3.8, 6.65, 9.5, 12.2];
-  const P = (u, v, y) => { const [x, z] = F(u, v); return [x, y, z]; }, box = (a, b, c, d) => [F(a, c), F(b, c), F(b, d), F(a, d)], S = (v) => E + 0.27 * v;
+  const P = (u, v, y) => { const [x, z] = F(u, v); return [x, y, z]; }, S = (v) => E + 0.27 * v;
   const way = (u, v) => { const [a, b] = [F(0, 0), F(u, v)]; return [b[0] - a[0], 0, b[1] - a[1]]; };
   /** A wall from a to b, both [u, v], that looks towards `out`, also [u, v]. */
   const side = (a, b, out) => {
@@ -81,16 +86,18 @@ function wing(p, f, drop, F, [u0, u1], teeth) {
     return n[0] * o[0] + n[1] * o[2] < 0 ? { a: B, b: A, n: n.map((q) => -q), len } : { a: A, b: B, n, len };
   };
   const roof = (a, b, v0, y0, v1, y1) => f.quad(FELT, P(a, v0, y0), P(b, v0, y0), P(b, v1, y1), P(a, v1, y1), [0, 1, 0]), rim = (a, b) => p.limb(a, b, 0.12, 0.12, RIM, 4);
-  p.prism(box(u0, u1, 0, 9), -drop, E, YELLOW, FELT); roof(u0, u1, -0.3, E, 6.5, S(6.5)); roof(u0, u1, 6.5, S(6.5), 9, E + 0.5);
+  // Walls drawn with `f`, so that the windows are set back in them.
+  const brick = (...e) => wall(f, side(...e), -drop, E, YELLOW);
+  brick([u0, 0], [u1, 0], [0, -1]); brick([u0, 9], [u1, 9], [0, 1]); brick([u0, 0], [u0, 9], [-1, 0]); brick([u1, 0], [u1, 9], [1, 0]); roof(u0, u1, -0.3, E, 6.5, S(6.5)); roof(u0, u1, 6.5, S(6.5), 9, E + 0.5);
   for (const [v, y] of [[-0.3, E], [6.5, S(6.5)], [9, E + 0.5]]) rim(P(u0, v, y), P(u1, v, y));
   for (const [u, s] of [[u0, -1], [u1, 1]]) { f.tri(YELLOW, P(u, 0, E), P(u, 6.5, E), P(u, 6.5, S(6.5)), way(s, 0)); f.quad(YELLOW, P(u, 6.5, E), P(u, 9, E), P(u, 9, E + 0.5), P(u, 6.5, S(6.5)), way(s, 0)); }
   f.quad(YELLOW, P(u0, 9, E), P(u1, 9, E), P(u1, 9, E + 0.5), P(u0, 9, E + 0.5), way(0, 1));
   const slabs = (ys) => ys.map((y) => y - 0.75), outer = side([u0, 0], [u1, 0], [0, -1]), n = Math.round(outer.len / 3.6);
   floors(f, outer, n, rows, 1.7, 1.4, pane);
   for (let i = 1; i < n; i += 3) balconies(p, outer, ((i + 0.5) * outer.len) / n, 3.2, slabs(rows), WHITE, 1.3);
-  const T = 20.3, RIDGE = S(13), LIP = RIDGE - 0.8, STEP = LIP - 1.5, inner = rows.slice(1);
+  const T = TIP, RIDGE = S(13), LIP = RIDGE - 0.8, STEP = LIP - 1.5, inner = rows.slice(1);
   teeth.forEach(([a, b], k) => {
-    p.prism(box(a, b, 8.5, T), -drop, E, YELLOW, FELT); roof(a, b, 6, S(6), 13, RIDGE); roof(a, b, 13, RIDGE, 16.6, LIP); roof(a, b, 16.6, STEP, T, E + 0.05);
+    brick([a, T], [b, T], [0, 1]); brick([a, 8.5], [a, T], [-1, 0]); brick([b, 8.5], [b, T], [1, 0]); roof(a, b, 6, S(6), 13, RIDGE); roof(a, b, 13, RIDGE, 16.6, LIP); roof(a, b, 16.6, STEP, T, E + 0.05);
     f.quad(YELLOW, P(a, 16.6, STEP), P(b, 16.6, STEP), P(b, 16.6, LIP), P(a, 16.6, LIP), way(0, 1)); f.row(side([a, 16.6], [b, 16.6], [0, 1]), 3, STEP + 0.35, 2.6, 0.85, { ...pane, bars: [2, 0] });
     for (const [v, y] of [[13, RIDGE], [16.6, LIP], [T, E + 0.05]]) rim(P(a, v, y), P(b, v, y));
     for (const [u, s] of [[a, -1], [b, 1]]) {
@@ -105,9 +112,7 @@ function wing(p, f, drop, F, [u0, u1], teeth) {
 
 /** Five floors: a wing along the lane and one up the slope at an angle to it, with three teeth each; they share the one in the corner. */
 function comb(p, f, drop) {
-  const c = Math.cos(1.1666), s = Math.sin(1.1666);
-  wing(p, f, drop, (u, v) => [u, -5.4 - v], [0.1, 58.5], [[0.2, 15.5], [21.5, 34.7]]);
-  wing(p, f, drop, (u, v) => [u * c + (50.7 - v) * s, -u * s + (50.7 - v) * c], [38.5, 91.4], [[33.5, 46.4], [56.6, 67.3], [77.4, 88.8]]);
+  for (const one of WINGS) wing(p, f, drop, one);
   p.prism(DECK, -drop, 0.3, CONCRETE, CONCRETE); for (const e of edges(DECK).slice(1)) { for (let u = 1; u < e.len; u += 2.4) piece(p, e, u - 0.04, u + 0.04, 0.3, 1.3, 0.14, -0.06, IRON); for (const y of [0.8, 1.28]) piece(p, e, 0, e.len, y, y + 0.06, 0.13, -0.07, IRON); }
   for (let x = 9.5; x < 53; x += 2.5) p.box(0.1, 0.012, 5, WHITE, x, 0.306, 5.8);
 }
