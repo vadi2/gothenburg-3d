@@ -47,7 +47,7 @@ export const LOOKS = {
 
 /** [x east, y north, look, height in metres, 2 when that is the measured eaves]. */
 const HOUSES = [
-  [-821, 1561, 'square1', 6.0, 2], [-852, 1588, 'square2', 8.5, 2], [-873, 1608, 'square2', 6.8, 2], [-897, 1633, 'square3'], [-921, 1667, 'square4'], [-939, 1713, 'square5'],
+  [-821, 1561, 'square1', 6.0, 2], [-852, 1588, 'square2', 8.5, 2], [-873, 1608, 'square4'], [-866, 1596, 'square4'], [-842, 1609, 'square4'], [-897, 1633, 'square3'], [-921, 1667, 'square4'], [-939, 1713, 'square5'],
   [-721, 1747, 'bigHall'], [-582, 1717, 'eastRow', 7.7, 2], [-647, 1943, 'blueHall', 8.8, 2], [-613, 1917, 'navyHall'], [-505, 1843, 'longHouse'],
   [-807, 2117, 'deltaHall', 8.5, 2], [-853, 2000, 'deltaStore'], [-865, 2066, 'backWhite'], [-746, 2167, 'backWhite'], [-567, 2389, 'backWhite', 8.4, 2],
   [-521, 2343, 'backWhite'], [-672, 2487, 'backWhite'], [-845, 2404, 'backWhite'], [-775, 2189, 'backWhite'], [-685, 2446, 'backWhite'], [-873, 2041, 'backDark'],
@@ -76,7 +76,7 @@ const HOUSES = [
   [-959, 2247, 'backDark'], [-974, 2135, 'backDark'], [-948, 2051, 'backDark'], [-947, 2071, 'backDark'], [-942, 2158, 'backDark'],
   [-1018, 2121, 'backDark'], [-1123, 2285, 'backDark'], [-1054, 2289, 'backDark'], [-1041, 2288, 'backDark'], [-851, 2275, 'backDark'],
   [-1036, 2193, 'backPale'], [-1041, 2259, 'backPale'], [-763, 2401, 'backPale'], [-1242, 2042, 'backPale'], [-1206, 2025, 'backPale'],
-  [-1225, 2005, 'backPale'], [-717, 2402, 'backWhite'], [-699, 2152, 'backWhite'], [-1226, 2030, 'backWhite'], [-897, 2541, 'backWhite'],
+  [-1225, 2005, 'backPale'], [-717, 2402, 'backWhite'], [-699, 2152, 'backWhite'], [-1226, 2030, 'backWhite'], [-1217, 2031, 'backWhite'], [-1065, 2343, 'backPale'], [-897, 2541, 'backWhite'],
   [-760, 2214, 'arcTent'], [-780, 2234, 'arcTent'], [-1243, 2030, 'brookTall'],
 ];
 

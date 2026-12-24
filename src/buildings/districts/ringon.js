@@ -78,6 +78,7 @@ const HOUSES = [
   [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
   [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'], [469, 1875, 'ringFlat'],
   // Walls guessed.
+  [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],
   [487, 1975, 'ringRidge'], [693, 1926, 'ringRidge'], [509, 1911, 'ringRidge'],
   [624, 1859, 'ringRidge'], [715, 1850, 'ringRidge'], [700, 1826, 'ringFlat', 7.3, 2], [548, 1819, 'ringFlat'],
@@ -100,6 +101,6 @@ const HOUSES = [
 
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (LOOKS[b.look]) b.e = b.h; // all measured at the eaves: a pitched roof starts there, see isMeasured()
+  for (const b of buildings) if (LOOKS[b.look]) b.e = b.h; // nearly all measured at the eaves: a pitched roof starts there, see isMeasured()
   return found;
 }
