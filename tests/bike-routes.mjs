@@ -85,6 +85,13 @@ const results = await city.page.evaluate(({ routes, ground }) => {
   return all;
 }, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
 
+// Bike lanes painted on streets, as the aerial photo of 2025 or OpenStreetMap shows them: [x, z, lanes of their own, bikes painted among the cars].
+const LANES = [[728, 1318, 2, 0], [-1149, 2869, 1, 0], [-2421, 2558, 1, 0], [2060, -1189, 1, 0], [1916, -817, 0, 1], [-220, 235, 0, 1], [-115, 536, 1, 0], [-130, 1500, 0, 0]];
+const laned = await city.page.evaluate((all) => all.map(([x, z]) => {
+  const p = window.__game.ctx.streetDetails.paintAt(x, z), bikes = p?.bikes ?? [];
+  const lined = bikes.filter((b) => b.own && p.lines.some((l) => l.gap === 0 && l.off * b.side > 0 && Math.abs(p.half - Math.abs(l.off) - 1.5) < 0.2));
+  return [lined.length, bikes.filter((b) => !b.own).length];
+}), LANES);
 // What is painted at places looked up in the city's aerial photo of 2025: z a zebra, b squares for bikes, r red asphalt, - nothing.
 const PAINT = [[1151, 794, 'b'], [-1936, -1441, 'zbr'], [-477, 1251, 'zbr'], [1273, 1862, 'zb'], [2227, -931, 'b'], [-3257, 1706, 'br'], [741, 828, 'zb'], [-1025, 962, '-'], [2485, -747, '-']];
 const painted = await city.page.evaluate((places) => places.map(([x, z]) => {
@@ -108,6 +115,11 @@ for (const [c, limit] of Object.entries(LIMITS)) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${SAYS[c]}: ${places} places, ${m} m (at most ${limit} ${IN_METRES.has(c) ? 'm' : 'places'})`);
   if (!ok || list) for (const r of results) for (const p of r[c].slice(0, list ? 99 : 3)) console.log(`       ${p.x},${p.z}  ${p.m} m  ${p.what}  (${r.n})`);
 }
+LANES.forEach(([x, z, own, among], i) => {
+  const ok = laned[i][0] === own && laned[i][1] === among;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} bike lanes at ${x},${z}: ${laned[i].join(' with a line, bikes only: ')} (expected ${own}, ${among})`);
+});
 PAINT.forEach(([x, z, want], i) => {
   if (painted[i] !== want) bad++;
   console.log(`${painted[i] === want ? 'ok  ' : 'FAIL'} the crossing at ${x},${z} is painted ${painted[i]}, in reality ${want}`);
