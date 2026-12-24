@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 800, narrow: 28500, step: 312, wall: 12, post: 19 };
+const LIMITS = { missing: 800, narrow: 28500, step: 55, wall: 12, post: 19 };
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
