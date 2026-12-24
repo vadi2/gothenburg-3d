@@ -52,11 +52,22 @@ export function createPins(ctx) {
       return had ?? { ...g, key, y: ctx.heightAt(g.x, g.z) + 12 };
     });
     if (shown && !pins.includes(shown.pin)) { // the panel goes on with the pin that has its change now
-      const { item, keyboard } = shown, pin = pins.find((p) => p.items.some((i) => i.update.id === item.update.id));
-      if (pin && place(pin)) open(pin, keyboard, pin.items.findIndex((i) => i.update.id === item.update.id)); else close();
+      const { pin, i } = find(shown.item);
+      if (pin && place(pin)) open(pin, shown.keyboard, i); else close();
     }
+    const focused = [...old.values()].find((p) => p.node && p.node === document.activeElement), { pin } = focused ? find(focused.items[0]) : {};
+    if (pin && place(pin)) { draw(pin, true); pin.node.focus(); } // or the next Enter would land
     for (const p of old.values()) p.node?.remove();
     wait = 0; // follow() counts them, once the new ones have their place
+  }
+
+  /** The pin with this change at this place, or else with this change, and which of its items that is. */
+  function find({ update: { id }, picture: { src } }) {
+    for (const same of [(o) => o.update.id === id && o.picture.src === src, (o) => o.update.id === id]) {
+      const pin = pins.find((p) => p.items.some(same));
+      if (pin) return { pin, i: pin.items.findIndex(same) };
+    }
+    return {};
   }
 
   /** Where a pin is on the screen; whether it can be seen. */

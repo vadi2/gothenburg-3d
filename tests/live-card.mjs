@@ -314,6 +314,22 @@ async function pins() {
   check('on a narrow screen the panel leaves the pin free and fits', (b.y >= a.y + a.height || b.y + b.height <= a.y) && b.x >= 0 && b.x + b.width <= 390 && b.y + b.height <= 780, JSON.stringify([a, b]));
   same('no motion, no errors (pins)', [await quiet.page.evaluate(() => document.getElementById('change-pins').getAnimations({ subtree: true }).length), quiet.errors], [0, []]);
   await quiet.page.context().close();
+  // One change with two places; from higher up, one of them shares its pin with a neighbour.
+  const wide = placed(17, 'Two places', 80, 0, 0);
+  wide.pictures.push({ src: `${RAW}17b.jpg`, place: 'Heden', detail: '', at: { x: 200, z: 0 } });
+  const two = (await visit({ saves: { ...copy, updates: [wide, placed(16, 'Doors', 90, 260, 0)], at: now }, closed: [], only: 'roads,change-pins' })).page;
+  const height = async (dist) => { await two.evaluate((d) => { Object.assign(window.__game.ctx.fly, { dist: d, yaw: 0, still: true }); }, dist); await played(two, 0.5); };
+  await two.waitForSelector('#change-pins .pin', { state: 'visible' });
+  await height(600);
+  same('a change with two places has two pins', await two.locator('#change-pins .pin').evaluateAll((l) => l.map((b) => b.title)), ['Two places', 'Two places', 'Doors']);
+  await two.locator('#change-pins .pin').nth(1).click();
+  await height(900);
+  same('regrouped, the panel stays with its place', [await two.locator('#change-pins .panel img').first().getAttribute('src'), await two.locator('#change-pins .pin.open').textContent()], [`${RAW}17b.jpg`, '2']);
+  await two.keyboard.press('Escape');
+  await two.locator('#change-pins .pin[title^="2 changes"]').focus();
+  await height(600);
+  same('and a pin with the focus of the keyboard keeps it', await two.evaluate(() => document.activeElement.className), 'pin');
+  await two.context().close();
   // Together with the card: one list, asked for once. And a dozen pins at most, the newest of those in sight.
   const many = Array.from({ length: 16 }, (_, i) => placed(i + 40, `Place ${i}`, 70 + i, 150 * (i % 4) - 225, 120 * Math.floor(i / 4) - 180));
   const both = await visit({ saves: { ...copy, updates: many, at: now }, closed: [], only: 'roads,live-card,change-pins' });
