@@ -25,7 +25,7 @@ ROOMS = [
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.

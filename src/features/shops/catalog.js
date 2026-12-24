@@ -62,7 +62,7 @@ export const TYPES = {
     names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret' },
   musik: { front: 'music', icon: 'note', bg: '#33222b', fg: '#f2c46d', awning: 0.1, board: ['Strängar|& stråkar'], tables: 0,
     names: 'Musikhandel Plektrumet|Pianomagasinet Tangenten' },
-  tryck: { front: 'screens', icon: 'book', bg: '#e0e0e0', fg: '#c0282d', awning: 0, board: ['Kopior|2:-'], tables: 0,
+  tryck: { front: 'office', icon: 'book', bg: '#e0e0e0', fg: '#c0282d', awning: 0, board: ['Kopior|2:-'], tables: 0,
     names: 'Tryckeriet Svärtan|Kopieringsboden Pappret' },
 };
 for (const t of Object.values(TYPES)) t.names = t.names.split('|');
