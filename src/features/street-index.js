@@ -27,18 +27,9 @@ export function* streetIndex(ctx, segments) {
   return job.result;
 }
 
-/** A signed cycle path that is laid in slabs like the pavement (pipeline/cycle_paths.py leaves it a "path"). */
-function slabRide(rides, s) {
-  const p = flatToXZArray(s.p), hw = roadWidth(s) / 2;
-  for (let i = 0; i + 3 < p.length; i += 2) {
-    const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3], len = Math.hypot(bx - ax, bz - az);
-    if (len > 0.01) rides.insert({ ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw }, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
-  }
-}
-
 /** One entry per straight piece of street/cycleway/track at ground level. */
 function* indexStreets(segments, bridges) {
-  const grid = new Grid(20), walkGrid = new Grid(20), rides = new Grid(20);
+  const grid = new Grid(20), walkGrid = new Grid(20);
   const kerbed = [], marked = [], worn = [], tracks = [];
   const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns);
   let count = 0;
@@ -53,10 +44,7 @@ function* indexStreets(segments, bridges) {
     else if (s.t !== 'road') continue;
     else if (s.c === 'service') kind = SERVICE;
     else if (s.c === 'cycleway') kind = CYCLE;
-    else if (NOT_MAJOR.has(s.c) || (setts && walkingOnly(s))) {
-      if (s.c === 'path' && s.w && s.s > 1) slabRide(rides, s);
-      if (!setts) continue;
-    }
+    else if (NOT_MAJOR.has(s.c) || (setts && walkingOnly(s))) { if (!setts) continue; }
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
@@ -102,8 +90,6 @@ function* indexStreets(segments, bridges) {
       }
       return null;
     },
-    /** Does a cycle path of slabs, part of the pavement, come across piece p of a street here? Those along it are no reason to lower the kerb. */
-    rideAcross: (x, z, p) => rides.at(x, z).some((q) => Math.abs(q.ux * p.ux + q.uz * p.uz) < 0.8 && distSq(q, x, z) < q.hw * q.hw),
     /** The pieces of streets and cycleways that begin or end at x,z: { p, ux, uz } with the direction away from there. */
     armsAt(x, z) {
       const out = [];
