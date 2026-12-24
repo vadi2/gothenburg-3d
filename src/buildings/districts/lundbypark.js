@@ -3,7 +3,7 @@
 // Sources: the architects' own pictures and model of three of the blocks in Lundbypark (divisare.com/projects/511665), Göteborgs stadsmuseum's
 // "Moderna Göteborg" for the hotel (GSMArkiv:170012:318) and its air photo of the towers in 1962,
 // and the city's aerial photo of 2025, which shows the walls that face north as well as the roofs. Heights: the city's base map.
-// Guesses: walls of the block parkBlack and of parkBrick that do not face north.
+// Guesses: walls of the block lparkBlack and of lparkBrick that do not face north.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
@@ -13,8 +13,8 @@ const park = (walls, more) => ({ style: LAMELLA, fresh: 1, walls, well: '#d6d6d0
 const tower = (more) => ({ style: LAMELLA, hall: 11, walls: ['#b4bbbd'], foot: 0, roof: 'hipped', pitch: 0.18, sheet: '#4b5157', balcony: { cols: ['#c3c9ca'], every: 2, min: 9, to: WEST }, ...more });
 
 export const LOOKS = {
-  parkBlack: park(['#7b584c'], { brick: 1, rail: '#3a3d40', stretch: [{ to: NORTH, from: 0.22, upto: 0.8, col: '#4c5458' }] }),
-  parkBrick: park(['#7c7264'], { brick: 1, rail: '#b3a78f' }),
+  lparkBlack: park(['#7b584c'], { brick: 1, rail: '#3a3d40', stretch: [{ to: NORTH, from: 0.22, upto: 0.8, col: '#4c5458' }] }),
+  lparkBrick: park(['#7c7264'], { brick: 1, rail: '#b3a78f' }),
   parkWeave: park(['#77736b'], { brick: 1, rail: '#2c2d2e' }), // dark bricks in a basket weave, in frames of pale concrete
   parkSand: park(['#b3a184'], { rail: '#a3917a', stretch: [{ to: WEST, from: 0.34, upto: 0.68, col: '#33332f' }] }), // concrete the colour of sand
   hotel: { style: LAMELLA, walls: ['#a9a698'], plain: 1, foot: 0, roof: 'flat', cap: '#3f4144', board: 0.35, deck: ['#5b636b'] }, // panels faced with pebbles
@@ -27,8 +27,8 @@ export const LOOKS = {
 // A point inside each house (metres east and north), its look; where the map is wrong its height in metres (1: use it, 2: measured at the eaves).
 const HOUSES = [
   // Lundbypark, 2018 to 2021.
-  [-2438, 1282, 'parkBlack'],
-  [-2371, 1302, 'parkBrick'],
+  [-2438, 1282, 'lparkBlack'],
+  [-2371, 1302, 'lparkBrick'],
   [-2350, 1227, 'parkWeave'],
   [-2332, 1152, 'parkSand'],
   // The workers' hotel of 1972: slabs of nine and of four floors, low links between them.
