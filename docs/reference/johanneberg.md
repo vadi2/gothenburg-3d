@@ -76,7 +76,7 @@ living lab (reference only).
 
 ## The small houses between the others
 
-`src/buildings/districts/johanneberg-roofs.js`: 27 houses in Johanneberg, Landala and Landala Egnahem that nobody had looked at. **Seen** in the aerial photo of 2025: the shape and
+`src/buildings/districts/johanneberg-roofs.js`: the small houses in Johanneberg, Landala and Landala Egnahem that nobody had looked at. **Seen** in the aerial photo of 2025: the shape and
 colour of each roof, the pale yellow render of Idéläran (708,2218), the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
 1126,2157; 185,1483 and 623,2704. **Assumed:** all other walls.
 At 872,2196, east of Kopparbunken, the map has a house where the photo shows gravel with parked trailers: `pipeline/ghosts.py` takes it away.
@@ -84,7 +84,7 @@ Two houses the map lacks, from the base map and the photo (`pipeline/missing_hou
 
 **Ground and outbuildings, all three districts (24 December).** The game had paved nearly everything between the houses. In the aerial photo of 2025 more than half of the open ground is green (Landala Egnahem 67 %,
 Landala 54 %, Johanneberg 53 %), so `pipeline/garden_ground.py` makes lawn there, about 34 ha. It works in squares of 32 m: a small yard of asphalt between lawns can turn green.
-The base map has roofs of 9 m2 and up that the game lacked. 28 of them are in the photo too and were added (`pipeline/missing_houses.json`): copper and grey-blue pavilions in the yards east of Gibraltargatan,
+The base map has roofs of 9 m2 and up that the game lacked. 27 of them are in the photo too (`pipeline/missing_houses.json`; the one at 624,1731 takes the place of an outline 3 m off): copper and grey-blue pavilions in the yards east of Gibraltargatan,
 sheds with red tiles in Sångsvanen, stores for bicycles with planted roofs. **Measured:** outline and place. **Read off the photo:** the colour of the roof. **Worked out:** the height, the roof edge in the base map less the
 game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4 m, pavilions to 5.4 m. **Guessed:** every wall. Left out: canopies, balcony roofs, and outlines where the photo shows nothing or only shade, such as
 518,2416, 115,1399 and 300,1455. A roof the base map still has at 876,2197 is gone: gravel with trailers.
