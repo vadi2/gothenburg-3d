@@ -23,6 +23,10 @@ OUTLINE = [
 ]
 
 
+def shape(ring):
+    return Polygon([(ring[i] / 10, ring[i + 1] / 10) for i in range(0, len(ring), 2)]).buffer(0)
+
+
 def main(data):
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
@@ -30,17 +34,16 @@ def main(data):
     lawns = []
     for item in layer["landuse"]:
         if item["c"] in ("grass", "garden"):
-            r = item["r"][0]
-            lawn = Polygon([(r[i] / 10, r[i + 1] / 10) for i in range(0, len(r), 2)]).buffer(0)
+            lawn = shape(item["r"][0])
             if lawn.intersects(outline):
-                lawns.append(lawn)
-    left = outline.difference(unary_union(lawns))
+                lawns.append((item, lawn))
+    left = outline.difference(unary_union([lawn for _, lawn in lawns]))
     parts = [p for p in getattr(left, "geoms", [left]) if p.area > 5]
-    layer["landuse"] = [a for a in layer["landuse"] if not (a["c"] == "gravel" and outline.contains(Polygon([(a["r"][0][i] / 10, a["r"][0][i + 1] / 10) for i in range(0, len(a["r"][0]), 2)]).representative_point()))]
-    for p in parts:
-        layer["landuse"].append({"r": [dm(list(ring.coords)[:-1]) for ring in [p.exterior, *p.interiors]], "c": "gravel"})
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
+    items = [a for a in layer["landuse"] if not (a["c"] == "gravel" and outline.contains(shape(a["r"][0]).representative_point()))]
+    at = items.index(lawns[-1][0]) + 1  # in among its lawns, marked "new": see pack.py
+    items[at:at] = [{"r": [dm(list(ring.coords)[:-1]) for ring in [p.exterior, *p.interiors]], "c": "gravel", "new": 1} for p in parts]
+    layer["landuse"] = items
+    pack.write_layer(path, layer)
     print([(round(p.area), len(p.interiors)) for p in parts], "m2, holes")
 
 
