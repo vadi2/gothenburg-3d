@@ -1,6 +1,6 @@
 // Tyres, bare plastic and the inside of a headlamp, drawn by the vehicle shader. Rubber and black plastic send back 3 to 5% of the
 // light and carry dust; drawn as pure black, wheel, arch and sill run together into one dark hole.
-// Paint gets the film that a wet road leaves: thin all over, thick low down and behind the wheels.
+// Paint gets the film that a wet road leaves: low on the sides, thick behind the wheels.
 // vBare: on a tyre where from the hub, in radii (y, z), and 2 + metres across the tread; on plastic z = 1; in a headlamp z = 4;
 // on paint z = -1 and x, y where the axles are.
 
@@ -10,8 +10,10 @@ export const RUBBER_VERTEX = `
   if ((P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.006 && color.r < 0.0098 && hub.y > 0.0) vBare = vec3((position.yz - hub.yz) / hub.y, 2.0 + abs(position.x - hub.x));
   else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
   else if (P == P_GLOSSY && color.r > 0.022 && color.r < 0.0245 && color.b > 0.032 && color.b < 0.034) vBare.z = 4.0;
-  if (P == P_PAINTED) vBare = vec3(hub.x, hub.z, -1.0); // where its axles are; 0, 0 = not on the sides
-  if (P == P_PAINTED) vColor.rgb *= 1.0 - 0.42 * smoothstep(0.4, 0.9, vColor.g); // white paint is no white sheet of paper`;
+  if (P == P_PAINTED) {
+    vBare = vec3(hub.x, hub.z, -1.0); // where its axles are; 0, 0 = not on the sides
+    vColor.rgb *= 1.0 - 0.42 * smoothstep(0.4, 0.9, vColor.g); // white paint is no white sheet of paper
+  }`;
 
 /** Needs the varyings vInside and vInto. */
 export const RUBBER_PARS = `
@@ -61,11 +63,10 @@ if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark step
   float px = length(fwidth(at)), low = 1.0 - smoothstep(0.16, 0.62, at.y), wheel = 0.0;
   if (vBare.x > 0.0) for (int k = 0; k < 2; k++) { // what a wheel throws up lands behind it, higher the closer
     float behind = (k == 0 ? vBare.x : vBare.y) - 0.3 - vInside.z;
-    wheel = max(wheel, smoothstep(0.0, 0.08, behind) * (1.0 - smoothstep(0.1, 0.8, behind)) * (1.0 - smoothstep(0.2, 0.72 - 0.35 * behind, at.y)));
+    wheel = max(wheel, smoothstep(0.0, 0.08, behind) * (1.0 - smoothstep(0.1, 0.8, behind)) * (1.0 - smoothstep(0.2, 0.72 - 0.35 * min(behind, 0.8), at.y)));
   }
   float cloud = bareNoise(at * vec2(2.6, 6.0) + vWorn * 50.0), run = bareNoise(vec2(at.x * 38.0, at.y * 2.2) + vWorn * 9.0), fine = px < 0.012 ? mix(bareNoise(at * 190.0), 0.5, smoothstep(0.003, 0.012, px)) : 0.5;
-  film = (0.35 + 0.65 * vWorn) * (0.7 * low * low + 0.85 * wheel) * (0.45 + 0.5 * cloud + 0.35 * run) * (0.7 + 0.6 * fine);
-  film = min(film, 0.8);
+  film = min(0.8, (0.35 + 0.65 * vWorn) * (0.7 * low * low + 0.85 * wheel) * (0.45 + 0.5 * cloud + 0.35 * run) * (0.7 + 0.6 * fine));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.104, 0.09), film);
   diffuseColor.rgb *= 1.0 - 0.35 * (1.0 - smoothstep(0.1, 0.45, at.y)); // little light comes in under a car
 }`;
