@@ -8,6 +8,7 @@ export const LOOK = {
   timber: 4,  // one board, post or beam: across from its middle, along it
   felt: 5,    // the roof from above, in strips of 1 m
   boards: 6,  // a timber ceiling: across the joists, along them
+  milk: 7,    // a bent sheet of plastic that lets the light through: along the roof, across from its middle
 };
 
 const PHOTOS = ['sheet-metal', 'timber', 'asphalt-new'];
@@ -34,6 +35,7 @@ export function canopyLook(ctx, material) {
           else if (kind == ${LOOK.boards}) { which = 1; at = at.yx * 2.0; px = px.yx * 2.0; py = py.yx * 2.0; strength = 1.0; } // boards of 0.15 m
           else if (kind == ${LOOK.felt}) { which = 2; strength = 1.0; }
           else if (kind == ${LOOK.steel}) at = vec2(0.8 + luck * 0.7 + at.x, at.y + luck * 9.0), strength = 0.45; // between the seams of the photo
+          else if (kind == ${LOOK.milk}) strength = 0.12;
           else at += luck * 7.0;
           if (photoOn > 0.0) roofing = canopyFixed(which, at, px, py);
           float light = dot(roofing.tint, vec3(0.333));
@@ -51,6 +53,9 @@ export function canopyLook(ctx, material) {
             float joint = 1.0 - smoothstep(0.002, 0.004 + wide.x, abs(fract(vLook.x / 2.0) - 0.5) * 2.0);
             float runs = smoothstep(0.55, 1.0, 0.5 + 0.25 * (sin(vLook.x * 5.1 + 40.0 * luck) + sin(vLook.x * 12.7 + 2.0 * sin(vLook.x * 3.1)))) * smoothstep(0.02, 0.2, vLook.y);
             diffuseColor.rgb *= (1.0 + 0.25 * lip) * (1.0 - 0.45 * under * min(1.0, 0.02 / max(wide.y, 1e-4))) * (1.0 - 0.5 * joint * min(1.0, 0.01 / max(wide.x, 1e-4))) * (1.0 - 0.28 * runs);
+          } else if (kind == ${LOOK.milk}) { // grey dirt gathers towards the eaves and in streaks down the bend
+            float low = smoothstep(0.5, 1.25, abs(vLook.y)), streak = 0.5 + 0.25 * (sin(vLook.x * 4.3) + sin(vLook.x * 11.9 + 2.0 * sin(vLook.x * 1.7)));
+            diffuseColor.rgb *= 1.0 - (0.12 + 0.3 * streak) * low - 0.1 * streak;
           } else if (kind == ${LOOK.felt}) {
             float strip = fract(vLook.y), lap = 1.0 - smoothstep(0.008, 0.02 + wide.y, min(strip, 1.0 - strip));
             diffuseColor.rgb *= (0.92 + 0.16 * fract(sin(floor(vLook.y) * 12.99 + luck * 40.0) * 437.5)) * (1.0 - 0.3 * lap * min(1.0, 0.03 / max(wide.y, 1e-4)));
@@ -58,10 +63,12 @@ export function canopyLook(ctx, material) {
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if (vLookKind.x > 0.5) {
-          bool turned = vLookKind.x > ${LOOK.boards - 0.5};
-          normal = photoBend(normal, -vViewPosition, turned ? lookX.yx : lookX, turned ? lookY.yx : lookY, roofing.tilt * photoOn);
+          bool turned = vLookKind.x > ${LOOK.boards - 0.5} && vLookKind.x < ${LOOK.boards + 0.5};
+          normal = photoBend(normal, -vViewPosition, turned ? lookX.yx : lookX, turned ? lookY.yx : lookY, roofing.tilt * (vLookKind.x > ${LOOK.milk - 0.5} ? 0.0 : photoOn));
         }`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, roofing.occlusion, photoOn);');
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        reflectedLight.indirectDiffuse *= mix(1.0, roofing.occlusion, photoOn);
+        if (vLookKind.x > ${LOOK.milk - 0.5} && dot(normal, vViewPosition) < 0.0) reflectedLight.indirectDiffuse *= 1.45; // from below: the light that comes through`);
   };
   material.customProgramCacheKey = () => 'canopy look';
   return material;
