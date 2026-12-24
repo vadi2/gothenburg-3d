@@ -40,7 +40,8 @@ function beside(ctx, p) {
  * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track?
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
-export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
+export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
+  const edges = Object.values(districts).filter((d) => d.area); // the others are not surveyed yet
   const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const onDeck = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.terraceAt?.(x + 0.9 * Math.cos((k * Math.PI) / 4), z + 0.9 * Math.sin((k * Math.PI) / 4))); // a landmark with a floor of its own draws its own railings; 0.9: further than ASIDE
@@ -52,9 +53,9 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
   };
   for (const kind of ORDER) {
     const corners = new Grid(4);
-    for (let line = 0; line < edges[kind].length; line++) {
-      const steel = kind === 'fence' && !!edges.steel[line];
-      const at = flatToXZArray(edges[kind][line]), p = beside(ctx, at), mine = [], h = kind === 'wall' ? edges.high[line] / 10 : 0; // m, 0: not measured
+    for (const row of edges.flatMap((d) => d[kind])) {
+      const steel = kind === 'fence' && !!row[0], h = kind === 'wall' ? row[0] / 10 : 0; // m, 0: not measured
+      const at = flatToXZArray(kind === 'hedge' ? row : row.slice(1)), p = beside(ctx, at), mine = [];
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);
@@ -91,6 +92,6 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
       yield;
     }
   }
-  const outlines = edges.areas.map(flatToXZArray);
+  const outlines = edges.map((d) => flatToXZArray(d.area));
   return (x, z) => outlines.some((ring) => pointInRing(x, z, ring));
 }

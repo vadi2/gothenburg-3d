@@ -99,7 +99,7 @@ def main(raw="data-raw", out="public/data"):
     land = [(l["c"], outline(l["r"])) for l in layer("landuse")["landuse"]]
     of = lambda kinds, wide=0: shapely.union_all([g for c, g in land if c in kinds]).buffer(wide)
     line = lambda p: shapely.LineString(np.reshape(p, (-1, 2)) / 10)
-    drawn = [line(p) for p in [f["p"] for f in layer("cemetery-walls")["fences"]] + layer("plot-edges")["fence"] if len(p) > 3]
+    drawn = [line(p) for p in [f["p"] for f in layer("cemetery-walls")["fences"]] + [f[1:] for d in layer("plot-edges").values() for f in d.get("fence", ())] if len(p) > 3]
     houses = np.array([outline(b["r"]) for b in layer("buildings")["buildings"]])
     above = [g for g in layer("roads")["segments"] if not g.get("tu") and len(g["p"]) > 3]
     rails, ways = [shapely.union_all([line(g["p"]) for g in above if (g["t"] == "rail") == rail]) for rail in (True, False)]

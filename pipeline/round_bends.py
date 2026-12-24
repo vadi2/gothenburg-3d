@@ -98,8 +98,8 @@ def fix(segments):
 
 def solid(houses):
     """What a ramp must not be bent into: the outlines of the houses, and the walls, fences and hedges of plot_edges.py."""
-    edges = json.loads((pathlib.Path(__file__).parent.parent / "public/data/plot-edges.json").read_text(encoding="utf-8"))
-    flat = [ring + ring[:2] for b in houses for ring in b["r"][:1]] + [l for kind in ("wall", "fence", "hedge") for l in edges[kind]]
+    districts = json.loads((pathlib.Path(__file__).parent.parent / "public/data/plot-edges.json").read_text(encoding="utf-8"))
+    flat = [ring + ring[:2] for b in houses for ring in b["r"][:1]] + [l[len(l) % 2:] for d in districts.values() for kind in ("wall", "fence", "hedge") for l in d.get(kind, ())]  # a wall and a fence begin with a number that is no place
     return [list(zip(l[::2], l[1::2])) for l in flat]
 
 
