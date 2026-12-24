@@ -14,9 +14,13 @@ for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'tree
   for (const key in want) if (Array.isArray(want[key]) && !Array.isArray(want[key][0])) want[key] = inOrder(want[key]);
   if (name === 'places') want.places = want.places.map((p) => p.slice(0, 3)); // the real names stay behind
   const got = await unpackLayer(Uint8Array.from(bytes).buffer);
-  const wrong = Object.keys(want).flatMap((key) => (Array.isArray(want[key]) ? want[key].map((v, i) => (isDeepStrictEqual(v, got[key][i]) ? 0 : `${key}[${i}]`)) : [isDeepStrictEqual({ ...want[key] }, { ...got[key] }) ? 0 : key])).filter(Boolean);
+  const wrong = [...new Set([...Object.keys(want), ...Object.keys(got)])].flatMap((key) => {
+    const w = want[key], g = got[key];
+    if (!Array.isArray(w) || !Array.isArray(g)) return isDeepStrictEqual({ ...w }, { ...g }) && w && g ? [] : [key];
+    return Array.from({ length: Math.max(w.length, g.length) }, (_, i) => (i < w.length && i < g.length && isDeepStrictEqual(w[i], g[i]) ? 0 : `${key}[${i}]`)).filter(Boolean);
+  });
   check(`${name}: ${Object.values(want).map((v) => v.length ?? Object.keys(v).length).join(' + ')} items`, !wrong.length, `differs at ${wrong.slice(0, 5)}`);
-  if (name === 'buildings') check('buildings.json in the build has the same order', isDeepStrictEqual(json('dist', name), want));
+  if (name !== 'places') check(`${name}.json in the build has the same order`, isDeepStrictEqual(json('dist', name), want));
 }
 
 // Two pull requests that change the same house, and a merge that keeps both.

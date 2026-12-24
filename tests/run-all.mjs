@@ -20,7 +20,7 @@ const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileS
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
   smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, 'wet-streets': 88, queues: 75,
-  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, keyboard: 15, audio: 14, heights: 1,
+  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
@@ -75,7 +75,7 @@ async function run({ test, part, parts }, city) {
   mkdirSync(join(out, name), { recursive: true });
   const t0 = Date.now();
   let log = '';
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, PIPELINE: resolve('pipeline'), TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   // Every line gets the second it came in, to see in CI what a slow test spends its time on.
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);

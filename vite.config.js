@@ -53,10 +53,11 @@ let outDir, root;
 export default defineConfig({
   base,
   plugins: [{
-    // The small binary files the game loads instead of the JSON layers. They are not in git: made here, when a layer is newer than its file.
+    // The small binary files the game loads instead of the JSON layers. They are not in git: made here, when a layer has changed.
+    // Not in buildStart: the dev server has listed the files in public/ by then, and would not find the new ones.
     name: 'packed-layers',
-    configResolved: (config) => { root = config.root; },
-    buildStart() {
+    configResolved(config) {
+      root = config.root;
       if (existsSync(resolve(root, 'pipeline/pack.py'))) execFileSync('python3', ['-I', 'pipeline/pack.py', 'public/data', '--bins'], { cwd: root, stdio: 'inherit' });
     },
   }, {
@@ -95,12 +96,12 @@ export default defineConfig({
       const load = (file) => import(pathToFileURL(resolve(root, 'src', file)).href); // `vite preview` may run without src/
       const read = (name) => JSON.parse(readFileSync(resolve(outDir, `data/${name}.json`), 'utf8'));
       const write = (name, bytes) => writeFileSync(resolve(outDir, `data/${name}.bin`), gzipSync(bytes, { level: 9, memLevel: 6 })); // smaller blocks suit these better
-      const { segments } = read('roads'), layer = read('buildings');
-      if (layer.buildings.some((b) => b.new)) { // the order in which the game numbers them, as in buildings.bin: see pipeline/pack.py
-        layer.buildings = [...layer.buildings.filter((b) => !b.new), ...layer.buildings.filter((b) => b.new).map(({ new: _, ...b }) => b)];
-        writeFileSync(resolve(outDir, 'data/buildings.json'), JSON.stringify(layer));
+      for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'trees', 'roofs']) { // in the order in which the game numbers them, as in the .bin: see pipeline/pack.py
+        const layer = read(name), keys = Object.keys(layer).filter((key) => Array.isArray(layer[key]) && layer[key].some((i) => i.new));
+        for (const key of keys) layer[key] = [...layer[key].filter((i) => !i.new), ...layer[key].filter((i) => i.new).map(({ new: _, ...i }) => i)];
+        if (keys.length) writeFileSync(resolve(outDir, `data/${name}.json`), JSON.stringify(layer));
       }
-      const { buildings } = layer, { water } = read('water');
+      const { segments } = read('roads'), { buildings } = read('buildings'), { water } = read('water');
       write('passages', (await load('core/passage-search.js')).packPassages(buildings, segments));
       (await load('landmarks/afloat.js')).clearShips({ buildings, water, segments }); // as landmarks-river.js does before
       const { heightAt } = (await load('core/terrain-mesh.js')).terrainField(read('terrain'), ...['terrain', 'terrain-fine'].map((name) => Uint8Array.from(gunzipSync(readFileSync(resolve(outDir, `data/${name}.bin`)))).buffer));

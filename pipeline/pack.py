@@ -1,18 +1,20 @@
 """The JSON layers in public/data: how they are written, and the small binary files the client loads instead (T05).
 
 Usage: python3 -I pipeline/pack.py public/data           write every <layer>.json with one item a line
-       python3 -I pipeline/pack.py public/data --bins    write <layer>.bin where it is missing or older than <layer>.json
+       python3 -I pipeline/pack.py public/data --bins    write <layer>.bin where it is missing or does not belong to this <layer>.json
        python3 -I pipeline/pack.py public/data --squeeze compress every .bin there again, terrain and statues too
 
-The JSON is what git keeps (except for IN_GIT, below). One item a line, so that two pull requests which change different houses or streets merge by themselves.
-The .bin files are not in git: `npm run build` and `npm run dev` make them (vite.config.js). src/core/unpack.js turns them back into
+Git keeps the JSON, with one item a line, so that two pull requests which change houses in different places of the file merge by themselves (where two
+changes stand next to each other git still sees a conflict: merge_layers.py solves it). The .bin files are not in git: `npm run build` and `npm run dev` make
+them when they start (vite.config.js), and so does write_layer. The layers in IN_GIT, below, still have one line and their .bin in git. src/core/unpack.js turns them back into
 exactly the same objects. With `pip install zopfli` the files come out about 5% smaller, in the same format.
 
 If a script changes a layer, end with write_layer(path, layer), or run this file afterwards.
 
 Items are numbered by their place in the file, and colours and other choices hang on that number. So a new item in the middle gets
 "new": 1 (split_blocks.py does so for the pieces of a block, right behind the first): the build moves it to the end and drops the mark.
-Without that all later ones would change; at the end of the file any two pull requests would meet in the same line.
+Then only other pieces marked "new", further on in the file, get another number. Without the mark everything behind it would; and at the end of the file any two pull
+requests would meet in the same line.
 
 Format: gzip of
   "G3D2" | u32le header length | header JSON | varint streams
@@ -28,7 +30,7 @@ the difference first, where that helps:
   line   the step before (streets go on the way they went)
   box    minus the step two before (the sides of a house come in pairs)
 """
-import collections, gzip, json, pathlib, struct, sys
+import collections, gzip, json, os, pathlib, struct, sys
 
 try:
     import zopfli.gzip as zopfli
@@ -169,14 +171,28 @@ def in_lines(obj):
     return "{" + ",\n".join(f"{js(k)}:{table(v)}" for k, v in obj.items()) + "}\n"
 
 
+def stamp(src):
+    """The date of a .bin that belongs to this JSON and this script."""
+    return max(src.stat().st_mtime_ns, pathlib.Path(__file__).stat().st_mtime_ns)
+
+
+def write_bin_file(dst, raw, date):
+    half = dst.with_suffix(".bin.new")  # so that nobody reads half a file
+    half.write_bytes(compress(raw))
+    os.utime(half, ns=(date, date))
+    half.replace(dst)
+
+
 def write_layer(json_path, obj):
     path = pathlib.Path(json_path)
-    raw = pack(path.stem, obj)  # says what is wrong now, instead of in the next build
+    raw, dst = pack(path.stem, obj), path.with_suffix(".bin")  # first, so that a mistake in obj stops here and the files stay as they are
     if path.stem in IN_GIT:
         path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-        path.with_suffix(".bin").write_bytes(compress(raw))
-        return
-    path.write_text(in_lines(obj), encoding="utf-8")
+        if dst.exists() and gzip.decompress(dst.read_bytes()) == raw:
+            return  # another compressor would only make a difference for git
+    else:
+        path.write_text(in_lines(obj), encoding="utf-8")
+    write_bin_file(dst, raw, stamp(path))
 
 
 write_bin = write_layer  # the older scripts call it so
@@ -187,13 +203,12 @@ def main(folder, bins=False):
         src = pathlib.Path(folder) / f"{layer}.json"
         dst = src.with_suffix(".bin")
         if not bins:
-            write_layer(src, json.loads(src.read_text()))
+            write_layer(src, json.loads(src.read_text(encoding="utf-8")))
         elif layer in IN_GIT:
             continue
-        elif not dst.exists() or dst.stat().st_mtime <= max(src.stat().st_mtime, pathlib.Path(__file__).stat().st_mtime):
-            half = dst.with_suffix(".bin.new")  # so that nobody reads half a file
-            half.write_bytes(compress(pack(layer, json.loads(src.read_text()))))
-            half.replace(dst)
+        elif not dst.exists() or dst.stat().st_mtime_ns != stamp(src):
+            date = stamp(src)  # before reading: whatever is written meanwhile makes the file out of date
+            write_bin_file(dst, pack(layer, json.loads(src.read_text(encoding="utf-8"))), date)
             print(f"{dst.name}: {dst.stat().st_size/1e6:.2f} MB")
 
 

@@ -4,9 +4,9 @@ Usage: git merge origin/main; python3 -I pipeline/merge_layers.py        in the 
 
 For every layer that conflicts: what only one side changed is taken from that side, down to a single field of a house (one side sets its
 height, the other the colour of its roof). An item is known by its outline or its course. The order is that of main, so no house gets
-another number; pieces that this branch added go behind the house they were cut from, marked "new" (see pack.py). Works with the old
-form of the files, one line each, as well. If both sides cut the same house, or gave one field two values, main's stays. The script lists every
-change that got lost, and you run your own script again for them. The packed .bin files are taken out of git, except those pack.py still keeps there.
+another number. A piece this branch cut belongs to the house it lies on: the first takes its place, the others go behind it, marked "new"
+(see pack.py). Works with the old form of the files, one line each, as well. If both sides cut or took away the same house, or gave one field two
+values, main's stays. The script lists every change that got lost, and you run your own script again for them. The packed .bin files are taken out of git, except those pack.py still keeps there.
 """
 import collections, json, pathlib, subprocess, sys
 
@@ -37,92 +37,98 @@ def keyed(items):
     return out
 
 
-def corner(item):
-    flat = item.get("r", [item.get("p") or item.get("l")])[0]
-    return flat[0], flat[1]
+def points(item):
+    flat = item["r"][0] if item.get("r") else item.get("p") or item.get("l") or [0, 0]
+    return list(zip(flat[::2], flat[1::2]))
 
 
-def merge_items(base, ours, theirs, notes):
+def middle(pts):
+    return (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2, (min(y for _, y in pts) + max(y for _, y in pts)) / 2
+
+
+def inside(at, ring):
+    x, y = at
+    return sum((y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1])) % 2 == 1
+
+
+def share(pts, ring, room=10):
+    """How much of pts lies in the box round ring, with a metre to spare."""
+    x0, x1 = min(x for x, _ in ring) - room, max(x for x, _ in ring) + room
+    y0, y1 = min(y for _, y in ring) - room, max(y for _, y in ring) + room
+    return sum(x0 <= x <= x1 and y0 <= y <= y1 for x, y in pts) / len(pts)
+
+
+def parent_of(item, gone):
+    """Which of the items that were taken away this one replaces, or is a piece of: the one it lies on. None for a new item."""
+    pts, best, found = points(item), (0, 0.5), None
+    for k, ring in gone.items():
+        part = max(share(pts, ring), share(ring, pts))
+        if part >= 0.5 and (fit := (inside(middle(pts), ring) or inside(middle(ring), pts), part)) >= best:
+            best, found = fit, k
+    return found
+
+
+def merge_fields(b, o, t, notes):
+    """One item that is there on both sides, field by field. b is {} if both added it."""
+    item = dict(t)
+    for f in dict.fromkeys([*b, *o]):
+        if f == "new" or ((f in o) == (f in b) and o.get(f) == b.get(f)):
+            continue
+        if item.get(f) not in (b.get(f), o.get(f)):
+            notes.append((f"another value for {f} on main, which stays: {item.get(f)}, not {o.get(f)}", t))
+        elif f in o:
+            item[f] = o[f]
+        else:
+            item.pop(f, None)
+    return item
+
+
+def merge_items(base, ours, theirs, notes, objects=True):
     base, ours, theirs = keyed(base), keyed(ours), keyed(theirs)
-    out = {}
-    for k, item in theirs.items():  # main's order
-        if k not in base or k not in ours:
-            if k not in base:
-                out[k] = item
-            continue  # this branch cut it, moved it or took it away
-        if isinstance(item, dict):
-            b, o = base[k], ours[k]
-            item = dict(item)
-            for f in dict.fromkeys([*b, *o]):
-                if o.get(f) == b.get(f) and (f in o) == (f in b):
-                    continue
-                if f != "new" and item.get(f) not in (b.get(f), o.get(f)):
-                    notes.append((f"another value for {f} on main, which stays: {item.get(f)}, not {o.get(f)}", item))
-                    continue
-                if f in o:
-                    item[f] = o[f]
-                else:
-                    item.pop(f, None)
-        out[k] = item
+    said = set()  # what of ours did not make it, and is in the notes
 
-    for k, item in ours.items():
-        if k in base and k not in theirs and item != base[k]:
-            notes.append(("changed here, but main cut it or took it away", item))
+    def lose(why, k):
+        said.add(k)
+        notes.append((why, ours[k]))
 
-    # What this branch added: in the place of an item it took away, or behind the one before it.
-    gone, added, slot, behind = [], [], {}, collections.defaultdict(list)
-    order = {k: i for i, k in enumerate(base)}
-    left = collections.deque(k for k in base if k not in ours)
-    run, last = [], None
-
-    def close(upto):
-        while left and order[left[0]] < upto:
-            k = left.popleft()
-            if run:
-                slot[k] = run.pop(0)
-        for a in run:
-            behind[last].append(a)
-        run.clear()
-
+    placed = lambda k, side: objects and isinstance(side[k], dict)
+    away = {k: points(base[k]) for k in base if k not in ours and placed(k, base)}
+    pieces, extra, last = collections.defaultdict(list), collections.defaultdict(list), None
+    main_new = {k: parent_of(theirs[k], away) for k in theirs if k not in base and k not in ours and placed(k, theirs)} if away else {}
     for k in ours:
         if k in base:
-            close(order[k])
-            last = k
+            last = k if k in theirs else last
+            if k not in theirs and ours[k] != base[k]:
+                lose("changed here, but main cut it or took it away", k)
         elif k not in theirs:
-            run.append(k)
-    close(len(base))
+            parent = parent_of(ours[k], away) if placed(k, ours) and away else None
+            if parent is None:
+                extra[last].append({**ours[k], "new": 1} if placed(k, ours) else ours[k])
+            elif parent in theirs:
+                pieces[parent].append(k)
+            else:
+                lose("cut, moved or built here, on the place of something main cut, moved or took away", k)
 
-    twice = [k for k in slot if k not in theirs]  # main took the same item away: did it cut it too?
-    for k in twice:
-        notes.append(("cut or moved on both sides", base[k]))
-    put = {k: ours[a] for k, a in slot.items() if k in theirs}
-    for k in put:
-        if theirs[k] != base[k]:
-            notes.append(("cut or moved here, so what main changed on it is gone", ours[slot[k]]))
-    parents = {k: corner(v) for k, v in put.items() if isinstance(v, dict)}
-    lost = [corner(ours[slot[k]]) for k in twice if isinstance(ours[slot[k]], dict)]
-    extra = collections.defaultdict(list)
-    far = lambda a, b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
-    for k, new in behind.items():
-        for a in new:
-            item = ours[a]
-            if not isinstance(item, dict):
-                extra[k].append(item)
-                continue
-            near = min(parents, key=lambda p: far(parents[p], corner(item)), default=None)
-            if lost and (near is None or min(far(c, corner(item)) for c in lost) < far(parents[near], corner(item))):
-                continue  # a piece of what main cut as well
-            extra[near if near is not None else k].append({**item, "new": 1})
-
-    result = list(extra.pop(None, []))
-    for k in dict.fromkeys([*theirs]):
-        if k in put:
-            result.append(put[k])
-        elif k in out:
-            result.append(out[k])
+    result = extra.pop(None, [])
+    for k, item in theirs.items():  # main's order
+        if k in ours:
+            result.append(merge_fields(base.get(k, {}), ours[k], item, notes) if isinstance(item, dict) else item)
+        elif k not in base:
+            result.append(item)
+            if main_new.get(k) and main_new[k] not in theirs and main_new[k] not in ours:
+                notes.append(("taken away or cut here, but main cut or moved it: this piece of main's stays", item))
+        else:
+            if item != base[k]:
+                notes.append(("taken away, cut or moved here, so what main changed on it is gone", item))
+            put = pieces.pop(k, [])
+            put.sort(key=lambda a: "new" in ours[a])  # one without the mark takes the place, and with it the number, of the old item
+            result += [{**{f: v for f, v in ours[a].items() if f != "new"}, **({"new": 1} if i else {})} for i, a in enumerate(put)]
         result += extra.pop(k, [])
-    for rest in extra.values():  # behind something main took away
-        result += rest
+
+    there = set(keyed(result))
+    missing = [k for k in ours if k not in there and k not in said and k not in base] + [k for k in theirs if k not in there and k not in base]
+    if missing or extra or pieces:
+        raise SystemExit(f"merge_layers.py lost {missing[:5] or [*extra, *pieces][:5]} without a word: a fault in the script. Merge this layer by hand.")
     return result
 
 
@@ -135,16 +141,24 @@ def merge_layer(layer, base, ours, theirs, notes):
     for name, kind, _ in pack.SPEC[layer]:
         b, o, t = base[name], ours[name], theirs[name]
         if kind == "dict":
-            out[name] = {k: [v for p in merge_items(pairs(b.get(k, [])), pairs(o.get(k, [])), pairs(t.get(k, [])), notes) for v in p]
-                         for k in dict.fromkeys([*t, *o]) if k in t or k not in b}
+            out[name] = {}
+            for k in dict.fromkeys([*t, *o]):
+                if k in b and (k not in t or k not in o):  # one side took the whole kind away
+                    side, other = (o, "here, but main took") if k in o else (t, "on main, but this branch took")
+                    if side[k] != b[k]:
+                        notes.append((f"points of the kind {k} changed {other} all of them away", k))
+                    continue
+                out[name][k] = [v for p in merge_items(pairs(b.get(k, [])), pairs(o.get(k, [])), pairs(t.get(k, [])), notes) for v in p]
         else:
-            out[name] = merge_items(b, o, t, notes)
+            out[name] = merge_items(b, o, t, notes, kind == "objects")
     return out
 
 
 def main():
+    if not git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False):
+        sys.exit("No merge is going on. Run this in the middle of `git merge origin/main` (not of a rebase: there the two sides are swapped).")
     conflicts = set(git("diff", "--name-only", "--diff-filter=U").decode().split())
-    bad = 0
+    bad, layers = 0, 0
     for path in sorted(conflicts):
         p = pathlib.PurePosixPath(path)
         if str(p.parent) != DATA:
@@ -156,6 +170,7 @@ def main():
         elif p.name == "meta.json":
             pathlib.Path(path).write_bytes(git("show", f":3:{path}"))
             git("add", path)
+            print("meta.json: main's taken. Did this branch change it? Then do that again.")
         elif p.suffix == ".json" and p.stem in pack.SPEC:
             base, ours, theirs = (json.loads(git("show", f":{n}:{path}")) for n in (1, 2, 3))
             notes = []
@@ -169,10 +184,12 @@ def main():
             for why, n in collections.Counter(w.split(":")[0] for w, _ in notes).items():
                 print(f"  {n} x {why}")
             for why, item in notes[:10]:
-                print(f"    {corner(item) if isinstance(item, dict) else item}  {why}")
+                print(f"    {points(item)[0] if isinstance(item, dict) else item}  {why}")
             bad += len(notes)
+            layers += 1
     rest = git("diff", "--name-only", "--diff-filter=U").decode().split()
-    print("Run your own script again for the ones above." if bad else "Nothing lost on either side.")
+    print("Not everything could be kept: see above, and run your own script again for those." if bad else
+          "Nothing lost on either side." if layers else "No layer is in conflict: nothing done.")
     if rest:
         print("Still to solve by hand:", ", ".join(rest))
 
