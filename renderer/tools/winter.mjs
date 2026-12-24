@@ -87,14 +87,17 @@ export function dress(plan, count, at, share, bone) {
     const c = list.length ? middle(list) : [neck[0], neck[2]], r = list.length ? soften(belt(list, c)).map((v) => Math.min(v, 0.085)) : Array(SIDES).fill(0.065);
     const front = (a) => Math.max(0, Math.sin(a));
     if (wear.coat) tube([[-0.035, 0.012], [0.0, 0.012], [0.03, 0.014], [0.046, 0.02], [0.05, 0.026], [0.044, 0.032], [0.02, 0.043], [-0.012, 0.058], [-0.016, 0.054]].map(([y, out]) => r.map((v, k) => { const a = k / SIDES * 2 * Math.PI, l = v + out + 0.01 * front(a) ** 2; return [c[0] + l * Math.cos(a), neck[1] + y - 0.05 * front(a) ** 2 - 0.004, c[1] + l * Math.sin(a)]; })), PARTS.coat);
+    // How far out a scarf may reach at height h: under the collar's outer side, or it pokes through; above its rim it lies free.
+    const inside = (h, a) => { const y = h + 0.05 * front(a) ** 2 + 0.004, l = [[-0.05, 0.05], [-0.012, 0.05], [0.02, 0.034], [0.044, 0.022], [0.056, 0.024], [0.075, 0.06]]; let i = 0; while (i < l.length - 2 && l[i + 1][0] < y) i++; const s = Math.max(0, Math.min(1, (y - l[i][0]) / (l[i + 1][0] - l[i][0]))); return l[i][1] + s * (l[i + 1][1] - l[i][1]) + 0.01 * front(a) ** 2; };
     if (wear.scarf) for (const [y, out, fat, turn] of [[0.0, 0.022, 0.03, 0], [0.042, 0.014, 0.026, 2]]) { const rings = []; for (let i = 0; i <= 10; i++) { const b = i / 10 * 2 * Math.PI, w = (k) => { const a = k / SIDES * 2 * Math.PI; return fat * (1 + 0.16 * Math.sin(a * 3 + turn) + 0.1 * Math.sin(a * 7 + turn * 2)); };
-      rings.push(r.map((v, k) => { const a = k / SIDES * 2 * Math.PI, l = v + out + w(k) * Math.cos(b) * 0.8; return [c[0] + l * Math.cos(a), neck[1] + y + w(k) * Math.sin(b) - 0.022 * Math.max(0, Math.sin(a)), c[1] + l * Math.sin(a)]; })); } tube(rings.reverse(), PARTS.scarf); }
+      rings.push(r.map((v, k) => { const a = k / SIDES * 2 * Math.PI, h = y + w(k) * Math.sin(b) - 0.022 * front(a), l = v + Math.min(out + w(k) * Math.cos(b) * 0.8, wear.coat ? inside(h, a) : 1); return [c[0] + l * Math.cos(a), neck[1] + h, c[1] + l * Math.sin(a)]; })); } tube(rings.reverse(), PARTS.scarf); }
   }
   if (wear.hat) {
     const list = []; let top = -1; for (let v = 0; v < count; v++) if (share(v, /./) >= 0 && plan.head[v]) { const q = at(v); list.push(q); top = Math.max(top, q[1]); }
-    const tall = 0.128, low = top - tall, rings = [], c = middle(list.filter((q) => q[1] > low)), rim = soften(belt(list.filter((q) => Math.abs(q[1] - low - 0.02) < 0.02), c)).map((v) => v + 0.002), tilt = (a) => 0.022 * Math.sin(a);   // higher over the brow than at the neck
-    for (const [y, out] of [[0.004, -0.006], [0, 0.003], [0.01, 0.006], [0.04, 0.006], [0.047, 0.003], [0.049, -0.001]]) rings.push(ring(c, low + y, rim.map((v) => v + out), tilt));
-    for (let i = 1; i <= 8; i++) { const y = low + 0.049 + (tall - 0.049 + 0.026) * Math.sin(i / 8 * Math.PI / 2), slab = list.filter((q) => q[1] > Math.min(y, top - 0.012) - 0.012), fit = soften(belt(slab, c)), round = Math.cos(i / 8 * Math.PI / 2); rings.push(ring(c, y, rim.map((v, k) => i === 8 ? 0.001 : Math.min(v + 0.002, Math.max(fit[k] + 0.004, v * round ** 0.8))), (a) => tilt(a) * round)); }
+    // The rim lies two fingers above the brows, lower at the neck. The crown is a soft dome; what it hides is left out by people.h.
+    const brow = (bone('LOuterEyebrow')[1] + bone('ROuterEyebrow')[1]) / 2, low = brow + 0.002, tilt = (a) => 0.022 * Math.sin(a), rings = [], c = middle(list.filter((q) => q[1] > low)), rim = soften(belt(list.filter((q) => Math.abs(q[1] - low - 0.02) < 0.02), c)).map((v) => v + 0.002);
+    for (const [y, out] of [[0.004, -0.006], [0, 0.001], [0.008, 0.004], [0.03, 0.0045], [0.047, 0.003], [0.054, 0.0], [0.055, -0.002]]) rings.push(ring(c, low + y, rim.map((v) => v + out), tilt));
+    const start = low + 0.055, up = top + 0.034 - start; for (let i = 1; i <= 12; i++) { const s = Math.sin(i / 12 * Math.PI / 2), wide = i === 12 ? 0 : (1 - s ** 2) ** (1 / 1.9); rings.push(ring(c, start + up * s, rim.map((v, k) => 0.001 + (v + 0.003 * Math.sin(Math.min(1, s * 3) * Math.PI) + 0.0025 * wide * Math.sin(k * 0.9 + i * 0.7)) * wide), (a) => tilt(a) * (1 - s))); }
     tube(rings, PARTS.hat, true);
   }
   return { p, n, uv, faces };
