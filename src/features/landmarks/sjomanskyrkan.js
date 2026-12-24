@@ -34,7 +34,7 @@ function church(p, f, drop, ground) {
   // Three tall narrow windows close together over the porch; a door behind the balcony, low windows beside it.
   for (const x of [-1.25, 0, 1.25]) { f.window(mid + x, 0, 0, 1, 4.75, 0.72, 4.1, { ...white, frame: STONE, fw: 0.1, bars: [0, 5], lit: 1 }); f.block(mid + x, 0, 0, 1, 1, 4.6, 4.73, 0.12, STONE); }
   for (const x of [-5.1, 5.1]) f.window(mid + x, 0, 0, 1, 1.6, 1.15, 1.45, { ...white, bars: [1, 0] });
-  ship(p, f, mid - 4.25, 4.75);
+  ship(p, f, mid - 4.95, 5.05);
   // Long side towards the slope, and the piece of the other above the wing.
   for (let i = 0; i < 5; i++) { const z = -3 - i * 4.2; f.window(X0, z, -1, 0, 3.1, 1.25, 5, { ...white, bars: [1, 5], lit: 0.7 }); f.block(X0, z, -1, 0, 1.5, 2.95, 3.08, 0.12, STONE); if (ground(X0 - 1, z) < -0.7) f.window(X0, z, -1, 0, Math.max(-1.3, ground(X0 - 1, z) + 0.6), 1.1, 1.3, { ...white, bars: [1, 0] }); }
   for (let i = 0; i < 4; i++) f.window(X1, -7.7 - i * 3.6, 1, 0, 6.4, 1.1, 2.2, { ...white, bars: [1, 2], lit: 0.7 });
