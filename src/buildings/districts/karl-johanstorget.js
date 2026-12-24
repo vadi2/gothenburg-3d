@@ -18,7 +18,7 @@ export const LOOKS = {
   eskulapius: { style: LANDSHOVDING, walls: ['#ddd0b4'], seed: 205, dormers: 1, sheet: '#9c5f56', cap: '#9c5f56', towers: [[-2447.2, -1284, 2.1, 'swept', 0.4]] },
   jordklotet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 100, dormers: 1, sheet: '#9c5f56', cap: '#9c5f56', towers: [[-2465.6, -1287.5, 2.5, 'dome', 0.4]] },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
-  bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', cap: '#b4bdbb', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
+  bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
 
 const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors

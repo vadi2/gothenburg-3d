@@ -674,7 +674,7 @@ export const extruder = {
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
           const bays = Math.floor(L / BAY[STONE] + 0.25);
-          if (bays < 3) continue;
+          if (bays < 3 || next?.[i]) continue; // none against the wall of the house next door
           for (let b = 1; b < bays - 1; b += every) {
             const u = (b + 0.5) * L / bays;
             dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed);
