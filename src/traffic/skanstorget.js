@@ -67,5 +67,5 @@ function bays() {
 export function fillSkanstorget(ctx, cars, pick, found, random) {
   found.strips.push(...ground(), [-546.4, 1288.2, -537.9, 1292.5, -540.3, 1297.2, -548.7, 1292.8]); // the last: two bays reach over the lawn's edge
   MOTORBIKES.forEach((p, i) => paintLine(ctx, found, ...p, ...MOTORBIKES[(i + 1) % 4]));
-  ctx.stats.skanstorget = fillBays(ctx, { bays: bays(), full: FULL, trees: (ctx.trees?.list ?? []).filter((t) => onSkanstorget(t.x, t.z)) }, cars, pick, found, random);
+  ctx.stats.skanstorget = fillBays(ctx, { bays: bays(), full: FULL, on: onSkanstorget }, cars, pick, found, random);
 }

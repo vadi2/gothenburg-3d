@@ -1,6 +1,6 @@
 // Kungstorget, between the market hall and the moat: a paved square with cars in two arcs under the trees, along both sides of Basargatan and
-// with their noses to the quay. The rows are those on the city's aerial photo of 2025, read car by car. The map has a part of them, some 2 m off,
-// and an aisle, which would be a stripe of asphalt on the setts: roads.js leaves it out. The paving is pipeline/market_square.py's. World metres.
+// with their noses to the quay. The rows are those on the city's aerial photo of 2025, read car by car. The map has little more than half of them, and two
+// driveways, which would be stripes of asphalt on the setts: roads.js leaves them out. The paving is pipeline/market_square.py's. World metres.
 import { pointInRing } from '../core/geo.js';
 import { fillBays } from './car-park.js';
 
@@ -8,7 +8,8 @@ const RING = [27.9, 459.5, 113.6, 410.2, 116.6, 408.4, 124, 404, 140, 424, 150.5
   159.8, 433.8, 158.9, 440.2, 156.1, 447.3, 136.6, 535.5, 35.8, 520.7, 41.7, 511.4, 36.4, 488.4];
 const BOX = [27.9, 404, 167.3, 535.5];
 const DEEP = 4.8, WIDE = 2.6;  // m: a bay
-const FULL = 0.95;             // nobody finds a place there on a Saturday in spring
+const FULL = 0.95;             // of the places in ROWS, all of them taken on the photo: a few are left empty (a guess)
+const FLOOR = -0.09;           // m: the setts lie that much lower than the asphalt of parked.js
 // The number of cars, on which side of the row its lane lies (1: on the right, seen from the first to the last), and the middles of the cars along it.
 const ROWS = [
   [19, 1, 39, 475.7, 45.5, 472.7, 54, 468, 59, 468.2, 66.8, 472, 74, 474.6, 80, 475.2, 89, 473.6],         // the inner arc, round the market
@@ -40,8 +41,8 @@ function bays() {
       return [p[2 * i - 2] + (p[2 * i] - p[2 * i - 2]) * t, p[2 * i - 1] + (p[2 * i + 1] - p[2 * i - 1]) * t];
     };
     for (let k = 0; k < n; k++) {
-      const d = n > 1 ? (length * k) / (n - 1) : length / 2, [x, z] = on(d), a = on(d - 2.5), b = on(d + 2.5), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      out.push({ x, z, ax: ((b[1] - a[1]) / l) * side, az: (-(b[0] - a[0]) / l) * side, long: DEEP, wide: Math.min(WIDE, length / Math.max(1, n - 1)) });
+      const d = (length * k) / (n - 1), [x, z] = on(d), a = on(d - 2.5), b = on(d + 2.5), l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      out.push({ x, z, ax: ((b[1] - a[1]) / l) * side, az: (-(b[0] - a[0]) / l) * side, long: DEEP, wide: Math.min(WIDE, length / (n - 1)) });
     }
   }
   return out;
@@ -50,6 +51,6 @@ function bays() {
 /** Adds the lines and the cars to the lists of parked.js. */
 export function fillKungstorget(ctx, cars, pick, found, random) {
   const street = (s) => !s.bridge && !s.tunnel && (s.name === 'Basargatan' || s.name === 'Kungstorget');
-  const off = (x, z) => { const r = ctx.nearestRoad(x, z, 6, street); return !!r && r.dist < Math.max(2.7, (r.seg.width || 0) / 2 + 0.05); }; // two cars can pass
-  ctx.stats.kungstorget = fillBays(ctx, { bays: bays(), full: FULL, trees: (ctx.trees?.list ?? []).filter((t) => onKungstorget(t.x, t.z)), off }, cars, pick, found, random);
+  const off = (x, z) => { const r = ctx.nearestRoad(x, z, 6, street); return r && r.dist < Math.max(2.7, (r.seg.width || 0) / 2 + 0.05); }; // two cars can pass
+  ctx.stats.kungstorget = fillBays(ctx, { bays: bays(), full: FULL, on: onKungstorget, off, floor: FLOOR }, cars, pick, found, random);
 }
