@@ -257,6 +257,7 @@ def roads(raw, blds):
     road_widths.fix(segs)
     path_surfaces.fix(segs, raws)
     yard_ways.fix(segs)
+    car_parks.uncar(segs)
     car_parks.fix(segs, [(r, proj_geom(wkb.loads(r["geometry"])))
                          for r in pq.read_table(raw / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
     road_ends.fix(segs)
