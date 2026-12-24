@@ -257,6 +257,12 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
       let grime = fbm(q * vec2f(0.9, 0.35), 96u); s.albedo *= mix(vec3f(1.0), vec3f(0.66, 0.65, 0.60), smoothstep(0.42, 0.8, grime) * 0.7);
       s.albedo = mix(s.albedo, vec3f(0.17, 0.065, 0.022), 0.75 * rust); s.rough = mix(s.rough + 0.12 * grime, 0.8, rust); s.coat = 1.0 - rust;
     }
+    if ((m.flags & F_GROUND) != 0u) { // a tram in winter: salt and slush from the street, thickest low down, and thin runs from above
+      let at = vec4f(s.p, 1.0) * instances[h.inst].inv; let q = vec2f(at.z + at.x * 0.31, at.y);
+      let cloud = noise(q * vec2f(0.45, 0.2), 97u); let run = noise(q * vec2f(31.0, 0.6), 98u); let fall = 1.0 - smoothstep(0.25, 1.75 + 0.35 * cloud, at.y);
+      let dirt = clamp(fall * fall * (0.86 + 0.28 * (noise(q * vec2f(46.0, 38.0), 99u) - 0.5)) + 0.22 * smoothstep(0.5, 0.9, run) * (0.4 + 0.6 * cloud) + 0.07, 0.0, 1.0);
+      s.albedo = mix(s.albedo, vec3f(0.105, 0.095, 0.082), 0.72 * dirt); s.rough = mix(s.rough, 0.85, dirt); s.coat = 1.0 - 0.85 * dirt;
+    }
     s.coatN = s.n;
   }
   // Rain: what faces the sky is dark and smooth, and stands in puddles where the ground is low.

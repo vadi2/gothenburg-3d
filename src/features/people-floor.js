@@ -52,7 +52,14 @@ export function createFloor(ctx, isWalk) {
     const y = s.top + (isWalk(s) || s.cls === 'cycleway' ? 0 : CROSSING);
     if (y <= street) return false;
     const r = (s.width / 2) ** 2;
-    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) < r) { street = y; return false; }
+    for (const p of s.drawn) for (let i = 0, end = p.length - 4; i <= end; i += 2) {
+      const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3];
+      if (distSqToSegment(px, pz, ax, az, bx, bz) >= r) continue;
+      const along = (px - ax) * (bx - ax) + (pz - az) * (bz - az);
+      if ((i === 0 && along < 0) || (i === end && along > (bx - ax) ** 2 + (bz - az) ** 2)) continue; // roads.js draws square ends, not round ones
+      street = y;
+      return false;
+    }
     return false;
   }
 
