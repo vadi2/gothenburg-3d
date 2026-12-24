@@ -4,7 +4,8 @@ Usage: python3 pipeline/level_streets.py [DATA_DIR [RAW_DIR]]   (default: public
 Needs: pip install numpy scipy shapely pyproj tifffile. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
-above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
+and so does any street where the big grid is metres off (WRONG), or a tram track. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
 Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
 
 terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
@@ -29,7 +30,7 @@ SPREAD = 20.0     # m further along the street that is levelled too, fading out
 WALK = 2.6        # m of pavement beside the carriageway
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
-MOST = 4.0        # m that a bed may rise or sink, about
+MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
 KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
@@ -43,6 +44,10 @@ EASE = 40.0      # m along which that begins and ends, also towards where nothin
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
+# Courts that are level and that the big grid lets slope towards the land below them, so they get their measured height as well [west, south, east, north, m]
+COURTS = [(1310, -1700, 1396, -1604),  # Carlanderska
+          (2002, -2880, 2070, -2800)]  # the shops above Mölndalsvägen
+SOFT = 6.0        # m along which that ends
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
@@ -132,10 +137,19 @@ def below(P, K, segments, y0, keep, data, raw):
     off = np.where(known, z - y0, 0)
     under *= smooth(-off / LOW - 1)
     # Beside a cliff or a dock the grid is far off, also without a bridge.
-    street = np.array([s["t"] == "road" for s in segments])[K]
+    tram = np.array([s["c"] == "tram" and s.get("lv", 0) >= 0 for s in segments])[K]
+    street = tram | np.array([s["t"] == "road" for s in segments])[K]
     wrong = eased(cKDTree(P), P, street * smooth((np.abs(off) - WRONG[0]) / (WRONG[1] - WRONG[0])), EASE)
     i, far = shapely.STRtree(keep["bridge"] + keep["tunnel"] + keep["pool"]).query_nearest(shapely.points(P), max_distance=EASE + 5, return_distance=True, all_matches=False)
     wrong[i[0]] *= smooth((far - 5) / EASE)
+    # Two tracks side by side lie at one height; where the scan says otherwise, something else was measured (Olskroken).
+    i, j = cKDTree(P[tram]).query_pairs(SIDEWAYS, output_type="ndarray").T
+    i, j = np.flatnonzero(tram)[i], np.flatnonzero(tram)[j]
+    apart = np.zeros(len(P))
+    odd = np.abs(z[i] - z[j]) > 0.25 * np.hypot(*(P[i] - P[j]).T) + 0.5
+    apart[i[odd]] = apart[j[odd]] = 1
+    wrong *= 1 - tram * eased(cKDTree(P), P, apart, EASE)
+    wrong = np.maximum(wrong, eased(cKDTree(P), P, courts(*P.T) * known, SPREAD))
     return np.maximum(under, street * wrong), off
 
 
@@ -147,8 +161,14 @@ def eased(tree, P, much, reach):
     return out
 
 
+def courts(x, y):
+    """How far each place is inside one of COURTS, 0..1."""
+    return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in COURTS], axis=0)
+
+
 def crags(head, ground, data, raw):
-    """How much each point of the fine grid belongs to a rock face that the big grid rounds off, 0..1, and how much higher the real ground is there."""
+    """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much higher the real
+    ground is there; and which points are in a court."""
     from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
     west, south, east, north = meta["extent_m"]
@@ -163,7 +183,9 @@ def crags(head, ground, data, raw):
     much *= (np.bincount(part.ravel()) * fine * fine >= FACE)[part] * (part > 0)
     # The whole face, from below its foot to behind its edge, not only the spots that are off
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0)
-    return c0, r0, np.where(much > 0.02, much, 0), np.clip(off, -CLIMB, CLIMB)
+    court = courts(X, Y)
+    much = np.maximum(much, court * known)
+    return c0, r0, np.where(much > 0.02, much, 0), np.clip(off, -CLIMB, CLIMB), court > 0
 
 
 def main(data, raw):
@@ -227,7 +249,8 @@ def main(data, raw):
     rows = np.arange(len(triples))
     bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
     beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
-    beside = beside[K[beside[:, 0]] != K[beside[:, 1]]]
+    deep = np.array([s["t"] == "rail" and s.get("lv", 0) < 0 for s in segments])[K] & (courts(*P.T) > 0)  # the tram tunnel below Carlanderska
+    beside = beside[(K[beside[:, 0]] != K[beside[:, 1]]) & ~deep[beside].any(axis=1)]
     d = P[beside[:, 0]] - P[beside[:, 1]]
     touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
@@ -240,7 +263,7 @@ def main(data, raw):
     A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
     y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
     y = y0 + MOST * np.tanh((y - y0) / MOST)
-    print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed moved {np.abs(y - y0).max():.1f} m at most")
+    print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed {np.abs(ask * (y - ground(P))).max():.1f} m from the grid at most")
 
     # The ground on the fine grid
     cell, cols, fine = head["cell"], head["cols"], head["cell"] / N
@@ -253,7 +276,7 @@ def main(data, raw):
         for b in range(-span, span + 1):
             if a * a + b * b <= (span + 1) ** 2:
                 lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
-    c0, r0, much, off = crags(head, ground, data, raw)
+    c0, r0, much, off, court = crags(head, ground, data, raw)
     lattice.update(map(tuple, np.argwhere(much > 0)[:, ::-1] + (c0, r0)))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
@@ -262,10 +285,10 @@ def main(data, raw):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
         edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
-        w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
+        w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3 * ~deep[j]
         np.add.at(total, q, w)
         np.add.at(sum_, q, w * ask[j] * (y[j] - old[q]))
-        np.minimum.at(least, q, edge)
+        np.minimum.at(least, q[~deep[j]], edge[~deep[j]])
     move = np.divide(sum_, total, out=np.zeros(len(Q)), where=total > 0)
     wide = np.where(move > 0, np.clip(move * 4.5, *FILL), np.clip(-move * 2.2, *BANK))
     move *= (1 - smooth(least / wide)) * free(Q)
@@ -274,7 +297,7 @@ def main(data, raw):
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces")
-    cm = np.where((rock > 0.02) & (least > BESIDE[0] + fine), np.round(move * 100 / COARSE) * COARSE, np.round(move * 100)).astype(int)
+    cm = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & ~court[row, col], np.round(move * 100 / COARSE) * COARSE, np.round(move * 100)).astype(int)
 
     # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.
     field = {(c, r): v for (c, r), v in zip(map(tuple, L), cm) if abs(v) > 3}

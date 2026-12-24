@@ -1,7 +1,7 @@
 """Build the terrain height grid from the city's laser-scanned height model, and Copernicus DEM GLO-30 where that ends (Mölndal).
 
 Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights | --pits]   (defaults: data-raw public/data)
---heights: only the heights; the map of paved ground stays as it is. --pits: only the pits of real_ground.py filled up, everything else stays; then run level_streets.py.
+--heights: only the heights; the map of paved ground stays as it is. --pits: only the pits listed in real_ground.py filled up, everything else stays; then run level_streets.py.
 Needs: pip install numpy scipy shapely rasterio pyproj tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
 
 GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, so:
@@ -298,7 +298,7 @@ def main(raw, data, heights_only=False):
 
 
 def fill(raw, data):
-    """Only the pits of real_ground.py filled up, in the heights as they are: other scripts have changed those since."""
+    """Only the pits listed in real_ground.py filled up, in the heights as they are: other scripts have changed those since."""
     head, at = level_streets.heights(data)
     buf = gzip.decompress((data / "terrain.bin").read_bytes())
     X, Y = np.meshgrid(head["x0"] + np.arange(head["cols"]) * CELL, -(head["z0"] + np.arange(head["rows"]) * CELL))

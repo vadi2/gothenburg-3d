@@ -73,6 +73,7 @@ class Ground:
         trench = ndi.distance_transform_edt(away) * STEP < side
         pit |= trench & (self.fine < low)
         cap[trench] = high
+        listed = ndi.binary_dilation(~np.isnan(cap), iterations=3)
         pit = ndi.binary_dilation(pit & self.known, iterations=3) & self.known  # their slopes too
         weight = (~pit & self.known) * 1.0
         near = np.zeros_like(self.fine)
@@ -83,8 +84,9 @@ class Ground:
             near[ok] = (ndi.gaussian_filter(self.fine * weight, s)[ok] / w[ok])
             done |= ok
         near = np.fmin(near, cap)  # not as high as the hill beside a pit
-        self.filled = pit
-        self.fine = np.where(done & (near < np.fmax(cap, LOWLAND + 3) + 0.01), np.maximum(near, self.fine), self.fine)
+        before = self.fine
+        self.fine = np.where(done & (near <= np.fmax(cap, LOWLAND + 3)), np.maximum(near, self.fine), self.fine)
+        self.filled = listed & (self.fine > before)  # for build_terrain.py --pits
 
     def at(self, x, y, soft=True):
         """Heights above the sea, and whether they are known."""
