@@ -415,8 +415,7 @@ vec2 surfaceFinish(inout vec3 c) {
     c *= mix(vec3(1.3, 1.0, 0.65), vec3(1.0), patina);
     return vec2((mix(0.5, 0.62, patina) - 0.14 * sNoise(vSurf * vec2(9.0, 1.5))) * wet, mix(0.6, 0.22, patina));
   }
-  if (k == 12 && vPane > 0.5) return vec2(0.42 + 0.1 * sNoise(vSurf * 3.0), 0.7);
-  if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
+  if (k == 12) return vPane > 0.5 ? vec2(0.42 + 0.1 * sNoise(vSurf * 3.0), 0.7) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
   if (k == 20) return vPane > 0.5 ? vec2(0.55, 0.0) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);

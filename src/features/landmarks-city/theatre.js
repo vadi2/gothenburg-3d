@@ -134,7 +134,7 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   const shape = (draw) => { const q = new THREE.Shape(); draw(q); return new THREE.ExtrudeGeometry(q, { depth: 0.05, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 7 }); };
   const PI = Math.PI, T = 0.17, bend = (q, y0, y1, e) => { // a band in from one side, round and out again: e = 1 bends on the left, -1 on the right
     const r = (y1 - y0) / 2, m = (y0 + y1) / 2, u = (v) => (e > 0 ? v : 1 - v), c = 0.12 + r, back = e > 0 ? [PI / 2, PI * 1.5] : [PI / 2, -PI / 2];
-    q.moveTo(u(0.92), y1); q.lineTo(u(c), y1); q.absarc(u(c), m, r, ...back, e < 0); q.lineTo(u(0.92), y0); q.lineTo(u(0.92), y0 + T); q.lineTo(u(c), y0 + T); q.absarc(u(c), m, r - T, back[1], back[0], e > 0); q.lineTo(u(0.92), y1 - T); q.closePath();
+    q.moveTo(u(0.92), y1); q.lineTo(u(c), y1); q.absarc(u(c), m, r, ...back, e < 0); q.lineTo(u(0.92), y0); q.lineTo(u(0.92), y0 + T); q.absarc(u(c), m, r - T, back[1], back[0], e > 0); q.lineTo(u(0.92), y1 - T); q.closePath();
   };
   const leaf = [
     shape((q) => bend(q, 1.57, 2.13, 1)), shape((q) => bend(q, 0.88, 1.42, -1)),
@@ -164,14 +164,14 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   p.prism(plate, 3.12, 3.56, LIT, SHEET); p.prism(p.grow(plate, 0.05), 3.56, 3.66, C.dark, SHEET); p.prism(p.grow(plate, -0.12), 3.09, 3.13, SOFFIT, SOFFIT);
   const upper = p.grow(plate, -0.9).map(([x, z], i) => [i && i < plate.length - 1 ? x : FRONT, z]); p.prism(upper, 3.66, 4.3, C.dark, SHEET); // the dark face behind the name
   p.tris(plate.slice(1, -1).flatMap(([x, z], i) => { const q = plate[i + 2]; return [FRONT + 1, 3.08, 64, x, 3.08, z, q[0], 3.08, q[1]]; }), SOFFIT);
-  const under = (z) => FRONT + reach - 0.14 - (z > c1 - r ? r - Math.sqrt(r * r - (z - c1 + r) ** 2) : 0); // the ceiling is laid in square panels
-  for (let z = c0 + 1; z < c1 - 0.4; z++) box(under(z) - FRONT - 0.1, 0.02, 0.03, BRASS, (under(z) + FRONT + 0.1) / 2, 3.075, z);
-  for (let k = 1; k < reach; k++) { let z = c1 - 0.2; while (under(z) < FRONT + k) z -= 0.05; box(0.03, 0.02, z - c0 - 0.1, BRASS, FRONT + k, 3.075, (z + c0 + 0.1) / 2); }
+  const under = (z) => reach - 0.14 - (z > c1 - r ? r - Math.sqrt(r * r - (z - c1 + r) ** 2) : 0); // the ceiling is laid in square panels
+  for (let z = c0 + 1; z < c1 - 0.4; z++) box(under(z) - 0.1, 0.02, 0.03, BRASS, FRONT + (under(z) + 0.1) / 2, 3.075, z);
+  for (let k = 1; k < reach; k++) { let z = c1 - 0.2; while (under(z) < k) z -= 0.05; box(0.03, 0.02, z - c0 - 0.1, BRASS, FRONT + k, 3.075, (z + c0 + 0.1) / 2); }
   letters(face(p, FRONT + reach, 62, 1, 0), 'DANS  TEATER  MUSIK  HUMOR  BARNTEATER', 3.34, 0.25, 0.01, '#b3271f', 1.12, 0.012);
   letters(face(p, FRONT + 4.12, 72, 1, 0), 'STADSTEATERN', 4.02, 0.58, 0, LIT, 1.02, 0.09);
   box(0.05, 0.06, 5.8, C.dark, FRONT + 4.1, 3.7, 72);
   for (const z of [53, 57.5, 62, 66.5, 71]) { cyl(0.16, 0.16, 0.06, 10, C.glass, FRONT + 2.6, 3.06, z); lights.push(['Göteborgs stadsteater', FRONT + 2.6, 2.95, z, 1, 0]); }
-  cyl(0.04, 0.05, 0.4, 8, C.dark, FRONT + 4, 3.85, 52.4); p.add(new THREE.SphereGeometry(0.27, 14, 10), LIT, new THREE.Matrix4().makeTranslation(FRONT + 4, 4.3, 52.4)); // a white globe at the far end
+  cyl(0.04, 0.05, 0.4, 8, C.dark, FRONT + 4.45, 3.85, 52.4); p.add(new THREE.SphereGeometry(0.27, 14, 10), LIT, new THREE.Matrix4().makeTranslation(FRONT + 4.45, 4.3, 52.4)); // a white globe at the far end
   for (const z of [70.4, 64.4]) for (const e of [-0.55, 0.55]) { // handrails down the steps, in pairs
     const a = [FRONT + 3.2, 0.9, z + e], b = [FRONT + 4.75, 0.3, z + e]; p.limb(a, b, 0.025, 0.025, C.dark, 7); for (const [x, y] of [a, b]) cyl(0.022, 0.022, 0.95, 7, C.dark, x, y - 0.47, z + e);
   }
