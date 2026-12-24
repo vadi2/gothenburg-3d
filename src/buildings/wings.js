@@ -1,4 +1,4 @@
-// Roofs over a T, an L or a cross: every wing has a ridge of its own, and the lower ones run in under the highest. For looks with `wings`.
+// Roofs over a T, an L or a cross: every wing has a ridge of its own, and the lower ones run in under the highest. For looks with `wings`, and for `b.gables` (gables.js).
 // Plain geometry, metres, x east and y north. Heights are above the eaves.
 import { inside, orientedBox } from './shapes.js';
 import { edgeCuts, roofAt, roofPlanes } from './roofs.js';

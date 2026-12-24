@@ -794,6 +794,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
   float lift = 0.0;                            // how far it stands above the door's floor there
   bool under = false, plinth = false;
+  float dressed_ = 0.0;                        // the cut stone round a cellar window
   if (v < 0.0 ? below > 0.0 : below < bw * 0.5 && below != 0.0 && v < 9.0 && style >= 1 && style <= 5) {
     float slope = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
@@ -817,7 +818,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     // cast concrete under halls; sawn slabs only in town, under new flats, and where the wall above is rough blocks itself.
     float own = fract(seed * 97.3);
     int foot = fresh || hewn || lower == 3 ? 7 : style == 5 || style == 6 ? 6 : style == 2 ? (own < 0.55 ? 5 : 7) : style == 3 || style == 7 ? (own < 0.85 ? 3 : 7) : own < (floors < 1.5 ? 0.2 : 0.6) ? 5 : 3;
-    vec3 granite = (foot == 3 ? vec3(0.215, 0.205, 0.185) * (0.7 + 0.6 * fract(seed * 29.0)) : vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0)));
+    vec3 granite = (foot == 3 ? vec3(0.235, 0.224, 0.202) * (0.75 + 0.6 * fract(seed * 29.0)) : vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0)));
     fRelief = 1.0;
     vec3 stone = v < 0.42 && photoOn < 1.0 && !fresh && (foot == 5 || foot == 7) ? fBricks(granite, vec2(u, v - 0.42), vec2(foot == 5 ? 0.75 : 1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
     if (photoOn > 0.0) { stone = mix(stone, granite, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
@@ -877,6 +878,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         c = mix(c, inside, hole);
         shown *= 1.0 - hole * (1.0 - side); // the reveal is the same stone
       }
+      dressed_ = rim;
     }
   }
 
@@ -921,6 +923,37 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
           fTilt = mix(fTilt, bare.tilt * shown, gone); fNook = mix(fNook, mix(1.0, bare.occlusion, shown), gone);
         }
       }
+    }
+    // A rendered plinth takes the most of all: patchy paint, damp that climbs out of the pavement and leaves a pale edge of salt,
+    // splashed soil at the bottom, moss in some places. On every fifth house the render has come off in places, down to the stones,
+    // or to cast concrete under post-war ones.
+    if (plinth && kind == 3 && px1 < 0.2) {
+      float up = max(0.0, v + below), worn = fract(seed * 71.3), seen = shown * (1.0 - dressed_) * (1.0 - smoothstep(0.1, 0.2, px1)), foul = 0.6 * seen * smoothstep(-0.3, -0.05, v + below); // the ground may lie lower than the wall knows
+      vec2 q = vec2(u, v) + seed * 83.0; // not p, which jumps where the plinth climbs a step
+      float big = fNoise(q * vec2(0.7, 1.1)), small = fNoise(q * vec2(3.7, 5.3)), grit = px1 < 0.03 ? mix(fNoise(q * 34.0), 0.5, smoothstep(0.01, 0.03, px1)) : 0.5;
+      c *= 1.0 + seen * (0.3 * (big - 0.5) + 0.2 * (small - 0.5) + 0.35 * (grit - 0.5));
+      fTilt *= 1.0 + 0.9 * seen;
+      float loose = 0.62 * fNoise(q * vec2(0.55, 1.2) + 7.0) + 0.6 * worn + 0.12 * exp(-4.0 * up) - 0.05 * min(up, 4.0) - 0.99, gone = 0.0;
+      float edge = fRagged(q);
+      if (loose > -0.18) {
+        float soft = 0.005 + 0.4 * px1;
+        loose += edge;
+        float coat = smoothstep(-soft, soft, loose);
+        if (coat > 0.0) {
+          gone = smoothstep(-soft, soft, loose - 0.09) * seen;
+          float shade = clamp((edge - fRagged(q + vec2(0.0, 0.018))) * 45.0, 0.0, 1.0) * (1.0 - smoothstep(0.02, 0.05, px1));
+          vec3 cement = vec3(0.3, 0.285, 0.255) * photo.tint * (0.75 + 0.4 * small) * (1.0 - 0.5 * shade * (1.0 - smoothstep(0.015, 0.035, loose)));
+          Photo stones = photoFixed(style == 3 ? 6 : 5, q, dx, dy);
+          vec3 rubble = vec3(0.25, 0.235, 0.21) * stones.tint * (1.0 - (0.2 + 0.4 * shade) * (1.0 - smoothstep(0.1, 0.14, loose)));
+          c = mix(c, mix(cement, rubble, gone), coat * seen);
+          fTilt = mix(fTilt, stones.tilt * shown, gone); fNook = mix(fNook, mix(1.0, stones.occlusion, shown), gone);
+        }
+      }
+      float dry = up - 0.05 - 0.36 * big - 0.7 * edge; // metres above where the damp ends
+      c *= 1.0 - 0.3 * seen * (1.0 - smoothstep(-0.06, 0.02, dry));
+      c = mix(c, vec3(0.42, 0.41, 0.385), seen * (1.0 - gone) * 0.5 * smoothstep(0.42, 0.7, 0.55 * small + 0.45 * grit) * smoothstep(-0.03, 0.02, dry) * (1.0 - smoothstep(0.02, 0.16, dry)));
+      c = mix(c, vec3(0.085, 0.1, 0.035), foul * step(0.45, fract(seed * 19.7)) * smoothstep(0.5, 0.68, big + 0.25 * (small - 0.5)) * exp(-7.0 * up));
+      c = mix(c, vec3(0.13, 0.115, 0.09), foul * (1.0 - smoothstep(0.0, 0.07 + 0.12 * small, up)));
     }
     // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
     // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
@@ -1006,7 +1039,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec2 q = vec2(x, y - mid);
-    bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
+    bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5)
+      || (lower == 2 && ground && !door && abs(seed * 255.0 - 116.0) < 0.5)); // round tops in the brick under the boards, for the one look with this seed (ROUND in extrude.js)
     float d = fHole(q, half_, arched);
     float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
@@ -1117,7 +1151,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Offices let blinds down, some a little, a few all the way.
       float pull = fract(id * 31.0 + (home ? bi * 0.37 : seed * 7.0)), blind = 0.0;
       if (style == 5) {
-        blind = pull < (home ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
+        blind = seed > 0.999 || pull < (home ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
         curtain = 0.8 * mix(fCov((1.0 - blind) * 2.0 * half_.y - half_.y - q.y, px1), blind, far);
       }
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);

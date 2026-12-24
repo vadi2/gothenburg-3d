@@ -57,7 +57,7 @@ a curved entrance set back under it. *Game*: six floors of dark glass bands and 
 
 **Änggårdsplatsen's row houses**, 1915 to 1922 (about -745 to -860, 2440 to 2496). One floor and an attic under a **mansard of tiles, orange in sun, brown-red `#834632` on the steep lower part**;
 pale yellow plaster, white windows with small panes, a stout brick chimney per pair of houses, skylights, a low wall and front gardens.
-*Game* (-800,2560 from 45 m up facing north): one long house in **dark red boards with white corners under a flat grey roof**, on open lawn, no chimneys. The data has class `terrace` and a guessed 7.5 m.
+*Game* (-800,2560 from 45 m up facing north): on 43847963 one long house in **dark red boards with white corners** under a plain ridged roof of orange tiles with skylights (flat and grey before), a hedge and a few shrubs along the wall, no chimneys, no mansard, no front gardens (T52).
 
 **Café at the pond** (-902,2040). One floor, slightly curved. Lying boards, **pale turquoise-green `#557f88`**, flat roof, a band of windows right under it, a veranda to the pond. In front a
 minigolf course: bright green felt, dark red-grey boulders. *Game*: a dark house with a grey pitched metal roof.
@@ -67,7 +67,7 @@ minigolf course: bright green felt, dark red-grey boulders. *Game*: a dark house
 ## The square and the park
 - **Linnéplatsen**: an oval of grass in the middle with pale grey-green masts and traffic lights; the second roundabout is paved with setts. A row of trees before Malmgården.
 - **Entrance to Slottsskogen**: a straight asphalt road, **8 to 10 m wide** (a, from people on it), grey `#999aa7`, with a pale edge of kerb or setts. **Large trees close on both
-  sides, some of them dark red beeches**, big round planters, globe lamps. *Game* from -938,1935 facing yaw 30: a narrow path over lawn, single trees and spruces.
+  sides, some of them dark red beeches**, big round planters, globe lamps. *Game* from -938,1935 facing yaw 30 (again on 43847963): a plain asphalt road, about half as wide (a), without kerb, planters or beeches; single trees stand well back on lawn, two of them spruces.
 - **Park lamps**: a white ball on a thin dark green mast.
 - **The slope below the museum**: old oaks, trunks up to 1 m, crowns closed; under them bare earth and leaf litter, little grass.
 - **Karlsrodammen**, the pond (-895,2130 facing yaw 8): still, brown-olive, `#898677` where it mirrors a pale sky and bushes; reeds, willows and shrubs hang over the edge; a wooden jetty.

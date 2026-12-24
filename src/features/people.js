@@ -142,10 +142,11 @@ export default {
       e.open = true; e.seen = ctx.seating?.placed;
       const p = e.xz;
       for (let i = 0; i < p.length - 2 && e.open; i += 2) {
-        const n = Math.max(1, Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 3));
+        const n = Math.max(1, Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 0.25)); // small steps: with 3 m, 41 paths through the corner of a house stayed open
         for (let k = 0; k <= n; k++) {
           const t = k / n;
-          if (solidAt(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) { e.open = false; break; }
+          const hit = solidAt(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t);
+          if (hit && hit.kind !== 'railing') { e.open = false; break; } // the railing of a bridge overhead is solid from the air
         }
       }
       return e.open;
