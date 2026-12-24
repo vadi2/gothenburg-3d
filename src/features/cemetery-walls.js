@@ -1,7 +1,9 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
 // portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
+// Also the fences round sports pitches and in parks: pipeline/park_fences.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { net, netPicture, TALL } from '../animals/pens.js';
 import { model, box, cyl } from './street-models.js';
 import { PORTALS, portal, lettering } from '../yards/portals.js';
@@ -13,6 +15,9 @@ const BESIDE = 0.2, GIVE = 1.6;          // m from the edge of a path that runs 
 const CLEAR = 0.1, BEND = 0.09, GROUP = 14; // m from a trunk or a lamp, which the map has a little off; how sharply the wall bends round it; m between two that it passes on the same side
 const SCRAP = 1.8;                       // m: what is left of a wall between two ways and shorter than this is not drawn
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
+const WIDTH = 2.2;                       // m, the widest net made in one piece
+const PATIENCE = 3000;                   // frames
+const DOOR = 1.5;                        // m around a door without a fence
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
 export const PHOTOS = ['granite-blocks', 'brick-yellow', 'plaster-rough'];
 const BLOCKS = 0, BRICK = 1, RENDER = 2;
@@ -33,7 +38,7 @@ export default {
   name: 'cemetery-walls',
   order: 98.7, // before cemeteries.js: the graves keep clear of the walls
   async init(ctx) {
-    const { THREE, scene, camera } = ctx, data = await ctx.load('cemetery-walls');
+    const { THREE, scene, camera } = ctx, [data, parks] = await Promise.all([ctx.load('cemetery-walls'), ctx.load('park-fences')]);
     const photo = ctx.materials.use(PHOTOS, { pick: 'wall' }), stone = wallMaterial(THREE, photo);
     const iron = new THREE.MeshLambertMaterial({ vertexColors: true }), wire = new THREE.MeshLambertMaterial({ map: netPicture(THREE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
     onePass(wire);
@@ -46,11 +51,13 @@ export default {
       if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, faces: new Faces(), panels: [], nets: [], meshes: [], fine: [] });
       return cells.get(key);
     };
-    let job = null;
-    ctx.wallsComing = true; // only now: without the file the graves must not wait
+    let job = null, waited = 0, listed = 0;
+    ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
-        if (!ctx.lampHeads || ctx.stats.postsMs?.tree === undefined || (!job && !ctx.postsIndexed)) return; // the trunks and lamps were there first
+        // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
+        const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
+        if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build();
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         return;
@@ -64,11 +71,13 @@ export default {
     });
 
     function* build() {
-      const solid = [], ends = [], all = [...data.walls, ...data.fences.map((f) => ({ ...f, f: f.s, s: null }))];
+      const solid = [], ends = [], all = [...data.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: 'mesh', s: null }))];
+      const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
+      for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
       const portals = PORTALS.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
-        for (const run of runsOf(ctx, wall, portals)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
+        for (const run of runsOf(ctx, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
       }
       yield;
       for (const [a, b] of waysIn(ctx, ends)) for (const e of [a, b]) gatepost(e, solid);
@@ -84,7 +93,7 @@ export default {
         for (const [x, z, len, r] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2, len, r });
       }
       ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
-      const bars = railing(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 1, 0), '#8f9691']]);
+      const bars = railing(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
       for (const c of cells.values()) {
         yield;
         if (c.faces.count) { const mesh = new THREE.Mesh(c.faces.geometry(THREE), stone); mesh.name = 'cemetery-wall'; mesh.castShadow = mesh.receiveShadow = true; c.meshes.push(mesh); }
@@ -92,14 +101,20 @@ export default {
           if (!items.length) return;
           const mesh = new THREE.InstancedMesh(g, material, items.length), m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
           items.forEach((p, i) => {
-            const [a, b] = p, dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz), up = name === 'net-posts';
-            mesh.setMatrixAt(i, m.makeBasis(X.set(dz / len, 0, -dx / len), Y.set(0, high, 0), up ? Z.set(dx / len, 0, dz / len) : Z.set(dx, b.top - a.top, dz)).setPosition(up ? a.x : (a.x + b.x) / 2, up ? a.top : (a.top + b.top) / 2, up ? a.z : (a.z + b.z) / 2));
+            const [a, b, tall = 1] = p, dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz), up = name === 'net-posts';
+            mesh.setMatrixAt(i, m.makeBasis(X.set(dz / len, 0, -dx / len), Y.set(0, high * tall, 0), up ? Z.set(dx / len, 0, dz / len) : Z.set(dx, b.top - a.top, dz)).setPosition(up ? a.x : (a.x + b.x) / 2, up ? a.top : (a.top + b.top) / 2, up ? a.z : (a.z + b.z) / 2));
           });
           mesh.name = `cemetery-${name}`; mesh.castShadow = material === iron; mesh.receiveShadow = true;
           c.fine.push(mesh);
         };
         add(bars, iron, c.panels, 1, 'railing');
-        add(sheet, wire, c.nets, MESH / TALL, 'net'); add(post, iron, c.nets, MESH, 'net-posts'); add(rail, iron, c.nets, MESH, 'net-rail');
+        const up = ([a, b], y, tall) => [{ ...a, top: a.top + y }, { ...b, top: b.top + y }, tall];
+        add(post, iron, c.nets, 1, 'net-posts');
+        add(rail, iron, c.nets.map((n) => up(n, n[2], 1)), 1, 'net-rail');
+        add(sheet, wire, c.nets.flatMap((n) => { // a high fence is made of two widths of net
+          const rows = Math.ceil(n[2] / WIDTH), tall = n[2] / rows;
+          return Array.from({ length: rows }, (_, k) => up(n, k * tall, tall));
+        }), 1 / TALL, 'net');
         let low = Infinity, high = -Infinity;
         for (const m of [...c.meshes, ...c.fine]) {
           m.userData.noTile = true; m.visible = false;
@@ -126,7 +141,10 @@ export default {
         solid.push({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), len, r: half, kind: made ? 'wall' : 'fence' });
         if (!wall.f) continue;
         const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t });
-        for (let k = 0; k < many; k++) (wall.f === 'railing' ? c.panels : c.nets).push([at(k / many), at((k + 1) / many)]);
+        for (let k = 0; k < many; k++) {
+          const ends = [at(k / many), at((k + 1) / many)];
+          if (wall.f === 'railing') c.panels.push(ends); else c.nets.push([...ends, wall.h ? wall.h / 10 : MESH]);
+        }
       }
     }
     function gatepost(e, solid) {
@@ -144,7 +162,7 @@ export default {
 };
 
 /** Cuts a wall into the stretches between its openings, as nodes { x, z, nx, nz: the way across, top, foot }. */
-function* runsOf(ctx, wall, portals) {
+function* runsOf(ctx, wall, portals, doors) {
   const n = wall.s ? 5 : 2, p = wall.p, half = wall.s ? wall.t / 20 : 0.05, nodes = [];
   const flat = [];
   for (let i = 0; i < p.length; i += n) flat.push(p[i], p[i + 1]);
@@ -169,7 +187,7 @@ function* runsOf(ctx, wall, portals) {
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
     const open = i === nodes.length || !shut[i], next = open ? [] : [nodes[i]];
-    if (!open && !(run.length && parted(ctx, run.at(-1), nodes[i]))) { run.push(nodes[i]); continue; }
+    if (!open && !(run.length && (parted(ctx, run.at(-1), nodes[i]) || (!wall.s && taken(ctx, doors, run.at(-1), nodes[i]))))) { run.push(nodes[i]); continue; }
     for (const [o, q] of [[run[0], run[1]], [run.at(-1), run.at(-2)]]) { // a portal closes the gap
       const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < Math.min(5, Math.hypot(p.x - q.x, p.z - q.z)));
       if (at) { const d = Math.hypot(o.x - at.x, o.z - at.z), r = (at.open / 2 + 0.6) / d; o.x = at.x + (o.x - at.x) * r; o.z = at.z + (o.z - at.z) * r; }
@@ -185,6 +203,16 @@ function parted(ctx, a, b) {
   if (!road || road.dist > road.seg.width / 2) return false;
   const side = (o) => (o.x - road.x) * Math.cos(road.dir) - (o.z - road.z) * Math.sin(road.dir);
   return side(a) * side(b) < 0;
+}
+
+/** Is there a door behind a fence between two places, or something in it that it could not bend round, a rack of bikes for instance? */
+function taken(ctx, doors, a, b) {
+  const many = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.15);
+  for (let k = 0; k <= many; k++) {
+    const x = a.x + ((b.x - a.x) * k) / many, z = a.z + ((b.z - a.z) * k) / many;
+    if (ctx.postAt?.(x, z, 0) || doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR)) return true;
+  }
+  return false;
 }
 
 /** Moves a place on a wall out of the path or street along it. False where a way crosses the wall, or it would have to move too far. */
