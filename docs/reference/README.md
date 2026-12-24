@@ -85,7 +85,7 @@ same photo are more reliable than any single value.
 | Saluhallen, Kronhuset | 128,462; -150,-15 | A glass barrel and no awnings; no green shutters | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
 | The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | One white block; no fountain | landmarks-compared |
-| Slakthuset | 1985,-2440 | Main houses and tower right since #794; halls in the west still corrugated sheet | slakthuset |
+| Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards and lanterns are there; statue base and its chain | streets, walls, furniture |
@@ -112,7 +112,7 @@ same photo are more reliable than any single value.
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
 | Feskekörka and the canal | -447,742 | Empty quays and water, plaster for brick, Draken too narrow | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Red brick and a white portal for yellow brick on grey arches | landmarks-compared |
-| Klippan | -3308,1735 | White chapel for a red-brick one on a rock, a yellow block for low houses | landmarks-compared, klippan |
+| Klippan | -3300,1700 | Chapel right since #823; a brick block for a low stone house, no garden | landmarks-compared, klippan |
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
 | Lindholmen's dock | -1430,90, 5 m up | White and brown houses for blue-green glass | hisingen-compared |

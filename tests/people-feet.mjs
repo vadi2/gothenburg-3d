@@ -1,6 +1,7 @@
 // Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
 // slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
+// The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { cityPage } from './lib/city-page.mjs';
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
+const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -37,6 +39,23 @@ try {
       // Not the light from shop windows, which lies over the street and is hidden by day.
       ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky/.test(o.name)) ground.push(o); });
       ray.far = 1.5;
+      const drawn = (x, y, z) => { ray.set(new THREE.Vector3(x, y + 0.6, z), down); return ray.intersectObjects(ground, false)[0]; };
+      // A wheel that rolls over an edge is on its way from one height to the other for a moment. In a café chair it is not.
+      const onEdge = (p, hit) => {
+        if (/shops/.test(hit.object.name)) return false;
+        const around = Array.from({ length: 8 }, (_, i) => drawn(p.x + 0.4 * Math.sin((i * Math.PI) / 4), p.y, p.z + 0.4 * Math.cos((i * Math.PI) / 4))).filter((h) => h && !/shops/.test(h.object.name)).map((h) => h.point.y);
+        return p.y > Math.min(hit.point.y, ...around) - OFF && p.y < Math.max(hit.point.y, ...around) + OFF;
+      };
+      const grid = { points: 0, wrong: [] };
+      for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) {
+        const px = x + i * 2.3, pz = z + j * 2.3;
+        if (Math.hypot(px - x, pz - z) > 33 || ctx.blockedAt(px, pz)) continue;
+        const h = ctx.heightAt(px, pz), hit = drawn(px, h, pz);
+        if (!hit) continue;
+        grid.points++;
+        const off = hit.point.y - h - ctx.floor.above(px, pz, h);
+        if (Math.abs(off) > OFF * 2) grid.wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
+      }
       let people = 0, slabs = 0, prams = 0, travellers = 0, near = 0;
       const wrong = [], floating = [];
       for (let moment = 0; moment < 4; moment++) { // 5 s apart: the result should not hang on who happens to walk by
@@ -47,7 +66,7 @@ try {
           ray.set(new THREE.Vector3(p.x, p.y + 0.6, p.z), down);
           const hit = ray.intersectObjects(ground, false)[0];
           if (hit) near++;
-          if (hit && Math.abs(hit.point.y - p.y) > OFF * 2) floating.push([Math.round(p.x), Math.round(p.z), +(hit.point.y - p.y).toFixed(2)]); // it may be halfway over a kerb
+          if (hit && Math.abs(hit.point.y - p.y) > OFF * 2 && !onEdge(p, hit)) floating.push([Math.round(p.x), Math.round(p.z), +(hit.point.y - p.y).toFixed(2)]); // it may be halfway over a kerb
         }
         for (const layer of layers) {
           const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
@@ -64,7 +83,7 @@ try {
           }
         }
       }
-      return { people, slabs, wrong, prams, travellers, near, floating };
+      return { people, slabs, wrong, prams, travellers, near, floating, grid };
     }, { x, z, OFF }) });
   }
   const heap = await page.evaluate(async ([x, z]) => {
@@ -83,6 +102,8 @@ try {
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
+    if (p.grid.points < 300) failures.push(`${p.name}: only ${p.grid.points} points of ground to measure`);
+    if (p.grid.wrong.length > p.grid.points * MAX_GROUND) failures.push(`${p.name}: at ${p.grid.wrong.length} of ${p.grid.points} points the ground is not drawn where people stand: [x, z, how much higher (m)] ${JSON.stringify(p.grid.wrong.slice(0, 8))}`);
     if (p.people < ENOUGH) failures.push(`${p.name}: only ${p.people} people to measure`);
     if (p.wrong.length > p.people * MAX_SHARE) failures.push(`${p.name}: ${p.wrong.length} of ${p.people} people do not stand on the ground: [x, z, ground above feet (m)] ${JSON.stringify(p.wrong.slice(0, 8))}`);
   }
@@ -93,7 +114,7 @@ try {
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre`);
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {
