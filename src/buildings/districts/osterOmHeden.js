@@ -5,7 +5,7 @@ import { LAMELLA } from '../styles.js';
 const SHEET = '#cfd3d2', DECK = ['#dcdfdd', '#d3d7d6'], BRICK = { style: LAMELLA, walls: ['#aca593'], brick: 1, roof: 'flat', cap: SHEET, board: 0.3, deck: DECK, rail: '#c9cdcc' };
 
 export const LOOKS = {
-  hedenHigh: { ...BRICK, set: [2.8, 0.3, SHEET] },
+  hedenHigh: { ...BRICK, set: [2.8, 0.02, SHEET] }, // hardly set back: every part would leave a slot to the next one,
   hedenBody: BRICK,
   hedenLow: { ...BRICK, plain: 1 }, // bays, strips along the pavement, steps towards Sten Sturegatan
 };

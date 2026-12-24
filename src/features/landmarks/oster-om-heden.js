@@ -19,7 +19,8 @@ const WINGS = [
 ];
 const LOWS = [
   [SOUTH, 21, 24.8, 6], [SOUTH, 33, 46.4, 8.3], [SOUTH, 54.6, 67.8, 8.4], [SOUTH, 76.1, 79.6, 8.3], [SOUTH, 85.8, 89.5, 8.4], [SOUTH, 97.6, 104.4, 8.2],
-  [EAST, -40.6, -27.1, 8.2], [EAST, -62.2, -48.7, 8.2], [EAST, -83.7, -70.3, 8.3], [EAST, -105.3, -91.8, 8.1], [EAST, -120.5, -113.5, 5.1],
+  [EAST, -40.6, -27.1, 8.2], [EAST, -62.2, -48.7, 8.2], [EAST, -83.7, -70.3, 8.3], [EAST, -105.3, -99.8, 8.1], [EAST, -95.4, -91.8, 8.1], // between these two the cycle path comes out of its gateway
+  [EAST, -120.5, -113.5, 5.1],
   [WEST, 40.6, 47.4, 8.4], [WEST, 55.6, 68.8, 8.4], [WEST, 77.1, 84, 8.3], [NORTH, 82.8, 89.7, 8.3], [NORTH, 97.9, 104.9, 8.4],
 ];
 
@@ -45,7 +46,7 @@ function yard(p, f, drop) {
       wall(front, low, y, k === n ? BRICK : SHEET);
       f.block(...middle(front), ...front.n, front.len + 0.1, y - 0.16, y + 0.03, 0.14, LIP);
       for (const e of sides) { wall(e, -drop, y, BRICK); f.block(...middle(e), ...e.n, e.len, y - 0.16, y + 0.03, 0.06, LIP); }
-      f.row(front, 3, y - 2.15, 1.7, 1.5, { ...pane, margin: 0.35 });
+      for (let w = y - 2.15; w > (k === n ? 0.5 : y - rise); w -= FLOOR_H) f.row(front, 3, w, 1.7, 1.5, { ...pane, margin: 0.35 });
     }
     // One window a floor in each side, where the wing is deep enough and stands clear of the low parts beside it.
     for (const e of faces(s, plot(s, a, b, 0, deep)).sides) for (let y = 14.5; y < top - 1; y += FLOOR_H) {
@@ -60,15 +61,15 @@ function yard(p, f, drop) {
       const y = top - k * rise - SEA, ring = plot(s, a, b, k * tread, (k + 1) * tread), { front, sides } = faces(s, ring);
       roof(ring, y, FLOOR); wall(front, k === n ? -drop : y - rise, y, BRICK); railing(front, y);
       for (const e of sides) wall(e, -drop, y, BRICK);
-      f.row(front, bays, y - rise + (k === n ? rise - 3 : 0) + 0.12, 2, 2.1, { ...pane, bars: [1, 0] });
+      for (let w = k === n ? y - 2.88 : y - rise + 0.12; w > (k === n ? 0.4 : y - rise); w -= FLOOR_H) f.row(front, bays, w, 2, 2.1, pane);
     }
   }
   // The corner in the east: one low block with a roof of sheet, cut off towards the garden.
   const corner = [[104.4, 0], [104.4, -8.3], [111.6, -15.6], [119.8, -15.6], [119.8, 0]], y = 11.3 - SEA;
   f.walls(corner, -drop, y, BRICK); f.band(corner, y - 0.2, y + 0.05, 0.1, LIP);
   for (let i = 1; i + 1 < corner.length; i++) f.tri(SHEET, ...[0, i, i + 1].map((k) => [corner[k][0], y, corner[k][1]]), [0, 1, 0]);
-  for (const e of edges(corner).slice(0, 3)) f.row(e, Math.max(1, Math.round(e.len / 3)), y - 2.7, 1.6, 1.5, pane);
+  for (const e of edges(corner).slice(1, 3)) f.row(e, Math.max(1, Math.round(e.len / 3)), y - 2.7, 1.6, 1.5, pane);
 }
 
 const solids = [...WINGS, ...LOWS].map(([s, a, b, deep]) => plot(s, a, b, 0, deep));
-export default [{ name: 'Öster om Heden, the yard', at: [1046.5, 543.7], origin: [963.3, 619.1], heading: 38.0643, door: [100, -22], gates: false, solids, build: yard }];
+export default [{ name: 'Öster om Heden, the yard', at: [1046.5, 543.7], origin: [963.3, 619.1], heading: 38.0643, door: [100, -22], gates: false, solids, tall: 14, build: yard }];
