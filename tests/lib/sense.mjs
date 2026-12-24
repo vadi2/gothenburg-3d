@@ -47,10 +47,10 @@ export function openCity({ buildings, segments, water }) {
     linesAt: (x, z, grow = 0) => lines.at(x, z).filter((e) => distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (e.hw + grow) ** 2),
     wetAt: (x, z) => wet.at(x, z).find(({ tests }) => tests[0](x, z) && !tests.slice(1).some((t) => t(x, z)))?.w ?? null,
     buildingsAt: (x, z) => [...new Set(blocks.at(x, z))].filter((h) => inside(h, x, z)),
-    /** The house whose wall runs through a point, and the way out of it: { h, nx, nz }, or null. */
+    /** The house whose wall runs through a point, and the way out of it: { h, nx, nz }, or null. Canopies have no walls, only posts. */
     wallAt(x, z) {
       let best = null;
-      for (const h of new Set(blocks.near(x, z, 0.5))) for (const r of h.rings) for (let i = 0; i < r.length; i += 2) {
+      for (const h of new Set(blocks.near(x, z, 0.5))) if (!OPEN_CLASSES.has(h.b.c)) for (const r of h.rings) for (let i = 0; i < r.length; i += 2) {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dz = r[k + 1] - r[i + 1], l = Math.hypot(dx, dz), t = ((x - r[i]) * dx + (z - r[i + 1]) * dz) / (l * l);
         const d = Math.abs((x - r[i]) * dz - (z - r[i + 1]) * dx) / l;
         if (t > 0 && t < 1 && d < (best?.d ?? 0.12)) best = { h, d, nx: dz / l, nz: -dx / l };

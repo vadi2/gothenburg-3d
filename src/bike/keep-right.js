@@ -1,9 +1,13 @@
 // Where on a street the bike starts: on the right, like everybody else in Sweden, and with the traffic.
+import { dividedPath } from '../core/road-width.js';
+
 const KERB = 1;         // m between the bike and the edge of the carriageway
 const CARS = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
 
-/** Metres right of the centre line. Squares, footpaths and narrow lanes: the middle. */
-const outBy = ({ cls, width }) => (cls === 'cycleway' ? width / 4 : CARS.has(cls) ? width / 2 - KERB : 0);
+/** Where the middle of the way to ride is, m to the right of the drawn line: cycle paths have a side to walk on. */
+const rideOff = (seg) => (seg.way && dividedPath(seg.way)?.ride.off) || 0;
+/** Metres right of there. Squares, footpaths and narrow lanes: the middle. */
+const outBy = ({ cls, width, way }) => (cls === 'cycleway' ? (way && dividedPath(way)?.ride.w || width) / 4 : CARS.has(cls) ? width / 2 - KERB : 0);
 
 /** The other half of a divided street. The data has no one-way tags, but both halves are drawn in driving
  *  direction (traffic.js relies on it too): the other one runs the opposite way, on the left, within 30 m. */
@@ -25,8 +29,9 @@ export function keepRight(ctx, r, facing, free) {
     // Not against the traffic: over to the half that goes your way.
     if (o && free(o.x, o.z, o.dir)) { r = o; heading = o.dir; } else heading += Math.PI;
   }
+  const middle = rideOff(r.seg) * Math.sign(Math.cos(heading - r.dir));
   for (let out = outBy(r.seg); out > 0.3; out -= 0.5) {
-    const x = r.x - Math.cos(heading) * out, z = r.z + Math.sin(heading) * out;
+    const x = r.x - Math.cos(heading) * (middle + out), z = r.z + Math.sin(heading) * (middle + out);
     // Room to set off, too: not right behind a post or a corner.
     if ([0, 2, 4].every((d) => free(x + Math.sin(heading) * d, z + Math.cos(heading) * d, heading))) return { x, z, heading, seg: r.seg };
   }
