@@ -84,9 +84,9 @@ function build(p, f, drop) {
           if (!west && e.a[1] > 0) { f.row(e, 1, y + 0.02, 0.95, 2.1, { glass: DOOR, frame: PARAPET, fw: 0.07, out: 0.03, bars: [1, 0] }); return; } // the front door, by the stairs
           if (e.len <= 1.4) return;
           const o = { ...GLASS, ...trim, bars: [1, 0], margin: 0.3 };
-          // The way out to the balcony goes where no pillar stands before it.
+          // The way out to the balcony goes where no pillar stands before it, if there is such a place.
           const clear = (q) => { const x = e.a[0] + (e.b[0] - e.a[0]) * ((0.3 + ((e.len - 0.6) * (q + 0.5)) / wide) / e.len); return PILLARS.every((at) => Math.abs(at - x) > 1); };
-          const order = [...Array(wide).keys()].map((q) => (q + i + deck) % wide), door = order.find(clear) ?? order[0], isDoor = (q) => west && q === door;
+          const order = [...Array(wide).keys()].map((q) => (q + i + deck) % wide), door = order.find(clear), isDoor = (q) => west && q === door;
           f.row(e, wide, y + 0.85, 1.35, 1.2, { ...o, skip: isDoor });
           if (west) f.row(e, wide, y + 0.05, 1.7, 2.1, { ...o, skip: (q) => !isDoor(q) }); // the way out to the balcony
         } else if (e.len > 5 && (e.a[0] < -40 || e.a[0] > 38)) f.row(e, 3, y + 0.85, 0.9, 1.3, { ...GLASS, ...trim, bars: [0, 0], margin: 0.8 });

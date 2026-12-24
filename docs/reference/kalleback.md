@@ -27,10 +27,10 @@ the buildings by the river west of the motorway (the printing works of 1960 amon
 
 ## Houses in steps (`pipeline/blocks/kalleback_levels.py`, `districts/kalleback-hill.js`)
 
-One height each on the map; the survey has several. Metres above the sea, and what they became over the foot of the house in the game:
-- **White tower 2604, 2949**: five strips, 55.7, 64.4, 72.8, 64.4 and 55.7 (40, 48.8 and 57.2 m high). **School 2670, 3080**: 39.9 and 27.7. **Bent house 2712, 2936**: 36.0, its end 41.4.
+One height each on the map; the survey has several. Metres above the sea; in the game the parts reach them to about half a metre, each measured from the ground under it:
+- **White tower 2604, 2949**: five strips, 55.7, 64.4, 72.8, 64.4 and 55.7. **School 2670, 3080**: 39.9 and 27.7. **Bent house 2712, 2936**: 36.0, its end 41.4.
 - **Hall 2455, 2799** along the motorway: 25.4 in the north, about 21.8 along the middle, 15 to 16 along the west side and round the edges.
-- **Office of three wings 3125, 3335**: 110.4, 107 and 107 to 108, a hall at 102 to the west, courts at 99 between; round stairs up to 116 and 111.
+- **Office of three wings 3125, 3335**: 110.4, 107 and 107 to 108, a hall at 102 to the west, courts at 99 between, an open loading yard at 3122, 3360 (photo); round stairs up to 116 and 111.
 - **Office of 2002, 3226, 3589** (year: its owner's reports): 111.2 round the yards, 121.7 and 130 in the north, 130.6 in the south, a hall at 115.6.
 - **Measured:** the levels. **Read off the photo:** most lines between the parts, the panels, that the three wings have ridged roofs of sheet. **Guessed:** every wall and window of both offices and the hall, the slope of the wings' roofs.
 - **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings, cars in the yards of the office of 2002.
