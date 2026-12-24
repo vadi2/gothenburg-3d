@@ -330,6 +330,7 @@ def main(raw, out):
         elif r.get("subtype") in ("barrier", "bridge", "pier") and cls in ("fence", "wall", "hedge", "retaining_wall", "guard_rail", "bridge", "pier"):
             for ln in lines(g) + [p.exterior for p in polys(g)]:
                 lin.append({"c": cls, "p": dm(ln.coords)})
+    street_room.take_along(pts.get("crossing", []))
     write(out / "furniture.json", {"points": pts, "lines": lin})
 
     # ---------------- places (for shop signs, labels). Names kept for reference; the

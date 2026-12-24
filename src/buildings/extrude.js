@@ -26,7 +26,7 @@ import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { ramp } from './districts/ramps.js';
-import { dressPenny, entrancesOf, headOf } from './districts/penny.js';
+import { dressPenny, yardWalls, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
@@ -200,6 +200,7 @@ export const extruder = {
           if (back) { stands(t, r, back, base + (bowls.some((o) => o.b === b) ? LOWER_TIER + 0.6 : 1.2), base, yE - 2.2, yE, col, soffitCol, SEAT[Math.floor(j * SEAT.length)], seed); t.setColor(col); continue; }
         }
         const court = look?.yard && !ri ? lookSides(outer, { min: 3, court: 1 }).sides : null;
+        const backs = look?.penny && !ri ? yardWalls(r) : null;
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n;
           const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
@@ -215,6 +216,8 @@ export const extruder = {
           let door = fire || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
           if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
           if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
+          const yard = !!backs?.includes(i);
+          if (yard) door = 0; // no entrances from there
           const clear = (at) => clearIn(r)(i, at, bays);
           if (door && (blanks.length || !clear(door - 1))) door = freeBay(door - 1, blanks, bays, office ? (span - 1) / 2 : 0, g[i / 2] - base, g[k / 2] - base, clear) + 1; // no door onto the wall of the house opposite
           if (door && !ri && !office && style === LAMELLA && L > 14 && floors > 2 && !look?.tight && !blanks.length) door = openStairs(door - 1, bays, g[i / 2] - base, g[k / 2] - base, clear) + 1;
@@ -284,7 +287,7 @@ export const extruder = {
             }
             if (bands && (!gate || ways.length)) {
               for (const [low, high, on] of bands) {
-                t.setColor(on ? cap.set(look.bands.col) : col);
+                t.setColor(on ? cap.set(yard ? look.penny.panel : look.bands.col) : col);
                 const b = low ?? y0 - base, top = high ?? eaves;
                 deep(s0); t.vert(px, base + b, -py, L * s0, b, L, eaves);
                 deep(s1); t.vert(qx, base + b, -qy, L * s1, b, L, eaves); t.vert(qx, base + top, -qy, L * s1, top, L, eaves);
@@ -323,7 +326,7 @@ export const extruder = {
           }
           t.setCorners(false, false);
           if (parts) t.setColor(col);
-          if (look?.penny) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          if (look?.penny) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, yard, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.pairs && !ri) {
             const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
             dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });

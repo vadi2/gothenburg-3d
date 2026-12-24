@@ -118,6 +118,35 @@ export function globeFine(T) {
   return weathered(lit(T, model(T, parts), GLASS), 3.96);
 }
 
+/** Only in Trädgårdsföreningen: a turned cast iron post, dark red, thinner towards the top, and a white globe carried by green iron leaves. */
+export function gardenFine(T) {
+  const lathe = (p, n) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n), WINE = '#4a1c1c', LEAF = '#2f4a33';
+  const parts = [
+    [lathe([[0.18, 0], [0.18, 0.05], [0.14, 0.09], [0.125, 0.3], [0.145, 0.34], [0.145, 0.38], [0.09, 0.46], [0.07, 0.62], [0.066, 0.95], [0.088, 0.98], [0.088, 1.02], [0.06, 1.06],
+      [0.034, 3.26], [0.055, 3.3], [0.055, 3.34], [0.03, 3.38], [0.03, 3.6], [0, 3.62]], 14), WINE],
+    [new T.SphereGeometry(0.22, 20, 14).translate(0, 3.86, 0), GLASS], [cyl(T, 0.03, 0.03, 0.05, 10, 0, 4.09, 0), LEAF],
+  ];
+  for (let i = 0; i < 8; i++) { // four leaves that hold the glass, four short ones that curl outwards between them, and four at the foot of the shaft
+    const long = i % 2 === 0, bend = long ? [[0.03, 3.5], [0.1, 3.58], [0.19, 3.68], [0.232, 3.8], [0.225, 3.92], [0.25, 3.98]] : [[0.03, 3.46], [0.1, 3.51], [0.17, 3.56], [0.215, 3.57]];
+    parts.push([leaf(T, bend, long ? 0.05 : 0.04).rotateY((i * Math.PI) / 4), LEAF]);
+    if (long) parts.push([leaf(T, [[0.07, 1.04], [0.085, 1.16], [0.08, 1.3], [0.1, 1.36]], 0.035).rotateY((i * Math.PI) / 4), LEAF]);
+  }
+  return weathered(lit(T, model(T, parts), GLASS), 4.12);
+}
+
+/** An iron leaf along points [distance from the axis, height]: widest a third of the way up, pointed, seen from both sides. */
+function leaf(T, points, half) {
+  const at = [], n = points.length - 1, ends = points.map(([r, y], i) => { const w = half * Math.sin(Math.PI * Math.min(1, 0.18 + (0.82 * i) / n) ** 0.8); return [[-w, y, r], [0, y - 0.008, r + 0.012], [w, y, r]]; });
+  for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) {
+    const a = ends[i][k], b = ends[i][k + 1], c = ends[i + 1][k], d = ends[i + 1][k + 1];
+    at.push(...a, ...b, ...d, ...a, ...d, ...c, ...a, ...d, ...b, ...a, ...c, ...d);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(at, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** A plain lamp of the 1950s and 60s: a steel post in two widths, opal glass, and a flat dome that is white underneath. */
 export function domeFine(T) {
   const lathe = (p, n) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n);

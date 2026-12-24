@@ -27,7 +27,8 @@ export default {
     if (!terrain?.pavedAt) return;
     const { landuse } = await ctx.load('landuse'), reach = REACH[ctx.quality] ?? REACH.standard, room = ROOM[ctx.quality] ?? ROOM.standard;
     const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const mesh = new THREE.InstancedMesh(model(THREE, [[box(THREE, 0.11, 0.085, 0.985, 0, 0.0125, 0), '#ffffff']]), material, room);
+    // They reach 40 cm down: the paving beside a lawn is drawn that much lower in places.
+    const mesh = new THREE.InstancedMesh(model(THREE, [[box(THREE, 0.11, 0.455, 0.985, 0, -0.1725, 0), '#ffffff']]), material, room);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
     for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
     Object.assign(mesh, { name: 'lawn-edges', count: 0, visible: false, frustumCulled: false, receiveShadow: true });

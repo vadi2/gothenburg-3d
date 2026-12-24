@@ -2,6 +2,7 @@
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { roadWidth } from '../core/road-width.js';
 import { classify } from '../buildings/classify.js';
 import { LAMELLA, MODERN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
@@ -17,7 +18,7 @@ import { placeAllotments } from './allotments.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
-const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops. [x0, z0, x1, z1]
+const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -2758, 2438]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops; the pool Plaskis. [x0, z0, x1, z1]
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
@@ -25,6 +26,7 @@ const YARD = 38;          // m from a house: its yard
 const WALKS = new Set(['footway', 'path', 'cycleway', 'pedestrian']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // streets that street-details.js gives pavements,
 const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider where a wall is that near
+const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
@@ -40,7 +42,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -56,20 +58,30 @@ export function* placeRows(ctx) {
   yield;
 
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
+  const widest = data.roads.segments.reduce((w, s) => (s.t === 'road' ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest wide street, at least
   // postAt knows discs of up to half a metre: a larger one is put together from five.
   const touch = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
   const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
+  const byStreet = (x, z, room, byWall) => {
+    const reach = Math.max(room, 0.6);
+    // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
+    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + reach + PAVED + byWall + 0.01) return false;
+    const big = ctx.nearestRoad(x, z, STREET, wide);
+    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
+    return big !== null && big.dist < big.seg.width / 2 + reach + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4);
+  };
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
-    if (SQUARES.some(([a, c, b, d]) => x > a && x < b && z > c && z < d)) return false;
-    if (ctx.blockedAt(x, z) || ctx.pitchAt?.(x, z) || !(stone || wild || onGreen(x, z) || terrain.pavedAt(x, z) < 0.45) || terrain.rockAt?.(x, z) || (!wild && terrain.woodAt?.(x, z) > 0.4)) return false;
-    const road = ctx.nearestRoad(x, z, 3 + room), big = ctx.nearestRoad(x, z, 18, wide);
-    if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
-    if (big && big.dist < big.seg.width / 2 + Math.max(room, 0.6) + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4)) return false;
+    // All of these must hold, in whatever order: what costs next to nothing is asked first.
+    for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
-    for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < 16) return false;
-    return !post(x, z, Math.max(0.75, room - 0.6));
+    for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;
+    if (!wild && terrain.woodAt?.(x, z) > 0.4) return false;
+    const road = ctx.nearestRoad(x, z, 3 + room);
+    if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
+    if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z)) return false;
+    return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
   const taken = new Grid(6);
   const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
@@ -110,14 +122,14 @@ export function* placeRows(ctx) {
   yield* placeThickets({ crowded, add, free: (x, z, room) => free(x, z, room, 0, false, true) });
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
-  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, free: (x, z) => free(x, z, 0.6, 0, true) });
+  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true) });
   const gardens = yield* placeGardens(ctx, plots, {
-    along, add, crowded, hedged, free, rows, lawn: (x, z) => onGreen(x, z) || terrain.pavedAt(x, z) < 0.45,
+    along, add, crowded, hedged, free, rows, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z),
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
   });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
-    free, crowded, add, skip: others, lawn: (x, z) => onGreen(x, z) || terrain.pavedAt(x, z) < 0.45, occupy: (x, z) => taken.insert([x, z], x, z, x, z),
+    free, crowded, add, skip: others, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z), occupy: (x, z) => taken.insert([x, z], x, z, x, z),
   });
 
   // Along the walls.
@@ -189,12 +201,19 @@ export function* placeRows(ctx) {
         const px = x + dx * m - dz * o * 1.05, pz = z + dz * m + dx * o * 1.05;
         if (!free(px, pz, 1.8) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
       }
-      if (open) lines.forEach((o) => add(x - dz * o * 1.05, z + dx * o * 1.05, dx, dz, len - (o === 0 ? 0 : 1.1 * Math.abs(o)), 'shrubs', 'bed', hash(i, j, 13), 0.8 + 0.4 * hash(i, j, 14)));
+      if (open && hash(i, j, 15) < 0.32) { // two to four large bushes instead
+        const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);
+        for (let q = 0; q < many; q++) {
+          const m = (q - (many - 1) / 2) * 1.7, o = 0.9 * (hash(i + q, j, 16) - 0.5), wide = 2 + 0.9 * hash(i, j + q, 17);
+          if (post(x + dx * m - dz * o, z + dz * m + dx * o, wide * 0.45)) continue;
+          Object.assign(add(x + dx * m - dz * o, z + dz * m + dx * o, dx, dz, 1.2, 'bush', 'bush', luck, wide * (0.95 + 0.25 * hash(i, j - q, 18))), { wide, rot: 6.283 * hash(i - q, j, 19) });
+        }
+      } else if (open) lines.forEach((o) => add(x - dz * o * 1.05, z + dx * o * 1.05, dx, dz, len - (o === 0 ? 0 : 1.1 * Math.abs(o)), 'shrubs', 'bed', hash(i, j, 13), 0.8 + 0.4 * hash(i, j, 14)));
       yield;
     }
   }
 
   // Beds with a rim where a yard is paved.
-  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] });
+  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] });
   return { rows, count, gardens, planters };
 }

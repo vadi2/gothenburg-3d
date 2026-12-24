@@ -2,6 +2,7 @@
 // Every leg goes DEEP into the ground, because playgrounds slope.
 import { model, box, cyl } from '../features/street-models.js';
 import { grain, BARE, PAINTED } from '../core/board-look.js';
+import { PLIKTA_SORTS, BOARDS } from './plikta-models.js';
 
 const DEEP = 0.55;
 const STEEL = '#8d9498', CHAIN = '#6f777c', RUBBER = '#1d1f20', SAND = '#b9a57c', ROPE = '#33393f', SHEET = '#b4babd';
@@ -170,6 +171,7 @@ export const SORTS = {
   rocker: { make: rocker, body: 0.5, room: 1, uneven: 0.12, bars: [[0, -0.35, 0, 0.35, 0.16]] },
   pyramid: { make: pyramid, body: 2.15, room: 2.8, uneven: 0.4, bars: [[0, 0, 0, 0, 0.9]] },
   logs: { make: logs, body: 2.05, room: 2.3, uneven: 0.25, bars: [[-1.7, -0.5, -0.5, 0.45, 0.1], [-0.5, 0.45, 0.75, -0.35, 0.1], [0.75, -0.35, 1.7, 0.35, 0.1], [-0.9, 1.15, 0.34, 1.15, 0.16]] },
+  ...PLIKTA_SORTS,
 };
 
 /** Low timbers along lines [[x, y, z], [x, y, z]], half sunk into the ground. */
@@ -185,6 +187,7 @@ export function build(T, sort, paint, luck) {
     const k = (0.7 + 0.3 * Math.min(1, Math.max(0, p[i + 1]) / 0.4)) * (n[i + 1] < -0.5 ? 0.75 : 1);
     c[i] *= k; c[i + 1] *= k; c[i + 2] *= k;
   }
+  if (sort in PLIKTA_SORTS) return grain(T, geo, parts, (colour) => ({ bare: BARE, painted: PAINTED })[BOARDS.get(colour)] ?? 0);
   // Glazed panels of the tower, but not the steel of swings and slides, which has the same paint.
   return grain(T, geo, parts, (colour, i) => (TIMBER.includes(colour) ? BARE : sort === 'tower' && parts[i][0].type === 'BoxGeometry' && Object.values(PAINTS[paint]).includes(colour) ? PAINTED : 0));
 }
