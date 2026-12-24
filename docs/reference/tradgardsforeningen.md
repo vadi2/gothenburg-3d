@@ -1,6 +1,6 @@
 # Trädgårdsföreningen, the garden with the Palm House
 
-A clipped, flowery Victorian garden of 1842 between the moat and Nya Allén. **Since 23 December the game has the villa, the greenhouse, the fountains and the entrance houses. Left: dense trees, shrubs and beds, and a restaurant that is a pink house of six floors.**
+A clipped, flowery Victorian garden of 1842 between the moat and Nya Allén. **Since 24 December the game has the villa, the greenhouse, the fountains, the entrance houses and the restaurant. Left: dense trees, shrubs and beds.**
 Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, and [tradgard] in [photos.md](photos.md), the county's care plan for the park, 2006, colour photos of 2005. The park has been worked on since, so beds and benches may stand differently. **Seen** = in a photo, (w) = written, (a) = assumed. Game: 5c85652, and e7b0a16 where it says so.
 
 **Looked at again in Standard on 75996bf, after #759:** round the fountain at 497,260 a clipped hedge and a ring of round flower beds; loose groups of trees on the lawn and a double row along Nya Allén. Left: the ground still shows between the trees where the photo has closed belts, the web of thin paths east of the Palm House is still there, and the restaurant is still a tall slab, now under a pale green roof.
@@ -17,7 +17,7 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 | Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope, few trees near the water |
 
 ## The restaurant Trädgår'n: the largest fault left
-Outline **531,307** (62 x 67 m), height 20.4 m, *guessed*. In the game a **pink town house of six floors** with rows of small windows under a gable, alone on the lawn: from 470,330 facing yaw 65 it is the largest thing in the park.
+**Built since (#815), looked at on 9106088: a low hall in dark battens with a glass front and a terrace under sails.** What stood there before, for the record: Outline **531,307** (62 x 67 m), height 20.4 m, *guessed*. In the game at that time a **pink town house of six floors** with rows of small windows under a gable, alone on the lawn: from 470,330 facing yaw 65 it is the largest thing in the park.
 Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with a glass front towards the park** ([Sweden Herald](https://swedenherald.com/travel/gothenburg/tradgarn)) and a lattice of wood along its gallery ([Arquitectura Viva](https://arquitecturaviva.com/tag/studio-gron-arkitekter)). Height one tall floor, 7 to 9 m, flat roof (a). Setting the height and the glass front already helps.
 
 ## What the photos of 2023 and 2026 add

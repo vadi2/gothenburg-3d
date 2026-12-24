@@ -58,7 +58,7 @@ export default {
     }
     /** 16 numbers for where it stands, worked out when first seen. Slabs lie in the slope; the rest stands upright. */
     function placeOf(sort, it) {
-      const y = ctx.heightAt(it.x, it.z);
+      const y = ctx.heightAt(it.x, it.z) - Math.max((ctx.sunkAt?.(it.x, it.z) ?? 0) - 0.03, 0); // on its slabs
       if (sort === 'slab') {
         terrain.normalAt(it.x, it.z, nor, 0);
         const s = Math.sin(it.rot), c = Math.cos(it.rot), slope = (a, b) => -(nor[0] * a + nor[2] * b) / nor[1];
