@@ -38,7 +38,8 @@ try {
       const ground = [], ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), cam = ctx.camera.position;
       ctx.scene.updateMatrixWorld(true);
       // Not the light from shop windows, which lies over the street and is hidden by day.
-      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
+      // A house seen from afar (far-models.js) has its corners on the graphics card only.
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.array && !o.material.transparent && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
       ray.far = 1.5;
       // A ray looks at every triangle of a mesh, and streets and lawns are meshes of the whole city. So those are cut up here into the
       // triangles over each 4 m square nearby. What has moved or changed since is asked as a whole.

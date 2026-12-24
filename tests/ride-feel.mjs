@@ -410,7 +410,7 @@ try {
       return res;
     });
     // Gateways: the camera stays below the ceiling, and a landing does not come down through the house above.
-    const gateways = await street.evaluate(() => {
+    const gateways = await street.evaluate(async () => {
       const { ctx, player: p } = window.__game, { camera: c, fly: f } = ctx, res = { rides: 0, above: 0, landings: 0, through: 0 };
       const runs = [...ctx.passages.byBuilding.values()].flatMap((e) => e.runs).filter((r) => Math.hypot(r.p[2] - r.p[0], r.p[3] - r.p[1]) > 6);
       const inRoof = () => { const r = ctx.roofAt(c.position.x, c.position.z); return !!r && c.position.y > r.under && c.position.y < r.top; };
@@ -423,6 +423,7 @@ try {
         const x = (ax + bx) / 2, z = (az + bz) / 2;
         f.target.set(x, ctx.heightAt(x, z), z); f.dist = 400; f.yaw = i; f.pitch = 0.9; f.place(); ctx.mode = 'fly';
         for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code: 'Enter', bubbles: true }));
+        while (ctx.mode !== 'landing') await new Promise((r) => { setTimeout(r); }); // first the place itself is built
         let hit = false;
         for (let k = 0; k < 600 && !f.landing(1 / 60); k++) hit ||= inRoof();
         res.landings++; if (hit) res.through++;

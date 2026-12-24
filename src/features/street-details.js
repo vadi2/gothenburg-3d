@@ -49,6 +49,7 @@ export default {
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
     const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
+    ctx.materials.use(['asphalt-new']);
     const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 

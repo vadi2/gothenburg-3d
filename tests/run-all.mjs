@@ -18,7 +18,7 @@ const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 // Tests that load the whole city by themselves. `ready` means that all of it is there, and that takes 3 to 4 GB: no more than CITIES at once,
 // the pages that are shared included. Beside them run the tests with a few features.
-const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading', 'audio-ride'], CITIES = 2;
+const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {

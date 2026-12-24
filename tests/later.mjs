@@ -36,9 +36,12 @@ function jobs() {
       const late = new Promise((r) => setTimeout(r, 60_000, 'waited in vain'));
       const small = new Promise((r) => ctx.later('small', async () => r('small'), { first: true }));
       ctx.later('held', async () => { window.__held = await Promise.race([small, late]); }, { first: true });
+      let hung; // the jobs run beside each other, and the model hangs next to the sign
+      const sign = new Promise((r) => { hung = r; });
       job('texture', async ({ texture, add }) => {
         const map = await texture('cinematic/halves.webp', { srgb: true });
         window.__sign = await add(new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ map, name: 'sign' })));
+        hung(window.__sign);
       });
       job('missing', ({ texture }) => texture('cinematic/no-such-file.webp'));
       job('broken', () => { throw new Error('on purpose'); });
@@ -46,7 +49,7 @@ function jobs() {
         const { scene } = await model('cinematic/ball.glb');
         window.__ball = scene;
         const p = ctx.player.position, h = ctx.player.heading;
-        for (const [o, side] of [[scene, -3], [window.__sign, 3]]) {
+        for (const [o, side] of [[scene, -3], [await sign, 3]]) {
           o.position.set(p.x + Math.sin(h) * 9 + Math.cos(h) * side, p.y + 3, p.z + Math.cos(h) * 9 - Math.sin(h) * side);
           o.rotation.y = h + Math.PI;
         }
