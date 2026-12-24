@@ -25,6 +25,7 @@ import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
+import { dressAttic } from './districts/attic.js';
 import { ramp } from './districts/ramps.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
@@ -417,7 +418,8 @@ export const extruder = {
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
       const lights = steeple || mh || low || area < 70 || look?.row ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
-      t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
+      const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
+      if (!stepped) { t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0); }
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
           const poly = clipToPlane(over[0] || outer, roof.planes, i);
@@ -439,6 +441,8 @@ export const extruder = {
           }
           t.faces(start, triangulate([poly]));
         }
+      } else if (stepped) {
+        addStacks(stepped.top, stepped.y, area);
       } else {
         let top = rings, yT = yE;
         if (roof.kind === 'inset') {

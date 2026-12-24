@@ -9,12 +9,15 @@ import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as landala from './landala.js';
+import * as johanneberg from './johanneberg.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
+import * as majorna from './majorna.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
+import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
 import * as skeppsbron from './skeppsbron.js';
@@ -31,13 +34,16 @@ const DISTRICTS = [
   guldheden,
   hogsbo,
   hogsbohojd,
+  johanneberg,
   newTown,
   lindholmen,
   sannegard,
   landala,
   langgatorna,
+  majorna,
   linnegatan,
   olofshojd,
+  sandarna,
   slakthuset,
   skeppsbron,
   valhalla,
