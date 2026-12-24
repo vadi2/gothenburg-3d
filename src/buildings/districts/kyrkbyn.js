@@ -29,10 +29,14 @@ export const LOOKS = {
   kyrkSalmon: plaster('#cf9a80', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   kyrkWhite: plaster('#dfded6', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   kyrkMint: plaster('#ccd6cb', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
+  // Later houses: a bent one of 2016 in red under red sheet, two long white slabs of the 2010s with solar cells on flat roofs.
+  kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
+  kyrkNewWhite: { style: LAMELLA, walls: ['#dcdbd5'], roof: 'flat', cap: '#d0d0cb', felt: '#c4c5c2', fresh: 1, plain: 1 },
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, its height in decimetres, 1 to use it although the map has one.
 const HOUSES = [
+  [-3203, -663, 'kyrkRed'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
   // Eketrägatan 2 to 10, Äringsgatan and Byalagsgatan 8 to 12.
   [-3593, -235, 'kyrkBrick'], [-3576, -289, 'kyrkBrick'], [-3569, -344, 'kyrkBrick'], [-3562, -402, 'kyrkBrick'],
   [-3452, -210, 'kyrkBrick'], [-3408, -249, 'kyrkBrick'], [-3561, -254, 'kyrkBrick'],

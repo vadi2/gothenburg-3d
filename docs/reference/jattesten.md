@@ -23,3 +23,13 @@ Code: `src/buildings/districts/jattesten.js`.
 - The walls of the two slabs with new white roofs are as before; whether they were clad anew is not known.
 - Ends without windows: some have a few small ones. Balconies hang outside the wall here; the real ones are half set into it.
 - The slab that was plastered on trial in 1999 is probably the short one with the white roof; not certain, so built like the others.
+
+## The rows on the hill to the west, and the point blocks
+
+Read off the city's aerial photos of 2015 to 2025, no street photo found:
+- Eleven row houses (x -3925 to -3770, z -1280 to -1190) under tiles, most of them orange, one grey, some brown. **A line of 5 to 12 small box dormers
+  towards the garden only** (south, or west where the row runs north to south), none towards the street. The gables that show are white, but the southern one of
+  (-3847,-1231) has red boards above. That the long walls are white as well is assumed. Dormers are red, white or grey from home to home: in the
+  game they have the colour of the roof. Porches and glass rooms are missing.
+- Three point blocks (-3442,-1166; -3426,-1125; -3376,-1137): salmon walls with white corners, white balconies to the south-west, hipped roofs of grey
+  sheet. The corners are missing in the game; that they are of about 2010 is assumed.
