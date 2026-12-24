@@ -15,15 +15,14 @@ try {
     const dome = new THREE.Mesh(sky.geometry, sky.material), wall = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshBasicMaterial({ color: '#ff00ff', fog: false, toneMapped: false }));
     dome.frustumCulled = false;
     dome.renderOrder = 1;
-    const alone = new THREE.Scene().add(dome, wall), camera = new THREE.PerspectiveCamera(60, W / H, 0.3, 5000), was = renderer.getRenderTarget();
+    const camera = new THREE.PerspectiveCamera(60, W / H, 0.3, 5000), alone = new THREE.Scene().add(dome, camera), was = renderer.getRenderTarget();
     camera.position.y = 20;
     camera.rotation.order = 'YXZ';
+    wall.position.z = -1000; // straight ahead, whichever way the camera looks
+    camera.add(wall);
     const look = (yaw, pitch, walled) => {
       camera.rotation.set(THREE.MathUtils.degToRad(pitch), THREE.MathUtils.degToRad(-yaw), 0);
-      camera.updateMatrixWorld();
       wall.visible = walled;
-      wall.quaternion.copy(camera.quaternion);
-      camera.getWorldDirection(wall.position).multiplyScalar(1000).add(camera.position);
       renderer.setRenderTarget(target);
       renderer.clear();
       renderer.render(alone, camera);
@@ -46,8 +45,9 @@ try {
   }, NEXT);
   const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
   const say = (list, f) => (list.length ? list.map((v) => `${v.yaw}°/${v.pitch}° ${f(v)}`).join(', ') : `none of ${views.length} views`);
-  check('the sky covers nothing that stands in front', views.every((v) => !v.over), say(views.filter((v) => v.over), (v) => `${Math.round(v.over * 100)}%`));
-  check('no view differs from the one beside it', views.every((v) => v.off <= JUMP), `${say(views.filter((v) => v.off > JUMP), (v) => v.off.toFixed(1))}; most ${Math.max(...views.map((v) => v.off)).toFixed(1)}`);
+  const covered = views.filter((v) => v.over), jumps = views.filter((v) => v.off > JUMP), most = Math.max(...views.map((v) => v.off));
+  check('the sky covers nothing that stands in front', !covered.length, say(covered, (v) => `${Math.round(v.over * 100)}%`));
+  check('no view differs from the one beside it', !jumps.length, `${say(jumps, (v) => v.off.toFixed(1))}; most ${most.toFixed(1)}`);
   const errors = await city.errors();
   check('no page errors', !errors.length, errors.join(' | '));
 } catch (e) { exit = 1; console.error(e); } finally { await city?.close(); }
