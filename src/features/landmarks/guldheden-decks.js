@@ -32,9 +32,9 @@ function side(p, f, e, top, i) {
 
 /**
  * `size` [along x, along z], `top` of the edge. `rows`: bays [across, from, to, share that is taken, 'x' if the row runs along x], `floor` = the deck's
- * colour, `huts` [x0, x1, z0, z1, height above the edge], `solar` / `lawn` / `ramp` = [x0, x1, z0, z1], `lamps` = [x, z] of lamp posts.
+ * colour, `huts` [x0, x1, z0, z1, height above the edge], `ends` the same for parts beside the deck, from the ground up, `solar` / `lawn` / `ramp` = [x0, x1, z0, z1], `lamps` = [x, z] of lamp posts.
  */
-const deck = ({ size: [W, L], top, rows = [], floor = PALE, huts = [], solar, lawn, ramp, lamps = [] }) => (p, f) => {
+const deck = ({ size: [W, L], top, rows = [], floor = PALE, huts = [], ends = [], solar, lawn, ramp, lamps = [] }) => (p, f) => {
   const ring = rect(0, W, 0, L), roof = top - PARAPET, y = roof + 0.015;
   edges(ring).forEach((e, i) => side(p, f, e, top, i));
   p.prism(p.grow(ring, -0.2), roof - 0.3, roof, CEIL, floor);
@@ -45,6 +45,7 @@ const deck = ({ size: [W, L], top, rows = [], floor = PALE, huts = [], solar, la
     if (t + 2.5 <= to && hash01(at * 3.3 + k * 1.7 + W) < taken) car(f, (u, h, v) => P(t + 1.25 + u, y + h, at + v), at + k * 7);
   }
   for (const [x0, x1, z0, z1, h] of huts) p.block(x0, x1, roof, top + h, z0, z1, HUT);
+  for (const [x0, x1, z0, z1, h] of ends) p.block(x0, x1, Math.min(p.ground(x0, z0), p.ground(x1, z1), p.ground(x0, z1), p.ground(x1, z0)) - 0.8, top + h, z0, z1, h ? HUT : CONCRETE);
   if (lawn) { p.block(lawn[0], lawn[1], roof, roof + 0.35, lawn[2], lawn[3], CONCRETE); flatAt(LAWN, lawn.map((v, i) => v + (i % 2 ? -0.2 : 0.2)), roof + 0.36); }
   if (ramp) { // cut into the deck: dark below, with a wall on both sides
     flatAt(VOID, ramp, y);
@@ -69,7 +70,7 @@ export default [
     long: 67, top: 9.1, floor: DARK, ramp: [6.2, 11.4, 12, 46], lamps: [[17, 14], [17, 33], [17, 52], [31, 14], [31, 33], [31, 52]], rows: [[2.9, 3, 63, 0.04]],
   }),
   at('Car park with the solar roof, Ehrenströmsgatan', [-23, 3045], [-51, 3013.6], [17, 3044.7], {
-    long: 36, top: 19.3, solar: [2, 73, 4, 22], huts: [[-0.1, 3.8, 0.2, 3.8, 3.7]], rows: [[33.2, 4, 72, 0.8, 'x'], [22.4, 4, 72, 0.6, 'x'], [16.5, 4, 72, 0.4, 'x'], [6.5, 4, 72, 0.4, 'x']],
+    long: 36, top: 19.3, solar: [2, 73, 4, 22], ends: [[-4.1, 0, 0, 3.8, 0], [-2.1, 0.4, 3.5, 6.9, 3.7], [74.8, 78.8, 0, 4, 0]], rows: [[33.2, 4, 72, 0.8, 'x'], [22.4, 4, 72, 0.6, 'x'], [16.5, 4, 72, 0.4, 'x'], [6.5, 4, 72, 0.4, 'x']],
   }),
   at('Car park, Ehrenströmsgatan', [64, 3107], [24.1, 3086.3], [46.9, 3065.8], {
     long: 84.2, top: 13.5, huts: [[22.6, 26.4, 0.2, 3.2, 1.8]], rows: [[2.7, 6, 80, 0.05], [12.9, 9, 76, 0.08], [17.8, 9, 76, 0.04], [28, 6, 80, 0.06]], lamps: [[15.3, 18], [15.3, 42], [15.3, 66]],

@@ -124,7 +124,7 @@ export function* placeRows(ctx) {
     if (street && street.dist < street.seg.width / 2 + half + 0.15) return true;
     // Many a wall runs along a path, and the path is on the map a metre beside where it is: what crosses it has to give way, and what lies on it.
     // Beside a wide cycle path (over 3.5 m) the map is right, and everything keeps off it.
-    const path = ctx.nearestRoad(x, z, 3, (s) => !wide(s) && s.level === 0);
+    const path = ctx.nearestRoad(x, z, 5, (s) => !wide(s) && s.level === 0);
     if (path && path.dist < (Math.abs(Math.sin(path.dir) * dx + Math.cos(path.dir) * dz) < 0.9 || path.seg.width > 3.5 ? path.seg.width / 2 + 0.6 : half + 0.4)) return true;
     return doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < half + 0.5)
       || !!ctx.blockedAt(x, z) || !!touch(x, z, half + 0.25)

@@ -6,7 +6,8 @@ import { keepDecks, settleHouses } from './settle.js';
 const COPPER = '#8db5a6', FELT = '#5b605f';
 const brick = (wall, deck, cap, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
 const later = (wall, seed, deck, cap, more) => ({ style: MODERN, walls: [wall], seed, fresh: 1, roof: 'flat', deck: [deck], cap, ...more });
-const box = (corners, h, wall, cap, more) => ({ ring: corners.flatMap(([x, z]) => [x, -z]), h, wall, cap, deck: cap, ...more });
+/** A box on the roof; `corners` as [x, z] clockwise on the map, turned round here: walls face out when a ring runs the other way. */
+const box = (corners, h, wall, cap, more) => ({ ring: [...corners].reverse().flatMap(([x, z]) => [x, -z]), h, wall, cap, deck: cap, ...more });
 
 export const LOOKS = {
   // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet, a terrace and a low copper roof on a white house below it.

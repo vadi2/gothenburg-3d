@@ -9,7 +9,7 @@ import { onWall } from './on-wall.js';
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0];
 const SILVER = flat('#b4bcc3'), SEAM = flat('#8f989f'), GREY_ROOF = flat('#8b979d'), GREY_LID = paint('#7f8689', 'roofing'), FRAME = flat('#33383b'), CONCRETE = paint('#a3a29c', 'step');
 const WHITE_ROOF = flat('#dfe4e4'), CREAM = flat('#d9c9ae'), WHITE_WALL = flat('#cfd4d3'), GREEN_GREY = flat('#8b9690');
-const BLACK_ROOF = flat('#474d54'), DARK_WALL = flat('#565d62'), CELLS = flat('#252d38'), GAP = flat('#5d6469'), UNIT = flat('#a7adaf');
+const BLACK_ROOF = flat('#474d54'), DARK_WALL = flat('#565d62'), CELLS = flat('#252d38'), UNIT = flat('#a7adaf');
 
 /** Heights and corners below are of the map: metres above the sea, x east, z south. `at` turns a corner into the model's frame. */
 const frame = (a, b) => {
@@ -46,7 +46,11 @@ function vault(p, f, ring, { north, south, rise, wall, roof, seams = 0, n = 16 }
   });
   return top;
 }
-const onRoof = (f, top, x0, x1, z0, z1, hex, up) => f.quad(hex, [x0, top(z0) + up, z0], [x1, top(z0) + up, z0], [x1, top(z1) + up, z1], [x0, top(z1) + up, z1], UP);
+/** A flat thing lying `up` metres above the vault, in pieces short enough to follow it. */
+function onRoof(f, top, x0, x1, z0, z1, hex, up) {
+  const n = Math.ceil((z1 - z0) / 2.8), at = (i) => z0 + ((z1 - z0) * i) / n;
+  for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); f.quad(hex, [x0, top(a) + up, a], [x1, top(a) + up, a], [x1, top(b) + up, b], [x0, top(b) + up, b], UP); }
+}
 
 const F = frame([-1886.2, 3244.9], [-1800.9, 3279.3]), F0 = 18.8; // height of the ground at its door
 const ARENA = [[-1886.2, 3244.9], [-1800.9, 3279.3], [-1796.4, 3287.3], [-1797.5, 3295.1], [-1812.9, 3335.2], [-1824.8, 3340.3], [-1891.4, 3313.8], [-1902.6, 3287.2]].map(F.at);
@@ -71,7 +75,7 @@ function frolundaborg(p, f) {
 }
 
 const A = frame([-1877.4, 3382.6], [-1776.6, 3353.7]), A0 = 18.1;
-const TRACK = [[-1864, 3377.8], [-1777.9, 3349], [-1759.6, 3413.2], [-1846.7, 3438.5]].map(A.at), WEST = [[-1877.6, 3381.8], [-1864, 3377.8], [-1846.7, 3437.5], [-1860.4, 3441.5]].map(A.at);
+const TRACK = [[-1865, 3374.3], [-1777.9, 3349], [-1759.6, 3413.2], [-1846.7, 3438.5]].map(A.at), WEST = [[-1877.6, 3381.8], [-1864, 3377.8], [-1846.7, 3437.5], [-1860.4, 3441.5]].map(A.at);
 function athletics(p, f) {
   const z1 = Math.max(...TRACK.map((v) => v[1])), top = vault(p, f, TRACK, { north: 20.5 - A0, south: 23.2 - A0, rise: 6, wall: WHITE_WALL, roof: (z) => (z > z1 - 11.5 ? CREAM : WHITE_ROOF), n: 24 });
   for (const z of [21, 38]) for (let x = 24; x < 95; x += 7) onRoof(f, top, x, x + 1.8, z, z + 1.3, FRAME, 0.08);
@@ -85,12 +89,11 @@ const RINK = [[-1765.6, 3362.2], [-1701.9, 3343.5], [-1696.3, 3342], [-1690.9, 3
 function rink(p, f) {
   const top = vault(p, f, RINK, { north: 29.1 - I0, south: 28.9 - I0, rise: 1.6, wall: DARK_WALL, roof: () => BLACK_ROOF, n: 10 }), n = 8;
   for (let i = 0; i < 4; i++) for (let j = 0; j < n; j++) { const z = 29 + j * 2.5 + (j >= 4 ? 0.7 : 0); onRoof(f, top, 3 + i * 16, 17.8 + i * 16, z, z + 2.4, CELLS, 0.14); }
-  for (const x of [18.3, 34.3, 50.3]) onRoof(f, top, x, x + 0.2, 29, 50, GAP, 0.13);
 }
 
 const hall = (name, middle, origin, fr, door, build, extra = {}) => ({ name, at: middle, origin, heading: fr.heading, door: fr.at(door), gates: false, build, ...extra });
 export default [
   hall('Frölundaborg', [-1849, 3293], [-1886.2, 3244.9], F, [-1797.5, 3295.1], frolundaborg, { also: [[-1801, 3320]], solids: [FRONT] }),
-  hall('Friidrottens hus', [-1818, 3398], [-1877.4, 3382.6], A, [-1759.4, 3413.9], athletics),
+  hall('Friidrottens hus', [-1818, 3398], [-1877.4, 3382.6], A, [-1759.4, 3413.9], athletics, { solids: [TRACK] }),
   hall('Ice hall, Frölundaborgs allé', [-1724, 3378], [-1764.9, 3362.8], I, [-1764.9, 3362.8], rink),
 ];
