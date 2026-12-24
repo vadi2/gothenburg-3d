@@ -12,7 +12,7 @@ const brick = (...walls) => ({ style: STONE, walls, brick: 1, seed: 91, sheet: R
 const rendered = (wall, tiles, where) => ({ style: LAMELLA, walls: [wall], tiles: 1, felt: tiles, ...(where ? { balcony: { cols: ['#d8d4c8'], every: 3, min: 4, ...where } } : { plain: 1 }) });
 // The ways the walls of these blocks face, [east, north], and the shades of the walls and tiles. A look is a shade and a side: haNewWhiteE.
 const SIDES = { '': null, E: { to: [0.97, -0.22] }, S: { to: [-0.22, -0.97] }, W: { to: [-0.97, 0.22] } };
-const SHADES = { White: ['#dcdad0', CLAY], Grey: ['#c6c5c0', '#c4805c'], Rose: ['#cfc3b9', '#c0704a'], Yellow: ['#d9c898', '#cc7e52'], Green: ['#d3d2b4', '#c67a55'], Sand: ['#d2c0a0', '#cb8560'] };
+const SHADES = { White: ['#dcdad0', CLAY], Grey: ['#c6c5c0', '#c4805c'], Rose: ['#cfc3b9', '#c0704a'], Yellow: ['#d9c898', '#cc7e52'], Green: ['#d5d2c1', '#c67a55'], Sand: ['#d2c0a0', '#cb8560'] };
 
 export const LOOKS = {
   haWood: { style: WOOD, walls: ['#e3dccd', '#cfd0cb', '#d8cdb8', '#d9c48c', '#b9bfae'], roof: 'gabled' },
