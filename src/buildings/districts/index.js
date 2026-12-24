@@ -16,6 +16,7 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as idegranen from './idegranen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
@@ -112,6 +113,7 @@ const DISTRICTS = [
   annedalSlabs,
   konstepidemin,
   kommendantsangen,
+  idegranen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 

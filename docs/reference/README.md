@@ -92,6 +92,7 @@ same photo are more reliable than any single value.
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
 | [konstepidemin.md](konstepidemin.md) | The former fever hospital, the lying-in hospital and the seminary's small houses in the south of Annedal, house by house |
 | [annedal.md](annedal.md) | Annedal's estate of the 1970s and the two blocks at Linnégatan's south end, house by house |
+| [idegranen.md](idegranen.md) | The four tower blocks of 1961 to 1963 at Föreningsgatan, one with red balconies, and the houses along Västergatan below them |
 | [olivedal.md](olivedal.md) | Block by block behind Linnégatan: Nordhemsgatan, Rosengatan and the streets between, years, floors and materials |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |
