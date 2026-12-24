@@ -18,6 +18,7 @@ import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
+import { MOAT_BOAT } from '../landmarks/moat-boat.js';
 import { DROP } from '../core/low-water.js';
 import { DECKS, buildShip } from '../landmarks/ships.js';
 import { museumDecks } from '../landmarks/museum-ships.js';
@@ -78,6 +79,7 @@ export default {
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       ROSENLUND_CANAL,
+      MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),

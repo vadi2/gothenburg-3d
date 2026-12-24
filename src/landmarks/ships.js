@@ -23,6 +23,7 @@ const SHIPS = {
   Herkules: [museum.herkules, museum.TUG],
   Stormprincess: [tug, { deck: 1.2, bow: 1.2, stern: 0.3, hull: '#17704a', boot: ANTIFOUL, floor: PLANK, transom: 0.5, bulwark: 0.5 }],
   'Dan Broström': [museum.ferry],
+  'Floating Saigon': null, // the restaurant boat in the moat: moat-boat.js
   // The museum's two floating decks: drawn together with the gangways (museumDecks).
   'Ada I': null,
   'Ada II': null,
