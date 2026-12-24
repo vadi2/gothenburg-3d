@@ -1,0 +1,157 @@
+// How the other cyclists ride: they follow the network, keep right, pass what is slower on the left if that is free, wait behind it if not,
+// slow down in bends, and stop for whatever is about to drive across. No drawing here: see features/cyclists.js.
+import { along, onward } from './network.js';
+
+const AHEAD = 45;                 // m of the route that are known
+const ELBOW = 0.42;               // m: half as wide as somebody on a bike, with some air
+const GEAR = 5.1;                 // m per turn of the crank
+const TURN = 2.2;                 // rad/s
+const DRIFT = 1.1;                // m/s to the side, to pass somebody
+const YIELD = 2.4;                // s: a car that will be here sooner is waited for
+const at = [0, 0, 0, 0];
+
+/** Where the route of r is, `d` metres on: [x, z, dx, dz], and in at.e the edge it is on. */
+function onRoute(r, d) {
+  let s = r.s + d, i = 0;
+  while (i < r.route.length - 1 && s > r.route[i].len) s -= r.route[i++].len;
+  along(r.route[i], s, at);
+  at.e = r.route[i];
+  return at;
+}
+
+const BEND = 5, LOOKS = 9, MID = BEND / 2, ends = [0, 0]; // m of the path that r's place is the mean of, from r.s on
+/** Where the usual line of r is, `d` metres on. */
+function side(r, d, out) {
+  onRoute(r, d);
+  const off = at.e.base - r.shift;
+  out[0] = at[0] - at[3] * off; out[1] = at[1] + at[2] * off;
+  return out;
+}
+/** Where r rides. */
+function middle(r, out) {
+  let x = 0, z = 0;
+  for (let k = 0; k < LOOKS; k++) { side(r, (BEND * k) / (LOOKS - 1), out); x += out[0]; z += out[1]; }
+  out[0] = x / LOOKS; out[1] = z / LOOKS;
+}
+
+/** open(edge): can that edge be ridden? r.on: the edge where r is, r.route and r.s begin a little behind. */
+export function newRider(edge, s, random, open = () => true) {
+  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
+  extend(r, random);
+  middle(r, ends);
+  r.x = ends[0]; r.z = ends[1];
+  onRoute(r, MID);
+  r.on = at.e; r.h = Math.atan2(at[2], at[3]);
+  return r;
+}
+function extend(r, random) {
+  let sum = -r.s;
+  for (const e of r.route) sum += e.len;
+  while (sum < AHEAD) { const e = onward(r.route.at(-1), random, r.open); r.route.push(e); sum += e.len; }
+}
+
+/**
+ * Looks ahead and sets r.to (metres to the left of the usual line) and r.limit (m/s).
+ * movers: [{ x, z, vx, vz, room, who }] near r, everybody but r; cars: [{ x, z, dx, dz, half, room, speed }]; post(x, z, dx, dz, y): does something stand there? Only what is at r's height, not on a bridge above it.
+ */
+export function think(r, movers, cars, post) {
+  onRoute(r, MID);
+  const e = (r.on = at.e), left = e.base - e.mid + e.half - 0.35; // how far to the left there is still path
+  r.limit = 99;
+  if (r.past) r.past--; // waited long enough: past it, whatever it is
+  // Bends: as fast as it takes 2 m/s² to the side.
+  onRoute(r, MID + 0.5);
+  let dx = at[2], dz = at[3];
+  for (const d of [4, 8]) {
+    onRoute(r, MID + d);
+    const turn = Math.acos(Math.max(-1, Math.min(1, dx * at[2] + dz * at[3])));
+    if (turn > 0.15) r.limit = Math.min(r.limit, Math.max(1.8, Math.sqrt(9 / turn)));
+    dx = at[2]; dz = at[3];
+  }
+  // Whoever and whatever is on the way, in metres ahead and to the right of the line.
+  const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of whoever moves over
+  for (const m of movers) {
+    const a = (m.x - r.x) * sin + (m.z - r.z) * cos;
+    if (a > 26 || a < (m.who ? -2.4 : -1.4)) continue;
+    if (a < (m.who && m.who.seed > r.seed ? -0.5 : 0.3)) { // side by side where paths meet: one of the two drops back
+      onRoute(r, MID + a);
+      passed.push({ off: (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], room: m.room + ELBOW });
+      continue;
+    }
+    onRoute(r, MID + a);
+    const across = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], on = m.vx * at[2] + m.vz * at[3];
+    if (a > 2.5 + Math.max(1, r.v - on) * 2.6) continue;
+    met.push({ a, off: across, on, room: m.room + ELBOW });
+  }
+  const stands = (a, shift) => { // is there a post or a wall `a` metres on, that far to the left?
+    onRoute(r, MID + a);
+    const off = at.e.base - shift;
+    return post(at[0] - at[3] * off, at[1] + at[2] * off, at[2], at[3], r.height ?? undefined);
+  };
+  for (let a = 1.4; a < 7.5; a += 0.6) if (stands(a, r.shift)) met.push({ a, off: at.e.base - r.shift, on: 0, room: 0.75 });
+  const hits = (shift) => (m) => Math.abs(m.off - (e.base - shift)) < m.room;
+  const free = (shift) => !met.some(hits(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
+  let past = 5; // m on, where whoever is passed has been left behind: until there the way has to be clear
+  for (const m of met) if (m.on > -1 && m.on < r.v) past = Math.max(past, m.a + 9);
+  const clear = (shift) => { // on the slanting way over there too
+    for (let a = 0.5; a < past; a += 0.5) {
+      const over = (DRIFT * a) / Math.max(1.5, r.v);
+      if (stands(a, r.shift + Math.max(-over, Math.min(over, shift - r.shift)))) return false;
+    }
+    return true;
+  };
+  const inside = (shift) => shift <= left && shift >= e.base - e.mid - e.half + 0.35;
+  const way = !met.length && !passed.length && Math.abs(r.shift) < 0.05 ? 0
+    : [0, r.to, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6].find((w) => (!w || inside(w)) && free(w) && ((!w && Math.abs(r.shift) < 0.05) || clear(w)));
+  if (way !== undefined) {
+    r.to = way;
+    r.wait = 0;
+  } else {
+    let first = null;
+    for (const m of met) if (Math.abs(m.off - (e.base - r.shift)) < m.room && (!first || m.a < first.a)) first = m;
+    if (first) {
+      if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
+      if (r.wait > 20) { r.wait = 0; r.past = 25; }
+      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, first.on) + Math.max(0, first.a - 1.9) * 0.8); // else past it after all: nobody waits for ever
+    }
+  }
+  // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
+  if (cars.length) for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
+    onRoute(r, MID + d);
+    const x = at[0] - at[3] * (at.e.base - r.shift), z = at[1] + at[2] * (at.e.base - r.shift);
+    let hit = false;
+    for (const c of cars) {
+      const f = (x - c.x) * c.dx + (z - c.z) * c.dz, b = Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx);
+      if (b < c.room && f > -c.half - 0.4 && f < c.half + 0.5 + c.speed * YIELD) { hit = true; break; }
+    }
+    if (!hit) continue;
+    if (d < 1.5 && r.v > 1) break;
+    r.limit = Math.min(r.limit, d < 2.2 ? 0 : Math.sqrt(3.4 * (d - 2)));
+    break;
+  }
+}
+
+/** One step of dt seconds; pace: the speed r likes, m/s. */
+export function move(r, dt, pace, random) {
+  const want = Math.min(pace, r.limit, r.sharp);
+  r.push = want > r.v - 0.25 && want > 0.4;
+  r.v += Math.max(-3 * dt, Math.min(0.9 * dt, want - r.v));
+  if (r.v < 0.05 && want <= 0) r.v = 0;
+  r.shift += Math.max(-DRIFT * dt, Math.min(DRIFT * dt, r.to - r.shift)) * Math.min(1, r.v / 1.5);
+  // The line that is ridden is the mean of BEND metres of the path: that rounds every corner, and never leads far from it.
+  const go = r.v * dt, a = side(r, 0, ends), ax = a[0], az = a[1], b = side(r, BEND, ends), dx = b[0] - ax, dz = b[1] - az, per = Math.hypot(dx, dz) / BEND;
+  const apart = Math.atan2(dx, dz) - r.h, turn = per > 0.05 ? Math.atan2(Math.sin(apart), Math.cos(apart)) : 0, yaw = Math.max(-TURN, Math.min(TURN, turn * 10)) * Math.min(1, r.v);
+  r.sharp = Math.max(1.4, 1 / Math.max(0.01, Math.abs(turn))); // slows down to get round
+  r.h += yaw * dt;
+  r.s += go / Math.max(0.35, per); // so many metres on the path are `go` metres on that line
+  middle(r, ends);
+  const far = Math.hypot(ends[0] - r.x, ends[1] - r.z), step = far > 1.4 * go ? (1.4 * go) / far : 1; // where the path gets wider the line is moved over: not in one go
+  r.x += (ends[0] - r.x) * step; r.z += (ends[1] - r.z) * step;
+  extend(r, random);
+  while (r.s > r.route[0].len) r.s -= r.route.shift().len;
+  r.wheel = (r.wheel + go / 0.345) % 6.283185;
+  if (r.push) r.crank = (r.crank + (go / GEAR) * 6.283185) % 6.283185;
+  r.stand = Math.max(0, Math.min(1, r.stand + (r.v < 0.35 && want < 0.5 ? 2.5 : -3) * dt));
+  const lean = Math.atan((r.v * yaw) / 9.8) + 0.07 * r.stand;
+  r.roll += (lean - r.roll) * Math.min(1, dt * 7);
+}

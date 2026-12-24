@@ -21,6 +21,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
+| [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
 | [tolered.md](tolered.md) | The 200 m row at Gamla Björlandavägen with red and green garages; two rows of yellow brick with green balconies |
 | [villa-walls.md](villa-walls.md) | Colours of the villas on western Hisingen, read house by house off leaning aerial photos: most of what can be read is white |
@@ -63,6 +64,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
 | [krokslatt-slope.md](krokslatt-slope.md) | Villa by villa on the slope at Olofshöjd, the yellow-brick mill and the brewery with its red sheet roofs |
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
+| [toltorp.md](toltorp.md) | The Mölndal side of Krokslätt, where the aerial photo of 2025 is blank: roofs from 2017 and 2021, the slabs on Häradsgatan, the red fences of Toltorpsgatan |
 | [heights.md](heights.md) | Four houses in five have a measured eaves height; what is left on a guess, and how flat and pitched roofs were told apart on an aerial photo |
 | [towers.md](towers.md) | Heights and walls of the tall houses. Kineum, Draken and Gårda Vesta are in since #598; Gamlestads torg since #623 |
 | [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
