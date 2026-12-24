@@ -131,8 +131,9 @@ def streets(roads, play, frame):
 
 
 def gardens(houses, use, blocked, lines, area):
-    """Hedges round the houses that have a garden and the beds of allotments, as lines, and places for a tree in each. No map has them: the land is shared out
-    so that every spot belongs to the nearest house, and the hedges stand where two gardens or a garden and a street meet."""
+    """Hedges round the houses that have a garden, beds in allotments, both as lines, and places for a tree in each. No map has them:
+    the land is shared out so that every spot belongs to the nearest house, and the hedges stand where two gardens or a garden and a
+    street meet."""
     random = np.random.default_rng(39)
     land = shapely.union_all([g.intersection(area) for g, c in zip(use["geometry"], use["class"]) if c in ("residential", "allotments") and g.area and g.intersects(area)])
     shapely.prepare(land)
@@ -182,8 +183,7 @@ def gardens(houses, use, blocked, lines, area):
     parts = shapely.get_parts(shapely.line_merge(shapely.union_all(hedges, grid_size=0.5)))
     tight = shapely.union_all([g.buffer(0.8) for g in walls])
     kept = [p for h in parts if h.length > 4 and random.random() > 0.33 for p in shapely.get_parts(h.difference(tight)) if p.length > 3]
-    tight = shapely.STRtree(walls)
-    clear = lambda lines: [g for g in lines if not len(tight.query(g, predicate="dwithin", distance=1.2))]
+    clear = lambda lines: [g for g in lines if not len(solid.query(g, predicate="dwithin", distance=1.2))]
     return [p.simplify(0.8) for p in kept] + clear(rows), clear(beds), np.array(trees)
 
 

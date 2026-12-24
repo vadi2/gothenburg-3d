@@ -6,7 +6,7 @@
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
-import { beyondUniforms, groundNoise } from './terrain.js';
+import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const PATIENCE = 60;                   // s to wait for the streets at most
@@ -22,7 +22,7 @@ const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', 0.85], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
@@ -169,7 +169,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
   for (let v = 0; v < 256; v++) {
     const [c, hides] = GROUND[Math.min(v & 7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
     for (let j = 0; j < 3; j++) bytes[v * 4 + j] = a ? (road[j] * share + base[j] * hides * (1 - share)) / a : base[j];
-    bytes[v * 4 + 3] = a * 255;
+    bytes[v * 4 + 3] = Math.round(a * 255);
   }
   for (let r = 0; r < height; r++) {
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
