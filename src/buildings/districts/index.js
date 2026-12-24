@@ -5,12 +5,14 @@ import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
+import * as kommendantsangen from './kommendantsangen.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -42,6 +44,7 @@ const DISTRICTS = [
   bramaregarden,
   cathedral,
   chalmers,
+  egnahem,
   eklandagatan,
   eriksberg,
   garda,
@@ -70,6 +73,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 
