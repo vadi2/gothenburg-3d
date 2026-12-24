@@ -1,5 +1,7 @@
-// Änggården's rows of the 1910s and 1920s: every house has its own strip of garden behind it, with a shed or a greenhouse at the end of some. The hedges and
+// Änggården's rows of the 1920s and 1930s: every house has its own strip of garden behind it, with a shed or a greenhouse at the end of some. The hedges and
 // fences between them are the surveyed ones (surveyed-edges.js); the city's aerial photo of 2025 shows sheds, but which strips have one is invented, always the same.
+import { Grid } from '../core/spatial.js';
+
 const AREA = [-1290, 2830, -920, 3290];                     // m, x and z
 const HOMES = new Set(['house', 'semidetached_house', 'terrace', 'detached']);
 const AWAY = 11, ASIDE = 2.6, SAME = 0.6, TO_STREET = 11;   // m: a shed from the wall and from the border, corners this near are one, on a street's side there is no garden
@@ -13,11 +15,14 @@ export function* placeRowGardens(ctx, { crowded, free }, gardens) {
     if (x > AREA[0] && x < AREA[2] && z > AREA[1] && z < AREA[3] && HOMES.has(b.c)) houses.push(Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, -r[2 * i + 1] / 10]));
   }
   yield;
-  const near = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < SAME;
+  const near = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < SAME, shares = (h, a) => corners.near(a[0], a[1], SAME).filter((c) => c.h > h && near(c.p, a)).map((c) => c.h);
+  const corners = new Grid(4);
+  for (const [h, ring] of houses.entries()) for (const p of ring) corners.insert({ h, p }, p[0], p[1], p[0], p[1]);
   for (const [h, ring] of houses.entries()) for (const [i, a] of ring.entries()) {
+    if (!i) yield;
     const b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     // A wall that two houses share points to the border between their gardens.
-    if (L < 6 || !houses.some((o, k) => k > h && o.some((p) => near(p, a)) && o.some((p) => near(p, b)))) continue;
+    if (L < 6 || !shares(h, a).some((o) => shares(h, b).includes(o))) continue;
     for (const [[x, z], [fx, fz]] of [[a, b], [b, a]]) {
       const luck = hash(x, z, 4), sort = luck < 0.3 ? 'shed' : luck < 0.42 ? 'greenhouse' : null;
       if (!sort) continue;
@@ -25,6 +30,5 @@ export function* placeRowGardens(ctx, { crowded, free }, gardens) {
       if (ctx.nearestRoad(x + dx * 4, z + dz * 4, TO_STREET, (s) => s.cls !== 'footway' && s.cls !== 'path')) continue;
       if (free(u, v, 1.5) && !crowded(u, v, 2)) gardens[sort].push({ x: u, z: v, rot: Math.atan2(dx, dz), luck: hash(x, z, 5) });
     }
-    yield;
   }
 }

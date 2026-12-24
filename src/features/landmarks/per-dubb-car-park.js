@@ -16,7 +16,7 @@ const BAYS = paint('#a59f90', 'roofing'), WHITE = flat('#e4e5e1'), DECK = flat('
 const W = 33.6, L = 69.1, RING = rect(-W, 0, 0, L);
 const TOP = 15, ROOF = 14.1, PAD = 17.4, FLOORS = [0.1, 2.9, 5.7, 8.5, 11.3]; // edge of the roof, its floor, the deck of the helipad, the floors below
 const IN = 6; // m one sees in between the bars
-const EIGHT = [[-15.2, -0.2], [-31.6, 6.6], [-39.6, 24.4], [-37.2, 38.3], [-26.2, 47.8], [-13.6, 47.4], [-4.8, 40], [-2.2, 26.5], [-5.2, 9.6]]; // the deck, overhanging the western front
+const RIM = [[-15.2, -0.2], [-31.6, 6.6], [-39.6, 24.4], [-37.2, 38.3], [-26.2, 47.8], [-13.6, 47.4], [-4.8, 40], [-2.2, 26.5], [-5.2, 9.6]]; // the deck, overhanging the western front
 const MIDDLE = [-20, 26.1];
 
 function side(p, f, e, i) {
@@ -31,7 +31,7 @@ function side(p, f, e, i) {
   });
   // The screen: upright bars before every floor, closer and further apart, one in nine of bright steel.
   for (let t = 0.2, n = 0; t < len - 0.3; n++) {
-    const h = hash01(n * 1.37 + i * 53), wide = 0.22 + 0.2 * h, low = i === 0 && t < 8 ? 3.2 : 0.35; // the way in is at the northern end
+    const h = hash01(n * 1.37 + i * 53), wide = 0.22 + 0.2 * h, low = i === 0 && t < 8 ? 3.2 : 0.35; // the way in is at the western end of the northern front
     w.box(hash01(n * 2.9 + i) < 0.11 ? BRIGHT : RUST[n % RUST.length], t, t + wide, low, TOP - (hash01(n * 4.1) < 0.3 ? 0.5 : 0), 0.32, 0.5);
     t += wide + 0.28 + 0.35 * hash01(n * 7.3 + i * 11);
   }
@@ -54,10 +54,10 @@ function stair(p, f) {
 
 function helipad(p, f) {
   const under = PAD - 0.7;
-  p.prism(EIGHT, under, PAD, UNDER, DECK);
+  p.prism(RIM, under, PAD, UNDER, DECK);
   f.quad(UNDER, [-39, under - 0.01, 10], [-3, under - 0.01, 10], [-3, under - 0.01, 40], [-39, under - 0.01, 40], DOWN);
-  const net = p.grow(EIGHT, 1.6), eight = edges(EIGHT);
-  eight.forEach(({ a, b }, i) => { // the safety net round it, on brackets
+  const net = p.grow(RIM, 1.6), rim = edges(RIM);
+  rim.forEach(({ a, b }, i) => { // the safety net round it, on brackets
     const c = net[(i + 1) % net.length], d = net[i];
     for (const [dir, o] of [[UP, 0], [DOWN, -0.03]]) f.quad(NET, [a[0], PAD - 0.25 + o, a[1]], [b[0], PAD - 0.25 + o, b[1]], [c[0], PAD - 0.1 + o, c[1]], [d[0], PAD - 0.1 + o, d[1]], dir);
   });

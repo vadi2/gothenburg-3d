@@ -17,7 +17,7 @@ GONE = [
     (-18249, -32635),  # parked cars, Slottsskogsvallen
     (-19276, -27254),  # parked cars west of Slottsskogen
     (-12056, -27034),  # a café's tables
-    (-13758, -26207), (385, -19131),  # stand 5 to 8 m from there: in MISSING
+    (-13758, -26207), (385, -19131),  # stand about 5 m from there: in MISSING
     (202, -21638),  # where Guldhedsskolan's new hall stands
 ]
 
@@ -34,7 +34,7 @@ MISSING = [
     (119, "school", [-214,-22246,-34,-21892,-18,-21898,3,-21844,-7,-21839,17,-21792,191,-21881,-39,-22334]),  # new hall of Guldhedsskolan
     (66, "school", [40,-21750,110,-21612,140,-21627,125,-21659,205,-21700,151,-21807]),  # flat link to the new hall
     (28, "school", [323,-21692,248,-21839,264,-21848,175,-22021,132,-21999,192,-21881,31,-21798,52,-21757,151,-21808,232,-21646]),  # its low wing under a planted roof
-    (40, "shed", [421,-19166,387,-19224,314,-19181,348,-19123]),  # hut under a mossy roof, two metres from where ours stood
+    (40, "shed", [421,-19166,387,-19224,314,-19181,348,-19123]),  # hut under a mossy roof, 5 m from where ours stood
     (31, "shed", [-629,-25110,-647,-25134,-604,-25167,-634,-25208,-679,-25174,-682,-25177,-704,-25160,-698,-25153,-678,-25165,-644,-25114,-661,-25102,-653,-25092]),
     (26, "garage", [-12161,-32738,-12175,-32828,-12219,-32821,-12209,-32759,-12215,-32758,-12211,-32731]),
     (34, "garages", [1352,-22844,1334,-22941,1145,-22905,1164,-22808]),  # garage south of the pitch

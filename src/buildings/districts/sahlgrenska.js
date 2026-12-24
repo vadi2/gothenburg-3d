@@ -2,7 +2,7 @@
 // Materials are written in the city museum's book on Änggården; roofs, and the colour of the walls that lean into the picture, are read off the
 // city's aerial photos of 2021, 2023 and 2025. See docs/reference/sahlgrenska.md.
 import { LAMELLA, MODERN } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const RED = '#8f5d4c', GREEN = '#8db5a6', GREENS = [GREEN, '#93baab', '#86ad9e'], WHITE = '#dadcda', DARK = '#565a5c', ORANGE = '#c58a6b';
 const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, ...more });
@@ -29,7 +29,7 @@ export const LOOKS = {
   shCentral: {
     ...COPPER_FLAT,
     tower: [
-      slab(0, 0.3, 0, 6, 65, RED, GRAVEL), slab(0.3, 141, 0, 6, 65, PALE, GRAVEL), slab(0, 141, 6, 12, 65, RED, GRAVEL), slab(57, 85, 1, 9, 69, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 62, PALE, GRAVEL),
+      slab(0, 1, 0, 6, 65, RED, GRAVEL), slab(1, 141, 0, 6, 65, PALE, GRAVEL), slab(0, 141, 6, 12, 65, RED, GRAVEL), slab(57, 85, 1, 9, 69, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 62, PALE, GRAVEL),
       later([-436, -2789.5, -416, -2804.5, -391, -2771, -411, -2756]),
       later([-406.5, -2811.8, -387.3, -2826.3, -364.8, -2796.7, -384, -2782.2]),
     ],
@@ -78,6 +78,6 @@ const HOUSES = [
 /** Sets the look of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // a flat roof keeps the colour given here: the layer 'roofs' took a shadow or a lift house for some
+  keepDecks(buildings, LOOKS);
   return n;
 }

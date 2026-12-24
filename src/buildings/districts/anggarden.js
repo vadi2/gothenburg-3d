@@ -1,7 +1,7 @@
 // Änggården's garden suburb of 1915 to 1950, the Botanical Garden's houses and the university's on Medicinareberget, house by house: two floors of
 // painted boards under tiles, not barn red. What is written, measured and guessed is in docs/reference/anggarden.md.
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const RED_SHEET = { col: '#9a5a4b', every: 7 }, TILES = '#c07a5c', GREY = '#7d868a', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
 const WHITE = '#e6e3da', CREAM = '#e0cf9f', STONE = '#c6cbca', MOSS = '#bfc9b3', PINK = '#dcbfae';
@@ -28,7 +28,10 @@ export const LOOKS = {
   angDark: { style: WOOD, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', tiles: 1, pitch: 0.45 },
   // The three villas of 1938: white cubes.
   angCube: render(['#eceae4'], flat('#c4c8c8', '#e6e5e0', { fresh: 1 })),
-  angGarage: { style: WOOD, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', felt: TILES, pitch: 0.45, sober: 1 },
+  // PLAIN, or a garage gets the windows of a house instead of its doors.
+  angGarage: { style: PLAIN, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', felt: TILES, pitch: 0.45 },
+  angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
+  angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(GREY, '#6c7478') },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark sheet.
   angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 1 },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
@@ -43,9 +46,9 @@ export const LOOKS = {
   botEnd: brick(BRICK, { roof: 'hipped', pitch: 0.3, sheet: '#9aa3ab' }),
   botGate: brick(BRICK, { roof: 'hipped', pitch: 0.9, eaves: 0.4, felt: '#b56a52' }),
   botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b0745a' }),
-  botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3, sober: 1 },
+  botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3 },
   botPlanted: brick(BRICK, flat('#7d7a4e', '#5b5f61')),
-  botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', felt: TILES, pitch: 0.8, sober: 1 },
+  botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', felt: TILES, pitch: 0.8 },
   botInstitute: brick('#a08c78', flat('#c3c9cb', '#a9b0b3')),
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
   uniChildren: brick('#a08d72', { roof: 'hipped', wings: 1, tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
@@ -119,10 +122,10 @@ const HOUSES = [
   [-798, 2539, 'angBlue'],
   [-769, 2609, 'angVillaRed'],
   [-721, 2532, 'angVillaSheet'], [-736, 2634, 'angVillaSheet'], [-731, 2607, 'angVillaSheet'],
-  [-1026, 3230, 'angSheet'], [-1017, 3222, 'angSheet'], [-1010, 3212, 'angSheet'],
+  [-1026, 3230, 'angSheet'], [-1017, 3222, 'angGarageFlat'], [-1010, 3212, 'angSheet'],
   [-954, 3239, 'angSheet'], [-961, 3216, 'angSheet'], [-982, 3224, 'angSheet'], [-972, 3248, 'angSheet'], [-995, 3195, 'angSheet'], [-965, 3193, 'angSheet'], [-968, 3169, 'angSheet'],
   [-932, 3141, 'angSheet'],
-  [-1073, 3250, 'angDark'], [-1084, 3253, 'angDark'], [-1038, 3251, 'angDark'], [-1048, 3240, 'angDark'],
+  [-1073, 3250, 'angDark'], [-1084, 3253, 'angDark'], [-1038, 3251, 'angGarageDark'], [-1048, 3240, 'angDark'],
   [-1031, 2842, 'angCube'], [-1016, 2856, 'angCube'], [-1045, 2826, 'angCube'],
   [-1276, 3150, 'angGarage'], [-996, 2949, 'angGarage'], [-1005, 3028, 'angGarage'], [-1284, 3208, 'angGarage'], [-1113, 3159, 'angGarage'], [-1199, 3182, 'angGarage'], [-1089, 3149, 'angGarage'],
   [-1077, 2863, 'angGarage'], [-861, 2589, 'angGarage'], [-691, 2502, 'angGarage'], [-970, 3154, 'angGarage'], [-1118, 3151, 'angGarage'], [-1100, 3229, 'angGarage'], [-1168, 3056, 'angGarage'],
@@ -150,6 +153,6 @@ const HOUSES = [
 /** Sets the look of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // a flat roof keeps the colour given here: the layer 'roofs' took a shadow or a lift house for some
+  keepDecks(buildings, LOOKS);
   return n;
 }

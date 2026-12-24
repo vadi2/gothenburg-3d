@@ -41,7 +41,6 @@ At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves
 - **Two rows of shops** at 37,1995 and 11,2037 (written): 3 floors, pale roughcast, hipped tiles, ground floor all glass towards the square. The game puts shops of its own there.
   **Missing:** the French windows with railings, and glass from end to end.
 - **The collective house** at 77,1970: 7 floors, new pale plaster (photo). **The point house** at -35,2028: 9 floors of 1962, yellow brick, flat roof of pale sheet; at the 24.4 m of the map the game draws 8.
-- Around it (photo): the nursery school at -93,1824 with a wing on either side; row houses under stepped grey-blue sheet at 187,1826 and 191,1872; the university's house at
-  -27,2093 with pale walls and dark sheet roofs.
+- Around it (photo): the nursery school at -93,1824 with a wing on either side; row houses under stepped grey-blue sheet at 187,1826 and 191,1872. Geovetarcentrum is in [chalmers-and-guldheden.md](chalmers-and-guldheden.md).
 
 A thing to know: level surfaces of a landmark get a blue tint from the sky. A dark roof needs a warmer paint than the photo shows (#6e604c gives grey).

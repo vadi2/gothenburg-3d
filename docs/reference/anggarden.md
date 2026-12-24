@@ -1,6 +1,6 @@
 # Änggården and Medicinareberget, and a check of every roof in three districts
 
-Änggården is x -2035 to 64, z 1523 to 4007; the roofs and the school yards at the end reach to x 991. **Written** = the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, volume 1 part 2; **photo** = the city's aerial photo of
+Änggården is x -2056 to 64, z 1523 to 4007; the roofs and the school yards at the end reach to x 991. **Written** = the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, volume 1 part 2; **photo** = the city's aerial photo of
 2025, others where named (Ortofoto, CC0); **map** = the city's base map of December 2026 (Baskarta, CC0); a **guess** is marked.
 Looks: `src/buildings/districts/anggarden.js`.
 
@@ -26,7 +26,7 @@ Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern 
 ## Every roof compared with the base map
 Method: `pipeline/guldheden_houses.py` tells it. In Guldheden, Norra Guldheden and Änggården the base map has 1,462 roofs. **187 were missing** from ours and are added: the new hall of
 Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), larger garages, a terrace on Syster Estrids gata, some yard buildings, and 168 sheds and small garages.
-**Eight of ours are not there** and are gone: parked cars, a café's tables, and two huts that stand a few metres further on.
+**Eight of ours are not there** and are gone: parked cars, a café's tables, two huts that stand about 5 m further on, and one where Guldhedsskolan's new hall stands.
 Our outlines lie within 1 to 2 m of the base map's. Left out: roofs under 6 m² or lower than 1.5 m; by eye on the photo, parts of roofs that we have in another shape, balconies, terraces and
 outlines of nothing (small ones over 4.5 m); and one shed that our street runs through, -1351,2994.
 - **Syster Estrids gata, west side**, 169,2888 · 190,2915 · 211,2941: three alike, being built in the photo of 2019. White walls, low roofs of pale sheet, long balconies to the south (photo of 2023).

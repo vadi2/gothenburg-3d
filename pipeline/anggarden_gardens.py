@@ -5,7 +5,8 @@ Only the "how paved" half of the map in terrain.bin changes, see build_terrain.p
 Usage: python3 -I pipeline/anggarden_gardens.py [DATA_DIR]   (default: public/data)"""
 import gzip, json, pathlib, sys
 
-WEST, EAST, NORTH, SOUTH = -1290, -920, 2830, 3290  # m east and south: the squares of 32 m whose middle lies in here
+# m: west, east, north and south edge; the squares of 32 m whose middle lies in here: the rows and villas of the south part, the villas by the Botanical Garden
+GARDENS = [(-1290, -920, 2830, 3290), (-900, -820, 2590, 2660)]
 
 
 def main(data):
@@ -16,7 +17,7 @@ def main(data):
     for r in range(paved["rows"]):
         for c in range(paved["cols"]):
             x, z, i = head["x0"] + c * side, head["z0"] + r * side, start + r * paved["cols"] + c
-            if WEST < x < EAST and NORTH < z < SOUTH and new[i] > 15:
+            if new[i] > 15 and any(w < x < e and n < z < s for w, e, n, s in GARDENS):
                 new[i] &= 15  # the lower four bits say how far the next house is
                 cleared += 1
     if cleared:

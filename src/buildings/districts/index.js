@@ -60,6 +60,7 @@ import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as slakthuset from './slakthuset.js';
 import * as sahlgrenska from './sahlgrenska.js';
+import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
@@ -125,6 +126,7 @@ const DISTRICTS = [
   skar,
   slakthuset,
   sahlgrenska,
+  medicinareberget,
   skanstorget,
   skatberget,
   skeppsbron,
