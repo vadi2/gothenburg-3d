@@ -15,7 +15,7 @@ import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
 const O = [-588, 940], plan = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
-const SHEET = sheet('#a0655f'), SKIRT = sheet('#7d413f'), TILE = paint('#b9684a', 'tile'), YARD = plaster('#b8b3a7'), GREY = plaster('#c2bdb0'), WHITE = plaster('#e4e0d6'), PIPE = flat('#4b4f55'), CHIM = brick('#96625a');
+const SHEET = sheet('#a0655f'), SKIRT = sheet('#7d413f'), TILE = paint('#b9684a', 'tile'), YARD = plaster('#b7b3a8'), GREY = plaster('#c2bdb0'), WHITE = plaster('#e4e0d6'), PIPE = flat('#4b4f55'), CHIM = brick('#96625a');
 const OAK = paint('#5a3a2a', 'wood');
 const EAVE = 13.5, SHOPS = 3.75, SILLS = [4.75, 7.85, 10.85], TALL = 1.75; // eaves, top of the ground floor, window sills, height of a window
 const ROOF = [[0.75, 1.35], [4.7, 3.5]]; // steep over the eaves, then flatter: [distance in from the wall, height]
