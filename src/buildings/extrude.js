@@ -597,7 +597,7 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
-      if (roof.box && !mh && !look?.fresh && !look?.pairs && !look?.row && !look?.wells && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
+      if (roof.box && !mh && !look?.fresh && !look?.pairs && !look?.row && !look?.wells && look?.stack !== 0 && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
         const { cx, cy, ax, ay, hl } = roof.box;
         const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();

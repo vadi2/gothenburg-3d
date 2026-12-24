@@ -11,6 +11,7 @@ import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
+import * as fyrklover from './fyrklover.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
@@ -67,6 +68,7 @@ const DISTRICTS = [
   egnahem,
   eklandagatan,
   eriksberg,
+  fyrklover,
   garda,
   graberget,
   guldheden,
