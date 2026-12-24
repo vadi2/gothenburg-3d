@@ -19,7 +19,7 @@ The game gave these the roofs of factories, and walls stuck up through two of th
 | -558,2052 Medicinaregatan | 66.1 | Dark, nearly empty, a ramp down on the western side; painted games and names, left out |
 | -23,3045 Ehrenströmsgatan | 63.1, stair 66.8 | Solar cells on a frame over the northern half, two rows of cars in the sun |
 | 64,3107 Ehrenströmsgatan | 64.7, stair 66.5 | Pale, four rows of bays, nearly empty |
-| 79,2807 Doktor Lindhs gata | 77.3 | A lawn along the western side, five rows |
+| 79,2807 Doktor Lindhs gata | 77.3, in the game 79.3: its hill stands higher here | A lawn along the western side, five rows |
 | 551,3097 Doktor Allards gata | 95.6 | Two rows |
 
 **Guess:** the fronts (bands of concrete with open strips), floors every 2.9 m, the height of the solar frame. The outer ramp at 551,3097 is not built.
@@ -33,7 +33,7 @@ The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavili
 - **Frölundaborg**, -1849,3293: a grey vault, roof edges 28.4 to 33.3 m, the front house at -1794,3320 34.8 m, ground 21 m (map). The city's
   [study of the area, 2013](https://www5.goteborg.se/prod/intraservice/namndhandlingar/namndhandlingararkiv/samrumportalarkiv.nsf/93ec9160f537fa30c12572aa004b6c1a/9ce995f98485195ac1257be900246be8/$FILE/11.%20Bilaga%201%20Idestudie%20Slottsskogsvallsomradet%2020130612.pdf)
   shows, on p. 7, silver sheet, a corner of dark glass two floors high and three floors of windows beside it. That this is the south-eastern corner is read from the trees and the light.
-- **Friidrottens hus**, -1818,3398: a white vault that starts on the ground in the north (20.5 m) and 3 m above it in the south (23.2 m), its southern edge cream; a grey lean-to in the west (map, photo).
+- **Friidrottens hus**, -1818,3398: a white vault that starts on the ground in the north (20.5 m; at the north-western corner the game's hill is 3 m higher than the city's scan, 20.8 m) and 3 m above it in the south (23.2 m), its southern edge cream; a grey lean-to in the west (map, photo).
 - **The ice hall**, -1724,3378: nearly black, edges 29 m, solar cells on the southern half (photo; it is newer than 2021).
 - **Guess:** how high the vaults rise (3.2, 6 and 1.6 m), the walls of the last two.
 

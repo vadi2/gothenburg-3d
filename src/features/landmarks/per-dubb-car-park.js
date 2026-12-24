@@ -14,7 +14,7 @@ const RUST = ['#8f6243', '#7f563b', '#9a6c4b', '#87593b'].map(flat), BRIGHT = fl
 const BAYS = paint('#a59f90', 'roofing'), WHITE = flat('#e4e5e1'), DECK = flat('#c3cac6'), UNDER = flat('#7b8387'), STEEL = flat('#868e92'), NET = flat('#69747a'), YELLOW = flat('#cdb544'), RED = flat('#a8322b'), HUT = flat('#59646b');
 
 const W = 33.6, L = 69.1, RING = rect(-W, 0, 0, L);
-const TOP = 15, ROOF = 14.1, PAD = 17.4, FLOORS = [0.1, 2.9, 5.7, 8.5, 11.3]; // edge of the roof, its floor, the deck of the helipad, the floors below
+const TOP = 13.1, ROOF = 12.2, PAD = 15.5, FLOORS = [0.1, 3.1, 6.1, 9.1]; // edge of the roof, its floor, the deck of the helipad, the floors below
 const IN = 6; // m one sees in between the bars
 const RIM = [[-15.2, -0.2], [-31.6, 6.6], [-39.6, 24.4], [-37.2, 38.3], [-26.2, 47.8], [-13.6, 47.4], [-4.8, 40], [-2.2, 26.5], [-5.2, 9.6]]; // the deck, overhanging the western front
 const MIDDLE = [-20, 26.1];

@@ -41,7 +41,7 @@ function vault(p, f, ring, { north, south, rise, wall, roof, seams = 0, n = 16 }
       strip(wall, () => foot, (v) => top(v[1]), 0); strip(SEAM, (v) => top(v[1]) - 0.45, (v) => top(v[1]) + 0.12, 0.14);
     }
     const w = onWall(f, e, 0, 60 + i);
-    w.box(CONCRETE, 0, e.len, foot, Math.max(p.ground(...e.a), p.ground(...e.b)) + 0.5, -0.1, 0.05);
+    w.box(CONCRETE, 0, e.len, foot, Math.min(Math.max(p.ground(...e.a), p.ground(...e.b)) + 0.5, top(e.a[1]) - 0.5, top(e.b[1]) - 0.5), -0.1, 0.05);
     if (seams) for (let y = 3; y < Math.min(top(e.a[1]), top(e.b[1])) - 0.8; y += seams) w.quad(SEAM, 0, e.len, y, y + 0.05, 0.02);
   });
   return top;

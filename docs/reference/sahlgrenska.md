@@ -15,8 +15,8 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
 - **The car park with the helipad**, -605,2627 (`src/features/landmarks/per-dubb-car-park.js`). Written, in the board papers of the city's parking company
   ([2018](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=20522), [2019](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=12809), [helipad and stair](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=16947)):
   the brick front came loose and was to be replaced by an open screen of rust-red weathering steel and some bright steel, with a stair outside. Base map: edge of the roof 53.1 m above the sea, the deck 55.5 m, the
-  street 38.4 m. Photo of 2025: the nine-sided deck, its rings, cross and H, the bays, two stair houses. **Guess:** how the bars are spaced, five floors, the way in, the stair's flights.
-- **The dental school**, -484,2498: three wings round a lower middle with rows of lanterns on a dark roof (photo; wings 27.3 m, map). **Guess:** the middle's height, 23 m, and the walls.
+  street 38.4 m. Photo of 2025: the nine-sided deck, its rings, cross and H, the bays, two stair houses. **Guess:** how the bars are spaced, four floors below the roof, the way in, the stair's flights.
+- **The dental school**, -484,2498: three wings round a lower middle with rows of lanterns on a dark roof (photo; map: the western and eastern wings 27.3 m high, the northern one 21.1 m on higher ground). **Guess:** the middle's height, 23 m, and the walls.
 - **Cut along their roofs** in `pipeline/blocks/anggarden.py` (photo and map): the cancer clinic at -276,2640, the pavilion at -554,2725, the old institution at -625,2465.
 - **Guess:** the walls of most later houses, floors of the wings.
 - The houses at -458,2685 and -478,2711 stand in the photo of 2025 and are gone from the map of December 2026. They stay until a photo settles it.
