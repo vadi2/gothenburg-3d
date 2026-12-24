@@ -1,8 +1,8 @@
 // The north side of the block Dragonen in Haga, along Haga Nygata from Sprängkullsgatan to Husargatan: two landshövdingehus of 1880 and a lower one west of them.
 // Known from the city museum's programme: the two houses of 1880, plain, with saddle roofs. Read off its photo of the corner of Sprängkullsgatan: level boards over
 // brick with pale joints, shop windows with a flat arch, slabs over the windows, wide eaves, a sheet roof with a cut corner. The colours, the
-// balcony on the corner, the plant round its door and the wide chimney follow the notes on a colour photo in docs/reference/klippan-karl-johansgatan-hotel.md. Read off the city's aerial photo: where one house ends and the next begins, the windows
-// towards Haga Nygata, roofs and chimneys. Guesses: heights to about half a metre, the fronts on Husargatan and most of the one on Sprängkullsgatan, ground floors and doors of the
+// balcony on the corner, the plant round its door and the wide chimney follow the notes on a colour photo in docs/reference/klippan-karl-johansgatan-hotel.md.
+// Read off the city's aerial photo: where one house ends and the next begins, the windows towards Haga Nygata, roofs and chimneys. Guesses: heights to about half a metre, the fronts on Husargatan and most of the one on Sprängkullsgatan, ground floors and doors of the
 // two western houses, all yards. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { front } from './haga-corners.js';
@@ -44,8 +44,12 @@ function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, streets }
 function skin(p, f, F, { band, eave, shade }) {
   const e = F.e, rows = (y0, y1, s) => Array.from({ length: Math.floor((y1 - y0) / s) }, (_, i) => y0 + (i + 1) * s);
   F.lines(rows(0.2, band - 0.2, 0.42), 0.05, JOINT); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
-  const n = Math.max(1, Math.round(e.len / 3));
-  for (let i = 0; i < n; i++) { const t = ((i + 0.5) * e.len) / n; if (!F.doors?.some((d) => Math.abs(d - t) < e.len / n / 2 + 0.7)) F.block(t, e.len / n, p.ground(...at(e, t)) - 1, p.ground(...at(e, t)) + 0.35, 0.06, STONE); }
+  let from = 0; // the foot, in pieces that follow the ground, open at doors and gateways
+  for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[e.len, 0]])) {
+    const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;
+    if (l > 0.15) for (let i = 0; i < n; i++) { const m = from + (i + 0.5) * l, g = p.ground(...at(e, m)); F.block(m, l, g - 1, g + 0.35, 0.06, STONE); }
+    from = t + w / 2;
+  }
 }
 /** Two floors of windows at the distances `ts`; [t, width] for a wide one. */
 function floors(F, ts, sills, { trim }, h = 1.8) {
@@ -65,15 +69,22 @@ function eaves(f, E, list, y, d, trim, pitch = 1.25) {
 }
 const chimneys = (f, list) => { for (const [x, z, y0, y1, w, d] of list) f.chimney(...place(x, z), y0, y1, w, d, CHIM); };
 /** Shop door with its steps. */
-const way = (p, F, t, w, top) => { (F.doors ??= []).push(t); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
+const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
+
+/** The map's footway into the yard: `passages.js` cuts a gateway here, so the ground floor has no window, joint or foot at it. */
+const gateway = (F, t) => { (F.gaps ??= []).push([t, 2.5]); F.keep(t - 1.25, t + 1.25, -9, 3.05); };
+/** Gable from outer eave edge to outer eave edge `a`, `b` under the ridge end `r`; `ends` = [wall corner, eave edge] of eaves whose open end it closes. */
+const gable = (f, hex, a, b, y, r, H, n, ...ends) => { f.tri(hex, V(a, y), V(b, y), V(r, H), N3(n)); for (const [w, o] of ends) f.quad(hex, V(w, y - 0.17), V(o, y - 0.17), V(o, y), V(w, y), N3(n)); };
+/** Underside of the eaves towards the yard, any convex outline. */
+const under = (f, hex, y, ...q) => { for (let i = 1; i + 1 < q.length; i++) f.tri(hex, V(q[0], y), V(q[i], y), V(q[i + 1], y), [0, -1, 0]); };
 
 /* ---------- the corner of Sprängkullsgatan, 1880 ---------- */
 function corner(p, f, drop) {
   const L = { band: 3.45, eave: 10.2, boards: flat('#d8cbb3'), shade: flat('#a99d88'), trim: flat('#e3d9c5'), clay: brick('#d6b98a'), party: [0], streets: [4, 5, 6] }, H = L.eave + 3;
   const E = round(CORNER), [, yardS, yardW, south, east, cut, north] = E, S = [4.15, 7.4], d = 0.6;
   walls(p, f, E, drop, L);
-  for (const [e, up, shops] of [[east, [1.8, 4.25, 6.7, 9.15, 11.6, 14.05, 16.5], [1.8, 4.25, 6.7, 9.15, 'door', 14.05, 16.5]], [north, [1.75, 3.85, 5.95, 7.95, 10.4], [1.75, 3.85, 5.95, 7.95, 10.4]]]) {
-    const F = front(f, e); F.trim = L.trim; floors(F, up, S, L);
+  for (const [e, up, shops] of [[east, [1.8, 4.25, 6.7, 9.15, 11.6, 14.05, 16.5], [1.8, 4.25, 6.7, 9.15, 'door', 14.05, 16.5]], [north, [1.75, 3.85, 5.95, 7.95, 10.4], [1.75, 3.85, 5.95, 7.95]]]) {
+    const F = front(f, e); F.trim = L.trim; if (e === north) gateway(F, 10.3); floors(F, up, S, L);
     shops.forEach((t, i) => { if (t === 'door') return way(p, F, up[i], 1.2, 2.75); const y = low(p, e, t, 0.55); F.window(t, y, 1.25, 2.95 - y, SHOP(L.clay, 1.25)); });
     skin(p, f, F, L); F.drain(e === east ? 17.95 : 0.35, -drop, L.eave - 0.3, PIPE, 0.12);
   }
@@ -85,28 +96,34 @@ function corner(p, f, drop) {
   // Roof: two wings, a hip over the cut corner, fire walls at both ends.
   const R0 = mid(E[0].a, E[0].b), R1 = place(-375, 1000.4), R2 = mid(south.a, south.b), y = L.eave, [[eS, c1], , [c2, nW]] = eaves(f, E, L.streets, y, d, L.trim);
   face(f, V(c2, y), V(nW, y), V(R0, H), V(R1, H)); face(f, V(c1, y), V(c2, y), V(R1, H)); face(f, V(eS, y), V(c1, y), V(R1, H), V(R2, H));
-  const I = meet(yardS, yardW, d); // the two yard slopes meet over the inner corner
-  face(f, V(off(yardS.a, yardS.n, d), y), V(I, y), V(R1, H), V(R0, H)); face(f, V(I, y), V(off(yardW.b, yardW.n, d), y), V(R2, H), V(R1, H));
-  for (const [e, r] of [[E[0], R0], [south, R2]]) f.tri(L.boards, V(e.a, y), V(e.b, y), V(r, H), N3(e.n));
+  const I = meet(yardS, yardW, d), yS = off(yardS.a, yardS.n, d), yW = off(yardW.b, yardW.n, d); // the two yard slopes meet over the inner corner
+  face(f, V(yS, y), V(I, y), V(R1, H), V(R0, H)); face(f, V(I, y), V(yW, y), V(R2, H), V(R1, H));
+  under(f, L.trim, y, yS, yardS.a, yardS.b, I); under(f, L.trim, y, I, yardW.a, yardW.b, yW);
+  gable(f, L.boards, nW, yS, y, R0, H, E[0].n, [north.b, nW]); gable(f, L.boards, yW, eS, y, R2, H, south.n, [east.a, eS]);
   chimneys(f, [[-375, 1000.4, H - 0.6, H + 1.35, 2, 0.8], [-375.2, 1007.4, H - 0.6, H + 1.1, 0.8, 0.8]]);
   back(f, E, [1, 2], [1.1, 4.3, 7.5], { frame: L.trim, bar: SASH });
   // Low back part against the yard, under a flat lead roof.
-  f.walls(ANNEX, -drop, 9.2, L.boards); p.prism(p.grow(ANNEX, 0.1), 9.1, 9.25, RIM, sheet('#a3a5a4'));
+  f.walls(ANNEX, -drop, 9.2, L.boards); p.prism(p.grow(ANNEX, 0.1), 9.1, 9.25, RIM, sheet('#a2a5a5'));
 }
 
 /* ---------- the house beside it, 1880 ---------- */
 function middle(p, f, drop) {
-  const L = { band: 3.6, eave: 10.8, boards: flat('#dcc6a3'), shade: flat('#ad9a7b'), trim: flat('#e4d6bd'), clay: brick('#d9bf92'), party: [0, 1, 7], streets: [8] }, H = L.eave + 3;
+  const L = { band: 4.1, eave: 11.9, boards: flat('#dcc6a3'), shade: flat('#ad9a7b'), trim: flat('#e4d6bd'), clay: brick('#d9bf92'), party: [0, 1, 7], streets: [8] }, H = L.eave + 3;
   const E = round(MIDDLE), north = E[8], F = front(f, north), axes = [1.9, [4.8, 2.5], 7.5, 10.5, 13.6], y = L.eave, d = 0.6; F.trim = L.trim;
-  walls(p, f, E, drop, L); floors(F, axes, [4.35, 7.8], L);
-  for (const [i, t] of [1.9, 4.8, 7.5, 10.5, 13.6].entries()) { if (i === 3) { way(p, F, t, 1.4, 2.85); continue; } const w = i === 1 ? 2.3 : 1.3, s = low(p, north, t, 0.55); F.window(t, s, w, 3.05 - s, SHOP(L.clay, w)); }
+  walls(p, f, E, drop, L); floors(F, axes, [4.95, 8.6], L);
+  for (const [i, t] of [1.9, 4.8, 7.5, 10.5, 13.6].entries()) { if (i === 3) { way(p, F, t, 1.4, 3.1); continue; } const w = i === 1 ? 2.3 : 1.3, s = low(p, north, t, 0.55); F.window(t, s, w, 3.45 - s, SHOP(L.clay, w)); }
   skin(p, f, F, L); F.drain(0.3, -drop, y - 0.3, PIPE, 0.12);
   // Roof: the front wing, and a lower wing that runs into the yard along the neighbour.
-  const [[o0, o1]] = eaves(f, E, L.streets, y, d, L.trim), r0 = place(-383.8, 999.2), r1 = place(-400.4, 999.4), s0 = off(E[7].a, [0, 1], 3.1), s1 = place(-401.9, 1006.6);
-  face(f, V(o0, y), V(o1, y), V(r1, H), V(r0, H)); face(f, V(s1, y), V(s0, y), V(r0, H), V(r1, H));
-  f.tri(L.boards, V(north.b, y), V(s1, y), V(r1, H), N3(E[0].n)); f.tri(L.boards, V(s0, y), V(north.a, y), V(r0, H), N3(E[7].n));
-  const w0 = place(-401.7, 1005), w1 = E[1].b, w2 = E[2].b, k = place(-398.4, 1003.4), g = mid(w1, w2), h = y + 1.7;
-  face(f, V(w0, y), V(w1, y), V(g, h), V(k, h)); face(f, V(off(w2, E[3].n, 0.4), y), V(off(E[3].b, E[3].n, 0.4), y), V(k, h), V(g, h)); f.tri(L.boards, V(w1, y), V(w2, y), V(g, h), N3(E[2].n));
+  const [[o0, o1]] = eaves(f, E, L.streets, y, d, L.trim), r0 = place(-383.8, 999.2), r1 = place(-400.4, 999.4), yard = edge(place(-401.9, 1006.8), place(-384.6, 1006.9)), wall = E[6];
+  // By the neighbour the yard wall runs at an angle: the roof ends along it, higher up, and the wall reaches up to the roof.
+  const s1 = off(yard.a, yard.n, 0.3), q5 = meet(yard, wall, 0.3), q6 = off(wall.b, [0, 1], 0.42), inward = (q) => (s1[0] - q[0]) * yard.n[0] + (s1[1] - q[1]) * yard.n[1], up = (q) => V(q, y + ((H - y) * inward(q)) / inward(r0));
+  face(f, V(o0, y), V(o1, y), V(r1, H), V(r0, H)); face(f, V(s1, y), V(q5, y), up(q6), V(r0, H), V(r1, H));
+  f.quad(L.boards, V(wall.a, y), V(wall.b, y), up(wall.b), up(wall.a), N3(wall.n)); f.quad(L.trim, up(wall.a), up(wall.b), up(q6), V(q5, y), [0, -1, 0]);
+  under(f, L.trim, y, off(E[4].a, yard.n, 0.5), E[4].a, E[5].a, wall.a, q5);
+  gable(f, L.boards, o1, s1, y, r1, H, E[0].n, [north.b, o1]);
+  f.tri(L.boards, V(o0, y), V(wall.b, y), V(r0, H), N3(E[7].n)); f.tri(L.boards, V(wall.b, y), up(q6), V(r0, H), N3(E[7].n));
+  const w0 = place(-401.7, 1005), w1 = E[1].b, w2 = E[2].b, v2 = off(w2, E[3].n, 0.4), v3 = off(E[3].b, E[3].n, 0.4), k = place(-398, 1002.4), g = mid(w1, w2), h = y + 1.7;
+  face(f, V(w0, y), V(w1, y), V(g, h), V(k, h)); face(f, V(v2, y), V(v3, y), V(k, h), V(g, h)); under(f, L.trim, y, v2, w2, E[3].b, v3); gable(f, L.boards, w1, v2, y, g, h, E[2].n);
   chimneys(f, [[-395.6, 999.4, H - 0.6, H + 1, 0.9, 0.7], [-387.7, 999.3, H - 0.6, H + 1, 0.9, 0.7]]);
   back(f, E, [2, 3, 5, 6], [1.2, 4.5, 7.9], { frame: L.trim, bar: SASH });
 }
@@ -114,21 +131,23 @@ function middle(p, f, drop) {
 /* ---------- the lower house by Husargatan ---------- */
 function west(p, f, drop) {
   const L = { band: 3.15, eave: 9.1, boards: flat('#ddc99c'), shade: flat('#ae9d78'), trim: flat('#e6dabb'), clay: brick('#d4bc94'), party: [7, 8], streets: [9, 10, 0] }, H = L.eave + 2.9;
-  const E = round(WEST), [side, south] = E, north = E[9], cut = E[10], y = L.eave, d = 0.55, S = [3.85, 6.75], doors = { 1: 4, 0: 5 };
+  const E = round(WEST), [side, south] = E, north = E[9], cut = E[10], y = L.eave, d = 0.55, S = [3.85, 6.75], doors = [5, 5];
   walls(p, f, E, drop, L);
   for (const [k, [e, ts]] of [[side, [1.5, 4, 6.5, 9, 11.5, 14, 16.5, 19, 21.4]], [north, [1.7, 4, 7, 9.5, 12.4, 14.9, 17.5, 20]]].entries()) {
-    const F = front(f, e); F.trim = L.trim; floors(F, ts, S, L, 1.6);
-    ts.forEach((t, i) => { if (i === doors[k]) return way(p, F, t, 1.15, 2.5); const s = low(p, e, t, 0.75); F.window(t, s, 1.15, 2.65 - s, SHOP(L.clay, 1.15)); });
+    const F = front(f, e); F.trim = L.trim; floors(F, ts, S, L, 1.6); if (k) gateway(F, 11.2);
+    ts.forEach((t, i) => { if (i === doors[k]) return way(p, F, t, 1.15, 2.5); if (k && (i === 3 || i === 4)) return; const s = low(p, e, t, 0.75); F.window(t, s, 1.15, 2.65 - s, SHOP(L.clay, 1.15)); });
     skin(p, f, F, L); F.drain(k ? 21.2 : 0.4, -drop, y - 0.3, PIPE, 0.12);
   }
   const C = front(f, cut); C.trim = L.trim; floors(C, [cut.len / 2], S, L, 1.6); way(p, C, cut.len / 2, 1.2, 2.5); skin(p, f, C, L);
   // Roof round the yard: along both streets, and a wing back along the neighbour.
   const c = place(-418.1, 996.6), e1 = place(-399.9, 997.1), b = mid(south.a, south.b), [[n0, c2], [, c1], [, w3]] = eaves(f, E, L.streets, y, d, L.trim).map((g) => g.map((q) => V(q, y)));
-  face(f, n0, c2, V(c, H), V(e1, H)); face(f, c2, c1, V(c, H)); face(f, c1, w3, V(b, H), V(c, H)); f.tri(L.boards, V(south.a, y), V(south.b, y), V(b, H), N3(south.n));
-  const i0 = place(-414.4, 1001.7), i1 = place(-401, 1001.9), t0 = place(-417, 1018.2);
-  face(f, V(i0, y), V(i1, y), V(e1, H), V(c, H)); face(f, V(t0, y), V(i0, y), V(c, H), V(b, H));
-  const w0 = E[5].a, w1 = E[5].b, w2 = E[6].b, k = place(-402.4, 997.3), g = mid(w1, w2);
-  face(f, V(off(w0, E[5].n, 0.3), y), V(off(w1, E[5].n, 0.3), y), V(g, H - 0.3), V(k, H - 0.3)); face(f, V(w2, y), V(E[7].b, y), V(k, H - 0.3), V(g, H - 0.3)); f.tri(L.boards, V(w1, y), V(w2, y), V(g, H - 0.3), N3(E[6].n));
+  face(f, n0, c2, V(c, H), V(e1, H)); face(f, c2, c1, V(c, H)); face(f, c1, w3, V(b, H), V(c, H));
+  const Y = L.trim, t0 = off(E[2].a, E[2].n, 0.4), t1 = meet(E[2], E[3], 0.4), t2 = meet(E[3], E[4], 0.4), t3 = off(place(-401, 1001.8), E[4].n, 0.4);
+  face(f, V(t0, y), V(t1, y), V(b, H)); face(f, V(t1, y), V(t2, y), V(c, H), V(b, H)); face(f, V(t2, y), V(t3, y), V(e1, H), V(c, H));
+  under(f, Y, y, t0, E[2].a, E[3].a, t1); under(f, Y, y, t1, E[3].a, E[4].a, t2); under(f, Y, y, t2, E[4].a, E[5].a, off(E[5].a, E[4].n, 0.4));
+  gable(f, L.boards, [w3[0], w3[2]], t0, y, b, H, south.n, [south.a, [w3[0], w3[2]]]); gable(f, L.boards, t3, [n0[0], n0[2]], y, e1, H, E[8].n, [north.a, [n0[0], n0[2]]]);
+  const w0 = E[5].a, w1 = E[5].b, w2 = E[6].b, v0 = off(w0, E[5].n, 0.3), v1 = off(w1, E[5].n, 0.3), k = place(-402.4, 997.3), g = mid(w1, w2), h = H - 0.3;
+  face(f, V(v0, y), V(v1, y), V(g, h), V(k, h)); face(f, V(w2, y), V(E[7].b, y), V(k, h), V(g, h)); under(f, Y, y, v0, w0, w1, v1); gable(f, L.boards, v1, w2, y, g, h, E[6].n);
   chimneys(f, [[-418.5, 998, H - 0.7, H + 0.9, 0.8, 0.7], [-413, 996.8, H - 0.6, H + 0.8, 0.6, 0.6], [-408, 996.9, H - 0.6, H + 1, 1.5, 0.7], [-420.2, 1003, H - 0.6, H + 0.9, 0.7, 0.9], [-421.8, 1010, H - 0.6, H + 0.9, 0.7, 1.1]]);
   back(f, E, [2, 3, 4, 5, 6], [1, 3.9, 6.8], { frame: L.trim, bar: SASH });
 }
