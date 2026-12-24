@@ -6,6 +6,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Bundled rather than fetched: a separate 17 KB request queues behind the city layers and delayed the boot by 0.4-1 s.
 import data from './boats.data.json';
+import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
 
 const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
 const QUAY = 0.35; // m, the granite edge of a quay above the street, as COPING in bridges.js
@@ -66,8 +67,8 @@ export default {
       });
       return { mesh, boats, see };
     });
-    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon.
-    const berths = ctx.bridges?.berths ?? [];
+    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, and those by Feskekörka.
+    const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS];
     [coveredBoat, windscreenBoat, cabinBoat].forEach((build, k) => {
       const here = berths.filter((b) => b.kind === k);
       if (!here.length) return;

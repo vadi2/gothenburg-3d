@@ -8,19 +8,30 @@ const PIECE = 8; // m: guard rails follow in steps of this
 const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)$/;
 const cache = new WeakMap();
 
-/**
- * Which highways change their width towards an end: Map of segment → [the one it meets at its first end, at its last], either
- * of them null. fixed(s): drawn as a deck or in a cutting, where the sides stand already; there the other one gives way.
- */
-export function roadTapers(segments, fixed = () => false) {
-  if (cache.has(segments)) return cache.get(segments);
-  const nodes = new Map(), out = new Map();
+/** The places where exactly two parts of a highway meet that differ in width: [{ wide, slim }], each { s, end: 0 first, 1 last }. */
+export function widthChanges(segments) {
+  const nodes = new Map(), out = [];
   for (const s of segments) if (s.t === 'road' && isHighway(s)) for (const end of [0, 1]) nodes.set(key(s, end), []);
   for (const s of segments) if (s.t === 'road' && DRIVEN.test(s.c)) for (const end of [0, 1]) nodes.get(key(s, end))?.push({ s, end });
   for (const arms of nodes.values()) {
     if (arms.length !== 2 || arms[0].s === arms[1].s || !arms.every(({ s }) => isHighway(s))) continue;
     const [wide, slim] = arms.sort((a, b) => roadWidth(b.s) - roadWidth(a.s));
-    if (roadWidth(wide.s) - roadWidth(slim.s) < 0.3) continue;
+    if (roadWidth(wide.s) - roadWidth(slim.s) >= 0.3) out.push({ wide, slim });
+  }
+  return out;
+}
+/** How long the slope is, m, for an edge that moves sideways by `by` where there is room for `room`. */
+export const slopeLength = (by, room) => Math.min(room, MOST, Math.max(LEAST, by * PER_METRE));
+
+/**
+ * Which streets on the ground change their width towards an end: Map of segment → [the one it meets at its first end, at its
+ * last], either of them null. fixed(s): drawn as a deck or in a cutting, where the sides stand already; there the other one
+ * gives way. Between two decks: bridges/tapers.js.
+ */
+export function roadTapers(segments, fixed = () => false) {
+  if (cache.has(segments)) return cache.get(segments);
+  const out = new Map();
+  for (const { wide, slim } of widthChanges(segments)) {
     const mine = !wide.s.tu && !fixed(wide.s) ? wide : !slim.s.tu && !fixed(slim.s) ? slim : null;
     if (!mine) continue;
     if (!out.has(mine.s)) out.set(mine.s, [null, null]);
@@ -39,7 +50,7 @@ export function tapered(s, xz, ends) {
   const own = roadWidth(s) / 2, n = xz.length / 2, cum = [0];
   for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(xz[2 * i] - xz[2 * i - 2], xz[2 * i + 1] - xz[2 * i - 1]));
   const all = cum[n - 1], room = all * (ends[0] && ends[1] ? 0.45 : 0.9);
-  const slopes = ends.map((o) => o && { half: roadWidth(o) / 2, edge: edge(o), o, long: Math.min(room, MOST, Math.max(LEAST, Math.abs(roadWidth(o) / 2 - own) * PER_METRE)) });
+  const slopes = ends.map((o) => o && { half: roadWidth(o) / 2, edge: edge(o), o, long: slopeLength(Math.abs(roadWidth(o) / 2 - own), room) });
   const cuts = [...cum];
   slopes.forEach((q, end) => {
     if (q) for (let k = 1, m = Math.ceil(q.long / PIECE); k <= m; k++) { const d = (q.long * k) / m, at = end ? all - d : d; if (cum.every((c) => Math.abs(c - at) > 0.5)) cuts.push(at); }

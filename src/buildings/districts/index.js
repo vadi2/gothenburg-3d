@@ -14,6 +14,7 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
 import * as sannegard from './sannegard.js';
+import * as slakthuset from './slakthuset.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as valhalla from './valhalla.js';
 import * as works from './works.js';
@@ -33,6 +34,7 @@ const DISTRICTS = [
   langgatorna,
   linnegatan,
   olofshojd,
+  slakthuset,
   skeppsbron,
   valhalla,
   parks,
