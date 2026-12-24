@@ -22,6 +22,10 @@ OpenStreetMap gives a measured width for only about 20 km. For the rest, measure
 - Crossings: rows of white squares, often beside a zebra crossing. Some 290 points on crossings are mapped with a coloured surface as well, which on Hisingsbron and around it is red asphalt.
 - Signed routes: Sverigeleden 28 and 29, a national route 1, one along the harbour, one for tourists. In the game: generic signs without a logo.
 
+Compared with OpenStreetMap on 24 December 2026, 13 stretches had no path in the game, 1.0 km in all: Packhuskajen to Sankt Eriksgatan and on towards Nordstan,
+Lindholmsallén to Lundby Hamngata, round the tower by the river and north of the new station. They come from `pipeline/new_cycle_paths.py`, as does Lindholmsallén's
+path in its new place. Left out on purpose: the one along Lundby Hamngata, because the game still has that street in its old place.
+
 ### Lanes painted in the street
 4.2 km of street: 3.5 km of lanes of their own (each side counted) and 1.2 km with only bikes painted among the cars (Redbergsvägen, Västra and Östra Hamngatan,
 Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/core/bike-lanes.js` paints them.

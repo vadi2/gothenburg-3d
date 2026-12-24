@@ -63,7 +63,7 @@ export async function photoRider({ model, add }, quality, { lean, fork, rake, bo
     mesh.bind(skeleton, new THREE.Matrix4());
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.6);
     mesh.castShadow = mesh.receiveShadow = true;
-    mesh.material.defines = { ...mesh.material.defines, TIGHT: '' }; // no skirt to flap in the wind
+    mesh.material.defines = { ...mesh.material.defines, TIGHT: '', HANDS: `vec2(${['handL', 'handR'].map((name) => `${made.bones.findIndex((b) => b.name === name)}.0`)})` }; // no skirt to flap in the wind, and hands that keep their shape
     outdoors(mesh.material, SOAK[mesh.material.name] ?? 0);
     group.add(mesh);
   }
