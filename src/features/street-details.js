@@ -95,7 +95,7 @@ export default {
       const cam = ctx.camera.position;
       const height = cam.y - ctx.heightAt(cam.x, cam.z);
       group.visible = height < MAX_ALTITUDE;
-      if (!group.visible) return;
+      if (!group.visible) { if (ctx.railsLaid) ctx.railsLaid.value = 0; return; }
       tiles?.fade(Math.min(1, (MAX_ALTITUDE - height) / (MAX_ALTITUDE - WHOLE_ALTITUDE)));
       if (!work) tiles?.update(cam.x, cam.z);
       props?.update(cam.x, cam.z, dt);
@@ -159,7 +159,8 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
-  let job = null;          // the tile being built: { k, steps }
+  let job = null;          // the tile being built: { k, d, steps }
+  let whole = false;       // not see-through, as from high up
 
   function* build(k) {
     const src = content.get(k);
@@ -208,7 +209,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
 
   return {
     /** 0: nothing to see, 1: everything. */
-    fade(amount) { show(amount); wear.fade(amount); },
+    fade(amount) { show(amount); wear.fade(amount); whole = amount === 1; },
     update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
@@ -220,12 +221,13 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       }
       // Fallen leaves need to know the trees, which are planted during the first seconds.
       if (!missing.length && !job && ctx.trees && !ctx.baysComing) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
+      if (ctx.railsLaid) ctx.railsLaid.value = whole ? Math.min(60, ...[job, ...missing].map((m) => (m && !built.has(m.k) ? m.d : 60))) : 0;
       group.userData.laid = missing.length || job ? null : { x, z }; // every tile around here is there, for people-floor.js
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
         let next = 0;
         ctx.spare(() => {
-          job ??= next < missing.length ? { k: missing[next].k, steps: build(missing[next++].k) } : null;
+          job ??= next < missing.length ? { ...missing[next], steps: build(missing[next++].k) } : null;
           if (!job) return true;
           const { done, value } = job.steps.next();
           if (!done) return false;
