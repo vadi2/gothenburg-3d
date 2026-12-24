@@ -31,7 +31,6 @@ export const LOOKS = {
   propYellow: office(['#a2946f'], { foot: [1, '#8f8d86'], roof: 'gabled', pitch: 0.2, sheet: '#5c6266' }),
   propYellowWing: office(['#a2946f'], { roof: 'flat', cap: '#5c6266', deck: ['#6c736d'] }),
   propRed: office(['#8a6253'], { foot: [1, '#9a968e'], roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#94705a' }),
-  propCorner: office(['#a09064'], { foot: [0.8, '#8f8d86'], roof: 'flat', cap: '#5c6266', deck: ['#63696c'] }), // Karlavagnsgatan 21, four floors, yellow brick
   propYard: { style: LAMELLA, plain: 1, walls: ['#c2a66c'], roof: 'gabled', pitch: 0.24, stack: 0, sheet: '#83675f' }, // number 13, plaster
   propLodge: { style: LAMELLA, plain: 1, walls: ['#e0ddd3'], roof: 'hipped', pitch: 0.45, sheet: '#4b4f52' }, // the gatekeeper's lodge
   propLodgeWing: { style: LAMELLA, plain: 1, walls: ['#b98d48'], roof: 'flat', cap: '#5b5f61', deck: FELT },
@@ -52,7 +51,7 @@ const HOUSES = [
   [-2036, 284, 'propHall', 10.1, 2], [-2007, 296, 'propHall', 9.9, 2], [-2069, 272, 'propPale'],
   [-1940, 301, 'propWhite', 5.8, 2], [-1934, 288, 'propWhite', 5.8, 2], [-1872, 284, 'propEternit', 6.2, 2], [-1853, 264, 'propSheet', 4.9, 2],
   [-2044, 222, 'propYellow', 10.3, 2], [-2035, 232, 'propYellowWing', 7.4, 2], [-2017, 182, 'propRed', 10.8, 2],
-  [-1942, 97, 'propCorner', 12, 2], [-1859, 219, 'propYard'],
+  [-1859, 219, 'propYard'],
   [-1811, 362, 'propLodge', 3.7, 2], [-1800, 362, 'propLodgeWing', 4.2, 2],
   [-2039, 371, 'propBurger', 4.8, 2], [-1950, 195, 'propHut', 3.9, 2], [-1941, 199, 'propHut', 3.9, 2],
   [-2125, 90, 'skateLow', 3.4, 2], [-2171, 100, 'skateLow', 3.6, 2],
@@ -64,6 +63,6 @@ const HOUSES = [
 /** Gives every listed house its look. Returns how many were found. */
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (LOOKS[b.look]) b.rc = undefined; // these roofs are known better than their colour in the sun
+  for (const b of buildings) if (LOOKS[b.look]) b.rc = LOOKS[b.look].felt; // these roofs are known better than their colour in the sun
   return found;
 }

@@ -22,7 +22,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides;
  * `boxes`: { col, every, sill }, two box dormers of sheet for every home of a row, whose `pitch` then holds however low the walls; `tip`: the gable above the eaves in boards of this colour;
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
- * `stretch`: [{ to, from, upto, col }], another colour on the walls that face `to`, from one part of their length to another, seen from the street left to right;
+ * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, from one part of their length to another, seen from the street left to right; not together with `foot`;
  * `well`: the walls round a closed yard, smooth and in this colour;
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
