@@ -18,7 +18,7 @@ import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
-  rowOfLights, dormer, stackTop, cornerTower,
+  rowOfLights, dormer, stackTop, cornerTower, gabledBay,
   roofPlanes,
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
@@ -287,14 +287,18 @@ export const extruder = {
               t.setColor(col); continue;
             }
             if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
-            if (look?.foot && !blind && cuts.length === 2 && !gate) {
-              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two.
-              const f = look.foot[0], yF = base + f;
-              t.setColor(cap.set(look.foot[1])); if (look.foot[2]) t.setFac(kind, seed, count, bits | F_BRICK);
-              deep(0); t.vert(px, y0, -py, 0, v0, L, eaves); deep(1); t.vert(qx, y0, -qy, L, v0, L, eaves);
-              t.vert(qx, yF, -qy, L, f, L, eaves); deep(0); t.vert(px, yF, -py, 0, f, L, eaves); t.quad();
-              t.setColor(col); t.setFac(kind, seed, count, bits); t.vert(px, yF, -py, 0, f, L, eaves); deep(1); t.vert(qx, yF, -qy, L, f, L, eaves);
-              t.vert(qx, yE, -qy, L, eaves, L, eaves); deep(0); t.vert(px, yE, -py, 0, eaves, L, eaves); t.quad();
+            if (look?.foot && !blind) {
+              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
+              const own = base + look.foot[0], low = gates.length && Math.abs(gates[0][3] - own) < 1.2 ? gates[0][3] : own, f = low - base;
+              if (y0 < low) {
+                t.setColor(cap.set(look.foot[1])); t.setFac(kind, seed, count, look.foot[2] ? bits | F_BRICK : bits & ~F_BRICK);
+                deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves); deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
+                t.vert(qx, low, -qy, L * s1, f, L, eaves); deep(s0); t.vert(px, low, -py, L * s0, f, L, eaves); t.quad();
+              }
+              const y = Math.max(low, y0);
+              t.setColor(col); t.setFac(kind, seed, count, bits);
+              deep(s0); t.vert(px, y, -py, L * s0, y - base, L, eaves); deep(s1); t.vert(qx, y, -qy, L * s1, y - base, L, eaves);
+              t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves); deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves); t.quad();
               continue;
             }
             const crown = look?.pairs ? eaves + 3 : eaves; // no moulding under this roof
@@ -475,6 +479,11 @@ export const extruder = {
       if (seen?.towers) {
         const sheet = cap.set(seen.cap ?? seen.roof).clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(seen.wall).clone();
         for (const o of seen.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
+      }
+
+      if (seen?.bays) {
+        const sheet = roofCol.clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.6).clone(), wall = col.set(seen.wall).clone();
+        for (const o of seen.bays) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
       }
 
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
@@ -690,6 +699,8 @@ export const extruder = {
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
       if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
+        const way = LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
+        if (way && Math.abs(box.ax * way[0] + box.ay * way[1]) < 0.7) { [box.ax, box.ay, box.hl, box.hw] = [-box.ay, box.ax, box.hw, box.hl]; }
         const falls = LOOKS[b.look]?.falls; // the point that roofs with one slope fall towards
         if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }
         const shape = rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
