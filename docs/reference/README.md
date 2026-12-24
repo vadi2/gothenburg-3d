@@ -24,12 +24,15 @@ same photo are more reliable than any single value.
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
+| [bike-paths.md](bike-paths.md) | Asphalt, 3 to 4.5 m, walkers beside a white line; Hisingsbron measured; which source to believe |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
+| [ambassador-bike.md](ambassador-bike.md) | The player's bike: motor in front, battery behind the seat tube, lamp low on the left of the fork |
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
 | [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights |
+| [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
@@ -45,6 +48,7 @@ same photo are more reliable than any single value.
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); the new peninsula is a building site (so in the game since #652) |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
+| [lunden.md](lunden.md) | Yellow three-storey blocks under orange tiles, and which of them stand in the hill |
 | [bagaregarden.md](bagaregarden.md) | Landshövdingehus of 1914 to 1925, block by block: floors, walls and roofs, and what is still missing |
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |
 | [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |
@@ -67,6 +71,7 @@ same photo are more reliable than any single value.
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
+| [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |
 | [tradgardsforeningen.md](tradgardsforeningen.md) | Closed belts of trees, shrubs, beds, wide pink-grey paths, globe lamps; a low restaurant, not a house of six floors |
@@ -74,7 +79,7 @@ same photo are more reliable than any single value.
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
 |---|---|---|---|
-| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | houses, walls, streets, shops |
+| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | haga, houses, walls, streets, shops |
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
