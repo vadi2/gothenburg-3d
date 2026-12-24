@@ -129,7 +129,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     m.position.set(x, ground, z); m.rotation.y = rot;
     m.castShadow = m.receiveShadow = true;
     m.userData.depthFirst = !m.geometry.attributes.aKind.array.some((k) => k % 32 === 13); // water jets have holes
-    m.userData.coarse = true; // far away: far-models.js
+    m.userData.farVersion = true; // far away: far-models.js
     group.add(m);
     return m;
   };

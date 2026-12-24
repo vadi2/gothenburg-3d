@@ -1,5 +1,6 @@
 // Traffic keeps moving: at busy junctions nobody stands still for good because two drivers wait for each other. Watches five
-// minutes of game time at each place and measures how long anybody stands, and counts who drives through whom. Draws nothing.
+// minutes of game time at each place and measures how long anybody stands, and counts who drives through whom. And nobody tips over
+// where streets lie above, below or beside each other: every wheel keeps to its own street. Draws nothing.
 // Build first (npm run build). Usage: node tests/queues.mjs [outDir]
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -7,6 +8,7 @@ import { hurry } from './lib/frames.mjs';
 
 const PLACES = [['Redbergsplatsen', 1548, -808], ['Partihandelsgatan', 1368, -1256]];
 const LONGEST = 120; // seconds; the longest red light is far shorter, a deadlock lasts until the rider leaves
+const STACKED = { x: 246, z: -575 }, STEEP = 0.001; // ramps, a cutting and level crossings on one spot; before, 1 to 2% of the poses were steep
 const CLASHES = 18; // pairs that overlap by more than 5 cm a side, both places together: 24 before oncoming cars kept apart, 6 to 11 since (three runs)
 let failed = 0, clashes = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
@@ -75,6 +77,22 @@ try {
     errors.push(...r.errors);
   }
   check('vehicles do not drive through each other', clashes <= CLASHES, `${clashes} pairs, at most ${CLASHES}`);
+  const poses = await page.evaluate(async ({ x, z }) => {
+    const { ctx, land } = window.__game;
+    land(x, z);
+    let all = 0, steep = 0, at = '';
+    for (let i = 0; i < 2400; i++) {
+      ctx._update(0.05);
+      if (i % 25 === 0) await new Promise((q) => { setTimeout(q, 0); });
+      for (const v of ctx.traffic.vehicles) {
+        if (Math.hypot(v.x - x, v.z - z) > 250) continue;
+        all++;
+        if (Math.max(Math.abs(v.pitch), Math.abs(v.tilt)) > 0.26) { steep++; at = `${v.type.name} at ${Math.round(v.x)} ${Math.round(v.z)}`; }
+      }
+    }
+    return { all, steep, at };
+  }, STACKED);
+  check('vehicles stay level by Hisingsbron', poses.all > 20_000 && poses.steep < poses.all * STEEP, `${poses.steep} of ${poses.all} poses steeper than 15° ${poses.at}`);
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }
 await browser?.close();

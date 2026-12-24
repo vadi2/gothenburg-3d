@@ -1,13 +1,13 @@
-// Canvas textures for the shops: one with 152 name signs, icons, chalk boards and awning stripes, so everything outside
+// Canvas textures for the shops: one with 188 name signs, icons, chalk boards and awning stripes, so everything outside
 // the glass is one material, and one with the 28 rooms behind it.
 import { rng } from '../../core/geo.js';
 import { uploadCanvas } from '../../core/upload-canvas.js';
 import { TYPES } from './catalog.js';
 import { shaded } from './shade.js';
 
-const W = 2048, H = 2560;
+const W = 2048, H = 3072;
 const FRONT_W = 512, FRONT_H = 256, SIGN_W = 512, SIGN_H = 57, SQ = 128;
-const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 38;
+const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 47;
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
   'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music'];
@@ -62,7 +62,7 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
   for (const [key, t] of Object.entries(TYPES)) {
     yield;
     signs[key] = t.names.map((name, i) => {
-      if (n >= 152) throw new Error('shops: sign atlas is full');
+      if (n >= 188) throw new Error('shops: sign atlas is full');
       const k = n++;
       return cell((k % 4) * SIGN_W, SIGNS_Y + Math.floor(k / 4) * SIGN_H, SIGN_W, SIGN_H, (c, w, h) => {
         c.fillStyle = t.bg; c.fillRect(0, 0, w, h);

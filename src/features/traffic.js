@@ -693,10 +693,15 @@ export default {
     function place(v, dt) {
       const half = v.type.length * 0.3;
       pathPoint(v, v.s + half, A); pathPoint(v, v.s - half, B);
-      // On a deck its surface, else the ground. A vehicle's own last height tells which of two streets above each other it is on.
+      // The height of its own street where that is raised or sunk, whatever lies above, below or beside it. Elsewhere (a junction, a verge)
+      // the deck there, else the ground: a vehicle's own last height tells which of two streets above each other it is on.
       const flat = ROAD_Y + (v.lane.bridge && !ctx.bridges?.owns(v.lane.seg) ? 0.25 : 0), near = v.heading !== null ? v.y : v.lane.bridge ? ctx.bridges?.heightOn(v.lane.seg, A.x, A.z) : undefined;
-      const floor = (x, z) => ctx.bridges?.deckAt(x, z, near)?.y ?? (ctx.groundAt ?? ctx.heightAt)(x, z) + flat;
-      const ya = floor(A.x, A.z), yb = floor(B.x, B.z);
+      const own = (x, z, s) => {
+        const lane = s > v.lane.length ? v.route[0] : s < 0 ? v.prev : v.lane, y = lane?.seg && ctx.bridges?.owns(lane.seg) ? ctx.bridges.heightOn(lane.seg, x, z, 1) : NaN;
+        return y > -99 ? y : null;
+      };
+      const floor = (x, z, s) => own(x, z, s) ?? ctx.bridges?.deckAt(x, z, near)?.y ?? (ctx.groundAt ?? ctx.heightAt)(x, z) + flat;
+      const ya = floor(A.x, A.z, v.s + half), yb = floor(B.x, B.z, v.s - half);
       const dx = A.x - B.x, dz = A.z - B.z, l = Math.hypot(dx, dz);
       v.x = (A.x + B.x) / 2; v.z = (A.z + B.z) / 2; v.y = (ya + yb) / 2;
       if (l > 0.2) {
@@ -716,7 +721,7 @@ export default {
       v.x -= cos * v.dodge; v.z += sin * v.dodge;
       // Lean with streets that slope sideways, so that no wheel sinks into the asphalt or hangs over it.
       const w = v.type.width * 0.42;
-      const yl = floor(v.x + cos * w, v.z - sin * w), yr = floor(v.x - cos * w, v.z + sin * w);
+      const yl = floor(v.x + cos * w, v.z - sin * w, v.s), yr = floor(v.x - cos * w, v.z + sin * w, v.s);
       if (Math.abs(yl - yr) > 0.8) { v.tilt = 0; return; } // one side is past the edge of a deck
       v.tilt = Math.atan2(yl - yr, 2 * w);
       v.y = Math.max(ya + yb, yl + yr) / 2;

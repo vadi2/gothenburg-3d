@@ -6,6 +6,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing } from '../../core/geo.js';
 import { LIT, ROOM, UNLIT, edges } from './facade.js';
+import { northFront, northSolids, slats } from './nordstan-north.js';
 import { onWall, rod, flatRoof, hut, mid, toward, FELT, STEEL, PLANT, LOUVRE, SEAM } from './on-wall.js';
 
 const slabs = 66; // kind 2 with sawn, veined slabs
@@ -20,6 +21,9 @@ const plot = (...v) => v.map(L);
 
 // Where the indoor streets come out, see passages.js: 5 m wide, 3.8 m high.
 const GATES = plot([83.9, -317.3], [47.7, -97.4], [243.9, -153.6], [87, -49.4], [214.6, -88.4], [169.5, -14.3], [95.2, -224.1], [135.6, -240.6]);
+
+// Back line of the front on Kanaltorgsgatan, along the car park.
+const NORTH = plot([43.5, -307.7], [134, -331.0]);
 
 const PLOTS = {
   bank: plot([16.5, -212.3], [-5.9, -296], [25.3, -303.8], [31.7, -304.9], [52.9, -222.8]),
@@ -336,6 +340,7 @@ function carPark(p, f, g, ground) {
     // Street level: concrete panels with steel gates, and room for the street that runs through.
     if (gate > 0 && gate < e.len) { w.quad(K, 0, gate - 2.6, -1.5, G); w.quad(K, gate + 2.6, e.len, -1.5, G); w.quad(K, gate - 2.6, gate + 2.6, 3.85, G + 0.6, 0.02); } else w.quad(K, 0, e.len, -1.5, G);
     for (let k = 0; k < n; k++) if (Math.abs((k + 0.5) * s - gate) > 5) { const a = k * s + 0.8, b = (k + 1) * s - 0.8; if (k % 3 === 1) { w.quad(LOUVRE, a, b, 0.1, 2.9, 0.02); for (let y = 0.4; y < 2.9; y += 0.32) w.quad(DARK, a, b, y, y + 0.05, 0.03); } else w.pane(a, b, 0.5, 2.9, { n: 3, shop: k % 3 === 0, d: 0.03, depth: 0.01, rails: [2.2] }); }
+    if (i > 0 && i < 4) slats(w, s, G + 0.9, TOP + 0.6); // towards Kanaltorgsgatan the decks are covered
     for (let k = 0; k <= N; k++) {
       const y = G + k * H, last = k === N;
       w.box(K2, 0, e.len, y - 0.25, y + 0.95, 0, 0.18); // the beam is the parapet of the deck above it
@@ -409,7 +414,7 @@ function streets(p, f, at) {
 }
 
 export default [{
-  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, fine: true,
+  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, fine: true, solids: northSolids(...NORTH, GATES[0]),
   build(p, f) {
     const at = (v) => p.ground(...L(v)); // height of the pavement
     castHouse(p, f, at([32, -153])); marbleHouse(p, f, at([56, -71])); thule(p, f, at([80, 5]));
@@ -418,7 +423,7 @@ export default [{
     bronzeHouse(p, f, at([206, -20]));
     canalHouse(p, f, at([228, -26]), PLOTS.white, { wall: plaster('#d3cdbf'), trim: plaster('#e2ddd1'), low: plaster('#d9d3c6'), floors: 4, n: 7, h: 3.3, seed: 71, roof: metal('#565b5d') });
     canalHouse(p, f, at([241, -30]), PLOTS.pink, { wall: plaster('#cda08f'), trim: plaster('#e9e3d8'), low: plaster('#e4ddd0'), floors: 4, n: 4, h: 3.2, seed: 81, roof: metal('#5d6263'), w: 1.2 });
-    chemist(p, f, at([268, -72])); hotel(p, f, at([252, -130])); femman(p, f, at([222, -190])); bank(p, f, at([5, -254])); carPark(p, f, at([120, -327]));
+    chemist(p, f, at([268, -72])); hotel(p, f, at([252, -130])); femman(p, f, at([222, -190])); bank(p, f, at([5, -254])); carPark(p, f, at([120, -327])); northFront(f, ...NORTH, GATES[0], p.ground);
     streets(p, f, at);
   },
 }];
