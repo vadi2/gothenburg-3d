@@ -10,6 +10,7 @@ const WALLS = ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c',
 const KABYSSEN = { style: LANDSHOVDING, walls: WALLS, seed: 205, tiles: 1 };
 const KLAREBORG = { style: LANDSHOVDING, walls: WALLS, tiles: 1, felt: '#887868' };
 const STANDAR = { style: LANDSHOVDING, walls: WALLS, tiles: 1, felt: '#a07a68' };
+const HAMNE = { style: LANDSHOVDING, walls: ['#ddd0b4', '#d6d5cc', '#dac591'], dormers: 1, sheet: '#a8625a', cap: '#a8625a' };
 const GABLE = { bays: 2, gable: [[1, 0], [0, 2.1]], deep: 3.2, sheet: '#775c54' };
 
 export const LOOKS = {
@@ -47,17 +48,22 @@ export const LOOKS = {
   // (on the photo, black and white, both are clearly darker than their white trim). `felt`: the brown
   // tiles as read where both slopes get the same light, the orange ones between their sunny and their shaded side.
   klareborg: KLAREBORG,
+  klareborgRow: { ...KLAREBORG, roof: 'gabled' }, // a straight house between two others
   klareborgBrick: { ...KLAREBORG, walls: ['#c4ad82'], seed: 100 },
   klareborgOrange: { ...KLAREBORG, felt: '#b47e60' },
-  klareborgOrangeBrick: { ...KLAREBORG, walls: ['#bdb79f'], seed: 100, felt: '#b47e60' },
+  klareborgOrangeRow: { ...KLAREBORG, roof: 'gabled', felt: '#b47e60' },
+  klareborgLink: { ...KLAREBORG, roof: 'gabled', ridge: [0.53, -0.85], felt: '#b47e60' }, // narrow, but its ridge goes along the street
+  klareborgOrangeBrick: { ...KLAREBORG, roof: 'gabled', walls: ['#bdb79f'], seed: 100, felt: '#b47e60' },
   // The block between Standargatan and Klareborgsgatan and the row east of it, as the aerial photo shows them: tiles, on each wing a short house with a gable to
-  // both sides, and two gables to the north. South of them a broken roof of red sheet with dormers. Not known: when they were built, their ground floors and wall colours.
-  standarBlock: STANDAR,
-  standarEnd: { ...STANDAR, hipAt: [-2250, -1700] }, // the free south ends of both wings
-  standarCross: { ...STANDAR, frontons: [[-2289.9, -1533.1], [-2278.6, -1529.9], [-2234.3, -1517.7], [-2223, -1514.2]].map((at) => ({ at, bays: 6, gable: [[1, 0], [0, 4]], deep: 5, tiles: '#a07a68' })) },
+  // both sides, and two gables to the north. South of them red sheet with dormers, the lower
+  // slope steeper than the upper one, which is left out here. Not known: when they were built, their ground floors and wall colours.
+  standarBlock: { ...STANDAR, roof: 'gabled' },
+  standarEnd: { ...STANDAR, roof: 'gabled', hipAt: [-2250, -1700] }, // the free south ends of both wings
+  standarCross: { ...STANDAR, roof: 'gabled', frontons: [[-2289.9, -1533.1], [-2278.6, -1529.9], [-2234.3, -1517.7], [-2223, -1514.2]].map((at) => ({ at, bays: 6, gable: [[1, 0], [0, 3.3]], deep: 5.4, tiles: '#a07a68' })) },
   standarNorth: { ...STANDAR, frontons: [[-2280.8, -1501.7], [-2247.8, -1492.5]].map((at) => ({ at, bays: 3, gable: [[1, 0], [0, 3]], deep: 4.5, tiles: '#a07a68' })) },
-  standarRow: { ...STANDAR, felt: '#947868' },
-  hamneskar: { style: LANDSHOVDING, walls: ['#ddd0b4', '#d6d5cc', '#dac591'], dormers: 1, sheet: '#a8625a', cap: '#a8625a' },
+  standarRow: { ...STANDAR, roof: 'gabled', felt: '#947868' },
+  hamneskar: HAMNE,
+  hamneskarRow: { ...HAMNE, roof: 'gabled' },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
@@ -72,17 +78,14 @@ const TILE = [
 const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
 const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2024.95, 1397.65], [-2033.85, 1408.05], [-2047.75, 1407.55], [-2052.05, 1392.9], [-2056.1, 1379.9]];
 const KABYSSEN_REST = [[-2424, 1527], [-2501, 1531], [-2463, 1568], [-2470, 1523]];
-const KLAREBORG_BROWN = [
-  [-2363.1, 1570.5], [-2367.9, 1552.2], [-2371.1, 1535.5], [-2360.3, 1529.8], [-2344.8, 1527.5], [-2322.4, 1521.2], [-2312.6, 1537], [-2307.8, 1554.1], [-2306.7, 1573.8],
-  [-2298, 1594], [-2293.1, 1611], [-2312.7, 1650], [-2328.6, 1579], [-2335.1, 1561.9], [-2339.8, 1544.3],
-];
-const KLAREBORG_ORANGE = [[-2351.3, 1591.8], [-2324.2, 1628.3], [-2335.5, 1611.5]];
+const KLAREBORG_BROWN = [[-2371.1, 1535.5], [-2344.8, 1527.5], [-2322.4, 1521.2], [-2306.7, 1573.8], [-2311.4, 1651.4], [-2328.6, 1579]];
+const KLAREBORG_BROWN_ROW = [[-2363.1, 1570.5], [-2367.9, 1552.2], [-2360.3, 1529.8], [-2312.6, 1537], [-2307.8, 1554.1], [-2298, 1594], [-2293.1, 1611], [-2335.1, 1561.9], [-2339.8, 1544.3]];
 const STANDAR_BLOCK = [[-2269.1, 1504], [-2256.8, 1500.7]];
 const STANDAR_ROW = [[-2192.9, 1538.9], [-2187.8, 1557.2], [-2182.3, 1577.6], [-2176.8, 1597.9], [-2171.6, 1617]];
-const HAMNESKAR = [[-2217, 1563.1], [-2211.4, 1583.4], [-2205.7, 1604.1], [-2211.6, 1626.3]];
+const HAMNESKAR_ROW = [[-2217, 1563.1], [-2211.4, 1583.4], [-2205.7, 1604.1]];
 const SHEET = [[-2153, 1214]]; // Kolumbus
 
 export function settle(buildings) {
   const all = (list, look) => list.map(([x, z]) => [x, z, look, THREE_FLOORS, 1]);
-  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(KABYSSEN_REST, 'kabyssen'), ...all([[-2537, 1542]], 'kabyssenYard'), ...all([[-2513, 1575]], 'kabyssenLong'), ...all(KLAREBORG_BROWN, 'klareborg'), ...all(KLAREBORG_ORANGE, 'klareborgOrange'), ...all([[-2287.1, 1648.5]], 'klareborgBrick'), ...all([[-2288.2, 1628.5]], 'klareborgOrangeBrick'), ...all(STANDAR_BLOCK, 'standarBlock'), ...all([[-2224, 1532.2], [-2280.2, 1547.7]], 'standarEnd'), ...all([[-2284.8, 1531.2], [-2228.7, 1515.6]], 'standarCross'), ...all([[-2285.1, 1513.2], [-2238.8, 1499.1]], 'standarNorth'), ...all(STANDAR_ROW, 'standarRow'), ...all(HAMNESKAR, 'hamneskar'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
+  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(KABYSSEN_REST, 'kabyssen'), ...all([[-2537, 1542]], 'kabyssenYard'), ...all([[-2513, 1575]], 'kabyssenLong'), ...all(KLAREBORG_BROWN, 'klareborg'), ...all(KLAREBORG_BROWN_ROW, 'klareborgRow'), ...all([[-2351.3, 1591.8]], 'klareborgOrange'), ...all([[-2321.3, 1639.7]], 'klareborgLink'), ...all([[-2324.2, 1628.3], [-2335.5, 1611.5]], 'klareborgOrangeRow'), ...all([[-2287.1, 1648.5]], 'klareborgBrick'), ...all([[-2288.2, 1628.5]], 'klareborgOrangeBrick'), ...all(STANDAR_BLOCK, 'standarBlock'), ...all([[-2224, 1532.2], [-2280.2, 1547.7]], 'standarEnd'), ...all([[-2284.8, 1531.2], [-2228.7, 1515.6]], 'standarCross'), ...all([[-2285.1, 1513.2], [-2238.8, 1499.1]], 'standarNorth'), ...all(STANDAR_ROW, 'standarRow'), ...all(HAMNESKAR_ROW, 'hamneskarRow'), ...all([[-2211.6, 1626.3]], 'hamneskar'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
 }
