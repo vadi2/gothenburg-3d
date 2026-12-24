@@ -14,7 +14,9 @@ export function joinFeed(member) {
   members.add(member);
   if (!feed) {
     feed = createFeed(import.meta.env.BASE_URL, {
-      onChange: () => { for (const m of members) m.onChange(); },
+      onChange() { // one that fails must not silence the others
+        for (const m of members) try { m.onChange(); } catch (err) { console.warn('[live-feed]', err); }
+      },
       every: EVERY, tested: false, needsCopy: true, wanted: () => !document.hidden && [...members].some((m) => m.wanted()),
     });
     feed.start();

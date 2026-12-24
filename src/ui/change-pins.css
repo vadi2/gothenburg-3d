@@ -4,7 +4,7 @@
 #change-pins :is(button, a, .panel, .note) { pointer-events: auto; }
 #change-pins button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #change-pins :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-#change-pins .pin { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; color: #1d2b38; font-weight: 700; will-change: transform; }
+#change-pins .pin { position: absolute; left: -17px; top: -17px; z-index: 0; width: 34px; height: 34px; border-radius: 50%; color: #1d2b38; font-weight: 700; will-change: transform; }
 #change-pins .pin::before { content: ''; position: absolute; inset: 5px; z-index: -1; border-radius: 50%; background: var(--hud-accent); border: 2px solid #fff; box-shadow: 0 0 14px 5px #f2c14eb0, 0 1px 4px #000a; }
 #change-pins .pin::after { content: ''; position: absolute; inset: 5px; z-index: -2; border-radius: 50%; background: var(--hud-accent); animation: pin-glow 2.4s infinite; }
 @keyframes pin-glow { 0% { transform: none; opacity: .7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
@@ -16,7 +16,7 @@
 #change-pins .note button, #change-pins header button { flex: none; width: 28px; height: 28px; border-radius: 8px; font-size: 19px; line-height: 1; }
 #change-pins :is(.note, header) button:hover { background: #ffffff1f; }
 #change-pins button:disabled { opacity: .35; cursor: default; }
-#change-pins .panel { position: absolute; z-index: 1; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 6px 14px 14px; border-radius: 12px; background: #16222df2; box-shadow: 0 4px 24px #0008; }
+#change-pins .panel { position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 6px 14px 14px; border-radius: 12px; background: #16222df2; box-shadow: 0 4px 24px #0008; }
 #change-pins header { display: flex; align-items: center; gap: 4px; margin: 0 -8px 4px; }
 #change-pins .room { flex: 1; }
 #change-pins .pair { display: flex; gap: 2px; }

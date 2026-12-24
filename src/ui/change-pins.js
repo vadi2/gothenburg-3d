@@ -9,19 +9,20 @@ import './change-pins.css';
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
 
-/** Joins what lies near each other, newest first: [{ x, z, updates }]. Each pin stands on its newest change. */
-export function groups(updates, near, most) {
+/** What changed in the last hours and says where, newest first: one item for each place of a change. */
+const recent = (list) => list.filter((u) => u.at > Date.now() - HOURS * HOUR)
+  .flatMap((update) => update.pictures.filter((p) => p.at).map((picture) => ({ update, picture, ...picture.at })));
+
+/** Joins what lies near each other: [{ x, z, items }]. Each pin stands on its newest change. */
+function groups(items, near) {
   const pins = [];
-  for (const u of updates) {
-    const pin = pins.find((p) => Math.hypot(p.x - u.x, p.z - u.z) < near);
-    if (pin) pin.updates.push(u.update); else pins.push({ x: u.x, z: u.z, updates: [u.update] });
+  for (const item of items) {
+    const pin = pins.find((p) => Math.hypot(p.x - item.x, p.z - item.z) < near);
+    if (!pin) pins.push({ x: item.x, z: item.z, items: [item] });
+    else if (!pin.items.some((i) => i.update === item.update)) pin.items.push(item);
   }
-  return pins.slice(0, most);
+  return pins;
 }
-const recent = (list) => list.filter((u) => u.at > Date.now() - HOURS * HOUR).flatMap((update) => {
-  const at = update.pictures.find((p) => p.at)?.at;
-  return at ? [{ ...at, update }] : [];
-});
 
 export function createPins(ctx) {
   const root = el('div'), note = el('div', 'note'), words = el('span'), panel = el('section', 'panel');
@@ -32,45 +33,60 @@ export function createPins(ctx) {
   note.append(words, button('', '×', 'Hide the pins for good', hide));
   root.append(note, panel);
   document.body.append(root);
-  keepToItself(root);
-  root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { const { from } = shown; close(); from?.focus(); } });
+  for (const part of [note, panel]) keepToItself(part);
 
-  let pins = [], dist = 0, wait = 0, gone = false, shown = null;
+  let pins = [], dist = 0, wait = 0, gone = false;
+  let shown = null; // the open panel: { pin, item, keyboard, w, h }
   const point = new THREE.Vector3();
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
-  const { feed, leave } = joinFeed({ onChange: arrange, wanted: () => looking() });
+  const { feed, leave } = joinFeed({ onChange: arrange, wanted: looking });
 
   /** Which pins there are: after news, and after the camera has come much nearer or gone away. */
   function arrange() {
     if (gone) return;
     dist = ctx.fly.dist;
     const old = new Map(pins.map((p) => [p.key, p]));
-    pins = groups(recent(feed.list()), dist * NEAR, MOST).map((g) => {
-      const key = g.updates.map((u) => u.id).join(), had = old.get(key);
-      if (had) { old.delete(key); return had; }
-      const pin = { ...g, key, y: ctx.heightAt(g.x, g.z) + 12 }, n = g.updates.length, [first] = g.updates;
-      pin.node = button(`pin${g.updates.some(isHere) ? '' : ' next'}`, n > 1 ? String(n) : '', n > 1 ? `${n} changes here, the latest: ${first.title}` : first.title, (e) => open(pin, e.detail ? null : pin.node));
-      root.insertBefore(pin.node, note);
-      return pin;
+    pins = groups(recent(feed.list()), dist * NEAR).map((g) => {
+      const key = JSON.stringify(g.items.map((i) => [i.update.id, i.update.title, i.x, i.z, i.picture.src])), had = old.get(key);
+      old.delete(key);
+      return had ?? { ...g, key, y: ctx.heightAt(g.x, g.z) + 12 };
     });
-    for (const p of old.values()) p.node.remove();
-    tell();
+    if (shown && !pins.includes(shown.pin)) { // the panel goes on with the pin that has its change now
+      const { item, keyboard } = shown, pin = pins.find((p) => p.items.some((i) => i.update.id === item.update.id));
+      if (pin && place(pin)) open(pin, keyboard, pin.items.findIndex((i) => i.update.id === item.update.id)); else close();
+    }
+    for (const p of old.values()) p.node?.remove();
+    wait = 0; // follow() counts them, once the new ones have their place
   }
 
-  /** Puts a pin where its place is on the screen, by transform only. */
+  /** Where a pin is on the screen; whether it can be seen. */
   function place(pin) {
     point.set(pin.x, pin.y, pin.z).project(ctx.camera);
-    const on = point.z < 1 && Math.abs(point.x) < 1.02 && Math.abs(point.y) < 1.02;
-    if (on !== pin.on) { pin.on = on; pin.node.hidden = !on; }
-    if (on) pin.node.style.transform = `translate(${((point.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - point.y) / 2 * innerHeight).toFixed(1)}px)`;
+    pin.left = (point.x + 1) / 2 * innerWidth;
+    pin.top = (1 - point.y) / 2 * innerHeight;
+    pin.on = point.z < 1 && Math.abs(point.x) < 1.02 && Math.abs(point.y) < 1.02;
+    return pin.on;
+  }
+  /** Shows or hides it, and moves it by transform only. Most pins are never seen, and have no element. */
+  function draw(pin, on) {
+    if (on && !pin.node) {
+      const n = pin.items.length, { title } = pin.items[0].update;
+      pin.node = button(`pin${pin.items.some((i) => isHere(i.update)) ? '' : ' next'}`, n > 1 ? String(n) : '', n > 1 ? `${n} changes here, the latest: ${title}` : title, (e) => open(pin, !e.detail));
+      pin.node.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') e.stopPropagation(); }); // Enter would also land
+      root.insertBefore(pin.node, note);
+    }
+    if (!pin.node) return;
+    if (pin.node.hidden === on) pin.node.hidden = !on;
+    if (on) pin.node.style.transform = `translate(${pin.left.toFixed(1)}px, ${pin.top.toFixed(1)}px)`;
   }
 
   /** "4 places here changed in the last hour": what can be seen now, and only if there is any. */
   function tell() {
-    const last = pins.filter((p) => p.on && p.updates[0].at > Date.now() - HOUR), next = last.filter((p) => !isHere(p.updates[0])).length;
-    note.hidden = !last.length;
-    const text = `${plural(last.length, 'place')} here changed in the last hour${next === 0 ? '' : next === last.length ? ', to be seen in the next version' : `, ${next} of them in the next version`}`;
-    if (last.length && words.textContent !== text) words.textContent = text;
+    const last = pins.filter((p) => p.on && p.items[0].update.at > Date.now() - HOUR), next = last.filter((p) => !isHere(p.items[0].update)).length;
+    note.hidden = !pins.some((p) => p.on);
+    const later = !next ? '' : next === last.length ? ', to be seen in the next version' : `, ${next} of them in the next version`;
+    const text = last.length ? `${plural(last.length, 'place')} here changed in the last hour${later}` : 'Changed in the last hours';
+    if (words.textContent !== text) words.textContent = text;
   }
 
   /** Called in every frame. */
@@ -79,48 +95,68 @@ export function createPins(ctx) {
     const on = looking();
     if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else close(); }
     if (!on) return;
+    ctx.camera.updateMatrixWorld();
     if (dist && Math.abs(Math.log(ctx.fly.dist / dist)) > 0.25) arrange();
-    pins.forEach(place);
+    let n = 0;
+    for (const p of pins) draw(p, place(p) && (++n <= MOST || p === shown?.pin)); // the newest of those in sight
+    if (shown) { if (shown.pin.on) beside(); else close(); }
     if ((wait -= dt) <= 0) { wait = 0.5; tell(); }
   }
 
-  function open(pin, from) {
-    close();
-    shown = { pin, from, drifted: !ctx.fly.still };
-    ctx.fly.still = true; // the city waits while someone reads
+  function open(pin, keyboard, i = 0) {
+    close(true);
+    draw(pin, true);
+    shown = { pin, keyboard };
+    ctx.fly.still = true; // as after a drag: no more idle drift for who has found something
     pin.node.classList.add('open');
-    show(0);
     panel.hidden = false;
-    // Beside the pin, and wholly on the screen.
-    const { width: w, height: h } = panel.getBoundingClientRect(), p = pin.node.getBoundingClientRect(), gap = 8;
-    let left = p.right + gap, top = p.top + p.height / 2 - h / 2;
-    if (left + w > innerWidth - 12) left = p.left - gap - w;
-    if (left < 12) { left = p.left + p.width / 2 - w / 2; top = p.bottom + gap + h < innerHeight - 12 ? p.bottom + gap : p.top - gap - h; } // no room beside it on a phone: below or above
-    panel.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, left))}px`;
-    panel.style.top = `${Math.max(12, Math.min(innerHeight - h - 12, top))}px`;
-    if (from) panel.querySelector('button').focus();
+    show(i);
+    if (keyboard) panel.querySelector('button:enabled').focus();
+    addEventListener('keydown', escape);
+    addEventListener('resize', measure);
   }
-  function close() {
+  /** `on`: another one opens. */
+  function close(on = false) {
     if (!shown) return;
-    if (shown.drifted) ctx.fly.still = false;
-    shown.pin.node.classList.remove('open');
+    const { pin, keyboard } = shown;
     shown = null;
     panel.hidden = true;
+    pin.node.classList.remove('open');
+    removeEventListener('keydown', escape);
+    removeEventListener('resize', measure);
+    if (keyboard && !on) pin.node.focus();
+  }
+  function escape(e) { if (e.key === 'Escape') close(); }
+
+  /** Its size is read once, not in every frame. */
+  function measure() { const { width: w, height: h } = panel.getBoundingClientRect(); Object.assign(shown, { w, h }); beside(); }
+  /** Beside its pin, and wholly on the screen. */
+  function beside() {
+    const { pin, w, h } = shown, off = 25;
+    let left = pin.left + off, top = pin.top - h / 2;
+    if (left + w > innerWidth - 12) left = pin.left - off - w;
+    if (left < 12) { left = pin.left - w / 2; top = pin.top + off + h < innerHeight - 12 ? pin.top + off : pin.top - off - h; } // no room beside it on a phone: below or above
+    panel.style.transform = `translate(${Math.round(Math.max(12, Math.min(innerWidth - w - 12, left)))}px, ${Math.round(Math.max(12, Math.min(innerHeight - h - 12, top)))}px)`;
   }
 
   function show(i) {
-    const { pin } = shown, u = pin.updates[i], many = pin.updates.length > 1, picture = u.pictures.find((p) => p.at);
-    const head = el('header'), title = el('h2', '', u.title), foot = el('footer');
-    const step = (n, sign, label) => { const b = button('', sign, label, (e) => { show(i + n); if (!e.detail) (panel.querySelector(`[aria-label="${label}"]:enabled`) ?? panel.querySelector('button')).focus(); }); b.disabled = !pin.updates[i + n]; return b; };
-    if (many) head.append(step(-1, '‹', 'Newer change here'), el('span', '', `${i + 1} of ${pin.updates.length}`), step(1, '›', 'Older change here'));
-    head.append(el('span', 'room'), button('', '×', 'Close', () => { const { from } = shown; close(); from?.focus(); }));
-    const half = Math.min(200, Math.floor((innerWidth - 24 - 28 - 2) / 2)), large = el('a', '', 'See it large');
+    const { items } = shown.pin, { update: u, picture, x, z } = shown.item = items[i];
+    const head = el('header'), foot = el('footer'), large = el('a', '', 'See it large');
+    const step = (n, sign, label) => {
+      const b = button('', sign, label, (e) => { show(i + n); if (!e.detail) (panel.querySelector(`[aria-label="${label}"]:enabled`) ?? panel.querySelector('button:enabled')).focus(); });
+      b.disabled = !items[i + n];
+      return b;
+    };
+    if (items.length > 1) head.append(step(-1, '‹', 'Newer change here'), el('span', '', `${i + 1} of ${items.length}`), step(1, '›', 'Older change here'));
+    head.append(el('span', 'room'), button('', '×', 'Close', () => close()));
     large.href = `${PAGE}#u${u.id}`;
     large.target = '_blank';
-    if (isHere(u)) foot.append(button('ride', 'Ride there', '', () => { close(); ctx.land(picture.at.x, picture.at.z); }));
+    if (isHere(u)) foot.append(button('ride', 'Ride there', '', () => { shown.keyboard = false; close(); ctx.land(x, z); }));
     else foot.append(el('em', '', 'Finished, and in the next version of the game'));
     foot.append(large);
-    panel.replaceChildren(head, pair(picture.src, half, Math.round(half * 9 / 16)).box, title, el('p', '', `${agentName(u.agent)} · ${short(u.at)}`), foot);
+    const half = Math.min(200, Math.floor((innerWidth - 24 - 28 - 2) / 2));
+    panel.replaceChildren(head, pair(picture.src, half, Math.round(half * 9 / 16)).box, el('h2', '', u.title), el('p', '', `${agentName(u.agent)} · ${short(u.at)}`), foot);
+    measure();
   }
 
   function hide() {
