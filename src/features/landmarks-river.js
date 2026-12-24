@@ -24,6 +24,8 @@ import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomanstornet } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
+import { KVILLEPIREN } from '../landmarks/kvillepiren.js';
+import { barsMesh } from '../landmarks/bars.js';
 import { carve, gateBlocks, gatesOf, inBlocks } from '../landmarks/gateways.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 import { SUGAR_WORKS } from '../landmarks/sugar-works.js';
@@ -77,6 +79,7 @@ export default {
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
       ...SUGAR_WORKS,
+      ...KVILLEPIREN,
       ...FRIHAMNEN,
       { name: 'Eira', ...EIRA, build: eira, afloat: true },
       { name: 'Hamnskjul 205', e: -21.8, n: 465, build: (s, ring) => shed(s, ring, 7.2, '#714036') },
@@ -158,6 +161,7 @@ export default {
       for (const r of solids) solid(r, extra.find((x) => x.ring === r)?.data ?? b); // landing asks how high it is
       place(m.name, s, base);
       if (blocks.length) carve(THREE, group.children.at(-1).geometry, blocks);
+      if (s.railings.pos.length) group.add(barsMesh(THREE, s.railings, base));
       if (s.painted.pos.length) group.add(artMesh(ctx, s.painted, base));
       for (const l of s.lamps) { l.at[1] += base; lamps.push(l); }
       for (; lit < tips.length; lit++) tips[lit] = [tips[lit][0], tips[lit][1] + base, -tips[lit][2]];
@@ -1496,8 +1500,14 @@ function sculptor(THREE) {
   const face = (a, b, c) => cross(minus(b, a), minus(c, a));
   let panes = 0;
 
-  const lamps = [], painted = { pos: [], uv: [] }, s = {
+  const lamps = [], painted = { pos: [], uv: [] }, railings = { pos: [], nor: [], col: [], along: [] }, s = {
     ropes,
+    railings,
+    /** Upright bars filling a flat piece of railing: a to b along its foot, d to c along its hand rail (../landmarks/bars.js). */
+    bars(a, b, c, d, k) {
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = color(k), x = (b[1] - a[1]) / l, y = -(b[0] - a[0]) / l;
+      for (const [p, t] of [[a, 0], [b, l], [c, l], [a, 0], [c, l], [d, 0]]) { put(railings.pos, p); railings.nor.push(x * cos - y * sin, 0, -(x * sin + y * cos)); railings.col.push(q.r, q.g, q.b); railings.along.push(t); }
+    },
     painted,
     /** Convex polygon that shows a piece of the painted sheet in landmarks/graffiti.js. */
     art(p, uvs) { for (let i = 1; i < p.length - 1; i++) for (const k of [0, i, i + 1]) { put(painted.pos, p[k]); painted.uv.push(...uvs[k]); } },

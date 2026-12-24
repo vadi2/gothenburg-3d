@@ -5,6 +5,7 @@
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isHighway } from '../core/road-width.js';
+import { TRUNK } from './posts.js';
 import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
 
 const STEP = 4;          // m between posts, the usual spacing on Swedish roads
@@ -22,6 +23,7 @@ const TILE = 250, REACH = 500, POST_REACH = 160; // m
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 // The beam in section: how far it stands out towards the road, and its height.
 const BEAM = [[0, 0.44], [0.07, 0.5], [0.015, 0.6], [0.07, 0.7], [0, 0.76]];
+const PATIENCE = 3000; // frames to wait for the trees, at most
 const DIRT = [0.62, 0.86, 0.7, 1, 0.92]; // brightness: spray from the road sticks low down and in the groove
 
 export default {
@@ -66,10 +68,11 @@ function* build(ctx, segments, points) {
   }
   for (const run of betweenDecks(ctx)) runs.push(run);
   yield;
-  // Lamps, sign gantries, masts and traffic lights come first: the rail goes round them.
+  // Lamps, sign gantries, masts, traffic lights and trees come first: the rail goes round them.
   const { furniture, highwaySigns, catenary, streetDetails } = ctx;
   while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
-  yield* makeWay(runs, [furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
+  for (let i = 0; i < PATIENCE && 'feature:trees' in ctx.timings && !ctx.trees; i++) yield true;
+  yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
   yield* draw(ctx, runs);
 }
 
@@ -222,11 +225,14 @@ function betweenDecks(ctx) {
  * as far as there is room beside the asphalt.
  */
 function* makeWay(runs, lists) {
-  const things = new Grid(10);
+  const things = new Grid(10), cell = (x, z) => Math.floor(x / 10) * 65536 + Math.floor(z / 10), cells = new Set();
   let n = 0;
-  for (const { items, parts } of lists.filter(Boolean)) {
-    const r = (typeof parts === 'function' ? parts() : parts)[0][4];
-    for (const { x, z } of items) { things.insert({ x, z, r }, x, z, x, z); if (++n % 2000 === 0) yield; }
+  for (const run of runs) for (const { x, z } of run) for (const i of [-10, 0, 10]) for (const j of [-10, 0, 10]) cells.add(cell(x + i, z + j));
+  yield;
+  for (const { items, parts } of lists.filter(Boolean)) for (const it of items) {
+    if (++n % 2000 === 0) yield;
+    const { x, z } = it;
+    if (cells.has(cell(x, z))) things.insert({ x, z, r: (typeof parts === 'function' ? parts(it) : parts)[0][4] }, x, z, x, z);
   }
   const POST = 0.07, FACE = 0.14; // m from the line to the back of a post and to the front of a beam, with a little air
   for (const run of runs) for (let i = 0; i + 1 < run.length && !run.deck; i++) {
