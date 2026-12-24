@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/pack.py public/data           write every <layer>.jso
        python3 -I pipeline/pack.py public/data --bins    write <layer>.bin where it is missing or older than <layer>.json
        python3 -I pipeline/pack.py public/data --squeeze compress every .bin there again, terrain and statues too
 
-The JSON is what git keeps. One item a line, so that two pull requests which change different houses or streets merge by themselves.
+The JSON is what git keeps (except for IN_GIT, below). One item a line, so that two pull requests which change different houses or streets merge by themselves.
 The .bin files are not in git: `npm run build` and `npm run dev` make them (vite.config.js). src/core/unpack.js turns them back into
 exactly the same objects. With `pip install zopfli` the files come out about 5% smaller, in the same format.
 
@@ -49,6 +49,7 @@ SPEC = {
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("cover", "objects", [("r", "rings")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
+IN_GIT = {"roads"}  # still in one line, with the .bin beside it, until the PRs that change the streets are in
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded
 MISSING = object()
 
@@ -169,7 +170,11 @@ def in_lines(obj):
 
 def write_layer(json_path, obj):
     path = pathlib.Path(json_path)
-    pack(path.stem, obj)  # says what is wrong now, instead of in the next build
+    raw = pack(path.stem, obj)  # says what is wrong now, instead of in the next build
+    if path.stem in IN_GIT:
+        path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        path.with_suffix(".bin").write_bytes(compress(raw))
+        return
     path.write_text(in_lines(obj), encoding="utf-8")
 
 
@@ -182,6 +187,8 @@ def main(folder, bins=False):
         dst = src.with_suffix(".bin")
         if not bins:
             write_layer(src, json.loads(src.read_text()))
+        elif layer in IN_GIT:
+            continue
         elif not dst.exists() or dst.stat().st_mtime <= max(src.stat().st_mtime, pathlib.Path(__file__).stat().st_mtime):
             half = dst.with_suffix(".bin.new")  # so that nobody reads half a file
             half.write_bytes(compress(pack(layer, json.loads(src.read_text()))))
