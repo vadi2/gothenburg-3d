@@ -28,9 +28,9 @@ export default {
 
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     function piecesOf(r) {
-      const dx = Math.sin(r.rot), dz = Math.cos(r.rot), many = Math.max(1, Math.round(r.len)), l = r.len / many, list = [];
+      const dx = Math.sin(r.rot), dz = Math.cos(r.rot), many = Math.max(1, Math.round(r.len)), l = r.len / many, list = [], ground = (x, z) => ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
       for (let i = 0; i < many; i++) {
-        const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ctx.heightAt(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ctx.heightAt(x + (dx * l) / 2, z + (dz * l) / 2);
+        const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ground(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ground(x + (dx * l) / 2, z + (dz * l) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, 1, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2, z);
         list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: r.kind === 'wall' ? [0.7 * k, 0.695 * k, 0.685 * k] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
