@@ -2,7 +2,7 @@
 // cube, one floor and an attic on a cellar that stands half out of the ground. The owners have clad and painted each in their own way since.
 // Sources, and what is only assumed (the colour of each single house is): docs/reference/kubhusen.md.
 import { WOOD } from '../styles.js';
-import { settleHouses, middle } from './settle.js';
+import { settleHouses } from './settle.js';
 
 const CELLAR = 1.15; // m above the ground
 const cube = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', pitch: 0.9, loft: CELLAR, ...more });
@@ -12,6 +12,7 @@ const ROW = { ridge: [-0.62, 0.78], boxes: { every: 7.7, sill: 0.7, to: [-0.8, -
 
 export const LOOKS = {
   kubOxide: cube(OXIDE), kubLight: cube(LIGHT), kubBrick: cube(BRICK, { brick: 1 }),
+  kubWhite: cube([LIGHT[0]]),
   kubRowOxide: cube(OXIDE, ROW), kubRowLight: cube(LIGHT, ROW),
 };
 
@@ -50,14 +51,12 @@ const HOMES = [
 ];
 
 export function settle(buildings, chance) {
-  const cubes = VILLAS.map(([x, z]) => [x, z, 'kubLight']), homes = HOMES.map(([x, z]) => [x, z, 'kubRowLight']), found = settleHouses(buildings, [...cubes, ...homes], LOOKS);
+  const cubes = VILLAS.map(([x, z]) => [x, z, 'kubLight']), homes = HOMES.map(([x, z, tile]) => [x, z, 'kubRowLight', 0, 0, TILES[tile]]), found = settleHouses(buildings, [...cubes, ...homes], LOOKS);
   for (const b of buildings) {
     if (b.look !== 'kubLight' && b.look !== 'kubRowLight') continue;
+    if (b.look === 'kubLight' && b.wall === 'white') { b.look = 'kubWhite'; continue; } // read off a photo
     const row = b.look === 'kubRowLight', luck = chance(b);
     if (luck < 0.4) b.look = row ? 'kubRowOxide' : 'kubOxide'; else if (!row && luck > 0.86) b.look = 'kubBrick';
-    if (!row) continue; // the detached ones have their roof colour from the layer 'roofs'
-    const [x, z] = middle(b.r[0]), home = HOMES.find((h) => Math.abs(h[0] - x) < 2 && Math.abs(h[1] - z) < 2);
-    if (home) b.rc = TILES[home[2]];
   }
   return found;
 }

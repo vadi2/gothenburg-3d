@@ -6,6 +6,8 @@ from, so one or two of its walls show, and each year other ones. Each villa was 
 **Read by eye, one word a house** (`pipeline/wall_colours.json`): 534 of 1429 villas, 442 white, 64 cream, 16 red, 8 yellow, 2 blue, 1 brown, 1 peach.
 Look there first when a villa has the wrong colour; a line in that file and `pipeline/wall_colours.py` set it right.
 
+A house with a look of its own (`src/buildings/districts/`) keeps the walls of that look; the detached Kubhusen ask for the word themselves.
+
 What it does not tell:
 - **Light walls are easier to read than dark ones.** A white gable in the sun stands out as a bright strip, a dark red one looks like shadow. The share of white
   is that of the houses that could be read, not of the district.

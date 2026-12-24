@@ -1,4 +1,4 @@
-// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so],
+// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof],
 // x and z the middle of the box around the house, in metres.
 
 /** Middle of the box around an outline in decimetres: [x east, z south], metres. */
@@ -32,6 +32,7 @@ export function settleHouses(buildings, houses, looks) {
     b.look = house[2]; found++;
     if (house[3] && (b.g || house[4])) b.h = house[3];
     if (look.felt) b.rc = look.felt; // the map's colour is read off a sunlit roof
+    if (house[5]) b.rc = house[5];
     if (look.roof === 'flat') b.rs = 'flat';
   }
   return found;

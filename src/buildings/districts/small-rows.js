@@ -1,24 +1,25 @@
 // The small row houses of the 1940s in Tolered (Kringelgatan) and Bräcke (Londongatan, Kronotorpsgatan, Skagengatan): homes about 6 m wide with two
 // floors, a chimney each and white gables. Every home has tiles of its own colour. Sources, and what is only assumed: docs/reference/small-rows.md.
 import { LAMELLA, PLAIN } from '../styles.js';
-import { settleHouses, middle } from './settle.js';
+import { settleHouses } from './settle.js';
 
 const WALL = '#dedcd2', FRAME = '#e6e5df', DOOR = '#6d4a35';
 // Tiles in the aerial photo of 2023: salmon, dull salmon, orange, red-brown, red, brown, grey-tan, dark. In small letters: the low part at the end of a row.
 const TILES = { S: '#c98e70', T: '#b98a70', O: '#d1865a', R: '#b07c64', C: '#b0644f', B: '#8d6c5d', G: '#a08f7d', D: '#50585a' };
-const home = (ridge, garden, street) => ({ style: LAMELLA, seed: 6, walls: [WALL], blind: 1, gable: WALL, roof: 'gabled', pitch: 0.55, tiles: 1, plain: 1, ridge, hearth: 1,
-  terrace: { unit: 6.1, white: FRAME, fronts: [
-    { to: garden, parts: [{ win: 3, u: 0.6, w: 2.3, y: [0.85, 2.2] }, { door: DOOR, u: 4, w: 0.95 }, { win: 2, u: 0.8, w: 1.5, y: [3.55, 4.8] }, { win: 2, u: 3.7, w: 1.5, y: [3.55, 4.8] }] },
-    { to: street, parts: [{ door: DOOR, u: 0.8, w: 0.95, over: 1 }, { win: 2, u: 3.3, w: 1.5, y: [0.95, 2.2] }, { win: 1, u: 0.9, w: 0.8, y: [3.7, 4.8] }, { win: 2, u: 3.3, w: 1.5, y: [3.55, 4.8] }] },
+const THIRD = [{ win: 2, u: 7, w: 1.5, y: [0.95, 2.2] }, { win: 2, u: 7, w: 1.5, y: [3.55, 4.8] }]; // one more window on each floor of a wide home
+const home = (unit, ridge, garden, street) => ({ style: LAMELLA, seed: 6, walls: [WALL], blind: 1, gable: WALL, roof: 'gabled', pitch: 0.55, tiles: 1, plain: 1, ridge, hearth: 1,
+  terrace: { unit, white: FRAME, fronts: [
+    { to: garden, parts: [{ win: 3, u: 0.6, w: 2.3, y: [0.85, 2.2] }, { door: DOOR, u: 4, w: 0.95 }, { win: 2, u: 0.8, w: 1.5, y: [3.55, 4.8] }, { win: 2, u: 3.7, w: 1.5, y: [3.55, 4.8] }, ...(unit > 9 ? THIRD : [])] },
+    { to: street, parts: [{ door: DOOR, u: 0.8, w: 0.95, over: 1 }, { win: 2, u: 3.3, w: 1.5, y: [0.95, 2.2] }, { win: 1, u: 0.9, w: 0.8, y: [3.7, 4.8] }, { win: 2, u: 3.3, w: 1.5, y: [3.55, 4.8] }, ...(unit > 9 ? THIRD : [])] },
   ] } });
-const low = (doors) => ({ style: PLAIN, walls: [WALL], roof: 'flat', cap: WALL, board: 0.25, doors });
+const LOW = { style: PLAIN, walls: [WALL], roof: 'flat', cap: WALL, board: 0.25 };
 const WAYS = { // the ridge, the gardens, the street: [east, north]
   Tolered: [[0.7, -0.72], [-0.72, -0.7], [0.72, 0.7]],
   West: [[0.11, -0.99], [-0.99, -0.11], [0.99, 0.11]],
   South: [[0.86, -0.51], [-0.51, -0.86], [0.51, 0.86]],
 };
 
-export const LOOKS = Object.fromEntries(Object.entries(WAYS).flatMap(([k, w]) => [[`row${k}`, home(...w)], [`low${k}`, low(w[2])]]));
+export const LOOKS = Object.fromEntries(Object.entries(WAYS).flatMap(([k, w]) => [[`row${k}`, home(6.1, ...w)], [`wide${k}`, home(9.7, ...w)], [`low${k}`, LOW]]));
 
 // Middle of each home (x east, z south, metres) and its tiles, a row on each line.
 const HOMES = {
@@ -35,13 +36,13 @@ const HOMES = {
     [-2984, -2433, 'S'], [-2980, -2428, 'S'], [-2976, -2424, 'S'], [-2971, -2419, 'S'],
     [-3003, -2470, 'S'], [-2999, -2466, 'S'], [-2994, -2461, 'S'], [-2990, -2457, 'C'],
     [-3000, -2514, 'T'], [-2996, -2510, 'S'], [-2991, -2506, 'S'], [-2987, -2501, 'S'],
-    [-2895, -2534, 'S'], [-2890, -2530, 'T'], [-2886, -2525, 'S'], [-2882, -2521, 'T'], [-2877, -2516, 'S'],
+    [-2895, -2535, 'S'], [-2890, -2530, 'T'], [-2886, -2525, 'S'], [-2882, -2521, 'T'], [-2877, -2516, 'S'],
   ],
   West: [
     [-3819, 435, 'd'], [-3818, 439, 'D'], [-3817, 446, 'D'], [-3816, 452, 'D'], [-3815, 459, 'D'],
-    [-3842, 509, 'd'], [-3842, 513, 'S'], [-3841, 519, 'T'], [-3841, 526, 'O'], [-3840, 532, 'O'], [-3839, 536, 'c'],
+    [-3842, 508, 'd'], [-3842, 513, 'S'], [-3841, 519, 'T'], [-3841, 526, 'O'], [-3840, 532, 'O'], [-3839, 536, 'c'],
     [-3849, 446, 'O'], [-3848, 453, 'O'], [-3848, 459, 'G'], [-3847, 465, 'G'],
-    [-3845, 476, 'd'], [-3845, 480, 'D'], [-3844, 486, 'D'], [-3844, 493, 'G'], [-3843, 499, 'G'],
+    [-3845, 476, 'd'], [-3845, 480, 'D'], [-3845, 486, 'D'], [-3844, 493, 'G'], [-3843, 499, 'G'],
     [-3810, 510, 'G'], [-3809, 517, 'C'], [-3808, 523, 'O'], [-3807, 529, 'O'],
     [-3814, 477, 'S'], [-3813, 483, 'O'], [-3813, 489, 'O'], [-3812, 495, 'O'], [-3811, 501, 'o'], [-3821, 478, 'c'],
   ],
@@ -57,14 +58,9 @@ const HOMES = {
     [-3760, 451, ''], [-3756, 455, ''], [-3751, 458, ''], [-3745, 460, ''], [-3739, 465, ''], [-3723, 475, ''], [-3728, 471, ''], [-3717, 477, ''], [-3712, 481, ''],
   ],
 };
+const WIDE = new Set(['-3767,489', '-3739,465']); // one home, one chimney, 9 to 10 m
 
-export function settle(buildings) {
-  const all = Object.entries(HOMES).flatMap(([k, list]) => list.map(([x, z, t]) => [x, z, (t && t === t.toLowerCase() ? 'low' : 'row') + k, t]));
-  const found = settleHouses(buildings, all.map((h) => h.slice(0, 3)), LOOKS);
-  for (const b of buildings) {
-    if (!b.look || !LOOKS[b.look]) continue;
-    const [x, z] = middle(b.r[0]), tiles = all.find((h) => Math.abs(h[0] - x) < 2 && Math.abs(h[1] - z) < 2)?.[3];
-    if (tiles) b.rc = TILES[tiles.toUpperCase()]; // the others keep the colour of the layer 'roofs'
-  }
-  return found;
-}
+export const settle = (buildings) => settleHouses(buildings, Object.entries(HOMES).flatMap(([k, list]) => list.map(([x, z, t]) => {
+  const look = WIDE.has(`${x},${z}`) ? 'wide' : t && t === t.toLowerCase() ? 'low' : 'row';
+  return [x, z, look + k, 0, 0, TILES[t.toUpperCase()]]; // without a letter: the colour of the layer 'roofs'
+})), LOOKS);
