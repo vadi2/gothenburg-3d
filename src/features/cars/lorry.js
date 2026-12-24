@@ -2,6 +2,7 @@
 // rectangle that leans back towards the roof; panes, lamps and gaps lie on that skin. As in body.js: +z = forward, +x = left.
 import { Mesher, PART as P, interior } from '../../traffic/models.js';
 import { BLINK, COLOR as C } from './body.js';
+import { BACK as BEHIND, SIDE } from './liveries.js';
 
 const BOX = [0xd9dad8, P.GLOSSY], RAIL = [0x9a9fa3, P.GLOSSY], GREY = [0x34383c, P.FIXED], LAMP_BACK = [0x15181b, P.GLOSSY];
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -92,7 +93,11 @@ export function* buildLorry(THREE, spec, detail) {
 
   // ---------- the box, its rails, the doors behind
   const z0 = 2.55, z1 = -5.04, mid = (z0 + z1) / 2, len = z0 - z1, top = spec.H;
-  m.box(0, (BED + top) / 2, mid, 2.52, top - BED, len, BOX);
+  const flat = (at, look, how) => m.grid(1, 1, at, look, how), W = 1.26;
+  flat((i, j) => [W, j ? top : BED, i ? z1 : z0], [BOX[0], P.SIGNED, SIDE], { mirror: true });
+  flat((i, j) => [i ? W : -W, j ? top : BED, z1], [BOX[0], P.SIGNED, BEHIND], { inside: true });
+  flat((i, j) => [i ? W : -W, j ? top : BED, z0], BOX);
+  flat((i, j) => [i ? W : -W, top, j ? z1 : z0], BOX); flat((i, j) => [i ? W : -W, BED, j ? z1 : z0], C.BLACK, { inside: true });
   if (detail) {
     for (const s of [1, -1]) {
       for (const y of [BED + 0.05, top - 0.04]) m.box(s * 1.262, y, mid, 0.03, 0.1, len + 0.01, RAIL);
@@ -102,6 +107,10 @@ export function* buildLorry(THREE, spec, detail) {
     }
     m.box(0, (BED + top) / 2, z1 - 0.005, 0.02, top - BED - 0.1, 0.012, C.GAP);
     for (const y of [BED + 0.04, top - 0.04]) m.box(0, y, z1 - 0.005, 2.5, 0.08, 0.02, RAIL);
+    // The tail lift, folded up against the doors: a ribbed plate of aluminium on two arms.
+    m.box(0, BED + 0.72, z1 - 0.045, 2.36, 1.4, 0.05, RAIL);
+    if (near) for (let y = BED + 0.14; y < BED + 1.38; y += 0.13) m.box(0, y, z1 - 0.072, 2.3, 0.012, 0.006, [0x787d81, P.GLOSSY]);
+    for (const s of [1, -1]) m.box(s * 0.62, 0.92, z1 + 0.03, 0.09, 0.5, 0.14, C.BLACK);
     m.box(0, 3.1, z0 + 0.11, 1.7, 0.9, 0.2, [0xc9cbca, P.GLOSSY], { top: 0.94 });                                      // the cooling unit, between box and cab
   }
 

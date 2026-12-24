@@ -46,6 +46,8 @@ same photo are more reliable than any single value.
 | [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [hisingen-compared.md](hisingen-compared.md) | Lindholmen's dock in blue-green glass, a shipyard hall painted in all colours, a tin sauna on legs, a brick market hall, World of Volvo |
 | [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate and round hall close up; a crooked tower in Lundby |
+| [playgrounds-and-small-places.md](playgrounds-and-small-places.md) | Plikta's blue plank whale; the paddling pool Plaskis; the seminary and its cherries; Röhsska's brick; a yard among landshövdingehus |
+| [gotaplatsen-pier-scandinavium.md](gotaplatsen-pier-scandinavium.md) | Hotel The Pier's black glass and dark red; Götaplatsen at dusk; Scandinavium's square; Folkteatern at night; a passage and its yard |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
@@ -73,16 +75,16 @@ same photo are more reliable than any single value.
 | Eriksberg | -2912,150, 62 m up; -2950,330; -3060,900, 70 m up | Houses right since #756, on bare lawn; the shipyard's halls are white palaces | eriksberg |
 | Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
-| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719; small single trees, a pink house of six floors | tradgardsforeningen |
+| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815; small single trees | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
 | Vasaplatsen | 165,860 | White plaster instead of brick | landmarks-compared |
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | A glass barrel and no awnings; no green shutters | landmarks-compared |
-| The water tower in Slottsskogen | -1475,2425 | A block of flats | landmarks-compared |
+| The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
 | The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | One white block; no fountain | landmarks-compared |
-| Slakthuset | 1985,-2440 | Sheds of corrugated sheet, no tower | slakthuset |
+| Slakthuset | 1985,-2440 | Main houses and tower right since #794; halls in the west still corrugated sheet | slakthuset |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards and lanterns are there; statue base and its chain | streets, walls, furniture |
@@ -118,6 +120,13 @@ same photo are more reliable than any single value.
 | Slottsskogen's big pond | -1235,2574 | Flat grey-green water, a white block for the apricot restaurant | parks-and-liseberg |
 | Liseberg's gate and round hall | 1446,1112; 1440,1205 | Plain pink towers, a mint dome for a striped one, a spruce in the way | parks-and-liseberg |
 | Putsegården, Lundby | -3400,-400 | Two yellow houses for a crooked copper-brown tower | parks-and-liseberg |
+| Plikta playground, Slottsskogen | -1196,1964 | The whale is a corrugated shed | playgrounds-and-small-places |
+| Plaskis, Älvsborgsplan | -2784,2415 | The pool is missing | playgrounds-and-small-places |
+| Seminarieparken | -712,1757 | A flat brick block for a yellow house with two towers; no cherries | playgrounds-and-small-places |
+| Röhsska museet | 366,772 | Too red, white windows, no gable over the door | playgrounds-and-small-places |
+| Hotel The Pier, Lindholmen | -1130,-440 | Grey panels for black glass in dark red | gotaplatsen-pier-scandinavium |
+| Götaplatsen at dusk | 686,1019 | No lines of light, Poseidon not lit | gotaplatsen-pier-scandinavium |
+| Scandinavium's entrance | 1198,772 | Spruces in front of the doors | gotaplatsen-pier-scandinavium |
 | Linnégatan from Järntorget | -889,930 | The street is right; a white slab for a hill of old brick houses | linnegatan |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |
 | Packhusplatsen, river front | -314,-74 to -407,162 | Fixed in #465 | houses |
