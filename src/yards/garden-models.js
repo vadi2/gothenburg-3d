@@ -1,23 +1,23 @@
 // What stands in villa gardens, as plain geometry with vertex colours, multiplied with the colour of the instance. Origin on the ground.
 import { model, box, cyl } from '../features/street-models.js';
-import { grain, BARE, PAINTED, COVERED } from '../core/board-look.js';
+import { grain, BARE, PAINTED, COVERED, SLAB } from '../core/board-look.js';
 
 const DEEP = 0.05; // m into the ground; more shows through lawns, which are drawn without depth
 /** As model, with the grain of the wood in it: `what` gives BARE, PAINTED, COVERED or 0 for a colour. */
 export const wooden = (T, parts, what) => grain(T, model(T, parts), parts, what);
 
-/** A piece of path 80 cm long: two rows of slabs with open joints. */
+/** A piece of path 80 cm long: two rows of three slabs with open joints. */
 export function slabs(T) {
   const parts = [];
-  for (const [x, z, k] of [[-0.27, -0.2, '#ffffff'], [0.27, -0.2, '#e8e6e0'], [-0.27, 0.2, '#efede8'], [0.27, 0.2, '#f8f6f2']]) parts.push([box(T, 0.525, 0.05, 0.385, x, 0, z), k]);
-  return model(T, parts);
+  for (const [x, z, k] of [[-0.36, -0.2, '#ffffff'], [0, -0.2, '#e8e6e0'], [0.36, -0.2, '#f4f2ee'], [-0.36, 0.2, '#efede8'], [0, 0.2, '#f8f6f2'], [0.36, 0.2, '#e9e7e2']]) parts.push([box(T, 0.35, 0.05, 0.387, x, 0, z), k]);
+  return wooden(T, parts, () => SLAB);
 }
 
 /** A metre of drive: two tracks of slabs for the wheels, lawn between them. */
 export function tracks(T) {
   const parts = [];
   for (const x of [-0.72, 0.72]) for (const [z, k] of [[-0.25, '#ffffff'], [0.25, '#ebe8e1']]) parts.push([box(T, 0.5, 0.05, 0.485, x, 0, z), k]);
-  return model(T, parts);
+  return wooden(T, parts, () => SLAB);
 }
 
 /** A picket gate 1.1 m wide between two posts, front towards +z; ajar: swung inwards. */
