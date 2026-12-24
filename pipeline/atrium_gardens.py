@@ -30,8 +30,10 @@ def beds():
 
 def main(data):
     path = data / "landuse.json"
-    land, ours = json.loads(path.read_text(encoding="utf-8")), [{"r": [r], "c": "grass"} for r in beds()] + [{"r": [CHURCH], "c": "pedestrian"}]
-    land["landuse"] = [o for o in land["landuse"] if o not in ours] + ours
+    land = json.loads(path.read_text(encoding="utf-8"))
+    ours = [{"r": [r], "c": "grass", "new": 1} for r in beds()] + [{"r": [CHURCH], "c": "pedestrian", "new": 1}]  # "new": see pack.py
+    there = [o["r"] for o in land["landuse"]]
+    land["landuse"] += [o for o in ours if o["r"] not in there]
     pack.write_layer(path, land)
     print(f"{len(ours)} beds, lawns and courts")
 
