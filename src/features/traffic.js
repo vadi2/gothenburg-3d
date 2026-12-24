@@ -13,6 +13,7 @@ import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
 import { clearOfWalls } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
+import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/liveries.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
@@ -215,7 +216,8 @@ export default {
           for (const o of m.vehicles) {
             const by = d - (far - o.s);
             if (by < 0 || (by === 0 && !second) || !o.route.includes(n)) continue;
-            if (!l.ramp && !root.ramp ? v.side === joinSide(l) && o.side === joinSide(root) && v.side !== o.side : (l.lanes && v.side !== 1) || (root.lanes && o.side !== 1)) continue; // ramps join on the right
+            const at = l.ramp ? rampSide(l) : rampSide(root);
+            if (!l.ramp && !root.ramp ? v.side === joinSide(l) && o.side === joinSide(root) && v.side !== o.side : (l.lanes && v.side !== at) || (root.lanes && o.side !== at)) continue;
             const gap = by - (o.type.length + v.type.length) / 2;
             if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
           }
@@ -270,6 +272,8 @@ export default {
       if (!x || lane.internal) return true;
       const red = x.signal && !isGreen(lane, lampTime);
       if (x.holders.has(v)) {
+        // A short street between two corners of one crossing: having been let in at this end is no leave to drive out at the other.
+        if (line > 1 && x.holders.get(v).to === lane) return false;
         // The lights changed on the way there: stop after all, unless that takes hard braking.
         const i = red && line > 0 && v.speed * v.speed < 2 * BRAKE * line ? v.held.findIndex((h) => h.crossing === x && !h.entered) : -1;
         if (i < 0) return true;
@@ -447,7 +451,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = 1; /* joins in the right lane */ if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -940,6 +944,8 @@ function* buildNetwork(segments, points, free) {
   for (const l of lanes) l.free = free;
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
+  yield;
+  for (const l of lanes) if (l.wide && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
   return { nodes, lanes, laneGrid };
 }
 
@@ -972,7 +978,7 @@ function makeLane(g, xz, from, to) {
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
-    splits: null,                            // see findSplits
+    splits: null, apart: null,               // see findSplits, keepApart
     narrowEnd: false,                        // from here buses and lorries can only turn around
     narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
@@ -1241,6 +1247,31 @@ function splitAt(lane, s) {
   return SPLIT.k > 0 ? SPLIT : null;
 }
 
+/**
+ * The two halves of a street often lie closer together than their left lanes need. There the left lane moves over to its own
+ * side of the middle between them. lane.apart: every APART metres, how far right of its middle vehicles must keep at least.
+ */
+const APART = 4, HALF_WIDE = 1.45; // half a bus and a hand's breadth
+function keepApart(lane, laneGrid) {
+  const n = Math.ceil(lane.length / APART) + 1, least = new Float32Array(n).fill(-Infinity), p = {};
+  let any = false;
+  for (let i = 0; i < n; i++) {
+    pointOnLane(lane, i * APART, 0, p);
+    const dir = Math.atan2(p.dx, p.dz);
+    for (const o of laneGrid.near(p.x, p.z, 8)) {
+      if (o === lane || o.reverse || o.highway) continue;
+      const h = projectOnLane(o, p.x, p.z);
+      if (h.right > 0.3 || h.dist > 8 || Math.abs(wrap(h.dir - dir)) < 2.6) continue; // not oncoming, or on our right
+      const need = o.wide ? HALF_WIDE - h.dist / 2 : 2 * HALF_WIDE - h.dist; // a narrow half has its cars in the middle
+      if (need > -lane.laneGap && need > least[i]) { least[i] = need; any = true; }
+    }
+  }
+  if (!any) return;
+  for (let i = 1; i < n; i++) least[i] = Math.max(least[i], least[i - 1] - 0.5); // no sudden swerves
+  for (let i = n - 2; i >= 0; i--) least[i] = Math.max(least[i], least[i + 1] - 0.5);
+  lane.apart = least;
+}
+
 /** Point at distance s along the lane, `right` metres to the right of its middle, on the driving side. Also returns the direction (dx, dz). */
 function pointOnLane(lane, s, right, out = {}) {
   const { xz, cum } = lane;
@@ -1260,6 +1291,10 @@ function pointOnLane(lane, s, right, out = {}) {
     dx = dx * (1 - w) + (ex / el) * w; dz = dz * (1 - w) + (ez / el) * w;
     const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
   }
+  if (lane.apart) {
+    const at = s / APART, j = Math.min(lane.apart.length - 2, Math.floor(at)), a = lane.apart[j];
+    right = Math.max(right, a + (lane.apart[j + 1] - a) * (at - j) || -Infinity);
+  }
   const split = lane.splits && splitAt(lane, s);
   if (split) right += (split.offset - right) * split.k;
   const off = clearOfWalls(lane, s, offsetAt(lane, s) + right); // to the right: Sweden drives on the right
@@ -1267,11 +1302,20 @@ function pointOnLane(lane, s, right, out = {}) {
   return out;
 }
 
+/** On which side the ramp l joins a highway: 1 = into its right lane, as nearly all do, -1 = into the left one. */
+function rampSide(l) {
+  if (l.joins) return l.joins;
+  const m = l.ramp && l.to.in.find((o) => o !== l && o.lanes && !o.ramp), back = m ? Math.min(30, l.length, m.length) : 0;
+  if (!m) return (l.joins = 1);
+  const a = pointOnLane(m, m.length - back, 0), b = pointOnLane(l, l.length - back, 0);
+  return (l.joins = (b.z - a.z) * a.dx - (b.x - a.x) * a.dz < 0 ? -1 : 1);
+}
+
 const P0 = {}, P1 = {}, P2 = {}, E = {};
 /** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap : 0;
+  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap * rampSide(l) : 0;
   return l.laneGap * v.side;
 }
 /** Where v drives on l: on highways it glides from lane to lane, on city streets it keeps to one and turns with it. */
@@ -1497,7 +1541,7 @@ export function vehicleShader(material, night, glass) {
   const define = Object.entries(PART).map(([k, v]) => `#define P_${k} ${v}`).join('\n');
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
-    if (!glass) sh.uniforms.uSigns = { value: plateSigns() };
+    if (!glass) { sh.uniforms.uSigns = { value: plateSigns() }; sh.uniforms.uLiveries = { value: liveries() }; }
     sh.uniforms.uSurroundings = { value: surroundings() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
@@ -1522,17 +1566,18 @@ export function vehicleShader(material, night, glass) {
         }`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         P = int(part + 0.5);
-        vGloss = P == P_PAINTED ? 1.0 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
+        bool lettered = P == P_SIGNED && hub.z > 1.5; // on the paint of a van
+        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
         if (P == P_PAINTED) { // road dirt low on the sides, more on some than on others
           float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.08 + 0.34 * fract(looks * 7.0));
           vColor.rgb = mix(vColor.rgb, vec3(0.1, 0.095, 0.088), dirt);
           vGloss *= 1.0 - dirt;
         }
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
-        vSurface = P == P_PAINTED ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
+        vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
           : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
         vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
-        if (P != P_PAINTED) vColor.rgb = color.rgb;
+        if (P != P_PAINTED && !lettered) vColor.rgb = color.rgb;
         if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.5 + 1.1 * uNight) * step(-0.5, motion.x);
         if (P == P_BRAKE_LIGHT) { float on = max(motion.x, 0.0); vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight * step(-0.5, motion.x) + (0.45 + 0.6 * uNight) * on); vColor.rgb *= 0.6 + 1.8 * on; }
         if (P == P_BLINK_RIGHT || P == P_BLINK_LEFT) {
@@ -1555,6 +1600,7 @@ export function vehicleShader(material, night, glass) {
         vInside = position;
         ${PLATE_VERTEX}
         ${LAMP_VERTEX}
+        ${LIVERY_VERTEX}
         #ifdef USE_INSTANCING
           mat3 turned = mat3(instanceMatrix); vInto = position - (cameraPosition - instanceMatrix[3].xyz) * turned / dot(turned[0], turned[0]);
         #else
@@ -1564,10 +1610,10 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR}`)
+${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
@@ -1595,10 +1641,10 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR}`)
+${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
       .replace('#include <opaque_fragment>', `

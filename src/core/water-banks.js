@@ -6,6 +6,7 @@ import { flatToXZArray } from './geo.js';
 const CELL = 3, COLS = 1024, ROWS = 512, X0 = -1200, Z0 = -460; // m; the canals, the moat, the harbour front and Mölndalsån in Gårda
 const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
 const QUAY = [104, 97, 87], LEAVES = [58, 72, 40]; // as on the screen
+const GLASS = new Set([9, 14, 15, 17]);            // kinds of landmark-kit.js
 const TREE = 9, STEPS = 14, GROWTH = 1.33;         // m above the ground; the ray's steps, each longer than the last
 
 /** Uniforms for BANKS_GLSL. uBanksOn rises from 0 to 1 when the map is there. */
@@ -60,6 +61,7 @@ async function draw(ctx, water, pause) {
     fill(b.r.map(flatToXZArray), (i) => { px[i] = 150; px[i + 1] = 142; px[i + 2] = 130; px[i + 3] = y; });
   }
   await pause();
+  await landmarks();
   // The walls as they were built, each in its own colour.
   let since = performance.now();
   for (const { geometry: g } of ctx.buildings?.group.children ?? []) {
@@ -90,6 +92,62 @@ async function draw(ctx, water, pause) {
   }
   return px;
 
+  /** The hand-built houses (landmark-kit.js), which are not among the others: each in the colour most of its walls have. */
+  async function landmarks() {
+    const models = [];
+    let since = performance.now();
+    const rest = async () => { if (performance.now() - since > 8) { await pause(); since = performance.now(); } };
+    ctx.scene.traverse((m) => { if (m.isMesh && m.userData.farVersion && m.geometry.attributes.aKind && m.geometry.attributes.color) models.push(m); });
+    for (let k = models.length - 1; k >= 0; k--) {
+      const m = models[k], g = m.geometry, p = g.attributes.position.array, tint = g.attributes.color, kinds = g.attributes.aKind.array, ix = g.index?.array;
+      m.updateWorldMatrix(true, false);
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const { center, radius } = g.boundingSphere.clone().applyMatrix4(m.matrixWorld), e = m.matrixWorld.elements;
+      if (!p || !inside(center.x, center.z)) { models.splice(k, 1); continue; }
+      const walls = [], areas = new Map(), n = ix?.length ?? p.length / 3;
+      for (let i = 0; i < n; i += 3) {
+        const [a, b, c] = ix ? [ix[i], ix[i + 1], ix[i + 2]] : [i, i + 1, i + 2];
+        const y0 = Math.min(p[a * 3 + 1], p[b * 3 + 1], p[c * 3 + 1]), y1 = Math.max(p[a * 3 + 1], p[b * 3 + 1], p[c * 3 + 1]);
+        if (y1 - y0 < 2.5) continue;
+        let u = a, v = b, long = 0;
+        for (const [q, o] of [[a, b], [b, c], [c, a]]) { const l = Math.hypot(p[o * 3] - p[q * 3], p[o * 3 + 2] - p[q * 3 + 2]); if (l > long) { long = l; u = q; v = o; } }
+        if (long < 1.5) continue;
+        const flat = Math.abs((p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) - (p[c * 3] - p[a * 3]) * (p[b * 3 + 2] - p[a * 3 + 2])); // twice its area seen from above
+        if (flat > 0.3 * long * (y1 - y0)) continue; // a roof
+        walls.push(u, v, y1);
+        if (GLASS.has(kinds[a] % 32)) continue;
+        const key = (Math.round(tint.getX(a) * 255) << 16) | (Math.round(tint.getY(a) * 255) << 8) | Math.round(tint.getZ(a) * 255);
+        areas.set(key, (areas.get(key) ?? 0) + long * (y1 - y0));
+      }
+      let key = 0, most = 0;
+      for (const [c, area] of areas) if (area > most) { most = area; key = c; }
+      if (most < 60) { models.splice(k, 1); continue; } // statues, fountains
+      models[k] = { x: center.x, z: center.z, radius, walls, p, e, rgb: inDaylight([key >> 16, (key >> 8) & 255, key & 255].map((c) => Math.sqrt(c / 255) * 255)) };
+      await rest();
+    }
+    for (const b of [...(ctx.modelled ?? []), ...(ctx.buildings?.data ?? []).filter((b) => b.modelled)]) {
+      const ring = flatToXZArray(b.r[0]), [x, z] = ring;
+      let own = null, near = Infinity;
+      for (const m of models) { const d = Math.hypot(m.x - x, m.z - z) / m.radius; if (d < near) { near = d; own = m; } }
+      if (near > 1.3) continue;
+      const y = code(ground(x, z) + b.h / 10);
+      fill([ring], (i) => { px.set(own.rgb, i); px[i + 3] = y; });
+    }
+    for (const { walls, p, e, rgb } of models) {
+      for (let k = 0; k < walls.length; k += 3) {
+        const [u, v] = [walls[k] * 3, walls[k + 1] * 3], y = code(walls[k + 2] + e[13]), dx = p[v] - p[u], dz = p[v + 2] - p[u + 2];
+        for (let j = 0, steps = Math.ceil(Math.hypot(dx, dz) / (CELL * 0.7)); j <= steps; j++) {
+          const lx = p[u] + (dx * j) / steps, lz = p[u + 2] + (dz * j) / steps;
+          const c = col(e[0] * lx + e[8] * lz + e[12]), r = row(e[2] * lx + e[10] * lz + e[14]);
+          if (c < 1 || r < 1 || c > COLS - 2 || r > ROWS - 2) continue;
+          const i = (r * COLS + c) * 4;
+          px.set(rgb, i); px[i + 3] = Math.max(px[i + 3], y);
+        }
+      }
+      await rest();
+    }
+  }
+
   /** Calls set(index) for every cell whose middle lies in the area; what an inner ring encloses is left out. */
   function fill(rings, set) {
     let z0 = Infinity, z1 = -Infinity;
@@ -105,6 +163,12 @@ async function draw(ctx, water, pause) {
       }
     }
   }
+}
+
+/** Paint as it looks on a wall outdoors: paler than in the pot. */
+function inDaylight(rgb) {
+  const grey = rgb[0] * 0.3 + rgb[1] * 0.55 + rgb[2] * 0.15;
+  return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
 /** GLSL: vec4 banks(vec3 p, vec3 dir). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. */
@@ -125,6 +189,7 @@ export const BANKS_GLSL = /* glsl */`
       if (k > 0.0) {
         vec3 c = s.rgb * day;
         float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * step(s.g, s.r); // trees are green
+        c *= 1.0 + mix(0.5, 0.18, sun) * house * (1.0 - uNight); // even in the shade a pale wall is much brighter than the water
         if (uNight > 0.02 || house > 0.0) {
           // The steps are long: look where the wall is.
           float a = t / ${GROWTH}, b = t;

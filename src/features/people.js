@@ -267,7 +267,7 @@ export default {
     // Not awaited: the city can open before its people are out of bed.
     Promise.all(['roads', 'places', 'landuse', 'furniture'].map((l) => ctx.load(l))).then(([r, p, l, f]) => {
       segments = r.segments; places = p.places; landuse = l.landuse; stops = f.points.bus_stop || [];
-      indexing = buildIndex();
+      indexing = (function* () { yield* buildIndex(); yield* createCrowds(); })();
     }).catch((err) => console.error('[feature people]', err));
     const [CLOSE, NEAR] = DETAIL[ctx.quality];
     const floor = ctx.floor = createFloor(ctx, (s) => !!WALK[s.cls]); // also for sky-contact.js
@@ -862,12 +862,14 @@ export default {
     }
     // Made once the index is done, so neither geometry nor shaders add to the loading time.
     let close, near, far, crowds, tableware, prams, luggage, warm = false;
-    function createCrowds() {
-      close = crowd(2, 'people-close');
-      near = crowd(1, 'people-near');
+    function* createCrowds() { // 50 ms in all
+      close = crowd(2, 'people-close'); yield;
+      near = crowd(1, 'people-near'); yield;
       far = crowd(0, 'people-far');
-      crowds = [close, near, far];
-      tableware = createTableware(ctx); prams = createPrams(ctx, uniforms.uNight); luggage = createLuggage(ctx, uniforms.uNight);
+      crowds = [close, near, far]; yield;
+      tableware = createTableware(ctx); yield;
+      prams = createPrams(ctx, uniforms.uNight); yield;
+      luggage = createLuggage(ctx, uniforms.uNight); yield;
       // Compile in the background, then show: no hitch when the first person appears.
       const show = () => { warm = true; };
       const probe = new THREE.Group();
@@ -915,7 +917,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (!indexed) {
         if (!indexing) return;
-        if (ctx.spare(() => indexing.next().done)) { indexed = true; createCrowds(); ctx.mark('peopleIndexed'); }
+        if (ctx.spare(() => indexing.next().done)) { indexed = true; ctx.mark('peopleIndexed'); }
         return;
       }
       if (!warm) return;
