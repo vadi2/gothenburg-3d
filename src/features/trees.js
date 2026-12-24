@@ -13,6 +13,7 @@ import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
+import { byArbour } from '../yards/seminary.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { trimByWalls } from './trees/by-walls.js';
@@ -20,7 +21,10 @@ import { TRUNK as STEM } from './posts.js';
 import { cardGeometry, CARD_VERTEX, CARD_FRAGMENT, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
+// Evergreens stand only where they are mapped, surveyed or green in a photo taken before the leaves were out (pipeline/crowns.py): none by lot.
+const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
 const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
+const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but slim and high on a bare red-brown stem, with a dark blue-green crown
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
@@ -48,22 +52,22 @@ const FIRM = 254;        // raster: water, tracks and street furniture, no tree 
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
 
-// Planting zones: trees per hectare and species mix [linden, birch] (the rest is spruce), painted in this
+// Planting zones: trees per hectare and the share of birches among them, painted in this
 // order, so later entries win where areas overlap (a lawn inside a park, a pitch inside a school yard).
 const ZONES = [
-  { of: ['residential'], perHa: 9, mix: [0.45, 0.4], size: 0.75 },
-  { of: ['university', 'hospital', 'education', 'school', 'kindergarten', 'religious', 'commercial', 'camp_site'], perHa: 7, mix: [0.6, 0.35], size: 0.85 },
-  { of: ['golf_course', 'greenfield', 'recreation_ground', 'dog_park', 'meadow'], perHa: 25, mix: [0.35, 0.45], size: 1 },
-  { of: ['strict_nature_reserve', 'nature_reserve'], perHa: 170, mix: [0.35, 0.35], size: 1.05 },
-  { of: ['zoo', 'theme_park', 'village_green', 'garden', 'orchard'], perHa: 40, mix: [0.65, 0.25], size: 0.9 },
-  { of: ['park'], perHa: 85, mix: [0.6, 0.25], size: 1.1 },
-  { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
-  { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
-  { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
-  { of: ['wood'], perHa: 135, mix: [0.42, 0.26], size: 1.1 },
+  { of: ['residential'], perHa: 9, birch: 0.4, size: 0.75 },
+  { of: ['university', 'hospital', 'education', 'school', 'kindergarten', 'religious', 'commercial', 'camp_site'], perHa: 7, birch: 0.35, size: 0.85 },
+  { of: ['golf_course', 'greenfield', 'recreation_ground', 'dog_park', 'meadow'], perHa: 25, birch: 0.45, size: 1 },
+  { of: ['strict_nature_reserve', 'nature_reserve'], perHa: 170, birch: 0.35, size: 1.05 },
+  { of: ['zoo', 'theme_park', 'village_green', 'garden', 'orchard'], perHa: 40, birch: 0.25, size: 0.9 },
+  { of: ['park'], perHa: 85, birch: 0.25, size: 1.1 },
+  { of: ['cemetery', 'grave_yard'], perHa: 60, birch: 0.35, size: 1.05 },
+  { of: ['grass'], perHa: 38, birch: 0.35, size: 0.9 },
+  { of: ['allotments'], perHa: 22, birch: 0.2, size: 0.5 },
+  { of: ['wood'], perHa: 135, birch: 0.26, size: 1.1 },
 ];
 const WOOD = ZONES.length; // its raster value
-const YARD = { perHa: 0, mix: [0.45, 0.4], size: 0.85 }; // ground without any mapped use: trees only where the cover says so
+const YARD = { perHa: 0, birch: 0.4, size: 0.85 }; // ground without any mapped use: trees only where the cover says so
 const COVER = 64;        // raster flag: the aerial photo shows tree crowns here
 const APART = 6;         // m from a mapped tree to one that is filled in outside woods: there its own crown is what the photo shows
 const LEAFY = 65;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
@@ -95,7 +99,7 @@ export default {
         if (i % 500 === 499) yield;
         if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
       }
-      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? [])]);
+      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
@@ -310,7 +314,7 @@ function* plant(mask, mapped, ctx, segments) {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
   };
-  const dense = count(32), noFirs = count(64); // the last: where a photo shows no conifers
+  const dense = count(32);
 
   let n = 0;
   const { young = [], ...grown } = mapped;
@@ -319,7 +323,6 @@ function* plant(mask, mapped, ctx, segments) {
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     rand = from(p[i], p[i + 1]);
     dense.add(mx, mz);
-    if (kind === 'leafy' || kind === 'scrub' || kind === 'old') noFirs.add(mx, mz);
     if (kind === 'clipped') {
       const r = kerbside(mx, mz), stood = trees.length;
       if (!r || crowded(r.x, r.z, 4)) continue;
@@ -327,13 +330,19 @@ function* plant(mask, mapped, ctx, segments) {
       if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: r.dir + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
       continue;
     }
+    if (kind === 'cherry') { // forked low, with a flat, wide crown that reaches over the path
+      const stood = trees.length;
+      add(mx, mz, LINDEN, 0.66 + rand() * 0.06);
+      if (trees.length > stood) Object.assign(trees[stood], { sunk: 0.15, wide: 1.4, tint: 0.35 + rand() * 0.3 });
+      continue;
+    }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'pine' ? SPRUCE : kind === 'old' ? LINDEN : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' || kind === 'cityneedle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
-    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
+    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
     if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
       const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
@@ -344,6 +353,7 @@ function* plant(mask, mapped, ctx, segments) {
     const t = trees[stood];
     if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = 1.05 + rand() * 0.25; } // willow and hazel: no trunk to speak of, leaves down to the ground
     if (kind === 'pine') t.wide = 2;
+    if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
   }
   ctx.stats.treesMapped = trees.length;
 
@@ -353,7 +363,7 @@ function* plant(mask, mapped, ctx, segments) {
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
       const m = mask.at(px, pz);
-      if (m >= FIRM || !mask.covered(px, pz)) continue;
+      if (m >= FIRM || !mask.covered(px, pz) || byArbour(px, pz)) continue;
       const zone = ZONES[m - 1] ?? YARD, share = (STEP * STEP) / 10000;
       const wood = m === WOOD;
       const perHa = wood ? zone.perHa : Math.max(LEAFY, zone.perHa * LEAFIER);
@@ -365,7 +375,7 @@ function* plant(mask, mapped, ctx, segments) {
       if (roll > (perHa * grove - there) * share || crowded(px, pz, wood ? 3.2 : APART)) continue;
       rand = from(Math.round(px * 10), Math.round(pz * 10));
       const k = patch(px, pz, 0.6);
-      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : noFirs.at(px, pz) ? LINDEN : SPRUCE, zone.size * (0.7 + rand() * 0.55));
+      add(px, pz, k > 1 - zone.birch ? BIRCH : LINDEN, zone.size * (0.7 + rand() * 0.55));
     }
   }
   const before = trees.length;
@@ -440,7 +450,7 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks. flat: as much, for a tree by a wall.
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? t.flat ?? 1))).toArray(mat, i * 16);
-      kind[2 * i] = t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
+      kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
     });
     box.min.x -= 5; box.min.z -= 5; box.max.x += 5; box.max.z += 5; box.max.y += 18;
@@ -510,7 +520,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
         vec3 spot = mat3(instanceMatrix) * transformed;
         vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
-        transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;`)
+        transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
+        ${shadow ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(vec3(1.5, 0.95, 0.65), vec3(0.5, 0.66, 0.85), vLeaf.w); // see PINE'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to light yellow-green, and lighter or darker regardless of that.
@@ -720,7 +731,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
-    for (const [, t, i] of around) close[t.kind[i * 2] === FORKED ? 3 : t.kind[i * 2]].add(t, i);
+    for (const [, t, i] of around) close[t.kind[i * 2] === FORKED ? 3 : Math.round(t.kind[i * 2])].add(t, i);
     flats.sort((a, b) => a[0] - b[0]);
     for (const [, t, i] of flats) cards.add(t, i);
     near.mesh.userData.shadowOnly = flat.value >= 1; // see perf-instances.js

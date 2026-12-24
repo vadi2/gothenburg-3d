@@ -3,8 +3,9 @@
 Usage: python3 -I pipeline/split_blocks.py [DATA_DIR]   (default: public/data)
 Run after build_city.py. The pieces were cut along the courtyards and every 20 to 25 m along the street; where exactly one house ends,
 and how high each is, is a guess. Running it twice changes nothing.
+A new place gets a file of its own, pipeline/blocks/<place>.py, with a list BLOCKS like the one below.
 """
-import json, pathlib, sys
+import json, pathlib, runpy, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -316,13 +317,6 @@ BLOCKS = [
         (14.9, [-17801,15939,-17823,15408,-18014,15416,-18007,15576,-18001,15735,-18015,15736,-18015,15915,-17994,15914,-17992,15947]),  # -1791,1568 1049 m2
         (7.7, [-18110,15740,-18124,15442,-18193,15445,-18194,15421,-18302,15426,-18300,15448,-18474,15456,-18463,15713,-18581,15719,-18591,15457,-18642,15459,-18642,15442,-18943,15454,-18921,15985,-18621,15972,-18623,15939,-18015,15915,-18015,15736]),  # -1851,1571 3960 m2
     ]),
-    # SKF's factory on Artillerigatan, docs/reference/gamlestaden.md: the works of 1909 to 1917 at the corner, the taller part of 1937 to 1943,
-    # and the long one of 1935 to 1960. Cut where the edge of the roof in the city's base map jumps in height
-    ((30498, 25220), 34, [
-        (16.3, [30498,25220,30614,25266,30901,25381,30326,25381,28573,24679,28636,24521,28641,24519,28672,24531,28679,24515,28795,24563,28804,24541,29903,24981,29924,24928,30245,25056,30224,25110,30245,25118,30267,25065,30520,25166]),  # 2959,-2495
-        (20.7, [28636,24521,28573,24679,27622,24298,27692,24123,27694,24128,27688,24145,27955,24252,27962,24233,27974,24228,28092,24276,28098,24290,28092,24307,28633,24523]),  # 2813,-2440
-        (17.6, [27692,24123,27622,24298,27012,24054,26993,24034,26991,24005,27292,23252,27446,23315,27195,23947,27551,24090,27558,24072,27571,24067,27689,24114]),  # 2734,-2378
-    ]),
     # Chapmans torg: slabs, point houses, their low shop rows and the church, in two outlines. Cut along the roofs of the city's base map, and
     # with its heights (measure_heights.py); the slabs step in and out from stair to stair
     ((-28679, -15760), 19, [
@@ -358,23 +352,24 @@ BLOCKS = [
 ]
 
 
+def blocks():
+    """BLOCKS above, then those of pipeline/blocks/*.py: a file for each new place, so that two pull requests never meet in one list."""
+    folder = pathlib.Path(__file__).parent / "blocks"
+    return BLOCKS + [b for f in sorted(folder.glob("*.py")) for b in runpy.run_path(str(f))["BLOCKS"]]
+
+
 def main(data):
     path = data / "buildings.json"
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
-    for corner, corners, houses in BLOCKS:
+    for corner, corners, houses in blocks():
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
         parts = [{**blds[at], "r": [ring], "h": round(h * 10)} for h, ring in houses]
-        blds[at] = parts[0]  # the others go last, so that no house gets another number
-        blds += parts[1:]
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
-    meta = json.loads((data / "meta.json").read_text())
-    meta["counts"]["buildings"] = len(blds)
-    (data / "meta.json").write_text(json.dumps(meta, separators=(",", ":"), ensure_ascii=False))
+        blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
