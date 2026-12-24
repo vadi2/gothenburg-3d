@@ -74,7 +74,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   An entry in `PITS` of `pipeline/real_ground.py` is missing, about [-300, -1146, -250, -1088] (east, north), pit below 8 m. `fill_pits` leaves a pit alone where the land beside it is above `LOWLAND + 3`, 9 m, as here: raise that limit for this one.
 - **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
   the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
-- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
