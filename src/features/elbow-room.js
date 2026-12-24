@@ -7,6 +7,7 @@ import { dockRows } from './posts.js';
 
 const GAP = 0.1; // m of air between two things
 export const MAST = [[0, 0, 0, 0, 0.2]]; // footprint of a tram mast
+const DOORWAY = 1.3; // m round the middle of a door that stay free
 const LATER = ['tree', 'mast'], PATIENCE = 900; // frames
 
 /** The bars of a thing on the map: [ax, az, bx, bz, r]. */
@@ -24,7 +25,18 @@ export function between(a, b) {
   return Math.sqrt(d) - a[4] - b[4];
 }
 
-export function elbowRoom(ctx) {
+/** Waits for the doors of the houses and returns inDoorway(ax, az, bx, bz, r): does a bar stand right in front of one? */
+export function* doorways(ctx) {
+  for (let n = 0; n < PATIENCE && ctx.buildings && !ctx.buildings.entrances; n++) yield true;
+  const doors = new Grid(4), e = ctx.buildings?.entrances ?? [];
+  for (let i = 0; i < e.length; i += 2) doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]);
+  return ([ax, az, bx, bz, r]) => {
+    const far = DOORWAY + r;
+    return doors.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + far).some(([x, z]) => distSqToSegment(x, z, ax, az, bx, bz) < far * far);
+  };
+}
+
+export function elbowRoom(ctx, inDoorway = () => false) {
   const grid = new Grid(6);
   let grown = false;
   /** Does a bar touch a trunk or a tram mast? A step of 0.5 m along the bar will do, they are thicker than the rest with the air round it. */
@@ -48,6 +60,7 @@ export function elbowRoom(ctx) {
     },
     /** Does it stand free? Of the first `among` bars only, for those who don't wait until everything is in. */
     fits: (it, parts, among = Infinity) => barsOf(it, parts).every((b) => {
+      if (inDoorway(b)) return false;
       if (grown && among === Infinity && inTrunk(b)) return false;
       const x = (b[0] + b[2]) / 2, z = (b[1] + b[3]) / 2, r = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + b[4] + GAP;
       return grid.near(x, z, r).every((o) => o[5] >= among || between(b, o) > GAP);
