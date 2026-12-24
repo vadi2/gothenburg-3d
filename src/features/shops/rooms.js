@@ -13,7 +13,7 @@ const SPACES = {
 const names = Object.keys(SPACES);
 // These have no photo of their own but borrow one, behind what stands in the window: from which room, and whether the other way round.
 const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false],
-  toys: ['home', false], screens: ['office', true], pharmacy: ['waiting', false], glasses: ['gallery', true] };
+  toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true] };
 const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // at least how many metres from one to the next (they spread out over the window), metres behind the glass, and how many to go on in the picture from one to the next.

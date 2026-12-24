@@ -3,7 +3,7 @@
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
   'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'anthurium_botany_01', 'calathea_orbifolia_01', 'flower_gazania', 'planter_pot_clay',
-  'american_football', 'baseball_01', 'rubber_duck_toy', 'chess_set', 'sungka_board', 'Ukulele_01', 'dutch_ship_medium', 'carved_wooden_elephant', 'horse_statue_01', 'dartboard',
+  'american_football', 'baseball_01', 'rubber_duck_toy', 'chess_set', 'Ukulele_01', 'dutch_ship_medium', 'carved_wooden_elephant', 'horse_statue_01', 'dartboard',
   'gaming_console', 'boombox', 'television_02', 'classic_laptop', 'Camera_01', 'cassette_player', 'portable_cassette_player', 'round_spectacles', 'medical_tape'];
 const PLACE = 1.3, WIDTH = 1.18;
 
@@ -181,7 +181,7 @@ export function createGoods(THREE, models, timber) {
       const make = {
         ball: () => turned(beach(), 0.6, 0.5), oval: () => turned(thing('american_football', '', 0.8), 0.3), baseballs: () => group(...[-1, 1, 0].map((k) => at(thing('baseball_01'), k * 0.042, k ? 0 : 0.066, 0))),
         duck: () => turned(thing('rubber_duck_toy', '', 0.6), -0.5), ducks: () => group(...[0, 1, 2].map((k) => at(turned(thing('rubber_duck_toy', '', 0.38), -0.7), k * 0.12, 0, 0))), chess: () => thing('chess_set', '', 0.62),
-        sungka: () => turned(thing('sungka_board', '', 0.6), Math.PI / 2), guitar: () => turned(thing('Ukulele_01', '', 0.7), 0, -0.12), ship: () => turned(thing('dutch_ship_medium', '', 0.0125), Math.PI / 2),
+        guitar: () => turned(thing('Ukulele_01', '', 0.7), 0, -0.12), ship: () => turned(thing('dutch_ship_medium', '', 0.0125), Math.PI / 2),
         elephant: () => turned(thing('carved_wooden_elephant', '', 1.3), 0.25), horse: () => turned(thing('horse_statue_01', '', 1), 0.3), darts: () => turned(thing('dartboard', '', 0.72), 0, -0.1), blocks, games, game, rings,
       };
       const rows = [[['games', 'ball', 'games'], ['blocks', 'ducks', 'rings'], ['game', 'chess', 'game'], ['elephant', 'ship', 'horse']],
@@ -212,7 +212,7 @@ export function createGoods(THREE, models, timber) {
     },
 
     pharmacy() {
-      const white = paint('#eef1ee'), back = paint('#c9ddd0'), ink = ['#1f6b46', '#2f6d9a', '#c9683a', '#7a4a86', '#b8342c', '#4b9aa3', '#d0a640'].map((c) => paint(c)), paper = ['#f4f4f0', '#e8eef2', '#f1e9dc'].map((c) => paint(c));
+      const white = paint('#bcc4bf'), back = paint('#7f9f8b'), ink = ['#1f6b46', '#2f6d9a', '#c9683a', '#7a4a86', '#b8342c', '#4b9aa3', '#d0a640'].map((c) => paint(c)), paper = ['#dcdcd6', '#ccd6dc', '#dacfbc'].map((c) => paint(c));
       const amber = new THREE.MeshPhysicalMaterial({ color: '#7a3d12', roughness: 0.12, clearcoat: 1 });
       const bottle = (r, h, glass, cap, label) => group(at(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [r * 0.94, 0], [r, 0.006], [r, h * 0.68], [r * 0.45, h * 0.8], [r * 0.45, h * 0.86], [0, h * 0.86]].map(([a, b]) => new THREE.Vector2(a, b)), 40), glass), 0, 0, 0),
         at(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.52, r * 0.52, h * 0.14, 32), cap), 0, h * 0.93, 0), at(new THREE.Mesh(new THREE.CylinderGeometry(r + 0.0006, r + 0.0006, h * 0.36, 40, 1, true), label), 0, h * 0.36, 0));
