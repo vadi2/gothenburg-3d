@@ -18,6 +18,7 @@ const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 
 const PAVING = paint('#9b9588', 'paving');
 const MARBLE = paint('#b9b3a6', KIND.granite + 64), GREY = paint('#a9a598', KIND.granite + 64), CONCRETE = '#b5afa1', BRASS = '#7a6236', FRAME = '#4f5254', OAK = paint('#8a6a48', 'wood');
 const COPPER = paint('#3d463f', 'copper'), PATINA = paint('#74877c', 'copper'); // young or sheltered, and old
+const LED = paint('#e9e4d8', KIND.rim + 32); // thin lines of light under the coping of the low walls
 const GLOW = paint('#bda680', KIND.brick + 32), DIM = paint('#b6a588', KIND.brick + 64), NICHE = paint('#bda681', KIND.brick + 96); // the museum at night: niches in yellow light, the wall round them dark. By day the deep niches are dark
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -95,9 +96,11 @@ export default {
     }
     const level = ctx.heightAt(780.2, 1140.6) - GOTA.street - 0.15; // the stairs start from the street behind Poseidon
     let arcade = null;
+    const lines = []; // walls washed with light from a line under their coping: sky-facades.js
     const museum = replace(840, 1180), hall = replace(765, 1190);
     replace(772.8, 1134); // a 12 x 3 m outline with a guessed height: a low stone podium, not a house in front of the museum
     const gota = site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
+    ctx.lightLines = { base: gota, lines };
     replace(744, 1143, { solid: false }); replace(787, 1103, { solid: false }); // entrance canopies: rebuilt as roofs on columns
     replace(-1226, 1960, { solid: false }); // Plikta's whale, on the map as a shed: yards/plikta-models.js
     for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, buildTheatre]]) {
@@ -312,14 +315,28 @@ export default {
           ctx.addCollider(Float64Array.from([[ax + ox, az + oz], [bx + ox, bz + oz], [bx - ox, bz - oz], [ax - ox, az - oz]].flatMap(([u, v]) => gotaWorld(u, v))), 'landmark');
         }
       };
+      /** A line of light from a to b, [x, z, y] each, on a wall that faces (nx, nz), and its light on the `down` metres below. */
+      const glow = (a, b, nx, nz, down) => {
+        const P = ([x, z, y], h, out) => [x + nx * out, y + h, z + nz * out], tri = (u, v, w) => {
+          const e = v.map((q, i) => q - u[i]), f = w.map((q, i) => q - u[i]), turn = (e[1] * f[2] - e[2] * f[1]) * nx + (e[0] * f[1] - e[1] * f[0]) * nz;
+          p.tris(turn > 0 ? [...u, ...v, ...w] : [...u, ...w, ...v], LED);
+        };
+        tri(P(a, -0.05, 0.03), P(b, -0.05, 0.03), P(b, -0.005, 0.03)); tri(P(a, -0.05, 0.03), P(b, -0.005, 0.03), P(a, -0.005, 0.03));
+        lines.push({ a: P(a, 0, 0.012), b: P(b, 0, 0.012), down });
+      };
       // Beside the steps and the terrace: 0.85 m above them, or just above the ground where that is higher.
       const beside = (s, z0, z1) => [z0, ...[STEPS.z0, STEPS.z1, 13].filter((v) => v > z0 && v < z1), z1].map((v) => [s * (half + 0.25), v, Math.max(line(v, STEPS.z0, 0, STEPS.z1, TERRACE), ground(s * (half + 0.6), v) + 0.1) + 0.85]);
       wall(beside(1, 6.4, STAIR.z1 + 0.25), foot);
+      for (const [s, end] of [[1, EDGE - 0.4], [-1, SIDE.z0 - 0.3]]) { // up the edges of the broad steps
+        const edge = beside(s, 6.4, end);
+        for (let i = 1; i < edge.length; i++) glow(...[edge[i - 1], edge[i]].map(([, z, y]) => [s * half, z, y]), -s, 0, 0.8);
+      }
       wall(beside(-1, 6.4, SIDE.z0 - 0.25), foot); wall([[-half - 0.25, SIDE.z1 + 0.25, TERRACE + 0.85], [-half - 0.25, STAIR.z1 + 0.25, TERRACE + 0.85]], foot);
       for (const v of [SIDE.z0 - 0.25, SIDE.z1 + 0.25]) wall([[-half - 0.5, v, TERRACE + 0.85], [-half - 1, v, TERRACE + 0.85], [-half - run, v, sideY(run) + 0.85]], foot);
       for (const s of [-1, 1]) { // down the stairs along the wall, to a pedestal with a bowl of greenery
         const z = STAIR.z1 + 0.25, x = STAIR.foot - 0.3, up = 0.55;
         wall([[s * (half + 0.4), z, TERRACE + up], [s * STAIR.top, z, TERRACE + up], [s * (STAIR.foot + 0.3), z, COURT.y + up + 0.12]], foot);
+        glow([s * (half + 0.4), z + 0.25, TERRACE + up], [s * STAIR.top, z + 0.25, TERRACE + up], 0, 1, 1.6); glow([s * STAIR.top, z + 0.25, TERRACE + up], [s * (STAIR.foot + 0.3), z + 0.25, COURT.y + up + 0.12], 0, 1, 1.2);
         chain([[s * half, z, TERRACE + up + 0.16], [s * STAIR.top, z, TERRACE + up + 0.16], [s * (STAIR.foot + 0.5), z, COURT.y + up + 0.36]], 1.9);
         p.block(s * x - 0.8, s * x + 0.8, foot, COURT.y + 0.6, z - 0.6, z + 0.6, C.rubble); p.block(s * x - 0.95, s * x + 0.95, COURT.y + 0.6, COURT.y + 0.76, z - 0.75, z + 0.75, C.graniteDark);
         p.cyl(0.62, 0.36, 0.5, 20, C.dark, s * x, COURT.y + 1.01, z); p.add(new THREE.SphereGeometry(0.56, 14, 6, 0, 7, 0, Math.PI / 2), '#4c5f38', new THREE.Matrix4().makeScale(1, 0.55, 1).setPosition(s * x, COURT.y + 1.24, z));
@@ -330,6 +347,7 @@ export default {
         const a = COURT.half, X = (u, v, y0, y1, z0, z1, hex) => p.block(Math.min(s * u, s * v), Math.max(s * u, s * v), y0, y1, z0, z1, hex), z0 = STAIR.z1 + 0.5;
         X(a + 0.4, x - 0.4, foot, y, z0, BED - 0.4, PAVING);
         for (const [u, v, b, c] of [[a, a + 0.4, z0, BED], [x - 0.4, x, z0, BED], [a + 0.4, x - 0.4, BED - 0.4, BED]]) { X(u, v, foot, y - 0.02, b, c, C.rubble); X(u - 0.04, v + 0.04, y - 0.02, y + 0.12, b, c + 0.05, C.graniteDark); }
+        glow([s * a, BED, y - 0.02], [s * x, BED, y - 0.02], 0, 1, 1.3); glow([s * a, z0, y - 0.02], [s * a, BED, y - 0.02], -s, 0, 1.3);
         chain([[s * (a + 0.2), z0 + 2.2, y + 0.12], [s * (a + 0.2), BED - 0.2, y + 0.12], [s * (x - 0.2), BED - 0.2, y + 0.12]], 2.3);
         for (const z of [24.5, 30]) { // benches facing the forecourt
           for (const o of [-0.7, 0.7]) p.box(0.42, 0.4, 0.1, C.dark, s * (x - 3), y + 0.2, z + o);

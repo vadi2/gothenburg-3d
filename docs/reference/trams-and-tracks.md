@@ -31,6 +31,9 @@ Marklandsgatan, on the viaduct [five photos, 2020 and 2026, tramtravels.com/stop
 along them, mended rectangles and puddles, weeds along the fence. At the stop the asphalt between the rails is red-brown. Grey railings on both sides. Drawn since T10 round 27.
 
 **Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
+**Stop signs** [the Marklandsgatan photos above]: a wide dark board, about 1.3 m by 0.45 m (judged by eye), at head height and a half: a light blue square `#38a3cd` with the
+platform's letter in white on a black disc, beside it up to four lines, each number in its line's colour with the destination in white. Posts are thick and nearly black. The
+operator's logo under the letter is left out in the game. Drawn on every platform since T10 round 38. Not drawn yet: the long curved roof over the whole platform there, black-and-yellow posts at the end of the platform, dark brick-red paving.
 **Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.
 
 More on Avenyn [bf A2, A5]: tracks flush in asphalt that is browner between the rails (`#999089`), long dark cracks beside the rails and
