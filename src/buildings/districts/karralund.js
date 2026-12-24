@@ -11,7 +11,7 @@ const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols:
 /** The same in brick, with doors framed in stone. */
 const brick = (wall, more) => slab(wall, { brick: 1, stairwell: { stone: '#a39e93' }, ...more });
 /** One of the tennis halls, `at` and `rows` as in districts/solar.js. */
-const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#4f5962', ridge: [0.96, 0.28], solar: [{ at, rows, cols: 4, fill: [0.6, 0.97] }] });
+const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#4f5962', ridge: [0.96, 0.28], cells: [{ at, rows, cols: 4, fill: [0.6, 0.97] }] });
 /** Iskällareliden: under a tent roof, with crossed bars over the glass of the doors; `oriel`: its bay window. */
 const tent = (oriel) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped' });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
@@ -103,7 +103,7 @@ export const LOOKS = {
   kaTennisWest: hall('#7b868d', { roof: 'gabled', pitch: 0.06, sheet: '#4e5a62' }),
   kaTennisWhite: hall('#dfe3e1', { roof: 'flat', cap: '#e4e8e6', deck: ['#d5dedb'] }),
   kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#566066'] }),
-  kaTennisCells: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#5d666d'], solar: [{ at: [[3480.5, 749.4], [3488, 747.2], [3483.9, 731.6], [3476, 733.8]], rows: 9, cols: 2, fill: [0.94, 0.95] }] }),
+  kaTennisCells: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#5d666d'], solar: { at: [[3484.3, 748.3, 3479.9, 732.7, 7.6]] } }),
   kaTennisLink: hall('#c9cdcb', { roof: 'flat', cap: '#6b747a', deck: ['#5d666d'] }),
   kaPassage: { style: PLAIN, roof: 'flat', walls: ['#c9cdcb'], deck: ['#5d666d'] }, // the covered passage by Lilla Torp's gardener's house; its walls are a guess
   // The houses in the park at Töpelsgatan, under orange tiles.
@@ -117,7 +117,7 @@ export const LOOKS = {
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
   kaCamp: { style: WOOD, walls: ['#ece7da'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0.97, 0.24], felt: '#c98663' },
-  kaPlayBarn: render(['#ece7da'], { roof: 'pyramidal', pitch: 0.45, felt: '#c4735a', solar: [
+  kaPlayBarn: render(['#ece7da'], { roof: 'pyramidal', pitch: 0.45, felt: '#c4735a', cells: [
     { at: [[3735.3, 453.3], [3738.3, 448.7], [3736.3, 445], [3733, 447.3]], rows: 3, cols: 5, fill: [0.92, 0.92] },
     { at: [[3741.7, 452.7], [3748.3, 445.7], [3746.6, 443.4], [3740.5, 451]], rows: 2, cols: 8, fill: [0.92, 0.92] },
     { at: [[3741.3, 448.7], [3744.3, 446], [3743, 444.3], [3740.5, 447.3]], rows: 1, cols: 4, fill: [0.92, 0.92] },
