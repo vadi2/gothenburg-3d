@@ -16,18 +16,21 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
- * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well, which otherwise is a skirt of sheet;
+ * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well (as steep as `pitch`), which otherwise is a skirt of sheet;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
  * `balcony`: { cols, every, from, min, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one; `strip`: windows up the `gable`, { from, to, col, seed };
  * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides;
  * `boxes`: { col, every, sill }, two box dormers of sheet for every home of a row, whose `pitch` then holds however low the walls; `tip`: the gable above the eaves in boards of this colour;
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
+ * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length;
+ * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle];
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
+ * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
  * `terrace`: the fronts of row houses home by home, see districts/terrace.js, on a `blind` wall; `doors`: the way the doors of a row of garages face, [east, north];
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js;
- * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height.
+ * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts }, parts of a floor's height, `fronts`: not on closed ends.
  */
 export const LOOKS = {
   ...POSTWAR, ...DISTRICT_LOOKS,

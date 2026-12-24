@@ -51,16 +51,17 @@ await new Promise((r, j) => {
   server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
 });
 const browser = await pw.chromium.launch();
-/** `github`: 'answers', 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
-async function visit({ github = 'answers', copy = null, query = '', width = 1280, height = 800, colorScheme = 'light', list = () => closed } = {}) {
+/** `github`: 'answers' (after `slow` ms), 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
+async function visit({ github = 'answers', copy = null, query = '', width = 1280, height = 800, colorScheme = 'light', list = () => closed, slow = 0 } = {}) {
   const page = await (await browser.newContext({ viewport: { width, height }, colorScheme })).newPage();
   const asked = [], errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.route(/^https?:\/\/(?!localhost)/, (route) => {
+  await page.route(/^https?:\/\/(?!localhost)/, async (route) => {
     const url = route.request().url();
     asked.push(url);
     if (url.startsWith(RAW)) return route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
     if (!url.startsWith('https://api.github.com/') || github === 'silent') return route.abort();
+    if (slow) await new Promise((r) => setTimeout(r, slow));
     if (github === 'refuses') return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' });
     return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: url.includes('state=open') ? open : list(url) });
   });
@@ -138,6 +139,29 @@ await Promise.all(['refuses', 'silent'].map(async (github) => {
   for (let i = 0; i < 20 && await page.locator('#more').isVisible(); i++) { await page.locator('#more:enabled').click(); await page.waitForTimeout(100); }
   same('all of them in the end', await titles(page), many.map((p) => p.title));
   await page.context().close();
+}
+
+{ // The copy is old: 70 updates since then, more than GitHub gives in one answer. None may be missing between the two.
+  const many = Array.from({ length: 70 }, (_, i) => pull(500 - i, 'claude/t02-x', `Tree ${500 - i}`, 10 + i, picture(`t${i}`)));
+  many.push(...Array.from({ length: 80 }, (_, i) => pull(400 - i, 'claude/t02-x', `Old ${400 - i}`, 200 + i, picture(`o${i}`))));
+  const list = (url) => { const q = new URL(url).searchParams, per = Number(q.get('per_page')), page = Number(q.get('page')); return many.slice((page - 1) * per, page * per); };
+  const old = { ...copy, at: now - 100 * 60_000, updates: [{ ...copy.updates[0], id: 400, title: 'Old 400', at: now - 200 * 60_000 }] };
+  const { page } = await visit({ list, copy: old });
+  await page.waitForFunction(() => document.querySelector('#list h2')?.textContent === 'Tree 500');
+  for (let i = 0; i < 20 && (await titles(page)).length < 71; i++) { await page.locator('#more:enabled').click(); await page.waitForTimeout(50); }
+  same('nothing missing after an old copy', (await titles(page)).slice(0, 71), many.slice(0, 71).map((p) => p.title));
+  await page.context().close();
+
+  // Someone reads the copy already when the answer comes: it stays where it is.
+  const { page: reader } = await visit({ list, copy: old, slow: 1500 });
+  await reader.waitForSelector('#list article');
+  await reader.keyboard.press('ArrowDown');
+  await reader.waitForSelector('#fresh:not([hidden])');
+  same('what is being read stays', (await titles(reader))[0], 'Old 400');
+  same('the new ones wait', await reader.locator('#fresh').textContent(), 'Show 70 new updates');
+  await reader.locator('#fresh').click();
+  same('and come on a click', (await titles(reader))[0], 'Tree 500');
+  await reader.context().close();
 }
 await browser.close();
 server.kill();

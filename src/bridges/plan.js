@@ -4,6 +4,7 @@
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { poolStreet } from './harbour-pool.js';
+import { levelTracks } from './tram-decks.js';
 import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 
 const STEP = 3;          // m between deck samples
@@ -106,6 +107,7 @@ function plan({ segments, shore, ground }) {
     finishDeck(d);
     decks.push(d); owned.add(s);
   }
+  levelAgain(decks, fixed);
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
 
   const { grid, deckAt } = indexDecks(decks);
@@ -142,6 +144,16 @@ function plan({ segments, shore, ground }) {
   }
   chooseFeet(decks.filter((d) => d.land), land.free);
   return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+}
+
+/** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
+function levelAgain(decks, fixed) {
+  const tracks = decks.filter((d) => d.land && d.rail).map(({ s, pts }) => ({ s, pts: pts.map((p) => {
+    const y = p.base + p.h;
+    return { x: p.x, z: p.z, y, base: fixed.has(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10)) ? y : p.base, p };
+  }) }));
+  levelTracks(tracks);
+  for (const { pts } of tracks) for (const { p, y } of pts) { p.y += y - p.base - p.h; p.h = y - p.base; }
 }
 
 /** Is this only the round end of the deck that goes on from a to b, or came before? It has its own edges, in line with these. */
@@ -362,7 +374,11 @@ function finishDeck(d) {
   const { pts } = d;
   // Over water never lower than a small bridge, which may be what this one runs into.
   for (const p of pts) p.h = Math.max(p.h, p.low);
-  for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
+  // On land it is the deck itself that has to be even, not its height above the ground: that falls away steeply below it.
+  if (d.land) for (let pass = 2; pass > 0; pass--) {
+    const y = pts.map((p) => p.base + p.h);
+    for (let i = 1; i < pts.length - 1; i++) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base);
+  } else for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
     let prev = pts[0].h, pb = pts[0].base;
     for (let i = 1; i < pts.length - 1; i++) {
       const h = pts[i].h, b = pts[i].base;
