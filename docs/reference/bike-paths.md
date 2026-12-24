@@ -99,7 +99,7 @@ once paths were as wide as they are, met kerbs and decks without a step, and sto
 |---|---|---|---|
 | No path within 5 m of the real one | 856 m | 666 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
 | Narrower than 2 m | 27.3 km | 330 m | Skånegatan, 320 m |
-| Steps of over 6 cm | 260 places | 44 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
+| Steps of over 6 cm | 260 places | 42 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
 | Wall or water in the way | 2 or 3 places | none | |
 | Something standing on it | 33 places | 8 places | rails at both ends of Älvsborgsbron, -3711, 2247; lamps and signs on Södra Vägen and Skånegatan |
 

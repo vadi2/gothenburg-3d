@@ -147,7 +147,7 @@ export default {
       const all = [...bodies.map((b) => b.mesh), ...bikes.map((b) => b.mesh)], probe = new THREE.Group(), show = () => { warm = true; };
       for (const m of all) overLamplight(m);
       probe.add(...all);
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => { ctx.scene.add(...all); ctx.cyclists.meshes = all.slice(0, bodies.length); });
+      ctx.background('cyclists', ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => { ctx.scene.add(...all); ctx.cyclists.meshes = all.slice(0, bodies.length); }));
       for (const m of all) ctx.prepare(m);
     }
 

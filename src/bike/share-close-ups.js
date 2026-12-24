@@ -52,7 +52,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
   }
 
   ctx.onUpdate((dt) => {
-    if (!ctx.timings.ready || (wait -= dt) > 0) return;
+    if (!ctx.timings.built || (wait -= dt) > 0) return;
     if (built < kinds.length) { // one per frame, then their shaders in the background
       make(kinds[built++]);
       if (built < kinds.length) return;
@@ -60,7 +60,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
       maps = signMaps(ctx, { count, stations, signs: sign });
       const all = new THREE.Group().add(...kinds.map((k) => k.close), ...maps.meshes);
       const done = () => { for (const k of kinds) k.from.add(k.close); if (maps.meshes.length) sign.add(...maps.meshes); warm = true; }; // children: hidden together with the simple ones
-      ctx.renderer.compileAsync(all, ctx.camera, ctx.scene).then(done, done);
+      ctx.background('bike-share', ctx.renderer.compileAsync(all, ctx.camera, ctx.scene).then(done, done));
     }
     if (!warm) return;
     wait = LOOK_EVERY;
