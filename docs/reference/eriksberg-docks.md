@@ -1,0 +1,30 @@
+# Eriksberg west of the halls: the dock, the plateau, the towers, the quay
+
+118 houses, built by session T48 in `src/buildings/districts/eriksberg-docks.js`. Before: the same white and cream blocks everywhere, handed out by chance, and red wooden cottages in the yards.
+**(p)** = written in the zoning plan, **seen** = in a photo, **(a)** = assumed.
+
+## Sources
+- The city's zoning plan 1480K-II-4841 of 2006, its description (text only): how each part was meant to look.
+- [S3] Flickr 25046114034 and its neighbours 25754340505 and 25453732880 (black and white), Blondinrikard Fröberg, CC BY 2.0, 10 March 2016: from the hill down on the dock, and between the towers.
+- Three Flickr pictures from the river (3466796750 or its neighbour at dusk with ice, 43725192701 and 28987482117), for which side is dark and which light. Small: colours are a direction.
+- The city's air photo of 2023 (open data). High houses lean to the south in it, so their **north walls can be seen**, house by house, and higher parts of a house are shifted further than the rest.
+
+## What is there
+| Part | Real | Built |
+|---|---|---|
+| The dock, eight pairs of slabs | "A clear outside in brick towards the streets", lighter towards the yard, light towards the dock (p). Seen: thin brown clay panels `#604f49` (overcast), round the corner for some 11 m, cream panels beyond (13785), a set-back pale top floor, steel balconies in stacks | The same: the slab north in its pair is brown to the north and to the street, the other one to the street and round the corner. The north walls in the air photo, one by one: **brown** 13695, 13692, 13688 (with two white bays and a pale green end at the dock), 13685 (with a white stripe before the tower), 13748, 13752 (partly), 13753, 13766; **white with a brown street end** 13693, 13690, 13765; white 13686 (given a brown street end like those (a)); **cream with a brown street end** 13785; **dark slate all over** 13768, 13770; **ochre with dark balcony bays** 13778. Built so, without the odd bays and stripes |
+| Three towers on the slabs | (p); seen from the river. The air photo puts them at the dock end of 13695, 13768 and 13685 | 39, 40 and 30.5 m, from how far the roofs are shifted and the river views: 2 m either way |
+| 13784, 13780 | 13784 seen: rust-red brick, small dark balconies. 13780 (a): the same | So |
+| Backen, three towers | Pale concrete panels with visible joints, a dark line of windows up the stair, glazed balconies at the corners, set-back top floor, dark on one and pale on another | All three with a dark top floor (a); no joints |
+| Kajen, ten houses in pairs, falling from ten floors to six | Seen: red-brown brick on a white ground floor; one side light with glazed balconies | So, bays on the light side only; which side is light is read from one evening picture (a) |
+| Platån, courtyard blocks | Dark north walls, dark roofs, white with solar panels on 13680 (seen); three floors and a set-back fourth (p) | Brick for three floors and a pale fourth (13644, a floor lower: two and a pale third), pale round the yard; the top floor does not stand back. 13676, 13681 and 13683 are brick up to the roof towards the streets |
+| Platån, town houses | Pale roofs with a terrace let into each (seen), three floors to the street, two to the garden (p) | White (a), one height, no terraces, too few doors |
+| White-roofed slabs east of the dock | North ends in ochre (13750, 13763), rust (13747, 13751) and red (13756), all seen | So, and the south ends alike (a) |
+| 13760, 13761, 13762 | Pale panels with a grid of windows (seen) | Pale |
+| 13776 and the two beside it, at the river | Dark with white balconies (seen from the river) | So |
+| 13743 | White tower with a red field and a dark top (seen from the river) | White with a dark top; no red, since which wall it is on is not known |
+| Houses under red roofs | Red sheet roofs, white walls (seen from far) | So; the lower links between them 11.8 m, as the one that is measured |
+| Dark-roofed slabs 13720, 13729, 13739, 13741 and 13702; point houses in the yards | Only their roofs are known: dark sheet; brown sedum | Pale plaster (a) |
+| Sheds in the yards | Seen: brown, one floor, sedum roof | So, but as high as the map has them: six are 5.2 to 6.7 m and get two rows of windows |
+
+Missing: joints between the panels, terraces on the town houses, a door for each of them, shops in the ends towards the dock (p).

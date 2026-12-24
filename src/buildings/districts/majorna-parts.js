@@ -12,7 +12,7 @@ const hall = (cap, felt) => ({ style: MODERN, seed: 60, walls: PALE, roof: 'flat
 const OCHRE = { cols: ['#c4a24e'], every: 3, min: 9 };
 export const LOOKS = {
   // Karl Johansskolan. Gunnar Asplund's house of 1922 to 1925: yellow brick, four floors, a low slate roof that hangs far out; the school of 1875: red brick.
-  asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, wide: 1, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },
+  asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, span: 22, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },
   asplundWing: { style: LAMELLA, plain: 1, walls: ['#b39a68'], brick: 1, roof: 'gabled', sheet: '#9db0a6', cap: '#9db0a6' },
   school1875: { style: LAMELLA, plain: 1, hall: 2, walls: ['#80493b'], brick: 1, roof: 'hipped', felt: '#b9704a', tiles: 1 },
   // Sannaskolan, 1939 to 1941: three smooth white boxes of three and four floors, windows in long rows, roofs all but flat.

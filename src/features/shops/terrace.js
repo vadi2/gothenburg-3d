@@ -60,7 +60,7 @@ function plan(ctx, s, street, whole, trees) {
   const free = (d) => [-hw, -hw / 2, 0, hw / 2, hw].every((u) => {
     const [x, z] = at(u, d);
     if (ctx.blockedAt(x, z) || ctx.roofAt(x, z)) return false;
-    return ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => ctx.postAt?.(x, z, 0.4, i, j));
+    return !ctx.postAt?.(x, z, 0.4);
   });
   // On a footway the line people walk along is what counts, on a street its edge.
   const roomy = (d) => [-hw, 0, hw].every((u) => {
