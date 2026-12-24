@@ -19,7 +19,7 @@ const LIMITS = {
   'garden thing inside another': 4, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
-  'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
+  'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
@@ -363,6 +363,38 @@ try {
       landed++;
       if (Math.hypot(p.x - x, p.z - z) < 8 && Math.abs(p.y - on(p.x, p.z)) > 1.5) list.push(['landing under or above the street', x, z, `${s.n || s.c}, ${(p.y - on(p.x, p.z)).toFixed(1)} m`]);
     }
+    // No daylight under a wall: the foot of a house, as it is drawn, against the ground along all its walls.
+    // The middle one of its corners: a neighbour may go lower at a shared one, and above a gateway a wall starts higher up.
+    const feet = new Map(), corner = (x, z) => Math.round(x * 10) * 1e6 + Math.round(z * 10), v = new ctx.THREE.Vector3();
+    ctx.scene.getObjectByName('buildings').traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh) return;
+      const a = m.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) {
+        v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld);
+        const k = corner(v.x, v.z);
+        if (!(feet.get(k) <= v.y)) feet.set(k, v.y);
+      }
+    });
+    let footed = 0;
+    for (const b of (await ctx.load('buildings')).buildings) {
+      if (b.mh) continue; // starts in the air
+      const corners = [];
+      for (const r of b.r) for (let i = 0; i < r.length; i += 2) corners.push(feet.get(corner(r[i] / 10, -r[i + 1] / 10)));
+      const drawn = corners.filter((y) => y !== undefined).sort((p, q) => p - q);
+      if (!drawn.length) continue; // a model of its own
+      const foot = drawn[(drawn.length - 1) >> 1];
+      footed++;
+      let gap = 0.1, at = null;
+      for (const r of b.r) for (let i = 0; i < r.length; i += 2) {
+        const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], n = Math.ceil(Math.hypot(dx, dy) / 15); // every 1.5 m
+        for (let j = 0; j < n; j++) {
+          const x = (r[i] + (dx * j) / n) / 10, z = -(r[i + 1] + (dy * j) / n) / 10, d = foot - ctx.heightAt(x, z);
+          if (d > gap) { gap = d; at = [x, z]; }
+        }
+      }
+      if (at) list.push(['house above the ground', ...at, `${b.n ?? b.c ?? ''} ${gap.toFixed(1)} m`]);
+    }
+    if (footed < 15000) errors.push(`only ${footed} houses were measured against the ground`);
     // Beside parked cars you land next to the row, not in a gap of it, and the camera does not come down in a car. By their own outlines, not ctx.parkedAt.
     const cars = ctx.posts.filter((p) => p.kind === 'vehicle').flatMap((p) => p.items), player = ctx.player;
     /** Metres from the middle of car c: along it and across it. */
