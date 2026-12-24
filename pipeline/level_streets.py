@@ -39,6 +39,7 @@ LOW = 0.4         # m that the grid has to be too high for that
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
+DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
@@ -149,16 +150,23 @@ def main(data, raw):
     side = np.stack([-D[:, 1], D[:, 0]], axis=1) * SIDE
     tilt = np.abs(ground(P + side) - ground(P - side)) / (2 * SIDE)
 
+    west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
+
     # Where nothing moves
-    keep = {"bridge": [], "tunnel": [], "water": []}
+    keep, decks = {"bridge": [], "tunnel": [], "water": []}, []
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
             if s.get("tu"):
                 keep["tunnel"].append(line)
             else:  # near its ends a deck lies on the ground, as wide as it is; farther out it is high above what passes below
+                half, q = s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, np.reshape(s["p"], (-1, 2)) / 10
+                decks.append(line.buffer(half))
+                for tip, back in ((q[0], q[1]), (q[-1], q[-2])):  # where the map ends, the game takes the bridge on to the hill (spanHills in src/bridges/plan.js)
+                    if min(tip[0] - west, east - tip[0], tip[1] - south, north - tip[1]) < 1:
+                        decks.append(LineString([tip, tip + (tip - back) / np.hypot(*(tip - back)) * 1.5 * EDGE]).buffer(half))
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
-                    keep["bridge"].append(end.buffer(s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, cap_style="flat"))
+                    keep["bridge"].append(end.buffer(half, cap_style="flat"))
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
@@ -184,7 +192,6 @@ def main(data, raw):
     ask, near = own.copy(), cKDTree(P[bad])
     pairs = tree.sparse_distance_matrix(near, SPREAD, output_type="coo_matrix")
     np.maximum.at(ask, pairs.row, own[bad][pairs.col] * smooth(1.4 * (1 - pairs.data / SPREAD)))
-    west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
     ask *= free(P) * ((P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE))
 
     y0, n = ground(P), len(P)
@@ -240,6 +247,7 @@ def main(data, raw):
     move *= (1 - smooth(least / wide)) * free(Q)
     row, col = np.clip(L[:, 1] - r0, 0, much.shape[0] - 1), np.clip(L[:, 0] - c0, 0, much.shape[1] - 1)
     rock = much[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0])) * free(Q)
+    rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces")
     cm = np.where((rock > 0.02) & (least > BESIDE[0] + fine), np.round(move * 100 / COARSE) * COARSE, np.round(move * 100)).astype(int)
