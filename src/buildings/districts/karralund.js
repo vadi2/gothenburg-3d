@@ -1,0 +1,123 @@
+// Kärralund: the villas and terraces round Aroseniusgatan and Anders Zornsgatan, the slabs of 1944 to 1948 down to Birkagatan and Iskällareliden, the
+// school, Broströmsgården, the farm of Stora Torp, and the new white quarter south of Bö. After the city museum's book and the city's aerial photo of
+// 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
+import { LAMELLA, WOOD } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#dccfae'];
+const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
+/** Three floors with balconies, whose fronts are of corrugated sheet. */
+const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
+const brick = (wall, more) => slab(wall, { brick: 1, ...more });
+const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
+
+export const LOOKS = {
+  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark or planted roofs.
+  kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
+  kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
+  kaBlockPale: fresh(['#e0dcd1'], '#b9bcbd'),
+  kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#6f7a4e' }),
+  kaVilla: render(LIGHT),
+  // Terraces of 1945 to 1948: two floors, plain light render.
+  kaRow: render(['#e2dfd5'], { ridge: [0, 1] }),
+  kaRowStreet: render(['#e2dccb'], { ridge: [1, 0] }),
+  // Anders Zornsgatan and Carl Larssonsgatan, 1944 and 1945: yellow or red brick. Which is which does not show from above.
+  kaYellowSlab: brick('#b8a57c'),
+  kaRedSlab: brick('#8f5a47'),
+  kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
+  // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
+  kaTent: brick('#b9a880', { roof: 'hipped' }),
+  kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
+  // Birkagatan, Göketorpsgatan, Lillatorpsgatan: light render today.
+  kaYellowRender: slab('#d9c07e'),
+  kaCreamRender: slab('#ddcfa4'),
+  kaWhiteRender: slab('#e4e2da'),
+  kaRoseRender: slab('#e3d5ca'),
+  kaPaleCream: slab('#e0d8c2'),
+  // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
+  kaSchool: render(['#8a5443'], { brick: 1, eaves: 1 }),
+  kaSchoolHall: render(['#8a5443'], { brick: 1, tiles: undefined, sheet: '#9dc0ae', pitch: 0.3 }),
+  // The farm of Stora Torp.
+  kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },
+  // Broströmsgården, 1972: one floor of pale painted brick round its yards, a low dark roof.
+  kaAtrium: { style: LAMELLA, walls: ['#e0dbce'], brick: 1, tight: 1, roof: 'flat', cap: '#6b7a5a', felt: '#4a4a4a', plain: 1 },
+};
+
+// Middle of each house on the map (x east, z south, metres), by look.
+const HOUSES = {
+  kaWhite: [
+    [2779, 847], [2900, 781], [2875, 794], [2878, 800], [2881, 806], [2851, 807], [2884, 812], [2854, 813], [2888, 818], [2857, 819], [2891, 824], [2860, 825], [2829, 826], [2863, 831],
+    [2832, 832], [2804, 834], [2866, 837], [2835, 838], [2807, 840], [2838, 844], [2810, 846], [2842, 850], [2813, 852], [2782, 853], [2816, 859], [2785, 859], [2819, 865], [2789, 865],
+    [2792, 871], [2795, 877], [2946, 758], [2949, 764], [2952, 770], [2923, 772], [2955, 776], [2926, 778], [2958, 782], [2929, 784], [2903, 787], [2962, 788], [2932, 790], [2906, 793],
+    [2935, 796], [2909, 799], [2938, 802], [2912, 805], [2915, 811],
+  ],
+  kaBlockDark: [
+    [3014, 732], [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930], [3052, 702], [3080, 730], [3037, 754],
+  ],
+  kaBlockPale: [
+    [3111, 764], [3062, 784],
+  ],
+  kaSedum: [
+    [2862, 896], [2827, 919], [2909, 948],
+  ],
+  kaVilla: [
+    [2869, 248], [2896, 255], [2848, 268], [2883, 276], [2848, 292], [2878, 298], [2847, 316], [2873, 322], [2899, 326], [2855, 343], [2876, 348], [2900, 352], [2924, 260], [2950, 265],
+    [2975, 265], [3003, 272], [2907, 281], [2937, 285], [2962, 290], [2990, 295], [3016, 302], [2903, 303], [2933, 309], [2957, 313], [2986, 318], [3011, 323], [2928, 330], [2953, 336],
+    [2981, 342], [3008, 346], [2971, 366], [2989, 369], [3034, 273],
+  ],
+  kaRow: [
+    [2869, 373], [2870, 380], [2871, 388], [2871, 395], [2907, 381], [2908, 388], [2945, 388], [2982, 395], [2946, 395], [2908, 395], [2946, 402], [2983, 402], [2909, 402], [2947, 409],
+    [2984, 409], [2984, 417], [3069, 294], [3069, 300], [3069, 306], [3069, 312], [3069, 318], [3070, 324], [3052, 339], [3052, 346], [3053, 354], [3053, 361], [3054, 368], [3037, 385],
+    [3038, 392], [3039, 399], [3040, 406], [3042, 413],
+  ],
+  kaRowStreet: [
+    [2822, 413], [2815, 413], [2809, 413], [2802, 413], [2796, 413], [2789, 414], [2823, 442], [2816, 443], [2809, 443], [2803, 443], [2796, 443], [2789, 444], [2824, 473], [2817, 473],
+    [2810, 473], [2803, 473], [2796, 474], [2789, 474], [2918, 360], [2924, 361], [2930, 362], [2935, 363], [2941, 364], [2947, 365],
+  ],
+  kaYellowSlab: [
+    [2911, 429], [2952, 437], [3002, 505], [2999, 545], [2906, 582], [3022, 463], [3057, 503], [3083, 540], [3028, 579],
+  ],
+  kaRedSlab: [
+    [2928, 486], [2919, 538], [3074, 428], [3092, 460], [3127, 485],
+  ],
+  kaStreetSlab: [
+    [2870, 423], [2850, 457], [2847, 540], [2898, 620],
+  ],
+  kaTent: [
+    [3221, 700], [3242, 742], [3269, 682], [3264, 784], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3401, 911], [3428, 944], [3399, 979],
+  ],
+  kaTentShops: [
+    [3301, 715],
+  ],
+  kaYellowRender: [
+    [3287, -55],
+  ],
+  kaCreamRender: [
+    [3246, -3], [3253, 36], [3328, -1], [3298, 60], [3307, 117],
+  ],
+  kaWhiteRender: [
+    [3322, -115], [3269, -110], [3323, -57], [3291, 2], [3335, 56], [3344, 113],
+  ],
+  kaRoseRender: [
+    [3254, 73], [3259, 112], [3261, 148],
+  ],
+  kaPaleCream: [
+    [3375, 213], [3336, 216], [3345, 267], [3379, 271], [3295, 286], [3369, 322], [3303, 323], [3299, 358], [3361, 366], [3377, 581], [3312, 638], [3489, 214], [3491, 266], [3486, 325],
+    [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3405, 634], [3530, 228], [3523, 289],
+  ],
+  kaSchool: [
+    [3256, 417], [3233, 436], [3295, 409],
+  ],
+  kaSchoolHall: [
+    [3315, 406],
+  ],
+  kaFarm: [
+    [3195, 918], [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
+  ],
+  kaAtrium: [
+    [3281, 218],
+  ],
+};
+
+/** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
+export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
