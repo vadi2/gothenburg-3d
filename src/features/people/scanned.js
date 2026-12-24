@@ -143,8 +143,9 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
         if (kit) roughnessFactor = kitRough;
         ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
         else if (fineSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
-        else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth`}
-        else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
+        else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
+        else roughnessFactor = 0.72; // hair`}
+        ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace('#include <normal_fragment_maps>', !rich ? '' : `vec3 plain = normal;
         #include <normal_fragment_maps>
         if (kit) {

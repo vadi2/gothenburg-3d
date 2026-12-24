@@ -85,6 +85,8 @@ def cloth(o, spot):
     c, n = images(o); p = picture(c, 'RGBA'); a = np.asarray(p).astype(np.float32).copy(); off = np.abs(a[..., :3] - (240, 102, 0)).max(2) < 60
     if off.mean() > .05: off = np.asarray(Image.fromarray(np.uint8(off * 255)).filter(ImageFilter.MaxFilter(5))) > 0; a[off] = 0; a[~off, 3] = 255; p = spread(Image.fromarray(np.uint8(a)), True)
     return dye(p.convert('RGB'), spot), n
+def pale(img, share):
+    a = np.asarray(img).astype(np.float32).copy(); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = g + (a[..., :3] - g) * share; return Image.fromarray(np.uint8(a))
 def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
@@ -100,22 +102,23 @@ skin = [n.image for m in body.data.materials if m for n in nodes(m.node_tree) if
 skin = next(i for i in skin if not any(k in i.name.lower() for k in ('nrm', 'spec'))); print('skin', skin.name)
 skin = picture(skin, 'RGB'); rough = bumps(skin, .05)
 if 'skin' in more: # its own spots and blushes, around another colour
-    a = np.asarray(skin).astype(np.float32); u0, v0, u1, v1 = SKIN['face']; h, w = a.shape[:2]; f = a[int((1 - v1) * h):int((1 - v0) * h), int(u0 * w):int(u1 * w)].reshape(-1, 3)
-    mid = np.median(f, 0); a = np.power(np.clip(a / mid, .01, 3), 1.15) * [int(more['skin'][i:i + 2], 16) for i in (1, 3, 5)]; skin = Image.fromarray(np.uint8(np.clip(a, 0, 255)))
+    a = np.asarray(skin).astype(np.float32); u0, v0, u1, v1 = SKIN['face']; h, w = a.shape[:2]; f = a[int((1 - v0 - .6 * (v1 - v0)) * h):int((1 - v0 - .4 * (v1 - v0)) * h), int((u0 + .5 * (u1 - u0)) * w):int((u0 + .8 * (u1 - u0)) * w)].reshape(-1, 3); mid = np.median(f, 0); a = np.power(np.clip(a / mid, .01, 3), 1.15) * [int(more['skin'][i:i + 2], 16) for i in (1, 3, 5)]; skin = Image.fromarray(np.uint8(np.clip(a, 0, 255)))
 for spot, w in SKIN.items():
     add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
 for o in O:
     if o.type != 'MESH' or not o.name.startswith('Human.') or 'teeth' in o.name or 'tongue' in o.name or any(o.name == 'Human.' + d.name[:-6] for d in drapes): continue
     n = o.name.lower(); spot = 'eyes' if 'high-poly' in n else 'lashes' if 'lash' in n else 'brows' if 'brow' in n else 'shoes' if any(k in n for k in ('boot', 'shoe')) else 'hair'
     # The clear dome over the iris uses an empty corner of the picture: the shine is the shader's work.
-    add(o, spot, (lambda P, S, T, U: ~((U[..., 0] > .8) & (U[..., 1] < .2)).all(1)) if spot == 'eyes' else None); c, nn = images(o); p = Image.open(more['eyes']).convert('RGBA') if spot == 'eyes' and 'eyes' in more else cloth(o, spot)[0].convert('RGBA') if spot == 'shoes' else picture(c, 'RGBA')
+    add(o, spot, (lambda P, S, T, U: ~((U[..., 0] > .8) & (U[..., 1] < .2)).all(1)) if spot == 'eyes' else None); c, nn = images(o); p = pale(Image.open(more['eyes']).convert('RGBA'), .5) if spot == 'eyes' and 'eyes' in more else cloth(o, spot)[0].convert('RGBA') if spot == 'shoes' else picture(c, 'RGBA')
     if spot == 'shoes' and 'plain' in more: # no coloured signs
         a = np.asarray(p.convert('RGB')).astype(np.float32); a[(a.max(2) - a.min(2)) > 40] = np.median(a[a.min(2) > 150], 0); p = Image.fromarray(np.uint8(a)).convert('RGBA')
     if spot in ('shoes', 'eyes'): p.putalpha(255)
     else: p = spread(p, True)
+    if spot == 'brows': p.putalpha(p.getchannel('A').point(lambda v: min(255, int(v * 1.5)))) # thin hairs vanish in the smaller sizes of the picture
     if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = dye(p, 'hair').convert('RGBA'); p.putalpha(a)
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
+    elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
 
 # ---------- The shade between body, hair and clothes, while standing, goes into the picture: under the chin, the hair and the lids, in folds.
 s = bpy.data.scenes.new('shade'); bpy.context.window.scene = s; s.render.engine = 'CYCLES'; s.cycles.samples = 48; s.world = bpy.data.worlds.new('shade'); s.world.light_settings.distance = .3

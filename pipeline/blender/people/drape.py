@@ -5,12 +5,12 @@ who=sys.argv[1];out='blend/'+who
 bpy.ops.wm.open_mainfile(filepath=out+'.blend')
 s=bpy.context.scene;O=bpy.data.objects;rig=O['Human.rig'];body=O['Human']
 P=dict(woman=[('mindfront_knitted_sweater_01',1,dict(shrink=-.07,bend=4,tension=15,off=.012,mass=.35),'top'),('mindfront_male_trousers_1',0,None,'')],
- man=[('mindfront_knitted_sweater_02',1,dict(shrink=-.06,bend=4,tension=15,off=.012,mass=.35),'top'),('mindfront_male_trousers_2',0,None,'')])[who]
+ man=[('mindfront_knitted_sweater_02',1,dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35),'top'),('mindfront_male_trousers_2',0,None,'')])[who]
 # pose
 FR=36;s.frame_start=1;s.frame_end=90;s.frame_set(1)
 pb=rig.pose.bones;aim={}
 for sd,x in (('Left',1),('Right',-1)):
-    aim[sd+'Arm']=Vector((.13*x,.03,-1));aim[sd+'ForeArm']=Vector((.05*x,-.2,-1));aim[sd+'Hand']=Vector((-.02*x,-.18,-1));aim[sd+'UpLeg']=Vector((.035*x,-.02,-1));aim[sd+'Leg']=Vector((.02*x,.05,-1))
+    aim[sd+'Arm']=Vector((.26*x,.03,-1));aim[sd+'ForeArm']=Vector((.2*x,-.2,-1));aim[sd+'Hand']=Vector((.08*x,-.18,-1));aim[sd+'UpLeg']=Vector((.035*x,-.02,-1));aim[sd+'Leg']=Vector((.02*x,.05,-1))
 for b in pb: b.rotation_mode='QUATERNION';b.keyframe_insert('rotation_quaternion',frame=1)
 for n in ('LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','LeftForeArm','RightForeArm','LeftHand','RightHand'):
     b=pb['mixamorig:'+n];bpy.context.view_layer.update()
@@ -45,10 +45,11 @@ for n,lev,c,pin in P:
     if lev: m=o.modifiers.new('sub','SUBSURF');m.levels=lev;bpy.ops.object.modifier_move_to_index(modifier='sub',index=0);bpy.ops.object.modifier_apply(modifier='sub')
     # stand off from the body before starting
     m=o.modifiers.new('sw','SHRINKWRAP');m.target=col;m.offset=c['off'];m.wrap_method='NEAREST_SURFACEPOINT';m.wrap_mode='OUTSIDE';bpy.ops.object.modifier_move_to_index(modifier='sw',index=0);bpy.ops.object.modifier_apply(modifier='sw')
-    g=o.vertex_groups.new(name='PIN');zs=[v.co.z for v in o.data.vertices];hi=max(zs);k=max(o.dimensions.z,.1)
+    g=o.vertex_groups.new(name='PIN');zs=[v.co.z for v in o.data.vertices];hi=max(zs);wide=max(abs(v.co.x) for v in o.data.vertices);k=max(o.dimensions.z,.1)
     trousers='jean' in n or 'pants' in n;band=.09 if trousers else .05
     for v in o.data.vertices:
         w=max(0,min(1,(v.co.z-(hi-band))/(band*.6)))
+        if not trousers: w=max(w,.9*max(0,min(1,(abs(v.co.x)-(wide-.05))/.03))) # the cuffs stay at the wrists
         if w>0: g.add([v.index],w,'REPLACE')
     m=o.modifiers.new('cloth','CLOTH');t=m.settings;t.quality=5;t.mass=c['mass'];t.tension_stiffness=t.compression_stiffness=c['tension'];t.shear_stiffness=c['tension']*.5;t.bending_stiffness=c['bend'];t.shrink_min=c['shrink'];t.vertex_group_mass='PIN';t.pin_stiffness=50;t.air_damping=2
     q=m.collision_settings;q.collision_quality=2;q.distance_min=.003;q.use_self_collision='jean' not in n;q.self_distance_min=.003;q.self_friction=5
