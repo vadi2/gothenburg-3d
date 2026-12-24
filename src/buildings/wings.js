@@ -85,6 +85,9 @@ export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0) => [[-1, -1], [1, -1
   return [cx + ax * u - ay * v, cy + ay * u + ax * v];
 });
 
+/** Does a wing reach out over this point of the eaves, `d` metres from the wall? Not on a bay with a lid of its own. */
+export const coversAt = (wings, x, y, d) => wings.some((w) => over(w, x, y, d + 0.25));
+
 /** How high the roof is over a point on or near the walls; `d`: as far out as the eaves go. */
 export function wingsAt(wings, x, y, d = 0) {
   let top = -Infinity;
