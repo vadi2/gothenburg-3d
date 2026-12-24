@@ -25,17 +25,20 @@ def pieces(geoms):
     return [p for g in geoms for p in shapely.get_parts(shapely.line_merge(g)) if p.geom_type == "LineString" and p.length >= SHORTEST]
 
 
+def cells(g, more=0):
+    """The squares of 20 m that the box round g touches, and `more` squares further on every side."""
+    x0, y0, x1, y1 = (int(v // 20) for v in g.bounds)
+    return [(i, j) for i in range(x0 - more, x1 + more + 1) for j in range(y0 - more, y1 + more + 1)]
+
+
 def once(lines, apart):
     """The survey draws walls and many hedges twice, once for each side: what runs within `apart` metres of a longer line is left out."""
     kept, tree = [], {}
     for g in sorted(lines, key=lambda g: (-g.length, g.coords[0])):
-        x0, y0, x1, y1 = (int(v // 20) for v in g.bounds)
-        cells = [(i, j) for i in range(x0 - 1, x1 + 2) for j in range(y0 - 1, y1 + 2)]
-        near = {id(k): k for c in cells for k in tree.get(c, ()) if k.dwithin(g, apart)}
+        near = {id(k): k for c in cells(g, 1) for k in tree.get(c, ()) if k.dwithin(g, apart)}
         for p in pieces([g.difference(shapely.union_all(list(near.values())).buffer(apart))]) if near else [g]:
             kept.append(p)
-            a, b, c, d = (int(v // 20) for v in p.bounds)
-            for cell in ((i, j) for i in range(a, c + 1) for j in range(b, d + 1)):
+            for cell in cells(p):
                 tree.setdefault(cell, []).append(p)
     return kept
 

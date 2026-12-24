@@ -24,6 +24,7 @@ export const LOOKS = {
   // Anders Zornsgatan and Carl Larssonsgatan, 1944 and 1945: yellow or red brick. Which is which does not show from above.
   kaYellowSlab: brick('#b8a57c'),
   kaRedSlab: brick('#8f5a47'),
+  kaRedAngle: brick('#8f5a47', { roof: undefined }), // two wings: not a gabled roof but slopes all round
   kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
   // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
   kaTent: brick('#b9a880', { roof: 'hipped' }),
@@ -31,6 +32,7 @@ export const LOOKS = {
   // Birkagatan, Göketorpsgatan, Lillatorpsgatan: light render today.
   kaYellowRender: slab('#d9c07e'),
   kaCreamRender: slab('#ddcfa4'),
+  kaCreamAngle: slab('#ddcfa4', { roof: undefined }),
   kaWhiteRender: slab('#e4e2da'),
   kaRoseRender: slab('#e3d5ca'),
   kaPaleCream: slab('#e0d8c2'),
@@ -86,7 +88,10 @@ const HOUSES = {
     [2911, 429], [2952, 437], [3002, 505], [2999, 545], [2906, 582], [3022, 463], [3057, 503], [3083, 540], [3028, 579],
   ],
   kaRedSlab: [
-    [2928, 486], [2919, 538], [3074, 428], [3092, 460], [3127, 485],
+    [2919, 538], [3074, 428], [3092, 460], [3127, 485],
+  ],
+  kaRedAngle: [
+    [2928, 486],
   ],
   kaStreetSlab: [
     [2870, 423], [2850, 457], [2847, 540], [2898, 620],
@@ -101,7 +106,10 @@ const HOUSES = {
     [3287, -55],
   ],
   kaCreamRender: [
-    [3246, -3], [3253, 36], [3328, -1], [3298, 60], [3307, 117],
+    [3253, 36], [3328, -1], [3298, 60], [3307, 117],
+  ],
+  kaCreamAngle: [
+    [3246, -3],
   ],
   kaWhiteRender: [
     [3322, -115], [3269, -110], [3323, -57], [3291, 2], [3335, 56], [3344, 113],

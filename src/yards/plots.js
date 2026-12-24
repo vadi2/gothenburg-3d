@@ -16,8 +16,8 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /**
  * Generator: pauses often. tools: what placeRows (place.js) knows. free(x, z): is this spot off every way and thing?
- * add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there; kind 'hedge', 'fence', 'wall', or 'surveyed' where
- * surveyed(x, z) says that the real ones stand already. Returns { villas, doors }.
+ * add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there; kind 'hedge', 'fence' or 'wall'. surveyed(x, z): do
+ * the real ones stand there already, so that none is put up? Returns { villas, doors }.
  */
 export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, far, surveyed }) {
   const villas = new Grid(24), drives = new Grid(24), doors = new Grid(24);
@@ -57,7 +57,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
       const now = m <= L ? what(ax + dx * m, az + dz * m) : null;
       if (now !== who || (who && m - from >= LONGEST)) {
         const to = now === who ? m : m - STEP, len = to - from;
-        if (who && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
+        if (who && who.kind !== 'surveyed' && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
         from = now === who ? to : m; who = now;
       }
       if (m > L) return;
