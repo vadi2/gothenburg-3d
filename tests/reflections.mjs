@@ -50,9 +50,11 @@ const result = await page.evaluate(() => {
 
   const off = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
   const out = [];
-  for (const [name, time, rain] of [['golden hour', 19.25], ['noon', 12], ['dusk', 21.2], ['night', 23.5], ['rain', 15, true]]) {
+  // The last one: while the clock runs, the map is drawn a part per frame. Ten seconds are a quarter of an hour of nightfall.
+  for (const [name, time, rain, run] of [['golden hour', 19.25], ['noon', 12], ['dusk', 21.2], ['night', 23.5], ['rain', 15, true], ['clock running', 20.9, false, 10]]) {
     sky.setTime(time); sky.setRain(!!rain);
     ctx._update(0.3);
+    if (run) { sky.run(true); for (let t = 0; t < run; t += 0.05) ctx._update(0.05); sky.setTime(sky.time); }
     scene.fog = null;
     const drops = scene.getObjectByName('rain'); // they fall at random, now and then across the one pixel that is read
     if (drops) drops.visible = false;

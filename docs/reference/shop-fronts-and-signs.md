@@ -7,7 +7,7 @@ Seen [haga-street, haga-above, gatuliv, tredje-lang, magasin-air]:
   [haga-street] has *no* shop front at all on the brick side for about 60 m (estimated).
 - Signs: small and flat above the door, or hanging: oval, round, painted wood or enamel. Lettering 20–30 cm high, not a full-width board.
 - Awnings: dark green, burgundy, black, or black-white striped; single windows each with their own; many rolled up; faded.
-- Haga hangs black cloth banners on wires across the street, and warm bulb strings along the eaves.
+- Haga hangs black cloth banners on wires across the street, and warm bulb strings along the eaves. The banners are in the game now; the strings along the eaves are not.
 - On Magasinsgatan the grand corner house has small round-headed black awnings, one per arch.
 - Långgatorna: hand-written A-boards on the footway, neon and light boxes, tags on shutters, posters in layers, bar terraces with glass
   screens and plant boxes in the parking lane.

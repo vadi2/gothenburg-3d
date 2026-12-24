@@ -20,6 +20,8 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 `ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
 switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
 Test hooks: `window.__game` (`ready`, `errors`, `land(x,z)`, `player.autopilot = {throttle, steer, boost}`).
+**The clock runs** (a whole day in 15 minutes, from 19:15). `?t=19.25` in the address or `ctx.sky.setTime(h)` makes it stand still:
+use one of them for every picture, or before and after show different light. Whatever listens to `ctx.sky.onChange` is called in every frame.
 URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads only those features.
 
 ## Working rules
