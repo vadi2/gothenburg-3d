@@ -163,7 +163,7 @@ function mapWoods(ctx) {
         g.fill('evenodd');
       };
       g.fillStyle = '#f00';
-      for (const w of trees.woods) fill(w.r);
+      for (const w of [...trees.woods, ...trees.groves]) fill(w.r);
       g.globalCompositeOperation = 'lighter'; // some rocks lie in a wood
       g.fillStyle = '#0f0';
       for (const r of rocks) fill(r.r);
