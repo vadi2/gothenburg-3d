@@ -1,7 +1,7 @@
 // What pedestrians stand on. ctx.heightAt gives the terrain; streets, paths and pavements lie a little above it.
 import { distSqToSegment } from '../core/geo.js';
+import { LAWN, OPEN } from '../bike/ground.js';
 
-const LAWN_Y = -0.02;    // squares and lawns, as terrain-drape.js lays them
 const CROSSING = 0.03;   // on a road: halfway up the paint of the zebra stripes
 const CELL = 4, REACH = 70; // m: grid over the slabs, how near a tile must be to count
 
@@ -52,7 +52,14 @@ export function createFloor(ctx, isWalk) {
     const y = s.top + (isWalk(s) || s.cls === 'cycleway' ? 0 : CROSSING);
     if (y <= street) return false;
     const r = (s.width / 2) ** 2;
-    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) < r) { street = y; return false; }
+    for (const p of s.drawn) for (let i = 0, end = p.length - 4; i <= end; i += 2) {
+      const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3];
+      if (distSqToSegment(px, pz, ax, az, bx, bz) >= r) continue;
+      const along = (px - ax) * (bx - ax) + (pz - az) * (bz - az);
+      if ((i === 0 && along < 0) || (i === end && along > (bx - ax) ** 2 + (bz - az) ** 2)) continue; // roads.js draws square ends, not round ones
+      street = y;
+      return false;
+    }
     return false;
   }
 
@@ -84,9 +91,10 @@ export function createFloor(ctx, isWalk) {
       if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
-      px = x; pz = z; street = LAWN_Y;
+      px = x; pz = z; street = -1;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || 0); // track-beds.js
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || -1); // track-beds.js
+      if (street === -1) street = !ctx.lawnAt || ctx.lawnAt(x, z) ? LAWN : OPEN; // beside the path
       const slab = slabAt(x, z) - h;
       return slab > street && slab < 0.6 ? slab : street;
     },
