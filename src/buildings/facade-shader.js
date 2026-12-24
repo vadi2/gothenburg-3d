@@ -192,12 +192,42 @@ vec4 fAcross(vec2 hit, float seed, float px) {
   float at = hit.x / 19.0, k = floor(at), own = fHash(vec2(k, seed * 71.0)), x = at - k, lod = max(log2(px * 27.0), 0.0), edge = 0.5 * exp2(min(lod, 6.0)) / 512.0;
   if (fract(own * 7.0) < 0.5) x = 1.0 - x;
   float y = hit.y / (9.5 + 5.5 * fract(own * 13.0));
-  vec4 c = textureLod(uAcross, vec2((floor(own * 2.999) + clamp(x, edge, 1.0 - edge)) / 3.0, clamp(y, 0.0, 1.0)), lod);
+  vec4 c = textureLod(uAcross, vec2((floor(own * 2.999) + clamp(x, edge, 1.0 - edge)) / 3.0, mix(384.0 / 816.0 + edge, 1.0, clamp(y, 0.0, 1.0))), lod);
   vec3 paint = mix(vec3(1.08, 1.0, 0.84), vec3(1.0, 0.94, 0.92), fract(own * 29.0)) * (0.8 + 0.4 * fract(own * 41.0));
-  return vec4(hit.y < 0.0 ? vec3(0.4, 0.39, 0.37) : c.rgb * paint, hit.y < 0.0 ? 1.0 : clamp(c.a * 2.0 - 1.0, 0.0, 1.0) * step(y, 1.0));
+  return vec4(c.rgb * paint, max(clamp(c.a * 2.0 - 1.0, 0.0, 1.0) * step(y, 1.0), step(hit.y, 0.0)));
 }
 
-// What a pane mirrors along \`back\`: the sky, or the houses across the street.
+// The street in front of them: pavement, asphalt, and cars parked on the far side. from: on the pane, high its height above the street.
+vec3 fStreet(vec3 front, vec2 from, vec2 hit, float high, float seed, float px) {
+  float down = hit.y - from.y;                                    // how far the line of sight falls on its way across
+  if (hit.y < 0.0) {
+    float out_ = 17.0 * high / max(-down, 0.01), along = mix(from.x, hit.x, out_ / 17.0), soft = px * 17.0 / max(high, 0.3) + 0.03;
+    float road = smoothstep(2.6 - soft, 2.6 + soft, out_) * (1.0 - smoothstep(14.4 - soft, 14.4 + soft, out_)), kerb = (1.0 - smoothstep(0.1, 0.1 + soft, abs(out_ - 2.5))) + (1.0 - smoothstep(0.1, 0.1 + soft, abs(out_ - 14.5)));
+    float worn = fNoise(vec2(along * 0.5, out_ * 1.3) + seed * 40.0);
+    front = mix(vec3(0.2, 0.195, 0.185), vec3(0.12, 0.122, 0.126), road) * (0.8 + 0.4 * worn) + 0.09 * min(kerb, 1.0);
+  }
+  vec2 p = mix(from, hit, 12.4 / 17.0); p.y += high - from.y;     // where it passes the sides of the cars
+  if (p.y < 1.6) {
+    float slot = p.x / 5.7 + seed * 9.0, own = fHash(vec2(floor(slot), seed * 53.0 + 2.0)), x = (fract(slot) - 0.5) * 5.7;
+    if (own < 0.62) {
+      px += 0.02; x *= fract(own * 57.0) < 0.5 ? 1.0 : -1.0;
+      float tall = 1.42 + 0.14 * fract(own * 23.0), pick = fract(own * 131.0), up = p.y / tall;
+      vec3 paint = pick < 0.3 ? vec3(0.03, 0.032, 0.036) : pick < 0.55 ? vec3(0.2, 0.21, 0.22) : pick < 0.75 ? vec3(0.34) : pick < 0.87 ? vec3(0.17, 0.025, 0.02) : vec3(0.03, 0.06, 0.13);
+      float bonnet = max(abs(x) - 2.15 + 0.5 * max(up - 0.45, 0.0), max(p.y - tall * (0.62 - 0.03 * x), 0.24 - p.y));
+      float cabin = max(max(x - 1.05 + 1.5 * (p.y - 0.8), -x - 1.95 + 0.7 * (p.y - 0.8)), max(p.y - tall + 0.03 * x * x, 0.7 - p.y));
+      float panes = max(max(x - 0.92 + 1.5 * (p.y - 0.8), -x - 1.75 + 0.7 * (p.y - 0.8)), max(p.y - tall + 0.12, 0.9 - p.y));
+      float wheel = length(vec2(abs(x + 0.05) - 1.32, p.y - 0.32));
+      front *= 1.0 - 0.6 * (1.0 - smoothstep(0.05, 0.35, p.y)) * smoothstep(-0.12, 0.0, p.y) * fCov(abs(x) - 2.1, 0.3);  // the shade under it
+      vec3 car = paint * (0.55 + 0.75 * smoothstep(0.3, 1.0, up)) + 0.06 * smoothstep(0.5, 0.62, up);
+      car = mix(car, vec3(0.035, 0.04, 0.045) + 0.1 * smoothstep(0.9, tall, p.y), fCov(panes, px) * (1.0 - fCov(abs(x + 0.35) - 0.04, px)));
+      front = mix(front, car, max(fCov(bonnet, px), fCov(cabin, px)));
+      front = mix(front, mix(vec3(0.015), vec3(0.2), fCov(wheel - 0.2, px)), fCov(wheel - 0.32, px));
+    }
+  }
+  return front;
+}
+
+// What a pane mirrors along \`back\`: the sky, or the houses across the street with the road and parked cars before them.
 vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, float bend) {
   #ifdef SKY_IN_GLASS
     vec3 to = transformDirectionByInverseViewMatrix(back, viewMatrix);
@@ -210,13 +240,14 @@ vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, flo
     // Old panes are not flat (bend, in metres): what they mirror is a little out of true.
     if (bend > 0.0) hit += (vec2(fNoise(at * 2.6 + seed * 17.0), fNoise(at.yx * 2.2 + seed * 31.0)) - 0.5) * bend * (1.0 - far);
     vec4 house = fAcross(hit, seed, px1 * 2.0 + 0.02);
+    if (far < 1.0 && hit.y < 2.2) house.rgb = fStreet(house.rgb, at, hit, max(at.y, 0.1), seed, px1 * 2.0);
     return mix(mirrored, house.rgb * grey * 2.3, house.a);
   #else
     return vec3(0.1, 0.13, 0.16);
   #endif
 }
 
-// What stands on the window sill of a home: pot plants or a small lamp. s is measured from the middle of the sill.
+// What stands on the window sill of a home: pot plants or vases, photographed, or a small lamp. s is measured from the middle of the sill.
 // Returns the colour and how much of the pixel it covers; bulb is the lampshade alone.
 vec4 fSill(vec2 s, float wide, float id, float px, out float bulb) {
   float kind = fract(id * 53.0), other = fract(id * 97.0);
@@ -227,19 +258,24 @@ vec4 fSill(vec2 s, float wide, float id, float px, out float bulb) {
     float shade = max(abs(s.x) - 0.12 + (s.y - 0.3) * 0.22, abs(s.y - 0.37) - 0.075);
     bulb = fCov(shade, px);
     float foot = min(fBox(s - vec2(0.0, 0.15), vec2(0.012, 0.15)), fBox(s - vec2(0.0, 0.015), vec2(0.06, 0.015)));
-    return vec4(mix(vec3(0.5, 0.38, 0.2), other < 0.5 ? vec3(0.62, 0.57, 0.46) : vec3(0.36, 0.13, 0.1), bulb), max(bulb, fCov(foot, px)));
+    // Round, with the daylight from one side: a shade of cloth on a turned foot of brass.
+    float across = clamp(s.x / (bulb > 0.0 ? 0.12 - (s.y - 0.3) * 0.22 : s.y > 0.03 ? 0.012 : 0.06), -1.0, 1.0), round_ = sqrt(1.0 - across * across);
+    vec3 cloth = (other < 0.5 ? vec3(0.62, 0.57, 0.46) : vec3(0.36, 0.13, 0.1)) * (0.45 + 0.6 * max(0.0, round_ * 0.9 - across * 0.4)) * (1.0 - 0.3 * fCov(0.066 - abs(s.y - 0.37), px));
+    vec3 brass = vec3(0.3, 0.2, 0.09) * (0.35 + 0.8 * round_) + vec3(0.6, 0.5, 0.3) * (1.0 - smoothstep(0.0, 0.25, abs(across + 0.35)));
+    return vec4(mix(brass, cloth, bulb), max(bulb, fCov(foot, px)));
   }
-  float pair = step(0.22, kind) * step(0.45, wide);           // one plant, or two side by side
-  float nth = s.x < 0.0 ? 0.0 : pair;
-  s.x = pair > 0.5 ? abs(s.x) - 0.19 : s.x;
-  float tall = 0.1 + 0.13 * fract(other * 7.0 + nth * 0.37), n = fNoise(s * vec2(34.0, 26.0) + id * 40.0 + nth * 9.0);
-  float leaves = (length((s - vec2(0.0, 0.13 + tall)) / vec2(0.16, tall)) - 0.85 + (n - 0.5) * 1.1) * 0.12;
-  float pot = max(abs(s.x) - 0.062 - s.y * 0.13, abs(s.y - 0.07) - 0.07);
-  vec3 c = mix(vec3(0.045, 0.1, 0.03), vec3(0.13, 0.24, 0.07), n);
-  float bloom = step(0.68, fNoise(s * 48.0 + id * 11.0)) * step(0.13 + tall, s.y) * step(other, 0.55) * (1.0 - smoothstep(0.004, 0.02, px));
-  c = mix(c, other < 0.3 ? vec3(0.55, 0.05, 0.06) : vec3(0.6, 0.3, 0.38), bloom);
-  c = mix(c, fract(other * 13.0) < 0.5 ? vec3(0.42, 0.18, 0.1) : vec3(0.58, 0.57, 0.53), fCov(pot, px));
-  return vec4(c, max(fCov(leaves, px), fCov(pot, px)));
+  #ifdef SKY_IN_GLASS
+    // Photographed, 0.4 m wide and 0.6 high: one thing or two side by side.
+    float pair = step(0.2, kind) * step(0.4, wide), nth = s.x < 0.0 ? 0.0 : pair;
+    if (pair > 0.5) s.x = abs(s.x) - 0.21;
+    float which = floor(fract(other * 7.0 + nth * 0.37) * 5.999), lod = clamp(log2(px * 640.0), 0.0, 4.0), edge = 0.5 * exp2(lod) / 256.0;
+    vec2 at = vec2(fract(other * 31.0) < 0.5 ? s.x : -s.x, s.y) / vec2(0.4, 0.6) + vec2(0.5, 0.0);
+    if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 0.98) return vec4(0.0);
+    vec4 c = textureLod(uAcross, vec2((which + clamp(at.x, edge, 1.0 - edge)) / 6.0, at.y * 384.0 / 816.0), lod);
+    return vec4(c.rgb, smoothstep(0.25, 0.75, c.a));
+  #else
+    return vec4(0.0);
+  #endif
 }
 
 // How far p is outside an opening with a flat or a round head.
@@ -960,16 +996,23 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 5) cloth = vec3(0.5, 0.5, 0.48) * (1.0 - 0.3 * near * fLine(q.y, 0.05, 0.015, px.y));
       vec3 indoors = vec3(0.35);
       float bulbs = 0.0;
-      // By day a room is almost lost behind the reflection: Standard furnishes it only once lamps are lit.
-      if (near > 0.0 && uNight > ROOMS_FROM && style != 6 && style != 7 && !home) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      // By day a room is almost lost behind the reflection: Standard furnishes it only close up, or once lamps are lit.
+      float day = uNight > ROOMS_FROM ? 1.0 : 1.0 - smoothstep(0.003, 0.006, px1);
+      bool seen = near > 0.0 && day > 0.0;
+      if (seen && style != 6 && style != 7 && !home) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
       // The panes are drawn narrower than their bays: across, the room is as wide as they are in the wall.
-      if (home && near > 0.0 && uNight > ROOMS_FROM) indoors = fRoom(vec2((u - L * 0.5) * 0.444, q.y), into, vec4(L * 0.222 + 0.8, -half_.y - 0.85, half_.y + 0.35, 3.4), id, false, px1, bulbs);
+      if (home && seen) indoors = fRoom(vec2((u - L * 0.5) * 0.444, q.y), into, vec4(L * 0.222 + 0.8, -half_.y - 0.85, half_.y + 0.35, 3.4), id, false, px1, bulbs);
+      if (seen && day < 1.0) indoors = mix(vec3(0.35), indoors, day);
       vec3 room = mix(mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id), indoors * 0.11, near);
       // Daylight reaches the curtains, not much more.
       inside = mix(room, cloth, curtain);
       vec4 sillThing = vec4(0.0);
-      float bulb = 0.0;
+      float bulb = 0.0, onBoard = 0.0;
       if (near > 0.0 && style >= 1 && style <= 4 && !landing && px1 < 0.05) {
+        // The board inside, that they stand on: seen from above, with daylight on it.
+        float board = (0.055 - half_.y - q.y) / min(into.y, -1e-3);
+        onBoard = step(into.y, 0.0) * step(board, 0.24) * (1.0 - smoothstep(0.02, 0.05, px1));
+        inside = mix(inside, vec3(0.34, 0.33, 0.31) * (1.0 - 2.2 * board), onBoard);
         sillThing = fSill(q + into * 0.08 + vec2(0.0, half_.y - 0.055), half_.x, id, px1, bulb);
         sillThing.a *= 1.0 - smoothstep(0.02, 0.05, px1); bulb *= sillThing.a;
         inside = mix(inside, sillThing.rgb * 0.75, sillThing.a);
@@ -1024,7 +1067,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         if (oldHall) { shape *= 0.6 * (1.0 - 0.9 * bars * (1.0 - far)); lamp = vec3(0.75, 0.55, 0.3); }
         vec3 lit = vec3(shape);
         if (near > 0.0 && style != 6) lit = mix(lit, mix(indoors * 1.5 + bulbs, cloth * 1.1, curtain) * (1.0 - bars), near);
-        lit *= mix(vec3(1.0), sillThing.rgb * 1.3, sillThing.a);     // against the lit room
+        lit = mix(lit, vec3(0.42) * (1.0 - bars), onBoard);
+        lit = mix(lit, sillThing.rgb * 0.6 * (1.0 - bars), sillThing.a); // against the lit room
         lit = mix(lit, vec3(1.5), bulb * (1.0 - bars));
         fGlow += lamp * lit * on * (0.45 + 0.5 * fract(warm * 7.0)) * open * (1.0 - side) * (1.0 - mirror);
       }
