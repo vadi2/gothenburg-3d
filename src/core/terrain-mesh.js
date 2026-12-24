@@ -5,6 +5,7 @@ import { Cutter } from './low-water.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
+const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 export const NOISE_SIZE = 256; // pixels, both ways
@@ -36,8 +37,15 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
     const a = get(i) + (get(i + 1) - get(i)) * fu, b = get(i + paved.cols) + (get(i + paved.cols + 1) - get(i + paved.cols)) * fu;
     return (a + (b - a) * fv) / 15;
   };
-  /** How paved the ground is at x, z: 0 = grass, 1 = paved. */
-  const pavedAt = between((i) => pave[i] >> 4);
+  const mapped = between((i) => pave[i] >> 4), up = [0, 1, 0];
+  /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: between the slopes STEEP it turns to grass (and from 0.4 to rock, terrain.js). */
+  const pavedAt = (x, z) => {
+    const v = mapped(x, z);
+    if (!v) return 0;
+    field.normalAt(x, z, up, 0);
+    const t = Math.min(Math.max((Math.hypot(up[0], up[2]) / up[1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1);
+    return v * (1 - t * t * (3 - 2 * t));
+  };
   /** 0 = a yard among buildings, 1 = wide open. */
   const openAt = between((i) => pave[i] & 15);
   return { ...field, pavedAt, openAt };

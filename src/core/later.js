@@ -18,6 +18,7 @@
 //   npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
 // What Standard loads too goes elsewhere (public/models/, public/materials/).
 // List where they come from in public/credits.html.
+import { onePass } from './warm-programs.js';
 const url = (path) => import.meta.env.BASE_URL + path;
 
 /** Resolves when the browser has time to spare, at the latest after half a second. */
@@ -65,6 +66,7 @@ export function createLater(ctx) {
     const textures = new Set();
     object.traverse((o) => {
       for (const m of [o.material ?? []].flat()) for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture) textures.add(v);
+      if (o.material) onePass(o.material);
     });
     for (const t of textures) { await pause(); await frame(); renderer.initTexture(t); }
     await renderer.compileAsync(object, camera, scene);
