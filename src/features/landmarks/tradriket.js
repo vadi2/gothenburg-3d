@@ -15,16 +15,16 @@ const SHEET = paint('#e2e5e4', 'copper'), LATH = flat('#c9b68c'), FRAME = flat('
 const G = 3.7, H = 2.8;                       // ground floor, the others
 const PITCH = 0.52;
 
-/** Railing of upright bars along a wall, `d` in front of it, with its two ends. */
-function railing(f, w, t0, t1, y, d, hex = RAIL, ends = true) {
+/** Railing of upright bars along a wall, `d` in front of it, with a side back to the wall at each of `ends`. */
+function railing(f, w, t0, t1, y, d, hex = RAIL, ends = [t0, t1]) {
   const fine = f.fine ?? f, top = y + 1.08;
   const run = (P, N, len) => {
     for (const [a, b] of [[y + 0.06, y + 0.1], [top - 0.05, top]]) f.quad(hex, P(0, a), P(len, a), P(len, b), P(0, b), N);
     for (let s = 0.05; s < len; s += 0.115) fine.quad(hex, P(s, y + 0.1), P(s + 0.022, y + 0.1), P(s + 0.022, top - 0.05), P(s, top - 0.05), N);
   };
-  const back = w.N.map((v) => -v), side = [w.P(1, 0, 0)[0] - w.P(0, 0, 0)[0], 0, w.P(1, 0, 0)[2] - w.P(0, 0, 0)[2]], other = side.map((v) => -v);
+  const back = w.N.map((v) => -v), other = w.A.map((v) => -v);
   for (const N of [w.N, back]) run((s, h) => w.P(t0 + s, h, d), N, t1 - t0);
-  if (ends) for (const t of [t0, t1]) for (const N of [side, other]) run((s, h) => w.P(t, h, s), N, d);
+  for (const t of ends) for (const N of [w.A, other]) run((s, h) => w.P(t, h, s), N, d);
 }
 function balcony(f, w, t0, t1, y, d = 1.25, hex = RAIL) { w.box(SLAB, t0, t1, y - 0.2, y, 0, d); railing(f, w, t0, t1, y, d - 0.04, hex); }
 
@@ -50,19 +50,18 @@ function bay(f, w, t0, t1, y) {
   const o = 0.62, y0 = y + 0.42, y1 = y + 2.5;
   w.box(TRIM, t0, t1, y0 - 0.3, y1 + 0.22, 0, o);
   w.pane(t0 + 0.12, t1 - 0.12, y0, y1, { depth: 0.02, d: o + 0.03, widths: [2, 1], frame: TRIM, bar: 0.09, lit: 0.5 });
-  const along = [w.P(1, 0, 0)[0] - w.P(0, 0, 0)[0], 0, w.P(1, 0, 0)[2] - w.P(0, 0, 0)[2]];
-  for (const [t, s] of [[t0 - 0.01, -1], [t1 + 0.01, 1]]) f.quad(UNLIT, w.P(t, y0, 0.08), w.P(t, y0, o - 0.09), w.P(t, y1, o - 0.09), w.P(t, y1, 0.08), along.map((v) => v * s));
+  for (const [t, s] of [[t0 - 0.01, -1], [t1 + 0.01, 1]]) f.quad(UNLIT, w.P(t, y0, 0.08), w.P(t, y0, o - 0.09), w.P(t, y1, o - 0.09), w.P(t, y1, 0.08), w.A.map((v) => v * s));
 }
 
-/** Street front: parts of about 18 m, each round a stair behind glass; box windows and balconies change places floor by floor. */
-function street(f, w, floors, y0, seed, deck) {
-  const n = Math.max(1, Math.round(w.len / 18.3)), s = w.len / n, narrow = s < 15, half = narrow ? 4.7 : 7.2;
-  for (let m = 0; m < n; m++) {
-    const c = s * (m + 0.5), top = y0 + floors * H;
-    w.box(TRIM, c - 1.35, c + 1.35, y0, top - 0.5, 0, 0.06);
-    for (let k = 0; k < floors; k++) w.pane(c - 1.25, c + 1.25, y0 + k * H + 0.08, y0 + (k + 1) * H - (k === floors - 1 ? 0.6 : 0), { depth: 0.02, d: 0.1, n: 2, rails: [y0 + k * H + 1.45], frame: TRIM, bar: 0.07, lit: 0.75, blinds: 0 });
+/** Street front in `parts` of about 18 m, each round a stair behind glass; box windows and balconies change places floor by floor. */
+function street(f, w, floors, parts, deck) {
+  const s = w.len / parts, half = 7.2;
+  for (let m = 0; m < parts; m++) {
+    const c = s * (m + 0.5), top = G + floors * H;
+    w.box(TRIM, c - 1.35, c + 1.35, G, top - 0.5, 0, 0.06);
+    for (let k = 0; k < floors; k++) w.pane(c - 1.25, c + 1.25, G + k * H + 0.08, G + (k + 1) * H - (k === floors - 1 ? 0.6 : 0), { depth: 0.02, d: 0.1, n: 2, rails: [G + k * H + 1.45], frame: TRIM, bar: 0.07, lit: 0.75, blinds: 0 });
     for (const side of [-1, 1]) for (let k = 0; k < floors; k++) {
-      const y = y0 + k * H, swap = (k + (side > 0) + m) % 2 === 0, at = (d, wide) => (side < 0 ? [c - d - wide, c - d] : [c + d, c + d + wide]);
+      const y = G + k * H, swap = (k + (side > 0) + m) % 2 === 0, at = (d, wide) => (side < 0 ? [c - d - wide, c - d] : [c + d, c + d + wide]);
       const [b0, b1] = at(swap ? half - 2.7 : half - 1.3, 2.5), [p0] = at(swap ? half + 0.13 : half - 3.4, 1.5);
       if (k === 0 && deck) { light(w, b0 + 0.3, b0 + 2.2, y + 0.12, y + 2.3, RAIL, 2); } else if (swap) bay(f, w, b0, b1, y);
       else { light(w, b0 + 0.35, b0 + 2.15, y + 0.1, y + 2.3, RAIL, 2); balcony(f, w, b0, b1, y + 0.02); }
@@ -78,7 +77,7 @@ function ground(w, first, parts) {
     const c = s * (m + 0.5);
     w.box(PLINTH, c - 1.75, c + 1.75, 0, 2.95, 0, 0.09);
     w.pane(c - 1.5, c + 1.5, 0.05, 2.75, { depth: 0.02, d: 0.13, widths: [1, 1, 0.85], rails: [2.2], frame: OAK, bar: 0.1, lit: 1, blinds: 0 });
-    for (const d of s > 15 ? [3.3, 5.6, 7.6] : [3.3, 5.2]) for (const t of [c - d, c + d]) light(w, t - 0.7, t + 0.7, 0.95, 2.75, OAK, 2);
+    for (const d of [3.3, 5.6, 7.6]) for (const t of [c - d, c + d]) light(w, t - 0.7, t + 0.7, 0.95, 2.75, OAK, 2);
   }
 }
 
@@ -107,8 +106,8 @@ function ridged(f, [x0, x1, z0, z1], y, seed, hex = null) {
 function redHouse(p, f, drop, { x0 = 0, x1, deep, floors, seed, deck = false, shut = [false, false] }) {
   const n = floors - 1, eaves = G + n * H, [back, right, front, left] = edges(rect(x0, x1, -deep, 0)), low = -drop;
   const w = onWall(f, front, 0, seed), parts = Math.max(1, Math.round(front.len / 18.3));
-  boards(f, w, G, () => eaves, seed); ground(w, low, parts); street(f, w, n, G, seed, deck);
-  if (deck) { w.box(SLAB, -1.3, w.len, G - 0.28, G, 0, 1.3); railing(f, w, -1.26, w.len, G, 1.26, RAIL, false); }
+  boards(f, w, G, () => eaves, seed); ground(w, low, parts); street(f, w, n, parts, deck);
+  if (deck) { w.box(SLAB, -1.3, w.len, G - 0.28, G, 0, 1.3); railing(f, w, -1.26, w.len, G, 1.26, RAIL, [w.len]); }
   const y = onWall(f, back, 0, seed + 1), cells = Math.max(2, Math.round(back.len / 6.1)), s = back.len / cells;
   y.quad(YARD, 0, y.len, low, eaves);
   for (let i = 0; i < cells; i++) for (let k = 0; k < floors; k++) {
@@ -119,19 +118,19 @@ function redHouse(p, f, drop, { x0 = 0, x1, deep, floors, seed, deck = false, sh
   }
   for (const [e, closed, k] of [[left, shut[0], 2], [right, shut[1], 3]]) {
     const g = onWall(f, e, 0, seed + k), mid = g.len / 2, top = (t) => eaves + (mid - Math.abs(t - mid)) * PITCH, z = (t) => g.P(t, 0, 0)[2];
-    if (closed) { f.quad(YARD, g.P(0, G, 0), g.P(g.len, G, 0), g.P(g.len, eaves, 0), g.P(0, eaves, 0), g.N); f.tri(YARD, g.P(0, eaves, 0), g.P(g.len, eaves, 0), g.P(mid, top(mid), 0), g.N); continue; }
+    if (closed) { f.quad(YARD, g.P(0, low, 0), g.P(g.len, low, 0), g.P(g.len, eaves, 0), g.P(0, eaves, 0), g.N); f.tri(YARD, g.P(0, eaves, 0), g.P(g.len, eaves, 0), g.P(mid, top(mid), 0), g.N); continue; }
     // An even number of strips, so that the ridge falls between two
     boards(f, g, G, top, seed + k, 2 * Math.round(g.len / 2.4));
     g.quad(PLASTER, 0, g.len, 0.75, G); g.box(PLINTH, 0, g.len, low, 0.75, 0, 0.05);
     const near = z(0) > z(g.len) ? 0 : 1, at = (d, wide) => (near ? [g.len - d - wide, g.len - d] : [d, d + wide]); // measured from the street corner
     for (let q = 0; q < n; q++) {
       const h = G + q * H, [b0, b1] = at(q % 2 ? 0.5 : 1.7, 2.5), [c0] = at(q % 2 ? 4.6 : 5.6, 0.6), [d0] = at(8.6, 0.6);
-      if (q || !deck) bay(f, g, b0, b1, h); else light(g, b0 + 0.3, b1 - 0.3, h + 0.12, h + 2.3, RAIL, 2);
+      if (q || !deck || k !== 3) bay(f, g, b0, b1, h); else light(g, b0 + 0.3, b1 - 0.3, h + 0.12, h + 2.3, RAIL, 2);
       light(g, c0, c0 + 0.6, h + 0.55, h + 2.3); light(g, d0, d0 + 0.6, h + 0.55, h + 2.3);
     }
     const [a0] = at(5.3, 1.4); light(g, a0, a0 + 1.4, eaves + 0.5, eaves + 1.8);
     for (const d of [2, 5.4, 9]) { const [q] = at(d, 1.4); light(g, q, q + 1.4, 0.95, 2.75, OAK, 2); }
-    if (deck && k === 3) { g.box(SLAB, 0, g.len, G - 0.28, G, 0, 1.3); railing(f, g, 0, g.len + 1.26, G, 1.26, RAIL, false); }
+    if (deck && k === 3) { g.box(SLAB, 0, g.len, G - 0.28, G, 0, 1.3); railing(f, g, 0, g.len + 1.26, G, 1.26, RAIL, [0]); }
   }
   ridged(f, [x0 + (shut[0] ? 0.2 : 0), x1 - (shut[1] ? 0.2 : 0), -deep, 0], eaves, seed * 3);
 }
@@ -145,12 +144,12 @@ function whiteHouse(p, f, drop) {
     if (e === left) f.tri(WHITE, w.P(0, eaves, 0), w.P(w.len, eaves, 0), w.P(mid, eaves + mid * PITCH, 0), w.N);
     for (let i = 0; i < n; i++) for (let k = 0; k < 5; k++) {
       const t = s * (i + 0.5), h = k ? G + (k - 1) * H : 0.4, door = e === front && !k && i === 3;
-      if (door) w.pane(t - 1, t + 1, 0.05, 2.5, { depth: 0.02, d: 0.06, n: 2, rails: [2.1], frame: OAK, bar: 0.1, lit: 1, blinds: 0 });
+      if (door) { w.box(WHITE, 10.05, 13.55, low, 2.95, 0, 0.9); w.pane(10.8, 12.8, 0.05, 2.5, { depth: 0.02, d: 0.96, n: 2, rails: [2.1], frame: OAK, bar: 0.1, lit: 1, blinds: 0 }); } // in a porch
       else if (e === back && i % 2) { light(w, t - 0.95, t + 0.95, h + 0.1, h + 2.25, FRAME, 2); if (k) balcony(f, w, t - 2.1, t + 2.1, h + 0.02, 1.7, LATH); }
       else light(w, t - 0.6 - (i % 3) * 0.12, t + 0.6 + (i % 3) * 0.12, h + 0.7, h + 2.25, FRAME, i % 3 === 2 ? 2 : 1);
     }
   }
-  ridged(f, [0, x1, -deep, 0], eaves, 5, SHEET);
+  ridged(f, [0, x1 - 0.2, -deep, 0], eaves, 5, SHEET); // up to the red one's roof
 }
 
 export default [

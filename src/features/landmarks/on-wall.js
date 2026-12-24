@@ -17,7 +17,7 @@ export function onWall(f, e, g, seed, far = false) {
   const fine = f.fine ?? f, thin = (hex, t0, t1, y0, y1, d) => { if (t1 - t0 > 0.01) fine.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); }; // frames, reveals and blinds: no shadow of their own
   const layer = (d) => (d > 0.001 && d < 0.31 ? fine : f); // so are thin things on the wall
   const w = {
-    len: e.len, P, N,
+    len: e.len, P, N, A, // A = the way along the wall
     quad(hex, t0, t1, y0, y1, d = 0) { if (t1 - t0 > 0.01 && y1 - y0 > 0.01) layer(d).quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); },
     ledge(hex, t0, t1, y, d0, d1, dir = UP) { layer(d1).quad(hex, P(t0, y, d0), P(t1, y, d0), P(t1, y, d1), P(t0, y, d1), dir); },
     /** Box from depth d0 out to d1. No back. */

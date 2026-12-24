@@ -79,16 +79,15 @@ Axel Dahlströms torg: by Sven Brolid and Jan Wallinder, 1953 to 1956. Photos on
 
 ## Kvillebäcken, new blocks north of the river
 From one air photo of 2015 [kvillebacken], taken from the west over x -1310 to -1060, z -1825 to -1530. It was not finished then: two plots were still building sites.
-- *Real*: blocks of about 2010 to 2015 round planted courts. **Flat roofs**, dark grey `#4e5a64` or brown-green sedum `#61594b`, with small plant rooms. Walls white and pale grey, some dark
+- *Real*: blocks of about 2010 to 2018 round planted courts. **Mostly flat roofs** (some pitched, see "Kvillebäcken block by block"), dark grey `#4e5a64` or brown-green sedum `#61594b`, with small plant rooms. Walls white and pale grey, some dark
   red or black, top floors set back, balconies in rows. Towers of about 10 to 14 floors (a, counted from windows) along the creek. A long glass office with a sedum roof along the railway ("Glaciären" in the data, -1190,-1531).
   To the south stand old factories in red brick, one with a saw-tooth or stepped gable row.
-- *Game* (-1480,-1660 from 150 m up facing yaw 82; -1262,-1520 facing yaw 10): right since #601 (5c85652): flat grey and planted roofs, white, grey and dark fronts. Before that, flats of the 1940s with red tile roofs.
-- *In the data*: 42 houses in that square, **25 with a guessed height**, so none of those is above 17.5 m. The highest known is 32 m (-1073,-1585).
-- Suggested (a): inside this square flat roofs for everything of class `apartments`, sedum on a third, white and pale grey walls.
+- *Game* (-1480,-1660 from 150 m up facing yaw 82; -1262,-1520 facing yaw 10): #601 (5c85652) gave it flat grey and planted roofs and white, grey and dark fronts; since 24 December block by block, see below. Before #601, flats of the 1940s with red tile roofs.
+- *In the data*: 42 houses in that square, **25 without a height on the map**; all are measured by now (`pipeline/set_heights.py`).
 
 **Two blocks with an address of their own (24 December, after the AFRY page, the city's aerial photo of 2025 and an energy declaration):**
-- **Cyklisten** (2013, 75 flats), Rundbäcksgatan 1, 3 and 5: pale beige plaster, 8, 7 and 6 floors stepping down to the west. To the yard stair bays of five
-  floors, windows framed in ochre, olive and plum, pairs of a narrow and a small window beside a grey-beige panel, a steel flue. Street side not found: balconies seen from the air.
+- **Cyklisten** (2013, 75 flats), Rundbäcksgatan 1, 3 and 5: pale beige plaster, 8, 7 and 6 floors stepping down to the west. To the yard two stair bays of five
+  floors and an east end of full height that steps forward, windows framed in ochre, olive and plum, pairs of a narrow and a small window beside a grey-beige panel, a steel flue. Street side not found: balconies seen from the air.
 - **Klätterträdet** (2015, 81 flats), Borstbindaregatan 1 and 3: known by the roof garden with a greenhouse, 400 m2 on the five-floor wing. White plaster, grey
   stone foot, loggias with yellow, wine-red, olive and sea-green walls, a grey block of two floors on top, 8 floors to the east. After the builder's picture, not a photo.
 
@@ -112,7 +111,7 @@ data was not found, and it may lie outside the map.
 
 ## Kvillebäcken block by block (24 December)
 
-Roofs: the city's aerial photo of 2025. Floors: OpenStreetMap. Fronts: the pages of the architects and engineers (Fredblad, Kjellgren Kaminsky, AFRY).
+Roofs: the city's aerial photo of 2025. Floors of the modelled houses: OpenStreetMap; the others stand at their measured height. Fronts: the pages of the architects and engineers (Fredblad, Kjellgren Kaminsky, AFRY).
 
 - **Trädriket** (2015): Jöns Rundbäcks plats 1 to 3, Rundbäcksgatan 6, Solventilsgatan 7. Boards in shifting reds to the street, pale plaster and
   oak frames at the ground, box windows, glazed stairs, white bar railings, sedum on pitched roofs. Pink-brown brick next door to the north.

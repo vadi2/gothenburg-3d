@@ -1,11 +1,13 @@
-// Houses of 1980 to 2020: by the river and in Kvillebäcken, one by one or by the block, in the way of ../postwar.js. The ones with a shape of their own are models:
-// src/features/landmarks/hisingsbron.js. Read off a photo of July 2026 from the quay east of Kaj 16.
+// Houses of 1980 to 2020: by the river and in Kvillebäcken, one by one or by the block, in the way of ../postwar.js. The ones with a shape of their own are models
+// in src/features/landmarks/: hisingsbron.js, tradriket.js, cyklisten.js. Read off a photo of July 2026 from the quay east of Kaj 16.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'];
 
-const GOLD = '#b5a274', kville = { style: LAMELLA, fresh: 1, level: 1, roof: 'flat', cap: '#6f777b', deck: GREY, rail: '#e6e9e8', glazed: 1 };
+const kville = { style: LAMELLA, fresh: 1, level: 1, roof: 'flat', cap: '#6f777b', deck: GREY, rail: '#e6e9e8', glazed: 1 };
+const gran = { ...kville, rail: '#b5a274', glazed: 0 }, granSedum = { ...gran, roof: 'gabled', planted: 1, deck: SEDUM }, granBricks = { ...gran, brick: 1, cap: '#e3e4e0' };
+const orange = { ...kville, brick: 1, cap: '#34383a', rail: '#b9532f', glazed: 0, set: [3, 1.9, '#4a4f52'] }; // orange balconies, seen from the air
 
 export const LOOKS = {
   steelBands: { style: MODERN, walls: ['#a3a7ab'], seed: 45, foot: [3.7, '#4b5155'], roof: 'flat', cap: '#8f9498' }, // bright steel between dark bands of windows
@@ -13,34 +15,35 @@ export const LOOKS = {
   // Offices of about 1990 by Lilla Bommens torg, beside the ones modelled in src/features/landmarks/lilla-bommen.js, in the colours of those.
   quayOffice: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#b8b4ac', '#cdc9c4'], foot: [4.2, '#9f978e'], roof: 'flat', cap: '#bfc4c5', deck: GREY },
   // Kvillebäcken, 2010 to 2018 (docs/reference/suburbs.md): every block by other architects. Roofs from the city's aerial photo of 2025,
-  // floors from the map. `level`: ramps instead of steps at the doors (ramps.js).
+  // heights as measured there (pipeline/set_heights.py). `level`: ramps instead of steps at the doors (ramps.js).
   // `set`: [height, metres in from the edge, wall] of the top floor; `deck`: colours of the roof; `planted`: with sedum; `rail`: the balconies.
   // Grangläntan (2015), after its architects' photos: blue-green plaster, lighter or darker house by house, under sedum on a pitched roof;
   // pale and grey-brown brick under flat ones; balconies of gold-coloured expanded metal.
-  granGreen: { ...kville, walls: ['#536c65'], roof: 'gabled', planted: 1, deck: SEDUM, rail: GOLD, glazed: 0 },
-  granPale: { ...kville, walls: ['#93a8a2'], roof: 'gabled', planted: 1, deck: SEDUM, rail: GOLD, glazed: 0 },
-  granBrick: { ...kville, walls: ['#a89b8c'], brick: 1, cap: '#e3e4e0', rail: GOLD, glazed: 0 },
-  granStone: { ...kville, walls: ['#77726a'], brick: 1, cap: '#e3e4e0', rail: GOLD, glazed: 0 },
+  granGreen: { ...granSedum, walls: ['#536c65'] },
+  granPale: { ...granSedum, walls: ['#93a8a2'] },
+  granBrick: { ...granBricks, walls: ['#a89b8c'] },
+  granStone: { ...granBricks, walls: ['#77726a'] },
   // HSB's two by the creek (2018), after their architects' photos: white plaster, a top floor in seamed sheet, a white roof.
+  // That it is these two houses is a guess, see suburbs.md.
   hsbWhite: { ...kville, walls: ['#dcdcd8'], cap: '#c3c7c8', deck: ['#c9cccc'], foot: [3, '#8f918f', 1], set: [3, 0.05, '#aeb4b6'] },
-  // Walls from here on are guesses: brick in several colours for the rented blocks of one builder, pale yellow brick, beige and white plaster.
-  kvilleRust: { ...kville, walls: ['#8d5a45'], brick: 1, cap: '#34383a', rail: '#b9532f', glazed: 0, set: [3, 1.9, '#4a4f52'] }, // orange balconies, seen from the air
-  kvilleUmber: { ...kville, walls: ['#6f5f55'], brick: 1, cap: '#34383a', rail: '#b9532f', glazed: 0, set: [3, 1.9, '#4a4f52'] },
-  kvilleSand: { ...kville, walls: ['#c3b698'], brick: 1, cap: '#6f777b' },
+  // Walls from here on are guesses, except where a line says otherwise: brick in several colours for the rented blocks of one builder, pale yellow brick, beige and white plaster.
+  kvilleRust: { ...orange, walls: ['#8d5a45'] },
+  kvilleUmber: { ...orange, walls: ['#6f5f55'] },
+  kvilleSand: { ...kville, walls: ['#c3b698'], brick: 1 },
   kvilleBeige: { ...kville, walls: ['#d2c8b4'], cap: '#8b8f90', rail: '#c9ccca' },
-  kvillePink: { ...kville, walls: ['#a59388'], brick: 1, cap: '#6f777b' },                                           // beside Trädriket, in its photos
+  kvillePink: { ...kville, walls: ['#a59388'], brick: 1 },                                                           // beside Trädriket, in its photos
   kvilleSedum: { ...kville, walls: ['#d8d4c6'], cap: '#8b9194', deck: SEDUM, planted: 1 },
   kvilleClay: { ...kville, walls: ['#9c8070'], brick: 1, cap: '#8b9194', deck: SEDUM, planted: 1, rail: '#d8dad8' },
-  kvilleWhite: { ...kville, walls: ['#dfe0dc'], cap: '#6f777b', set: [3, 1.9, '#5b646a'] },
-  kvillePlain: { ...kville, walls: ['#dcdcd6'], cap: '#6f777b' },
+  kvilleWhite: { ...kville, walls: ['#dfe0dc'], set: [3, 1.9, '#5b646a'] },
+  kvillePlain: { ...kville, walls: ['#dcdcd6'] },
   kvilleSheet: { ...kville, walls: ['#dfe0dc'], roof: 'gabled', pitch: 0.25, sheet: '#dfe3e4', cap: '#c3c7c8' },   // low ridge under white sheet
   kvilleRidge: { ...kville, walls: ['#cfc6b2'], roof: 'gabled', pitch: 0.2, sheet: '#646e74', cap: '#5b6469' },     // and under grey
   kvilleGrey: { ...kville, walls: ['#a3a9ab'], cap: '#d5d7d4' },
   kvilleSlate: { ...kville, walls: ['#6d757a'], cap: '#8b9194', rail: '#d8dad8' },
-  kvilleSolar: { ...kville, walls: ['#d6d8d6'], cap: '#6f777b', deck: ['#2f4c66'] },                                // a roof full of solar cells
+  kvilleSolar: { ...kville, walls: ['#d6d8d6'], deck: ['#2f4c66'] },                                                // a roof full of solar cells
   kvilleOld: { style: LAMELLA, walls: ['#d3bf92'], roof: 'hipped', pitch: 0.6, tiles: 1, plain: 1 },                 // the one that was there before
   kvilleTower: { ...kville, walls: ['#dadbd7', '#c9cdce'], cap: '#7a8286' },
-  glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway
+  glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway, in an air photo of 2015
 };
 
 // Whole blocks: [west, south, east, north] in metres, the kinds of building, and the looks they take turns with.
@@ -59,24 +62,24 @@ const HOUSES = [
   [-8, 544, 'quayOffice'],
   [-1186, 1533, 'glasshouse'],
   [-1085, 1532, 'kvilleGrey'],
-  // Between Borstbindaregatan and Långängen, from the west: brick with orange balconies, long grey roofs, Grangläntan, HSB's with a roof garden before it.
+  // Between Borstbindaregatan and Långängen, from the west: brick with orange balconies, long grey roofs, Grangläntan, HSB's, South of them stands Klätterträdet, a model (cyklisten.js).
   [-1319, 1615, 'kvilleUmber'], [-1304, 1583, 'kvilleRust'], [-1330, 1575, 'kvilleUmber'],
   [-1261, 1592, 'kvillePlain'], [-1228, 1612, 'kvilleRidge'], [-1229, 1570, 'kvilleRidge'],
   [-1183, 1610, 'granGreen'], [-1146, 1596, 'granPale'], [-1190, 1581, 'granBrick'], [-1157, 1566, 'granStone'],
-  [-1104, 1606, 'hsbWhite'], [-1066, 1598, 'hsbWhite'], [-1114, 1575, 'kvilleSedum'], [-1085, 1563, 'kvillePlain'],
+  [-1104, 1606, 'hsbWhite'], [-1066, 1598, 'hsbWhite'],
   // Between Långängen and Solventilsgatan
   [-1314, 1687, 'kvilleRust'], [-1301, 1654, 'kvilleUmber'], [-1327, 1646, 'kvilleRust'],
   [-1258, 1663, 'kvilleSand'], [-1224, 1684, 'kvilleSheet'], [-1236, 1640, 'kvilleGrey'], [-1210, 1653, 'kvilleOld'],
   [-1185, 1639, 'kvilleClay'], [-1167, 1660, 'kvilleClay'],
   [-1132, 1670, 'kvilleSedum'], [-1102, 1677, 'kvilleSedum'], [-1063, 1666, 'kvilleTower'], [-1087, 1634, 'kvilleBeige'],
-  // Between Solventilsgatan and Rundbäcksgatan; Trädriket is a model, src/features/landmarks/tradriket.js
+  // Between Solventilsgatan and Rundbäcksgatan; Trädriket is a model (tradriket.js)
   [-1310, 1757, 'kvilleSheet'], [-1323, 1717, 'kvilleSheet'], [-1298, 1724, 'kvilleSolar'],
   [-1255, 1734, 'kvilleGrey'], [-1220, 1754, 'kvilleSedum'], [-1208, 1710, 'kvilleBeige'], [-1179, 1739, 'kvilleClay'],
   [-1074, 1705, 'kvilleSand'], [-1060, 1737, 'kvilleTower'],
-  // North of Rundbäcksgatan
+  // North of Rundbäcksgatan; Cyklisten is a model (cyklisten.js)
   [-1319, 1824, 'kvilleTower'], [-1296, 1807, 'kvilleSlate'],
   [-1249, 1804, 'kvilleBeige'], [-1221, 1781, 'kvilleRidge'], [-1212, 1824, 'kvilleSand'], [-1190, 1793, 'kvilleSlate'],
-  [-1163, 1809, 'kvillePlain'], [-1136, 1825, 'kvillePlain'], [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'], [-1083, 1776, 'kvilleBeige'],
+  [-1163, 1809, 'kvillePlain'], [-1136, 1825, 'kvillePlain'], [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'],
   [-1057, 1808, 'kvilleTower'],
 ];
 
@@ -84,6 +87,7 @@ const HOUSES = [
 export function settle(buildings, chance) {
   let found = settlePostwar(buildings, HOUSES);
   for (const b of buildings) {
+    if (b.look === 'kvilleSolar' || b.look === 'hsbWhite') b.rc = undefined; // roofs.json would make solar cells and white felt plain grey, see extrude.js
     if (b.mh || b.look) continue;
     const x = b.r[0][0] / 10, y = b.r[0][1] / 10;
     const place = PLACES.find(({ area: [x0, y0, x1, y1], kinds }) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && kinds.includes(b.c));
