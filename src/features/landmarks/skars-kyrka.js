@@ -25,7 +25,7 @@ function build(p, f, drop) {
 }
 
 function nave(f, foot) {
-  const [x0, x1, z0, z1] = NAVE, ring = rect(...NAVE), [back, , front] = edges(ring), over = 0.12;
+  const [x0, x1, z0, z1] = NAVE, ring = rect(...NAVE), front = edges(ring)[2], over = 0.12;
   f.walls(ring, foot, EAVE, BRICK);
   for (const [x, s] of [[x0, -1], [x1, 1]]) {
     f.tri(BRICK, [x, EAVE, z0], [x, EAVE, z1], [x, RIDGE, AXIS], [s, 0, 0]);
@@ -50,7 +50,8 @@ function nave(f, foot) {
   // The copper figure on the gable: a cross over a body of upright strips, with wings of small leaves to both sides.
   const strip = (z, y0, y1, w, d = 0.14) => f.block(x0, z, -1, 0, w, y0, y1, d, PATINA);
   strip(AXIS, 4.9, 5.6, 0.12); strip(AXIS, 5.15, 5.27, 0.75);
-  for (const [z, y0, y1, w] of [[0, 2.7, 4.1, 0.17], [0.2, 2.8, 4.15, 0.15], [0.12, 4.15, 4.8, 0.2], [0.45, 3.9, 4.55, 0.13], [0.6, 3.5, 3.85, 0.11], [0.72, 3.1, 3.45, 0.1]]) for (const s of z ? [-1, 1] : [1]) strip(AXIS + s * z, y0, y1, w, 0.1 + z * 0.1);
+  const strips = [[0, 2.7, 4.1, 0.17], [0.2, 2.8, 4.15, 0.15], [0.12, 4.15, 4.8, 0.2], [0.45, 3.9, 4.55, 0.13], [0.6, 3.5, 3.85, 0.11], [0.72, 3.1, 3.45, 0.1]]; // from the middle, bottom, top, width
+  for (const [z, y0, y1, w] of strips) for (const s of z ? [-1, 1] : [1]) strip(AXIS + s * z, y0, y1, w, 0.1 + z * 0.1);
 }
 
 function wing(f, foot) {
@@ -92,7 +93,11 @@ function bellTower(p, f, foot) {
   p.prism(p.grow(box, 0.05), y1 - 0.1, y1 + 0.05, BROWN, BROWN);
   for (const e of edges(box)) {
     const n = 15, P = (t) => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t];
-    for (let i = 0; i <= n; i++) { const [x, z] = P(i / n), k = i % n ? 0.025 : 0.05; p.block(x - k - Math.abs(e.n[0]) * 0.04, x + k + Math.abs(e.n[0]) * 0.04, y0, y1 - 0.1, z - k - Math.abs(e.n[1]) * 0.04, z + k + Math.abs(e.n[1]) * 0.04, i % 4 === 1 ? BROWN : PATINA); }
+    const dx = Math.abs(e.n[0]) * 0.04, dz = Math.abs(e.n[1]) * 0.04; // sheets stand on edge
+    for (let i = 0; i <= n; i++) {
+      const [x, z] = P(i / n), k = i % n ? 0.025 : 0.05;
+      p.block(x - k - dx, x + k + dx, y0, y1 - 0.1, z - k - dz, z + k + dz, i % 4 === 1 ? BROWN : PATINA);
+    }
     for (const y of [y0 + 0.2, y0 + 1.45]) { const [a, b] = [P(0), P(1)]; p.block(Math.min(a[0], b[0]) - 0.02, Math.max(a[0], b[0]) + 0.02, y, y + 0.07, Math.min(a[1], b[1]) - 0.02, Math.max(a[1], b[1]) + 0.02, STEEL); }
   }
   p.cyl(0.28, 0.5, 0.8, 16, BELL, mx, y0 + 1, mz); p.cyl(0.14, 0.28, 0.2, 16, BELL, mx, y0 + 1.5, mz);

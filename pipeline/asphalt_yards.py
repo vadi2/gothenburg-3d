@@ -1,6 +1,7 @@
 """Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T54).
 
-Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it takes its own areas out first
+Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
+its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
 Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
 """
 import json, pathlib, sys
@@ -26,11 +27,16 @@ YARDS = {
 }
 
 
+def outline(rings):
+    outer, *holes = [[(x, -z) for x, z in ring] for ring in rings]
+    return Polygon(outer, holes)
+
+
 def main(out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    yards = [Polygon(*(lambda rings: (rings[0], rings[1:]))([[(x, -z) for x, z in ring] for ring in rings])) for rings in YARDS.values()]
-    ours = unary_union(yards).buffer(0.5)
+    yards = {name: outline(rings) for name, rings in YARDS.items()}
+    ours = unary_union(list(yards.values())).buffer(0.5)
     near = lambda g: g.intersects(ours)
     blocks = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
     blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
@@ -38,9 +44,12 @@ def main(out):
     cut = unary_union([b for b in blocks if near(b)])
     kept = [a for a in read("car-parks", "areas") if not ours.contains(shape(a))]
     added = []
-    for yard in yards:
+    for name, yard in yards.items():
         left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
-        added += [[dm(list(r.coords)[:-1]) for r in (q.exterior, *q.interiors)] for q in (p.normalize() for p in polygons(left)) if q.area >= LEAST]
+        pieces = [p.normalize() for p in polygons(left) if p.area >= LEAST]
+        if not pieces:
+            print(f"nothing left of: {name}", file=sys.stderr)
+        added += [[dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in pieces]
     areas = sorted(kept + added)
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas added, {len(areas)} in all")

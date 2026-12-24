@@ -11,12 +11,13 @@ const GLASS = { frame: GREY, fw: 0.07, out: 0.03, depth: 0.12, lit: 0.9 };
 const DECK = [-5.1, 5.1, -12.2, 12.2], UNDER = 4.6, TOP = 5.3; // the deck over the pumps; z along it, to the south
 const ISLANDS = [-7.6, 0, 7.6], island = (z) => rect(-0.6, 0.6, z - 1.9, z + 1.9);
 const SHOP = rect(-4.6, 13.4, 18, 34);
+const PASSAGE = rect(-4.7, 0.8, -18.5, -3.4); // from the pavilion on Omvägen to the hall behind it
 const site = { origin: [2244.6, 1943.7], heading: -12.3, fine: true };
 
 export default [
   { name: 'Petrol station by Kallebäcksmotet, roof over the pumps', ...site, at: [2244.8, 1943.7], door: [0, 0], open: true, solids: ISLANDS.map(island), build: canopy },
   { name: 'Petrol station by Kallebäcksmotet, shop', ...site, at: [2243, 1970], door: [2, 18], build: shop },
-  { name: 'Omvägen, entrance to the hall', at: [2366, 2229], origin: [2366, 2229], heading: 0, door: [-1, -3.5], fine: true, solids: [rect(-4.7, 0.8, -18.5, -3.4)], build: pavilion },
+  { name: 'Omvägen, entrance to the hall', at: [2366, 2229], origin: [2366, 2229], heading: 0, door: [-1, -3.5], fine: true, solids: [PASSAGE], build: pavilion },
 ];
 
 function canopy(p, f) {
@@ -46,13 +47,12 @@ function shop(p, f, drop) {
   const foot = -drop - 0.6, eave = 3.2, top = 6.9, [back, right, front, left] = edges(SHOP), over = 0.7;
   const [[x0, z0], , [x1, z1]] = SHOP;
   f.walls(SHOP, foot, eave, RENDER); f.band(SHOP, foot, 0.25, 0.03, BASE);
-  f.row(back, 5, 0.3, 2.6, 2.4, { ...GLASS, bars: [1, 0], margin: 1 });
-  f.row(left, 4, 0.3, 2.6, 2.4, { ...GLASS, bars: [1, 0], margin: 1 });
-  f.row(front, 2, 1.5, 1.4, 0.9, { ...GLASS, bars: [0, 0], margin: 3, lit: 0.3 }); f.row(right, 2, 1.5, 1.4, 0.9, { ...GLASS, bars: [0, 0], margin: 3, lit: 0.3 });
+  for (const [e, n] of [[back, 5], [left, 4]]) f.row(e, n, 0.3, 2.6, 2.4, { ...GLASS, bars: [1, 0], margin: 1 });
+  for (const e of [front, right]) f.row(e, 2, 1.5, 1.4, 0.9, { ...GLASS, bars: [0, 0], margin: 3, lit: 0.3 });
   f.hip(x0, x1, z0, z1, eave, top, COPPER, { over });
   const gable = (z, half, rise) => { // a ridge from the middle of the roof out over the west wall
     const x = x0 - over - 0.02, y = eave + rise, inside = x0 - over + (rise / (top - eave)) * ((z1 - z0) / 2 + over);
-    for (const s of [-1, 1]) f.quad(COPPER, [x, eave, z + s * half], [x, y, z], [inside, y, z], [x, eave, z + s * half], [0, 1, s]);
+    for (const s of [-1, 1]) f.tri(COPPER, [x, eave, z + s * half], [x, y, z], [inside, y, z], [0, 1, s]);
     f.tri(RENDER, [x + 0.3, eave, z - half + 0.3], [x + 0.3, eave, z + half - 0.3], [x + 0.3, y - 0.3, z], [-1, 0, 0]);
   };
   gable(z0 + 3.4, 2.9, 2.6); gable(z0 + 9.6, 2.9, 2.6);
@@ -62,9 +62,13 @@ function shop(p, f, drop) {
 }
 
 function pavilion(p, f, drop) {
-  const foot = -drop - 0.6, h = 3.6, roof = 4.1, R = 8.4, arc = Array.from({ length: 9 }, (_, i) => [4.6 - Math.sin((i / 8) * Math.PI / 2) * R - 1, 4.4 - (1 - Math.cos((i / 8) * Math.PI / 2)) * R + 0.3]);
-  const ring = [[4.6, -3.4], [4.6, 4.7], ...arc], link = rect(-4.7, 0.8, -18.5, -3.4);
-  for (const [r, step] of [[ring, 1.6], [link, 1.8]]) {
+  const foot = -drop - 0.6, h = 3.6, roof = 4.1, R = 8.4;
+  const arc = Array.from({ length: 9 }, (_, i) => { // a quarter of a circle from the south side to the west
+    const a = (i / 8) * (Math.PI / 2);
+    return [3.6 - Math.sin(a) * R, 4.7 - (1 - Math.cos(a)) * R];
+  });
+  const ring = [[4.6, -3.4], [4.6, 4.7], ...arc];
+  for (const [r, step] of [[ring, 1.6], [PASSAGE, 1.8]]) {
     f.walls(r, foot, h, SHADE); f.band(r, foot, 0.3, 0.03, BASE);
     for (const e of edges(r)) if (e.len > 1.2) f.row(e, Math.max(1, Math.round(e.len / step)), 0.4, Math.min(1.35, e.len - 0.25), 2.8, { ...GLASS, bars: [0, 0], lit: 0.5 });
     p.prism(p.grow(r, 0.35), h, roof, WHITE, WHITE);
