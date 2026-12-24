@@ -54,7 +54,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
     surface('rails', 'rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));');
   },
@@ -264,6 +264,12 @@ const COMMON = (deep) => /* glsl */`
     float green = smoothstep(0.57, 0.63, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
     vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
     return mix(sand, vec3(0.15, 0.22, 0.07), green);
+  }
+  // Pink-beige gravel of a yard, raked and trodden, a little darker where it stays damp.
+  vec3 yard() {
+    vec3 grain = asphalt(0.0, 2);
+    vec4 far = textureLod(noise, vStreet * 0.013, 0.0), mid = textureLod(noise, vStreet * 0.06, 0.0);
+    return mix(vec3(0.4, 0.3, 0.22), vec3(0.56, 0.43, 0.325), smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
   vec3 footpath(vec3 code) {
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
