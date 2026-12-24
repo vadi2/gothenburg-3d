@@ -196,6 +196,15 @@ const COMMON = (deep) => /* glsl */`
     colour = mix(vec3(0.2, 0.189, 0.176), vec3(0.168, 0.165, 0.163), far.y);
     return tone * (0.62 + 0.42 * far.x + 0.34 * close.x);
   }
+  // Setts or round cobbles laid along dir; drawn: where the drawn stones are, until the photos are there.
+  vec3 settsOrCobbles(bool cobbled, vec2 at, vec2 dir, vec2 drawn) {
+    slope = (texture2D(bumps, drawn * 0.4167).ba - 0.5) * 0.8;
+    float stone = texture2D(pattern, drawn * 0.4167).b;
+    rough = 0.95 - 0.5 * stone;
+    vec3 tone = vec3(0.4 + 0.85 * stone);
+    int laying = cobbled ? 7 : 3; float on = photoOn * photoReady(laying);
+    return on > 0.0 ? mix(tone, SETTS * lay(laying, at, dir), on) : tone;
+  }
   // Kronhuset's yard: fields of worn grey setts with lines of cobbles between them, and cobbles along the arsenal, left open at its door.
   vec3 arsenalYard(inout vec3 colour, vec4 blotch) {
     const vec2 dir = vec2(${ARSENAL.ux}, ${ARSENAL.uz}); // along the house
@@ -205,13 +214,7 @@ const COMMON = (deep) => /* glsl */`
     float line = 0.2 - min(abs(fract(at.x / 4.7 + 0.5) - 0.5) * 4.7, abs(at.y - 12.6));
     bool cobbled = max(strip, line) + 0.3 * (texture2D(noise, vStreet * 0.13).x - 0.5) > 0.0;
     colour = cobbled ? mix(vec3(0.195, 0.18, 0.167), vec3(0.235, 0.18, 0.152), mixed.x) : mix(vec3(0.235, 0.226, 0.218), vec3(0.275, 0.235, 0.213), smoothstep(0.3, 0.7, mixed.x));
-    slope = (texture2D(bumps, vStreet * 0.4167).ba - 0.5) * 0.8;
-    float stone = texture2D(pattern, vStreet * 0.4167).b;
-    rough = 0.95 - 0.5 * stone;
-    vec3 tone = vec3(0.4 + 0.85 * stone);
-    int laying = cobbled ? 7 : 3; float on = photoOn * photoReady(laying);
-    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, vec2(at.y, at.x), dir), on);
-    return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+    return settsOrCobbles(cobbled, vec2(at.y, at.x), dir, vStreet) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
   ${PIER_PAVING}
   ${KUGGEN_PAVING}
