@@ -1,84 +1,20 @@
-// The north side of Gustaf Adolfs torg between Börsen and Rådhuset: Stadshuset (the old main guard) and Wenngrenska huset;
-// and Tomtehuset in Vasastan, the brick house with painted gnomes. Outlines come from the map data. Storeys, colours,
-// ornaments and the scenes on the frieze are interpretations, not a survey.
+// Tomtehuset in Vasastan, the brick house with painted gnomes. Its outline comes from the map data. Storeys, colours, ornaments
+// and the scenes on the frieze are interpretations, not a survey.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
-const GUARD = plaster('#d8c79c'), GUARD_LOW = plaster('#c9bb98'), GUARD_TRIM = plaster('#f0eadc'), TIN = metal('#54595b'), SHIELD = paint('#3f5f86', 0);
-const MERCHANT = plaster('#c7a98a'), MERCHANT_LOW = plaster('#bfb19b'), MERCHANT_TRIM = plaster('#eae1cf'), PANTILE = paint('#8f5f4c', 'tile');
+const TIN = metal('#54595b');
 const GNOME = brick('#8c6250'), GNOME_DARK = brick('#6d493d'), LIME = stone('#cabfa8'), SLATE = paint('#4b5156', 'slate'), FRESCO = plaster('#e9dfc4');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), PIPE = paint('#4b4f50', 0), IRON = paint('#25282b', 0), LANTERN = paint('#c8b083', 'paneLit');
 const CAP = paint('#a8382c', 0), SKIN = paint('#d9a988', 0), BEARD = paint('#ece8dc', 0), TOOL = paint('#6a4b30', 0), STEEL = paint('#7d8487', 0), COATS = ['#5d6f7d', '#6d7350', '#7c5f49', '#59616b'].map((h) => paint(h, 0));
 
 export default [
-  { name: 'Göteborgs stadshus', at: [-11.6, -29.2], origin: [-11.6, -29.2], heading: 16.6, door: [0, 7.4], build: guardHouse },
-  { name: 'Wenngrenska huset', at: [-38.1, -19.9], origin: [-42.6, -35.3], heading: 16.3, door: [0, 22.2], build: merchant },
   { name: 'Tomtehuset', at: [-83.8, 1056.8], origin: [-83.8, 1056.8], heading: -163.6, door: [0, 9.2], build: gnomes },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
-const span = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 });
 const pipe = (p, e, t, y0, y1, out = 0.24) => { const [x, z] = at(e, t); p.cyl(0.065, 0.065, y1 - y0, 6, PIPE, x + e.n[0] * out, (y0 + y1) / 2, z + e.n[1] * out); };
-const quoins = (f, e, y0, y1, hex) => { for (const t of [0.42, e.len - 0.42]) for (let y = y0, i = 0; y < y1 - 0.4; y += 0.56, i++) f.block(...at(e, t), ...e.n, i % 2 ? 0.82 : 0.56, y, y + 0.49, 0.08, hex); };
-
-/** Stadshuset, the main guard of 1758: two storeys, three middle bays between pilasters under a pediment full of trophies. */
-function guardHouse(p, f, drop) {
-  const R = rect(-13.3, 13.3, -6.1, 6.1), EAVE = 10.2, [back, , front] = edges(R), Z = 6.1;
-  const w = { frame: GUARD_TRIM, fw: 0.18, bars: [1, 3], sill: 0.2, lit: 0.5 };
-  f.band(R, -drop, 0.7, 0.16, C.granite); f.walls(R, 0.7, 4.9, GUARD_LOW); f.band(R, 4.9, 5.25, 0.24, GUARD_TRIM); f.walls(R, 5.25, EAVE, GUARD);
-  for (let y = 1.3; y < 4.8; y += 0.6) f.band(R, y, y + 0.05, 0.03, GUARD_TRIM); // joints of the rustication
-  f.band(R, EAVE - 0.95, EAVE - 0.8, 0.1, GUARD_TRIM); f.band(R, EAVE - 0.42, EAVE, 0.55, GUARD_TRIM);
-  f.hip(-13.3, 13.3, -6.1, 6.1, EAVE, 14.6, TIN, { over: 0.5, end: 6 });
-  // Front: a middle part that steps forward a little.
-  const W = 4.7, M = rect(-W, W, 3, Z + 0.35), mid = edges(M)[2], z = Z + 0.35;
-  f.band(M, -drop, 0.7, 0.16, C.granite); f.walls(M, 0.7, 4.9, GUARD_LOW); f.band(M, 4.9, 5.25, 0.24, GUARD_TRIM); f.walls(M, 5.25, EAVE, GUARD); f.band(M, EAVE - 0.42, EAVE, 0.55, GUARD_TRIM);
-  for (const e of [span(front, 0.7, 13.3 - W), span(front, 13.3 + W, front.len - 0.7)]) { f.row(e, 3, 1.35, 1.3, 2.6, { ...w, arch: 0.35 }); f.row(e, 3, 6.1, 1.25, 2.5, { ...w, hood: 0.24 }); }
-  f.row(mid, 3, 1.35, 1.3, 2.6, { ...w, arch: 0.35, skip: (i) => i === 1, margin: 0.3 }); f.row(mid, 3, 6, 1.35, 2.8, { ...w, arch: true, lit: 1, margin: 0.3 });
-  for (const t of [0.42, 3.2, mid.len - 3.2, mid.len - 0.42]) f.pilaster(mid, t, 5.25, EAVE - 0.42, 0.62, 0.18, GUARD_TRIM);
-  f.pediment(0, z, 0, 1, W * 2 + 0.3, EAVE, 2.7, 7, GUARD, GUARD_TRIM, TIN, 0.55);
-  // Arms of the realm in the gable: a crowned shield with flags and cannon barrels on either side.
-  { const y = EAVE + 1, d = z + 0.12, face = [0, 0, 1], q = (hex, k, ...c) => f.quad(hex, ...c.map(([a, b]) => [a, y + b, d + k]), face);
-    for (const s of [-1, 1]) for (const [i, a] of [0.5, 0.85, 1.2].entries()) { const c = Math.cos(a) * s, v = Math.sin(a), L = 2.1 - i * 0.35; q(GUARD_TRIM, 0.02 + i * 0.015, [c * 0.3, v * 0.3 - 0.45], [c * 0.3 - v * 0.09 * s, v * 0.3 - 0.36], [c * L - v * 0.24 * s, v * L - 0.42], [c * L, v * L - 0.62]); }
-    for (const s of [-1, 1]) p.limb([s * 0.5, y - 0.55, d + 0.08], [s * 2.5, y - 0.72, d + 0.08], 0.1, 0.15, GUARD_TRIM, 8);
-    p.disc(0.62, GUARD_TRIM, 0, y, z, 0, 1, 0.2); p.disc(0.5, SHIELD, 0, y, z, 0, 1, 0.23);
-    for (const [a, b] of [[-0.18, 0.14], [0.18, 0.14], [0, -0.18]]) p.disc(0.1, C.gold, a, y + b, z, 0, 1, 0.25);
-    q(C.gold, 0.14, [-0.36, 0.62], [0.36, 0.62], [0.46, 0.98], [-0.46, 0.98]); p.ball(0.09, C.gold, 0, y + 1.06, d + 0.14); }
-  // Doorway with a flat stone hood on brackets, and two lanterns.
-  f.window(0, z, 0, 1, 0.6, 1.6, 3.1, { arch: true, glass: OAK, frame: LIME, fw: 0.3, out: 0.2, bars: [1, 1], bar: OAK_BAR }); p.steps(0, z + 0.15, 0, 1, 3, 0.6, 0.7);
-  f.block(0, z, 0, 1, 3, 4.2, 4.45, 0.7, LIME); for (const s of [-1, 1]) f.block(s * 1.28, z, 0, 1, 0.24, 3.65, 4.2, 0.45, LIME);
-  for (const s of [-1, 1]) { p.limb([s * 1.75, 3.1, z], [s * 1.75, 3.1, z + 0.45], 0.03, 0.03, IRON, 5); p.box(0.24, 0.4, 0.24, LANTERN, s * 1.75, 2.82, z + 0.45); p.box(0.32, 0.07, 0.32, IRON, s * 1.75, 3.06, z + 0.45); }
-  f.row(back, 7, 6.1, 1.2, 2.3, { ...w, bars: [1, 2] }); f.row(back, 7, 1.4, 1.2, 2.2, { ...w, bars: [1, 2] });
-  for (const t of [0.35, front.len - 0.35]) pipe(p, front, t, -drop, EAVE - 0.42, 0.32);
-  for (const [x, zc] of [[-7.5, -1.4], [7.5, -1.4]]) f.chimney(x, zc, 12, 16, 1.5, 0.9, GUARD_LOW);
-}
-
-/** Wenngrenska huset: a merchant's house of three storeys on a high ground floor, with wings round a yard at the back. */
-function merchant(p, f, drop) {
-  const ring = [[-14.8, 20.8], [14.7, 20.8], [14.8, -7.6], [7.4, -7.4], [6.1, -6.1], [6.1, -4.5], [7.5, -3.2], [8.9, -3.2], [8.9, 11.2], [-7, 11.2], [-6.9, -14.5], [-9.2, -14.4], [-9.3, -20.8], [-14.8, -20.7]], EAVE = 13;
-  const all = edges(ring), front = all[0], west = all[13], w = { frame: MERCHANT_TRIM, fw: 0.17, bars: [1, 2], sill: 0.18, lit: 0.45 };
-  f.band(ring, -drop, 0.8, 0.16, C.granite); f.walls(ring, 0.8, 4.4, MERCHANT_LOW); f.band(ring, 4.4, 4.7, 0.2, MERCHANT_TRIM); f.walls(ring, 4.7, EAVE, MERCHANT);
-  f.band(ring, 8.5, 8.65, 0.08, MERCHANT_TRIM); f.band(ring, EAVE - 0.4, EAVE, 0.45, MERCHANT_TRIM);
-  f.hip(-14.8, 14.75, 11.2, 20.8, EAVE, 17, PANTILE, { over: 0.45, end: 4.8 }); f.hip(-14.8, -7, -20.75, 18, EAVE, 16.3, PANTILE, { over: 0.45, end: 3.9 }); f.hip(8.9, 14.75, -7.5, 18, EAVE, 15.5, PANTILE, { over: 0.45, end: 2.9 });
-  const storeys = (e, n, gate = -1) => {
-    f.row(e, n, 1.35, 1.35, 2.3, { ...w, bars: [1, 2], lit: 0.6, skip: (i) => i === gate, margin: 0.6 });
-    f.row(e, n, 5.45, 1.25, 2.4, { ...w, margin: 0.6, at: (i) => (i % 2 ? { hood: 0.22 } : { hood: 0.22, pediment: 0.42 }) }); f.row(e, n, 9.45, 1.2, 1.9, { ...w, margin: 0.6 });
-    quoins(f, e, 4.8, EAVE - 0.5, MERCHANT_TRIM);
-  };
-  storeys(front, 9, 4); storeys(west, 13);
-  for (const i of [2, 7, 9]) if (all[i].len > 6) for (const y of [1.4, 5.5, 9.5]) f.row(all[i], Math.round(all[i].len / 3.4), y, 1.1, 1.8, { ...w, sill: 0, lit: 0.3 });
-  // The gateway to the yard, with a carved keystone, and a balcony above it.
-  const x = -0.05, z = 20.8;
-  f.window(x, z, 0, 1, 0.12, 2.3, 3.6, { proud: 0.15, arch: true, glass: OAK, frame: LIME, fw: 0.34, out: 0.14, bars: [1, 1], bar: OAK_BAR }); f.block(x, z, 0, 1, 0.42, 3.55, 4.3, 0.42, LIME);
-  f.block(x, z, 0, 1, 4.2, 4.5, 4.74, 1.1, LIME); for (const s of [-1, 1]) f.block(x + s * 1.7, z, 0, 1, 0.26, 3.9, 4.5, 0.75, LIME);
-  { const rail = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.round(len / 0.17), P = (k, y) => [a[0] + (b[0] - a[0]) * k, y, a[1] + (b[1] - a[1]) * k]; for (const y of [4.82, 5.68]) p.limb(P(0, y), P(1, y), 0.03, 0.03, IRON, 4); for (let i = 0; i <= m; i++) p.limb(P(i / m, 4.74), P(i / m, 5.68), 0.014, 0.014, IRON, 3); };
-    rail([x - 2, z + 1], [x + 2, z + 1]); rail([x - 2, z + 0.05], [x - 2, z + 1]); rail([x + 2, z + 1], [x + 2, z + 0.05]); }
-  // Dormers along the front and the street, and chimneys on the ridge.
-  for (const i of [1, 3, 5, 7]) { const [a, b] = at(front, 0.6 + ((front.len - 1.2) * (i + 0.5)) / 9); f.dormer(a, b - 0.7, 0, 1, EAVE + 0.35, 1.5, 1.6, 1.6, MERCHANT, PANTILE, { frame: MERCHANT_TRIM, lit: 0.3 }); }
-  for (const i of [3, 6, 9]) { const [a, b] = at(west, 0.6 + ((west.len - 1.2) * (i + 0.5)) / 13); f.dormer(a + 0.7, b, -1, 0, EAVE + 0.35, 1.5, 1.6, 1.6, MERCHANT, PANTILE, { frame: MERCHANT_TRIM, lit: 0.3 }); }
-  for (const [e, ts] of [[front, [1.05, front.len - 0.3]], [west, [1.05, west.len / 2 + 0.05, west.len - 0.3]]]) for (const t of ts) pipe(p, e, t, -drop, EAVE - 0.4, 0.28);
-  for (const [a, b] of [[-6, 16], [6, 16], [-10.9, -2], [-10.9, -13]]) f.chimney(a, b, 15, 18.6, 1.6, 0.9, MERCHANT_LOW);
-}
 
 /** One painted gnome, flat on the wall: `u` along the wall, feet at `y`. `act` picks the tool; `s` = the way they face. */
 function gnome(f, e, u, y, k, act, s) {

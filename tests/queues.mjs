@@ -7,8 +7,9 @@ import { cityPage } from './lib/city-page.mjs';
 const PLACES = [['Redbergsplatsen', 1548, -808], ['Partihandelsgatan', 1368, -1256]];
 const LONGEST = 120; // seconds; the longest red light is far shorter, a deadlock lasts until the rider leaves
 const STACKED = { x: 246, z: -575 }, STEEP = 0.001; // ramps, a cutting and level crossings on one spot; before, 1 to 2% of the poses were steep
-const CLASHES = 12; // pairs that overlap by more than 5 cm a side, both places together: 13 and 20 before the halves of a street kept apart, 3 to 11 since, 6 on average (twelve runs)
+const CLASHES = 12; // pairs that overlap by more than 5 cm a side, both places together: 13 and 20 before the halves of a street kept apart, 1 to 5 since each also leaves room at forks, hairpins and crossings (five runs)
 let failed = 0, clashes = 0;
+const where = [];
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
 let city;
@@ -27,7 +28,7 @@ try {
         }
         return true;
       };
-      let clashes = 0;
+      const clashes = [], street = (v) => `${v.lane.seg?.n || v.lane.seg?.c || 'crossing'}${v.lane.internal ? ' (crossing)' : ''}`;
       let longest = 0, at = '', all = 0, standing = 0;
       for (let i = 0; i < 6000; i++) {
         ctx._update(0.05);
@@ -38,7 +39,7 @@ try {
           const v = near[a], o = near[b];
           if (Math.abs(v.x - o.x) > 14 || Math.abs(v.z - o.z) > 14 || Math.abs(v.y - o.y) > 2 || !overlap(v, o)) continue;
           if (!pairs.has(v)) pairs.set(v, new Set());
-          if (!pairs.get(v).has(o) && !pairs.get(o)?.has(v)) { pairs.get(v).add(o); clashes++; }
+          if (!pairs.get(v).has(o) && !pairs.get(o)?.has(v)) { pairs.get(v).add(o); clashes.push(`${Math.round(v.x)} ${Math.round(v.z)}: ${v.type.name} on ${street(v)}, ${o.type.name} on ${street(o)}`); }
         }
         if (i % 20) continue;
         for (const v of ctx.traffic.vehicles) {
@@ -51,10 +52,11 @@ try {
     }, { x, z });
     check(`nobody stands still for good at ${name}`, r.longest < LONGEST && r.vehicles > 50,
       `longest ${Math.round(r.longest)} s (${r.at}), at most ${LONGEST}; ${r.standing.toFixed(1)}% of ${r.vehicles} vehicles stood for more than 25 s`);
-    clashes += r.clashes;
+    clashes += r.clashes.length; where.push(...r.clashes);
     errors.push(...r.errors);
   }
   check('vehicles do not drive through each other', clashes <= CLASHES, `${clashes} pairs, at most ${CLASHES}`);
+  for (const w of where) console.log(`       ${w}`);
   const poses = await page.evaluate(async ({ x, z }) => {
     const { ctx, land } = window.__game;
     land(x, z);

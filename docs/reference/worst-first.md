@@ -40,7 +40,7 @@ Compared from the same positions in Standard. In Cinematic, on earlier builds an
 - Liseberg's round hall (16987) has a dome in broad green and white stripes over arched glass, in the game mint over black windows; a huge spruce stands in front of the gate towers (T23, T02). Putsegården in Lundby (12606, 12605) is a crooked copper-brown tower of about nine floors, in the game two yellow houses (T23): both in [Parks and Liseberg](parks-and-liseberg.md).
 - The park hotel on Avenyn (16837, 16838; T07; [Places compared](landmarks-compared.md)).
 - Röhsska's brick is too red, its windows too white, the gable over the door is missing (T09): in [Playgrounds and small places](playgrounds-and-small-places.md).
-- Röda Sten's art hall is too red and has no terrace, guests or bicycles in front (T09, T15); the houses north-east of the cathedral have flat pale green roofs for steep ones in strong colours (T07): both in [Places compared](landmarks-compared.md).
+- Röda Sten's art hall is too red (T09): in [Places compared](landmarks-compared.md).
 - Götaplatsen at dusk lacks its lines of light and Poseidon's green, and Poseidon is too pale by day (T09, T18); five spruces stand in front of Scandinavium's doors where there is open paving (T02, T16): both in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
 Struck off this time, looked at in Standard on 87391084: **Draken's width and the houses round it** (#838, was in row 20); **the market hall at Kvillebäcken and the brick house behind it** (#846: pale brick, terrace, set-back floor; the square is still pale slabs).
