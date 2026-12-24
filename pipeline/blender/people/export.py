@@ -114,7 +114,9 @@ for o in O:
         a = np.asarray(p.convert('RGB')).astype(np.float32); a[(a.max(2) - a.min(2)) > 40] = np.median(a[a.min(2) > 150], 0); p = Image.fromarray(np.uint8(a)).convert('RGBA')
     if spot in ('shoes', 'eyes'): p.putalpha(255)
     else: p = spread(p, True)
-    if spot == 'brows': p.putalpha(p.getchannel('A').point(lambda v: min(255, int(v * 1.5)))) # thin hairs vanish in the smaller sizes of the picture
+    if spot == 'brows': # hairs of brown, not paint; thin ones vanish in the smaller sizes of the picture
+        a = p.getchannel('A').point(lambda v: min(225, int(v * 1.3))); p = Image.new('RGBA', p.size, (66, 46, 34, 255)); p.putalpha(a)
+    if spot == 'eyes': p = p.point(lambda v: int(v * .84))
     if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = dye(p, 'hair').convert('RGBA'); p.putalpha(a)
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)

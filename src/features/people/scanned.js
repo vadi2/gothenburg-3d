@@ -47,8 +47,8 @@ const CAST = {
   male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
   business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  woman_01: { hem: 0.86, look: ['BOB', 'SWEATER', 'JEANS'] },
-  man_01: { hem: 0.95, look: ['SHORT', 'SWEATER', 'JEANS'] },
+  woman_01: { hem: 0.86, top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
+  man_01: { hem: 0.95, top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -127,12 +127,13 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
         if (kit) photo = vec4(kitColour, 1.0);
         else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly
         #ifdef SCAN_DYE
-        if (!kit && vMapUv.x < 0.6667) {
-          bool upper = vScan.x > uHem;
+        if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
+          bool upper = ${fine ? 'vMapUv.x < 0.4167' : 'vScan.x > uHem'};
           vec3 dye = upper ? vTop : vLegs;
           float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
           float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
           cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
+          ${fine ? 'cloth = 1.0; // the place in the picture says it' : ''}
           cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < 0.13 ? 0.0 : 1.0; // shoes keep their colour
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
