@@ -70,3 +70,4 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
 - **T02** Linnégatan, -908,1172 and north and south of it: the clipped trees stand 1.2 m from the houses, their crowns more than a metre inside
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T09** Bjurslätts Torg (-2360,-2480) is a meadow in the game. In the city's aerial photo of 2025 it is paved, with a round of setts in the middle, planted beds and tall narrow trees round it.
