@@ -20,6 +20,8 @@ const dir = `${process.argv[2]}/Assets/Avatars/Adults/${NAME}`;
 const LEAN = 0.14;                       // rad: this person stands with the shoulders behind the hips, a cyclist does not
 const WAIST = 0.2;                       // rider-body.js
 const CURL = [1.15, 1.35, 0.75];         // rad: bend of the three joints of each finger
+// The bar in the hand, as onGrip() in photo-rider.js lays it: m from its middle to the bones, and on to the wrist; rad across the palm. thumb: m from there to each joint.
+const GRIP = { over: 0.031, along: 0.074, skew: 0.45, thumb: [0.03, 0.028, 0.025] }, THUMB_TIP = 0.026;
 const JACKET = [158, 120, 62], HAIR = [1.75, 1.3, 1.05]; // our mustard; black hair a little browner
 
 // --- The person as delivered -----------------------------------------------------------------------------------
@@ -67,12 +69,25 @@ const turn = (b, axis, angle) => {
 for (const [s, S] of [[1, 'L'], [-1, 'R']]) {
   const { y } = hand[S];
   for (const f of [1, 2, 3, 4]) CURL.forEach((a, i) => turn(bone[`${S}_Finger${f}${i || ''}`], y, -a * s));
-  // The thumb lies across, under the bar: each joint bends towards the fingertips.
-  const x = joint(`${S}_Finger2`).sub(joint(`${S}_Hand`)).normalize(), { palm } = hand[S];
-  [['Finger0', 0.25], ['Finger01', 0.55], ['Finger02', 0.6]].forEach(([f, a], i) => {
-    const next = bone[`${S}_${['Finger01', 'Finger02'][i] ?? f}`], from = i < 2 ? next.getWorldPosition(V()).sub(at(`${S}_${f}`)).normalize() : at(`${S}_${f}`).sub(at(`${S}_Finger01`)).normalize();
-    const to = palm.clone().multiplyScalar(0.75).addScaledVector(x, 0.65).normalize(), axis = V().crossVectors(from, to);
-    if (axis.length() > 0.01) turn(bone[`${S}_${f}`], axis.normalize(), Math.min(a, from.angleTo(to)));
+  // The thumb closes round the other side of the bar: each joint turns about it until the next one rests on it.
+  const w = joint(`${S}_Hand`), x = joint(`${S}_Finger2`).sub(w).normalize(), { palm } = hand[S];
+  const bar = x.clone().multiplyScalar(Math.sin(GRIP.skew)).addScaledVector(y, Math.cos(GRIP.skew)).normalize(), middle = w.clone().addScaledVector(x, GRIP.along).addScaledVector(palm, GRIP.over);
+  const off = (p) => { const d = p.clone().sub(middle); return d.addScaledVector(bar, -d.dot(bar)).length(); };
+  const round = (p) => { const d = p.clone().sub(middle); return Math.atan2(d.dot(palm), -d.dot(x)); }; // 0 towards the wrist, a quarter turn below the bar, half a turn towards the fingers
+  ['Finger0', 'Finger01', 'Finger02'].forEach((f, i, all) => {
+    const from = joint(`${S}_${f}`), tip = () => (i < 2 ? joint(`${S}_${all[i + 1]}`) : from.clone().sub(joint(`${S}_Finger01`)).setLength(THUMB_TIP).add(from)), end = V();
+    if (i === 1) { // straight across, clear of the shifter and the buttons beside the hand
+      const way = tip().sub(from).normalize(), across = way.clone().addScaledVector(bar, -0.1 - way.dot(bar)).normalize();
+      turn(bone[`${S}_${f}`], V().crossVectors(way, across).normalize(), way.angleTo(across));
+    }
+    const to = tip();
+    let best = 0, least = Infinity;
+    for (let a = -1.6; a <= 1.6; a += 0.01) {
+      end.copy(to).sub(from).applyAxisAngle(bar, a * s).add(from);
+      const miss = Math.abs(off(end) - GRIP.thumb[i]) + (round(end) > round(from) ? 0 : 1);
+      if (miss < least) { least = miss; best = a; }
+    }
+    turn(bone[`${S}_${f}`], bar, best * s);
   });
 }
 mesh.skeleton.update();
