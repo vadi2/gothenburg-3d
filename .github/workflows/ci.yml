@@ -140,7 +140,7 @@ jobs:
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      # Shown by updates.html at once, and when GitHub does not answer a visitor. Without it the page asks GitHub only.
+      # Shown by updates.html at once, and when GitHub does not answer a visitor. Without it the page asks GitHub only, and the game has no card with the newest ones.
       - name: Save the latest updates for the page about them
         if: github.ref == 'refs/heads/main' && matrix.half == 1
         continue-on-error: true

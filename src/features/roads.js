@@ -10,6 +10,7 @@ import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../c
 import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
+import { outsideTunnel } from '../core/tram-tunnels.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 
@@ -42,7 +43,7 @@ export default {
       const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = flatToXZArray(s.p);
       // What crosses water is drawn by bridges.js, but only as far as its deck reaches.
       const deck = ctx.bridges?.owns(s), lines = deck ? ctx.bridges.onGround(s) : [drive ? toTheDoor(ctx, xz.slice(), s.e) : xz]; // riders stop before the wall, the drive is drawn up to it
-      const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') ? 0.25 : 0; // bridges: slight lift
+      const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') && s.c !== 'cycleway' ? 0.25 : 0; // bridges: slight lift, but no step for bikes
       if (s.t === 'road') {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
         const w = roadWidth(s), setts = settStreet(s);
@@ -89,7 +90,7 @@ export default {
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
         for (const line of lines) {
-          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: s.lv < 0 ? lowRail : tramRail }); // below the street nothing finer is laid
+          if (s.c === 'tram') for (const part of outsideTunnel(line)) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(part, off), width: 0.12, y: 0.18 + y, color: s.lv < 0 ? lowRail : tramRail }); // below the street nothing finer is laid
           else railStrips((off, half, up, colour) => rails.push({ xz: offset(line, off), width: 2 * half, y: 0.18 + y + up, color: iron[colour] }), s.c === 'unknown');
         }
         if (s.br) bridges.push({ xz, width: 4 });
