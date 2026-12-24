@@ -10,7 +10,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
 import { extruder } from '../buildings/extrude.js';
-import { balcony, glassBalcony, stepModel, canopy } from '../buildings/attached.js';
+import { balcony, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
 import { PLAIN, F_RAISED } from '../buildings/styles.js';
 import { STACK } from '../buildings/roofs.js';
 
@@ -52,7 +52,7 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, doorsteps, canopies, entrances, ramps, stats }) => {
+    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, ramps, stats }) => {
       group.clear();
       tiles.forEach(add);
       if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
@@ -61,6 +61,7 @@ export default {
         const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
         group.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
       }
+      if (irons.length) group.add(addNearby(ctx, mat, 'iron balconies', irons, IRON_DIST, ironBalcony));
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
       if (canopies.length) {
         const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
@@ -97,6 +98,7 @@ function extrudeInWorker(job) {
 
 const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
 const STEPS_DIST = 200;
+const IRON_DIST = 260;
 const CANOPY_DIST = 500;
 
 /**
