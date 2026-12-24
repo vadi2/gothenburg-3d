@@ -1730,7 +1730,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
           // A street all round, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' to = fromCar(to); up = to.y;' : ''} vec4 seen = houseRow(to, 0.0);
+          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' vec3 shifted = fromCar(to); up = shifted.y;' : ''} vec4 seen = houseRow(${glass ? 'shifted' : 'to'}, 0.0);
           vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
           #ifdef SUN_DIRECTION
             street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
