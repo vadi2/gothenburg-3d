@@ -135,6 +135,9 @@ export function onwards({ cap, piece: { a: p, b: q } }, a, b) {
   return cap && Math.abs(x * u + z * v) > 0.95 * Math.hypot(x, z) * Math.hypot(u, v);
 }
 
+/** How much higher a deck that leans to the side is at `off` m to the left of its middle, t of the way from a to b. */
+const lean = (a, b, t, off) => off * ((a.tilt || 0) * (1 - t) + (b.tilt || 0) * t);
+
 /** Footprint index: which deck is at (x, z)? */
 function indexDecks(decks) {
   const grid = new Grid(20);
@@ -165,7 +168,7 @@ function indexDecks(decks) {
       const w = (ox * -dz + oz * dx > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) + (skip ? 0 : EDGE);
       const off = ox * ox + oz * oz;
       if (off > w * w) continue;
-      const h = a.y + t * (b.y - a.y);
+      const h = a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, ox * -dz + oz * dx > 0 ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
       if (h > y + HEADROOM) continue;
       // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
       const level = !top && h >= y - STEP_DOWN;
@@ -183,7 +186,7 @@ function indexDecks(decks) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
-      if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
+      if (off < best) { best = off; y = a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, (x - a.x - t * dx) * -dz + (z - a.z - t * dz) * dx > 0 ? off : -off) : 0); }
     }
     return y;
   };
@@ -437,7 +440,7 @@ export function packPlan({ segments, shore, ground }) {
 
 /**
  * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, heightOn, trackAt }. A deck has samples
- * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece }].
+ * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece, tilt: see tilt.js }].
  */
 export function openPlan(a, segments) {
   let at = 5;
@@ -458,7 +461,7 @@ export function openPlan(a, segments) {
     for (let j = 0; j < d.pts.length; j++, k++) {
       x += dx += a[X + k]; z += dz += a[Z + k]; h += dh += a[H + k]; base += db += a[B + k];
       const f = a[F + k];
-      d.pts[j] = { x: x / UNITS, z: z / UNITS, y: 0, base: base / UNITS, h: h / UNITS, s: 0, nx: 0, nz: 0, kerb: 0, wet: !!(f & 1), up: !!(f & 2), foot: !!(f & 8), more: f, piece: undefined };
+      d.pts[j] = { x: x / UNITS, z: z / UNITS, y: 0, base: base / UNITS, h: h / UNITS, s: 0, nx: 0, nz: 0, kerb: 0, wet: !!(f & 1), up: !!(f & 2), foot: !!(f & 8), more: f, piece: undefined, tilt: 0 };
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
     }
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
