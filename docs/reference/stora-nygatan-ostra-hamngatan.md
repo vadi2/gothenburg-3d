@@ -1,7 +1,7 @@
 # Stora Nygatan along the moat, and Östra Hamngatan
 
 The row of old houses along the moat and the trade street behind it. **In the game nearly every house in both is the same pale grey plaster house with white
-window frames.** Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 9d51c52f; not compared in Cinematic.
+window frames** (Östra Hamngatan's east side is built after photos since #1157). Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
 
 Source: [sydostra-city-report] in [photos.md](photos.md), photo walks with numbered positions on a map, taken in winter about 2015 under an overcast sky; shops may have
 changed since. (w) = written there, the rest is seen in the photos, (a) = assumed, also **which outline is which house**: worked out from the order of the houses along the street.
@@ -39,15 +39,15 @@ black candelabra, in spring small dense balls. *Game*: ordinary round trees with
 
 Pavement: **alternating lengthwise bands of slabs and small setts**, curving with the street at Kungsportsplatsen. (T16)
 
-From 116,256 facing yaw 38 (east side between Kyrkogatan and Kungsgatan), left to right; in the game two outlines, one white with a pink roof, one pale grey with a green mansard:
+From 116,256 facing yaw 38 (east side between Kyrkogatan and Kungsgatan), left to right. In the game since #1157: a long white house with a red roof, the small grey-blue house, the yellow corner with one red bay:
 - Two or three white stone houses of three floors with small brick chimneys; many narrow windows.
 - **A blue-grey rough-cast house of two floors with a red gable towards the street** (Östra Hamngatan 50A, 1800, w). Beside it a green copper mansard.
 - **The confectioner's corner at Kungsgatan** (1910, w), 150,235: **yellow plaster, four floors and one in the roof**, dark red windows, green copper roof with a pointed cap over the corner, on
-  the corner two **narrow red-brown carved bay windows** hanging at the second floor. *Game*: pale grey, four floors, the ground floor all shop windows.
+  the corner two **narrow red-brown carved bay windows** hanging at the second floor. *Game*: built (#1157); the photo has two bays.
 
 **The functionalist corner on the south side of Kungsgatan**, 180,270, 1930s (w), from 112,268 facing yaw 78: **a sharp-edged cream block** `#b7b1a4`, **flat roof**, six floors (w) and a small
 set-back glass one, six wide low windows in each row with no frames, the first floor above the shops one long dark band of glass. Towards Kungsgatan it **steps down to three floors** (w) after about 15 m (a).
-*Game*: a pale grey house of around 1900 with a large gable, five floors along its whole length.
+*Game*: right since #1157.
 
 **The west side** between Kyrkogatan and Kungsgatan (a), about 85,245: at both corners cream or white houses of two to three floors under **black slate mansards with dormers**; between them a former cinema of
 the 1920s in **red-brown smooth plaster** `#957d70` with tall white pilasters (style and colour w).
@@ -55,7 +55,7 @@ the 1920s in **red-brown smooth plaster** `#957d70` with tall white pilasters (s
 
 ## The bank and office block at Brunnsparken, 130,80
 From 60,68 facing yaw 125. Real, 1964 to 1974 (w): **yellow-brown ceramic tiles laid in a pattern, with a marked band at each floor** (w), pale `#c6c1ba` in the light, with **small upright windows in even rows**, five floors, a low dark red-brown sheet roof; towards Östra Hamngatan **black bays**
-stick out between the tiled parts; in the side towards the park a **slim dark clock tower**, a landmark (w). *Game*: a grey office with bands of windows on all sides, no tower.
+stick out between the tiled parts; in the side towards the park a **slim dark clock tower**, a landmark (w). *Game*: right since #1157, but for the clock tower and the floor bands.
 
 ## Kungsportsplatsen from the south side of the moat
 The house in the middle (190,332; row 8 in [Worst first](worst-first.md)) from its short side: **grey-beige plaster** `#918578`, three floors of small windows, a hipped roof in black with a row of round-topped

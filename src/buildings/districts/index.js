@@ -44,13 +44,24 @@ import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
+import * as kalleback from './kalleback.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
+import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
+import * as fiskhamnen from './fiskhamnen.js';
+import * as masthugget from './masthugget.js';
+import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
+import * as orgryte from './orgryte.js';
 import * as olskroken from './olskroken.js';
+import * as olskrokstorget from './olskrokstorget.js';
+import * as osterOmHeden from './osterOmHeden.js';
+import * as tradeFair from './trade-fair.js';
 import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
@@ -100,7 +111,9 @@ const DISTRICTS = [
   karlJohanstorget,
   jattesten,
   johanneberg,
+  kalleback,
   krokslattSlope,
+  molndalsvagen,
   krokslatt,
   kungSverre,
   kyrkbyn,
@@ -115,11 +128,20 @@ const DISTRICTS = [
   pustervik,
   langstromsgatan,
   majorna,
+  majornaParts,
   linnegatan,
   lunden,
+  lundenPark,
   olivedal,
+  fiskhamnen,
+  masthugget,
+  norraGuldheden,
   olofshojd,
+  orgryte,
   olskroken,
+  olskrokstorget,
+  osterOmHeden,
+  tradeFair,
   overas,
   karralund,
   parkgatan,

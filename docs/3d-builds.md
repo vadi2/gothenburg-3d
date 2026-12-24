@@ -27,7 +27,7 @@ There is no CC0 shelter at Poly Haven. A ready-made scan has the better surface,
 build only what must look like Gothenburg's and is not there**.
 
 **Speed.** Load time +3% (3 pairs; under 5% is noise). Frame time next to the bench -3%, by the shelter +4%, across the street +3%, with software rendering, so also
-noise; draw calls are the same. No graphics card was at hand to measure real frame rates. Both files are fetched after the game is playable. In Cinematic they wait behind larger
+noise; draw calls are the same. No graphics card was at hand to measure real frame rates. Both files were fetched after the game was playable then. In Cinematic they wait behind larger
 downloads, and the old models show until then.
 
 Before (left) and after:
@@ -92,7 +92,7 @@ Before (left) and after:
 - **For T02:** `growWood` in `src/features/trees/close-up.js`. It dresses the upright lime. The forked lime (#526), which came while this was made, and birch could follow the same way. The bare tree's fine twigs are in `models/cad/lime-tree/fine.part.txt`.
 - **For T16:** if tram tracks are ever done again, a rail with a real groove costs only 56 triangles a metre. The setts are what is too dear.
 
-**Speed.** Load time +2% (3 pairs; under 5% is noise), and 156 kB more to fetch, after the game is playable. On the dressed street about 210,000 to 260,000 triangles more
+**Speed.** Load time +2% (3 pairs; under 5% is noise), and 156 kB more to fetch, after the game was playable then. On the dressed street about 210,000 to 260,000 triangles more
 (+3 to 4%) and 30 draw calls, shadows included; elsewhere nothing. Frame time there, with software rendering: 107 ms without and 117 ms with the kit on average over three
 views, single views +4 to 18%. No graphics card was at hand, so measure that before dressing whole districts. The new wood of a lime adds at most 37,000 triangles where limes stand close.
 
