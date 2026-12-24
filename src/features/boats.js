@@ -10,6 +10,7 @@ import data from './boats.data.json';
 const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
 const QUAY = 0.35; // m, the granite edge of a quay above the street, as COPING in bridges.js
 const SEE = { tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixels in the fog
+const COVERS = ['#1f3354', '#1b2638', '#7c8082', '#d5d5d0', '#28426b', '#53585b', '#1f3354']; // boat covers
 const HULL_TINTS = ['#f4f2ec', '#f4f2ec', '#e9e4d6', '#28435e', '#8f2f2a', '#2f5a4a', '#d8b24a', '#5b7f96'];
 const OLD_TINTS = ['#6f3f22', '#f1eee4', '#f1eee4', '#2c4a63', '#3c5a48', '#7a4a2a', '#e9e4d6']; // varnished oak, white, blue, green
 /** What lies at the quays, in the order of MOORED in build_boats.py: model, length, beam and freeboard, how much it rocks, how far it is seen. */
@@ -64,6 +65,19 @@ export default {
         return boat;
       });
       return { mesh, boats, see };
+    });
+    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon.
+    const berths = ctx.bridges?.berths ?? [];
+    [coveredBoat, windscreenBoat, cabinBoat].forEach((build, k) => {
+      const here = berths.filter((b) => b.kind === k);
+      if (!here.length) return;
+      const boats = here.map((b) => {
+        dummy.position.set(b.x, level, b.z);
+        dummy.rotation.y = b.heading;
+        dummy.updateMatrix();
+        return { matrix: dummy.matrix.clone(), x: b.x, z: b.z, tint: new THREE.Color(COVERS[Math.floor(b.tone * COVERS.length)]) };
+      });
+      moored.push({ mesh: instances(build(THREE), boatMaterial(THREE, time, night, 0.8, { lit: 0.08 }), boats.length), boats, see: 700 });
     });
     moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, night, 0), ropes.length), boats: ropes, see: 120 });
     moored.push({ mesh: instances(bollard(THREE), boatMaterial(THREE, time, night, 0), posts.length), boats: posts, see: 120 });
@@ -344,6 +358,16 @@ function kit(THREE) {
         add(g, hex, t);
       }
     },
+    /** A cover of cloth over hoops: stations [z, halfWidth, y at its edge, height]. */
+    cover: (st, hex, tint = 0) => {
+      const o = [], N = 8, P = ([z, w, y, h], i) => { const a = (Math.PI * i) / N, c = Math.cos(a), t = Math.sin(a); return [w * Math.sign(c) * Math.abs(c) ** 0.45, y + h * t ** 0.6, z]; };
+      const quad = (a, b, p, q) => o.push(...a, ...b, ...p, ...p, ...b, ...q);
+      for (let j = 0; j < st.length - 1; j++) for (let i = 0; i < N; i++) quad(P(st[j], i), P(st[j], i + 1), P(st[j + 1], i), P(st[j + 1], i + 1));
+      for (const [e, turn] of [[st[0], 1], [st[st.length - 1], 0]]) for (let i = 0; i < N; i++) { const a = P(e, i), b = P(e, i + 1), m = [0, e[2], e[0]]; o.push(...m, ...(turn ? b : a), ...(turn ? a : b)); }
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(o, 3));
+      g.computeVertexNormals();
+      add(g, hex, tint);
+    },
     done: () => mergeGeometries(parts),
   };
 }
@@ -444,6 +468,47 @@ function motorBoat(THREE) {
   k.box(1.7, 0.35, 0.5, 0, 0.8, -2.5, '#8d3b34');
   for (const s of [-1, 1]) k.box(0.5, 0.55, 0.5, s * 0.45, 0.8, -0.7, '#8d3b34');
   k.box(0.4, 0.75, 0.5, 0, 0.45, -3.5, '#23282c'); // outboard
+  return k.done();
+}
+
+/** Hull of the small motor boats: 6.2 m, white, a dark stripe, bathing platform, ladder and outboard. */
+function smallHull(k, stripe) {
+  k.hull([[-2.75, 1.02, 0.78], [-1, 1.14, 0.82], [0.8, 1.08, 0.92], [2, 0.78, 1.04], [2.75, 0.36, 1.13], [3.1, 0.04, 1.18]], { band: '#f3f2ee', deckHex: '#e2dfd6', tint: 0 });
+  for (const s of [-1, 1]) k.box(0.03, 0.1, 2.6, s * 1.09, 0.42, -1.2, stripe);
+  k.box(1.7, 0.07, 0.5, 0, 0.26, -2.95, '#e6e4dd');
+  k.box(0.36, 0.5, 0.42, 0, 0.62, -3.02, '#1d2125'); k.box(0.2, 0.7, 0.24, 0, -0.1, -3.02, '#2a2f34');
+  for (const x of [0.5, 0.72]) k.pole(0.015, [x, 0.75, -3.1], [x, -0.1, -3.2], '#c9ced0');
+  // Pulpit round the bow.
+  for (const s of [-1, 1]) { k.pole(0.018, [s * 0.82, 1.42, 1.7], [s * 0.1, 1.55, 3.02], '#c9ced0'); k.pole(0.018, [s * 0.82, 1.0, 1.75], [s * 0.82, 1.42, 1.7], '#c9ced0'); k.pole(0.018, [s * 0.38, 1.1, 2.6], [s * 0.38, 1.5, 2.5], '#c9ced0'); }
+  k.pole(0.018, [-0.1, 1.55, 3.02], [0.1, 1.55, 3.02], '#c9ced0');
+}
+
+function coveredBoat(THREE) {
+  const k = kit(THREE);
+  smallHull(k, '#27364a');
+  k.cover([[-2.7, 0.98, 0.78, 0.55], [-2.3, 1.06, 0.8, 1.0], [-0.9, 1.1, 0.82, 1.12], [0.2, 1.06, 0.88, 0.95], [0.95, 0.96, 0.94, 0.12]], '#ffffff', 1);
+  return k.done();
+}
+
+function windscreenBoat(THREE) {
+  const k = kit(THREE);
+  smallHull(k, '#7c2c2a');
+  k.cover([[-2.6, 0.95, 0.76, 0.24], [-1.4, 1.06, 0.8, 0.42], [-0.1, 1.06, 0.84, 0.48], [0.25, 1.02, 0.88, 0.4]], '#ffffff', 1);
+  k.cover([[0.25, 0.98, 0.9, 0.52], [0.95, 0.8, 0.96, 0.08]], '#33444d');
+  k.cover([[0.9, 0.85, 0.94, 0.14], [2.2, 0.45, 1.04, 0.08]], '#f3f2ee');
+  return k.done();
+}
+
+function cabinBoat(THREE) {
+  const k = kit(THREE);
+  smallHull(k, '#23457f');
+  k.cover([[0.6, 0.9, 0.9, 0.38], [2.1, 0.5, 1.02, 0.18]], '#f3f2ee');
+  k.box(1.86, 0.46, 1.9, 0, 0.8, -0.3, '#f3f2ee');
+  k.box(1.78, 0.56, 1.82, 0, 1.26, -0.3, '#2a3b47', 2);
+  for (const s of [-1, 1]) for (const z of [-1.22, -0.35, 0.62]) k.box(0.06, 0.56, 0.08, s * 0.88, 1.26, z, '#f3f2ee');
+  k.box(2, 0.09, 2.3, 0, 1.82, -0.4, '#f6f5f1');
+  k.pole(0.02, [0, 1.9, -1], [0, 2.7, -1.15], '#c9ced0');
+  k.cover([[-2.65, 0.92, 0.76, 0.3], [-1.3, 1.0, 0.8, 0.9]], '#ffffff', 1);
   return k.done();
 }
 

@@ -24,8 +24,8 @@ export const LOOKS = {
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
   heyman: { style: LAMELLA, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', sheet: '#8e9394', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
   heymanGreen: { style: LAMELLA, walls: ['#b9c9a8'], roof: 'hipped', sheet: '#8e9394', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
-  // Doktor Fries torg: two rows of shops with homes above, orange-red under dark sheet, and the low grey houses beside them.
-  friesRow: { style: LAMELLA, walls: ['#98695a'], roof: 'gabled', sheet: '#4b5157', balcony: { cols: ['#dad6cb'], every: 3, long: 1 } },
+  // Doktor Fries torg: two rows of shops with homes above, dark red-brown under low sheet roofs (see rows.js), and the low grey houses beside them.
+  friesRow: { style: LAMELLA, walls: ['#6b5750'], roof: 'gabled', pitch: 0.2, sheet: '#4b5157', trim: 1, plain: 1, row: { white: '#e3e1da', inside: '#cfccc3', rail: '#d9d8d2', door: '#5b4636' } },
   friesLow: { style: MODERN, walls: ['#a9aca8'], seed: 60, roof: 'flat', cap: '#59616a' },
   forum: { style: MODERN, walls: ['#c9c3b6'], seed: 140, roof: 'flat', cap: '#59616a' },
   // Syster Ainas and Doktor Liborius gata: two thin volumes pushed past each other, highest where they meet; pale render, no
