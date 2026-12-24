@@ -7,7 +7,7 @@
 // one-shots never above -9 dBFS peak. Change a level here, then re-run `node tests/audio.mjs`.
 
 const V0 = 5;                  // m/s; the speed at which the tyre loops play at their natural rate
-const WHEELBASE = 1.1;         // m; the rear wheel hits everything the front wheel hit
+const WHEELBASE = 1.2;         // m; the rear wheel hits everything the front wheel hit
 const TAU = 2 * Math.PI;
 
 /** Loudness and brightness of the tyres per surface. Loops are normalised, so `level` is comparable. */
@@ -219,6 +219,15 @@ export function createSynth(ac, random = Math.random) {
     return { level, tone };
   });
 
+  // ---------- The motor in the front hub: the whine of its small gears, and a softer one an octave up
+  const motor = () => once('motor', () => {
+    const level = gainNode(0), tone = filter('lowpass', 900, 0.4), low = ac.createOscillator(), high = ac.createOscillator();
+    low.type = 'triangle'; high.type = 'sine';
+    chain(low, tone); chain(high, gainNode(0.4), tone); chain(tone, level, master);
+    low.start(); high.start();
+    return { level, low, high };
+  });
+
   // ---------- Surroundings that are always on
   const ambience = () => once('ambience', () => {
     const src = loop(noise(), 0.93);
@@ -422,6 +431,14 @@ export function createSynth(ac, random = Math.random) {
       const b = brake();
       glide(b.level.gain, 0.085 * amount * Math.min(1, 0.35 + speed / 10), amount ? 0.05 : 0.04);
       glide(b.tone.frequency, 1000 + 70 * speed);
+    },
+
+    /** The bike's own motor. help 0..1 */
+    setMotor(help, speed) {
+      if (!help && !cache.motor) return;
+      const m = motor(), f = 90 + 58 * speed;
+      glide(m.level.gain, 0.02 * help * Math.min(1, speed / 1.5), help ? 0.12 : 0.07);
+      glide(m.low.frequency, f, 0.05); glide(m.high.frequency, f * 2.01, 0.05);
     },
 
     /** hum, leaves, water, rain 0..1; pans -1..1; muffle 0..1 (distance, e.g. in the fly-over). */
