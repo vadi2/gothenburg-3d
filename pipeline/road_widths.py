@@ -79,11 +79,9 @@ def fix(segs):
         w = widths.get(id(s))
         if w is None and s["t"] == "road":
             w = round(RAMP[s["c"]] * 10) if s.get("sc") == "link" and s["c"] in RAMP else round(WANT[s["c"]] * 10) if s["c"] in WANT else None
-        if s.get("w") != w:
+        if w is not None and s.get("w") != w:  # other streets have theirs from street_room.py and cycle_paths.py
             changes += 1
-            s.pop("w", None)
-            if w is not None:
-                s["w"] = w
+            s["w"] = w
     return changes
 
 

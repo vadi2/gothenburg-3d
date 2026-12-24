@@ -42,7 +42,7 @@ const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a s
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
-const VIADUCT = { length: 1000, high: 8, slope: 0.065 }; // m of motorway bridges in a row that make one, m it stays above the ground, slope at its ends
+const VIADUCT = { length: 1000, high: 8, over: 5.5, slope: 0.065 }; // m of motorway bridges in a row that make one, how high it stays, and above higher ground (the bank it ends on), slope at its ends
 
 /** Motorway bridges on upper levels that join up over a long way, like Partihallsbron: one deck that stays up from end to end, across water too. */
 export function findViaducts(segments) {
@@ -533,7 +533,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   // A viaduct is as high all along as the way down from its ends allows.
   if (on === DRIVE) for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) {
     const c = { s: null, i: -1, t: 0, half: 0, slope: VIADUCT.slope, dist: spread([[n, 0]]) };
-    c.y = base(n) + VIADUCT.high;
+    c.y = Math.max(VIADUCT.high, base(n) + VIADUCT.over);
     for (const [m, d] of c.dist) if (m.street || (d < reach && m.links.length < 2)) c.y = Math.min(c.y, base(m) + VIADUCT.slope * d);
     accept(c);
     any = true;

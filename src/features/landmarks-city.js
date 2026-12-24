@@ -4,6 +4,7 @@
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
+import { GUSTAF, GUSTAF_LAMPS, KING, buildGustaf } from './landmarks-city/gustaf.js';
 import { inflate } from '../core/unpack.js';
 import { ringBounds } from '../core/geo.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
@@ -78,7 +79,10 @@ export default {
 
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
-    const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
+    const square = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]].flatMap(([a, b]) => { const c = Math.cos(GUSTAF.rot), n = Math.sin(GUSTAF.rot); return [GUSTAF.x + a * c + b * n, GUSTAF.z - a * n + b * c]; });
+    ctx.addCollider(Float64Array.from(square(GUSTAF.ring)), 'landmark'); // the chain round him
+    const gustaf = site('Gustaf II Adolf', GUSTAF.x, GUSTAF.z, GUSTAF.rot, square(GUSTAF.slab), (p, drop) => buildGustaf(THREE, p, drop, letters), (mean, max) => max); // centred between its four lamps, facing the canal
+    lights.push(...GUSTAF_LAMPS.map((l) => ['Gustaf II Adolf', ...l]));
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
     const pool = solid(JOHANNA.x, JOHANNA.z, JOHANNA.solid, 20), high = (mean, max) => max;
     const johanna = site('Johanna', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p, drop) => buildJohanna(THREE, p, drop), high);
@@ -144,7 +148,7 @@ export default {
       for (const [name, places] of FIGURES) brunnen.add(statue(THREE, mat, figures[name], places, '#86b8a2'));
       for (const [name, places] of BRONZES) johanna.add(statue(THREE, mat, figures[name], places, '#7fae9b'));
       if (arcade) for (const [name, places] of terraceBronzes(arcade.axis, arcade.bay)) gota.add(statue(THREE, mat, figures[name], places, '#5f7364', UNLIT));
-      gustaf.add(statue(THREE, mat, figures.gustaf, [{ k: 1.85, y: 3.97 }], C.bronzeDark));
+      gustaf.add(statue(THREE, mat, figures.gustaf, [KING], '#4a7667'));
       karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
@@ -565,15 +569,6 @@ export default {
 
     // The city theatre: brick over a loggia of granite piers with small-capped columns behind them, and a pale band over the doors.
     // ---------------------------------------------------------------- Gustaf II Adolf
-    function buildGustaf(p, drop) {
-      p.cyl(2.2, 2.3, 0.35 + drop, 8, C.granite, 0, (0.35 - drop) / 2, 0);
-      p.cyl(1.75, 1.85, 0.4, 8, C.granite, 0, 0.55, 0);
-      p.cyl(1.15, 1.3, 2.9, 8, C.graniteDark, 0, 2.2, 0);
-      p.cyl(1.4, 1.15, 0.35, 8, C.granite, 0, 3.8, 0);
-      p.box(1.0, 0.9, 0.06, paint('#38423c', 'bronze'), 0, 2.3, 1.17);
-      [['GUSTAF II', 2.58, 0.1], ['ADOLF', 2.42, 0.1], ['GRUNDADE', 2.26, 0.08], ['GÖTEBORG', 2.13, 0.08], ['1621', 1.98, 0.09]].forEach(([line, y, h]) => letters(p, line, y, h, 1.205));
-    }
-
     /** Raised letters centred on x = 0, `h` metres tall, standing on the plane z; y = middle of the line. */
     function letters(p, line, y, h, z, hex = C.gold, spread = 1, depth = 0.012) {
       const u = h / 4, step = 3.1 * u * spread, x0 = -((line.length - 1) * step + 2 * u) / 2;
@@ -716,10 +711,10 @@ function statue(THREE, mat, lods, places, hex, kind = KIND.bronze) {
       col[3 * v] = c.r * 255; col[3 * v + 1] = c.g * 255; col[3 * v + 2] = c.b * 255;
     }
     const pos = new Float32Array(count * 3 * places.length), nor = new Int8Array(pos.length), cols = new Uint8Array(pos.length), ids = new Uint16Array(g.index.count * places.length);
-    places.forEach(({ k, x = 0, y, z = 0, yaw = 0 }, m) => { // baked in: the shader's floodlight and patterns use local metres
+    places.forEach(({ k, wide = 1, x = 0, y, z = 0, yaw = 0 }, m) => { // baked in: the shader's floodlight and patterns use local metres
       const copy = new THREE.BufferGeometry(), at = m * count * 3;
       copy.setAttribute('position', g.attributes.position.clone()); copy.setAttribute('normal', n.clone());
-      copy.applyMatrix4(move.makeRotationY(yaw).setPosition(x, y, z).multiply(one.makeScale(k, k, k)));
+      copy.applyMatrix4(move.makeRotationY(yaw).setPosition(x, y, z).multiply(one.makeScale(k * wide, k, k * wide)));
       pos.set(copy.attributes.position.array, at); nor.set(copy.attributes.normal.array, at); cols.set(col, at);
       for (let q = 0; q < g.index.count; q++) ids[m * g.index.count + q] = g.index.array[q] + m * count;
     });
