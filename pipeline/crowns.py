@@ -1,9 +1,9 @@
-"""Where trees stand and where the ground is open, from the City of Gothenburg's own data (T46).
+"""Evergreens, woods that no map has and surveyed trees, from the City of Gothenburg's own data, and how tall trees are (T46).
 
-Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely)
+Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, tifffile)
 Run after build_trees.py; it changes trees.json and trees.bin, and writes canopy.json and canopy.bin. Running it twice changes nothing.
 
-Sources, both by Göteborgs Stad, CC0, no account needed:
+Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: canopy.py):
   Ortofoto 2025  the aerial photo, taken before the leaves came out: bare crowns are rough and grey-brown, lawns smooth and green
   Baskarta SHP   48,500 surveyed trees on this map, most of them in parks, yards and streets
 

@@ -1,6 +1,7 @@
-// Trees. Nearly all of them stand where they stand in reality: 80,000 are mapped one by one (pipeline/build_trees.py).
+// Trees. Outside woods nearly all of them stand where they do in reality: 80,000 are mapped one by one, 20,000 surveyed (pipeline/build_trees.py).
 // Where crowns are seen from space that nobody has mapped, a tree stands under each (pipeline/canopy.py). Woods are only partly
-// mapped, so they are filled up, but not their glades. Every tree is as tall as it is seen from space.
+// mapped, so they are filled up, but not their glades. Trees are as tall as the canopy
+// map shows them; the quarter of them it doesn't see are small.
 //
 // 1. Everything is painted into one coarse raster: woods first, then no-go areas
 //    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
@@ -345,8 +346,8 @@ function* plant(mask, mapped, ctx, segments, tall) {
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
     const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
-    // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
-    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
+    // The size of those the canopy map doesn't decide.
+    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
     if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
       const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
@@ -361,7 +362,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scrub' || kind === 'pine') continue;
     t.street = kind === 'broad';
     const h = tall(mx, mz);
-    if (h) grow(t, h); else if (kind !== 'scotspine' && kind !== 'old') t.s = (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // a young one, or a kind that stays low
+    if (h) grow(t, h);
   }
   ctx.stats.treesMapped = trees.length;
 

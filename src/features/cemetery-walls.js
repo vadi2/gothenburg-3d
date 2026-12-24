@@ -170,14 +170,23 @@ function* runsOf(ctx, wall, portals) {
   });
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
-    if (i < nodes.length && shut[i]) { run.push(nodes[i]); continue; }
+    const open = i === nodes.length || !shut[i], next = open ? [] : [nodes[i]];
+    if (!open && !(run.length && parted(ctx, run.at(-1), nodes[i]))) { run.push(nodes[i]); continue; }
     for (const [o, q] of [[run[0], run[1]], [run.at(-1), run.at(-2)]]) { // a portal closes the gap
       const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < 5 && Math.hypot(p.x - o.x, p.z - o.z) < Math.hypot(p.x - q.x, p.z - q.z));
       if (at) { const d = Math.hypot(o.x - at.x, o.z - at.z), r = (at.open / 2 + 0.6) / d; o.x = at.x + (o.x - at.x) * r; o.z = at.z + (o.z - at.z) * r; }
     }
-    if (run.length > 1 && Math.hypot(run[0].x - run.at(-1).x, run[0].z - run.at(-1).z) > SCRAP) yield finish(ctx, run, wall, half);
-    run = [];
+    if (run.reduce((s, o, k) => s + (k && Math.hypot(o.x - run[k - 1].x, o.z - run[k - 1].z)), 0) > SCRAP) yield finish(ctx, run, wall, half);
+    run = next;
   }
+}
+
+/** Does a way run through between two places of a wall? `beside` can put them on either side of one that crosses at a slant. */
+function parted(ctx, a, b) {
+  const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, road = ctx.nearestRoad(x, z, 4);
+  if (!road || road.dist > road.seg.width / 2) return false;
+  const side = (o) => (o.x - road.x) * Math.cos(road.dir) - (o.z - road.z) * Math.sin(road.dir);
+  return side(a) * side(b) < 0;
 }
 
 /** Moves a place on a wall out of the path or street along it. False where a way crosses the wall, or it would have to move too far. */

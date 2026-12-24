@@ -17,7 +17,7 @@ Most walls are drawn twice, once for each face. What they are made of is from th
 | **Lundby nya** | large rough blocks of dark stone, cement on a slightly round top, a good metre | rendered square posts, black gates |
 | **Mariebergs** | stone wall all round, 1842, 1868 and 1933, very high towards Kabyssgatan | north: heavy granite posts |
 | **Östra** | half a metre of rough granite blocks with a smooth top; mesh fence on it along Härlandavägen and Kålltorpsgatan | main entrance: four posts with copper and bronze urns (not in the game yet) |
-| Västra, Djurgården, Bräcke, Tåns, Örgryte nya, the Jewish ones | **assumed** to be rough blocks too: no source found on what they are made of | plain posts |
+| Västra, Djurgården, Bräcke, Tåns, Örgryte nya, the Jewish ones | **assumed** to be rough blocks too: no source found on what they are made of. Some of the small ones have mostly a fence | plain posts |
 
 ## The portals in Stampgatan
 - After C. W. Carlberg's drawings of 1797, of sandstone blocks with deep joints. The main one is a temple front with a marble tablet, **TÄNK PÅ DÖDEN**, on the axis of the chapel.

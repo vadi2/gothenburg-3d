@@ -48,7 +48,7 @@ export function* trimByWalls(trees, data) {
     }
     if (!ways.length) continue;
     trimmed++;
-    const slimmest = Math.min(1, SLIMMEST / t.wide); // those in a wood are wider to begin with
+    const slimmest = Math.min(1, SLIMMEST / t.wide); // how wide a crown is depends on its neighbours already
     // A wall round the corner, too: slimmer along the first.
     let side = 1;
     for (let i = 0; i < ways.length; i += 3) {

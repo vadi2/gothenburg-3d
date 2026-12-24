@@ -14,7 +14,7 @@ import numpy as np
 import shapefile, shapely, tifffile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from cemetery_hedges import LAND, surveyed
+from cemetery_hedges import CEMETERY, surveyed
 from measure_heights import CELL, M_LAT, M_LON, NORTH, ORIGIN, TO_CITY, TO_MAP, WEST, download
 
 QUAY = 2.0    # m above the sea that is y = 0 in the game: as in build_terrain.py, which needs more packages
@@ -77,6 +77,21 @@ def cut(p, area):
             yield shapely.get_coordinates(g, include_z=True)
 
 
+def opened(lines):
+    """Both faces of a wall are often one outline, back to where it began: that is cut in two at its ends."""
+    for p in lines:
+        g = shapely.LineString(p[:, :2])
+        if g.length < 2 * SHORTEST or np.hypot(*(p[0] - p[-1])[:2]) > TWIN or 2 * shapely.Polygon(p[:, :2]).buffer(0).area / g.length > TWIN:
+            yield p
+            continue
+        q = dense(p)
+        i = np.hypot(*(q[:, :2] - q[:, :2].mean(0)).T).argmax()
+        q = np.roll(q[:-1], -i, axis=0)
+        k = np.hypot(*(q[:, :2] - q[0, :2]).T).argmax()
+        yield q[:k + 1]
+        yield np.vstack([q[k:], q[:1]])
+
+
 def single(lines):
     """One line for each wall: the longest first; the second face gives the thickness and is dropped."""
     kept, twins = [], []
@@ -118,7 +133,7 @@ def main(raw="data-raw", out="public/data"):
         a, b = ground(*(p[:, :2] + n).T), ground(*(p[:, :2] - n).T)
         return np.minimum(a, b), np.maximum(a, b)
 
-    yards = [shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in LAND]
+    yards = [shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in CEMETERY]
     houses = json.loads((out / "buildings.json").read_text())["buildings"]
     houses = np.array([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in houses])
     land = shapely.union_all(yards).buffer(EDGE)
@@ -128,7 +143,7 @@ def main(raw="data-raw", out="public/data"):
     fence_lines = shapely.union_all([shapely.LineString(p[:, :2]) for p in got["Staket"]])
 
     walls, along = [], []
-    for p, thick in single(got["Mur"]):
+    for p, thick in single(opened(got["Mur"])):
         low, high = sides(p)
         drop, rise = p[:, 2] - low, p[:, 2] - high
         g = shapely.LineString(p[:, :2])

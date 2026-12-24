@@ -42,8 +42,8 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 
 **Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
 
-**Tree heights and places (T46):** every tree has its height from the canopy height map of Meta and WRI (`pipeline/canopy.py`), and crowns that
-nobody had mapped have a tree. Along the moat the trees are 15 to 20 m tall and stand close. Crowns cover 61% of the canopy that map
+**Tree heights and places (T46):** two trees in three have their height from the canopy height map of Meta and WRI (`pipeline/canopy.py`); the rest,
+which it doesn't show, are small. Crowns that nobody had mapped have a tree. Along the moat most are 10 to 16 m tall and stand close. Crowns cover 61% of the canopy that map
 shows in the garden, over 6% of its open ground (before: 49% and 11%).
 
 **The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Left:

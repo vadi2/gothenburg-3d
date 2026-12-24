@@ -5,8 +5,8 @@ Source: High Resolution Canopy Height Maps, version 2, by Meta and the World Res
 program from satellite pictures. It lies 3 m north of the city's surveyed trees and 1 m west of them, which is taken out here. It doesn't
 see trees below about 4 m, bushes, or rose arches: a tree it doesn't see is a small one.
 
-canopy.json {"rows": [{"h": "0057..."}]}: a letter for each square of SQUARE m, north to south and west to east, see LETTERS; 0 where
-no tree stands or none is seen.
+canopy.json {"rows": [{"h": "0057..."}]}: a letter for each square of SQUARE m, north to south and west to east, see LETTERS: the
+height that a tenth of the square exceeds. 0 where nothing is seen, or no tree stands in the square or beside it.
 trees.seen in trees.json: the tops of crowns outside woods that belong to no mapped or surveyed tree.
 """
 import pathlib

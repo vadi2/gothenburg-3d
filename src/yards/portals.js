@@ -9,26 +9,26 @@ export const PORTALS = [
   { x: 1271.3, z: -291.0, rot: WALL, main: true, open: 2.5, room: 1.7 },
   { x: 1240.95, z: -238.8, rot: WALL, lamps: true, open: 2.5, room: 1.7 },
   { x: 1302.6, z: -343.5, rot: WALL, lamps: true, open: 2.5, room: 1.7 },
-  { x: 1189.1, z: -149.7, rot: WALL, open: 2.7, room: 1.8 },
+  { x: 1189.1, z: -149.7, rot: WALL, open: 2.7, room: 1.8, courses: 6 },
 ];
 const HIGH = 2.72, PILLAR = 0.95, THICK = 0.85; // m: the opening, and a pillar
 const STONE = ['#998a77', '#a39480', '#ab9d8a', '#938371', '#a08f79'], IRON = '#17181a';
 
 /** Blocks with a rounded edge between them: every course is a box, with a narrower one in the joint. */
-function pillar(T, parts, x, high) {
-  const courses = Math.round(high / 0.42), h = high / courses;
+function pillar(T, parts, x, high, courses = Math.round(high / 0.42)) {
+  const h = high / courses;
   parts.push([box(T, PILLAR - 0.05, high + 0.5, THICK - 0.05, x, high / 2 - 0.25, 0), '#6b6052']);
   for (let i = 0; i < courses; i++) parts.push([box(T, PILLAR, h - 0.03, THICK, x, (i + 0.5) * h, 0), STONE[(i * 3 + (x > 0 ? 1 : 0)) % STONE.length]]);
   parts.push([box(T, PILLAR + 0.12, 0.09, THICK + 0.12, x, high + 0.045, 0), STONE[1]], [box(T, PILLAR + 0.26, 0.11, THICK + 0.26, x, high + 0.145, 0), STONE[2]]);
 }
 
 /** Returns { stone, iron: geometries, solid: [x, z, length along x, radius] }. */
-export function portal(T, { main, lamps, open }) {
+export function portal(T, { main, lamps, open, courses }) {
   const stone = [], iron = [], x = open / 2 + PILLAR / 2, top = main ? HIGH + 0.35 : HIGH + 0.15;
-  for (const s of [-1, 1]) pillar(T, stone, s * x, top);
+  for (const s of [-1, 1]) pillar(T, stone, s * x, top, courses);
   if (main) {
     stone.push([box(T, open + 0.1, 0.5, THICK - 0.12, 0, top + 0.02, 0), STONE[1]]); // the lintel
-    const half = x + PILLAR / 2 + 0.24, foot = top + 0.2, rise = 1.08;
+    const half = x + PILLAR / 2 + 0.6, foot = top + 0.2, rise = 1.08;
     const field = new T.Shape([[-half + 0.3, 0], [half - 0.3, 0], [0, rise - 0.08]].map((p) => new T.Vector2(...p)));
     stone.push([new T.ExtrudeGeometry(field, { depth: THICK - 0.14, bevelEnabled: false }).translate(0, foot, -(THICK - 0.14) / 2), STONE[2]]);
     const long = Math.hypot(half, rise), a = Math.atan2(rise, half);
