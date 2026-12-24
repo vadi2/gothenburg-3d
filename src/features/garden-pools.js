@@ -15,8 +15,10 @@ export default {
     const { THREE, scene, camera } = ctx, pools = [], { water } = await ctx.load('water');
     const place = (s, u, v) => [s.x + u * s.cos - v * s.sin, s.z + u * s.sin + v * s.cos];
     /** m from the edge of the nearest street or path to the ground a pool may take, and the way there. */
+    let quiet = false; // no street anywhere near this pool
     const near = (x, z) => {
       let best = { room: Infinity };
+      if (quiet) return best;
       for (const [filter, keep] of [[(r) => STREETS.has(r.cls), BEHIND], [(r) => !STREETS.has(r.cls), 0.5]]) {
         const r = ctx.nearestRoad(x, z, 14, filter), room = r ? r.dist - (r.seg.width || 3) / 2 - keep : Infinity;
         if (room < best.room) best = { room, x: r.x, z: r.z };
@@ -29,6 +31,8 @@ export default {
     for (const w of water) {
       if (!gardenPool(w)) continue;
       const s = shapeOf(w), from = [s.x, s.z];
+      quiet = false;
+      quiet = near(s.x, s.z).room > Math.hypot(...s.half) + PATIO + 0.5;
       if (ctx.blockedAt(s.x, s.z)?.kind === 'building') { left++; continue; } // on a roof or indoors
       const edge = DECK.RIM + 0.1;
       let fits = false;
