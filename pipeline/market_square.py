@@ -23,8 +23,7 @@ def main(data):
     layer["landuse"] = [a for a in layer["landuse"] if not (a["c"] == "garden" and tuple(a["r"][0][:2]) == GARDEN)]
     if square not in layer["landuse"]:
         layer["landuse"].append(square)
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
