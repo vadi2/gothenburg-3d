@@ -191,16 +191,19 @@ export default {
   },
 };
 
-// A box around the camera, drawn after all opaque geometry at the far plane, so only visible sky is shaded.
+// One triangle over the whole picture, drawn after all opaque geometry at the far plane, so only visible sky is shaded.
+// Not a box around the camera: at 45 degrees two of its edges lie exactly beside the eye, where w is 0, and the sky covers the houses.
 // Colours are display-referred like three's fog, which lets the horizon match the fog exactly.
 function makeDome(THREE, uniforms) {
   const mat = new THREE.ShaderMaterial({
-    name: 'sky', uniforms, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
+    name: 'sky', uniforms, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false,
     vertexShader: /* glsl */`
       varying vec3 vDir;
       void main() {
-        vDir = position;
-        gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww;
+        // The way from the eye through this corner of the picture; viewMatrix only turns, so its transpose turns back.
+        vec2 way = (position.xy + vec2(projectionMatrix[2][0], projectionMatrix[2][1])) / vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+        vDir = transpose(mat3(viewMatrix)) * vec3(way, -1.0);
+        gl_Position = vec4(position.xy, 1.0, 1.0);
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 zenith, horizon, glow, sunDir, moonDir;
@@ -258,7 +261,8 @@ function makeDome(THREE, uniforms) {
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
-  const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
+  const screen = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const dome = new THREE.Mesh(screen, mat);
   dome.name = 'sky';
   dome.frustumCulled = false;
   dome.renderOrder = 1000;
