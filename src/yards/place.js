@@ -190,6 +190,7 @@ export function* placeRows(ctx) {
         const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);
         for (let q = 0; q < many; q++) {
           const m = (q - (many - 1) / 2) * 1.7, o = 0.9 * (hash(i + q, j, 16) - 0.5), wide = 2 + 0.9 * hash(i, j + q, 17);
+          if (post(x + dx * m - dz * o, z + dz * m + dx * o, wide * 0.45)) continue;
           Object.assign(add(x + dx * m - dz * o, z + dz * m + dx * o, dx, dz, 1.2, 'bush', 'bush', luck, wide * (0.95 + 0.25 * hash(i, j - q, 18))), { wide, rot: 6.283 * hash(i - q, j, 19) });
         }
       } else if (open) lines.forEach((o) => add(x - dz * o * 1.05, z + dx * o * 1.05, dx, dz, len - (o === 0 ? 0 : 1.1 * Math.abs(o)), 'shrubs', 'bed', hash(i, j, 13), 0.8 + 0.4 * hash(i, j, 14)));
