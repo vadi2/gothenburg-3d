@@ -1,6 +1,6 @@
 // Skanstorget and what stands round it: Haga's wooden row, the tall houses along Övre Husargatan and Annedal's blocks of the 1970s behind them.
 // Materials, colours, roofs and balconies are read off two photos from Skansberget: docs/reference/skanstorget.md.
-import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { LAMELLA, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', PALE = '#aeb8bd';
@@ -22,7 +22,6 @@ export const LOOKS = {
   skEntry: { style: MODERN, walls: ['#a5a39c'], seed: 220, sheet: RED },
   skGlass: { style: MODERN, walls: ['#b9c0c1'], seed: 220, roof: 'flat', cap: '#aab0b1' },
   skDeck: { style: MODERN, walls: ['#8f8d86'], seed: 60, roof: 'flat', cap: '#7f7d77' },
-  skHaga: { style: LANDSHOVDING, walls: ['#dcd6c6', '#d9cdb4', '#d6d5cc'], roof: 'gabled', felt: CLAY },
   // The row, from the north.
   skCopper: { style: LAMELLA, walls: ['#b39662'], brick: 1, roof: 'hipped', sheet: '#8fb39c', balcony: { cols: ['#8fb39c'], every: 3, min: 14 } },
   skTan: { style: LAMELLA, plain: 1, walls: ['#978668'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet: BROWN },
@@ -49,8 +48,7 @@ const HOUSES = [
   // The university behind it. Its yard wings are guesses in height, as high as the houses round them.
   [-419, 1173, 'skCampus'], [-426, 1148, 'skCampus'], [-449, 1149, 'skCampus'], [-450, 1167, 'skCampus'],
   [-439, 1170, 'skGlass', 110], [-447, 1198, 'skCampus', 97], [-435, 1199, 'skEntry'],
-  // Haga, houses of the 1980s that the map takes for five floors: as high as those they are built onto.
-  [-557, 1159, 'skHaga', 98], [-553, 1177, 'skHaga', 98], [-557, 1195, 'skHaga', 95], [-524, 1203, 'skDeck', 30],
+  [-524, 1203, 'skDeck', 30],
   // Övre Husargatan and Sprängkullsgatan, from the north: the bank with its deck, then eight houses in a row.
   [-363, 1223, 'skCopper'], [-392, 1224, 'skDeck', 34], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
   [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
