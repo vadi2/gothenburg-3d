@@ -6,17 +6,20 @@ const DEEP = 0.05; // m into the ground; more shows through lawns, which are dra
 /** As model, with the grain of the wood in it: `what` gives BARE, PAINTED, COVERED or 0 for a colour. */
 export const wooden = (T, parts, what) => grain(T, model(T, parts), parts, what);
 
+/** A slab without the side it lies on. */
+const slab = (T, w, d, x, z) => { const g = box(T, w, 0.05, d, x, 0, z), i = [...g.index.array]; i.splice(18, 6); return g.setIndex(i); };
+
 /** A piece of path 80 cm long: two rows of three slabs with open joints. */
 export function slabs(T) {
   const parts = [];
-  for (const [x, z, k] of [[-0.36, -0.2, '#ffffff'], [0, -0.2, '#e8e6e0'], [0.36, -0.2, '#f4f2ee'], [-0.36, 0.2, '#efede8'], [0, 0.2, '#f8f6f2'], [0.36, 0.2, '#e9e7e2']]) parts.push([box(T, 0.35, 0.05, 0.387, x, 0, z), k]);
+  for (const [x, z, k] of [[-0.36, -0.2, '#ffffff'], [0, -0.2, '#e8e6e0'], [0.36, -0.2, '#f4f2ee'], [-0.36, 0.2, '#efede8'], [0, 0.2, '#f8f6f2'], [0.36, 0.2, '#e9e7e2']]) parts.push([slab(T, 0.35, 0.387, x, z), k]);
   return wooden(T, parts, () => SLAB);
 }
 
 /** A metre of drive: two tracks of slabs for the wheels, lawn between them. */
 export function tracks(T) {
   const parts = [];
-  for (const x of [-0.72, 0.72]) for (const [z, k] of [[-0.25, '#ffffff'], [0.25, '#ebe8e1']]) parts.push([box(T, 0.5, 0.05, 0.485, x, 0, z), k]);
+  for (const x of [-0.72, 0.72]) for (const [z, k] of [[-0.25, '#ffffff'], [0.25, '#ebe8e1']]) parts.push([slab(T, 0.5, 0.485, x, z), k]);
   return wooden(T, parts, () => SLAB);
 }
 
