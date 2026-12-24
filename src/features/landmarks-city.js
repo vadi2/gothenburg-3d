@@ -8,7 +8,7 @@ import { inflate } from '../core/unpack.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
 import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
-import { PARK, buildPark, buildParkJets, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { PARK, bowlAt, buildPark, buildParkJets, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { addRiders } from './landmarks-city/riders.js';
@@ -92,6 +92,11 @@ export default {
     const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
     site('Bältespännarparken, jets', PARK.x, PARK.z, PARK.rot, jets, (p) => buildParkJets(THREE, p), middle).castShadow = false;
     for (const ring of parkSolids()) ctx.addCollider(ring, 'landmark');
+    ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
+      if (raise.done) return;
+      raise.done = true;
+      ctx.raiseGround((x, z, h) => h + bowlAt(x, z));
+    });
     ctx.hedges = [...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)]; // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };

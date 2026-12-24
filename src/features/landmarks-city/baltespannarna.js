@@ -9,6 +9,16 @@ const TAU = Math.PI * 2;
 export const PARK = { x: 302.5, z: 458.8, rot: Math.atan2(-0.795, 0.606), solid: 5.4 };
 const BOWL = 12.4, WET = 7.2;
 const STATUE = { x: 0.85, z: 18.35 }, BEDS = [{ x: -8.6, z: 19.4 }, { x: 8.45, z: 19.2 }], BED = 2.35; // half as wide
+const LIFT = [[0, 0.035], [1.8, 0.035], [3.6, 0.035], [5.4, 0.035], [WET, 0.036], [9, 0.045], [10.6, 0.055], [12, 0.07], [BOWL, 0.075]]; // how far out, how high above the setts, m
+/** How high the bowl lies above the ground at a place in the world: wheels and feet stand on it. */
+export function bowlAt(x, z) {
+  const d = Math.max(Math.abs(x - PARK.x), Math.abs(z - PARK.z));
+  if (d > BOWL) return 0;
+  const r = Math.hypot(x - PARK.x, z - PARK.z), i = LIFT.findIndex(([out]) => out >= r);
+  if (i < 1) return i ? 0 : LIFT[0][1];
+  const [a, u] = LIFT[i - 1], [b, v] = LIFT[i];
+  return u + ((v - u) * (r - a)) / (b - a);
+}
 const COS = Math.cos(PARK.rot), SIN = Math.sin(PARK.rot);
 const world = (x, z) => [PARK.x + x * COS + z * SIN, PARK.z - x * SIN + z * COS], local = (x, z) => [(x - PARK.x) * COS - (z - PARK.z) * SIN, (x - PARK.x) * SIN + (z - PARK.z) * COS];
 // Along the edge of the lawns on both sides of the square, as x, z: where the hedge begins, where it ends, in how many pieces
@@ -57,8 +67,8 @@ export function buildPark(THREE, p) {
     for (let i = 0; i < N; i++) { if (r0 > 0) t.push(...A[i], ...B[i], ...A[i + 1]); t.push(...A[i + 1], ...B[i], ...B[i + 1]); }
     p.tris(t, hex);
   };
-  for (const [a, b, u, v] of [[0, 1.8, 0.035, 0.035], [1.8, 3.6, 0.035, 0.035], [3.6, 5.4, 0.035, 0.035], [5.4, WET, 0.035, 0.036]]) band(a, u, b, v, DAMP);
-  band(WET, 0.036, 9, 0.045, PALE); band(9, 0.045, 10.6, 0.055, PALE); band(10.6, 0.055, 12, 0.07, PALE); band(12, 0.07, BOWL - 0.03, 0.075, RIM); band(BOWL - 0.03, 0.075, BOWL, -0.1, RIM);
+  for (let i = 1; i < LIFT.length; i++) { const [a, u] = LIFT[i - 1], [b, v] = LIFT[i]; band(a, u, b, v, b <= WET ? DAMP : b <= 12 ? PALE : RIM); }
+  band(BOWL, LIFT.at(-1)[1], BOWL + 0.03, -0.1, RIM);
   p.cyl(0.42, 0.42, 0.05, 20, GRILLE, 0, 0.045, 0);
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + TAU / 12; p.cyl(0.16, 0.16, 0.05, 12, GRILLE, Math.sin(a) * 0.75, 0.05, Math.cos(a) * 0.75); }
   // Kerbs where the setts meet the lawns
