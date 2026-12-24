@@ -4,7 +4,7 @@
  {"shot": "21-tram", "run": 51396250233, "parts": ["a", "b"], "last": 149},
  {"shot": "3-headlights", "run": 51396250233, "parts": ["a", "b"], "last": 119},
  {"shot": "35-cafe", "run": 51418931087, "parts": ["a", "b"], "last": 89},
- {"shot": "8-haga", "run": 51488909316, "parts": ["a", "b", "c"], "last": 149},
+ {"shot": "8-haga", "run": 51418931087, "parts": ["a", "b"], "last": 119},
  {"shot": "9-hearts-haga", "run": 51418931087, "parts": ["a", "b"], "last": 129},
  {"shot": "99-fog", "run": 51442270979, "parts": ["a", "b"], "last": 139},
  {"shot": "992-canal", "run": 51442270979, "parts": ["a", "b"], "last": 139},
