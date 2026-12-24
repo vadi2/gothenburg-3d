@@ -11,11 +11,14 @@ const SPACES = {
   clothes: [4, 3.2, 1.5, 1.9], shoes: [4, 4, 1.5, 1.9], salon: [4.5, 4, 1.5, 1.9],
 };
 const names = Object.keys(SPACES);
-const MIRRORED = { barber: 'salon' }; // the same room the other way round
+// These have no photo of their own but borrow one, behind what stands in the window: from which room, and whether the other way round.
+const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false] };
+const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // at least how many metres from one to the next (they spread out over the window), metres behind the glass, and how many to go on in the picture from one to the next.
-const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2] };
-const STAGED = ['bikes', 'clothes', 'shoes']; // with a low stage behind the glass
+const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
+  grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1] };
+const STAGED = ['bikes', 'clothes', 'shoes', 'grocery', 'bread', 'books', 'flowers']; // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + 1 + Math.max(...Object.values(STANDS).map((s) => s[0]))) / COLUMNS);
 const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
@@ -23,7 +26,7 @@ const f = (n) => n.toFixed(4);
 
 /** shopPhoto(room, o, d, w): colour of the photographed room where the ray `d` from `o` on the glass ends; false if there is no photo. */
 export const PHOTO = `uniform sampler2D shopPhotos; uniform float shopPhotoOn;
-const int PHOTO_OF[${FRONTS.length}] = int[${FRONTS.length}](${FRONTS.map((n) => names.indexOf(MIRRORED[n] || n)).join(', ')});
+const int PHOTO_OF[${FRONTS.length}] = int[${FRONTS.length}](${FRONTS.map((n) => names.indexOf(BORROWED[n]?.[0] ?? n)).join(', ')});
 const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => `vec4(${SPACES[n].map(f).join(', ')})`).join(', ')});
 bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   int k = PHOTO_OF[room];
@@ -37,7 +40,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   vec3 t = (vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y) - p) / away;
   vec3 h = p + away * min(t.x, min(t.y, t.z));
   vec2 at = vec2(0.5 + 0.5 * h.x / max(length(h.xz), 1e-3), (h.y / max(length(h), 1e-3) + ${f(LOW)}) / ${f(SPAN)}); // sines, as in the picture
-  if ((${bits(Object.keys(MIRRORED))} >> room & 1) > 0) at.x = 1.0 - at.x;
+  if ((${bits(MIRRORED)} >> room & 1) > 0) at.x = 1.0 - at.x;
   at = clamp(at, vec2(0.006, 0.01), vec2(0.994, 0.99));
   c = textureGrad(shopPhotos, (vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})) + at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdx(at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdy(at) / vec2(${f(COLUMNS)}, ${f(ROWS)})).rgb;
   return true;

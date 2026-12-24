@@ -3,21 +3,24 @@
 //   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
 //   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
-// Usage: node pipeline/shop_stands.mjs   (writes to data-raw/rooms/)
+//   fruit.png, bread.png, books.png, flowers.png   three places of 1.3 m each, see shop_goods.js
+// Usage: node pipeline/shop_stands.mjs [name ...]   (all of them without a name; writes to data-raw/rooms/, downloads go to data-raw/models/)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
+import { MODELS } from './shop_goods.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const { chromium } = createRequire('/opt/')('playwright');
-const CHAIR = `${root}data-raw/barber/`, AGENT = { headers: { 'User-Agent': 'asset-fetch/1.0' } };
+const CHAIR = 'BarberShopChair_01', STORE = `${root}data-raw/models/`, AGENT = { headers: { 'User-Agent': 'asset-fetch/1.0' } };
 const get = async (url) => { const r = await fetch(url, AGENT); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
-if (!existsSync(`${CHAIR}chair.gltf`)) {
-  const { url, include } = (await (await get('https://api.polyhaven.com/files/BarberShopChair_01')).json()).gltf['1k'].gltf;
-  for (const [file, from] of [...Object.entries(include).map(([f, v]) => [f, v.url]), ['chair.gltf', url]]) {
-    mkdirSync(dirname(CHAIR + file), { recursive: true });
-    writeFileSync(CHAIR + file, Buffer.from(await (await get(from)).arrayBuffer()));
+for (const name of [CHAIR, ...MODELS]) {
+  if (existsSync(`${STORE}${name}/model.gltf`)) continue;
+  const { url, include } = (await (await get(`https://api.polyhaven.com/files/${name}`)).json()).gltf['1k'].gltf;
+  for (const [file, from] of [...Object.entries(include).map(([f, v]) => [f, v.url]), ['model.gltf', url]]) { // last: it says that all is there
+    mkdirSync(dirname(`${STORE}${name}/${file}`), { recursive: true });
+    writeFileSync(`${STORE}${name}/${file}`, Buffer.from(await (await get(from)).arrayBuffer()));
   }
 }
 const server = await createServer({ root, server: { port: 0, hmr: false }, logLevel: 'error' });
@@ -30,22 +33,30 @@ try {
   page.on('console', (m) => m.type() === 'error' && wrong(m.text()));
   const { port } = server.httpServer.address(), base = `http://localhost:${port}`;
   await page.route(`${base}/studio`, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>studio</title>' }));
-  await page.route(`${base}/chair/**`, (r) => r.fulfill({ body: readFileSync(CHAIR + new URL(r.request().url()).pathname.slice(7)) }));
+  await page.route(`${base}/models/**`, (r) => r.fulfill({ body: readFileSync(STORE + new URL(r.request().url()).pathname.slice(8)) }));
   await page.goto(`${base}/studio`);
-  const pictures = await page.evaluate(async () => {
-    const [THREE, { RoomEnvironment }, { GLTFLoader }, { MeshoptDecoder }, bike, { bikeMaterials }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/environments/RoomEnvironment.js', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/bike/electric-bike.js', '/src/bike/materials.js'].map((f) => import(f)));
+  const pictures = await page.evaluate(async ({ only, CHAIR, MODELS }) => {
+    const [THREE, { RoomEnvironment }, { GLTFLoader }, { MeshoptDecoder }, bike, { bikeMaterials }, { createGoods }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/environments/RoomEnvironment.js', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/bike/electric-bike.js', '/src/bike/materials.js', '/pipeline/shop_goods.js'].map((f) => import(f)));
     const H = 2.4375, WIDE = 3.9, PX = 3072, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setSize(PX, Math.round(PX * H / WIDE));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
 
-    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. */
-    const picture = (things, feet, r) => {
+    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. shade: they throw shadows on each other. */
+    const picture = (things, feet, r, shade = false) => {
       const scene = new THREE.Scene();
       scene.environment = env; scene.environmentIntensity = 0.5;
       for (const [x, y, z, power] of [[2, 5, 4, 1.6], [-4, 3, 2, 0.5]]) { const l = new THREE.DirectionalLight('#fff3e2', power); l.position.set(x, y, z); scene.add(l); }
       scene.add(...things);
+      renderer.shadowMap.enabled = shade;
+      if (shade) {
+        const key = scene.children.find((o) => o.isLight), c = key.shadow.camera;
+        key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.radius = 6; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.004;
+        Object.assign(c, { left: -3.2, right: 3.2, top: 2.6, bottom: -2.6, near: 1, far: 12 }).updateProjectionMatrix();
+        key.position.set(1.2, 5, 4.5); key.intensity = 2.6; scene.environmentIntensity = 0.28;
+        scene.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+      }
       const camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, H, 0, 0.1, 30), tip = 0.09; // from a little above; the floor under the things is 7.5 cm above the lower edge
       camera.position.set(0, 10 * Math.sin(tip) - 0.075, 10 * Math.cos(tip)); camera.rotation.x = -tip;
       renderer.render(scene, camera);
@@ -130,16 +141,30 @@ try {
     };
 
     const chairs = async () => {
-      const { scene: chair } = await loader.loadAsync('/chair/chair.gltf');
+      const { scene: chair } = await loader.loadAsync(`/models/${CHAIR}/model.gltf`);
       return [0.6, -2.5, -0.75].map((turn, i) => { // its footrest sticks out: the middle of the whole chair to the middle of its place, or it would reach into the next one
         const c = chair.clone(); c.rotation.y = turn;
         c.position.x = (i - 1) * WIDE / 3 - new THREE.Box3().setFromObject(c, true).getCenter(new THREE.Vector3()).x; return c;
       });
     };
 
-    const middles = (n) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * WIDE), seats = await chairs();
-    return { bikes: picture(bikes(), middles(3), 0.58), clothes: picture(await clothes(), middles(6), 0.3), chairs: picture(seats, seats.map((s) => s.position.x), 0.5) };
-  });
+    const middles = (n) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * WIDE);
+    const goods = (kind) => async () => {
+      const models = Object.fromEntries(await Promise.all(MODELS.map(async (m) => [m, (await loader.loadAsync(`/models/${m}/model.gltf`)).scene])));
+      const timber = await new THREE.TextureLoader().loadAsync('/materials/timber-colour.webp');
+      timber.colorSpace = THREE.SRGBColorSpace; timber.wrapS = timber.wrapT = THREE.RepeatWrapping;
+      return picture(createGoods(THREE, models, timber)[kind](), middles(3), 0.6, true);
+    };
+    const makers = {
+      bikes: () => picture(bikes(), middles(3), 0.58),
+      clothes: async () => picture(await clothes(), middles(6), 0.3),
+      chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },
+      fruit: goods('fruit'), bread: goods('bread'), books: goods('books'), flowers: goods('flowers'),
+    };
+    const made = {};
+    for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();
+    return made;
+  }, { only: process.argv.slice(2), CHAIR, MODELS });
   mkdirSync(`${root}data-raw/rooms`, { recursive: true });
   for (const [name, url] of Object.entries(pictures)) {
     writeFileSync(`${root}data-raw/rooms/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
