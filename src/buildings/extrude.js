@@ -527,7 +527,7 @@ export const extruder = {
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
-          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set && !look?.pyramid) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         t.setNormal(0, 1, 0);

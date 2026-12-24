@@ -6,20 +6,17 @@ import { settleHouses } from './settle.js';
 
 const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
 
-const ARCHITECTURE = { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, dress: { high: 0.95, slats: '#75897a', min: 9 } };
-
 // Brick with MODERN: `seed` under 115 gives upright windows close together, to 190 square ones about every three metres.
 export const LOOKS = {
   campusRows: { style: MODERN, walls: BRICKS, brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9 },
   campusSquares: { style: MODERN, walls: BRICKS, brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9 },
   // The administration: a white panel over every window and small grey awnings, half of them down.
   campusOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9, dress: { panel: '#d5d3cb', awning: '#74777a' } },
-  // The school of architecture: three rows of square windows, a thin row under the copper, green slats before the ground floor.
-  campusSchool: ARCHITECTURE,
   campusLibrary: { style: MODERN, walls: ['#9d9072'], brick: 1, seed: 141, roof: 'flat', cap: '#d8d8d2', board: 0.5 },
   // Parts of the large blocks, with roofs as in the city's aerial photo of 2025.
   schoolTower: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, deck: ['#4a4e53'] },
-  schoolGlass: { ...ARCHITECTURE, deck: ['#4a4e53'], pyramid: { at: [577, 2153], half: 13.5, rise: 8, way: [0.924, 0.382] } },
+  // The school of architecture: square windows, a thin row under the copper, green slats before the ground floor, a glass pyramid.
+  schoolGlass: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, dress: { high: 0.95, slats: '#75897a', min: 9 }, deck: ['#4a4e53'], pyramid: { at: [577, 2153], half: 13.5, rise: 8, way: [0.924, 0.382] } },
   schoolCopper: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.7, deck: ['#7c9c8d'] },
   schoolLow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#4a4e53', board: 0.5, deck: ['#4a4e53'] },
   tankHall: { style: INDUSTRY, walls: ['#b3b5b0'], roof: 'gabled', pitch: 0.07, sheet: '#c6cbcd' },
@@ -42,11 +39,9 @@ export const LOOKS = {
 const CAMPUS = [440, -2350, 870, -1760], NORTH = [400, -1760, 640, -1500]; // west, south, east, north in metres
 const M = (floors, floor = 3.5) => Math.round((floors * floor + 0.8) * 10);
 
-// By name on the map: look, height in decimetres (written: administration, school of architecture, library; the others read off an air photo).
+// By name on the map: look, height in decimetres (written: administration, library; the others read off an air photo).
 const NAMED = {
   'CA-Huset': ['campusOffice', M(3, 3.3)],
-  'SSPA': ['campusSchool', M(5, 3.2)],
-  'Arkitektur-, Bygg- och Miljöteknik': ['campusSchool', M(5, 3.2)],
   'Chalmers Bibliotek Huvudbibliotek': ['campusLibrary', M(3, 3.2)],
   'Kemi och Bioteknik': ['campusSquares', M(4)],
   'Matematiska vetenskaper': ['campusSquares', M(4)],
@@ -56,7 +51,7 @@ const NAMED = {
 // The blocks that pipeline/blocks/chalmers.py cuts up: x east, z south of the middle, look.
 const PARTS = [
   [636, 2340, 'schoolTower'], [624, 2299, 'schoolTower'], [646, 2358, 'schoolTower'], [613, 2281, 'schoolTower'], [629, 2320, 'schoolTower'], [662, 2274, 'schoolLow'], [642, 2314, 'schoolLow'], [600, 2275, 'schoolLow'], [606, 2221, 'schoolTower'], [646, 2281, 'schoolTower'], [671, 2327, 'schoolTower'], [596, 2198, 'schoolCopper'], [578, 2155, 'schoolGlass'],
-  [556, 2080, 'tankHall'], [538, 2016, 'tankOffice'], [582, 2027, 'tankBrown'], [601, 2038, 'schoolCopper'], [598, 2088, 'tankVaults'], [645, 2169, 'tank'],
+  [556, 2080, 'tankHall'], [537, 2030, 'tankOffice'], [549, 2003, 'tankOffice'], [582, 2027, 'tankBrown'], [601, 2038, 'schoolCopper'], [598, 2088, 'tankVaults'], [645, 2169, 'tank'],
   [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [624, 1999, 'schoolTower'], [630, 2052, 'workWing'], [656, 2033, 'workRed'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
   [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare'], [718, 2143, 'courtShip'],
 ];
