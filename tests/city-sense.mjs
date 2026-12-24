@@ -27,7 +27,7 @@ const LIMITS = {
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'cars drive through a house': 0,
-  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
+  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
   'thing in front of a door': 6, // within 1.3 m of it
@@ -367,6 +367,33 @@ try {
       }
     }
     ctx.placing = false;
+    // Things that stand on grass or bare ground, against the ground as it is drawn: some of it lies lower than ctx.heightAt.
+    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far)|doorstep$|trees-near|furniture)/;
+    const down = new ctx.THREE.Raycaster(), top = new ctx.THREE.Vector3(), south = new ctx.THREE.Vector3(0, -1, 0), place = new ctx.THREE.Matrix4(), measured = new Set();
+    down.far = 3;
+    for (const [px, pz] of [[604, 3950], [-2129, 2639], [-3048, 2751], [1435, 1141], [300, 2450], [2700, -700]]) {
+      window.__game.land(px, pz);
+      for (let i = 0; i < 300; i++) { ctx._update(1 / 30); if (i % 10 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
+      ctx.scene.updateMatrixWorld(true);
+      const floor = [], things = [];
+      ctx.scene.traverseVisible((o) => {
+        if (!o.isMesh) return;
+        let names = ''; for (let p = o; p; p = p.parent) names += `${p.name}/`;
+        if (!o.isInstancedMesh) { if (/(^|\/)(terrain|landuse|paths|roads|street-details|track-beds|tram-platforms|bridges?)/.test(names)) floor.push(o); } else if (stands.test(o.name || o.parent?.name)) things.push(o);
+      });
+      for (const o of things) for (let i = 0, n = 0; i < o.count && n < 40; i++) {
+        o.getMatrixAt(i, place);
+        const [x, y, z] = [12, 13, 14].map((k) => place.elements[k]), name = o.name || o.parent.name, id = `${name} ${x.toFixed(1)} ${z.toFixed(1)}`;
+        if (Math.hypot(x - px, z - pz) > 60 || place.elements[0] ** 2 + place.elements[2] ** 2 === 0 || measured.has(id)) continue;
+        n++;
+        down.set(top.set(x, y + 1, z), south);
+        const hit = down.intersectObjects(floor, false)[0];
+        if (!hit) continue;
+        measured.add(id);
+        if (y - hit.point.y > 0.08) list.push(['thing above the ground', x, z, `${name} ${(y - hit.point.y).toFixed(2)} m`]);
+      }
+    }
+    if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
   }, [...STREETS]);
