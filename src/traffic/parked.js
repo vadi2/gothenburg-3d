@@ -10,6 +10,7 @@ import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
+import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
@@ -85,7 +86,7 @@ function* plan(ctx, segments, landuse, pick) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -317,7 +318,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     m.setColorAt(0, new THREE.Color(1, 1, 1));
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0; m.visible = false; m.frustumCulled = false; // instances surround the camera
-    m.castShadow = mesh.castShadow; m.receiveShadow = true;
+    m.castShadow = mesh.castShadow; m.receiveShadow = true; m.renderOrder = mesh.renderOrder ?? 0;
     ctx.scene.add(m);
     return m;
   }
@@ -401,7 +402,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       s.size = [type.width / 1.8, (max.y - min.y) / 1.5, type.length / 4.6];
       yield;
     }
-    blocks = empty({ name: 'traffic-blocks', geometry: block(THREE), material: models([...types][0]).plain[0].material, castShadow: false }, ROOM_TINY);
+    blocks = empty({ name: 'traffic-blocks', geometry: block(THREE), material: models([...types][0]).plain[0].material, castShadow: false, renderOrder: models([...types][0]).plain[0].renderOrder }, ROOM_TINY);
   }
 
   return {
