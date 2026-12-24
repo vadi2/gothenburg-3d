@@ -2,6 +2,7 @@
 // src/yards/gardens.js and allotments.js, worked out together with
 // the hedges by yards.js, which hands them over in ctx.gardenThings. What they look like: src/yards/garden-models.js.
 import { Grid } from '../core/spatial.js';
+import { boardLook } from '../core/board-look.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { slabs, tracks, gate, letterbox, table, trampoline, flagpole, toolShed, shedTrim, greenhouse, panes, collars, dryer } from '../yards/garden-models.js';
 import { leafMaterial, soil, greens, potatoes, beans, blooms, humps, AFAR, compost, barrel, border, roses, borderAfar } from '../yards/crop-models.js';
@@ -45,7 +46,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera, terrain } = ctx, scale = ctx.quality === 'cinematic' ? 1.8 : 1;
     if (!terrain) return;
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const material = boardLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true }));
     const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#cfe0e2', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
     const leaves = leafMaterial(THREE);
     const ground = new THREE.Group();

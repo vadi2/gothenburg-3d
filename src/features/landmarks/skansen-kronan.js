@@ -63,7 +63,7 @@ function stones(f, s, holes, foot, rand) {
     const k = 1.12 - 0.34 * Math.min(1, Math.max(0, y / EAVES)), w = 0.6 * k, h = 0.41 * k;
     for (let u = (row % 2) * w * 0.5 - 0.1; u < s.len + 0.2; u += w * (0.45 + 1.15 * rand())) {
       const x = u + (rand() - 0.5) * w * 0.5, v = y + (rand() - 0.5) * h * 1.3;
-      if (v < foot(x) - 0.5 || holes.some((o) => inside(o, x, v, o.ring + 0.05)) || fixed.some((q) => Math.hypot(q[0] - x, (q[1] - v) * FLAT) < 0.3)) continue;
+      if (v < foot(x) - 0.5 || holes.some((o) => inside(o, x, v, o.ring + 0.05)) || fixed.some((q) => (q[0] - x) ** 2 + ((q[1] - v) * FLAT) ** 2 < 0.09)) continue;
       put(x, v, true);
       if (rand() < 0.22) put(x + w * (0.42 + 0.1 * rand()), v + h * (rand() - 0.5) * 0.9, true); // a chip wedged in between
     }
@@ -77,7 +77,11 @@ function stones(f, s, holes, foot, rand) {
     for (let i = I - 2; i <= I + 2; i++) for (let j = J - 2; j <= J + 2; j++) for (const q of grid.get(key(i, j)) ?? []) { const du = q[0] - u, dy = q[1] - y, d = du * du + dy * dy * F; if (d > 0 && d < 2) near.push([d, du, dy]); }
     near.sort((p, q) => p[0] - q[0]);
     for (const [d, du, dy] of near) {
-      if (d > 0.5 && d > 4 * Math.max(...poly.map(([a, b]) => (a - u) ** 2 + (b - y) ** 2 * F))) break; // too far off to touch what is left
+      if (d > 0.5) { // too far off to touch what is left?
+        let reach = 0;
+        for (const c of poly) reach = Math.max(reach, (c[0] - u) ** 2 + (c[1] - y) ** 2 * F);
+        if (d > 4 * reach) break;
+      }
       const l = Math.hypot(du, dy * F), nu = du / l, ny = (dy * F) / l;
       poly = cut(poly, u + du / 2 - nu * joint, y + dy / 2 - ny * joint, nu, ny);
       if (poly.length < 3) break;
