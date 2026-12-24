@@ -3,6 +3,7 @@ import { packedLayer } from '../core/layers.js';
 import { COLORS, landuseMesh } from '../core/landuse-mesh.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { groundSink } from '../core/terrain-mesh.js';
 
 const only = new URLSearchParams(location.search).get('only');
 const early = only && !only.split(',').includes('landuse') ? null : inWorker();
@@ -38,10 +39,19 @@ export default {
     m.name = 'landuse';
     ctx.scene.add(m);
     ctx.lawnAt = await lawns(ctx);
+    // Bare ground is drawn some 10 to 40 cm lower than ctx.heightAt, so that it never pokes through lawns and streets. What stands on
+    // the ground has to go down by this much: on lawns and squares some 2 cm, on bridges 0; streets and paths are not looked at.
+    const sink = ctx.terrain ? groundSink(ctx.terrain) : () => 0;
+    ctx.sunkAt = (x, z) => {
+      const h = ctx.heightAt(x, z);
+      if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0;
+      if (!ctx.lawnTop) return ctx.lawnAt(x, z) ? 0.02 : sink(x, z);
+      return Math.min(sink(x, z), h - ctx.lawnTop(x, z));
+    };
   },
 };
 
-/** Tells whether a park, lawn, pitch or plaza is drawn at x,z. Unpacks the areas of a neighbourhood when first asked about it. */
+/** Tells whether a park, lawn, pitch or plaza is drawn at x,z. Until terrain-drape.js has laid them it says yes on all of them, also where the ground will do. Unpacks the areas of a neighbourhood when first asked about it. */
 async function lawns(ctx) {
   const { landuse } = await ctx.load('landuse'), areas = new Grid(80);
   for (const l of landuse) {
@@ -49,6 +59,6 @@ async function lawns(ctx) {
     const b = ringBounds(flatToXZArray(l.r[0]));
     areas.insert({ ...b, flat: l.r, rings: null }, b.minx, b.minz, b.maxx, b.maxz);
   }
-  return (x, z) => areas.at(x, z).some((a) => x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz
+  return (x, z) => ctx.lawnTop ? ctx.lawnTop(x, z) > -Infinity : areas.at(x, z).some((a) => x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz
     && (a.rings ??= a.flat.map(flatToXZArray)).reduce((inside, r) => inside !== pointInRing(x, z, r), false));
 }
