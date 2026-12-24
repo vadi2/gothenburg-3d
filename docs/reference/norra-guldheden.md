@@ -1,0 +1,46 @@
+# Norra Guldheden: towers, slabs and Guldhedstorget
+
+The housing fair "Bo bättre" of 1945 on the hill south of Sahlgrenska's road. Read off the city museum's book (vol. 2 part 1, PDF pages 168 to 183,
+<https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf>) and the city's aerial photos (Ortofoto 2015 to 2025, CC0).
+**Written** = in the book; **photo** = read by eye off a photo; **guess** is marked. Positions are x, z in metres.
+
+## A trick: the aerial photo shows the walls too
+The city's photos of different years were flown along different lines, so a tall house leans another way in each. WMS
+`https://opengeodata.goteborg.se/services/ortofoto/wms/v2`, layers `orto_2015`, `2017`, `2019`, `2021`, `2023`, `2025` (there is no 2022 or 2024).
+In Norra Guldheden **2021 shows the south fronts in the sun**: colour of the walls, balconies and their sides, solar panels. 2025 shows the north
+fronts in shade between z 1580 and 2110, and south fronts further down. So a wall's colour can be read without a picture from the street.
+
+## Towers east of Raketgatan
+At -211,1732 · -145,1734 · -85,1737 · -6,1722 · 52,1768 · 111,1817 · 139,1887. Written: 7 floors on a T-shaped plan, red brick, steep tiled roofs with a ridge,
+no eaves; balconies half let into the wall, with sides of corrugated sheet; a low brick house with a tiled ridge of its own in the middle of the roof; entrance
+between heavy brick piers. Written: some have been washed over. Photo 2021: five are pale pink, those at -85,1737 and -6,1722 redder.
+**In the game:** plan, roofs, box on the roof, colours. **Missing:** piers at the entrance, bays on the north front.
+
+## Towers west of it
+At -51,1776 · -119,1784 · -197,1781 · 0,1775 · 56,1824: white in 2021, hipped orange tiles with eaves, a reddish box on the roof, balconies along the south front.
+At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves, tall stair windows.
+
+## Slabs
+| Where | Floors | Wall | Roof |
+|---|---|---|---|
+| Dalheimers gata, Dan Broströms väg and round about | 3 | yellow brick with a patterned cornice | hipped orange tiles |
+| Lövskogsgatan, Ängemarken, Fricksgatan | 3 | red brick | hipped brown tiles, solar panels on eight of them (2025); new orange tiles at -202,2136 · -196,2094 · -211,2175 · -209,2231 |
+| Lövskogsgatan, four towers at -351,1919 · -296,1911 · -268,1958 · -317,1971 | 6 | pale yellow brick | hipped, **green copper** |
+| Four towers round -254,2050 | 6 | clad in pale sheet | hipped, brown-red tiles |
+
+**Missing:** solar panels. The house at -161,2028 has the wrong height on the map by about 4 m.
+
+## Guldhedstorget
+- **The square** (photo): 39 × 40 m of nine pale stone fields, 9 m each, with bands of reddish slabs between. It was a lawn with holes in the game, because the map
+  has the nine fields as holes in the square; `pipeline/guldhedstorget_square.py` closes them, `src/features/guldhedstorget.js` lays the bands.
+- **The restaurant** at 35,1960 (written, and a photo of 1946 in the book): roughcast, steep slate roof reaching over an open veranda behind a low stone wall, pillars of
+  flat stones, pointed dormers, an oak door with half-round steps. Photo: six dormers in pale copper, flat-roofed kitchens behind. Built as a model,
+  `src/features/landmarks/guldhedstorget.js`. Scaled in the old photo: eaves 2.9 m, ridge 8.2 m. **Guess:** the back, the windows, the chimneys' size.
+- **The pavilion** beside it (written): six sides, a flared pointed roof, a spire of 1945, boards towards the square and slanting bands in the render.
+- **Two rows of shops** at 37,1995 and 11,2037 (written): 3 floors, pale roughcast, hipped tiles, ground floor all glass towards the square. The game puts shops of its own there.
+  **Missing:** the French windows with railings, and glass from end to end.
+- **The collective house** at 77,1970: 7 floors, new pale plaster (photo). **The point house** at -35,2028: 9 floors of 1962, yellow brick, flat roof of pale sheet.
+- Around it (photo): the nursery school at -93,1824 with a wing on either side; row houses under stepped grey-blue sheet at 187,1826 and 191,1872; the university's house at
+  -27,2093 with pale walls and dark sheet roofs.
+
+A thing to know: level surfaces of a landmark get a blue tint from the sky. A dark roof needs a warmer paint than the photo shows (#6e604c gives grey).

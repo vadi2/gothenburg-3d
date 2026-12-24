@@ -14,7 +14,7 @@ export const LOOKS = {
   // East of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
   ngWashed: washed('#c3a294'),
   ngWashedRed: washed('#9c6a59'),
-  // West of it: white towers under hipped tiles, balconies along the whole south front.
+  // West of it: white towers under hipped tiles, balconies along the whole south front (2021).
   ngWhite: { style: LAMELLA, walls: ['#dfddd6'], roof: 'hipped', wings: 1, pitch: 0.55, felt: ORANGE, hood: [2.8, 1.8, 1.6, '#8f5a4c', 0, '#8f5a4c'], balcony: { cols: WHITE, every: 1, from: 0, min: 14, to: SOUTH, both: 1 } },
   ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, hood: [2.2, 1.5, 1.4, '#8f5a4c', 0, '#8f5a4c'], balcony: { cols: ['#d8d4c8'], every: 3, min: 10, to: SOUTH, both: 1 } },
   // Dalheimers gata and the streets round it: three floors of yellow brick, three slabs with white balconies along the front.

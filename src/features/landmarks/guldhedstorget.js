@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, edges, lid, rect } from './facade.js';
 
 const RENDER = paint('#ddd3bd', 'ochre'), SMOOTH = paint('#cfc3a8', 'ochre'), SLATE = paint('#6d7276', 'slate'), DARK = paint('#4a4e50', 'slate'), STONE = paint('#8f897d', 'rubble'), FLAGS = paint('#8d877b', 'paving');
-const VERDIGRIS = paint('#b7d3c4', 'copper'), WHITE = paint('#e6e4dc', 0), OAK = paint('#5d4330', 'wood'), BOARDS = paint('#7d5f45', 'wood'), FELT = paint('#5b5e57', 0), MOSS = paint('#65695a', 0), IRON = paint('#2b2e2f', 0), HEDGE = paint('#4d5e39', 0);
+const VERDIGRIS = paint('#b7d3c4', 'copper'), WHITE = paint('#e6e4dc', 0), OAK = paint('#5d4330', 'wood'), BOARDS = paint('#7d5f45', 'wood'), FELT = paint('#6e604c', 0), MOSS = paint('#746950', 0), IRON = paint('#2b2e2f', 0), HEDGE = paint('#565f26', 0);
 
 const PLAN = [[43.5, -0.1], [30.2, -0.1], [30.2, -11.4], [0, -11.4], [0.4, -15.3], [0.6, -17.6], [5.6, -17.9], [5.5, -20], [19.6, -21], [19.5, -22.2], [30.3, -22.9], [30.8, -20.2], [36.1, -20.9], [36.4, -17.9], [37, -17.9], [38.7, -7.3], [43.6, -8]]; // what lies behind and beside the hall
 const LONG = 30, EAVE = 2.9, RIDGE = 8.2, FRONT = 0.7, TOP = -7.6, BACK = -11.8, BACK_EAVE = 5.2, WALL = -3.1; // the hall: along the square; z of the eaves, ridge and back eaves; z of the wall behind the veranda
