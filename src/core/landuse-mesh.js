@@ -13,7 +13,7 @@ export const COLORS = {
   gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75
 };
 
-/** Red of the gravel in Trädgårdsföreningen, which is pink-grey: crushed() in street-surfaces.js. */
+/** Red of the gravel in Trädgårdsföreningen, which is pink-grey: crushedYard() in street-surfaces.js. */
 const GARDEN_RED = 0.95;
 
 /** landuse layer items -> { position, color, normal } Float32Arrays, three vertices per triangle. */

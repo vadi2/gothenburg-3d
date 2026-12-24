@@ -312,13 +312,13 @@ const COMMON = (deep) => /* glsl */`
     return mix(vec3(0.4, 0.3, 0.22), vec3(0.56, 0.43, 0.325), smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
   // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat. walked: 1 where it is trodden pale.
-  vec3 crushed(float walked, float shade) {
+  vec3 gardenStone(float walked, float shade) {
     return mix(vec3(0.345, 0.255, 0.213), vec3(0.435, 0.325, 0.277), walked) * (0.38 + 0.66 * asphalt(0.0, 2)) * (0.94 + 0.12 * shade);
   }
   // Its wide yards: paler and darker in patches some metres across.
   vec3 crushedYard() {
     vec4 far = textureLod(noise, vStreet * 0.0093, 0.0), mid = textureLod(noise, vStreet * 0.047, 0.0);
-    return crushed(smoothstep(0.25, 0.7, 0.6 * far.x + 0.4 * mid.y), mid.z) * (0.88 + 0.2 * far.w);
+    return gardenStone(smoothstep(0.25, 0.7, 0.6 * far.x + 0.4 * mid.y), mid.z) * (0.88 + 0.2 * far.w);
   }
   vec3 footpath(vec3 code) {
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
@@ -347,7 +347,7 @@ const COMMON = (deep) => /* glsl */`
     if (kind > 3.5) { // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat; the lawn is cut sharp and stands a little higher
       float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;
       if (rim < 0.0) discard;
-      return crushed(smoothstep(0.1, 1.2, edge - 0.5 * blotch.x), blotch.z) * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
+      return gardenStone(smoothstep(0.1, 1.2, edge - 0.5 * blotch.x), blotch.z) * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
     }
     if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
