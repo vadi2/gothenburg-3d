@@ -430,6 +430,8 @@ ${fade.begin}
     float street = max(UNTIL(-0.062 - joint), 1.0 - UNTIL(0.063 + joint));
     c = mix(c, vec3(0.012), max(UNTIL(-0.062), 1.0 - UNTIL(0.063)));
     if (street > 0.5) discard;
+    // Thinner than a pixel or two, head and groove would take turns and look like dashes: their average instead.
+    c = mix(c, vec3(0.155, 0.16, 0.168) * (0.8 + 0.3 * broad), smoothstep(0.02, 0.07, fwidth(to)));
   } else if (vBed.z > 2.5) {
     // Old asphalt: pale and dark by turns, mended in rectangles with a tarred edge, cracked beside the rails, moss where nothing rolls.
     float thin = clamp(1.3 - px / 0.12, 0.0, 1.0), n = floor(vBed.y / 11.0), k = bedHash(vec2(n, 3.0)), way = bedHash(vec2(n, 7.0));
