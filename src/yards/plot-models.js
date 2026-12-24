@@ -54,3 +54,27 @@ export function stoneWall(THREE) {
   });
   return pieces(THREE, model(THREE, parts), parts, (i) => i); // 0: the mortar
 }
+
+/** A plain wall of concrete or render under a flat cap, one metre high: for walls too high for stoneWall(). */
+export function plainWall(THREE) {
+  const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y', 'z']), '#ffffff'], [without(box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), ['z']), '#dcdcdc']];
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
+/** stoneWall() for far away: three courses in one piece each. */
+export function farStoneWall(THREE) {
+  let y = -0.08;
+  const parts = [[0.26, '#8f8d89'], [0.2, '#a3a19d'], [0.13, '#a09c96']].map(([h, tone], row) => {
+    const g = without(box(THREE, row === 2 ? 0.43 : 0.39, h - 0.01, 1, 0, y + h / 2, 0), row === 2 ? ['-y', 'z'] : ['y', 'z']);
+    y += h;
+    return [g, tone];
+  });
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
+/** picketFence() for far away: only the two faces of each board. */
+export function farPicketFence(THREE) {
+  const parts = [[without(box(THREE, 0.035, 0.07, 1, 0.03, 0.72, 0), ['y', 'z']), '#d8d8d4']];
+  for (let i = 0; i < 9; i++) parts.push([without(box(THREE, 0.02, 0.84, 0.062, 0, 0.5, -0.444 + i / 9), ['y', 'z']), '#f8f8f4']);
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
