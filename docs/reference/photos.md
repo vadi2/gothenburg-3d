@@ -125,6 +125,28 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | posthotel | goteborg.com guides (`Clarion-Hotel-post_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), dusk | The post hotel with winter lights | 395,-62 / 78 (a) |
 | central-roofs | goteborg.com guides (`Scandic-Goteborg-Central-Fasad-och-takterrass-2`) | © the hotel (a) | 2022 (a), dusk | Glass offices and roof terrace by Hisingsbron | 290,-690, 60 m up / 245 (a) |
 | lindholmen-air | goteborg.com guides (`2025_Lindholmen_Goteborgs-Stad`) | Göteborgs Stad, © | 2025 (a), summer | Lindholmen, the river and the sea from about 450 m | -250,-1000 / 225 (a) |
+| lindholmen-dock | goteborg.com guides (`Lindholmen_Klara-Hammerth_2504-5`) | Klara Hammerth, © | Apr 2025 (a) | Lindholmen's dock, the glass houses, Karlatornet, the wooden sculpture | -1430,90, 5 m up / 313 (a) |
+| lindholmen-painted | goteborg.com guides (`01_Lindholmen_Foto-Anna-Kristinsdottir`) | Anna Kristinsdottir, © | not known | The painted shipyard hall | house 19374, side not certain (a) |
+| lindholmen-mural | goteborg.com guides (`Muralmalning-Lindholmen`) | not named, © | not known | The same hall, another wall | same |
+| backa-teater | goteborg.com guides (`backa-teater-43-1`) | not named, © | not known | The theatre's entrance in the shipyard | about -1843,118 / not known |
+| frihamnen-sauna | goteborg.com guides (`bastun-i-frihamnen3-43`) | not named, © | autumn (a), evening | The sauna in Frihamnen from the shore | -556,-1118 / 212 (a) |
+| kville-hall | goteborg.com guides (`Kville-Saluhall_Peter-Kvarnstrom_2309-2`) | Peter Kvarnström, © | Sep 2023 (a) | The market hall and the square | -1300,-1500, 7 m up / 348 (a) |
+| volvo-hall | goteborg.com guides (`world-of-volvo-photo-rasmus-hjortshoj_0004`) | Rasmus Hjortshøj, © | 2023 or 2024 (a) | World of Volvo across the river | 1722,1922 / 95 (a) |
+| majorna-shop | goteborg.com guides (`Majorna-fran-forr`) | not named, © | not known | A shop for old things in Majorna | about -2822,2340 (a) |
+| slottsberget-lane | goteborg.com guides (`Lindholmen_Klara-Hammerth_2504-6`) | Klara Hammerth, © | Apr 2025 (a) | A lane on Slottsberget, Karlatornet at its end | not placed |
+| haga-banners | goteborg.com guides (`Haga_House-of-Vision_2309_07`) | House of Vision, © | Sep 2023 (a) | Haga Nygata with flags across the street | not placed |
+| linne-south | goteborg.com guides (`Linnegatan_Happy-Visuals_1911_11`) | Happy Visuals, © | 2019 (a), summer | Linnégatan from Järntorget towards the hill | -889,930 / 193 (a) |
+| pond-restaurant | goteborg.com guides (`Slottsskogen_Happy-Visuals_1911_51`) | Happy Visuals, © | Nov 2019 (a) | The big pond and the restaurant | -1235,2574 / 161 (a) |
+| police-cottage | goteborg.com guides (`Slottskogen_Klara-Hammerth_2505-7`) | Klara Hammerth, © | May 2025 (a) | The old police station in Slottsskogen | -1096,2310 / 318 (a) |
+| slottsskogen-path | goteborg.com guides (`slottsskogen`) | not named, © | October (a) | A path under old trees | not placed |
+| botanic-tulips | goteborg.com guides (`Botaniska-var-2023_Peter-Kvarnstrom_2304-1`) | Peter Kvarnström, © | Apr 2023 (a) | The big lawn full of tulips | not placed |
+| botanic-rhodo | goteborg.com guides (`Botaniska_Klara-Hammerth_2504_`) | Klara Hammerth, © | Apr 2025 (a) | Path among rhododendron | not placed |
+| botanic-pond | goteborg.com guides (`Botaniska_Elvira-Sandell_2510-3`) | Elvira Sandell, © | Oct 2025 (a) | Pond with stepping stones | not placed |
+| botanic-herbs | goteborg.com guides (`botaniska-2`) | not named, © | summer (a) | Herb garden, pergola and pavilion | not placed |
+| liseberg-gate | goteborg.com guides (`Lisebergsommar2018_Peter-Kvarnstrom_1901-2`) | Peter Kvarnström, © | summer 2018 | The main entrance from the street | 1446,1112 / 196 (a) |
+| liseberg-inside | goteborg.com guides (`Lisebergsteatern_Peter-Kvarnstrom_1807-01`) | Peter Kvarnström, © | Jul 2018 (a) | The round hall, the hotel towers and the gate from inside | 1440,1205 / 353 (a) |
+| liseberg-street | goteborg.com guides (`Liseberg_storgatan_bod_jpl2025`) | not named, © | winter 2025 (a), dusk | The street of small houses | not placed |
+| putsegarden | goteborg.com guides (`Putsegarden-Ulf-Celander`) | Ulf Celander, © | after 2016 | The crooked tower between two houses of the 1950s | near -3319,-291, direction not known |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
