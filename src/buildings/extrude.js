@@ -301,6 +301,7 @@ export const extruder = {
               }
               t.setColor(col); continue;
             }
+            const crown = look?.pairs ? eaves + 3 : eaves; // no moulding under this roof
             const foot = look?.foot ?? (ri || fire ? null : footed);
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
@@ -308,16 +309,15 @@ export const extruder = {
               const own = base + foot[0], low = look && gates.length && Math.abs(gates[0][3] - own) < 1.2 ? gates[0][3] : own, f = low - base;
               if (y0 < low) {
                 t.setColor(cap.set(foot[1])); t.setFac(shut, seed, count, foot[2] ? bits | F_BRICK : bits & ~F_BRICK);
-                deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves); deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);
-                t.vert(qx, low, -qy, L * s1, f, L, eaves); deep(s0); t.vert(px, low, -py, L * s0, f, L, eaves); t.quad();
+                deep(s0); t.vert(px, y0, -py, L * s0, v0, L, crown); deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, crown);
+                t.vert(qx, low, -qy, L * s1, f, L, crown); deep(s0); t.vert(px, low, -py, L * s0, f, L, crown); t.quad();
               }
               const y = Math.max(low, y0);
               t.setColor(col); t.setFac(shut, seed, count, bits);
-              deep(s0); t.vert(px, y, -py, L * s0, y - base, L, eaves); deep(s1); t.vert(qx, y, -qy, L * s1, y - base, L, eaves);
-              t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, eaves); deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, eaves); t.quad();
+              deep(s0); t.vert(px, y, -py, L * s0, y - base, L, crown); deep(s1); t.vert(qx, y, -qy, L * s1, y - base, L, crown);
+              t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, crown); deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, crown); t.quad();
               continue;
             }
-            const crown = look?.pairs ? eaves + 3 : eaves; // no moulding under this roof
             deep(s0); t.vert(px, y0, -py, L * s0, v0, L, crown);
             deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, crown);
             t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, crown);
@@ -463,7 +463,7 @@ export const extruder = {
               t.quad();
             }
           }
-          if (style === STONE && !mh && h > 8 && (look?.dormers || (j * 389) % 1 < 0.65)) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          if (!mh && h > 8 && (look?.dormers || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);

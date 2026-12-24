@@ -15,7 +15,9 @@ export function tiltDecks(decks, ground, fits) {
     const beside = low.length ? paths.filter((e) => near(d, e)) : [];
     for (const p of low) {
       if (beside.some((e) => touches(p, d.hw, e))) continue;
-      const across = (ground(p.x + p.nx * d.hw, p.z + p.nz * d.hw) - ground(p.x - p.nx * d.hw, p.z - p.nz * d.hw)) / (2 * d.hw);
+      // Between the edges and between places halfway to them: where a rock starts at the edge, only the first is steep.
+      const slope = (r) => (ground(p.x + p.nx * r, p.z + p.nz * r) - ground(p.x - p.nx * r, p.z - p.nz * r)) / (2 * r);
+      const wide = slope(d.hw), mid = slope(d.hw / 2), across = wide * mid <= 0 ? 0 : Math.abs(wide) < Math.abs(mid) ? wide : mid;
       p.tilt = Math.max(-MOST, Math.min(MOST, across)) * (1 - Math.max(0, p.h) / LOW);
     }
   }

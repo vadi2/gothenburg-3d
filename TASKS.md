@@ -71,3 +71,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
+- **T02** Linnégatan, -908,1172 and north and south of it: the clipped trees stand 1.2 m from the houses, their crowns more than a metre inside
+- **T16** Skanstorget (-540,1262) is a car park of about 150 places round an oval lawn with shrubs (city's photos of 2010 and 2022, see `docs/reference/skanstorget.md`); the game has a large lawn with winding paths and hardly a car.
+  (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
