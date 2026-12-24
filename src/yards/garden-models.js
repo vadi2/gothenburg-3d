@@ -1,7 +1,10 @@
 // What stands in villa gardens, as plain geometry with vertex colours, multiplied with the colour of the instance. Origin on the ground.
 import { model, box, cyl } from '../features/street-models.js';
+import { grain, BARE, PAINTED, COVERED } from '../core/board-look.js';
 
 const DEEP = 0.05; // m into the ground; more shows through lawns, which are drawn without depth
+/** As model, with the grain of the wood in it: `what` gives BARE, PAINTED, COVERED or 0 for a colour. */
+export const wooden = (T, parts, what) => grain(T, model(T, parts), parts, what);
 
 /** A piece of path 80 cm long: two rows of slabs with open joints. */
 export function slabs(T) {
@@ -25,7 +28,7 @@ export function gate(T, ajar) {
   for (const y of [0.27, 0.72]) leaf.push([box(T, 1.08, 0.07, 0.03, 0, y, -0.028), '#d8d8d4']);
   leaf.push([new T.BoxGeometry(1.14, 0.06, 0.028).rotateZ(0.4).translate(0, 0.5, -0.03), '#d8d8d4']);
   for (const [g, colour] of leaf) parts.push([ajar ? g.translate(0.56, 0, 0).rotateY(1.05).translate(-0.56, 0, 0) : g, colour]);
-  return model(T, parts);
+  return wooden(T, parts, () => PAINTED);
 }
 
 /** A sheet box with a slanted lid on a post; the flap towards the street, +z. */
@@ -44,7 +47,7 @@ export function table(T) {
     for (const a of [-0.2, 0.2]) chair.push(box(T, 0.035, 0.85 + DEEP, 0.035, a, (0.85 - DEEP) / 2, -0.22), box(T, 0.035, 0.44 + DEEP, 0.035, a, (0.44 - DEEP) / 2, 0.2));
     chair.forEach((g, i) => parts.push([g.rotateY(turn).translate(x, 0, z), WOOD[i % 3]]));
   });
-  return model(T, parts);
+  return wooden(T, parts, () => BARE);
 }
 
 /** A round trampoline without a net: black cloth, a padded rim, legs of steel tube. */
@@ -86,16 +89,21 @@ export function toolShed(T) {
   const parts = [], w = 2.4, d = 1.8, eaves = 1.95, ridge = 2.6;
   const wall = (k) => new T.Color(k, k, k); // light or dark board
   const side = (len, at) => { const many = Math.round(len / 0.3); for (let i = 0; i < many; i++) parts.push([at((i + 0.5) * len / many - len / 2, len / many - 0.014), wall(0.8 + 0.2 * Math.abs(Math.sin(i * 7.3 + len)))]); };
-  parts.push([box(T, w - 0.03, eaves, d - 0.03, 0, eaves / 2, 0), wall(0.35)], [box(T, w + 0.04, 0.2, d + 0.04, 0, 0.02, 0), wall(0.45)]);
+  parts.push([box(T, w + 0.04, 0.2, d + 0.04, 0, 0.02, 0), wall(0.45)]);
   for (const s of [-1, 1]) {
     side(w, (u, b) => { // cut along the roof
-      const g = new T.BoxGeometry(b, 1, 0.03).translate(u, 0.5, s * d / 2), at = g.attributes.position;
-      for (let k = 0; k < at.count; k++) at.setY(k, at.getY(k) < 0.5 ? 0.1 : ridge - Math.abs(at.getX(k)) * (ridge - eaves) / (w / 2) - 0.03);
+      const g = new T.BoxGeometry(b, 1, 0.03).translate(u, 0.5, s * d / 2), { position: at, normal, uv } = g.attributes;
+      for (let k = 0; k < at.count; k++) {
+        at.setY(k, at.getY(k) < 0.5 ? 0.1 : ridge - Math.abs(at.getX(k)) * (ridge - eaves) / (w / 2) - 0.03);
+        if (!normal.getY(k)) uv.setY(k, at.getY(k)); // the grain runs straight up, also where the top is slanted
+      }
       return g;
     });
     side(d, (u, b) => box(T, 0.03, eaves - 0.1, b, s * w / 2, (eaves + 0.1) / 2, u));
   }
-  return model(T, parts);
+  const inside = [box(T, w - 0.03, eaves, d - 0.03, 0, eaves / 2, 0), wall(0.35)];
+  parts.push(inside); // last: the boards hide all of it but what shows through the joints
+  return wooden(T, parts, (colour) => (colour === inside[1] ? 0 : PAINTED));
 }
 
 /** What the paint of the tool shed does not touch: its roof, the white door, corners, a small window. */
@@ -108,7 +116,7 @@ export function shedTrim(T) {
   }
   parts.push([box(T, 0.94, 1.86, 0.05, -0.35, 1.02, d / 2), W], [box(T, 0.8, 1.76, 0.03, -0.35, 1.0, d / 2 + 0.025), '#cfcdc4'], [box(T, 0.03, 0.12, 0.05, -0.03, 1.05, d / 2 + 0.05), '#3a3d3f']);
   parts.push([box(T, 0.52, 0.52, 0.05, 0.62, 1.4, d / 2), W], [box(T, 0.42, 0.42, 0.03, 0.62, 1.4, d / 2 + 0.02), '#2b3338'], [box(T, 0.03, 0.42, 0.035, 0.62, 1.4, d / 2 + 0.02), W]);
-  return model(T, parts);
+  return wooden(T, parts, (colour) => (colour === W || colour === '#cfcdc4' ? COVERED : 0));
 }
 
 const HOUSE = { w: 1.9, d: 2.5, eaves: 1.45, ridge: 2.15 }; // m, of the greenhouse
@@ -166,7 +174,7 @@ export function collars(T) {
     }
   });
   for (const s of [-1, 1]) for (const z of [-0.4, 0, 0.4]) parts.push([new T.CylinderGeometry(0.008, 0.01, 1.6, 4).rotateZ(s * 0.2).translate(1.15 + s * 0.17, 1.1, z), '#8d7a58']);
-  return model(T, parts);
+  return wooden(T, parts, (colour) => (WOOD.includes(colour) ? BARE : 0));
 }
 
 /** A rotary clothes dryer, open: a post, four arms, lines in squares, and some of the washing on them. */
