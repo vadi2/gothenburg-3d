@@ -3,9 +3,9 @@
 //
 //   const geometry = grain(THREE, model(THREE, parts), parts, (colour) => (WOOD.includes(colour) ? BARE : 0));   // parts: [geometry, colour][], with uv (or userData.uv)
 //   boardLook(ctx, material);   // in init. What has no `grain` stays as it is, so other shapes may share the material
-export const BARE = 1, PAINTED = 2, COVERED = 3; // PAINTED: matt paint that has soaked in, like the red of Falun. The grain shows, but less. COVERED: under white oil paint, only just
+export const BARE = 1, PAINTED = 2, COVERED = 3, SLAB = 4; // PAINTED: matt paint that has soaked in, like the red of Falun. The grain shows, but less. COVERED: under white oil paint, only just. SLAB: no wood but a paving slab: each face is one whole slab of the photo, with its worn edges
 
-const BOARD = 0.3, luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+const BOARD = 0.3, PAVING = 0.35, MANY = 6, /* m, a slab in the photo, which has 6 x 6 */ luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
 /** Adds to each corner: metres across the (first) board from its middle, metres along it, and what it is plus a random fraction. From uv, which boxes and
  * cylinders have: the longer way over a face is along the grain. */
@@ -21,6 +21,7 @@ export function grain(THREE, geometry, parts, what) {
       const U = per(e[1].v, e[0].v), V = per(e[1].u, e[0].u), up = V >= U, wide = up ? U : V, many = Math.round(wide / BOARD), fit = wide > 0.27 ? many * BOARD : wide; // a wide panel: several boards, edge to edge
       for (let k = 0; k < 3; k++) {
         const u = uv.getX(i + k), v = uv.getY(i + k);
+        if (kind === SLAB) { out.set([u, v, kind + luck], at + 3 * k); continue; }
         out.set([wide > 0.27 ? (up ? u : v) * fit - BOARD / 2 : ((up ? u : v) - 0.5) * fit, up ? v * V : u * U, kind + luck], at + 3 * k);
       }
     }
@@ -29,7 +30,7 @@ export function grain(THREE, geometry, parts, what) {
 }
 
 export function boardLook(ctx, material) {
-  const photo = ctx.materials.use(['timber'], { pick: 'board' }), before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
+  const photo = ctx.materials.use(['timber', 'concrete-slabs'], { pick: 'board' }), before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
   material.onBeforeCompile = function (s, r) {
     before.call(this, s, r);
     Object.assign(s.uniforms, photo.uniforms);
@@ -42,6 +43,7 @@ export function boardLook(ctx, material) {
             luck = fract(luck + dot(fract(instanceMatrix[3].xz * 0.173), vec2(3.7, 5.3)));
           #endif
           vBoard = vec3(grain.x + 0.15 + 0.3 * floor(luck * 4.999), grain.y + luck * 7.3, floor(grain.z)); // boards in the photo are 0.3 m wide
+          if (vBoard.z > 3.5) vBoard.xy = (grain.xy + floor(fract(luck * vec2(1.0, 37.0)) * ${MANY}.0)) * ${PAVING};
         }`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vBoard;\n${photo.glsl}`)
@@ -49,8 +51,8 @@ export function boardLook(ctx, material) {
         Photo board = PHOTO_NONE;
         vec2 boardX = dFdx(vBoard.xy), boardY = dFdy(vBoard.xy);
         if (vBoard.z > 0.5 && photoOn > 0.0) {
-          board = boardFixed(0, vBoard.xy, boardX, boardY);
-          if (vBoard.z > 1.5) board.tint = mix(vec3(1.0), vec3(dot(board.tint, vec3(0.333))), vBoard.z > 2.5 ? 0.2 : 0.6);
+          board = boardFixed(vBoard.z > 3.5 ? 1 : 0, vBoard.xy, boardX, boardY);
+          if (vBoard.z > 1.5) board.tint = mix(vec3(1.0), vec3(dot(board.tint, vec3(0.333))), vBoard.z > 3.5 ? 1.0 : vBoard.z > 2.5 ? 0.2 : 0.6);
           diffuseColor.rgb *= mix(vec3(1.0), board.tint, photoOn);
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
