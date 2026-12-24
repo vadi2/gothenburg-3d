@@ -7,9 +7,11 @@ Usage: python3 -I pipeline/ghosts.py public/data                       (after bu
 Overture fills the gaps in OpenStreetMap with outlines that Microsoft's program found in aerial pictures. The city's own base map (Baskarta, CC0)
 has the edge of every roof, drawn from its own pictures. It knows nine out of ten houses of OpenStreetMap, in every size from the bicycle
 shed up, but only one in three of the machine's. A house that only the machine knows, with no roof of the city's on the spot, is taken away:
-houses torn down since, site huts, containers, tents, lorries. By the same count, some sixty of the thousand may be there all the same.
+houses torn down since, site huts, containers, tents, lorries. By the same count, some fifty of the eight hundred may be there all the same.
+The base map ends at the city's border: houses in Mölndal, beyond it, stay as they are.
 
-ghosts.json: [x, y] in decimetres, the first corner of each such outline. Running it twice changes nothing.
+ghosts.json: [x, y] in decimetres, the first corner of each such outline. Running it twice changes nothing. --find needs the houses as
+build_city.py wrote them: it stops if those of the list are gone already.
 """
 import json, math, pathlib, sys
 
@@ -18,8 +20,9 @@ import pack
 
 LIST = pathlib.Path(__file__).with_name("ghosts.json")
 EDGE, ROOF = .4, .3  # share of the outline with an edge of the city's within 2 m, and of the ground under a roof: below both nobody knows it
-# First corners of outlines that a landmark in src/ is built on, or whose look somebody read off a photo.
-KEEP = {(-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
+SOUTH, GAP = -2800, 250  # m: the border runs south of this north; what lies there within the city's outermost houses, GAP wide woods and all, is inside its map
+# First corners of outlines that a landmark in src/ is built on, whose look somebody read off a photo, or that stand in the city's photo of 2025.
+KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
         (-9677, 1568), (-9239, 1891), (-8262, 1533), (-8237, 1313), (-8232, 1678), (-8134, 1603), (-7667, 7226),
         (-4855, 8899), (-3819, 8570), (-3315, 6292), (-2658, 8014), (-2046, 10442), (-1757, 9758), (-1713, 10418),
         (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (13502, -7040),
@@ -27,6 +30,10 @@ KEEP = {(-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-
 
 
 def find(data, raw):
+    houses = json.loads((data / "buildings.json").read_text())["buildings"]
+    listed = {tuple(p) for p in json.loads(LIST.read_text())} if LIST.exists() else set()
+    if listed and len(listed & {tuple(b["r"][0][:2]) for b in houses}) < len(listed) / 2:
+        sys.exit("--find: the houses of ghosts.json are gone from this data already, run build_city.py first")
     import numpy as np, pyproj, shapefile, shapely
     import pyarrow.parquet as pq
     kx, ky = 111_320 * math.cos(math.radians(57.7072)), 111_320
@@ -42,12 +49,13 @@ def find(data, raw):
         if abs(a[0]).max() < 6000:
             lines += [shapely.LineString(a[u:v]) for u, v in zip(s.parts, [*s.parts[1:], len(a)]) if v - u > 1]
     known, edges = shapely.STRtree(maps), shapely.STRtree(lines)
+    covered = shapely.simplify(shapely.union_all(shapely.buffer(lines, GAP, quad_segs=2)), 5).buffer(-GAP + 10)
     out = []
-    for b in json.loads((data / "buildings.json").read_text())["buildings"]:
+    for b in houses:
         r = b["r"][0]
         p = shapely.make_valid(shapely.Polygon([(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]))
         over = [(maps[k].intersection(p).area, k) for k in known.query(p)]
-        if not over or rows[max(over)[1]]["sources"][0]["dataset"] == "OpenStreetMap" or b.get("n") or tuple(r[:2]) in KEEP:
+        if not over or rows[max(over)[1]]["sources"][0]["dataset"] == "OpenStreetMap" or b.get("n") or tuple(r[:2]) in KEEP or p.centroid.y < SOUTH and not covered.intersects(p):
             continue
         if any(rows[k]["sources"][0]["dataset"] == "OpenStreetMap" and a > .1 * p.area for a, k in over):
             continue
