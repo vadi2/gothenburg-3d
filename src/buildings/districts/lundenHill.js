@@ -24,7 +24,7 @@ export const LOOKS = {
   // Black along the street and behind, white gables with white balconies.
   lhTower: {
     style: LAMELLA, walls: ['#dfddd6'], clad: { col: '#323335', faces: [{ to: EAST }, { to: WEST }] }, fresh: 1, roof: 'gabled', ridge: NORTH, felt: '#55595e',
-    foot: [3, '#262729'], balcony: { cols: ['#e8e6e0'], every: 2, to: NORTH },
+    foot: [3, '#262729'], balcony: { cols: ['#e8e6e0'], every: 2, to: NORTH, min: 6 },
   },
   // Pale plaster and orange tiles; at Nobelplatsen a low house of its own at the end.
   dvYellow: bent('#e6d6a6', TILES, balconies('#dde5de', 3)), dvBent: bent('#e3dfcf', TILES, balconies('#dde5de', 3)), dvPale: plaster('#e3dfcf', TILES, balconies('#dde5de', 3)),
