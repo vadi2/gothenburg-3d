@@ -66,7 +66,3 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 **T18 (light)**, seen by T28
 - (1300,-230), (2901,-900) at 22:30: the pool of light under a lamp is a flat sheet 0.32 m above the ground (`sky-lamps.js`), so whatever is lower, the
   foot of a gravestone, a flower bed, looks washed out where the sheet covers it. On a lawn or a path without kerbs it could lie lower.
-
-**T15 (shops)**
-- (-920,-1187), (-194,-38), (-256,49): the shop door opens straight on to the carriageway, 90 places in all. Most are narrow
-  streets without a pavement: check which ones are really wrong.
