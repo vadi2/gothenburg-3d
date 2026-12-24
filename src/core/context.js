@@ -61,6 +61,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return h;
     },
     setHeightFn(fn) { heightFn = fn; },
+    /** The hill alone, without what raiseGround has put on it. */
+    bareAt(x, z) { return heightFn(x, z); },
     /**
      * Something to stand on above the ground, a stair or terrace: fn(x, z, below) gives the height there, `below` being what it was.
      * box: {minx, minz, maxx, maxz} round all of it; fn is asked only in there. Give one: the height is asked for thousands of times a frame.
