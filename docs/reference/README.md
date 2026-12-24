@@ -143,7 +143,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815, the Palm House since #1087; small single trees | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
-| Vasaplatsen | 165,860 | Round-topped dormers are missing | landmarks-compared |
+| Vasaplatsen | 165,860 | Round-topped dormers since #1157; shop fronts and pale stone on the east side for reddish arches | landmarks-compared |
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 413,456 | No porch, glass verandas or iron fence towards Nya Allén | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Orange-pink over granite for cream with a painted frieze | sveahuset |
@@ -216,7 +216,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; loose trees, pale streets | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, birches for low trees; the glass-fronted hotel at Kungstorget is built since #1204, not looked at yet | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
-| The department store's block | 99,214; 216,150 | One red-brown office for six different houses | kvarteret-varnamo |
+| The department store's block | 99,214; 216,150 | The front of 1971 is right since #1157 but goes round all four sides; five more houses are missing | kvarteret-varnamo |
 | Avenyn 18 and 20 | 496,785 | Plain white flats for two palaces full of ornament | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen 25 to 29 | 530,745 to 701,821 | Nearly every house in the wrong material or height | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre stands back to front | lorensbergsgatan |
