@@ -9,10 +9,10 @@ const CLAY = '#c9774f', RED = '#8a4f47';
 /** Town houses of brick in four or five floors under red sheet. The seed keeps the windows plain. */
 const brick = (...walls) => ({ style: STONE, walls, brick: 1, seed: 91, sheet: RED });
 /** Homes of the 1980s in render under tiles, with white balconies on some of the walls: `where` as in lookSides(), nothing for none. */
-const rendered = (wall, where, tiles = CLAY) => ({ style: LAMELLA, walls: [wall], tiles: 1, felt: tiles, ...(where ? { balcony: { cols: ['#d8d4c8'], every: 3, min: 6, ...where } } : { plain: 1 }) });
+const rendered = (wall, tiles, where) => ({ style: LAMELLA, walls: [wall], tiles: 1, felt: tiles, ...(where ? { balcony: { cols: ['#d8d4c8'], every: 3, min: 4, ...where } } : { plain: 1 }) });
 // The ways the walls of these blocks face, [east, north], and the shades of the walls and tiles. A look is a shade and a side: haNewWhiteE.
 const SIDES = { '': null, E: { to: [0.97, -0.22] }, S: { to: [-0.22, -0.97] }, W: { to: [-0.97, 0.22] } };
-const SHADES = { White: ['#dcdad0', '#c9774f'], Grey: ['#c6c5c0', '#c4805c'], Rose: ['#cfc3b9', '#c0704a'], Yellow: ['#d9c898', '#cc7e52'], Green: ['#d3d2b4', '#c67a55'], Sand: ['#d2c0a0', '#cb8560'] };
+const SHADES = { White: ['#dcdad0', CLAY], Grey: ['#c6c5c0', '#c4805c'], Rose: ['#cfc3b9', '#c0704a'], Yellow: ['#d9c898', '#cc7e52'], Green: ['#d3d2b4', '#c67a55'], Sand: ['#d2c0a0', '#cb8560'] };
 
 export const LOOKS = {
   haWood: { style: WOOD, walls: ['#e3dccd', '#cfd0cb', '#d8cdb8', '#d9c48c', '#b9bfae'], roof: 'gabled' },
@@ -34,11 +34,11 @@ export const LOOKS = {
   haNewOrange: { style: LAMELLA, walls: ['#a87f52'], brick: 1, sheet: '#a9bcae', tiles: 1, felt: '#a9bcae', balcony: { cols: ['#d8d4c8'], every: 3, min: 6 } },
   haNewCream: { style: LAMELLA, walls: ['#d2c0a0'], tiles: 1, felt: CLAY, balcony: { cols: ['#d8d4c8'], every: 4, court: 1, min: 6 } },
   // Blocks 13, 19, 20, 24 and 25, 1982 to 1989: smooth pale walls between the old boarded houses.
-  ...Object.fromEntries(Object.entries(SHADES).flatMap(([name, [wall, tiles]]) => Object.entries(SIDES).map(([side, where]) => [`haNew${name}${side}`, rendered(wall, where, tiles)]))),
+  ...Object.fromEntries(Object.entries(SHADES).flatMap(([name, [wall, tiles]]) => Object.entries(SIDES).map(([side, where]) => [`haNew${name}${side}`, rendered(wall, tiles, where)]))),
   haLandRed: { style: LANDSHOVDING, walls: HAGA_WALLS, sheet: RED },
   haSchoolOld: { style: STONE, walls: ['#ab9670'], brick: 1, seed: 91, hall: 3, sheet: RED },
   haRisas: { style: STONE, walls: ['#d3c8b2'], hall: 4, sheet: RED }, haRisasOld: { style: STONE, walls: ['#a98b66'], brick: 1, seed: 91, hall: 4, tiles: 1, felt: CLAY },
-  haSchool: { style: LAMELLA, plain: 1, walls: ['#d3c6ad'], tiles: 1, felt: CLAY },
+  haSchool: rendered('#d3c6ad', CLAY),
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, its height in decimetres, and 1 where that goes over the map's.
@@ -72,10 +72,10 @@ const HOUSES = [
   // South half of block 13, Korpralen, 1983 and 1984.
   [-691.5, 1038.2, 'haNewWhite'], [-694.6, 1056.8, 'haNewSand'], [-675.0, 1064.6, 'haNewGrey'], [-654.3, 1066.5, 'haNewWhite'], [-647.1, 1049.8, 'haNewSandW'], [-642.1, 1028.6, 'haNewWhiteW'],
   [-634.8, 998.2, 'haNewYellow'], [-655.0, 997.4, 'haNewGrey'], [-663.9, 1024.8, 'haNewGrey'],
-  // Block 19, Artilleristen, all of 1982.
+  // Block 19, Artilleristen, all of 1982. Three that the map takes for five floors are as high as those they are built onto.
   [-543.0, 1120.6, 'haNewRoseS'], [-560.9, 1113.2, 'haNewYellowS'], [-580.9, 1109.2, 'haNewWhite'], [-583.2, 1122.2, 'haNewWhiteW'], [-600.1, 1105.4, 'haNewYellowS'], [-610.3, 1121.2, 'haNewYellowE'],
   [-611.3, 1139.0, 'haNewSand'], [-592.4, 1178.2, 'haNewSand'], [-573.9, 1161.3, 'haNewGreyW'], [-595.5, 1161.0, 'haNewGrey'], [-566.9, 1134.0, 'haNewGrey'], [-543.7, 1137.7, 'haNewGreenW'],
-  [-556.8, 1158.5, 'haNewGreenW'], [-553.0, 1177.3, 'haNewWhiteW'], [-557.1, 1194.7, 'haNewSandW'], [-585.1, 1194.1, 'haNewGrey'],
+  [-556.8, 1158.5, 'haNewGreenW', 98], [-553.0, 1177.3, 'haNewWhiteW', 98], [-557.1, 1194.7, 'haNewSandW', 95], [-585.1, 1194.1, 'haNewGrey'],
   // North half of block 20, Grenadieren, 1984 and 1985.
   [-516.8, 1126.5, 'haNewRoseE'], [-496.1, 1136.2, 'haNewGrey'], [-525.5, 1143.2, 'haNewRoseE'], [-524.4, 1164.8, 'haNewGreenE'], [-488.6, 1171.0, 'haNewGreyW'], [-535.4, 1183.8, 'haNewWhiteE'],
   [-486.1, 1187.3, 'haNewSandW'],
