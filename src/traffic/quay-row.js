@@ -61,7 +61,7 @@ export function quayGround(ctx) {
 /** Adds the cars and the lines between them to the lists of parked.js. */
 export function fillQuay(ctx, cars, pick, found, random) {
   const ground = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position;
-  const solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   const street = (s) => STREETS.has(s.name), row = [];
   const box = (x, z, ax, az, type) => ({ x, z, ax, az, l: type.length / 2 + BESIDE, w: type.width / 2 + BESIDE });
   const reach = (o, x, z) => o.l * Math.abs(o.ax * x + o.az * z) + o.w * Math.abs(o.az * x - o.ax * z);

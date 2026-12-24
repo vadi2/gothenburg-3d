@@ -24,7 +24,7 @@ const CELL = 50;
 const TIGHT = 4.5;                      // m that a street gets below a bridge with short ramps; lower bridges need a sign
 /**
  * clear: m from what passes below to the deck (the contact wire hangs at 5.5 m). gentle, steepest: slope of the ramps; a
- * bridge that would need more stays flat. reach: m, the longest ramp looked at. step: m between samples.
+ * bridge that would need more stays flat, unless it is high enough from bank to bank already (SPAN). reach: m, the longest ramp looked at. step: m between samples.
  */
 const KINDS = [
   { on: RAILS, clear: { drive: 5.2, walk: 3.6, rail: 6.6 }, gentle: 0.035, steepest: 0.12, reach: 260, step: 6 },
@@ -42,6 +42,9 @@ const SLIP = [0.065, 0.085];             // slope of a slip road on its way up t
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const LOW_WALK = { from: 0.12, below: 0.03 }; // the same for a path, which has to meet the asphalt without a step
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
+// A bridge runs straight from bank to bank if that line is `from` m above the ground somewhere. clear: m below it that are enough as they are.
+// cutting: a railway lies as deep as the ground this many metres along the bridge; the ground's grid has no steeper edges.
+const SPAN = { from: 1.5, clear: { drive: 4.7, walk: 2.6, rail: 5.9 }, cutting: 12 };
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 const VIADUCT = { length: 1000, high: 8, over: 5.5, slope: 0.065 }; // m of motorway bridges in a row that make one, how high it stays, and above higher ground (the bank it ends on), slope at its ends
@@ -316,6 +319,38 @@ function routeAlong(p, above, fixed) {
   return parts.length < 2 ? null : parts.map(({ from, to, along }) => ({ p: p.slice(from * 2, to * 2 + 2), up: AS_IS, along }));
 }
 
+/**
+ * The straight line from bank to bank, as the height at every vertex of the bridges `list` ([{ at }]): the ground at both ends is taken
+ * to be as high as the bridge is there. Where several meet in the air, each pulls the others by how near its own end is. base(n): the
+ * ground, or whatever else vertex n rests on; it stores that in n.y, where the heights of bridges over water are already.
+ */
+function spans(list, base) {
+  const y = new Map(), edges = [], joins = new Map();
+  for (const { at } of list) for (let i = 1, from = 0, run = [0]; i < at.length; i++) {
+    run.push(run[run.length - 1] + Math.hypot(at[i].x - at[i - 1].x, at[i].z - at[i - 1].z));
+    if (i < at.length - 1 && at[i].links.length === 2) continue;
+    edges.push({ at: at.slice(from, i + 1), run, a: at[from], b: at[i], long: run[run.length - 1] });
+    from = i; run = [0];
+  }
+  const held = new Set(edges.flatMap(({ a, b }) => [a, b]).filter((n) => n.y !== undefined)); // before base() fills it in
+  for (const { a, b, long } of edges) for (const [n, m] of [[a, b], [b, a]]) {
+    if (!joins.has(n)) { joins.set(n, []); y.set(n, base(n)); }
+    joins.get(n).push([m, 1 / Math.max(1, long)]);
+  }
+  const loose = [...joins.keys()].filter((n) => n.links.length > 1 && !held.has(n) && n.links.every((q) => q[3]));
+  for (let turn = 0, most = 1; turn < 300 && most > 0.005; turn++) {
+    most = 0;
+    for (const n of loose) {
+      let sum = 0, all = 0;
+      for (const [m, w] of joins.get(n)) { sum += y.get(m) * w; all += w; }
+      most = Math.max(most, Math.abs(sum / all - y.get(n)));
+      y.set(n, sum / all);
+    }
+  }
+  for (const { at, run, a, b, long } of edges) for (let i = 1; i < at.length - 1; i++) y.set(at[i], y.get(a) + ((y.get(b) - y.get(a)) * run[i]) / (long || 1));
+  return y;
+}
+
 function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { segments, boxes, ground, owned, fixed, viaducts, riders }, above, water) {
   const walks = on === WALK, rails = on === RAILS, mine = (s) => s.t === (rails ? 'rail' : 'road') && on.has(s.c) && !s.tu;
 
@@ -496,7 +531,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   };
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
-  function height({ s, at, cost: flat, along }, i, f, x, z, y) {
+  function height({ s, at, cost: flat, along, span }, i, f, x, z, y) {
     const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
@@ -505,6 +540,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
       y = Math.max(y, c.y - c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half));
     };
+    if (span) y = Math.max(y, b ? lineAt(a, b, f) : line.get(a));
     if (a.tops) for (const c of a.tops) reachFrom(c);
     if (b?.tops) for (const c of b.tops) if (!a.tops?.includes(c)) reachFrom(c);
     if (along) { const q = at[i + 1] ?? at[i - 1], h = above.at(x, z, undefined, (q.x - a.x) / (Math.hypot(q.x - a.x, q.z - a.z) || 1), (q.z - a.z) / (Math.hypot(q.x - a.x, q.z - a.z) || 1)); if (h !== null) y = Math.max(y, h); }
@@ -576,6 +612,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       if (ok) { list.forEach(accept); crossers.add(s); any = true; }
     }
   }
+  const line = on === DRIVE ? spans(start.filter((s) => !viaducts.has(s)).map((s) => paths.get(s)), base) : null;
   const plans = start.map((s) => {
     const path = paths.get(s), { at } = path, found = [];
     let beside = 0, along = 0, count = 0, blocked = false, meets = false, long = 0;
@@ -617,8 +654,70 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     }
     return { s, path, found, beside: beside > count * 0.3, along: ride ? along > 0 : along > count * 0.3, blocked: blocked || (meets && long > ROUTE) };
   });
-  for (const { s, path, found, beside, along, blocked } of plans) {
-    const { at, cost } = path;
+  const lineAt = (a, b, f) => line.get(a) + (line.get(b) - line.get(a)) * f;
+  /** What passes below bridge `path`: how high it has to be there, and all distances from there. free: the line from bank to bank is high enough. */
+  const measure = ({ s, path: { at, cost, span }, found }) => {
+    for (const c of found) {
+      const { e, x, z, i, t } = c, a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z), kind = under(e.s), floor = ground(x, z);
+      let low = floor;
+      if (e.path) low = height(e.path, e.k - 1, c.u, x, z, floor);
+      else if (!rails) low = above.at(x, z, 1.5) ?? (viaducts.has(s) ? water.at(x, z, 1.5) : null) ?? floor;
+      c.y = low + clear[kind];
+      c.way = (tall) => spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]], tall);
+      c.dist = c.way();
+      if (!span) { c.free = false; continue; }
+      if (e.s.c === 'standard_gauge' && low === floor) for (const d of [-1, 1]) low = Math.min(low, ground(x + ((b.x - a.x) / l) * SPAN.cutting * d, z + ((b.z - a.z) / l) * SPAN.cutting * d));
+      c.free = lineAt(a, b, t) - low >= SPAN.clear[kind];
+    }
+  };
+  /** The crossings that bridge s is raised for, or null if there is no room for it to clear what it has to. */
+  const choose = ({ s, path: { at }, found }) => {
+    const tight = found.filter((c) => !c.free);
+    if (on === DRIVE && !tight.every(fits)) {
+      const lower = (m) => { for (const c of tight) if (under(c.e.s) === 'drive') c.y -= m; };
+      lower(clear.drive - TIGHT);
+      if (!tight.every(fits)) lower(TIGHT - clear.drive);
+    }
+    if (tight.every(fits)) return tight;
+    // A lane right at the end of a railway bridge is not worth keeping the whole bridge down.
+    const small = ({ e, x, z }) => (e.s.c === 'service' || WALK.has(e.s.c)) && [at[0], at[at.length - 1]].some((n) => Math.hypot(n.x - x, n.z - z) < 10);
+    let over = [];
+    if (rails) over = tight.filter((c) => !small(c));
+    else if (s.c !== 'service') over = part(at, tight);
+    return over.length && over.every(fits) ? over : null;
+  };
+  // Bridges that meet in the air: all of them run along their line, or none, if one of them has no room for what passes below.
+  const groups = new Map();
+  if (line) {
+    const spanning = plans.filter(({ s, path: { at }, found, beside, blocked }) => found.length && !beside && !blocked && !viaducts.has(s) && at.some((a, i) => {
+      const b = at[i + 1], n = b ? Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step) : 0;
+      for (let k = 0; k < n; k++) if (lineAt(a, b, k / n) - ground(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n) > SPAN.from) return true;
+      return false;
+    }));
+    const inAir = (n) => line.get(n) - base(n) > 0.05;
+    for (const first of spanning) {
+      if (groups.has(first)) continue;
+      const group = new Set([first]);
+      for (const { path } of group) {
+        const up = new Set(path.at.filter(inAir));
+        for (const p of plans) if (!viaducts.has(p.s) && p.path.at.some((n) => up.has(n))) group.add(p);
+      }
+      for (const p of group) groups.set(p, group);
+    }
+  }
+  const waiting = new Set(plans.map((p) => p.path)); // bridges that haven't had their turn: they may still be raised. Some never are, but then a line too few is the safe side
+  /** Whether `group` runs along its line. Asked when the first of it has its turn; not if one of them crosses a bridge that is still waiting. */
+  const settle = (group) => {
+    for (const p of group) { groups.delete(p); p.path.span = true; }
+    const kept = (p) => { measure(p); return !p.blocked && !p.beside && !p.found.some((c) => waiting.has(c.e.path)) && choose(p)?.length === p.found.filter((c) => !c.free).length; };
+    if ([...group].every(kept)) return true;
+    for (const p of group) p.path.span = false;
+    return false;
+  };
+  for (const plan of plans) {
+    if (groups.has(plan) && settle(groups.get(plan))) any = true;
+    waiting.delete(plan.path);
+    const { path, found, beside, along, blocked } = plan, { at } = path;
     if (along) {
       // The pavement of a raised road: level with it all along, ramps beyond both ends.
       path.along = true;
@@ -632,24 +731,9 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       continue;
     }
     if (blocked || !found.length || beside) continue;
-    for (const c of found) {
-      const { e, x, z, i, t } = c, low = ground(x, z), a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z);
-      c.y = (e.path ? height(e.path, e.k - 1, c.u, x, z, low) : rails ? low : above.at(x, z, 1.5) ?? (viaducts.has(s) ? water.at(x, z, 1.5) : null) ?? low) + clear[under(e.s)];
-      c.way = (tall) => spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]], tall);
-      c.dist = c.way();
-    }
-    let over = found;
-    if (on === DRIVE && !found.every(fits)) {
-      const lower = (m) => { for (const c of found) if (under(c.e.s) === 'drive') c.y -= m; };
-      lower(clear.drive - TIGHT);
-      if (!found.every(fits)) lower(TIGHT - clear.drive);
-    }
-    // A lane right at the end of a railway bridge is not worth keeping the whole bridge down.
-    const small = ({ e, x, z }) => (e.s.c === 'service' || WALK.has(e.s.c)) && [at[0], at[at.length - 1]].some((n) => Math.hypot(n.x - x, n.z - z) < 10);
-    if (!over.every(fits)) {
-      over = rails ? found.filter((c) => !small(c)) : s.c === 'service' ? [] : part(at, found);
-      if (!over.length || !over.every(fits)) continue;
-    }
+    measure(plan);
+    const over = choose(plan);
+    if (!over) continue;
     for (const c of over) { if (walks) land(c, c.way); accept(c); }
     any = true;
   }
@@ -711,7 +795,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
 
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];
-  for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
+  for (const path of paths.values()) if (path.along || path.span || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
   const pathAt = (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r);
   if (rails) levelTracks(drawn);
   if (on === DRIVE) levelMerges(drawn, pathAt);
