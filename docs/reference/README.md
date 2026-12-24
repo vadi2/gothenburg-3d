@@ -59,6 +59,7 @@ same photo are more reliable than any single value.
 | [gotaplatsen-pier-scandinavium.md](gotaplatsen-pier-scandinavium.md) | Hotel The Pier's black glass and dark red; Götaplatsen at dusk; Scandinavium's square; Folkteatern at night; a passage and its yard |
 | [torget-library-kuggen.md](torget-library-kuggen.md) | Gustaf Adolfs torg's north side and statue; the city library and theatre; Kuggen's real pattern; Gothia Towers' tops; the museum ships' quay; Magasinsgatan's corner house |
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and yard; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
+| [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat, in the game a block of flats; The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |

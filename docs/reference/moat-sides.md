@@ -24,6 +24,6 @@ Sources, for reference only, none of the pictures is in the repository:
 
 ## Built in T08's round 46
 `src/bridges/moat.js`: the slope, the grass above it, the wall and the slabs; the photo `rubble` (Poly Haven, CC0). A shore that borders a park and has no street beside it is a
-slope, which gives about 1,250 m; by the bridges and towards the town it is the wall. The quays are paved (`STONE` in `src/core/terrain-mesh.js`).
+slope, which gives about 1,180 m; by the bridges and towards the town it is the wall. The quays are paved (`STONE` in `src/core/terrain-mesh.js`).
 West of the bridge at Vasagatan the canal keeps its granite blocks ([Rosenlund](rosenlund-canal.md)), and so does Stora Hamnkanalen.
 **Still open:** the steps at the points of the star, setts and parked cars at Kungstorget, the path by the water in Trädgårdsföreningen, willows.
