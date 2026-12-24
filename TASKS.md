@@ -78,3 +78,4 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
 - **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
+- **T23** Skårs kyrka (2371, 1819) is a low barn with a hipped roof. Really a brick gable under a steep dark roof that comes down almost to the ground, a flat wing to the west and an open bell tower: a box of sheet on four white posts. See `docs/reference/skar.md`.
