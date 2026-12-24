@@ -6,6 +6,7 @@
 import { roadWidth } from '../src/core/road-width.js';
 import { STONE_RED, squareRed } from '../src/core/street-stone.js';
 import { pointInRing } from '../src/core/geo.js';
+import { fillKey } from '../src/traffic/car-park-fill.js';
 import { cityPage } from './lib/city-page.mjs';
 import { readLayer, STREETS } from './lib/sense.mjs';
 
@@ -28,6 +29,11 @@ for (const [name, metres, kind = closed] of [['Kungsgatan', 550], ['Fredsgatan',
 const under = readLayer('landuse').landuse.filter((a) => pointInRing(80, 480, a.r[0].map((v, i) => (i & 1 ? -v : v) / 10)));
 const setts = under.filter((a) => a.c === 'plaza' && squareRed(a.r[0].map((v, i) => (i & 1 ? -v : v) / 10), 0) === STONE_RED.haga);
 check('Kungstorget is paved with setts', setts.length === 1 && under.length === 1, under.map((a) => a.c).join(', '));
+
+// How full the car parks are was counted for these very aisles and rows: whoever changes them runs pipeline/car_park_bays.mjs and car_park_fill.py again.
+const has = new Set([...readLayer('roads').segments.filter((s) => s.sc === 'parking_aisle').map((s) => fillKey(s.p)), ...readLayer('bays').rows.map((row) => fillKey(row, 2))]);
+const counted = readLayer('car-park-fill').rows, known = counted.filter((row) => has.has(fillKey(row, 2))).length;
+check('the counted car parks are on the map', known > 2000 && known > counted.length * 0.95, `${known} of ${counted.length}`);
 
 // Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next.
 const all = [];
@@ -108,7 +114,8 @@ try {
     const driving = new Map(), wrong = new Map(), against = new Map(), vanished = [], parked = [], raised = [], stuck = new Map();
     const lined = { 'Linnégatan': 0, 'Ekedalsgatan': 0, 'Slottsskogsgatan': 0, 'Västra Hamngatan': 0 };
     let seen = 0, oneway = 0, buses = 0, cars = 0, quay = 0, lot = 0, passed = 0;
-    for (const { kind, items, onDeck } of ctx.posts) if (kind === 'vehicle' && !onDeck) for (const c of items) {
+    const standing = ctx.posts.filter((p) => p.kind === 'vehicle' && !p.onDeck).flatMap((p) => p.items);
+    for (const c of standing) {
       cars++;
       if (c.quay) quay++;
       const street = c.kerb && ctx.nearestRoad(c.x, c.z, 6, (s) => s.name in lined && s.cls !== 'residential')?.seg.name;
@@ -148,7 +155,23 @@ try {
     }
     // Lanes side by side: none on a street with a single lane (roundabouts too), and beside parked cars, where they move over by half a car, not over the far kerb.
     const crowded = ctx.traffic.network.lanes.filter((l) => l.laneGap && !l.highway && (l.seg.ln === 1 || (l.beside && l.laneGap + 1 + 0.9 > l.half))).map((l) => `${l.name} ${Math.round(l.xz[0])} ${Math.round(l.xz[1])}`);
-    return { crowded, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
+    // Seen from the air: every parked car within 1.5 km is in a tile that is drawn (perf.js hides things by their layers, some in tiles of its own).
+    const near = (x, z, m) => standing.filter((c) => Math.hypot(c.x - x, c.z - z) < m).length;
+    ctx.mode = 'fly'; // main.js moves the camera then, and only when it draws
+    ctx.camera.position.set(800, 550, 2100);
+    ctx._update(0.01);
+    let shown = 0, all = 0;
+    ctx.scene.traverse((o) => { const own = o.name === 'parked-far'; if (own) all += o.count; if ((own || o.parent?.name === 'parked-far') && o.layers.mask && (own ? o : o.parent).visible) shown += o.count; });
+    const air = { shown, all, about: near(800, 2100, 1500), chalmers: near(800, 2110, 60) };
+    // Straight down on the largest car park: parked.js draws all up to where parked-far.js takes over.
+    ctx.camera.position.set(2222, ctx.heightAt(2222, 2756) + 60, 2756);
+    ctx.camera.lookAt(2222, 0, 2756.01);
+    ctx._update(0.01);
+    const eye = ctx.camera.position;
+    air.close = standing.filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
+    air.drawn = ctx.stats.parkedDrawn;
+    land(...places[0]);
+    return { air, crowded, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
   }, { places, shut, open });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -163,6 +186,9 @@ try {
   check('no pavement runs under the cars on Kungstorget', !r.raised.length, r.raised.join('; '));
   check('cars line the quay across from Feskekörka', r.quay >= 40, `${r.quay}, at least 40`); // quay-row.js, as on the photo
   check('cars stand along the main streets where the map records them', Object.values(r.lined).every((n) => n >= 10), Object.entries(r.lined).map((d) => d.join(' ')).join(', ')); // kerb-parking.js
+  check('parked cars show from the air', r.air.about > 1000 && r.air.shown >= r.air.about && r.air.all >= r.cars * 0.9, `${r.air.shown} of ${r.air.all}, ${r.air.about} of them within 1.5 km`); // parked-far.js
+  check('and all of those near by', r.air.close > 600 && r.air.drawn === r.air.close, `${r.air.drawn} of ${r.air.close}`);
+  check("Chalmers' car park is as full as on the aerial photo", r.air.chalmers >= 95, `${r.air.chalmers} cars, at least 95`); // car-park-fill.json
   const lost = new Set(r.vanished.filter(([, x, z]) => !mayLeave(x, z)).map((d) => d.join(' ')));
   check('nobody vanishes where a street ends', !lost.size, [...lost].join('; '));
   console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);
