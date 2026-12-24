@@ -20,11 +20,21 @@ library is the exception, in yellow brick.
 |---|---|---|---|
 | Administration, long wing at the tram stop | 441,1946 | 16.7 | **3** floors, about 11 |
 | Assembly hall and student union (one outline) | 456,2042 | 16.1 | **3** floors, about 13; the hall is one tall glass box, about 12 |
-| School of architecture (named "SSPA" in the data) | 608,2139 (a) | 16.7 | **5** floors, about 18, fits |
+| School of architecture | 578,2155 | 17.0 | **5** floors, about 18, fits |
 | Library | 703,1867 | 13.6 | office wing **3** floors, about 10; the book tower behind it is higher and has no windows |
 | Kopparbunken, high-voltage hall | 812,2195 | 14.0 | one room, 10 to 12 at the edge of the roof, about 14 at the top (a car beside it as the scale) |
 
 (a) = matched by street and shape, not by number.
+
+**The large blocks from above** (city's aerial photo of 2025, heights from its base map; `docs/reference/open-geodata.md`). The map draws each as one house; `pipeline/blocks/chalmers.py`
+cuts them along the real roofs, and `PARTS` in `src/buildings/districts/chalmers.js` says what each part is:
+- *Sven Hultins gata* (620,2245): the school of architecture under a **glass pyramid** 27 m wide (its height, 8 m, is a guess), a court between low houses with green copper roofs, a slab of about 20 m with
+  solar panels, then towers of 12 to 17 m with low corridors of 4 to 7 m along them. Roofs dark grey.
+- *The towing tank* (608,2139): about 255 m long and 14 m wide under a **white, rounded roof**; west of it a wide white hall, a row of small vaults, and offices under green and brown hipped roofs.
+- *Mechanical engineering* (664,2039): workshops under **red-brown sheet**, four rows of **green copper** side by side, a dark slab of 19 m with solar panels to the east, another dark block as high to the north-west.
+- *Electrical and computer engineering* (732,2162): a square of 17 m round a court, with a **long house with rounded ends lying across it**, a little higher; a dark laboratory to the south.
+- *Not in the game yet*: solar panels, skylights, the glass on the laboratory's roof, the rounding of the small vaults (flat here).
+The heights are the roofs' level on the base map above the city's laser-scanned ground, which the game stands on too.
 
 ## House by house
 **Chalmersplatsen**, from 350,1968 facing east:

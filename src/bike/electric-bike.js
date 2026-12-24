@@ -14,7 +14,7 @@ export const HEADLAMP = [0.082, 0.553, 0.598], TAILLAMP = [0, 0.71, -0.758];
 export const DISPLAY = { size: [0.036, 0.052], place: new THREE.Matrix4().makeTranslation(0.128, 1.16, 0.392).multiply(new THREE.Matrix4().makeRotationX(0.95)).multiply(new THREE.Matrix4().makeRotationY(Math.PI)) };
 
 const PAINT = '#0d0e10', BLACK = '#131416', SATIN = '#1b1c1f', SHELL = '#26282b', RUBBER = '#141416', STEEL = '#c9ccd0', DARK = '#3b3d41', STRIPE = '#d6d8d4';
-const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0);
+const TAU = Math.PI * 2, X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
 
 /** From a hand or grip modelled around GRIP and along z to the real grip, which turns outwards and down towards its end. s = 1 left, -1 right. */
 export function alongGrip(s) {
@@ -167,8 +167,9 @@ export function frame() {
   // Rack: one tube up from the axle, along the side, up into a hoop in front and back the same way; rails and bars between.
   const half = [[0.067, 0.36, -0.55], [0.066, 0.41, -0.572], [0.061, 0.69, -0.72], [0.0595, 0.722, -0.722], [0.059, 0.7365, -0.7], [0.0585, 0.735, -0.6], [0.0585, 0.733, -0.43], [0.056, 0.74, -0.408], [0.05, 0.757, -0.386]];
   k.add('anodised', pipe([...half.map(([x, y, z]) => [-x, y, z]), [0, 0.76, -0.383], ...half.reverse()], 0.0066, 9, 120), BLACK);
-  for (const x of [-0.031, 0.031]) k.add('anodised', slab(0.012, 0.007, 0.27, [x, 0.732, -0.565]), BLACK);
-  for (const z of [-0.695, -0.61, -0.52, -0.437]) k.add('anodised', slab(0.117, 0.006, 0.014, [0, 0.728, z]), BLACK);
+  // Rails and bars are flattened tubes: flat ones all mirror the moon at once and shine like a white ladder.
+  for (const x of [-0.031, 0.031]) k.add('anodised', sweep([[x, 0.732, -0.7], [x, 0.732, -0.43]], X, 0.006, 0.004, 2.1, 10, 1), BLACK);
+  for (const z of [-0.695, -0.61, -0.52, -0.437]) k.add('anodised', sweep([[-0.0585, 0.728, z], [0.0585, 0.728, z]], Z, 0.007, 0.0036, 2.1, 10, 1), BLACK);
   k.add('anodised', slab(0.028, 0.026, 0.012, [0, 0.713, -0.437]), BLACK);
   // Mudguard with its flap, tail light with reflector.
   k.add('lacquer', mudguard(REAR, -0.13, 2.47, 40), PAINT);

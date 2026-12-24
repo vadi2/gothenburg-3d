@@ -66,7 +66,6 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-- **T22** `city-sense`, "person off the ground" (limit 0), now and then fails on people who get on or off a tram: seen in checks at 2457, 3558, a stop on a slope by Göteborgsvägen, where the step of the tram is up to 1.07 m above the street. The test knows restaurant decks but not tram steps (`g.rise` in `people.js`). Accept somebody beside a tram that is standing, no higher than its floor; keep the limit at 0.
 - **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
   downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
@@ -76,7 +75,11 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
+  rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
+  shows how to plant them (it does so for the parks only).
 - **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
-- **T16** Backaplan's car parks (-850,-1880), (-880,-1560) stand empty; in the aerial photo they hold some 500 cars.
 - **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
+- **T23** Skårs kyrka (2371, 1819) is a low barn with a hipped roof. Really a brick gable under a steep dark roof that comes down almost to the ground, a flat wing to the west and an open bell tower: a box of sheet on four white posts. See `docs/reference/skar.md`.
+- **T07** `roof_colours.py`: in a corner of Skår (2490 to 2590, 2080 to 2120, and 2750, 2113) the aerial photo leans north, the script expects south, and black and brown roofs got the near-white of the walls below them. Set by hand in `districts/skar.js`; look for the same along other seams between strips: a colour far from that at the middle of the outline gives them away.
