@@ -32,7 +32,7 @@ ASPHALT = [
     # the school at Bögatan: the yard behind it
     [[(2321, 704), (2331, 712), (2350, 711), (2349, 735), (2354, 739), (2353, 762), (2338, 766), (2318, 720)]],
     # Kärralundsskolan: the yard, with two planted beds; the ground behind it
-    [[(3229, 446), (3238, 440), (3283, 409), (3305, 427), (3305, 433), (3296, 439), (3285, 448), (3284, 460), (3277, 456), (3264, 448), (3259, 454), (3260, 461), (3249, 467), (3245, 457), (3238, 446)],
+    [[(3229, 446), (3238, 440), (3283, 409), (3305, 427), (3305, 433), (3296, 440), (3289, 451), (3280, 460), (3268, 466), (3249, 468), (3245, 457), (3238, 446)],
      [(3269, 421), (3280, 414), (3289, 421), (3275, 430)], [(3247, 440), (3257, 433), (3267, 435), (3254, 444)]],
     [[(3225, 411), (3272, 381), (3266, 371), (3324, 378), (3326, 390), (3314, 383), (3296, 398), (3285, 389), (3270, 390), (3226, 426)]],
     [[(3240, 191), (3247, 192), (3261, 251), (3286, 249), (3314, 241), (3316, 249), (3262, 255), (3253, 255)]],  # Broströmsgården: west and south of it
@@ -44,13 +44,14 @@ GRAVEL = [
     [(3229, 449), (3237, 447), (3248, 467), (3257, 466), (3255, 474), (3245, 476), (3230, 453)],
     [(3306, 426), (3315, 420), (3322, 409), (3329, 423), (3308, 436)],
 ]
-STEP_FROM = 0.2                   # how paved the ground has to be to become garden
+PAVED_FROM = 0.2                  # how paved the ground has to be to become garden, 0 to 1
 VERGE = 2.6                       # m beside a carriageway that stay: its pavement
 PATH = 1.3                        # m from the middle of a path
 LEAST = 40.0                      # m2
 WALKS = {"footway", "path", "cycleway", "pedestrian", "steps", "track"}
 WIDTH = {"primary": 11, "secondary": 9, "tertiary": 7.5}  # m; others 6
-LAWN = "garden"
+DRIVEN = {"primary", "secondary", "tertiary", "residential", "living_street", "unclassified"}
+LAWN = "recreation_ground"        # not "garden": people.js seats picnics on those, and these are private
 
 
 def flat(points):
@@ -64,23 +65,38 @@ def shape(rings):
 
 
 def paved_ground(data):
-    """Where terrain.bin has the ground paved: squares of its grid."""
+    """Where terrain.bin has the ground paved: round each paved point of its grid a square that reaches to the next points."""
     head = json.loads((data / "terrain.json").read_text())
     p, side = head["paved"], head["cell"] * head["paved"]["step"]
     ground = np.frombuffer(gzip.decompress((data / "terrain.bin").read_bytes()), np.uint8, offset=head["cols"] * head["rows"] * 2).reshape(p["rows"], p["cols"])
-    rows, cols = np.nonzero(ground >> 4 > STEP_FROM * 15)
+    rows, cols = np.nonzero(ground >> 4 > PAVED_FROM * 15)
     x, z = head["x0"] + cols * side, head["z0"] + rows * side
     return shapely.union_all(shapely.box(x - side, z - side, x + side, z + side)).intersection(AREA)
 
 
-def gardens(data, land, asphalt):
-    streets = []
-    for s in json.loads((data / "roads.json").read_text())["segments"]:
-        if len(s["p"]) < 4:
-            continue
-        line = LineString(np.reshape(s["p"], (-1, 2)) * (0.1, -0.1))
-        if line.intersects(AREA):
-            streets.append(line.buffer(6 if s["t"] != "road" else PATH if s.get("c") in WALKS else WIDTH.get(s.get("c"), 6) / 2 + VERGE, quad_segs=2))
+def kept_beside(s):
+    """Metres on each side of the middle of a street, path or railway that stay as they are."""
+    if s["t"] != "road":
+        return 6
+    if s.get("c") in WALKS:
+        return PATH
+    return WIDTH.get(s.get("c"), 6) / 2 + VERGE
+
+
+def line(s):
+    return LineString(np.reshape(s["p"], (-1, 2)) * (0.1, -0.1))
+
+
+def beside(s):
+    return line(s).buffer(kept_beside(s), quad_segs=2)
+
+
+def corners(g):
+    return [flat(list(r.coords)[:-1]) for r in (g.exterior, *g.interiors)]
+
+
+def gardens(data, land, segments, asphalt):
+    streets = [beside(s) for s in segments if len(s["p"]) >= 4 and AREA.intersects(line(s))]
     taken = [shape(o["r"]) for o in land if o["c"] not in ("residential", "commercial", "retail", "industrial")]
     left = paved_ground(data).difference(shapely.union_all([*PAVED, *streets, *asphalt, *(g for g in taken if g.intersects(AREA))]))
     left = left.buffer(-0.8).buffer(0.8, quad_segs=2).simplify(0.3)  # no slivers
@@ -88,27 +104,31 @@ def gardens(data, land, asphalt):
 
 
 def main(data):
+    segments = json.loads((data / "roads.json").read_text())["segments"]
+    streets = shapely.union_all([beside(s) for s in segments if s["t"] == "road" and s.get("c") in DRIVEN and len(s["p"]) >= 4 and AREA.intersects(line(s))])
     path = data / "car-parks.json"
-    parks = json.loads(path.read_text())["areas"]
-    ours = [[flat(r) for r in rings] for rings in ASPHALT]
-    parks = sorted(parks + [a for a in ours if a not in parks])
+    yards = [Polygon(outer, holes) for outer, *holes in ASPHALT]
+    # The map's own car parks do not touch these yards: what does is from an earlier run.
+    parks = [a for a in json.loads(path.read_text())["areas"] if not any(y.buffer(-3).intersects(shape(a)) for y in yards)]
+    ours = [corners(max(shapely.get_parts(y.difference(streets)), key=lambda g: g.area)) for y in yards]
+    parks = sorted(parks + ours)
     path.write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in parks) + "\n]}\n")
 
     # The courts for padel between the tennis halls: red in the photo, the map says nothing.
     path = data / "pitches.json"
     lines = path.read_text().split("\n")
-    for i, line in enumerate(lines):
-        if line.endswith(',"padel",""],') and AREA.contains(shapely.Point(*np.multiply(json.loads(line[:-1])[:2], (0.1, -0.1)))):
-            lines[i] = line.replace('""', '"clay"')
+    for i, row in enumerate(lines):
+        if row.endswith(',"padel",""],') and AREA.contains(shapely.Point(*np.multiply(json.loads(row[:-1])[:2], (0.1, -0.1)))):
+            lines[i] = row.replace('""', '"clay"')
     path.write_text("\n".join(lines))
 
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
-    # The map has neither gardens nor gravel here, so all of them are from an earlier run.
+    # The map has neither of the two here, so all of them are from an earlier run.
     layer["landuse"] = [o for o in layer["landuse"] if o["c"] not in (LAWN, "gravel") or not AREA.contains(shape(o["r"]))]
     gravel = [{"r": [flat(r)], "c": "gravel"} for r in GRAVEL]
-    lawns = gardens(data, layer["landuse"], [shape(a) for a in ours])
-    layer["landuse"] += gravel + [{"r": [flat(list(r.coords)[:-1]) for r in (g.exterior, *g.interiors)], "c": LAWN} for g in lawns]
+    lawns = gardens(data, layer["landuse"], segments, [shape(a) for a in ours])
+    layer["landuse"] += gravel + [{"r": corners(g), "c": LAWN} for g in lawns]
     pack.write_layer(path, layer)
     print(f"{len(lawns)} gardens, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(ours)} asphalt yards, {len(gravel)} of gravel")
 

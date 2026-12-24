@@ -44,7 +44,7 @@ export const LOOKS = {
   ovOverasBay: { style: STONE, walls: [PLASTER], roof: 'flat', cap: '#e6e1d2' },
   // Wilhelmsberg, about 1870: pale brick over a basement, rooms in a steep roof of slate, round towers.
   ovWilhelmsberg: { style: STONE, walls: ['#c7b48d'], brick: 1, sheet: SLATE, skirt: [2.6, 3.5, '#83898e'], dormers: 1, cap: '#7f868c', towers: [[1870.6, -856.7, 3.1, 'cone', 2.2, 0], [1854.6, -865.4, 1.9, 'cone', 0.3, 0], [1865.2, -847.7, 1.3, 'cone', 0.3, 0]] },
-  ovWilhelmsbergBay: render({ walls: ['#c7b48d'], brick: 1, roof: 'flat', cap: '#8b9095' }),
+  ovWilhelmsbergBay: render({ walls: ['#c7b48d'], brick: 1, roof: 'flat', cap: SLATE }),
   // Bö herrgård: two floors of plaster under a low roof of grey sheet.
   ovManor: sheeted(GREY[0], { walls: ['#e2dcc6'], hall: 2, pitch: 0.25 }),
   ovManorWing: render({ walls: ['#e2dcc6'] }),
@@ -152,7 +152,7 @@ const HOUSES = {
     [1849, 813], [1842, 831], [1833, 847], [1822, 862],
   ],
   ovOveras: [
-    [2016, 618],
+    [2016, 617],
   ],
   ovOverasTower: [
     [2011, 627],
