@@ -51,6 +51,21 @@ HILLS = [
                       (-642, -1291), (-650, -1255), (-655, -1233), (-664, -1200), (-673, -1180), (-690, -1160), (-705, -1130)]),
      shapely.box(-840, -1378, -563, -1062)),  # Skansen Kronan
 ]
+# Thickets of birch, willow and bushes, 5 to 10 m high, traced from a drone photo (docs/reference/eriksberg.md); the same outlines as in
+# src/yards/thicket.js. Satellites miss them, so they are woods here as well. Then the pines and the old trees that stand out in that photo
+THICKETS = [
+    shapely.Polygon([(-2915, -323), (-2925, -294), (-2935, -274), (-2940, -262), (-2942, -247), (-2938, -226), (-2958, -226), (-2964, -246), (-2958, -256),
+                     (-2952, -266), (-2942, -288), (-2929, -322), (-2917, -350)]),  # Eriksberg, between the drive and Celsiusgatan
+    shapely.Polygon([(-2860, -373), (-2879, -340), (-2905, -331), (-2915, -329), (-2917, -350), (-2902, -357), (-2868, -379)]),  # the end of the ridge
+    shapely.Polygon([(-2881, -315), (-2890, -318), (-2898, -300), (-2907, -286), (-2915, -270), (-2922, -258), (-2926, -247), (-2927, -228), (-2918, -228),
+                     (-2916, -248), (-2909, -265), (-2900, -281), (-2892, -295)]),  # above the busway
+    shapely.Polygon([(-2840, -358), (-2861, -342), (-2876, -334), (-2874, -341), (-2858, -366), (-2844, -388), (-2833, -388)]),  # north of the office
+    shapely.Polygon([(-2961, -340), (-2976, -331), (-2979, -310), (-2972, -310), (-2965, -328)]),  # west of the car park
+    shapely.Polygon([(-2970, -286), (-2981, -286), (-2981, -272), (-2977, -258), (-2969, -260), (-2968, -276)]),
+]
+PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
+OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
+THICK_ROOM = 2.9  # m between the trees of a thicket
 PARK_ROOM = 5.6   # m from the next tree
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
 TILE = 640        # dm; trees are stored tile by tile, so that the steps between them stay small
@@ -133,6 +148,7 @@ def main(raw, out):
                     woods.append({"r": rg})
 
     known = len(woods)
+    woods += [{"r": rings(p)} for p in THICKETS]
     unmapped, cover = seen_from_space(raw, out, shapes)
     woods += [{"r": rg} for p in unmapped if (rg := rings(p.simplify(2)))]
     print(f"{known} mapped woods, {len(woods) - known} more seen from space or round rocks, {sum(p.area for p in unmapped) / 1e4:.0f} ha")
@@ -147,20 +163,24 @@ def main(raw, out):
             if not len(mapped.query(p, predicate="dwithin", distance=ROW_STEP * 0.75)):
                 pts.append((p.x, p.y)); kinds.append("broad" if k == "any" else k); in_rows += 1
 
+    # What the photo shows in a thicket takes the place of what is mapped there.
+    pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not any(g.contains(shapely.Point(p)) for g in THICKETS)]))
+    pts += PINES + OLD; kinds += ["pine"] * len(PINES) + ["broad"] * len(OLD)
+
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
 
     # A jittered grid over the groups of the park and those woods, always the same.
     rand = np.random.default_rng(1842)
     before = len(pts)
-    for g, sort in [(g, "any") for g in PARK] + [(g, "leafy") for g, _ in HILLS]:
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS]:
         x0, y0, x1, y1 = g.bounds
         for x in np.arange(x0, x1, 2.0):
             for y in np.arange(y0, y1, 2.0):
                 p = (x + rand.uniform(-0.9, 0.9), y + rand.uniform(-0.9, 0.9))
-                if g.contains(shapely.Point(p)) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > PARK_ROOM ** 2 for q in near(pts, g)):
+                if g.contains(shapely.Point(p)) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > room ** 2 for q in near(pts, g)):
                     pts.append((round(p[0], 1), round(p[1], 1))); kinds.append(sort)
-    print(f"{len(pts) - before} added in the park and on the hills")
+    print(f"{len(pts) - before} added in the park, on the hills and in thickets")
 
     tree = shapely.STRtree(shapely.points(pts))
     a, b = tree.query(shapely.points(pts), predicate="dwithin", distance=APART)
