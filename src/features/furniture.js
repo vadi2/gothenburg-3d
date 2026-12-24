@@ -289,7 +289,7 @@ function* placeBenches(ctx, flat, streets, room) {
     const quay = quayBench(x, z, row);
     if (quay) { // the timber ones by the museum ships
       room.add(quay, SEAT);
-      items.push({ kind: BEAMS, ...quay, y: ctx.heightAt(quay.x, quay.z) });
+      items.push({ kind: BEAMS, ...quay, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
     let rot = hash01(i) * Math.PI * 2;
@@ -361,6 +361,22 @@ function* createTiles(ctx, group, items) {
     }
   }
 
+  /** Then, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
+  let settled = 0;
+  const seats = list.flatMap((t) => [...t.kinds[BENCH], ...t.kinds[BEAMS]]);
+  function lift(it) {
+    const h = ctx.heightAt(it.x, it.z), up = h + ctx.floor.above(it.x, it.z, h) - it.y;
+    if (up < 0.03 || up > 0.5) return;
+    it.y += up;
+    if (it.near) near.reset(); else show(it, true);
+  }
+  function settle() {
+    for (const end = Math.min(seats.length, settled + 25); settled < end; settled++) lift(seats[settled]);
+    // The slabs of a pavement are laid as the rider comes near: once more, when they are there.
+    const it = near.items().find((q) => (q.kind === BENCH || q.kind === BEAMS) && !q.firm && ctx.floor.knows(q.x, q.z));
+    if (it) { it.firm = true; lift(it); }
+  }
+
   /** The simple model of an item: hidden (of no size) while the detailed one stands in its place. */
   function show(it, on) {
     if (!it.mesh) return;
@@ -391,6 +407,7 @@ function* createTiles(ctx, group, items) {
   return {
     update({ x, y, z }) {
       if (!raised && ctx.platformAt) { raise(); near.reset(); }
+      if (raised && ctx.floor) settle();
       near.update(x, y, z, show);
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
@@ -448,6 +465,7 @@ function* createNear(ctx, group, items) {
   }, { standard: true });
   return {
     reset() { lx = Infinity; },
+    items: () => now,
     update(x, y, z, show) {
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 144) return;
       lx = x; ly = y; lz = z;

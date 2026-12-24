@@ -29,6 +29,7 @@ const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'uncl
 const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider where a wall is that near
 const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
+const BEHIND = 0.85, BESIDE = 1.1; // m from parking bays to the middle of the hedge
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 
@@ -43,7 +44,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads', 'bedrock']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -167,6 +168,19 @@ export function* placeRows(ctx) {
   }
 
   const yard = (x, z) => homes.at(x, z).some(({ box }) => x > box[0] - YARD && x < box[2] + YARD && z > box[1] - YARD && z < box[3] + YARD);
+  // Behind the parking bays, between the cars and the lawn: a low clipped hedge or shrubs, round the corners of the row as well.
+  n = 0;
+  for (const q of ctx.bayRows ?? []) {
+    if (!(++n % 10)) yield;
+    const L = Math.hypot(q[2] - q[0], q[3] - q[1]), D = Math.hypot(q[6] - q[0], q[7] - q[1]), dx = (q[2] - q[0]) / L, dz = (q[3] - q[1]) / L, nx = (q[6] - q[0]) / D, nz = (q[7] - q[1]) / D;
+    // One gardener per car park, or per 70 m of a large one; every fifth has none.
+    const i = Math.round(q[6] / 70), j = Math.round(q[7] / 70), taste = hash(i, j, 21), kind = hash(i, j, 22) < 0.7 ? 'hedge' : 'shrubs', h = 0.75 + 0.3 * hash(i, j, 23);
+    if (L < 5 || taste < 0.2 || others(q[6], q[7])) continue;
+    const plant = (ax, az, ux, uz, a, b) => along(ax, az, ux, uz, a, b, (x, z) => yard(x, z) && free(x, z) && !crowded(x, z), (x, z, len) => add(x, z, ux, uz, len - 0.2, kind, 'bay', taste, h));
+    plant(q[6] + nx * BEHIND, q[7] + nz * BEHIND, dx, dz, -0.4, L + 0.4);
+    if (L > 9) for (const [x, z, out] of [[q[6], q[7], -BESIDE], [q[4], q[5], BESIDE]]) plant(x + dx * out - nx * 0.9, z + dz * out - nz * 0.9, -nx, -nz, 0, 2.8); // not up to the lane: drivers must see
+  }
+
   // Clipped hedges along the paths, mostly on one side.
   n = 0;
   for (const s of data.roads.segments) {

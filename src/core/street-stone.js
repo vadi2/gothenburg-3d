@@ -51,10 +51,10 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs. ring: the outline of a square, x, z in metres. */
+/** Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(1222, 823) ? STONE_RED.arena : red;
+  return at(21, 14) ? STONE_RED.torg : at(300.5, 461) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(1222, 823) ? STONE_RED.arena : red;
 }
