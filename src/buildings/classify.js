@@ -3,6 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { CHURCH, PLAIN, WOOD, INDUSTRY, MODERN, LAMELLA, LANDSHOVDING, STONE } from './styles.js';
 import { inside, signedArea, orient } from './shapes.js';
+import { DISTRICTS } from '../ui/map/districts.js';
 import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
@@ -15,6 +16,8 @@ const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undef
 // Haga between Södra Allégatan, Linnégatan, Skansberget and the church (metres, x east / y north): two and three storeys,
 // where the data guesses six for lack of a height.
 export const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110, -620, -1110, -720, -1060, -820, -1010];
+// Inside the old moat (x, z) the rule was stone: no landshövdingehus with their wooden storeys there, however low a house is.
+const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 export const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -33,7 +36,7 @@ export function classify(b, h, area, dist) {
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
   if (FLATS.has(c)) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
-    if (h < 12.6 && area < 2500 && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
+    if (h < 12.6 && area < 2500 && !inside(OLD_TOWN, b.r[0][0] / 10, -b.r[0][1] / 10) && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
   }
   return dist < 1700 ? STONE : LAMELLA;
