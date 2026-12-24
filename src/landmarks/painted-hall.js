@@ -69,7 +69,7 @@ export const PAINTED_HALL = { name: 'Yard, painted hall', e: -1130, n: 260, buil
       rail(s, w, v0 + FIELD * 2.6, w.l - 1.2);
       for (const t of [v0 + 6.5, w.l - 5]) arm(s, w, t, 5.1);
       const y = foot(v0 + 2); w.face(v0 + 1.6, v0 + 2.5, y + 1, y + 1.9, PANE, 0.16); w.face(v0 + 3.3, v0 + 4.2, y + 1, y + 1.9, PANE, 0.16);
-      const z = foot(w.l - 2.6); w.face(w.l - 3.1, w.l - 2.1, z, z + 2.1, INK[0][56], 0.17); w.face(w.l - 2.35, w.l - 2.25, z + 0.95, z + 1.1, STEEL, 0.19);
+      const D = w.l - FIELD * 1.5, z = foot(D); w.face(D - 0.5, D + 0.5, z, z + 2.1, INK[0][46], 0.17); w.face(D + 0.25, D + 0.35, z + 0.95, z + 1.1, STEEL, 0.19);
     } else if (w.l > 200) {
       fields(w, 0, w.l, 9.8, -1, foot, true);
       rail(s, w, FIELD * 3.4, w.l - 14);
