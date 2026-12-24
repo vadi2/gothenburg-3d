@@ -18,17 +18,22 @@ export function tunnelLook(ctx, material, lamp) {
         if (kind > 0 && photoOn > 0.0) {
           vec3 tone = vec3(1.0);
           if (kind != ${SKIN.paint}) {
-            Photo p = insidePick(kind == ${SKIN.road} ? 0 : kind == ${SKIN.bed} ? 2 : 1, at, atX, atY);
+            bool poured = upright || kind == ${SKIN.ceiling};
             float panel = kind == ${SKIN.panel} ? 1.0 : 0.0;
+            vec2 size = vec2(3.0, panel > 0.5 ? 1.125 : 40.0), grid = (at - vec2(0.0, panel > 0.5 ? 0.85 : -20.0)) / size, cell = floor(grid);
+            float luck = fract(sin(dot(cell, vec2(12.99, 78.23)) + 0.7) * 43758.5);
+            Photo p;
+            if (poured) p = insideFixed(1, at + luck * vec2(7.3, 5.9), atX, atY); // each panel and each 3 m of concrete is another piece of the photo: one read, no repeat
+            else p = insidePick(kind == ${SKIN.road} ? 0 : 2, at, atX, atY);
             tone = mix(p.tint, vec3(1.0), 0.75 * panel) * (1.0 + (1.0 - 0.8 * panel) * dot(p.tilt, vec2(0.3, 0.8))) * p.occlusion; // the light comes from above
             if (upright) {
               float soot = exp(-1.1 * vSkin.z) * (0.75 + 0.5 * p.tint.g);
               tone *= mix(vec3(1.0), vec3(0.42, 0.4, 0.37), min(soot, 1.0));
             }
-            if (panel > 0.5) { // 3 m long, two above each other
-              vec2 grid = (vSkin.xz - vec2(0.0, 0.85)) / vec2(3.0, 1.125), wide = 0.009 / vec2(3.0, 1.125), blur = (abs(atX) + abs(atY)) / vec2(3.0, 1.125);
+            if (poured) { // the joints
+              vec2 wide = 0.009 / size, blur = (abs(atX) + abs(atY)) / size;
               vec2 off = abs(fract(grid + 0.5) - 0.5), line = clamp((wide - off) / max(blur, 1e-5) + 0.5, 0.0, 1.0) * min(vec2(1.0), 2.0 * wide / max(blur, 1e-5));
-              tone *= (1.0 - 0.6 * max(line.x, line.y)) * (0.95 + 0.1 * fract(sin(dot(floor(grid), vec2(12.99, 78.23))) * 43758.5)); // no two quite alike
+              tone *= (1.0 - 0.6 * max(line.x, line.y)) * (0.95 + 0.1 * luck); // no two quite alike
             }
           }
           // Two rows of lamps near the ceiling. How far below them, and how much more light than halfway between two?
