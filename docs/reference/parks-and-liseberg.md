@@ -68,8 +68,8 @@ Photo [liseberg-harbour], December 2019, evening, lit in blue and violet: **shap
 Photo [liseberg-street], winter 2025 (a), dusk. Not placed exactly; the shop street runs from about 1440,1138.
 **Not everything is pink**: cream boarded houses of two floors with white corner boards, a gable with a **half-round fan window** and a balcony with white railing, black chimney hats, striped awnings; opposite, open stalls with a cream roof edge cut in curves. Ground of **brown-red small setts in arcs**. Narrow upright trees down the middle. In winter strings of warm white lights along every edge of every roof.
 
-## Putsegården in Lundby, houses 12606 and 12605, -3319,-291
-Photo [putsegarden]; what! arkitektur, 2016 to 2017 (w). *Game* from -3400,-400 facing yaw 148: two yellow plaster houses of three and four floors with red roofs, 14.3 and 10.0 m, both guessed. Which of the two the tower is I cannot tell; the many-sided outlines and the address (Inägogatan 21) fit both (a).
+## Putsegården in Lundby, house 12503, -3198,-665
+Photo [putsegarden]; what! arkitektur, 2016 to 2017 (w). **Built since #978**, looked at in Standard on 084afdcd from -3245,-605 facing yaw 40: the leaning end, the slanting top, windows in uneven rows and the long low wing are there. This page first named the wrong houses (12606 and 12605); T23 found the right one. Left: in the photo the side in shade is dark violet-brown, in the game both sides are the same red-brown.
 - **A crooked tower, about nine floors, 27 to 30 m (a)**: the corner leans outwards on the way up, the top edge slopes in two directions, no roof to be seen.
 - **Skin of upright sheet or boards**: one side red-brown to orange `#8a5a3c` (a) in the sun, the other dark violet-brown `#525673` in shade. Lowest floors on the leaning side pale.
 - Windows square, white-framed, in **no even rows**; dark balconies with bars stick out here and there.
