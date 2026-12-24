@@ -27,7 +27,7 @@ function gun(s, u, v, y, r, h, dir, long, twin, k, bore = 0.1) {
 /** Line of small bulbs that hangs from a to b. */
 function lights(s, a, b, sag, step = 2.4) {
   const n = Math.max(3, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / step)), P = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - 4 * sag * t * (1 - t)];
-  for (let i = 0; i < n; i++) { s.rope(P(i / n), P((i + 1) / n)); if (i) { const p = P(i / n); s.beam([p[0], p[1], p[2] - 0.16], p, 0.075, 0.05, BULB, 5); } }
+  for (let i = 0; i < n; i++) { s.rope(P(i / n), P((i + 1) / n)); if (i) { const p = P(i / n); s.beam([p[0], p[1], p[2] - 0.16], p, 0.075, 0.05, BULB, 4); } }
 }
 
 /** HMS Småland, destroyer of 1956: missiles and a twin gun on the high foredeck, tall bridge with a ball on its roof, one stout mast, two slim funnels. */
@@ -219,11 +219,11 @@ export function museumDecks(s) {
     for (let i = 0; i < r.length; i++) {
       const a = r[i], b = r[(i + 1) % r.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.8)), P = (t) => inn([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], 0.12);
       for (let j = 0; j < n; j++) {
-        const p = P(j / n), q = P((j + 1) / n), mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; s.beam([...p, y], [...p, y + 1.05], 0.03, 0.03, RAIL, 4);
+        const p = P(j / n), q = P((j + 1) / n), mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; s.beam([...p, y], [...p, y + 1.05], 0.032, 0.032, RAIL, 3);
         if (ends.some((g) => Math.hypot(g[0] - mid[0], g[1] - mid[1]) < 1.5)) continue;
-        for (const h of [0.35, 0.7, 1.05]) s.beam([...p, y + h], [...q, y + h], 0.022, 0.022, RAIL, 4);
+        for (const h of [0.35, 0.7, 1.05]) s.beam([...p, y + h], [...q, y + h], 0.024, 0.024, RAIL, 3);
       }
-      if (l > 20) for (let u = 3; u < l; u += 6.5) { const o = [(b[1] - a[1]) / l * 0.22, -(b[0] - a[0]) / l * 0.22], p = P(u / l), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; for (let k = 0; k < 9; k++) { const c = (k / 9) * 2 * Math.PI, d = ((k + 1.1) / 9) * 2 * Math.PI, T = (w) => [p[0] + o[0] * 1.6 + t[0] * 0.36 * Math.cos(w), p[1] + o[1] * 1.6 + t[1] * 0.36 * Math.cos(w), 0.55 + 0.36 * Math.sin(w)]; s.beam(T(c), T(d), 0.11, 0.11, '#1c1e1f', 5); } }
+      if (l > 20) for (let u = 3; u < l; u += 6.5) { const o = [(b[1] - a[1]) / l * 0.22, -(b[0] - a[0]) / l * 0.22], p = P(u / l), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; for (let k = 0; k < 9; k++) { const c = (k / 9) * 2 * Math.PI, d = ((k + 1.1) / 9) * 2 * Math.PI, T = (w) => [p[0] + o[0] * 1.6 + t[0] * 0.36 * Math.cos(w), p[1] + o[1] * 1.6 + t[1] * 0.36 * Math.cos(w), 0.55 + 0.36 * Math.sin(w)]; s.beam(T(c), T(d), 0.11, 0.11, '#1c1e1f', 4); } }
     }
   }
   // Deck A: red hut with awnings on two sides (the tables and their guests: features/shops/yard-cafes.js), a red box with a life ring by the end.

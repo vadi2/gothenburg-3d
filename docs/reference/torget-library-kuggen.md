@@ -69,6 +69,12 @@ Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not 
 - **Benches**: two heavy grey timber beams side by side on two timber blocks, no back, along the edge.
 - Against the sun the ships are one grey `#596174` with fine masts and radar dishes against a pale sky.
 
+**Built** (T08, round 43, 24 December): the ships and the two floating decks, after [maritiman-air], the museum's own photo straight down, and [maritiman-quay].
+- The map draws the two decks as buildings called Ada I and Ada II; they were built as cargo ships. They are now flat dark decks a bike can ride on, each down a gangway from the quay: the north-eastern one with a red hut, white awnings and a café, the other nearly empty with a boat under a sheet. The other gangways, to the ferry, the destroyer, the monitor, the submarine and the lightship, are drawn but closed.
+- The destroyer has J19 on its sides, white-topped gun houses, rocket launchers on the foredeck, a ball on the bridge and one stout mast with strings of lamps; the lightship is red with FLADEN on it, the ferry lies across with a green deck, and two of the small warships wear brown camouflage.
+- Read off the photos, not measured: heights (decks 1.1 m above the water, about 0.3 m either way), the ships' upper works. Made up: where the café's tables stand, the lamps over them, the pattern of the camouflage, what the far sides look like.
+- **Still open:** the quay itself (setts, heavy timber benches, the old crane and the boats that stand on it).
+
 ## Andra Långgatan by the pubs, near -888,860
 Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
 

@@ -149,8 +149,8 @@ export function lettering({ s, side }, text, u, d, y0, high, k, thick = 0.075) {
 /** Car tyres hung over the side as fenders. */
 export function tyres({ s, side }, us, y, k = '#1c1e1f', r = 0.42) {
   for (const d of [-1, 1]) for (const u of us) {
-    const v = d * (side(u, y) + 0.12), N = 10, P = (i, q) => { const a = (i / N) * 2 * Math.PI; return [u + Math.cos(a) * q, v, y + Math.sin(a) * q]; };
-    for (let i = 0; i < N; i++) s.beam(P(i, r - 0.1), P(i + 1.1, r - 0.1), 0.11, 0.11, k, 5);
+    const v = d * (side(u, y) + 0.12), N = 8, P = (i, q) => { const a = (i / N) * 2 * Math.PI; return [u + Math.cos(a) * q, v, y + Math.sin(a) * q]; };
+    for (let i = 0; i < N; i++) s.beam(P(i, r - 0.1), P(i + 1.1, r - 0.1), 0.11, 0.11, k, 4);
   }
 }
 
@@ -160,7 +160,7 @@ export function gangway(s, a, b, half = 0.8, { side = '#dfe3e3', floor = '#4c525
   const P = (t, o, h) => [a[0] + (b[0] - a[0]) * t + x[0] * o, a[1] + (b[1] - a[1]) * t + x[1] * o, a[2] + (b[2] - a[2]) * t + h];
   s.quad(P(0, -half, 0), P(1, -half, 0), P(1, half, 0), P(0, half, 0), floor); s.quad(P(0, half, -0.16), P(1, half, -0.16), P(1, -half, -0.16), P(0, -half, -0.16), side);
   for (const o of [-half, half]) {
-    for (const [h, r] of [[-0.08, 0.075], [0.5, 0.022], [high, 0.04]]) s.beam(P(0, o, h), P(1, o, h), r, r, side, 4);
-    for (let i = 0; i <= n; i++) { s.beam(P(i / n, o, -0.05), P(i / n, o, high), 0.03, 0.03, side, 4); if (i < n) s.beam(P((i + (i % 2)) / n, o, 0), P((i + 1 - (i % 2)) / n, o, high), 0.024, 0.024, side, 4); }
+    for (const [h, r] of [[-0.08, 0.075], [0.5, 0.022], [high, 0.04]]) s.beam(P(0, o, h), P(1, o, h), r, r, side, h === 0.5 ? 3 : 4);
+    for (let i = 0; i <= n; i++) { s.beam(P(i / n, o, -0.05), P(i / n, o, high), 0.032, 0.032, side, 3); if (i < n) s.beam(P((i + (i % 2)) / n, o, 0), P((i + 1 - (i % 2)) / n, o, high), 0.026, 0.026, side, 3); }
   }
 }
