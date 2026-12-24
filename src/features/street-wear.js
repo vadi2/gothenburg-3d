@@ -13,16 +13,17 @@ import { likeMesh } from '../core/warm-programs.js';
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
 const LINES = 900;           // about how many rows of pixels a window has
+const PATCH_MAX = 8;         // m, no repair is longer
 const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips repeat every M metres along the street
 
 // Where things are in the texture, px: [left, right] for strips, [left, top, right, bottom] for single items.
 const STRIP = { setts: [8, 232], dust: [246, 312], lane: [326, 454], gutter: [470, 550], seam: [566, 598], rail: [612, 676], paint: [692, 724] };
 const ITEM = {
-  manhole: [744, 8, 872, 136], drain: [888, 8, 1016, 104], patch: [744, 152, 1016, 424], leaves: [744, 440, 1016, 712],
-  stain: [744, 728, 872, 856], crack: [888, 728, 1016, 1016], valve: [744, 872, 808, 936],
+  manhole: [744, 8, 872, 136], drain: [888, 8, 1016, 104], patch: [744, 152, 1016, 424], leaves: [745, 440, 1016, 712],
+  stain: [745, 728, 872, 855], crack: [888, 728, 1016, 1016], valve: [744, 872, 808, 936],
 };
-// Told apart by their left edge.
-const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack].map((r) => r[0]));
+// These only tint what they lie on, which is cheap. Told apart by their left edge, so nothing else may begin at one of these.
+const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack, ITEM.leaves].map((r) => r[0]));
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 
@@ -77,7 +78,7 @@ export function* createWear(ctx, streets) {
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
   mat.name = 'street wear';
-  const photo = ctx.materials.use(['setts']);
+  const photo = ctx.materials.use(['setts', 'asphalt-new']);
   // Rails are bare steel, manhole covers and drains worn iron; of the rest, what is light is also worn smooth.
   // Paint is worn here and not in the texture: its strip is stretched to any width, and chips have to be as long as wide.
   // Its normals don't point up but out of the line, so that a line can be drawn about a pixel wide however far away it is:
@@ -101,6 +102,26 @@ export function* createWear(ctx, streets) {
         diffuseColor.a *= mix(smoothstep(gone - 0.1, gone + 0.1, 0.12 + chip), 1.0 - 0.45 * gone, smoothstep(0.012, 0.05, soft));
         diffuseColor.rgb *= 0.78 + 0.22 * soften(vStreet * 4.0 + 7.0); // tyre dirt
       }
+      // Repaired asphalt, cut out here in metres: a texture stretched to size had an edge as thick as a mat's. put() has the colour's
+      // place for the size: r is the tone, g and b are the width and length in units of ${PATCH_MAX} m.
+      Photo repair = PHOTO_NONE;
+      vec2 inPatch = (vMapUv - vec2(${(ITEM.patch[0] / SIZE).toFixed(5)}, ${(1 - ITEM.patch[3] / SIZE).toFixed(5)})) * ${(SIZE / (ITEM.patch[2] - ITEM.patch[0])).toFixed(4)}; // 0 to 1 in it
+      vec2 repairM = (inPatch - 0.5) * vColor.gb * ${PATCH_MAX}.0, repairX = dFdx(repairM), repairY = dFdy(repairM);
+      bool repaired = vMapUv.x > ${((ITEM.patch[0] - 4) / SIZE).toFixed(5)} && inPatch.y > -0.02 && inPatch.y < 1.02;
+      if (repaired) {
+        vec2 whole = vColor.gb * ${PATCH_MAX}.0 * 0.5, in2 = whole - abs(repairM);
+        float edge = min(in2.x, in2.y), odd = fract(whole.x * 37.0);
+        if (whole.y > 1.1 && odd < 0.4) edge = min(edge, max(whole.x * (odd * 2.0 - 0.3) - repairM.x, whole.y * (0.1 + odd) - repairM.y)); // dug twice: a corner is missing
+        edge += 0.022 * (soften(vStreet * 5.0) - 1.4);
+        float pixel = max(length(repairX), length(repairY));
+        if (photoOn > 0.0) repair = photoFixed(1, repairM, repairX, repairY);
+        float grain = mix(0.8 + 0.4 * soften(vStreet * 60.0), 1.0, smoothstep(0.004, 0.02, pixel));
+        diffuseColor.rgb = vec3(0.108, 0.102, 0.095) * vColor.r * mix(vec3(grain), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3));
+        // The joint is sealed with a finger's width of tar, worn off here and there.
+        float tar = (1.0 - smoothstep(0.006, 0.014 + pixel, abs(edge - 0.014))) * smoothstep(0.2, 0.5, soften(vStreet * 1.6 + 3.0)) / (1.0 + 6.0 * pixel);
+        diffuseColor.rgb *= 1.0 - 0.72 * tar;
+        diffuseColor.a = mix(vColor.a, 1.0, tar) * smoothstep(-0.5 * pixel - 0.003, 0.5 * pixel + 0.003, edge);
+      }
       // The setts between the rails, photographed. The strip begins again every ${M} m: three pictures of 1.4 m, pressed a little.
       Photo sett = PHOTO_NONE;
       vec2 settM = vec2(${(1.19 * SIZE / (STRIP.setts[1] - STRIP.setts[0]) * 1.05).toFixed(4)}, ${(M * 1.05).toFixed(4)}), settX = dFdx(vMapUv) * settM, settY = dFdy(vMapUv) * settM;
@@ -112,8 +133,9 @@ export function* createWear(ctx, streets) {
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `
       vec3 even = normal;
       #include <normal_fragment_maps>
-      if (setts > 0.0) normal = mix(normal, photoBend(even, -vViewPosition, settX, settY, sett.tilt), setts);`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sett.occlusion, setts);');
+      if (setts > 0.0) normal = mix(normal, photoBend(even, -vViewPosition, settX, settY, sett.tilt), setts);
+      if (repaired) normal = mix(normal, photoBend(even, -vViewPosition, repairX, repairY, repair.tilt), photoOn);`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sett.occlusion, setts) * mix(1.0, repair.occlusion, photoOn);');
     s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `
       float lum = dot(sampledDiffuseColor.rgb, vec3(0.333)), px = vMapUv.x * ${SIZE}.0, py = (1.0 - vMapUv.y) * ${SIZE}.0;
       float steel = step(${STRIP.rail[0]}.0, px) * step(px, ${STRIP.rail[1]}.0) * smoothstep(0.12, 0.3, lum);
@@ -295,8 +317,8 @@ export function* createWear(ctx, streets) {
     every(p, 17, 'p', (t, h, k) => {
       const w1 = 1.1 + 1.6 * h[1], l = 1.4 + 5 * h[2] * h[2], d = (h[3] - 0.5) * 2 * (p.hw - w1 / 2 - 0.4);
       if (h[0] > (highway ? 0.12 : 0.5) || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
-      const c = h[4] < 0.6 ? 0.75 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
-      item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, c, c * 1.02], a: 0.85 });
+      const c = h[4] < 0.6 ? 0.84 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
+      item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, w1 / PATCH_MAX, l / PATCH_MAX], a: 0.78 }); // the wear of the street goes on over it
     });
     every(p, 11, 'c', (t, h) => {
       const d = (h[3] - 0.5) * 2 * (p.hw - 1.2), turn = h[2] > 0.5;
@@ -515,12 +537,7 @@ function* wearTexture({ THREE, quality }) {
   at('valve', (w) => { const m = w / 2; disc(m, m, m - 2, '#171615'); disc(m, m, m - 7, '#5a5450'); g.fillStyle = '#1b1a19'; g.fillRect(m - 12, m - 3, 24, 6); });
   yield;
   at('patch', (w, h) => {
-    g.fillStyle = 'rgba(82,82,83,.8)'; g.strokeStyle = 'rgba(14,14,15,.9)'; g.lineWidth = 5;
-    g.beginPath();
-    const edge = (x0, y0, x1, y1) => { for (let i = 0; i < 12; i++) g.lineTo(x0 + ((x1 - x0) * i) / 12 + R() * 3, y0 + ((y1 - y0) * i) / 12 + R() * 3); };
-    edge(6, 6, w - 9, 6); edge(w - 9, 6, w - 9, h - 9); edge(w - 9, h - 9, 6, h - 9); edge(6, h - 9, 6, 6);
-    g.closePath(); g.fill(); g.stroke();
-    clip(10, 10, w - 20, h - 20, () => dots(0, 0, w, h, 5000, 2, () => (R() < 0.5 ? 'rgba(20,20,20,.4)' : 'rgba(140,138,134,.35)')));
+    g.fillStyle = 'rgb(82,82,83)'; g.fillRect(0, 0, w, h); // the shader draws it
   });
   yield;
   at('stain', (w) => {
