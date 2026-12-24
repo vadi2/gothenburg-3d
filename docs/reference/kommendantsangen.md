@@ -20,8 +20,10 @@ photo of 2025 for outlines and roofs. Used as reference only. The shades of bric
 **Not certain.** Which plots of block 5 and 6 have which shade ("many" and "most" are of brick). Plot 5:8 is described as a low garage of 1925;
 the aerial photo shows a tall pale roof with dormers there and the measured height is 20 m, so it is left alone. The walls of block 2 towards
 Sveagatan (1976 to 1980), and of the houses with pale roofs at Majorsgatan, are not described anywhere we looked (searched again 24 December 2026). Seen from
-the air: brown sheet and balconies on the yard side at Sveagatan, white sheet at Majorsgatan. The pale render on all of them, and which outlines are of 1976 to 1980
-(-806,1364; -791,1409; -784,1454; -803,1465), are assumed.
+the air: brown sheet at Sveagatan, balconies on the yard side of the long block and on the south side of the two southern ones; white sheet at Majorsgatan. The map gives
+the long block (-791,1409) and the corner (-784,1454) the wall colour `#FF9E6B`, read as yellow-brown brick (see linneplatsen-and-slottsskogen.md); the same brick at -803,1465,
+that these three are the ones of 1976 to 1980, and the pale plaster at Majorsgatan are assumed. The northern corner (-806,1364) and the house beside it (-827,1363) look older:
+round bays with turret roofs, pale yellow walls to the yard.
 **Not built.** Towers and chequered gables of block 3, the tower at Kastellgatan 16, the factory's windowless top floor, the front gables and
-arched windows in Annedal, and the iron balconies on Sveagatan.
+arched windows in Annedal, the round bays and turrets at -806,1364, and the iron balconies on Sveagatan.
 **Wrong on the map.** The building at -391,1533 beside the school is gone: a playground in 2025.

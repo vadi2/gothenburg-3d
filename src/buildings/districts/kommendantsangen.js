@@ -9,12 +9,15 @@ const town = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, ...mor
 /** Red brick in two floors, bands of yellow brick between them. */
 const workers = (felt, band, more) => ({ style: LAMELLA, plain: 1, walls: ['#99624e', '#94604d', '#9f6a55'], brick: 1, hall: 2, roof: 'gabled', felt, ...(band && { bands: { col: YELLOW_BRICK, from: -band / 2, to: band / 2 } }), ...more });
 
+/** Sveagatan's blocks of the 1970s; `to` is the way their balconies face, [east, north]. */
+const seventies = (to) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#94786c', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to } });
+
 export const LOOKS = {
   koJugend: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
   koBrick72: { style: LAMELLA, plain: 1, walls: ['#90634f'], brick: 1, roof: 'gabled', sheet: RED },
-  // 1976 to 1980: even rows of windows, brown sheet, balconies on the yard. The colour of the walls is a guess from their sunlit yard side.
-  koSeventies: { style: LAMELLA, walls: ['#c9c0ab'], sheet: '#94786c', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to: [-0.97, 0.22] } },
-  // Only their roofs are known, from the air; the plaster is a guess.
+  // 1976 to 1980: brown sheet, balconies on the yard, in the south towards the street. The map's wall colour for two of them is the one read as yellow-brown brick.
+  koSeventies: seventies([-0.97, 0.22]), koSeventiesSouth: seventies([0.21, -0.98]),
+  // Known from the air only: white sheet, plaster guessed; brown sheet over pale yellow yard walls.
   koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#94786c' },
   koHedlund: town(['#7f5747'], { seed: 104, sheet: RED }),
   koPattern: town(['#b5996a'], { seed: 104, sheet: RED }),
@@ -39,8 +42,8 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [
-  // Block 2: Sveagatan's west side of 1976 to 1980 and round the corner in Majorsgatan; Djupedalsgatan beside it.
-  [-806.3, 1364, 'koSeventies'], [-791.5, 1409.5, 'koSeventies'], [-784, 1454.5, 'koSeventies'], [-803, 1465, 'koSeventies'], [-827, 1363, 'koBrownRoof'],
+  // Block 2: Sveagatan's west side of 1976 to 1980 and round the corner in the south; the older corner house in the north and the one beside it.
+  [-791.5, 1409.5, 'koSeventies'], [-784, 1454.5, 'koSeventiesSouth'], [-803, 1465, 'koSeventiesSouth'], [-806.3, 1364, 'koBrownRoof'], [-827, 1363, 'koBrownRoof'],
   // Majorsgatan and the corner behind it, block 3.
   [-688, 1412, 'koPaleRoof'], [-700, 1440, 'koPaleRoof'], [-720, 1440, 'koPaleRoof'],
   // Block 3: the tip of 1903; the brick house of 1972; Hedlund's corner of 1899.
