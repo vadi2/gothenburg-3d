@@ -11,17 +11,20 @@ import { readLayer } from './lib/sense.mjs';
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
-// ---------- A made-up valley, 200 m wide and 10 m deep, with a road across it at x = 50 that lies `floor` high.
-function valley(bridges, floor = 0) {
-  const road = (p, more) => ({ t: 'road', c: 'primary', p: p.map((v) => v * 10), ...more });
-  const segments = [road([-200, 0, 0, 0]), ...bridges.map((p) => road(p, { br: 1, lv: 1 })), road([200, 0, 400, 0]), road([50, -100, 50, 100])];
+// ---------- Made-up places.
+const line = (t, c, p, more) => ({ t, c, p: p.map((v) => v * 10), ...more }), road = (p, more) => line('road', 'primary', p, more);
+/** The decks that these streets get. ground(x): its height; water: those of them that are bridges over water. */
+function decksOf(segments, ground, water = []) {
   const boxes = segments.flatMap(({ p }) => {
     const x = p.filter((_, i) => i % 2 === 0).map((v) => v / 10), z = p.filter((_, i) => i % 2).map((v) => -v / 10);
     return [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)];
   });
-  const ground = (x) => (x <= 0 || x >= 200 ? 10 : floor);
-  const { decks } = findRaised({ segments, boxes, ground, owned: new Set(), fixed: new Map(), bridges: [], viaducts: new Set(), carryOn() {} });
-  return decks.flatMap((d) => d.pts).filter((p) => p.x >= 0 && p.x <= 200);
+  return findRaised({ segments, boxes, ground, owned: new Set(water), fixed: new Map(), bridges: [], viaducts: new Set(), carryOn() {} }).decks;
+}
+/** The deck over a valley 200 m wide, with banks at 10 m, and a road across it at x = 50 that lies `floor` high. */
+function valley(bridges, floor = 0, more = [], water = []) {
+  const segments = [road([-200, 0, 0, 0]), ...bridges.map((p) => road(p, { br: 1, lv: 2 })), road([200, 0, 400, 0]), road([50, -100, 50, 100]), ...more];
+  return decksOf(segments, (x) => (x <= 0 || x >= 200 ? 10 : floor), water).filter((d) => d.s.c === 'primary').flatMap((d) => d.pts).filter((p) => p.x >= 0 && p.x <= 200);
 }
 for (const [name, bridges] of [['in one piece', [[0, 0, 200, 0]]], ['in two pieces that meet in the air', [[0, 0, 100, 0], [100, 0, 200, 0]]]]) {
   const y = valley(bridges).map((p) => p.y);
@@ -29,6 +32,18 @@ for (const [name, bridges] of [['in one piece', [[0, 0, 200, 0]]], ['in two piec
 }
 const over = valley([[0, 0, 200, 0]], 7).filter((p) => Math.abs(p.x - 50) < 4).map((p) => p.y - 7);
 check('raised where the line from bank to bank is too low over a road', over.length > 0 && Math.min(...over) > 4.4, `${Math.min(...over).toFixed(1)} m of room`);
+{ // The height of a bridge over water isn't known yet when this one is planned.
+  const cycles = line('road', 'cycleway', [150, -100, 150, 100], { br: 1, lv: 1 }), y = valley([[0, 0, 100, 0], [100, 0, 200, 0]], 0, [cycles], [cycles]).filter((p) => p.x > 110 && p.x < 190).map((p) => p.y);
+  check('not from bank to bank over a bridge whose height is not known', y.every((v) => v < 9), y.length ? `${Math.max(...y).toFixed(1)} m` : 'no deck');
+}
+{ // The lower of two bridges climbs over a street of its own. Tram tracks hold the ends of the upper one down, so that it can't climb as well.
+  const tram = (x) => line('rail', 'tram', [x, -100, x, 100]);
+  const upper = road([0, 0, 30, 0], { br: 1, lv: 2, id: 'upper' }), lower = line('road', 'secondary', [15, -30, 15, 40], { br: 1, lv: 1, id: 'lower' });
+  const decks = decksOf([road([-200, 0, -6, 0, 0, 0]), upper, road([30, 0, 36, 0, 230, 0]), road([15, -200, 15, -30]), lower, road([15, 40, 15, 200]), road([5, 15, 25, 15]), tram(-6), tram(36)],
+    (x) => (x <= 0 || x >= 30 ? 6 : 0));
+  const at = (id) => decks.filter((d) => d.s.id === id).flatMap((d) => d.pts).reduce((a, p) => (Math.hypot(p.x - 15, p.z) < Math.hypot((a?.x ?? 99) - 15, a?.z ?? 99) ? p : a), null)?.y;
+  check('no upper bridge without room over the lower one', at('lower') > 4 && (at('upper') === undefined || at('upper') - at('lower') > 4.4), `lower ${at('lower')?.toFixed(1)} m, upper ${at('upper')?.toFixed(1) ?? 'none'}`);
+}
 
 // ---------- The city.
 const data = new URL('../public/data/', import.meta.url);
