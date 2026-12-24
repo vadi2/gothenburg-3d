@@ -11,6 +11,7 @@ import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
+import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
@@ -47,6 +48,7 @@ import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
+import * as skar from './skar.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -70,6 +72,7 @@ const DISTRICTS = [
   egnahem,
   eklandagatan,
   eriksberg,
+  gamlestaden,
   garda,
   graberget,
   grimmered,
@@ -100,6 +103,7 @@ const DISTRICTS = [
   parkgatan,
   ringon,
   sandarna,
+  skar,
   slakthuset,
   skanstorget,
   skatberget,
