@@ -5,7 +5,7 @@
 #include <cstring>
 
 void Renderer::setCrowd(const Scene& s) {
-  crowd = {}; if (s.actors.empty() || s.actors[0].bend == 0) { moves = g.buffer("moves", 16, WGPUBufferUsage_Storage); return; }
+  crowd = {}; if (s.actors.empty() || s.actors[0].bend == 0) { moves = g.buffer("moves", (s.actors.size() + 1) * 16, WGPUBufferUsage_Storage); return; }
   std::vector<uint32_t> corners, list, box; std::vector<std::vector<uint32_t>> levels; uint32_t boxes = 0;
   for (uint32_t k = 0; k < s.actors.size(); k++) {
     const Actor& a = s.actors[k]; if (!a.phases) continue; const uint32_t mesh = s.instances[a.instance].mesh; Bvh::Place& p = bvh.places[mesh]; const uint32_t me = uint32_t(crowd.walkers.size());
