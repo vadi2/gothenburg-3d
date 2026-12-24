@@ -1,7 +1,7 @@
 // The north side of the block Dragonen in Haga, along Haga Nygata from Sprängkullsgatan to Husargatan: two landshövdingehus of 1880 and a lower one west of them.
 // Known from the city museum's programme: the two houses of 1880, plain, with saddle roofs. Read off its photo of the corner of Sprängkullsgatan: level boards over
-// brick with pale joints, shop windows with a flat arch, slabs over the windows, wide eaves, a sheet roof with a cut corner. Another photo has the colours,
-// the balcony on the corner, the plant round its door and the wide chimney. Read off the city's aerial photo: where one house ends and the next begins, the windows
+// brick with pale joints, shop windows with a flat arch, slabs over the windows, wide eaves, a sheet roof with a cut corner. The colours, the
+// balcony on the corner, the plant round its door and the wide chimney follow the notes on a colour photo in docs/reference/klippan-karl-johansgatan-hotel.md. Read off the city's aerial photo: where one house ends and the next begins, the windows
 // towards Haga Nygata, roofs and chimneys. Guesses: heights to about half a metre, the fronts on Husargatan and most of the one on Sprängkullsgatan, ground floors and doors of the
 // two western houses, all yards. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
