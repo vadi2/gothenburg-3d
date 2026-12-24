@@ -4,7 +4,7 @@ import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { today } from '../public/updates/feed.js';
 import { paceFrames, startUndrawn } from './lib/frames.mjs';
 
@@ -20,12 +20,14 @@ const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.strin
 
 // --- What the build leaves for the game: scripts/updates-copy.mjs, with an answer of our own
 const dir = mkdtempSync(join(tmpdir(), 'live-card-'));
-const [head, seconds] = execSync('git log -1 --format=%H,%ct').toString().trim().split(',');
+const git = (words) => execSync(`git -c user.name=test -c user.email=test@example.com ${words}`, { cwd: dir, stdio: 'pipe' }).toString().trim(); // run-all.mjs tests a copy without git
+git('init -q'); git('commit -q --allow-empty --no-gpg-sign -m built');
+const [head, seconds] = git('log -1 --format=%H,%ct').split(',');
 writeFileSync(join(dir, 'stub.mjs'), `const merged = process.env.MERGED;
 globalThis.fetch = async (url) => ({ ok: true, json: async () => (merged && /closed/.test(url) && /&page=1$/.test(url) ? [{ number: 1, title: 'A', body: '', merged_at: merged, updated_at: merged, merge_commit_sha: '${head}',
   head: { ref: 'claude/t07-a', repo: { full_name: 'vadi2/gothenburg-3d' } } }] : []) });`);
 const plainPage = readFileSync('dist/index.html', 'utf8'), marks = () => [...readFileSync(join(dir, 'index.html'), 'utf8').matchAll(/<meta name="updates" content="([^"]*)">/g)].map((m) => m[1]);
-const save = (env) => execSync(`node --import "${join(dir, 'stub.mjs')}" scripts/updates-copy.mjs "${join(dir, 'updates.json')}"`, { env: { ...process.env, ...env }, stdio: 'pipe' });
+const save = (env) => execSync(`node --import "${join(dir, 'stub.mjs')}" "${resolve('scripts/updates-copy.mjs')}" "${join(dir, 'updates.json')}"`, { cwd: dir, env: { ...process.env, ...env }, stdio: 'pipe' });
 for (const [name, env, want] of [['when its last change was merged', { MERGED: '2026-12-24T10:00:07Z' }, '2026-12-24T10:00:07.000Z'], ['or else when that was committed', {}, new Date(seconds * 1000).toISOString()]]) {
   writeFileSync(join(dir, 'index.html'), plainPage);
   save(env); save(env);
