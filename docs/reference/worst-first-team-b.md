@@ -4,7 +4,7 @@ The largest differences between the game and the real streets in Team B's distri
 T58 looks again after every merge and strikes a row only after seeing it fixed. The other list, for the rest of the city, is [worst-first.md](worst-first.md).
 
 **Looked at:** 24 December 2026, build `4b032dd8`, Standard, 14:00, and the same build with the open work on heights, ghost houses, Örgryte, Kallebäck, Chalmers
-and the map's edge (#972, #998, #1094, #1126 and the T42 branches) merged in. 54-9, 55-13 and a sample of the others were looked at in build `531686b3`, Mölndal and 56-6 to 56-9 in `77f63b3d`. What the open work repairs is not listed, except 53-1. **Heights** wait until #1126 is in.
+and the map's edge (#972, #998, #1094, #1126 and the T42 branches) merged in. 54-9, 55-13 and a sample of the others were looked at in build `531686b3`, Mölndal and 56-6 to 56-9 in `77f63b3d`, Överås, Kärralund and Kålltorp in `27ea346b`. What the open work repairs is not listed, except 53-1. **Heights** wait until #1126 is in.
 Every block with more than a dozen houses has now been compared with the photo from above, except in Mölndal west of x 2000, where that follows after #1167. Walls, doors and ground floors are compared only where the museum's books describe them.
 
 **Places** are x,z in metres of the game. **From** is a camera: x,z, height over the ground, direction (yaw 0 north, 90 east); "above" is straight down.
@@ -27,15 +27,15 @@ Numbers such as 53-2 stay with their row.
 6. **57-9** Heating plant, -1757,3885 (T57)
 7. **53-1** Mölndal west of x 2000, for example 560,3420 (T53)
 8. **56-1** East of x 3760, for example 3850,-1000 (T56)
-9. **55-1** Örgryte nya kyrka, 2295,480 (T55)
+9. **56-6** Robertshöjd, 5420,-1190 (T56)
 10. **51-1** Övre Johanneberg, the rows between 840,1890 and 1190,2340 (T51)
 
 ## Everywhere in Team B's districts
 
 - **Gardens are one open lawn.** Villas and rows stand on grass that runs from house to house, with a tree here and there. Real: every plot closed by a hedge, wall or fence, and inside it
-  shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district; worst at 51-2, 55-5 and 56-2.
+  shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district; worst at 51-2 and 55-5.
 - **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (52-8, 54-7, 55-8).
-- **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall (51-1, 53-6, 54-2, 56-4).
+- **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall (51-1, 53-6, 54-2).
 - **Decks and garages are missing.** Parking decks a storey high are drawn as a few bays on grass (52-10, 53-7, 54-4, 54-6).
 
 ## T51: Johanneberg, Landala, Landala Egnahem
@@ -132,18 +132,16 @@ Numbers such as 53-2 stay with their row.
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 55-10 | Stora Torp, 3110,905 | A long white house of one floor with one grey roof. | A stone manor from the 1870s like a small castle: dark steep roofs with many gables, a round tower with a cap in the north-west, dormers. East of it, joined to it, the part from 1987: low, stepped, grey flat roofs with a broad white edge. A gravel drive in the north. | A seen, B1 p. 107 (written, with photo) | 3110,983, 49 m up, yaw 0 |
-| 55-1 | Örgryte nya kyrka, 2295,480 | Black-grey slate on the church, only the tower's cap green. | Copper green over the whole roof, seen from half the district. The red brick is right. | A seen; brick B1 p. 123 | 2329,539, 22 m up, yaw 330 |
-| 55-2 | Kvarteret Smaragdödlan, 2650 to 2800, 590 to 700, along Bögatan | The slabs are white render, cream with red balconies and red-brown brick, side by side. | All of them yellow brick, three floors, tile roofs without eaves, patterned brick under the eaves, a small round window above every stairwell, stone round the doors. | B1 p. 134 (written) | 2788,705, 31 m up, yaw 330 |
-| 55-11 | Iskällareliden, 3260 to 3430, 780 to 980 | The houses are white, yellow and red by turns. | All in yellow brick, with small eight-sided windows by the stairwells, bay windows, glazed varnished doors with crossed bars in a frame of stone, balconies of corrugated sheet. | B1 p. 110 and 111 (photos and written) | 3251,927, 25 m up, yaw 30 |
-| 55-12 | Anders Zornsgatan, 3002,505; 3022,463; 3028,579; 3083,540 | White render. | Yellow or red brick like the houses between them; which house has which is not known. | B1 p. 111 (written) | 3030,666, 33 m up, yaw 0 |
-| 55-13 | Broströmsgården, Welandergatan 37, 3281,217 | Red brick with small windows. | One low floor, white brick that has since been rendered in a pale colour, long bands of windows with red frames and green boards above them. The black roof and the court are right. | B3 p. 38 (photo and written) | 3281,332, 45 m up, yaw 0 |
+| 55-2 | Kvarteret Smaragdödlan, 2650 to 2800, 590 to 700, along Bögatan | Yellow brick and tile roofs are right since #1168. A broad white board runs under the eaves, and the stairwells have square windows. | No eaves: patterned brick under the roof instead of the board, a small round window above every stairwell, stone round the doors. | B1 p. 134 (written) | 2788,705, 31 m up, yaw 330 |
+| 55-11 | Iskällareliden, 3260 to 3430, 780 to 980 | All yellow brick under orange roofs now, which is right. Plain square windows, simple doors and balconies. | Small eight-sided windows by the stairwells, bay windows, glazed varnished doors with crossed bars in a frame of stone, balconies of corrugated sheet. | B1 p. 110 and 111 (photos and written) | 3251,927, 25 m up, yaw 30 |
+| 55-13 | Broströmsgården, Welandergatan 37, 3281,217 | Pale walls and the black roof are right since #1168. Small separate windows with white frames. | Long bands of windows with red frames and green boards above them. | B3 p. 38 (photo and written) | 3281,332, 45 m up, yaw 0 |
 | 55-3 | The tennis halls, 3492,767 | One flat pale roof over everything, three floors of windows in the walls, two green courts and one red. | Three halls: a low dark grey one in the west, a tall one with two dark ridges in the east, a white one in the north. All the courts between them are red clay. | A seen | 3492,840, 38 m up, yaw 0 |
-| 55-4 | Brödragatan, 2374 to 2778, 454 to 598 | Wooden rows in red, white and yellow boards under gabled roofs. | Rows and pairs of 1934 to 1938 in smooth pale render: the rows north of the street with nearly flat roofs in one slope and a terrace or balcony along the whole top floor, wide windows far out in the wall; the two rows at 2590,535 and 2625,535 have tiled gable roofs and bands of windows. | B1 p. 133 (written), roofs also A | 2616,526, 25 m up, yaw 0 |
+| 55-4 | Brödragatan, 2374 to 2778, 454 to 598 | Pale render and nearly flat roofs are right since #1168. Small windows in even rows, no terraces. | The rows north of the street have a terrace or balcony along the whole top floor and wide windows far out in the wall; the two rows at 2590,535 and 2625,535 bands of windows. | B1 p. 133 (written), roofs also A | 2616,526, 25 m up, yaw 0 |
 | 55-5 | The rows at Daltorpsgatan, 2690 to 2800, 440 to 500 | Between them grey paving from house to house. | Small gardens with lawn, hedges and sheds. Plain render, not boards. | A seen, B1 p. 114 and 137 | from above |
 | 55-6 | The low house by the church, 2230,540 | One pale blue flat roof. | Dark grey ridged roofs round a small yard, and a green one in the south-east. | A seen | from above |
-| 55-7 | Överåsgatan, 1789 to 2008, 644 to 892 | Rectangular houses with low roofs, each in its own garden. | A closed street of the 1920s: wooden houses in smooth or battened boards, a few rendered, one floor under a very steep tile roof, joined by board fences and low outbuildings, columns and pilasters at the doors. | B1 p. 128 (written), A seen | 1815,892, 9 m up, yaw 20 |
-| 55-8 | Kärralundsskolan, 3265,405 | Its long wing is a red brick block of flats with white balconies, the hall at the end pale mint, and all round it lawn. | A school of two to three floors in red brick, tile roof standing far out, closely set windows, no balconies. The assembly hall at 3315,405 has a rounded front and a bright copper-green roof. The yard is asphalt and gravel with planted beds. | A seen, B1 p. 112 | 3280,516, 28 m up, yaw 0 |
-| 55-9 | The three terraces, 3040,705; 3060,740; 3090,765 | Pale blue-grey roofs. | The two northern ones nearly black, the southern one white-blue, with terraces cut into them. | A seen | from above |
+| 55-7 | Överåsgatan, 1789 to 2008, 644 to 892 | Tiled roofs and boarded walls are there since #1168. Each house still stands alone, two floors to the eaves, with simple doors. | A closed street of the 1920s: one floor under a very steep roof, joined by board fences and low outbuildings, columns and pilasters at the doors. | B1 p. 128 (written), A seen | 1815,892, 9 m up, yaw 20 |
+| 55-8 | Kärralundsskolan, 3265,405 | Red brick without balconies and tile roofs are right since #1168. The hall at the end has a nearly white green roof, and all round the school is lawn. | The hall at 3315,405 has a rounded front and a clear copper-green roof. The yard is asphalt and gravel with planted beds, and west of it a ball court of gravel. | A seen, B1 p. 112 | 3280,516, 28 m up, yaw 0 |
+| 55-9 | The three terraces, 3040,705; 3060,740; 3090,765 | The southern terrace is right since #1168. The two northern ones are mid grey, each half in its own shade. | The two northern ones nearly black from end to end, with small terraces cut into them. | A seen | from above |
 
 ## T56: Kålltorp, Torpa, Björkekärr
 
@@ -154,10 +152,8 @@ Numbers such as 53-2 stay with their row.
 | 56-7 | Student housing at Rosendal (Studiegången), 4180 to 4310, -810 to -480 | Some twenty separate boxes, red, cream and grey, nearly half with orange gabled roofs. | One connected chain of four-storey houses round seven courts, all alike: flat dark roofs, walls of large yellow-orange enamelled panels, posts standing free in front, grey access galleries on some, and tall glazed gables between the houses. | A seen, B3 p. 18 (photo and written) | 4250,-441, 97 m up, yaw 0 |
 | 56-8 | Stabbegatan and Stabbetorget, 4640 to 4960, -1240 to -850 | Loose boxes in every direction, grey and orange roofs, white, red and cream walls. | Long houses joined at angles, winding round the loop of the street: three to four floors, red or yellow brick with patterned details, all under red tiles. At the square a slab of seven floors with a pale green roof, pale render with darker gables, yellow and brown balconies placed irregularly, a band of windows along the top floor; next to it a low row of shops in red brick with a curved roof. | A seen, B3 p. 24 to 26 (written) | 4790,-761, 97 m up, yaw 0 |
 | 56-9 | Spåntorget, 5330,-1030 | Three square blocks and a slab, with flat grey roofs. | One block round a planted yard, four floors, smooth red brick, French windows to the street, grey-white balcony fronts all over the yard side, a low-pitched gabled roof of black felt. South of it the square, open to the west, with low shops behind arcades on both sides. | A seen, B3 p. 30 to 32 (photo and written) | 5330,-894, 67 m up, yaw 0 |
-| 56-2 | The villas at 3500 to 3700, -960 to -870; also 3550 to 3680, -790 to -740 and 3600 to 3690, -690 to -480 | Grey paving fills everything between the houses. | Every villa in its own garden: lawn, hedges, fruit trees, a path to the door. | A seen | 3581,-869, 29 m up, yaw 20 |
-| 56-3 | The square blocks' courtyards, 3500 to 3750, -1180 to -980 | Grey paving in most of them (3530,-1090; 3605,-1150; 3530,-1015). | Green yards with lawn, trees and small paths. | A seen, B1 p. 74 | from above |
-| 56-4 | Roofs of the same blocks | One colour for the whole ring. | Each house in the ring its own shade of tile, orange to brown, with a visible joint; pale window strips and roof doors. | A seen | from above |
 | 56-5 | Härlanda kyrka, 3383,-1348 | A red-brown roof in the colour of the walls. | Two slopes of different size in dark grey (`#5d6365`) with a green edge. The brick is right. | A seen, brick B1 p. 77 | 3383,-1290, 20 m up, yaw 0 |
+| 56-10 | Nya Munkebäck, 3480 to 3560, -1620 to -1500 | Lawn with worn grey patches between the houses, and flat roofs in one tone each: brown, grey, blue. | A broad pale brown walk behind the slab by the road, and yards with beds, trees and terraces. The roofs are in two halves: blue solar panels on one, planted red-brown or green on the other, with small roof terraces. | A seen | above |
 
 ## T57: Högsbotorp, Högsbohöjd, Grimmered
 
@@ -180,3 +176,8 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
 | 53-1, eastern part | Mölndal east of x 2000, for example 2110,3795 | #1148 | Villas in orange, red-brown, grey and black, house by house as in A21; slightly darker and redder than the photo. What is left there is 54-13 to 54-19. |
+| 55-1 | Örgryte nya kyrka, 2295,480 | #1168 | The whole roof in copper green, brick unchanged. |
+| 55-12 | Anders Zornsgatan, 3030,540 | #1168 | Yellow and red brick, no white render left. Which house has which is still a guess. |
+| 56-2 | The villas of Kålltorp, 3500 to 3700, -960 to -480 | #1158 | Gardens with lawn, hedges, beds and drives instead of paving, roofs house by house as in A. Fewer fruit trees than in the photo. |
+| 56-3 | The square blocks' courtyards, 3500 to 3750, -1180 to -980 | #1158 | Green yards with small paths; grey patches are left in three (3540,-1160; 3610,-1160; 3535,-1085). |
+| 56-4 | Roofs of the same blocks | #1158 | Each house its own shade of tile, with a joint, and the ridges meet at the corners. |
