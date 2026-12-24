@@ -45,6 +45,8 @@ The photo is from the north-east (a): behind it Götaverken's cranes and the hou
 **Built** (T08 round 41, `src/landmarks/frihamnen-sauna.js`) after this photo and more of goteborg.com's from the west and the east, which show it better: **three legs and a stair core** stand at the corners of a square concrete slab on slanting piles; the stair goes up in three flights from under the belly, along the wall with the window and back to a door in the north-west corner, 5 m up; a cylinder of black rubber hangs on the harbour side. Height 9.4 m, measured against the map's outline.
 
 ## The market hall at Kvillebäcken, house 9298, -1322,-1541
+**In the game since #846** (seen in Standard on 87391084): both houses in pale brick, the terrace and the set-back floor. Left: the square's paving, stalls and parasols. The text below compares with the time before.
+
 Photo [kville-hall], September 2023; game -1300,-1500 from 7 m up facing yaw 348. **Real: a brick house of two floors with a terrace. In the game a cream shed, 4 m high, half hidden by a footbridge.**
 - **Brick, pale yellow to pink-brown**, `#cdb59d`, darker in shade `#6a6566`, laid in lively bands; flat roof with a thin white edge. Ground floor about 4.5 m, upper floor about 4 m (a), and set back on top of the front part a **third low floor** with large windows and white blinds.
 - **Terrace** along the whole east side at first-floor height, 4 m deep, railing of thin upright bars leaning at different angles, **flower boxes with red geraniums**, tables.

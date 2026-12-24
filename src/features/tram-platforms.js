@@ -5,7 +5,8 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
-import { keepRight, SHIFT_STEP } from './trams.js';
+import { keepRight, LINE_SIGNS, SHIFT_STEP } from './trams.js';
+import { BOARDS, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
 const LENGTH = 31;                      // m, a whole tram and a step
@@ -16,6 +17,8 @@ const REACH = 350;                      // m
 const RAIL_ROOM = 1.5, RAIL_FAR = 4.2;  // m from the kerb: a railing stands between the waiting people and a carriageway in this range
 const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
 const AROUND = ['tree', 'shelter', 'mast', 'lamp', 'bench'], PATIENCE = 900; // frames
+const SIGN_FAR = 170, SIGN_OFF = [2.6, 3.6, 1.8, 5, 6.5, 8.5]; // m a stop sign is seen from; how far it may stand from the front end, best first
+const SHELTER_OFF = [10, 11.5, 8.5, 13, 14.5, 16, 7, 18, 20], ROOFED = 8; // the same for the middle of a shelter; one stands this near already: no other
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -125,7 +128,7 @@ function* build(ctx, photo) {
 
   const group = new THREE.Group(), material = paving(THREE, photo);
   group.name = 'tram-platforms';
-  const platforms = []; // for those who wait there (people.js): points along the kerb, rx, rz = away from the track
+  const laid = [], platforms = []; // for those who wait there (people.js): points along the kerb, rx, rz = away from the track
   let count = 0, tris = 0, railed = 0;
   const tube = new THREE.MeshLambertMaterial({ color: '#2c4a3d' }), mesh_ = wire(THREE), fences = [];
   tube.name = 'platform-railing';
@@ -178,16 +181,71 @@ function* build(ctx, photo) {
     mesh.matrixAutoUpdate = false;
     mesh.userData.maxDist = REACH;
     group.add(mesh);
+    laid.push(best);
     platforms.push({ w: best.w, kerb: best.rows.map((q) => ({ x: q.x + q.rx * q.face, z: q.z + q.rz * q.face, rx: q.rx, rz: q.rz })) });
     count++;
     tris += mesh.geometry.index.count / 3;
     yield;
   }
-  ctx.scene.add(group);
   if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
-  ctx.platforms = platforms;
+  for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
+  yield* furnish(ctx, group, laid, H, clear, platformAt);
+  ctx.scene.add(group);
   ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
+  for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
+  ctx.platforms = platforms;
   ctx.stats.tramPlatforms = { count, triangles: tris, railing: railed };
+}
+
+/** A sign at the front end of every platform, and a shelter on the wide ones that have none on the map. */
+function* furnish(ctx, group, laid, H, clear, platformAt) {
+  const { THREE } = ctx, at = (q, o) => ({ x: q.x + q.rx * (q.face + o), z: q.z + q.rz * (q.face + o) });
+  const roofs = [], shelters = [], signs = [];
+  for (const { kind, items } of ctx.posts) if (kind === 'shelter') for (const { x, z } of items) roofs.push([x, z]);
+  let buildings = null;
+  ctx.load('buildings').then((d) => { buildings = d.buildings; });
+  while (!buildings) yield true;
+  for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
+  yield;
+  const { models, material } = stopSigns(THREE, LINE_SIGNS);
+  for (const { rows, w } of laid) {
+    yield;
+    const from = (off) => rows[rows.length - 1 - Math.round(off)], roofed = (p, r) => roofs.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r);
+    // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
+    const back = Math.max(0.9, w - 0.2);
+    // A step aside where a footpath runs along the back of the platform.
+    for (const [off, o] of [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d]))) {
+      const q = from(off), over = o - SIGN_REACH > 0.35;
+      if (!q || o < 0.9) continue;
+      const p = at(q, o), s = over ? -1 : 1;
+      if (!clear(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
+      const near = signs.filter((t) => Math.hypot(t.x - p.x, t.z - p.z) < 130).length; // A, B, C, D within one stop
+      const mesh = new THREE.Mesh(models[(near % 4 + 4 * (Math.abs(Math.round(q.x / 150)) % 2)) % BOARDS], material);
+      mesh.position.set(p.x, H(p.x, p.z) + platformAt(p.x, p.z), p.z);
+      mesh.rotation.y = Math.atan2(-q.rz * s, q.rx * s);
+      mesh.updateMatrix();
+      mesh.matrixAutoUpdate = false; mesh.castShadow = true;
+      mesh.userData.maxDist = SIGN_FAR;
+      group.add(mesh);
+      signs.push(p);
+      break;
+    }
+    if (w < 2.5 || !ctx.streetDetails?.addShelters) continue;
+    for (const off of SHELTER_OFF) {
+      const q = from(off), along = [-2, -1, 0, 1, 2].map((d) => from(off + d)), ends = [along[0], along[4]];
+      if (!q || along.some((e) => !e)) continue;
+      const p = at(q, w - 0.84); // its back stands along the back edge
+      if (roofed(p, ROOFED)) break;
+      if (signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 3) || ends.some((e) => Math.abs(e.rx * q.rx + e.rz * q.rz) < 0.997)) continue; // not in a bend
+      if (![0.95, 1.5, 2, w].every((d) => along.every((e) => { const c = at(e, d); return clear(c.x, c.z, 0, 0); }))) continue;
+      roofs.push([p.x, p.z]);
+      shelters.push({ ...p, rot: Math.atan2(-q.rx, -q.rz) });
+      break;
+    }
+  }
+  if (shelters.length) ctx.streetDetails.addShelters(shelters);
+  ctx.posts.push({ kind: 'stop', items: signs.map((p) => ({ ...p, rot: 0 })), parts: [[0, 0, 0, 0, 0.055]] });
+  ctx.stats.tramStops = { signs: signs.length, shelters: shelters.length };
 }
 
 /** Place on a track, with the direction to the right of travel. */

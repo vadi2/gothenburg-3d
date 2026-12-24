@@ -163,6 +163,7 @@ export default {
         grid = new Grid(32); talls = new Grid(32);
         for (const r of [...rows, ...(ctx.hedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
+        ctx.yardRocks = step.value.rocks; // yard-rocks.js
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
         ctx.posts.push({ kind: 'planter', items: planters, shade: [], parts: ({ len, wide }) => [-1, 1].map((o) => [(o * (wide - 0.5)) / 2, 0.25 - len / 2, (o * (wide - 0.5)) / 2, len / 2 - 0.25, 0.25]) });
