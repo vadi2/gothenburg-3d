@@ -7,7 +7,7 @@ set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line get the same houses as the city: outlines from Overture Maps, eaves measured as in
-measure_heights.py, roofs in the colour of the city's aerial photo of 2025. Houses on the line itself stay as build_city.py cut them.
+measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
 Their looks are in src/buildings/districts/kalltorp.js and rosendal.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
@@ -20,7 +20,7 @@ import shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import measure_heights as heights
 import pack, roof_colours
-from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, polys, proj_geom, rings
+from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, in_city, polys, proj_geom, rings
 from extract_overture import RELEASE, THEMES
 
 WEST, SOUTH, EAST, NORTH = 3700, -200, 4640, 1910  # m east and north; WEST lies inside the city, whose houses are left out below
@@ -60,7 +60,7 @@ def houses(path):
     for r in pq.read_table(path).to_pylist():
         g = proj_geom(shapely.from_wkb(r["geometry"]))
         x, y = g.centroid.coords[0]
-        if r.get("is_underground") or g.intersects(CLIP) or not (WEST < x < EAST and SOUTH < y < NORTH):
+        if r.get("is_underground") or in_city(g) or not (WEST < x < EAST and SOUTH < y < NORTH):
             continue
         for p in polys(g):
             ring = rings(p) if p.area >= LEAST else None
@@ -77,7 +77,12 @@ def houses(path):
 def beyond(b):
     """Whether a house of the layer is one of this strip."""
     xs, ys = b["r"][0][::2], b["r"][0][1::2]
-    return min(xs) > CLIP.bounds[2] * 10 + 1 and SOUTH * 10 < sum(ys) / len(ys) < NORTH * 10
+    return max(xs) > CLIP.bounds[2] * 10 and not in_city(outline(b)) and SOUTH * 10 < sum(ys) / len(ys) < NORTH * 10
+
+
+def outline(b):
+    """The outline of a house, m."""
+    return shapely.Polygon([(x / 10, y / 10) for x, y in zip(b["r"][0][::2], b["r"][0][1::2])])
 
 
 def place(raw, data):
@@ -90,7 +95,7 @@ def place(raw, data):
     for i, b in enumerate(new):
         if i in measured:
             b.update(h=round(measured[i] * 10), e=1)
-        elif shapely.Polygon(list(zip(b["r"][0][::2], b["r"][0][1::2]))).area < heights.HUT * 100:  # a shed is low, whatever its class says
+        elif outline(b).area < heights.HUT:  # a shed is low, whatever its class says
             b["h"] = min(b["h"], 25)
         low = LOW.get(tuple(b["r"][0][:2]))
         if low:
@@ -99,7 +104,16 @@ def place(raw, data):
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
     path = data / "buildings.json"
-    city = [b for b in json.loads(path.read_text())["buildings"] if not beyond(b)]
+    # split_blocks.py may have cut houses that stand across the edge. Their pieces go with the whole house, on whichever side of the line they lie.
+    whole = [proj_geom(shapely.from_wkb(g)) for g in pq.read_table(raw / "beyond-east.parquet", columns=["geometry"])["geometry"].to_pylist()]
+    whole = [g for g in whole if g.overlaps(CLIP)]
+    across = shapely.STRtree(whole)
+
+    def strip(b):
+        house = across.query(outline(b).representative_point(), predicate="within")
+        return not in_city(whole[house[0]]) if len(house) else beyond(b)
+
+    city = [b for b in json.loads(path.read_text())["buildings"] if not strip(b)]
     # Behind the last house by the edge, not at the end of the file, where others add theirs.
     at = max(i for i, b in enumerate(city) if max(b["r"][0][::2]) > WEST * 10 and SOUTH < b["r"][0][1] / 10 < NORTH) + 1
     pack.write_layer(path, {"buildings": city[:at] + new + city[at:]})
@@ -112,9 +126,12 @@ def roofs(raw, data):
     tile = roof_colours.TILE
     bbox = (*lonlat(WEST // tile * tile, SOUTH), *lonlat(EAST + AROUND, NORTH))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
-    mine = [b for b in layer["buildings"] if beyond(b)]
+    known = {tuple(r["p"]) for r in colours["roofs"]}
+    # Those of the strip, and the pieces of a block by the edge that have no colour yet.
+    mine = [b for b in layer["buildings"] if beyond(b) or b["r"][0][0] > WEST * 10 and SOUTH < b["r"][0][1] / 10 < NORTH and roof_colours.middle_m(b) not in known]
     strip = roof_colours.strips(mine, photo)
-    city, new = [r for r in colours["roofs"] if r["p"][0] <= CLIP.bounds[2]], []
+    old = {roof_colours.middle_m(b) for b in mine}
+    city, new = [r for r in colours["roofs"] if tuple(r["p"]) not in old], []
     for i, b in enumerate(mine):
         col = roof_colours.dominant(roof_colours.roof_pixels(b, photo, strip[i]))
         if col is None:

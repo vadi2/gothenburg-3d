@@ -59,11 +59,15 @@ const HOUSES = [
   [3667, -1162, 'kallHofYellow'], [3516, -1098, 'kallHofYellow'], [3534, -1103, 'kallHofYellow'], [3586, -1004, 'kallHofYellow'], [3623, -1026, 'kallHofYellow'],
   [3676, -994, 'kallHofYellow'], [3659, -1027, 'kallHofYellow'], [3661, -1138, 'kallHofYellowBrick'], [3698, -1137, 'kallHofWhiteBrick'], [3679, -1130, 'kallHofGreen'],
   [3625, -1139, 'kallHofBlue'], [3606, -1133, 'kallHofPeach'], [3624, -1096, 'kallHofLilac'], [3623, -1072, 'kallHofLilac'], [3677, -1032, 'kallHofGrey'],
+  // The three blocks farthest east: their walls to the south are white in the photos of 2021 and 2025, those of the last one a little warmer; the others are not to be seen.
+  [3737, -1160, 'kallHofWhite'], [3763, -1159, 'kallHofWhite'], [3768, -1135, 'kallHofWhite'], [3750, -1128, 'kallHofWhite'], [3731, -1136, 'kallHofWhite'], [3733, -1093, 'kallHofWhite'],
+  [3751, -1098, 'kallHofWhite'], [3769, -1092, 'kallHofWhite'], [3768, -1067, 'kallHofWhite'], [3750, -1061, 'kallHofWhite'], [3732, -1068, 'kallHofWhite'],
+  [3731, -1024, 'kallHofCream'], [3750, -1030, 'kallHofCream'], [3768, -1023, 'kallHofCream'], [3767, -997, 'kallHofCream'], [3748, -990, 'kallHofCream'], [3730, -998, 'kallHofCream'],
   // Villas and rows that are not white: read by eye off the south walls in the aerial photos of 2021 and 2025.
   [3645, -924, 'kallCream'], [3694, -948, 'kallCream'], [3492, -917, 'kallCream'], [3532, -913, 'kallCream'], [3722, -880, 'kallCream'], [3467, -782, 'kallCream'],
   [3459, -744, 'kallCream'], [3568, -772, 'kallCream'], [3643, -748, 'kallCream'], [3609, -802, 'kallCream'], [3648, -775, 'kallCream'], [3681, -793, 'kallCream'],
   [3563, -549, 'kallCream'], [3564, -503, 'kallCream'], [3484, -479, 'kallCream'], [3602, -447, 'kallCream'], [3683, -446, 'kallCream'], [3740, -445, 'kallCream'],
-  [3725, -489, 'kallCream'], [3732, -470, 'kallCream'], [3754, -475, 'kallCream'], [3545, -745, 'kallCream'], [3609, -747, 'kallCream'], [3754, -924, 'kallYellow'],
+  [3725, -489, 'kallCream'], [3732, -470, 'kallCream'], [3756, -475, 'kallCream'], [3545, -745, 'kallCream'], [3609, -747, 'kallCream'], [3756, -924, 'kallYellow'],
   [3491, -720, 'kallYellow'], [3524, -718, 'kallYellow'], [3592, -901, 'kallBeige'], [3459, -474, 'kallBeige'], [3462, -493, 'kallBeige'], [3516, -548, 'kallBeige'],
   [3529, -503, 'kallBeige'], [3601, -502, 'kallPeach'], [3698, -922, 'kallGrey'], [3530, -894, 'kallBlue'], [3594, -747, 'kallBrown'], [3501, -479, 'kallRed'], [3679, -815, 'kallGreen'],
   // Flats of two floors with balconies to the south.
@@ -78,9 +82,9 @@ const HOUSES = [
   // Two floors in pale render; then Västra Torpa, 1946 to 1948: yellow brick or roughcast, each house as the photo of 2017 shows it.
   [3415, -1584, 'kallTorpaCream'], [3390, -1543, 'kallTorpaCream'], [3431, -1530, 'kallTorpaCream'],
   [3682, -1794, 'kallTorpaBrick'], [3616, -1741, 'kallTorpaBrick'], [3490, -1684, 'kallTorpaBrick'], [3594, -1638, 'kallTorpaBrick'], [3656, -1610, 'kallTorpaBrick'],
-  [3754, -1835, 'kallTorpaBrick'], [3753, -1590, 'kallTorpaBrick'], [3728, -1566, 'kallTorpaBrick'], [3631, -1546, 'kallTorpaBrick'], [3673, -1561, 'kallTorpaBrick'], [3667, -1495, 'kallTorpaBrick'],
-  [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3744, -1698, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
-  [3745, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
+  [3770, -1831, 'kallTorpaBrick'], [3775, -1587, 'kallTorpaBrick'], [3728, -1566, 'kallTorpaBrick'], [3631, -1546, 'kallTorpaBrick'], [3673, -1561, 'kallTorpaBrick'], [3667, -1495, 'kallTorpaBrick'],
+  [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3754, -1675, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
+  [3748, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
   [3670, -1457, 'kallTorpaCream'], [3727, -1812, 'kallTorpaBrown'],
   // Nya Munkebäck: roof by roof, the low links between the slabs, the garden deck, bicycle sheds.
   [3483, -1596, 'kall_SLAB_NORTH'], [3490, -1540, 'kall_SLAB_MIDDLE'], [3496, -1472, 'kall_SLAB_SOUTH'], [3503, -1424, 'kall_TOWER_ROOF'], [3525, -1623, 'kall_ROW_NORTH'],
@@ -122,10 +126,13 @@ const HOUSES = [
   [3850, -1671, 'kallFlatsSouth'], [3799, -1615, 'kallFlatsSouth'],
   [3792, -1757, 'kallFlats'], [3926, -1573, 'kallFlats'], [3929, -1529, 'kallFlats'], [3885, -1390, 'kallFlats'],
   [3927, -1479, 'kallPeachFlats'], [3946, -1438, 'kallPeachFlats'],
+  // An angle of flats in white render, four floors.
+  [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3784, -1469, 'kallFlats'],
   [3842, -1417, 'kallTorpaCream'], [3813, -1445, 'kallTorpaCream'],
   // Two blocks under copper by the stream; four new houses and the long ones with flat roofs in the south.
   [3843, -1536, 'kallCopper'], [3799, -1534, 'kallCopper'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
+  [3769, -443, 'kallSheet'], [3789, -459, 'kallSheet'], [3763, -458, 'kallLong'],
   [3988, -868, 'kallLong'], [3972, -824, 'kallLong'], [3862, -542, 'kallLong'],
 ];
 
@@ -133,19 +140,14 @@ const HOUSES = [
 const QUARTER = [3130, 1870, 3240, 1690, 3380, 1560, 3390, 1480, 3235, 1270, 3400, 1120, 3480, 1050, 3375, 430, 3420, -125, 4060, -200, 4060, 1910, 3800, 1910, 3420, 1850];
 const HOMES = new Set(['apartments', 'residential', 'detached', 'house', 'semidetached_house', 'terrace', undefined, null]);
 const VILLA = 210, TWO_FLOORS = 80, HIGHEST = 95; // m2, dm, dm: no villa is higher than the last
-// The blocks that the edge of the map cuts through belong to those round Björcksgatan: [north of this, metres, look], from the north.
-const EDGE = [3700, 3759], AT_EDGE = [[1110, 'kallHofCream'], [1045, 'kallHofGrey'], [980, 'kallHofLemon']], NORTHMOST = 1180;
 
 /** The look of a home that is not listed above; `area` in m2. */
 function otherLook(b, area, chance) {
-  const [x, y] = b.r[0];
-  const block = x > EDGE[0] * 10 && x < EDGE[1] * 10 && y < NORTHMOST * 10 && AT_EDGE.find(([north]) => y > north * 10);
-  if (block) return block[1];
   if (area > VILLA || b.h > HIGHEST) return b.h < TWO_FLOORS ? 'kallFlats' : 'kallSlab';
   return (chance(b) * 389) % 1 < 0.5 ? 'kallWhite' : 'kallWhiteBoards';
 }
 
-/** The houses above, then landshövdingehus at the edge of the map and white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
+/** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
