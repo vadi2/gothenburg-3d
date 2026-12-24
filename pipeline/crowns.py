@@ -8,6 +8,9 @@ Sources, both by Göteborgs Stad, CC0, no account needed:
   Baskarta SHP   48,500 surveyed trees on this map, most of them in parks, yards and streets
 
 cover: [{r: rings}]  where the photo shows crowns. trees.js plants what nobody has mapped only there, so lawns stay open.
+trees.scotspine: evergreens the photo shows in woods; the mappers left most of them out, because they mapped trunks between bare
+crowns. They stand on a grid of 5 m under every green patch. All are taken for pine, by far the commonest on
+the rocky hills here: how dark a crown is does not tell a pine from a spruce in this photo.
 trees.city, trees.cityneedle: [...]  surveyed trees that OpenStreetMap doesn't have, broad-leaved ones and conifers.
 The photo is read in squares of 4 m. What a crown looks like there is learnt from the mapped trees, and what open ground looks like
 from lawns, pitches and squares with no tree near. On ground left out of the learning it gets the figures that main() prints.
@@ -35,6 +38,19 @@ SAME = 3.0                         # m between a surveyed tree and a mapped one 
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
+# Patches of the photo, m, x0, y0, x1, y1, north up: evergreen for certain, and bare wood for certain (looked at one by one)
+GREEN = [(-1400, -2125, -1367, -2097), (-1367, -2185, -1350, -2160), (-1485, -2137, -1469, -2122), (-1451, -2110, -1441, -2099),
+         (-1363, -2275, -1351, -2257), (-1310, -2159, -1303, -2149), (-1203, -2105, -1158, -2064),
+         (-2115, 950, -2015, 1005), (-1880, 900, -1785, 940), (-1925, 820, -1820, 870)]
+BROWN = [(-1340, -2195, -1305, -2170), (-1455, -2205, -1435, -2160), (-1350, -2212, -1325, -2200), (-1050, -2210, -970, -2165),
+         (-1120, -2490, -1060, -2400), (-1478, -3000, -1400, -2975), (-1478, -3060, -1400, -3000), (-1385, -2340, -1340, -2300),
+         (-1870, 1310, -1805, 1360), (-1635, 1310, -1525, 1460), (-2430, -3690, -2370, -3620), (-2470, -3540, -2260, -3455), (-2360, -3565, -2270, -3515),
+         (-2300, -3780, -2220, -3685), (-2275, -3680, -2210, -3590), (2925, -650, 3000, -580)]  # with grass, moss or shade under the crowns, too
+FINE = 2                           # m, the squares for evergreens
+BRIGHT = 0.31                      # outside woods a green square this light is grass
+STANDS = 8                         # squares, the smallest patch
+STAND = 5.0                        # m between evergreens
+SURE = 1.0                         # log odds from which a square counts as evergreen
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
 # The rose gardens of Trädgårdsföreningen: bushes in beds, rough like crowns. The same outlines as ROSES in src/yards/park.js, m, north up
 ROSES = [
@@ -72,6 +88,47 @@ def look(path):
              mean((light < 0.22).astype(np.float32), 17), mean(a[..., 0] - a[..., 2], 9)]
     step = 2 * CELL
     return np.stack([v[step // 2::step, step // 2::step] for v in found], -1)
+
+
+def colour(path):
+    """What a square of 2 m looks like, for telling evergreens from bare crowns: brightness, green over red and over blue, how much of it
+    is green, roughness, shade."""
+    a = np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255
+    mean, light = lambda v, n: ndimage.uniform_filter(v, n, mode="nearest"), a.mean(2)
+    r, g, b = (mean(a[..., k], 7) for k in range(3))
+    all_ = (r + g + b) / 3 + 0.02
+    more = a[..., 1] > a[..., 0]
+    found = [all_, (g - r) / all_, (g - b) / all_, mean((more & (light < 0.45)).astype(np.float32), 9), mean((more & (a[..., 1] > a[..., 2] * 1.15)).astype(np.float32), 9),
+             np.sqrt(np.maximum(mean((light - mean(light, 5)) ** 2, 7), 0)), mean((light < 0.2).astype(np.float32), 7)]
+    step = 2 * FINE
+    return np.stack(found, -1)[1::step, 1::step]
+
+
+def evergreen(F):
+    """True where a square of 2 m is evergreen, if it is wood at all: on lawns it means nothing."""
+    side, n = F.shape[0], F.shape[-1]
+    cut = lambda q: F[(NORTH - q[3]) // FINE:(NORTH - q[1]) // FINE, (q[0] - WEST) // FINE:(q[2] - WEST) // FINE].reshape(-1, n)
+    yes, no = [cut(q) for q in GREEN], [cut(q) for q in BROWN]
+    known, (a, b) = np.concatenate(yes + no), np.triu_indices(n)
+    mid, width = known.mean(0), known.std(0)
+
+    def terms(f):
+        z = np.clip((f - mid) / width, -4, 4)
+        return np.c_[np.ones(len(z)), z, z[:, a] * z[:, b]]
+
+    def fit(yes, no):
+        A, m = terms(np.concatenate(yes + no)), sum(map(len, yes))
+        y = np.arange(len(A)) < m
+        w, B = np.where(y, 0.5 / m, 0.5 / (len(A) - m)) * len(A), np.zeros(1 + n + len(a))
+        for _ in range(15):
+            p = 1 / (1 + np.exp(-A @ B))
+            B -= np.linalg.solve((A * (w * p * (1 - p) + 1e-6)[:, None]).T @ A + 3 * np.eye(len(B)), A.T @ (w * (p - y)) + 3 * B)
+        return B
+    without = lambda q, k: q[:k] + q[k + 1:]
+    seen = [(terms(yes[k]) @ fit(without(yes, k), no) > SURE).mean() for k in range(len(yes))], [(terms(no[k]) @ fit(yes, without(no, k)) > SURE).mean() for k in range(len(no))]
+    print(f"evergreen, on patches not learnt from: {np.mean(seen[0]):.0%} of the green ones, {np.mean(seen[1]):.0%} of the bare ones", [f"{v:.0%}" for v in seen[0] + seen[1]])
+    B = fit(yes, no)
+    return np.concatenate([terms(f) @ B > SURE for f in np.array_split(F.reshape(-1, n), 64)]).reshape(side, side)
 
 
 def surveyed(raw):
@@ -141,28 +198,44 @@ def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text())
     data = layer("trees")
-    for name in ("city", "cityneedle"):
+    for name in ("city", "cityneedle", "scotspine"):
         data["trees"].pop(name, None)
     young = data["trees"].pop("young", None)
-    with ProcessPoolExecutor() as pool:
-        tiles = list(pool.map(look, photo(raw)))
-    F = np.concatenate([np.concatenate(tiles[k * KM:(k + 1) * KM], 1) for k in range(KM)])
-    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
+    with ProcessPoolExecutor(3) as pool:
+        whole = lambda f: (lambda tiles: np.concatenate([np.concatenate(tiles[k * KM:(k + 1) * KM], 1) for k in range(KM)]))(list(pool.map(f, photo(raw))))
+        F, C = whole(look), whole(colour)
     city, needle = surveyed(raw)
     x0, y0, x1, y1 = (v / 10 if abs(v) > 9999 else v for v in layer("meta")["extent_m"])
     here = (city[:, 0] > x0) & (city[:, 0] < x1) & (city[:, 1] > y0) & (city[:, 1] < y1)
     city, needle = city[here], needle[here]
 
-    x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
-    away = cKDTree(np.concatenate([known, city])).query(np.c_[x.ravel(), y.ravel()])[0]
-
-    def paint(areas, holes=True):
-        im = Image.new("1", (SIDE, SIDE))
+    def paint(areas, holes=True, cell=CELL):
+        im = Image.new("1", (KM * 1000 // cell,) * 2)
         d = ImageDraw.Draw(im)
         for r in areas:
             for k, ring in enumerate(r if holes else r[:1]):
-                d.polygon([((ring[i] / 10 - WEST) / CELL, (NORTH - ring[i + 1] / 10) / CELL) for i in range(0, len(ring), 2)], fill=k == 0)
+                d.polygon([((ring[i] / 10 - WEST) / cell, (NORTH - ring[i + 1] / 10) / cell) for i in range(0, len(ring), 2)], fill=k == 0)
         return np.array(im)
+
+    # Evergreens: in woods every green patch, elsewhere not the light ones: there grass shines through bare crowns.
+    green, bright = evergreen(C), C[..., 0] - 0.02 >= BRIGHT
+    built = ndimage.binary_dilation(paint((b["r"] for b in layer("buildings")["buildings"]), False, FINE), iterations=3) | paint((w["r"] for w in layer("water")["water"] if "r" in w), True, FINE)
+    green &= (paint((w["r"] for w in data["woods"]), True, FINE) | ~bright) & ~built
+    green = ndimage.binary_opening(green, np.ones((2, 2)))
+    parts, _ = ndimage.label(green)
+    green &= (np.bincount(parts.ravel()) >= STANDS)[parts]
+    square = lambda p: (((NORTH - p[:, 1]) // FINE).astype(int).clip(0, green.shape[0] - 1), ((p[:, 0] - WEST) // FINE).astype(int).clip(0, green.shape[0] - 1))
+    under = ndimage.uniform_filter(green.astype(np.float32), 3) > 0.8
+    conifers, dropped = cKDTree(city[needle]), 0
+    for name in ("any", "broad"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
+        q = np.array(data["trees"][name]).reshape(-1, 2)
+        wrong = (conifers.query(q / 10)[0] <= SAME) | (under[square(q / 10)] if name == "any" else False)
+        data["trees"][name], dropped = [int(v) for v in q[~wrong].ravel()], dropped + int(wrong.sum())
+    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
+
+    x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
+    away = cKDTree(np.concatenate([known, city])).query(np.c_[x.ravel(), y.ravel()])[0]
+
     land, houses, water = layer("landuse")["landuse"], paint((b["r"] for b in layer("buildings")["buildings"]), False), paint(w["r"] for w in layer("water")["water"] if "r" in w)
     bare = paint((l["r"] for l in land if l["c"] in OPEN), False) & ~houses
     chance = learn(F, away < 2, bare.ravel() & (away > FAR))
@@ -182,8 +255,17 @@ def main(raw="data-raw", out="public/data"):
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
     new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
-    for name, sort in (("city", ~needle), ("cityneedle", needle)):
-        q = np.unique(np.round(city[new & sort] * 10 / GRID).astype(int) * GRID, axis=0)
+    forest = shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in data["woods"] if len(w["r"][0]) > 6])
+    rand, side = np.random.default_rng(1621), int(KM * 1000 / STAND)
+    x, y = np.meshgrid(np.arange(side), np.arange(side))
+    spot = np.c_[WEST + (x.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND, NORTH - (y.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND]
+    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand, spot)]
+    spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
+    # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
+    spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
+    print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
+    for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
+        q = np.unique(np.round(found * 10 / GRID).astype(int) * GRID, axis=0)
         q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
         data["trees"][name] = [int(v) for v in q.ravel()]
     if young:
