@@ -22,6 +22,7 @@ import { OUT as RAIL_OUT } from './highway-rails.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
+const BEYOND = [4.4, 5.2, 6, 6.8, 7.6]; // m behind the kerb: the city's cycle paths are up to 6.6 m wide, and a lamp stands beyond them, not on the kerb
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
 const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, DOME = 5, HIGH = 6, DOUBLE = 7, SQUARE = 8, FOUR = 9, GARDEN = 10, BEAMS = 11;
@@ -134,7 +135,7 @@ function* placeLamps(ctx, flat, streets, room) {
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
     const open = (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz);
-    const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35)) };
+    const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35), BEYOND) };
     room.settle(it, kind === FOUR ? FOOT : POLE, open, 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
