@@ -56,7 +56,7 @@ const HOUSES = [
   // Mellangatan 9, 1864: plaster, three floors.
   [-771, 970, 'haLabor'],
   // Block 12: Haga Nygata 5 and 7 are wood; no. 9 stands on a cellar storey of yellow brick; the two that the map has too low are landshövdingehus.
-  [-739, 949, 'haWood'], [-716, 956, 'haWood'], [-710, 970, 'haCellar'], [-742, 968, 'haLand', 96, 1], [-743, 996, 'haLand', 96, 1],
+  [-739, 949, 'haWood'], [-716, 956, 'haWood'], [-710, 970, 'haCellar'], [-742, 968, 'haLand', 96, 1], [-742, 995, 'haLand', 96, 1],
   [-765, 1037, 'haLand'], [-718, 1047, 'haLand'],
   // Block 13: Haga Nygata 11 (three floors), 13 and 15; Västra Skansgatan 10.
   [-672, 964, 'haWood'], [-652, 969, 'haWood'], [-632, 974, 'haWood'], [-689, 1019, 'haWood'],
