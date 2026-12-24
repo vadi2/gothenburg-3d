@@ -16,7 +16,7 @@ houses with `e` alone (`isMeasured(b)` in `src/buildings/classify.js`).
 `pipeline/measure_heights.py` downloads two open datasets and writes `pipeline/heights.json` (centre of the house, eaves height, in decimetres).
 `pipeline/set_heights.py` puts them into `buildings.json`; it needs no download, so a build without the network gives the same city.
 - **Göteborgs Stad, Baskarta** (CC0): outlines of roofs whose corners carry a height above sea level, one for each part of a house. It is the
-  *eaves*, not the ridge: checked against houses with known floors. The map holds no ridges, so it says nothing about the shape of a roof.
+  *eaves*, not the ridge: checked against houses with known floors. The map holds no ridges, so it says nothing about the shape of a roof; for that see below.
 - **Göteborgs Stad, Höjdmodell 2022** (CC0): the ground, at 2 m here. It agrees with the city's own spot heights within 0.2 m.
 
 A house gets the height that 40% of about a hundred points inside it stay under, each with the height of the nearest roof edge. A tower on a wide
@@ -44,6 +44,26 @@ The old guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjursl�
 
 A floor is not a height, so 1 to 1.5 m of what remains is the ruler's own error.
 Median eaves by number of floors: 1: 3.9 m, 2: 6.5, 3: 10.1, 4: 12.2, 5: 15.8, 6: 18.9, 7: 19.9, 8: 21.9, 10: 29.4, 12: 32.
+
+## Flat or pitched
+Which roof a house gets: the shape that a person tagged on the map (`rs`, 4,900 houses), then one set by hand in `src/buildings` (`LOOKS[..].roof`), then
+`ro`: `"flat"` or `"pitched"`, **read by a program off the city's aerial photo** (Göteborgs Stad, Ortofoto 2025, CC0, 0.25 m), then the rule in
+`planRoof` for the style of the house. `pipeline/read_roofs.py` downloads the photo, looks at each roof of more than 60 m2 and writes `pipeline/roofs.json`;
+`pipeline/set_roofs.py` puts that into `buildings.json` and needs no download. The program learnt from tagged roofs and from 360 that were read by eye
+(`pipeline/roofs-by-eye.json`: x, y, pitched). A wrong roof is best corrected by a line there: it goes before what the program thinks.
+
+It is sure about 6,775 roofs; the others keep the rule. The game now draws 675 houses flat that had a slope, and 255 with a slope that were flat:
+together 8% of the length of all walls.
+
+| Check | Result |
+|---|---|
+| 100 of the roofs it would change, read by eye before its answers were looked at | to flat: 46 right, 2 wrong, 17 not to be told on the photo; to pitched: 29 right, 0 wrong, 6 not to be told |
+| 147 houses drawn by lot, each judged by a program that had not seen its part of the city: wrong kind of roof | before 35 (24%), after 22 (15%) |
+| of these, the flat ones that the game drew with a slope | before 19 of 39, after 11 |
+
+What is still wrong is mostly among the roofs it was not sure of: low slopes in felt or sheet metal, and houses in the shadow of a higher one.
+It knows no angle and no direction of the ridge, and does not tell a gable from a hip. On 167 houses the outline is too crooked for the
+roofs the game can build, so they stay flat although the photo shows a slope.
 
 ## Sources that were not used
 | Source | What it would give | Why not |

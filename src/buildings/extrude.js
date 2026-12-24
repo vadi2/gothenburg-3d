@@ -726,7 +726,7 @@ export const extruder = {
 
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
-      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
+      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
         const way = LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
         if (way && Math.abs(box.ax * way[0] + box.ay * way[1]) < 0.7) { [box.ax, box.ay, box.hl, box.hw] = [-box.ay, box.ax, box.hw, box.hl]; }
         const falls = LOOKS[b.look]?.falls; // the point that roofs with one slope fall towards
@@ -760,7 +760,7 @@ export const extruder = {
       }
       let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
       // Outlines with bays, notches and short corners: leave the small ones out, then try a narrower and steeper roof, before giving up.
-      if (!found && (style === STONE || style === LANDSHOVDING)) {
+      if (!found && (pitched || style === STONE || style === LANDSHOVDING)) {
         for (const part of [1, 0.7, 0.45]) for (const jog of [0, 1, 2, 3.5, 6]) {
           const d = inset * part;
           if (!found && d >= 0.7) found = whole(d, (q) => (jog ? insetPlain(q, d, jog) : null) ?? insetRing(q, d));
