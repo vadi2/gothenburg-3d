@@ -224,7 +224,7 @@ function deckRail(tiles, a, b, side) {
   const t = tileOf(tiles, a), v = t.pos.length / 3;
   for (const q of [a, b]) for (const u of [-0.09, 0.09]) { // u: towards the middle
     const at = side * 0.72 - side * u;
-    t.pos.push(q.x + q.nx * at, q.y + at * (q.tilt || 0) + HEAD, q.z + q.nz * at);
+    t.pos.push(q.x + q.nx * at, q.y + at * (q.tilt || 0) + (q.up2?.[side > 0 ? 1 : 0] ?? 0) + HEAD, q.z + q.nz * at);
     t.nor.push(0, 1, 0);
     t.bed.push(u, q.s, STEEL);
   }
