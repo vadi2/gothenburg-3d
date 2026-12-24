@@ -6,7 +6,7 @@ import { rod } from './on-wall.js';
 import { body, leaves, shrub } from './planters.js';
 
 const TURN = Math.PI / 3, flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const STEEL = flat('#8f9493'), POLE = flat('#d3d0c6'), CLOTH = flat('#ece8dd'), UNDER = flat('#d8d1c0'), SKIRT = flat('#4b5a45'), CRATE = paint('#b18d62', 'wood'), CRATE_IN = flat('#5e4a34'), PLATE = flat('#74777a'), TUB = flat('#2f4438'), SOIL = flat('#3d342b'), BULB = paint('#e9d9b4', 'paneLit');
+const STEEL = flat('#8f9493'), POLE = flat('#d3d0c6'), CLOTH = flat('#ece8dd'), UNDER = flat('#d8d1c0'), SKIRT = flat('#4b5a45'), CRATE = paint('#b18d62', 'wood'), CRATE_IN = flat('#5e4a34'), PLATE = flat('#74777a'), TUB = flat('#2f4438'), SOIL = flat('#3d342b'), BULB = paint('#f3ead4', 42);
 const GOODS = [['#b5432e', '#c25a3a', '#9d3527'], ['#cf8a35', '#d99a45', '#bf7728'], ['#7d9446', '#8fa552', '#6c833b'], ['#d2b552', '#dcc264', '#c0a344'], ['#6e3b4c', '#7d4a58', '#5c3040'], ['#c8b79a', '#b9a688', '#d3c5aa']].map((l) => l.map(flat));
 const BLOOMS = [['#c94f6d', '#dd8199', '#b23a5b'], ['#e0c24c', '#e9d272', '#cfae38'], ['#8d6aa8', '#a486bb', '#775493'], ['#e6e2d8', '#d9d3c4', '#f0ede6']].map((l) => l.map(flat)), GREEN = ['#4d6a34', '#5f7b3f', '#3e5a2c'].map(flat);
 
