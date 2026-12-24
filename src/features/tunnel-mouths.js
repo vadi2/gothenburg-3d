@@ -158,7 +158,10 @@ export default {
       const next = beyond(run, between(a, b, 0.5), side);
       // Out of the ground it grows with the depth, from a kerb to a parapet.
       const rise = (q) => PARAPET * Math.min(1, Math.max(0, (q.base - q.y - 0.25) / 0.5)), top = (q) => (next ? Math.max(q.y, next.y + 0.6) : q.base + 0.06 + rise(q));
-      const face = (o, y0, y1) => soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
+      const face = (o, y0, y1) => {
+        soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
+        soup.below(y1(a) - y0(a), y1(b) - y0(b));
+      };
       const near = (q) => q.hw * side, outer = (q) => (q.hw + (next ? WALL : gap(run, q, side))) * side;
       face(near, (q) => q.y - 0.1, top);
       face(outer, (q) => (next ? next.y : q.base) - 0.8, top);

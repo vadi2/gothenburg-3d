@@ -426,9 +426,21 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         } else if (kind >= ${CONCRETE}) {
           // Joints of the formwork, and dark runs below the edges where rain comes down.
           float joint = kind == ${COLUMN} ? stripes(v, 1.5, 0.015, wv) : kind == ${TOWER} ? stripes(v, 3.0, 0.05, wv) : stripes(u, 4.0, 0.02, wu);
-          // Broad damp patches with narrow streaks in them; below a deck, stains spread from the joints.
-          float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = texture2D(blotches, vec2(spot.x * 0.16, v * ${dry ? '0.03' : '0.004'})).z;
-          float run = level ? 0.0 : smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45)${dry ? ' * 0.45' : ''};
+          float run = 0.0;
+          if (vWay.y > 0.5 && !level) {
+            // A wall whose upper edge is known (Soup.below): a ragged dark hem under the coping, and thin runs that start there and fade on their way down.
+            float down = vWay.x, n = floor(u / 0.45), lot = dice(vec2(n, 61.0)), size = fract(lot * 57.0), panel = dice(vec2(floor(u / 4.0), 73.0));
+            float hem = textureLod(blotches, vec2(u * 0.23, 0.6), 0.0).z;
+            float off = abs(u - (n + 0.25 + 0.5 * fract(lot * 13.0)) * 0.45 - 0.01 * sin(down * 5.0 + lot * 20.0));
+            float thin = step(lot, 0.3 + 0.6 * panel) * (1.0 - smoothstep(0.01, 0.03 + 0.08 * size + wu, off)) * (1.0 - smoothstep(0.1, 0.3, wu));
+            run = max(0.7 * (1.0 - smoothstep(0.0, 0.12 + 1.1 * hem * hem, down)), thin * (0.75 + 0.45 * fract(lot * 31.0)) * (1.0 - smoothstep(0.0, 0.7 + 3.6 * size * size, down)));
+            diffuseColor.rgb *= 0.92 + 0.14 * fract(panel * 17.0); // cast 4 m at a time
+          } else if (!level) {
+            // Broad damp patches with narrow streaks in them; below a deck, stains spread from the joints.
+            vec2 narrow = vec2(0.16, ${dry ? '0.03' : '0.004'});
+            float broad = textureLod(blotches, vec2(spot.x * 0.006, v * 0.0025), 0.0).y, fine = textureGrad(blotches, spot * narrow, fx * narrow, fy * narrow).z;
+            run = smoothstep(0.38, 0.66, broad * 0.55 + fine * 0.45)${dry ? ' * 0.45' : ''};
+          }
           float seep = level ? smoothstep(0.35, 0.95, texture2D(blotches, spot * 0.014).w * 0.6 + texture2D(blotches, spot * 0.05).x * 0.4) * (0.6 + 0.4 * cos(u * 1.5708)) : 0.0;
           if (kind == ${TOWER}) { // cast 3 m at a time, no two batches quite alike, with pale patches where it was mended
             run *= 0.3;
@@ -575,6 +587,12 @@ export class Soup {
     if (i + 12 > w.length) (this.along = new Float32Array(this.pos.length)).set(w);
     this.along.set([low, 0, 0, low, 0, 0, high, 0, 0, high, 0, 0], i);
   }
+  /** Tells the shader how high the last quad is, an upright one from its lower to its upper edge: dirt runs down from there. */
+  below(ha, hb) {
+    const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length);
+    if (i + 12 > w.length) (this.along = new Float32Array(this.pos.length)).set(w);
+    this.along.set([ha, 1, 0, hb, 1, 0, 0, 1, 0, 0, 1, 0], i);
+  }
   /** Tells the shader that the last quad is a stretch of chain, from s to e metres along it. */
   links(s, e, turned) {
     const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length), k = 1 + turned;
@@ -596,6 +614,7 @@ export class Soup {
   wall(a, b, o, y0, y1, colour) {
     const ax = a.x + a.nx * o, az = a.z + a.nz * o, bx = b.x + b.nx * o, bz = b.z + b.nz * o;
     this.quad(ax, a.y + y0, az, bx, b.y + y0, bz, bx, b.y + y1, bz, ax, a.y + y1, az, colour);
+    if (colour === 'concrete') this.below(y1 - y0, y1 - y0);
   }
   /** Tapered box beam from p to q ([x,y,z]) with half-thickness w0 / w1. */
   beam(p, q, w0, w1, colour) {
