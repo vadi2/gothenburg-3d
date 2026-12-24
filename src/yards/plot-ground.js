@@ -26,7 +26,7 @@ export function* plotGround(T, plots, h, x0, y0, z0) {
   const at = [], color = [], index = [];
   for (const plot of plots) {
     const { x, z, luck, dug, open } = plot, { nu, nw, points } = net(plot), first = at.length / 3, base = dug ? DUG[luck < 0.6 ? 1 : 0] : WORN[Math.floor(luck * 3.999)];
-    const isOpen = (i, j) => i >= 0 && j >= 0 && i <= nu && j <= nw && open[i * (nw + 1) + j];
+    const isOpen = (i, j) => j >= 0 && j <= nw && open[i * (nw + 1) + j]; // a row too far: undefined
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nw; j++) {
       const [px, pz] = points[i * (nw + 1) + j], rim = !isOpen(i - 1, j) || !isOpen(i + 1, j) || !isOpen(i, j - 1) || !isOpen(i, j + 1);
       at.push(px - x0, h(px, pz) - y0 + 0.012, pz - z0);

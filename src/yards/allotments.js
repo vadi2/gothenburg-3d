@@ -219,7 +219,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
       }
       if (some) {
         const plot = { x: mx, z: mz, rot, a: PLOT[0] / 2, b: PLOT[1] / 2, luck: hash(mx, mz, 110), dug };
-        plot.open = openPoints(plot, (x, z) => inside(x, z) && lawn(x, z) && free(x, z, 0.35));
+        plot.open = openPoints(plot, (x, z) => inside(x, z) && free(x, z, 0.35));
         things.dug.push(plot);
         count.plots++;
       }
