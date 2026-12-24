@@ -8,6 +8,7 @@ import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../c
 import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
+import { onSkanstorget } from '../traffic/skanstorget.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -57,6 +58,7 @@ export default {
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
+          else if (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])) line.bare = true; // all asphalt: traffic/skanstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
@@ -69,7 +71,7 @@ export default {
         if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
-        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines };
+        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines.filter((l) => !l.bare) };
         if (taper) seg.halfAt = (x, z) => halfAt(taper, x, z); // where its width changes (road-taper.js); width is the usual one
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
