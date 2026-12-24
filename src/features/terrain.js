@@ -110,9 +110,14 @@ function around(x, z, fn) {
 }
 
 const WOODS_CELL = 6; // m, a pixel of the map of the woods
+// Trodden yards of brown gravel in parks, [x, z, ...] in m: what the map leaves open between the lawns around Skansen Kronan.
+const GRAVEL_YARDS = [
+  [-711, 1202, -708, 1205, -707, 1210, -710, 1216, -701, 1234, -704, 1239, -702, 1250, -699, 1251, -692, 1239, -697, 1236, -695, 1224, -691, 1221, -684, 1221.5, -672, 1212, -678, 1200, -682, 1200.5, -692, 1196, -695, 1200, -700, 1205, -708, 1200],
+];
+const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
 let woods = null;
 
-/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock), and its corner x, z and 1 / its size in m. */
+/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock, blue: 1 = gravel), and its corner x, z and 1 / its size in m. */
 export function woodsUniforms(THREE) {
   if (!woods) {
     const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -159,6 +164,8 @@ function mapWoods(ctx) {
       g.globalCompositeOperation = 'lighter'; // some rocks lie in a wood
       g.fillStyle = '#0f0';
       for (const r of rocks) fill(r.r);
+      g.fillStyle = '#00f';
+      for (const yard of GRAVEL_YARDS) fill([yard.map((v, i) => (i % 2 ? -10 : 10) * v)]);
       g.globalCompositeOperation = 'source-over';
       g.resetTransform(); // the outermost pixels go on for ever beyond the map: neither wood nor rock there
       g.strokeRect(0.5, 0.5, canvas.width - 1, canvas.height - 1);
@@ -180,7 +187,7 @@ function mapWoods(ctx) {
         const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
         if (c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 1] > 127) return true;
         ctx.terrain.normalAt(x, z, n, 0);
-        return (1 - n[1]) * 11 > 0.76;
+        return (1 - n[1]) * 11 - (ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0) > 0.76;
       };
     });
   });
@@ -438,7 +445,7 @@ export function groundSurface(ctx, material, wild) {
         float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
         // Mapped rock: bare in the middle, with grass in its hollows, and a ragged edge.
-        vec2 mapped = texture2D(woodsMap, (p - woodsArea.xy) * woodsArea.zw).rg;
+        vec3 mapped = texture2D(woodsMap, (p - woodsArea.xy) * woodsArea.zw).rgb;
         float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
         float thin = smoothstep(0.12, 0.42, outcrop); // little soil: the grass around the rock dries out
         outcrop = smoothstep(0.42, 0.54, outcrop);
@@ -466,12 +473,18 @@ export function groundSurface(ctx, material, wild) {
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
-        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope);
+        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - wood * ${SOIL_HOLDS};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
         if (stone * natural > 0.0) {
           grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
+        }
+        if (mapped.b > 0.0) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
+          float trodden = smoothstep(0.42, 0.54, mapped.b + mid.g * 0.3 + near.g * 0.22 + near.r * 0.1);
+          vec3 gravel = mix(vec3(0.225, 0.18, 0.135), vec3(0.34, 0.285, 0.22), clamp(0.55 + mid.r * 1.2 + near.g * 0.6, 0.0, 1.0)) * (1.0 + near.r * 0.35);
+          grass = mix(grass, gravel, trodden);
+          if (trodden * natural > 0.5) groundPhoto = G_GRAVEL;
         }
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
