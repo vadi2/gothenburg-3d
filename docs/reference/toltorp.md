@@ -1,0 +1,35 @@
+# Häradsgatan, Toltorp and the villas south of the city's border
+
+The Mölndal side of Krokslätt: x -16 to 2000, z 3228 to 4140. The looks are in `src/buildings/districts/toltorp.js`, the roofs in `pipeline/toltorp-roofs.json`
+(applied by `pipeline/toltorp_roofs.py`), the fences in `src/features/toltorp-fences.js`.
+
+Sources: the city's aerial photos (Ortofoto, CC0) of 2015 to 2021, and street photos of 2023 to 2025 on KartaView (CC BY-SA 4.0), looked at only, not in the game.
+
+**The aerial photo of 2025 is blank white south of the border.** Whatever reads colours there reads "white": 1,250 roofs were pale grey for that reason.
+Use 2017 and 2021. The base map ends at the border too, so nothing here is surveyed.
+
+## Measured
+- **Roof colours** of 1,252 houses, from the photos of 2017 and 2021, brought to the light of 2025 with 483 houses that all three photos show. The middle error there
+  is 19 of 255 in the worst channel. Where the two years differ by more than 45 the roof is new, and 2021 counts. 206 roofs are too small to read.
+- **Roof shapes** of 755 houses, read by eye off the same photos: 607 gabled (112 with the ridge across), 53 hipped, 81 flat, 14 like a tent.
+- **The lines of the fences**, off the photos, to about half a metre.
+
+## Seen in street photos
+- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
+  salmon render with dark red balconies (1471,3483), (1497,3496), (1531,3511), beige (1445,3470), cream render, two of them with glazed balconies (1331 to 1416, 3411 to 3455),
+  pale boards (1497,3422), (1525,3431), grey ones (1560,3444). Between them a yellow house of boards (1470,3415).
+- **The crossing at Toltorp**: high slabs of yellow brick (765,3724), (706,3789), ochre ones (667,3825), (709,3859), and a block of about 2020 (747,3842) in grey brick with black
+  balconies and one end in upright brown boards. South of it four rows of low houses in yellow brick (865,3950 to 943,4024).
+- **Toltorpsgatan** between fences for more than a kilometre. North side: 2 to 2.4 m of dark red upright boards with a black lath on top, between posts of rough concrete,
+  on a foot of concrete. South side the same, but only 1.5 m. From z 3840 weathered grey boards, then a pale green fence and a white picket fence at the villas.
+
+## Guessed
+- The heights of the fences (by eye, beside cars and people), the distance between their posts, and the balconies' places on the slabs.
+- Walls of every house not named above: the game's own choice.
+
+## Still wrong
+- **Heights are untouched.** Certainly wrong: the chapel (790,3798) is 13.6 m here, but is a low white wooden hall with a round window under a dark hipped roof; the school
+  (1661,3366) is 13.2 m, but has one or two low floors; (1638,3548) with 19.3 m and (1612,3540) with 15.1 m stand between equals of half that.
+- The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.
+- Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
+- Ivy on the red fence at (690,3722), and the hedge in front of the grey one.

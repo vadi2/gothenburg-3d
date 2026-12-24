@@ -52,6 +52,7 @@ import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
+import * as toltorp from './toltorp.js';
 import * as valhalla from './valhalla.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
@@ -105,6 +106,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
+  toltorp,
   valhalla,
   parks,
   wieselgren,
