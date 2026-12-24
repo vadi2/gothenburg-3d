@@ -86,7 +86,7 @@ const results = await city.page.evaluate(({ routes, ground }) => {
 }, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
 
 // Bike lanes painted on streets, as the aerial photo of 2025 or OpenStreetMap shows them: [x, z, lanes of their own, bikes painted among the cars].
-const LANES = [[728, 1318, 2, 0], [-1149, 2869, 1, 0], [-2421, 2558, 1, 0], [2060, -1189, 1, 0], [1916, -817, 0, 1], [-220, 235, 1, 0], [-130, 1500, 0, 0]];
+const LANES = [[728, 1318, 2, 0], [-1149, 2869, 1, 0], [-2421, 2558, 1, 0], [2060, -1189, 1, 0], [1916, -817, 0, 1], [-220, 235, 0, 1], [-115, 536, 1, 0], [-130, 1500, 0, 0]];
 const laned = await city.page.evaluate((all) => all.map(([x, z]) => {
   const p = window.__game.ctx.streetDetails.paintAt(x, z), bikes = p?.bikes ?? [];
   const lined = bikes.filter((b) => b.own && p.lines.some((l) => l.gap === 0 && l.off * b.side > 0 && Math.abs(p.half - Math.abs(l.off) - 1.5) < 0.2));
