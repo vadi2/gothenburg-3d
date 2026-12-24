@@ -62,7 +62,7 @@ Photo [kungsport-house], May 2022.
 - **Three storeys to the eaves**, the lowest with shops; the game has five.
 - Above them a **steep lower roof of glazed black tile, shining, with a close row of dormers with round tops**, about ten on the long side, then a flatter roof and broad dark chimneys. In the game a plain dark roof with a few small square dormers.
 - Windows red-brown, small panes, no surrounds, evenly spaced; in the game tall, dark, with white frames under small gables.
-- Trees along it: **low, broad and bushy**, 6 to 7 m (a), in front of the ground floor only; in the game tall birches in the middle of the pavement.
+- Trees along it: **low, broad and bushy**, 6 to 7 m (a), in front of the ground floor only; in the game since #1278 one row of low round trees, up to about the second floor (fdbdfec9).
 - The roadway with the tracks is small grey setts, worn shiny by the rails; people cross anywhere.
 
 ## Gamlestaden's old factories, about 2396,-2135

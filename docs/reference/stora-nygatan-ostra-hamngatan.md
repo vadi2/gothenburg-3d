@@ -35,7 +35,7 @@ From across the moat, camera about 455,92 facing yaw 325. *Game*: cream and whit
 
 ## Östra Hamngatan, 32 m wide (w)
 **Two rows of pollarded limes** (w), one on each side: thick knotted trunks, a crown cut back to **fists at the ends of a few thick branches**, about 8 m (a); some gaps in the rows (w). In winter bare
-black candelabra, in spring small dense balls. *Game*: ordinary round trees with wide crowns. (T02)
+black candelabra, in spring small dense balls. *Game*: right in kind since #1278, looked at on 8a518dc1 from 112,230 facing yaw 335 and 116,256 facing yaw 150: two rows, a few thick forked branches with the leaves in clumps at their ends; no thick knots to be seen under the leaves.
 
 Pavement: **alternating lengthwise bands of slabs and small setts**, curving with the street at Kungsportsplatsen. (T16)
 
