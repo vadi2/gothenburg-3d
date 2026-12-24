@@ -311,6 +311,10 @@ function wallAt(ctx, [x, z, ex, ez], from, to) {
   return best;
 }
 
+/** A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. */
+const GARDENS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']), SUBURBS = 1500; // m from Gustaf Adolfs torg, as in yards/plots.js
+const hasGarden = ({ ring, data }) => GARDENS.has(data?.c) && Math.hypot(ring[0], ring[1]) > SUBURBS;
+
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
@@ -350,7 +354,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
-    if (wall) return wall.kind === 'building' ? state | (k << 3) : state | OPEN;
+    if (wall) return wall.kind === 'building' && !hasGarden(wall) ? state | (k << 3) : state | OPEN;
   }
   return state | OPEN;
 }
