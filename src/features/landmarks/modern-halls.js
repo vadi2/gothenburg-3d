@@ -3,14 +3,13 @@
 // curved penthouse, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has
 // plain walls of white render, copper roofs that lean, a choir of reddish granite and a bell tower on four piers, after photos and the city's aerial
 // picture of 2025; a glazed passage leads to the parish hall. Plans follow the map, see docs/reference/landala-egnahem.md for what is a guess.
-import { C, paint } from '../../core/landmark-kit.js';
+import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
 import { revolvingDoor, slidingDoors } from './glass-doors.js';
 
 const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
 const MEADOW = paint('#6d7650', 'step'), HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
-const SHEET = paint('#8b9a98', 0);
 const RENDER = paint('#dbd9d2', 'ochre'), GREEN = paint('#86b3a0', 'copper'), GREEN_EDGE = paint('#587068', 0), ROSE_GRANITE = paint('#8f7b71', 'granite'), WHITE = paint('#e4e2dc', 'step'), SLATS = paint('#2c2826', 0), SLATS_LIGHT = paint('#4a413a', 0), FASCIA = paint('#3b3d3d', 0), FELT = paint('#6a6863', 'roofing'), PINE = paint('#7d6147', 'wood');
 
 /** Clockwise from the north end of the garden deck to its south end; the square in the west stays open under the eaves. */
@@ -145,9 +144,9 @@ function church(p, f, drop) {
   // The church room is highest on the ridge between its two roofs; the lower one, over the side rooms, starts below it.
   const SPLIT = -19.2, room = rect(-20.45, 0, -29.7, SPLIT), side = rect(-20.45, 0, SPLIT, -9.5);
   shed(room, [-29.7, 7], [SPLIT, 8.4]); shed(side, [-9.5, 4.6], [SPLIT, 5.9]);
-  const front = edges(room).reduce((m, e) => (e.n[1] < m.n[1] ? e : m)), [, sideEast, back, sideWest] = edges(side); // towards the street, x falls from west to east
+  const [, sideEast, back, sideWest] = edges(side); // the street is on the side of -z, x falls from west to east
   f.window(-15.9 - 0.9, -29.7, 0, -1, 2.2, 1.1, 4.6, slit); f.window(-3.8, -29.7, 0, -1, 1.4, 1.2, 1.7, { ...wide, bars: [1, 1], lit: 1 });
-  f.block(-12.7, -29.7, ...front.n, 0.14, 0, 7, 0.12, GREEN_EDGE);
+  f.block(-12.7, -29.7, 0, -1, 0.14, 0, 7, 0.12, GREEN_EDGE);
   for (const e of [back, sideEast, sideWest]) f.row(e, 3, 1.1, 1.8, 1.5, { ...wide, margin: 1.4 });
   // The choir: a block of reddish granite outside the east wall, with a strip of small lit panes where they meet.
   const choir = rect(-23.1, -20.45, -28.4, -22.4); f.walls(choir, -drop, 6.1, ROSE_GRANITE); p.prism(p.grow(choir, 0.1), 6.1, 6.3, GREEN_EDGE, GREEN);

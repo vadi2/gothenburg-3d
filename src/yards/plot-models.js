@@ -1,4 +1,4 @@
-// Shapes for the edges of villa plots: a picket fence and a low wall of split granite. Each piece is one metre long along z, so that
+// Shapes for the edges of plots: a picket fence, an iron railing, and low walls of split granite and of smooth blocks. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
 import { pieces, without } from './plot-look.js';

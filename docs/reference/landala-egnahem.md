@@ -13,8 +13,8 @@ wall, 7 km of fence and 2 km of hedge. The base map says wall, fence or hedge, n
 
 **Measured too.** The colour of every roof, off the aerial photo: most are orange, some browner, the long row at 492,2333 green-brown with moss.
 
-**Assumed.** How high each hedge is, and the colour of each fence. Walls among the villas are rough stones, elsewhere smooth blocks; fences among the villas are
-of wood, elsewhere of iron.
+**Assumed.** How high each hedge is, and the colour of each fence. Walls are rough stones, but smooth blocks in Landala of the 1970s and on the campus (`SMOOTH` in
+`src/yards/surveyed.js`); fences among the villas are of wood, elsewhere of iron.
 
 **Still wrong in the game.** The two long rows have one floor and dormers. That waits until the heights of the whole city are settled.
 

@@ -38,7 +38,7 @@ const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square wi
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
- * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall', luck, h } with their middle in x, z and
+ * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall' | 'blocks' | 'railing', luck, h, up? } with their middle in x, z and
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {

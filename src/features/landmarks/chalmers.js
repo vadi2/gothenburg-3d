@@ -24,7 +24,7 @@ const around = (x, z, r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x 
 const CUBES = L(Array.from({ length: 8 }, (_, i) => [404 + i * 1.95, 1974 - i * 1.18])), [FLAG] = L([[422.5, 1966.5]]);
 const SEAT = L([[388.3, 1944.4], [388.9, 1944], [394.1, 1952.3], [393.5, 1952.7]]);
 
-// Six posts along each long side, 23 m by 7 m; the height is read off the shadow in the aerial photo.
+// Six posts along each long side, 25 m by 7 m; the height is read off the shadow in the aerial photo.
 const FRAME_AT = [473.1, 2002.5], [FA, FB, , FD] = [[462.8, 1995.2], [486.1, 2003.8], [483.8, 2009.9], [459.9, 2001.8]].map(([x, z]) => [x - FRAME_AT[0], z - FRAME_AT[1]]);
 const frameAt = (u, v) => [FA[0] + (FB[0] - FA[0]) * u + (FD[0] - FA[0]) * v, FA[1] + (FB[1] - FA[1]) * u + (FD[1] - FA[1]) * v];
 const FRAME_POSTS = [0, 1].flatMap((v) => [0, 1, 2, 3, 4, 5].map((i) => frameAt(i / 5, v)));

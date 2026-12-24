@@ -1,7 +1,7 @@
 // For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof],
 // x and z the middle of the box around the house, in metres.
 
-/** Sets look and height of the listed `houses`. `looks`: the district's table. Returns how many were found. */
+/** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
   const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that
   const west = Math.min(...xs) - near, east = Math.max(...xs) + near, north = Math.min(...zs) - near, south = Math.max(...zs) + near;

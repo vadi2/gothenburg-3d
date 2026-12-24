@@ -1,5 +1,6 @@
 // What stands round the plots of villas and terrace houses: along the back of the pavement and between neighbours. The map
-// knows none of it, so it is invented, always the same: every house has one kind, open where its door and its drive are.
+// knows none of it, so it is invented, always the same: every house has one kind, open where its door and its drive are. Where the city
+// has surveyed it (`known`), only the gates are found here, and surveyed.js puts the rows.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray } from '../core/geo.js';
 import { villaSurveyed } from './surveyed.js';

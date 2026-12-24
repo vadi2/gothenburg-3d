@@ -4,9 +4,8 @@
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const SHEET = '#7d4a40';
 /** One house of a row: its render and its balconies. */
-const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: SHEET, attic: 1, balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
+const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', attic: 1, balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
 const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, skirt: [6.2, 3.2, '#8a5a48', 1], balcony: { cols: [balcony], every: 3, min: 9 } });
 
 export const LOOKS = {

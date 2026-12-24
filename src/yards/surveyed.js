@@ -38,7 +38,8 @@ export function* placeSurveyed(ctx, lines, villas, add) {
       }
       if (best === Infinity) return false;
       g.ax += g.nx * best; g.az += g.nz * best;
-      gates.insert([x + g.nx * best, z + g.nz * best], x + g.nx * best, z + g.nz * best, x + g.nx * best, z + g.nz * best);
+      const gx = x + g.nx * best, gz = z + g.nz * best;
+      gates.insert([gx, gz], gx, gz, gx, gz);
       return true;
     });
     yield;
@@ -52,7 +53,7 @@ export function* placeSurveyed(ctx, lines, villas, add) {
   let n = 0;
   for (const { sort, ax, az, dx, dz, L } of parts) {
     if (!(++n % 40)) yield;
-    const village = villaSurveyed(ax, az), wall = SMOOTH.some((s) => within(s, ax, az)) ? 'blocks' : 'wall', luck = village ? 0.86 + 0.13 * hash(Math.round(ax / 25), Math.round(az / 25), 1) : 0.5;
+    const village = villaSurveyed(ax, az), wall = !village && SMOOTH.some((s) => within(s, ax, az)) ? 'blocks' : 'wall', luck = village ? 0.86 + 0.13 * hash(Math.round(ax / 25), Math.round(az / 25), 1) : 0.5;
     const put = (from, to) => {
       const len = to - from, x = ax + (dx * (from + to)) / 2, z = az + (dz * (from + to)) / 2;
       if (sort === 'hedge') add(x, z, dx, dz, len, 'hedge', 'surveyed', hash(Math.round(ax / 15), Math.round(az / 15), 2), 1.1 + 0.4 * hash(Math.round(ax / 15), Math.round(az / 15), 3));

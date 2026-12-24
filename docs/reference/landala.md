@@ -29,4 +29,4 @@ every wall that only the aerial picture shows.
 
 **Still wrong in the game.** The row on Erik Dahlbergsgatan has the height of the whole block (16.4 m, five floors) and should be about 5 m lower with three floors.
 Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
-Kapellgången have no stacks of balconies. Four outlines by the hospital are not there any more: 286,1882; 251,1871; 274,1863; 307,1894.
+Kapellgången have no stacks of balconies. Three outlines by the hospital were houses that are gone (286,1882; 274,1863; 307,1894): the chapel's model removes them. The one at 251,1871 is a real shed with moss on its roof.
