@@ -36,7 +36,7 @@ export const LOOKS = {
   // of plaster, two in dark sheet and glass. After the photos in the city's report on Götaverken's houses.
   hostel: { style: STONE, seed: 60, walls: ['#c08a4a'], roof: 'hipped', pitch: 0.55, sheet: '#4a484a' },
   hostelStair: { style: LAMELLA, plain: 1, tight: 1, walls: ['#c08a4a'], roof: 'flat', cap: '#4a484a', deck: ['#4a484a'] },
-  apricot: { style: LAMELLA, plain: 1, walls: ['#dda05c'], foot: [1.2, '#8d8a84'], roof: 'hipped', pitch: 0.2, sheet: '#626668' },
+  apricot: { style: LAMELLA, plain: 1, walls: ['#e4b086'], foot: [1.2, '#8d8a84'], roof: 'hipped', pitch: 0.2, sheet: '#626668' },
   glassHall: { style: MODERN, walls: ['#c9cbc5'], seed: 255, roof: 'flat', cap: '#d3d3cc', deck: ['#a9b4ba'] },
   citadel: { style: LAMELLA, plain: 1, walls: ['#ded0a0'], foot: [3.4, '#b9b3a6'], roof: 'flat', cap: '#6a4a45', deck: ['#8ea896'], set: [5.6, 1.6, '#5d4643'] },
   // M2, 1958: red-brown brick, red window frames and gutters, very low roofs, the nave higher than the halls on either side.
