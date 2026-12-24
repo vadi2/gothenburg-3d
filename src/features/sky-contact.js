@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 
 const REACH = 42, MAX = 700;      // m from the camera; patches at a time
 const SPREAD = 0.45, WIDER = 0.35; // m: how far beyond the thing itself the ground is darker; more for each metre it is wide
-const FOOT = { x: 0.285, z: 0.02 };  // m from the middle of the bike: where rider.js puts the sole down
+const FOOT = { x: 0.015, z: 0.07 };  // m from the ankle to the middle of the sole; rider.js says where the ankle is
 const DARK = { rider: 0.68, person: 0.68, vehicle: 0.88, tree: 0.6, bench: 0.65, dock: 0.65, bike: 0.55 }, OTHER = 0.5;
 
 export default {
@@ -63,8 +63,9 @@ export default {
       const pl = ctx.player;
       if (ctx.mode === 'ride' && pl) {
         patches.add(pl.position.x, surface(pl.position.x, pl.position.z, pl.position.y), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
-        const down = pl.model.userData.stand ?? 0, c = Math.cos(pl.heading), n = Math.sin(pl.heading); // the left foot, when it carries the bike
-        const x = pl.position.x + FOOT.x * c + FOOT.z * n, z = pl.position.z - FOOT.x * n + FOOT.z * c;
+        const { stand: down = 0, standAt = [0.27, -0.05] } = pl.model.userData, c = Math.cos(pl.heading), n = Math.sin(pl.heading); // the left foot, when it carries the bike
+        const l = standAt[0] + FOOT.x, a = standAt[1] + FOOT.z;
+        const x = pl.position.x + l * c + a * n, z = pl.position.z - l * n + a * c;
         if (down > 0.05) patches.add(x, surface(x, z, pl.position.y) - 0.06, z, 0.03, 0.11, pl.heading, 0.75 * down, 0.08); // flat on the ground: it is seen from close by
       }
       for (const v of ctx.traffic?.vehicles || []) {
