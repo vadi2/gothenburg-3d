@@ -3,14 +3,14 @@
 import { LAMELLA, LANDSHOVDING, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const CONCRETE = '#aaa69c', TILES = '#b9724f';
+const CONCRETE = '#aaa69c', TILES = '#c99273', CLAY = [0.76, 0.85]; // of the tiles as the photo has them, see `clay` in suburbs.js
 // Landalabergen: long slabs of red brick with a thin pale line of concrete at every floor and low, wide windows side by side.
-const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 2, pitch: 0.45, felt: TILES, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
+const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 2, pitch: 0.45, felt: TILES, clay: CLAY, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
 // Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
-const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, pitch: 0.36,
+const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
   balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };
 // Round Karl Gustavsgatan, 1971 to 1974: hard-burnt dark red brick, upright strips of white panels and windows.
-const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: '#b36a4a', plain: 1,
+const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, plain: 1,
   fields: { col: '#d8d6ce', at: [0.06, 0.27, 0.48, 0.69, 0.9].map((s) => [s, s + 0.055]) } };
 // Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
 // between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
@@ -30,7 +30,8 @@ export const LOOKS = {
   ltBrick: brick,
   ltGalleryWest: gallery(-0.85, -0.52),
   ltGalleryEast: gallery(0.85, 0.52),
-  ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', pitch: 0.9 },
+  ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', pitch: 0.9, felt: TILES, clay: CLAY },
+  ltHovdingRing: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], skirt: [2.4, 2.4, '#3d4248'], felt: TILES, clay: CLAY, dormers: 1 }, // tiles along the edge, black sheet in the middle
   // Sångsvanen: two floors of boards over one of roughcast, under a steep edge of sheet or tiles that runs on from house to house.
   ltSwanPale: { ...hovding, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#5e3331', skirt: [2.6, 2.7, '#7a5450', 1] },
   ltSwanRed: { ...hovding, tiles: 1, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, '#7a4f49', 1], felt: '#a65e45', dormers: 1 },
@@ -58,7 +59,7 @@ const HOUSES = [
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDark'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
   [102.5, 1362.4, 'ltBrick'], [151.7, 1334.3, 'ltBrick'], [164.8, 1382.7, 'ltBrick'], [198.7, 1452.5, 'ltBrick'], [180.2, 1480.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryEast'],
-  [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingBrown'],
+  [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
   [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
   [208, 1258, 'ltSheetRed'], [218, 1247, 'ltSheetRed'], [232, 1231, 'ltSheetPink'], [238, 1222, 'ltSheetPink'], [247, 1244, 'ltSheetGrey'], [256, 1262, 'ltSheetBrown'],
   [264, 1280, 'ltSheetRed'], [272, 1298, 'ltSheetPink'], [279, 1314, 'ltSheetPink'], [278, 1333, 'ltSheetRed'],

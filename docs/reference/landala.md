@@ -30,6 +30,8 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 **Measured.** Where one house ends and the next begins in the two old blocks: read off the roofs in the aerial picture, to about half a metre
 (`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan. Eaves above the street: 17.2 and 19.8 m, and 11.2 m along Erik Dahlbergsgatan.
 
+The block at 225,1397 has black sheet in the middle of its roof and orange tiles along the edge. Tiles on the slabs and on the brick houses of the 1970s are about `#c99273` in the photo; the game had them much darker.
+
 **Assumed.** The floors of the red row on Erik Dahlbergsgatan (216,1271 to 258,1345): its roof edge is level while the walls measure 16.9, 13.1, 11.8, 9.9 and 10.0 m
 from north to south, so the game gives them 4, 4, 3, 3 and 3 floors; nobody has counted them on a photo. The colours of the houses on Erik Dahlbergsgatan one by one, which way the balconies of the southern house on Kapellgången face, and the tint of
 every wall that only the aerial picture shows.
