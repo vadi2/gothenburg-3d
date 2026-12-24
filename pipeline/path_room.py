@@ -25,6 +25,7 @@ FAR = 2.5        # m that a path may move
 TAPER = 8        # m along the path for each metre sideways
 STEP = 2.0       # m between the places that are measured
 SIGHT = 8.0      # m
+SMALL = 15       # m2: a bus shelter stands on the path, people pass it on either side
 SLIGHT = 0.1     # m: smaller moves are not worth extra points
 
 # Ends of a path in dm -> (its width in dm, [(m along it, m to the left)]), from the aerial photos of 2021.
@@ -54,7 +55,7 @@ def fix(segs, buildings):
     """Returns (paths moved, of these narrower)."""
     line_of = lambda s: LineString([(s["p"][i] / 10, s["p"][i + 1] / 10) for i in range(0, len(s["p"]), 2)])
     ground = lambda s: not s.get("tu") and not s.get("br") and not s.get("lv")
-    walls = outlines(buildings)
+    walls = [q for q in outlines(buildings) if q.area > SMALL]
     kerbs = [line_of(s).buffer((s["w"] / 10 if s.get("w") else KERB[s["c"]]) / 2, cap_style="flat") for s in segs if s["t"] == "road" and s["c"] in KERB and ground(s)]
     kerbs += [line_of(s).buffer(1.3, cap_style="flat") for s in segs if s["t"] == "rail" and ground(s)]
     shapes, solid = walls + kerbs, len(walls)
