@@ -567,7 +567,7 @@ export const extruder = {
       }
 
       if (look?.frontons) {
-        const wall = col.set(look.walls[0]).clone(), trim = cap.set(look.walls[0]).lerp(soffitCol, 0.6).clone();
+        const wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), trim = cap.copy(wall).lerp(soffitCol, 0.6).clone();
         for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
