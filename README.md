@@ -43,6 +43,8 @@ python3 -I pipeline/paddling_pool.py public/data              # the paddling poo
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries and parks, from the city's survey
 python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/cemetery_walls.py data-raw public/data   # the walls and fences of the cemeteries, with their heights
+python3 -I pipeline/painted_court.py public/data             # a painted ball court that no map has; after bays.py
+python3 -I pipeline/park_fences.py data-raw public/data      # the fences round sports pitches and in parks
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
@@ -60,6 +62,7 @@ python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from 
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
+python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: paving round the kiosks, a bed of trees in the square
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
