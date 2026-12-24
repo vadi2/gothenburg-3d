@@ -42,6 +42,7 @@ same photo are more reliable than any single value.
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
+| [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, the cottages in the park (low since #634); brick lines ready for `SEEN` |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |

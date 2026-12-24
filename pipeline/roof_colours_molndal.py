@@ -20,6 +20,9 @@ LINES, SEAM, FLIGHT = (-3240, -4075), (-3450, -3490), 1300
 # The photo of 2021 is paler than that of 2025: roofs are made this much darker, and their distance from grey this much larger. From the medians of
 # 1,015 roofs just north of the border, which both photos show: 574 grey ones and 441 of tiles.
 DARKER, COLOUR = .92, 1.4
+# Grey roofs come out of that greener than they are in the photo of 2025 (118, 127, 122 where that has 112, 120, 128), and the game takes a greenish
+# grey for verdigris. Fully corrected where red is no stronger than blue, not at all on tiles.
+GREY = np.array([112 / 118, 120 / 126.5, 128 / 122.2])
 
 
 def leans(north):
@@ -50,7 +53,10 @@ def read(b, photo):
     """The roof's colour in the photo of 2021, in the tones of the photo of 2025, or None."""
     fits = city.roof_pixels(b, photo)
     col = city.dominant(city.roof_pixels(b, photo, int(np.argmax(fits))))
-    return None if col is None else np.clip(DARKER * (col.mean() + COLOUR * (col - col.mean())), 0, 255)
+    if col is None:
+        return None
+    col = np.clip(DARKER * (col.mean() + COLOUR * (col - col.mean())), 1, 255)
+    return np.clip(col * GREY ** np.clip((1.25 - col[0] / col[2]) / .25, 0, 1), 0, 255)
 
 
 def tiles_of(b):
