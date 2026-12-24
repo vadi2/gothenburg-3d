@@ -2,6 +2,7 @@
 // the map, sounds) asks here, so that it all agrees. No three.js or ctx: the build and the workers use this too.
 
 import { gardenPath, seminaryPath } from './garden.js';
+import { labyrinthPath } from './labyrinth.js';
 
 /** Usual width per class, m. Most streets, highways and ramps have their own in the data (`w`, see pipeline/street_widths.py and road_widths.py). */
 export const ROAD_WIDTH = {
@@ -14,7 +15,7 @@ const WIDE_BRIDGE = { 'Tyska Bron': 9 };
 const HIGHWAY = new Set(['motorway', 'trunk']), MAIN = new Set(['primary', 'secondary', 'tertiary']);
 
 /** Width in m of street s, a segment of the roads layer. */
-export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s)) ?? (s.w ? s.w / 10 : (s.br && WIDE_BRIDGE[s.n]) || (ROAD_WIDTH[s.c] ?? 4)));
+export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s) ?? labyrinthPath(s)) ?? (s.w ? s.w / 10 : (s.br && WIDE_BRIDGE[s.n]) || (ROAD_WIDTH[s.c] ?? 4)));
 /** Is there room to walk on this cycle path? See pipeline/cycle_paths.py: most of them are for both. */
 export const alsoWalked = (s) => s.c === 'cycleway' && !!s.f;
 /**
