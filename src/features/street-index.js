@@ -2,7 +2,7 @@
 // use it to keep things off the carriageway and turn them towards it. Built once, in slices.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
+import { highwayLanes, isHighway, isRamp, linesOf, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
 import { settStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
@@ -14,7 +14,7 @@ export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
 export const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
 export const MERGE = 2;
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 
 /** Generator returning the index. Features that ask at the same time share one build. */
@@ -49,7 +49,7 @@ function* indexStreets(segments, bridges) {
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
-    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null;
+    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !ramp ? wornLanes(s) : null;
     // A road in a cutting (tunnel-mouths.js) only keeps other things away.
     const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
@@ -62,7 +62,7 @@ function* indexStreets(segments, bridges) {
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, setts, wide: kind === MAJOR && WIDE.has(s.n) };
+        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven, ow: s.ow ?? 0, setts, wide: kind === MAJOR && WIDE.has(s.n) };
         from += len;
         const bikes = kind === MAJOR ? bikeLanesOn(p) : null;
         if (bikes) { p.bikes = bikes; p.lines = withBikeLanes(p.lines, bikes, half, !!s.ow); }
@@ -115,7 +115,7 @@ function* indexStreets(segments, bridges) {
       for (const o of grid.at(x, z)) {
         if (o.xz === p.xz || (o.kind === CYCLE && p.kind !== CYCLE)) continue;
         const r = o.hw + (o.kind === MAJOR && p.kind === MAJOR ? 1 : 0), d = distSq(o, x, z);
-        if (d >= r * r) continue;
+        if (d >= r * r || (isEdge && o.kind !== RAIL && d >= insideOf(o) ** 2)) continue; // outside its edge line: the two lines run on until they meet
         if (o.kind === RAIL || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.8) return true;
         const t = along(o, x, z);
         if (t <= 0 || t >= o.len || d >= o.hw * o.hw) continue; // merely the next part of the same street
@@ -146,6 +146,8 @@ function* indexStreets(segments, bridges) {
     },
   };
 }
+/** How far from the middle of a street its edge line ends those of others: just inside it. */
+const insideOf = (o) => (o.inside ??= (o.lines.findLast((l) => !l.gap)?.off ?? Infinity) - 0.1);
 export function along(p, x, z) {
   return Math.max(0, Math.min(p.len, (x - p.ax) * p.ux + (z - p.az) * p.uz));
 }

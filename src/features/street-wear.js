@@ -13,6 +13,7 @@ import { likeMesh } from '../core/warm-programs.js';
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
 const LINES = 900;           // about how many rows of pixels a window has
+const CRACK_MAX = 16;        // m, no crack is longer
 const PATCH_MAX = 8;         // m, no repair is longer
 const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips repeat every M metres along the street
 
@@ -20,10 +21,11 @@ const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips rep
 const STRIP = { setts: [8, 232], dust: [246, 312], lane: [326, 454], gutter: [470, 550], seam: [566, 598], rail: [612, 676], paint: [692, 724] };
 const ITEM = {
   manhole: [744, 8, 872, 136], drain: [888, 8, 1016, 104], patch: [744, 152, 1016, 424], leaves: [745, 440, 1016, 712],
-  stain: [745, 728, 872, 855], crack: [888, 728, 1016, 1016], valve: [744, 872, 808, 936],
+  stain: [745, 728, 872, 855], crack: [889, 728, 1016, 1016], valve: [744, 872, 808, 936],
 };
 // These only tint what they lie on, which is cheap. Told apart by their left edge, so nothing else may begin at one of these.
 const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack, ITEM.leaves].map((r) => r[0]));
+const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 
@@ -194,6 +196,17 @@ export function* createWear(ctx, streets) {
     put(out, pt(-w / 2, -l / 2), pt(-w / 2, l / 2), pt(w / 2, l / 2), pt(w / 2, -l / 2), [x0, y1, x0, y0, x1, y0, x1, y1], col, a);
   }
 
+  /** A crack of `kind` around the spot t, d of piece p, in a strip of w x l metres along the street or across it. The shader draws it: every seed another one. */
+  function crack(out, p, t, d, across, w, l, kind, seed) {
+    const [x0, y0, x1, y1] = ITEM.crack, [x, z] = at(p, t, d), ux = across ? -p.uz : p.ux, uz = across ? p.ux : p.uz, n = Math.ceil(l / 3);
+    const pt = (r, f) => { const px = x - uz * r + ux * f, pz = z + ux * r + uz * f; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
+    const col = [(CRACKS.indexOf(kind) + 0.05 + 0.9 * (seed % 1)) / CRACKS.length, w / CRACK_MAX, l / CRACK_MAX];
+    for (let k = 0; k < n; k++) { // in pieces that follow the ground
+      const a = k / n, b = (k + 1) / n, va = y1 + (y0 - y1) * a, vb = y1 + (y0 - y1) * b;
+      put(out, pt(-w / 2, (a - 0.5) * l), pt(-w / 2, (b - 0.5) * l), pt(w / 2, (b - 0.5) * l), pt(w / 2, (a - 0.5) * l), [x0, va, x0, vb, x1, vb, x1, va], col);
+    }
+  }
+
   const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
   const clear = (p, t, d) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d));
 
@@ -296,8 +309,10 @@ export function* createWear(ctx, streets) {
   function street(p, out) {
     if (p.kind !== MAJOR) return;
     if (p.setts) return manholes(p, out);
-    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.ramp ? [0] : p.hw >= 4.5 ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
-    const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
+    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.driven?.at ?? [0];
+    // Every street has its age: a third are new enough to be whole, and some have had their cracks sealed with tar.
+    const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
+    const w = Math.min(2.5, (p.driven?.w ?? p.hw) * 0.86), n = Math.max(1, Math.round(p.len / step));
     for (const d of lanes) {
       const on = [];
       for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
@@ -312,7 +327,7 @@ export function* createWear(ctx, streets) {
     // The seam where two widths of asphalt meet.
     if (p.hw > 2.9 && !highway) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
       const e = Math.min(p.len, t + 7), h = hash01(`s${p.id}:${p.i}:${k}`);
-      if (h < 0.45 && e - t > 1 && clear(p, t + 0.02, 0.28) && clear(p, e - 0.02, 0.28)) strip(out, p, t, e, 0.17, 0.39, 'seam');
+      if (h < 0.5 * age && e - t > 1 && clear(p, t + 0.02, 0.28) && clear(p, e - 0.02, 0.28)) crack(out, p, (t + e) / 2, 0.28, false, 0.4, e - t, sealed && h < 0.25 ? 'sealed' : 'seam', h * 2);
     }
     every(p, 17, 'p', (t, h, k) => {
       const w1 = 1.1 + 1.6 * h[1], l = 1.4 + 5 * h[2] * h[2], d = (h[3] - 0.5) * 2 * (p.hw - w1 / 2 - 0.4);
@@ -320,10 +335,18 @@ export function* createWear(ctx, streets) {
       const c = h[4] < 0.6 ? 0.84 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
       item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, w1 / PATCH_MAX, l / PATCH_MAX], a: 0.78 }); // the wear of the street goes on over it
     });
-    every(p, 11, 'c', (t, h) => {
-      const d = (h[3] - 0.5) * 2 * (p.hw - 1.2), turn = h[2] > 0.5;
-      if (h[0] > 0.42 || !clear(p, t - 1.5, d) || !clear(p, t + 1.5, d)) return;
-      item(out, ...at(p, t, d), turn ? -p.uz : p.ux, turn ? p.ux : p.uz, 1 + h[1], 2 + h[1], 'crack', { a: 0.55 + 0.4 * h[4] });
+    if (age) every(p, 9, 'c', (t, h) => {
+      if (h[0] > 0.3 + 0.45 * age) return;
+      const kind = h[1] < 0.3 ? 'net' : h[1] < 0.6 ? 'across' : 'along';
+      if (kind === 'across') { // the winter's frost pulls the asphalt apart from kerb to kerb, or half the way
+        const half = h[2] < 0.5 && p.hw > 2.9, l = Math.min(CRACK_MAX, half ? p.hw - 0.4 : 2 * p.hw - 0.8), d = half ? (h[3] < 0.5 ? -1 : 1) * p.hw / 2 : 0;
+        if ([-0.45, 0, 0.45].every((f) => clear(p, t, d + f * l))) crack(out, p, t, d, true, 0.8, l, sealed ? 'sealed' : 'crack', h[3]);
+        return;
+      }
+      // Heavy wheels break it into a net, most of all at the edge of the street, where it has the least support.
+      const net = kind === 'net', w = net ? 0.7 + 0.6 * h[2] : 0.9, l = net ? 1 + 2.2 * h[3] : 2 + 4 * h[2], side = h[4] < 0.5 ? -1 : 1;
+      const d = side * (net ? p.hw - 0.45 - w / 2 : (p.hw - 0.8) * h[3]);
+      if (clear(p, t - l / 2, d) && clear(p, t + l / 2, d)) crack(out, p, t, d, false, w, l, net ? 'net' : sealed ? 'sealed' : 'crack', h[2]);
     });
     every(p, 13, 'o', (t, h) => {
       const d = (h[1] > 0.5 ? 1 : -1) * p.hw * 0.5 + (h[3] - 0.5) * 0.8;
@@ -413,13 +436,14 @@ export function* createWear(ctx, streets) {
 }
 
 /** Soft random blotches, one per unit, 0 to 1. */
-const CHIPS = `
-  varying vec2 vStreet;
+const DICE = `
   float dice(vec2 c) { return fract(sin(dot(mod(c, 419.0), vec2(12.99, 78.23))) * 437.58); }
   float soften(vec2 q) {
     vec2 c = floor(q), f = q - c; f *= f * (3.0 - 2.0 * f);
     return mix(mix(dice(c), dice(c + vec2(1.0, 0.0)), f.x), mix(dice(c + vec2(0.0, 1.0)), dice(c + 1.0), f.x), f.y);
   }`;
+const CHIPS = `
+  varying vec2 vStreet;${DICE}`;
 
 const LEAF = [[1, 1, 1], [0.8, 1, 0.6], [1.15, 0.9, 0.7], [0.7, 0.75, 0.6]];
 
@@ -429,8 +453,58 @@ function tintMaterial(THREE, map) {
     uniforms: { map: { value: map }, shown: { value: 1 } }, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-    vertexShader: 'varying vec2 vAt; varying float vA; void main() { vAt = uv; vA = color.a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform sampler2D map; uniform float shown; varying vec2 vAt; varying float vA; void main() { vec4 t = texture2D(map, vAt); gl_FragColor = vec4(mix(vec3(0.5), sqrt(t.rgb), t.a * vA * shown), 1.0); }',
+    vertexShader: 'varying vec2 vAt; varying vec4 vC; void main() { vAt = uv; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      uniform sampler2D map; uniform float shown; varying vec2 vAt; varying vec4 vC;
+      ${DICE}
+      /** How much of a pixel a line w metres wide covers; e is how far off its middle this is. Thinner than a pixel it fades instead of breaking up. */
+      float line(float e, float w) {
+        float pixel = max(1e-4, length(vec2(dFdx(e), dFdy(e))));
+        return clamp((0.5 * max(w, pixel) - abs(e)) / pixel + 0.5, 0.0, 1.0) * min(1.0, w / pixel);
+      }
+      float wander(float y, float s, float wide) {
+        return (soften(vec2(y * 0.6, s)) - 0.5) * wide + (soften(vec2(y * 3.1, s + 3.0)) - 0.5) * (0.04 + 0.12 * wide) + (soften(vec2(y * 13.0, s + 7.0)) - 0.5) * 0.035 + (soften(vec2(y * 57.0, s + 9.0)) - 0.5) * 0.011;
+      }
+      /** at: metres from the middle of the strip, across and along; size: of the strip. How much light the crack takes, 0 to 1. */
+      float cracked(vec2 at, vec2 size) {
+        float n = vC.r * ${CRACKS.length}.0, kind = floor(n), s = floor((n - kind) * 60.0) * 7.0 + 1.0, y = at.y + s;
+        float end = 0.5 * size.y - abs(at.y);
+        if (kind == 2.0) { // a net: the border between cells of a hand's width
+          vec2 q = at * 7.5 + vec2(s, 0.5 * s) + 0.35 * vec2(soften(at * 19.0 + s), soften(at * 19.0 - s)), c = floor(q);
+          float a = 9.0, b = 9.0;
+          for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+            vec2 o = c + vec2(i, j), r = o + 0.15 + 0.7 * vec2(dice(o), dice(o + 31.0)) - q;
+            float d = length(r);
+            if (d < a) { b = a; a = d; } else b = min(b, d);
+          }
+          vec2 rim = abs(at) / size * 2.0;
+          float old = 1.15 - length(rim) + 0.9 * (soften(at * 4.0 + s) - 0.5);
+          return line((b - a) / 11.0, 0.009 * smoothstep(0.0, 0.5, old)) * 0.8 * smoothstep(0.0, 0.1, min(0.5 * size.x - abs(at.x), end));
+        }
+        if (kind == 3.0) { // tar poured over it in a band, laid by hand: smooth, and in places not quite closed
+          float e = at.x - wander(y, s, 0.5 * size.x) * 0.8;
+          return line(e, (0.05 + 0.03 * soften(vec2(y * 2.3, s + 5.0))) * smoothstep(0.0, 0.06, end)) * (0.62 + 0.2 * soften(vec2(y * 1.7, s + 11.0)));
+        }
+        float wide = kind == 1.0 ? 0.06 : 0.55 * size.x, e = at.x - wander(y, s, wide);
+        float w = (0.002 + 0.009 * soften(vec2(y * 2.1, s + 5.0))) * smoothstep(0.18, 0.4, soften(vec2(y * 1.1, s + 13.0))) * smoothstep(0.0, 0.7, end);
+        float dark = line(e, w);
+        // One or two side cracks run off at an angle.
+        if (kind == 0.0) for (float k = 0.0; k < 2.0; k++) {
+          float from = (fract(s * 0.37 + k * 0.45) - 0.6) * size.y, on = at.y - from, way = k == 0.0 ? 0.45 : -0.6;
+          if (on > 0.0 && on < 0.7) dark = max(dark, line(e - way * on - 0.05 * (soften(vec2(y * 9.0, s + 17.0 + k)) - 0.5), w * 0.7 * (1.0 - on / 0.7)));
+        }
+        return dark * 0.85;
+      }
+      void main() {
+        vec4 t = texture2D(map, vAt);
+        vec2 q = (vAt - vec2(${(ITEM.crack[0] / SIZE).toFixed(5)}, ${(1 - ITEM.crack[3] / SIZE).toFixed(5)})) * vec2(${(SIZE / (ITEM.crack[2] - ITEM.crack[0])).toFixed(4)}, ${(SIZE / (ITEM.crack[3] - ITEM.crack[1])).toFixed(4)}); // 0 to 1 in the strip
+        if (q.x > -0.03 && q.y < 1.01) {
+          vec2 size = vC.gb * ${CRACK_MAX}.0;
+          gl_FragColor = vec4(vec3(0.5 - 0.34 * cracked((q - 0.5) * size, size) * shown), 1.0);
+          return;
+        }
+        gl_FragColor = vec4(mix(vec3(0.5), sqrt(t.rgb), t.a * vC.a * shown), 1.0);
+      }`,
   });
   m.name = 'street dirt';
   return m;
@@ -544,19 +618,6 @@ function* wearTexture({ THREE, quality }) {
     const m = w / 2;
     for (let i = 0; i < 9; i++) { const x = m + (R() - 0.5) * 44, y = m + (R() - 0.5) * 44, r = 12 + R() * 16, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(8,8,9,.4)'); s.addColorStop(1, 'rgba(8,8,9,0)'); g.fillStyle = s; g.fillRect(0, 0, w, w); }
   });
-  at('crack', (w, h) => {
-    g.strokeStyle = 'rgba(10,9,9,.85)'; g.lineCap = 'round';
-    const run = (x, y, dir, len, wide) => {
-      for (let i = 0; i < len && x > 4 && x < w - 4 && y > 4 && y < h - 4; i++) {
-        const a = dir + (R() - 0.5) * 1.5, nx = x + Math.cos(a) * 9, ny = y + Math.sin(a) * 9;
-        g.lineWidth = wide * (1 - (i / len) * 0.7); g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
-        if (wide > 1.5 && R() < 0.16) run(nx, ny, a + (R() < 0.5 ? 0.9 : -0.9), 9, wide * 0.6);
-        x = nx; y = ny;
-      }
-    };
-    run(w * 0.45, 8, Math.PI / 2, 40, 3.2);
-  });
-  yield;
   at('leaves', (w, h) => {
     // Thickest at the kerb, which is on the right.
     for (let i = 0; i < 210; i++) {

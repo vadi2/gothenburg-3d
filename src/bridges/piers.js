@@ -1,7 +1,7 @@
 // Piers, jetties and marina pontoons of the map: decks just above the quay's level that you can ride out on.
 // The map gives them as outlines, or as lines where they are narrow. No three.js or ctx here.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
-import { lowWater } from '../core/low-water.js';
+import { pileFoot } from '../core/low-water.js';
 import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
 
@@ -52,7 +52,7 @@ export function planPiers(lines, shore, deckAt, ground) {
     if (areaOf(edge) < 0) edge = turned(edge);
     // Where two piers overlap, the later one lies a hair lower
     const y = level + ABOVE - (list.length % 7) * 0.006;
-    list.push({ pier: true, edge, y, foot: lowWater(level) - 0.4, gangway: null, box: null, wide, colour: wide > BROAD ? 'pier' : 'wood' });
+    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: wide > BROAD ? 'pier' : 'wood' });
   }
   return list;
 }

@@ -12,6 +12,7 @@ import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
 import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
+import { carParks, GROUND_LIFT } from './car-park-ground.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
@@ -22,7 +23,8 @@ const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic:
 const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 900; // from here on all are drawn with one shape of some 60 triangles, without a shadow
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
-const ONE_WAY = 2.6, ABREAST = 4.7;            // m: half the width of the narrowest street with parked cars: one-way with one lane, and with two
+const ONE_WAY = 2.6;                    // m: half the width of the narrowest street with parked cars, one-way with one lane
+const BESIDE = 2.35;                    // m: from the middle of the outermost of several lanes to the kerb, at least, for parked cars there
 const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
 const ROAD_Y = 0.14, LANE = 1.05;       // m: top of the asphalt, see roads.js; from the middle of what is left of the street to the middle of a lane
 const LAWNS = new Set(['grass', 'playground', 'gravel', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
@@ -200,6 +202,7 @@ function sidesOf({ xz, cum, length }, recorded) {
  * Generator: cars along the streets, facing the way the traffic goes, at the kerbs where the map records them (`recorded`: kerb-parking.js).
  * Residential streets that it says nothing about have them at one kerb, the right one where the street is one-way,
  * or at both where it is one-way between rows of houses, as beside Avenyn (docs/reference/cars-and-traffic.md). `lanes`: of the traffic's network.
+ * Narrower ones, under 6.4 m, only have them where the map says so and the street is one-way.
  * Returns { cars, moved: [[lane, offset, rows]] }: how far from the middle of the street the lanes run beside those rows, to leave room.
  */
 function* kerbs(ctx, segments, lanes, pick, recorded) {
@@ -209,10 +212,9 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.no || half < ONE_WAY || (lane.wide && half < ABREAST) || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
+    if (seg.no || half < ONE_WAY || half - lane.laneGap < BESIDE || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
     const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
-    if (half < 3 && (lane.reverse || !(cars1 || cars0))) continue; // so narrow only where the map records them
-    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue;
+    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue; // so narrow only where the map records them, at one kerb
     if (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)) continue;
     const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
     if (over) moved.push([lane, over, [[14, length - 12]]]);
@@ -284,6 +286,15 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   return { cars, moved };
 }
 
+/** Float32Arrays end to end. */
+function joined(arrays) {
+  if (arrays.length === 1) return arrays[0];
+  const all = new Float32Array(arrays.reduce((n, a) => n + a.length, 0));
+  let at = 0;
+  for (const a of arrays) { all.set(a, at); at += a.length; }
+  return all;
+}
+
 /**
  * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
  * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(),
@@ -292,8 +303,9 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
 export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
   const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
-  let blocks = null, recorded;
+  let blocks = null, recorded, outlined;
   kerbParking().then((at) => { recorded = at; }, (e) => { recorded = null; console.warn(e.message); });
+  carParks().then((at) => { outlined = at; }, (e) => { outlined = null; console.warn(e.message); });
   const paved = [], moved = [];
   let work = build(), lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
@@ -326,7 +338,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   }
 
   /** The asphalt under the bays: what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
-  function* lay(rows) {
+  function* lay(rows, areas) {
     const streets = ctx.scene.getObjectByName('roads'), material = streets?.material ?? streets?.children[0]?.material;
     if (!material || !ctx.terrain) return;
     const tiles = new Map(), { r, g, b } = new THREE.Color('#4b4e53');
@@ -337,8 +349,23 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) tiles.get(key).push(q[2 * i], 0, q[2 * i + 1]);
     }
     for (const ring of OPEN) tiles.set(ring, triangulateRings([ring.flatMap(([x, z]) => [x * 10, -z * 10])], 0));
-    for (const flat of tiles.values()) {
-      const made = drape({ position: flat, color: null, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
+    // The car parks themselves, below the bays.
+    const low = new Map();
+    let n = 0;
+    for (const rings of areas?.areas ?? []) {
+      const key = `${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(-rings[0][1] / 10 / TILE)}`;
+      if (!low.has(key)) low.set(key, []);
+      for (const v of areas.triangles(rings)) low.get(key).push(v);
+      if (++n % 20 === 0) yield;
+    }
+    for (const key of new Set([...low.keys(), ...tiles.keys()])) { // one mesh per tile
+      const parts = [];
+      for (const [flat, lift] of [[low.get(key), GROUND_LIFT], [tiles.get(key), LIFT]]) {
+        if (!flat) continue;
+        parts.push(drape({ position: flat, color: null, lift, tol: lift / 2 }, ctx.terrain));
+        yield;
+      }
+      const made = { position: joined(parts.map((p) => p.position)), normal: joined(parts.map((p) => p.normal)) }, geo = new THREE.BufferGeometry();
       const color = new Float32Array(made.position.length);
       for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
       for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
@@ -355,7 +382,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
-    while (ctx.baysComing || recorded === undefined) yield 'wait'; // parking-bays.js
+    while (ctx.baysComing || recorded === undefined || outlined === undefined) yield 'wait'; // parking-bays.js
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
@@ -376,11 +403,11 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
     const asphalt = [...found.rows, ...found.strips];
-    yield* lay(asphalt);
+    yield* lay(asphalt, outlined);
     const bays = new Grid(20);
     for (const q of asphalt) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
-    /** How far the asphalt under the bays lies above ctx.heightAt; 0: none here. */
-    ctx.baysAt = (x, z) => (bays.at(x, z).some((q) => pointInRing(x, z, q)) ? LIFT : 0);
+    /** How far the asphalt under the bays, or of the car park round them, lies above ctx.heightAt; 0: none here. */
+    ctx.baysAt = (x, z) => (bays.at(x, z).some((q) => pointInRing(x, z, q)) ? LIFT : outlined?.on(x, z) ? GROUND_LIFT : 0);
     ctx.bayRows = found.rows; // four corners each, the last two at the back: yards/place.js plants hedges there
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);

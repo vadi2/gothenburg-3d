@@ -11,7 +11,7 @@ import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { crossingPoints } from '../core/crossings.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
-import { highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '../core/road-width.js';
+import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
 import { clearOfWalls } from '../traffic/walls.js';
@@ -1000,11 +1000,11 @@ function makeLane(g, xz, from, to) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
-  // Two lanes side by side; a wider highway has a third between them.
-  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
+  // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
+    offset: g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0, ramp: isRamp(g.seg), half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),

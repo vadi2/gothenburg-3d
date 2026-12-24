@@ -81,7 +81,7 @@ ${PHOTO}vec3 shopRoom() {
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   bool photo = shopPhoto(room, o, d, w, real);
-  if (photo) { vec4 m = shopStand(room, (o + d * (SHOW / d.z)).xy, w, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, real), m.rgb, m.a); }
+  if (photo) { vec4 m = shopStand(room, o, d, w, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, real), m.rgb, m.a); }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.

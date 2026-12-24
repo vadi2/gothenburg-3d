@@ -7,7 +7,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -48,7 +48,7 @@ export default {
     group.name = 'street-details';
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
-    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs', 'asphalt-new']);
     const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 
@@ -613,33 +613,39 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   // An edge line meets that of the next piece in a bend: across, it goes the way that the corner does.
   const [m0, m1] = gap ? [[rx, rz], [rx, rz]] : [(p.m0 ??= miter(p.xz, p.i / 2)), (p.m1 ??= miter(p.xz, p.i / 2 + 1))];
+  const offAt = (t) => o0 + ((to - o0) * t) / p.len;
+  const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
-    const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
-    if (t1 - t0 < (gap ? 0.3 : 0.01)) continue;
-    const offAt = (t) => o0 + ((to - o0) * t) / p.len, tm = (t0 + t1) / 2, off = offAt(tm), x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
+    const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
+    if (end - from < (gap ? 0.3 : 0.01)) continue;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5, true)) continue;
-    const no = streets.unpainted(p, x, z, gap === 0);
-    if (no && !(no === MERGE && k % 2)) continue;
-    const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
-    const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
-    wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
+    const mid = stop(tm), n = gap || (stop(from) === mid && stop(end) === mid) ? 1 : Math.ceil((end - from) / SHORT); // an edge line ends right where it meets another
+    for (let i = 0; i < n; i++) {
+      const t0 = from + ((end - from) * i) / n, t1 = from + ((end - from) * (i + 1)) / n, no = n > 1 ? stop((t0 + t1) / 2) : mid;
+      if (no && !(no === MERGE && k % 2)) continue;
+      const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
+      wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
+    }
   }
 }
+const SHORT = 0.8; // m
 
-/** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
+/** Stop lines before a crossing with lights: across the right-hand half on both approaches, or the whole of a one-way street on the one that it has. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {
-  if (p.hw < 3) return;
-  for (const dir of [1, -1]) {
+  if (p.hw < 3 && !KERBED.has(p.cls)) return;
+  const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
+  for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
     const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
-      const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
+      const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    wear.paint(flat, pt(0.15, 2.8), pt(p.hw - 0.25, 2.8), pt(p.hw - 0.25, 3.2), pt(0.15, 3.2), p.hw - 0.4, hash01(x));
+    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x));
   }
 }
 const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);
