@@ -439,7 +439,7 @@ export const extruder = {
             for (const u of dressSlab(t, look.slab, at)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
           if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
-          if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, gates, col, cap, seed, deep, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, gates, col, cap, seed, deep, hidden: look.sober ? HIDDEN : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (own) { col.copy(own); t.setColor(col); }
@@ -686,8 +686,9 @@ export const extruder = {
 
       // ---- two boxes of sheet with a window for every home of a row, on both sides of its roof
       if (look?.boxes && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, homesIn = Math.max(1, Math.round((hl * 2) / look.boxes.every)), step = (hl * 2) / homesIn, zinc = cap.set(look.boxes.col).clone();
-        const places = look.boxes.at ?? Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
+        const { cx, cy, ax, ay, hl, hw } = roof.box, zinc = cap.set(look.boxes.col).clone();
+        const pairs = (n, step = (hl * 2) / n) => Array.from({ length: n * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
+        const places = look.boxes.at ?? pairs(Math.max(1, Math.round((hl * 2) / look.boxes.every)));
         for (const e of [-1, 1]) for (const u of places) {
           if (look.boxes.to && (ay * look.boxes.to[0] - ax * look.boxes.to[1]) * e < 0) continue; // only on the slope that faces there
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];

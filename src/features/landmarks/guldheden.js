@@ -1,7 +1,7 @@
 // Guldheden's water tower of 1951, after photographs and the text in the city museum's book: a wide round tower of yellow brick, a tall
 // arcade with rows of concrete columns inside, a closed band round the tank above it, and a small glazed room with a balcony on top.
-// The plan is the map's. The city's base map has the edge of the roof 17.3 m above the ground there and the roof of the room on top 22.0 m; the arches keep
-// their share of the height from a photo.
+// The plan is the map's. The city's base map has the edge of the roof 17.3 m above the ground there and the roof of the room on top 22.0 m; the crowns of the
+// arches keep their share of the height from a photo.
 import { paint } from '../../core/landmark-kit.js';
 import { LIT } from './facade.js';
 

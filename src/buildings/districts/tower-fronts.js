@@ -1,24 +1,30 @@
 // A front whose windows and balconies stand where a photo shows them, not one in every bay: the kind `front` of wall-art.js, for the towers of Norra Guldheden.
 import { LAMELLA, F_BRICK } from '../styles.js';
 
-const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1; // CLEAR: metres between the ground and the floor of the lowest balcony; DOOR: how far its door reaches
+const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: metres between the ground and the floor of the lowest balcony; DOOR: how far its door reaches; BAY: the narrowest wall on which the shader draws a window
 
 /**
  * The whole wall anew, in its own colour and `brick` if it has that. All places are parts of its length; with `inner` they are counted from the corner where it meets another
  * part of the house. `panes`: [[from, to], …], a row of windows up each; `stacks`: the same for balconies, `out` metres deep behind a closed front in `rail`, between side walls in `side`.
- * `only`: the wall keeps the windows it has, and gets the balconies alone, each from the edge of one of its bays to another.
+ * `only`: the wall keeps the windows and the entrance it has, and gets the balconies alone, each from the edge of one of its bays to another.
  */
-export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns }) {
+export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, hidden }) {
   const fh = eaves / floors, shade = cap.copy(col).multiplyScalar(0.55).getHex(), turn = inner && turns[1];
   const place = ([a, b]) => (only ? [Math.round(a * bays) * (L / bays), Math.max(Math.round(a * bays) + 1, Math.round(b * bays)) * (L / bays)] : turn ? [(1 - b) * L, (1 - a) * L] : [a * L, b * L]);
   /** From `a` to `b` in the material of the wall, with one row of windows up its middle or none; a gateway in it stays open. */
-  const strip = (a, b, windows, n = 0) => {
+  const strip = (a, b, windows, n = 0, from = 0) => {
     if (b - a < 0.01) return;
-    const off = 0.02, y0 = Math.max(0, ...gates.filter((o) => o[1] * L > a && o[0] * L < b).map((o) => o[3] - base));
-    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors, brick ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
-    const [u0, u1, W] = windows ? [0, b - a, b - a] : [a, b, L];
-    deep(a / L); at(a, y0, off, u0, y0, W, eaves); deep(b / L); at(b, y0, off, u1, y0, W, eaves); at(b, eaves, off, u1, eaves, W, eaves); deep(a / L); at(a, eaves, off, u0, eaves, W, eaves);
+    const off = 0.02, y0 = Math.max(from, ...gates.filter((o) => o[1] * L > a && o[0] * L < b).map((o) => o[3] - base));
+    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors + hidden, brick ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
+    const W = windows ? Math.max(b - a, BAY) : L, u0 = windows ? (W - (b - a)) / 2 : a, u1 = u0 + b - a, top = eaves * (1 + hidden / floors);
+    deep(a / L); at(a, y0, off, u0, y0, W, top); deep(b / L); at(b, y0, off, u1, y0, W, top); at(b, eaves, off, u1, eaves, W, top); deep(a / L); at(a, eaves, off, u0, eaves, W, top);
     t.quad();
+  };
+  /** The floor of the lowest balcony between `a` and `b`: clear of the ground and of a gateway. */
+  const lowest = (a, b) => {
+    let low = Math.max(1, Math.ceil((Math.max(ground(a / L), ground(b / L)) + CLEAR) / fh));
+    while (gates.some((o) => o[1] * L > a && o[0] * L < b && o[3] - base > low * fh)) low++;
+    return low;
   };
   const parts = [...panes.map((p) => [...place(p), false]), ...stacks.map((p) => [...place(p), true])].sort((p, q) => p[0] - q[0]);
   let u = 0;
@@ -28,13 +34,14 @@ export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], s
     u = b;
     if (!balconies) { strip(a, b, true, n + 1); continue; }
     // In the shade behind the balconies: a door on the left, the window beside it.
-    t.setColor(cap.set(shade)); strip(a, a + DOOR, false); strip(a + DOOR, b, true, n + 1); t.setColor(col);
+    const from = only ? lowest(a, b) * fh : 0;
+    if (from >= eaves) continue;
+    t.setColor(cap.set(shade)); strip(a, a + DOOR, false, 0, from); strip(a + DOOR, b, true, n + 1, from); t.setColor(col);
   }
   if (!only) strip(u, L, false);
   for (const [a, b, balconies] of parts) {
     if (!balconies) continue;
-    let low = Math.max(1, Math.ceil((Math.max(ground(a / L), ground(b / L)) + CLEAR) / fh));
-    while (gates.some((o) => o[1] * L > a && o[0] * L < b && o[3] - base > low * fh)) low++;
+    const low = lowest(a, b);
     if (low >= floors) continue;
     t.setDepth(0);
     for (let k = low; k < floors; k++) {
