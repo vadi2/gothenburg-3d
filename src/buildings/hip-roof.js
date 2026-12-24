@@ -62,10 +62,9 @@ export function hipRoof(rings, widest = 200) {
         if (soon > 0) { soon = 0; at = back < on ? v.prev : v; hit = null; }
       }
     }
-    const all = soon > 0 ? [...nodes] : [];
-    for (const v of all) {
+    if (soon > 0) for (const v of nodes) {
       if (!v.reflex) continue;
-      for (const a of all) {
+      for (const a of nodes) {
         if (a === v || a.next === v || a === v.prev) continue;
         const b = a.next, { dx, dy } = a.wall, D = (v.y - a.y) * dx - (v.x - a.x) * dy, speed = 1 - (v.vy * dx - v.vx * dy);
         if (D < -NEAR || speed < 1e-6) continue;
