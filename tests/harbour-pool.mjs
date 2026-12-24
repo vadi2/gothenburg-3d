@@ -34,7 +34,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } }), errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await startUndrawn(page);
-  await page.goto(`http://localhost:${PORT}/?ride&x=-608&z=-1048&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`);
+  await page.goto(`http://localhost:${PORT}/?ride&x=-608&z=-1048&t=13&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   const ring = Array.from({ length: 13 }, (_, i) => { const a = 2.6 - (i / 12) * 2 * Math.PI; return [ROUND.e + 9.3 * Math.cos(a), ROUND.n + 9.3 * Math.sin(a), HIGH]; });
   const up = [[-603.5, 1044.5, 0.05], [-588, 1032.5, HIGH], [-579.7, 1029.1, HIGH], [-566.8, 1022.2, HIGH], ...ring.slice(1), [-566.8, 1022.2, HIGH], [-579.7, 1029.1, HIGH], [-588, 1032.5, HIGH], [-603.5, 1044.5, 0.05]];
