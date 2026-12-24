@@ -32,10 +32,16 @@ export const LINNE_HILL = [-1115, -1112, -992, -1088, -950, -1230, -950, -1372, 
 export const HILL_BRICK = ['#876355', '#7a574b', '#978774', '#8f6d5e', '#9d8c74', '#806153'];
 export const HILL_PLASTER = ['#cdbd9e', '#c9b9a4', '#d2cab8'];
 export const HILL_ROOFS = ['#805248', '#856057', '#7f4a42', '#876355', '#6f4642', '#7f5a4f', '#574a47'];
+// Vasastaden behind Vasakyrkan, along Aschebergsgatan: pale yellow and brown brick, red sheet roofs (docs/reference/landmarks-compared.md).
+export const ASCHEBERG = [195, -1255, 228, -1200, 255, -1180, 330, -1195, 402, -1360, 360, -1415, 340, -1405, 300, -1335, 255, -1358];
+export const ASCHE_BRICK = ['#b3a184', '#8d7566', '#a89478', '#7f6455', '#ab9b80', '#96806a'];
+export const ASCHE_PLASTER = ['#d6cbb3', '#cfcabd', '#c9b99c'];
+export const ASCHE_ROOFS = ['#7d5149', '#74473f', '#80584d', '#6b4742', '#4b4e50', '#84625a', '#5a5350', '#7a4d45'];
 // Parts of town with colours of their own: `bricks` is the share of houses laid in brick.
 export const QUARTERS = [
   { ring: LANGGATORNA, bricks: 0.6, brick: LANG_BRICK, plaster: LANG_PLASTER, roofs: LANG_ROOFS },
   { ring: LINNE_HILL, bricks: 0.8, brick: HILL_BRICK, plaster: HILL_PLASTER, roofs: HILL_ROOFS },
+  { ring: ASCHEBERG, bricks: 0.75, brick: ASCHE_BRICK, plaster: ASCHE_PLASTER, roofs: ASCHE_ROOFS },
   { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS },
 ];
 // Houses set by hand after a photo: a point inside, then what stands there.

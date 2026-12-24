@@ -21,7 +21,7 @@ export const LAMP_VERTEX = '  if (P == P_HEADLIGHT) vPlate = vec3(hub.x + 20.0, 
 
 /** After the normal is known: bends it as the bowl and the ribs do. `bowl` is above 0 in a bowl, 1 in its middle; `glow` multiplies the light given off. */
 export const LAMP_NORMAL = `
-  float bowl = 0.0, glow = 1.0;
+  float bowl = 0.0, glow = vPlate.x > 30.0 ? diffuseColor.g : 1.0; // letters on a lit sign stay dark
   if (vPlate.x > 15.0 && vPlate.x < 30.0) {
     vec2 q = vec2(vPlate.x - 20.0, vPlate.y);
     if (vPlate.z < 8.0) {
