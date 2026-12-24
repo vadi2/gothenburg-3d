@@ -384,7 +384,7 @@ vec3 surface(vec3 c) {
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
     c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
   }
-  if (k == 1 && vPane > 4.5) { // kind 161: red walls with two dark courses in every six
+  if (k == 1 && abs(vPane - 5.0) < 0.5) { // kind 161: red walls with two dark courses in every six
     float near = 1.0 - smoothstep(0.2, 0.6, fwidth(vSpot.y)), course = fract(vSpot.y / 0.62);
     c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
@@ -463,10 +463,11 @@ float room(vec3 v, vec3 n) {
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
-  if (k == 1 && vPane > 4.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 161: the art museum's attic, each step lit from its foot
+  if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
+  if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
   if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.25, 0.55, clamp((vSpot.y - 4.0) / 14.0, 0.0, 1.0)); // the museum's loggia, lit from its floor
-  if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
+  if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
   if (k == 2 && vPane > 2.5) return uFlood * c * vec3(1.9, 1.6, 1.25) * vWall * mix(1.6, 0.25, clamp((vSpot.y - 5.0) / 4.8, 0.0, 1.0)); // kind 98: pillars on a balcony 5 m up, each with a lamp at its foot
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;

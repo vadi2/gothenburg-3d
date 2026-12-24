@@ -1,6 +1,6 @@
-// What stands about on Götaplatsen: stone cubes and timber boxes of greenery round Poseidon, and four small bronzes in front of
-// the museum's arches. Kinds, sizes and the places of the bronzes are read off photos; where exactly the boxes and cubes stand is
-// a guess, as they are moved every summer. Everything is in the frame of GOTA (see ../landmarks-city.js): +x west, +z to Avenyn.
+// What stands about on Götaplatsen: stone cubes and timber boxes of greenery round Poseidon, the plants in the two urns
+// by the stairs, and four small bronzes on tall plinths up the broad steps. Kinds, sizes and the places of the bronzes are read off photos; where exactly the boxes and cubes stand is
+// a guess, as they are moved every summer. Everything is in the frame of GOTA (see gotaplatsen.js): +x west, +z to Avenyn.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 
 const CUBES_OF = ['#9b968e', '#8f8b85', '#a39d93'].map((c) => paint(c, 'step')), PLANKS = ['#a88a62', '#9c7e57', '#b0926a'], SOIL = '#3a2f26', PLINTH = paint('#57534e', KIND.granite + 64);
@@ -17,10 +17,10 @@ for (let x = -12; x <= 12; x += 3) if (Math.abs(x) > 2) CUBES.push([x, 48]); // 
 /** A square of half width h with cut corners. */
 const corners = (THREE, h, c) => new THREE.Shape([[h, c - h], [h, h - c], [h - c, h], [c - h, h], [-h, h - c], [-h, c - h], [c - h, -h], [h - c, -h]].map(([x, y]) => new THREE.Vector2(x, y)));
 /** Two figures, each cast twice, on plinths up the broad steps. */
-export const bronzes = () => [['youth', [-24.6, 11.35]], ['bather', [-10.25, 25.7]]].map(([name, at]) => [name, at.map((x) => ({ k: 0.76, x, y: 3.95, z: -17, yaw: x * -0.017 }))]);
+export const bronzes = [['youth', [-24.6, 11.35]], ['bather', [-10.25, 25.7]]].map(([name, at]) => [name, at.map((x) => ({ k: 0.76, x, y: 3.95, z: -17, yaw: x * -0.017 }))]);
 
 export function buildSquareDetails(THREE, p, { ground, fence, fine, urns }) {
-  for (const [, places] of bronzes()) for (const { x, z } of places) {
+  for (const [, places] of bronzes) for (const { x, z } of places) {
     p.block(x - 0.38, x + 0.38, 0, 3.8, z - 0.38, z + 0.38, PLINTH); p.block(x - 0.45, x + 0.45, 3.8, 3.95, z - 0.45, z + 0.45, C.graniteDark);
     fence(square(x, z, 0.45, 0));
   }

@@ -1,4 +1,4 @@
-// Opens the ground above the cuttings of tunnel-mouths.js: the terrain, parks and streets lie across them like a lid.
+// Opens the ground above the cuttings of tunnel-mouths.js and the low stone of Götaplatsen (ctx.groundHoles): the terrain, parks and streets lie across them like a lid.
 // Waits for the workers that make those meshes; the scene is cut into tiles after that.
 import { cutHoles } from '../core/trenches.js';
 

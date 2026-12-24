@@ -14,7 +14,7 @@ export const gotaLocal = (wx, wz) => [(wx - GOTA.x) * COS - (wz - GOTA.z) * SIN,
 const PAVING = paint('#86847e', 'paving'), DARK = paint('#6f6c65', KIND.granite + 64), WALL = paint('#77736a', 'granite'), KERB = paint('#8d887d', 'step'), GNEISS = paint('#625f59', KIND.granite + 64);
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane');
 const LED = paint('#e9e4d8', KIND.rim + 32); // thin lines of light under the coping of the low walls
-const BRICK = '#bfab7e', ATTIC = paint('#beaa7d', KIND.brick + 160), DIM = paint(BRICK, KIND.brick + 64), LOGGIA = paint('#bfab7f', KIND.brick + 96); // at night: the attic washed with light, the wall dark, the loggia in yellow light
+const BRICK = '#bfab7e', ATTIC = paint('#beaa7d', KIND.brick + 192), DIM = paint(BRICK, KIND.brick + 224), LOGGIA = paint('#bfab7f', KIND.brick + 96); // at night: the attic washed with light, the wall dark, the loggia in yellow light
 const HALL = paint('#c2ad7d', 'brick'), PLASTER = paint('#d5c5a0', 'ochre'), ZINC = '#4b5256', SLATS = paint('#4e4139', 'wood');
 const IRON = '#27332e', BLUE = '#35649a', GARLAND = paint('#3a3a34', KIND.granite + 64), PATINA = paint('#5f8576', 'bronzeDark'), BARS = '#35524a', RAIL = '#7a5f50', LETTER = '#3a4440', LION = paint('#33423b', KIND.bronze + 64);
 
@@ -27,16 +27,17 @@ const COURT = { x: 13.4, y: -5.75, z0: 14, z1: 14.8, z2: 28.6, z3: 30.8, y3: -6.
 const CURVE = [[13.3, 32.2], [15, 32.6], [16.5, 33.4], [17.8, 34.6], [18.8, 35.9], [19.3, 37.3], [19.6, 39.5]]; // the low walls that open towards the square
 const ROMDAHL = { x0: 37, x1: 42.4, z0: -10.3, z1: -7.7 }; // the steps in from the park on the west side
 const EAST = { x0: -51, x1: -52.5, z0: 6.6, z1: 12.6 }; // steps up from the street in the east, where the map's path comes in
-const RETAIN = [[40.4, -19.6], [43, -13], [41.4, -7.1]];
 const line = (q, q0, y0, q1, y1) => y0 + (y1 - y0) * Math.min(1, Math.max(0, (q - q0) / (q1 - q0)));
+const retainAt = (z) => (z < -13 ? line(z, -19.6, 40.4, -13, 43) : line(z, -13, 43, -7.1, 41.4)); // x of the retaining wall in the west
+const toWorld = (q) => [0, 2, 4, 6].flatMap((i) => gotaWorld(q[i], q[i + 1])); // the corners of a quad
 const plaza = (z) => -5 - 0.0085 * z;
 const curveAt = (z) => { for (let i = 1; i < CURVE.length; i++) if (z < CURVE[i][1]) return line(z, CURVE[i - 1][1], CURVE[i - 1][0], CURVE[i][1], CURVE[i][0]); return CURVE.at(-1)[0]; };
 
 /** Where the stone lies below our smooth ground, the ground is taken out: convex quads for terrain-trenches.js. */
-export const HOLES = [
+const HOLES = [
   [-50.6, -71.2, -38.5, -71.2, -38.5, -39.6, -50.6, -39.6], [-50.6, -39.6, -39.5, -39.6, -39.5, -19.6, -50.6, -19.6], [-50.6, -19.7, 30.8, -19.7, 30.8, 12, -50.6, 12], [-50.9, 12, 30.8, 12, 30.8, 33, -50.9, 33], [-43.1, 33, 30.8, 33, 30.8, 39.3, -43.1, 39.3],
   [30.8, -19.7, 40.4, -19.7, 43, -13, 30.8, -13], [30.8, -13, 43, -13, 41.4, -7.1, 30.8, -7.1],
-].map((q) => [0, 2, 4, 6].flatMap((i) => gotaWorld(q[i], q[i + 1])));
+].map(toWorld);
 
 /** Height of the stone at a point, steps taken as slopes; undefined beside it. The bike and the people go by this. `park`, `street` = heights at the far ends of the steps in from the park and from the street in the east. */
 function stoneAt(x, z, park, street) {
@@ -46,7 +47,7 @@ function stoneAt(x, z, park, street) {
   if (z <= 0) {
     if (x < -50.5) return undefined;
     if (x < (z < MUSEUM.z0 ? -38.4 : MUSEUM.x0)) return 0;
-    if (z < ARCH.back || x > line(z, -19.6, 40.4, -13, 43) || (z > -13 && x > line(z, -13, 43, -7.1, 41.4)) || (z > -7 && x > 33) || (z > -3.7 && x > 29.4)) return undefined;
+    if (z < ARCH.back || x > retainAt(z) || (z > -7 && x > 33) || (z > -3.7 && x > 29.4)) return undefined;
     if (x > STAIR.west && z > -1.7) return line(z, -1.7, 0, -0.2, STAIR.landing);
     if (x > ROMDAHL.x0 && z > ROMDAHL.z0 && z < ROMDAHL.z1) return line(x, ROMDAHL.x0, 0, ROMDAHL.x1, park);
     const s = STEPS, t = Math.min((s.z0 - z) / (s.z0 - s.z1), (x - s.x0) / s.dx, (s.x1 - x) / s.dx);
@@ -123,7 +124,8 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
   const LID = new THREE.LatheGeometry([[0.25, 0.71], [0.23, 0.75], [0.12, 0.79], [0.075, 0.86], [0.1, 0.9], [0.1, 0.95], [0.05, 1], [0, 1.01]].map((v) => new THREE.Vector2(...v)), 14);
   const bell = (x, y, z, k = 1) => { const at = M().makeScale(k, k, k).setPosition(x, y, z); p.add(BELL.clone(), IRON, at); p.add(LID.clone(), IRON, at); p.cyl(0.253 * k, 0.253 * k, 0.075 * k, 14, BLUE, x, y + 0.675 * k, z); };
   /** Bollards about `gap` metres apart along [x, z, y] points, with a chain hanging between them. */
-  const chain = (points, gap, { k = 0.9, solid = true } = {}) => {
+  const chain = (points, gap) => {
+    const k = 0.9;
     let last = null;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1], b = points[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / gap));
@@ -136,8 +138,6 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
         }
         last = [x, z, y];
       }
-      const ox = (-(b[1] - a[1]) / l) * 0.1, oz = ((b[0] - a[0]) / l) * 0.1;
-      if (solid) fence([[a[0] + ox, a[1] + oz], [b[0] + ox, b[1] + oz], [b[0] - ox, b[1] - oz], [a[0] - ox, a[1] - oz]]);
     }
   };
   /** Letters on a wall: middle of the line at (x, z), facing (nx, nz). */
@@ -149,12 +149,12 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
   const rect = (x0, x1, y0, y1) => new THREE.Shape([[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map((v) => new THREE.Vector2(...v)));
 
   terraces(); entrance(); court(); museum(); restaurant(); konsthall();
-  buildSquareDetails(THREE, p, { ground, fence, axis: ARCH.axis, bay: ARCH.bay, foot: 0, fine, urns: [-1, 1].map((s) => [s * 13.1, plaza(9) + 2.05, 8.8]) });
+  buildSquareDetails(THREE, p, { ground, fence, fine, urns: [-1, 1].map((s) => [s * 13.1, plaza(9) + 2.05, 8.8]) });
   groundWork();
 
   function terraces() {
     const s = STAIR;
-    floor([[-50.5, -71.3], [-38.3, -71.3], [-38.3, -39.4], [-39.3, -39.4], [-39.3, -19.5], [40.4, -19.5], ...RETAIN.slice(1), [33, -7.1], [33, -3.6], [29.5, -3.6], [29.5, -1.7], [s.west, -1.7], [s.west, 0], [s.east, 0], [s.east, 6.2], [-50.5, 6.2]], () => 0);
+    floor([[-50.5, -71.3], [-38.3, -71.3], [-38.3, -39.4], [-39.3, -39.4], [-39.3, -19.5], [40.4, -19.5], [43, -13], [41.4, -7.1], [33, -7.1], [33, -3.6], [29.5, -3.6], [29.5, -1.7], [s.west, -1.7], [s.west, 0], [s.east, 0], [s.east, 6.2], [-50.5, 6.2]], () => 0);
     // The broad steps, one block on the other.
     const t = STEPS, rise = t.top / t.n;
     for (let i = 0; i < t.n; i++) { const k = i / t.n; p.block(t.x0 + k * t.dx, t.x1 - k * t.dx, rise * i, rise * (i + 1), t.z1, t.z0 + k * (t.z1 - t.z0), i % 2 ? C.granite : C.step); }
@@ -162,7 +162,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     for (const x of [-13.8, -2.9, 4, 14.9]) { const z = -16.6, k = (t.z0 - z) / (t.z0 - t.z1); p.block(x - 0.45, x + 0.45, 1.5, k * t.top + 0.42, z - 0.3, z + 0.3, C.granite); } // low stone blocks half way up
     // The edge of the terrace: a coping, bollards and flagpoles.
     p.block(s.east, s.west, -0.22, 0.05, -0.55, 0.12, KERB);
-    chain([[-22.6, -0.25, 0.05], [22.6, -0.25, 0.05]], 4.1, { solid: false }); box(-26.6, s.west, -0.35, 0.12);
+    chain([[-22.6, -0.25, 0.05], [22.6, -0.25, 0.05]], 4.1); box(-26.6, s.west, -0.35, 0.12);
     rail([[-26.6, 0.05, -0.25], [-23, 0.05, -0.25]]);
     for (const x of [-16.9, -8.45, 0, 8.45, 16.9]) {
       p.cyl(0.045, 0.085, 12, 10, C.white, x, 6, -1.25); p.cyl(0.13, 0.13, 0.09, 10, C.gold, x, 12.05, -1.25); p.cyl(0.24, 0.28, 0.14, 10, C.graniteDark, x, 0.07, -1.25);
@@ -172,7 +172,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     for (const [dir, end] of [[-1, s.east], [1, s.west]]) {
       const run = Math.abs(end) - s.x, high = dir > 0 ? s.landing : 0, n = Math.round((high - s.y) / 0.15), d = run / n;
       for (let i = 0; i < n; i++) { const a = dir * (s.x + d * i), b = dir * (s.x + run + 0.02); p.block(Math.min(a, b), Math.max(a, b), s.y - 0.4 + ((high - s.y) * i) / n, s.y + ((high - s.y) * (i + 1)) / n, 0, s.z1, i % 2 ? C.granite : C.step); }
-      const top = (x) => s.y + (Math.abs(x) - s.x) * s.slope, far = dir > 0 ? 29.4 : end, pts = [[dir * (s.x - 0.2), s.wall, s.y + 0.55], [end, s.wall, high + 0.62]];
+      const top = (x) => s.y + (Math.abs(x) - s.x) * s.slope, far = 29.4, pts = [[dir * (s.x - 0.2), s.wall, s.y + 0.55], [end, s.wall, high + 0.62]];
       if (dir > 0) pts.push([far, s.wall, high + 0.62]);
       wall(pts, FOOT, { half: s.half, cap: 0.2 });
       glow([pts[0][0], s.wall + s.half, pts[0][2]], [end, s.wall + s.half, high + 0.62], 0, 1, 1.4);
@@ -187,7 +187,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     // In from the park on the west side: steps through the retaining wall.
     const r = ROMDAHL, up = Math.max(2, Math.round(park / 0.15)), d = (r.x1 - r.x0) / up, over = (x, z) => Math.max(0.3, ground(x + 0.6, z) + 0.45);
     for (let i = 0; i < up; i++) p.block(r.x0 + d * i, r.x1 + 0.9, (park * i) / up, (park * (i + 1)) / up, r.z0, r.z1, i % 2 ? C.granite : C.step);
-    const at = (z) => (z < -13 ? line(z, -19.6, 40.4, -13, 43) : line(z, -13, 43, -7.1, 41.4)), post = (z) => [at(z), z, over(at(z), z)];
+    const at = retainAt, post = (z) => [at(z), z, over(at(z), z)];
     wall([-19.6, -16.3, -13, r.z0 - 0.2].map(post), -1); wall([r.z1 + 0.2, -7.1].map(post), -1);
     for (const z of [r.z0 - 0.2, r.z1 + 0.2]) wall([[at(z), z, park + 0.45], [r.x0 + 0.4, z, 0.45]], -1, { solid: z < -9 });
     wall([[41.4, -7.1, over(41.4, -7.1)], [33.4, -7.1, 0.5]], -1);
@@ -239,7 +239,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
   }
 
   function court() {
-    const { x: half, y, z0, z1, z2, z3, y3, end, yEnd, side, bay } = COURT, curve = (s, dx = 0) => CURVE.map(([a, b]) => [s * (a + dx), Math.min(b, 39.4)]);
+    const { x: half, y, z0, z1, z2, z3, y3, end, yEnd, side, bay } = COURT, curve = (s, far = 39.4) => CURVE.map(([a, b]) => [s * a, Math.min(b, far)]);
     const left = [[-half, z0], [-half, bay[0]], [-side[1], bay[0]], [-side[1], bay[1]], [-half, bay[1]], ...curve(-1), [-43.2, 39.4], [-43.2, 33], [-51, 33], [-51, -0.4]];
     const right = [[half, z0], [half, bay[0]], [side[1], bay[0]], [side[1], bay[1]], [half, bay[1]], ...curve(1), [42, 39.4], [42, 37], [30, 37], [30, -0.4]].reverse();
     floor([...left, ...right], (_, z) => plaza(z));
@@ -263,7 +263,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
         glow([a[0] + nx * 0.28, a[1] + nz * 0.28, top], [b[0] + nx * 0.28, b[1] + nz * 0.28, top], nx, nz, 1.5);
       }
       glow([front[0][0], 39.78, top], [front[1][0], 39.78, top], 0, 1, 1.6);
-      chain([foot[1], foot[4], foot.at(-1), front[1]].map(([a, b]) => [a, b, top + 0.2]), 3.6, { solid: false });
+      chain([foot[1], foot[4], foot.at(-1), front[1]].map(([a, b]) => [a, b, top + 0.2]), 3.6);
       // Planters where the stairs begin: a platform, a stepped base and a wide black urn.
       const c = s * 13.1, py = plaza(9);
       p.block(c - 2.95, c + 2.95, FOOT, py + 0.72, 6.35, 11.2, DARK); p.block(c - 3, c + 3, py + 0.72, py + 0.9, 6.3, 11.25, KERB); p.block(c - 1.75, c + 1.75, py + 0.9, py + 1.05, 7.05, 10.55, DARK);
@@ -277,7 +277,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     rail([[0, y, z1 + 0.15], [0, plaza(z0), z0 - 0.35]]); rail([[0, y3, z3 + 0.1], [0, y, z2 - 0.3]]);
     flight(7, y, y3, (i, h) => p.block(-half, half, FOOT, h, z2 - 0.3, z2 + ((z3 - z2) * (i + 0.02)) / 6, i % 2 ? C.step : C.granite));
     const slope = (z) => line(z, z3, y3, end, yEnd);
-    floor([[-half, z3 - 0.02], ...curve(-1).map(([a, b]) => [a, b === 39.4 ? end : b]), ...curve(1).reverse().map(([a, b]) => [a, b === 39.4 ? end : b]), [half, z3 - 0.02]], (_, z) => slope(z));
+    floor([[-half, z3 - 0.02], ...curve(-1, end), ...curve(1, end).reverse(), [half, z3 - 0.02]], (_, z) => slope(z));
     p.block(-19.6, 19.6, FOOT, yEnd - 0.01, end - 0.3, end, C.granite);
     for (let i = 0; i < 4; i++) p.block(EAST.x1 + 0.5 * i, -50.8, FOOT, street + ((plaza(9.6) - street) * (i + 1)) / 4, EAST.z0, EAST.z1, i % 2 ? C.step : C.granite); // in from the street
     wall([[-51, 13, plaza(33) + 0.45], [-51, 33, plaza(33) + 0.45], [-43.2, 33, plaza(33) + 0.45], [-43.2, 39.5, plaza(33) + 0.45]], FOOT, { half: 0.28, cap: 0.2, over: 0.1 });
@@ -326,15 +326,15 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     const wallF = face(p, 0, front, 0, 1);
     function hole(f, u, y, a = 0.55) { f.box(u, y, 0.02, a + 0.22, a + 0.22, 0.06, GNEISS); f.box(u, y, 0.05, a, a, 0.04, C.dark); }
     for (const [u, y, a] of [[-26.7, 3.3], [-31.2, 1.6], [-35.2, 1.6], [-28, 4.9, 0.35], [-34, 4.9, 0.35], [35.5, 4.4]]) hole(wallF, u, y, a);
-    for (let k = -5; k <= 5; k++) wallF.box(axis + k * 7.19, eave - 1.5, 0.01, 0.24, 0.24, 0.04, C.dark);
+    for (let k = -5; k <= 5; k++) wallF.box(axis + k * bay, eave - 1.5, 0.01, 0.24, 0.24, 0.04, C.dark);
     { // one banner, an invented exhibition
       wallF.box(32.2, 10.4, 0.1, 3.3, 6, 0.06, '#23272c'); wallF.add(new THREE.CircleGeometry(0.95, 24), '#c9b48a', M().makeTranslation(32.2, 11.6, 0.14)); wallF.box(32.2, 9.1, 0.14, 2.3, 0.34, 0.01, '#d8d3c6'); wallF.box(31.8, 8.6, 0.14, 1.5, 0.16, 0.01, '#8f97a0');
     }
     // The narrow sides: a tall blind arch and two rows of windows.
     for (const e of [-1, 1]) {
-      const f = face(p, e > 0 ? x1 : x0, (z0 + front) / 2, e, 0), low = e > 0 ? 9.2 : 5;
+      const X = e > 0 ? x1 : x0, mid = (z0 + front) / 2, f = face(p, X, mid, e, 0), low = e > 0 ? 9.2 : 5;
       f.arch(5.2, 19.6 - low + 1.5, low - 1.5, 0.3, 0.14, DIM);
-      for (const u of [-5.2, 0, 5.2]) for (const y of [low, 14]) { const X = e > 0 ? x1 : x0, Z = (z0 + front) / 2 - e * u; p.window(X, Z, e, 0, y, 1.9, 2.5, false, PANE, 0.06, KERB, 3); for (const k of [-0.32, 0.32]) f.box(u + k * 1.5, y + 1.25, 0.14, 0.05, 2.5, 0.05, C.dark); }
+      for (const u of [-5.2, 0, 5.2]) for (const y of [low, 14]) { p.window(X, mid - e * u, e, 0, y, 1.9, 2.5, false, PANE, 0.06, KERB, 3); for (const k of [-0.32, 0.32]) f.box(u + k * 1.5, y + 1.25, 0.14, 0.05, 2.5, 0.05, C.dark); }
     }
     // The low wing at the back, against the hill.
     p.hall([[-38.4, -39.3], [-8.3, -39.3], [-8.3, -71.3], [-38.4, -71.3]], FOOT / 2, 11.5, () => true, [], DIM);
@@ -347,9 +347,9 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     p.block(-50.5, STAIR.east, FOOT, -0.05, 5.6, 6.2, WALL); wall([[-50.4, 5.95, 0.55], [STAIR.east - 0.2, 5.95, 0.55]], -0.2);
     p.prism(ring(1), FOOT, y + 0.55, DARK, KERB); p.prism(ring(1.03), -0.95, 0.35, GNEISS, C.roofing); p.prism(ring(0.93), y + 0.5, -0.9, C.dark, C.dark);
     for (let i = 0; i < n; i++) {
-      const a = pt(i, 0.99), b = pt(i + 1, 0.99), l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, s = nx * (a[0] - cx) + nz * (a[1] - cz) > 0 ? 1 : -1;
-      p.window((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, nx * s, nz * s, y + 0.55, l - 0.1, -0.95 - y - 0.55, false, PANE, 0);
-      p.cyl(0.07, 0.07, -0.95 - y - 0.55, 6, ZINC, ...[a[0], (y + 0.55 - 0.95) / 2, a[1]]);
+      const a = pt(i, 0.99), b = pt(i + 1, 0.99), l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l;
+      p.window((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, nx, nz, y + 0.55, l - 0.1, -0.95 - y - 0.55, false, PANE, 0);
+      p.cyl(0.07, 0.07, -0.95 - y - 0.55, 6, ZINC, a[0], (y + 0.55 - 0.95) / 2, a[1]);
     }
     fence(ring(1.02)); box(-50.5, STAIR.east, 5.7, 6.2);
   }
@@ -383,7 +383,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
       const o = portal(1.58, 2.5); o.holes.push(new THREE.Path(portal(1.26, 2.38).getPoints(8)));
       f.add(new THREE.ExtrudeGeometry(o, { depth: 0.5, bevelEnabled: false, curveSegments: 8 }), GNEISS, M().makeTranslation(u, g + 0.45, -deep)); f.add(new THREE.ShapeGeometry(portal(1.3, 2.4), 8), DARK, M().makeTranslation(u, g + 0.45, -deep + 0.03));
       for (const e of [-1, 1]) { f.box(u + e * 0.46, g + 1.6, -deep + 0.1, 0.88, 2.3, 0.08, '#7a4327'); for (const [y, h] of [[1, 0.7], [2.05, 1]]) f.box(u + e * 0.46, g + y, -deep + 0.15, 0.6, h, 0.04, '#6a3820'); f.box(u + e * 0.08, g + 1.5, -deep + 0.2, 0.04, 0.3, 0.06, C.gold); }
-      sign('KONSTHALLEN', X + u * 0.0123 + deep, 3.55, arches[0], ...turn, 0.46, 1.12);
+      sign('KONSTHALLEN', X + u * turn[1] + deep, 3.55, arches[0], ...turn, 0.46, 1.12);
       lights.push(['Götaplatsen', X, g + 3.1, arches[0], ...turn]);
     }
     { const u = 9.35 - Z; f.box(u, 4.6, 0.12, 2.7, 4.4, 0.05, '#8d9196'); f.add(new THREE.CircleGeometry(0.8, 24), '#2a2d31', M().makeTranslation(u, 5.3, 0.16)); f.add(new THREE.RingGeometry(0.95, 1.05, 28), '#e4e2dc', M().makeTranslation(u, 5.3, 0.16)); f.box(u, 3.4, 0.16, 1.7, 0.26, 0.01, '#f0eee8'); f.box(u, 3, 0.16, 1.1, 0.12, 0.01, '#f0eee8'); } // an invented exhibition
@@ -399,7 +399,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     p.block(34.4, 43.8, 3.8, 4, -7.1, -3.9, ZINC); p.window(33.6, -3.9, 0, -1, 0.1, 1.2, 3.4, false, PANE, 0.05, ZINC, 2);
     const bay = Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * Math.PI; return [40.9 + Math.cos(a) * 1.9, -6.9 - Math.sin(a) * 1.5]; });
     p.prism(bay, -1, 0.7, DARK, KERB); p.prism(p.grow(bay, 0.12), 3.8, 4.1, ZINC, ZINC); p.prism(p.grow(bay, -0.15), 0.6, 3.85, C.dark, C.dark);
-    for (let i = 0; i < 8; i++) { const [a, b] = [bay[i], bay[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l, s2 = nz < 0 || (Math.abs(nz) < 0.5 && nx * (a[0] - 40.9) > 0) ? 1 : -1; p.window((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, nx * s2, nz * s2, 0.7, l - 0.06, 3.1, false, PANE, -0.02); p.cyl(0.05, 0.05, 3.1, 6, ZINC, a[0], 2.25, a[1]); }
+    for (let i = 0; i < 8; i++) { const [a, b] = [bay[i], bay[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (a[1] - b[1]) / l, nz = (b[0] - a[0]) / l; p.window((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, nx, nz, 0.7, l - 0.06, 3.1, false, PANE, -0.02); p.cyl(0.05, 0.05, 3.1, 6, ZINC, a[0], 2.25, a[1]); }
     fence(bay);
     const add = [[56.4, -7.1], [69, -7.3], [69.2, 5.9], [56.5, 6]];
     p.prism(add, -2, 8.5, PLASTER, C.roofing); p.flatRoof(p.grow(add, 0.12), 8.4, 8.75);
@@ -421,7 +421,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
   function groundWork() {
     (ctx.groundHoles ??= []).push(...HOLES); // terrain-trenches.js
     // terrain-grass.js looks from above where grass may grow: a sheet only it can see, in the blue of water, keeps the blades off the stone (as in tunnel-mouths.js).
-    const pos = [...HOLES, [29.6, 33, 42.3, 33, 42.3, 39.8, 29.6, 39.8]].flatMap((q, i) => (i < HOLES.length ? q : [0, 2, 4, 6].flatMap((k) => gotaWorld(q[k], q[k + 1])))), sheet = new THREE.BufferGeometry();
+    const pos = [...HOLES, toWorld([29.6, 33, 42.3, 33, 42.3, 39.8, 29.6, 39.8])].flat(), sheet = new THREE.BufferGeometry();
     sheet.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 2 }, (_, i) => [pos[2 * i], level + 1, pos[2 * i + 1]]).flat(), 3));
     sheet.setIndex(Array.from({ length: pos.length / 8 }, (_, i) => [0, 1, 2, 0, 2, 3].map((k) => 4 * i + k)).flat());
     const over = new THREE.Mesh(sheet, new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
