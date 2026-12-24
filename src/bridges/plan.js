@@ -59,12 +59,15 @@ function plan({ segments, shore, ground }) {
     owned.add(s);
   }
 
-  // Gangways joined to a floating jetty stay as low as the jetty.
+  // Gangways joined to a floating jetty stay as low as the jetty. A pavement with the name of the bridge beside it is no gangway.
+  const named = new Set(decks.filter((d) => d.profile === CANAL && !PATHS.has(d.s.c) && d.s.n).map((d) => d.s.n));
+  const pavements = decks.filter((d) => d.profile === CANAL && PATHS.has(d.s.c) && named.has(d.s.n));
+  for (const d of decks) if (d.profile === PIER && d.wet < 8 && pavements.some((p) => endsOn(d.xz, p.xz))) d.profile = CANAL; // and the corner of the quay it ends on is no jetty
   for (let again = true; again;) {
     again = false;
     const jetties = decks.filter((d) => d.profile === PIER);
     for (const d of decks) {
-      if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c)) continue;
+      if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c) || named.has(d.s.n)) continue;
       if (jetties.some((j) => j.box[0] < d.box[2] + 1 && j.box[2] > d.box[0] - 1 && j.box[1] < d.box[3] + 1 && j.box[3] > d.box[1] - 1 && (endsOn(d.xz, j.xz) || endsOn(j.xz, d.xz)))) { d.profile = PIER; again = true; }
     }
   }
@@ -94,6 +97,17 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
     const o = deckAt(p.x, p.z, p.y, d);
     if (o && !o.piece.d.rail && o.y > p.y && o.y - p.y < 0.5) { p.h += o.y - p.y; p.y = o.y; }
+  }
+  // A pavement follows the asphalt beside it, a kerb higher. Each deck climbs by its own way to the shore, which on a skew
+  // bridge is not the same: the asphalt came through the paving in patches.
+  for (const d of decks) if (!d.land && !d.major && d.profile === CANAL && PATHS.has(d.s.c)) for (const p of d.pts) {
+    if (!(p.h > 0.3)) continue;
+    let top = null;
+    for (const g of [-0.2, 0.6, 1.5]) for (const side of [1, -1]) {
+      const r = (d.hw + g) * side, o = deckAt(p.x + p.nx * r, p.z + p.nz * r, p.y, d), n = o?.piece.d;
+      if (n && top === null && !n.land && !n.major && !n.rail && !PATHS.has(n.s.c) && Math.abs(o.y - p.y) < 0.6) top = o.y + 0.07;
+    }
+    if (top !== null) { p.h += top - p.y; p.y = top; }
   }
   // Close gaps between neighbouring decks of the same bridge; edges with nothing beside them get a railing.
   for (const d of decks) for (const { piece: q } of d.pts) {
