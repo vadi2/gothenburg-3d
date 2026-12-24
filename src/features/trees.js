@@ -22,7 +22,7 @@ import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
-import { ABOVE, ABOVE_CELL, ABOVE_MORE, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
+import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
@@ -31,6 +31,8 @@ const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
 const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
 const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but slim and high on a bare red-brown stem, with a dark blue-green crown
 
+// Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes.
+const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
@@ -50,7 +52,7 @@ const DETAIL = {
   cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], cards: 400, near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
-const TALLEST = 18;      // m, about the height of a large tree: how far its shadow reaches
+const TALLEST = 30;      // m, about the height of the largest tree: how far its shadow reaches
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = CLEAR;       // from the street nothing is visible beyond
@@ -66,6 +68,7 @@ const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of b
 // about two thirds of it, and little of the open ground. Along streets crowns are cut back.
 const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8; // m at size 1, and times that: linden, birch, spruce
 const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
+const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
@@ -376,11 +379,21 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (trees.length > stood) Object.assign(trees[stood], { sunk: 0.15, wide: 1.4, tint: 0.35 + rand() * 0.3 });
       continue;
     }
+    if (SHAPED[kind]) { // crowns on one stem, deep enough in the ground to have leaves almost down to it
+      const tint = 0.3 + rand() * 0.4, a = rand() * 6.283;
+      for (const [i, [s, sunk, wide]] of SHAPED[kind].entries()) {
+        const stood = trees.length;
+        add(mx, mz, LINDEN, s);
+        if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, tint, a, deep: 1, crown: i > 0 }); // a: the stems lie in one another. deep: none forks. crown: no trunk of its own (posts.js)
+      }
+      continue;
+    }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
+    if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' || kind === 'belt' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // The size of those the canopy map doesn't decide.
     const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
@@ -480,7 +493,7 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
     g.push(t);
     if (i % 4000 === 3999) yield; // there are 170,000
   }
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), corner = new THREE.Vector3();
   const tiles = [];
   const shuffle = rng(7);
   for (const list of groups.values()) {
@@ -495,9 +508,9 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
       // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks. flat: as much, for a tree by a wall.
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? t.flat ?? 1))).toArray(mat, i * 16);
       kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
-      box.expandByPoint(p);
+      const out = REACH[t.sp] * wide * FORK_REACH;
+      box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });
-    box.min.x -= 5; box.min.z -= 5; box.max.x += 5; box.max.z += 5; box.max.y += 18;
     tiles.push({ n: list.length, mat, kind, box });
     yield;
   }
@@ -537,7 +550,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         uniform vec3 uEye;
         uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? 'varying vec2 vLevels;\nvarying float vPart;' : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}
         ${(near || close) && !shadow ? 'varying float vTree;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -551,7 +564,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         // The two overlap while they change over, so that no holes open: first the close-up model comes, then the other one goes.
         ${shadow ? '' : close ? 'vClose = min(1.0, vClose * 2.0);' : near || card ? 'vClose = max(0.0, vClose * 2.0 - 1.0);' : ''}
         ${near && !shadow ? 'vClose = max(vClose, uPart * 2.0 - 1.0);' : ''}
-        ${card ? `${above ? `${ABOVE_VERTEX}
+        ${card ? `${above ? `${ABOVE_VERTEX}${ABOVE_SHADE}
         vPart = distance(uEye, instanceMatrix[3].xyz) < ${CARDS - 8}.0 ? uPart : uShown; // there are no upright ones further out. 8: what the camera moves before the next select()` : CARD_VERTEX}
         vLeaf = vec4(transformed, 1.0);
         if (vClose >= 1.0 || ${part} <= 0.0) transformed = vec3(0.0);` : ''}
@@ -563,8 +576,10 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         vLeaf = vec4(position, aCrown);` : ''}
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
-        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / dot(turn[0], turn[0]) - vec3(0.0, 6.5, 0.0); // the same for a whole card
-        if (aUv.x >= 0.0 && dot(aOut, normalize(toEye)) < -0.3) transformed = vec3(0.0);` : ''}
+        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2])) - vec3(0.0, 6.5, 0.0); // the same for a whole card
+        toEye = normalize(toEye);
+        // From below, the top of a crown is still seen between the boughs and along its edge.
+        if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
@@ -655,13 +670,13 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         varying vec2 vCard;
         varying vec3 vViews, vTurn;
         varying float vKind;
-        ${above ? 'varying vec2 vLevels;\nvarying float vPart;' : ''}`)
+        ${above ? 'varying vec2 vLevels;\nvarying float vPart, vShade;' : ''}`)
       .replace('#include <color_fragment>', `
         if (${part} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${part} * 2.0 || part < vClose) discard; }
         ${above ? ABOVE_CELL : CARD_CELL}
         ${cardFragment(above ? ABOVE_MORE : undefined)}`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
-      .replace('#include <lights_fragment_end>', CARD_SUN);
+      .replace('#include <lights_fragment_end>', above ? CARD_SUN + ABOVE_IN_SHADE : CARD_SUN);
     if ((near || close) && !shadow) {
       Object.assign(shader.uniforms, photo.uniforms);
       shader.fragmentShader = shader.fragmentShader
