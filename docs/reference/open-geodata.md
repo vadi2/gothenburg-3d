@@ -1,6 +1,6 @@
 # The city's own open data
 
-All from Göteborgs Stad and CC0, so it may be used in the game, with a line in `public/credits.html`. No key and no account.
+All from Göteborgs Stad and CC0, so it may be used in the game, with a line in `credits/t##.html` (`CLAUDE.md`, rule 5). No key and no account.
 Coordinates are SWEREF 99 12 00 (EPSG:3007).
 
 | What | Where | Good for |
