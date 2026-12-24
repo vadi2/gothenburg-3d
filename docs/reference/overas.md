@@ -27,7 +27,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 
 ## Large houses
 - **Överås** (2017,619), 1861, Boulnois. Written: English neo-renaissance in smooth pale plaster, an eight-sided tower with a low roof over the entrance at the south-west corner, wide eaves, glazed verandas.
-  Seen: a pale green copper roof with a dark flat middle. **Measured** (base map, eaves above the sea, so that the parts fit each other): the house 29 m, tower 35.3, entrance 24.2, verandas 24.1, on ground at about 18.5. The game counts from the uphill side: 8.6, 16.2, 5.4 and 5.3 m.
+  Seen: a pale green copper roof with a dark flat middle. **Measured** (base map, eaves above the sea, so that the parts fit each other): the house 33.7 m, tower 39.9, entrance 28.8, verandas 28.6, on ground between 23 and 25.5. The game counts from the uphill side: 8.6, 16.2, 5.4 and 5.3 m.
 - **Wilhelmsberg** (1860,857), about 1870, V. von Gegerfelt. Written: **pale brick with darker patterns, slate**, a cellar, one main floor and **rooms in a steep roof**; round towers of different size with steep cones, dormers
   (a print of the 1880s in the book). Seen: a pale roof. **Measured:** the steep part of the roof ends 11 m up, the small towers' eaves are 7.8 m up and the large one's 9.7. How high the main eaves are (7.5 m) and the cones are guesses from the print.
 - **Bö herrgård** (2328,743). Written: broad pilasters, a rich cornice, a low saddle roof. Seen: long, grey sheet. Plaster (a).
