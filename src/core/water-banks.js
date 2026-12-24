@@ -30,7 +30,7 @@ export function mirrorBanks(ctx, water) {
       await ctx.buildings?.ready;
       const px = await draw(ctx, water, pause, area), t = new THREE.DataTexture(px, area.COLS, area.ROWS);
       await pause();
-      t.mipmaps = coarser(px, area.COLS, area.ROWS);
+      t.mipmaps = await coarser(px, area.COLS, area.ROWS, pause);
       t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
       t.generateMipmaps = false; t.needsUpdate = true;
       ctx.renderer.initTexture(t);
@@ -62,9 +62,9 @@ export function mirrorBanks(ctx, water) {
  * The map in ever larger cells, for rays that have gone far. Each cell is as high as the highest in it, and has its colour: an average
  * with the street in front made a house half as high, and far ones never showed in the water.
  */
-function coarser(px, w, h) {
+async function coarser(px, w, h, pause) {
   const levels = [{ data: px, width: w, height: h }];
-  shoreColours(px, w, h);
+  await shoreColours(px, w, h, pause);
   while (levels.length < LEVELS) {
     const from = new Uint32Array(px.buffer, px.byteOffset, w * h), W = w >> 1, H = h >> 1, to = new Uint32Array(W * H);
     for (let r = 0, i = 0; r < H; r++) for (let c = 0; c < W; c++, i++) {
@@ -73,15 +73,16 @@ function coarser(px, w, h) {
       to[i] = best;
     }
     px = new Uint8Array(to.buffer); w = W; h = H;
-    shoreColours(px, w, h);
+    await shoreColours(px, w, h, pause);
     levels.push({ data: px, width: w, height: h });
   }
   return levels;
 }
 
 /** Water gets the colour of the tallest cell beside it: between two cells the colours run into each other, and that of the lawn drew pale lines across the mirrored trees. */
-function shoreColours(px, w, h) {
+async function shoreColours(px, w, h, pause) {
   for (let r = 1; r < h - 1; r++) for (let c = 1; c < w - 1; c++) {
+    if (c === 1 && r % 128 === 0) await pause();
     const i = (r * w + c) * 4;
     if (px[i + 3]) continue;
     let best = i;
