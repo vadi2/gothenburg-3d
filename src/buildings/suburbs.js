@@ -21,6 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony`: { cols, every, from, min, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one; `strip`: windows up the `gable`, { from, to, col, seed };
  * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides;
  * `boxes`: { col, every, sill }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; `tip`: the gable above the eaves in boards of this colour;
+ * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot;
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;

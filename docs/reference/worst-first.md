@@ -42,7 +42,7 @@ Compared from the same positions in Standard. In Cinematic, on earlier builds an
 - Kronhuset: the roof is too light a green, and the low house in the west of the yard lacks its wide arched gateway (T23): [Places compared](landmarks-compared.md).
 - Eriksberg: the house right of the villa is a grey block, real red-brown brick with balconies (T48): [Eriksberg](eriksberg.md).
 - Gamlestaden's factories: green window frames, setts, tables (T07): [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md).
-- Färjenäs café (13477): grey upright boards and a green shop front; real a landshövdingehus with a brick ground floor, round-topped dark red windows and white boards (T48). House 16169 by Kungsportsplatsen (206,262): an old house; real a modern block with white bands and a stepped top (T40): both in [Museum, theatre, moat](museum-theatre-moat-from-above.md).
+- House 16169 by Kungsportsplatsen (206,262): an old house; real a modern block with white bands and a stepped top (T40): in [Museum, theatre, moat](museum-theatre-moat-from-above.md).
 - Eriksberg's thicket stands in separate round bushes (T02): [Eriksberg](eriksberg.md).
 - The museum ships lie outside floating decks with open water to a quay of red-brown setts, in the game right against pale slabs (T08, T16); Gothia Towers have flat tops and nearly black glass, and a white office of six floors at their foot (T07): all in [Torget, library, Kuggen](torget-library-kuggen.md).
 - A huge spruce hides Liseberg's gate towers from the round hall (T02). [Parks and Liseberg](parks-and-liseberg.md).
