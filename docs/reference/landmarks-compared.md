@@ -87,6 +87,8 @@ Photos domkyrkan-west and domkyrkan-roof; game -182,300 facing yaw 85, and -100,
 | Nave roof | Grey sheet laid in **slanting plates**, small dark dormers; side roofs green | Large, flat, pale green |
 | Yard | Warm **pink-beige gravel** `#ebccb4`, thick lilac and bushes `#3e411f`, benches; hardly any lawn by the front | Open lawn, thin paths, few trees |
 
+**Looked at again on bf81771a, after #830** (Standard): front, four columns, balustrade, clock storey, dome and lantern are right, and the path is pale gravel. The "in the game" column above describes the time before. Left: the brick reads as smooth plaster from the square (in the photo rough, spotted from `#9f8b75` to dark brown), and the yard is still an open lawn without lilac or bushes. Not looked at in Cinematic.
+
 Seen from the tower, the roofs around are bright red tile and green copper with many dormers, not large pale green areas.
 
 ## Masthuggskyrkan close up
