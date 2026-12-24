@@ -2,9 +2,9 @@
 
 Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
-made of or where its gates are. All are drawn as mesh; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch that
-is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE).
-Run it after cemetery_walls.py and pitches.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
+made of or where its gates are. All are drawn as mesh; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
+or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE).
+Run it after cemetery_walls.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
 """
 import json, pathlib, sys
 
@@ -26,6 +26,12 @@ TWICE = 0.8                         # m: the survey has some fences twice
 TRAM = 2.2                          # m from the middle of a track
 INSIDE = 1.0                        # m inside the lines of a pitch: the game has one court where there may be two with a fence between
 GATE, NEAR = 2.0, 60                # m: how wide, and how far round a pitch is looked at
+
+
+def level(g):
+    """The points of a line as cemetery_walls.py wants them, with a height of 0."""
+    xy = shapely.get_coordinates(g)
+    return np.c_[xy, np.zeros(len(xy))]
 
 
 def court(p):
@@ -55,7 +61,7 @@ def heights(p, small, large):
 
 
 def gates(courts, fences, houses, ways):
-    """One opening for each pitch that nobody could get out of, where its fence is nearest to a street or path."""
+    """One opening for each pitch or dog park that nobody could get out of, where its fence is nearest to a street or path."""
     lines, tree = np.array([g for _, g in fences]), shapely.STRtree([g for _, g in fences])
     solid, wall = shapely.STRtree(houses), np.array(houses)
     found = []
@@ -72,11 +78,12 @@ def gates(courts, fences, houses, ways):
         own = shapely.intersection(fence, room.buffer(0.5))
         at = shapely.shortest_line(own, ways) if not own.is_empty else None
         if at is None or at.is_empty:
-            print("no gate for the pitch at", round(c.centroid.x), round(-c.centroid.y))
+            print("no gate for the ground at", round(c.centroid.x), round(-c.centroid.y))
             continue
-        # not in a corner: the middle of the piece between two corners, or as far along it as a gate needs
+        # as near the way as it gets, but not in a corner; on a side too short for that it stays where it is
         q = shapely.Point(at.coords[0])
-        sides = [shapely.LineString(s) for g in shapely.get_parts(shapely.line_merge(own) if own.geom_type == "MultiLineString" else own) if g.geom_type == "LineString" for s in zip(g.coords[:-1], g.coords[1:])]
+        pieces = [g for g in shapely.get_parts(shapely.line_merge(own) if own.geom_type == "MultiLineString" else own) if g.geom_type == "LineString"]
+        sides = [shapely.LineString(s) for g in pieces for s in zip(g.coords[:-1], g.coords[1:])]
         side = min((s for s in sides if s.length > GATE), key=lambda s: s.distance(q), default=None)
         if side is not None and side.length > GATE + 1:
             q = side.interpolate(float(np.clip(side.project(q), GATE / 2 + 0.5, side.length - GATE / 2 - 0.5)))
@@ -108,17 +115,17 @@ def main(raw="data-raw", out="public/data"):
     kept = []
     for p in sorted((p for p in lines3(raw, "Staket") if shapely.intersects(area, flat(p))), key=lambda p: -flat(p).length):
         same = shapely.union_all([g.buffer(TWICE) for g in kept if g.dwithin(flat(p), TWICE)])
-        if flat(p).intersection(same).length > 0.3 * flat(p).length:
-            parts = list(cut(p, area.difference(same)))
-        else:
-            parts = list(cut(p, area))
-        kept.extend(flat(q) for q in (q for q in parts if flat(q).length >= SHORTEST))
-    fences = [(h, flat(q)) for g in kept for h, q in heights(np.c_[shapely.get_coordinates(g), np.zeros(shapely.get_num_coordinates(g))], small, large)]
-    openings = gates(courts, fences, list(near), ways)
+        twice = flat(p).intersection(same).length > 0.3 * flat(p).length
+        parts = [flat(q) for q in cut(p, area.difference(same) if twice else area)]
+        kept.extend(g for g in parts if g.length >= SHORTEST)
+    fences = [(h, flat(q)) for g in kept for h, q in heights(level(g), small, large)]
+    known = shapely.union_all(courts)
+    grounds = courts + [g for c, g in land if c in ("pitch", "dog_park") and not g.intersects(known)]  # pitches.json leaves some out
+    openings = gates(grounds, fences, list(near), ways)
     if openings:
         gap = shapely.union_all(openings)
         fences = [(h, q) for h, g in fences for q in shapely.get_parts(g.difference(gap)) if q.length > 0.3]
-    rows = [{"h": round(h * 10), "p": dm(thin(np.c_[shapely.get_coordinates(g), np.zeros(shapely.get_num_coordinates(g))])[:, :2])} for h, g in fences]
+    rows = [{"h": round(h * 10), "p": dm(thin(level(g))[:, :2])} for h, g in fences]
     path = out / "park-fences.json"
     path.write_text(json.dumps({"fences": sorted(rows, key=lambda f: f["p"])}, separators=(",", ":")))
     for h in (CAGE, FIELD, LOW):

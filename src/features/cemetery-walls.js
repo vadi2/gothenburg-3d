@@ -14,6 +14,7 @@ const BESIDE = 0.2, GIVE = 1.6;          // m from the edge of a path that runs 
 const CLEAR = 0.1, BEND = 0.09, GROUP = 14; // m from a trunk or a lamp, which the map has a little off; how sharply the wall bends round it; m between two that it passes on the same side
 const SCRAP = 1.8;                       // m: what is left of a wall between two ways and shorter than this is not drawn
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
+const WIDTH = 2.2;                       // m, the widest net made in one piece
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
 export const PHOTOS = ['granite-blocks', 'brick-yellow', 'plaster-rough'];
 const BLOCKS = 0, BRICK = 1, RENDER = 2;
@@ -48,7 +49,7 @@ export default {
       return cells.get(key);
     };
     let job = null;
-    ctx.wallsComing = true; // only now: without the file the graves must not wait
+    ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
         if (!ctx.lampHeads || ctx.stats.postsMs?.tree === undefined || (!job && !ctx.postsIndexed)) return; // the trunks and lamps were there first
@@ -104,7 +105,7 @@ export default {
         add(post, iron, c.nets, 1, 'net-posts');
         add(rail, iron, c.nets.map((n) => up(n, n[2], 1)), 1, 'net-rail');
         add(sheet, wire, c.nets.flatMap((n) => { // a high fence is made of two widths of net
-          const rows = Math.ceil(n[2] / 2.2), tall = n[2] / rows;
+          const rows = Math.ceil(n[2] / WIDTH), tall = n[2] / rows;
           return Array.from({ length: rows }, (_, k) => up(n, k * tall, tall));
         }), 1 / TALL, 'net');
         let low = Infinity, high = -Infinity;
@@ -133,7 +134,10 @@ export default {
         solid.push({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), len, r: half, kind: made ? 'wall' : 'fence' });
         if (!wall.f) continue;
         const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t });
-        for (let k = 0; k < many; k++) if (wall.f === 'railing') c.panels.push([at(k / many), at((k + 1) / many)]); else c.nets.push([at(k / many), at((k + 1) / many), wall.h ? wall.h / 10 : MESH]);
+        for (let k = 0; k < many; k++) {
+          const ends = [at(k / many), at((k + 1) / many)];
+          if (wall.f === 'railing') c.panels.push(ends); else c.nets.push([...ends, wall.h ? wall.h / 10 : MESH]);
+        }
       }
     }
     function gatepost(e, solid) {

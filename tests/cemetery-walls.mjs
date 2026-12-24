@@ -1,5 +1,5 @@
 // The walls of the cemeteries and the fences there, round pitches and in parks: none stands across the middle of a street or path, and a bike
-// gets on and off every pitch.
+// gets on and off every pitch and into every dog park.
 // Usage (after a build): node tests/cemetery-walls.mjs
 import { cityPage } from './lib/city-page.mjs';
 
@@ -17,9 +17,11 @@ const { stats, across, shut } = await city.page.evaluate(async () => {
       if (road && road.dist < road.seg.width / 2 - 0.3) { across.push(`${kind} at ${px.toFixed(0)},${pz.toFixed(0)}`); break; }
     }
   }
-  // From the middle of each pitch: can the bike get 60 m away, or is a fence in the way? Some lie in a hall or a closed courtyard.
+  // From the middle of each pitch and dog park: can the bike get 60 m away, or is a fence in the way? Some lie in a hall or a closed courtyard.
   const STEP = 0.3, shut = [];
-  for (const [e, n] of (await ctx.load('pitches')).pitches) {
+  const middle = (r) => [0, 1].map((k) => r.filter((_, i) => i % 2 === k).reduce((a, b) => a + b) / (r.length / 2));
+  const mapped = (await ctx.load('landuse')).landuse.filter((l) => l.c === 'pitch' || l.c === 'dog_park').map((l) => middle(l.r[0])); // pitches.json leaves some out
+  for (const [e, n] of [...(await ctx.load('pitches')).pitches, ...mapped]) {
     const x = e / 10, z = -n / 10, seen = new Set([0]), todo = [[0, 0]];
     let out = false, fenced = false;
     while (todo.length && !out && seen.size < 150_000) {
@@ -41,7 +43,7 @@ const { stats, across, shut } = await city.page.evaluate(async () => {
 });
 check('The walls and fences are there', stats?.wall > 8000 && stats?.fence > 28_000, JSON.stringify(stats));
 check('None stands in a street or path', !across.length, across.slice(0, 8).join(' | ') || 'none');
-check('No fence shuts a pitch', !shut.length, shut.slice(0, 8).join(' | ') || 'none');
+check('No fence shuts a pitch or dog park', !shut.length, shut.slice(0, 8).join(' | ') || 'none');
 const errors = await city.errors();
 check('No errors', !errors.length, errors.join(' | ') || 'none');
 await city.close();
