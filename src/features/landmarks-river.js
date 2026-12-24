@@ -26,7 +26,6 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
-import { FLOATING_DOCKS } from '../landmarks/floating-docks.js';
 import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
@@ -83,7 +82,6 @@ export default {
       ...ERIKSBERG_HALLS,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
-      ...FLOATING_DOCKS,
       PAINTED_HALL,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
@@ -205,7 +203,10 @@ export default {
     for (const r of museumDecks(museum)) solid(ccw(r));
     place('Ship museum', museum, -DROP);
     for (const l of museum.lamps) { l.at[1] -= DROP; lamps.push(l); }
-    for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
+    for (const [key, f] of fleet) {
+      place(`Ships ${key}`, f, -DROP);
+      if (f.railings.pos.length) group.add(barsMesh(THREE, f.railings, -DROP));
+    }
     ctx.materials.near('rock', (x, z) => Math.hypot(x + 4005, z - 2052) < 160); // the shore by the red stone at Röda Sten
     ctx.scene.add(group);
   },
