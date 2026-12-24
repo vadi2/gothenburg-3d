@@ -1,5 +1,5 @@
 // Where a footpath crosses tram tracks on their own ground (T10): a yellow line of ribbed slabs before the first rail, with dark
-// bollards that carry a yellow tram sign, after the city's own rules (docs/reference/trams-and-tracks.md, "Crossings").
+// bollards that carry a yellow tram sign, and next to a stop faded yellow bars across all the tracks (docs/reference/trams-and-tracks.md, "Crossings").
 // In a street the zebra does that job, and on squares people cross anywhere. Built after `ready`, a few ms at a time.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
@@ -15,8 +15,10 @@ const TOGETHER = 7;                     // m between tracks that are crossed in 
 const SQUARE_ON = 0.6;                  // sine of the smallest angle between path and track that counts as crossing it
 const WALK = new Set(['footway', 'path', 'pedestrian']);
 const SQUARE = new Set(['pedestrian', 'plaza']); // as in track-beds.js
+const BAR = 0.7, PITCH = 1, PAST = 1.5;  // m: a bar, from one bar to the next, how far they go on past the middle of the outer track
+const AT_STOP = 45;                     // m from a stop within which a crossing has bars
 const TILE = 200, LINE_REACH = 260, POST_REACH = 150; // m
-const YELLOW = '#e2ae1c', DARK = '#2c2c29'; // the city names a "super yellow" slab, and NCS 8502-Y for the bollards
+const YELLOW = '#e2ae1c', FADED = '#d9bd72', DARK = '#2c2c29'; // the city names a "super yellow" slab, and NCS 8502-Y for the bollards
 
 export default {
   name: 'tram-crossings',
@@ -68,7 +70,8 @@ function* build(ctx) {
   const within = (grid, x, z) => { for (const { ax, az, bx, bz, r } of grid.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) return true; return false; };
   const elsewhere = (x, z) => within(streets, x, z) || [...squares.at(x, z)].some(({ ring }) => pointInRing(x, z, ring));
 
-  const lines = [], posts = [];
+  const stops = (ctx.trams?.network.edges ?? []).flatMap((e) => e.stops.map(({ s }) => pointOn(e, Math.max(0, s - 16)))); // the middle of a tram that stands there
+  const lines = [], posts = [], bars = [];
   for (const s of paths) {
     const p = flatToXZArray(s.p), width = Math.min(roadWidth(s), 6), hits = [];
     for (let i = 0, d = 0; i < p.length - 2; i += 2) {
@@ -86,11 +89,14 @@ function* build(ctx) {
     }
     if (!hits.length) continue;
     hits.sort((a, b) => a.at - b.at);
-    for (let i = 0; i < hits.length; i++) {
+    for (let i = 0, first = 0; i < hits.length; i++) {
       const h = hits[i];
+      if (!(h.at - hits[i - 1]?.at < TOGETHER)) first = i;
       if (elsewhere(h.x, h.z)) continue;
-      if (!(h.at - hits[i - 1]?.at < TOGETHER)) mark(h, -1, width, p);
-      if (!(hits[i + 1]?.at - h.at < TOGETHER)) mark(h, 1, width, p);
+      if (first === i) mark(h, -1, width, p);
+      if (hits[i + 1]?.at - h.at < TOGETHER) continue;
+      mark(h, 1, width, p);
+      if (stops.some(([x, z]) => Math.hypot(x - h.x, z - h.z) < AT_STOP)) zebra(hits[first], h, width, p);
     }
     yield;
   }
@@ -110,22 +116,32 @@ function* build(ctx) {
       posts.push({ x: a, z: b, rot: Math.atan2(h.ux * side, h.uz * side) });
     }
   }
-  if (!lines.length) return;
+  /** Yellow bars parallel to the rails, from the first track that is crossed to the last. */
+  function zebra(a, b, width, p) {
+    const from = a.at - PAST / a.sine, to = b.at + PAST / b.sine, step = PITCH / b.sine, n = Math.round((to - from) / step), half = (width / 2 - 0.12) / b.sine;
+    for (let i = 0; i < n; i++) {
+      const [x, z] = along(p, from + (i + 0.5) * (to - from) / n);
+      if (elsewhere(x, z) || ctx.platformAt(x, z) || bars.some((o) => Math.hypot(o.x - x, o.z - z) < BAR)) continue;
+      bars.push({ x, z, half, tx: b.tx, tz: b.tz });
+    }
+  }
+  if (!lines.length && !bars.length) return;
 
   const top = (x, z) => { const y = ctx.heightAt(x, z); return y + surface(ctx, x, y, z); };
   const group = new THREE.Group();
   group.name = 'tram-crossings';
   const tiles = new Map();
-  for (const l of lines) {
+  const strips = [...lines.map((l) => [l, DEEP, JOINT, YELLOW]), ...bars.map((l) => [l, BAR, 0, FADED])];
+  for (const [l, deep, joint, colour] of strips) {
     const key = Math.floor(l.x / TILE) + ',' + Math.floor(l.z / TILE);
     if (!tiles.has(key)) tiles.set(key, []);
-    tiles.get(key).push(slabs(THREE, l, top));
+    tiles.get(key).push(slabs(THREE, l, top, deep, joint, colour));
     yield;
   }
-  const slab = ctx.materials.cover(new THREE.MeshLambertMaterial({ color: YELLOW, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'concrete');
+  const slab = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'concrete');
   slab.name = 'crossing-line';
-  for (const strips of tiles.values()) {
-    const paint = new THREE.Mesh(mergeGeometries(strips), slab);
+  for (const parts of tiles.values()) {
+    const paint = new THREE.Mesh(mergeGeometries(parts), slab);
     paint.receiveShadow = true;
     paint.userData.maxDist = LINE_REACH;
     group.add(paint);
@@ -142,7 +158,15 @@ function* build(ctx) {
   ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.posts.push({ kind: 'bollard', items: posts, parts: [[0, 0, 0, 0, THICK]] });
-  ctx.stats.tramCrossings = { lines: lines.length, bollards: posts.length };
+  ctx.stats.tramCrossings = { lines: lines.length, bars: bars.length, bollards: posts.length };
+}
+
+/** The place s metres along an edge of the tram network. */
+function pointOn({ pts, cum }, s) {
+  let k = 0;
+  while (k < cum.length - 2 && cum[k + 1] < s) k++;
+  const t = (s - cum[k]) / (cum[k + 1] - cum[k] || 1);
+  return [pts[2 * k] + (pts[2 * k + 2] - pts[2 * k]) * t, pts[2 * k + 1] + (pts[2 * k + 3] - pts[2 * k + 1]) * t];
 }
 
 /** The place d metres along the path p; past its ends straight on. */
@@ -154,12 +178,12 @@ function along(p, d) {
   }
 }
 
-/** The slabs of one line, each following the paving below. */
-function slabs(THREE, { x, z, half, tx, tz }, top) {
+/** The slabs of one line, or the paint of one bar, in pieces that each follow the paving below. */
+function slabs(THREE, { x, z, half, tx, tz }, top, deep, joint, colour) {
   const n = Math.max(1, Math.round(2 * half / DEEP)), wide = 2 * half / n, pos = [], idx = [];
   for (let i = 0; i < n; i++) {
     const v = pos.length / 3, from = -half + i * wide;
-    for (const o of [from, from + wide - JOINT]) for (const w of [-DEEP / 2, DEEP / 2]) {
+    for (const o of [from, from + wide - joint]) for (const w of [-deep / 2, deep / 2]) {
       const a = x + tx * o - tz * w, b = z + tz * o + tx * w;
       pos.push(a, top(a, b) + 0.012, b);
     }
@@ -168,6 +192,8 @@ function slabs(THREE, { x, z, half, tx, tz }, top) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const { r, g: green, b } = new THREE.Color(colour);
+  g.setAttribute('color', new THREE.Float32BufferAttribute(pos.map((_, i) => [r, green, b][i % 3]), 3));
   g.setIndex(idx);
   return g;
 }

@@ -31,11 +31,15 @@ Marklandsgatan, on the viaduct [five photos, 2020 and 2026, tramtravels.com/stop
 along them, mended rectangles and puddles, weeds along the fence. At the stop the asphalt between the rails is red-brown. Grey railings on both sides. Drawn since T10 round 27.
 
 **Stops and own ground** [the city's technical handbook, tekniskhandbok.goteborg.se, read only: standard drawings 3543 Q and 3582 I]: street track is a concrete plate with
-**asphalt on top, level with the rails**, at stops too; 1435 mm between the rails, two tracks at least 3.4 m apart, one surface from track to track. Outside stops and crossings
-the track lies in ballast on sleepers. Drawn since T10 round 45; before, each track had its own rounded bank of setts. Squares keep setts (see Vasagatan above).
+**asphalt on top, level with the rails**, at stops too; 1435 mm between the rails, two tracks at least 3.4 m apart, one surface from track to track. Outside streets
+the track lies in ballast on sleepers. **Which stops are paved** [the city's aerial photo, 2025, CC0, 76 stops on their own ground looked at]: 27 have flat paving between the platforms, as light as the street and only a little redder (red over green 1.10 to 1.12 in linear light, the street 1.01 to 1.06), the
+others lie in ballast or grass like the track around them (the list is in `src/features/track-beds.js`; left as they were: two in Mölndal, outside the photo, and a few in deep shadow or under trees). Squares
+are flat too: the same pinkish paving goes on between the rails, no setts. All three curves of the triangle at (3440,-1190) are grass. Drawn since T10 round 45; before, every stop had two rounded banks of setts.
 **Crossings** [the same, "Övergångar över spår", 2023-10-24]: the surface between the tracks is black or grey asphalt; across the path a **yellow line** (slabs or thick paint); bollards 90 cm high,
 NCS 8502-Y (nearly black), at its middle and as far out as possible at both ends, with a yellow reflector that shows a tram. Drawn since round 45 (`src/features/tram-crossings.js`) where a
 footpath crosses track on its own ground. The sheet does not say how far from the rails the line lies: 2.3 m from the middle of the track is assumed. That every such crossing has one is assumed too.
+Next to stops the aerial photo shows **broad, faded yellow bars** parallel to the rails, across all tracks, for example at (-2031,3321), (-2766,2309) and (2947,682): about 0.7 m wide, one every metre
+(measured in the photo, 1 pixel is about 0.2 m). Not every stop has them; drawn at each footpath within 45 m of one.
 
 **Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
 **Stop signs** [the Marklandsgatan photos above]: a wide dark board, about 1.3 m by 0.45 m (judged by eye), at head height and a half: a light blue square `#38a3cd` with the
