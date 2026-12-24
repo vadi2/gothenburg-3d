@@ -2,9 +2,11 @@
 // In the building data they are footprints like any other and would be extruded into closed boxes.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { alsoWalked } from '../core/road-width.js';
 import { OPEN_CLASSES } from '../core/passage-search.js';
 import { clearLens } from '../core/lens-fade.js';
 import { LOOK, canopyLook } from '../core/canopy-look.js';
+import { barrelRoof, isBarrel } from './trams/barrel-roof.js';
 
 const THICK = 0.28, POST = 0.09, SPAN = 7;
 const THIN = 0.2, SLIM = 0.06; // the same for small roofs
@@ -43,7 +45,7 @@ function build(ctx, list, material) {
     const r = ctx.nearestRoad(x, z, 8, which);
     return !!r && r.dist < r.seg.width / 2 + 0.3;
   };
-  const driven = (s) => !WALK.has(s.cls);
+  const driven = (s) => !WALK.has(s.cls) && !alsoWalked(s.way);
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;
     let lo = Infinity, hi = -Infinity, area = 0;
@@ -53,6 +55,13 @@ function build(ctx, list, material) {
       area += (o[i] * o[k + 1] - o[k] * o[i + 1]) / 2;
     }
     const wind = Math.sign(area) || 1; area = Math.abs(area);
+    if (isBarrel(b)) {
+      solid.foot = [(o[0] + o[4]) / 2, (o[1] + o[5]) / 2, EVER, EVER];
+      const q = barrelRoof(solid, b, { heightAt: (x, z) => ctx.heightAt(x, z), free: (x, z) => !onStreet(x, z, driven), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
+      const [us, vs] = [0, 1].map((k) => Array.from(q.o).filter((_, i) => i % 2 === k));
+      roofsAt.insert(q, Math.min(...us), Math.min(...vs), Math.max(...us), Math.max(...vs));
+      return;
+    }
     // Guessed heights are for houses; people-sized roofs are lower.
     const tall = b.g && b.c !== 'roof' ? 2.7 : Math.max(2.6, Math.min(b.h / 10, 7));
     const y1 = Math.max(hi + 2.4, (lo + hi) / 2 + tall), y0 = y1 - (area < 80 ? THIN : THICK);
@@ -174,11 +183,11 @@ function build(ctx, list, material) {
 class Tris {
   constructor() { this.count = 0; this.arrays = Object.fromEntries(Object.entries(PARTS).map(([name, size]) => [name, new Float32Array(size * 4096)])); }
   /** Wound so that it is seen from the side n points to. */
-  tri(a, b, c, n, k, look) {
+  tri(a, b, c, n, k, look, lit = n) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const f = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    this.corner(a, n, k, look);
-    if (f >= 0) { this.corner(b, n, k, look); this.corner(c, n, k, look); } else { this.corner(c, n, k, look); this.corner(b, n, k, look); }
+    this.corner(a, lit, k, look);
+    if (f >= 0) { this.corner(b, lit, k, look); this.corner(c, lit, k, look); } else { this.corner(c, lit, k, look); this.corner(b, lit, k, look); }
   }
   corner(p, n, k, look) {
     if (this.count * 3 === this.arrays.position.length) for (const name in PARTS) { const old = this.arrays[name]; (this.arrays[name] = new Float32Array(old.length * 2)).set(old); }
@@ -189,10 +198,10 @@ class Tris {
     aFoot[j] = foot[0]; aFoot[j + 1] = foot[1]; aFoot[j + 2] = foot[2]; aFoot[j + 3] = foot[3];
     if (look) { const l = look(p); looks[i] = l[0]; looks[i + 1] = l[1]; looks[i + 2] = l[2]; }
   }
-  /** uv: two lengths for each corner; what: see canopy-look.js. */
-  quad(a, b, c, d, n, k, uv, what) {
+  /** uv: two lengths for each corner; what: see canopy-look.js; lit: which way the light sees it, if not from n. */
+  quad(a, b, c, d, n, k, uv, what, lit) {
     const look = uv && ((p) => [...uv[p === a ? 0 : p === b ? 1 : p === c ? 2 : 3], what]);
-    this.tri(a, b, c, n, k, look); this.tri(a, c, d, n, k, look);
+    this.tri(a, b, c, n, k, look, lit); this.tri(a, c, d, n, k, look, lit);
   }
   geometry(THREE) {
     const g = new THREE.BufferGeometry();
