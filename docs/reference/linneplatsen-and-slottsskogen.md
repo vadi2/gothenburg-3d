@@ -81,3 +81,19 @@ By Museivägen, about x -1115, z 2070. From the city's aerial photos of 2023 and
 - Between them clipped evergreen hedges 0.7 to 1 m wide. How high, no source says: the shadow gives about 1.7 m.
 - Ways in from the north-east, north-west and east. A second hedge goes round the west and south sides, and a gravel path between the two.
 - Not in the game yet: the dead ends inside the lanes, the mosaic, and the way in to it through the innermost hedge (not on the map).
+
+## The animal park (T46, 24 December 2026)
+
+Fences: the city's survey (Baskarta, "Staket"): 2.7 km round the pens on the ridge, 0.5 km round the children's zoo. Animals: points and boards in
+OpenStreetMap, and the list of species on the city's page about the park. World x, z of each:
+
+| Animal | Where | Animal | Where |
+|---|---|---|---|
+| Fallow deer | -1659, 2210 | Gute sheep | -1552, 2357 |
+| Red deer (board) | -1686, 2204 | Harbour seals, Säldammen | -1470, 2580 |
+| Elk | -1603, 2418 | Humboldt penguins | -1787, 2487 |
+| Linderöd pigs | -1613, 2366 | Swedish yellow ducks | -1776, 2493 |
+| Helsinge sheep, hens | -1611, 2348 | Öland geese (board) | -1643, 2535 |
+
+Gotland ponies are ridden at the children's zoo, in the ring at -1395, 2492. **Not known:** how many there are of each, the height of the fences (2 m
+is a guess, the wooden rails 1.1 m too), what stands round the penguins, and where the reindeer, goats, rabbits and peafowl on the city's list live: they are not in the game.
