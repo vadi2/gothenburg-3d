@@ -11,14 +11,9 @@ import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import guess_heights, pack
+from pack import NEAR, middle
 
-NEAR = 10  # dm
 CHURCHES = {"church", "cathedral", "chapel"}  # the map gives the height of the tower
-
-
-def middle(b):
-    r = b["r"][0]
-    return [(min(v) + max(v)) // 2 for v in (r[::2], r[1::2])]
 
 
 def main(data):
@@ -30,7 +25,7 @@ def main(data):
     for b in layer["buildings"]:
         x, y = middle(b)
         near = [(abs(p - x) + abs(q - y), h) for i in (-1, 0, 1) for k in (-1, 0, 1) for p, q, h in cells.get((x // NEAR + i, y // NEAR + k), [])]
-        if near and min(near)[0] <= NEAR and not b.get("mh"):
+        if near and min(near)[0] <= NEAR and not b.get("mh") and "s" not in b:  # "s": a piece from cut_levels.py, with a height of its own
             h = min(near)[1]
             if not (b.get("g") or b.get("e")) and b["h"] > h + 5 and (b["c"] in CHURCHES or b["h"] > max(1.6 * h, h + 60)):
                 kept += 1  # someone counted the floors of a tower that stands on a wide low house
