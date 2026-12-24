@@ -63,6 +63,14 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 - To Frihamnen: (-183, -1189) to (-323, -1045). Underpass at (-508, -1535).
 - Along Ringön a pair of one-way paths, (-201, -1500) to (1250, -2116).
 
+## Signs and symbols where paths begin
+- Round blue signs, 60 cm: **D4** a bike (bikes only), **D6** walkers above a bike (everybody shares it), **D7** walkers and bike on either side of a white line,
+  each on the side where they belong ([Transportstyrelsen](https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/pabudsmarken/)).
+- The city's handbook ([Cykeln i staden](https://tekniskhandbok.goteborg.se/Arkiv/2013-1/__site/Content/File/Program_4_Cykeln%20i%20staden_Handbok%20f%C3%B6r%20utformning%20av%20cykelstr%C3%A5k%20i%20G%C3%B6teborgs%20stad.pdf), pages 23 to 25):
+  at least 40 cm from a pole to the asphalt; painted bikes and walkers where paths meet and begin; arrows only on paths for bikes alone; no paint needed on shared paths out of the centre.
+- No open data says where each sign stands. The game puts one where a path begins at a street (`src/features/street-path-signs.js`, some 680), and paints
+  symbols 5 m in and every 90 m (`paintPathSymbols` in `src/core/bike-lanes.js`): the 90 m are a guess.
+
 ## Where paths cross streets
 OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 72 places on
 24 December 2026: right about zebras, bare crossings and red asphalt; `dots`, `dashes` and `yes` are all white squares for bikes.

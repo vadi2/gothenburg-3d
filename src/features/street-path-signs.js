@@ -1,5 +1,6 @@
 // The round blue signs where cycle paths begin at a street (Swedish signs D4, D6 and D7): for bikes, for everybody, or each on its own side.
 // For street-details.js, which draws them. On the right for those who come in, 40 cm clear of the asphalt as the city's handbook asks.
+import { distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { BIKE } from '../core/bike-lanes.js';
 import { along, CARS, M_ALL } from './street-index.js';
@@ -27,6 +28,7 @@ export function* placePathSigns(ctx, streets, fits) {
       const q = place(pieces, dir);
       if (!q || [...taken.near(q.x, q.z, AGAIN)].some((o) => { const d = Math.hypot(o.x - q.x, o.z - q.z); return d < 4 || (d < AGAIN && o.ux * q.ux + o.uz * q.uz > 0.5); })) continue;
       taken.insert(q, q.x, q.z, q.x, q.z);
+      q.path = true; // for tests
       out[parts ? (parts.walk.off * dir > 0 ? 'walkRight' : 'walkLeft') : shared ? 'shared' : 'ride'].push(q);
     }
   }
@@ -42,12 +44,19 @@ export function* placePathSigns(ctx, streets, fits) {
       if (streets.covering(x, z, CARS, -1)) continue; // still on the street
       for (const more of [0, 0.4]) {
         const off = p.hw + CLEAR + more, q = { x: x - uz * off, z: z + ux * off, rot: Math.atan2(-ux, -uz), ux, uz };
-        if (!streets.covering(q.x, q.z, M_ALL, -0.35) && !ctx.nearestRoad(q.x, q.z, 0.8, (r) => r.cls !== 'steps' && r.level === 0 && r.width < 6 && r.cls !== 'cycleway') && fits(q)) return q;
+        if (!streets.covering(q.x, q.z, M_ALL, -0.35) && !ctx.nearestRoad(q.x, q.z, 9, (r) => onIt(r, q)) && fits(q)) return q;
       }
     }
     return null;
   }
 }
+
+/** Is q on street or path r? Streets for walking are wide: a sign may stand in one only where it stands clear of its middle. */
+const onIt = (r, q) => r.level === 0 && !r.bridge && r.drawn.some((p) => {
+  for (let i = 0; i + 3 < p.length; i += 2) if (distSqToSegment(q.x, q.z, p[i], p[i + 1], p[i + 2], p[i + 3]) < (r.width / 2 + (PAVED.has(r.cls) ? -0.3 : 0.1)) ** 2) return true;
+  return false;
+});
+const PAVED = new Set(['footway', 'path', 'steps']);
 
 // ---------- Models. Fronts face +z, origin on the ground.
 const BLUE = '#00549a', WHITE = '#f1f2ef', Y = 2.45, R = 0.3;
