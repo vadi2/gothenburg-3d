@@ -85,6 +85,13 @@ const results = await city.page.evaluate(({ routes, ground }) => {
   return all;
 }, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
 
+// Bike lanes painted on streets, as the aerial photo of 2025 or OpenStreetMap shows them: [x, z, lanes of their own, bikes painted among the cars].
+const LANES = [[728, 1318, 2, 0], [-1149, 2869, 1, 0], [-2421, 2558, 1, 0], [2060, -1189, 1, 0], [1916, -817, 0, 1], [-220, 235, 1, 0], [-130, 1500, 0, 0]];
+const laned = await city.page.evaluate((all) => all.map(([x, z]) => {
+  const p = window.__game.ctx.streetDetails.paintAt(x, z), bikes = p?.bikes ?? [];
+  const lined = bikes.filter((b) => b.own && p.lines.some((l) => l.gap === 0 && l.off * b.side > 0 && Math.abs(p.half - Math.abs(l.off) - 1.5) < 0.2));
+  return [lined.length, bikes.filter((b) => !b.own).length];
+}), LANES);
 const errors = await city.errors();
 await city.close();
 mkdirSync(out, { recursive: true });
@@ -101,4 +108,9 @@ for (const [c, limit] of Object.entries(LIMITS)) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${SAYS[c]}: ${places} places, ${m} m (at most ${limit} ${IN_METRES.has(c) ? 'm' : 'places'})`);
   if (!ok || list) for (const r of results) for (const p of r[c].slice(0, list ? 99 : 3)) console.log(`       ${p.x},${p.z}  ${p.m} m  ${p.what}  (${r.n})`);
 }
+LANES.forEach(([x, z, own, among], i) => {
+  const ok = laned[i][0] === own && laned[i][1] === among;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} bike lanes at ${x},${z}: ${laned[i].join(' with a line, bikes only: ')} (expected ${own}, ${among})`);
+});
 process.exit(bad ? 1 : 0);

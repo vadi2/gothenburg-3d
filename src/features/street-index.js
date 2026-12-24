@@ -76,7 +76,7 @@ function* indexStreets(segments, bridges) {
         if (hasKerb) { kerbed.push(p); p.kerb = true; }
         if (kind === MAJOR) worn.push(p);
         if (kind === RAIL) tracks.push(p);
-        if (p.lines.length || p.bikes) marked.push(p);
+        if (lines.length || p.bikes) marked.push(p);
       }
     }
   }

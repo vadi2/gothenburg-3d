@@ -56,6 +56,8 @@ export default {
       const streets = yield* streetIndex(ctx, segments);
       const crossings = yield* findCrossings(points.crossing, streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.length;
+      /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */
+      state.paintAt = (x, z) => { const p = streets.nearest(x, z, 12, M_MAJOR); return p && { half: p.hw, lines: p.lines, bikes: p.bikes ?? [] }; };
       /** For tests: where the kerbs on one side of p begin and end, along their middle. */
       state.kerbs = (p, side) => {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
