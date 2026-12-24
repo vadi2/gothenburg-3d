@@ -26,14 +26,17 @@ export function highwayLanes(s) {
 }
 
 const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
+// Trafikverket 2012:179, tables 7.2-1 and 7.2-2: how wide the lines of a highway are. A ramp has the edge lines of its highway.
+const EDGE = { motorway: 0.3, trunk: 0.2 }, LANE = 0.15;
+export const MERGE_LINE = 0.3; // m wide, the dashes between a highway and a lane that joins or leaves it
 /** Painted lines along a street: offset from the middle, width, dash and gap in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
   const edges = (off, w) => [-off, off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
   if (s.c === 'cycleway') return [{ off: 0, w: 0.1, dash: 1, gap: 2 }];
-  if (isRamp(s)) return HIGHWAY.has(s.c) ? edges(roadWidth(s) / 2 - 0.6, 0.15) : [];
+  if (isRamp(s)) return HIGHWAY.has(s.c) ? edges(roadWidth(s) / 2 - 0.6, EDGE[s.c]) : [];
   if (HIGHWAY.has(s.c)) {
     const { lanes, lane } = highwayLanes(s);
-    return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, off: (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, 0.2)];
+    return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c])];
   }
   return s.c === 'primary' || s.c === 'secondary' || s.c === 'tertiary' ? [DASH] : [];
 }
