@@ -10,8 +10,11 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
+const PALETTE = { steel: STEEL, plain: RENDER, fence: PAINT };
 const shapeOf = (r) => (r.steel ? 'steel' : r.tall > TALL ? 'plain' : r.kind);
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+const pick = (list, luck) => list[Math.floor(luck * 0.999 * list.length)];
 
 export default {
   name: 'plot-edges',
@@ -38,7 +41,7 @@ export default {
         const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ground(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ground(x + (dx * l) / 2, z + (dz * l) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, shape === 'plain' ? r.tall : (r.tall ?? WALL) / WALL, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2 + (r.up ?? 0), z);
-        list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: shape === 'steel' ? STEEL[Math.floor(r.luck * 0.999 * STEEL.length)] : shape === 'plain' ? RENDER[Math.floor(r.luck * 0.999 * RENDER.length)] : r.kind === 'wall' ? [0.7 * k, 0.695 * k, 0.685 * k] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
+        list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: shape === 'wall' ? [0.7 * k, 0.695 * k, 0.685 * k] : pick(PALETTE[shape], r.luck) });
       }
       return list;
     }

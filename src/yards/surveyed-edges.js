@@ -53,6 +53,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
   for (const kind of ORDER) {
     const corners = new Grid(4);
     for (let line = 0; line < edges[kind].length; line++) {
+      const steel = kind === 'fence' && !!edges.steel[line];
       const at = flatToXZArray(edges[kind][line]), p = beside(ctx, at), mine = [], h = kind === 'wall' ? edges.high[line] / 10 : 0; // m, 0: not measured
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
@@ -77,7 +78,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'survey', luck, high), h ? { tall: h } : { up, steel: kind === 'fence' && !!edges.steel?.[line] });
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'survey', luck, high), h ? { tall: h } : { up, steel });
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h || WALL, dx, dz]);
             }
             from = null;

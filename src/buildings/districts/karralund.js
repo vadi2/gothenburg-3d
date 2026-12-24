@@ -20,7 +20,7 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#59606a', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
 export const LOOKS = {
-  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, pale or planted roofs.
+  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
   // The sheds between their gardens. Their walls hardly show: a guess.

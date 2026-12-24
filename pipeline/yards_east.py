@@ -1,4 +1,4 @@
-"""What the ground between the houses of Överås and Kärralund is made of: gardens where the game paves, school yards where it has lawn.
+"""What the ground between the houses of Överås and Kärralund is made of: gardens where the game paves, gravel in yards and playgrounds where it has lawn.
 
 Usage: python3 -I pipeline/yards_east.py [DATA_DIR]   (default: public/data)
 Needs: pip install numpy shapely. Run it after build_terrain.py, estate_lawns.mjs, garden_ground.py, asphalt_yards.py and pitches.py; running it again changes nothing.
