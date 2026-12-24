@@ -395,20 +395,28 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         fSun *= 1.0 + round_;
         return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn, u, v, L, H, seed, px, nrm, viewDir);
       }
-      // Sheet metal in strips with standing seams, each strip of sheets lapped at its own height; rain leaves streaks.
-      float strip = floor(u / 0.6), lap = v + fHash(vec2(strip, seed * 20.0)) * 2.2;
+      // Sheet metal: strips between standing seams, which are what one sees. The flat folds across them, at another height in
+      // each strip, hardly show, and all sheets have the same paint: with a shade each they look like a laid floor.
+      float strip = floor(u / 0.6), own = fHash(vec2(strip, seed * 20.0)), lap = v + own * 2.2;
       float sheet = fHash(vec2(strip, floor(lap / 2.2)) + seed * 60.0) - 0.5;
       float streak = fNoise(vec2(u * 1.5 + seed * 40.0, v * 0.2));
-      vec3 c = base * (1.0 + n * 0.08 + sheet * 0.13 * grain + (streak - 0.5) * 0.24);
+      vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);
       if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), 0.45 * smoothstep(0.6, 0.85, streak)); // copper not yet green
       float seam = fLine(u, 0.6, 0.05, px.x);
+      if (close > 0.0) {
+        float across = fract(u / 0.6 + 0.5) - 0.5; // from the nearest seam, in strips
+        if (photoOn > 0.0) c *= mix(vec3(1.0), fSheet(vec2(across + 0.5, v), fract(own * 13.0), 0.3, dx, dy).tint, photoOn * close);
+        // Thin sheet is never quite flat: it buckles between its seams, and is folded up at them.
+        float buckle = (streak - 0.5) * sin(v * 2.6 + own * 40.0);
+        if (abs(dot(viewMatrix[1].xyz, nrm)) < 0.999) fTilt = close * vec2(0.2 * buckle + 0.5 * sign(across) * seam, 0.12 * buckle);
+      }
       fSun *= (1.0 + 0.45 * seam * abs(s.x)) * (1.0 - 0.65 * close * step(0.05, abs(s.x)) * fLine(u + s.x * 0.05, 0.6, 0.04, px.x) * (1.0 - seam));
       #if defined(CINEMATIC) && defined(SKY_IN_GLASS)
         float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
         vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
         fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
       #endif
-      return fRoofLights(c * (1.0 - seam * mix(0.3, 0.12, close)) * (1.0 - 0.3 * close * fLine(lap, 2.2, 0.025, px.y)), u, v, L, H, seed, px, nrm, viewDir);
+      return fRoofLights(c * (1.0 - seam * mix(0.36, 0.2, close)) * (1.0 - 0.1 * close * fLine(lap, 2.2, 0.025, px.y)), u, v, L, H, seed, px, nrm, viewDir);
     }
     if (style == 13) {
       // Glass roof: steel bars, sky in the panes, and lamplight from below once it is dark.
@@ -621,7 +629,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // ---- plinth, and the storey a slope lays bare below the street door
   float bay = tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + 0.25);
-  float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground
+  float bw = L / max(bays, 1.0), below = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground, at the corners in steps of 5 cm: compare it with something in between, or a wall right on a step flickers
   if (abs(below) < 0.02) below = 0.0;
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
   float lift = 0.0;                            // how far it stands above the door's floor there
@@ -631,7 +639,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
     storey = floor(-v / 3.1);
     if (v >= 0.0 && floor(u / bw) != doorBay && bays > 0.5) lift = max(0.0, -shallow - 0.1);
-    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.5;
+    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.475;
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
   bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
@@ -662,7 +670,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (base_ > 0.5) { kind = 7; shown = photoOn; p.y = v - 0.42; }
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     v = v0;
-    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.2) {
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.175) {
       // Too low for a storey: cellar windows.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75);
       float cd = fBox(q, vec2(0.42, 0.24)), near = 1.0 - smoothstep(0.35, 1.0, px1);
