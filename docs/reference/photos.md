@@ -230,6 +230,13 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | klippan-autumn | goteborg.com guides (`ocean-bus-ny`) | not named, © | before Oct 2020 (a) | Klippan and the bridge from the water, sunset | not placed |
 | brick-shops | goteborg.com guides (`Bengans_Peter-Kvarnstrom_2303-5`) | Peter Kvarnström, © | Mar 2023 (a) | Shop fronts in a brick house | not placed |
 | workshop-winery | goteborg.com guides (`Wine-mechanics_Peter-Kvarnstrom_2605-4`) | Peter Kvarnström, © | May 2026 (a) | Glazed gable of an old workshop | not placed |
+| botanic-pool | goteborg.com guides (`Botaniska_Ellinore-Wagnervik_202510-1`) | Ellinore Wagnervik, © | Oct 2025 (a) | The mirror pool from the gate end, steps and bed behind | -969,2716 / 123 |
+| botanic-pool-red | goteborg.com guides (`Hoststad-Botaniska-Frida-Winter17434`) | Frida Winter, © | autumn, before Dec 2020 (a) | The same steps closer, scarlet maple | near the last one (a) |
+| botanic-rock-pond | goteborg.com guides (`Botaniska_Ellinore-Wagnervik_2510-8`) | Ellinore Wagnervik, © | Oct 2025 (a) | Pond below a rock face, open shelter | not placed |
+| east-indiaman | goteborg.com guides (`Ostindiefararen-hamn-43-1`) | not named, © | before Feb 2026 (a) | The ship at Pier 4 and the white sheds | -2905,830 / 22 (a) |
+| square-hotel | goteborg.com guides (`Avalon-2024-Nicklas-Locksen240517`) | Nicklas Locksen, © | May 2024 (a) | Corner of the hotel at Kungstorget | 128,364 / 308 |
+| crane-containers | goteborg.com guides (`Vassen_Peter-Kvarnstrom_2605-3`) | Peter Kvarnström, © | May 2026 (a) | Crane 10, crane 11 behind, painted containers | -835,-212 / 163 |
+| haga-corner | goteborg.com guides (`Restaurang-Solrosen_Ellinore-Wagnervik_260709-1`) | Ellinore Wagnervik, © | Jul 2026 (a) | Two-coloured brick corner in Haga | -612,928 / 35 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
