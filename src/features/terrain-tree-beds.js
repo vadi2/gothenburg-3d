@@ -77,7 +77,7 @@ export default {
         terrain.normalAt(t.x, t.z, n, 0);
         const s = t.paved ? 1 : HALF * t.s + (t.foot || 0);
         feet.setX(i, t.foot || 0);
-        m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) + LIFT, t.z), turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])), size.set(s, 1, s));
+        m.compose(pos.set(t.x, ctx.heightAt(t.x, t.z) - (t.lower ??= Math.max((ctx.sunkAt?.(t.x, t.z) ?? 0) - 0.03, 0)) + LIFT, t.z), turn.setFromUnitVectors(Y, up.set(n[0], n[1], n[2])), size.set(s, 1, s));
         mesh.setMatrixAt(i, m);
         kinds.setXYZW(i, t.onRock ? 0.25 : t.paved, t.tint, t.sp === SPRUCE ? 1 : 0, t.s);
       });
