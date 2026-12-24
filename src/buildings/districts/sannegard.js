@@ -1,4 +1,4 @@
-// Sannegårdshamnen, the homes of about 2000 to 2015 round a boat harbour, house by house and Eriksberg east of the shipyard's halls by the block.
+// Sannegårdshamnen, the homes of about 2000 to 2015 round a boat harbour, house by house, and Eriksberg east of the shipyard's halls by the block.
 // Colours and floors from docs/reference/sannegardshamnen.md. Eriksberg has no photo from the ground: "white in the air photo" is all that is known.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';

@@ -66,7 +66,7 @@ const DISTRICTS = [
   egnahem,
   eklandagatan,
   eriksberg,
-  eriksbergDocks, // before sannegard
+  eriksbergDocks,
   garda,
   graberget,
   guldheden,
