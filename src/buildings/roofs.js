@@ -184,7 +184,12 @@ const CAPS = {
 };
 
 /**
- * A round tower on a corner: [x, y, radius, cap, metres above the eaves, floors left out at the foot].
+ * A round tower on a corner, `towers` of a look:
+ * [x, y,
+ * radius,
+ * cap,
+ * metres above the eaves,
+ * floors left out at the foot].
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
@@ -289,8 +294,13 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0) {
 export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, hu + 0.07, hv + 0.07, z - 0.16, z + 0.02); }
 
 /**
- * A flat bay with a pointed gable over it, on the wall nearest to a point: [x, y, width, metres from its top floor to the tip, floors left out at the
- * foot, metres it ends above the eaves]. It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
+ * A flat bay with a pointed gable over it, on the wall nearest to a point, `bays` of a look:
+ * [x, y,
+ * width,
+ * metres from its top floor to the tip,
+ * floors left out at the foot,
+ * metres it ends above the eaves].
+ * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
 export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
