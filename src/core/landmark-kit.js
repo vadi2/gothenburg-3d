@@ -27,7 +27,6 @@ const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
 export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
-
 /**
  * The part that needs no scene, so that it can run in a worker (worker-landmarks.js): shapes one site on ground of the given heights.
  * `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`.

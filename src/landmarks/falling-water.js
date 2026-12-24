@@ -2,7 +2,7 @@
 // moves them, so a fountain is one draw call and costs the processor nothing.
 const G = 9.81;
 const SHUTTER = 0.02; // s a drop moves while it is seen: the length of its streak
-const FAR = 320; // m from the camera where the thinnest drop has long faded away
+const FAR = 320; // m from the camera where the water has faded out; it starts to at half of this
 
 export const hash = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
 
@@ -12,10 +12,13 @@ export const around = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r];
 /** Speed and time of water thrown from `a` that comes down at `b`, its top `rise` m above the higher of the two. */
 export function thrown(a, b, rise) {
   const top = Math.max(a[1], b[1]) + rise, up = Math.sqrt(2 * G * (top - a[1])), life = up / G + Math.sqrt((2 * (top - b[1])) / G);
-  return { from: a, speed: [(b[0] - a[0]) / life, up, (b[2] - a[2]) / life], life };
+  return { from: a, speed: [(b[0] - a[0]) / life, up, (b[2] - a[2]) / life], life, floor: b[1] };
 }
 /** The same for water that hits `b` on its way after `life` s. */
 export const shot = (a, b, life) => ({ from: a, speed: [(b[0] - a[0]) / life, (b[1] - a[1]) / life + (G * life) / 2, (b[2] - a[2]) / life], life });
+
+/** Seconds from height `y`, thrown up at `up` m/s, until it falls through `floor`. */
+const until = (y, up, floor) => (up + Math.sqrt(up * up + 2 * G * Math.max(0, y - floor))) / G;
 
 /** Drops in the air: a stream that frays on its way (`jet`), one that falls until it is at height `floor` (`drop`), one thrown from a to b (`toss`),
  * or a crown of little ones where a stream hits the water (`splash`). */
@@ -23,11 +26,12 @@ export class Drops {
   list = [];
   add(from, speed, life, wide) { this.list.push(...from, hash(this.list.length, 1), ...speed, life, wide, hash(this.list.length, 2)); }
   /** @param n drops in the air  @param wide m  @param fray share of the speed by which drops differ */
-  jet({ from, speed, life }, n, wide, fray) {
+  jet({ from, speed, life, floor }, n, wide, fray) {
     const fast = Math.hypot(...speed);
     for (let i = 0; i < n; i++) {
       const at = this.list.length, off = (k) => (hash(at, k) + hash(at, k + 9) - 1) * fast * fray;
-      this.add(from, [speed[0] + off(3), speed[1] + off(4), speed[2] + off(5)], life, wide * (0.6 + 0.8 * hash(at, 6)));
+      const up = speed[1] + off(4);
+      this.add(from, [speed[0] + off(3), up, speed[2] + off(5)], floor === undefined ? life : until(from[1], up, floor), wide * (0.6 + 0.8 * hash(at, 6)));
     }
   }
   toss(a, b, rise, wide) { const { from, speed, life } = thrown(a, b, rise); this.add(from, speed, life, wide); }
@@ -38,7 +42,7 @@ export class Drops {
     }
   }
   drop(from, speed, floor, wide) {
-    this.add(from, speed, (speed[1] + Math.sqrt(speed[1] ** 2 + 2 * G * Math.max(0, from[1] - floor))) / G, wide);
+    this.add(from, speed, until(from[1], speed[1], floor), wide);
   }
 }
 
@@ -55,7 +59,7 @@ export function waterMesh(ctx, drops, site) {
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 4, 0), 10);
   const { time, night, horizon } = sky.uniforms;
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: { time, night, horizon, high: { value: 1 } }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+    uniforms: { time, night, horizon, high: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: /* glsl */`
       attribute vec4 aFrom, aGo; attribute vec2 aLook;
       uniform float time, high; varying vec4 vC;
@@ -74,14 +78,13 @@ export function waterMesh(ctx, drops, site) {
     fragmentShader: /* glsl */`
       uniform float night; uniform vec3 horizon; varying vec4 vC;
       void main() {
-        float round = 1.0 - vC.x * vC.x - pow(vC.w, 4.0), glint = 0.55 + 0.75 * vC.z * vC.z;
+        float end = vC.w * vC.w, round = 1.0 - vC.x * vC.x - end * end, glint = 0.55 + 0.75 * vC.z * vC.z;
         vec3 day = 0.4 + 0.6 * horizon;
         gl_FragColor = vec4(mix(day, vec3(0.45, 0.6, 0.52), night) * glint, vC.y * sqrt(max(round, 0.0)) * 0.85);
       }`,
   }));
   mesh.name = `${site.name}, water`;
   mesh.position.copy(site.position); mesh.rotation.copy(site.rotation);
-  mesh.userData.noTile = true;
   mesh.raycast = () => {};
   const size = new THREE.Vector2(), middle = site.position;
   ctx.onUpdate(() => {

@@ -79,7 +79,7 @@ function poseidonWater() {
   return drops;
 }
 const GARLAND = paint('#5e5240', KIND.granite + 64);
-const POOL = paint('#2d4d50', KIND.water + 32); // where those jets land
+const POOL = paint('#2d4d50', KIND.water + 32); // Poseidon's basin
 const FLOODLIT = KIND.bronze + 32, UNLIT = KIND.bronze + 64; // green light on the figures at night, next to none on the basin
 const WHEEL = { r: 27, hub: 31, cabins: 28, spin: 0.035 };
 
