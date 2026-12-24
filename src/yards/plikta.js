@@ -38,8 +38,8 @@ function reach(a) { const n = EDGE.length, f = ((a / (2 * Math.PI)) * n + n) % n
 const wave = (x, z) => Math.sin(x * 0.42 + 1.7 * Math.sin(z * 0.23)) + 0.8 * Math.sin(z * 0.51 + 1.3 * Math.sin(x * 0.31 + 2));
 
 /** The rubber ground: pale blue with swirls of grey-white, on the slope, around (x0, z0). */
-function rubber(T, heightAt, x0, z0) {
-  const around = 96, rings = 22, p = [], c = [], ix = [], blue = new T.Color('#7299b4'), deep = new T.Color('#5583a5'), pale = new T.Color('#8a9396'), rim = new T.Color('#8f8c86'), k = new T.Color(), y0 = heightAt(x0, z0);
+function rubber(T, heightAt, x0, z0, y0) {
+  const around = 96, rings = 22, p = [], c = [], ix = [], blue = new T.Color('#7299b4'), deep = new T.Color('#5583a5'), pale = new T.Color('#8a9396'), rim = new T.Color('#8f8c86'), k = new T.Color();
   for (let i = 0; i <= rings; i++) for (let j = 0; j < around; j++) {
     const a = (j / around) * 2 * Math.PI, far = reach(a), r = i === rings ? far + 0.12 : (far * i) / (rings - 1), x = AT[0] + Math.sin(a) * r, z = AT[1] + Math.cos(a) * r, w = wave(x, z);
     p.push(x - x0, heightAt(x, z) - y0 + (i === rings ? -0.03 : 0.03), z - z0);
