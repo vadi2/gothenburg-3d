@@ -228,11 +228,11 @@ function inDaylight(rgb) {
   return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
-/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. */
+/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. span: what a bridge until metres away hides of the rest (bridges/mirrored.js). */
 export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
   float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }
-  vec4 banks(vec3 p, vec3 dir, float pond) {
+  vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until) {
     float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = mix(2.5, 4.0, pond), growth = mix(${GROWTH}, ${SMALL}, pond);
     int steps = pond > 0.5 ? ${FINE} : ${STEPS};
     vec2 way = dir.xz / l;
@@ -242,6 +242,7 @@ export const BANKS_GLSL = /* glsl */`
     vec4 sum = vec4(0.0);
     for (int i = 0; i < ${FINE}; i++) {
       if (i >= steps) break;
+      if (t > until && span.a > 0.0) { sum += vec4(span.rgb, 1.0) * span.a * (1.0 - sum.a); span.a = 0.0; }
       vec2 at = p.xz + way * t;
       vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.05)));
       float y = p.y + t * up, k = smoothstep(-0.025 * t, 0.5 + 0.025 * t, s.a * ${TALL}.0 + ${LOW}.0 - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
@@ -274,5 +275,6 @@ export const BANKS_GLSL = /* glsl */`
       if (sum.a > 0.96 || y > ${TALL + LOW}.0) break; // above every roof
       t *= growth;
     }
+    sum += vec4(span.rgb, 1.0) * span.a * (1.0 - sum.a);
     return vec4(sum.rgb / max(sum.a, 0.01), sum.a);
   }`;
