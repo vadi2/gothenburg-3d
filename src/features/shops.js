@@ -205,6 +205,7 @@ export default {
     let matching = (function* () {
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
+      seating.placed = true; // people.js looks again at which footways are free
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
       // Tables go between the lamps, benches and trees: see elbow-room.js. However long a slow machine takes for them.
       while (ctx.furniture && !ctx.furniture.done) yield true;
