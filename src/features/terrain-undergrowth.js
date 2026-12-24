@@ -86,6 +86,7 @@ export default {
       if (!terrain.woodAt || !ctx.trees) return;
       if (!placed) {
         if (!job && ctx.postAt && (ctx.stats.postsMs.tree === undefined || (ctx.furniture && ctx.stats.postsMs.lamp === undefined))) return;
+        if (!job && ctx.postAt && ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) return; // the bins in the parks come with these
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
