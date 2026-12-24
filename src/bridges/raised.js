@@ -532,14 +532,15 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
   function height({ s, at, cost: flat, along, span }, i, f, x, z, y) {
-    const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
+    const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0, low = y;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
       if (c.n && b && (c.dist.has(a) ? a !== c.n && a.street && !c.dist.has(b) : b !== c.n && b.street)) return; // beyond the street it leads to
       if (walks && b && ((!c.dist.has(a) && c.dist.get(b) >= reach) || (!c.dist.has(b) && c.dist.get(a) >= reach))) return; // beyond the longest ramp
       const cost = flat < 1 && c.tall ? flat / c.tall : flat;
       const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
-      y = Math.max(y, c.y - c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half));
+      const down = c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half);
+      y = Math.max(y, (walks && c.over ? Math.min(c.y, low + c.y - ground(c.x, c.z)) : c.y) - down); // from a low deck a path goes down with the hillside
     };
     if (span) y = Math.max(y, b ? lineAt(a, b, f) : line.get(a));
     if (a.tops) for (const c of a.tops) reachFrom(c);
@@ -605,7 +606,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       }
     }
     const crossing = runs.filter((r) => r.high > lowFrom && r.high < lowTo + LOW.edge && r.long <= LOW.long && r.along < 0.3 * r.long);
-    for (const { at } of crossing) for (const n of at) if (lowDecks(n.x, n.z).length) n.street = false;
+    if (on === DRIVE) for (const { at } of crossing) for (const n of at) if (lowDecks(n.x, n.z).length) n.street = false;
     for (const { s, at, tops } of crossing) {
       const list = tops.filter((_, k) => k % 3 === 0 || k === tops.length - 1);
       for (const c of list) { const a = at[c.i - 1], b = at[c.i], l = Math.hypot(b.x - a.x, b.z - a.z); c.dist = spread([[a, l * c.t], [b, l * (1 - c.t)]]); }
@@ -791,11 +792,11 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       any = true;
     }
   }
-  /** Does it climb more than a ramp may, where the ground does not? */
-  const tooSteep = (pts) => pts.some((p, i) => {
+  /** How much steeper a path gets than a ramp may, where the ground does not. */
+  const tooSteep = (path) => sample(path).reduce((most, p, i, pts) => {
     const q = pts[i - 1], l = q && Math.hypot(p.x - q.x, p.z - q.z);
-    return l > 0.5 && Math.abs(p.y - q.y) / l > Math.max(steepest, Math.abs(p.base - q.base) / l) + 0.02;
-  });
+    return l > 0.5 ? Math.max(most, Math.abs(p.y - q.y) / l - Math.max(steepest, Math.abs(p.base - q.base) / l) - 0.02) : most;
+  }, 0);
   const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
   if (!any) return { decks: [], cuts, free };
 
@@ -804,9 +805,15 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   if (walks) for (const path of paths.values()) {
     // A path over a low deck that also meets another ramp, or decks of several heights, may get a wall or a hole there: better a step.
     const over = new Set(path.at.flatMap((n) => n.tops ?? []).map((c) => c.over).filter(Boolean));
-    if (!over.size || path.s.c === 'steps' || !tooSteep(sample(path))) continue;
-    for (const n of nodes.values()) if (n.tops) { n.tops = n.tops.filter((c) => !over.has(c.over)); if (!n.tops.length) n.tops = null; }
-    for (const s of over) crossers.delete(s);
+    const steep = over.size && path.s.c !== 'steps' ? tooSteep(path) : 0;
+    if (!steep) continue;
+    const kept = new Map();
+    for (const n of nodes.values()) if (n.tops) { kept.set(n, n.tops); n.tops = n.tops.filter((c) => !over.has(c.over)); if (!n.tops.length) n.tops = null; }
+    let now = tooSteep(path);
+    if (now && crossers.delete(path.s)) now = tooSteep(path); // not even below the low deck then
+    if (now < steep) continue;
+    for (const [n, tops] of kept) n.tops = tops; // that was not the reason
+    for (const s of over) crossers.add(s);
   }
   for (const path of paths.values()) if (path.along || path.span || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
   const pathAt = (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r);

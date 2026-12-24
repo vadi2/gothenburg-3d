@@ -61,15 +61,15 @@ export const phaseOf = ({ ux, uz }) => (Math.abs(ux) > Math.abs(uz) ? 0 : ROUND 
 /** Is it green for those who cross at `clock`? */
 export const mayCross = (clock, phase) => { const t = (clock + phase) % ROUND; return t > FROM && t < TO; };
 
-/** What says how the light is for those on a crossing at (x, z) who go towards (dx, dz): true for green, false for red, null where there is
- *  none, or for who rides along the street and not across it. */
+/** What says how the light is for those on a crossing at (x, z) who go towards (dx, dz): { green, phase }, or null where
+ *  there is none, or for who rides along the street and not across it. */
 export function crossingLights(list) {
   const grid = new Grid(20);
   for (const c of list) if (c.signal && !c.plain) grid.insert(c, c.x, c.z, c.x, c.z);
   return (x, z, clock, ux, uz) => {
     for (const { x: cx, z: cz, p, phase } of grid.near(x, z, 12)) {
       const dx = x - cx, dz = z - cz;
-      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw && Math.abs(ux * p.ux + uz * p.uz) < 0.8) return mayCross(clock, phase);
+      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw && Math.abs(ux * p.ux + uz * p.uz) < 0.8) return { green: mayCross(clock, phase), phase };
     }
     return null;
   };

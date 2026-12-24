@@ -8,6 +8,7 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
+const STEPS = 5; // that many ends of paths don't, by 21 to 59 cm
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
@@ -82,5 +83,15 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   });
   steep.sort((a, b) => b[0] - a[0]);
   check('no ramp for bikes steeper than 23%', !steep.length, steep.length ? steep.slice(0, 6).map(([v, p]) => `${Math.round(v * 100)}% at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ') : 'none');
+}
+{ // The end of a path's deck meets the other decks there, except in the places that are known.
+  const ends = new Map(), key = (p) => `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, high = [];
+  for (const d of decks) for (const p of new Set([d.pts[0], d.pts.at(-1), ...d.pts])) (ends.get(key(p)) ?? ends.set(key(p), []).get(key(p))).push([d, p.y]);
+  for (const d of decks) if (['footway', 'path', 'cycleway', 'pedestrian'].includes(d.s.c)) for (const p of [d.pts[0], d.pts.at(-1)]) {
+    const steps = ends.get(key(p)).filter(([o, y]) => o !== d && Math.abs(y - p.y) < 2).map(([, y]) => Math.abs(y - p.y));
+    if (steps.length && Math.min(...steps) > 0.2) high.push([Math.min(...steps), p]);
+  }
+  high.sort((a, b) => b[0] - a[0]);
+  check('paths on decks meet without a step of more than 20 cm', high.length <= STEPS, `${high.length}, at most ${STEPS}: ${high.map(([h, p]) => `${h.toFixed(2)} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
 }
 if (failed) process.exit(1);

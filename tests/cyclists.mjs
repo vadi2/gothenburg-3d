@@ -6,7 +6,7 @@ import { cityPage } from './lib/city-page.mjs';
 import { cycleNetwork } from '../src/cyclists/network.js';
 import { newRider, think, move } from '../src/cyclists/riders.js';
 
-const PLACES = [['Hisingsbron', -60, -1010, 5], ['Skånegatan', 390, 900, 2], ['Järntorget', -1000, 1200, 2], ['under the E6 by Örgryte', 1680, 1040, 1]]; // the last with traffic overhead that is no reason to stop; and how many ride there at least, on average
+const PLACES = [['Hisingsbron', -60, -1010, 5], ['Skånegatan', 390, 900, 2], ['Järntorget', -1000, 1200, 2], ['under the E6 by Örgryte', 1680, 1040, 1], ['the lights at (490, -735)', 490, -735, 1]]; // the fourth with traffic overhead that is no reason to stop; and how many ride there at least, on average
 const LONGEST = 60; // seconds that somebody stands: a red light takes 17.5
 const ASTRAY = 1;   // m beside the path, nowhere more than this
 let failed = 0;
@@ -14,6 +14,7 @@ const list = process.argv.includes('--list');
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0 }, where = [];
 
+const others = (row, r) => row.filter((o) => o !== r).map((o) => ({ x: o.x, z: o.z, vx: Math.sin(o.h) * o.v, vz: Math.cos(o.h) * o.v, room: 0.36, who: o }));
 const z60 = (r) => r.z > 60 && r.z < 72; // on the crossing of that test
 /** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one. */
 function beside(r) {
@@ -58,7 +59,7 @@ function beside(r) {
     r.v = pace; runs++;
     for (let f = 0, on = false; f < 3000; f++) {
       const t = start + f / 60;
-      if (f % 6 === 0) think(r, [], [], () => false, (x, z, dx, dz, later) => (z > 60 && z < 72 ? wrong(t + later) === 0 : null));
+      if (f % 6 === 0) think(r, [], [], () => false, (x, z, dx, dz, later) => (z > 60 && z < 72 ? { green: wrong(t + later) === 0, phase: 0 } : null));
       move(r, 1 / 60, pace, () => 0.5);
       if (z60(r) && !on) { on = true; over++; worst = Math.max(worst, wrong(t)); }
       if (z60(r) && r.z > 61 && r.v < 0.5) { stopped++; break; }
@@ -69,12 +70,26 @@ function beside(r) {
   for (const gap of [2, 3, 4, 6]) for (const pace of [4.2, 5, 6]) { // three in a row, the ones behind faster, at a light that stays red
     const row = [0, 1, 2].map((i) => Object.assign(newRider(path, 40 - i * gap, () => 0.5), { v: pace, pace: pace + i * 0.5, seed: i }));
     for (let f = 0; f < 1800; f++) for (const r of row) {
-      if ((f + r.seed) % 6 === 0) think(r, row.filter((o) => o !== r).map((o) => ({ x: o.x, z: o.z, vx: Math.sin(o.h) * o.v, vz: Math.cos(o.h) * o.v, room: 0.36, who: o })), [], () => false, (x, z) => (z > 60 && z < 72 ? false : null));
+      if ((f + r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z) => (z > 60 && z < 72 ? { green: false, phase: 0 } : null));
       move(r, 1 / 60, r.pace, () => 0.5);
       if (f > 1200) for (const o of row) if (o !== r) close = Math.min(close, Math.hypot(o.x - r.x, o.z - r.z));
     }
     waited += row.filter((r) => r.v < 0.1 && r.z < 61).length;
   }
+  let stuck = 0, merges = 0;
+  for (const deg of [20, 30, 40]) for (const n of [3, 4]) for (const off of [0.5, 1, 1.5, 2]) for (const pace of [4.2, 5.5]) { // from two paths into one, with a red light just behind that turns green
+    const a = (deg / 360) * Math.PI, line = (x0, z0, z1, to) => ({ xz: Float32Array.from([x0, z0, 0, z1]), cum: Float32Array.from([0, Math.hypot(x0, z1 - z0)]), len: Math.hypot(x0, z1 - z0), own: true, mid: 0, half: 1, base: 0, to });
+    const on = line(0, 0, 600, []), from = [1, -1].map((s) => line(s * Math.sin(a) * 60, -Math.cos(a) * 60, 0, [on]));
+    on.to.push(on);
+    const row = Array.from({ length: n }, (_, i) => Object.assign(newRider(from[i % 2], 40 - (i >> 1) * 3 - (i % 2) * off, () => 0.5), { v: pace, seed: i }));
+    for (let f = 0; f < 5400; f++) for (const r of row) {
+      if ((f + r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z, dx, dz, later) => (z > 1 && z < 11 ? { green: f / 60 + later >= 30, phase: 0 } : null));
+      move(r, 1 / 60, pace, () => 0.5);
+    }
+    merges++;
+    if (row.some((r) => r.z < 40)) stuck++;
+  }
+  check('where two paths meet nobody waits for each other for good', !stuck, `${stuck} of ${merges}, a minute after green`);
   check('they queue at a red light', waited === 36 && close > 0.6, `${waited} of 36 wait, ${close.toFixed(1)} m apart at least, limit 0.6`);
 }
 
@@ -143,8 +158,8 @@ try {
           }
           for (const o of list) if (o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 0.45) hit('each', r, ` v${r.v.toFixed(1)}/${o.v.toFixed(1)}`);
           for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.9 && Math.hypot(g.x - r.x, g.z - r.z) < 0.4) hit('foot', r, ` v${r.v.toFixed(1)}/${g.v.toFixed(1)}`);
-          const light = ctx.streetDetails.lightAt(r.x, r.z, dx, dz); // null: not across a street at its lights
-          if (light !== null && lights.get(r) === null) { n.crossed++; if (!light && [-1, 1].every((s) => ctx.streetDetails.lightAt(r.x, r.z, dx, dz, s) === false)) hit('red', r, ` v${r.v.toFixed(1)}`); }
+          const light = ctx.streetDetails.lightAt(r.x, r.z, dx, dz) ?? null; // null: not across a street at its lights
+          if (light !== null && lights.get(r) === null) { n.crossed++; if (!light.green && [-1, 1].every((s) => ctx.streetDetails.lightAt(r.x, r.z, dx, dz, s)?.green === false)) hit('red', r, ` v${r.v.toFixed(1)}`); }
           lights.set(r, light);
           const last = high.get(r);
           if (last && Math.abs(r.height - last[0]) > 0.12 + 0.12 * Math.hypot(r.x - last[1], r.z - last[2])) hit('jump', r, ` ${(r.height - last[0]).toFixed(2)}`);
@@ -172,7 +187,7 @@ try {
   most('nobody rides through posts', 'post', 0.2);
   most('nobody jumps up or down', 'jump', 0.5);
   // Within a second of green it isn't a red light run: the wheel is on the street a moment before or after.
-  check('they wait for a red light', sum.crossed >= 2 && sum.red <= 0.1 * sum.crossed, `${sum.red} of ${sum.crossed} went at red, at most 10%`);
+  check('they wait for a red light', sum.crossed >= 10 && sum.red <= 0.1 * sum.crossed, `${sum.red} of ${sum.crossed} went at red, at most 10%`);
   if (list || failed) console.log(JSON.stringify(where, null, 1));
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));
