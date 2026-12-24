@@ -1,5 +1,5 @@
 # person.py <who> <out prefix>: builds a person of cast.py with MPFB, saves a .blend and renders face, bust and whole.
-# PACKS=<folder with the unzipped asset packs>; the licence of every asset used is in public/credits.html.
+# PACKS=<folder with the unzipped asset packs>; the licence of every asset used is in credits/t13.html.
 import bpy,sys,os,glob,math,time
 from mathutils import Vector
 from cast import CAST

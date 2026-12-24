@@ -1,7 +1,7 @@
 # The people built in Blender: body and face (targets of MakeHuman), skin, clothes, what is draped as cloth (None: its folds are modelled already),
 # and the colours for export.py. combed: long hair whose picture runs from root to end; plain: shoes without coloured signs; even: how far
 # the light and dark of a picture are evened out; vest: a T-shirt under an open collar; curls: hair of tight curls; hem: how firmly a hem that would roll up is held in its place.
-# The licence of every asset is in public/credits.html. Take none whose own file names another licence than its pack.
+# The licence of every asset is in credits/t13.html. Take none whose own file names another licence than its pack.
 CAST = {
  # In her twenties: brown bob, pale sweater, blue trousers, white trainers.
  'woman':dict(name='woman_01', sex='f',

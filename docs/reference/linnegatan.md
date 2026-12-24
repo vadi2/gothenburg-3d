@@ -70,7 +70,7 @@ Seen from 150 m, compared from -990,996, yaw 73, pitch -55 (Standard on 0ec170b,
 - **Wedge blocks** (nos. 5-7, 9-11): a turret on the sharp north tip, another at the south-east corner; on 5-7 also two or three pyramid roofs in the middle of the front.
 | Place x,z | Real | In the game |
 |---|---|---|
-| -853,906 (first block) | Red-pink brick; pale sheet on the steep lower roof at both street corners, with white dormers; a small pale spire on the corner to Järntorget; planted yard | Red roof, corner caps and yard are close; the south half is tan, not red-pink |
+| -853,906 (first block) | Red-pink brick; pale sheet on the steep lower roof at both street corners, with white dormers; a small pale spire on the corner to Järntorget; planted yard | Built since: both houses of 1893 are models of their own (haga-styckjunkaren.js); no spire yet |
 | **-871,958 and -885,1002** (second block) | Two houses, both **reddish brick**; pale grey-green sheet, a round **bay turret with a white onion cap** at the south corner and another about 25 m (a) north of it, five floors | Yellow-brown brick, mint green roof, no turret |
 | **-904,1061** (third block) | **Red brick strips and white bays in turn**, bays about as wide as the strips, with rounded white balconies on each floor (a); **three round brick towers** with grey round caps breaking the eaves, evenly spaced; grey sheet roof | Red brick is right; one flat front with the same window 14 times, stone gables over windows, pale mint roof |
 Trees here are small and cut hard (bare in the photo), one row each side, far lower than the eaves.
