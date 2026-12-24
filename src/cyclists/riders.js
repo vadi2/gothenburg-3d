@@ -77,14 +77,15 @@ export function think(r, movers, cars, post) {
     if (a > 2.5 + Math.max(1, r.v - on) * 2.6) continue;
     met.push({ a, off: across, on, room: m.room + ELBOW });
   }
-  for (const a of [2, 3.5, 5, 6.5]) {
+  const stands = (a, shift) => { // is there a post or a wall `a` metres on, that far to the left?
     onRoute(r, MID + a);
-    const off = at.e.base - r.shift, x = at[0] - at[3] * off, z = at[1] + at[2] * off;
-    if (post(x, z, at[2], at[3], r.height ?? undefined)) met.push({ a, off, on: 0, room: 0.75 });
-  }
+    const off = at.e.base - shift;
+    return post(at[0] - at[3] * off, at[1] + at[2] * off, at[2], at[3], r.height ?? undefined);
+  };
+  for (const a of [2, 3.5, 5, 6.5]) if (stands(a, r.shift)) met.push({ a, off: at.e.base - r.shift, on: 0, room: 0.75 });
   const free = (shift) => !met.some((m) => Math.abs(m.off - (e.base - shift)) < m.room);
   const ways = [r.to, 0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6];
-  const way = met.length ? ways.find((w) => w <= left && w >= e.base - e.mid - e.half + 0.35 && free(w)) : 0;
+  const way = met.length ? ways.find((w) => w <= left && w >= e.base - e.mid - e.half + 0.35 && free(w) && (!w || w === r.to || ![0.5, 2, 3.5, 5].some((a) => stands(a, w)))) : 0;
   if (way !== undefined) {
     r.to = Math.abs(way) < 0.05 || free(0) ? 0 : way;
     r.wait = 0;
