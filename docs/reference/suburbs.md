@@ -95,6 +95,16 @@ From one air photo of 2015 [kvillebacken], taken from the west over x -1310 to -
 The map has 51 unnamed pools under 60 m². The round ones are 2.8 to 6.6 m across, the usual sizes of steel pools that stand on the lawn; the others are rectangles of about 7 x 4 m and a few
 with bends. The game draws them in `src/yards/pools.js` (T28). Decks, loungers, ladders and covers are made up. Six are left out: on a roof, under a house or without room beside a street.
 
+## Preschool yards
+**Built by T28** (`src/yards/preschool.js` the fence, `soft-ground.js` the sand, `play.js` what stands where): all 91 preschools on the map have a fence and their play things on sand.
+What the city itself writes, in [its programme for preschools](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/AF1D9D5A7CF4F141C1258BB80049D4CA/$File/7%20Bilaga.pdf) (pages 19 and 34 to 38; written for new ones) and [its policy for playgrounds](https://tekniskhandbok.goteborg.se/wp-content/uploads/1D_97_lekplatser.pdf) (1997):
+- **A fence of at least 1.6 m round the whole yard**, with nothing to crawl under and nothing to climb on beside it. Fences inside the yard may be lower.
+- **Two kinds of sand**: one to build with in the sandpit, a sharp one to fall on. Asphalt and concrete under play things had to go; sand and wood chips are topped up. Many old edges are railway sleepers.
+- Swings, if any, stand inside a low fence of their own with a gate, and are for several children at once. **Not built.**
+- A loop for tricycles that crosses nothing else; sheds for prams, tricycles and toys; play houses one can see into; growing boxes; shade over the sandpit; the prams of the parents under a roof outside the fence. **Not built.**
+- The yard is open to everybody when the preschool is closed: the gates in the game stand open.
+- Assumed (a), not read anywhere: welded mesh of 5 x 20 cm between steel posts 2.5 m apart, moss green, grey or bare; where the gates are when no path on the map crosses the outline.
+
 ## Sävenäs waste plant
 A **tall, slim, pale chimney** with a pale block of boxes at its foot and three short dark pipes beside it, seen over trees from kilometres away. Its place in the game's
 data was not found, and it may lie outside the map.
