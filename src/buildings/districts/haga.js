@@ -39,7 +39,7 @@ export const LOOKS = {
   haSchoolOld: { style: STONE, walls: ['#ab9670'], brick: 1, seed: 91, hall: 3, sheet: RED },
   haRisas: { style: STONE, walls: ['#d3c8b2'], hall: 4, sheet: RED }, haRisasOld: { style: STONE, walls: ['#a98b66'], brick: 1, seed: 91, hall: 4, tiles: 1, felt: CLAY },
   // Block 9, Styckjunkaren, 1992 and 1993: smooth yellow walls under red sheet, balconies to the yard.
-  haYard: { ...rendered('#d8c59b', RED, { to: [-0.97, 0.24], both: 1, from: 0, every: 2, min: 3.5 }), sheet: RED },
+  haYard: { ...rendered('#d8c59b', RED, { to: [-0.82, 0.57], both: 1, from: 0, every: 2, min: 3.5 }), sheet: RED },
   haSchool: rendered('#d3c6ad', CLAY),
 };
 
