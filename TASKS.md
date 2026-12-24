@@ -72,7 +72,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
   downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
-- **T44** Masthuggsterrassen (-1470,1000): the ground is up to 7 m higher than in the city's height model (Höjdmodell 2022): Första Långgatan 10 to 13 m where it is 5 to 8, the yards behind up to 21 where the terrace is at 14.5. The houses there have less height than they should so that their roofs come out right.
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
 - **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
