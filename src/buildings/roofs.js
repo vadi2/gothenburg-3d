@@ -235,9 +235,9 @@ export function rowOfLights(uv, share) {
 
 /**
  * Dormer with a window on a slope that rises `slope` metres per metre inwards. (x, y) is the middle of its front, `z` the height
- * of the sill; (dx, dy) runs along the eaves with the house on the left.
+ * of the sill; (dx, dy) runs along the eaves with the house on the left. `arch`: its roof is a barrel that rises this much.
  */
-export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
+export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0) {
   const [W, H] = DORMER, w = W / 2, deep = H / slope, over = 0.12, fall = 0.1;
   const at = (u, d) => [x + dx * u - dy * d, y + dy * u + dx * d]; // d metres into the roof
   const put = (u, d, h, s, v, L = 0, e = 0) => { const [px, py] = at(u, d); t.vert(px, z + h, -py, s, v, L, e); };
@@ -251,6 +251,21 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
     const i = t.nv;
     put(w * e, 0, 0, 0.1, 0); put(w * e, deep, H, 0.1 + deep, H); put(w * e, 0, H, 0.1, H);
     if (e > 0) t.tri(i, i + 1, i + 2); else t.tri(i, i + 2, i + 1);
+  }
+  if (arch) {
+    const n = 6, up = (i) => { const a = (i / n) * Math.PI; return [-Math.cos(a) * w, H + Math.sin(a) * arch]; };
+    t.setNormal(dy, 0, dx);
+    const i0 = t.nv; // the half circle over the window
+    for (let i = 0; i <= n; i++) { const [u, h] = up(i); put(u, 0, h, u + 9, h); }
+    for (let i = 1; i < n; i++) t.tri(i0, i0 + i + 1, i0 + i);
+    t.setColor(lead);
+    for (let i = 0; i < n; i++) {
+      const [a, h] = up(i), [b, g] = up(i + 1), m = ((i + 0.5) / n) * Math.PI, out = -Math.cos(m);
+      t.setNormal(dx * out, Math.sin(m), -dy * out);
+      put(a, 0, h, i * 0.3, 0); put(b, 0, g, i * 0.3 + 0.3, 0); put(b, g / slope, g, i * 0.3 + 0.3, deep); put(a, h / slope, h, i * 0.3, deep);
+      t.quad();
+    }
+    return;
   }
   t.setColor(lead); t.setNormal(0, 1, 0);
   const back = deep + fall / slope;

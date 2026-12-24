@@ -416,10 +416,11 @@ export const extruder = {
 
       // ---- roof
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
+      const rounded = seen ? seen.round : quarter?.round; // a close row of dormers with round tops
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
       const lights = steeple || mh || low || area < 70 || look?.row ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
-      if (!stepped) { t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0); }
+      if (!stepped) { t.setColor(roofCol); t.setFac(seen?.tiles && roof.kind === 'inset' ? ROOF_TILE : roofStyle, seed, look?.set ? 0 : planted, 0); }
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
           const poly = clipToPlane(over[0] || outer, roof.planes, i);
@@ -463,7 +464,7 @@ export const extruder = {
               t.quad();
             }
           }
-          if (style === STONE && !mh && h > 8 && (look?.dormers || (j * 389) % 1 < 0.65)) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          if (style === STONE && !mh && h > 8 && (look?.dormers || rounded || (j * 389) % 1 < 0.65)) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.min(0.45, roof.rise - 2.03) : 0);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
@@ -606,9 +607,9 @@ export const extruder = {
         return put;
       }
 
-      /** Dormers above the windows of the top floor, every bay or every other one. */
-      function addDormers(r, y, slope, seed) {
-        const n = r.length, sill = 0.45, every = (j * 71) % 1 < 0.4 ? 1 : 2;
+      /** Dormers above the windows of the top floor, every bay or every other one. `arch`: how high their round tops are, if they have them. */
+      function addDormers(r, y, slope, seed, arch) {
+        const n = r.length, sill = 0.45, every = rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
         cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
@@ -616,7 +617,7 @@ export const extruder = {
           if (bays < 3) continue;
           for (let b = 1; b < bays - 1; b += every) {
             const u = (b + 0.5) * L / bays;
-            dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed);
+            dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed, Math.max(0, arch));
           }
         }
       }

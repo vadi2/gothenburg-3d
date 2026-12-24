@@ -45,12 +45,13 @@ export const QUARTERS = [
   { ring: LANGGATORNA, bricks: 0.6, brick: LANG_BRICK, plaster: LANG_PLASTER, roofs: LANG_ROOFS },
   { ring: LINNE_HILL, bricks: 0.8, brick: HILL_BRICK, plaster: HILL_PLASTER, roofs: HILL_ROOFS },
   { ring: ASCHEBERG, bricks: 0.75, brick: ASCHE_BRICK, plaster: ASCHE_PLASTER, roofs: ASCHE_ROOFS, iron: 0.45 },
-  { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS, iron: 0.7, foot: VASA_FOOT, seeds: ARCHED },
+  { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS, iron: 0.7, foot: VASA_FOOT, seeds: ARCHED, round: 1 },
 ];
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
 // `bays`: flat bays under a pointed gable, see gabledBay there;
+// `round`: a close row of dormers with round tops, also on a quarter above;
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
@@ -59,6 +60,8 @@ export const SEEN = [
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
   { at: [460, -642], style: 3, wall: '#d2d4d1' },
   { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
+  // Kungsportsplatsen's long house: grey-beige plaster, black glazed tiles, red-brown casements (docs/reference/curiosa-artilleriet-old-library.md)
+  { at: [200, -330], style: 2, wall: '#a79e92', seed: 76, roof: '#34363a', tiles: 1, round: 1 },
   // Haga along the park, from the west
   { at: [-461, -853], style: 2, wall: '#a88b66', brick: 1, seed: 250, roof: '#8a5a4c' },
   { at: [-434, -855], style: 4, wall: '#dccfba', roof: '#80503f', tiles: 1 },  // the hussars' barracks
@@ -80,9 +83,9 @@ export const SEEN = [
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496', towers: [[-228.5, -1046.2, 3.1, 'dome', 1.2, 0]] },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
   // Vasaplatsen, towards the green: which house has the bay is made up, that some do is seen
-  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, seed: 200, roof: '#8a4a40', bays: [[130.8, -856, 5.2, 3.4]] },
-  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, seed: 160, roof: '#8a4a40', bays: [[143.5, -899.5, 7.8, 4.8]] },
-  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, seed: 215, roof: '#8a4a40', bays: [[179, -833, 7.8, 4.6]] },
+  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, seed: 200, roof: '#8a4a40', round: 1, bays: [[130.8, -856, 5.2, 3.4]] },
+  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, seed: 160, roof: '#8a4a40', round: 1, bays: [[143.5, -899.5, 7.8, 4.8]] },
+  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, seed: 215, roof: '#8a4a40', round: 1, bays: [[179, -833, 7.8, 4.6]] },
   // The hill behind Linnégatan's bend: a pale green copper turret and a pointed red hood are seen from Järntorget, on which corners is a guess
   { at: [-988, -1230], style: 2, wall: '#85604f', brick: 1, roof: '#855c50', cap: '#8ca89f', towers: [[-978.5, -1229.5, 2.6, 'dome', 1.8]] },
   { at: [-988, -1198], style: 2, wall: '#966c58', brick: 1, roof: '#855c50', cap: '#8a4a40', towers: [[-986.5, -1202, 2.6, 'hood', 2.2]] },
