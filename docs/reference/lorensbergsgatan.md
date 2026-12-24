@@ -14,7 +14,7 @@ Built 1882, listed since 1985 (w). *Game* (from 496,785 facing yaw 52): smooth w
 - **Cream white plaster, in sun `#ece3d0`, covered with ornament**: pilasters between the windows, a row of **round medallions** in square fields between the third and fourth floor,
   a heavy cornice on small brackets. Ground floor in ruled blocks on a granite foot, with modern shop windows.
 - **Four floors and a mansard** with two small dormers on each side. Eleven windows across, tall and narrow: three in the **middle bay, which stands forward**, four on each side.
-- The middle bay has **curved balconies with closed plaster fronts** on the upper floors, and **four atlantes** (men carrying the bay) between the shop windows. On top **its own steep hipped
+- The middle bay has **curved balconies with closed concrete fronts in a circle pattern** (w, later additions) on the upper floors, and **four atlantes** (carved men under the lowest balcony) between the shop windows. On top **its own steep hipped
   roof, higher than the rest**, with a balustrade and a **white, round-topped dormer with a pair of narrow round-topped windows**.
 - No. 18: black sheet roof `#43454a`; no. 20: grey-green sheet, larger dormers. Window frames red-brown; the panes look teal.
 - The yard side is plain white plaster with a black sheet roof and an iron spiral stair (18).
