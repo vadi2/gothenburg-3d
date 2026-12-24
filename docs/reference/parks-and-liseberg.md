@@ -1,0 +1,65 @@
+# Slottsskogen, the Botanical garden, inside Liseberg, Putsegården
+
+Set beside the game in Standard on 75996bf, 24 December 2026; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated.
+Photo names: [photos.md](photos.md). More on the cottages, the gatehouses and Liseberg's street side: [Korsvägen, Liseberg](korsvagen-liseberg-orgryte.md).
+
+## The big pond and its restaurant, from -1235,2574 facing yaw 161
+Photo [pond-restaurant], late autumn, grey light. The same view in the game is **pale grey-green soup up to a mown edge, with a white school of three floors on the left**.
+
+| What | Real | In the game |
+|---|---|---|
+| **Water** | A dark mirror: the house, each tree and the sky stand upside down in it. Sky part `#d3d4d8`, under the trees `#795937` to near black. Small even ripples | One flat grey-green, no house or tree in it, the same colour from the near edge to the far shore |
+| **Restaurant, house 4793** | **Apricot plaster**, `#a87d57` in this light, **two floors**, flat roof with a thin pale edge and a grey box on top. A row of about ten nearly square dark windows on each floor of the long side, close together; a flag on the roof | White and brown panels, three floors, 10.8 m (guessed) |
+| Shore in front of it | Lawn in a 5 m strip, then a terrace with **white loungers and white umbrellas**, a large white tent, low lamps, a wooden jetty | A few tables |
+| Far shore | Alders with bare crowns **right at the water**, branches over it; behind them a closed wooded hill, red-brown `#6c5038` | Single round trees behind a lawn |
+| Near shore | Branches hang into the picture, thin reeds and bushes at the edge | Bare grass |
+
+The colour photo settles what the page on Korsvägen had from an older black-and-white one: the house is not white.
+
+## The old police station, house at -1111,2293, from -1096,2310
+Photo [police-cottage]. Close to right: white-grey upright boards, red-brown small-paned windows, tile roof with cut-off ends. Left:
+- **Shutters** in the wall colour beside each window, one pair closed.
+- The boards go **all the way down to a low foot of dark stone**; in the game a grey dirty band 1.5 m high.
+- Steps and a small landing with a **white board railing**.
+- The roof swings out over the gable in a broken curve with a wide white bargeboard; tiles old, brown-red, not even.
+- It stands **in deep shade under the wood's edge**, uncut grass round it, not on an open lawn.
+
+## Paths in Slottsskogen
+Photo [slottsskogen-path], October. Pale fine gravel, 4 to 5 m wide, **no edge at all**: it thins out into leaves and bare earth `#7a4a20` (a). Old oaks and maples 20 m high right beside it, some leaning, with **branches meeting over the path**. On one side a wall of bushes, on the other a wide lawn in the sun. Black slender lamp posts with a small four-sided lantern, about 4 m; square litter bins.
+*Game* from -1330,2380 facing yaw 20: a grey path on an even lawn, silver lamp posts with a flat hat, birches with trunks in the same pure white far into the wood.
+
+## The Botanical garden
+Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-herbs]. *Game* from -900,2760, 90 m up, facing yaw 150: an even sprinkle of round trees over lawn, a web of paths, no beds, no pond.
+- **The big lawn in spring**: a meadow of tulips and narcissus, white, cream and red, knee-high, unbroken for 50 m or more (a), with lawn behind it.
+- **Trees by kind, not mixed**: tall dark spruces and firs in a group on a rise, in front of them single low trees wider than they are high, white and pink in flower; bare grey trunks behind.
+- **Rhododendron** three to four metres high on both sides of a winding path 1.5 m wide, leaves and moss on the ground, no lawn.
+- **A pond as a black mirror** with flat stepping stones, large rocks on the shore, red and yellow maples hanging over it, conifers behind.
+- **The herb garden**: gravel, beds of waist-high flowers, a pergola with dark red posts and vines, a small grey-green pavilion with arched white windows and a black hipped roof.
+
+## Liseberg from the street, 1446,1112 facing yaw 196
+Photo [liseberg-gate], July 2018 (a). The towers, gate and booths are right in shape. Left:
+- **The towers' pattern**: thin white zigzag bands from top to bottom between plain edges, on pink that is greyer than the game's: `#a49bad` in shade. On top an **open lantern in gold** under the red star. The game has bare pink with a few dark holes and a green cap.
+- **Columns white and round, about 5 m high, in pairs**; in the game short, square and half hidden in the wall.
+- The gate is **see-through**: behind it trees, lawn and flower beds. People, barriers, two large flower tubs in front.
+- **The booths to the right are white with thick flat roofs**, open counters under them, 3 m high; in the game a row of small pink houses with mint domes.
+- Behind the booths **two round halls under domes striped in pale green and white**, 15 to 20 m wide (a), house 16987; the game shows a small grey-white one.
+- The big wheel stands to the right of the towers, large, white; in the game small and left of them.
+
+## Inside the park, by the round hall, 1440,1205 facing yaw 353
+Photo [liseberg-inside], July 2018 (a).
+- **Dome** in broad stripes, one green, one white, with thin seams, a dark green gutter `#2a4238` round it and a gold crown on top. In the game all mint with white ribs.
+- **Walls: arched glass from knee height to the eaves** in thin brass-brown frames, you see straight through; climbing plants on one side. In the game white pillars and square black windows.
+- Ground: dark setts in the shade, a curved raised bed with a stone edge, clipped round box, a green litter bin, a flagpole. In the game a grey path through rough lawn.
+- Broad-leaved trees whose branches hang into the view, and one conifer. **In the game a huge spruce stands right in front of the towers.**
+- The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft; the game's are grey with a green stripe.
+
+## The park's street of small houses
+Photo [liseberg-street], winter 2025 (a), dusk. Not placed exactly; the shop street runs from about 1440,1138.
+**Not everything is pink**: cream boarded houses of two floors with white corner boards, a gable with a **half-round fan window** and a balcony with white railing, black chimney hats, striped awnings; opposite, open stalls with a cream roof edge cut in curves. Ground of **brown-red small setts in arcs**. Narrow upright trees down the middle. In winter strings of warm white lights along every edge of every roof.
+
+## Putsegården in Lundby, houses 12606 and 12605, -3319,-291
+Photo [putsegarden]; what! arkitektur, 2016 to 2017 (w). *Game* from -3400,-400 facing yaw 148: two yellow plaster houses of three and four floors with red roofs, 14.3 and 10.0 m, both guessed. Which of the two the tower is I cannot tell; the many-sided outlines and the address (Inägogatan 21) fit both (a).
+- **A crooked tower, about nine floors, 27 to 30 m (a)**: the corner leans outwards on the way up, the top edge slopes in two directions, no roof to be seen.
+- **Skin of upright sheet or boards**: one side red-brown to orange `#8a5a3c` (a) in the sun, the other dark violet-brown `#525673` in shade. Lowest floors on the leaning side pale.
+- Windows square, white-framed, in **no even rows**; dark balconies with bars stick out here and there.
+- **Neighbours, 1950s**: point houses of six floors and a half cellar, one in **grey-green plaster**, one in **ochre-brown** `#ac925e`, each with a stack of balconies on a corner, dark low hipped roofs, two small brick chimneys; dense round bushes along the foot.
