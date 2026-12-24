@@ -80,7 +80,7 @@ same photo are more reliable than any single value.
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815; small single trees | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
-| Vasaplatsen | 165,860 | White plaster instead of brick | landmarks-compared |
+| Vasaplatsen | 165,860 | Round-topped dormers are missing | landmarks-compared |
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
