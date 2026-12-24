@@ -4,8 +4,8 @@ import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const WHITE = '#dcdbd4', CREAM = '#d9d0b8', BRICK = '#80584a'; // walls
-const ORANGE = '#d1865c', BROWN = '#94786a', PALE = '#d3d8da', GREY = '#767f83', DARK = '#565c60'; // roofs
-const SEDUM = ['#7a6a3c', '#73643a'], RUST = ['#7f5a47', '#775341']; // stonecrop: green-brown, and the red-brown of drier ground
+const ORANGE = '#d08a6c', BROWN = '#94786a', PALE = '#d3d8da', GREY = '#767f83', DARK = '#565c60'; // roofs
+const SEDUM = ['#747a42', '#6e743f'], RUST = ['#7f5a47', '#775341']; // stonecrop: green-brown, and the red-brown of drier ground
 const wall = (col, more) => ({ style: LAMELLA, plain: 1, fresh: 1, seed: 6, walls: [col], boxes: { at: [] }, ...more });
 const flat = (deck, more) => ({ roof: 'flat', cap: '#a9adad', deck: [deck].flat(), ...more });
 const planted = (deck) => flat(deck, { planted: 1 });
@@ -15,7 +15,7 @@ const HILL = { street: 1 }; // the lower side shows all its floors, the slope co
 
 export const LOOKS = {
   // Sannegårdsskolan's old houses, the hall of 2025 beside them, and the new school down in Sannegården.
-  sannLong: wall(CREAM, tiled(ORANGE)), sannTall: wall(CREAM, tiled(ORANGE, 0.35)),
+  sannLong: wall(CREAM, { ...tiled(ORANGE), hall: 3 }), sannTall: wall(CREAM, { ...tiled(ORANGE, 0.35), hall: 3 }),
   sannLowBrown: wall(CREAM, tiled(BROWN, 0.3)), sannLowGrey: wall(CREAM, sheet(GREY)),
   sannHall: wall(CREAM, { ...tiled(ORANGE, 0.3), ...HILL }), sannHallGrey: wall(CREAM, { ...flat(GREY), ...HILL }),
   sannNewHall: wall('#d5d2c8', flat(DARK)),

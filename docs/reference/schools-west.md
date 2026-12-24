@@ -9,7 +9,7 @@ A search on the web brought nothing about when most of them were built or by who
 
 | Place (x, z) | Seen | Assumed |
 |---|---|---|
-| **-3572,245** Sannegårdsskolan | Seven parts stepping down a hill. Roof edges at 33 m above the sea for the long wing (orange tiles), 35 m for the tall middle (orange, brown to the north), 28 to 31.5 m north of it, about 24.6 m for the low wing round the lower yard (brown, then grey), 22.4 m for the hall in the east: one half orange, one grey. The grey half, 10 m wide, is missing on the map | Cream walls. Which sides of the hall stand in the slope |
+| **-3572,245** Sannegårdsskolan | Seven parts stepping down a hill. Roof edges at 33 m above the sea for the long wing (orange tiles), 35 m for the tall middle (orange, brown to the north), 28 to 31.5 m north of it, about 24.6 m for the low wing round the lower yard (brown, then grey), 22.4 m for the hall in the east: one half orange, one grey. The grey half, 10 m wide, is missing on the map | Cream walls; three floors in the tall parts, 12 to 13 m high. Which sides of the hall stand in the slope |
 | **-3612,324** its new hall | Not there in 2021, in scaffolding in 2023; dark flat roof with solar panels, pale walls | |
 | **-3865,940** and **-3913,937** the new school in Sannegården | Flat roofs planted with stonecrop, green-brown on the school, red-brown on the sports hall; white walls. The hall 9.4 m, the low part round it 4.5 m (the map has 4.7 m for both) | Rows of windows in the hall |
 | **-3189,-805** the care home | A white low roof with solar panels over two wings at right angles, light brick, 9.5 m to the lower side; a wing of red-brown brick under a dark flat roof; a glazed link and a low part between them | Colour of the link |
