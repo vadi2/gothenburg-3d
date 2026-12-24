@@ -296,7 +296,8 @@ const COMMON = (deep) => /* glsl */`
         return vec3(0.4, 0.385, 0.36) * joint * (0.84 + 0.24 * pick) * (0.7 + 0.5 * texture2D(pattern, vStreet * 0.71).r) * (0.85 + 0.3 * fine.x);
       }
       vec3 grain = asphalt(0.0, 2);
-      return mix(vec3(0.4, 0.37, 0.33), vec3(0.52, 0.485, 0.435), smoothstep(0.0, 1.0, edge - 0.5 * blotch.x)) * (0.38 + 0.66 * grain) * (0.92 + 0.16 * blotch.z);
+      float walked = smoothstep(0.1, 1.0, edge - 0.6 * blotch.x + 0.5 * (fine.y - 0.5)); // paler where people walk, damp and leaf-stained at the sides
+      return mix(vec3(0.29, 0.255, 0.21), vec3(0.435, 0.392, 0.332), walked) * (0.2 + 0.88 * grain) * (0.76 + 0.32 * blotch.z + 0.2 * tufts.z);
     }
     if (kind > 3.5) { // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat; the lawn is cut sharp and stands a little higher
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;
