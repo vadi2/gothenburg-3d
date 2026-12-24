@@ -236,6 +236,7 @@ export function museumDecks(s) {
   s.box(19.2, 20.4, -1.7, -0.5, y, y + 2.1, HUT, '#7a2a26'); solids.push([[19.2, -1.7], [20.4, -1.7], [20.4, -0.5], [19.2, -0.5]].map(([u, v]) => box(u, v)));
   for (const u of [-4, 6, 16]) { s.beam([u, -3.4, y], [u, -3.4, y + 3.6], 0.045, 0.04, RAIL, 5); s.beam([u, 3.4, y], [u, 3.4, y + 3.6], 0.045, 0.04, RAIL, 5); }
   for (const v of [-3.4, 3.4]) { lights(s, [-4, v, y + 3.5], [6, v, y + 3.5], 0.5, 1.3); lights(s, [6, v, y + 3.5], [16, v, y + 3.5], 0.5, 1.3); } for (const u of [-4, 6, 16]) lights(s, [u, -3.4, y + 3.5], [u, 3.4, y + 3.5], 0.4, 1.3);
+  for (const u of [1, 11]) s.lamp(u, 0, y + 3, 0, 1, true); // what the strings shed on the deck
   s.at(0, 0, 0);
   // Deck B: nearly empty: a boat under a white sheet, black bins, a steel frame, benches.
   s.at(-406, 224, Math.atan2(2394 - 2046, -3923 + 4137)); lifeboat(s, 1.8, -1.6, y, 5.2); s.loft([[[[-0.9, -2.6], [4.5, -2.6], [4.5, -0.7], [-0.9, -0.7]], y + 0.8], [[[-0.6, -1.7], [4.2, -1.7], [4.2, -1.6], [-0.6, -1.6]], y + 1.5]], TARP, TARP);
