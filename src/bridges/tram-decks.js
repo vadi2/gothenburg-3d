@@ -2,7 +2,9 @@
 // own way from the bridge, and that left steps of up to 0.9 m between their decks, with the rails of the lower one hidden. No three.js.
 
 const BESIDE = 3;    // m between the middles of two tracks that are made level; wider apart they stay as they are
+const RAILWAY = 6;   // m from the middle of a railway, which never moves: a tram track that is level with it there stays level with it
 const APART = 1.2;   // m of height from which one passes over the other
+const LEVEL = 0.3;   // m of height within which it is
 const TIE = 4;       // how much more it counts that two tracks are level than that a track keeps its own shape,
 const HOLD = 0.002;  // and how much that it stays where it was
 const CELL = 10, ROUNDS = 400;
@@ -10,23 +12,29 @@ const CELL = 10, ROUNDS = 400;
 /** drawn: [{ s, pts }], pts with their height y and that of the ground, base. They meet in between, and the change fades along each track; what lies
  *  on the ground stays there. */
 export function levelTracks(drawn) {
-  const tracks = drawn.filter((d) => d.s.c === 'tram'), cells = new Map(), up = (p) => p.y - p.base > 0.05;
+  const tracks = drawn.filter((d) => d.s.c === 'tram'), cells = new Map(), raised = (p) => p.y - p.base > 0.05;
   const cell = (x, z) => Math.floor(x / CELL) * 10007 + Math.floor(z / CELL);
   for (const d of tracks) for (let i = 1; i < d.pts.length; i++) {
     const a = d.pts[i - 1], b = d.pts[i], n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / CELL) || 1, keys = new Set();
-    if (!up(a) && !up(b)) continue;
+    if (!raised(a) && !raised(b)) continue;
     for (let k = 0; k <= n; k++) for (const ox of [-BESIDE, BESIDE]) for (const oz of [-BESIDE, BESIDE]) keys.add(cell(a.x + ((b.x - a.x) * k) / n + ox, a.z + ((b.z - a.z) * k) / n + oz));
     for (const k of keys) { const l = cells.get(k); if (l) l.push({ d, a, b }); else cells.set(k, [{ d, a, b }]); }
   }
+  const still = new Set(), railway = drawn.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').flatMap(({ pts }) => pts.slice(1).map((b, i) => [pts[i], b]).filter(([a, b]) => raised(a) || raised(b)));
+  if (railway.length) for (const { pts } of tracks) for (const p of pts) if (raised(p) && railway.some(([a, b]) => {
+    const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < RAILWAY && Math.abs(a.y + (b.y - a.y) * t - p.y) < LEVEL;
+  })) still.add(p);
+  const up = (p) => raised(p) && !still.has(p);
   // Who lies beside whom does not change, only their heights do.
   const pairs = [];
-  for (const d of tracks) for (const p of d.pts) if (up(p)) for (const { d: o, a, b } of cells.get(cell(p.x, p.z)) ?? []) {
+  for (const d of tracks) for (const p of d.pts) if (raised(p)) for (const { d: o, a, b } of cells.get(cell(p.x, p.z)) ?? []) {
     if (o === d) continue;
     const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, k = ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, k));
     if (Math.abs(k - t) * Math.sqrt(l2) > 0.3) continue; // ahead of it or behind it: the next stretch of that track, if there is one
     if (Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < BESIDE && Math.abs(a.y + (b.y - a.y) * t - p.y) < APART) pairs.push({ p, a, b, t });
   }
-  // Each height changes by `by`: relaxed until neighbours agree, or nearly so after ROUNDS. Where a track is on the ground, by stays 0.
+  // Each height changes by `by`: relaxed until neighbours agree, or nearly so after ROUNDS. Where a track is on the ground or beside a railway, by stays 0.
   const by = new Map(), get = (p) => by.get(p) ?? 0, links = new Map();
   const link = (p, l) => { const list = links.get(p); if (list) list.push(l); else links.set(p, [l]); };
   for (const { pts } of tracks) for (let i = 1; i < pts.length; i++) {
@@ -37,7 +45,7 @@ export function levelTracks(drawn) {
   const tied = new Set();
   for (const { p, a, b, t } of pairs) {
     const gap = a.y + (b.y - a.y) * t - p.y, q = t < 0.5 ? a : b;
-    link(p, { w: TIE, to: () => gap + get(a) * (1 - t) + get(b) * t });
+    if (up(p)) link(p, { w: TIE, to: () => gap + get(a) * (1 - t) + get(b) * t });
     if (up(q)) link(q, { w: TIE * Math.max(t, 1 - t), to: () => get(p) - gap });
     tied.add(p).add(q);
   }
