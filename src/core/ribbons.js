@@ -16,14 +16,15 @@ export function footpathColor(ax, az, bx, bz, width, kind) {
 
 /**
  * items: [{ xz: Float64Array, width, color: { r, g, b }, y, colors: a colour per piece, instead of color, tips: 1 to round off
- *   the first end, 2 the last, 3 both, halves: half the width at every point, instead of width }]
+ *   the first end, 2 the last, 3 both, halves: half the width at every point, instead of width,
+ *   lifts: m that the left and right edge lie higher at every point }]
  * Returns them as a few plain arrays, which are quick to hand to a worker.
  */
 export function packRibbons(items) {
   let points = 0, count = 0, tips = 0;
   for (const { xz, tips: t } of items) if (xz.length >= 4) { points += xz.length / 2; count++; if (t) tips += (t & 1) + (t >> 1); }
   const xz = new Float64Array(2 * points), ends = new Uint32Array(count), shape = new Float64Array(2 * count), round = new Uint8Array(count);
-  const colors = new Float32Array(3 * (points - count)), halves = {}; // few have any: by number
+  const colors = new Float32Array(3 * (points - count)), halves = {}, lifts = {}; // few have any: by number
   let o = 0, c = 0, k = 0;
   for (const it of items) {
     if (it.xz.length < 4) continue;
@@ -31,19 +32,20 @@ export function packRibbons(items) {
     ends[k] = (o += it.xz.length) / 2;
     shape[2 * k] = it.width / 2; shape[2 * k + 1] = it.y ?? 0.05;
     if (it.halves) halves[k] = it.halves;
+    if (it.lifts) lifts[k] = it.lifts;
     round[k++] = it.tips ?? 0;
     for (let i = 0, n = it.xz.length / 2 - 1; i < n; i++) { const q = it.colors?.[i] ?? it.color; colors[c++] = q.r; colors[c++] = q.g; colors[c++] = q.b; }
   }
-  return { xz, ends, shape, round, colors, halves, triangles: 2 * (points - count) + tips * TIP };
+  return { xz, ends, shape, round, colors, halves, lifts, triangles: 2 * (points - count) + tips * TIP };
 }
 
 /** The triangles of packed ribbons: { position, color }, three corners each. heightAt: of the ground, or none for a flat city. */
-export function ribbonMesh({ xz: p, ends, shape, round, colors, halves = {}, triangles }, heightAt = () => 0) {
+export function ribbonMesh({ xz: p, ends, shape, round, colors, halves = {}, lifts = {}, triangles }, heightAt = () => 0) {
   const pos = new Float32Array(triangles * 9), col = new Float32Array(triangles * 9);
   let o = 0, r = 0, g = 0, b = 0;
   const put = (x, y, z) => { pos[o] = x; col[o++] = r; pos[o] = y; col[o++] = g; pos[o] = z; col[o++] = b; };
   for (let k = 0, first = 0, c = 0; k < ends.length; first = ends[k++]) {
-    const last = ends[k] - 1, along = halves[k], yo = shape[2 * k + 1], c0 = c;
+    const last = ends[k] - 1, along = halves[k], up = lifts[k], yo = shape[2 * k + 1], c0 = c;
     let hw = shape[2 * k];
     let ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0; // the left and right edge at the point before
     for (let i = first; i <= last; i++) {
@@ -57,7 +59,7 @@ export function ribbonMesh({ xz: p, ends, shape, round, colors, halves = {}, tri
       let m = 1;
       if (i > first && i < last) m = Math.min(1 / Math.max(Math.abs(px * nx + pz * nz), 0.3), 2.5);
       const lx = x + nx * hw * m, lz = z + nz * hw * m, rx = x - nx * hw * m, rz = z - nz * hw * m;
-      const ly = heightAt(lx, lz) + yo, ry = heightAt(rx, rz) + yo;
+      const ly = heightAt(lx, lz) + yo + (up ? up[2 * (i - first)] : 0), ry = heightAt(rx, rz) + yo + (up ? up[2 * (i - first) + 1] : 0);
       if (i > first) {
         r = colors[c++]; g = colors[c++]; b = colors[c++];
         // Two triangles, CCW from above.

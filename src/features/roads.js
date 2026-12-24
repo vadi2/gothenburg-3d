@@ -1,6 +1,7 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
+import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
@@ -30,7 +31,8 @@ export default {
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns);
+    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns);
+    ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
@@ -53,7 +55,7 @@ export default {
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
-            for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, width: w, y: top, color, tips: s.e });
+            for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));

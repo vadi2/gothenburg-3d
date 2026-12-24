@@ -20,7 +20,7 @@ export function surface(ctx, x, y, z) {
     for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]));
     const over = Math.sqrt(d) - s.width / 2;
     if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, s.top); }
-    else if (over < 0) street = Math.max(street, s.top);
+    else if (over < 0) street = Math.max(street, s.top + (s.cls === 'cycleway' && !s.bridge ? ctx.pathRise?.(x, z) ?? 0 : 0)); // by a kerb it lies higher: core/path-rise.js
     else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
     return false;
   });
