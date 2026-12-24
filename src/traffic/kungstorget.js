@@ -7,6 +7,7 @@ import { fillBays } from './car-park.js';
 const RING = [27.9, 459.5, 113.6, 410.2, 116.6, 408.4, 124, 404, 140, 424, 150.5, 417, 153, 405, 159, 412.5, 167.3, 417.6, 162.4, 425.2,
   159.8, 433.8, 158.9, 440.2, 156.1, 447.3, 136.6, 535.5, 35.8, 520.7, 41.7, 511.4, 36.4, 488.4];
 const BOX = [27.9, 404, 167.3, 535.5];
+const STREETS = new Set(['Basargatan', 'Kungstorget']);
 const DEEP = 4.8, WIDE = 2.6;  // m: a bay
 const FULL = 0.95;             // of the places in ROWS, all of them taken on the photo: a few are left empty (a guess)
 const FLOOR = -0.09;           // m: the setts lie that much lower than the asphalt of parked.js
@@ -27,6 +28,9 @@ const ROWS = [
 
 /** Is this on the square? Neither the map's bays nor those along its lane are laid here, and there is no kerb. */
 export const onKungstorget = (x, z) => x > BOX[0] && x < BOX[2] && z > BOX[1] && z < BOX[3] && pointInRing(x, z, RING);
+
+/** Does this lane run between the cars? Nobody can pull over to the right there. */
+export const alongKungstorget = ({ xz, seg }) => STREETS.has(seg.n) && onKungstorget((xz[0] + xz[xz.length - 2]) / 2, (xz[1] + xz[xz.length - 1]) / 2);
 
 /** Every bay, square to the row where it stands. */
 function bays() {
@@ -50,7 +54,7 @@ function bays() {
 
 /** Adds the lines and the cars to the lists of parked.js. */
 export function fillKungstorget(ctx, cars, pick, found, random) {
-  const street = (s) => !s.bridge && !s.tunnel && (s.name === 'Basargatan' || s.name === 'Kungstorget');
-  const off = (x, z) => { const r = ctx.nearestRoad(x, z, 6, street); return r && r.dist < Math.max(2.7, (r.seg.width || 0) / 2 + 0.05); }; // two cars can pass
+  const street = (s) => !s.bridge && !s.tunnel && STREETS.has(s.name);
+  const off = (x, z) => { const r = ctx.nearestRoad(x, z, 6, street); return r && r.dist < Math.max(3, (r.seg.width || 0) / 2 + 0.05); }; // a bus and a car can pass
   ctx.stats.kungstorget = fillBays(ctx, { bays: bays(), full: FULL, on: onKungstorget, off, floor: FLOOR }, cars, pick, found, random);
 }

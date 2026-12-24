@@ -10,7 +10,7 @@ import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
-import { onKungstorget } from './kungstorget.js';
+import { alongKungstorget, onKungstorget } from './kungstorget.js';
 import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 
@@ -388,7 +388,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     ctx.stats.parked = found.cars.length;
     ctx.mark('parked');
     last.x = Infinity;
-    moved.push(...along.moved);
+    moved.push(...along.moved, ...lanes.filter((l) => alongKungstorget(l) && !along.moved.some(([lane]) => lane === l)).map((l) => [l, l.offset])); // there they stay where they are, but nobody pulls over
   }
 
   /** Generator: the shapes, one at a time. */
