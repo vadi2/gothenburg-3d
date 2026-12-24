@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 
-DISTRICTS = ["Överås", "Kärralund"]
+DISTRICTS = ["Överås", "Kärralund", "Norra Guldheden", "Guldheden", "Änggården"]
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
