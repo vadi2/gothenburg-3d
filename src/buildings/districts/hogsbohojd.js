@@ -12,8 +12,8 @@ export const LOOKS = {
   vaxelIda: rebuilt('#d9d6cd', { pitch: 0.12, sheet: '#a3b4b5', foot: [3, '#7f3f33'] }),
   vaxelBent: rebuilt('#d3d0c7', { pitch: 0.12, sheet: '#a3b4b5' }),
   vaxelWhite: rebuilt('#d6d3ca', { pitch: 0.25, sheet: WHITE }),
-  // Steep roofs with dormers, ochre ends.
-  vaxelSteep: rebuilt('#d8cdb8', { roof: 'gabled', pitch: 0.65, eaves: 0.5, gable: '#b6925c', ends: 0.35 }),
+  // Steep roofs, ochre ends; the few white dormers of the aerial photo are missing.
+  vaxelSteep: rebuilt('#d8cdb8', { pitch: 0.65, eaves: 0.5, gable: '#b6925c', ends: 0.35 }),
   // Two long houses under low felt, each with a square end block a floor higher under a white hipped roof.
   vaxelLong: rebuilt('#cfc6b2', { roof: 'gabled', pitch: 0.12, eaves: 0.5 }),
   vaxelEnd: rebuilt('#a8794f', { brick: 1, pitch: 0.25, sheet: WHITE }),
@@ -38,13 +38,14 @@ export const LOOKS = {
 };
 
 const LOW = 31;
+// 155: eaves at 12 m as surveyed, and the roof, which counts with the height where the data calls it neither measured nor a guess.
 const HOUSES = [
   [-3220, 3812, 'vaxelIda'], [-3241, 3883, 'vaxelBent'], [-3212, 3951, 'vaxelWhite'], [-3144, 3967, 'vaxelWhite'],
-  [-3152, 3834, 'vaxelSteep', 120, 1], [-3166, 3897, 'vaxelSteep'], [-3100, 3890, 'vaxelLong'], [-3086, 3840, 'vaxelEnd'],
+  [-3152, 3834, 'vaxelSteep', 155, 1], [-3166, 3897, 'vaxelSteep'], [-3100, 3890, 'vaxelLong'], [-3086, 3840, 'vaxelEnd'],
   [-3029, 3902, 'vaxelLong'], [-3029, 3850, 'vaxelEnd'], [-2975, 3874, 'vaxelFredrika'], [-2985, 3931, 'vaxelFredrika', 118], [-3017, 3989, 'vaxelCare'],
   [-2838, 3890, 'vaxelBrown'], [-2912, 3854, 'vaxelOrange'], [-2896, 3900, 'vaxelBrown'], [-2929, 3997, 'vaxelRidge'], [-2862, 4010, 'vaxelRidge'], [-2907, 4075, 'vaxelRust'],
   [-2931, 3874, 'vaxelGarage'], [-2937, 3906, 'vaxelGarage'], [-2944, 3941, 'vaxelGarage'], [-2951, 3959, 'vaxelGarage'], [-2952, 3988, 'vaxelGarage'],
-  [-2957, 4020, 'vaxelGarage'], [-2998, 4109, 'vaxelGarageRow'], [-2992, 4074, 'vaxelGarageRow'],
+  [-2957, 4020, 'vaxelGarage'], [-2998, 4109, 'vaxelGarageRow'], [-2992, 4074, 'vaxelGarageRow', 21],
   [-2871, 3631, 'hojdenWhite', 245], [-2892, 3648, 'hojdenPoint', 218], [-2856, 3654, 'hojdenPoint', 218], [-2905, 3550, 'hojdenCare', 200],
   [-3043, 3572, 'hojdenRose', 218], [-3083, 3579, 'hojdenRose', 190], [-3056, 3618, 'hojdenPoint', 218],
   [-2944, 4116, 'hojdPoint'], [-2902, 4120, 'hojdPoint'],
