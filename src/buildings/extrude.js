@@ -116,6 +116,7 @@ export const extruder = {
 
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
+      const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
         : roof.kind === 'inset' || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
@@ -394,7 +395,7 @@ export const extruder = {
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
       const lights = steeple || mh || low || area < 70 || look?.row ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
-      t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+      t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
       if (roof.planes) {
         for (let i = 0; i < roof.planes.length; i++) {
           const poly = clipToPlane(over[0] || outer, roof.planes, i);
@@ -439,7 +440,7 @@ export const extruder = {
           if (style === STONE && !mh && h > 8 && (j * 389) % 1 < 0.65) addDormers(outer, yE, roof.rise / roof.inset, seed);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
-          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
         }
         if (roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap)) {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
@@ -452,7 +453,7 @@ export const extruder = {
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
           if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
-          t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0);
+          t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
         }
         t.setNormal(0, 1, 0);
         const start = t.nv;
@@ -526,7 +527,7 @@ export const extruder = {
         }
         parapet(t, [r], [lined], y1, y1 - PARAPET, edge, seed);
         if (last) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
-        t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); t.setNormal(0, 1, 0);
+        t.setColor(roofCol); t.setFac(roofStyle, seed, planted, 0); t.setNormal(0, 1, 0);
         const start = t.nv;
         for (let v = 0; v < lined.length; v += 2) t.vert(lined[v], y1 - PARAPET, -lined[v + 1], lined[v] - x0, lined[v + 1] - y0n, 0, 0);
         t.faces(start, triangulate([lined]));
