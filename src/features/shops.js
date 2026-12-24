@@ -1001,7 +1001,7 @@ function* publishTables(ctx, shops, atlas) {
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
-  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) ?? 0);
+  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   let turn = 0;
   for (const s of shops) {

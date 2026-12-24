@@ -66,7 +66,7 @@ export default {
         for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_W + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
           const d = Math.hypot(x - cx, z - cz) - p.hw;
-          if (d < 0 || d > KERB_W + PAVE_W + (t <= 0 || t >= 1 ? 0 : p.wide ? WIDE_STEPS : MAX_STEPS) * STEP_W) continue; // round the end of a piece only a bend is closed
+          if (d < 0 || d > KERB_W + PAVE_W + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
           const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
           if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
           const { ky, width, top: paving } = profile(p, st);
@@ -428,6 +428,13 @@ function onwards(ctx, streets, crossings, p, side, end, most) {
     }
     len += p.len;
   }
+}
+
+/** Does the street go on, roughly straight, beyond the start or the end of piece p? Then its paving goes round the bend at full width. */
+function goesOn(streets, p, end) {
+  if (end ? p.i + 5 < p.xz.length : p.i > 0) return true;
+  const out = end ? 1 : -1;
+  return streets.armsAt(end ? p.bx : p.ax, end ? p.bz : p.az).some((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.5);
 }
 
 /** Cross-section of kerb and pavement beside p in state st: top(d) is the height above the ground d metres behind the kerb. */
