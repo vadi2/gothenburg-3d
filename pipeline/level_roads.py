@@ -18,9 +18,10 @@ ALONG = {"rail": 0.05, "high": 0.07, "main": 0.14, "street": 0.14}   # and along
 BEND = {"rail": 0.012, "high": 0.02, "main": 0.04, "street": 0.06}    # most that the slope along changes from one step to the next
 SIDE = 5.0        # m from the middle to where the height is compared
 STEP = 8.0        # m between those places
-BANK, POND = 24.0, 23.0  # m round the river and canals, and round ponds, where nothing moves
+BANK, POND = 48.0, 32.0  # m round the river and canals, and round ponds, where nothing moves
 BRIDGE = 60.0     # m round bridges where nothing moves: which ones are raised, and where their ramps land, hangs on that ground
 MOST = 5.0        # m that the land may be raised or lowered
+EASE = 0.05      # m that it may move for every metre from land that stays, so that no step is left at the edge
 ROUNDS = 600
 
 
@@ -79,6 +80,7 @@ def level(h, head, segments, fixed):
     norm = np.asarray(D.multiply(D).sum(axis=1)).ravel() + 1e-3
     size, free, out = abs(D), ~fixed, h.copy()
     before = np.abs(pair @ h.ravel()) / far
+    room = np.minimum(MOST, ndi.distance_transform_edt(free) * cell * EASE)
     for _ in range(ROUNDS):
         d = D @ out.ravel()
         over = np.sign(d) * np.maximum(np.abs(d) - most, 0)
@@ -87,8 +89,9 @@ def level(h, head, segments, fixed):
             break
         # What the pairs ask of each cell, on average; part of it spread, so that the hillside bends with the road.
         ask = (D.T @ np.where(hit, over / norm, 0)) / np.maximum(size.T @ hit, 0.3)
-        step = -ask.reshape(h.shape)
-        moved = np.clip(out + (0.6 * step + 0.4 * ndi.gaussian_filter(step, 0.7)) * free, h - MOST, h + MOST)
+        # What stays, or has moved as far as it may, must not hand its share on to the land beside it.
+        step = np.clip(out - ask.reshape(h.shape), h - room, h + room) - out
+        moved = np.clip(out + (0.6 * step + 0.4 * ndi.gaussian_filter(step, 0.7)) * free, h - room, h + room)
         out = np.where(free, np.maximum(moved, 0), h)
     after = np.abs(pair @ out.ravel()) / far
     for name, g in (("before", before), ("after", after)):
