@@ -81,7 +81,7 @@ Seen [majorna], PDF pages 58 to 65; compared at 14:00 in Standard on c88141e. Th
 | **Axel Dahlströms torg**, -2341,4002; camera -2360,4024 facing yaw 200 | Seen in photos (sources below the table): *Axelhuset*, two floors, with brown shop fronts under a thin canopy, a row of low panes, a white band, tall glass in red-brown frames; a straight stair of concrete on red legs and a red lift with glass; a marble wall by Endre Nemes at the end (1955, 9.30 x 8.40 m, some sixty kinds of marble). A tower of 15 floors in cream render with balconies let in between white fins (1956). White rendered houses with small windows round the rest | **Built** (T35 round 14): `landmarks/axel-dahlstrom.js`, and the houses in `districts/hogsbo.js`. The pattern of the marble is our own. Still different: the square rises 2.5 m along the front, in reality it is flat; lanterns, benches and flower tubs |
 
 **Roofs after the city's aerial photo of 2025** (T35, `districts/hogsbo.js` and `hogsbohojd.js`): the slabs at Marklandsgatan have a sloping metal skirt about
-2.4 m wide round a flat grey middle, still green copper on -1926,3722, -2062,3815 and -1849,3902, pale grey sheet with a dark middle on the others. The two long courts
+2.4 m wide round a flat grey middle, still green copper on -1926,3722, -2062,3815 and -1849,3902, and north of the street on -2077,3482, -2030,3531 and -1987,3584; pale grey sheet with a dark middle on the other slabs south of the street. The two long courts
 -2044,3927 and -2039,4049 have bright orange tiles (their walls are not seen in a photo). The garages between
 the blocks on Växelmyntsgatan have hipped red-brown roofs, the two rows further south ridged ones; for the blocks see the table.
 

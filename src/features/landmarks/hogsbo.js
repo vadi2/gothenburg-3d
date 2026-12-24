@@ -67,7 +67,7 @@ function church(p, f, drop) {
   lid(f, cover, middle(cover), under + 0.24, FELT);
   p.block(cover[0][0], cover[1][0], under, under + 0.2, cover[0][1], cover[2][1], RAW_EDGE);
   for (const x of [cover[0][0] + 0.3, cover[1][0] - 0.3]) for (let k = 0; k < 4; k++) p.box(0.16, under + drop + 0.5, 0.16, IRON, x, (under - drop - 0.5) / 2, cover[0][1] + 0.8 + k * 4);
-  for (const [x, z, a, h] of [[2, 34, 2.4, 1.3], [-14, 0, 2.2, 1.2]]) p.box(a, h, a * 0.8, RAW_EDGE, x, (x < -10 ? LOW : PARISH) + h / 2, z);
+  for (const [x, z, a, h, roof] of [[2, 34, 2.4, 1.3, PARISH], [-14, 0, 2.2, 1.2, LOW]]) p.box(a, h, a * 0.8, RAW_EDGE, x, roof + h / 2, z);
 
   // The bell tower: two bent slabs of concrete with a slit right through between them, open at the top where the bells hang. Plan and height are surveyed (30 m).
   const [tx, tz] = TOWER, g = p.ground(tx, tz), H = g + 30.1, B = H - 5.5, [W, D, T, S] = BELL;

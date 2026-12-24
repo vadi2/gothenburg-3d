@@ -13,7 +13,8 @@ const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
 /**
  * `text`: words with a space between. `V`: the main ridge runs across the long side instead of along it, `V[a:b]` only over that part of the
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
- * letters: dormers with a flat top. R is the end of the long side that lies more to the east, U is left of it, D right, L behind.
+ * letters: dormers with a flat top. R is the end of the long side nearer to east-northeast (`EAST`),
+ * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
 export function gabledRoof(outer, text, pitch, shape, most) {
@@ -43,9 +44,11 @@ export function gabledRoof(outer, text, pitch, shape, most) {
       let wall = 0;
       for (const e of [-half / 2, 0, half / 2]) { let d = CLEAR; while (inside(outer, ...from(d, e))) d += STEP; wall = Math.max(wall, d - STEP); }
       if (side === side.toLowerCase()) {
-        const slope = roofAt(main.planes, ...from(wall - 0.5)) / 0.5, sill = Math.min(SILL, main.rise - H - 0.1), n = Math.max(1, Math.round(wide / W));
+        const sill = Math.min(SILL, main.rise - H - 0.1), n = Math.max(1, Math.round(wide / W));
+        const reach = (z) => { let d = wall; while (d > 0 && roofAt(main.planes, ...from(d)) < z) d -= STEP; return d; }; // how far out the roof is `z` high
+        const front = reach(sill), slope = H / (front - reach(sill + H)); // steady from its foot to where it closes, also on a gambrel roof
         // A wide one is a row of small ones, wall to wall.
-        if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(wall - sill / slope, (i - (n - 1) / 2) * W), -dy, dx, slope, sill]);
+        if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill]);
       } else if (wall > CLEAR + 1) {
         const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * STEEP, main.rise) };
         wing.planes = roofPlanes('gabled', wing, wing.rise);
@@ -62,7 +65,7 @@ function cutOff(ring, cx, cy, ax, ay, far) {
   for (let i = 0; i < n; i += 2) {
     const k = (i + 2) % n, d0 = past(i), d1 = past(k), s = d0 / (d0 - d1);
     if (d0 <= 0) out.push(ring[i], ring[i + 1]);
-    if (d0 < 0 && d1 > 0 || d0 > 0 && d1 < 0) out.push(ring[i] + (ring[k] - ring[i]) * s, ring[i + 1] + (ring[k + 1] - ring[i + 1]) * s);
+    if (d0 * d1 < 0) out.push(ring[i] + (ring[k] - ring[i]) * s, ring[i + 1] + (ring[k + 1] - ring[i + 1]) * s);
   }
   return out;
 }
@@ -110,8 +113,8 @@ export function atticWindows(outer, boxes, up) {
   const out = [];
   for (const { cx, cy, ax, ay, hl } of boxes) for (const e of [-1, 1]) {
     const at = (u, v) => [cx + ax * u * e - ay * v, cy + ay * u * e + ax * v];
-    if (inside(outer, ...at(hl + 0.4, 0)) || !inside(outer, ...at(hl - 0.4, 0))) continue; // the end that runs into the main roof
-    const fits = (v) => [-1, 1].every((s) => up(...at(hl, v + (s * W) / 2)) > FOOT + H + 0.1);
+    // Both sides of a window are on the wall and under the roof: not at an end that runs into the main roof, nor past a corner.
+    const fits = (v) => [v - W / 2, v + W / 2].every((s) => up(...at(hl, s)) > FOOT + H + 0.1 && inside(outer, ...at(hl - 0.4, s)) && !inside(outer, ...at(hl + 0.4, s)));
     for (const v of fits(-PAIR) && fits(PAIR) ? [-PAIR, PAIR] : fits(0) ? [0] : []) out.push([...at(hl + 0.05, v), ax * e, ay * e]);
   }
   return out;

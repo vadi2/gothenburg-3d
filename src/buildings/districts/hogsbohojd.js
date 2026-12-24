@@ -36,7 +36,7 @@ export const LOOKS = {
   // The terraces of 1961 round Tolvskillingsgatan: boards on two floors, low dark sheet roofs; the paint is a guess. A cold store stands before every other door.
   hojdRow: { style: WOOD, walls: ['#c9c5ba'], hall: 2, roof: 'gabled', pitch: 0.12, eaves: 0.3, sheet: '#59626b', plain: 1 },
   hojdStore: { style: PLAIN, walls: ['#6d5f55'], roof: 'flat', cap: '#59626b', felt: '#59626b', board: 0.15 },
-  // The school and the preschools north of it: pale sheet roofs; walls not seen.
+  // The school and two preschools: flat pale roofs. The third preschool: a low ridge of grey sheet. Walls not seen.
   hojdSchool: { style: LAMELLA, walls: ['#cdc3ab'], roof: 'flat', cap: '#d0d2d0', felt: '#c9cbca', board: 0.35, plain: 1 },
   hojdNursery: { style: LAMELLA, walls: ['#cdc3ab'], roof: 'gabled', pitch: 0.2, sheet: '#6f777c', plain: 1 },
   // One low house in every court, for laundry and the like, in the boards of Pennygången's ground floor.
