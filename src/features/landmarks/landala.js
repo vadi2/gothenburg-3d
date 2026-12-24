@@ -8,8 +8,7 @@ const FALU = paint('#74402f', 0), FALU_LOW = paint('#54261f', 0), FALU_DARK = pa
 const BOULDER = paint('#8f8b82', 'rubble'), BOARDS = wood('#7b8376'), BLUE = metal('#6f8596'), SHEET = metal('#dfe2e1'), ROOF = metal('#c9cbc8');
 
 export default [
-  { name: 'Landala kapell', at: [390.8, 1702.3], origin: [390.8, 1702.3], heading: -147, door: [13.2, -4.6], hall: true, solids: [rect(-13, -9.3, 3.5, 7.4)], build: chapel,
-    gone: [[273.9, 1863.3], [285.8, 1881.9], [307.2, 1894]] }, // three outlines on the car park of the old hospital: there are no houses in the aerial photo
+  { name: 'Landala kapell', at: [390.8, 1702.3], origin: [390.8, 1702.3], heading: -147, door: [13.2, -4.6], hall: true, solids: [rect(-13, -9.3, 3.5, 7.4)], build: chapel },
   { name: 'Fjäderborgen', at: [57.9, 1433.3], origin: [57.9, 1433.3], heading: 0, door: [8, 25], hall: true, gates: false, build: hall },
 ];
 

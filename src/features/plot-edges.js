@@ -10,7 +10,7 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
-const shapeOf = (r) => (r.tall > TALL ? 'plain' : r.kind);
+const shapeOf = (r) => (r.tall > TALL && r.kind === 'wall' && !r.rough ? 'plain' : r.kind);
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export default {
