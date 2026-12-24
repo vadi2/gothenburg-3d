@@ -7,6 +7,7 @@ const TRY = 1.2;       // m between the points where a line is tried out
 const FINE = 0.35;     // m between the points where it is cut
 const MOST = 3.6;      // m a side may be moved in
 const GATE = [1, 5.5]; // m, a gap that gets a gate: narrower ones are chance, wider ones the way in for lorries
+const AIR = 0.12;      // m between the fence and a trunk, a lamp or a bike it is cut for
 const LEAF = 1.25;     // m, the widest leaf
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // with a pavement, from street-details.js
 const PAVED = 2.5;     // m beside such a street
@@ -15,8 +16,8 @@ const COATS = ['#2c4334', '#2c4334', '#83898a', '#3a3e40'];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Generator. ring: [x0, z0, x1, z1, ...]. Returns { colour, bays: [[x0, z0, x1, z1]], leaves: the same, from the hinge } or null. */
-export function* fenceRound(ctx, ring) {
+/** Generator. ring: [x0, z0, x1, z1, ...]; inDoorway from elbow-room.js. Returns { colour, bays: [[x0, z0, x1, z1]], leaves: the same, from the hinge } or null. */
+export function* fenceRound(ctx, ring, inDoorway) {
   const p = []; // without doubled and needless corners
   for (let i = 0; i < ring.length; i += 2) if (!p.length || Math.hypot(ring[i] - p.at(-1)[0], ring[i + 1] - p.at(-1)[1]) > 0.6) p.push([ring[i], ring[i + 1]]);
   if (p.length > 2 && Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) < 0.6) p.pop();
@@ -25,8 +26,10 @@ export function* fenceRound(ctx, ring) {
   const wall = (x, z) => ctx.blockedAt(x, z);
   const way = (x, z) => {
     const near = ctx.nearestRoad(x, z, 5, (s) => s.level === 0), big = ctx.nearestRoad(x, z, 14, (s) => s.level === 0 && KERBED.has(s.cls));
-    return (near && near.dist < (near.seg.width || 2) / 2 + 0.2) || (big && big.dist < big.seg.width / 2 + PAVED);
+    return (near && near.dist < (near.seg.width || 2) / 2 + 0.45) || (big && big.dist < big.seg.width / 2 + PAVED);
   };
+  /** Something that was there first, or the way to a door. */
+  const taken = (x, z) => ctx.postAt?.(x, z, 0.04 + AIR, 1, 0.01) || ctx.postAt?.(x, z, 0.04 + AIR, -1, -0.01) || inDoorway([x, z, x, z, 0.04]);
   // Each side, moved in as far as it takes.
   const sides = [];
   for (let i = 0; i < n; i++) {
@@ -75,6 +78,22 @@ export function* fenceRound(ctx, ring) {
     const l = Math.hypot(x1 - x0, z1 - z0), many = Math.max(1, Math.round(l / BAY));
     for (let k = 0; k < many; k++) bays.push([x0 + ((x1 - x0) * k) / many, z0 + ((z1 - z0) * k) / many, x0 + ((x1 - x0) * (k + 1)) / many, z0 + ((z1 - z0) * (k + 1)) / many]);
   }
+  // A tree or a lamp in the line stays, with the fence up to it on both sides.
+  for (let i = bays.length - 1; i >= 0; i--) {
+    const [x0, z0, x1, z1] = bays[i], l = Math.hypot(x1 - x0, z1 - z0), many = Math.ceil(l / 0.1), parts = [], at = (k) => [x0 + ((x1 - x0) * k) / many, z0 + ((z1 - z0) * k) / many];
+    let from = null, whole = true;
+    for (let k = 0; k <= many + 1; k++) {
+      const free = k <= many && !taken(...at(k));
+      if (free) from ??= k;
+      else {
+        if (k <= many) whole = false;
+        if (from !== null && ((k - 1 - from) * l) / many > 0.3) parts.push([...at(from), ...at(k - 1)]);
+        from = null;
+      }
+    }
+    if (!whole) bays.splice(i, 1, ...parts);
+    if (i % 4 === 3) yield;
+  }
   const ways = gaps.filter(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0); return l > GATE[0] && l < GATE[1]; });
   if (!ways.length) { // nobody has mapped the way in: it is in the bay nearest to a street or a path
     let best = null;
@@ -90,7 +109,7 @@ export function* fenceRound(ctx, ring) {
     const l = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / l, dz = (z1 - z0) / l, inx = -dz * turns, inz = dx * turns, w = Math.min(LEAF, l / 2 - 0.05);
     for (const [x, z, s, k] of [[x0, z0, 1, 0], [x1, z1, -1, 1]]) {
       const a = 1.45 + 0.35 * hash(x0, z0, k), c = Math.cos(a) * s, d = Math.sin(a), ex = x + (dx * c + inx * d) * w, ez = z + (dz * c + inz * d) * w;
-      if (!wall(ex, ez)) leaves.push([x, z, ex, ez]);
+      if ([0.3, 0.65, 1].every((t) => { const px = x + (ex - x) * t, pz = z + (ez - z) * t; return !wall(px, pz) && !way(px, pz) && !taken(px, pz); })) leaves.push([x, z, ex, ez]);
     }
   }
   return { colour: COATS[Math.floor(hash(p[0][0], p[0][1], 5) * 0.999 * COATS.length)], bays, leaves };

@@ -26,7 +26,7 @@ export function* placePlay(ctx, landuse) {
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));
   const sandy = trodden(landuse), fences = new Map(), lines = new Grid(8);
   for (const a of areas) {
-    const fence = a.c === 'kindergarten' ? yield* fenceRound(ctx, flatToXZArray(a.r[0])) : null;
+    const fence = a.c === 'kindergarten' ? yield* fenceRound(ctx, flatToXZArray(a.r[0]), inDoorway) : null;
     if (!fence) continue;
     fences.set(a, fence);
     for (const p of fenceBars(fence)) lines.insert(p, p.x, p.z, p.x, p.z);
