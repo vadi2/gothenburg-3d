@@ -764,13 +764,19 @@ function drawLines(d, lines, deckAt) {
 /** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
 const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
 
-/** Where the decks of two tracks overlap at a switch, the rails lie on the higher one. up2: m that the right and the left rail are above their own deck. */
+/**
+ * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
+ * the left rail are above their own deck.
+ */
 function onTop(rails, d, deckAt) {
-  return !d.land ? rails : rails.map((p) => {
-    const up2 = [-0.72, 0.72].map((o) => {
-      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), more = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
-      return more > 0 && more < 0.3 ? more : 0;
-    });
+  if (!d.land) return rails;
+  const more = rails.map((p) => [-0.72, 0.72].map((o) => {
+    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
+    return up > 0 && up < 0.3 ? up : 0; // higher up it is another ramp, and the rails would jump
+  }));
+  // A sample just past the edge keeps the height of the one before it: the rails would go down through the edge otherwise.
+  return rails.map((p, i) => {
+    const up2 = more[i].map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0));
     return up2[0] || up2[1] ? { ...p, up2 } : p;
   });
 }
