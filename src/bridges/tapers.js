@@ -1,11 +1,13 @@
 // Where two raised carriageways of different width meet, the outer edge of the wider one runs over to the edge of the
 // other along a slope, with its railing and edge line, as streets on the ground do (core/road-taper.js). No three.js.
-import { slopeLength, widthChanges } from '../core/road-taper.js';
-import { roadWidth } from '../core/road-width.js';
+import { edge, slopeLength, widthChanges } from '../core/road-taper.js';
+import { highwayLanes, linesOf, roadWidth } from '../core/road-width.js';
 
 /**
  * Gives such decks `drawn`: their samples, moved sideways and narrowed, for everything that is drawn at an offset from
  * them. Their pieces get inL and inR, how far the edge lies further in, for deckAt. A side with a deck beside it stays.
+ * The painted lines go from their own places to those of the other deck, on both sides: `painted`, per stretch between two
+ * samples, as linesOf gives them, with `to`, the offset at its end. Samples get `slim`: m that half the road is narrower there.
  */
 export function taperDecks(segments, decks) {
   const deckOf = new Map(decks.map((d) => [d.s, d]));
@@ -18,6 +20,16 @@ export function taperDecks(segments, decks) {
     const by = (roadWidth(wide.s) - roadWidth(slim.s)) / 2, long = slopeLength(by, 0.9 * (last.s - pts[0].s));
     const from = (q) => (far ? last.s - q.s : q.s - pts[0].s), zone = pts.slice(0, -1).filter((q, i) => Math.min(from(q), from(pts[i + 1])) < long);
     if (!zone.length || zone.some((q) => !q.piece)) continue;
+    const near = pts.map((q) => Math.max(0, 1 - from(q) / long)), own = linesOf(wide.s), next = linesOf(slim.s), side = edge(wide.s), into = edge(slim.s) - side;
+    const same = highwayLanes(wide.s).lanes === highwayLanes(slim.s).lanes;
+    d.painted ??= pts.map(() => own);
+    for (const [i, k] of near.entries()) {
+      if (k) pts[i].slim = k * by;
+      const m = near[i + 1];
+      if (!k && !m) continue;
+      // Another number of lanes ahead: its dashes for the second half.
+      d.painted[i] = (same || k + m < 1 ? own : next).map((l) => (l.gap ? l : { ...l, off: Math.sign(l.off) * (side + k * into), to: Math.sign(l.off) * (side + m * into) }));
+    }
     const open = (gap) => (zone.every((q) => q.piece[gap] === null) ? by : 0), left = open('gapL'), right = open('gapR');
     if (!left && !right) continue;
     const mine = (d.drawn ?? pts).map((q, i) => {

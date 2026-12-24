@@ -224,6 +224,7 @@ function* build(ctx) {
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
     if (!clearOfLanes(m)) { dropped++; continue; }
+    if (mastGrid.near(m.x, m.z, 2).some((o) => Math.hypot(o.x - m.x, o.z - m.z) < 2)) { dropped++; continue; } // one of them is enough: some were moved to the same kerb
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
   }
@@ -481,8 +482,9 @@ function* build(ctx) {
   // Järntorget has thick, pale grey poles (docs/reference/street-furniture-and-lamps.md); the rest of the city dark ones.
   const pale = ({ x, z }) => Math.hypot(x + 850, z - 880) < 110, PALE = new THREE.Color(2.1, 1.95, 2), AS_IS = new THREE.Color(1, 1, 1);
   const standThick = (m) => { stand(m); const w = pale(m) ? 1.15 : 1; o.scale.set(w, 1, w); }, tint = (m) => (pale(m) ? PALE : AS_IS);
-  yield* instances(geo.pole, masts, TILE / 2, 900, true, standThick, tint);
-  yield* instances(geo.trim, masts, TILE / 4, 90, false, standThick, tint);
+  const poles = masts.filter((m) => !ctx.bridges?.ownMast(m.x, m.z));
+  yield* instances(geo.pole, poles, TILE / 2, 900, true, standThick, tint);
+  yield* instances(geo.trim, poles, TILE / 4, 90, false, standThick, tint);
   o.scale.set(1, 1, 1);
   ctx.posts.push({ kind: 'mast', items: masts, parts: MAST }); // solid for the bike
   ctx.catenary.masts = { items: masts, parts: MAST };
