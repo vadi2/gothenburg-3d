@@ -157,12 +157,10 @@ export function onwards({ cap, piece: { a: p, b: q } }, a, b) {
 const lean = (a, b, t, off) => off * ((a.tilt || 0) * (1 - t) + (b.tilt || 0) * t);
 
 const LANDED = 0.12; // m above the ground up to which a deck is over at its end: the cap there would stand out over ground that falls away
-/** (x, z) lies past the start (or the end) of this piece: is that a place of its deck? At a bend only the wedge on the outside, before the next
- *  piece begins; at the end of the deck a round cap, unless it has come down to dry land there. */
-function capped({ a, b, d, i }, start, x, z) {
-  const p = start ? a : b, next = d.pts[start ? i - 1 : i + 1], q = start ? next : d.pts[i + 2];
-  if (!(start ? next : p)?.piece || !q) return p.wet || p.h >= LANDED;
-  return (x - p.x) * (q.x - p.x) + (z - p.z) * (q.z - p.z) <= 0;
+/** Does this piece come down to dry land at its start (or its end), with nothing of its deck beyond? */
+function landed({ a, b, d, i }, start) {
+  const p = start ? a : b;
+  return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
 }
 
 /** Footprint index: which deck is at (x, z)? */
@@ -179,7 +177,8 @@ function indexDecks(decks) {
       grid.insert(q, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
     }
   }
-  /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. */
+  /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. past: beyond the end of a deck that has come
+   *  down to land, where the ground counts unless there is water: at a skew quay the corners of a street still need its deck. */
   function deckAt(x, z, y, skip = null) {
     const top = y === undefined;
     if (top) y = Infinity;
@@ -191,7 +190,6 @@ function indexDecks(decks) {
       // Round caps only fill the wedge at bends; a piece that really spans the point wins, then the nearest cap.
       // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
-      if (cap && !q.d.rail && !capped(q, along < 0, x, z)) continue;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
       const w = (ox * -dz + oz * dx > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) + (skip ? 0 : EDGE);
       const off = ox * ox + oz * oz;
@@ -200,7 +198,7 @@ function indexDecks(decks) {
       if (h > y + HEADROOM) continue;
       // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
       const level = !top && h >= y - STEP_DOWN;
-      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level };
+      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level, past: cap && landed(q, along < 0) };
     }
     return best;
   }
