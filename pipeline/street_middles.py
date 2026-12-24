@@ -18,14 +18,14 @@ from shapely.geometry import Point
 from cycle_paths import Lines, line_of, marks, read
 from street_widths import EDGE, FREE, REACH, USUAL, WIDEST, beyond, front, rings
 
-LEAST = 0.4       # m: less than this is left alone
+LEAST = 0.7       # m: less than this is left alone
 MOST = 4.0
 STEADY = 1.2      # m: four of five places along a street agree within this
 SHARE = 0.4       # of the places along it that must have a kerb on both sides
 FADE = 40.0       # m along which a street that has not been measured runs back to its own place
-SLANT = 8.0       # m along the street for each metre that it moves to the side, near what stays
+SLANT = 15       # m along the street for each metre that it moves to the side, near what stays
 ON_TRACK = 0.5    # m
-BEND = 0.3        # how much further one place may move than the next, for each metre between them
+BEND = 0.08        # how much further one place may move than the next, for each metre between them
 PINNED = {"motorway", "trunk"}
 ON_STREETS = ("crossing", "traffic_signals")   # the points of furniture.json that lie on the middle of a street
 
@@ -59,10 +59,9 @@ def offsets(segs, kerbs, solid, bays):
         off, half = found[len(found) // 2][0], sorted(f[1] for f in found)[len(found) // 2] / 2
         if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST:
             continue
-        if abs(off) >= LEAST and walls:  # not through a wall, where the houses do not fit the kerbs
-            x, y, nx, ny = found[len(found) // 2][2]
-            p = Point(x + nx * off, y + ny * off)
-            if walls[near.nearest(p)].distance(p) < half + FREE:
+        if abs(off) >= LEAST and walls:  # not through a wall, nor closer to one, where the houses do not fit the kerbs
+            free = lambda m, by: (lambda p: walls[near.nearest(p)].distance(p))(Point(m[0] + m[2] * by, m[1] + m[3] * by))
+            if any(free(m, off) < min(half + FREE, free(m, 0)) for m in at):
                 continue
         out[k] = off if abs(off) >= LEAST else 0.0
     return out
@@ -147,7 +146,7 @@ def fix(segs, kerbs, solid=(), bays=()):
             full, own, places[k] = along[-1], off.get(k), []
             for i, (p, d) in enumerate(zip(whole, along)):
                 v = shift.get(p)
-                if v is None and p in users and (own is None and len(users[p]) > 1 or p in pinned):
+                if v is None and p in users and (len(users[p]) > 1 or p in pinned):
                     v = (0, 0)
                 elif v is None and own is not None:
                     v = solve([(nx, ny, own * 10, l) for nx, ny, l in normals(whole, i)])
