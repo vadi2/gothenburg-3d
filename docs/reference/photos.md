@@ -101,7 +101,6 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | oscar-air | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Skansenkronan_Peter-Kvarnstrom_1803-1`) | Peter Kvarnström, © | Mar 2018 (a), snow | Oscar Fredrik's church, Masthuggskyrkan | -716,1236, 5 m up / 277 (a) |
 | vasastaden | goteborg.com guides (`Vasa-Kungspark_2410-4`) | © goteborg.com | Oct 2024 (a) | Brick houses with creeper | not placed |
 | vasaplatsen | goteborg.com guides (`Vasaplatsen_Klara-Hammerth_2505_1`) | Klara Hammerth, © | May 2025 (a) | Brick house by the green | near 165,860 (a), direction not known |
-| majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
 | storan-front | goteborg.com guides (`Stora-Teatern_2505`) | © goteborg.com | May 2025 (a) | Front of Stora Teatern | 290,462 / 226 (a) |
 | sjomanskyrkan | goteborg.com guides (`Skeppet_2305-5`) | © goteborg.com | May 2023 (a) | Sjömanskyrkan | -1928,874 / 8 (a) |
 | eriksberg-harbour | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Facade-exterior-drone-view-qualityhotel11`) | © goteborg.com | date unknown, after 2023 (a, Kronjuvelen finished), evening sun | Eriksberg's halls, the villa, Kronjuvelen | -3060,900, 70 m up / 355 (a) |
@@ -147,6 +146,16 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | liseberg-inside | goteborg.com guides (`Lisebergsteatern_Peter-Kvarnstrom_1807-01`) | Peter Kvarnström, © | Jul 2018 (a) | The round hall, the hotel towers and the gate from inside | 1440,1205 / 353 (a) |
 | liseberg-street | goteborg.com guides (`Liseberg_storgatan_bod_jpl2025`) | not named, © | winter 2025 (a), dusk | The street of small houses | not placed |
 | putsegarden | goteborg.com guides (`Putsegarden-Ulf-Celander`) | Ulf Celander, © | after 2016 | The crooked tower between two houses of the 1950s | near -3319,-291, direction not known |
+| plikta-whale | goteborg.com guides (`Plikta_Klara-Hammerth_2509-2`) | Klara Hammerth, © | Sep 2025 (a) | The whale from the east | -1196,1964 / 276 (a) |
+| plikta-wide | goteborg.com guides (`Plikta_Klara-Hammerth_2509`) | Klara Hammerth, © | Sep 2025 (a) | Playground, old trees, slope behind | further east, same direction (a) |
+| plaskis | goteborg.com guides (`Nyrenoverade-Plaskis-Alvsborgsdammen-2026`) | Göteborgs Stad, © | spring 2026 (a) | The rebuilt paddling pool | near -2790,2405, direction not certain |
+| seminarie-house | goteborg.com guides (`Seminarieparken_Peter-Kvarnstrom_2304_04`) | Peter Kvarnström, © | Apr 2023 (a) | The seminary over cherries in bloom | -712,1757 / 128 (a) |
+| seminarie-path | goteborg.com guides (`Seminarieparken_Peter-Kvarnstrom_2304_01`) | Peter Kvarnström, © | Apr 2023 (a) | Main path under cherries | not placed |
+| seminarie-arch | goteborg.com guides (`Seminarieparken_Camilla-Sundberg_2308_05`) | Camilla Sundberg, © | Aug 2023 (a) | Arbour with glass drops | not placed |
+| rohsska | goteborg.com guides (`Fasad_Rohsska_Sommar2020_Carl-Ander`) | Carl Ander, © | summer 2020 | Front on Vasagatan | 366,772 / 143 (a) |
+| landshovding-garden | goteborg.com guides (`Landshovdingshus_Peter-Kvarnstrom_2409-3`) | Peter Kvarnström, © | Sep 2024 (a) | Dark boards over brick, garden bed | not placed |
+| majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
+| jarntorget-cherry | goteborg.com guides (`Jarntorget_Peter-Kvarnstrom_2304_10`) | Peter Kvarnström, © | Apr 2023 (a) | Older tram, cherries, banded brick house | Järntorget, not matched |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
