@@ -97,9 +97,7 @@ export default {
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, heights] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
-      const planted = yield* plant(mask, mapped.trees, ctx, segments);
-      if (heights) ctx.stats.treesGrown = yield* grow(planted, heights);
-      ctx.stats.treesMeet = yield* meet(planted);
+      const planted = yield* plant(mask, mapped.trees, ctx, segments, heights);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
       while (ctx.furniture && !ctx.furniture.done) yield;
       const { room, placed } = ctx.furniture ?? {}, trees = [];
@@ -107,7 +105,6 @@ export default {
         if (i % 500 === 499) yield;
         if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
       }
-      ctx.stats.treesMeet = yield* meet(trees);
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
@@ -233,7 +230,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
 
 // ---------- Placement ----------
 
-function* plant(mask, mapped, ctx, segments) {
+function* plant(mask, mapped, ctx, segments, heights) {
   // Every tree starts its own numbers from where it stands, so that a house that comes or goes changes the trees
   // around it, and not every tree planted after them.
   const from = (a, b) => rng((Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ 1621) >>> 0); // the year Gothenburg was founded
@@ -269,7 +266,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD, closed = sp !== SPRUCE && (wood || mask.covered(x, z)); // darker in a wood; closed: see meet.js
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : closed ? TOUCHING : 1, closed, next: undefined }; // spruces stay slim: their branches reach down to the rider
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : closed ? TOUCHING : 1, closed, given: false, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) { t.next = null; return; } // null: not in a bucket yet
@@ -391,6 +388,7 @@ function* plant(mask, mapped, ctx, segments) {
     add(x, z, sp, size);
     if (trees.length === stood) continue;
     const t = trees[stood];
+    t.given = kind === 'old' || kind === 'scrub';
     if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = 1.05 + rand() * 0.25; } // willow and hazel: no trunk to speak of, leaves down to the ground
     if (kind === 'pine') t.wide = 2;
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
@@ -429,11 +427,19 @@ function* plant(mask, mapped, ctx, segments) {
   const lot = rng(2012);
   for (let i = 0; i < young.length; i += 2) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
-    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1, next: undefined });
+    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1, given: true, next: undefined });
   }
 
-  for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
-  for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
+  for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1, given: true }); // in beds that are known
+  for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1, given: true }); // in the garden of a landmark
+
+  // Before the masts: they need to know how thick the trunks are. A trunk right beside a cycle path must not grow into it.
+  const beside = (t) => {
+    const path = mask.at(t.x, t.z) === BLOCKED && ctx.nearestRoad(t.x, t.z, 4, (s) => s.cls === 'cycleway');
+    return path ? (path.dist - path.seg.width / 2) / STEM[t.sp] : Infinity;
+  };
+  if (heights) ctx.stats.treesGrown = yield* grow(trees, heights, beside);
+  ctx.stats.treesMeet = yield* meet(trees);
 
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
   const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
@@ -493,7 +499,7 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
       kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
     });
-    box.min.x -= 8; box.min.z -= 8; box.max.x += 8; box.max.z += 8; box.max.y += 23; // the largest crowns
+    box.min.x -= 12; box.min.z -= 12; box.max.x += 12; box.max.z += 12; box.max.y += 23; // the largest crowns
     tiles.push({ n: list.length, mat, kind, box });
     yield;
   }
