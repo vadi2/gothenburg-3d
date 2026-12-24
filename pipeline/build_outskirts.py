@@ -29,7 +29,7 @@ from rasterio.transform import Affine
 from scipy import ndimage as ndi
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, proj_geom
+from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, in_city, proj_geom
 from build_terrain import QUAY, bare_ground, pack_heights
 from level_streets import pack
 from extract_overture import RELEASE, THEMES
@@ -287,7 +287,7 @@ def main(raw, data):
         if g.geom_type != "Polygon" or cls in ("roof", "shelter", "carport"):
             continue
         x, y = g.centroid.coords[0]
-        if not (x0 + 30 < x < x1 - 30 and bottom + 30 < y < top - 30) or play.contains(g.centroid):
+        if not (x0 + 30 < x < x1 - 30 and bottom + 30 < y < top - 30) or in_city(g):
             continue
         d = np.hypot(max(west - x, x - east, 0), max(south - y, y - north, 0))
         if g.area < SMALL and d > NEAR or g.area < 12:
