@@ -27,6 +27,7 @@ const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'uncl
 const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider where a wall is that near
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
 const LONGEST = 12;       // m, of one row: the ground bends
+const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -39,7 +40,7 @@ export function* placeRows(ctx) {
   for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -133,16 +134,18 @@ export function* placeRows(ctx) {
     homes.insert(house, box[0] - YARD, box[1] - YARD, box[2] + YARD, box[3] + YARD);
     // One gardener per house: the same sort of planting all round it.
     const taste = hash(x0, z0, 1);
-    if (taste < 0.12) continue;
+    // Högsbo, Chalmers and Guldheden: beds along the walls also where the ground is paved, as in photos; at Pennygången tall and dense.
+    const estate = others(x0, z0), tall = b.look === 'pennygangen';
+    if (taste < 0.12 && !tall) continue;
     for (let i = 0; i < ring.length; i += 2) {
       const k = (i + 2) % ring.length, ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az);
       if (L < 7) continue;
       const dx = (ring[k] - ax) / L, dz = (-ring[k + 1] - az) / L, nx = -dz, nz = dx, wall = hash(ax, az, 2);
       if (wall < 0.2) continue;
-      along(ax + nx * FROM_WALL, az + nz * FROM_WALL, dx, dz, 0.8, L - 0.8, (x, z) => free(x, z, ROOM, TO_WALL - FROM_WALL) && !ctx.blockedAt(x + nx * 0.6, z + nz * 0.6) && !crowded(x, z, 1.4), (x, z, len) => {
+      along(ax + nx * FROM_WALL, az + nz * FROM_WALL, dx, dz, 0.8, L - 0.8, (x, z) => free(x, z, ROOM, TO_WALL - FROM_WALL, estate) && !ctx.blockedAt(x + nx * 0.6, z + nz * 0.6) && !crowded(x, z, 1.4), (x, z, len) => {
         const luck = hash(x, z, 3);
         if (luck > 0.86) return; // here nothing was ever planted, or it died
-        add(x, z, dx, dz, len, taste > 0.72 ? 'hedge' : 'shrubs', 'wall', taste * 0.6 + luck * 0.4, 0.7 + 0.35 * hash(x0, z0, 4));
+        add(x, z, dx, dz, len, taste > 0.72 && !tall ? 'hedge' : 'shrubs', 'wall', taste * 0.6 + luck * 0.4, tall ? 0.9 + 0.9 * hash(x, z, 4) : 0.7 + 0.35 * hash(x0, z0, 4));
       });
       yield;
     }
@@ -186,12 +189,19 @@ export function* placeRows(ctx) {
         const px = x + dx * m - dz * o * 1.05, pz = z + dz * m + dx * o * 1.05;
         if (!free(px, pz, 1.8) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
       }
-      if (open) lines.forEach((o) => add(x - dz * o * 1.05, z + dx * o * 1.05, dx, dz, len - (o === 0 ? 0 : 1.1 * Math.abs(o)), 'shrubs', 'bed', hash(i, j, 13), 0.8 + 0.4 * hash(i, j, 14)));
+      if (open && hash(i, j, 15) < 0.32) { // two to four large bushes instead
+        const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);
+        for (let q = 0; q < many; q++) {
+          const m = (q - (many - 1) / 2) * 1.7, o = 0.9 * (hash(i + q, j, 16) - 0.5), wide = 2 + 0.9 * hash(i, j + q, 17);
+          if (post(x + dx * m - dz * o, z + dz * m + dx * o, wide * 0.45)) continue;
+          Object.assign(add(x + dx * m - dz * o, z + dz * m + dx * o, dx, dz, 1.2, 'bush', 'bush', luck, wide * (0.95 + 0.25 * hash(i, j - q, 18))), { wide, rot: 6.283 * hash(i - q, j, 19) });
+        }
+      } else if (open) lines.forEach((o) => add(x - dz * o * 1.05, z + dx * o * 1.05, dx, dz, len - (o === 0 ? 0 : 1.1 * Math.abs(o)), 'shrubs', 'bed', hash(i, j, 13), 0.8 + 0.4 * hash(i, j, 14)));
       yield;
     }
   }
 
   // Beds with a rim where a yard is paved.
-  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, crowded, add, skip: others });
+  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => !onGreen(x, z) && terrain.pavedAt(x, z) > 0.6, crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] });
   return { rows, count, gardens, planters };
 }
