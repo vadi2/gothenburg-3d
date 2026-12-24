@@ -153,7 +153,7 @@ export const extruder = {
       const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seed = seen?.seed ?? look?.seed ?? Math.floor(j3 * 255);
 
-      const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && EAVES[style] || 0;
+      const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
