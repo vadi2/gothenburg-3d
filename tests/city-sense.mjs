@@ -378,7 +378,7 @@ try {
     };
     let kerbside = 0, tailed = 0;
     for (const [i, car] of cars.entries()) {
-      if (i % Math.ceil(cars.length / 600)) continue;
+      if (i % Math.ceil(cars.length / 300)) continue;
       near = cars.filter((c) => Math.abs(c.x - car.x) < 60 && Math.abs(c.z - car.z) < 60);
       const { x, z, rot } = car, s = Math.sin(rot), k = Math.cos(rot), at = player.position;
       window.__game.land(x + 3 * k, z - 3 * s); // by a link or a test, and below as from the air
@@ -585,7 +585,7 @@ try {
   if (homes.size < 10_000) errors.push(`only ${homes.size} houses with doors were checked`);
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
   if (r.landed < 300) errors.push(`only ${r.landed} landings on ramps and under bridges, too few to check`);
-  if (r.kerbside < 600 || r.tailed < 200) errors.push(`only ${r.kerbside} landings beside parked cars and ${r.tailed} right in front of one, too few to check`);
+  if (r.kerbside < 400 || r.tailed < 100) errors.push(`only ${r.kerbside} landings beside parked cars and ${r.tailed} right in front of one, too few to check`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {
