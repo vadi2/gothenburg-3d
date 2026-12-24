@@ -1,4 +1,4 @@
-# Skår and the south of Bö (T42, T54)
+# Skår, the south of Bö and Jakobsdal (T42, T54)
 
 Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse", part 2, pages 132 to 139 (photos of Skårsgatan, the church, the school and Skårs gård), "Moderna Göteborg", part 3, page 176, and the
 City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by one to three metres, so a strip of the north or south wall shows beside most roofs.
@@ -18,11 +18,24 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
 - **Sankt Sigfridsgatan by the roundabout** (2301, 1847): five gabled dormers in the middle of the front to the west (aerial photo).
 - **The petrol station by Kallebäcksmotet** (`landmarks/skar-station.js`): a long canopy with twelve rows of solar cells over three islands, a shop under a hipped green copper roof with two gables and a small spire (aerial photos of 2021 and 2025). No brand.
 - **Omvägen**: an office with a hipped roof and, east of it, a glazed pavilion with a curved front and a passage to the hall behind; two nurseries of one floor (aerial photo).
+- **Jakobsdalsgatan**, 1928 to 1932, by N. Olsson, G. Ålander and others (`districts/jakobsdal.js`): four blocks round green courts, five to six floors, red or yellow brick, copper bays, iron balconies, portals of stone, hipped roofs
+  of different materials (book, volume 2, part 1, page 131). Cut into 36 houses where the roof changes on the photo of 2025 (`pipeline/blocks/jakobsdalsgatan.py`); roof colours read off it. Whether a house is red or yellow is
+  *seen* only where its wall leans into the photo, on the south and west sides; elsewhere it is a guess, as are the balconies. Eaves of every house from the city's survey, 13.7 to 19.4 m up.
+- **Rangeltorpsgatan**, 1927 to 1930, by G. Ålander and R. Hall (`districts/rangeltorp.js`): wooden houses with standing boards and small panes (same book, page 132). West of the street rows of five to seven under one tiled roof with a dormer to
+  each side of every home, two in the row at (2434, 1390); east of it pairs under one broken roof (broken: book; one ridge through both homes: photo), without dormers on the photo. Walls that show are white, pale grey and twice pale red; the others are given the same pale colours.
+- **Double houses**, 57 in Skår and Bö (`districts/skar-pairs.js`): one roof over both homes, its ridge running through the wall between them, checked one by one on the photo of 2025. The six pairs in the garden of Stora Gårda
+  do have two ridges. Three have ends that slope as well, at (2112, 1214), (2124, 1240) and (2128, 1392): not done, theirs are gables.
+- **The stepped terrace** at (2127, 1313): flat roofs in a pale sand colour (photo); walls guessed. **The brick house** at (1884, 1110): brick with an edge of brick round grey roofs (photo). A tower round a well of light with eaves 14 m up, a middle part of 7.5 m and a low one of 5.6 m (survey; `pipeline/blocks/skar_kalleback_levels.py`); a small court between them, its roof a guess.
+- **Skårsskolan's roofs**: orange tiles on two, solar panels on the west side of the long one, grey-brown on the northern one (photo; `districts/skar-north.js`).
+- **Örgryte gamla kyrka** (1790, 964) (`landmarks/round-town.js`): whitewashed (book, page 123); red tiles, the arm to the north hipped and the one to the south gabled, a white tower under a square rounded hood of green copper that
+  ends in a point. The eaves of the tower are at about 14.5 m if those of the nave are at 6.4 m: its roof is shifted that much further on the photo. Windows, clock and doors are guesses.
 - **Yards of asphalt**: the station, the garages by Boråsleden, the offices, the school, the front of the church; outlined on the aerial photo in `pipeline/asphalt_yards.py`, which adds them to `public/data/car-parks.json`.
 
 The colours of tiled roofs come from `public/data/roofs.json`; six that it misreads (7108, 7111, 7123, 7125, 7126, 7238) are set in `districts/skar.js`. The houses of the second round are in `districts/skar-south.js`.
 
+- **The new gym** (2483, 1866): one white slope from 16.5 m above the sea in the west to 20.6 in the east (survey), panels on its lower half, a low porch (photo; its height is a guess).
+
 **Guessed:** the walls of houses whose strip lies in the shade of trees; the flat roofed ones in the south; the colour of Skårs gård (the photo is black and white) and of the new gym; every wall of the station, the offices, the nurseries and
 the garages (only their roofs are seen from the air); all heights there are the map's.
-**Not done:** rounded balcony fronts, garages under terraces, windows in the gables of the terraces and in the dormers, the dormers on the east side of (2301, 1847), the stone frame of the school's entrance.
+**Not done:** the copper bays, the round corner and the stone portals of Jakobsdalsgatan, rounded balcony fronts, garages under terraces, windows in the gables of the terraces and in the dormers, the dormers on the east side of (2301, 1847), the stone frame of the school's entrance.
 **Left alone on purpose:** the two houses at (2173, 1941) and (2188, 1878), which the city blurs in its aerial photo.
