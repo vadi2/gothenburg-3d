@@ -25,8 +25,10 @@ RAIL = 1.9
 LEAST, THIN = 40, 0.8                           # m2; m: half the width of slivers that go
 
 
-def shape(flat):
-    return Polygon([(flat[i] / 10, flat[i + 1] / 10) for i in range(0, len(flat), 2)]).buffer(0) if len(flat) >= 6 else Polygon()
+def shape(rings):
+    """Outer ring and holes: some car parks lie in the court of a house or the gap of a lawn."""
+    outer, *holes = [[(r[i] / 10, r[i + 1] / 10) for i in range(0, len(r), 2)] for r in rings if len(r) >= 6] or [[]]
+    return Polygon(outer, holes).buffer(0)
 
 
 def line(s):
@@ -40,9 +42,9 @@ def polygons(g):
 def main(raw, out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    blocks = [shape(b["r"][0]) for b in read("buildings", "buildings")]
-    blocks += [shape(a["r"][0]) for a in read("landuse", "landuse") if a["c"] in GREEN]
-    blocks += [shape(w["r"][0]) for w in read("water", "water") if w.get("r")]
+    blocks = [shape(b["r"]) for b in read("buildings", "buildings")]
+    blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
+    blocks += [shape(w["r"]) for w in read("water", "water") if w.get("r")]
     for s in read("roads", "segments"):
         if s.get("tu") or s.get("br") or len(s["p"]) < 4:
             continue
