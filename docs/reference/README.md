@@ -104,6 +104,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [pustervik.md](pustervik.md) | The three blocks between the canal and Norra Allégatan: Adventskyrkan, the cinema corner, the houses of 1860 and 1870 |
+| [handelshogskolan.md](handelshogskolan.md) | The school of business: a new house of grey concrete where the brick wings stood, the marble tower beside it, pale houses of 1995 round the yard |
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
 | [konstepidemin.md](konstepidemin.md) | The former fever hospital, the lying-in hospital and the seminary's small houses in the south of Annedal, house by house |
 | [annedal.md](annedal.md) | Annedal's estate of the 1970s and the two blocks at Linnégatan's south end, house by house |
