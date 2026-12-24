@@ -45,6 +45,26 @@ The old guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjursl�
 A floor is not a height, so 1 to 1.5 m of what remains is the ruler's own error.
 Median eaves by number of floors: 1: 3.9 m, 2: 6.5, 3: 10.1, 4: 12.2, 5: 15.8, 6: 18.9, 7: 19.9, 8: 21.9, 10: 29.4, 12: 32.
 
+## How many floors
+`pipeline/set_floors.py` gives a house with a measured height its number of floors, `f`, and needs no download:
+- **Counted** (2,766 houses, `f` above 0): `building:levels` in OpenStreetMap, read by `pipeline/read_floors.py` into `pipeline/floors.json`. Left out where a floor
+  would be under 2.5 or over 6 m (474 houses): there somebody counted the attic or the cellar too, or the map's outline is another one.
+- **Estimated** (3,962 houses from 7 m up, `f` below 0: `-4`): as many as fit when their floors are as high as in the four counted houses nearest to them,
+  where alike in height, use and size also counts as near. Houses that a table in `src/buildings` draws after a photograph ignore an estimate.
+- The others have 3.1 m a floor, as all had before.
+
+One height for all floors cannot work: in the counted houses a floor is 3.8 m in Vasastaden, 3.2 m in Linnéstaden and 2.7 m in Johanneberg and Guldheden.
+A house for flats with floors under 2.9 m is therefore drawn as a block of after 1930 and not as an old stone house, outside the old town (`classify`).
+
+| 1,629 counted houses from 7 m up, each estimated without its own count | right | right, by wall area | more than one off |
+|---|---|---|---|
+| 3.1 m a floor | 55% | 46% | 6% |
+| like the counted houses round about | 73% | 65% | 4% |
+| the same, with nothing known within its square of 250 m | 65% | 57% | 7% |
+
+`python3 -I pipeline/set_floors.py public/data check` prints this table. Against 13 houses whose floors were counted in photographs: 5 right before, 8 now.
+A wrong number is best corrected in OpenStreetMap, or by a line in `floors.json`.
+
 ## Flat or pitched
 Which roof a house gets: the shape that a person tagged on the map (`rs`, 4,900 houses), then one set by hand in `src/buildings` (`LOOKS[..].roof`), then
 `ro`: `"flat"` or `"pitched"`, **read by a program off the city's aerial photo** (Göteborgs Stad, Ortofoto 2025, CC0, 0.25 m), then the rule in

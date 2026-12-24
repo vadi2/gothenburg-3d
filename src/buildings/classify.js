@@ -21,6 +21,7 @@ export const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110
 // museum's conservation programme describes stone houses.
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 const STONE_TOWN = [-600, 100, 340, 100, 620, -330, 860, -1040, 700, -1200, 330, -1400, -230, -1130, -230, -860, -600, -760];
+const LOW_FLOOR = 2.9; // m: floors as low as that are flats of after 1930, never an old stone house
 const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 export const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -42,6 +43,7 @@ export function classify(b, h, area, dist) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
     if (h < 12.6 && area < 2500 && !inside(OLD_TOWN, b.r[0][0] / 10, -b.r[0][1] / 10) && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
+    if (Math.abs(b.f) > 2 && isMeasured(b) && h < LOW_FLOOR * Math.abs(b.f) && !inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return LAMELLA;
   }
   return dist < 1700 ? STONE : LAMELLA;
 }

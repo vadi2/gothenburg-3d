@@ -15,6 +15,8 @@ const RULES = {
   'more than four times as high as it is wide, over 12 m': { limit: 35, is: (b, h, area) => h > 12 && h > 4 * Math.sqrt(area) },
   'flats lower than a door': { limit: 40, is: (b, h, area) => b.c === 'apartments' && area > 100 && h < 2.3 },
   'the data without its roofs (run pipeline/set_roofs.py)': { limit: 0, is: (b) => b === buildings[0] && !(buildings.some((o) => o.ro) && buildings.some((o) => o.rx)) },
+  'the data without its floors (run pipeline/set_floors.py)': { limit: 0, is: (b) => b === buildings[0] && !(buildings.some((o) => o.f > 0) && buildings.some((o) => o.f < 0)) },
+  'a floor under 2.4 or over 6.5 m': { limit: 0, is: (b, h) => b.f && b.e === b.h && (h / Math.abs(b.f) < 2.4 || h / Math.abs(b.f) > 6.5) },
   'over 30 m on a guess': { limit: 0, is: (b, h) => b.g && !b.e && !b.look && h > 30 },
 };
 const area = (r) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const k = (i + 2) % r.length; a += r[i] * r[k + 1] - r[k] * r[i + 1]; } return Math.abs(a) / 200; };

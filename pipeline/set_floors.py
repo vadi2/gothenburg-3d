@@ -50,7 +50,7 @@ def by_neighbours(at, heights, known, floors, ask):
     far, near = cKDTree(at[known]).query(at[ask], LIKE)
     weight = 1 / (far + SOFT) ** 2
     one = (weight * (heights[known] / floors)[near]).sum(1) / weight.sum(1)
-    return np.maximum(1, np.round(heights[ask] / one)).astype(int)
+    return np.clip(np.round(heights[ask] / one), np.ceil(heights[ask] / HIGH), heights[ask] // LOW).astype(int)
 
 
 def tall(b):
