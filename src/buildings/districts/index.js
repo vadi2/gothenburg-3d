@@ -15,6 +15,7 @@ import * as eriksberg from './eriksberg.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
+import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
@@ -37,6 +38,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
@@ -76,6 +78,7 @@ const DISTRICTS = [
   gamlestaden,
   garda,
   graberget,
+  gubbero,
   guldheden,
   hogsbo,
   hogsbohojd,
@@ -101,6 +104,7 @@ const DISTRICTS = [
   olofshojd,
   olskroken,
   parkgatan,
+  molndal,
   ringon,
   sandarna,
   skar,
