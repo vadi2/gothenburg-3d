@@ -1,4 +1,4 @@
-// What some post-war fronts carry on top of their wall: awnings and white panels at the windows, a thin row of windows under the
+// What some post-war fronts carry on top of their wall: awnings and white panels at the windows (`sill`: also below them, metres high), a thin row of windows under the
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
 // piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`),
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`. A look asks for them with `dress`. All of it is a few flat
@@ -55,6 +55,7 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
       if (!f && portal(b)) continue;
       const u = (b + 0.5) * bw, top = f * cell + mid + h;
       paint(d.panel); flat(u - w, u + w, top - 0.42, top, 0.015);
+      if (d.sill && f) flat(u - w, u + w, f * cell + mid - h - d.sill, f * cell + mid - h, 0.015);
       if (!lit || !d.awning || hash01(b * 7.3 + f * 31.7 + seed + L) > 0.5) continue;
       const y1 = top - 0.36, y0 = y1 - 0.62, out = 0.62, a = u - w - 0.03, c = u + w + 0.03;
       paint(d.awning);

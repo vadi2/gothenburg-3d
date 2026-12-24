@@ -19,9 +19,8 @@ const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileS
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
-  'city-sense': 153, smoke: 148, 'bike-share-docks': 148, 'wet-streets': 143, map: 133, city: 133, 'touch-controls': 121, 'ride-feel': 117, 'audio-ride': 103, cinematic: 99, queues: 96, 'closed-streets': 94,
-  'far-models': 87, materials: 77, 'depth-first': 76, 'tram-boarding': 73, later: 70, 'people-feet': 52, reflections: 47, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-pool': 28, 'museum-decks': 25,
-  'bike-wheels': 22, clock: 18, keyboard: 15, audio: 14, heights: 1,
+  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, 'wet-streets': 88, queues: 75,
+  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
@@ -32,7 +31,7 @@ const jobs = Number(option('jobs')) || 3; // more would slow down software rende
 const only = option('only')?.split(','), half = option('half');
 if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
-const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'far-models', 'materials'].includes(t));
+const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
 const pages = half === '2' ? 1 : 2;
 const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)));
@@ -76,7 +75,7 @@ async function run({ test, part, parts }, city) {
   mkdirSync(join(out, name), { recursive: true });
   const t0 = Date.now();
   let log = '';
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, PIPELINE: resolve('pipeline'), TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   // Every line gets the second it came in, to see in CI what a slow test spends its time on.
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);

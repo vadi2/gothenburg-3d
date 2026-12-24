@@ -132,7 +132,10 @@ export default {
       ctx.stats.landmarksRiver++;
       ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
     };
-    const solid = (ring, b) => ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
+    const solid = (ring, b) => {
+      ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
+      if (b) (ctx.treeWalls ??= []).push({ r: [ring.flatMap(([e, n]) => [e * 10, n * 10])], h: b.h });
+    };
     ctx.stats.landmarksRiver = 0;
     ctx.stats.landmarksRiverTriangles = 0;
     // One pass over the city for the few buildings that can hold one of the points looked up below.
@@ -1223,7 +1226,7 @@ function viking(s) {
 function feskekorka(s, ring, ground) {
   const { E, N, A, L, W, EAVE, RIDGE, BAYS, GABLE } = FISH;
   s.at(E, N, A);
-  const BRICK = '#bbae91', HOOD = '#a99b7c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
+  const BRICK = '#9e9783', HOOD = '#89806c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
   s.photo([BRICK, HOOD], 'brick-yellow'); s.photo([STONE], 'granite-blocks'); s.photo([PAVING], 'setts'); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.

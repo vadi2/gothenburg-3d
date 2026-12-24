@@ -20,6 +20,7 @@ import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/live
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
+import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS } from './cars/rubber.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
@@ -47,6 +48,7 @@ const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which 
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
 const ONLY_BUSES = 2;                     // the field "no" of a street, see pipeline/street_access.py: 1 and 3 are closed to all traffic
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
+const LEAN = 0.25;                      // the steepest a street leans sideways: 14 degrees
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = [...Object.entries({ hatch: 0.144, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
@@ -551,7 +553,7 @@ export default {
     const CELL = 16, cellOf = (x, z) => Math.floor(x / CELL) * 65537 + Math.floor(z / CELL);
     const cells = new Map(), around = [], bikeBody = { type: { length: 1.8, width: 0.6 }, x: 0, z: 0, y: 0, heading: 0, speed: 0, lane: null, side: 0 };
     function sortIntoCells() {
-      for (const c of cells.values()) c.length = 0;
+      for (const [k, c] of cells) if (c.length) c.length = 0; else cells.delete(k); // or it grows with every street you ride
       for (const v of vehicles) {
         v.seen = !v.gone && v.heading !== null && Math.hypot(v.x - focus.x, v.z - focus.z) < EYES;
         v.amongPeople = v.seen && Math.hypot(v.x - focus.x, v.z - focus.z) < PEOPLE;
@@ -624,7 +626,7 @@ export default {
     function watchPeople() {
       if (frame % 3) return;
       crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
-      for (const c of footCells.values()) c.length = 0;
+      for (const [k, c] of footCells) if (c.length) c.length = 0; else footCells.delete(k);
       let n = 0;
       for (const mesh of crowds || []) {
         const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;
@@ -749,14 +751,17 @@ export default {
             v.steer += (want - v.steer) * Math.min(1, dt * 6);
           }
         }
-        v.pitch = -Math.atan2(ya - yb, l);
       } else if (v.heading === null) v.heading = 0;
+      v.pitch = -Math.atan2(ya - yb, 2 * half); // not over l: on the inside of a sharp corner the two points nearly meet, the axles never do
       const cos = Math.cos(v.heading), sin = Math.sin(v.heading);
       v.x -= cos * v.dodge; v.z += sin * v.dodge;
       // Lean with streets that slope sideways, so that no wheel sinks into the asphalt or hangs over it.
       const w = v.type.width * 0.42;
-      const yl = floor(v.x + cos * w, v.z - sin * w, v.s), yr = floor(v.x - cos * w, v.z + sin * w, v.s);
-      if (Math.abs(yl - yr) > 0.8) { v.tilt = 0; return; } // one side is past the edge of a deck
+      const middle = (ya + yb) / 2, level = (y) => Math.abs(y - middle) < w * LEAN;
+      let yl = floor(v.x + cos * w, v.z - sin * w, v.s), yr = floor(v.x - cos * w, v.z + sin * w, v.s);
+      // No street leans more than that: such a side is past the edge of its own, over a ditch or on the ramp beside it.
+      if (!level(yl)) yl = level(yr) ? 2 * middle - yr : middle;
+      if (!level(yr)) yr = 2 * middle - yl;
       v.tilt = Math.atan2(yl - yr, 2 * w);
       v.y = Math.max(ya + yb, yl + yr) / 2;
     }
@@ -1608,6 +1613,7 @@ export function vehicleShader(material, night, glass) {
         varying float vFlakes; // metal in the paint
         varying vec3 vLamp;
         ${PLATE_VERTEX_PARS}
+        ${glass ? '' : RUBBER_VERTEX_PARS}
         varying vec3 vSurface; // roughness, metalness, clear coat
         varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
@@ -1642,6 +1648,7 @@ export function vehicleShader(material, night, glass) {
         }
         if (P == P_LIT) vLamp = (color.r > 0.5 ? vec3(1.0, 0.45, 0.05) : vec3(0.5, 0.42, 0.28)) * uNight;
         if (P == P_LIT_CABIN) vLamp = (2.2 * color.rgb + 0.06) * vec3(1.0, 0.86, 0.6) * uNight;
+        ${glass ? '' : RUBBER_VERTEX}
         float who = fract(looks + hub.x * 0.37 + hub.z * 0.231);
         if (P == P_SHIRT) {
           float k = fract(who * 37.0);
@@ -1666,10 +1673,10 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : `varying vec3 vInside, vInto;${PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
+${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
@@ -1704,10 +1711,10 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
+${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
       .replace('#include <opaque_fragment>', `
@@ -1727,6 +1734,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           vec3 mirrored = MIRRORED(seen);
           float fresnel = 0.07 + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
+          ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (vFlakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
             vec4 wide = houseRow(to, 5.0);
             outgoingLight *= 1.0 - 0.6 * vFlakes;
