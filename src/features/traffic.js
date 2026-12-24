@@ -1004,7 +1004,7 @@ function makeLane(g, xz, from, to) {
   const highway = isHighway(g.seg) && highwayLanes(g.seg), wide = !!highway || (g.oneway && width >= 10);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
+    offset: highway ? highway.off : g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
@@ -1373,7 +1373,7 @@ const P0 = {}, P1 = {}, P2 = {}, E = {}, BESIDE = {};
 /** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap * rampSide(l) : 0;
+  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset + n.laneGap * rampSide(l) : 0;
   return l.laneGap * v.side;
 }
 /** Where v drives on l: on highways it glides from lane to lane, on city streets it keeps to one and turns with it. */

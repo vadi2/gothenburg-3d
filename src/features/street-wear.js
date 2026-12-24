@@ -25,6 +25,7 @@ const ITEM = {
 };
 // These only tint what they lie on, which is cheap. Told apart by their left edge, so nothing else may begin at one of these.
 const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack, ITEM.leaves].map((r) => r[0]));
+const SHOULDER = 1.2;        // m of a highway's right shoulder that is dirty
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
@@ -309,18 +310,20 @@ export function* createWear(ctx, streets) {
   function street(p, out) {
     if (p.kind !== MAJOR) return;
     if (p.setts) return manholes(p, out);
-    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => (i + 0.5 - highway.lanes / 2) * highway.lane) : p.ramp ? [0] : p.hw >= 4.5 ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
+    const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => highway.off + (i + 0.5 - highway.lanes / 2) * highway.lane) : p.ramp ? [0] : p.hw >= 4.5 ? [-p.hw / 2, p.hw / 2] : p.hw > 2.9 ? [-p.hw * 0.5, p.hw * 0.5] : [0];
     // Every street has its age: a third are new enough to be whole, and some have had their cracks sealed with tar.
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
     const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
-    for (const d of lanes) {
-      const on = [];
+    const bands = lanes.map((d) => [d - w / 2, d + w / 2, 'lane']);
+    if (highway) bands.push([p.hw - SHOULDER, p.hw, 'gutter'], [0.4 - p.hw, -p.hw, 'gutter']); // nobody drives there: grit gathers along the guard rails
+    for (const [d0, d1, name] of bands) {
+      const on = [], d = (d0 + d1) / 2;
       for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
       let s = 0;
       for (let k = 1; k <= n; k++) {
         // Long even stretches become one strip.
         if (k < n && on[k] === on[k - 1] && on[k + 1] === on[k] && on[s] === on[k]) continue;
-        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d - w / 2, d + w / 2, 'lane', { a0: on[s], a1: on[k] });
+        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d0, d1, name, { a0: on[s], a1: on[k] });
         s = k;
       }
     }

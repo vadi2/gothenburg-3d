@@ -3,13 +3,15 @@
 // Runs after bridges.js and before roads.js, and joins in where decks do: a sunk road is a deck below the ground. Cars,
 // bike and camera ask ctx.heightAt(x, z, y) and ctx.bridges as before. terrain-trenches.js opens the ground above.
 import { buildRibbons } from '../core/geo.js';
-import { linesOf } from '../core/road-width.js';
+import { linesOf as linesRight } from '../core/road-width.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { ROAD_Y } from './roads.js';
 import { tunnelLook, SKIN } from '../core/tunnel-look.js';
 
+/** The painted lines of a street, counted to the left as everything is here. */
+const linesOf = (s) => linesRight(s).map((l) => ({ ...l, off: -l.off }));
 const WALL = 0.35, PARAPET = 0.95;   // m: thickness of the walls, and how high they stand above the ground
 const CEILING = 4.75, OVER_TRACK = 5.9; // m above the road; above a track, with room for its wire
 const STOP = 8;                      // m before the drawn end of a tunnel, where the bike has to turn round

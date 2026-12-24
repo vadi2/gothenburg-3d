@@ -20,7 +20,8 @@ export function taperDecks(segments, decks) {
     const by = (roadWidth(wide.s) - roadWidth(slim.s)) / 2, long = slopeLength(by, 0.9 * (last.s - pts[0].s));
     const from = (q) => (far ? last.s - q.s : q.s - pts[0].s), zone = pts.slice(0, -1).filter((q, i) => Math.min(from(q), from(pts[i + 1])) < long);
     if (!zone.length || zone.some((q) => !q.piece)) continue;
-    const near = pts.map((q) => Math.max(0, 1 - from(q) / long)), own = linesOf(wide.s), next = linesOf(slim.s), side = edge(wide.s), into = edge(slim.s) - side;
+    const near = pts.map((q) => Math.max(0, 1 - from(q) / long)), own = linesOf(wide.s), next = linesOf(slim.s),
+      at = (l, k) => { const side = Math.sign(l.off), mine = edge(wide.s, side); return mine + k * (edge(slim.s, side) - mine); };
     const same = highwayLanes(wide.s).lanes === highwayLanes(slim.s).lanes;
     d.painted ??= pts.map(() => own);
     for (const [i, k] of near.entries()) {
@@ -28,7 +29,7 @@ export function taperDecks(segments, decks) {
       const m = near[i + 1];
       if (!k && !m) continue;
       // Another number of lanes ahead: its dashes for the second half.
-      d.painted[i] = (same || k + m < 1 ? own : next).map((l) => (l.gap ? l : { ...l, off: Math.sign(l.off) * (side + k * into), to: Math.sign(l.off) * (side + m * into) }));
+      d.painted[i] = (same || k + m < 1 ? own : next).map((l) => (l.gap ? l : { ...l, off: at(l, k), to: at(l, m) }));
     }
     const open = (gap) => (zone.every((q) => q.piece[gap] === null) ? by : 0), left = open('gapL'), right = open('gapR');
     if (!left && !right) continue;

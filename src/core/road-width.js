@@ -30,10 +30,11 @@ export const isRamp = (s) => s.sc === 'link';
 /** A carriageway of a motorway or trunk road, all of it in one direction. */
 export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);
 
-/** Lanes of a highway carriageway: how many, and how wide each is. The rest is asphalt outside the edge lines. */
+const INNER = 0.5; // m of asphalt outside the left edge line, where there is more to share
+/** Lanes of a highway carriageway: how many, how wide each is, and how far their middle lies right of the drawn line. The rest is asphalt outside the edge lines: on the right a shoulder. */
 export function highwayLanes(s) {
-  const w = roadWidth(s), lanes = w >= 11.5 ? 3 : 2;
-  return { lanes, lane: Math.min(3.5, (w - 1) / lanes) };
+  const w = roadWidth(s), lanes = w >= 11.5 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
+  return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
 const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
@@ -46,14 +47,14 @@ function cycleLines(s) {
   if (parts) return [{ ...middle, off: parts.ride.off }, { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
   return s.f || s.ow || roadWidth(s) < 2 ? [] : [{ ...middle, off: 0 }];
 }
-/** Painted lines along a street: offset from the middle, width, dash and gap in metres. gap 0 is an unbroken edge line. */
+/** Painted lines along a street: offset from the drawn line, to the right, width, dash and gap in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
-  const edges = (off, w) => [-off, off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
+  const edges = (off, w, mid = 0) => [mid - off, mid + off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
   if (s.c === 'cycleway') return cycleLines(s);
   if (isRamp(s)) return HIGHWAY.has(s.c) ? edges(roadWidth(s) / 2 - 0.6, EDGE[s.c]) : [];
   if (HIGHWAY.has(s.c)) {
-    const { lanes, lane } = highwayLanes(s);
-    return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c])];
+    const { lanes, lane, off } = highwayLanes(s);
+    return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
   return s.c === 'primary' || s.c === 'secondary' || s.c === 'tertiary' ? [DASH] : [];
 }
