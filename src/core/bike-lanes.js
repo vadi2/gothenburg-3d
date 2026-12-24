@@ -57,12 +57,18 @@ export const BIKE = [...AXLES.flatMap(ring), ...FRAME];
 export const WALKER = [[[0, 0.62], [0, 0.78], 0.18], [[0, -0.05], [0, 0.5], 0.27], [[-0.1, 0.45], [-0.24, 0.02], 0.08], [[0.1, 0.45], [0.24, 0.02], 0.08], [[-0.07, 0], [-0.13, -0.75], 0.11], [[0.07, 0], [0.15, -0.72], 0.11]];
 const ARROW = [[[0, -0.7], [0, 0.45], 0.1], [[-0.22, 0.2], [0.02, 0.72], 0.1], [[0.22, 0.2], [-0.02, 0.72], 0.1]];
 
+/** The corners [x, y] of the bar that a stroke is, w wide, in order round it. */
+export function strokeCorners([[x0, y0], [x1, y1]], w) {
+  const l = Math.hypot(x1 - x0, y1 - y0), nx = ((y1 - y0) / l) * w / 2, ny = (-(x1 - x0) / l) * w / 2;
+  return [[x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny], [x0 + nx, y0 + ny]];
+}
+
 /** Paints strokes at x,z for those who come along ux,uz. up(x, z): m above the ground. */
 function paintStrokes(ctx, wear, flat, strokes, x, z, ux, uz, up) {
-  const pt = (a, b) => { const px = x - uz * a + ux * b, pz = z + ux * a + uz * b; return [px, ctx.heightAt(px, pz) + up(px, pz), pz]; };
-  strokes.forEach(([[a0, b0], [a1, b1], w = 0.09], i) => {
-    const l = Math.hypot(a1 - a0, b1 - b0), na = ((b1 - b0) / l) * w / 2, nb = (-(a1 - a0) / l) * w / 2;
-    wear.paint(flat, pt(a0 - na, b0 - nb), pt(a1 - na, b1 - nb), pt(a1 + na, b1 + nb), pt(a0 + na, b0 + nb), l, hash01(x + i));
+  const pt = ([a, b]) => { const px = x - uz * a + ux * b, pz = z + ux * a + uz * b; return [px, ctx.heightAt(px, pz) + up(px, pz), pz]; };
+  strokes.forEach((stroke, i) => {
+    const [[a0, b0], [a1, b1], w = 0.09] = stroke;
+    wear.paint(flat, ...strokeCorners(stroke, w).map(pt), Math.hypot(a1 - a0, b1 - b0), hash01(x + i));
   });
 }
 

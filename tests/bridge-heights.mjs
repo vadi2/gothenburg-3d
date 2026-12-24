@@ -67,4 +67,20 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
 }
+// Paths over low decks: up to them and down again, but an underpass stays one, and no ramp becomes a wall.
+/** How high the paths of class c are above the ground within 8 m of (x, z). */
+const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
+for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['footway', 2474, -2349, 'under the road'], ['footway', 246.6, 1839.6, 'beside Holtermansgatan']]) {
+  const h = lifted(c, x, z);
+  check(`the ${c} at (${x}, ${z}) stays on the ground ${what}`, h < 0.5, `${h.toFixed(1)} m above it`);
+}
+{
+  const steep = [];
+  for (const d of decks) if (d.s.c === 'cycleway') d.pts.forEach((p, i) => {
+    const q = d.pts[i - 1], l = q && Math.hypot(p.x - q.x, p.z - q.z), slope = Math.abs(p.y - q?.y) / l;
+    if (l > 0.5 && slope > Math.max(0.2, Math.abs(p.base - q.base) / l) + 0.03) steep.push([slope, p]);
+  });
+  steep.sort((a, b) => b[0] - a[0]);
+  check('no ramp for bikes steeper than 23%', !steep.length, steep.length ? steep.slice(0, 6).map(([v, p]) => `${Math.round(v * 100)}% at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ') : 'none');
+}
 if (failed) process.exit(1);

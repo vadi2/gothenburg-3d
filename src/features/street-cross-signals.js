@@ -1,7 +1,7 @@
 // The small lights for those who cross: a walker, a bike, or both side by side, at every crossing with traffic lights.
 // For street-details.js. On the far side of the street, turned to whoever comes; on the pole of the traffic light if one stands there.
 import { Grid } from '../core/spatial.js';
-import { BIKE, WALKER } from '../core/bike-lanes.js';
+import { BIKE, WALKER, strokeCorners } from '../core/bike-lanes.js';
 import { model, box, cyl } from './street-models.js';
 import { plate, pole, weathered } from './street-models-fine.js';
 import { onBikeWay } from '../core/bike-ways.js';
@@ -23,9 +23,8 @@ export function* placeCrossSignals(ctx, list, signals, fits) {
       const nx = -p.uz * side, nz = p.ux * side, x = c.x + nx * p.hw, z = c.z + nz * p.hw;
       const q = onPole(x, z) ?? beside(x, z, nx, nz, p);
       if (!q) continue;
-      q.rot = Math.atan2(-nx, -nz);
+      Object.assign(q, { rot: Math.atan2(-nx, -nz), what, phase: phaseOf(p) });
       if ([...taken.near(q.x, q.z, 3)].some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 3 && Math.cos(o.rot - q.rot) > 0.7)) continue;
-      Object.assign(q, { what, phase: phaseOf(p) });
       taken.insert(q, q.x, q.z, q.x, q.z);
       out.push(q);
     }
@@ -46,7 +45,8 @@ export function* placeCrossSignals(ctx, list, signals, fits) {
   }
 }
 
-const phaseOf = (p) => (Math.abs(p.ux) > Math.abs(p.uz) ? 0 : ROUND / 2); // cross streets take turns
+/** s by which the lights of a street, or of a piece of one, run ahead: cross streets take turns. */
+export const phaseOf = ({ ux, uz }) => (Math.abs(ux) > Math.abs(uz) ? 0 : ROUND / 2);
 /** Is it green for those who cross at `clock`? */
 export const mayCross = (clock, phase) => { const t = (clock + phase) % ROUND; return t > FROM && t < TO; };
 
@@ -57,7 +57,7 @@ export function crossingLights(list) {
   return (x, z, clock) => {
     for (const { x: cx, z: cz, p } of grid.near(x, z, 12)) {
       const dx = x - cx, dz = z - cz;
-      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw ) return mayCross(clock, phaseOf(p));
+      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw) return mayCross(clock, phaseOf(p));
     }
     return null;
   };
@@ -78,10 +78,9 @@ export const crossSignal = (what, own) => (T) => {
 /** The figure that shines, upright around the origin. */
 export function lampFigure(T, what) {
   const [strokes, sx, sy] = what === 'ride' ? [BIKE, 0.17, 0.1] : [WALKER, 0.115, 0.1], pos = [];
-  for (const [[a0, b0], [a1, b1], w = 0.1] of strokes) {
-    const l = Math.hypot(a1 - a0, b1 - b0), na = ((b1 - b0) / l) * w / 2, nb = (-(a1 - a0) / l) * w / 2, at = (a, b) => [a * sx, b * sy, 0];
-    const q = [at(a0 - na, b0 - nb), at(a0 + na, b0 + nb), at(a1 + na, b1 + nb), at(a1 - na, b1 - nb)];
-    pos.push(...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]);
+  for (const stroke of strokes) {
+    const [a, b, c, d] = strokeCorners(stroke, stroke[2] ?? 0.1).map(([x, y]) => [x * sx, y * sy, 0]);
+    pos.push(...a, ...d, ...c, ...a, ...c, ...b);
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));

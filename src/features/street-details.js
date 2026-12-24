@@ -23,7 +23,7 @@ import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
-import { crossingLights, crossSignal, lampFigure, lampsOf, mayCross, placeCrossSignals } from './street-cross-signals.js';
+import { crossingLights, crossSignal, lampFigure, lampsOf, mayCross, phaseOf, placeCrossSignals } from './street-cross-signals.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
 import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
@@ -816,7 +816,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
       let clash = false;
       for (const o of taken.near(q.x, q.z, 3)) if (Math.hypot(o.x - q.x, o.z - q.z) < 3 && o.ux * q.ux + o.uz * q.uz > 0.5) clash = true;
       if (clash) continue;
-      q.phase = Math.abs(q.ux) > Math.abs(q.uz) ? 0 : 12; // cross streets take turns
+      q.phase = phaseOf(q);
       signals.push(q); room.add(q, post(0.08)); taken.insert(q, q.x, q.z, q.x, q.z);
     }
   }
