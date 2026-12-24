@@ -4,6 +4,7 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { ARSENAL, fromArsenal, settStreet } from '../core/street-stone.js';
 
@@ -212,6 +213,7 @@ const COMMON = (deep) => /* glsl */`
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
   ${PIER_PAVING}
+  ${KUGGEN_PAVING}
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -223,6 +225,7 @@ const COMMON = (deep) => /* glsl */`
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     if (colour.r > 0.643) return arsenalYard(colour, blotch);
     if (colour.r > 0.622) return pierSlabs(colour, blotch);
+    if (colour.r > 0.614) return kuggenSlabs(colour, blotch);
     float trodden = 0.7 + 0.3 * blotch.x + 0.3 * blotch.y;
     if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
     if (colour.r > 0.59) { // in front of Scandinavium: long narrow grey ones
@@ -313,10 +316,12 @@ const COMMON = (deep) => /* glsl */`
     vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
-    if (kind < 0.5) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
+    bool crushed = kind > 6.5; // beside a highway: grey granite, dark with road dirt
+    if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
+      if (crushed) c = mix(vec3(0.17, 0.16, 0.144), vec3(0.258, 0.249, 0.236), smoothstep(0.2, 0.7, 0.5 * blotch.z + 0.5 * tufts.z)) * (0.2 + 0.95 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
     if (kind > 4.5) { // Seminarieparken: pale crushed stone between flat granite edging, which is the ribbon below
