@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as egnahem from './egnahem.js';
@@ -20,6 +21,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
+import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as langgatorna from './langgatorna.js';
@@ -51,6 +53,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   bramaregarden,
+  buras,
   cathedral,
   chalmers,
   egnahem,
@@ -63,6 +66,7 @@ const DISTRICTS = [
   hogsbo,
   hogsbohojd,
   karlJohanstorget,
+  jattesten,
   johanneberg,
   krokslattSlope,
   krokslatt,
