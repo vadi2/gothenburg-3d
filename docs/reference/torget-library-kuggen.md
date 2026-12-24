@@ -41,7 +41,7 @@ Shape right. Left:
 - **Poseidon's bowl** is streaked black, brown and green `#6b7260`; in the game one even pale green. The round steps are reddish grey granite `#968b83`, the game's are cream.
 
 ## Kuggen, Lindholmen, from -1688,15 facing yaw 141
-**Built since** (#889, looked at in Standard on 58c79d28): bays, slanting windows, colours, bridge, rails, steps and wall. Left: house 14832 and the ground. What was wrong before:
+**Built since** (#889, looked at in Standard on 58c79d28): bays, slanting windows, colours, bridge, rails, steps and wall. House 14832 since then too. Left: the low wall, which in the photo runs on south-west from the steps' north-west corner, along the white lines. What was wrong before:
 
 Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **the game has rows of equal triangles between dark red rings; in the photo there are no rings and nothing is symmetrical.**
 
@@ -54,6 +54,7 @@ Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **
 - The house at the other end of the bridge (part of 14829) is long and pale, with a glass band under a flat roof and dark glass at street level; in the game grey slabs.
 - **Behind to the right, house 14832: red-brown brick** `#673026` in even, modern walls. In the game a sand-coloured palace with arches and shops.
 - **Ground**: dark grey-brown slabs `#666a75` in shade with **pairs of thin white lines** that sweep across the square and bend round the building. In the game pale setts.
+  **Built** (T16, `src/core/kuggen-paving.js`). Measured in the photo, with Kuggen's width for the distance and a slab taken as 35 cm: slabs in a plain grid, joints in line both ways; a white line is one row of white slabs, the next one three rows on. From the park side: a pair, 3 m of dark, a group of three to five whose lines have gaps of about 1 m, then a pair at the steps. All bend at once by about 40° near -1679,23. To the east, [divisare.com](https://divisare.com/projects/164066-wingardhs-kuggen) (photos of March 2011, © Wingårdhs) shows single white lines every three or four slabs; which way those run on the map is a guess. Not built: a patch of about eight short lines under the bridge, and the pale setts between bands of white slabs further east.
 
 ## Gothia Towers from the south-west, from 1208,1295, 70 m up, facing yaw 24, field of view 39
 Photo [gothia-dusk], after sunset, year not known; the position was worked out from the three towers' heights and widths, and the game's towers fall on the photo's. Left:

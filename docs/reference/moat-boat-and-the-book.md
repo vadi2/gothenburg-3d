@@ -56,4 +56,4 @@ Photo [sugar-hall], July 2025. [Klippan](klippan.md) says how the block was buil
 - The rock under it is dark, sheer, with ivy hanging down; in the game a lawn.
 
 ## From 450 m up
-Photo [lindholmen-air] again; game -250,-1000 from 450 m up facing yaw 225. In the photo everything is clear to the islands, 15 km off. **In the game the city drowns in white fog** beyond about 1 km: whole districts are gone, and pieces that carry no fog (wires, tree dots, a crane) float in the white. Only worth the work if a player can get that high; from 60 to 70 m it does not happen.
+Photo [lindholmen-air] again; game -250,-1000 from 450 m up facing yaw 225. In the photo everything is clear to the islands, 15 km off. **In the game the city drowns in white fog** beyond about 1 km: whole districts are gone, and pieces that carry no fog (wires, tree dots, a crane) float in the white. From 60 to 70 m it does not happen. Since round 37 of the sky the land runs on to the horizon in bluer, darker haze, and hills and roofs beyond the fog are a small map; the haze is still thicker than in the photo.
