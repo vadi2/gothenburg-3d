@@ -40,6 +40,7 @@ export const LOOKS = {
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
   torpGarage: garage('#8d6257', [-0.88, -0.48]),
   torpGarageGreen: garage('#9aa695', [0.5, -0.85]),
+  torpGarageBlue: garage('#8795a0', [1, 0.06]),
   // The blocks of about 2020 between Guldmyntsgatan and Riksdalersgatan, white or dark roofs as in the aerial photo; the pale walls are a guess.
   mintWhite: mint('#c9c5bc', '#c6cac9', '#8d9192'),
   mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
@@ -84,7 +85,7 @@ const HOUSES = [
   [-2396, 3751, 'torpShop'], [-2414, 3667, 'torpGarage'], [-2408, 3678, 'torpGarage'], [-2403, 3688, 'torpGarage'], [-2397, 3698, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
   [-2220, 4028, 'torpTerrace'], [-2194, 4058, 'torpTerrace'], [-2192, 4084, 'torpTerrace'], [-2190, 4111, 'torpTerrace'], [-2189, 4137, 'torpTerrace'], [-2188, 4158, 'torpTerrace'],
   [-2419, 3929, 'bankRed'], [-2447, 3970, 'bankYellow'], [-2470, 4014, 'bankRed'], [-2489, 4059, 'bankYellow'], [-2506, 4105, 'bankRed'],
-  [-1843, 3810, 'marklandsLow'], [-2186, 3507, 'torpHall'], [-2138, 3521, 'hogsboShed'], [-2369, 3582, 'torpGarageGreen'],
+  [-1843, 3810, 'marklandsLow'], [-2186, 3507, 'torpHall'], [-2138, 3521, 'torpGarageBlue'], [-2369, 3582, 'torpGarageGreen'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
   // The long bent block, in the parts that pipeline/split_blocks.py cuts it into.
   [-3196, 3715, 'pennygangenStep'], [-3189, 3673, 'pennygangenStep'], [-3181, 3632, 'pennygangenStep'], [-3174, 3592, 'pennygangenStep'],
