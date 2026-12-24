@@ -38,7 +38,7 @@ Photos [vasaplatsen] and [vasastaden]; game 165,860 facing yaw 60 and yaw 295. *
 Awnings and small shop windows sit **inside the arches**; no wide glass fronts.
 
 ## Stora Teatern, 229,519
-Photo [storan-front], May 2025, from the tram stop to the north-east; game 290,462 facing yaw 226.
+**Right in the game now** (looked at in Standard on 084afdcd). Photo [storan-front], May 2025, from the tram stop to the north-east; game 290,462 facing yaw 226.
 
 | Part | Real | In the game |
 |---|---|---|

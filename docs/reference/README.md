@@ -60,8 +60,9 @@ same photo are more reliable than any single value.
 | [gotaplatsen-pier-scandinavium.md](gotaplatsen-pier-scandinavium.md) | Hotel The Pier's black glass and dark red; Götaplatsen at dusk; Scandinavium's square; Folkteatern at night; a passage and its yard |
 | [torget-library-kuggen.md](torget-library-kuggen.md) | Gustaf Adolfs torg's north side and statue; the city library and theatre; Kuggen's real pattern; Gothia Towers' tops; the museum ships' quay; Magasinsgatan's corner house |
 | [museum-theatre-moat-from-above.md](museum-theatre-moat-from-above.md) | The World Culture Museum is glass and blank concrete, 24 m, with a blue, violet and pink playground; the theatre has steel S doors in black stone; from the air the real city is clear at 1 km |
+| [sveahuset-dickson-auction-house.md](sveahuset-dickson-auction-house.md) | A pink-brown stone palace on Västra Hamngatan; glass verandas on Dicksonska palatset; Victoriapassagen's cream front and painted frieze; a red brick auction house at Klippan; the moat's rough wall |
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
-| [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat, in the game a block of flats; The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m |
+| [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
@@ -97,7 +98,11 @@ same photo are more reliable than any single value.
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815; small single trees | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
 | Vasaplatsen | 165,860 | Round-topped dormers are missing | landmarks-compared |
-| Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
+| Sveahuset, Västra Hamngatan | -203,221 | A white house of six floors for a pink-brown stone palace of three | sveahuset |
+| Dicksonska palatset | 413,456 | No porch, glass verandas or iron fence towards Nya Allén | sveahuset |
+| Victoriapassagen, Vallgatan | -76,382 | Orange-pink over granite for cream with a painted frieze | sveahuset |
+| The auction house, Klippan | -3692,2018 | A rust-red office for a red brick works of around 1900 | sveahuset |
+| Stora Teatern | 290,462 | Right on 084afdcd: seven bays, flat top, lyre, canopy | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
@@ -136,8 +141,8 @@ same photo are more reliable than any single value.
 | Lindholmen's dock | -1430,90, 5 m up | White and brown houses for blue-green glass | hisingen-compared |
 | Kvillebäcken's market hall | -1300,-1500, 7 m up | A cream shed for brick with a terrace | hisingen-compared |
 | Slottsskogen's big pond | -1235,2574 | Flat grey-green water, no alders; the restaurant right since #833 | parks-and-liseberg |
-| Liseberg's gate and round hall | 1446,1112; 1440,1205 | Plain pink towers, a mint dome for a striped one, a spruce in the way | parks-and-liseberg |
-| Putsegården, Lundby | -3400,-400 | Two yellow houses for a crooked copper-brown tower | parks-and-liseberg |
+| Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; a spruce in the way | parks-and-liseberg |
+| Putsegården, Lundby | -3245,-605 | Right since #978 | parks-and-liseberg |
 | Plikta playground, Slottsskogen | -1196,1964 | The whale is a corrugated shed | playgrounds-and-small-places |
 | Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864; the row of limes is missing | playgrounds-and-small-places |
 | Seminarieparken | -712,1757 | The house right since #865; no cherries, no beds | playgrounds-and-small-places |
@@ -146,7 +151,7 @@ same photo are more reliable than any single value.
 | Götaplatsen at dusk | 686,1019 | No lines of light, Poseidon not lit | gotaplatsen-pier-scandinavium |
 | Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883; no steps under the statue | torget-library-kuggen |
-| City library | 752,1136 | Yellow brick for pale upright fins | torget-library-kuggen |
+| City library | 752,1136 | Right since #980: pale upright fins, dark glass foot | torget-library-kuggen |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right height since #933; yellow brick and white for pink-brown and cream, no paintings | curiosa-artilleriet-old-library |
 | Liseberg's harbour | 1712,1377 | Blocks of flats for painted wooden houses | parks-and-liseberg |
@@ -156,13 +161,13 @@ same photo are more reliable than any single value.
 | Artilleriet's yard | -262,457 | The yellow hall right since #915; pale setts for asphalt | curiosa-artilleriet-old-library |
 | Old city library, Vasagatan | -301,1062 | Built since (#949) | curiosa-artilleriet-old-library |
 | World Culture Museum | 1306,1319 | A low hall with bands of windows for a glass corner and blank concrete; no playground | museum-theatre-moat-from-above |
-| Stadsteatern's doors | 776,1099 | Pale stone and wood for black stone, marble and bent steel | museum-theatre-moat-from-above |
+| Stadsteatern's doors | 776,1099 | Walls right; a brass lattice for black stone, marble and bent steel | museum-theatre-moat-from-above |
 | Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Veiled in haze, loose trees, pale streets | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | Cream and five storeys for grey-beige and three under a black tile roof | curiosa-artilleriet-old-library |
-| The moat below Kungsportsbron | 186,476; 235,420 | A five-storey house in the water for a restaurant boat | moat-boat-and-the-book |
+| The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
-| Gathenhielmska huset | -1935,985 | Painted joints for boards, no garden wall | moat-boat-and-the-book |
+| Gathenhielmska huset | -1935,985; -1920,943 | Right since #994 | moat-boat-and-the-book |
 | Linnégatan from Järntorget | -889,930 | Right since #854 and #880; the closing house needs a red roof | linnegatan |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |
 | Packhusplatsen, river front | -314,-74 to -407,162 | Fixed in #465 | houses |

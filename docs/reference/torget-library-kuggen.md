@@ -21,7 +21,7 @@ Photo [torget-north], midday sun, year not known. **This is where the ride start
 - Setts `#8e7d79` with grey bands `#8c8885`: right in kind; the game is paler and pinker.
 
 ## The city library, house 16811, from 752,1136 facing yaw 32, left in the picture
-Photos [gotaplatsen-theatre] and [library-front]. **In the game yellow brick with rows of ordinary windows. Real: no wall at all, only upright fins and glass.**
+Photos [gotaplatsen-theatre] and [library-front]. **Built since** (#980, looked at in Standard on 73adad6d); this describes the game before. **In the game yellow brick with rows of ordinary windows. Real: no wall at all, only upright fins and glass.**
 
 | What | Real |
 |---|---|
