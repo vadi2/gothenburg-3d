@@ -1,12 +1,12 @@
 // Lorensbergsteatern and Örgryte gamla kyrka.
-// Plans follow the map outlines. The map data has no colours or roof shapes for them: walls, roofs, heights, windows, doors
-// and all details are interpretations.
+// Plans follow the map outlines. The shape and colour of the church's roofs and the height of its tower are read off the city's aerial photo of 2025, and that it is
+// whitewashed is in the city museum's book (docs/reference/skar.md). Everything else is an interpretation: walls and heights of the theatre, windows, doors, all details.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const STAGE = plaster('#e8dcc0'), STAGE_TRIM = plaster('#f5efdf'), STAGE_LOW = stone('#cbbfa6'), GREEN_TIN = metal('#7da392'), LEAD = metal('#5a6164');
-const CHALK = plaster('#edeae0'), CHALK_TRIM = plaster('#dcd6c6'), SHINGLE = paint('#46423d', 'slate'), TAR = paint('#3a3029', 'wood');
+const CHALK = plaster('#edeae0'), CHALK_TRIM = plaster('#dcd6c6'), PANTILE = paint('#a85f45', 'tile'), COPPER = metal('#7fb09c'), DARK = paint('#3a3029', 'wood');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), LOUVRE = paint('#2c2a27', 'wood');
 
 export default [
@@ -58,28 +58,29 @@ function orgryte(p, f, drop) {
   const nave = rect(-8.5, 7, -6.2, 4), cross = rect(-2, 7, -11.2, 11.1), tower = rect(-14.9, -8.3, -4.9, 1.9), E = 6.4, MID = -1.1;
   const w = { arch: true, frame: CHALK_TRIM, fw: 0.14, bars: [2, 3], lit: 1, sill: 0.14 };
   const dress = (r, eave) => { f.band(r, -drop, 0.5, 0.14, C.granite); f.walls(r, 0.5, eave, CHALK); f.band(r, eave - 0.3, eave, 0.22, CHALK_TRIM); };
-  dress(nave, E); f.hip(-8.5, 8, -6.2, 4, E, 11.4, SHINGLE, { over: 0.35, end: 0, wall: CHALK });
-  dress(cross, E); f.hip(-2, 7, -11.2, 11.1, E, 11.2, SHINGLE, { over: 0.35, end: 0, wall: CHALK });
+  dress(nave, E); f.hip(-8.5, 8, -6.2, 4, E, 11.4, PANTILE, { over: 0.35, end: 0, wall: CHALK });
+  // The arm to the south ends in a gable, the one to the north in a slope.
+  dress(cross, E); f.hip(-2, 7, 2, 11.1, E, 11.2, PANTILE, { over: 0.35, end: 0, wall: CHALK }); f.hip(-2, 7, -11.2, 7, E, 11.2, PANTILE, { over: 0.35, end: 5 });
   const [n, , s] = edges(nave); f.row(span(n, 0.6, 6), 1, 2.2, 1.5, 2.9, w); f.row(span(s, s.len - 6, s.len - 0.6), 1, 2.2, 1.5, 2.9, w);
   for (const [e, sg] of [[edges(cross)[0], -1], [edges(cross)[2], 1]]) {
     const zc = sg < 0 ? -11.2 : 11.1;
     if (sg > 0) { f.window(2.5, zc, 0, 1, 0.45, 1.5, 2.6, { arch: true, glass: OAK, frame: CHALK_TRIM, fw: 0.22, out: 0.16, bars: [1, 1], bar: OAK_BAR }); p.steps(2.5, zc + 0.2, 0, 1, 2.4, 0.45, 0.6); f.row(e, 2, 2.4, 1.1, 2.5, { ...w, margin: 0.4 }); } else f.row(e, 2, 2.2, 1.5, 2.9, w);
-    f.window(2.5, zc, 0, sg, 7.4, 0.9, 1.4, { ...w, bars: [1, 1] });
+    if (sg > 0) f.window(2.5, zc, 0, sg, 7.4, 0.9, 1.4, { ...w, bars: [1, 1] });
   }
   for (const i of [1, 3]) { const e = edges(cross)[i]; for (const [a, b] of i === 1 ? [[0.3, 4.9], [e.len - 6.8, e.len - 0.3]] : [[0.3, 6.8], [e.len - 4.9, e.len - 0.3]]) f.row(span(e, a, b), 1, 2.2, 1.4, 2.9, w); }
   // Choir with a slanted end.
   const choir = [[6.8, -6.1], [11.5, -6], [14.8, -2.6], [14.9, 1.2], [10.9, 4.2], [6.8, 4.1]], g = p.grow(choir, 0.35), top = [9.6, 11, MID], root = [6.6, 11, MID];
   dress(choir, E); edges(choir).slice(0, 5).forEach((e, i) => f.row(e, 1, 2.2, 1.3, 2.9, w));
-  for (let i = 0; i < 5; i++) { const a = [g[i][0], E, g[i][1]], b = [g[i + 1][0], E, g[i + 1][1]]; if (i === 0 || i === 4) f.quad(SHINGLE, a, b, i ? root : top, i ? top : root, [0, 1, 0]); else f.tri(SHINGLE, a, b, top, [0, 1, 0]); }
-  // Tower at the west end: white below, a tarred wooden belfry, a curved hood, lantern and spire.
-  const cx = -11.6, cz = -1.5, B = rect(cx - 2.9, cx + 2.9, cz - 2.9, cz + 2.9), up = (y, h) => p.grow(B, h).map(([a, b]) => [a, y, b]);
-  dress(tower, 11.4); f.quad(SHINGLE, ...p.grow(tower, 0.3).map(([a, b]) => [a, 11.4, b]), [0, 1, 0]);
-  f.walls(B, 11.4, 15.4, TAR); f.band(B, 15.1, 15.4, 0.3, TAR);
-  for (const e of edges(B)) { f.row(e, 2, 12.1, 1.1, 2.3, { arch: true, glass: LOUVRE, frame: TAR, fw: 0.12, bars: [0, 5], margin: 0.8 }); }
-  const rings = [up(15.4, 0.35), up(16.6, -0.35), up(17.6, -1.3), up(18.3, -1.75)];
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.quad(SHINGLE, rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i], [0, 1, 0]); }
-  p.cyl(0.95, 1, 2, 8, TAR, cx, 19.3, cz); p.cyl(1.25, 1.25, 0.16, 8, SHINGLE, cx, 20.35, cz); p.cyl(0.05, 1.2, 5, 8, SHINGLE, cx, 22.9, cz);
-  p.ball(0.2, C.gold, cx, 25.5, cz); p.box(0.1, 1.4, 0.1, C.gold, cx, 26.3, cz); p.box(0.1, 0.1, 0.8, C.gold, cx, 26.5, cz);
+  for (let i = 0; i < 5; i++) { const a = [g[i][0], E, g[i][1]], b = [g[i + 1][0], E, g[i + 1][1]]; if (i === 0 || i === 4) f.quad(PANTILE, a, b, i ? root : top, i ? top : root, [0, 1, 0]); else f.tri(PANTILE, a, b, top, [0, 1, 0]); }
+  // Tower at the west end: thick and white all the way up, under a square rounded hood of green copper that ends in a point.
+  const cx = -11.6, cz = -1.5, TOP = 14.4;
+  dress(tower, TOP);
+  for (const e of edges(tower)) f.row(e, 1, 11.2, 1.2, 2.1, { ...w, glass: LOUVRE, bars: [0, 5], lit: 0 });
+  const RISE = [0, 0.35, 1.7, 2.9, 3.8, 4.4], IN = [-0.45, -0.4, 0.25, 1.15, 2.2, 3.3];
+  const ring = (k) => p.grow(tower, -IN[k]).map(([x, z]) => [x, TOP + RISE[k], z]);
+  for (let k = 0; k < 5; k++) { const low = ring(k), high = ring(k + 1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.quad(COPPER, low[i], low[j], high[j], high[i], k ? [0, 1, 0] : [low[i][0] + low[j][0] - 2 * cx, 0, low[i][2] + low[j][2] - 2 * cz]); } }
+  f.quad(CHALK_TRIM, ...ring(0), [0, -1, 0]);
+  p.ball(0.2, C.gold, cx, TOP + 4.6, cz); p.box(0.1, 1.4, 0.1, C.gold, cx, TOP + 5.4, cz); p.box(0.1, 0.1, 0.8, C.gold, cx, TOP + 5.6, cz);
   f.window(-14.9, cz, -1, 0, 0.4, 1.7, 2.9, { arch: true, glass: OAK, frame: CHALK_TRIM, fw: 0.3, out: 0.18, bars: [1, 1], bar: OAK_BAR }); p.steps(-15.1, cz, -1, 0, 2.8, 0.4, 0.8);
-  f.window(-14.9, cz, -1, 0, 5.2, 0.9, 1.9, { ...w, bars: [1, 2] }); for (const [x, z, nx, nz] of [[-14.9, cz, -1, 0], [cx, 1.9, 0, 1], [cx, -4.9, 0, -1]]) { p.disc(1.08, TAR, x, 9.4, z, nx, nz, 0.06); f.clock(x, z, nx, nz, 9.4, 0.8); }
+  f.window(-14.9, cz, -1, 0, 5.2, 0.9, 1.9, { ...w, bars: [1, 2] }); for (const [x, z, nx, nz] of [[-14.9, cz, -1, 0], [cx, 1.9, 0, 1], [cx, -4.9, 0, -1]]) { p.disc(1.08, DARK, x, 9.4, z, nx, nz, 0.06); f.clock(x, z, nx, nz, 9.4, 0.8); }
 }
