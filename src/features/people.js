@@ -338,7 +338,7 @@ export default {
       for (const g of groups) embody(g);
     });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -820,6 +820,18 @@ export default {
     ctx.crowd = {
       get groups() { return groups; }, stops: quays, add: addGroup, platformSpot, wayFree, pathsNear, badSpot, isOut,
       remove(g) { const i = groups.indexOf(g); if (i >= 0) { groups.splice(i, 1); count -= g.members.length; } },
+      /** Where each of a group stands: [x, z]. */
+      placesOf(g) {
+        const cos = Math.cos(g.h), sin = Math.sin(g.h);
+        return g.members.map(({ side, back, near }) => [g.x - (cos * side + sin * back) * near, g.z + (sin * side - cos * back) * near]);
+      },
+      /** Companions who stand together, each as a group of their own from here on, in the same places. */
+      part(g) {
+        const at = this.placesOf(g), all = g.members.map((p, k) => ({ ...g, x: at[k][0], z: at[k][1], h: g.h + p.yaw, px: 0, pz: 0, members: [Object.assign(p, { side: 0, back: 0, yaw: 0, near: 1 })], room: 0.4 }));
+        for (const one of all.slice(1)) Object.assign(one, { id: nextId++, it: null, place: null });
+        groups.splice(groups.indexOf(g), 1, ...all);
+        return all;
+      },
       leavePlace(g) { const l = g.it?.taken, i = l ? l.indexOf(g.place) : -1; if (i >= 0) l.splice(i, 1); g.place = null; },
     };
 
