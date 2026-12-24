@@ -25,7 +25,7 @@ function strip([ax, az], [bx, bz], w) {
   return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]];
 }
 
-/** [surface, outline, the oval whose lanes are painted on it], what lies on top last. */
+/** [surface, outline, the oval whose lanes are painted on it], what lies on top last. The pitches of the map come on top of all of them. */
 export const TRACKS = [
   // Slottsskogsvallen: red all over, wider than the lanes on both long sides, with blue run-ups for the jumps.
   ['red', [[-1669.4, 3207], [-1658.4, 3207], [-1666.4, 3332], [-1671, 3318], [-1676, 3296], [-1677.6, 3268], [-1675, 3244], [-1669.4, 3229]]],

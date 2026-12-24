@@ -26,6 +26,7 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt"}
 GONE = [(2620, 107),  # a school stands there now
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
+MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31)}  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
 
 
 def main(raw, out):
@@ -46,10 +47,11 @@ def main(raw, out):
             a, b = max(((c[0], c[1]), (c[1], c[2])), key=lambda s: math.dist(*s))
             long, short = math.dist(a, b), box.area / math.dist(a, b)
             angle = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180
-            place = next((q for q in [*SEEN, *GONE] if math.dist(q, (box.centroid.x, -box.centroid.y)) < 3), None)
+            place = next((q for q in [*SEEN, *GONE, *MOVED] if math.dist(q, (box.centroid.x, -box.centroid.y)) < 3), None)
             if place in GONE:
                 continue
-            item = [round(box.centroid.x * 10), round(box.centroid.y * 10), round(long * 5), round(short * 5), round(angle, 2), sport, surface or SEEN.get(place, "")]
+            x, z, half, side = MOVED.get(place, (box.centroid.x, -box.centroid.y, long / 2, short / 2))
+            item = [round(x * 10), round(-z * 10), round(half * 10), round(side * 10), round(angle, 2), sport, surface or SEEN.get(place, "")]
             if p.area < 0.93 * box.area:
                 item.append(dm(p.exterior.coords[:-1]))
             found.append(item)
