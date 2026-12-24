@@ -304,8 +304,9 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
+            let on = false; // in one of the stretches in another colour
             if (parts) {
-              const on = (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
+              on = (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
               t.setColor(on ? cap.set(parts.col) : col);
               if (blind) { if (on) t.setFac(parts.seed ? MODERN : kind, parts.seed ?? seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
               else t.setFac(kind, seed, count, on ? bits & ~F_BRICK : bits);
@@ -347,7 +348,7 @@ export const extruder = {
                 t.vert(qx, low, -qy, L * s1, f, L, crown); deep(s0); t.vert(px, low, -py, L * s0, f, L, crown); t.quad();
               }
               const y = Math.max(low, y0);
-              t.setColor(well < 0 ? col : cap.set(look.wells.col)); t.setFac(shut, seed, count, own);
+              t.setColor(well >= 0 ? cap.set(look.wells.col) : on ? cap.set(parts.col) : col); t.setFac(shut, seed, count, on ? own & ~F_BRICK : own);
               deep(s0); t.vert(px, y, -py, L * s0, y - base, L, crown); deep(s1); t.vert(qx, y, -qy, L * s1, y - base, L, crown);
               t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, crown); deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, crown); t.quad();
               continue;

@@ -28,3 +28,18 @@ The map has one outline for a whole block, and so one eaves line. The real house
 | 2140,-326 Karlagatan | 9 m | 4 m |
 
 2213,-286 and 2238,-444 are cut too. The pieces have the look of their block: which house has which colour is not checked.
+
+## Round the park and on Pauli backe
+In `src/buildings/districts/lundenPark.js` and `src/features/landmarks/lunden-water-tower.js`; the areas of the atrium houses and the terraces are in `PLACES` in `src/buildings/suburbs.js`.
+
+| Source | What it says |
+|---|---|
+| City museum, *Moderna Göteborg*, vol. 3 part 3, pp. 144–151, colour photos | **Prästgårdsängen**, 1965, architect Johan Tuvert: three slabs of eight to nine floors, copper-clad walls, balcony fronts of dark pebble-faced concrete, a ground floor of concrete panels; upright piers and gables of the same concrete, a green storey set back on the roof (photo). **Atrium houses** (Ragndal & Tuvert): closed walls of red brick to the street, black boards above, roofs of felt sloping one way. **Pauli backe**, 1978, White: dark brown brick, white joinery, flat roofs of gravel |
+| City museum, conservation programme part II, pp. 65–69, black and white photos | **Old Lundenskolan**, 1914, Eugen Thorburn: a cellar floor of granite, dark red-brown brick, small panes; its gymnasium, 1926, two floors of the same. **New Lundenskolan**, 1946: three joined wings of two to three floors in yellow brick. **Skillnadsgatan**, 1949–53, Erik Friberger: 13 test houses, nearly all of one floor with upright boards and roofs of felt, one of two floors in plates of asbestos cement. **Water tower**, 1930, Thorburn: about 45 m, plastered, eight sides, piers on the corners, a heavy cornice |
+| Wikimedia Commons, "Lundens vattentorn-1-2026.jpg" and "-2-2026.jpg" | The tower from below, in colour: grey plaster, walls set back between the piers, a closed tank above them, a dark crown with level ribs, a stepped ledge near the ground, one wall with a column of windows |
+| City of Gothenburg, aerial photo 2025 (CC0) | Dark flat roofs on the slabs, atrium houses and garages; grey gravel on Pauli backe; orange tiles on the schools; grey felt on Skillnadsgatan |
+
+**Guesses:** the colours of the test houses (the photos have none); which wall of the tower has the column of windows, and its heights between foot and top (read off a photo from below, to about a metre);
+boards on the garages; brown concrete on the shop at 2406,282 (its neighbour in the photo).
+**Still different:** the slabs' windows stand in long rows with copper between them, ours are single; the atrium houses' roofs slope and have two levels; the yard on its parking deck is a lawn; the test houses had plain
+windows and one has an open ground floor; the tiles of old Lundenskolan's roof have hips.

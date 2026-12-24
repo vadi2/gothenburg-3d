@@ -66,6 +66,9 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
+- **T07** 53 houses with a sloping roof in a district's table or in OpenStreetMap are built flat, whole rows of them on Karlagatan (2162,-263 to 2246,-493). In `planRoof` (`extrude.js`) the second try, which leaves out
+  bays and notches, runs only for `pitched`, STONE and LANDSHOVDING. Tried in Node, not looked at: `(pitched || (rs && rs !== 'skillion' && rs !== 'round') || style === STONE || ...)` gives all 53 a roof, and three more in
+  Gårda and Gamlestaden (1563,576; 1745,-461; 2797,-2389). The build takes no longer.
 - **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all, two are under T24). Celsiusgatan (-3012,201), 61 %, and
   Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
@@ -74,7 +77,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
 - **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
   headless Chromium, Standard, `?t=14`, at -1606, 2350 facing 225°; pictures at other angles did not show it. Not checked on a real graphics card.
-- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
+- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk. In the same way one stood in the wall of a house at -2528,1317, once in CI: walkers round corners off in `people.js` without a look at the walls, perhaps that is it.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
