@@ -1,13 +1,14 @@
 // The parking bays that the map has as areas of their own, beside streets and where no aisle is mapped: public/data/bays.json, from
 // pipeline/bays.py. This file finds out which side they are driven into from, paves them up to the carriageway and paints and fills them;
 // src/traffic/parked.js draws all that with its own bays, and street-details.js leaves out the kerb and the pavement in front (ctx.bays).
-import { pointInRing, rng } from '../core/geo.js';
+import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const BESIDE = 2.7, NEAR = 4;    // m from the carriageway to the bays: up to this they lie right at it, along streets with a pavement and along others
 const OUT = 1.6;                 // m: as far as a row moves back where the street of the game is wider than the real one
+const TRACK = 1.7;               // m from the middle of a track: a tram is 2.65 m wide
 const LINE = 5;                  // m, the painted lines of parked.js
 const LIFT = 0.08;               // m, as parked.js
 
@@ -19,16 +20,17 @@ export default {
   init(ctx) {
     if (!ctx.parking) return;
     ctx.baysComing = true; // until ctx.bays is there, or it is certain that it won't be
-    let data = null, asked = false, job = null;
+    let data = null, tracks = null, asked = false, job = null;
     ctx.onUpdate(() => {
       if (!ctx.baysComing) return;
       if (!asked) { // not before the game runs: the start must not wait for it
         asked = true;
         fetch(`${import.meta.env.BASE_URL}data/bays.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
-          .then((d) => { data = d.rows; }, (e) => { console.warn(`[parking-bays] ${e.message}`); ctx.baysComing = false; });
+          .then((d) => ctx.load('roads').then(({ segments }) => { tracks = tracksOf(segments); data = d.rows; }))
+          .catch((e) => { console.warn(`[parking-bays] ${e.message}`); ctx.baysComing = false; });
       }
       if (!data) return;
-      job ??= arrange(ctx, data);
+      job ??= arrange(ctx, data, tracks);
       ctx.spare(() => { const { done, value } = job.next(); if (done) { ctx.bays = value; ctx.baysComing = false; } return done; });
     });
     ctx.parking.push(function* (cars, pick, found) { if (ctx.bays) yield* fill(ctx, cars, pick, found); });
@@ -36,7 +38,7 @@ export default {
 };
 
 /** Generator: every row with its front, and ctx.bays: { rows, mouth(x, z): no kerb and no pavement here }. */
-function* arrange(ctx, data) {
+function* arrange(ctx, data, tracks) {
   const rows = [], mouths = new Grid(20);
   let count = 0;
   for (const [x0, y0, x1, y1, n, long10, wide10, turn] of data) {
@@ -63,7 +65,7 @@ function* arrange(ctx, data) {
     }
     if (into > OUT) continue; // the street of the game covers them
     for (const b of bays) { b.x += nx * into; b.z += nz * into; if (b.gap !== null) b.gap += into; }
-    for (const b of bays) b.free = clear(ctx, b, lx, lz, long, wide);
+    for (const b of bays) b.free = clear(ctx, tracks, b, lx, lz, long, wide);
     const row = { bays, dx, dz, nx, nz, lx, lz, long, wide, step, half, lined };
     rows.push(row);
     for (const q of split(row).flatMap(quadsOf)) {
@@ -75,11 +77,21 @@ function* arrange(ctx, data) {
   return { rows, mouth: (x, z) => mouths.at(x, z).some((q) => pointInRing(x, z, q)) };
 }
 
-/** Is there room for a bay: no house, no water and no other street? */
-function clear(ctx, { x, z }, lx, lz, long, wide) {
+/** Rails on the ground, for trams and trains. */
+function tracksOf(segments) {
+  const grid = new Grid(20);
+  for (const { t, tu, lv, br, p } of segments) if (t === 'rail' && !tu && !br && !(lv > 0)) for (let i = 0; i + 3 < p.length; i += 2) {
+    const l = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
+    grid.insert(l, Math.min(l[0], l[2]) - TRACK, Math.min(l[1], l[3]) - TRACK, Math.max(l[0], l[2]) + TRACK, Math.max(l[1], l[3]) + TRACK);
+  }
+  return grid;
+}
+
+/** Is there room for a bay: no house, no water, no track and no other street? */
+function clear(ctx, tracks, { x, z }, lx, lz, long, wide) {
   for (const u of [-0.45, 0, 0.45]) for (const w of [-0.42, 0, 0.42]) {
     const ax = x + lx * long * u - lz * wide * w, az = z + lz * long * u + lx * wide * w;
-    if (ctx.blockedAt(ax, az)) return false;
+    if (ctx.blockedAt(ax, az) || tracks.at(ax, az).some((l) => distSqToSegment(ax, az, ...l) < TRACK * TRACK)) return false;
     const r = ctx.nearestRoad(ax, az, 7, drivable);
     if (r && r.dist < (r.seg.width || 4) / 2 - 0.1) return false;
   }
