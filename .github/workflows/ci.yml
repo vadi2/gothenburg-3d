@@ -98,37 +98,45 @@ jobs:
         with:
           path: site
 
-  # The checks branch protection asks for by name. "Build + smoke" passes if every test did, the others on the result of their own test.
-  # Only PRs need those; on main they would just take up machines.
+  # The checks branch protection asks for by name. These jobs run only to fail: if the tests passed they are skipped, which GitHub counts
+  # as passed (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions), and
+  # nothing waits for a free machine. If a test failed, or a half ended without a result, they run and fail. No matrix here: a skipped
+  # matrix job does not report under its full name.
   all:
     name: Build + smoke
     needs: test
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.test.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
-          echo "Both halves: ${{ needs.test.result }}"
-          [ "${{ needs.test.result }}" = success ] || { echo "::error::A test failed, see the log of the two halves"; exit 1; }
+      - run: echo "::error::A test failed, see the log of the two halves"; exit 1
 
-  report:
-    name: Test ${{ matrix.test }}
+  city:
+    name: Test city
     needs: test
-    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    if: ${{ !cancelled() && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' city ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        test: [city, bike-share-docks, touch-controls]
     steps:
-      - name: Look up the result from the two halves
-        env:
-          PASSED: ${{ needs.test.outputs.passed_1 }} ${{ needs.test.outputs.passed_2 }}
-          TEST: ${{ matrix.test }}
-        run: |
-          echo "Passed: ${PASSED:-none}"
-          case " $PASSED " in *" $TEST "*) ;; *) echo "::error::$TEST did not pass, see the log of the two halves"; exit 1 ;; esac
+      - run: echo "::error::city did not pass, see the log of the two halves"; exit 1
+
+  docks:
+    name: Test bike-share-docks
+    needs: test
+    if: ${{ !cancelled() && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' bike-share-docks ') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::error::bike-share-docks did not pass, see the log of the two halves"; exit 1
+
+  touch:
+    name: Test touch-controls
+    needs: test
+    if: ${{ !cancelled() && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' touch-controls ') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "::error::touch-controls did not pass, see the log of the two halves"; exit 1
 
   # Shown on the run's summary page. Warns when loading got slower, but does not fail for it, and nothing waits for it.
   # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
