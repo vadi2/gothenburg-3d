@@ -94,12 +94,12 @@ const steps = [...names].map((t) => [t, diff(t)]).filter(([, d]) => Math.abs(d) 
 // Second number: base plus the typical difference within a pair, which is steadier than the plain median.
 for (const [t, d] of steps) rows.push(`| ${t} | ${Math.round(timing(0, t))} ms | ${Math.round(timing(0, t) + d)} ms | ${d > 0 ? '+' : ''}${Math.round(d)} ms |`);
 
-const text = ['## Load time against the base branch', '', '| | Base | This change | |', '|---|--:|--:|--:|', ...rows, '',
+const text = ['## Load time against the base', '', '| | Base | This change | |', '|---|--:|--:|--:|', ...rows, '',
   `Medians of ${ratios.length} pairs, both builds loading at the same moment, with software rendering. Ready time per pair: ${ratios.map(percent).join(', ')}.`,
   'Differences under 5% are noise. Features are listed when they changed by 40 ms or more.', ''].join('\n');
 console.log(text);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
 if (slower(ratios)) {
-  const why = `Loading until ready to ride: ${percent(ratio)} against the base branch. Make it cheaper, or say why in the PR.`;
+  const why = `Loading until ready to ride: ${percent(ratio)} against the base. Make it cheaper, or say why in the PR that caused it.`;
   console.log(process.env.GITHUB_ACTIONS ? `::warning title=Slower to load::${why}` : why);
 }
