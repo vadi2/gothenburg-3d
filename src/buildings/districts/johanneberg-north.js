@@ -1,7 +1,7 @@
 // Nedre Johanneberg, 1924 to 1938: whole blocks of five to seven floors in dark red-brown hand-made brick on a foot of granite, under tiles. And the slabs in
 // pale render of 1937 to 1939 east of them, and those of 1942 to 1944 between Engdahlsgatan and Eklandagatan. From the city museum's book, photos and the
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
-import { LAMELLA } from '../styles.js';
+import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 // Smooth fronts without frames round the windows. Terrassgatan and Kjellbergsgatan, 1924 to 1928, have small dormers of red sheet as well.
@@ -9,6 +9,7 @@ const plain = { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#71
 const iron = (every, min) => ({ cols: ['#4a4340'], every, min });
 /** Slabs of pale render. */
 const slab = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
+const COPPER = '#9fb9ab';
 const flat = { roof: 'flat', attic: 1 };
 
 export const LOOKS = {
@@ -27,6 +28,14 @@ export const LOOKS = {
   // The three by Eklandagatan have a low roof of dark felt.
   njLow: slab('#d6d2c7', '#cfcbc0', { roof: 'gabled', pitch: 0.12, sheet: '#6a6e6d' }),
   njPlate: { style: LAMELLA, walls: ['#cfcfca'], roof: 'flat', cap: '#8d9192', plain: 1 },
+  // The workhouse of 1888, later Vasa hospital: smooth pale render under green copper, and the yard between two of its houses under glass.
+  njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
+  njWardGlass: { style: MODERN, walls: ['#c3cacc'], seed: 60, roof: 'flat', cap: '#c9ced0', deck: ['#8f9baa'] },
+  // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top. No. 3, the electricity station: small square windows under a dark hipped roof.
+  njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, set: [3, 1.2, COPPER], deck: [COPPER] },
+  njStation: { style: MODERN, walls: ['#cfcac4'], seed: 140, roof: 'hipped', pitch: 0.5, sheet: '#5b6066', foot: [1, '#8b8782'] },
+  // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
+  njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The student home Viktor Rydberg, 1952.
   njStudents: { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#a98c63'], plain: 1 },
 };
@@ -36,6 +45,9 @@ const BLOCKS = [
 ]; // [x0, z0, x1, z1, look]: every block of flats whose middle lies there
 
 const HOUSES = [
+  [437.6, 1565.7, 'njWard'], [471.1, 1549.8, 'njWard'], [504.8, 1534.4, 'njWard'], [488.2, 1542.5, 'njWardGlass'], [454.6, 1558.3, 'njWardLink'],
+  [542.2, 1702.9, 'njSlate'], [576.3, 1709.2, 'njSlate'], [586.6, 1748, 'njSlate'], [626.5, 1709.3, 'njCopperTop'], [649.3, 1737.6, 'njStation'],
+  [643.9, 1621.3, 'njPlain', 0, 0, '#c98a5f'], [653.5, 1641.3, 'njPlain', 0, 0, '#cf8d5e'], [662.6, 1656.8, 'njPlain', 0, 0, '#c98a5f'], [671.5, 1671.7, 'njPlain', 0, 0, '#b05550'],
   [690.1, 1467.4, 'njTerrace', 0, 0, '#d08c5c'], [720.4, 1475.5, 'njTerraceDormers', 0, 0, '#d08c5c'], [685, 1455.5, 'njTerrace', 0, 0, '#d08c5c'], [673.2, 1443.3, 'njTerrace', 0, 0, '#d08c5c'], [681.2, 1417.2, 'njTerrace', 0, 0, '#d08c5c'], [689.9, 1398.5, 'njTerrace', 0, 0, '#d08c5c'],
   [695.4, 1378.2, 'njTerrace', 0, 0, '#d08c5c'], [719.6, 1384.7, 'njTerrace', 0, 0, '#d08c5c'], [733.8, 1404.8, 'njTerrace', 0, 0, '#d08c5c'], [738.2, 1435, 'njTerraceDormers', 0, 0, '#d08c5c'], [734.3, 1465.2, 'njTerraceDormers', 0, 0, '#d08c5c'],
   [803, 1530, 'njCream', 0, 0, '#b97d78'], [832, 1557, 'njWhite', 0, 0, '#ba6458'], [862, 1584, 'njCream', 0, 0, '#cab3a8'], [830, 1604, 'njWhite', 0, 0, '#ac625b'],

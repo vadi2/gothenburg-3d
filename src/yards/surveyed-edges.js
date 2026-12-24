@@ -7,7 +7,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 const LONGEST = 9, SHORTEST = 0.8, STEP = 0.4; // m: of one row, since the ground bends; between two spots that are asked about
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const ON_WALL = 0.42; // m above the ground: the foot of a railing on a wall
-const EGNAHEM = [190, 2160, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: brown and tarred fences, none white
+const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
