@@ -39,6 +39,7 @@ export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
+const SWITCH = { clear: 3.4, slope: 0.05, gap: 8 }; // m between two tracks from which trams pass each other's ramps; slope on the way down from there; m of that after which they count as apart
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 const VIADUCT = { length: 1000, high: 8, slope: 0.065 }; // m of motorway bridges in a row that make one, m it stays above the ground, slope at its ends
@@ -273,6 +274,50 @@ function levelMerges(drawn, pathAt) {
     if (!a.way.some((p, i) => up[i] - p.y >= 1)) continue; // hardly a step
     a.way.forEach((p, i) => { p.y = up[i]; });
   }
+}
+
+/**
+ * A tram track that leaves another one on its ramp stays as high as that until a tram on it is clear of the other, and only then comes
+ * down. Without this it lies on the ground and runs into the wall of the ramp beside it. Where both are ramps already they stay as they
+ * are: their rails lie on the higher asphalt, see onTop() in features/bridges.js. drawn: as for levelMerges.
+ */
+function levelSwitches(drawn) {
+  const met = new Map(), was = new Map();
+  for (const d of drawn) if (d.s.c === 'tram') {
+    d.keep = []; // the sample at each vertex
+    d.pts.forEach((p, i) => { if (p.keep) d.keep.push(i); });
+    was.set(d, d.pts.map((p) => p.y));
+    for (const n of new Set(d.at)) { const l = met.get(n); if (l) l.push(d); else met.set(n, [d]); }
+  }
+  for (const [n, list] of met) for (const a of list) for (const b of list) if (a !== b) for (const way of [-1, 1]) {
+    const from = a.keep[a.at.indexOf(n)], up = [];
+    let top = null, run = 0, most = 0, raised = false;
+    for (let i = from; a.pts[i]; i += way) {
+      const p = a.pts[i], q = a.pts[i - way];
+      if (i !== from) run += Math.hypot(p.x - q.x, p.z - q.z);
+      const y = run < SWITCH.gap ? besideTrack(b.pts, was.get(b), p) : null;
+      if (y !== null) { top = y; run = 0; }
+      const h = top === null ? p.y : top - SWITCH.slope * run;
+      if (run && top !== null && h <= p.y) break;
+      if (h - p.y > most) { most = h - p.y; raised = was.get(a)[i] - p.base > 0.05; }
+      up.push([i, h]);
+    }
+    if (raised || !most) continue;
+    // Not over a street that it crosses on the level, nor over another switch: the track that leaves there would stay behind.
+    if (up.some(([i, h]) => { const m = a.at[a.keep.indexOf(i)], more = h - a.pts[i].y; return m && m !== n && ((m.street && more > 0.1) || (more > 0.02 && met.get(m).length > 1)); })) continue;
+    for (const [i, h] of up) a.pts[i].y = Math.max(a.pts[i].y, h);
+  }
+}
+
+/** Height of raised track b (samples pts, heights ys) beside p, or null if it is on the ground there or a tram on p is clear of it. */
+function besideTrack(pts, ys, p) {
+  let best = SWITCH.clear, y = null;
+  for (let k = 1; k < pts.length; k++) {
+    const q = pts[k - 1], w = pts[k], dx = w.x - q.x, dz = w.z - q.z, t = Math.max(0, Math.min(1, ((p.x - q.x) * dx + (p.z - q.z) * dz) / (dx * dx + dz * dz || 1)));
+    const off = Math.hypot(p.x - q.x - dx * t, p.z - q.z - dz * t);
+    if (off < best && Math.max(ys[k - 1] - q.base, ys[k] - w.base) > 0.05) { best = off; y = ys[k - 1] + (ys[k] - ys[k - 1]) * t; }
+  }
+  return y;
 }
 
 /**
@@ -709,6 +754,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   const out = [], drawn = [];
   for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
   if (on === DRIVE) levelMerges(drawn, (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r));
+  if (rails) levelSwitches(drawn);
   for (const { s, at, pts } of drawn) {
     if (on === DRIVE && !s.br && at.slice(1, -1).every((n) => !n.street && n.links.length === 2)) fillDip(pts);
     // Runs of raised samples, with one flat sample at either end.

@@ -40,6 +40,10 @@ More on Avenyn [bf A2, A5]: tracks flush in asphalt that is browner between the 
 rectangular patches. The older tram in sun: blue `#7bcefd`, cream-white `#fffbef`, yellow step edges, black window surrounds with round corners, rivets and
 hatches in the skirt, slight dirt low down.
 
+**Tram bridges and what is below**: by Axel Dahlströms torg the bridge (map level 1) crosses a parking house whose height the map does not give; the game
+guessed 13 m, and trams drove into its wall. It is one low storey now, dug into the slope (`pipeline/split_blocks.py`); how it looks is assumed, no photo was
+found. A track that leaves another on its ramp stays level with it until 3.4 m lie between them (`levelSwitches()` in `src/bridges/raised.js`).
+
 **Curves and switches**: a branch leaves its main track in the same direction and bends away at about 25 m radius in streets; the map draws a corner there. `pipeline/smooth_tracks.py` lays
 such curves in the data (T10 round 39), and `street-wear.js` bends the rails between the points. Not drawn: the tongues, the frog and the point heating box of a real switch.
 

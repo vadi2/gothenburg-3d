@@ -120,7 +120,7 @@ export default {
     for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides;
     taperDecks(segments, decks);
     const ends = trackEnds(segments);
-    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = bendRails(d.pts, d.s, ends);
+    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
@@ -750,6 +750,17 @@ function drawLines(d, lines, deckAt) {
 /** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
 const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
 
+/** Where the decks of two tracks overlap at a switch, the rails lie on the higher one. up2: m that the right and the left rail are above their own deck. */
+function onTop(rails, d, deckAt) {
+  return !d.land ? rails : rails.map((p) => {
+    const up2 = [-0.72, 0.72].map((o) => {
+      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), more = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
+      return more > 0 && more < 0.3 ? more : 0;
+    });
+    return up2[0] || up2[1] ? { ...p, up2 } : p;
+  });
+}
+
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
@@ -778,7 +789,10 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     structure.quad(p.x + p.nx * w, p.y - 0.3, p.z + p.nz * w, p.x - p.nx * w, p.y - 0.3, p.z - p.nz * w, p.x - p.nx * w, p.y, p.z - p.nz * w, p.x + p.nx * w, p.y, p.z + p.nz * w, 'wood');
   }
   // The rails of a tram, seen from afar; near the camera track-beds.js lays better ones on them.
-  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const o of [-0.72, 0.72]) surface.strip(r[i], r[i + 1], o + 0.045, o - 0.045, 0.13, 'steel');
+  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const [k, o] of [-0.72, 0.72].entries()) {
+    const at = (p) => (p.up2?.[k] ? { ...p, y: p.y + p.up2[k] } : p);
+    surface.strip(at(r[i]), at(r[i + 1]), o + 0.045, o - 0.045, 0.13, 'steel');
+  }
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
