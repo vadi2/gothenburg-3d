@@ -5,6 +5,7 @@
 import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { alsoWalked } from '../core/road-width.js';
+import { crossingPoints } from '../core/crossings.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
 import { surface } from '../bike/ground.js';
@@ -160,7 +161,7 @@ function createPlacer(ctx, points, segments) {
     for (let i = 0; i < p.length; i += 2) { const x = p[i] / 10, z = -p[i + 1] / 10; things.insert({ x, z, r }, x, z, x, z); }
   }
 
-  for (let i = 0, p = points.crossing || []; i < p.length; i += 2) { const x = p[i] / 10, z = -p[i + 1] / 10; crossings.insert({ x, z }, x, z, x, z); }
+  for (const { x, z } of crossingPoints(points)) crossings.insert({ x, z }, x, z, x, z);
 
 
   return function place(ox, oz) {

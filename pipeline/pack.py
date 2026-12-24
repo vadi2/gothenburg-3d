@@ -42,6 +42,7 @@ SPEC = {
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
                   ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("cover", "objects", [("r", "rings")])],
+    "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded

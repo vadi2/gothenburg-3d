@@ -10,12 +10,12 @@ const AREAS = [
   { name: 'water-banks-slottsskogen', COLS: 384, ROWS: 256, X0: -1760, Z0: 2030 }, // the ponds in the park
   { name: 'water-banks-nackros', COLS: 128, ROWS: 128, X0: 770, Z0: 1180 },   // Näckrosdammen by the university
 ];
-const NEAR = 350, COARSE = 8; // m; cells that share one height of the ground
+const NEAR = 350, COARSE = 8, LEVELS = 5; // m; cells that share one height of the ground; sizes of the map, down to cells of 48 m
 const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
 const QUAY = [104, 97, 87], LAWN = [126, 134, 76], LEAVES = [[58, 72, 40], [78, 92, 52], [38, 52, 36]]; // as on the screen; linden, birch, spruce
 const GLASS = new Set([9, 14, 15, 17]);            // kinds of landmark-kit.js
 const CROWNS = [[2.7, 9.9], [1.65, 11.1], [2.2, 11.6]]; // radius and height of those, m, at size 1 (features/trees.js)
-const STEPS = 14, GROWTH = 1.33, FINE = 20, SMALL = 1.2; // the ray's steps, each longer than the last; on ponds, where single trees stand round the shore, shorter ones, from 4 m out
+const STEPS = 18, GROWTH = 1.33, FINE = 20, SMALL = 1.2; // the ray's steps, each longer than the last, to 300 m; on ponds, where single trees stand round the shore, shorter ones, from 4 m out
 
 /** Uniforms for BANKS_GLSL. uBanks: the map of the area the camera is in or near, uBanksAt: its corner and size, uBanksOn rises from 0 to 1 when it is there. */
 export function mirrorBanks(ctx, water) {
@@ -28,9 +28,11 @@ export function mirrorBanks(ctx, water) {
     maps.set(area, null);
     ctx.later(area.name, async ({ pause }) => {
       await ctx.buildings?.ready;
-      const t = new THREE.DataTexture(await draw(ctx, water, pause, area), area.COLS, area.ROWS);
+      const px = await draw(ctx, water, pause, area), t = new THREE.DataTexture(px, area.COLS, area.ROWS);
+      await pause();
+      t.mipmaps = coarser(px, area.COLS, area.ROWS);
       t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = true; t.needsUpdate = true;
+      t.generateMipmaps = false; t.needsUpdate = true;
       ctx.renderer.initTexture(t);
       maps.set(area, t);
     }, { standard: true });
@@ -54,6 +56,25 @@ export function mirrorBanks(ctx, water) {
     if (shown && uniforms.uBanksOn.value < 1) uniforms.uBanksOn.value = Math.min(1, uniforms.uBanksOn.value + dt);
   });
   return uniforms;
+}
+
+/**
+ * The map in ever larger cells, for rays that have gone far. Each cell is as high as the highest in it, and has its colour: an average
+ * with the street in front made a house half as high, and far ones never showed in the water.
+ */
+function coarser(px, w, h) {
+  const levels = [{ data: px, width: w, height: h }];
+  while (levels.length < LEVELS) {
+    const from = new Uint32Array(px.buffer, px.byteOffset, w * h), W = w >> 1, H = h >> 1, to = new Uint32Array(W * H);
+    for (let r = 0, i = 0; r < H; r++) for (let c = 0; c < W; c++, i++) {
+      let best = 0;
+      for (const j of [2 * r * w + 2 * c, 2 * r * w + 2 * c + 1, (2 * r + 1) * w + 2 * c, (2 * r + 1) * w + 2 * c + 1]) if (from[j] >>> 24 >= best >>> 24) best = from[j]; // the height is the fourth byte
+      to[i] = best;
+    }
+    px = new Uint8Array(to.buffer); w = W; h = H;
+    levels.push({ data: px, width: w, height: h });
+  }
+  return levels;
 }
 
 async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
@@ -216,11 +237,11 @@ export const BANKS_GLSL = /* glsl */`
     for (int i = 0; i < ${FINE}; i++) {
       if (i >= steps) break;
       vec2 at = p.xz + way * t;
-      vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.04)));
+      vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.05)));
       float y = p.y + t * up, k = smoothstep(y, y + 0.5 + 0.05 * t, s.a * ${TALL}.0 + ${LOW}.0) * (1.0 - sum.a);
       if (k > 0.0) {
         vec3 c = s.rgb * day;
-        float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * step(s.g, s.r); // trees are green
+        float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
         c *= 1.0 + mix(0.5, 0.18, sun) * house * (1.0 - uNight); // even in the shade a pale wall is much brighter than the water
         if (uNight > 0.02 || house > 0.0) {
           // The steps are long: look where the wall is.
@@ -236,9 +257,10 @@ export const BANKS_GLSL = /* glsl */`
           float along = fall.x > fall.y ? w.y : w.x;
           vec2 pane = abs(fract(vec2(along / 3.1, (at - 1.2) / 3.5)) - 0.5);
           float glass = (1.0 - smoothstep(0.17, 0.27, pane.x)) * (1.0 - smoothstep(0.24, 0.36, pane.y)) * house * smoothstep(1.0, 2.0, at) * (1.0 - smoothstep(high - 3.5, high - 2.5, at));
-          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 90.0, b)) * (1.0 - uNight);
+          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 75.0, b)) * (1.0 - uNight);
           // At night lit ones in uneven stacks, and what the street lamps throw on the lowest floors.
           float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * house;
+          lit = mix(lit, 0.22 * house, smoothstep(40.0, 100.0, b)); // far away they run together
           c += uNight * (vec3(0.62, 0.4, 0.17) * lit + s.rgb * vec3(0.6, 0.38, 0.18) * exp(-max(y, 0.0) * 0.2));
         }
         sum += vec4(c * k, k);
