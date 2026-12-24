@@ -60,8 +60,3 @@ it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `n
 place to `out/city-sense.json`; lower the limit there when a count falls.
 
 **T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place
-- (1894,-1973): a pond reaches into Marieholmsleden's lane.
-
-**T28 (gardens)**, seen by T22
-- `garden thing inside another` in `city-sense` lists 525 places, mostly graves and letterboxes standing in hedges.
-- `planting inside a building`, same list: (-3074,17), (-3068,-13), (1347,-247), (3011,-565).
