@@ -24,6 +24,7 @@ import {
   roofPlanes,
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
+import { fronton } from './districts/fronton.js';
 import { wallArt } from './districts/wall-art.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
@@ -545,9 +546,9 @@ export const extruder = {
               t.quad();
             }
           }
-          if (!mh && (h > 8 ? look?.dormers ?? (rounded || (style === STONE && (j * 389) % 1 < 0.65)) : look?.dormers && look.skirt)) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0);
+          if (!mh && (h > 8 ? look?.dormers ?? (rounded || (style === STONE && (j * 389) % 1 < 0.65)) : look?.dormers && look.skirt)) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0, look?.dormers, look?.frontons);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
-          if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
+          if (area > PLANT_AREA && style !== LANDSHOVDING) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         if (roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap)) {
@@ -586,16 +587,21 @@ export const extruder = {
         block(ring, bottom, yE, MODERN, 0, col.set(o.wall).clone(), edge, false, o);
         fascia(t, [ring], yE - 0.5, yE, edge, seed);
       }
-      const corners = seen?.towers ? seen : look?.towers ? { ...look, wall: look.walls[0] } : null;
-      if (corners) {
-        const sheet = cap.set(corners.cap ?? corners.roof).clone(), trim = cap.set(corners.wall).lerp(soffitCol, 0.5).clone(), wall = col.set(corners.wall).clone();
-        for (const o of corners.towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
+      const towers = seen?.towers ?? look?.towers;
+      if (towers) {
+        const face = seen?.wall ?? look.walls[0], sheet = cap.set(seen ? seen.cap ?? seen.roof : look.cap).clone(), trim = cap.set(face).lerp(soffitCol, 0.5).clone(), wall = col.set(face).clone();
+        for (const o of towers) cornerTower(t, o, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet);
       }
 
       const gables = seen?.bays ?? look?.bays;
       if (gables) {
         const face = seen?.wall ?? look.walls[0], sheet = roofCol.clone(), trim = cap.set(face).lerp(soffitCol, 0.6).clone(), wall = col.set(face).clone();
         for (const o of gables) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
+      }
+
+      if (look?.frontons) {
+        const wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), trim = cap.copy(wall).lerp(soffitCol, 0.6).clone();
+        for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
       // ---- two boxes of sheet with a window for every home of a row, on both sides of its roof
@@ -611,7 +617,7 @@ export const extruder = {
 
       // ---- dormers along both sides of a ridged roof
       if (look?.dormers && roof.box && roof.box.hl > 2) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), { col: sheet, every = 4.6 } = look.dormers, sill = 0.4, count = look.single ? 1 : Math.max(1, Math.round(2 * hl / every));
+        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), { col: sheet, every = 4.6 } = look.dormers, sill = 0.4, count = look.single ? 1 : look.dormers > 1 ? look.dormers : Math.max(1, Math.round(2 * hl / every));
         const front = sheet ? col.set(sheet).clone() : wall, lead = (sheet ? front : roofCol).clone().multiplyScalar(0.8);
         for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
           const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
@@ -713,15 +719,16 @@ export const extruder = {
       }
 
       /** Dormers above the windows of the top floor, every bay or every other one. `arch`: how high their round tops are, if they have them. */
-      function addDormers(r, y, slope, seed, arch) {
-        const n = r.length, sill = 0.45, every = rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
+      function addDormers(r, y, slope, seed, arch, spread, fronts) {
+        const n = r.length, sill = 0.45, every = spread > 1 ? spread : rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
         cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
           const bays = Math.floor(L / BAY[STONE] + 0.25);
-          if (bays < 3) continue;
+          if (bays < 3 || next?.[i]) continue; // none against the wall of the house next door
           for (let b = 1; b < bays - 1; b += every) {
-            const u = (b + 0.5) * L / bays;
+            const u = (b + 0.5) * L / bays, x = r[i] + dx * u, y0 = r[i + 1] + dy * u;
+            if (fronts?.some(({ at: [fx, fy], bays: wide }) => Math.abs((x - fx) * dy - (y0 - fy) * dx) < 1 && Math.hypot(x - fx, y0 - fy) < wide * BAY[style] / 2 + 2)) continue; // behind a raised front
             dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed, arch);
           }
         }
@@ -915,7 +922,7 @@ export const extruder = {
       }
       let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
       // Outlines with bays, notches and short corners: leave the small ones out, then try a narrower and steeper roof, before giving up.
-      if (!found && (pitched || style === STONE || style === LANDSHOVDING)) {
+      if (!found && (pitched || sloped || style === STONE || style === LANDSHOVDING)) {
         for (const part of [1, 0.7, 0.45]) for (const jog of [0, 1, 2, 3.5, 6]) {
           const d = inset * part;
           if (!found && d >= 0.7) found = whole(d, (q) => (jog ? insetPlain(q, d, jog) : null) ?? insetRing(q, d));
