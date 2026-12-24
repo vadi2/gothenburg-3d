@@ -97,7 +97,7 @@ export default {
       ctx.trees = { list: trees };
       ctx.mark('treesPlanted');
     })();
-    let done = false, spent = 0; // ms, not rounded: shops.js takes a sum that stands still for trees that failed to load
+    let done = false, spent = 0; // ms
     ctx.onUpdate(() => {
       if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
