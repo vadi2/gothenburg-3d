@@ -32,10 +32,14 @@ SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same
 MOST = 4.0        # m that a bed may rise or sink, about
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
+KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
 LANDS = 8.0      # m
+MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
 LOW = 0.4         # m that the grid has to be too high for that
+WRONG = (2.0, 3.5)  # m that the grid is off, either way, where a street starts to get its measured height, and where it gets it in full
+STEEPEST = 0.22   # of a street
+EASE = 40.0      # m along which that begins and ends, also towards where nothing moves
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
@@ -105,8 +109,8 @@ def streets(segments):
     return P, D, np.concatenate(W), np.concatenate(K), np.concatenate(triples), np.array(same)
 
 
-def below(P, K, segments, y0, data, raw):
-    """How far each place lies under a bridge (1 = right below, 0 = nowhere near), and how much lower than the grid it was measured there."""
+def below(P, K, segments, y0, keep, data, raw):
+    """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; and how much higher than the grid that is."""
     from real_ground import Ground
     decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
     roads = {k: LineString(np.reshape(segments[k]["p"], (-1, 2)) / 10) for k in np.unique(K)}
@@ -119,9 +123,28 @@ def below(P, K, segments, y0, data, raw):
             under[i] = smooth((UNDER[1] - far) / (UNDER[1] - UNDER[0]))
     origin = json.loads((data / "meta.json").read_text())["origin"]
     z, known = Ground(raw, origin).at(P[:, 0], P[:, 1], soft=False)
-    lower = np.where(known, np.maximum(z - QUAY, 0) - y0, 0)
-    under *= smooth(-lower / LOW - 1)
-    return under, np.clip(lower, -MOST, 0)
+    z = np.where(known, np.maximum(z - QUAY, 0), 1e6)
+    # What is left of a bridge on the scan, or a wall at the end of a street, is no hill to ride over.
+    for k in roads:
+        i = np.flatnonzero(K == k)
+        along = np.r_[0, np.cumsum(np.hypot(*np.diff(P[i], axis=0).T))]
+        z[i] = (z[i] + STEEPEST * np.abs(along[:, None] - along)).min(axis=1)
+    off = np.where(known, z - y0, 0)
+    under *= smooth(-off / LOW - 1)
+    # Beside a cliff or a dock the grid is far off, also without a bridge.
+    street = np.array([s["t"] == "road" for s in segments])[K]
+    wrong = eased(cKDTree(P), P, street * smooth((np.abs(off) - WRONG[0]) / (WRONG[1] - WRONG[0])), EASE)
+    i, far = shapely.STRtree(keep["bridge"] + keep["tunnel"] + keep["pool"]).query_nearest(shapely.points(P), max_distance=EASE + 5, return_distance=True, all_matches=False)
+    wrong[i[0]] *= smooth((far - 5) / EASE)
+    return np.maximum(under, street * wrong), off
+
+
+def eased(tree, P, much, reach):
+    """much, 0..1, and what the places within reach have of it, fading out."""
+    out, some = much.copy(), np.flatnonzero(much > 0)
+    pairs = tree.sparse_distance_matrix(cKDTree(P[some]), reach, output_type="coo_matrix")
+    np.maximum.at(out, pairs.row, much[some][pairs.col] * smooth(1.4 * (1 - pairs.data / reach)))
+    return out
 
 
 def crags(head, ground, data, raw):
@@ -153,12 +176,12 @@ def main(data, raw):
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
 
     # Where nothing moves
-    keep, decks = {"bridge": [], "tunnel": [], "water": []}, []
+    keep, decks, tunnels = {"bridge": [], "tunnel": [], "water": [], "pool": []}, [], []
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
             if s.get("tu"):
-                keep["tunnel"].append(line)
+                tunnels.append(line)
             else:  # near its ends a deck lies on the ground, as wide as it is; farther out it is high above what passes below
                 half, q = s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, np.reshape(s["p"], (-1, 2)) / 10
                 decks.append(line.buffer(half))
@@ -167,9 +190,11 @@ def main(data, raw):
                         decks.append(LineString([tip, tip + (tip - back) / np.hypot(*(tip - back)) * 1.5 * EDGE]).buffer(half))
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
                     keep["bridge"].append(end.buffer(half, cap_style="flat"))
+    for line in shapely.get_parts(shapely.line_merge(shapely.MultiLineString(tunnels))):
+        keep["tunnel"] += [line] if line.length < 2 * MOUTH else [substring(line, 0, MOUTH), substring(line, -MOUTH, line.length)]
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
-            keep["water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
+            keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
 
     def free(p):
         out, points = np.ones(len(p)), shapely.points(p)
@@ -188,14 +213,13 @@ def main(data, raw):
     shared = fast[i] & fast[j] & (K[i] != K[j]) & (np.abs(((P[i] - P[j]) * D[i]).sum(axis=1)) < STEP * 0.6) & (np.abs((D[i] * D[j]).sum(axis=1)) > 0.9)
     for a in (i, j):
         np.maximum.at(own, a[shared], np.clip(step[shared] / STEP_UP - 1, 0, 1))
-    bad = np.flatnonzero(own > 0)
-    ask, near = own.copy(), cKDTree(P[bad])
-    pairs = tree.sparse_distance_matrix(near, SPREAD, output_type="coo_matrix")
-    np.maximum.at(ask, pairs.row, own[bad][pairs.col] * smooth(1.4 * (1 - pairs.data / SPREAD)))
-    ask *= free(P) * ((P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE))
+    ask = eased(tree, P, own, SPREAD)
+    inside = (P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE)
+    ask *= free(P) * inside
 
     y0, n = ground(P), len(P)
-    under, lower = below(P, K, segments, y0, data, raw)
+    under, lower = below(P, K, segments, y0, keep, data, raw)
+    under *= inside
     y0 += under * lower
     ask = np.maximum(ask, under * free(P))
 
@@ -216,7 +240,7 @@ def main(data, raw):
     A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
     y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
     y = y0 + MOST * np.tanh((y - y0) / MOST)
-    print(f"{len(P)} places, {3 * len(bad) / 1000:.1f} km ask; solver {info}; bed moved {np.abs(y - y0).max():.1f} m at most")
+    print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed moved {np.abs(y - y0).max():.1f} m at most")
 
     # The ground on the fine grid
     cell, cols, fine = head["cell"], head["cols"], head["cell"] / N

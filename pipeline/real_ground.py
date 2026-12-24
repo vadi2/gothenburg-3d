@@ -18,7 +18,11 @@ SEAM = 250.0      # m over which the other source is shifted to meet this one
 # height of the land round them. At Korsvägen the bottom was above that. [west, south, east, north, what is below this
 # counts as pit, the land is no higher than this], m.
 PIT, LOWLAND = -0.4, 6.0
-PITS = [(1150, -1275, 1315, -1175, 6.2, 7.2), (130, 505, 256, 578, PIT, 2.7)]  # Korsvägen; where Hisingsbron lands on Södra Sjöfarten
+PITS = [(1150, -1275, 1315, -1175, 6.2, 7.2), (130, 505, 256, 578, PIT, 2.7),  # Korsvägen; where Hisingsbron lands on Södra Sjöfarten
+        (-302, -1148, -248, -1092, 10.5, 13.5)]  # the station in Haga
+# Hamnbanan was being dug down between Eriksberg and Pölsebo; now it runs in a tunnel there. Its middle, but for the 25 m at either mouth; how far to each
+# side, and below which height, the ground is trench; and how high the land beside it is at most, m.
+TRENCH = ([(-2935, -129), (-3006, -183), (-3064, -236), (-3127, -286), (-3198, -323), (-3275, -346), (-3352, -364), (-3425, -396), (-3487, -446), (-3600, -634), (-3656, -691), (-3720, -729)], 16.0, 9.5, 16.0)
 STREET = 9.0      # m: how far a street's own height counts on the grid (the spread of a Gaussian)
 ALONG = 8.0       # m along a street that are averaged
 MOST = 3.0        # m that a street may move the grid: between two streets, one above a cliff and one below it, there is no right answer
@@ -61,6 +65,14 @@ class Ground:
             box = np.s_[int(min(r)):int(max(r)) + 1, int(min(c)):int(max(c)) + 1]
             pit[box] |= self.fine[box] < low
             cap[box] = high
+        line, side, low, high = TRENCH
+        p = shapely.get_coordinates(shapely.segmentize(shapely.LineString(line), STEP))
+        away = np.ones_like(pit)
+        r, c = self.spots(p[:, 0], p[:, 1])
+        away[np.round(r).astype(int), np.round(c).astype(int)] = False
+        trench = ndi.distance_transform_edt(away) * STEP < side
+        pit |= trench & (self.fine < low)
+        cap[trench] = high
         pit = ndi.binary_dilation(pit & self.known, iterations=3) & self.known  # their slopes too
         weight = (~pit & self.known) * 1.0
         near = np.zeros_like(self.fine)
@@ -71,7 +83,8 @@ class Ground:
             near[ok] = (ndi.gaussian_filter(self.fine * weight, s)[ok] / w[ok])
             done |= ok
         near = np.fmin(near, cap)  # not as high as the hill beside a pit
-        self.fine = np.where(done & (near < LOWLAND + 3), np.maximum(near, self.fine), self.fine)
+        self.filled = pit
+        self.fine = np.where(done & (near < np.fmax(cap, LOWLAND + 3) + 0.01), np.maximum(near, self.fine), self.fine)
 
     def at(self, x, y, soft=True):
         """Heights above the sea, and whether they are known."""
