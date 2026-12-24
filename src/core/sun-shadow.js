@@ -34,7 +34,9 @@ const AIR_NEAR = 2.6, AIR_FAR = 6.5, AIR_REACH = [900, 2600]; // ends of the cas
 const STEP = 1.1;            // from one size of those cascades to the next
 const ROOFS = 60;            // m, houses and hills that stand out of the level ground those cascades are measured on
 const SHADE = 0.55, SHADE_FROM = [30, 150]; // part of the sky light lost in the shade seen from the air; m, over which it comes in
-const SHADE_SUN = [1, 3.5];  // light intensity over which it comes in: slower than the shadows, as it changes the whole picture. The moon has 0.8
+// Sunlight on level ground over which it comes in. Under a low sun nearly all lies in shade: with full shade there, the city would grow
+// dark at 20:00 and light again as the sun sets. The moon gives too little for any.
+const SHADE_SUN = [0.25, 1.9];
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
 /**
@@ -114,7 +116,7 @@ class RideShadow extends SunLightShadow {
 
   /** The shade of the shaders below, in the last numbers of the cascades, which three.js leaves free. */
   shadeSky(now) {
-    const wanted = SHADE * THREE.MathUtils.smoothstep(this.light, ...SHADE_SUN) * THREE.MathUtils.smoothstep(this.altitude, ...SHADE_FROM);
+    const wanted = SHADE * THREE.MathUtils.smoothstep(this.light * dir.y, ...SHADE_SUN) * THREE.MathUtils.smoothstep(this.altitude, ...SHADE_FROM);
     const step = SHADE * (now - this._shadeTime) / 1000; // over a second: the height jumps where a bridge passes below
     this._shade = this._shade === null ? wanted : THREE.MathUtils.clamp(wanted, this._shade - step, this._shade + step);
     this._shadeTime = now;
