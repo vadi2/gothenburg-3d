@@ -5,6 +5,7 @@ Needs: pip install numpy scipy shapely pyproj tifffile. Run it again whenever th
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
 
 terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
@@ -13,7 +14,7 @@ the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per 
 import gzip, json, pathlib, sys
 import numpy as np
 import shapely
-from scipy import sparse
+from scipy import ndimage as ndi, sparse
 from scipy.sparse import linalg
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
@@ -36,6 +37,13 @@ LANDS = 8.0      # m
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
 LOW = 0.4         # m that the grid has to be too high for that
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
+CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
+ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
+DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
+BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
+COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
+FACE = 60.0       # m2 off by that much, or it is a boulder and no face
+CLIMB = 6.0       # m that a rock face may differ from the big grid
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -116,6 +124,25 @@ def below(P, K, segments, y0, data, raw):
     return under, np.clip(lower, -MOST, 0)
 
 
+def crags(head, ground, data, raw):
+    """How much each point of the fine grid belongs to a rock face that the big grid rounds off, 0..1, and how much higher the real ground is there."""
+    from real_ground import Ground
+    fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
+    west, south, east, north = meta["extent_m"]
+    c0, r0 = int((west - EDGE - head["x0"]) / fine), int((-north - EDGE - head["z0"]) / fine)
+    X, Y = np.meshgrid(head["x0"] + np.arange(c0, int((east + EDGE - head["x0"]) / fine)) * fine, -(head["z0"] + np.arange(r0, int((-south + EDGE - head["z0"]) / fine)) * fine))
+    z, known = Ground(raw, meta["origin"]).at(X, Y, soft=False)
+    z = np.maximum(z - QUAY, 0)
+    off = z - ground(np.stack([X.ravel(), Y.ravel()], axis=1)).reshape(X.shape)
+    slope = np.hypot(*np.gradient(ndi.gaussian_filter(z, 4 / fine), fine))
+    much = np.where(known, smooth((slope - CRAG[0]) / (CRAG[1] - CRAG[0])) * smooth((np.abs(off) - ROUND[0]) / (ROUND[1] - ROUND[0])), 0)
+    part, _ = ndi.label(much > 0.3)
+    much *= (np.bincount(part.ravel()) * fine * fine >= FACE)[part] * (part > 0)
+    # The whole face, from below its foot to behind its edge, not only the spots that are off
+    much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0)
+    return c0, r0, np.where(much > 0.02, much, 0), np.clip(off, -CLIMB, CLIMB)
+
+
 def main(data, raw):
     head, ground = heights(data)
     segments = json.loads((data / "roads.json").read_text())["segments"]
@@ -123,16 +150,23 @@ def main(data, raw):
     side = np.stack([-D[:, 1], D[:, 0]], axis=1) * SIDE
     tilt = np.abs(ground(P + side) - ground(P - side)) / (2 * SIDE)
 
+    west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
+
     # Where nothing moves
-    keep = {"bridge": [], "tunnel": [], "water": []}
+    keep, decks = {"bridge": [], "tunnel": [], "water": []}, []
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
             if s.get("tu"):
                 keep["tunnel"].append(line)
             else:  # near its ends a deck lies on the ground, as wide as it is; farther out it is high above what passes below
+                half, q = s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, np.reshape(s["p"], (-1, 2)) / 10
+                decks.append(line.buffer(half))
+                for tip, back in ((q[0], q[1]), (q[-1], q[-2])):  # where the map ends, the game takes the bridge on to the hill (spanHills in src/bridges/plan.js)
+                    if min(tip[0] - west, east - tip[0], tip[1] - south, north - tip[1]) < 1:
+                        decks.append(LineString([tip, tip + (tip - back) / np.hypot(*(tip - back)) * 1.5 * EDGE]).buffer(half))
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
-                    keep["bridge"].append(end.buffer(s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, cap_style="flat"))
+                    keep["bridge"].append(end.buffer(half, cap_style="flat"))
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
@@ -158,7 +192,6 @@ def main(data, raw):
     ask, near = own.copy(), cKDTree(P[bad])
     pairs = tree.sparse_distance_matrix(near, SPREAD, output_type="coo_matrix")
     np.maximum.at(ask, pairs.row, own[bad][pairs.col] * smooth(1.4 * (1 - pairs.data / SPREAD)))
-    west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
     ask *= free(P) * ((P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE))
 
     y0, n = ground(P), len(P)
@@ -196,6 +229,8 @@ def main(data, raw):
         for b in range(-span, span + 1):
             if a * a + b * b <= (span + 1) ** 2:
                 lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
+    c0, r0, much, off = crags(head, ground, data, raw)
+    lattice.update(map(tuple, np.argwhere(much > 0)[:, ::-1] + (c0, r0)))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
     old, streets_, total, sum_, least, gap = ground(Q), cKDTree(P), np.zeros(len(Q)), np.zeros(len(Q)), np.full(len(Q), 1e9), np.zeros(len(Q))
@@ -210,7 +245,12 @@ def main(data, raw):
     move = np.divide(sum_, total, out=np.zeros(len(Q)), where=total > 0)
     wide = np.where(move > 0, np.clip(move * 4.5, *FILL), np.clip(-move * 2.2, *BANK))
     move *= (1 - smooth(least / wide)) * free(Q)
-    cm = np.round(move * 100).astype(int)
+    row, col = np.clip(L[:, 1] - r0, 0, much.shape[0] - 1), np.clip(L[:, 0] - c0, 0, much.shape[1] - 1)
+    rock = much[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0])) * free(Q)
+    rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
+    move += rock * (off[row, col] - move)
+    print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces")
+    cm = np.where((rock > 0.02) & (least > BESIDE[0] + fine), np.round(move * 100 / COARSE) * COARSE, np.round(move * 100)).astype(int)
 
     # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.
     field = {(c, r): v for (c, r), v in zip(map(tuple, L), cm) if abs(v) > 3}
