@@ -30,6 +30,7 @@ The house itself was built well by hand (`waterfront-park.js`), but **the ground
 - Ground: a straight path of grey slabs about 3 m wide from the gate, thin worn grass with yellow leaves under the limes, bare earth round the trunks. *Game*: green lawn up to the wall.
 
 ## Victoriapassagen on Vallgatan, house 15947, from -76,382 facing yaw 164
+**Built since, and right on a8e7f1d1** (#1157; the passages lie at the outer ends; real one arched shop window from the black house, and that arch is missing). What follows describes the game before.
 Photo [victoriapassagen], October, cloud. The passage lies left of a narrow house in black; the game has a gateway in about the right place (a).
 - **Cream yellow plaster** `#f5e6cf`, the ground floor in flat stone joints of the same colour. *Game*: orange-pink plaster over pink granite.
 - **Windows red-brown** `#533427`, in pairs of tall panes with a cross bar, each with a **moulded cap and side pieces**; first-floor windows taller than wide, about 1.2 x 2 m (a).
