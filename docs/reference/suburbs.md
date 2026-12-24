@@ -50,6 +50,7 @@ Högsbo; for Högsbo see below).
   other, with flat scraps of the same rock level with the ground beside them, yellow-green moss on top and thin dry grass or needles around. In the game since the T28 round on yard rocks: where the
   Geological Survey's soil map has bedrock at the surface (27 % of the map), at invented spots.
 - Lawn reaches the shrubs along the walls. In the game `pipeline/estate_lawns.mjs` sees to that wherever post-war homes stand more than 1500 m from the centre; round shops the ground stays paved.
+- Car parks end in a **trimmed hedge** towards the lawn (browser-finds.md, R4). In the game since the T28 round on car parks: behind four in five rows of bays near post-war homes, clipped or loose shrubs.
 - Paths are asphalt with a strip of **red-brown gravel or slabs** along one side, a low granite edge, and patches and cracks everywhere.
 - Lamps: grey steel posts, 3–5 m, with a white globe or a flat dome.
 
