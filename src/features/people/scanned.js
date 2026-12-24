@@ -341,7 +341,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
-  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), FOOT = joint('R_Foot');
+  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FOOT = joint('R_Foot');
   const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK].map(ancestry), LEGS = [...new Set([KNEE[0], FOOT].flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
   /** Turns the upper body (i: 0) or the head (1) about an axis of the body; everything above goes along. */
   function bend(q, h, { offset }, i, axis, angle) {
@@ -402,6 +402,16 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
   }
+  /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
+  function pocket(q, h, e, i, share, k) {
+    const { s, list: [, elbow, hand] } = LIMB[i], thigh = HIP[i];
+    for (const j of LEGS) locate(j, q, h, e.offset);
+    lap[i].copy(at[thigh]); lap[i].x += (i ? -1 : 1) * 0.04 * k; lap[i].y += 0.015 * k; lap[i].z += 0.005 * k;
+    C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), 0);
+    for (const j of lineage[i]) locate(j, C, h, e.offset);
+    swing.setFromUnitVectors(from.subVectors(at[hand], at[elbow]).normalize(), to.set(i ? 0.12 : -0.12, -1, 0.05).normalize()); settle(hand, C);
+    take(q, C, ARM[s], share);
+  }
   /** What the hands of somebody who just stands there do: folded arms, in the pockets, or nothing. */
   function idling(q, h, p, e, share) {
     const way = chance(p, 31.7), skirt = e.look[2] === 'SKIRT', k = e.tall / 1.75;
@@ -410,7 +420,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       lap[0].set(-0.03, 1.13, 0.2).multiplyScalar(k); lap[1].set(0.03, 1.17, 0.235).multiplyScalar(k);
       for (const i of [0, 1]) rest(q, h, e, i, share, 0.9);
     } else for (const i of way < 0.52 ? [0, 1] : [way < 0.59 ? 0 : 1]) {
-      lap[i].set((i ? -1 : 1) * 0.2, 0.96, 0.06).multiplyScalar(k); rest(q, h, e, i, share, 0);
+      pocket(q, h, e, i, share, k);
     }
   }
   const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
