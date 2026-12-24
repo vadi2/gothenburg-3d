@@ -40,6 +40,7 @@ python3 -I pipeline/theatre_square.py public/data             # the setts in fro
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
+python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
