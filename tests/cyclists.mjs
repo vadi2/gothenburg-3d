@@ -93,6 +93,19 @@ function beside(r) {
     if (long) level++;
   }
   check('of two side by side one falls back', !level, `${level} of ${pairs} are still inside each other after 3 s`);
+  let near = Infinity;
+  for (const deg of [50, 80, 100]) for (const side of [1, -1]) for (const behind of [1, 2, 3]) for (const pace of [4.2, 5, 6]) { // somebody waits at a red light just round a corner
+    const w = (deg * Math.PI) / 180, ex = side * Math.sin(w), ez = Math.cos(w), corner = { xz: Float32Array.from([0, 0, 0, 60, 600 * ex, 60 + 600 * ez]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half: 1.3, base: 0.65, to: [] };
+    const beyond = (x, z) => x * ex + (z - 60) * ez, row = [59, 25].map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: i * pace, seed: i }));
+    for (let f = 0; f < 1200; f++) {
+      for (const r of row) {
+        if ((f + 3 * r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z, dx, dz) => (beyond(x, z) > behind + 2 && dx * ex + dz * ez > 0.9 ? { green: false, phase: 0 } : null));
+        move(r, 1 / 60, pace, () => 0.5);
+      }
+      near = Math.min(near, Math.hypot(row[0].x - row[1].x, row[0].z - row[1].z));
+    }
+  }
+  check('nobody rides into somebody who waits round a corner', near > 0.6, `${near.toFixed(2)} m apart at least, limit 0.6`);
   let stuck = 0, merges = 0, joined = 0;
   for (const deg of [20, 30, 40]) for (const n of [3, 4]) for (const off of [0.5, 1, 1.5, 2]) for (const pace of [4.2, 5.5]) { // from two paths into one, with a red light just behind that turns green
     const a = (deg / 360) * Math.PI, line = (x0, z0, z1, to) => ({ xz: Float32Array.from([x0, z0, 0, z1]), cum: Float32Array.from([0, Math.hypot(x0, z1 - z0)]), len: Math.hypot(x0, z1 - z0), own: true, mid: 0, half: 1, base: 0, to });

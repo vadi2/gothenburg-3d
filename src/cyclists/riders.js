@@ -76,13 +76,21 @@ export function think(r, movers, cars, post, light = () => null) {
   // Whoever and whatever is on the way, in metres ahead and to the right of the line.
   const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of whoever moves over
   for (const m of movers) {
-    const a = (m.x - r.x) * sin + (m.z - r.z) * cos;
+    let a = (m.x - r.x) * sin + (m.z - r.z) * cos;
     if (a > 26 || a < (m.who ? -2.4 : -1.4)) continue;
     if (a < (m.who ? (m.who.seed > r.seed ? -LEVEL : LEVEL) : 0.3)) { // side by side where paths meet: one of the two drops back, never both
       onRoute(r, MID + a);
       const off = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2];
       passed.push({ off, soon: off, room: m.room + ELBOW });
       continue;
+    }
+    if (r.limit < 99 && a < 8) { // a bend ahead: whoever is behind it is as far away as the way there is long
+      let least = Infinity;
+      for (let d = 0, end = a + 3; d < end; d += 0.7) {
+        side(r, MID + d, ends);
+        const far = Math.hypot(ends[0] - m.x, ends[1] - m.z);
+        if (far < least) { least = far; a = d; }
+      }
     }
     onRoute(r, MID + a);
     const across = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], on = m.vx * at[2] + m.vz * at[3];
@@ -133,7 +141,8 @@ export function think(r, movers, cars, post, light = () => null) {
       const held = first.queues ? first : met.find((m) => m.queues); // also when somebody on foot stands between them
       if (held) { r.held = held.who.held - 1; r.wait = r.past = 0; } else if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
-      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, Math.max(0, first.on) + (first.a - 1.9) * 0.8)); // else past it after all: nobody waits for ever
+      const on = Math.max(0, first.on), gap = first.a - 1.9; // m to spare: less than none, and r falls back
+      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does. r.past: nobody waits for ever
     }
   }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
