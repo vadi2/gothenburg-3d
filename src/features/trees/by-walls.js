@@ -5,6 +5,7 @@ import { Grid } from '../../core/spatial.js';
 const REACH = [3.7, 2.4, 2.4]; // m from the stem to the edge of the crown, for each species at size 1: linden, birch, spruce
 const TOUCH = 0.3;             // m that leaves may reach past the face of a wall: twigs that brush against it
 const FLATTEST = 0.55, SMALLEST = 0.68, SLIMMEST = 0.55; // the last: of a tree as wide as it grows by itself
+const THINNEST = 0.26;         // of its width, a row that is clipped
 const LOW = 30;                // dm: the crown is above a shed
 
 /** Generator: pauses often. Turns and trims trees where walls are near; data: the buildings of the map. Returns how many. */
@@ -22,8 +23,21 @@ export function* trimByWalls(trees, data) {
   }
   for (const t of trees) {
     if (!(++n % 2000)) yield;
-    if (t.deep) continue; // clipped already
     const reach = REACH[t.sp] * t.s * t.wide, room = reach - TOUCH;
+    if (t.deep) { // clipped already, but not always for the wall it stands at: the shears go nearer to the stem there
+      const sx = Math.sin(t.a), sz = Math.cos(t.a);
+      let d = reach * t.deep - TOUCH;
+      for (const [ax, az, bx, bz] of walls.near(t.x, t.z, Math.min(reach, far))) {
+        // The nearest point of this wall that lies in front of or behind the crown, not past its ends
+        const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), steps = Math.ceil(L / 0.5);
+        for (let i = 0; i <= steps; i++) {
+          const x = ax + (dx * i) / steps - t.x, z = az + (dz * i) / steps - t.z;
+          if (Math.abs(x * sz - z * sx) < room) d = Math.min(d, Math.abs(x * sx + z * sz));
+        }
+      }
+      if (d < reach * t.deep - TOUCH) { t.deep = Math.max(THINNEST, (d + TOUCH) / reach); trimmed++; }
+      continue;
+    }
     let d = room, nx = 0, nz = 0;
     const near = walls.near(t.x, t.z, Math.min(reach, far)), ways = [];
     for (const [ax, az, bx, bz] of near) {
