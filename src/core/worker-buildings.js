@@ -7,8 +7,8 @@ import { ShapeUtils } from 'three/src/extras/ShapeUtils.js';
 import { extruder } from '../buildings/extrude.js';
 import { heightField } from './height-field.js';
 
-self.onmessage = ({ data: { buildings, grid, runs } }) => {
-  const made = extruder.build({ THREE: { Color, SRGBColorSpace, ShapeUtils, Vector2 }, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs);
+self.onmessage = ({ data: { buildings, grid, runs, landmarks } }) => {
+  const made = extruder.build({ THREE: { Color, SRGBColorSpace, ShapeUtils, Vector2 }, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
   const { tiles, stacks, glazed, doorsteps, canopies, entrances } = made;
   self.postMessage(made, [...tiles.flatMap(Object.values), stacks, glazed, doorsteps, canopies, entrances].map((a) => a.buffer));
 };
