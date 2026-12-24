@@ -1,4 +1,4 @@
-// Models designed in CAD, made by scripts/cad-to-game.mjs: see docs/3d-builds.md. They arrive once the game is playable; until
+// Models designed in CAD, made by scripts/cad-to-game.mjs: see docs/3d-builds.md. They arrive behind the loading screen; until
 // then, and if the download fails, the hand-built models stay.
 //
 //   const cad = cadParts(ctx);                                    // first in init, where the photos are asked for

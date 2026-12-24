@@ -75,10 +75,9 @@ mat4 scanBone(float j) {
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
 ${KIT_VERTEX}`;
 
-// Standard has no photos of denim and leather: bags are plain there.
+// Standard has no photo of denim: bags are plain there.
 const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; const float photoOn = 0.0;
-  Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }
-  Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
+  Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
 // What hair, skin and cloth do with light besides, which the plain materials do not know. Not for the people built in Blender: see FINE.
 const BODY_LIGHT = (rich) => /* glsl */`
@@ -274,7 +273,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
-    if (i % 3 === 2) await new Promise((done) => requestAnimationFrame(() => done()));
+    if (i % 3 === 2) await tools.frame();
   }
   overLamplight(group);
   await ctx.renderer.compileAsync(group, ctx.camera, ctx.scene);

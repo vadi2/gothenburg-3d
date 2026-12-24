@@ -13,13 +13,17 @@ import { join, resolve } from 'node:path';
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
+// Tests that load the whole city by themselves. `ready` means that all of it is there, and that takes 3 to 4 GB: no more than CITIES at once,
+// the pages that are shared included. Beside them run the tests with a few features.
+const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
-const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
+const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
-  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, cyclists: 95, 'wet-streets': 88, queues: 75,
-  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
+  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 130, cinematic: 99, cyclists: 95, 'wet-streets': 88, queues: 75,
+  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, 'hip-roofs': 5, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
+  loading: 175,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
@@ -133,8 +137,19 @@ async function runAll(names, pages) {
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (result.memory ? again : results).push(result);
+  let cities = Math.min(pages, jobs, shared.length); // open now, or about to be
+  /** The next test that fits beside what is running, or null when none is left. */
+  const take = async () => {
+    for (;;) {
+      if (!others.length) return null;
+      const i = others.findIndex(({ test }) => !WHOLE.includes(test) || cities < CITIES);
+      if (i >= 0) return others.splice(i, 1)[0];
+      await new Promise((r) => { setTimeout(r, 500); });
+    }
+  };
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
     let city = null;
+    const sharing = job < cities;
     while (job < pages && shared.length) {
       const next = shared.shift();
       if (!city && (shared.length || job > 0)) city = await openCity();
@@ -143,7 +158,13 @@ async function runAll(names, pages) {
       if (!result.ok) { city?.close(); city = null; } // whatever went wrong may still be in the page
     }
     city?.close();
-    while (others.length) done(await run(others.shift()));
+    if (sharing) cities--;
+    for (let next = await take(); next; next = await take()) {
+      const whole = WHOLE.includes(next.test) ? 1 : 0;
+      cities += whole;
+      done(await run(next));
+      cities -= whole;
+    }
   }));
 }
 

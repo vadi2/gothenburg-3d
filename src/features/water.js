@@ -213,7 +213,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
       // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-        material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
+        material.specularShininess = mix(260.0, mix(60.0, 400.0, smoothstep(0.1, 0.5, still)), smoothstep(20.0, 400.0, far)); // ruffled water glitters far to the sides, a sheltered canal hardly
         material.specularStrength = 0.55 * (1.0 - uRain) * (1.0 - 0.88 * uNight); // no sun under rain clouds; the moon glints softly`)
       // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
