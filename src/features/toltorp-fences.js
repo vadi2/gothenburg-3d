@@ -1,10 +1,11 @@
 // The board fences along Toltorpsgatan and the streets beside it, south of the city's border: over a kilometre of them, and what one sees of the
-// street there. The lines are read off the city's aerial photos, the look and the heights off street photos: docs/reference/toltorp.md.
-// Upright boards, every second one in front of its neighbours, between posts of rough concrete on a foot of concrete. They follow the slope bay by bay.
+// street there. The lines are read off the city's aerial photos, but the southern one stands up to 2.5 m further out, clear of the cycle path as the game
+// has it; the look and the heights are off street photos: docs/reference/toltorp.md. Red and grey: upright boards, every second one in front of its
+// neighbours, between posts of rough concrete on a foot of concrete. Green and white: wooden posts. All follow the slope bay by bay.
 import { BARE, COVERED, PAINTED, boardLook } from '../core/board-look.js';
 
 // Kind, height in metres, and the line: x, z, x, z, ...
-export const FENCES = [
+const FENCES = [
   ['red', 1.5, [274.3, 3349.6, 303.3, 3377.2, 330.0, 3401.6, 332.6, 3406.1, 363.1, 3435.1, 365.4, 3439.9, 379.4, 3454.2]],
   ['red', 1.5, [393.3, 3468.8, 402.8, 3477.7, 415.4, 3484.7, 432.5, 3500.1]],
   ['red', 1.5, [485.1, 3550.5, 533.7, 3596.5]],
@@ -32,18 +33,18 @@ export const FENCES = [
   ['white', 1, [924.5, 3935.4, 947.1, 3956.9]],
 ];
 
-const KINDS = { // boards: their colours; cap: the lath on top; post, foot: colours; proud: m the posts rise above the boards; bay: m between posts
+const KINDS = { // boards: their colours; cap: the lath on top; post: its colour; wood: posts of wood, not concrete; half: m, half a post's width; foot: m, height of the concrete foot; proud: m the posts rise above the boards; bay: m between posts
   red: { boards: ['#80463c', '#783f37', '#894d42'], cap: '#2b2726', post: '#a29d93', half: 0.125, foot: 0.32, proud: 0.1, bay: 4, grain: PAINTED },
   grey: { boards: ['#8a857b', '#7f7a71', '#949086'], cap: '#77736a', post: '#9c988f', half: 0.1, foot: 0.2, proud: 0.06, bay: 3, grain: BARE },
-  green: { boards: ['#9db08f', '#96a988', '#a4b697'], cap: '#5f7357', post: '#566a4f', half: 0.06, foot: 0.06, proud: 0.05, bay: 2.4, grain: PAINTED },
-  white: { boards: ['#e6e5df', '#dfded8', '#ebeae5'], cap: null, post: '#e2e1db', half: 0.05, foot: 0, proud: 0.04, bay: 2, grain: COVERED, gap: 0.05 },
+  green: { boards: ['#9db08f', '#96a988', '#a4b697'], cap: '#5f7357', post: '#566a4f', wood: 1, half: 0.06, foot: 0.06, proud: 0.05, bay: 2.4, grain: PAINTED },
+  white: { boards: ['#e6e5df', '#dfded8', '#ebeae5'], cap: null, post: '#e2e1db', wood: 1, half: 0.05, foot: 0, proud: 0.04, bay: 2, grain: COVERED, gap: 0.05 },
 };
 const BOARD = 0.17, THICK = 0.022, FOOT = '#97938a', DEEP = 0.5; // m; DEEP: how far foot and posts go into the ground
 const PART = 130, SEEN = { standard: 450, cinematic: 900 }; // m of a mesh, m from which it is drawn
 const luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
 /** The posts of a line: at both ends, at every corner, and evenly between. */
-export function postsOf(line, bay) {
+function postsOf(line, bay) {
   const out = [];
   for (let i = 0; i + 3 < line.length; i += 2) {
     const [ax, az, bx, bz] = line.slice(i, i + 4), n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / bay));
@@ -92,17 +93,17 @@ export default {
         part = parts.get(key);
         const bay = { x, z, tx: (sign * (ex - x)) / long, tz: (sign * (ez - z)) / long, y0: ground(x, z) };
         bay.rise = 0; // a post stands upright and is level on top
-        box(bay, -k.half, k.half, -DEEP, high + k.proud, -k.half, k.half, k.post, name === 'green' || name === 'white' ? k.grain : 0);
+        box(bay, -k.half, k.half, -DEEP, high + k.proud, -k.half, k.half, k.post, k.wood ? k.grain : 0);
         if (last) return;
         bay.rise = (ground(ex, ez) - bay.y0) / long;
         items.push({ x: (x + ex) / 2, z: (z + ez) / 2, rot: Math.atan2(-bay.tz, bay.tx), half: long / 2 });
         const from = k.half, to = long - k.half, top = high - (k.cap ? 0.03 : 0);
         if (k.foot) box(bay, from, to, -DEEP, k.foot, -0.07, 0.07, FOOT, 0);
         else for (const h of [0.25, 0.72]) box(bay, from, to, h * high, h * high + 0.07, -0.05, -0.01, k.post, k.grain);
-        const many = Math.round((to - from) / (BOARD * (k.gap ? 0.6 : 1) + (k.gap ?? 0))), step = (to - from) / many;
+        const gap = k.gap ?? 0, many = Math.round((to - from) / (BOARD * (gap ? 0.6 : 1) + gap)), step = (to - from) / many;
         for (let b = 0; b < many; b++) {
-          const o = b % 2 && !k.gap ? 0.012 : -0.01, s = from + b * step, luck = luckOf(b + 31 * items.length);
-          box(bay, s + (k.gap ?? 0) / 2, s + step - (k.gap ?? 0) / 2, k.foot ? k.foot + 0.02 * luck : 0.08, top - (k.cap ? 0 : 0.02 * luck), o, o + THICK, k.boards[Math.floor(luck * 2.999)], k.grain);
+          const o = b % 2 && !gap ? 0.012 : -0.01, s = from + b * step, luck = luckOf(b + 31 * items.length);
+          box(bay, s + gap / 2, s + step - gap / 2, k.foot ? k.foot + 0.02 * luck : 0.08, top - (k.cap ? 0 : 0.02 * luck), o, o + THICK, k.boards[Math.floor(luck * 2.999)], k.grain);
         }
         if (k.cap) box(bay, from, to, top, high, -0.05, 0.06, k.cap, k.grain);
       });

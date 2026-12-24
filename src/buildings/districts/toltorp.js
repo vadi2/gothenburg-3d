@@ -6,28 +6,30 @@ import { settleHouses } from './settle.js';
 const EAST = [0.93, -0.36], WEST = [-0.93, 0.36], SOUTH = [-0.55, -0.83]; // the way the balconies face
 
 const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', ...more });
-const cellar = (colour) => [1.6, colour, 0, 1];
+const cellar = (colour, high = 1.6) => [high, colour, 0, 1];
+const balcony = (colour, every, to) => ({ cols: [colour], every, to });
+const villa = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled' });
 
 export const LOOKS = {
   // Häradsgatan, 1950s.
-  toltorpYellowBrick: slab('#bfaa7a', { brick: 1, balcony: { cols: ['#d6d3cc'], every: 3, to: [0.83, -0.55] }, foot: [2.5, '#a39a8c', 0, 1] }),
-  toltorpBrownBrick: slab('#998662', { brick: 1, plain: 1, foot: [2.4, '#b4b5b3', 0, 1] }),
-  toltorpSalmon: slab('#bb9474', { balcony: { cols: ['#8c2f2b'], every: 3, to: EAST }, foot: cellar('#8f5443'), tip: '#70453a' }),
+  toltorpYellowBrick: slab('#bfaa7a', { brick: 1, balcony: balcony('#d6d3cc', 3, [0.83, -0.55]), foot: cellar('#a39a8c', 2.5) }),
+  toltorpBrownBrick: slab('#998662', { brick: 1, plain: 1, foot: cellar('#b4b5b3', 2.4) }),
+  toltorpSalmon: slab('#bb9474', { balcony: balcony('#8c2f2b', 3, EAST), foot: cellar('#8f5443'), tip: '#70453a' }),
   toltorpBeige: slab('#cdb795', { plain: 1, tip: '#70453a' }),
-  toltorpCream: slab('#dcd6c3', { balcony: { cols: ['#c9cdcc'], every: 3, to: WEST } }),
-  toltorpCreamGlass: slab('#d9cdb8', { glazed: 1, balcony: { cols: ['#c9cdcc'], every: 3, to: WEST } }),
-  toltorpPaleBoards: slab('#d9d8cd', { balcony: { cols: ['#cfd0ca'], every: 4, to: EAST }, foot: cellar('#a8a7a2') }),
-  toltorpGreyBoards: slab('#c6c6be', { balcony: { cols: ['#b9bab6'], every: 4, to: WEST }, foot: cellar('#a8a7a2') }),
-  toltorpYellowBoards: { style: WOOD, walls: ['#cdb14f'], roof: 'gabled' },
+  toltorpCream: slab('#dcd6c3', { balcony: balcony('#c9cdcc', 3, WEST) }),
+  toltorpCreamGlass: slab('#d9cdb8', { glazed: 1, balcony: balcony('#c9cdcc', 3, WEST) }),
+  toltorpPaleBoards: slab('#d9d8cd', { balcony: balcony('#cfd0ca', 4, EAST), foot: cellar('#a8a7a2') }),
+  toltorpGreyBoards: slab('#c6c6be', { balcony: balcony('#b9bab6', 4, WEST), foot: cellar('#a8a7a2') }),
+  toltorpYellowBoards: villa('#cdb14f'),
   toltorpSchool: { style: LAMELLA, walls: ['#8a4f3f'], brick: 1, plain: 1, fresh: 1 },
   // The crossing at Toltorp.
-  toltorpHighYellow: slab('#bda16c', { brick: 1, pitch: 0.28, balcony: { cols: ['#d5d2c8'], every: 3, to: SOUTH }, foot: cellar('#b9b6ae') }),
-  toltorpOchre: slab('#b9945a', { plain: 1, foot: [2.2, '#d4d2cb', 0, 1] }),
-  // Finished about 2020: grey brick, dark balconies, and the end at the crossing in upright brown boards.
-  toltorpNewBlock: { style: LAMELLA, walls: ['#7f7d79'], brick: 1, fresh: 1, roof: 'flat', felt: '#6b5a48', gable: '#6a5443', strip: { from: 0.15, to: 0.85, col: '#6a5443' }, cap: '#3a3b3c', balcony: { cols: ['#2c2d2f'], every: 2, from: 1, to: [-0.63, 0.77] } },
-  toltorpRowHouses: { style: LAMELLA, walls: ['#cdb27a'], brick: 1, roof: 'gabled', plain: 1 },
-  toltorpBlueVilla: { style: WOOD, walls: ['#7d8a9b'], roof: 'gabled' },
-  toltorpWhiteVilla: { style: WOOD, walls: ['#e4e4e0'], roof: 'gabled' },
+  toltorpHighYellow: slab('#bda16c', { brick: 1, pitch: 0.28, balcony: balcony('#d5d2c8', 3, SOUTH), foot: cellar('#b9b6ae') }),
+  toltorpOchre: slab('#b9945a', { plain: 1, foot: cellar('#d4d2cb', 2.2) }),
+  // Finished about 2020: grey brick, dark balconies, and the end at the crossing in upright brown boards (in the game both ends).
+  toltorpNewBlock: { style: LAMELLA, walls: ['#7f7d79'], brick: 1, fresh: 1, roof: 'flat', felt: '#80654f', gable: '#6a5443', strip: { from: 0.15, to: 0.85, col: '#6a5443' }, cap: '#3a3b3c', balcony: { cols: ['#2c2d2f'], every: 2, from: 1, to: [-0.63, 0.77] } },
+  toltorpRowHouses: slab('#cdb27a', { brick: 1, plain: 1 }),
+  toltorpBlueVilla: villa('#7d8a9b'),
+  toltorpWhiteVilla: villa('#e4e4e0'),
   toltorpBrickSchool: { style: LAMELLA, walls: ['#7c4d40'], brick: 1, plain: 1, fresh: 1 },
 };
 
