@@ -1,4 +1,4 @@
-// The card "Being built right now" (src/ui/live-card.js), with saved answers instead of GitHub and only the streets of the city. Build first (npm run build).
+// The card "Being built right now" (src/ui/live-card.js) and the pins on the city (src/ui/change-pins.js), with saved answers instead of GitHub and only the streets of the city. Build first (npm run build).
 // Usage: node tests/live-card.mjs [outDir]
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -54,7 +54,7 @@ const pull = (number, title, age) => ({ number, title, body: `Secret words ![Bef
 const EVIL = 'Roofs <img src=x onerror="window.hacked=1">';
 const copy = { at: at(20),  from: at(3000), scanned: 100, open: [], updates: [saved(5, 'T07', EVIL, 30), saved(4, 'T22', 'No picture', 40, 0), saved(3, 'T02', 'Trees', 50), saved(2, 'T02', 'More trees', 60), saved(1, 'T16', 'Kerbs', 70)] };
 
-async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, ...options } = {}) {
+async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, saves = copy, only = 'roads,live-card,touch-controls,sky,audio', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
   const page = await context.newPage(), asked = [], errors = [], answers = { closed, status };
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -64,7 +64,7 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     if (url.startsWith(RAW)) return pictures && route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
     return url.startsWith(API) ? route.fulfill({ status: answers.status, headers: { 'access-control-allow-origin': '*', ...headers }, json: answers.closed }) : route.abort();
   });
-  await context.route('**/updates.json', (route) => { asked.push('updates.json'); return route.fulfill({ json: copy }); });
+  await context.route('**/updates.json', (route) => { asked.push('updates.json'); return route.fulfill({ json: saves }); });
   if (published) {
     await context.route((url) => url.pathname === '/', async (route) => { // the mark scripts/updates-copy.mjs leaves
       const answer = await route.fetch();
@@ -81,7 +81,7 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     let real = window.fetch;
     Object.defineProperty(window, 'fetch', { get: () => { const now = real; return (...a) => { if (/github|updates\.json/.test(a[0]?.url ?? a[0])) window.__counted++; return now(...a); }; }, set: (f) => { real = f; } });
   });
-  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,live-card,touch-controls,sky,audio`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
+  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=${only}`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
   await load();
   return { page, asked, errors, answers, load };
 }
@@ -220,7 +220,78 @@ async function tablet() { // wide enough for the card, but its right side is for
   await page.context().close();
 }
 
-for (const r of await Promise.allSettled([desktop(), unpublished(), phone(), tablet()])) if (r.status === 'rejected') { console.error(r.reason); failed++; }
+async function pins() {
+  const placed = (id, title, age, x, z) => { const u = saved(id, 'T07', title, age); return { ...u, pictures: [{ ...u.pictures[0], ...(x === undefined ? {} : { at: { x, z } }) }] }; };
+  const updates = [placed(18, 'Not here yet', 10, 200, 0), placed(17, EVIL, 40, 0, 0), placed(16, 'Doors', 90, 8, 5), placed(15, 'No place', 95), placed(14, 'Windows', 100, -200, 60), placed(13, 'Yesterday', 1500, -100, 200),
+    ...Array.from({ length: 20 }, (_, i) => placed(i + 40, `Far ${i}`, 200 + i, 3000 + 300 * i, 0))];
+  const { page, asked, errors } = await visit({ saves: { ...copy, updates }, closed: [], only: 'roads,change-pins' });
+  const onScreen = page.locator('#change-pins .pin:visible'), panel = page.locator('#change-pins .panel');
+  await page.waitForSelector('#change-pins .pin', { state: 'visible' });
+  await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650, yaw: 0, still: true }); });
+  await played(page, 1);
+  same('one pin for each place that is known, near ones as one', await onScreen.evaluateAll((l) => l.map((b) => [b.title, b.textContent, b.classList.contains('next')])),
+    [['Not here yet', '', true], [`2 changes here, the latest: ${EVIL}`, '2', false], ['Windows', '', false]]);
+  same('a dozen at most', await page.locator('#change-pins .pin').count(), 12);
+  same('how many in the last hour, and what cannot be seen yet', await page.locator('#change-pins .note span').textContent(), '2 places here changed in the last hour, 1 of them in the next version');
+  const off = await page.evaluate(() => {
+    const { ctx } = window.__game, p = ctx.camera.position.clone().set(0, ctx.heightAt(0, 0) + 12, 0).project(ctx.camera);
+    const r = [...document.querySelectorAll('#change-pins .pin')].find((b) => b.textContent === '2').getBoundingClientRect();
+    return Math.hypot((p.x + 1) / 2 * innerWidth - r.left - r.width / 2, (1 - p.y) / 2 * innerHeight - r.top - r.height / 2);
+  });
+  check('a pin stands on its place', off < 2, off);
+
+  await onScreen.nth(1).click();
+  same('a click shows the change', await panel.locator('h2').textContent(), EVIL);
+  check('without landing, and the city stands still', await mode(page) === 'fly' && await page.evaluate(() => window.__game.ctx.fly.still));
+  const fits = await panel.boundingBox(), size = page.viewportSize();
+  check('the panel fits', fits.x >= 0 && fits.y >= 0 && fits.x + fits.width <= size.width && fits.y + fits.height <= size.height, JSON.stringify(fits));
+  await panel.getByRole('button', { name: 'Older change here' }).click();
+  same('and the older one there', await panel.locator('h2').textContent(), 'Doors');
+  await page.screenshot({ path: `${out}/change-pins.png` });
+  await page.keyboard.press('Escape');
+  check('HTML in a title stays text (pins)', !(await page.evaluate(() => window.hacked)));
+
+  await onScreen.first().focus();
+  await page.keyboard.press('Enter');
+  check('Enter opens a pin and does not land', await panel.isVisible() && await mode(page) === 'fly', await mode(page));
+  check('what is not in this game has no "Ride there"', !(await panel.locator('.ride').count()) && /next version/.test(await panel.textContent()));
+  await page.keyboard.press('Escape');
+  check('Escape closes it and goes back to the pin', !(await panel.isVisible()) && await onScreen.first().evaluate((b) => b === document.activeElement));
+
+  await page.evaluate(() => { window.__game.ctx.fly.dist = 2000; });
+  await played(page, 1);
+  same('from higher up, near ones join', await onScreen.first().textContent(), '2');
+  await page.evaluate(() => { window.__game.ctx.fly.dist = 100; });
+  await played(page, 1);
+  same('close by, each has its own', await page.locator('#change-pins .pin[title="Doors"]').count(), 1);
+  await page.locator('#change-pins .pin[title="Doors"]').focus();
+  await page.keyboard.press('Enter');
+  await panel.locator('.ride').click();
+  await page.waitForFunction(() => window.__game.ctx.mode !== 'fly');
+  await played(page, 1);
+  const far = await page.evaluate(() => Math.hypot(window.__game.player.position.x - 8, window.__game.player.position.z - 5));
+  check('"Ride there" lands on a street close by', far < 120, far);
+  check('no pins while riding', !(await page.locator('#change-pins').isVisible()));
+  const before = asked.length;
+  await later(page, 10);
+  await page.waitForTimeout(300);
+  same('and nothing is asked then (pins)', asked.length, before);
+  await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650 }); window.__game.ctx.mode = 'fly'; });
+  await played(page, 1);
+  check('back in the air: pins again', await page.locator('#change-pins .note').isVisible() && await onScreen.count() > 0);
+  await page.locator('#change-pins .note button').click();
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  check('hidden for good', !(await page.locator('#change-pins').count()) && await page.evaluate(() => !!localStorage.getItem('gothenburg3d.hiddenPins')));
+  await page.context().close();
+  const quiet = await visit({ saves: { ...copy, updates: [placed(16, 'Doors', 90, 8, 5)] }, closed: [], only: 'roads,change-pins' });
+  await quiet.page.waitForSelector('#change-pins .pin', { state: 'visible' });
+  await played(quiet.page, 1);
+  check('nothing in the last hour: nothing is said', !(await quiet.page.locator('#change-pins .note').isVisible()));
+  await quiet.page.context().close();
+  same('no errors (pins)', errors, []);
+}
+
+for (const r of await Promise.allSettled([desktop(), unpublished(), phone(), tablet(), pins()])) if (r.status === 'rejected') { console.error(r.reason); failed++; }
 await browser.close();
 server.removeAllListeners('exit');
 server.kill();

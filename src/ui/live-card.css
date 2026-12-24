@@ -23,7 +23,7 @@
 #live-card li a { display: flex; gap: 10px; padding: 6px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
 #live-card li a:hover { background: #ffffff14; }
 #live-card .pair { display: flex; gap: 2px; flex: none; align-self: flex-start; }
-#live-card .pair > span { position: relative; width: 68px; height: 46px; overflow: hidden; background: #ffffff14; }
+#live-card .pair > span { position: relative; overflow: hidden; background: #ffffff14; }
 #live-card .pair > :first-child { border-radius: 6px 0 0 6px; }
 #live-card .pair > :last-child { border-radius: 0 6px 6px 0; }
 #live-card .pair img { position: absolute; max-width: none; }

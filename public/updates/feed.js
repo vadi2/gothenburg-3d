@@ -45,7 +45,7 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
     get onlyCopy() { return doneAt === feed.copy?.at; },
     /** Newest first, with none missing between them. */
     list: () => [...known.values()].filter((u) => u.at >= feed.from).sort((a, b) => b.at - a.at || b.id - a.id),
-    older, start, again, stop,
+    older, start, again,
   };
 
   function learn(part) {
@@ -121,10 +121,6 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
   /** Asks if it is time to. */
   function again() {
     if ((!needsCopy || feed.copy) && wanted() && Date.now() - feed.checked >= every) look();
-  }
-  function stop() {
-    clearInterval(timer);
-    document.removeEventListener('visibilitychange', again);
   }
   return feed;
 }

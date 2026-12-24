@@ -1,22 +1,11 @@
 // "Being built right now": the newest changes to this game, each with a small picture before and after. Shrinks to a badge while riding and on small
 // screens. Everything from GitHub goes in with textContent (public/updates/parse.js reads it).
 import { agentName } from '../../public/updates/agents.js';
-import { ago, createFeed, el, plural, today } from '../../public/updates/feed.js';
+import { ago, el, plural, today } from '../../public/updates/feed.js';
+import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './live-feed.js';
 import './live-card.css';
 
-const PATIENCE = 4000; // ms a row waits for its picture
-const ROWS = 3, EVERY = 3 * 60_000, NOW = 2 * 3600_000; // the last change is no older than NOW: "right now"
-const PAGE = `${import.meta.env.BASE_URL}updates.html`;
-/** When the last change in this very build was merged. updates.json may already be of a newer one. */
-const BUILT = Date.parse(document.querySelector('meta[name=updates]')?.content);
-const short = (at) => ago(at).replace(/minutes?/, 'min');
-const button = (className, text, label, act) => {
-  const b = el('button', className, text);
-  b.type = 'button';
-  if (label) { b.title = label; b.setAttribute('aria-label', label); }
-  b.addEventListener('click', act);
-  return b;
-};
+const ROWS = 3, NOW = 2 * 3600_000; // the last change is no older than NOW: "right now"
 
 export function createLiveCard() {
   const roomy = matchMedia('(min-width: 860px) and (min-height: 600px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,15 +25,11 @@ export function createLiveCard() {
   card.append(head, count, list, all);
   root.append(badge, card);
   document.body.append(root);
-  // Enter would also land, and the wheel also zoom.
-  root.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') e.stopPropagation(); });
-  root.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-  root.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur(); }); // after a click the keys are the game's again
+  keepToItself(root);
 
   let open = false, mode = null, closed = false, busy = false;
   const rows = new Map(); // id -> li, as they stand in the list
-  const feed = createFeed(import.meta.env.BASE_URL, { onChange: render, every: EVERY, tested: false, needsCopy: true, wanted: () => open && !document.hidden });
-  feed.start();
+  const { feed, leave } = joinFeed({ onChange: render, wanted: () => open });
   const ticking = setInterval(() => { if (open) words(); }, 30_000);
 
   function show(on) {
@@ -61,7 +46,7 @@ export function createLiveCard() {
   function close() {
     closed = true;
     try { localStorage.setItem('gothenburg3d.closedLive', '1'); } catch { /* then until the next visit */ }
-    feed.stop();
+    leave();
     clearInterval(ticking);
     root.remove();
     document.documentElement.classList.remove('live-card');
@@ -109,7 +94,7 @@ export function createLiveCard() {
   }
 
   async function row(u) {
-    const li = el('li'), a = el('a'), pair = el('span', 'pair'), text = el('span', 'text'), by = el('small'), time = el('time', '', short(u.at));
+    const li = el('li'), a = el('a'), { box, drawn } = pair(u.pictures[0].src, 68, 46), text = el('span', 'text'), by = el('small'), time = el('time', '', short(u.at));
     li.dataset.id = u.id;
     li.at = u.at;
     a.href = `${PAGE}#u${u.id}`;
@@ -117,32 +102,17 @@ export function createLiveCard() {
     time.dateTime = new Date(u.at).toISOString();
     by.append(el('span', '', agentName(u.agent)), time);
     text.append(el('b', '', u.title), by);
-    if (!(u.at <= BUILT)) {
+    if (!isHere(u)) {
       const next = el('em', '', 'in the next version');
       next.title = 'Finished, but not yet in the game you see here';
       text.append(next);
     }
-    a.append(pair, text);
+    a.append(box, text);
     li.append(a);
-    const images = ['before', 'after'].map((side) => {
-      const half = el('span', side), img = el('img');
-      img.alt = '';
-      img.src = u.pictures[0].src;
-      half.append(img, el('i', '', side));
-      pair.append(half);
-      return img;
-    });
-    const drawn = Promise.all(images.map((img) => img.decode())).then(() => { fit(images[0], false); fit(images[1], true); }).catch(() => pair.classList.add('lost'));
-    await Promise.race([drawn, new Promise((r) => { setTimeout(r, PATIENCE); })]); // a slow picture comes in later
+    await drawn;
     return li;
   }
   return { follow };
-}
-
-/** One jpg holds both, 8 pixels between them (scripts/pr-photos.mjs): each half fills its frame from the middle. */
-function fit(img, right) {
-  const W = 68, H = 46, w = (img.naturalWidth - 8) / 2, s = Math.max(W / w, H / img.naturalHeight), from = right ? w + 8 : 0;
-  Object.assign(img.style, { width: `${img.naturalWidth * s}px`, left: `${W / 2 - (from + w / 2) * s}px`, top: `${(H - img.naturalHeight * s) / 2}px` });
 }
 
 function slide(li, old) {
