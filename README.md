@@ -39,6 +39,7 @@ python3 -I pipeline/yard_piers.py public/data                 # the two piers un
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries, from the city's survey
+python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
@@ -55,6 +56,7 @@ python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```
+The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 

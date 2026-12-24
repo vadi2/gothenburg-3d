@@ -73,3 +73,19 @@ minigolf course: bright green felt, dark red-grey boulders. *Game*: a dark house
 - **Karlsrodammen**, the pond (-895,2130 facing yaw 8): still, brown-olive, `#898677` where it mirrors a pale sky and bushes; reeds, willows and shrubs hang over the edge; a wooden jetty.
   *Game*: grey-blue, a bare edge, nearly white from the air.
 - **Small things**: red-brown stained picnic tables, white wire litter bins, information boards, e-scooters at the gate; street signs in blue enamel with white letters on a pale grey post.
+
+## The animal park (T46, 24 December 2026)
+
+Fences: the city's survey (Baskarta, "Staket"): 2.7 km round the pens on the ridge, 0.5 km round the children's zoo. Animals: points and boards in
+OpenStreetMap, and the list of species on the city's page about the park. World x, z of each:
+
+| Animal | Where | Animal | Where |
+|---|---|---|---|
+| Fallow deer | -1659, 2210 | Gute sheep | -1552, 2357 |
+| Red deer (board) | -1686, 2204 | Harbour seals, Säldammen | -1470, 2580 |
+| Elk | -1603, 2418 | Humboldt penguins | -1787, 2487 |
+| Linderöd pigs | -1613, 2366 | Swedish yellow ducks | -1776, 2493 |
+| Helsinge sheep, hens | -1611, 2348 | Öland geese (board) | -1643, 2535 |
+
+Gotland ponies are ridden at the children's zoo, in the ring at -1395, 2492. **Not known:** how many there are of each, the height of the fences (2 m
+is a guess, the wooden rails 1.1 m too), what stands round the penguins, and where the reindeer, goats, rabbits and peafowl on the city's list live: they are not in the game.
