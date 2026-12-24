@@ -10,18 +10,18 @@ const block = (wall, balcony, more) => ({ style: LAMELLA, felt: RED, walls: [wal
 
 export const LOOKS = {
   // The curve: eight floors of yellow brick between rendered strips, a red ledge over the ground floor, a low roof of light brown tiles.
-  krokArc: { style: LAMELLA, felt: TAN, walls: ['#bfa370'], brick: 1, tight: 1, plain: 1, roof: 'gabled', tiles: 1, pitch: 0.2,
+  krokArc: { style: LAMELLA, hall: 8, felt: TAN, walls: ['#bfa370'], brick: 1, tight: 1, plain: 1, roof: 'gabled', tiles: 1, pitch: 0.2,
     dress: { min: 4, to: [0.9, 0.3], joints: { col: CLAY, width: 0.9 }, ledge: { col: '#a8523c', at: 5 } } },
   krokArcBack: { style: LAMELLA, felt: TAN, walls: ['#bfa370'], brick: 1, roof: 'hipped', pitch: 0.25, balcony: { cols: [CLAY], every: 3, min: 9 } },
   // One floor of shops along the tracks, and the two slabs behind it: yellow brick, dark balconies and roofs.
-  krokShops: { style: MODERN, seed: 60, walls: ['#4c4d4e'], roof: 'flat', felt: '#3a3a3c', cap: '#d3d3cf', board: 0.9 },
+  krokShops: { style: MODERN, hall: 1, seed: 60, walls: ['#4c4d4e'], roof: 'flat', felt: '#3a3a3c', cap: '#d3d3cf', board: 0.9 },
   krokSlab: { style: LAMELLA, walls: ['#b99d68'], brick: 1, roof: 'hipped', sheet: '#3f4145', balcony: { cols: ['#4a443c'], every: 2, min: 9 } },
   krokTiled: block('#b5a680', '#dcdbd3', { brick: 1, roof: 'hipped' }),
   krokAmber: block('#ab7f55', '#b9a287', { brick: 1, felt: BROWN, pitch: 0.25 }),
   krokGrey: block('#80695a', '#4d4640', { brick: 1, roof: 'hipped' }),
   krokRed: block('#87513f', null, { brick: 1, roof: 'hipped' }),
   // Offices: yellow brick with a dark flat roof; old works of beige brick under brown tiles with a hall of glass between them.
-  krokOffice: { style: LAMELLA, walls: ['#bca26e'], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#45464a', cap: '#d9d8d2', board: 0.5 },
+  krokOffice: { style: LAMELLA, hall: 6, walls: ['#bca26e'], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#45464a', cap: '#d9d8d2', board: 0.5 },
   krokWorks: { style: LAMELLA, felt: BROWN, walls: ['#bda26c'], brick: 1, tight: 1, plain: 1, roof: 'gabled' },
   krokGlass: { style: MODERN, walls: ['#3c4144'], roof: 'flat', felt: '#4a4d50', cap: '#3c4144' },
   krokBeige: { style: LAMELLA, walls: ['#a89c80'], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#4a4d50', cap: '#4a4d50', board: 0.4 },
@@ -54,27 +54,27 @@ export const LOOKS = {
   krokBrickBrown: block('#a98c5a', null, { brick: 1, roof: 'hipped', felt: BROWN }),
 };
 
-// Middle of each house on the map (x east, z south, metres), its look, its height in decimetres where the map only guesses it (1: even where it does not).
+// Middle of each house on the map (x east, z south, metres) and its look. The heights are the measured ones, docs/reference/heights.md.
 const HOUSES = [
   // The curved block on Mölndalsvägen and the two houses behind it.
-  [1690, 2171, 'krokArc'], [1670, 2189, 'krokArcBack', 174], [1647, 2131, 'krokArcBack', 174],
+  [1690, 2171, 'krokArc'], [1670, 2189, 'krokArcBack'], [1647, 2131, 'krokArcBack'],
   // Mölndalsvägen northwards: a row of shops with two slabs behind it, and the slabs up to Södra vägen.
-  [1630, 2011, 'krokShops', 45], [1597, 1978, 'krokSlab', 231], [1635, 2044, 'krokSlab', 231], [1567, 1896, 'krokTiled', 236], [1515, 1809, 'krokAmber'], [1481, 1805, 'krokAmber', 236],
-  [1463, 1707, 'krokGrey', 236], [1427, 1726, 'krokRed', 174],
+  [1630, 2011, 'krokShops'], [1597, 1978, 'krokSlab'], [1635, 2044, 'krokSlab'], [1567, 1896, 'krokTiled'], [1515, 1809, 'krokAmber'], [1481, 1805, 'krokAmber'],
+  [1463, 1707, 'krokGrey'], [1427, 1726, 'krokRed'],
   // The office across the street and those by the river.
-  [1731, 2020, 'krokOffice', 191], [1805, 2158, 'krokWorks', 143], [1818, 2186, 'krokWorks', 143], [1810, 2172, 'krokGlass', 129], [1852, 2240, 'krokBeige', 129],
+  [1731, 2020, 'krokOffice'], [1805, 2158, 'krokWorks'], [1818, 2186, 'krokWorks'], [1810, 2172, 'krokGlass'], [1852, 2240, 'krokBeige'],
   // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, white houses, and small ones down the slope.
-  [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1468, 1904, 'krokTerrace', 98], [1399, 1964, 'krokWhite'], [1408, 1995, 'krokWhite'], [1562, 2007, 'krokCream', 143],
-  [1543, 2017, 'krokCream', 143], [1582, 2048, 'krokPale', 109], [1464, 2010, 'krokGreyWood', 80], [1491, 2001, 'krokBlueWood', 80], [1513, 1992, 'krokWhiteWood', 80],
+  [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1468, 1904, 'krokTerrace'], [1399, 1964, 'krokWhite'], [1408, 1995, 'krokWhite'], [1562, 2007, 'krokCream'],
+  [1543, 2017, 'krokCream'], [1582, 2048, 'krokPale'], [1464, 2010, 'krokGreyWood'], [1491, 2001, 'krokBlueWood'], [1513, 1992, 'krokWhiteWood'],
   // The block between Thorburnsgatan and Framnäsgatan with the red corner house.
-  [1733, 2314, 'krokHovding', 109], [1722, 2285, 'krokYellow', 143], [1740, 2272, 'krokChalk', 143, 1], [1756, 2268, 'krokChalk', 143, 1], [1773, 2264, 'krokChalk', 143, 1], [1772, 2312, 'krokBalcony', 174],
-  [1803, 2281, 'krokCrimson'], [1806, 2304, 'krokCrimson', 196, 1],
+  [1733, 2314, 'krokHovding'], [1722, 2285, 'krokYellow'], [1740, 2272, 'krokChalk'], [1756, 2268, 'krokChalk'], [1773, 2264, 'krokChalk'], [1772, 2312, 'krokBalcony'],
+  [1803, 2281, 'krokCrimson'], [1806, 2304, 'krokCrimson'],
   // Two blocks cut into their houses by pipeline/split_blocks.py, both from the west round by the south.
-  [1747, 2379, 'krokYellow', 143], [1771, 2400, 'krokButter', 143], [1803, 2382, 'krokYellow', 143], [1801, 2364, 'krokChalkRed', 143], [1788, 2347, 'krokMintRed', 143], [1756, 2345, 'krokChalkRed', 143],
-  [1828, 2355, 'krokOchre', 143], [1862, 2366, 'krokCorner', 143], [1857, 2349, 'krokButter', 143], [1844, 2331, 'krokChalk', 143], [1820, 2328, 'krokButter', 143],
+  [1747, 2379, 'krokYellow'], [1771, 2400, 'krokButter'], [1803, 2382, 'krokYellow'], [1801, 2364, 'krokChalkRed'], [1788, 2347, 'krokMintRed'], [1756, 2345, 'krokChalkRed'],
+  [1828, 2355, 'krokOchre'], [1862, 2366, 'krokCorner'], [1857, 2349, 'krokButter'], [1844, 2331, 'krokChalk'], [1820, 2328, 'krokButter'],
   // The blocks south of them, down to the allotments.
-  [1715, 2385, 'krokButter', 143], [1736, 2463, 'krokBrick', 143], [1699, 2465, 'krokBrickBrown', 143, 1], [1679, 2406, 'krokRed', 143], [1802, 2446, 'krokPink', 143], [1822, 2468, 'krokPaleBalcony', 143],
-  [1876, 2412, 'krokMint', 143], [1889, 2453, 'krokOchreBrown', 143],
+  [1715, 2385, 'krokButter'], [1736, 2463, 'krokBrick'], [1699, 2465, 'krokBrickBrown'], [1679, 2406, 'krokRed'], [1802, 2446, 'krokPink'], [1822, 2468, 'krokPaleBalcony'],
+  [1876, 2412, 'krokMint'], [1889, 2453, 'krokOchreBrown'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

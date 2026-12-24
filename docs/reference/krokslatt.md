@@ -20,10 +20,12 @@ the game shows the same picture, so each house can be paired with its outline.
 | Blocks south of them | pink round a lawn, the south side pale with white balconies; mint; ochre with a brown roof; west of them yellow brick, and one of red brick |
 | Olofshöjd (1560, 2205) | red-orange brick, three floors, on a floor or two of grey concrete with bands of windows; roofs orange-red with one long slope behind a thin high edge |
 
-**Assumed.** Where one house ends in the two blocks that the map draws as one outline (cut in `pipeline/split_blocks.py`); four floors in the blocks
-south of Thorburnsgatan counted off the air photo, where trees and cars hide the ground floor; all sides that face away from the camera; that nothing
+**Heights** are the measured ones ([heights.md](heights.md)), the eleven cut pieces included. They corrected the count from the photo: the blocks south of
+Thorburnsgatan have three floors over a basement with windows, not four. The curve is drawn with eight rows of windows, as counted.
+
+**Assumed.** Where one house ends in the two blocks that the map draws as one outline (cut in `pipeline/split_blocks.py`); all sides that face away from the camera; that nothing
 has been painted since 2013.
 
-**Still wrong in the game.** The curve has no small raised parts over its stairs. Olofshöjd's second concrete floor is a bare wall where the ground
-falls. The villas west of Olofshöjd are mostly white, cream or pale yellow under red tiles, fewer are red than the game shows. The blocks
+**Still wrong in the game.** The curve has no small raised parts over its stairs. At most houses of Olofshöjd the concrete floor below the brick is a
+bare wall without windows. The dark red corner house gets five and four floors from its height; the photo shows about six. The villas west of Olofshöjd are mostly white, cream or pale yellow under red tiles, fewer are red than the game shows. The blocks
 further south, at Fredriksdalsgatan and Varbergsgatan, are not done.

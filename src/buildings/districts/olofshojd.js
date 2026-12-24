@@ -4,12 +4,14 @@
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
+const HOME = { style: LAMELLA, walls: ['#a96f50', '#a56b4d', '#ad7454'], brick: 1, roof: 'skillion', pitch: 0.2, falls: [1560, -2205], felt: '#d9764f', trim: 1, plain: 1,
+    pairs: { white: '#e4e3dd', edge: '#7d6b5c', copper: '#6b5344', door: '#2f3a38' } };
 export const LOOKS = {
-  olofshojd: { style: LAMELLA, walls: ['#a96f50', '#a56b4d', '#ad7454'], brick: 1, roof: 'skillion', pitch: 0.2, falls: [1560, -2205], felt: '#d9764f', foot: [3.1, '#96958f'], trim: 1, plain: 1,
-    pairs: { white: '#e4e3dd', edge: '#7d6b5c', copper: '#6b5344', door: '#2f3a38' } },
+  olofshojd: HOME,
+  olofshojdTall: { ...HOME, foot: [3.1, '#96958f'] }, // where the ground falls away, the floor of concrete stands free
 };
 
-const LOW = 134; // dm, as the map has it for two of them: three floors of brick on one of concrete
+const TALL = 117; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres).
 const HOUSES = [
   [1468, 2190], [1456, 2227], [1475, 2262], [1489, 2258], [1546, 2258], [1476, 2229], [1505, 2210], [1487, 2197], [1536, 2172], [1544, 2213], [1577, 2216],
@@ -19,4 +21,8 @@ const HOUSES = [
   [1506, 2070], [1477, 2081], [1470, 2107],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES.map(([x, z]) => [x, z, 'olofshojd', LOW]), LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES.map(([x, z]) => [x, z, 'olofshojd']), LOOKS);
+  for (const b of buildings) if (b.look === 'olofshojd' && b.h >= TALL) b.look = 'olofshojdTall';
+  return found;
+}
