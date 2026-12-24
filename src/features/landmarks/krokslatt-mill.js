@@ -45,6 +45,6 @@ function build(p, f, drop) {
 
   const stair = square(STAIRS), top = 16;
   f.walls(stair, foot, top, RED); f.band(stair, top - 0.4, top, 0.15, DEEP);
-  for (const e of edges(stair)) for (const y of [4, 8, 12]) f.row(e, 1, y, 1.2, 2.3, { ...PANES, arch: 0.25 });
+  for (const e of edges(stair)) f.row(e, 1, 12.4, 1.2, 2.3, { ...PANES, arch: 0.25 }); // further down it stands in the weaving mill
   bell(p, STAIRS, top, [[1.1, 0], [1, 0.9], [0.8, 2], [0.45, 3], [0.05, 3.6]], SHEET);
 }

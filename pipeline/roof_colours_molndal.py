@@ -82,7 +82,10 @@ def main(raw, data, west, east):
         if col is None:
             roofs.pop(city.middle_m(b), None)  # too dark to read: better the map's colour than white
             continue
-        roofs[city.middle_m(b)] = "#" + "".join(f"{min(255, int(v / 8 + .5) * 8):02x}" for v in col)
+        r, g, blue = (min(255, int(v / 8 + .5) * 8) for v in col)
+        if r < g == blue <= r + 16:
+            g -= 8  # a dark grey that the rounding made greenish would pass for verdigris
+        roofs[city.middle_m(b)] = f"#{r:02x}{g:02x}{blue:02x}"
         n += 1
     pack.write_layer(path, {"roofs": [{"p": list(p), "k": k} for p, k in sorted(roofs.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
     print(f"{n} of {len(houses)} roofs read")
