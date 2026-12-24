@@ -196,7 +196,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lindholmen's dock | -1430,90, 5 m up | White and brown houses for blue-green glass | hisingen-compared |
 | Kvillebäcken's market hall | -1300,-1500, 7 m up | A cream shed for brick with a terrace | hisingen-compared |
 | Slottsskogen's big pond | -1235,2574 | Flat grey-green water, no alders; the restaurant right since #833 | parks-and-liseberg |
-| Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; a spruce in the way | parks-and-liseberg |
+| Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; trees frame both | parks-and-liseberg |
 | Putsegården, Lundby | -3245,-605 | Right since #978 | parks-and-liseberg |
 | Plikta playground, Slottsskogen | -1196,1964 | The plank whale is there, trees on the slope since #1012 | playgrounds-and-small-places |
 | Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864, limes since #1012; the house behind is dark red for pale yellow | playgrounds-and-small-places |

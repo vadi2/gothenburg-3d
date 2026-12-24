@@ -1,6 +1,6 @@
 # Skansen Kronan and its hill, between Haga and Linnégatan
 
-The fort of the 1690s on top of the hill is seen from Haga, Linnégatan and half the centre. **Real: a dark rubble tower with a pale blue-grey roof; wood on the side towards Haga, open grass with big single trees on the north-west side. In the game: a smooth beige tower with a nearly black roof, on lawn and bare rock.**
+The fort of the 1690s on top of the hill is seen from Haga, Linnégatan and half the centre. **Real: a dark rubble tower with a pale blue-grey roof; wood on the side towards Haga, open grass with big single trees on the north-west side. The game has the tower since #742 and the wood since at least 43847963.**
 **Corrected late on 23 December:** the first version said all the slopes are wood. A second photo shows the other side, and it is open. See "The hill".
 Sources in [photos.md](photos.md): [skansen-air], a drone photo of June 2025 in low evening sun, from Haga's side; [skansen-winter], February 2026, snow, from the north-west (a). **Seen** = in the photo, (a) = assumed. Colours are from that light, so darker than at noon.
 Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and from -650,1262 at eye level, yaw 300. The other side from -745,1100, 58 m up, yaw 156, on e7b0a16. Not compared in Cinematic.
@@ -24,11 +24,11 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 **Built since #742** (seen on 49aa3a0). One thing is still wrong, and it is the ground, not the tower: walls of 16.7 m stand on a slope that falls about 10 m across the tower, so towards Haga the lower part of the wall is bare and **28 m high, 0.95 of the tower's width; in the photo it is about 18 m, 0.6 of the width**, at the corner where the foot can be seen. The ground under and just round the tower must be level.
 
 ## The hill
-**Two different sides.** The game's open side is close to right; what is missing is the wood towards Haga.
+**Two different sides.** Both are in the game now (looked at again on 43847963 from both cameras above).
 - **Towards Haga, north-east and east, wood**: broad-leaved trees with closed crowns `#181d0c` in shade to `#52582c` in sun, bushes down to the ground. Trees reach half the tower's wall. **One** bare cliff shows, dark grey `#282828`, about 10 m high, left of the tower from here.
-- **North-west side (a), from the tower down to about -720,1150: open grass** with 15 to 20 **large single broad-leaved trees** 10 to 15 m apart, crowns wide and low, no bushes under them. A few bare rocks at the far right (south-west) edge, over a **dark dry-stone retaining wall** about 2 m high. No conifer; the game has some spruces here.
+- **North-west side (a), from the tower down to about -720,1150: open grass** with 15 to 20 **large single broad-leaved trees** 10 to 15 m apart, crowns wide and low, no bushes under them. A few bare rocks at the far right (south-west) edge, over a **dark dry-stone retaining wall** about 2 m high. No conifer, in the game none in sight either.
 - **The road** (Leijonsparres Väg) comes up through the grass in an S, light brown, about 4 m wide, and goes through a **short stone tunnel**: a round arch about 3 m wide in a low wall of rubble, under the yard's edge, about -712,1192 (a). The game has the road, not the arch.
-- In the game the side towards Haga is grey rock and lawn with single trees, spruces among them. I see no conifer in either photo.
+- In the game the side towards Haga is a wood of broad-leaved trees too, with no conifer in sight; it is more open than the real one: rock and ground show between the crowns, and the cliff at the tower's left foot is smooth and streaked, with bare grass on top.
 - **On top, north of the tower** (about -690,1205, a): a yard of **brown gravel** `#74635b`, some 30 x 40 m, with a large low round dish of dark metal in it; benches along the edge.
 - Beside it grass banks with **six or so old cannons** in rows, a small stone hut, a white **flagpole** about as high as the tower's eaves on the grass bank north-east of the yard (a), a blue container and, by the road below the tunnel, a rust-brown one.
 - **Lamps**: white globes on dark posts of 4 m along the paths. The game has old-style lanterns.
@@ -40,4 +40,4 @@ Real walls in the first rows: cream, tan, ochre yellow, red-brown brick. To the 
 Looking south-east from the other side: **Annedal's long slabs of the 1970s in dark brown brick** `#503e31` with white bands of balconies, five to seven floors with flat roofs, right behind the tower on the left; on the hill above them the row of dark red point houses with white ones between. The game has the point houses right, but in front of them pale plaster and ochre houses with old-style roofs.
 The fronts on Linnégatan: see [Linnégatan](linnegatan.md).
 
-**Order by effect:** pale roof; rubble walls with red shutters; closed wood towards Haga only; height; gravel yard with cannons and flag.
+**Order by effect:** pale roof; rubble walls with red shutters; closed wood towards Haga only (there, a little open); height; gravel yard with cannons and flag.

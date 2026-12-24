@@ -29,7 +29,7 @@ Photo [slottsskogen-path], October. Pale fine gravel, 4 to 5 m wide, **no edge a
 *Game* from -1330,2380 facing yaw 20: a grey path on an even lawn, silver lamp posts with a flat hat, birches with trunks in the same pure white far into the wood.
 
 ## The Botanical garden
-Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-herbs]. *Game* from -900,2760, 90 m up, facing yaw 150: an even sprinkle of round trees over lawn, a web of paths, no beds, no pond.
+Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-herbs]. *Game* from -900,2760, 90 m up, facing yaw 150 (again on 43847963): closed wood on the hills all round, groups and single trees on the lawns between, a group of dark spruces at the left, pale paths laid out like the outlines of beds. Inside those outlines is only lawn: no flowers, no shrubs. The trees I called an even sprinkle were a fault of my camera.
 - **The big lawn in spring**: a meadow of tulips and narcissus, white, cream and red, knee-high, unbroken for 50 m or more (a), with lawn behind it.
 - **Trees by kind, not mixed**: tall dark spruces and firs in a group on a rise, in front of them single low trees wider than they are high, white and pink in flower; bare grey trunks behind.
 - **Rhododendron** three to four metres high on both sides of a winding path 1.5 m wide, leaves and moss on the ground, no lawn.
@@ -50,7 +50,7 @@ Photo [liseberg-inside], July 2018 (a).
 - **Dome** in broad stripes, one green, one white, with thin seams, a dark green gutter `#2a4238` round it and a gold crown on top. Right since #876 (8149bf89), with the crown, the climbers and the green canopy; the wall under it is still more wall than glass.
 - **Walls: arched glass from knee height to the eaves** in thin brass-brown frames, you see straight through; climbing plants on one side. In the game white pillars and square black windows.
 - Ground: dark setts in the shade, a curved raised bed with a stone edge, clipped round box, a green litter bin, a flagpole. In the game a grey path through rough lawn.
-- Broad-leaved trees whose branches hang into the view, and one conifer. **In the game a huge spruce stands right in front of the towers.**
+- Broad-leaved trees whose branches hang into the view, and one conifer. In the game broad-leaved trees too, and the gate towers show between them (43847963; the huge spruce that stood there is gone).
 - The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft; the game's are grey with a green stripe.
 
 ## Liseberg's harbour, houses 17099 and 17098, from 1712,1377 facing yaw 65

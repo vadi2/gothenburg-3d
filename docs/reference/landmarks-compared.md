@@ -191,7 +191,7 @@ Photo [klippan-garden], June 2025, evening; the game's view from there matches i
 | 167 | Right since #823, but its windows and boards are white-grey, not blue-grey | Blue-grey |
 
 - **The garden between them**: a dense old kitchen garden with fruit trees, bushes, a few white tables, closed by a **dark brown board fence about 1.5 m high** along the path; a clipped hedge at the white house.
-- **To the east a closed mass of tall limes and maples**, 15 to 20 m, down to the road; round the houses behind the row as well, so that only roofs show. In the game about five small trees on lawn.
+- **To the east a closed mass of tall limes and maples**, 15 to 20 m, down to the road; round the houses behind the row as well, so that only roofs show. In the game (again on 43847963) full-grown trees, 10 to 20 m apart, on open lawn, closed only behind the brick row.
 - North of the path: lawn with a **round stone floor about 10 m across, a well or mill ring in its middle** and a bridge to the path, one young tree; at the east end a small car park with about ten bays.
 
 ## The boats at Klippan, from about -3352,1690 facing yaw 246
@@ -207,9 +207,9 @@ Photo [roda-sten-hall], summer. One of the closest matches in the game: brick ov
 
 ## From the cathedral's tower towards the north-east, -105,297, 48 m up, facing yaw 55
 Photo [domkyrkan-yard], May 2026.
-- **The nave's roof is blue-grey sheet** `#545e6b` with close seams and small round hoods; beside it a lower roof in **dark green copper** `#52706b` laid in small plates. In the game both dark brown shingle.
-- The yard has **tall weeping birches**, as high as the houses' eaves, and a closed thicket of lilac against the church; in the game four small round trees on open lawn.
-- The houses round it have **steep roofs, each in one strong colour**: red sheet `#a6585b`, light green copper `#80a5a8`, dark green with a row of round-arched dormers over a grey-pink front. The big house on the right is **four floors with that dark green mansard**, in the game a white palace of six floors with a flat pale green roof.
+- **The nave's roof is blue-grey sheet** `#545e6b` with close seams and small round hoods; beside it a lower roof in **dark green copper** `#52706b` laid in small plates. In the game the nave is dark brown (43847963).
+- The yard has **tall weeping birches**, as high as the houses' eaves, and a closed thicket of lilac against the church; in the game too now, birches, broad-leaved trees and a thicket of bushes along the lane (43847963), though the birches are lower than the eaves.
+- The houses round it have **steep roofs, each in one strong colour**: red sheet `#a6585b`, light green copper `#80a5a8`, dark green with a row of round-arched dormers over a grey-pink front. The big house on the right is **four floors with that dark green mansard**, in the game now too: a dark green mansard over a grey-pink front, but its dormers are square, not round-arched (43847963).
 
 ## The ferry stop at Klippan, -3257,1633
 Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up facing yaw 25. In the game a deck of planks on thin posts, two shelters and a box; no light.

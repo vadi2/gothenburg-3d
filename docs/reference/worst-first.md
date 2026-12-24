@@ -58,7 +58,6 @@ Compared from the same positions in Standard. In Cinematic, with the same differ
 - Färjenäs café (13502): grey upright boards and a green shop front; real a landshövdingehus with a brick ground floor, round-topped dark red windows and white boards (T48). House 16194 by Kungsportsplatsen (206,262): an old house; real a modern block with white bands and a stepped top (T40): both in [Museum, theatre, moat](museum-theatre-moat-from-above.md).
 - Eriksberg's thicket stands in separate round bushes (T02): [Eriksberg](eriksberg.md).
 - The museum quay: ships, floating decks and setts are built (#947, #984), the boats and other exhibits on the quay are left (T08); at the foot of Gothia Towers stands a white office of six floors (T40): both in [Torget, library, Kuggen](torget-library-kuggen.md).
-- A huge spruce hides Liseberg's gate towers from the round hall (T02). [Parks and Liseberg](parks-and-liseberg.md).
 - The moat's stone wall by the theatre's garden: large field stones, no two alike, a pale coping, a landing with granite steps (T08, not compared yet); the café in the landshövdingehus at Mariagatan's corner (-2981,2521): the door across the corner, long blue tables outside, in the game a burger place (T15): both in [Sveahuset, Dickson](sveahuset-dickson-auction-house.md).
 - The park hotel on Avenyn (16862, 16863; T40; [Places compared](landmarks-compared.md)).
 - Götaplatsen at dusk lacks its lines of light and Poseidon's green, and Poseidon is too pale by day (T09, T18): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
