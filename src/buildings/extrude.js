@@ -169,7 +169,13 @@ export const extruder = {
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
       const base = lo + (low ? drop * 0.6 : h < 3 ? Math.max(0, Math.min(drop * 0.6, drop - 1.5)) : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
-      const bottom = mh ? base : lo - 0.5;
+      // Between its corners a long wall can cross a hollow, and a yard can lie lower than the street: the walls go down to the ground there too.
+      let foot = lo;
+      if (!mh) for (const r of rings) for (let i = 0; i < r.length; i += 2) {
+        const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], n = Math.ceil(Math.hypot(dx, dy) / 2);
+        for (let j = 0; j < n; j++) foot = Math.min(foot, ctx.heightAt(r[i] + (dx * j) / n, -r[i + 1] - (dy * j) / n));
+      }
+      const bottom = mh ? base : foot - 0.5;
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
       const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, eaves, style, seen || look, look?.set?.[0]);
@@ -185,7 +191,7 @@ export const extruder = {
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       const lower = bowls.find((o) => o.tiers.includes(b));
-      if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, lo - 0.5, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
+      if (lower) { col.set('#a5a39c'); lowerStand(t, outer, lower.hole, bottom, base + 1, base + LOWER_TIER, col, lower.seat, seed, triangulate([outer])); return; }
 
       // ---- walls
       const runs = gateways.get(bi);
