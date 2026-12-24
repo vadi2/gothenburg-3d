@@ -8,7 +8,7 @@ The photos are from about 2013. Since then the square has been dug up for the ra
 - **The concrete road bridge that crossed the square in the game is gone** (5c85652, 1210,1195 facing yaw 316). In the photos all streets and tracks meet on level ground. The map data marks parts
   of Korsvägen and Örgrytevägen and three paths as `br: 1, lv: 1`, probably decks over the building pit (a). The station was still not open in December 2026 ([building sites](building-sites-2026.md)), so something temporary may really stand there; I have no photo of it. Suggested (a), for the square as it is meant to be: lay every road inside x 1130 to 1260, z 1080 to 1260 on the ground.
 - **Corner house of 1912** (1141,1124), the "castle" that closes the view from the south. Six floors: two of pale rough plaster `#c4c8c4`, then brown brick in patterns, `#a2846f` in sun; a rounded
-  gable in the middle, bays, black iron balconies, a corner turret with a **pale green copper dome `#95b8ab`**, a steep broken roof of dark red tiles. *Game*: right since #674.
+  gable in the middle, bays, black iron balconies, pale green copper `#95b8ab`, a steep broken roof of dark red tiles. This page used to say "a corner turret with a dome": the photo of 2023 shows **none** ([below](#korsvägen-in-2023-from-four-places)). *Game*: brick and roof right since #674; the dome has to go.
 - **The block above it and those on Eklandagatan**, 1915 to 1935 (1098,1168; 1083,1186): written: all red-brown brick, six to seven floors, red tile roofs, stone portals. Seen: `#765750` in half shade.
   *Game*: right at Korsvägen since #674; Eklandagatan has white plaster on its east side ([below](#korsvägen-in-2023-from-four-places)).
 - **Södra Vägen**: pale smooth plaster with soft round shapes, yellow-white, green sheet roofs.
@@ -17,7 +17,7 @@ The photos are from about 2013. Since then the square has been dug up for the ra
 - **Kiosk and waiting hall** in the middle (about 2003): walls of grey stone slabs, a thin flat roof reaching far out, glass, wooden benches, a square stone block with a large clock.
 - Paving: small pale grey concrete stones `#a2a39e`, low granite walls.
 
-### Lines for `SEEN` in `src/buildings/colours.js`
+### Lines for `SEEN` in `src/buildings/colours.js` (in the game since #674, at slightly other positions)
 Tried together in a private copy of e3dbc7c: build passes, and from 1210,1195 both blocks match the photo's brown-red. A redder start value, `#a5674a`, came out orange, so **brick needs a duller hex than the photo shows**.
 
 ```js
@@ -27,29 +27,33 @@ Tried together in a private copy of e3dbc7c: build passes, and from 1210,1195 bo
 { at: [1080, -1149], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
 { at: [1083, -1186], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
 ```
-Not solved by them: the turret, the gable, the pale ground floors, and the flat top of the corner house.
+Not solved by them: the two round gables and the bays of the corner house.
 
 ## Korsvägen in 2023, from four places
 Source: [fair-report], the city's report of October 2023 on a new tower at the fair, photos in summer. **The pale tower with white spikes on its roof in its street views is drawn in, not built**; only what else is in the pictures counts here.
-Four of the viewpoints are marked on its map, good to about 20 m; the one at the square is estimated. *Game* = Standard on a8e7f1d1 from the same places. Not compared in Cinematic.
-- **The square, 1290,1180, 4 m up, facing yaw 312: right now.** The brown brick corner house with its dome, the white fair building with bands of windows, the dark screen on its stair tower, the thin canopy on tall posts all match. Real: the forecourt is laid with **red concrete stones** (w), pale in the game (T16); where the photo was taken stands a bank of high shrubs, in the game lawn (T46).
-- **Skånegatan by the arena, 1160,792 facing yaw 165: right**, arena and white fair building. Real: along the west side the tracks lie at the edge of a broad lawn with large dense trees (T02, T46); the game has less green and hardly a tree there.
+Three of the viewpoints are marked on its map, good to about 20 m; the one at the square (the cover) is estimated. *Game* = Standard on a8e7f1d1 from the same places. Not compared in Cinematic.
+- **The square, 1290,1180, 4 m up, facing yaw 312: the fair building is right, the corner house only in its colours (T40).** The fair building's bands of windows, the dark screen on its stair tower and the thin canopy on tall posts match.
+  - **Corner house (1141,1124)**: no turret and no dome. The green copper is a **half-round shell set into a round-topped gable** towards Skånegatan; a second round gable, of brick, faces the square between two round bays that end in balconies. Black balconies one above the other on the corner. The two lowest floors are pale grey stone. *Game*: a green dome on the roof at the corner, no gables, pale stone on the ground floor only.
+  - **The houses north of it on Skånegatan**: first a grey one, then dark red-brown brick, all under red tiles. *Game*, about 1150,1060 to 1145,980: a second brown house, then ochre-yellow, pink-red, pale pink and cream ones.
+  - The forecourt is laid with concrete stones, "red" in the text (w) but **pale pink-beige `#c8b9a6`** in sun; colder grey-white in the game (T16). Where the photo was taken stands a bank of high shrubs, in the game lawn (T46).
+- **Skånegatan by the arena, 1160,792 facing yaw 165: arena and fair building right, the west side's houses not (T40).** Real, after the pale corner house with its green roof: dark red brick under a **grey** roof, then red-brown brick with bays and a turret. *Game*: brick under a bright red roof, then cream and pink fronts.
+  Along that side the tracks lie in grass at the edge of a broad lawn, with a clipped hedge beside them and large dense trees (T02, T46); the game has less green and hardly a tree there.
 
 ### The hotel towers from the east, about 1575,1092 facing yaw 278 (T23)
-Heights 75, 82 and 96 m, west to east (w); in the game 77, 82 and 100.
+Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the game 77, 82 and 100.
 - **By day the glass is a mirror**: the sky in it `#5177a5`, a cloud with sharp edges. Over it a **close, thin, dark grid**, every pane outlined, and three or four heavier dark uprights from top to bottom. Seen in evening light the same glass is nearly black ([tower-pool]).
-- **Flat top.** The eastern tower's north-east side is smooth pale grey `#3e556d` in shade, without the grid; only the top two floors there are dark glass.
-- A **green glass lift shaft** runs up the corner towards the street, ending about ten floors below the top (a). The middle tower's pool stands out as a small green box about halfway up the picture.
+- **Flat top.** The eastern tower's north-east end has two plain blue-grey faces, `#3e556d` and `#596c85` in shade, with only faint joints; dark glass on the top two or three floors there.
+- A **green glass lift shaft** runs up the corner towards the street, **all the way to the roof**. The lower green edges beside it in the photo are the middle and western towers behind. The middle tower's pool hangs about 50 m up on its street side (a), as in [Haga café, Frihamnen](haga-cafe-frihamnen-bjorngardsvillan.md).
 - *Game*: pale blue-grey sheets with white uprights far apart, no single panes; the roofs cut at a steep slant.
 - **The covered footbridge over Örgrytevägen**, from the towers' foot to Liseberg: a **level tube of green glass in a grey-green steel lattice**, flat roof, on a square post beside the road. *Game*: an open, arched concrete bridge with a railing (T10).
-- **The low hall by the river** has a yellow-brown wall under a **curved roof line**, and before it a dense row of large old trees that hides nearly all of it. *Game*: a tall white box with grey streaks, no trees (T40 (a), trees T02).
+- **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game*: a white box with grey streaks, no trees (just outside T40's box, so T42 or T40 (a); trees T02).
 - Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars (T10).
 
 ### Eklandagatan from Carlandersplatsen, 1211,1554 facing yaw 2 (Team B, T53)
-The first open street photo of these two blocks. **Brick on both sides of the street, all the way down to Korsvägen**, dark red-brown and even in height.
-- **Left corner, 1196,1510**: bright orange-red brick `#c47f66` in sun. Ground floor with **round-arched shop windows**; pale surrounds round the windows; a many-sided bay up the corner to Eklandagatan; brick bands, a dark cornice; above it a **steep, slightly curved roof of dark blue-grey glazed tiles** `#2d394b` with a small spire.
-- **Right corner, 1246,1508**: brown-red brick `#9d7d72`, six rows of windows in **dark frames without surrounds**, a stone balustrade over the lowest floor, small black iron balconies, a green copper gutter; a **steep grey slate roof** `#656c75` with small round dormers.
-- *Game*: on the left smooth rust-red walls, evenly spaced wide windows, no shops; on the right **white plaster with streaks from end to end**; flat roof edges on both.
+The first open street photo of these two blocks. **Brick on both sides of the street, all the way down to Korsvägen**, even in height: mostly dark red-brown, the second house on the left dark grey-violet, the farthest on the right (about 1240,1375, a) bright orange-red. **Both corner houses have six floors**; the game has seven rows of windows at about the same height.
+- **Left corner, 1196,1510**: bright orange-red brick `#c47f66` in sun, the corner itself square, with grooved brick. Ground floor with **round-arched shop windows**; pale surrounds round the windows, but plain dark frames on the top floor, above a dark cornice; on the Eklandagatan front, just past the corner, a many-sided bay from the first floor up; a **steep, slightly curved roof of dark blue-grey glazed tiles** `#2d394b` with small spires.
+- **Right corner, 1246,1508**: brown-red brick `#9d7d72`, windows in **dark frames**, with stone surrounds only on the lowest floor, a stone balustrade above that floor, small black iron balconies, a green copper gutter; a **steep grey slate roof** `#656c75` with small round dormers. Farther down on this side a white shop front with arches.
+- *Game*: on the left smooth rust-red walls, evenly spaced wide windows, no shops; on the right **white plaster with streaks**, further down cream and ochre; flat roof edges on both.
 
 ## Liseberg, from outside
 From the gate, close up, and from inside the park: [parks-and-liseberg.md](parks-and-liseberg.md). There the houses of the shop street are cream, not pink.
