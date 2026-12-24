@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
@@ -285,6 +286,20 @@ function* plant(mask, mapped, ctx, segments) {
     return null;
   }
 
+  /** For a clipped row: the first place out from the kerb of its own carriageway that is on no path, so that the row stays as straight as it can. */
+  function kerbside(x, z) {
+    const r = ctx.nearestRoad(x, z, 12, kerbed);
+    if (!r || r.dist < 0.1) return null;
+    const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, from = Math.max(r.dist, r.seg.width / 2 + KERB);
+    for (let out = from; out < from + 4; out += 0.3) for (const along of [0, 1.2, -1.2]) {
+      const u = r.x + ux * out - uz * along, v = r.z + uz * out + ux * along, ways = [];
+      ctx.nearestRoad(u, v, 12, (s) => { ways.push(s); return false; }); // only collects
+      if (ways.every((s) => { const w = ctx.nearestRoad(u, v, 12, (o) => o === s); return !w || w.dist > Math.max(1.3, s.width / 2 + (kerbed(s) ? 0.6 : 0.2)); })
+        && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => ctx.blockedAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
+    }
+    return null;
+  }
+
   const noise = valueNoise(rng(57));
   // Trees come in patches of a kind, so that a street or a grove looks planted together.
   const patch = (x, z, own) => rand() * own + noise(x / 90 + 500, z / 90) * (1 - own);
@@ -302,12 +317,11 @@ function* plant(mask, mapped, ctx, segments) {
     rand = from(p[i], p[i + 1]);
     survey.add(mx, mz); dense.add(mx, mz);
     if (kind === 'leafy' || kind === 'scrub') noFirs.add(mx, mz);
-    if (kind === 'clipped') { // the kerb of its own carriageway, whatever paths the map has beside it
-      const r = ctx.nearestRoad(mx, mz, 12, kerbed), k = r && Math.max(1, (r.seg.width / 2 + KERB) / Math.max(r.dist, 0.1));
-      const x = r ? r.x + (mx - r.x) * k : mx, z = r ? r.z + (mz - r.z) * k : mz, stood = trees.length;
-      if (crowded(x, z, 4)) continue;
-      add(x, z, LINDEN, 1);
-      if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: (r ? r.dir : 0) + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
+    if (kind === 'clipped') {
+      const r = kerbside(mx, mz), stood = trees.length;
+      if (!r || crowded(r.x, r.z, 4)) continue;
+      add(r.x, r.z, LINDEN, 1);
+      if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: r.dir + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
       continue;
     }
     const spot = settle(mx, mz);
@@ -399,7 +413,8 @@ function valueNoise(rand) {
 // ---------- Drawing ----------
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
-function* buildTiles({ THREE, heightAt }, trees) {
+function* buildTiles({ THREE, heightAt, terrain }, trees) {
+  const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -417,7 +432,7 @@ function* buildTiles({ THREE, heightAt }, trees) {
     const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
     const box = new THREE.Box3();
     list.forEach((t, i) => {
-      p.set(t.x, heightAt(t.x, t.z) - 0.1 - t.sunk, t.z);
+      p.set(t.x, heightAt(t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks.

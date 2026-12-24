@@ -188,15 +188,18 @@ export function wheeled(ctx, night, parts, name, MOST) {
 
 export function createPrams(ctx, night) {
   const all = wheeled(ctx, night, [...chassis(), ...body(COT), ...body(SEAT)], 'prams', MOST), { m } = all;
+  let turn = 0;
   const spots = [], shown = ctx.pramSpots = []; // where they stand: sky-contact.js puts a soft shadow there
   return {
     mesh: all.mesh,
-    begin() { all.begin(); shown.length = 0; },
+    begin() { all.begin(); shown.length = 0; turn++; },
     /** The pram of p, who stands at (x, y, z) facing h, d metres from the camera. ground(x, z): height of what is drawn there. */
     add(g, p, x, y, z, h, d, dt, ground) {
       const n = all.n();
       if (d > REACH || n === MOST) return;
       const { sort, dye: c, shift } = p.pram, sin = Math.sin(h), cos = Math.cos(h), rear = REAR.z + shift, front = FRONT.z + shift, high = GRIP.y * p.size, y0 = ground(x + sin * rear, z + cos * rear), y1 = ground(x + sin * front, z + cos * front);
+      if (p.pram.turn !== turn - 1) p.pram.tilt = null; // out of view until now: it has gone on, and the height it had is that of another place
+      p.pram.turn = turn;
       // Rolls up and down kerbs instead of jumping.
       const t = (p.pram.tilt ??= [y0, y1]), k = Math.min(1, dt * 10);
       t[0] += (y0 - t[0]) * k; t[1] += (y1 - t[1]) * k;
