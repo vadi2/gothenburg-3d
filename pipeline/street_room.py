@@ -1,11 +1,12 @@
 """Keep streets out of the houses beside them (T24).
 
 Usage: python3 -I pipeline/street_room.py public/data/buildings.json public/data/roads.json   move them in place, then run pack.py
+       ... roads.json NAME                                                                    only the streets of that name
 
 The map has the middle of a street, and src/core/road-width.js a usual width for its class. Where the line was drawn a metre from a
 wall, that puts the house in the lane. Mostly there is room on the other side: the line moves over there, by 3 m at most and with a
-taper, and a junction takes all its streets along. A house that the street goes through stays as it is,
-and tracks beside the street are a limit like a wall. Between two walls the street goes to the middle and gets a width of its own ("w").
+taper, and a junction takes all its streets along. A house that the street goes through stays as it is, but one whose corner the
+line only just cuts off counts as beside it, and tracks beside the street are a limit like a wall. Between two walls the street goes to the middle and gets a width of its own ("w").
 build_city.py calls fix().
 """
 import collections, json, math, pathlib, sys
@@ -20,6 +21,20 @@ TAPER = 7         # m along the street for each metre sideways
 STEP = 3.0        # m between the places that are measured
 SIGHT = 14.0      # m
 NARROWEST = 3.6   # m
+CLIP = 1.2        # m: a line that is no deeper inside a house than this only cuts off its corner
+
+
+MOVED = {}        # what fix() moved: a point that streets share, in decimetres -> where it is now
+
+
+def take_along(points):
+    """Moves zebra crossings (x, y, x, y...) along with the point of the street they are on. Returns their number."""
+    n = 0
+    for i in range(0, len(points), 2):
+        to = MOVED.get((points[i], points[i + 1]))
+        if to:
+            points[i:i + 2], n = to, n + 1
+    return n
 
 
 def outlines(buildings):
@@ -34,8 +49,14 @@ def outlines(buildings):
     return shapes
 
 
-def fix(segs, buildings):
-    """Returns (streets moved, streets that got a width)."""
+def clips(line, q):
+    """Whether the line passes just inside a corner of house q, in and out again."""
+    cut = line.intersection(q)
+    return cut.length > 0 and not any(q.contains(_P(line.coords[i])) for i in (0, -1)) and all(q.exterior.distance(_P(cut.interpolate(i / 8, normalized=True))) <= CLIP for i in range(9)) if cut.geom_type == "LineString" else False
+
+
+def fix(segs, buildings, only=None):
+    """Returns (streets moved, streets that got a width). only: the name of the streets to look at."""
     shapes = outlines(buildings)
     tree = STRtree(shapes)
     # Tracks on the ground, 1.3 m to each side.
@@ -53,11 +74,17 @@ def fix(segs, buildings):
         l = math.hypot(b.x - a.x, b.y - a.y) or 1
         nx, ny = -(b.y - a.y) / l, (b.x - a.x) / l
         out = []
+        inside = next((q for q in near if q.contains(p)), None)  # inside a corner: the way out is the shorter side, the house is on the other
+        if inside:
+            near = [q for q in near if q is not inside]
         for side in (1, -1):
             ray = LineString([(p.x, p.y), (p.x + nx * SIGHT * side, p.y + ny * SIGHT * side)])
             out.append(min((ray.intersection(q).distance(p) for q in near if ray.intersects(q)), default=SIGHT))
         if min(out) == 0:
             return None
+        if inside:
+            deep = [LineString([(p.x, p.y), (p.x + nx * SIGHT * side, p.y + ny * SIGHT * side)]).intersection(inside).length for side in (1, -1)]
+            out[1 if deep[0] < deep[1] else 0] = -min(deep)
         # Where the house is on one side, a track on the other one counts too.
         for i, side in enumerate((1, -1)):
             ray = LineString([(p.x, p.y), (p.x + nx * SIGHT * side, p.y + ny * SIGHT * side)])
@@ -67,11 +94,11 @@ def fix(segs, buildings):
 
     plans, moves = {}, {}  # moves: junction -> (dx, dy)
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] not in WIDTH or s.get("tu") or s.get("br"):
+        if s["t"] != "road" or s["c"] not in WIDTH or s.get("tu") or s.get("br") or (only and s.get("n") != only):
             continue
         half = (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2
         line = LineString([(s["p"][i] / 10, s["p"][i + 1] / 10) for i in range(0, len(s["p"]), 2)])
-        near = [q for i in tree.query(line.buffer(SIGHT)) if not line.intersects(q := shapes[i])] if line.length else []
+        near = [q for i in tree.query(line.buffer(SIGHT)) if not line.intersects(q := shapes[i]) or clips(line, q)] if line.length else []
         if not any(line.distance(q) < half - DEEP for q in near):
             continue
         beside = [rails[i] for i in tracks.query(line.buffer(SIGHT))]
@@ -165,7 +192,7 @@ def fix(segs, buildings):
             s["_p"] = _through(s["_p"], at)
             line = LineString([(s["_p"][j], s["_p"][j + 1]) for j in range(0, len(s["_p"]), 2)])
     for pt, m in moves.items():
-        q = (pt[0] + round(m[0] * 10), pt[1] + round(m[1] * 10))
+        q = MOVED[pt] = (pt[0] + round(m[0] * 10), pt[1] + round(m[1] * 10))
         for k in users[pt]:
             if k in plans:
                 continue
@@ -200,12 +227,17 @@ def _through(p, at):
     return p[:k + 2] + list(at) + p[k + 2:]
 
 
-def main(blds, roads):
+def main(blds, roads, only=None):
     data = json.loads(roads.read_text(encoding="utf-8"))
-    moved, narrowed = fix(data["segments"], json.loads(blds.read_text(encoding="utf-8"))["buildings"])
+    moved, narrowed = fix(data["segments"], json.loads(blds.read_text(encoding="utf-8"))["buildings"], only)
     print(f"{moved} streets moved out of the houses beside them, {narrowed} of them narrower")
+    beside = roads.with_name("furniture.json")
+    if beside.exists():
+        layer = json.loads(beside.read_text(encoding="utf-8"))
+        if take_along(layer["points"].get("crossing", [])):
+            beside.write_text(json.dumps(layer, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     roads.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))
+    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), *sys.argv[3:4])
