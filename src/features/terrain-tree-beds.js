@@ -52,7 +52,7 @@ export default {
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), n = [0, 1, 0];
     const turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), size = new THREE.Vector3();
     ctx.onUpdate(() => {
-      if (!ctx.trees) return; // planted during the first seconds
+      if (!ctx.trees || !terrain.rockAt) return; // planted, and the rock mapped, during the first seconds
       if (!onGreen) { ctx.spare(() => indexing.next().done); return; }
       const { x, y, z } = camera.position;
       mesh.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
@@ -70,8 +70,10 @@ export default {
       }
       if (near.length > ROOM) near.sort((a, b) => a[0] - b[0]).length = ROOM;
       near.forEach(([, t], i) => {
-        t.paved ??= !onGreen(t.x, t.z) && terrain.pavedAt(t.x, t.z) > 0.5 ? 1 : 0;
-        if (t.onRock === undefined && terrain.rockAt) t.onRock = !t.paved && terrain.rockAt(t.x, t.z);
+        if (t.onRock === undefined) { // rock first: the ground draws no paving on it (terrain.js)
+          t.onRock = terrain.rockAt(t.x, t.z);
+          t.paved ??= !t.onRock && !onGreen(t.x, t.z) && terrain.pavedAt(t.x, t.z) > 0.5 ? 1 : 0;
+        }
         terrain.normalAt(t.x, t.z, n, 0);
         const s = t.paved ? 1 : HALF * t.s + (t.foot || 0);
         feet.setX(i, t.foot || 0);
