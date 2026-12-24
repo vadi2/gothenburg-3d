@@ -76,20 +76,43 @@ function beside(r) {
     }
     waited += row.filter((r) => r.v < 0.1 && r.z < 61).length;
   }
-  let stuck = 0, merges = 0;
+  const inside = (row) => row.some((r) => row.some((o) => o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 0.45));
+  let level = 0, pairs = 0;
+  for (const half of [1, 1.5]) for (const aside of [0, 0.3, 0.6]) for (const lead of [0, 0.2, 0.4, 0.6]) for (const first of [0, 1]) for (const pace of [4.2, 5.5]) { // two at the same pace, side by side, before a red light
+    const wide = { ...path, half, base: half / 2 };
+    const row = [0, 1].map((i) => Object.assign(newRider(wide, 35 - i * lead, () => 0.5), { v: pace, seed: i ^ first, shift: i * aside, to: i * aside }));
+    let long = 0;
+    for (let f = 0; f < 1200; f++) {
+      for (const r of row) {
+        if ((f + 3 * r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z) => (z > 60 && z < 72 ? { green: false, phase: 0 } : null));
+        move(r, 1 / 60, pace, () => 0.5);
+      }
+      if (f > 180 && inside(row)) long++;
+    }
+    pairs++;
+    if (long) level++;
+  }
+  check('of two side by side one falls back', !level, `${level} of ${pairs} are still inside each other after 3 s`);
+  let stuck = 0, merges = 0, joined = 0;
   for (const deg of [20, 30, 40]) for (const n of [3, 4]) for (const off of [0.5, 1, 1.5, 2]) for (const pace of [4.2, 5.5]) { // from two paths into one, with a red light just behind that turns green
     const a = (deg / 360) * Math.PI, line = (x0, z0, z1, to) => ({ xz: Float32Array.from([x0, z0, 0, z1]), cum: Float32Array.from([0, Math.hypot(x0, z1 - z0)]), len: Math.hypot(x0, z1 - z0), own: true, mid: 0, half: 1, base: 0, to });
     const on = line(0, 0, 600, []), from = [1, -1].map((s) => line(s * Math.sin(a) * 60, -Math.cos(a) * 60, 0, [on]));
     on.to.push(on);
     const row = Array.from({ length: n }, (_, i) => Object.assign(newRider(from[i % 2], 40 - (i >> 1) * 3 - (i % 2) * off, () => 0.5), { v: pace, seed: i }));
-    for (let f = 0; f < 5400; f++) for (const r of row) {
-      if ((f + r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z, dx, dz, later) => (z > 1 && z < 11 ? { green: f / 60 + later >= 30, phase: 0 } : null));
-      move(r, 1 / 60, pace, () => 0.5);
+    let long = 0;
+    for (let f = 0; f < 5400; f++) {
+      for (const r of row) {
+        if ((f + r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z, dx, dz, later) => (z > 1 && z < 11 ? { green: f / 60 + later >= 30, phase: 0 } : null));
+        move(r, 1 / 60, pace, () => 0.5);
+      }
+      if (inside(row)) long++;
     }
     merges++;
+    if (long > 60) joined++;
     if (row.some((r) => r.z < 40)) stuck++;
   }
   check('where two paths meet nobody waits for each other for good', !stuck, `${stuck} of ${merges}, a minute after green`);
+  check('where two paths meet nobody ends up inside somebody else', !joined, `${joined} of ${merges} for more than a second`);
   let through = 0, met = 0;
   for (const half of [1.5, 2]) for (const before of [4, 6, 8, 10, 12]) for (const pace of [4.2, 5, 5.5, 6]) for (const gap of [3, 4]) { // three in a row, and somebody on foot who stands before the red light
     const wide = { ...path, half, base: half / 2 }, on = { x: -half / 2, z: 60 - before, vx: 0, vz: 0, room: 0.55 };
