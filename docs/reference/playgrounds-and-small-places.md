@@ -6,7 +6,7 @@ Photo names: [photos.md](photos.md).
 ## Plikta, the playground in Slottsskogen, from -1196,1964 facing yaw 276
 Photos [plikta-whale], [plikta-wide], September 2025. About 200,000 visits a year, rebuilt February to June 2025 ([goteborg.com](https://www.goteborg.com/platser/lekplatsen-plikta)).
 **Built by T28** (`src/yards/plikta.js` says what stands where, `plikta-models.js` what it looks like), also after the photos of the firm that rebuilt it
-([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). Still open: the slope and the old trees (T02), the brook as a pale concrete channel (T17), the level
+([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). The slope and the old trees came with #1012. Still open: the brook as a pale concrete channel (T17), the level
 ground with its wall (the game's slopes 7 %). The table's last column is how it was before.
 
 | What | Real | In the game |
@@ -20,7 +20,7 @@ ground with its wall (the game's slopes 7 %). The table's last column is how it 
 | Trees | Old ash and maple (a) with trunks up to 0.8 m thick **inside and in front of the playground**, branches from 3 m | A few middle-sized ones |
 
 ## Plaskis, the paddling pool at Älvsborgsplan, -2784,2415
-Photo [plaskis], spring 2026, just rebuilt. **Built since #864** (looked at on 3fb5b058): water, pale rim, low yellow rail are right. Left: the row of limes, the house behind, the framed new trees.
+Photo [plaskis], spring 2026, just rebuilt. **Built since #864** (looked at on 3fb5b058): water, pale rim, low yellow rail are right. The row of limes came with #1012. Left: the house behind, the framed new trees.
 - Just over **1,000 m²**, from the 1930s, the only one of the city's historic paddling pools still in use; filled three months each summer (written: the city's environment committee, papers of 2023).
 - **Water pale turquoise** `#c0e1d9`, flat and shallow over a pale floor, straight edges, a pale stone rim level with the ground, a black handrail at the steps. White loungers or benches along the far side.
 - Outside the rim pale gravel, then a strip of lawn, a low rail, and a **row of six or more large limes (a)** about 12 m high, 8 to 10 m apart.
