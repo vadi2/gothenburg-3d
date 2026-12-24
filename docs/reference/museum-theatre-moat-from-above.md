@@ -30,6 +30,7 @@ Photo [museum-play], summer, sun. Camera, corners and the brick houses behind fa
 Positions are read off the photos and fitted to the walls in the game, good to a few metres (a). In the game the ground rises here, in reality it is flat to the foot of the rock. Still different: the bed has green shrubs instead of flowers, the paving round it is setts, the painted boards show a plain disc instead of pictures, nobody plays there.
 
 ## Stadsteatern's doors, house 16902, from 776,1099 facing yaw 110
+**Built since, and right on a8e7f1d1** (#1228). What follows describes the game before.
 Photo [theatre-door], March, sun. The place is right: steps, canopy, balcony, columns. The materials are not.
 
 | What | Real | In the game |
@@ -53,7 +54,7 @@ Photo [farjenas-cafe], summer. Three floors as in the game. **Real: a landshövd
 ## Over the moat, from 160,-138, 317 m up, facing yaw 174, pitch -27, field of view 27
 Photo [moat-wide], a clear autumn day with a low sun. It fits the game to within a few metres, so everything in it can be compared house by house.
 - **Haze.** In the photo Vasastan, about 1 km from the camera, is as clear as the houses in front: the darkest twentieth of it lies at 53 of 255 (39 in front). **In the game it was veiled, 114 against 64; since #1112 it is 78 against 77**, so clear, but paler than the photo all over. The photo is edited, but roofs, chimneys and shadows are plainly there.
-- **Shadow.** Whole streets and courtyards lie in deep blue shadow; that is what gives the photo its depth. The game's streets are pale all over.
+- **Shadow.** Whole streets and courtyards lie in deep blue shadow; that is what gives the photo its depth. The game's streets were pale all over; since #1185 and #1229 they lie in shade, though less blue than in the photo.
 - **Trees.** Closed crowns from Nya Allén to the moat on both sides of Avenyn, with no ground to be seen; in the game single round trees on lawn with a web of pale paths. The square with the fountain in Bältespännarparken is right.
 - **House 16169** (206,262): a **modern block with white bands and dark strips of windows**, its two top floors stepped back, flat, with large plant boxes; in the game an old house with a grey sheet roof and small roof lights.
 - **The low red-roofed house 16252** beside Stora Teatern (219,497) and the pale round place south-west of the theatre are not in the photo. It may be older than they are.
