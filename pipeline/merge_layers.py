@@ -62,7 +62,8 @@ def share(pts, b):
 
 
 def parent_of(item, gone, strict=False):
-    """Which of the items in gone ({key: (points, box)}) this one replaces, or is a piece of: the one it lies on. None for a new item."""
+    """Which of the items in gone ({key: (points, box)}) this one replaces, or is a piece of: the one it lies on. None for a new item.
+    strict: only one that fills the same spot, not one that touches it."""
     pts, best, found = points(item), (0, False), None
     mine = box(pts)
     for k, (ring, b) in gone.items():
@@ -71,8 +72,8 @@ def parent_of(item, gone, strict=False):
         part, back = share(pts, b), share(ring, mine)
         if max(part, back) < 0.5:
             continue
-        on = inside(middle(pts), ring) or inside(middle(ring), pts)
-        if (on or not strict) and (part + back, on) > best:
+        on = "r" in item and (inside(middle(pts), ring) or inside(middle(ring), pts))  # a line has no inside
+        if (on or not strict or part == back == 1) and (part + back, on) > best:
             best, found = (part + back, on), k
     return found
 
@@ -166,6 +167,8 @@ def pairs(flat):
 def merge_layer(layer, base, ours, theirs, notes):
     out = {}
     for name, kind, _ in pack.SPEC[layer]:
+        if not all(name in side for side in (base, ours, theirs)):
+            sys.exit(f"{layer}.json has no {name} on one of the sides: merge this layer by hand.")
         b, o, t = base[name], ours[name], theirs[name]
         if kind == "dict":
             out[name] = {}

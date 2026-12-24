@@ -73,6 +73,9 @@ try {
   const shop = (...rows) => ({ places: rows }), cafes = merge('places', shop([0, 0, 'cafe', 'A']), shop([0, 0, 'bar', 'A']), shop([0, 0, 'cafe', 'B']));
   check('one shop changed on both sides', cafes.code === 1 && cafes.says.includes('one too many'), cafes.says);
 
+  const road = (z) => ({ t: 'road', c: 'residential', p: [0, z, 1000, z] }), roads = merge('roads', { segments: [road(9000)] }, { segments: [road(0), road(9000)] }, { segments: [road(3), road(500), road(9000)] });
+  check('one road built on both sides, a little apart', roads.conflict && roads.code === 1 && roads.says.includes('1 x built or moved here') && roads.out.segments.length === 4, roads.says);
+
   const lines = [], furniture = (points) => ({ points, lines });
   const kind = merge('furniture', furniture({ bench: [1, 1], lamp: [5, 5] }), furniture({ bench: [1, 1], lamp: [5, 5, 6, 6] }), furniture({ bench: [1, 1] }));
   check('points added to a kind that main took away', kind.conflict && isDeepStrictEqual(kind.out.points, { bench: [1, 1] }) && kind.says.includes('points of the kind lamp'), kind.says);
