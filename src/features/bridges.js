@@ -58,7 +58,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
-    ctx.progress('Building bridges', 0.55);
+    ctx.progress('Building the bridges');
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
@@ -219,6 +219,7 @@ export default {
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
+      trams: decks.filter((d) => d.rails && !d.land).map((d) => d.rails), // above water: track-beds.js lays the rails that one sees from near by
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -794,21 +795,29 @@ function inside({ a, b, d }, { x, z }) {
 }
 
 /**
- * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
- * the left rail are above their own deck.
+ * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and the left rail are above their own deck.
+ * On a bridge over water also where a track lies in a street, whose deck is higher: there both rails rise alike, and gently.
  */
 function onTop(rails, d, deckAt) {
-  if (!d.land) return rails;
-  const more = rails.map((p) => [-0.72, 0.72].map((o) => {
-    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
-    return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
-  }));
-  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
-  return rails.map((p, i) => {
-    const up2 = more[i].map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0));
-    return up2[0] || up2[1] ? { ...p, up2 } : p;
+  const holds = d.land ? (n) => n.land && n.s.c === 'tram' : (n) => !n.land && !PATHS.has(n.s.c) && n.s.c !== 'cycleway';
+  const more = rails.map((p) => {
+    const up2 = [-0.72, 0.72].map((o) => {
+      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
+      return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
+    });
+    return d.land ? up2 : up2.fill(Math.max(0, ...up2.map((up) => up - IN_STREET)));
   });
+  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
+  const lifts = more.map((up2, i) => up2.map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0)));
+  if (!d.land) for (const step of [1, -1]) { // there and back: up before a higher deck begins, and down after it
+    for (let i = step > 0 ? 1 : rails.length - 2; rails[i - step] && rails[i]; i += step) {
+      lifts[i].fill(Math.max(lifts[i][0], lifts[i - step][0] - RISE * Math.abs(rails[i].s - rails[i - step].s)));
+    }
+  }
+  return rails.map((p, i) => (lifts[i][0] || lifts[i][1] ? { ...p, up2: lifts[i] } : p));
 }
+const IN_STREET = 0.04; // m that rails stand less high above a street's deck than above their own, as in the streets on the ground
+const RISE = 0.03; // m per metre
 
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });
 const SAME_FLOOR = 0.5; // m between a footway and the roadway beside it: how far their edges go down
