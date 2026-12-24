@@ -1,6 +1,6 @@
 // The south end of Krokslätt: the blocks at Krokslätts Parkgata, the works along the river, and the estate at Marielundsgatan down to the old mill.
 // Colours, floors and roofs after a photo of 2017 from the hill across the valley; see docs/reference/krokslatts-parkgata.md, also for what is a guess.
-// A dozen roofs after the city's photo of 2021, from straight above.
+// Thirteen roofs after the city's photo of 2021, from straight above.
 import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 

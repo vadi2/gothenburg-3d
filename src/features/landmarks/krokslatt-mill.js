@@ -23,10 +23,10 @@ function bell(p, tower, y, steps, hex) {
 }
 
 function build(p, f, drop) {
-  const foot = -drop - 2; // the towers stand up to 60 m from the middle, on ground of their own
+  const foot = -drop - 2; // the towers stand up to 63 m from the middle, on ground of their own
   f.walls(BOILER, foot, 6.4, RED); f.band(BOILER, 6, 6.4, 0.12, DEEP); p.prism(BOILER, 6.3, 6.4, RED, FELT);
   const [north, , front] = edges(BOILER);
-  for (const e of [north, front]) f.row(e, 3, 1.6, 1.5, 2.8, { ...PANES, margin: 1.4, arch: 0.3, skip: (i) => i === (e === front ? 2 : 0) }); // none behind the chimney
+  for (const e of [north, front]) f.row(e, 3, 1.6, 1.5, 2.8, { ...PANES, margin: 1.4, arch: 0.3, skip: (i) => i === (e === front ? 2 : 0) }); // a gap for the door in front, and one opposite it
 
   p.cyl(1.25, 1.95, CHIMNEY - foot, 24, YELLOW, 0, (CHIMNEY + foot) / 2, 0);
   for (const [y, r, h] of [[CHIMNEY - 0.5, 1.55, 1], [CHIMNEY - 1.3, 1.45, 0.6], [CHIMNEY - 5, 1.45, 0.35]]) p.cyl(r, r - 0.1, h, 24, y > CHIMNEY - 2 ? DEEP : YELLOW, 0, y, 0);

@@ -1,14 +1,14 @@
 # The edge of the map in Mölndal: Krokslätts Fabriker, the halls by the river and the villas in between
 
-336 houses that lie in no district of the game, x 2003 to 3749, z 3205 to 4140. Used in `src/buildings/districts/molndal.js`, `src/features/landmarks/krokslatt-mill.js` and
+336 houses that lie in no outline of `src/ui/map/districts.js`, x 2003 to 3749, z 3205 to 4140. Used in `src/buildings/districts/molndal.js`, `src/features/landmarks/krokslatt-mill.js` and
 `pipeline/roof_colours_molndal.py`. A hundred of them were already described from one photo in `krokslatts-parkgata.md`; they keep that, but for the thirteen below.
 
 ## Measured
 - **Roof colours** of 338 houses, from the City of Gothenburg's aerial photo of 2021 (`orto_2021`, CC0), which goes on over the border. That of 2025 is blank there, and every roof had been read as
   white. Tones are brought to those of 2025 by the medians of 1,015 roofs both photos show. The same script does the rest of Mölndal: `python3 -I pipeline/roof_colours_molndal.py data-raw public/data -4000 2000`
-  (1,474 white roofs west of x 2000 on 24 December).
+  (1,469 white roofs west of x 2000 on 24 December).
 - **Roof shapes** of the villas: gabled, hipped or flat, house by house in the same photo.
-- **Thirteen roofs corrected in `parkgatan.js`** after it: 2396,3567 is flat and pale; 2318,3577 orange, not brown; 2058,3673 flat with a white edge; dark 2084,3516, 2066,3442, 2087,3699, 2118,3624 and
+- **Thirteen roofs corrected in `parkgatan.js`** after it: 2396,3567 is flat and pale; 2318,3577 orange, not brown; 2058,3673 flat with a white edge; dark 2084,3516, 2066,3442, 2087,3699, 2118,3624 (its walls are red-brown, not grey) and
   2145,3583; orange 2056,3525 (gambrel, pale yellow walls), 2263,3606 and 2216,3628; 2165,3617 brown; 2167,3577 has two slopes, not four.
 - **Places** of the chimney (2496, 4115) and the two towers (2448, 4074 and 2518, 4070), from the photo of 2021, about 1 m.
 

@@ -8,13 +8,12 @@ const LIGHT = ['#e4e3dd', '#dfdcd1', '#e1dac8', '#d8d9d6'], RED = '#8f4f3c', CRE
 const villa = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.36, ...more });
 const flat = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', plain: 1, ...more });
 const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more });
-// Red brick with tall windows of many panes, white panels below them and white bands from floor to floor.
+// Brick with tall windows. White panels below them (`dress`) and white bands from floor to floor (`bands`) only where a look adds them.
 const mill = (walls, more) => ({ style: MODERN, seed: 150, brick: 1, hall: 3, walls, roof: 'flat', cap: BLACK, ...more });
 
 export const LOOKS = {
   // Krokslätts Fabriker, 1890 to 1907, listed since 1991: the weaving mill of 1904, the spinning mill of 1907, the houses between them and the office.
   edgeWeaving: mill(['#a05a40'], { dress: { panel: CREAM, sill: 0.6 }, bands: { col: CREAM, from: -0.04, to: 0.03 }, roof: 'gabled', pitch: 0.2, span: 18, sheet: '#a9adae' }),
-  edgeSpinning: mill([RED], { hall: 4 }),
   edgeMill: mill([RED], { hall: 4 }),
   edgeMillLow: mill([RED], { hall: 2 }),
   edgeOffice: mill(['#a9794e'], { dress: { panel: CREAM, sill: 0.6 } }),
@@ -45,11 +44,8 @@ const HOUSES = {
   edgeWeaving: [
     [2535, 4082],
   ],
-  edgeSpinning: [
-    [2434, 4099],
-  ],
   edgeMill: [
-    [2483, 4054],
+    [2434, 4099], [2483, 4054],
   ],
   edgeMillLow: [
     [2489, 4127], [2516, 4118], [2502, 4102], [2464, 4134], [2475, 4131],
@@ -103,7 +99,7 @@ const HOUSES = {
     [2293, 3489], [2290, 3534], [2110, 3546], [2005, 3535], [2009, 3416], [2030, 3412], [2057, 3407], [2011, 3388], [2290, 3221], [2050, 3918], [2040, 3897], [2006, 3911], [2017, 3868], [2034, 3860],
     [2092, 3849], [2148, 3836], [2251, 3829], [2276, 3791], [2307, 3780], [2128, 3749], [2140, 3763], [2108, 3764], [2092, 3774], [2124, 3788], [2107, 3811], [2131, 3810], [2079, 3826], [2075, 3800],
     [2059, 3840], [2018, 3787], [2039, 3774], [2060, 3759], [2011, 3733], [2011, 3702], [2027, 3719], [2048, 3708], [2080, 3741], [2098, 3731], [2117, 3721], [2071, 3709], [2020, 3665], [2013, 3579],
-    [2086, 3551], [2099, 3598], [2181, 3603], [2236, 3574, 26], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077],
+    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077],
   ],
 };
 
@@ -112,7 +108,7 @@ const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, h]) =>
 /** After parkgatan.js, whose villas on this slope get gardens too. */
 export function settle(buildings) {
   const found = settleHouses(buildings, ALL, LOOKS);
-  // The map does not say what a third of the villas are; hedges, fences and drives only come to houses that are villas (src/yards/plots.js).
+  // The map gives a few of these villas no kind; hedges, fences and drives only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) if (!b.c && /^(edge|park)Villa/.test(b.look)) b.c = 'detached';
   return found;
 }
