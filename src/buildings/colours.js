@@ -72,6 +72,7 @@ export const SEEN = [
   { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#8d5a4c' },
   { at: [-378, -1005], style: 2, wall: '#e6dcd6', roof: '#7a4a3e' },
   { at: [-408, -976], style: 2, wall: '#a88a64', brick: 1, seed: 143, roof: '#45484b', towers: [[-419, -982, 2.1, 'hood', 0.4]] },  // Haga Nygata 24
+  { at: [-915, -1118], style: 2, wall: '#8d674f', brick: 1, seed: 91, roof: '#8fae9f', cap: '#8fae9f', towers: [[-914.8, -1121.8, 2.7, 'dome', 1.8]] }, // Haga's corner at Linnégatan, 1906
   // Vasastaden, facing the park
   { at: [-188, -877], style: 3, wall: '#cfc0a8' },
   { at: [-211, -933], style: 2, wall: '#d3d2cc', roof: '#3f4143' },
