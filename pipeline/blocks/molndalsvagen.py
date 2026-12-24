@@ -1,4 +1,5 @@
-"""The works on Mölndalsvägen by the river: front building with four light wells, seven halls side by side, two long flat buildings, two flat annexes; off the city's aerial photo of 2025."""
+"""The works on Mölndalsvägen by the river: front building with four light wells, seven halls side by side, two long flat buildings, two flat annexes; off the city's aerial photo of 2025.
+The old gearbox factory on Nellickevägen: corner house, long house, low strip along the river and hall. Roof edges and heights of the city's base map."""
 BLOCKS = [
     # The works by the river
     ((22561, -31624), 36, [
@@ -14,5 +15,12 @@ BLOCKS = [
         (6.4, [23375,-31133,23441,-31313,22892,-31504,22831,-31338]),  # 2314,3132 1071 m2
         (6.4, [22374,-30088,22343,-30001,22716,-29864,22718,-29870,23290,-29664,23275,-29622,23322,-29604,23359,-29715]),  # 2285,2985 883 m2
         (6.4, [22343,-30001,22336,-29985,22375,-29971,22361,-29929,22696,-29807,22716,-29864]),  # 2253,2990 226 m2
+    ]),
+    # The gearbox factory on Nellickevägen, south of Liseberg
+    ((17440, -17168), 26, [
+        (14.6, [16848,-16687,17113,-16645,17122,-16702,17058,-16712,17082,-16835,16942,-16857,16887,-16863,16878,-16864]),  # 1698,1675 421 m2
+        (14.6, [17082,-16835,17137,-17214,17005,-17234,16942,-16857]),  # 1704,1703 527 m2
+        (8.7, [16942,-16857,17005,-17234,16975,-17239,16945,-17144,16909,-16993,16887,-16863]),  # 1695,1705 190 m2
+        (8.7, [17448,-17225,17337,-17241,17329,-17185,17137,-17214,17082,-16835,17058,-16712,17122,-16702,17389,-16662,17377,-16578,17426,-16571,17438,-16655,17787,-16603,17887,-17282,17636,-17365,17625,-17320,17607,-17326,17604,-17306,17576,-17311,17559,-17208,17587,-17204,17577,-17147,17440,-17168]),  # 1747,1697 5000 m2
     ]),
 ]

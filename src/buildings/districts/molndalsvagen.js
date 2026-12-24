@@ -4,7 +4,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const EAST = [0.95, 0.33], WEST = [-0.95, -0.33], SOUTH = [0.35, -0.94]; // the street runs south-south-east
-const TAR = '#4f545a', SLATE = '#5c6670', BRICK = '#7c4a3b';
+const TAR = '#4f545a', SLATE = '#5c6670', BRICK = '#7c4a3b', BRICK_RED = '#875444';
 
 const modern = (wall, felt, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.35, ...more });
 const rail = (colour, every, to) => ({ cols: [colour], every, to, min: 6 });
@@ -47,6 +47,11 @@ export const LOOKS = {
   mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#b8674a', dormers: 1 },
   // The upper car park on the slope behind Krokslätts Parkgata: closed walls of concrete, the tarmac level with the hill.
   mileUpperDeck: { style: MODERN, walls: ['#a3a19a'], gable: '#a3a19a', blind: 1, roof: 'flat', felt: '#8f8c86', cap: '#b3b0a8', board: 0.9 },
+  // The gearbox factory on Nellickevägen: red brick under red tiles, bare grey plaster on the gable; a low front along the river with a pale band of windows; the hall behind.
+  mileGearHead: { style: LAMELLA, walls: [BRICK_RED], brick: 1, tight: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b4704a', foot: [3.6, '#7d4c3e', 1] },
+  mileGearLong: { style: LAMELLA, walls: [BRICK_RED], brick: 1, tight: 1, plain: 1, roof: 'gabled', tiles: 1, felt: '#b4704a', gable: '#8f8c86' },
+  mileGearFront: { style: MODERN, seed: 40, hall: 2, walls: [BRICK_RED], brick: 1, roof: 'flat', felt: '#7a8186', cap: '#96574b', board: 0.5, bands: { col: '#d8d3ca', from: 0, to: 0.3 } },
+  mileGearHall: { style: MODERN, seed: 40, hall: 2, walls: [BRICK_RED], brick: 1, roof: 'flat', felt: '#667079', cap: '#70777c', board: 0.4 },
   // Car dealers: bands of white sheet over glass.
   mileCars: { style: MODERN, hall: 2, seed: 60, walls: ['#cfd2d2'], roof: 'flat', felt: '#737c84', cap: '#dfe1e0', board: 0.9 },
   mileCarsDark: { style: MODERN, hall: 1, seed: 60, walls: ['#33373a'], roof: 'flat', felt: '#768491', cap: '#2c2f31', board: 1 },
@@ -66,6 +71,7 @@ const HOUSES = [
   [2249, 3080, 'mileWorks'], [2331, 3155, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
   [2290, 3001, 'mileHall'], [2298, 3022, 'mileHall'], [2304, 3043, 'mileHall'], [2301, 3068, 'mileHall'], [2306, 3113, 'mileHall'], [2299, 3094, 'mileHall'], [2314, 3132, 'mileHall'],
   [1777, 3057, 'mileBent'],
+  [1698, 1675, 'mileGearHead'], [1704, 1703, 'mileGearLong'], [1695, 1705, 'mileGearFront'], [1747, 1697, 'mileGearHall'], [1725, 1629, 'mileGearHall'], [1756, 1648, 'mileGearHall'],
   [2196, 2848, 'mileCars'], [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
 ];
 

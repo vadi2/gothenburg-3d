@@ -50,6 +50,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
     return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !WAYS.some((which) => { const way = ctx.nearestRoad(x, z, 8, which); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !doors.near(x, z, 2).some((d) => Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
+  const steel = new Set(edges.steel);
   for (const kind of ORDER) {
     const corners = new Grid(4);
     for (let line = 0; line < edges[kind].length; line++) {
@@ -77,7 +78,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'survey', luck, high), h ? { tall: h } : { up });
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'survey', luck, high), h ? { tall: h } : { up, steel: kind === 'fence' && steel.has(line) });
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h || WALL, dx, dz]);
             }
             from = null;
