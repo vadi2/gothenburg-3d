@@ -38,6 +38,8 @@ export const LOOKS = {
   haLandRed: { style: LANDSHOVDING, walls: HAGA_WALLS, sheet: RED },
   haSchoolOld: { style: STONE, walls: ['#ab9670'], brick: 1, seed: 91, hall: 3, sheet: RED },
   haRisas: { style: STONE, walls: ['#d3c8b2'], hall: 4, sheet: RED }, haRisasOld: { style: STONE, walls: ['#a98b66'], brick: 1, seed: 91, hall: 4, tiles: 1, felt: CLAY },
+  // Block 9, Styckjunkaren, 1992 and 1993: smooth yellow walls round the yard, plainer and pinker at the south-east corner.
+  haYard: { ...rendered('#d9c795', RED, { court: 1 }), sheet: RED }, haYardSouth: { ...rendered('#d0b8a2', RED), sheet: RED },
   haSchool: rendered('#d3c6ad', CLAY),
 };
 
@@ -51,6 +53,8 @@ const HOUSES = [
   [-597, 938, 'haBrickRed'], [-572, 918, 'haBrickTan'], [-575, 940, 'haBrickBrown'], [-575, 962, 'haBrickTan'], [-589, 964, 'haBrickBrown'],
   // Block 7, Fänriken, 1859 and 1860: four houses of two floors round a yard, the wash-house in the middle.
   [-733, 905, 'haRows'], [-705, 889, 'haRows'], [-688, 916, 'haRows'], [-716, 933, 'haRows'], [-710, 911, 'haRows'],
+  // Block 9, Styckjunkaren: the new houses of 1992 and 1993 towards the east; the old ones are models of their own.
+  [-817, 883, 'haYard', 175, 1], [-826, 901, 'haYardSouth', 175, 1],
   // Landsvägsgatan: no. 4 of 1849, wood of three floors; no. 6 of 1858; the two of 1910 across the street.
   [-795, 891, 'haWood'], [-801, 956, 'haPlaster'], [-842, 984, 'haFrideborg'], [-855, 1010, 'haFrideborg'],
   // Mellangatan 9, 1864: plaster, three floors.
