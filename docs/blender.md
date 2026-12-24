@@ -89,13 +89,27 @@ So the gain is in how the trees look, not in how soon they are there.
 What to know before making more:
 - The colour is raised a little for leaves (`GAIN` in `pack_pictures.py`), to match crowns in photos: `#556e3b` lit, `#30451d` in shade.
 - WebP below quality 80 smears the leaves.
-- When `SHAPE` in `close-up.js` or the wood of the lime changes, make them again, or a tree changes shape as one rides up to it.
+- When `SHAPE` in `close-up.js` or the wood of the lime changes, make them again, or a tree changes shape as one rides up to it. Those from the air, too.
 
 ```sh
 npm run build && mkdir trees && node pipeline/blender/export-trees.mjs trees
 for t in linden birch spruce; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py $t trees/$t.bin trees/$t; done
 ~/bvenv/bin/python pipeline/blender/tree_pictures.py linden trees/linden-forked.bin trees/linden-forked
 ~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked  # prints OUTLINE
+```
+
+### From the air and in the distance
+
+Beyond the upright cards, and everywhere once the camera is 20 m up, a tree is a card that faces the camera (`src/features/trees/above.js`), with
+the same four trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
+of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.39 MB together, hold the same things as the two files above.
+
+- Blend the heights, don't let patches of leaves change over one by one: at the edges of such patches the graphics card reads the smallest mipmap, and the crowns get holes.
+- It takes 18 minutes for the four trees on four cores.
+
+```sh
+for t in linden birch spruce linden-forked; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%-forked} trees/$t.bin trees/$t --up 5,22,42,66 --samples 24; done
+~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees-above trees/linden trees/birch trees/spruce trees/linden-forked --above  # prints BOXES
 ```
 
 ## Parts of houses

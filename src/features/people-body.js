@@ -6,6 +6,8 @@
 // Slots: 0 top, 1 legs, 2 face and neck, 3 hair, 4 shoe, 5 bag, 6 hat, 7 hand, 8 umbrella, 9/10 rug, 11 sole, 12 carrier bag, basket.
 // Worn when: 0 always, > 0 a bit in the flags, -1.. hair style, -10.. type of top, -20.. type of legs.
 
+import { RIDE_GLSL } from '../cyclists/pose.js';
+
 export const F_BAG = 1, F_TOTE = 2, F_PACK = 4, F_HAT = 8, F_UMBRELLA = 16, F_RUG = 32; // bits in aLook.x
 export const HAIR = { SHORT: 0, SWEPT: 1, BOB: 2, LONG: 3, BUN: 4, TAIL: 5, CROPPED: 6 };
 export const TOP = { TEE: 0, SWEATER: 1, OPEN: 2, HOODIE: 3, COAT: 4 };
@@ -301,6 +303,9 @@ vec2 pplReach(vec2 to) {
 float pplBell(float d, float w) { d /= w; return exp(-d * d); }
 /** Hip angle of a leg while walking. */
 float pplHip(float a, float amp) { return ${SWING.toFixed(3)} * amp * sin(a) + amp * (0.08 + 0.95 * max(0.0, cos(a))) * 0.28; }
+#ifdef PEOPLE_RIDE
+${RIDE_GLSL}
+#endif
 void pplPose(inout vec3 p, inout vec3 n) {
   float bone = aPart.x, amp = aAnim.y, ph = aAnim.x, idle = uTime + aAnim.w;
   float legs = floor(aBody.w / 8.0), top = aBody.w - 8.0 * legs, worn = aPart.z;
@@ -363,6 +368,9 @@ void pplPose(inout vec3 p, inout vec3 n) {
   }
 #endif
   if (aBody.z > 1.5 && aBody.z < 3.5 && aPart.y > 1.5 && aPart.y < 2.5 && p.z < 0.02 && p.y > 1.6) p.x = clamp(p.x, -0.07, 0.07); // ears under long hair
+#ifdef PEOPLE_RIDE
+  pplRide(p, n); return;
+#endif
 
   float sit = aAnim.z > 2.9 ? 1.0 - smoothstep(0.0, 0.98, fract(aAnim.z)) : 0.0, run = clamp(amp * 5.0 - 5.0, 0.0, 1.0);
   float rest = (fract(aAnim.w * 5.7) < 0.5 ? -1.0 : 1.0) * smoothstep(0.1, 0.5, abs(sin(idle * 0.11))); // standing: which leg carries the weight, + the right one (x < 0)

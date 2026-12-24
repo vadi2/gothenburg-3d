@@ -19,6 +19,7 @@ const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
 // north, south: height of the ground where it lands; crest: m above the line between them; reach: how far from the middle the hills are looked for.
 export const HIGH = { north: 31, south: 35.5, crest: 11, reach: 700 };
+const ON_GROUND = 0.08;  // m: a cycle path without a bridge, see CYCLE_Y in features/roads.js
 const MAJOR_SPAN = 100;  // m over water that makes a river bridge
 
 /** The deck of street s, without its course. */
@@ -29,6 +30,7 @@ function deckOf(s, wet, profile, major, land = false) {
     lift: rail || path || land ? 0.1 : 0.14,
     // Overlapping decks differ by a few cm between samples, so pavements and tracks stand clear of the asphalt.
     kerb: rail || land ? 0 : path ? 0.11 : s.c === 'cycleway' ? 0.05 : 0,
+    low: s.c === 'cycleway' ? ON_GROUND : null, // where it meets the ground it is as low as a cycle path there
   };
 }
 
@@ -96,9 +98,10 @@ function plan({ segments, shore, ground }) {
   for (const d of majors) if (!d.line) stayOnBank(d.pts);
   keepUp(majors.filter((d) => !d.line));
   for (const d of decks) if (d.rail && d.s.c !== 'tram') stayUp(d);
+  for (const d of decks) if (d.s.c === 'cycleway') landEnds(d, decks);
   for (const d of decks) finishDeck(d);
   const fixed = new Map(); // heights at the vertices of bridges over water
-  for (const { pts, lift } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.y - lift - p.kerb);
+  for (const { pts } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.base + p.h);
   const comeDown = (pts) => { for (const end of [pts[0], pts[pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end); };
   const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts, carryOn: comeDown });
   for (const { s, pts } of land.decks) {
@@ -165,6 +168,13 @@ export function onwards({ cap, piece: { a: p, b: q } }, a, b) {
 /** How much higher a deck that leans to the side is at `off` m to the left of its middle, t of the way from a to b. */
 const lean = (a, b, t, off) => off * ((a.tilt || 0) * (1 - t) + (b.tilt || 0) * t);
 
+const LANDED = 0.12; // m above the ground up to which a deck is over at its end: the cap there would stand out over ground that falls away
+/** Does this piece come down to dry land at its start (or its end), with nothing of its deck beyond? */
+function landed({ a, b, d, i }, start) {
+  const p = start ? a : b;
+  return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
+}
+
 /** Footprint index: which deck is at (x, z)? */
 function indexDecks(decks) {
   const grid = new Grid(20);
@@ -179,7 +189,8 @@ function indexDecks(decks) {
       grid.insert(q, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
     }
   }
-  /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. */
+  /** Highest deck surface at (x, z) that is not a ceiling for something at height y, or null. past: beyond the end of a deck that has come
+   *  down to land, where the ground counts unless there is water: at a skew quay the corners of a street still need its deck. */
   function deckAt(x, z, y, skip = null) {
     const top = y === undefined;
     if (top) y = Infinity;
@@ -199,7 +210,7 @@ function indexDecks(decks) {
       if (h > y + HEADROOM) continue;
       // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
       const level = !top && h >= y - STEP_DOWN;
-      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level };
+      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level, past: cap && landed(q, along < 0) };
     }
     return best;
   }
@@ -369,9 +380,19 @@ function stayUp({ s: { bs = [] }, pts }) {
   }
 }
 
+/** A cycle path that ends in the air beside nothing but a path on the ground comes down to it. */
+function landEnds({ pts }, decks) {
+  const SLOPE = 0.06, MOST = 1.5, last = pts.length - 1, long = pts[last].s;
+  for (const end of [pts[0], pts[last]]) {
+    if (end.wet || !(end.h > 0.02 && end.h < MOST) || decks.some((o) => o.pts !== pts && !o.rail && touches(o.xz, end.x, end.z))) continue;
+    const by = end.h, room = Math.min(long / 2, by / SLOPE);
+    for (const p of pts) p.h = Math.max(0, p.h - by * Math.max(0, 1 - Math.abs(p.s - end.s) / room));
+  }
+}
+
 /** Smooths the profile and turns it into deck surface heights. */
 function finishDeck(d) {
-  const { pts } = d;
+  const { pts } = d, ground = pts.map((p) => p.base);
   // Over water never lower than a small bridge, which may be what this one runs into.
   for (const p of pts) p.h = Math.max(p.h, p.low);
   // On land it is the deck itself that has to be even, not its height above the ground: that falls away steeply below it.
@@ -387,6 +408,8 @@ function finishDeck(d) {
       prev = h; pb = b;
     }
   }
+  // Where it is hardly above the ground it follows the real one, not the smoothed one.
+  if (d.major && !d.rail && (d.low !== null || !d.line)) pts.forEach((p, i) => { if (!p.wet) p.base = ground[i] + (p.base - ground[i]) * Math.min(1, p.h / 0.5); });
   for (const p of pts) p.up = p.wet || p.h > 0.05;
   // Keep dense samples only where the deck is; elsewhere the original vertices, like any other street.
   d.pts = pts.filter((p, i) => p.keep || p.up || pts[i - 1]?.up || pts[i + 1]?.up);
@@ -426,7 +449,7 @@ function dress(d) {
     p.s = s;
     p.nx = -dz / l; p.nz = dx / l;
     p.kerb = d.kerb * Math.min(1, p.h / 0.3); // level with the street at the ends
-    p.y = p.base + p.h + d.lift + p.kerb;
+    p.y = p.base + p.h + (d.low === null ? d.lift : d.low + (d.lift - d.low) * Math.min(1, p.h / 0.3)) + p.kerb;
   });
 }
 
