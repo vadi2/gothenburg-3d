@@ -31,13 +31,13 @@ Not solved by them: the two round gables and the bays of the corner house.
 
 ## Korsvägen in 2023, from four places
 Source: [fair-report], the city's report of October 2023 on a new tower at the fair, photos in summer. **The pale tower with white spikes on its roof in its street views is drawn in, not built**; only what else is in the pictures counts here.
-Three of the viewpoints are marked on its map, good to about 20 m; the one at the square (the cover) is estimated. *Game* = Standard on a8e7f1d1 from the same places. Not compared in Cinematic.
+Three of the viewpoints are marked on its map, good to about 20 m; the one at the square (the cover) is estimated. *Game* = Standard on a8e7f1d1 from the same places, the trees on 43847963. Not compared in Cinematic.
 - **The square, 1290,1180, 4 m up, facing yaw 312: the fair building is right, the corner house only in its colours (T40).** The fair building's bands of windows, the dark screen on its stair tower and the thin canopy on tall posts match.
   - **Corner house (1141,1124)**: no turret and no dome. The green copper is a **half-round shell set into a round-topped gable** towards Skånegatan; a second round gable, of brick, faces the square between two round bays that end in balconies. Black balconies one above the other on the corner. The two lowest floors are pale grey stone. *Game*: a green dome on the roof at the corner, no gables, pale stone on the ground floor only.
   - **The houses north of it on Skånegatan**: first a grey one, then dark red-brown brick, all under red tiles. *Game*, about 1150,1060 to 1145,980: a second brown house, then ochre-yellow, pink-red, pale pink and cream ones.
   - The forecourt is laid with concrete stones, "red" in the text (w) but **pale pink-beige `#c8b9a6`** in sun; colder grey-white in the game (T16). Where the photo was taken stands a bank of high shrubs, in the game lawn (T46).
 - **Skånegatan by the arena, 1160,792 facing yaw 165: arena and fair building right, the west side's houses not (T40).** Real, after the pale corner house with its green roof: dark red brick under a **grey** roof, then red-brown brick with bays and a turret. *Game*: brick under a bright red roof, then cream and pink fronts.
-  Along that side the tracks lie in grass at the edge of a broad lawn, with a clipped hedge beside them and large dense trees (T02, T46); the game has less green and hardly a tree there.
+  Along that side the tracks lie in grass at the edge of a broad lawn, with a clipped hedge beside them and large dense trees (T02, T46); the game has a row of much smaller trees before the houses, and less lawn.
 
 ### The hotel towers from the east, about 1575,1092 facing yaw 278 (T23)
 Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the game 77, 82 and 100.
@@ -46,7 +46,7 @@ Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the g
 - A **green glass lift shaft** runs up the corner towards the street, **all the way to the roof**. The lower green edges beside it in the photo are the middle and western towers behind. The middle tower's pool hangs about 50 m up on its street side (a), as in [Haga café, Frihamnen](haga-cafe-frihamnen-bjorngardsvillan.md).
 - *Game*: pale blue-grey sheets with white uprights far apart, no single panes; the roofs cut at a steep slant.
 - **The covered footbridge over Örgrytevägen**, from the towers' foot to Liseberg: a **level tube of green glass in a grey-green steel lattice**, flat roof, on a square post beside the road. *Game*: an open, arched concrete bridge with a railing (T10).
-- **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game*: a white box with grey streaks, no trees (just outside T40's box, so T42 or T40 (a); trees T02).
+- **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game*: a white box with grey streaks behind some birches and small trees, so that most of it shows (just outside T40's box, so T42 or T40 (a); trees T02).
 - Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars (T10).
 
 ### Eklandagatan from Carlandersplatsen, 1211,1554 facing yaw 2 (Team B, T53)
