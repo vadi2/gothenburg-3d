@@ -45,9 +45,12 @@ async function look() {
     if (tested.status === 'fulfilled') open = readOpen(tested.value);
     live = closed.status === 'fulfilled';
     if (live) {
-      const part = readClosed(closed.value, LIVE);
-      if (from !== Infinity && part.from > doneAt) { from = Infinity; scanned = 0; } // more was merged since then than fits in one answer
-      learn(part);
+      const parts = [readClosed(closed.value, LIVE)];
+      await first; // the copy, so that it is known how far back to ask
+      // More was merged since the last time than fits in one answer: ask further back until the two meet, before anything on the page changes.
+      try { for (let page = 1; from !== Infinity && parts.at(-1).from > doneAt && page <= 3; page++) parts.push(await page50(page)); } catch { /* with what there is */ }
+      if (from !== Infinity && parts.at(-1).from > doneAt) { from = Infinity; scanned = 0; shownTo = Infinity; } // away for too long: start again from the top
+      parts.forEach(learn);
       doneAt = checked;
       if (!touched && scrollY < 80) shownTo = Infinity;
     }
@@ -55,9 +58,9 @@ async function look() {
   render();
 }
 
+const page50 = async (page) => ({ ...readClosed(await ask(closedUrl(OLDER, page)), OLDER), scanned: page * OLDER });
 async function older() {
-  const part = readClosed(await ask(closedUrl(OLDER, Math.floor(scanned / OLDER) + 1)), OLDER);
-  part.scanned = (Math.floor(scanned / OLDER) + 1) * OLDER;
+  const part = await page50(Math.floor(scanned / OLDER) + 1);
   scanned = Math.max(scanned, part.scanned);
   learn(part);
 }
@@ -276,7 +279,7 @@ viewer.addEventListener('click', (e) => {
 // --- Start
 
 for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { touched = true; }, { once: true, passive: true });
-const first = fetch('updates.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((c) => {
+const first = fetch('updates.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).then((c) => {
   if (!Array.isArray(c?.updates)) return;
   for (const u of c.updates) u.pictures = u.pictures.filter((p) => pictureUrl(p.src));
   copy = c;
