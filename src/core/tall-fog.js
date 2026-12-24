@@ -10,13 +10,14 @@
 // The ground beyond the reach of the fog comes from sky-ridges.js.
 import { BufferAttribute, ShaderChunk } from 'three';
 import { readQuality } from './quality.js';
+import { numbers } from './far-shapes.js';
 
 /** Metres that you see from the street on a dry day. It decides how much of the city is drawn. */
 export const CLEAR = readQuality() === 'cinematic' ? 2200 : 1600;
 export const SIGHT = 3.2;     // times fog.far; there even a tower is lost
 export const HANDOVER = 0.58; // times fog.far: from here on only the far version, which carries the attribute
 const TALL = 48;              // m from foot to top
-const AT_ONCE = 4000;         // corners between two looks at the clock
+const AT_ONCE = 4000;         // corners per step
 
 /** Air over land, seen at a slope of `down` from `aloft`: darker and bluer than the horizon. Also the dome's, below the horizon. */
 export const LOOK_DOWN = `vec3 lookDown( float down, float aloft ) { return 1.0 - vec3( 0.26, 0.19, 0.12 ) * smoothstep( 0.0, 0.3, down ) * aloft; }`;
@@ -56,12 +57,12 @@ export function* markTall(geometry, m, heightAt) {
   const { index, attributes: { position: p } } = geometry;
   if (geometry.attributes.aTall) return true;
   if (!p?.array || p.isInterleavedBufferAttribute) return false;
-  const e = m.elements, n = index ? index.count : p.count, at = (i) => (index ? index.getX(i) : i);
-  const y = (v) => e[1] * p.getX(v) + e[5] * p.getY(v) + e[9] * p.getZ(v) + e[13];
-  const up = (v) => { const x = p.getX(v), h = p.getY(v), z = p.getZ(v); return y(v) - heightAt(e[0] * x + e[4] * h + e[8] * z + e[12], e[2] * x + e[6] * h + e[10] * z + e[14]); };
+  const e = m.elements, ix = index?.array, n = index ? index.count : p.count, c = numbers(p);
+  const y = (v) => e[1] * c[3 * v] + e[5] * c[3 * v + 1] + e[9] * c[3 * v + 2] + e[13];
+  const up = (v) => { const x = c[3 * v], h = c[3 * v + 1], z = c[3 * v + 2]; return y(v) - heightAt(e[0] * x + e[4] * h + e[8] * z + e[12], e[2] * x + e[6] * h + e[10] * z + e[14]); };
   let top = -Infinity, low = Infinity, best = 0;
   for (let i = 0; i < n; i++) {
-    const v = at(i), h = y(v);
+    const v = ix ? ix[i] : i, h = y(v);
     if (h > top) { top = h; best = v; }
     if (h < low) low = h;
     if (i % AT_ONCE === 0) yield;
