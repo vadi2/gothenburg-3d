@@ -17,27 +17,32 @@ const { stats, across, shut } = await city.page.evaluate(async () => {
       if (road && road.dist < road.seg.width / 2 - 0.3) { across.push(`${kind} at ${px.toFixed(0)},${pz.toFixed(0)}`); break; }
     }
   }
-  // From the middle of each pitch and dog park: can the bike get 60 m away, or is a fence in the way? Some lie in a hall or a closed courtyard.
+  // From the middle of each pitch and dog park: can the bike get 60 m away, or are these fences in the way?
+  // Some lie in a hall or a closed courtyard. The fences of the plots (kind 'fence', plot_edges.py) do not count: they have no gates.
   const STEP = 0.3, shut = [];
   const middle = (r) => [0, 1].map((k) => r.filter((_, i) => i % 2 === k).reduce((a, b) => a + b) / (r.length / 2));
   const mapped = (await ctx.load('landuse')).landuse.filter((l) => l.c === 'pitch' || l.c === 'dog_park').map((l) => middle(l.r[0])); // pitches.json leaves some out
-  for (const [e, n] of [...(await ctx.load('pitches')).pitches, ...mapped]) {
-    const x = e / 10, z = -n / 10, seen = new Set([0]), todo = [[0, 0]];
-    let out = false, fenced = false;
-    while (todo.length && !out && seen.size < 150_000) {
+  /** Can the bike get 60 m away from x, z? If not: the kinds of things it ran into. through: a kind of thing that does not count. */
+  const stuck = (x, z, through) => {
+    const seen = new Set([0]), todo = [[0, 0]], met = new Set();
+    while (todo.length && seen.size < 150_000) {
       const [i, j] = todo.pop();
-      out = Math.hypot(i, j) * STEP > 60;
+      if (Math.hypot(i, j) * STEP > 60) return null;
       const ahead = ([a, b]) => a * i + b * j;
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((p, q) => ahead(p) - ahead(q))) { // outwards is tried first
         const key = (i + a) * 8192 + j + b, px = x + (i + a) * STEP, pz = z + (j + b) * STEP;
         if (seen.has(key)) continue;
         seen.add(key);
         const post = ctx.postAt(px, pz, 0.3, a, b);
-        fenced ||= post?.kind === 'barrier';
-        if (!post && !ctx.blockedAt(px, pz)) todo.push([i + a, j + b]);
+        if (post) met.add(post.kind);
+        if ((!post || post.kind === through) && !ctx.blockedAt(px, pz)) todo.push([i + a, j + b]);
       }
     }
-    if (!out && fenced) shut.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+    return met;
+  };
+  for (const [e, n] of [...(await ctx.load('pitches')).pitches, ...mapped]) {
+    const x = e / 10, z = -n / 10;
+    if (stuck(x, z, 'fence')?.has('barrier') && !stuck(x, z, 'barrier')) shut.push(`${x.toFixed(0)},${z.toFixed(0)}`);
   }
   return { stats: ctx.stats.cemeteryWalls, across, shut };
 });

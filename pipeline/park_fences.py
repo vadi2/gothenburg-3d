@@ -18,6 +18,7 @@ from cemetery_walls import SHORTEST, cut, dense, dm, flat, lines3, outline, thin
 
 SPORTS, PARKS = {"pitch", "track", "stadium", "recreation_ground"}, {"park", "garden", "dog_park", "golf_course"}
 NOT_HERE = {"cemetery": 5, "grave_yard": 5, "kindergarten": 2, "allotments": 2, "playground": 2, "zoo": 1}  # m around
+TARGETS = shapely.box(-1394, -3957, -1379, -3925)  # the target stands across Högsbo's shooting range: the survey has them as fences
 ROUND = 5                           # m from the edge of a pitch to its fence
 CAGE, FIELD, LOW = 3.0, 2.0, 1.2    # m high: round a small court, round a large pitch, elsewhere
 LARGE = 2500                        # m2
@@ -26,6 +27,7 @@ TWICE = 0.8                         # m: the survey has some fences twice
 TRAM = 2.2                          # m from the middle of a track
 INSIDE = 1.0                        # m inside the lines of a pitch: the game has one court where there may be two with a fence between
 GATE, NEAR = 2.0, 60                # m: how wide, and how far round a pitch is looked at
+BIKE = 0.5                          # m from a net to the middle of a bike that just gets past
 
 
 def level(g):
@@ -70,12 +72,12 @@ def gates(courts, fences, houses, ways):
         fence = shapely.union_all(lines[tree.query(here)])
         if found:
             fence = fence.difference(shapely.union_all(found))
-        shut = shapely.union_all([fence.buffer(0.3), *wall[solid.query(here)]])
+        shut = shapely.union_all([fence.buffer(BIKE), *wall[solid.query(here)]])
         middle = c.representative_point() if not shut.contains(c.centroid) else c.centroid
         room = min(shapely.get_parts(here.difference(shut)), key=lambda g: g.distance(middle))
         if room.distance(here.exterior) < 0.5 or room.intersects(ways):
             continue
-        own = shapely.intersection(fence, room.buffer(0.5))
+        own = shapely.intersection(fence, room.buffer(BIKE + 0.2))
         at = shapely.shortest_line(own, ways) if not own.is_empty else None
         if at is None or at.is_empty:
             print("no gate for the ground at", round(c.centroid.x), round(-c.centroid.y))
@@ -104,7 +106,7 @@ def main(raw="data-raw", out="public/data"):
     courts = [court(p) for p in layer("pitches")["pitches"]]
 
     area = of(SPORTS, ROUND).union(of(PARKS, 1))
-    area = area.difference(shapely.union_all([of({c}, wide) for c, wide in NOT_HERE.items()] + [ANIMAL_PARK, CHILDRENS_ZOO] + [g.buffer(1) for g in drawn]))
+    area = area.difference(shapely.union_all([of({c}, wide) for c, wide in NOT_HERE.items()] + [ANIMAL_PARK, CHILDRENS_ZOO, TARGETS] + [g.buffer(1) for g in drawn]))
     near = houses[shapely.intersects(houses, area)]
     area = area.difference(shapely.union_all([shapely.union_all(near).buffer(0.3), rails.intersection(area.buffer(9)).buffer(TRAM)] + [c.buffer(-INSIDE) for c in courts]))
     shapely.prepare(area)
