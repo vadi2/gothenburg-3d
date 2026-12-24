@@ -78,6 +78,8 @@ walls of 14.4, 22.8 and 32.5 m above the city's laser ground.
 **Every height in Johanneberg, Landala and Landala Egnahem was compared again** with the roof edges of the base map and the laser ground at half a metre (428 houses). 382 were within 1.2 m.
 Put right: the student housing (2 to 5.5 m too low), Terrassgatan's block (1.7 m), Sångsvanen (1.4 to 2 m), the slab at 228,1802 (28.9 m, now 17.8 like its neighbours), the care home at 594,2527
 (12.6 m, now 9 under its tiles and 7.5 under sheet; the south-east wing at 634,2563 measures 11.3 and keeps its 12.6: the edge is 7 to 8 m over the ground at the entrance, a floor more shows downhill), and Fysik (533,1881), one outline of 9.8 m: its high wings round the yard have 16.9 m.
+**Chemistry and mathematics** (617,1803 and 621,1910) are cut the same way: chemistry's west wing 27.3 m and long house 18.2 m under red-brown felt, a white front 13.6 m high, low halls in the north and east;
+mathematics' east house 16.6 m under brown felt, the low house round two courts 10.2 m with a strip of pale sheet in the north. Physics has dark wings and a white roof in the east. **Guessed:** how many floors (seven, five, three; four, two), the walls of the white front.
 **Left as they are:** the round hotel tower, the car park at 716,2335 and the round roof at 1018,1753, whose outlines mix several levels.
 
 ## The small houses between the others
