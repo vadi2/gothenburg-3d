@@ -1,0 +1,86 @@
+// Houses in Majorna, Masthugget and Sandarna that the map draws as one outline with their neighbours; pipeline/split_blocks.py cuts them apart.
+// Storeys, materials and years from the city museum's conservation programme (areas 13, 20 to 23, 25) and the study of Gråberget of 2011; heights
+// and the colours of roofs from the city's base map and its aerial photo of 2025, which also shows some of the walls that face south.
+// Not known, and a plain guess: the walls of Andra Långgatan 32 to 34, Bangatan 8, Karl Johansgatan 15 with the block behind it, the halls beside
+// the brewery, Koopmansgatan and Allmänna Vägen, and the colour of the boards on the landshövdingehus.
+import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+const FELT = '#6a6d6e', PALE = ['#d8d4c8'], YELLOW = ['#b8975a'], SLATE = '#77736d';
+const flat = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'flat', cap: '#55585a', felt: FELT, ...more });
+const hall = (cap, felt) => ({ style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap, felt });
+const OCHRE = { cols: ['#c4a24e'], every: 3, min: 9 };
+export const LOOKS = {
+  // Karl Johansskolan. Gunnar Asplund's house of 1922 to 1925: yellow brick, four floors, a low slate roof that hangs far out; the school of 1875: red brick.
+  asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, span: 22, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },
+  asplundWing: { style: LAMELLA, plain: 1, walls: ['#b39a68'], brick: 1, roof: 'gabled', sheet: '#9db0a6', cap: '#9db0a6' },
+  school1875: { style: LAMELLA, plain: 1, hall: 2, walls: ['#80493b'], brick: 1, roof: 'hipped', felt: '#b9704a', tiles: 1 },
+  // Sannaskolan, 1939 to 1941: three smooth white boxes of three and four floors, windows in long rows, roofs all but flat.
+  sanna: flat(['#e3dfd3'], { tight: 1, cap: '#a9b8ad' }),
+  sannaHall: flat(['#e3dfd3'], { hall: 2, cap: '#a9b8ad' }),
+  // The brewery Kronan, 1891: red brick over a plastered ground floor, a low roof of sheet.
+  kronan: { style: LAMELLA, plain: 1, hall: 4, walls: ['#8a5142'], brick: 1, foot: [3.8, '#cfc3b0'], roof: 'gabled', pitch: 0.4, sheet: '#6f7578', cap: '#6f7578' },
+  kronanYard: flat(['#8a5142'], { brick: 1 }),
+  hallGreen: hall('#8fa79b', '#a3b8ac'), hallMoss: hall('#5f6a5e', '#59655a'), hallPale: hall('#8a8f91', '#a8adb0'),
+  // Karl Johansgatan 13 and 17, 1881 and 1882, and between and behind them what was built after 1985.
+  oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], roof: 'gabled', sheet: '#5f6467' },
+  // Number 13 on the corner of Kommendörsgatan: boards down to the ground, a wooden balcony on each upper floor of the cut corner, which alone faces
+  // `to` squarely enough (docs/reference/klippan-karl-johansgatan-hotel.md).
+  karlJohan13: { style: WOOD, walls: ['#a98c75'], foot: [3.4, '#94806f'], roof: 'gabled', tiles: 1, felt: '#c07b5f', cap: '#a3604f', balcony: { cols: ['#8f7460'], every: 2, from: 0, min: 2.5, to: [0.75, -0.1] } },
+  oktantenNew: { style: LAMELLA, walls: PALE, roof: 'gabled', sheet: '#6b7073', cap: '#6b7073' },
+  oktantenFlat: flat(PALE),
+  // Bangatan: 10 of 1900, plaster with a little red brick; 16 of 1906, brick, a house on the street and one in the yard; 12 and 14 have
+  // landshövdingehus of 1887 and 1892 in their yards; 6 of 1889 with a yard house of 1877, plastered since; 8 and Åsgatan 2 to 4 are of 1996.
+  bangatan10: { style: STONE, walls: ['#d9cfb8'], roof: 'gabled', felt: '#a34638', cap: '#a34638' },
+  bangatanYard: { style: LANDSHOVDING, walls: ['#d6d5cc'], roof: 'gabled', sheet: '#3f4447' },
+  bangatan16: { style: STONE, walls: ['#83503f'], brick: 1, roof: 'gabled', sheet: '#a34638', cap: '#a34638' },
+  bangatan18: { style: WOOD, walls: ['#d5cdb9'], roof: 'gabled', tiles: 1, felt: '#c58672' },
+  bangatan6: { style: LAMELLA, plain: 1, walls: ['#d9d2c0'], roof: 'gabled', pitch: 0.42, sheet: '#a85a4e' },
+  bangatan8: { style: STONE, walls: ['#d6cdb6'], roof: 'gabled', sheet: '#b4c0c6', cap: '#b4c0c6' },
+  asgatan: { style: LAMELLA, walls: ['#dcc684'], roof: 'gabled', tiles: 1, felt: '#a8705a' },
+  // Mariaplan: a slab under tiles, a row of shops in front of it.
+  mariaplanSlab: { style: LAMELLA, walls: ['#c9a77c'], roof: 'gabled', tiles: 1, felt: '#a9735f' },
+  mariaplanShops: flat(['#c9a77c'], { style: MODERN, seed: 60, felt: '#9fb6a6', cap: '#9fb6a6' }),
+  graHome: flat(['#b08d55'], { plain: 0, brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, cap: '#4a4038', felt: '#55524f' }), // 1979: yellow brick, brown sheet, glazed balconies
+  graHomeLow: { style: LAMELLA, plain: 1, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.35, sheet: '#a3bfae', cap: '#a3bfae' },
+  graOldSlab: { style: LAMELLA, walls: ['#c9ae9f'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
+  koopmans: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#bd7857' },
+  koopmansHall: flat(PALE, { felt: '#a5bdb0', cap: '#a5bdb0' }),
+  // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan and at Fixfabriken's old works (after 2020; the tower has twelve floors).
+  fjallgatan2: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#5b6367', cap: '#5b6367' },
+  jungmansgatan: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#7d706e', cap: '#7d706e' },
+  bruksTower: flat(['#b89c70'], { plain: 0, brick: 1, balcony: OCHRE, fresh: 1, cap: '#6d5b4e' }),
+  bruksRow: { style: LAMELLA, fresh: 1, walls: ['#b89c70'], brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#6d5a4c', cap: '#6d5a4c' },
+  bruksLow: flat(['#b89c70'], { plain: 0, brick: 1, fresh: 1, felt: '#5e5f5c' }),
+  andraLang: { style: LAMELLA, walls: ['#b7a48e'], roof: 'gabled', tiles: 1, felt: '#b9664a' }, // 1978
+  andraLangShop: flat(PALE, { style: MODERN, seed: 60, felt: '#8d857d' }),
+  allmanna2: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#b9808a' },
+  // Mariagatan's corner: rough red-brown brick, white boards. From the aerial photo: four small dormers to a side, two bays, long balconies between them.
+  mariagatan: { style: LANDSHOVDING, walls: ['#e6e2d6'], seed: 120, roof: 'hipped', tiles: 1, felt: '#c08a70', dormers: 4, bays: [[-2988, -2529.2, 3.2, 0.5, 1, 0.1], [-3005.5, -2549, 3.2, 0.5, 1, 0.1]],
+    balcony: { cols: ['#e9e7e0'], to: [0.75, -0.66], both: 1, from: 4, every: 5, min: 40, wide: 1 } },
+  // Kulturhuset Oceanen: rough stained plaster, green sheet, no shops (see BARE in features/shops.js).
+  oceanen: { style: LAMELLA, plain: 1, walls: ['#c9bea8'], roof: 'hipped', sheet: '#749c90', cap: '#7faea2' },
+  // The flats on the street down to the river at Klippan: red-brown brick under a top floor of zinc. Left out: the tall concrete portals and the bays of zinc.
+  klippanFlats: { style: LAMELLA, fresh: 1, walls: ['#6b473b'], brick: 1, roof: 'flat', set: [2.9, 1, '#5f6c6e'], cap: '#4b5557', felt: '#8a9599', balcony: { cols: ['#2f3335'], every: 3, min: 30, both: 1, to: [0.8, 0.6] } },
+  allmannaTiles: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#a8674c' },
+};
+
+const THREE = 103; // dm, landshövdingehus
+// Middle of each house on the map (x east, z south, metres), its look, its height where it is known better than by measure.
+const HOUSES = [
+  [-2217, 1381, 'asplund'], [-2201, 1337, 'asplundWing'], [-2165, 1346, 'school1875'],
+  [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3131, 2446, 'sanna'],
+  [-2391, 1133, 'kronan'], [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2493, 1172, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2435, 1158, 'hallPale'],
+  [-2266, 1059, 'oktantenSheet', THREE, 1], [-2227, 1038, 'karlJohan13', THREE, 1], [-2244, 1053, 'oktantenNew'], [-2268, 1033, 'oktantenNew'], [-2242, 1031, 'oktantenFlat'],
+  [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
+  [-1889, 999, 'bangatan6'], [-1874, 997, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],
+  [-2676, 2195, 'mariaplanSlab'], [-2677, 2204, 'mariaplanShops'],
+  [-2640, 1943, 'graHome'], [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
+  [-2120, 1376, 'koopmans'], [-2134, 1382, 'koopmansHall'],
+  [-1306, 1246, 'fjallgatan2'], [-1254, 1295, 'jungmansgatan'],
+  [-3430, 2296, 'bruksTower'], [-3397, 2306, 'bruksRow'], [-3415, 2277, 'bruksLow'],
+  [-1328, 972, 'andraLang'], [-1320, 994, 'andraLangShop'],
+  [-2019, 1010, 'allmanna2'], [-2002, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'], [-1972.3, 978.8, 'oceanen'], [-3001.1, 2534.5, 'mariagatan', THREE, 1], [-3669.2, 2027.3, 'klippanFlats'],
+];
+
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

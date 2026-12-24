@@ -18,7 +18,6 @@ export const LOOKS = {
 };
 
 const THREE = 103, FOUR = 134; // dm, as the map has it where somebody has counted the floors
-const RED_TILES = ['#bd8a74', '#b07f6c', '#a87767', '#b8917f']; // as on a sunlit photo: the roofs are drawn darker
 // Middle of each house on the map (x east, z south, metres).
 const SANDARNA = [
   [-3590, 2453], [-3553, 2425], [-3603, 2497], [-3535, 2479], [-3498, 2510], [-3570, 2533], [-3615, 2549], [-3522, 2566], [-3449, 2578], [-3385, 2563], [-3354, 2552], [-3323, 2546],
@@ -38,9 +37,6 @@ export function settle(buildings, chance) {
   const found = settleHouses(buildings, [
     ...all(SANDARNA, 'sandarna', FOUR), ...all(SVALEBO, 'svaleboRender', THREE), ...all(LUNDGREN, 'lundgren', THREE), ...all(LINDSTROM, 'lindstrom', THREE),
   ], LOOKS);
-  for (const b of buildings) {
-    if (b.look === 'svaleboRender' && (chance(b) * 389) % 1 < 0.33) b.look = 'svaleboBrick';
-    if (b.look === 'sandarna' || b.look === 'lindstrom' || b.look?.startsWith('svalebo')) b.rc = RED_TILES[Math.floor(((chance(b) * 577) % 1) * RED_TILES.length)];
-  }
+  for (const b of buildings) if (b.look === 'svaleboRender' && (chance(b) * 389) % 1 < 0.33) b.look = 'svaleboBrick';
   return found;
 }

@@ -8,18 +8,18 @@ Photo [klippan-street], dusk. Bridge tower, houses and road fall in the same pla
 
 | What | Real | In the game |
 |---|---|---|
-| **Left, house 124** | **New brick flats**, three to four floors stepping forward and back: red-brown brick (`#33251f` at dusk), the top floor and big square bays in **grey-green zinc with upright seams** `#36484f`, dark iron balconies, tall windows in dark frames. The entrances are **concrete portals about a floor and a half high** (a), glass doors in black bars, yellow light behind | An old landshövdingehus: brick foot, white boards, green sheet roof |
+| **Left, house 124** | **New brick flats**, three to four floors stepping forward and back: red-brown brick (`#33251f` at dusk), the top floor and big square bays in **grey-green zinc with upright seams** `#36484f`, dark iron balconies, tall windows in dark frames. The entrances are **concrete portals about a floor and a half high** (a), glass doors in black bars, yellow light behind | Brick, a zinc top floor and dark balconies since 24 December. Still without the portals, the zinc bays and the steps in the front |
 | **Right, west block of 127, the old sugar works** | **Dark red wall** `#472218`, almost closed: three rows of **small, nearly square windows** far apart. On top **a steep green copper roof** `#3f6461` with a big square lantern in two steps under a curved pointed hood, smaller curved gables at the ends. An open iron **spiral stair** up the wall to the roof | Yellow-brown brick with rows of round-arched green windows, pale mint, low domes |
 | **In front of it** | A low brick shed, long roof in red-brown sheet, a dark red gate, one lamp over it | Not there |
 | **Road** | Smooth dark asphalt `#4e5255` that swings to the left, a raised pale granite kerb on both sides, manhole covers in brown iron; no parking, no markings | Close |
 | **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A wide pavement of pale slabs |
 | **The bridge** | Truss **green** `#224f4a`, towers grey | Right |
 
-## Karl Johansgatan at Kaptensgatan (a), from -2178,1034 facing yaw 246, field of view 53
+## Karl Johansgatan at Kommendörsgatan (a), from -2178,1034 facing yaw 246, field of view 53
 Photo [karl-johan-corners], May, early evening. The street between the houses matches: rails in asphalt, limes on the left, blue and white signs.
 - **Left corner** (block 13929, 13926): **orange-beige boards**, `#9f715a` in shade, lying, with moulded frames and small gables over the first-floor windows. **Ground floor in grey-brown plaster cut into blocks.**
-  On the cut corner a **closed bay two floors high**, round-topped window below, straight above, balustrades between. Over it **a steep, slightly curved red sheet turret** `#b15946` with an iron crest; red mansard `#944d4a` with round attic windows. *Game*: green boards over red brick, no bay and no turret.
-- **Right corner** (13930): beige-brown boards `#987158`, the ground floor boarded as well `#81695b`. In the cut corner **two wooden balconies one above the other** on carved brackets, a red-brown double door below, low half windows under the eaves, thin red roof edge. *Game*: white plaster, a shop, a green roof.
+  On the cut corner a **closed bay two floors high**, round-topped window below, straight above, balustrades between. Over it **a steep, slightly curved red sheet turret** `#b15946` with an iron crest; red mansard `#944d4a` with round attic windows.
+- **Right corner** (13930): beige-brown boards `#987158`, the ground floor boarded as well `#81695b`. In the cut corner **two wooden balconies one above the other** on carved brackets, a red-brown double door below, low half windows under the eaves, thin red roof edge.
 - Farther down on the right a blue-grey house with bays, then plaster houses, each its own colour.
 
 ## The hotel at Lindholmen's river front, house 14825, from -1421,-14, 3 m up, facing yaw 295, field of view 45
@@ -33,7 +33,7 @@ Photo [lindholmen-hotel], summer.
 
 ## Oceanen by Stigbergstorget, house 14906, from -1984,948 facing yaw 165
 Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the colours.
-- **Rough beige plaster, stained and scribbled on up to 3 m**, three rows of windows far apart, a basement with low windows, a thin sloping roof edge. Letters painted down the wall near the corner. *Game*: clean white plaster with invented shop fronts.
+- **Rough beige plaster, stained and scribbled on up to 3 m**, three rows of windows far apart, a basement with low windows, a thin sloping roof edge. Letters painted down the wall near the corner. **In the game since 24 December, without the letters.**
 - The ground in front was **painted pink with large blue leaves** in that photo, with stepped timber planters, pots and a bench along the wall. **Not any more**: the city's aerial
   photo of spring 2025 shows bare asphalt, some fifteen parked cars in two rows and two flat kiosks, as in the game. So the car park stays.
 - East of it (-1944,935), same aerial photo: pale slabs with a **grid of darker, reddish squares** of about 2.2 m, 3.75 m from one to the next, turned with the tram stop; a bed of trees
