@@ -464,7 +464,7 @@ try {
     server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
   });
   browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const url = `http://localhost:${PORT}/?ride&x=0&z=0${a.only ? `&only=${encodeURIComponent(a.only)}` : ''}`;
+  const url = `http://localhost:${PORT}/?ride&x=0&z=0&t=19.25${a.only ? `&only=${encodeURIComponent(a.only)}` : ''}`;
   const riders = [], visited = new Set(), pageErrors = new Set();
   let next = 0, scan = null, firstPage = null, skipped = 0;
 

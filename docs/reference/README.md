@@ -79,7 +79,7 @@ same photo are more reliable than any single value.
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815; small single trees | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
-| Vasaplatsen | 165,860 | White plaster instead of brick | landmarks-compared |
+| Vasaplatsen | 165,860 | Round-topped dormers are missing | landmarks-compared |
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
@@ -127,7 +127,7 @@ same photo are more reliable than any single value.
 | Röhsska museet | 366,772 | Too red, white windows, no gable over the door | playgrounds-and-small-places |
 | Hotel The Pier, Lindholmen | -1130,-440 | Grey panels for black glass in dark red | gotaplatsen-pier-scandinavium |
 | Götaplatsen at dusk | 686,1019 | No lines of light, Poseidon not lit | gotaplatsen-pier-scandinavium |
-| Scandinavium's entrance | 1198,772 | Spruces in front of the doors | gotaplatsen-pier-scandinavium |
+| Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | Stadshuset has two storeys for four, the white house is orange, no steps under the statue | torget-library-kuggen |
 | City library | 752,1136 | Yellow brick for pale upright fins | torget-library-kuggen |
 | Kuggen | -1688,15 | Even triangles between rings, no bridge | torget-library-kuggen |
