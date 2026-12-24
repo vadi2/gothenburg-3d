@@ -111,9 +111,15 @@ try {
       cam.setViewOffset(320, 180, (320 - N) / 2, (180 - N) / 2, N, N); renderer.setViewport(0, 0, N, N); renderer.shadowMap.autoUpdate = false;
       p.spawn(sign.x + sx * 6, sign.z + sz * 6, sign.rot); p.autopilot = { throttle: 0, steer: 0 };
       for (let n = 0; n < 90; n++) ctx._update(1 / 60);
-      // Only what stands where the sign does: a lamp further back may show once the sign is gone.
-      const here = (m) => { const a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) if (Math.hypot(a[16 * i + 12] - sign.x, a[16 * i + 14] - sign.z) < 0.2) return true; return false; };
-      const meshes = []; scene.traverse((o) => { if (o.isInstancedMesh && here(o)) meshes.push(o); });
+      // What the sign is made of. The trees behind it come and go with the distance too, and a sign that is gone shows them.
+      const meshes = [], at = new ctx.THREE.Matrix4();
+      scene.traverse((o) => {
+        if (!o.isInstancedMesh) return;
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, at); at.premultiply(o.matrixWorld);
+          if (Math.hypot(at.elements[12] - sign.x, at.elements[14] - sign.z) < 0.5) { meshes.push(o); return; }
+        }
+      });
       const res = { there: 0, gone: 0, half: 0 };
       for (let d = 2.4; d < 4.6; d += 0.02) {
         cam.position.set(sign.x + sx * d, y, sign.z + sz * d); cam.lookAt(sign.x, y, sign.z); cam.updateMatrixWorld();
@@ -206,7 +212,13 @@ try {
         if (a.y - ctx.groundAt(a.x, a.z) < 3.5 || ctx.bridges.inWater(a.x, a.z) || ctx.blockedAt(x, z) || Math.abs(ctx.heightAt(x, z, ground) - ground) > 0.5) continue;
         p.spawn(x, z, h); p.position.y = ground; p.speed = 7; p.autopilot = { throttle: 0.8, steer: 0 };
         let most = 0;
-        for (let n = 0; n < 210; n++) { ctx._update(1 / 60); most = Math.max(most, Math.abs(p.model.rotation.x) * 57.3); }
+        for (let n = 0; n < 210; n++) {
+          ctx._update(1 / 60);
+          // The hills at the ends of Älvsborgsbron are that steep themselves: there the bike may tilt as far as they do, a few degrees more at a bend.
+          const { x: px, z: pz } = p.position, sx = Math.sin(p.heading) * 0.8, sz = Math.cos(p.heading) * 0.8;
+          const hill = Math.atan(Math.abs(ctx.groundAt(px + sx, pz + sz) - ctx.groundAt(px - sx, pz - sz)) / 1.6) * 57.3;
+          most = Math.max(most, Math.min(Math.abs(p.model.rotation.x) * 57.3, Math.abs(p.model.rotation.x) * 57.3 - hill + 15));
+        }
         res.rides++; if (most > 20) res.reared++;
       }
       return res;
@@ -585,7 +597,7 @@ try {
   if (streetRides) {
     const { facing, lens, posts, below, shots, upright, lampsInWay, racksInWay, sides, gateways, backed } = await streetRides;
     const sum = (key) => Object.values(posts).reduce((n, r) => n + r[key], 0);
-    check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20°`);
+    check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20° and more than the ground`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
     check('drives end in front of the house, not in its wall', below.walled[1] > 1000 && below.walled[0] === 0, `${below.walled[0]} of ${below.walled[1]} drives end in a wall`);
     check('no holes in ramps and bridges, and no way off over their edge', below.holes.rides > 5000 && below.holes.shut === 0 && below.holes.edges > 1000 && below.holes.open === 0,
