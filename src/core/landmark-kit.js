@@ -1,6 +1,8 @@
 // Toolbox for hand-built landmarks: a palette whose colours carry a surface pattern, a small modelling kit, one shared
 // material, and helpers that swap an extruded data footprint for a model standing on the terrain.
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
+// The houses in features/landmarks/ are modelled in a worker with modelSite(): no document, no ctx there.
+import * as THREE from 'three';
 import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 import { box, cylinder, loose } from './quick-shapes.js';
 import { Grid } from './spatial.js';
@@ -28,6 +30,65 @@ export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 /** Is there falling water (kind 13) among these surfaces? A plain loop: a city of houses has millions of corners. */
 const hasSpray = (kinds) => { for (let i = 0; i < kinds.length; i++) if (kinds[i] % 32 === 13) return true; return false; };
 
+/**
+ * The part that needs no scene, so that it can run in a worker (worker-landmarks.js): shapes one site on ground of the given heights.
+ * `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`.
+ * Returns { geometry, spray, ground, colliders: rings around steps and terraces, footings: world corners [x,z] x 4 of what grass must not grow on }.
+ */
+export function modelSite(kit, heightAt, x, z, rot, ring, build, level = (mean) => mean) {
+  const colliders = [], footings = [];
+  let min = Infinity, max = -Infinity, sum = 0;
+  for (let i = 0; i < ring.length; i += 2) { const h = heightAt(ring[i], ring[i + 1]); min = Math.min(min, h); max = Math.max(max, h); sum += h; }
+  const ground = level(sum / (ring.length / 2), max);
+  const parts = kit.parts(), cos = Math.cos(rot), sin = Math.sin(rot);
+  const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
+  parts.ground = (lx, lz) => heightAt(...world(lx, lz)) - ground; // height of the terrain at a local point
+  /** Solid stone steps from a threshold at local (sx, sz), height `top`, down along (nx, nz) to the real ground. */
+  parts.steps = (sx, sz, nx, nz, w, top, landing = 1.4) => {
+    const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
+    const low = (d) => Math.min(...[-w / 2, 0, w / 2].map((o) => heightAt(...world(sx + nx * d + nz * o, sz + nz * d - nx * o)))) - ground;
+    let d = 0, y = top, run = landing;
+    const above = [], below = []; // outline of the body under the treads: [distance, height]
+    for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
+      const foot = low(d + run) - 0.6, mid = d + run / 2;
+      parts.add(new THREE.BoxGeometry(w + 0.05, RISE, run + 0.03), i % 2 ? TREAD_PALE : i || run < 0.9 ? C.step : PAVING, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, y - RISE / 2, sz + nz * mid)); // stone tread with a nosing
+      above.push(new THREE.Vector2(d, y - RISE), new THREE.Vector2(d + run, y - RISE)); below.unshift(new THREE.Vector2(d + run, Math.min(foot, y - RISE - 0.05)), new THREE.Vector2(d, Math.min(foot, y - RISE - 0.05)));
+      d += run; run = TREAD; y -= RISE;
+    }
+    if (above.length) { // one solid body, so the courses of its side walls run through
+      const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-nz, 0, nx));
+      parts.add(new THREE.ExtrudeGeometry(new THREE.Shape([...above, ...below]), { depth: w, bevelEnabled: false }), C.granite, turned.setPosition(sx + nz * w / 2, 0, sz - nx * w / 2));
+    }
+    if (above.length) footings.push([[-0.2, -1], [d + 0.5, -1], [d + 0.5, 1], [-0.2, 1]].map(([q, o]) => { const u = o * (w / 2 + 0.35); return world(sx + nx * q + nz * u, sz + nz * q - nx * u); }));
+    if (top - y < 0.3) return;
+    for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
+      const at = (q, h) => [sx + nx * q + nz * o, h, sz + nz * q - nx * o], a = at(landing, top + 0.95), b = at(d, y + RISE + 0.95);
+      parts.limb(a, b, 0.04, 0.04, C.dark, 5); parts.limb(at(0.1, top + 0.95), a, 0.04, 0.04, C.dark, 5);
+      for (const [q, h] of [[landing, top], [(landing + d) / 2, (top + y + RISE) / 2], [d - 0.1, y + RISE]]) parts.limb(at(q, h - 0.1), at(q, h + 0.95), 0.03, 0.03, C.dark, 5);
+    }
+    colliders.push(Float64Array.from([[0, -1], [d, -1], [d, 1], [0, 1]].flatMap(([q, o]) => world(sx + nx * q + nz * o * w / 2, sz + nz * q - nx * o * w / 2))));
+  };
+  /** No grass on this paved ground: four local corners. */
+  parts.bare = (...corners) => footings.push(corners.map(([a, b]) => world(a, b)));
+  /** Where a path runs close by: a landing in front of the door with flights along the wall on the given sides (-1, 1). */
+  parts.terrace = (sx, sz, nx, nz, half, depth, top, sides) => {
+    const pt = (o, q) => [sx + nx * q + nz * o, sz + nz * q - nx * o];
+    const corners = [pt(-half, 0), pt(half, 0), pt(half, depth), pt(-half, depth)].map(([a, b]) => world(a, b));
+    const foot = Math.min(...corners.map(([a, b]) => heightAt(a, b))) - ground - 0.6, [mx, mz] = pt(0, depth / 2);
+    parts.add(new THREE.BoxGeometry(half * 2, top - foot, depth), C.granite, new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)).setPosition(mx, (top + foot) / 2, mz));
+    const rail = (a, b) => { const [ax, az] = pt(...a), [bx, bz] = pt(...b); parts.limb([ax, top + 0.95, az], [bx, top + 0.95, bz], 0.04, 0.04, C.dark, 5); };
+    rail([-half, depth - 0.12], [half, depth - 0.12]);
+    for (const e of [-1, 1]) {
+      if (sides.includes(e)) parts.steps(...pt(e * half, depth / 2), nz * e, -nx * e, depth, top, 0.31);
+      else rail([e * half, 0.1], [e * half, depth - 0.12]);
+    }
+    colliders.push(Float64Array.from(corners.flat()));
+  };
+  build(parts, ground - min + 0.8); // second arg: how far walls must reach below y = 0
+  const geometry = parts.merge();
+  return { geometry, spray: hasSpray(geometry.attributes.aKind.array), ground, colliders, footings };
+}
+
 /** Everything a landmark feature needs; `closed` = the models have no open undersides,
  * `flood` = strength of the floodlights at night. Call it before `buildings` runs, so the footprints it replaces are not extruded. */
 const indexes = new WeakMap();
@@ -42,8 +103,7 @@ function byCorner(buildings) {
 }
 
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
-  const { THREE } = ctx;
-  const kit = createKit(THREE);
+  const kit = createKit();
   const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS));
   // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
   // `closed` models cast from their far side, like the ordinary houses.
@@ -75,70 +135,25 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
     return ring;
   };
 
-  const footings = []; // world corners [x,z] x 4 of each flight of steps, see noGrass()
-
-  /** Place one site. `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`. */
-  const site = (name, x, z, rot, ring, build, level = (mean) => mean) => {
-    let min = Infinity, max = -Infinity, sum = 0;
-    for (let i = 0; i < ring.length; i += 2) { const h = ctx.heightAt(ring[i], ring[i + 1]); min = Math.min(min, h); max = Math.max(max, h); sum += h; }
-    const ground = level(sum / (ring.length / 2), max);
-    const parts = kit.parts(), cos = Math.cos(rot), sin = Math.sin(rot);
-    const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
-    parts.ground = (lx, lz) => ctx.heightAt(...world(lx, lz)) - ground; // height of the terrain at a local point
-    /** Solid stone steps from a threshold at local (sx, sz), height `top`, down along (nx, nz) to the real ground. */
-    parts.steps = (sx, sz, nx, nz, w, top, landing = 1.4) => {
-      const RISE = 0.17, TREAD = 0.31, turn = Math.atan2(nx, nz);
-      const low = (d) => Math.min(...[-w / 2, 0, w / 2].map((o) => ctx.heightAt(...world(sx + nx * d + nz * o, sz + nz * d - nx * o)))) - ground;
-      let d = 0, y = top, run = landing;
-      const above = [], below = []; // outline of the body under the treads: [distance, height]
-      for (let i = 0; i < 45 && y > low(d + run) + 0.04; i++) {
-        const foot = low(d + run) - 0.6, mid = d + run / 2;
-        parts.add(new THREE.BoxGeometry(w + 0.05, RISE, run + 0.03), i % 2 ? TREAD_PALE : i || run < 0.9 ? C.step : PAVING, new THREE.Matrix4().makeRotationY(turn).setPosition(sx + nx * mid, y - RISE / 2, sz + nz * mid)); // stone tread with a nosing
-        above.push(new THREE.Vector2(d, y - RISE), new THREE.Vector2(d + run, y - RISE)); below.unshift(new THREE.Vector2(d + run, Math.min(foot, y - RISE - 0.05)), new THREE.Vector2(d, Math.min(foot, y - RISE - 0.05)));
-        d += run; run = TREAD; y -= RISE;
-      }
-      if (above.length) { // one solid body, so the courses of its side walls run through
-        const turned = new THREE.Matrix4().makeBasis(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-nz, 0, nx));
-        parts.add(new THREE.ExtrudeGeometry(new THREE.Shape([...above, ...below]), { depth: w, bevelEnabled: false }), C.granite, turned.setPosition(sx + nz * w / 2, 0, sz - nx * w / 2));
-      }
-      if (above.length) footings.push([[-0.2, -1], [d + 0.5, -1], [d + 0.5, 1], [-0.2, 1]].map(([q, o]) => { const u = o * (w / 2 + 0.35); return world(sx + nx * q + nz * u, sz + nz * q - nx * u); }));
-      if (top - y < 0.3) return;
-      for (const o of [-w / 2 + 0.12, w / 2 - 0.12]) { // handrails
-        const at = (q, h) => [sx + nx * q + nz * o, h, sz + nz * q - nx * o], a = at(landing, top + 0.95), b = at(d, y + RISE + 0.95);
-        parts.limb(a, b, 0.04, 0.04, C.dark, 5); parts.limb(at(0.1, top + 0.95), a, 0.04, 0.04, C.dark, 5);
-        for (const [q, h] of [[landing, top], [(landing + d) / 2, (top + y + RISE) / 2], [d - 0.1, y + RISE]]) parts.limb(at(q, h - 0.1), at(q, h + 0.95), 0.03, 0.03, C.dark, 5);
-      }
-      ctx.addCollider(Float64Array.from([[0, -1], [d, -1], [d, 1], [0, 1]].flatMap(([q, o]) => world(sx + nx * q + nz * o * w / 2, sz + nz * q - nx * o * w / 2))), 'landmark');
-    };
-    /** No grass on this paved ground: four local corners. */
-    parts.bare = (...corners) => footings.push(corners.map(([a, b]) => world(a, b)));
-    /** Where a path runs close by: a landing in front of the door with flights along the wall on the given sides (-1, 1). */
-    parts.terrace = (sx, sz, nx, nz, half, depth, top, sides) => {
-      const pt = (o, q) => [sx + nx * q + nz * o, sz + nz * q - nx * o];
-      const corners = [pt(-half, 0), pt(half, 0), pt(half, depth), pt(-half, depth)].map(([a, b]) => world(a, b));
-      const foot = Math.min(...corners.map(([a, b]) => ctx.heightAt(a, b))) - ground - 0.6, [mx, mz] = pt(0, depth / 2);
-      parts.add(new THREE.BoxGeometry(half * 2, top - foot, depth), C.granite, new THREE.Matrix4().makeRotationY(Math.atan2(nx, nz)).setPosition(mx, (top + foot) / 2, mz));
-      const rail = (a, b) => { const [ax, az] = pt(...a), [bx, bz] = pt(...b); parts.limb([ax, top + 0.95, az], [bx, top + 0.95, bz], 0.04, 0.04, C.dark, 5); };
-      rail([-half, depth - 0.12], [half, depth - 0.12]);
-      for (const e of [-1, 1]) {
-        if (sides.includes(e)) parts.steps(...pt(e * half, depth / 2), nz * e, -nx * e, depth, top, 0.31);
-        else rail([e * half, 0.1], [e * half, depth - 0.12]);
-      }
-      ctx.addCollider(Float64Array.from(corners.flat()), 'landmark');
-    };
-    build(parts, ground - min + 0.8); // second arg: how far walls must reach below y = 0
-    const m = new THREE.Mesh(parts.merge(), mat);
+  const footings = [];
+  /** Put a model from modelSite() into the scene. `parent` = the house these are details of. */
+  const place = (name, x, z, rot, { geometry, spray, ground, colliders, footings: bare }, parent = null) => {
+    for (const c of colliders) ctx.addCollider(c, 'landmark');
+    footings.push(...bare);
+    const m = new THREE.Mesh(geometry, mat);
     m.name = name;
-    m.position.set(x, ground, z); m.rotation.y = rot;
-    m.castShadow = m.receiveShadow = true;
-    m.userData.depthFirst = !hasSpray(m.geometry.attributes.aKind.array); // water jets have holes
+    if (!parent) { m.position.set(x, ground, z); m.rotation.y = rot; }
+    m.castShadow = !parent; m.receiveShadow = true;
+    m.userData.depthFirst = !parent && !spray; // water jets have holes
     m.userData.farVersion = true; // far away: far-models.js
-    group.add(m);
+    (parent ?? group).add(m);
     return m;
   };
+  /** Model and place one site, see modelSite(). */
+  const site = (name, x, z, rot, ring, build, level) => place(name, x, z, rot, modelSite(kit, ctx.heightAt, x, z, rot, ring, build, level));
   /** Call after the last site: a sheet over all steps that only terrain-grass.js sees (layer 2), so no blades grow through them. */
-  const noGrass = () => {
-    const pos = footings.flatMap((c) => [0, 2, 1, 0, 3, 2].flatMap((i) => [c[i][0], ctx.heightAt(...c[i]) + 0.4, c[i][1]]));
+  const noGrass = (heightAt = ctx.heightAt) => {
+    const pos = footings.flatMap((c) => [0, 2, 1, 0, 3, 2].flatMap((i) => [c[i][0], heightAt(...c[i]) + 0.4, c[i][1]]));
     const sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)), new THREE.MeshBasicMaterial({ color: '#77736c', side: THREE.DoubleSide }));
     sheet.name = 'landmark-steps';
     sheet.layers.set(2);
@@ -156,7 +171,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
   };
   const solid = (x, z, r, n) => { const c = circle(x, z, r, n); ctx.addCollider(c, 'landmark'); return c; };
 
-  return { kit, mat, group, replace, taken, site, circle, solid, noGrass };
+  return { kit, mat, group, replace, taken, site, place, circle, solid, noGrass };
 }
 
 // Photographed surfaces (core/materials.js), laid over the drawn ones once they have arrived. photoOf() below gives the place in this list.
@@ -474,7 +489,7 @@ const TREAD_PALE = paint('#a09a8d', 'step'), PAVING = paint('#9b9588', 'paving')
 const NICHE = paint('#a5906a', 'brick');
 const PLANT = '#a9adab'; // sheet metal on the roofs
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
-export function createKit(THREE) {
+export function createKit() {
   const UP = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
   const at = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
 
