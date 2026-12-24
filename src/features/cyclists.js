@@ -72,6 +72,7 @@ export default {
       const jumped = !before || Math.hypot(before[0] - fx, before[1] - fz) > 60;
       before = [fx, fz];
       list = list.filter((r) => Math.hypot(r.x - fx, r.z - fz) < RADIUS + KEEP && !(r.leaving && !r.shown));
+      for (const r of list) if (!r.leaving && r.route.some((e) => !clear(e))) r.leaving = true; // nowhere to go but through a wall
       const places = [], reach = Math.ceil(RADIUS / CELL), cx = Math.floor(fx / CELL), cz = Math.floor(fz / CELL);
       let want = 0, sum = 0;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) for (const p of net.cells.get(cellKey(cx + i, cz + j)) ?? []) {
@@ -109,6 +110,7 @@ export default {
       for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, y: c.y, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed });
     }
     const post = (x, z, dx, dz, y) => !!ctx.postAt?.(x, z, 0.3, dx, dz, y) || solid(x, z);
+    const light = (...where) => ctx.streetDetails?.lightAt?.(...where) ?? null;
     /** Is o on r's level, not on a bridge above or below? Up a steep street a car far off is much higher too, but on the ground like r. */
     const onGround = (o, y) => Math.abs(y - (ctx.groundAt ?? ctx.heightAt)(o.x, o.z)) < 1;
     const level = (o, r) => r.height === null || !(Math.abs(o.y - r.height) > 2) || (onGround(o, o.y) && onGround(r, r.height));
@@ -211,7 +213,7 @@ export default {
         if ((frame + r.turn) % 6 === 0) {
           near.length = 0;
           for (let i = 0; i < moving; i++) { const m = movers[i]; if (m.who !== r && Math.abs(m.x - r.x) < 26 && Math.abs(m.z - r.z) < 26 && level(m, r)) near.push(m); }
-          think(r, near, cars.filter((c) => Math.abs(c.x - r.x) < 45 && Math.abs(c.z - r.z) < 45 && level(c, r)), post);
+          think(r, near, cars.filter((c) => Math.abs(c.x - r.x) < 45 && Math.abs(c.z - r.z) < 45 && level(c, r)), post, light);
           if (uniforms.uNight.value > 0.05) findLamp(r);
         }
         if (dt) move(r, step, r.pace, random);
