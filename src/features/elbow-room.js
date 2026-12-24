@@ -10,6 +10,29 @@ export const MAST = [[0, 0, 0, 0, 0.2]]; // footprint of a tram mast
 const DOORWAY = 1.3; // m round the middle of a door that stay free
 const LATER = ['tree', 'mast'], PATIENCE = 900; // frames
 
+const KERBED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
+const EDGE = 0.25, BEHIND = 0.5; // m from the kerb: nearer than EDGE a post stands on it, at BEHIND it belongs
+/** The street on whose kerb, or up to `into` m inside it, x,z lies: { r: as from nearestRoad, half: its half width there }, or null. */
+function onKerb(ctx, x, z, into) {
+  const r = ctx.nearestRoad(x, z, 9, (s) => KERBED.has(s.cls) && s.level === 0 && !s.bridge);
+  const half = r && (r.seg.halfAt?.(x, z) ?? r.seg.width / 2);
+  return r && r.dist < half + EDGE && r.dist > half - into ? { r, half } : null;
+}
+/**
+ * The place for a post that the map has on the kerb or just inside it (streets are not drawn exactly as wide as they were surveyed):
+ * straight behind it, or a little along it. Null: it stands well, or there is no room. ok(x, z): what else has to be right there.
+ */
+export function behindKerb(ctx, x, z, ok) {
+  const at = onKerb(ctx, x, z, 0.6);
+  if (!at || at.r.dist < 0.5) return null;
+  const { r, half } = at, nx = (x - r.x) / r.dist, nz = (z - r.z) / r.dist;
+  for (const back of [BEHIND, 0.35, 1.2, 2, 2.8, 3.6]) for (const u of [0, 0.7, -0.7, 1.4, -1.4]) { // the last ones: on the far side of a cycle path
+    const px = r.x + nx * (half + back) - nz * u, pz = r.z + nz * (half + back) + nx * u;
+    if (!onKerb(ctx, px, pz, 9) && !ctx.blockedAt(px + nx * 0.2, pz + nz * 0.2) && !ctx.blockedAt(px, pz) && ok(px, pz)) return { x: px, z: pz };
+  }
+  return null;
+}
+
 /** The bars of a thing on the map: [ax, az, bx, bz, r]. */
 export function barsOf(it, parts) {
   const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0);

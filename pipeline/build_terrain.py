@@ -86,6 +86,12 @@ HILLS = [
     # map has the hill fall 7 m from one side of the tower to the other.
     {"name": "Skansen Kronan", "top": 45.0, "falls": 0, "side": 0.48, "level": True,
      "crest": [(-698, -1229), (-664, -1229), (-664, -1254), (-674, -1264), (-698, -1264)]},
+    # The old hospital by Grönsakstorget stands on what is left of the bastion Carolus Dux: a level yard, 3 m above the street in the east
+    # (spot heights in the city's base map). The height map has the ground fall 4 m from one end
+    # of the house to the other, and a hole down to 0 in the lawn below it.
+    {"name": "Carolus Dux", "top": 5.9, "falls": 0, "side": 0.2, "level": True,
+     "crest": [(-113, -574), (-110, -586), (-111, -598), (-116, -609), (-124, -618), (-134, -624), (-146, -627), (-157, -626), (-168, -621),
+               (-177, -613), (-183, -603), (-195, -571), (-190, -550), (-179, -537), (-161, -527), (-143, -527), (-127, -543)]},
 ]
 
 

@@ -142,7 +142,8 @@ function leg(k, s) {
   k.add('denim', pipe(seam, 0.0028, 5, 50), JEANS, skin);
 }
 
-function shoe(k, s, sock = 0.09) {
+/** slim: under a straight trouser leg, which the padded edge would poke through when the ankle bends. */
+function shoe(k, s, sock = 0.09, slim = false) {
   const b = limbBone(s, 4), x = s * HIP, y = -THIGH - SHIN, on = () => [[b, 1]], add = (m, g, c) => k.add(m, g.translate(x, y, 0), c, on);
   // The ribbed sock goes up into the trouser leg and bends at the ankle, so it stays inside both.
   k.add('cloth', stack([[sock, 0.029, 0.031, -0.003], [sock * 0.61, 0.0285, 0.032, -0.006], [0.025, 0.0275, 0.0345, -0.013], [0, 0.026, 0.034, -0.015]], 24, 8, (a) => 0.0008 * Math.sin(a * 12)).translate(x, y, 0), cloth('#a33c2f', 0.1),
@@ -152,8 +153,9 @@ function shoe(k, s, sock = 0.09) {
   add('leather', hull(upper, 28, 34, (a, t) => { const z = -0.068 + t * 0.255; return -0.0012 * (bell(z, 0.112, 0.003) + bell(z, 0.122, 0.003)) * smooth(0.2, 0.6, Math.sin(a)); }), worn);
   // Ankle: a wall round the heel with a padded edge, open at the top, and a tongue in front.
   const rim = (a) => 0.026 + 0.006 * smooth(0.3, 1, -Math.cos(a)) - 0.004 * smooth(0.5, 1, Math.cos(a));
-  add('leather', stack([[-0.04, 0.034, 0.045, -0.021], [-0.01, 0.0335, 0.0445, -0.02], [0.012, 0.0315, 0.042, -0.018], [0.026, 0.0305, 0.0405, -0.017]], 28, 6), worn);
-  add('leather', pipe(Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [Math.sin(a) * 0.0305, rim(a), -0.017 + Math.cos(a) * 0.0405]; }), 0.0046, 7, 40, true), '#cfc9bb');
+  if (slim) add('leather', stack([[-0.04, 0.034, 0.045, -0.021], [-0.01, 0.0325, 0.042, -0.016], [0.012, 0.029, 0.034, -0.008]], 28, 6), worn);
+  else add('leather', stack([[-0.04, 0.034, 0.045, -0.021], [-0.01, 0.0335, 0.0445, -0.02], [0.012, 0.0315, 0.042, -0.018], [0.026, 0.0305, 0.0405, -0.017]], 28, 6), worn);
+  if (!slim) add('leather', pipe(Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [Math.sin(a) * 0.0305, rim(a), -0.017 + Math.cos(a) * 0.0405]; }), 0.0046, 7, 40, true), '#cfc9bb');
   add('leather', loft([[0.082, -0.018, 0.012], [0.055, -0.006, 0.0165], [0.035, 0.012, 0.018], [0.025, 0.034, 0.0185], [0.0215, 0.047, 0.015]].map(([z, h, w]) => ({ c: new THREE.Vector3(0, h, z), u: new THREE.Vector3(1, 0, 0), v: new THREE.Vector3(0, 0.55, 0.83), ru: w, rv: 0.0036, n: 3 })), 12), worn);
   add('rubber', hull([[-0.074, 0.016, -0.085, -0.066], [-0.062, 0.035, -0.085, -0.06], [0, 0.0405, -0.085, -0.062], [0.1, 0.05, -0.085, -0.062], [0.15, 0.047, -0.084, -0.059], [0.18, 0.032, -0.08, -0.055], [0.195, 0.01, -0.074, -0.058]], 22, 26), SOLE);
   // Seams of the toe cap and of the two flaps that hold the laces.
@@ -162,7 +164,7 @@ function shoe(k, s, sock = 0.09) {
   seam([-0.95, -0.7, -0.4, 0, 0.4, 0.7, 0.95].map((v) => at(0.142 - 0.016 * v * v, v)));
   for (const d of [1, -1]) seam([[0.004, 0.85], [0.03, 0.52], [0.06, 0.44], [0.09, 0.36], [0.1, 0]].map(([z, v]) => at(z, d * v)));
   for (let i = 0; i < 5; i++) { const z = 0.022 + i * 0.017, h = 0.014 - i * 0.0085 - (i > 3 ? 0.001 : 0); for (const d of [1, -1]) add('cloth', pipe([[-0.021, h - 0.007, z], [0, h + 0.0015, z + d * 0.004], [0.021, h - 0.007, z + d * 0.008]], 0.0019, 5, 6), '#ece8dc'); }
-  add('leather', hull([[-0.071, 0.012, -0.03, 0.006], [-0.064, 0.022, -0.035, 0.012], [-0.055, 0.025, -0.032, 0.008]], 14, 5), '#2f5f63');
+  add('leather', hull([[-0.0705, 0.0135, -0.066, -0.0105], [-0.0615, 0.0315, -0.078, 0.0095], [-0.042, 0.036, -0.078, 0.0135]], 28, 8), '#2f5f63'); // heel cap, all round the back of the upper
 }
 
 /** z: where its back is, 0 against the built coat. straps(s): points and directions across for other clothes than that coat. bag: false for the straps alone. */
@@ -204,7 +206,7 @@ function pack(k, z = 0, straps = null, bag = true) {
 /** For the photographed rider, all apart and rigid: the straps of the backpack, the left or right shoe (origin at the ankle), the straps of the helmet. */
 const rigid = (k) => { for (const list of k.parts.values()) for (const part of list) part.bones = null; return k; };
 export function packStraps(z, straps) { const k = new Kit(); pack(k, z, straps, false); return rigid(k); }
-export function trainer(s) { const k = new Kit(); shoe(k, s, 0.05); for (const list of k.parts.values()) for (const { geometry } of list) geometry.translate(-s * HIP, THIGH + SHIN, 0); return rigid(k); }
+export function trainer(s) { const k = new Kit(); shoe(k, s, 0.05, true); for (const list of k.parts.values()) for (const { geometry } of list) geometry.translate(-s * HIP, THIGH + SHIN, 0.016); return rigid(k); }
 export function helmetStraps() { const k = new Kit(); chinStraps(k); return k; }
 
 // --- Head: origin at the base of the neck --------------------------------------------------------------------
