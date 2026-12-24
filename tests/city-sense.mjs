@@ -33,7 +33,7 @@ const LIMITS = {
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 28, // narrow streets without a pavement
   'thing in front of a door': 8, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 3, // of houses that have doors; one inside the wall of the house next door counts too
-  'house in a lane': 6, 'wall or water in a lane': 1, // more than 1.2 m in from the edge of the street, where you ride into it
+  'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];

@@ -9,6 +9,7 @@
 import { GRIP } from './pram.js';
 import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
+import { overLamplight } from '../../core/over-lamplight.js';
 
 const DIR = 'cinematic/people/';
 const ROWS = 256, ROOM = 48;            // people moving at once; per person and detail level
@@ -212,6 +213,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     ctx.renderer.initTexture(material.map); ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await new Promise((done) => requestAnimationFrame(() => done()));
   }
+  overLamplight(group);
   await ctx.renderer.compileAsync(group, ctx.camera, ctx.scene);
   ctx.scene.add(group);
 
