@@ -28,7 +28,11 @@ const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Av
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
-  'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
+  'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge', 'religious', 'university', 'college', 'library']);
+const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'bungalow']);
+// What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
+const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
+const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
 const BARE = new Set(['oceanen']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -417,6 +421,60 @@ vMirror = reflect(toShop, normal);
   },
 };
 
+/** West, north, east and south edge of a building in metres, and its area. */
+function measure({ r: [r] }) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, twice = 0;
+  for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length;
+    x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]);
+    twice += r[i] * r[j + 1] - r[j] * r[i + 1];
+  }
+  return { box: [x0 / 10, -y1 / 10, x1 / 10, -y0 / 10], area: Math.abs(twice) / 200 };
+}
+
+/** Villas the map does not call so: small houses without a kind, most of whose neighbours within 90 m are villas. */
+function* unmarkedVillas(buildings) {
+  const middles = new Grid(90), villas = new Set(), maybe = [];
+  let n = 0;
+  for (const b of buildings) {
+    if (++n % 1000 === 0) yield;
+    if (['garage', 'garages', 'shed', 'carport'].includes(b.c)) continue;
+    const { box: [x0, z0, x1, z1], area } = measure(b), one = { b, x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+    if (area < 50) continue; // sheds without a kind
+    middles.insert(one, one.x, one.z, one.x, one.z);
+    if (!b.c && b.h < 85 && area < 250) maybe.push(one);
+  }
+  for (const { b, x, z } of maybe) {
+    if (++n % 100 === 0) yield;
+    let all = 0, like = 0;
+    for (const o of middles.near(x, z, 90)) if (o.b !== b && Math.hypot(o.x - x, o.z - z) < 90) { all++; if (VILLAS.has(o.b.c)) like++; }
+    if (all > 4 && like > all * 0.6) villas.add(b);
+  }
+  return villas;
+}
+
+/** Manors, churches and the like: houses with a name and a sight inside, but nothing that would have a shop window. What stands around them in the yard gets none on their walls. */
+function* lonelySights(places, buildings, wanted) {
+  const points = new Grid(40), found = new Set();
+  const add = (x, z, sight) => points.insert({ x, z, sight }, x, z, x, z);
+  for (const [px, py, cat] of places) if (SIGHTS.has(cat)) add(px / 10, -py / 10, true);
+  for (const w of wanted) add(w.x, w.z, false);
+  const parts = new Map(); // a manor is drawn in several pieces of one name
+  for (const b of buildings) if (b.n) parts.set(b.n, [...(parts.get(b.n) ?? []), b]);
+  yield;
+  let n = 0;
+  for (const houses of parts.values()) {
+    if (++n % 100 === 0) yield;
+    let sight = false, shop = false;
+    for (const b of houses) {
+      const { box: [x0, z0, x1, z1] } = measure(b), ring = flatToXZArray(b.r[0]);
+      for (const p of points.near((x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0) / 2)) if ((p.sight ? !sight : !shop) && pointInRing(p.x, p.z, ring)) { if (p.sight) sight = true; else shop = true; }
+    }
+    if (sight && !shop) for (const b of houses) found.add(b);
+  }
+  return found;
+}
+
 /** Match every shop-like place to a free, street-facing stretch of the nearest facade. Yields between places; returns the shops. */
 function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [];
@@ -426,24 +484,26 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
     if (i % 2000 === 1999) yield;
   }
-  for (const b of buildings) if (BARE.has(b.look)) {
-    const ring = flatToXZArray(b.r[0]);
-    for (let i = wanted.length; i--;) if (pointInRing(wanted[i].x, wanted[i].z, ring)) wanted.splice(i, 1);
+  const villas = yield* unmarkedVillas(buildings), sights = yield* lonelySights(places, buildings, wanted);
+  const bare = new Grid(40);
+  let n = 0;
+  for (const b of buildings) {
+    if (++n % 2000 === 0) yield;
+    if (BARE.has(b.look) || WITHIN.has(b.c) || villas.has(b)) bare.insert(flatToXZArray(b.r[0]), ...measure(b).box);
   }
+  yield;
+  for (let i = wanted.length; i--;) if (bare.at(wanted[i].x, wanted[i].z).some((ring) => pointInRing(wanted[i].x, wanted[i].z, ring))) wanted.splice(i, 1);
   // Real storefronts choose first, offices and clinics take what is left.
   const late = (t) => (t !== 'tryck' && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // a print shop has an office behind the glass, but is a shop
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
   yield;
 
   const index = new Grid(40);
-  let n = 0;
+  n = 0;
   for (const b of buildings) {
     if (++n % 2000 === 0) yield;
-    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look)) continue;
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    const r = b.r[0];
-    for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-    index.insert({ b, slots: null, top: null }, x0 / 10, -y1 / 10, x1 / 10, -y0 / 10);
+    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look) || villas.has(b) || sights.has(b)) continue;
+    index.insert({ b, slots: null, top: null }, ...measure(b).box);
   }
 
   const byType = {}, shops = [];

@@ -22,4 +22,16 @@ for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400],
   for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (rocks.some((r) => on(x, y, r))) both++; }
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
+// The running tracks are drawn as ovals (src/features/pitches/tracks.js): their inner edge is where the map has it. The map's own outline of Mossen is rough.
+const { OVALS } = await import('../src/features/pitches/tracks.js');
+const tracks = readLayer('landuse').landuse.filter((l) => l.c === 'track' && l.r.length === 2).map((l) => l.r[1]);
+for (const o of OVALS) {
+  const c = Math.cos((o.turn * Math.PI) / 180), k = Math.sin((o.turn * Math.PI) / 180);
+  const off = tracks.map((r) => { // m, the worst corner of the map's inner edge
+    let worst = 0;
+    for (let i = 0; i < r.length; i += 2) { const dx = r[i] / 10 - o.x, dz = -r[i + 1] / 10 - o.z, u = Math.abs(dx * c + dz * k), v = dz * c - dx * k; worst = Math.max(worst, Math.abs(Math.hypot(Math.max(u - o.straight, 0), v) - o.radius)); }
+    return worst;
+  });
+  check(`The track at ${Math.round(o.x)}, ${Math.round(o.z)} lies where the map has it`, Math.min(...off) < (o.lanes ? 1 : 3.5), `${Math.min(...off).toFixed(1)} m off at most`);
+}
 process.exit(failed ? 1 : 0);

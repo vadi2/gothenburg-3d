@@ -71,7 +71,7 @@ In sun it reads warm grey-beige, in shade blue-grey `#525d6d`.
 
 Seen [bf J1, J2, J4]: the whole square is **one field of oblong setts**, warm grey-brown `#817972`, 10–14 cm (estimated), in slightly curved rows, in parts divided by
 straight bands of pale slabs 0.35–0.4 m wide into large rectangles. Game (-830,860) on 7e17cee: setts and
-bands are there and the colour fits now, `#787a75` in shade and `#bfb8aa` in sun. The rows are dead straight.
+bands are there and the colour fits now, `#787a75` in shade and `#bfb8aa` in sun. The rows wander a little since T16's round 35.
 
 ## By the river
 Seen [packhuskajen, fishermen]: old large setts, worn round, grey, brown and pink mixed, wide sandy joints with grass; next to them
