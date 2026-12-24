@@ -19,7 +19,7 @@ const iron = { frame: TAR, bar: TAR, fw: 0.07, out: 0.02, depth: 0.22, bars: [2,
 const slit = { frame: PALE, bar: WOOD, fw: 0.13, out: 0.03, depth: 0.24, bars: [1, 1], lit: 0.15 };
 
 /** A piece standing on a wall, `u0` to `u1` along it, from `d0` behind to `d1` before its face. */
-function piece(p, e, u0, u1, y0, y1, d0, d1, hex) {
+export function piece(p, e, u0, u1, y0, y1, d0, d1, hex) {
   const q = (u, d) => at(e, u).map((v, i) => v + e.n[i] * d);
   p.prism([q(u0, d1), q(u1, d1), q(u1, -d0), q(u0, -d0)], y0, y1, hex, hex);
 }
@@ -38,7 +38,7 @@ const teeth = (f, e, y, hex, h = 0.45, pitch = 0.62) => { const n = Math.round(e
 const course = (f, e, y, h, hex, out = 0.05) => f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + h, out, hex);
 const pilasters = (f, e, n, y0, y1, hex, w = 0.55) => { for (let i = 0; i <= n; i++) f.block(...at(e, Math.min(e.len - w / 2, Math.max(w / 2, (i * e.len) / n))), ...e.n, w, y0, y1, 0.1, hex); };
 /** Slopes over a rectangle whose ridge runs along x or z, with standing seams; open at the ends. */
-function slopes(f, p, x0, x1, z0, z1, y0, y1, along, hex, over = 0.4) {
+export function slopes(f, p, x0, x1, z0, z1, y0, y1, along, hex, over = 0.4) {
   const X = along === 'x', [u0, u1, v0, v1] = X ? [x0, x1, z0, z1] : [z0, z1, x0, x1], m = (v0 + v1) / 2, P = (u, y, v) => (X ? [u, y, v] : [v, y, u]);
   for (const [v, s] of [[v0 - over, -1], [v1 + over, 1]]) {
     f.quad(hex, P(u0, y0, v), P(u1, y0, v), P(u1, y1, m), P(u0, y1, m), [0, 1, 0]);
