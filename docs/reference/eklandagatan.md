@@ -1,0 +1,23 @@
+# Eklandagatan and the slope east of Övre Johanneberg
+
+From the city museum's book on the modern city (part 1, Johanneberg and Krokslätt) and photos on Wikimedia Commons ("Eklandagatan", "23-25", "33",
+"44", "45C", "46", "Göteborg, Volrat Thamsgatan-1", "Studenthus i Johanneberg"). Used as reference only. House numbers from OpenStreetMap.
+
+| Houses | Seen or written |
+|---|---|
+| Eklandagatan 23 to 25 | 1934. Pale render, black balconies, grey ground floor with shops, thin dark roof edge |
+| Eklandagatan 29 | 1935. Red brick, long bands of windows, balconies that stand out |
+| Eklandagatan 33 to 35 | 1934. Brown-red brick, level bands between the floors, white ground floor with shops |
+| Eklandagatan 45 | White front, dark window frames, a patisserie |
+| Eklandagatan 44 to 50, Kristinehöjdsgatan | Two blocks round courtyards, 1934 to 1946: six floors, red brick, red tiles; balconies grey-brown, grey-green or salmon, one colour a house |
+| Eklandagatan 52 to 72 | 1938 to 1939. Slabs of four floors, smooth pale render, red tiles, some balconies run round the corner |
+| Volrat Thamsgatan | 1960. Slabs of three floors: black enamelled sheet, white windows, end walls of pale concrete, red doors. The tower is a hotel now, brown with bands of windows |
+| Brodhéns minne, Lagerbringsgatan 2 | 1949. Two houses of 2½ floors in yellow-grey brick under hipped tiles, an arcade along the front |
+| The pumping station, Volrat Thamsgatan 4 | 1923. One floor of yellow brick under a high hipped roof |
+| Johannebergsskolan | 1950. Two to three floors of yellow brick, tiles |
+| Olof Rudbecksgatan | 1942 to 1944. The same pale render as Övre Johanneberg but saddle roofs |
+
+**Assumed.** The roofs of nos. 29 and 45, the colours on Olof Rudbecksgatan, and which of the slabs 52 to 72 is the darker one.
+The map gives three of those slabs five floors where the book says four; the map's height stays, as they stand on a slope.
+
+**Still wrong in the game.** The arcade of Brodhéns minne, balconies round the corner, the bands between the floors at nos. 33 to 35. No photo of nos. 41 and 43 found.

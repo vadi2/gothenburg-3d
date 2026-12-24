@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
@@ -25,6 +26,7 @@ const DISTRICTS = [
   avenyn,
   cathedral,
   chalmers,
+  eklandagatan,
   eriksberg,
   garda,
   guldheden,
