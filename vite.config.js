@@ -56,6 +56,7 @@ export default defineConfig({
     // The small binary files the game loads instead of the JSON layers. They are not in git: made here, when a layer has changed.
     // Not in buildStart: the dev server has listed the files in public/ by then, and would not find the new ones.
     name: 'packed-layers',
+    apply: (config, { isPreview }) => !isPreview,
     configResolved(config) {
       root = config.root;
       if (existsSync(resolve(root, 'pipeline/pack.py'))) execFileSync('python3', ['-I', 'pipeline/pack.py', 'public/data', '--bins'], { cwd: root, stdio: 'inherit' });

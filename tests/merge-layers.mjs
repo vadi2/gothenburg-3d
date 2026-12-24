@@ -27,7 +27,9 @@ function merge(layer, base, ours, theirs) {
   git('branch', '-f', 'ours'); git('branch', '-f', 'theirs');
   for (const [name, obj] of [['theirs', theirs], ['ours', ours]]) { git('checkout', '-q', name); write(layer, obj); git('commit', '-qam', name); }
   const conflict = spawnSync('git', ['merge', '-q', '--no-commit', 'theirs'], { cwd: dir, env: { ...env, GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' } }).status !== 0;
-  const got = conflict ? tool() : { code: 0, says: '(git merged it)' }, out = read(layer);
+  const got = conflict ? tool() : { code: 0, says: '(git merged it)' };
+  if (got.says.includes('Traceback')) throw new Error(got.says);
+  const out = read(layer);
   git('add', '-A'); git('commit', '-qm', 'merged', '--allow-empty'); git('checkout', '-q', '--detach'); git('branch', '-qD', 'base');
   return { ...got, conflict, out };
 }
@@ -35,7 +37,7 @@ const NOTHING = 'Nothing lost on either side.';
 /** want: the houses that come out; note: what the tool has to say (none: that nothing is lost). */
 function houses(what, base, ours, theirs, want, ...note) {
   const { code, conflict, says, out } = merge('buildings', { buildings: base }, { buildings: ours }, { buildings: theirs });
-  const ok = conflict && code === 0 && isDeepStrictEqual(out.buildings, want) && (note.length ? note.every((n) => says.includes(n)) && !says.includes(NOTHING) : says.includes(NOTHING));
+  const ok = conflict && code === (note.length ? 1 : 0) && isDeepStrictEqual(out.buildings, want) && (note.length ? note.every((n) => says.includes(n)) && !says.includes(NOTHING) : says.includes(NOTHING));
   check(what, ok, `conflict ${conflict}, exit ${code}\n${says}\n${out.buildings.map((b) => JSON.stringify(b)).join('\n')}`);
 }
 
@@ -60,9 +62,23 @@ try {
   houses('both take a house away, and a house far away is new here', [A, B, C, D], [{ ...A, h: 5 }, B, NEW, D], [A, { ...B, h: 6 }, D], [{ ...A, h: 5 }, { ...B, h: 6 }, { ...NEW, new: 1 }, D]);
   houses('a piece marked new does not take the first one\'s place', [A, B, C], [A, B2, B1, C], [A, { ...B, h: 41 }, C], [A, B1, B2, C], 'what main changed on it is gone');
 
+  const B0 = { ...B, new: 1 }, ring = (x, y, w, h) => [x, y, x + w, y, x + w, y + h, x, y + h];
+  houses('a house that was marked new keeps the mark when it is drawn again', [A, B0, C, D], [A, { ...B0, r: [ring(200, 0, 98, 100)] }, C, D], [A, B0, { ...C, h: 44 }, D], [A, { ...B0, r: [ring(200, 0, 98, 100)] }, { ...C, h: 44 }, D]);
+  houses('both build the same house, a little apart', [A, D], [A, B, D], [A, { ...B, r: [ring(203, 0, 100, 100)] }, D], [A, { ...B, new: 1 }, { ...B, r: [ring(203, 0, 100, 100)] }, D], 'one too many');
+  const L = (e) => ({ ...B, r: [[200, 0, 400 + e, 0, 400 + e, 60, 260, 60, 260, 300, 200, 300]] }), S = (e) => ({ ...B, r: [ring(280, 130, 60 + e, 60)] }), X = house(2000), Y = house(3000);
+  houses('a house in the notch of an L, both drawn again', [A, L(0), X, S(0), Y], [A, L(5), X, S(5), Y], [{ ...A, h: 5 }, L(0), { ...X, h: 6 }, S(0), { ...Y, h: 7 }], [{ ...A, h: 5 }, L(5), { ...X, h: 6 }, S(5), { ...Y, h: 7 }]);
+  const row = Array.from({ length: 30 }, (_, i) => house(i * 200)), up = (h) => row.map((b) => ({ ...b, h }));
+  houses('more losses than fit on the screen', row, up(40), up(50), up(50), '30 x another value for h', 'and 20 more, all of them in');
+  check('the full list of them is in a file', readFileSync(join(dir, '.git/merge-layers.txt'), 'utf8').split('\n').length === 31);
+  const shop = (...rows) => ({ places: rows }), cafes = merge('places', shop([0, 0, 'cafe', 'A']), shop([0, 0, 'bar', 'A']), shop([0, 0, 'cafe', 'B']));
+  check('one shop changed on both sides', cafes.code === 1 && cafes.says.includes('one too many'), cafes.says);
+
   const lines = [], furniture = (points) => ({ points, lines });
   const kind = merge('furniture', furniture({ bench: [1, 1], lamp: [5, 5] }), furniture({ bench: [1, 1], lamp: [5, 5, 6, 6] }), furniture({ bench: [1, 1] }));
   check('points added to a kind that main took away', kind.conflict && isDeepStrictEqual(kind.out.points, { bench: [1, 1] }) && kind.says.includes('points of the kind lamp'), kind.says);
+
+  const lamps = (...p) => furniture({ lamp: [900, 900, ...p] }), moved = merge('furniture', lamps(5, 5), lamps(15, 5), lamps(5, 15));
+  check('one lamp moved on both sides', moved.conflict && moved.code === 1 && moved.says.includes('one too many'), moved.says);
 
   check('outside a merge the tool refuses', ((r) => r.code !== 0 && r.says.includes('No merge is going on'))(tool()));
 

@@ -6,7 +6,8 @@ For every layer that conflicts: what only one side changed is taken from that si
 height, the other the colour of its roof). An item is known by its outline or its course. The order is that of main, so no house gets
 another number. A piece this branch cut belongs to the house it lies on: the first takes its place, the others go behind it, marked "new"
 (see pack.py). Works with the old form of the files, one line each, as well. If both sides cut or took away the same house, or gave one field two
-values, main's stays. The script lists every change that got lost, and you run your own script again for them. The packed .bin files are taken out of git, except those pack.py still keeps there.
+values, main's stays. The script lists every change that got
+lost and ends with an error then (the files are merged all the same): run your own script again for those. The packed .bin files are taken out of git, except those pack.py still keeps there.
 """
 import collections, json, pathlib, subprocess, sys
 
@@ -51,21 +52,46 @@ def inside(at, ring):
     return sum((y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1])) % 2 == 1
 
 
-def share(pts, ring, room=10):
-    """How much of pts lies in the box round ring, with a metre to spare."""
-    x0, x1 = min(x for x, _ in ring) - room, max(x for x, _ in ring) + room
-    y0, y1 = min(y for _, y in ring) - room, max(y for _, y in ring) + room
-    return sum(x0 <= x <= x1 and y0 <= y <= y1 for x, y in pts) / len(pts)
+def box(pts, room=10):
+    """The box round pts, with a metre to spare."""
+    return min(x for x, _ in pts) - room, min(y for _, y in pts) - room, max(x for x, _ in pts) + room, max(y for _, y in pts) + room
 
 
-def parent_of(item, gone):
-    """Which of the items that were taken away this one replaces, or is a piece of: the one it lies on. None for a new item."""
-    pts, best, found = points(item), (0, 0.5), None
-    for k, ring in gone.items():
-        part = max(share(pts, ring), share(ring, pts))
-        if part >= 0.5 and (fit := (inside(middle(pts), ring) or inside(middle(ring), pts), part)) >= best:
-            best, found = fit, k
+def share(pts, b):
+    return sum(b[0] <= x <= b[2] and b[1] <= y <= b[3] for x, y in pts) / len(pts)
+
+
+def parent_of(item, gone, strict=False):
+    """Which of the items in gone ({key: (points, box)}) this one replaces, or is a piece of: the one it lies on. None for a new item."""
+    pts, best, found = points(item), (0, False), None
+    mine = box(pts)
+    for k, (ring, b) in gone.items():
+        if mine[0] > b[2] or b[0] > mine[2] or mine[1] > b[3] or b[1] > mine[3]:
+            continue
+        part, back = share(pts, b), share(ring, mine)
+        if max(part, back) < 0.5:
+            continue
+        on = inside(middle(pts), ring) or inside(middle(ring), pts)
+        if (on or not strict) and (part + back, on) > best:
+            best, found = (part + back, on), k
     return found
+
+
+def note_doubles(base, ours, theirs, objects, notes):
+    """Both sides built or moved something to the same place: both stay, as nobody but the two sessions can say which is right."""
+    here = [k for k in ours if k not in base and k not in theirs]
+    there = [k for k in theirs if k not in base and k not in ours]
+    if objects:
+        rings = {k: (p := points(theirs[k]), box(p)) for k in there}
+        doubles = [k for k in here if parent_of(ours[k], rings, strict=True)] if rings else []
+    else:  # points and shops: within 5 m of one of main's, or of one that both sides moved or took away
+        cells, size = collections.defaultdict(list), 50
+        for item in [theirs[k] for k in there] + [base[k] for k in base if k not in ours and k not in theirs]:
+            cells[item[0] // size, item[1] // size].append(item)
+        close = lambda a: any((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 <= size ** 2 for i in (-1, 0, 1) for j in (-1, 0, 1)
+                              for b in cells.get((a[0] // size + i, a[1] // size + j), ()))
+        doubles = [k for k in here if close(ours[k])]
+    notes += [("built or moved here, and main changed something on the same spot: now perhaps one too many", ours[k]) for k in doubles]
 
 
 def merge_fields(b, o, t, notes):
@@ -92,7 +118,7 @@ def merge_items(base, ours, theirs, notes, objects=True):
         notes.append((why, ours[k]))
 
     placed = lambda k, side: objects and isinstance(side[k], dict)
-    away = {k: points(base[k]) for k in base if k not in ours and placed(k, base)}
+    away = {k: (p := points(base[k]), box(p)) for k in base if k not in ours and placed(k, base)}
     pieces, extra, last = collections.defaultdict(list), collections.defaultdict(list), None
     main_new = {k: parent_of(theirs[k], away) for k in theirs if k not in base and k not in ours and placed(k, theirs)} if away else {}
     for k in ours:
@@ -121,10 +147,11 @@ def merge_items(base, ours, theirs, notes, objects=True):
             if item != base[k]:
                 notes.append(("taken away, cut or moved here, so what main changed on it is gone", item))
             put = pieces.pop(k, [])
-            put.sort(key=lambda a: "new" in ours[a])  # one without the mark takes the place, and with it the number, of the old item
-            result += [{**{f: v for f, v in ours[a].items() if f != "new"}, **({"new": 1} if i else {})} for i, a in enumerate(put)]
+            put.sort(key=lambda a: "new" in ours[a])  # one without the mark takes the place of the old item, and with it its number (and its mark, if it had one)
+            result += [{**{f: v for f, v in ours[a].items() if f != "new"}, **({"new": 1} if i or "new" in item else {})} for i, a in enumerate(put)]
         result += extra.pop(k, [])
 
+    note_doubles(*({k: v for k, v in side.items() if k not in said} for side in (base, ours, theirs)), objects, notes)
     there = set(keyed(result))
     missing = [k for k in ours if k not in there and k not in said and k not in base] + [k for k in theirs if k not in there and k not in base]
     if missing or extra or pieces:
@@ -148,7 +175,7 @@ def merge_layer(layer, base, ours, theirs, notes):
                     if side[k] != b[k]:
                         notes.append((f"points of the kind {k} changed {other} all of them away", k))
                     continue
-                out[name][k] = [v for p in merge_items(pairs(b.get(k, [])), pairs(o.get(k, [])), pairs(t.get(k, [])), notes) for v in p]
+                out[name][k] = [v for p in merge_items(pairs(b.get(k, [])), pairs(o.get(k, [])), pairs(t.get(k, [])), notes, False) for v in p]
         else:
             out[name] = merge_items(b, o, t, notes, kind == "objects")
     return out
@@ -159,6 +186,8 @@ def main():
         sys.exit("No merge is going on. Run this in the middle of `git merge origin/main` (not of a rebase: there the two sides are swapped).")
     conflicts = set(git("diff", "--name-only", "--diff-filter=U").decode().split())
     bad, layers = 0, 0
+    full = pathlib.Path(git("rev-parse", "--git-path", "merge-layers.txt").decode().strip())
+    full.write_text("")
     for path in sorted(conflicts):
         p = pathlib.PurePosixPath(path)
         if str(p.parent) != DATA:
@@ -181,10 +210,14 @@ def main():
                 git("add", str(p.with_suffix(".bin")))
             count = lambda o: sum(len(v) for v in o.values())
             print(f"{p.name}: {count(base)} items before, {count(ours)} here, {count(theirs)} on main, {count(merged)} together")
-            for why, n in collections.Counter(w.split(":")[0] for w, _ in notes).items():
-                print(f"  {n} x {why}")
-            for why, item in notes[:10]:
-                print(f"    {points(item)[0] if isinstance(item, dict) else item}  {why}")
+            kinds = collections.defaultdict(list)
+            for why, item in notes:
+                kinds[why.split(":")[0]].append(f"{points(item)[0] if isinstance(item, dict) else item}  {why}")
+            for why, lines in kinds.items():
+                print(f"  {len(lines)} x {why}", *lines[:10], sep="\n    ")
+                if len(lines) > 10:
+                    print(f"    and {len(lines) - 10} more, all of them in {full}")
+            full.open("a").writelines(f"{p.name}: {line}\n" for lines in kinds.values() for line in lines)
             bad += len(notes)
             layers += 1
     rest = git("diff", "--name-only", "--diff-filter=U").decode().split()
@@ -192,6 +225,7 @@ def main():
           "Nothing lost on either side." if layers else "No layer is in conflict: nothing done.")
     if rest:
         print("Still to solve by hand:", ", ".join(rest))
+    sys.exit(bool(bad))  # the files are merged, but look before you commit
 
 
 if __name__ == "__main__":

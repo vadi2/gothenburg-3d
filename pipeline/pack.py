@@ -177,7 +177,7 @@ def stamp(src):
 
 
 def write_bin_file(dst, raw, date):
-    half = dst.with_suffix(".bin.new")  # so that nobody reads half a file
+    half = dst.with_suffix(f".{os.getpid()}.bin.new")  # so that nobody reads half a file, and two builds at once don't share it
     half.write_bytes(compress(raw))
     os.utime(half, ns=(date, date))
     half.replace(dst)
