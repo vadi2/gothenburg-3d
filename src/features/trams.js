@@ -871,7 +871,9 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
     sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + (body ? 'uniform sampler2D adverts;\n' : '') + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow, vBrake;\nflat varying float vOwn, vAdvert;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
       // Paint: joints between the side panels, and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
-        float side = step(1.25, abs(vAt.x)) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
+        // The cab narrows towards the nose; on the newer trams the lines run on to the joint there.
+        float cab = step(vOwn, -0.5) * step(abs(vAt.z), 4.1) * step(1.25 * (1.0 - 0.105 * max(0.0, abs(vAt.z) - 3.5)), abs(vAt.x));
+        float side = max(step(1.25, abs(vAt.x)), cab) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.x), 1.327) * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
