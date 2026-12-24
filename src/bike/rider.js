@@ -152,7 +152,7 @@ export function buildRider(ctx) {
     if (throttle > 0 && speed > 0) turn += (speed * dt * 2 * Math.PI) / METRES_PER_TURN;
     else { // coasting: pedals level; at a stop the right one ahead and a little up, ready to push off
       const rest = stand > 0.5 ? Math.round((turn - READY) / (2 * Math.PI)) * 2 * Math.PI + READY : Math.round(turn / Math.PI) * Math.PI;
-      turn += (rest - turn) * ease(4);
+      turn += THREE.MathUtils.clamp((rest - turn) * ease(4), -5 * dt, 5 * dt); // rad: feet do not whirl round
     }
     stride += speed * dt;
     braking += ((throttle < 0 && speed > 0.2 ? 1 : 0) - braking) * ease(throttle < 0 ? 16 : 9); // the hand is quicker on the lever than off it
@@ -236,7 +236,7 @@ export function buildRider(ctx) {
 
       // Pedal under the ball of the foot; the heel lifts on the way up.
       const a = turn + (s > 0 ? 0 : Math.PI);
-      let pitch = 0.12 - 0.22 * Math.sin(a) - (s < 0 ? 0.18 * stand : 0); // at a stop that foot rests flat
+      let pitch = 0.12 - 0.22 * Math.sin(a) - (s < 0 ? 0.18 * stand : 0); // at a stop the right foot rests nearly flat
       tread.position.set(s * 0.071, CRANK[1] - Math.sin(a) * ARM, CRANK[2] + Math.cos(a) * ARM);
       tread.rotation.x = s > 0 ? pitch * (1 - stand) : pitch;
       ankle.set(s * 0.132, CRANK[1] - Math.sin(a) * ARM + size.ankle + pitch * 0.1, CRANK[2] + Math.cos(a) * ARM - 0.1);
