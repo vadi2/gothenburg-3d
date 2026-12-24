@@ -26,7 +26,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path
 import build_leaf_cards as scans  # noqa: E402
 
 WIDE, HIGH, FOOT, CELL = 8.4, 12.6, -0.15, (256, 384)  # as in cards.js
-SQUARE, PIXELS = 13.6, 192  # as in above.js
+SQUARE, PIXELS = 13.6, 192  # m as in above.js; pack_pictures.py makes 128 pixels of these
 # Colours as in trees.js. long: a leaf with its stalk, m; gap: between leaves on a twig, m; hang: how much twigs bend down; through: light through a leaf.
 KINDS = {
     'linden': dict(leaf='#4f6b38', bark='#5d574e', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),

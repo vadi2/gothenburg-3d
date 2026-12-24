@@ -518,14 +518,15 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card' | 'above'.
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far', above = model === 'above', card = above || model === 'card';
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uFlat: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
+    const part = above ? 'vPart' : 'uPart'; // how much of it is there
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 iKind;
         uniform float uTime;
         uniform vec3 uEye;
-        uniform float uReady, uFlat;
+        uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
         ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? 'varying vec2 vLevels;\nvarying float vPart;' : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}`)
@@ -539,11 +540,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         ${shadow ? (shadows ? 'vClose = step(0.5, vClose);' : 'vClose = 0.0;') : ''}`}
         // The two overlap while they change over, so that no holes open: first the close-up model comes, then the other one goes.
         ${shadow ? '' : close ? 'vClose = min(1.0, vClose * 2.0);' : near || card ? 'vClose = max(0.0, vClose * 2.0 - 1.0);' : ''}
-        ${near && !shadow ? 'vClose = max(vClose, uFlat * 2.0 - 1.0);' : ''}
+        ${near && !shadow ? 'vClose = max(vClose, uPart * 2.0 - 1.0);' : ''}
         ${card ? `${above ? `${ABOVE_VERTEX}
-        vPart = distance(uEye, instanceMatrix[3].xyz) < ${CARDS}.0 ? uFlat : uShown; // the upright ones reach no further` : CARD_VERTEX}
+        vPart = distance(uEye, instanceMatrix[3].xyz) < ${CARDS - 8}.0 ? uPart : uShown; // there are no upright ones further out. 8: what the camera moves before the next select()` : CARD_VERTEX}
         vLeaf = vec4(transformed, 1.0);
-        if (vClose >= 1.0 || ${above ? 'vPart' : 'uFlat'} <= 0.0) transformed = vec3(0.0);` : ''}
+        if (vClose >= 1.0 || ${part} <= 0.0) transformed = vec3(0.0);` : ''}
         ${far || card ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
         transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
@@ -639,13 +640,13 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     if (card) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}
         uniform sampler2D uCards, uCardSun;
-        uniform float uFlat;
+        uniform float uPart;
         varying vec2 vCard;
         varying vec3 vViews, vTurn;
         varying float vKind;
         ${above ? 'varying vec2 vLevels;\nvarying float vPart;' : ''}`)
       .replace('#include <color_fragment>', `
-        if (${above ? 'vPart' : 'uFlat'} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${above ? 'vPart' : 'uFlat'} * 2.0 || part < vClose) discard; }
+        if (${part} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${part} * 2.0 || part < vClose) discard; }
         ${above ? ABOVE_CELL : CARD_CELL}
         ${cardFragment(above ? ABOVE_MORE : undefined)}`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
@@ -714,7 +715,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const near = lod('trees-near', shapes.near, nearMaterial, Math.min(total, room));
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
-  const far = lod('trees-far', shapes.far, farMaterial, total);
+  let far = lod('trees-far', shapes.far, farMaterial, total); // until the pictures are here
   const close = !CLOSE ? [] : SPECIES.map((_, shape) => {
     const l = lod(`trees-close-${['linden', 'birch', 'spruce', 'linden-forked'][shape]}`, shapes.close[shape], closeMaterial, 600);
     l.mesh.castShadow = shadows;
@@ -735,7 +736,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
 
   // Re-select tiles only after the camera has moved or turned noticeably; the culling frustum is
   // widened to cover the movement in between.
-  let level = false; // so low that cards will do
+  let level = false; // so low that upright cards will do
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
@@ -745,10 +746,10 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     wide.updateProjectionMatrix();
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
     const around = [], flats = [], overs = [];
-    near.reset(); far.reset(); cards.reset(); over.reset(); for (const c of close) c.reset();
+    near.reset(); far?.reset(); cards.reset(); over.reset(); for (const c of close) c.reset();
     const height = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z);
     level = height < UPRIGHT;
-    const loaded = !!cardMap.value, upright = loaded && (level || flat.value > 0), aloft = loaded && (!level || flat.value < 1);
+    const loaded = !!cardMap.value, upright = loaded && (level || flat.value > 0), aloft = !level || flat.value < 1;
     // In the middle of a wood the nearest crowns hide what stands behind them, so that much less of it is drawn.
     let around50 = 0;
     if (level) for (const t of tiles) if (t.box.distanceToPoint(camera.position) < 50) around50 += t.n;
@@ -769,7 +770,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }
       if (loaded && (aloft || d >= CARDS)) overs.push([d, t, d > 50 ? share : 1]);
-      if (d >= NEAR && shown.value < 1) far.push(t, share);
+      if (d >= NEAR) far?.push(t, share);
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
@@ -779,11 +780,11 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     overs.sort((a, b) => a[0] - b[0]);
     for (const [, t, share] of overs) over.push(t, share);
     near.mesh.userData.shadowOnly = shown.value >= 1; // see perf-instances.js
-    near.commit(); far.commit(); cards.commit(); over.commit(); for (const c of close) c.commit();
+    near.commit(); far?.commit(); cards.commit(); over.commit(); for (const c of close) c.commit();
     ctx.stats.treesNear = near.mesh.count;
     ctx.stats.treesCards = cards.mesh.count;
     ctx.stats.treesAbove = over.mesh.count;
-    ctx.stats.treesFar = far.mesh.count;
+    ctx.stats.treesFar = far ? far.mesh.count : 0;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
   // Small, and first: until they are here, simple models with drawn leaves stand in.
@@ -806,6 +807,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     if (cardMap.value) for (const [u, step] of [[shown, dt], [flat, level ? dt : -dt]]) {
       const was = u.value, now = u.value = Math.min(1, Math.max(0, was + step));
       if (now !== was && (was % 1 === 0 || now % 1 === 0)) lastPos.x = Infinity; // select again at the start and the end of the change
+    }
+    if (far && shown.value === 1) { // its buffers have room for every tree in the city: let them go
+      scene.remove(far.mesh);
+      far.mesh.geometry = shapes.card; // tells perf.js to drop its copies
+      far.mesh.dispose();
+      far = null;
     }
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);

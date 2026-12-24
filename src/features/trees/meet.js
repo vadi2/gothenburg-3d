@@ -16,7 +16,7 @@ export function* meet(trees) {
     if (there) there.push(t); else squares.set(k, [t]);
   }
   for (const t of trees) {
-    if (!t.closed) continue;
+    if (!t.closed || t.deep || t.pine || t.sunk) continue; // clipped, slim, or a bush: those keep the shape they were given
     if (!(++n % 1000)) yield;
     let first = NEXT ** 2, second = first; // the two nearest
     const cx = cell(t.x), cz = cell(t.z);
@@ -25,7 +25,9 @@ export function* meet(trees) {
       if (o === t || d >= second) continue;
       if (d < first) { second = first; first = d; } else second = d;
     }
-    const more = (Math.sqrt(first) + Math.sqrt(second)) / 2 * OVERLAP / (REACH[t.sp] * t.s * t.wide); // times as wide as it is now
+    if (first === NEXT ** 2) continue;
+    const way = second === NEXT ** 2 ? Math.sqrt(first) : (Math.sqrt(first) + Math.sqrt(second)) / 2;
+    const more = way * OVERLAP / (REACH[t.sp] * t.s * t.wide); // times as wide as it is now
     if (more <= 1) continue;
     const taller = Math.min(TALLER, Math.sqrt(more));
     t.s *= taller; t.wide = Math.max(t.wide, Math.min(WIDEST, t.wide * more / taller)); wider++;

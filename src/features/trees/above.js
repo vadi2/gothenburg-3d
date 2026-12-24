@@ -28,10 +28,10 @@ export function aboveGeometry(THREE) {
   return g;
 }
 
-/** Turns the card to the camera and picks the pictures: two sides, two heights. Needs uEye and uBoxes. */
+/** Turns the card to the camera and picks the pictures: two sides, two heights. Needs uBoxes. (cameraPosition: in the mirror image of the water it is another one.) */
 export const ABOVE_VERTEX = `
   mat3 own = mat3(instanceMatrix);
-  vec3 size = vec3(length(own[0]), length(own[1]), length(own[2])), toEye = normalize(uEye - instanceMatrix[3].xyz - own[1] * ${MIDDLE.toFixed(2)});
+  vec3 size = vec3(length(own[0]), length(own[1]), length(own[2])), toEye = normalize(cameraPosition - instanceMatrix[3].xyz - own[1] * ${MIDDLE.toFixed(2)});
   float up = degrees(asin(clamp(toEye.y, -1.0, 1.0))), shape = abs(iKind.x - 0.25) < 0.1 ? 3.0 : floor(iKind.x + 0.5); // see FORKED in trees.js
   float level = ${UPS.slice(1).map((_, k) => between(k)).join(' + ')};
   vLevels = vec2(floor(level), fract(level));
