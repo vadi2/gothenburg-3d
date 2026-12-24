@@ -1,17 +1,18 @@
 """Where trees stand and where the ground is open, from the City of Gothenburg's own data (T46).
 
 Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely)
-Run after build_trees.py; it changes trees.json and trees.bin. Running it twice changes nothing.
+Run after build_trees.py; it changes trees.json and trees.bin, and writes canopy.json and canopy.bin. Running it twice changes nothing.
 
 Sources, both by Göteborgs Stad, CC0, no account needed:
   Ortofoto 2025  the aerial photo, taken before the leaves came out: bare crowns are rough and grey-brown, lawns smooth and green
   Baskarta SHP   48,500 surveyed trees on this map, most of them in parks, yards and streets
 
-cover: [{r: rings}]  where the photo shows crowns. trees.js plants what nobody has mapped only there, so lawns stay open.
+groves: [{r: rings}]  woods that no map calls a wood, Ramberget the largest: closed crowns over brown ground in the photo, see GROVES.
 trees.scotspine: evergreens the photo shows in woods; the mappers left most of them out, because they mapped trunks between bare
 crowns. They stand on a grid of 5 m under every green patch. All are taken for pine, by far the commonest on
 the rocky hills here: how dark a crown is does not tell a pine from a spruce in this photo.
 trees.city, trees.cityneedle: [...]  surveyed trees that OpenStreetMap doesn't have, broad-leaved ones and conifers.
+trees.seen, canopy.json: trees outside woods that nobody has mapped, and how tall trees are: see canopy.py.
 The photo is read in squares of 4 m. What a crown looks like there is learnt from the mapped trees, and what open ground looks like
 from lawns, pitches and squares with no tree near. On ground left out of the learning it gets the figures that main() prints.
 """
@@ -25,8 +26,9 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import canopy
 from build_city import polys, rings, write
-from build_trees import GRID, HILLS, LEAFY, PARK, THICKETS
+from build_trees import GRID, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -46,11 +48,22 @@ BROWN = [(-1340, -2195, -1305, -2170), (-1455, -2205, -1435, -2160), (-1350, -22
          (-1120, -2490, -1060, -2400), (-1478, -3000, -1400, -2975), (-1478, -3060, -1400, -3000), (-1385, -2340, -1340, -2300),
          (-1870, 1310, -1805, 1360), (-1635, 1310, -1525, 1460), (-2430, -3690, -2370, -3620), (-2470, -3540, -2260, -3455), (-2360, -3565, -2270, -3515),
          (-2300, -3780, -2220, -3685), (-2275, -3680, -2210, -3590), (2925, -650, 3000, -580)]  # with grass, moss or shade under the crowns, too
+# Where closed crowns are a wood, with leaves and brush on the ground, m, x0, y0, x1, y1, north up. The photo gives the outlines, and I looked
+# at each: along the moat, in cemeteries and in gardens crowns close just as well over lawns, gravel and paths, and the numbers don't tell.
+GROVES = [(-2330, 580, -1350, 1490),   # Ramberget and Keillers park
+          (-2710, -510, -2475, -160),  # the hill at Sannegårdshamnen
+          (-4000, -1300, -3560, -900), # Färjenäsparken
+          (2295, -1070, 2460, -870), (895, -1480, 1010, -1395), (-200, -1275, -65, -1160), (2080, 1095, 2250, 1220), (2445, 1075, 2530, 1230),
+          (495, -1335, 585, -1190), (-2015, -1075, -1910, -965), (-1767, -1587, -1697, -1470),
+          (870, 1820, 1000, 1950), (2097, -2215, 2160, -2105), (-3910, -2460, -3738, -2250)]  # beside main roads
+DEEP, GROVE = 4, 3500              # squares from the middle to the edge, and m2: narrower and smaller ones are rows and clumps
+RAILS = 7                          # m from the middle of a track to a wood
 FINE = 2                           # m, the squares for evergreens
 BRIGHT = 0.31                      # outside woods a green square this light is grass
 STANDS = 8                         # squares, the smallest patch
 STAND = 5.0                        # m between evergreens
 SURE = 1.0                         # log odds from which a square counts as evergreen
+TENDED = {"railway", "industrial", "construction", "residential", "commercial", "greenfield", "allotments", "cemetery", "grave_yard", "retail"}  # no wild wood there
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
 # The rose gardens of Trädgårdsföreningen: bushes in beds, rough like crowns. The same outlines as ROSES in src/yards/park.js, m, north up
 ROSES = [
@@ -198,7 +211,7 @@ def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text())
     data = layer("trees")
-    for name in ("city", "cityneedle", "scotspine"):
+    for name in ("city", "cityneedle", "scotspine", "seen"):
         data["trees"].pop(name, None)
     young = data["trees"].pop("young", None)
     with ProcessPoolExecutor(3) as pool:
@@ -243,10 +256,22 @@ def main(raw="data-raw", out="public/data"):
     crowns = (ndimage.gaussian_filter(chance, 0.6) > 0.5) & ~houses & ~water & ~paint(l["r"] for l in land if l["c"] in BLANK)
     crowns &= ~(paint(l["r"] for l in layer("rocks")["rocks"]) & ~paint(w["r"] for w in data["woods"]))  # bare rock is as rough as bare crowns
     crowns = tidy(ndimage.binary_opening(crowns, np.ones((2, 2))))
-    by_hand = shapely.union_all([shapely.make_valid(g) for g in LEAFY + PARK + THICKETS + [h for h, _ in HILLS]])
-    shapes = polys(shapely.union_all(outlines(crowns)).difference(shapely.union_all(ROSES)).union(by_hand))
-    data["cover"] = [{"r": rg} for p in shapes if (rg := rings(p.simplify(5)))]
-    print(f"crowns on {sum(p.area for p in shapes) / 1e4:.0f} ha, {len(data['cover'])} shapes, {sum(len(r) // 2 for c in data['cover'] for r in c['r'])} corners")
+    data.pop("cover", None)
+
+    # The woods that no map has. Gardens and streets at their feet stay out.
+    disk = lambda n: np.hypot(*np.mgrid[-n:n + 1, -n:n + 1]) <= n + 0.3
+    woods, looked = paint(w["r"] for w in data["woods"]), np.zeros((SIDE, SIDE), bool)
+    for q in GROVES:
+        looked[(NORTH - q[3]) // CELL:(NORTH - q[1]) // CELL + 1, max(0, (q[0] - WEST) // CELL):(q[2] - WEST) // CELL + 1] = True
+    ours = crowns & ~woods & ~paint(l["r"] for l in land if l["c"] in TENDED)
+    rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and len(g["p"]) > 3]
+    ours &= ~paint([(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(shapely.union_all(shapely.buffer(rails, RAILS))))  # boulders and logs lie about in a wood
+    groves = ndimage.binary_opening(ndimage.binary_opening(ours | woods, disk(DEEP)) & ours & looked, disk(2))
+    parts, _ = ndimage.label(groves)
+    groves &= (np.bincount(parts.ravel()) * CELL ** 2 >= GROVE)[parts]
+    shapes = outlines(groves)
+    data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p.simplify(5)))]
+    print(f"{len(data['groves'])} woods that no map has, {sum(p.area for p in shapes) / 1e4:.0f} ha")
 
     new = cKDTree(known).query(city)[0] > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
@@ -268,9 +293,21 @@ def main(raw="data-raw", out="public/data"):
         q = np.unique(np.round(found * 10 / GRID).astype(int) * GRID, axis=0)
         q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
         data["trees"][name] = [int(v) for v in q.ravel()]
+    # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
+    tall, whole = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote), lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
+    forest = whole(woods | groves)
+    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
+    shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | whole(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
+    seen = canopy.tops(tall, known, shut, WEST, NORTH)
+    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand]), seen)]
+    q = np.unique(np.round(seen * 10 / GRID).astype(int) * GRID, axis=0)
+    q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
+    data["trees"]["seen"] = [int(v) for v in q.ravel()]
+    print(f"{len(q)} trees on no map")
     if young:
         data["trees"]["young"] = young  # last in the list
     write(out / "trees.json", data)
+    write(out / "canopy.json", {"rows": canopy.squares(tall, np.concatenate([known, q / 10]), forest, WEST, NORTH)})
     print(f"{new.sum()} surveyed trees added, {(new & needle).sum()} of them conifers, {time.time() - t0:.0f} s")
 
 

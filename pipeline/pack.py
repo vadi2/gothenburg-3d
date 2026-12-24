@@ -48,7 +48,8 @@ SPEC = {
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
                   ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
-    "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("cover", "objects", [("r", "rings")])],
+    "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("groves", "objects", [("r", "rings")])],
+    "canopy": [("rows", "objects", [("h", "str")])],
     "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }

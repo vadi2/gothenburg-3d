@@ -42,6 +42,10 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 
 **Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
 
+**Tree heights and places (T46):** every tree has its height from the canopy height map of Meta and WRI (`pipeline/canopy.py`), and crowns that
+nobody had mapped have a tree. Along the moat the trees are 15 to 20 m tall and stand close. Crowns cover 61% of the canopy that map
+shows in the garden, over 6% of its open ground (before: 49% and 11%).
+
 **The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Left:
 - **Glass**: you see through the upright walls to the plants; the vaults are milky, pink-grey against the light and grey-blue `#636671` in shade. The game's is dark green below and even blue above.
 - **Frames**: strong white posts every metre and a wide white belt under each vault, so that the house reads as white with glass in it; in the game as glass with thin lines.
@@ -52,6 +56,6 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
 - Behind it a closed belt of tall trees, as in row 14.
 
-**Order by effect, what is left:** the closed belts of trees, shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
+**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.
