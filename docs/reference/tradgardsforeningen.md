@@ -14,14 +14,14 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 | Palm House | 534,182 | White iron, clear to milky glass. The north side stands on a red brick base | Right since #1087 |
 | **Fountain square** | round basin, about 497,260 (a) | A jet and small bowl in the middle, a low clipped hedge round it, then lawn with **round and oval beds in pink, red and white** `#a16354`, palms in the grass in summer. Round the edge a ring of white benches | A flat grey disc in the lawn |
 | Old rose garden | between villa and Palm House | Waist to man-high rose bushes in long beds, narrow straight gravel paths | Lawn |
-| Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope, few trees near the water |
+| Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope; trees along the water since (43847963) |
 
 ## The restaurant Trädgår'n: the largest fault left
 **Built since (#815), looked at on 9106088: a low hall in dark battens with a glass front and a terrace under sails.** What stood there before, for the record: Outline **531,307** (62 x 67 m), height 20.4 m, *guessed*. In the game at that time a **pink town house of six floors** with rows of small windows under a gable, alone on the lawn: from 470,330 facing yaw 65 it is the largest thing in the park.
 Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with a glass front towards the park** ([Sweden Herald](https://swedenherald.com/travel/gothenburg/tradgarn)) and a lattice of wood along its gallery ([Arquitectura Viva](https://arquitecturaviva.com/tag/studio-gron-arkitekter)). Height one tall floor, 7 to 9 m, flat roof (a). Setting the height and the glass front already helps.
 
 ## What the photos of 2023 and 2026 add
-- **From the air** [tradgard-air], from above Nya Allén looking north-west: between the allé and the Palm House the crowns **close into one belt 30 to 50 m deep**, no ground to be seen; a second belt along the moat. `#3a3e11` in shade, `#6a6c32` middle, `#8e9050` in sun, each tree a slightly different green, one chestnut in flower. The middle stays open: two smooth oval lawns with a flower bed cut into them. In the game (655,335 from 45 m up, yaw 325) about sixty small round trees stand one by one over the whole park, and a web of thin paths crosses the lawn.
+- **From the air** [tradgard-air], from above Nya Allén looking north-west: between the allé and the Palm House the crowns **close into one belt 30 to 50 m deep**, no ground to be seen; a second belt along the moat. `#3a3e11` in shade, `#6a6c32` middle, `#8e9050` in sun, each tree a slightly different green, one chestnut in flower. The middle stays open: two smooth oval lawns with a flower bed cut into them. In the game: see "Looked at again" below.
 - **Paths** are few and wide, 4 to 6 m, pink-grey; round the greenhouse whole yards of the same gravel.
 - **The café buildings** by the villa: long, one floor, orange-red roofs, pink parasols in front; next to them a dark red wooden house `#935b46` with a pale green sheet roof.
 - **The villa's long side is green** up to the eaves with climbers.
@@ -30,10 +30,12 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - **A mixed border** along the lawn, knee to waist-high: dark red and pink flowers, some yellow, dark leaves.
 - **The gate** [tradgard-gate]: brick piers about 2 m high with **thick grey stone caps**, black iron gates with scrolls and gold-coloured details, over them an **arch of large pale grey single letters on two dark curved posts**, about 5 m up. To the left the gatehouse: ochre-brown planks laid lengthwise, orange tile roof. A white globe lamp on the low pier. Weeping trees right behind the gate, clipped round bushes in tubs.
 
+**Looked at again in Standard on 43847963**, from 655,335 at 45 m: a belt of trees along Nya Allén, another along the moat, dense groups on the lawns, the middle open, as in the photo. Left: the belts are one or two trees deep with ground showing between them, real 30 to 50 m and closed; east of the Palm House a web of thin paths with small single trees.
+
 ## What holds everywhere in the park
 - **Paths: fine crushed stone, pink-grey** `#c3a297` in sun, hard and even; in the game pale beige. The **grass edge is cut sharp** and stands a few cm higher (5 cm in old days, w).
 - **Lawns even, short and deep green**, no bald patches or flowers in them; the game's has brown patches.
-- **Trees in dense groups** with dark trunks and closed crowns down to about 3 m, the lawn between them open: dark walls round bright rooms. In the game the trees stand spread out evenly, one by one.
+- **Trees in dense groups** with dark trunks and closed crowns down to about 3 m, the lawn between them open: dark walls round bright rooms. In the game now in groups as well, but looser.
 - **Shrubs**: rhododendron, lilac and roses in front of the tree groups. None in the game.
 - **Lamps, only here**: a cast iron post, thinner towards the top, with **one white globe carried by iron leaves**; painted dark red with green leaves (w, 1932). The game has old-town lanterns.
 - **Benches**: most are slatted with a softly curved seat, white in the photos; some old ones have iron ends like knotty branches (w). Often in pairs about 1 m apart (w).
@@ -56,7 +58,7 @@ shows in the garden, over 6% of its open ground (before: 49% and 11%).
 - The porch has a pointed roof, not a barrel.
 - **Ground: one wide yard of red-brown gravel**, `#966a53` to `#ca8963` in evening sun, 6 to 10 m wide right up to the walls, with oval lawns and three round beds of bare earth in each. **Built since** (`pipeline/garden_yard.py`): one yard from the greenhouse round the Palm House and the fountain to both gates, outlined on the city's aerial photo of 2025. There, at midday, it is pink-grey, about `#af9e96`; the red-brown is the evening sun. The tone in the game lies between the two.
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
-- Behind it a closed belt of tall trees, as in row 14.
+- Behind it a closed belt of tall trees.
 
 **Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the arch at the gate.
 

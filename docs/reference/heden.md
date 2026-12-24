@@ -2,6 +2,7 @@
 
 Source: [heden-air], page 7, one large air photo from the city, spring, sun from the south, no later than 2020 (chestnuts in flower). Position fitted to nine corners of houses, right to about 20 of 1900 pixels:
 **-64,643, 557 m up, facing yaw 95, pitch -29, field of view 11.4**. Places on the ground are worked out from that, good to about 5 m; colours are what the pixel shows. (a) = assumed, (w) = written there.
+**Corrected on 24 December, late:** the first version said that the grove and nearly all trees are missing in the game. That was a fault in how the pictures were taken ([why](photos.md)); the trees were looked at again on 43847963.
 *Game* = Standard on a8e7f1d1 from the same position, and close from 765,740 (40 m up, yaw 75) and 800,615 (14 m up, yaw 95). Not compared in Cinematic.
 **Since the photo** the tramway in Engelbrektsgatan has come (it is on the map); it was to take two old trees by the hotel (w). Parking and young street trees along the street may have changed too. The large hall north-west of the hotel in the game is not in the photo: newer or wrong, not known.
 
@@ -20,10 +21,10 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 
 ## The southern end of Heden (T46; cars T14)
 - **Playground, about 740 to 810 by 680 to 770.** Ground of **pink-brown gravel** `#cebfb0`, no lawn. In it: a **bright blue ball court** `#68a9d4` with its corners at 783,754, 771,765, 754,743 and 767,733; round places in pink rubber `#cc8f8b` (771,710; 787,744) joined by a pink path, sand circles with a pale rim, small grass mounds.
-  About 25 young trees in no order, thin fence round it all. *Game*: lawn, one patch of brown gravel, a small grey court, about four trees.
+  About 25 young trees in no order, thin fence round it all. *Game*: lawn, one patch of brown gravel, a small grey court, a sand court with nets, and 27 young trees, about as many as in the photo, some very thin.
 - **Two pavilions at 830,672 and 822,712** (T40), a temporary preschool (w), so they may be gone; still on the map. Both **white, two floors**, flat dark roof in strips `#454e5c`, small stair boxes outside; between them a yard with a painted ball court (about 808,700). *Game*: one white, the other red brick.
 - **A pink gravel path** `#a29291`, about 5 m wide (a), with a high net fence between playground and football pitches. The pitches are dark green artificial turf `#49533a`, much darker than the game's grass, with several sets of lines on top of each other.
-- **Trees, the largest gap:** a **dense grove of old trees** from the hotel to Engelbrektsgatan and Sten Sturegatan, about 905,701 to 985,639, the crowns closed over most of it, lawn at the edges; another at the corner of Södra Vägen, about 736,766 to 760,820, and a dense belt of trees on the hotel's west side. *Game*: bare asphalt with one red kiosk where the grove is, open lawn at the corner.
+- **Trees:** a **dense grove of old trees** from the hotel to Engelbrektsgatan and Sten Sturegatan, about 905,701 to 985,639, the crowns closed over most of it, lawn at the edges; another at the corner of Södra Vägen, about 736,766 to 760,820, and a dense belt of trees on the hotel's west side. *Game*: all three are there. The grove has about twenty large trees, looser than real, and stands **on grey paving instead of lawn** (T46).
 - Parking between playground and street: pale asphalt `#898f99`, white lines, full. The game has this.
 
 ## Hotel Heden, 865,620 (T40)
