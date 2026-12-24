@@ -424,7 +424,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     if (i % 2000 === 1999) yield;
   }
   // Real storefronts choose first, offices and clinics take what is left.
-  const late = (t) => (['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0);
+  const late = (t) => (t !== 'tryck' && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // a print shop has an office behind the glass, but is a shop
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
   yield;
 
