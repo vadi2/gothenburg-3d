@@ -57,6 +57,6 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 |---|---|---|
 | No path within 5 m of the real one | 856 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
 | Narrower than 2 m | 27.3 km | nearly every path is drawn 1.8 m wide |
-| Steps of over 6 cm | 31 places | 207, -596, over a metre; the ends of Hisingsbron 11 to 16 cm |
+| Steps of over 6 cm | 376 places | a path is drawn 10 cm above the ground and pavement slabs 22 cm, so there is a kerb of 12 cm wherever a path goes over a pavement; a deck by 207, -596, over a metre |
 | Wall or water in the way | 2 or 3 places | 231, -604 |
 | Something standing on it | 33 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |

@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 1030, narrow: 28500, step: 41, wall: 13, post: 42 };
+const LIMITS = { missing: 1030, narrow: 28500, step: 450, wall: 13, post: 42 };
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
@@ -17,7 +17,10 @@ const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'test-resu
 const { routes } = JSON.parse(readFileSync(new URL('./fixtures/bike-routes.json', import.meta.url), 'utf8'));
 
 const city = await cityPage({ x: -130, z: -640, t: 14 });
-const results = await city.page.evaluate((routes) => {
+// How far the drawn surface lies above ctx.heightAt: the function by which the bike stands on it, as text, with what it needs.
+const source = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/^(import .*|export .* from .*)$/gm, '').replace(/^export /gm, '');
+const results = await city.page.evaluate(({ routes, ground }) => {
+  const drawn = new Function(`${ground}\nreturn surface;`)();
   const { ctx } = window.__game, me = ctx.player.position, kept = me.clone();
   const EVERY = 2, REACH = 5, NARROW = 2, STEP = 0.06, CLOSE = 0.25; // m
   const WAYS = new Set(['cycleway', 'path', 'track', 'footway', 'pedestrian', 'living_street']);
@@ -55,8 +58,11 @@ const results = await city.page.evaluate((routes) => {
         if (w < NARROW) found.narrow.push({ x: hit.x, z: hit.z, at: s, what: hit.seg.cls });
         const dx = Math.sin(hit.dir), dz = Math.cos(hit.dir), y = surface(hit.seg, hit.x, hit.z);
         me.set(hit.x, y, hit.z); // what is a wall depends on where the bike is: on a bridge or under it
+        let before = 0;
         for (let e = 0; e < EVERY; e += CLOSE) {
-          const h = (t) => ctx.heightAt(hit.x + dx * t, hit.z + dz * t, y), rise = Math.abs(h(e + CLOSE) - h(e));
+          const h = (t) => { const px = hit.x + dx * t, pz = hit.z + dz * t; return ctx.heightAt(px, pz, y) + drawn(ctx, px, y, pz); };
+          const next = h(e + CLOSE), rise = Math.abs(next - (e ? before : h(e)));
+          before = next;
           if (rise > STEP + CLOSE * 0.1) { found.step.push({ x: hit.x, z: hit.z, at: s, what: `${Math.round(rise * 100)} cm`.replace(/^\d{3,} cm/, 'over a metre') }); break; }
         }
         const sides = [0, Math.max(0, Math.min(0.8, w / 2 - 0.35))].flatMap((o) => (o ? [o, -o] : [0]));
@@ -73,7 +79,7 @@ const results = await city.page.evaluate((routes) => {
   });
   me.copy(kept);
   return all;
-}, routes);
+}, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
 
 const errors = await city.errors();
 await city.close();
