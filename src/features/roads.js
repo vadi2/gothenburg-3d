@@ -4,6 +4,7 @@ import { packRibbons } from '../core/ribbons.js';
 import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
+import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -22,7 +23,8 @@ export default {
     ctx.progress('Paving streets', 0.6);
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
-      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), steel = new THREE.Color('#3a3530');
+      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18);
+    const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments);
@@ -65,7 +67,10 @@ export default {
         if (s.br) bridges.push(seg);
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
-        for (const line of lines) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: steel });
+        for (const line of lines) {
+          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: tramRail });
+          else railStrips((off, half, up, colour) => rails.push({ xz: offset(line, off), width: 2 * half, y: 0.18 + y + up, color: iron[colour] }), s.c === 'unknown');
+        }
         if (s.br) bridges.push({ xz, width: 4 });
       }
     }
