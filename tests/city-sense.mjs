@@ -22,7 +22,8 @@ const LIMITS = {
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
+  'lamp on a street': 0, 'tree on a street': 0, 'tree crown in a house': 26, // 16 on 24 December, of 615; 13 of them clipped trees on Linnégatan
+  'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
@@ -418,7 +419,9 @@ try {
     }
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
-    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
+    const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
+    const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
+    return { list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
   }, [...STREETS]);
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
@@ -437,6 +440,16 @@ try {
     homes.set(w.h, home);
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
+  // Leaves may brush a wall, but nobody has a metre of crown in the bedroom. Widths: about those of the models in trees.js.
+  const huts = new Set(r.huts), tall = (b) => !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
+  for (let i = 0; i < r.crowns.length; i += 6) {
+    const [x, z, sp, size, flat, a] = r.crowns.slice(i, i + 6), reach = [3.7, 2.4, 2.4][sp] * size - 1, s = Math.sin(a), c = Math.cos(a);
+    if (reach <= 0) continue;
+    for (let k = 0; k < 16; k++) {
+      const u = reach * Math.cos(k * Math.PI / 8), v = Math.max(0, (reach + 1) * flat - 1) * Math.sin(k * Math.PI / 8);
+      if (city.buildingsAt(x + c * u + s * v, z - s * u + c * v).some(({ b }) => tall(b))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
+    }
+  }
   // Benches in lamps, bike racks in hire bikes. Rails, fences and hedges are chains whose links do touch.
   const standing = new Grid(4), CHAINS = ['rail', 'barrier', 'railing', 'planting', 'fence'], met = new Set();
   for (const b of r.solids) {
