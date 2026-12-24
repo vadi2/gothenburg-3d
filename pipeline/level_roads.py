@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/level_roads.py [DATA_DIR]   (default: public/data)
 Needs: pip install numpy scipy shapely. build_terrain.py runs it at the end; running it again changes next to nothing.
 Only the heights in terrain.bin change: see build_terrain.py for the format. On a grid of 16 m the land bends with the road,
-so this moves it as little as it can. Water and its banks stay where they are, and no street gets steeper than it may be.
+so this moves it as little as it can. Water, its banks and the land round bridges stay where they are, and no street gets steeper than it may be.
 """
 import gzip, json, pathlib, sys
 import numpy as np
@@ -19,6 +19,7 @@ BEND = {"rail": 0.012, "high": 0.02, "main": 0.04, "street": 0.06}    # most tha
 SIDE = 5.0        # m from the middle to where the height is compared
 STEP = 8.0        # m between those places
 BANK, POND = 24.0, 23.0  # m round the river and canals, and round ponds, where nothing moves
+BRIDGE = 60.0     # m round bridges where nothing moves: which ones are raised, and where their ramps land, hangs on that ground
 MOST = 5.0        # m that the land may be raised or lowered
 ROUNDS = 600
 
@@ -108,13 +109,16 @@ def add(data):
 
     x, y = np.meshgrid(head["x0"] + np.arange(head["cols"]) * head["cell"], -head["z0"] - np.arange(head["rows"]) * head["cell"])
     points, fixed = shapely.points(x, y), np.zeros(h.shape, bool)
+    tree = shapely.STRtree(points.ravel())
     water = [w for w in json.loads((data / "water.json").read_text())["water"] if "r" in w and w["c"] != "stream"]
     for wide, some in ((BANK, [w for w in water if w["c"] in ("river", "canal")]), (POND, [w for w in water if w["c"] not in ("river", "canal")])):
         shapes = [Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(wide) for w in some]
-        tree = shapely.STRtree(points.ravel())
         for g in shapes:
             fixed.ravel()[tree.query(g, predicate="intersects")] = True
-    out = np.round(level(h, head, json.loads((data / "roads.json").read_text())["segments"], fixed) / head["scale"]).astype(np.int32)
+    segments = json.loads((data / "roads.json").read_text())["segments"]
+    bridges = [s for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2]
+    fixed.ravel()[tree.query([LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in bridges], predicate="dwithin", distance=BRIDGE)[1]] = True
+    out = np.round(level(h, head, segments, fixed) / head["scale"]).astype(np.int32)
     d = np.diff(np.diff(out, axis=0, prepend=0), axis=1, prepend=0)
     z = ((d << 1) ^ (d >> 31)).astype("<u2")
     raw = (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes() + buf[2 * n:]
