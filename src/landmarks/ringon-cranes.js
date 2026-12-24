@@ -2,6 +2,7 @@
 // an old yellow one that lifts leisure boats. Which they are, their sizes and shapes: "Hamn- och varvskranar i Västra Götalands län" (Västarvet
 // 2018); where they stand and the way their jibs point: the city's aerial photo of 2025. See docs/reference/shipyard-cranes.md.
 // Frame as in shipyard-cranes.js: u along the rails (above the slewing ring: the way the jib points), v across, y up.
+import { DROP } from '../core/low-water.js';
 import { parts, rect } from './shipyard-cranes.js';
 
 const BLUE = '#42608c', YELLOW = '#c09a40', STEEL = '#55504b', PALE = '#b9b7ae', CREAM = '#cfc79c', WHITE = '#dcdbd2', TURQUOISE = '#86aeb0', CONCRETE = '#a39e94', GREY = '#6f7c86', WHEEL = '#4a3a32';
@@ -14,6 +15,7 @@ export const RINGON_CRANES = [
   crane({ name: 'Ringön, tower crane', e: 557.5, n: 1421, rail: -1.03, way: 0.94, luff: 0.85, jib: '#b0543d', legs: '#9c4a38', gauge: 4.6 }, towerCrane),
   crane({ name: 'Ringön, boatyard crane', e: 102.3, n: 1070.8, rail: 0.72, way: 0.93, luff: 0.9, jib: '#c4a03c', legs: TURQUOISE }, boatCrane),
 ];
+const DOCK_WALL = 10.3; // m from the water to the top of the large dock's wall (floating-docks.js)
 const ON_DOCK = { e: 582.9, n: 1357, rail: 1.754, way: -0.05, slew: -0.05 - 1.754, luff: 0.64, jib: '#42699a', legs: CREAM };
 
 /** Builder for one of them; `tips` collects where the red lamps go, as in shipyard-cranes.js. */
@@ -27,6 +29,10 @@ export const ringonCrane = (c, tips) => (s, _ring, ground) => {
   }
   const t = parts(s, c, h), feet = c.build(s, c, t, 0);
   for (const [u, , y] of t.tips) tips.push([c.e + u * Math.cos(c.way), y, c.n + u * Math.sin(c.way)]);
+  if (c.build === harbourCrane) { // and the end of the jib on the dock beside it: ships.js draws that one, without lamps
+    const { e, n, way, luff } = ON_DOCK, u = 30 * Math.cos(luff) - 0.9;
+    tips.push([e + u * Math.cos(way), DOCK_WALL + 14.3 + 30 * Math.sin(luff) - DROP, n + u * Math.sin(way)]);
+  }
   return feet.map((r) => r.map(world));
 };
 
