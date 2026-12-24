@@ -89,7 +89,7 @@ export default {
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
+      const mask = yield* paintMask(meta.extent_m, { landuse, woods: [...mapped.woods, ...mapped.groves], cover: mapped.cover, buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
       const planted = yield* plant(mask, mapped.trees, ctx, segments);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
       while (ctx.furniture && !ctx.furniture.done) yield;

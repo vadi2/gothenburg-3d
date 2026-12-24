@@ -205,7 +205,7 @@ def main(raw, out):
     file = pathlib.Path(out) / "trees.json"
     if file.exists() and (young := json.loads(file.read_text())["trees"].get("young")):
         trees["young"] = young  # planted by court_lawns.py, last in the list
-    write(file, {"trees": trees, "woods": woods, "cover": cover})
+    write(file, {"trees": trees, "woods": woods, "cover": cover, "groves": []})  # groves: see crowns.py
     print({k: len(v) // 2 for k, v in trees.items()}, f"{in_rows} from rows, {len(twice)} mapped twice, {len(woods)} woods")
 
 
