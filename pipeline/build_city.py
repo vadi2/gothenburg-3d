@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import car_parks, clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, separate_tracks, street_access, street_room, yard_ways
+import car_parks, clear_doorsteps, future_roads, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, street_access, street_room, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -243,6 +243,7 @@ def roads(raw, blds):
             segs.append(s)
     clear_doorsteps.fix(segs)  # no cars on the steps of the exchange and the town hall
     separate_tracks.fix(segs)  # room for trams to pass each other
+    round_bends.fix(segs)  # highways and ramps bend smoothly
     for s in segs:             # bridges of railways: [from, to, ...] in dm along "p", which fix() may have moved a little
         if "bs" in s:
             on_bridge, length = s["bs"]
