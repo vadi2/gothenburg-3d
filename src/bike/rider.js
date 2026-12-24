@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createLights } from './lights.js';
 import { createDisplay } from './display.js';
-import { ARM, CRANK, FRONT, GRIP, HEADLAMP, R, RAKE, REAR, STEER, TAILLAMP, alongGrip, crankset, frame, pedal, steering, wheel } from './electric-bike.js';
+import { ARM, CHAIN, CRANK, FRONT, GRIP, HEADLAMP, R, RAKE, REAR, STEER, TAILLAMP, alongGrip, chainRound, chainRun, crankset, frame, pedal, steering, wheel } from './electric-bike.js';
 import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
 import { STREET, surface } from './ground.js';
 import { bikeMaterials, weather } from './materials.js';
@@ -50,6 +50,8 @@ export function buildRider(ctx) {
   fork.add(display.mesh);
   const cranks = add(crankset(), lean, WEAR.crank);
   cranks.position.set(...CRANK);
+  const run = chainRun(), round = chainRound(), chain = [run.kit, round.kit].map((kit) => { const mesh = add(kit); mesh.castShadow = false; return mesh; });
+  chain[1].position.set(...REAR);
 
   // The body is one skin over bones that pose() places directly.
   const [skinGeo, skinMat] = body().build(materials);
@@ -145,6 +147,10 @@ export function buildRider(ctx) {
     outdoors(dt, speed);
     live(dt, ease);
     cranks.rotation.x = turn;
+    // Two links along and back again, which looks like a chain that runs on.
+    const slid = ((turn * CHAIN.perTurn) % CHAIN.repeat) - CHAIN.repeat / 2;
+    chain[0].position.copy(run.along).multiplyScalar(slid);
+    chain[1].rotation.x = slid / round.radius;
     fork.rotation.y = steer;
     display.show(speed);
     fork.updateMatrix(); tilt.updateMatrix();
