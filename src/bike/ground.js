@@ -4,8 +4,7 @@ import { distSqToSegment } from '../core/geo.js';
 // How far above ctx.heightAt the ground is drawn: street-details.js for pavements, terrain-drape.js for lawns and plazas,
 // terrain.js for the rest. Streets and paths say it themselves (roads.js), and the deck of a bridge is ctx.heightAt.
 export const STREET = 0.14;
-export const LAWN = -0.02, OPEN = -0.1;
-const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1;
+const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1, LAWN = -0.02, OPEN = -0.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 

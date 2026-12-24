@@ -3,6 +3,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { highwayLanes, isHighway, isRamp, linesOf, roadWidth } from '../core/road-width.js';
+import { roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
 
 /** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
@@ -30,7 +31,7 @@ export function* streetIndex(ctx, segments) {
 function* indexStreets(segments, bridges) {
   const grid = new Grid(20), walkGrid = new Grid(20);
   const kerbed = [], marked = [], worn = [], tracks = [];
-  const onWalk = walkingArea(segments);
+  const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns);
   let count = 0;
   for (const s of segments) {
     if (++count % 2000 === 0) yield;
@@ -52,21 +53,22 @@ function* indexStreets(segments, bridges) {
     const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
     for (let k = 0; k < runs.length; k++) {
-      const xz = runs[k];
+      const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, xz = taper?.xz ?? runs[k];
       let from = 0; // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw, kind, xz, i, cls: s.c, from, id: count, ramp, lines, lanes, setts, wide: kind === MAJOR && WIDE.has(s.n) };
+        const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
+        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, setts, wide: kind === MAJOR && WIDE.has(s.n) };
         from += len;
         if (kind === undefined) { // a pedestrian street: only its paving is of interest
           kerbed.push(p);
           walkGrid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
           continue;
         }
-        grid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
+        grid.insert(p, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
         if (s.sunk || k >= ground) continue;
         if (hasKerb) { kerbed.push(p); p.kerb = true; }
         if (kind === MAJOR) worn.push(p);

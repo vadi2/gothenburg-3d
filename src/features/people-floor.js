@@ -1,11 +1,13 @@
 // What pedestrians stand on. ctx.heightAt gives the terrain; streets, paths and pavements lie a little above it.
 import { distSqToSegment } from '../core/geo.js';
-import { LAWN, OPEN } from '../bike/ground.js';
+import { groundSink } from '../core/terrain-mesh.js';
 
+const LAWN_Y = -0.02;    // squares and lawns, as terrain-drape.js lays them
 const CROSSING = 0.03;   // on a road: halfway up the paint of the zebra stripes
 const CELL = 4, REACH = 70; // m: grid over the slabs, how near a tile must be to count
 
 export function createFloor(ctx, isWalk) {
+  let sink = null; // of ground with no lawn, square or street on it; made when first needed, as the terrain comes later
   const tiles = new Map(); // mesh of street-details.js -> { x0, z0, x1, z1, cells }
   let details = null, job = null, complete = null; // complete: { x, z }, all slabs within REACH of there are in `tiles`
   const key = (ix, iz) => (ix + 5000) * 10000 + iz + 5000;
@@ -91,10 +93,10 @@ export function createFloor(ctx, isWalk) {
       if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
-      px = x; pz = z; street = -1;
+      px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || -1); // track-beds.js
-      if (street === -1) street = !ctx.lawnAt || ctx.lawnAt(x, z) ? LAWN : OPEN; // beside the path
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity); // track-beds.js
+      if (street === -Infinity) street = !ctx.lawnAt || !ctx.terrain || ctx.lawnAt(x, z) ? LAWN_Y : -(sink ??= groundSink(ctx.terrain))(x, z);
       const slab = slabAt(x, z) - h;
       return slab > street && slab < 0.6 ? slab : street;
     },
