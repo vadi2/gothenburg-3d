@@ -25,13 +25,13 @@ export const LOOKS = {
   plutoNorth: { style: LANDSHOVDING, walls: ['#d9cdb0'], seed: 205, tiles: 1, felt: '#9a8074' }, // the tiles' colour: the narrow part between the wings was read off the red sheet beside it
   // Kvarteret Standaret, Arvid Fuhre's house of 1922 and 1923 along the south side of the square (page 294, with a photo): upright boards down to a low
   // base of plaster, the middle a storey higher under a wide low gable of red sheet, six pilasters and an open lantern of copper. Not known: its colours.
-  standaret: { style: WOOD, walls: ['#d9c186'], foot: [1.3, '#b9b0a0'], tiles: 1, dormers: 3, frontons: [{ at: [-2319.1, -1463.6], bays: 7, storey: 1, gable: [[1, 0], [0, 2.7]], sheet: '#9c5f56',
-    pilasters: { at: [0, 1, 3, 4, 6, 7], foot: 1.3, wide: 0.45, col: '#ece6d6' }, lantern: { sides: 4, r: 1.25, h: 2.9, back: 3, col: '#a9bdb0', cap: '#86a899' } }] },
+  standaret: { style: WOOD, walls: ['#d9c186'], foot: [1.3, '#b9b0a0'], tiles: 1, eaves: 0.12, dormers: 3, frontons: [{ at: [-2319.1, -1463.6], bays: 7, storey: 1, gable: [[1, 0], [0, 2.7]], sheet: '#9c5f56',
+    pilasters: { at: [0, 1, 2.94, 4.06, 6, 7], foot: 1.3, wide: 0.45, col: '#ece6d6' }, lantern: { sides: 4, r: 1.25, h: 2.9, back: 3, col: '#a9bdb0', cap: '#86a899' } }] },
   // Vagnborgen's older house, 1916 and 1917, O G Westerberg (the same page): plaster below, boards above, a curved gable over the middle, two pilasters, a
   // small dark lantern; the red sheet behind the gable shows on the aerial photo, towards the yard as well. Left out: the carved frame with the name.
   vagnborgenOld: { style: LANDSHOVDING, walls: ['#d8c79c'], seed: 205, tiles: 1, frontons: [
-    { at: [-2428, -1439], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 6, sheet: '#a8625a', pilasters: { at: [0, 5], foot: 3.6, wide: 0.55, col: '#ece6d6' }, lantern: { sides: 8, r: 1, h: 1.3, back: 1.6, col: '#4a4540', cap: '#3f403f' } },
-    { at: [-2439, -1441], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 6, sheet: '#a8625a' }] },
+    { at: [-2428, -1439], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 5.45, sheet: '#a8625a', pilasters: { at: [0, 5], foot: 3.6, wide: 0.55, col: '#ece6d6' }, lantern: { sides: 8, r: 1, h: 1.3, back: 1.6, col: '#4a4540', cap: '#3f403f' } },
+    { at: [-2439, -1441], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 5.45, sheet: '#a8625a' }] },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
