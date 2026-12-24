@@ -17,8 +17,8 @@ export default {
   name: 'park-hedges',
   order: 97, // before yards.js, which waits for ctx.hedgesComing
   async init(ctx) {
-    ctx.hedgesComing = true;
     const { hedges } = await ctx.load('park-hedges');
+    ctx.hedgesComing = true; // only now: without the file yards.js must not wait
     const job = place(ctx, hedges.map(flatToXZArray));
     let started = false;
     ctx.onUpdate(() => {
