@@ -35,7 +35,7 @@ Flats of two floors stand round the square at Lagmansgatan and along Sanatoriega
 Three floors. White or pale render, five of yellow brick (3494,-197; 3502,-240; 3512,-289; 3463,-337; 3430,-224), a low shop of yellow brick at 3428,-409.
 
 ## Västra Torpa, 1946 to 1948 (area 47:A, Eriksson and Ragndal)
-Three floors under hipped tiled roofs round a green: **yellow brick in the west, pale roughcast in the east**, says the museum; the photo of 2017 shows both mixed, and the game follows the photo, balconies of corrugated sheet, chimneys of yellow brick. The three houses west of it (3390,-1543; 3415,-1584; 3431,-1530) have two floors.
+Three floors under hipped tiled roofs round a green: **yellow brick in the west, pale roughcast in the east**, says the museum; the photo of 2017 shows both mixed, and the game follows the photo. Balconies of corrugated sheet, chimneys of yellow brick. The three houses west of it (3390,-1543; 3415,-1584; 3431,-1530) have two floors.
 
 ## Named buildings
 | Place | What it is |
