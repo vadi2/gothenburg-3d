@@ -21,6 +21,8 @@ Photo [sveahuset], spring, cloud. Västra Hamngatan 3, built 1887 to 1889 for an
 
 ## Dicksonska palatset, house 16241, the side towards Nya Allén, from 413,456 facing yaw 140
 Photo [dickson-front], August, cloud. The two big limes at the kerb stand in the same places in the game, so this is the north-west front (a).
+**Correction:** the porch and the verandas are on the south-west front, towards Södra vägen: the city's base map has their outlines there, and the owner's
+heritage study (Higab, Dicksonska palatset, part 1, with photos of every side after the restoration of 2022 to 2024) says so. Rebuilt in `dicksonska.js`.
 The house itself was built well by hand (`waterfront-park.js`), but **the ground floor on this side is missing its front parts**:
 - **A porch with a flat roof** in the middle, about 8 m wide and one floor high (a): four round, smooth columns, a deep plain beam, a balustrade of small balusters on top. In it a red-brown panelled double door with glass, tall dark windows on both sides, five wide steps. *Game*: a bare round-arched door with a balcony over it.
 - **A glass veranda on each side of the porch**, right out to the corners, one floor high: close upright posts in beige-grey, tall panes with curtains and pot plants behind them, **a curved glass roof** `#9fa3a8` that rounds down to the front, on a dark grey foot. *Game*: a row of round-arched windows in stone.
