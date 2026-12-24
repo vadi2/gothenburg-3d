@@ -3,6 +3,7 @@
 // The guests come from people.js, by way of ctx.cafeTables.
 import { hash01 } from '../../core/geo.js';
 import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
+import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
@@ -26,6 +27,7 @@ const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.
 const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
 // Two who come together face each other. [across, back, which way they look from the table's own direction]
 const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
+const FOUR = SIX.filter(([x]) => x);
 const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
 const GRAIN = new Map([...WOODS, CHAIRS[0], CHAIRS[3]].map((c) => [c, BARE]).concat([CHAIRS[1], CHAIRS[2]].map((c) => [c, PAINTED])));
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#71894a'];
@@ -39,7 +41,7 @@ export function yardMaterial({ THREE, quality, materials }) {
 
 /** Puts out what fits, adds the tables to ctx.cafeTables and draws it all as one mesh. Call once ctx.cafeTables is there. */
 export function furnishYards(ctx, mat) {
-  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE);
+  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE), deck = builder(THREE);
   for (const [n, yard] of YARDS.entries()) {
     const sin = Math.sin(yard.along), cos = Math.cos(yard.along);
     const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
@@ -58,13 +60,30 @@ export function furnishYards(ctx, mat) {
       shape.at(it, ground);
       if (sort === 'planter') { planter(shape, r); continue; }
       if (sort === 'long') longTable(shape, r, parasol); else smallTable(shape, r);
-      ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long: sort === 'long', seats: sort === 'long' ? SIX : [[0.66, 0], [-0.66, 0]] }));
+      serve(ctx, it, sort === 'long');
     }
   }
-  if (!solid.length) return;
-  ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
-  const mesh = new THREE.Mesh(shape.done(), mat);
-  mesh.name = 'yard-cafes'; mesh.castShadow = mesh.receiveShadow = true;
+  if (solid.length) {
+    ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
+    show(ctx, shape, mat, 'yard-cafes');
+  }
+  // The restaurant on the water by Feskekörka: the level of the water is counted from its quay.
+  if (!ctx.scene.getObjectByName('Feskekôrka, floating terrace')) return;
+  for (const [i, { e, n, y, turn, long }] of TERRACE_TABLES.entries()) {
+    const it = { x: e, z: -n, y: y + ctx.heightAt(TERRACE_QUAY.e, -TERRACE_QUAY.n), rot: turn }, r = (k) => hash01(`terrace${i}${k}`);
+    deck.at(it, () => it.y);
+    if (long) longTable(deck, r); else smallTable(deck, r);
+    if (i % 3) serve(ctx, it, long, FOUR); // guests are what costs time to draw: every third table is free
+  }
+  show(ctx, deck, mat, 'terrace-tables');
+}
+
+/** Guests may sit down at this table. */
+const serve = (ctx, it, long, bench = SIX) => ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long, seats: long ? bench : [[0.66, 0], [-0.66, 0]] }));
+
+function show(ctx, shape, mat, name) {
+  const mesh = new ctx.THREE.Mesh(shape.done(), mat);
+  mesh.name = name; mesh.castShadow = mesh.receiveShadow = true;
   ctx.scene.add(mesh);
   const { center, radius } = mesh.geometry.boundingSphere;
   ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(center) < FAR + radius; });
