@@ -15,7 +15,5 @@ renderer/scenes/
 public/data/buildings.bin
 public/data/water.bin
 public/data/landuse.bin
-public/data/furniture.bin
-public/data/trees.bin
 public/data/places.bin
 *.bin.new

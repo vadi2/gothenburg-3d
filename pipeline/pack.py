@@ -49,7 +49,7 @@ SPEC = {
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("cover", "objects", [("r", "rings")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
-IN_GIT = {"roads"}  # still in one line, with the .bin beside it, until the PRs that change the streets are in
+IN_GIT = {"roads", "furniture", "trees"}  # still in one line, with the .bin beside it, until the open PRs that change them are in
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded
 MISSING = object()
 

@@ -84,7 +84,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
-  longer in git: the build makes them (only the streets, `roads`, are still as before). Two PRs that change different houses no longer conflict. End a script that
+  longer in git: the build makes them (only `roads`, `furniture` and `trees` are still as before). Two PRs that change different houses no longer conflict. End a script that
   changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
   **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
   if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.
