@@ -87,22 +87,34 @@ export function carve(THREE, geometry, blocks) {
     }
     return out;
   };
+  /** Is triangle `o` wholly outside one plane of the block? Asked for every triangle of a house, so it tries the plane that ruled out the last one first. */
+  const planes = blocks.map((b) => Float64Array.from(b.flat())), last = new Uint32Array(blocks.length);
+  const clear = (b, o) => {
+    const e = planes[b], n = e.length;
+    for (let k = 0, i = last[b]; k < n; k += 4, i = i + 4 < n ? i + 4 : 0) {
+      const x = e[i], y = e[i + 1], z = e[i + 2], d = e[i + 3];
+      if (x * p[o] + y * p[o + 1] + z * p[o + 2] >= d && x * p[o + 3] + y * p[o + 4] + z * p[o + 5] >= d && x * p[o + 6] + y * p[o + 7] + z * p[o + 8] >= d) { last[b] = i; return true; }
+    }
+    return false;
+  };
   for (let t = 0; t < tris; t++) {
-    const o = t * 9;
     let polys = null;
-    for (const block of blocks) {
-      if (!polys && block.some(([x, y, z, d]) => x * p[o] + y * p[o + 1] + z * p[o + 2] >= d && x * p[o + 3] + y * p[o + 4] + z * p[o + 5] >= d && x * p[o + 6] + y * p[o + 7] + z * p[o + 8] >= d)) continue;
+    for (let b = 0; b < blocks.length; b++) {
+      if (!polys && clear(b, t * 9)) continue;
+      const block = blocks[b];
       polys = (polys ?? [[read(t * 3), read(t * 3 + 1), read(t * 3 + 2)]]).flatMap((poly) => { const parts = outside(poly, block); if (parts) drop[t] = 1; return parts ?? [poly]; });
     }
     if (drop[t]) for (const poly of polys) for (let i = 2; i < poly.length; i++) extra.push(poly[0], poly[i - 1], poly[i]);
   }
-  const kept = tris - drop.reduce((n, d) => n + d, 0);
+  const runs = []; // [first, end] of the triangles that stay
+  let kept = 0;
+  for (let t = 0; t < tris; t++) if (!drop[t]) { const from = t; while (t < tris && !drop[t]) t++; runs.push([from, t]); kept += t - from; }
   if (kept === tris) return false;
   let at = 0;
   names.forEach((name, i) => {
     const a = attrs[i], n = a.itemSize, array = new a.array.constructor((kept * 3 + extra.length) * n);
     let q = 0;
-    for (let t = 0; t < tris; t++) if (!drop[t]) { array.set(a.array.subarray(t * 3 * n, (t + 1) * 3 * n), q); q += 3 * n; }
+    for (const [from, end] of runs) { array.set(a.array.subarray(from * 3 * n, end * 3 * n), q); q += (end - from) * 3 * n; }
     for (const v of extra) for (let k = 0; k < n; k++) array[q++] = v[at + k];
     at += n;
     geometry.setAttribute(name, new THREE.BufferAttribute(array, n, a.normalized));
