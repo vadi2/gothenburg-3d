@@ -76,6 +76,34 @@ const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; 
   Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }
   Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
+// What skin, hair and cloth do with light, which the plain materials do not know.
+const BODY_LIGHT = (rich) => /* glsl */`
+  float face = !kit && vMapUv.x > 0.6667 && vMapUv.y < 0.5 ? 1.0 : 0.0, hairy = !kit && vMapUv.x > 0.6667 ? 1.0 - face : 0.0, bare = face;
+  if (!kit && vMapUv.x < 0.6667) bare = 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
+  bare *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin
+  #ifdef SUN_DIRECTION
+    if (bare > 0.0) { // red light goes through skin the furthest: where sun turns into shade it is soft and warm
+      vec3 most = SUN_COLOR * diffuseColor.rgb * RECIPROCAL_PI;
+      float lit = saturate(reflectedLight.directDiffuse.g / max(most.g, 1e-5));
+      reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, most * pow(vec3(lit), vec3(0.62, 0.92, 1.0)), bare);
+    }
+  #endif
+  ${rich ? `reflectedLight.indirectSpecular *= mix(vec3(1.0), min(vec3(1.0), 0.08 + diffuseColor.rgb), hairy); // strands do not mirror the sky as one sheet` : `
+  #if NUM_HEMI_LIGHTS > 0
+    vec3 eye = normalize(vViewPosition), skyward = hemisphereLights[0].direction;
+    float along = 1.0 - saturate(dot(normal, eye)), rim = along * along * along, wool = 1.0 - max(face, hairy);
+    vec3 round_ = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 + 0.5 * dot(reflect(-eye, normal), skyward));
+    vec3 sheen = round_ * RECIPROCAL_PI * (bare * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + wool * (1.0 - bare) * 0.25 * rim * (0.08 + diffuseColor.rgb));
+    #ifdef SUN_DIRECTION
+      vec3 half_ = normalize(eye + SUN_DIRECTION);
+      float sunny = saturate(reflectedLight.directDiffuse.g / max(SUN_COLOR.g * diffuseColor.g * RECIPROCAL_PI * max(dot(normal, SUN_DIRECTION), 0.05), 1e-5));
+      vec3 strand = normalize(skyward - normal * dot(skyward, normal) + 1e-4); // hair hangs: a band of light across it
+      float across = dot(strand, half_), band = pow(max(1.0 - across * across, 0.0), 24.0) * saturate(dot(normal, SUN_DIRECTION) + 0.2);
+      sheen += SUN_COLOR * sunny * (bare * 0.03 * pow(saturate(dot(normal, half_)), 22.0) + hairy * band * (0.004 + 0.4 * diffuseColor.rgb));
+    #endif
+    reflectedLight.directDiffuse += sheen;
+  #endif`}`;
+
 function materials(ctx, person, texture, bones, night, grips, photo) {
   const { THREE } = ctx, rich = !!photo, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
@@ -129,7 +157,14 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
         else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
-      .replace('#include <normal_fragment_maps>', !rich ? '' : `vec3 plain = normal;
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${BODY_LIGHT(rich)}`)
+      .replace('#include <normal_fragment_maps>', !rich ? `
+        if (!kit) { // no map of the folds here: the photo is darker where cloth lies deeper
+          float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0);
+          vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px);
+          float det = dot(px, a); vec3 slope = sign(det) * (dFdx(h) * a + dFdy(h) * b);
+          slope /= max(abs(det), 1e-12); normal = normalize(normal - slope / max(1.0, length(slope) * 1.6)); // no steeper than folds are
+        }` : `vec3 plain = normal;
         #include <normal_fragment_maps>
         if (kit) {
           vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), east = px * kitY.y - py * kitX.y, south = py * kitX.x - px * kitY.x;
