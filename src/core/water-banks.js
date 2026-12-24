@@ -260,6 +260,7 @@ export const BANKS_GLSL = /* glsl */`
           c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 75.0, b)) * (1.0 - uNight);
           // At night lit ones in uneven stacks, and what the street lamps throw on the lowest floors.
           float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * house;
+          lit = mix(lit, 0.22 * house, smoothstep(40.0, 100.0, b)); // far away they run together
           c += uNight * (vec3(0.62, 0.4, 0.17) * lit + s.rgb * vec3(0.6, 0.38, 0.18) * exp(-max(y, 0.0) * 0.2));
         }
         sum += vec4(c * k, k);
