@@ -13,4 +13,7 @@ jobs:
       - run: npm ci && npm run build && npm install -g playwright@1.63.0 && playwright install --only-shell chromium
       - run: lscpu | grep -E "Model name|^CPU|Thread|L3|Flags" | cut -c1-900; free -m; swapon --show
       - name: Alone
-        run: node tests/houses-probe.mjs out1 2>&1 | cut -c1-150
+        run: |
+          sudo apt-get install -y linux-tools-$(uname -r) > /dev/null 2>&1 || (sudo apt-get update > /dev/null && sudo apt-get install -y linux-tools-$(uname -r) linux-tools-azure > /dev/null)
+          export PERF=$(ls /usr/lib/linux-tools/*/perf | head -1); echo "perf: $PERF"
+          node tests/houses-probe.mjs out1 2>&1 | cut -c1-400
