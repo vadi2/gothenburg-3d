@@ -1,22 +1,19 @@
-# T27 (C++ film renderer): state on 24 December 2026, 08:25 UTC
-Unfinished work, kept on branch `t27-state` only; not meant for `main`.
+# T27 (C++ film renderer): state on 24 December 2026, 22:10 UTC
+Kept on branch `t27-state` only; not meant for `main`.
 
-What the user asked for: Avenyn was blurry and flickered, on the film page and in the 72-second video. They are waiting for the new video.
+What the user asked for: Avenyn flickered and was blurry, on the film page and in the video. On 24 December the user got a new film (70.5 s) with new 2-avenue and 3-headlights; tram, fog and café were still the old ones, because the new ones had lights shining through people. They asked to render those again the same night.
 
 ## Done
-- #910 (merged): the live picture on the page is steadier and sharper. NOT yet published: the Renderer run on `main` (51539068182) failed because the city's export waited only 90 s.
-- #939 (branch `t27-film-steady`, open, auto-merge on): export waits 240 s with the clock at 19:15; tree lights in films remember how much of them shows and are drawn at .8 pixel. Build, smoke, `gbg-test` and shaders passed locally.
+- #910, #939 merged. Film page has the new version (package of 24 December, 19:20 UTC).
+- Repair of the lights' memory: branch `t27-avenyn-cut` (code, note, and cut.json of the film the user has). Checked on frames of tram, headlights and fog. Pull request: see GitHub, branch `t27-avenyn-cut`.
 
 ## Running on GitHub without this session
-- Film run 51543410571, branch `film/steady-avenyn`, 8 rays a pixel, 15 pieces, three at a time, estimated 4 to 5 hours from 08:15 UTC. The frames are kept for five days.
+- Film run **51675294096**, branch `film/avenyn-passers` (the city as in run 51543410571, plus the repair): 21-tram, 99-fog, 3-headlights (22 to 119), parts a b c, 8 rays a pixel. Expected to end about 01:30 to 02:30 UTC on 25 December.
+- The same run copies the frames of all other shots of the film under their old names ("Keep ..." jobs), because the originals expire from 28 December, 19:02 UTC. All are kept for 12 days, until 5 January.
 
 ## Next
-1. #939 merged? Then: Renderer run on `main` green, release `renderer-latest` new, the game's deploy after it, film page has the new version.
-2. When all pieces are there, look at the frames (the city has changed since the last film: does a camera path run into something new?).
-3. In `renderer/shots/film/cut.json`: run 51543410571, parts a b c, for 2-avenue (last 119), 3-headlights (119), 99-fog (139), 21-tram (149), 35-cafe (89). Push to `cut/<name>`, look at the film, measure flicker, send it to the user, PR for `cut.json`.
-4. Open question: the live page's `shaders/sparks.wgsl` still draws lights at .55 pixel. Try .8 only if it still blinks; it costs sharpness.
-
-## Measured
-Four pictures of 2-avenue at 960x402, motion taken out (`flow.py`): before, 4 rays: mean 1.89, p99 10.5, detail 12.8. Now, 12 rays: 1.49, 5.1, 9.7. Grain alone is about 1.4.
-
-`docs/t27-tools/` holds the measuring scripts; their paths point to the old scratchpad. Scenes are made again by `export.mjs`, `places.sh` and `film-scenes.sh`.
+1. All jobs of run 51675294096 green? Look at frames: tram 60, 90, 145; headlights 105 to 119; fog 10 to 40: no lights on people, umbrellas or the car. Does the headlights shot join at 54/55 and 87/88?
+2. `renderer/shots/film/cut.json`: set `run` to 51675294096 for **every** shot. New: 21-tram a b c last 149; 99-fog a b c last 139; 3-headlights a b c first 22 last 119. The others keep their parts and first/last (2-avenue a b c).
+3. Push to `cut/<name>`, look at the film (expected 72.1 minus .9 = about 71 s), measure flicker with `docs/t27-tools/flow.py`, send it to the user, PR for cut.json.
+4. The café stays the old one: in the new version the back wall is smeared. Cause not known.
+5. Open: `shaders/sparks.wgsl` of the live page has a similar memory. Does somebody passing a lit tree get lights on them there? `showing()` sees only distance; the actor is in `film[].direct.w`.
