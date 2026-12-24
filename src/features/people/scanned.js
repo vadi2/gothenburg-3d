@@ -273,7 +273,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
-    if (i % 3 === 2) await new Promise((done) => requestAnimationFrame(() => done()));
+    if (i % 3 === 2) await tools.frame();
   }
   overLamplight(group);
   await ctx.renderer.compileAsync(group, ctx.camera, ctx.scene);
