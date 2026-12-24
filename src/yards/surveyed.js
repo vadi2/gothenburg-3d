@@ -15,14 +15,20 @@ const halfOf = (way, x, z) => way.seg.halfAt?.(x, z) ?? way.seg.width / 2; // m,
 /** The points of a line, more of them along long pieces, moved off the pavements: the game's streets are not everywhere as wide as the real ones. */
 function beside(ctx, p) {
   const out = [];
+  let ox = 0, oz = 0; // where the last point was before
+  /** Does the piece that ends at point a run along this street? */
+  const runs = (a, way) => { const dx = p[a] - p[a - 2], dz = p[a + 1] - p[a - 1]; return Math.abs(dx * Math.sin(way.dir) + dz * Math.cos(way.dir)) > 0.85 * Math.hypot(dx, dz); };
   for (let i = 0; i < p.length; i += 2) {
-    const L = i ? Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) : 0, many = i ? Math.max(1, Math.ceil(L / 6)) : 1, a = i || 2, l = Math.hypot(p[a] - p[a - 2], p[a + 1] - p[a - 1]) || 1;
+    const L = i ? Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) : 0, many = i ? Math.max(1, Math.ceil(L / 6)) : 1;
     for (let k = 1; k <= many; k++) {
-      let x = i ? p[i - 2] + ((p[i] - p[i - 2]) * k) / many : p[0], z = i ? p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / many : p[1];
+      const bx = i ? p[i - 2] + ((p[i] - p[i - 2]) * k) / many : p[0], bz = i ? p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / many : p[1];
+      let x = bx, z = bz;
       const way = ctx.nearestRoad(x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0;
-      const along = way && Math.abs((p[a] - p[a - 2]) * Math.sin(way.dir) + (p[a + 1] - p[a - 1]) * Math.cos(way.dir)) > 0.85 * l;
+      const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
       if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = (half + PAVED) / way.dist; x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
-      out.push(x, z);
+      // Two points moved by different streets, or round a corner, may change places: the second is one too many.
+      if (out.length && (x - out.at(-2)) * (bx - ox) + (z - out.at(-1)) * (bz - oz) <= 0) continue;
+      out.push(x, z); ox = bx; oz = bz;
     }
   }
   return out;
@@ -53,8 +59,8 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
         if (free > most) { ok = now; most = free; ax = x; az = z; }
         if (free === many) break;
       }
-      // A fence stands on the wall that is under it.
-      const base = (n) => (kind === 'fence' ? stone.near(ax + dx * n * step, az + dz * n * step, ON_WALL).reduce((top, q) => (Math.hypot(q[0] - ax - dx * n * step, q[1] - az - dz * n * step) < ON_WALL ? Math.max(top, q[2]) : top), 0) : 0);
+      // A fence stands on the wall that runs under it.
+      const base = (n) => (kind === 'fence' ? stone.near(ax + dx * n * step, az + dz * n * step, ON_WALL).reduce((top, q) => (Math.hypot(q[0] - ax - dx * n * step, q[1] - az - dz * n * step) < ON_WALL && Math.abs(q[3] * dx + q[4] * dz) > 0.8 ? Math.max(top, q[2]) : top), 0) : 0);
       let from = null, up = 0;
       for (let n = 0; n <= many; n++) {
         const on = n < many && ok[n], under = on ? base(n + 0.5) : 0;
@@ -62,7 +68,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
           const m = ((from + n) / 2) * step, len = (n - from) * step;
           if (len >= Math.min(SHORTEST, L)) {
             Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'surveyed', luck, high), kind === 'wall' ? { tall: h / 10 } : { up });
-            for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h / 10]);
+            for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h / 10, dx, dz]);
           }
           from = null;
         }
