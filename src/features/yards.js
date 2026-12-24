@@ -5,7 +5,8 @@ import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
-import { hedge, shrub, bush, sprays, blooms, blossoms, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
+import { inBeds } from '../yards/seminary.js';
+import { hedge, shrub, bush, sprays, blooms, blossoms, paintBlossoms, blossomMaterial, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 
 // reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
@@ -23,7 +24,8 @@ const SORTS = [[0.14, 0.255, 0.085], [0.235, 0.36, 0.105], [0.31, 0.41, 0.115], 
 // Lilac, hazel, mock orange, rhododendron, and now and then a hazel with dark red leaves.
 const BUSHES = [[0.25, 0.38, 0.13], [0.33, 0.45, 0.145], [0.28, 0.42, 0.145], [0.25, 0.39, 0.15], [0.16, 0.265, 0.11], [0.33, 0.45, 0.145], [0.19, 0.1, 0.085]];
 // In flower in July: mock orange and hydrangeas white, now and then pink, butterfly bush purple. Linear; null: not in flower.
-const FLOWERS = [null, null, [0.8, 0.79, 0.7], [0.27, 0.13, 0.42], null, [0.72, 0.36, 0.45], null];
+const PURPLE = [0.36, 0.17, 0.54];
+const FLOWERS = [null, null, [0.64, 0.63, 0.55], PURPLE, null, [0.72, 0.36, 0.45], null];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -48,9 +50,9 @@ export default {
       return mesh;
     };
     const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)], bush: [bush(THREE, true), bush(THREE, false)] };
-    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
+    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body, tall, spray: null }; // for the low hedges between the graves, cemeteries.js, and seminary-park.js
     const meshes = {};
-    let flowers = null; // on some of the bushes
+    let flowers = null, plumes = null; // on some of the bushes
     for (const kind in shapes) { const big = kind === 'bush', material = big ? tall : body; meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], material, big ? 150 : 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], material, big ? level.room / 4 : level.room, true), loose: null }; }
     meshes.wild = { fine: null, far: null, loose: null }; // bushes in woods are nothing but leaves: they come with the picture
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
@@ -79,6 +81,7 @@ export default {
       const material = sprayMaterial(THREE, level.loose, map);
       const loose = sprayMaterial(THREE, level.loose * WILD, map);
       wet.push(material, loose);
+      ctx.hedgeLook.spray = loose;
       for (const one of [material, loose]) one.color.setScalar(rain);
       for (const kind in shapes) {
         const [many, size, scale, room] = { hedge: [1, 0.27, 0.9, 260], shrubs: [1.3, 0.27, 0.85, 260], bush: [8.5, 0.5, 2.5, 80] }[kind], wild = kind === 'bush';
@@ -90,11 +93,21 @@ export default {
       meshes.wild.fine = make('yard-wild', mergeGeometries([wildBush(THREE, level.twigs, 0.47, false), wildBush(THREE, 0, 0, true)]), wild, 160, level.wildShadow);
       meshes.wild.far = make('yard-wild-far', wildBush(THREE, level.farTwigs, level.farTwig, false), wild, level.wild, false);
       ctx.prepare(meshes.wild.fine, true);
-      const petals = new THREE.MeshLambertMaterial({ name: 'yard-blossom' });
+      const painting = paintBlossoms();
+      while (!(step = painting.next()).done) await pause();
+      const heads = new THREE.CanvasTexture(step.value);
+      Object.assign(heads, { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
+      ctx.renderer.initTexture(heads);
+      await pause();
+      const petals = blossomMaterial(THREE, heads);
       wet.push(petals);
       petals.color.setScalar(rain);
-      flowers = make('yard-blossoms', blossoms(THREE, meshes.bush.loose.geometry, 0.052, 2.5), petals, 40, false);
+      flowers = make('yard-blossoms', blossoms(THREE, meshes.bush.loose.geometry, 0.075, 2.5, false), petals, 40, false);
+      await pause();
+      plumes = make('yard-plumes', blossoms(THREE, meshes.bush.loose.geometry, 0.24, 2.5, true), petals, 25, false);
+      await pause();
       ctx.prepare(flowers, true);
+      ctx.prepare(plumes, true);
       ctx.prepare(meshes.hedge.loose, true);
       ctx.prepare(meshes.shrubs.loose, true);
       ctx.prepare(meshes.bush.loose, true);
@@ -150,7 +163,7 @@ export default {
     }
 
     let job = null, grid = null, talls = null, listed = 0;
-    const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses, flowers].filter(Boolean);
+    const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses, flowers, plumes].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds and what stands at the doors: they were there first.
       if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings) return;
@@ -159,7 +172,7 @@ export default {
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
+        const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind] && !inBeds(r)), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32); talls = new Grid(32);
         for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
@@ -191,7 +204,8 @@ export default {
       for (const kind in near) for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);
       fill(beds, soils, true);
       fill(roses, open, false, true);
-      fill(flowers, near.bush.loose.filter((p) => p.bloom), false, true);
+      fill(flowers, near.bush.loose.filter((p) => p.bloom && p.bloom !== PURPLE), false, true);
+      fill(plumes, near.bush.loose.filter((p) => p.bloom === PURPLE), false, true);
     });
   },
 };

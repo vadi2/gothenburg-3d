@@ -9,6 +9,7 @@
 import { GRIP } from './pram.js';
 import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
+import { DRINK_TALL } from './tableware.js';
 import { overLamplight } from '../../core/over-lamplight.js';
 
 const SETS = {
@@ -47,6 +48,8 @@ const CAST = {
   male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
   business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  woman_01: { hem: 0.86, top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
+  man_01: { hem: 0.95, top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -76,8 +79,16 @@ const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; 
   Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }
   Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
+// The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
+// Skin lets light through: towards the edge of the shadow it turns red. Eyes are wet, foreheads and noses shine more than cheeks.
+const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.342), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
+      bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }
+      float fineSkin;`;
+const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
+	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), fineSkin)) * directLight.color *`);
+
 function materials(ctx, person, texture, bones, night, grips, photo) {
-  const { THREE } = ctx, rich = !!photo, own = CAST[person.name];
+  const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
@@ -105,6 +116,8 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
       uniform float uNight, uHem; uniform vec2 uSkin; uniform vec3 uLum;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+      ${fine ? FINE : ''}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
@@ -115,20 +128,26 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
         if (kit) photo = vec4(kitColour, 1.0);
         else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly
         #ifdef SCAN_DYE
-        if (!kit && vMapUv.x < 0.6667) {
-          bool upper = vScan.x > uHem;
+        if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
+          bool upper = ${fine ? 'vMapUv.x < 0.4167' : 'vScan.x > uHem'};
           vec3 dye = upper ? vTop : vLegs;
           float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
           float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
           cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
+          ${fine ? 'cloth = 1.0; // the place in the picture says it' : ''}
           cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < 0.13 ? 0.0 : 1.0; // shoes keep their colour
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
         #endif
+        ${fine ? 'fineSkin = !kit && (fineIn(fineFace) || fineIn(fineHands)) ? 1.0 : 0.0;' : ''}
         diffuseColor *= vec4(photo.rgb, 1.0);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
-        else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair`)
+        ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
+        else if (fineSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
+        else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
+        else roughnessFactor = 0.72; // hair`}
+        ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace('#include <normal_fragment_maps>', !rich ? '' : `vec3 plain = normal;
         #include <normal_fragment_maps>
         if (kit) {
@@ -138,9 +157,10 @@ function materials(ctx, person, texture, bones, night, grips, photo) {
         }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * (vLamp * uNight + (kit ? kitGlow : 0.0));');
   };
+  if (fine) { const bend = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { bend(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', throughSkin(THREE.ShaderChunk.lights_physical_pars_fragment)); }; }
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}`;
+  mat.customProgramCacheKey = () => `scanned${dyed}${fine}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
@@ -238,7 +258,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0 };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0 };
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
@@ -339,6 +359,89 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     swing.setFromAxisAngle(to, out * palm); settle(elbow, q); // palms down
     for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
   }
+  // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
+  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FOOT = joint('R_Foot');
+  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK].map(ancestry), LEGS = [...new Set([KNEE[0], FOOT].flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
+  /** Turns the upper body (i: 0) or the head (1) about an axis of the body; everything above goes along. */
+  function bend(q, h, { offset }, i, axis, angle) {
+    for (const j of SPINE[i]) locate(j, q, h, offset);
+    swing.setFromAxisAngle(axis, angle); settle(SPINE[i].at(-1), q);
+  }
+  const chance = (p, k) => (p.seed * k) % 1;
+  const crosses = (p, e) => e.look[2] !== 'SKIRT' && !e.child && chance(p, 17.3) < 0.4, texting = (g, p) => g.members.length < 2 && chance(p, 23.9) < 0.42;
+  const bowed = (g, p, e) => g.members.length < 2 && !crosses(p, e) && !texting(g, p) && chance(p, 41.7) < 0.5; // forearms on the thighs
+  const lap = [V(), V()], C = new Float32Array(J * 4); // where the wrists of the one at hand rest
+  /** Lays hand i in the lap, or only partly. */
+  function rest(q, h, e, i, share, palm) {
+    C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), palm); take(q, C, ARM[LIMB[i].s], share);
+  }
+  function sitting(q, h, g, p, e) {
+    const { offset } = e;
+    for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, offset); lap[i].copy(at[LIMB[i].list[2]]); }
+    if (g.members.length > 1) { // towards each other; model and member count their sides the opposite way
+      const to = Math.sign(p.side);
+      bend(q, h, e, 0, Y, to * (0.12 + 0.2 * chance(p, 9.1))); bend(q, h, e, 1, Y, to * 0.42);
+    } else if (bowed(g, p, e)) { bend(q, h, e, 0, X, 0.62 + 0.16 * chance(p, 9.1)); bend(q, h, e, 1, X, -0.45); }
+    else bend(q, h, e, 0, X, -0.16 * chance(p, 9.1)); // against the back of the bench
+    for (const j of LEGS) locate(j, q, h, offset);
+    const [L, R] = KNEE;
+    if (crosses(p, e)) { // the right knee over the left one, the foot in the air
+      goal.copy(at[L]); goal.y += 0.125; goal.x -= 0.01; goal.z += 0.03;
+      swing.setFromUnitVectors(from.subVectors(at[R], at[THIGH]).normalize(), to.subVectors(goal, at[THIGH]).normalize()); settle(THIGH, q);
+      locate(R, q, h, offset); locate(FOOT, q, h, offset);
+      swing.setFromUnitVectors(from.subVectors(at[FOOT], at[R]).normalize(), to.set(0.3, -1, 0.42).normalize()); settle(R, q);
+      const x = at[R].x, y = at[R].y, z = at[R].z;
+      for (const i of [0, 1]) { lap[i].set(x + (i ? -0.01 : 0.09), y + 0.085, z - 0.1 - i * 0.07); rest(q, h, e, i, 1, 1.2); }
+    } else if (bowed(g, p, e)) {
+      const y = (at[L].y + at[R].y) / 2, z = (at[L].z + at[R].z) / 2, x = (at[L].x + at[R].x) / 2;
+      for (const i of [0, 1]) reach(q, h, e, i, (out) => goal.set(x + out * 0.07, y + 0.1, z + 0.02), 0.5);
+    } else for (const i of [0, 1]) rest(q, h, e, i, 1, 0); // the hands stay where they were when the back moves
+  }
+  // At a table: a forearm on it, a hand by the glass, and now and then a sip. Tableware.js notes in p.glass where the glass stands, in the world.
+  const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
+  function atTable(q, h, g, p, e, x, y, z, turn, step, alone) {
+    const s = p.scan, { glass } = p, sin = Math.sin(turn), cos = Math.cos(turn), dx = glass.x - x, dz = glass.z - z;
+    palms[0] = palms[1] = 0;
+    for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, e.offset); lap[i].copy(at[LIMB[i].list[2]]); }
+    if (chance(p, 29.3) < 0.15) return; // hands in the lap
+    bend(q, h, e, 0, X, 0.08 + 0.16 * chance(p, 9.1));
+    cup.set(dx * cos - dz * sin, glass.y - y, dx * sin + dz * cos).divideScalar(s.scale);
+    const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7);
+    if (s.sip > 0) { s.sip += step; if (s.sip > SIP) s.sip = 0; }
+    else if (s.say === 0 && !(alone && i) && speaker(g) !== p && (seconds.value + p.seed * 97) % every < 0.4) s.sip = 0.001;
+    const w = ease(Math.max(0, Math.min(1, s.sip / 1.1, (SIP - s.sip) / 1.1)));
+    if (w > 0) {
+      for (const j of SKULL) locate(j, q, h, e.offset);
+      lips.copy(at[HEAD]); lips.y += 0.005 - tall; lips.z += 0.155;
+      cup.lerp(lips, w);
+      const up = (glass.up ||= [0, 0, 0]); glass.when = seconds.value;
+      up[0] = x + (cup.x * cos + cup.z * sin) * s.scale; up[1] = y + cup.y * s.scale; up[2] = z + (cup.z * cos - cup.x * sin) * s.scale;
+    }
+    lap[i].set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w); palms[i] = 0.3; // raised, the hand points up from the wrist
+    lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
+    for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
+  }
+  /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
+  function pocket(q, h, e, i, share, k) {
+    const { s, list: [, elbow, hand] } = LIMB[i], thigh = HIP[i];
+    for (const j of LEGS) locate(j, q, h, e.offset);
+    lap[i].copy(at[thigh]); lap[i].x += (i ? -1 : 1) * 0.04 * k; lap[i].y += 0.015 * k; lap[i].z += 0.005 * k;
+    C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), 0);
+    for (const j of lineage[i]) locate(j, C, h, e.offset);
+    swing.setFromUnitVectors(from.subVectors(at[hand], at[elbow]).normalize(), to.set(i ? 0.12 : -0.12, -1, 0.05).normalize()); settle(hand, C);
+    take(q, C, ARM[s], share);
+  }
+  /** What the hands of somebody who just stands there do: folded arms, in the pockets, or nothing. */
+  function idling(q, h, p, e, share) {
+    const way = chance(p, 31.7), skirt = e.look[2] === 'SKIRT', k = e.tall / 1.75;
+    if (e.child || way > (skirt ? 0.4 : 0.66)) return;
+    if (way < 0.3 || skirt) {
+      lap[0].set(-0.03, 1.13, 0.2).multiplyScalar(k); lap[1].set(0.03, 1.17, 0.235).multiplyScalar(k);
+      for (const i of [0, 1]) rest(q, h, e, i, share, 0.9);
+    } else for (const i of way < 0.52 ? [0, 1] : [way < 0.59 ? 0 : 1]) {
+      pocket(q, h, e, i, share, k);
+    }
+  }
   const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
   function stance(g, p, sex) {
     const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
@@ -372,6 +475,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (up < 1 && go < 1) {
           sample(clips[s.clip], t, A, ha, leg);
           if (s.mix < 1 && s.was) { sample(clips[s.was], t, B, hb, leg); blend(A, ha, B, hb, 1 - s.mix * s.mix * (3 - 2 * s.mix)); }
+          if (g.bench) sitting(A, ha, g, p, e); else if (g.table && p.glass) atTable(A, ha, g, p, e, x, y, z, h, step, g.members.length < 2);
         } else sample(clips[`${e.sex}_idle1`], t, A, ha, leg);
         if (up > 0 && up < 1) { sample(clips[`${e.sex}_idle1`], t, B, hb, leg); blend(A, ha, B, hb, up); }
         if (go > 0.02 && (g.mode !== 'sit' || up > 0.5)) {
@@ -379,15 +483,24 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
         }
-        // At a café table: the arms talk while the rest sits; whoever is alone looks at a phone.
-        const talks = g.table && g.members.length > 1 && speaker(g) === p, texts = g.table && g.members.length < 2;
+        // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
+        const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p && !s.sip, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
         s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
         if (s.say > 0) {
           const k = s.say * s.say * (3 - 2 * s.say);
           sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * set.talks)}`], t, B, hb, leg);
           take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
+          if (g.bench || p.glass) for (const i of [0, 1]) { // an arm that would hang down goes back to the lap or the table
+            for (const j of lineage[i]) locate(j, A, ha, e.offset);
+            const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - at[LIMB[i].list[2]].y) / 0.17));
+            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), g.table ? palms[i] : 0);
+          }
         }
-        if (texts) { sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, 1); take(A, B, LOOK, 0.8); }
+        if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }
+        // Whoever stands and listens or waits.
+        const idle = g.mode !== 'sit' && go < 0.3 && !p.pram && !p.luggage && s.bag !== TOTE && /_(idle|listen)/.test(s.clip);
+        s.idle = Math.max(0, Math.min(1, s.idle + step * (idle ? 1.1 : -1.8)));
+        if (s.idle > 0) idling(A, ha, p, e, ease(s.idle));
         const rain = wet.value > 0.5 && p.flags & 16 && g.mode !== 'sit';
         if (rain) hold(A, e.sex, 'R', 1);
         if (s.bag === TOTE && (g.mode !== 'sit' || up >= 0.5)) hold(A, e.sex, 'L', 0.6);

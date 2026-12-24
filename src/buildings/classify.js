@@ -43,7 +43,7 @@ export function classify(b, h, area, dist) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
     if (h < 12.6 && area < 2500 && !inside(OLD_TOWN, b.r[0][0] / 10, -b.r[0][1] / 10) && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
-    if (Math.abs(b.f) > 2 && isMeasured(b) && h < LOW_FLOOR * Math.abs(b.f) && !inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return LAMELLA;
+    if (Math.abs(b.f) > 2 && isMeasured(b) && h < LOW_FLOOR * Math.abs(b.f)) return LAMELLA;
   }
   return dist < 1700 ? STONE : LAMELLA;
 }

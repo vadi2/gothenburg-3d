@@ -22,6 +22,7 @@ const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
 export function buildRider(ctx) {
   const materials = bikeMaterials(ctx.quality, ctx.materials);
+  for (const m of Object.values(materials)) m.userData.town = 0.75;
   const g = new THREE.Group(), lean = new THREE.Group();
   g.add(lean);
   const place = (mesh, parent) => { mesh.castShadow = true; parent.add(mesh); return mesh; };
@@ -134,7 +135,7 @@ export function buildRider(ctx) {
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
-  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
+  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
     stand += ((speed < 0.4 && throttle <= 0 ? 1 : 0) - stand) * ease(7);
@@ -144,9 +145,12 @@ export function buildRider(ctx) {
     if (throttle > 0 && speed > 0) turn += (speed * dt * 2 * Math.PI) / METRES_PER_TURN;
     else turn += (Math.round(turn / Math.PI) * Math.PI - turn) * ease(4); // coasting: pedals level
     stride += speed * dt;
+    braking += ((throttle < 0 && speed > 0.2 ? 1 : 0) - braking) * ease(throttle < 0 ? 16 : 9); // the hand is quicker on the lever than off it
+    photo?.brake(braking);
     outdoors(dt, speed);
     live(dt, ease);
     cranks.rotation.x = turn;
+    g.userData.stand = stand; // sky-contact.js shades the ground under that foot
     // Two links along and back again, which looks like a chain that runs on.
     const slid = ((turn * CHAIN.perTurn) % CHAIN.repeat) - CHAIN.repeat / 2;
     chain[0].position.copy(run.along).multiplyScalar(slid);
@@ -168,7 +172,7 @@ export function buildRider(ctx) {
           let y = -Infinity;
           for (const [ahead, rim] of RIM) {
             const x = p.x + s * (at + ahead * way), z = p.z + c * (at + ahead * way);
-            y = Math.max(y, surface(ctx, x, p.y, z) + rim);
+            y = Math.max(y, surface(ctx, x, p.y, z, true) + rim);
           }
           return y;
         };
@@ -185,9 +189,11 @@ export function buildRider(ctx) {
     if (!lights && ctx.sky?.night > 0.05) lights = createLights(ctx, g, { front: fork, frontAt: headlamp, rear: lean, rearAt: TAILLAMP });
     lights?.(player.heading + steer, lift);
 
+    // Uphill the rider leans into the hill, downhill sits up; with the bike in a corner the head stays nearly level.
+    hill += (THREE.MathUtils.clamp((g.userData.slope ?? 0) - lean.rotation.x, -0.45, 0.4) * (1 - stand) - hill) * ease(5);
     const bob = Math.sin(turn * 2) * 0.006 * (1 - stand);
     hip.set(0, 1.0 - 0.11 * stand + bob, -0.27 + 0.14 * stand);
-    const bend = 0.2 + 0.32 * sprint - 0.08 * stand;
+    const bend = Math.min(0.2 + 0.32 * sprint - 0.08 * stand + 0.75 * Math.max(hill, -0.15), 0.6);
     // The back curves: the pelvis tips less than the chest.
     pelvis.position.copy(hip);
     pelvis.rotation.set(bend * 0.6, 0, Math.sin(turn) * 0.035 * (1 - stand));
@@ -196,7 +202,7 @@ export function buildRider(ctx) {
     chest.rotation.set(bend * 1.25, steer * 0.3, -Math.sin(turn) * 0.015 * (1 - stand));
     chest.updateMatrix();
     skull.position.set(...size.head).applyMatrix4(chest.matrix);
-    skull.rotation.set(0.05 + sprint * 0.08 + nod, steer * 0.9 + player.steer * 0.25 + yaw, 0);
+    skull.rotation.set(0.05 + sprint * 0.08 + hill * (hill > 0 ? 0.5 : 0.8) + nod, steer * 0.9 + player.steer * 0.25 + yaw, -0.6 * lean.rotation.z);
     // The tail of hair streams back with speed and swings with the pedalling.
     flow += (THREE.MathUtils.clamp(speed / 14, 0, 1) - flow) * ease(3);
     hair.rotation.set(flow * 0.75 + bend * 0.3 + Math.sin(turn * 2 + 1) * 0.05 * flow, 0, Math.sin(turn) * 0.1 * (1 - stand) + player.steer * 0.12);

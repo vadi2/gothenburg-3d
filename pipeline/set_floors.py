@@ -70,8 +70,7 @@ def main(data):
         b.pop("f", None)
     for i, n in [*known.items(), *zip(ask, found)]:
         buildings[i]["f"] = int(n) if i in known else -int(n)
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
+    pack.write_layer(path, layer)
     print(f"{len(known)} houses have their floors counted on the map, {len(ask)} as in the counted ones round about")
 
 

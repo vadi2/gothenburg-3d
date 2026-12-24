@@ -47,16 +47,16 @@ Median eaves by number of floors: 1: 3.9 m, 2: 6.5, 3: 10.1, 4: 12.2, 5: 15.8, 6
 
 ## How many floors
 `pipeline/set_floors.py` gives a house with a measured height its number of floors, `f`, and needs no download:
-- **Counted** (2,766 houses, `f` above 0): `building:levels` in OpenStreetMap, read by `pipeline/read_floors.py` into `pipeline/floors.json`. Left out where a floor
-  would be under 2.5 or over 6 m (474 houses): there somebody counted the attic or the cellar too, or the map's outline is another one.
-- **Estimated** (3,962 houses from 7 m up, `f` below 0: `-4`): as many as fit when their floors are as high as in the four counted houses nearest to them,
+- **Counted** (2,761 houses, `f` above 0): `building:levels` in OpenStreetMap, read by `pipeline/read_floors.py` into `pipeline/floors.json`. Left out where a floor
+  would be under 2.5 or over 6 m (475 houses): there somebody counted the attic or the cellar too, or the map's outline is another one.
+- **Estimated** (4,067 houses from 7 m up, `f` below 0: `-4`): as many as fit when their floors are as high as in the four counted houses nearest to them,
   where alike in height, use and size also counts as near. Houses that a table in `src/buildings` draws after a photograph ignore an estimate.
 - The others have 3.1 m a floor, as all had before.
 
 One height for all floors cannot work: in the counted houses a floor is 3.8 m in Vasastaden, 3.2 m in Linnéstaden and 2.7 m in Johanneberg and Guldheden.
 A house for flats with floors under 2.9 m is therefore drawn as a block of after 1930 and not as an old stone house, outside the old town (`classify`).
 
-| 1,629 counted houses from 7 m up, each estimated without its own count | right | right, by wall area | more than one off |
+| 1,624 counted houses from 7 m up, each estimated without its own count | right | right, by wall area | more than one off |
 |---|---|---|---|
 | 3.1 m a floor | 55% | 46% | 6% |
 | like the counted houses round about | 74% | 66% | 4% |
@@ -72,7 +72,12 @@ Which roof a house gets: the shape that a person tagged on the map (`rs`, 4,900 
 `pipeline/set_roofs.py` puts that into `buildings.json` and needs no download. The program learnt from tagged roofs and from 360 that were read by eye
 (`pipeline/roofs-by-eye.json`: x, y, pitched). A wrong roof is best corrected by a line there: it goes before what the program thinks.
 
-It is sure about 6,775 roofs; the others keep the rule. The game now draws 675 houses flat that had a slope, and 255 with a slope that were flat:
+More examples did not make the program better at the roofs it was unsure of, 30% of the wall area without a tag. So 418 of the largest of these
+were read by eye as well (a fourth value 0: a result, not an example to learn from): 96 of them were drawn wrong, 14 still are. Eight of these follow a
+table in `src/buildings` that says otherwise, the others have an outline too crooked for a slope. About 4,000 houses of more than 60 m2 have no `ro` and
+no tag; 3,200 of them have no table either and keep the rule. Some 330 of those are larger than 600 m2: the photo shows many of them too badly to tell.
+
+It was sure about 6,775 roofs; the others keep the rule. With these the game drew 675 houses flat that had a slope, and 255 with a slope that were flat:
 together 8% of the length of all walls.
 
 | Check | Result |

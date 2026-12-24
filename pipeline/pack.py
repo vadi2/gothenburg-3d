@@ -1,13 +1,20 @@
-"""Pack the JSON layers in public/data into small binary files the client loads instead (T05).
+"""The JSON layers in public/data: how they are written, and the small binary files the client loads instead (T05).
 
-Usage: python3 -I pipeline/pack.py public/data           write <layer>.bin next to each <layer>.json
-       python3 -I pipeline/pack.py public/data --check   exit 1 if a .bin does not match its .json
+Usage: python3 -I pipeline/pack.py public/data           write every <layer>.json with one item a line
+       python3 -I pipeline/pack.py public/data --bins    write <layer>.bin where it is missing or does not belong to this <layer>.json
        python3 -I pipeline/pack.py public/data --squeeze compress every .bin there again, terrain and statues too
 
-With `pip install zopfli` the files come out about 5% smaller, in the same format. Without it everything works as well.
+Git keeps the JSON, with one item a line, so that two pull requests which change houses in different places of the file merge by themselves (where two
+changes stand next to each other git still sees a conflict: merge_layers.py solves it). The .bin files are not in git: `npm run build` and `npm run dev` make
+them when they start (vite.config.js), and so does write_layer. The layers in IN_GIT, below, still have one line and their .bin in git. src/core/unpack.js turns them back into
+exactly the same objects. With `pip install zopfli` the files come out about 5% smaller, in the same format.
 
-build_city.py calls this for every layer it writes. If you change a layer's JSON any other way, re-run it.
-The JSON stays the readable reference; src/core/unpack.js turns the .bin back into exactly the same objects.
+If a script changes a layer, end with write_layer(path, layer), or run this file afterwards.
+
+Items are numbered by their place in the file, and colours and other choices hang on that number. So a new item in the middle gets
+"new": 1 (split_blocks.py does so for the pieces of a block, right behind the first): the build moves it to the end and drops the mark.
+Then only other pieces marked "new", further on in the file, get another number. Without the mark everything behind it would; and at the end of the file any two pull
+requests would meet in the same line.
 
 Format: gzip of
   "G3D2" | u32le header length | header JSON | varint streams
@@ -23,7 +30,7 @@ the difference first, where that helps:
   line   the step before (streets go on the way they went)
   box    minus the step two before (the sides of a house come in pairs)
 """
-import collections, gzip, json, pathlib, struct, sys
+import collections, gzip, json, os, pathlib, struct, sys
 
 try:
     import zopfli.gzip as zopfli
@@ -36,14 +43,16 @@ SPEC = {
                                             ("n", "str"), ("rs", "str"), ("ro", "str"), ("rx", "int"), ("fc", "str"), ("rc", "str"), ("f", "int")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
-                                       ("no", "int"), ("ow", "int"), ("s", "int")])],
+                                       ("no", "int"), ("ow", "int"), ("s", "int"), ("f", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
                   ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("cover", "objects", [("r", "rings")])],
+    "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
+IN_GIT = {"roads", "furniture", "trees"}  # still in one line, with the .bin beside it, until the open PRs that change them are in
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded
 MISSING = object()
 
@@ -69,11 +78,16 @@ def items_of(value, kind):
     return value
 
 
+def in_order(items):
+    """The items as the game numbers them: those marked "new" go last."""
+    return [i for i in items if "new" not in i] + [{k: v for k, v in i.items() if k != "new"} for i in items if "new" in i]
+
+
 def pack(layer, obj):
     tables = SPEC[layer]
     if set(obj) != {key for key, _, _ in tables}:
         raise ValueError(f"{layer}: top-level keys {sorted(obj)} are not the ones in pack.py SPEC")
-    items = {key: items_of(obj[key], kind) for key, kind, _ in tables}
+    items = {key: in_order(items_of(obj[key], kind)) if kind == "objects" else items_of(obj[key], kind) for key, kind, _ in tables}
 
     freq = collections.Counter()
     for key, _, fields in tables:
@@ -145,30 +159,61 @@ def squeeze(folder):
             print(f"{path.name}: {len(old)} -> {len(new)}")
 
 
-def write_bin(json_path, obj):
-    path = pathlib.Path(json_path).with_suffix(".bin")
-    path.write_bytes(compress(pack(path.stem, obj)))
-    print(f"{path.name}: {path.stat().st_size/1e6:.2f} MB")
+def in_lines(obj):
+    """JSON with a line for every item of a list, and for every point of the flat lists of points."""
+    js = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)
+    def points(p):
+        return "[\n" + ",\n".join(f"{p[i]},{p[i + 1]}" for i in range(0, len(p), 2)) + "\n]" if p else "[]"
+    def table(v):
+        if isinstance(v, dict):
+            return "{\n" + ",\n".join(f"{js(k)}:{points(p)}" for k, p in v.items()) + "\n}"
+        return "[\n" + ",\n".join(map(js, v)) + "\n]" if v else "[]"
+    return "{" + ",\n".join(f"{js(k)}:{table(v)}" for k, v in obj.items()) + "}\n"
 
 
-def main(folder, check):
-    stale = []
+def stamp(src):
+    """The date of a .bin that belongs to this JSON and this script."""
+    return max(src.stat().st_mtime_ns, pathlib.Path(__file__).stat().st_mtime_ns)
+
+
+def write_bin_file(dst, raw, date):
+    half = dst.with_suffix(f".{os.getpid()}.bin.new")  # so that nobody reads half a file, and two builds at once don't share it
+    half.write_bytes(compress(raw))
+    os.utime(half, ns=(date, date))
+    half.replace(dst)
+
+
+def write_layer(json_path, obj):
+    path = pathlib.Path(json_path)
+    raw, dst = pack(path.stem, obj), path.with_suffix(".bin")  # first, so that a mistake in obj stops here and the files stay as they are
+    if path.stem in IN_GIT:
+        path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        if dst.exists() and gzip.decompress(dst.read_bytes()) == raw:
+            return  # another compressor would only make a difference for git
+    else:
+        path.write_text(in_lines(obj), encoding="utf-8")
+    write_bin_file(dst, raw, stamp(path))
+
+
+write_bin = write_layer  # the older scripts call it so
+
+
+def main(folder, bins=False):
     for layer in SPEC:
         src = pathlib.Path(folder) / f"{layer}.json"
-        obj = json.loads(src.read_text())
-        if not check:
-            write_bin(src, obj)
-            continue
-        # Compare unzipped: other zlib versions may compress the same content differently.
         dst = src.with_suffix(".bin")
-        if not dst.exists() or gzip.decompress(dst.read_bytes()) != pack(layer, obj):
-            stale.append(dst.name)
-    if stale:
-        sys.exit(f"out of date: {', '.join(stale)} - run python3 -I pipeline/pack.py {folder}")
+        if not bins:
+            write_layer(src, json.loads(src.read_text(encoding="utf-8")))
+        elif layer in IN_GIT:
+            continue
+        elif not dst.exists() or dst.stat().st_mtime_ns != stamp(src):
+            date = stamp(src)  # before reading: whatever is written meanwhile makes the file out of date
+            write_bin_file(dst, pack(layer, json.loads(src.read_text(encoding="utf-8"))), date)
+            print(f"{dst.name}: {dst.stat().st_size/1e6:.2f} MB")
 
 
 if __name__ == "__main__":
     if "--squeeze" in sys.argv[2:]:
         squeeze(sys.argv[1])
     else:
-        main(sys.argv[1], "--check" in sys.argv[2:])
+        main(sys.argv[1], "--bins" in sys.argv[2:])

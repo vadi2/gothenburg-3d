@@ -14,6 +14,7 @@
 // sky-photo.js lays a photographed sky over the drawn one once it has arrived.
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
 // between features, so four features would load noticeably slower than one.
+import { LOOK_DOWN } from '../core/tall-fog.js';
 import { sunAt, paletteAt } from './sky-model.js';
 import { addLampGlow } from './sky-lamps.js';
 import { addRain } from './sky-rain.js';
@@ -28,7 +29,7 @@ import './sky-bounce.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
 const DAY = 15;             // minutes that a whole day takes
-const FOG_NEAR = 250, FOG_FAR = 1600;
+const FOG_NEAR = 600, RAIN_NEAR = 250, FOG_FAR = 1600; // m; on a clear day roofs a kilometre away are as sharp as those in front
 
 export default {
   name: 'environment',
@@ -155,7 +156,7 @@ export default {
       // Thinner haze from high up, or a zoomed-out city would vanish in it.
       const high = Math.max(0, height - 15); // constant while riding: perf.js re-culls when fog.far changes
       const thick = sky.rain ? 0.6 : 1;
-      scene.fog.near = (FOG_NEAR + high * 1.2) * thick;
+      scene.fog.near = sky.rain ? (RAIN_NEAR + high * 1.2) * thick : FOG_NEAR + high * 2;
       scene.fog.far = (FOG_FAR + high * 2.5) * thick;
     });
 
@@ -216,6 +217,7 @@ function makeDome(THREE, uniforms) {
         return s;
       }
       ${PHOTO_GLSL}
+      ${LOOK_DOWN}
       void main() {
         vec3 d = normalize(vDir);
         float y = max(d.y, 0.0);
@@ -251,6 +253,7 @@ function makeDome(THREE, uniforms) {
           vec3 lit = mix(mix(horizon, vec3(1.0), 0.45 * (1.0 - night)), glow, glowI * (0.35 + 0.5 * toSun) * (1.0 - night * 0.6));
           col = mix(col, mix(lit, horizon * 0.80, rain), cover);
         }
+        col *= lookDown(-d.y, smoothstep(80.0, 380.0, cameraPosition.y) * (1.0 - rain)); // as the haze over the land
         col += (hash(gl_FragCoord.xy) - 0.5) / 255.0; // hide banding
         gl_FragColor = vec4(col, 1.0);
       }`,
