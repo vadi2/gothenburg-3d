@@ -6,6 +6,7 @@ import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
+import * as hogsbohojd from './hogsbohojd.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
@@ -13,6 +14,7 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
 import * as sannegard from './sannegard.js';
+import * as slakthuset from './slakthuset.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as valhalla from './valhalla.js';
 import * as works from './works.js';
@@ -25,12 +27,14 @@ const DISTRICTS = [
   garda,
   guldheden,
   hogsbo,
+  hogsbohojd,
   newTown,
   lindholmen,
   sannegard,
   langgatorna,
   linnegatan,
   olofshojd,
+  slakthuset,
   skeppsbron,
   valhalla,
   parks,
