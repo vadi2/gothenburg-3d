@@ -76,6 +76,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T46** The yard of Öster om Heden (1000, 545) is a planted garden with lawns, a playground, a round bed and gravel paths in the aerial photo of 2025; the game has paving and one oval lawn.
 - **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
   rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
   shows how to plant them (it does so for the parks only).
