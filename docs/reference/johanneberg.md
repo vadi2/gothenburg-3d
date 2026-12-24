@@ -1,0 +1,29 @@
+# Övre Johanneberg
+
+From the city museum's book on the modern city (Göteborgs stadsmuseum, *Kulturhistoriskt värdefull bebyggelse*, part 1) and photos on Wikimedia
+Commons ("Göteborg, <street>-1", "Gibraltargatan 36-42", "44-52", "54-62", "68", "Lemansgatan 2-10", "8-10", "Von Gerdesgatan"). Used as reference only.
+
+**Seen.** About 80 houses of 1937 to 1939 in rows: six to eight floors, smooth pale render without ornament, wide windows, narrow strips of glass at
+some stairs, balconies that stand out, rounded on some houses and on the end walls too. Flat roofs of red-brown sheet in two steps with an upright part
+between. Shops at the street corners.
+
+| Row | Floors | Colours |
+|---|---|---|
+| Gibraltargatan 36 to 42 | 6 | ochre with orange balconies, pale pink, grey-green with dark green balconies, cream |
+| Gibraltargatan 44 to 52 | 6, then 5 as the street climbs | pale yellow, grey-white, grey |
+| Gibraltargatan 54 to 62 | 6 | sand, pale yellow with dark balconies, then pale |
+| Rosensköldsgatan | 7 | cream, then pinkish |
+| Spaldingsgatan | 7, the south row 8 | white with red balconies and window frames, cream |
+| Örnehufvudsgatan | 7 | grey-pink over cream, cream, orange further on |
+| von Gerdesgatan | 7 | white end house, then dark balconies |
+| Fribergsgatan, Richertsgatan | 7 | cream; white |
+| Meijerbergsgatan | 7 | sand, then white with rounded balconies |
+| Lemansgatan 2 to 10 | 7 | no. 2 yellow-grey, the others off-white, a dark red edge to the roof |
+| Eklandagatan 59 | the map's | new: off-white over a base of dark slate, white curved balconies |
+
+**Assumed.** The colours of houses that no photo shows (Stuartsgatan, Palmstedtsgatan, Gibraltargatan 64 and 66, the far ends of some rows), and seven floors
+on Stuartsgatan and Palmstedtsgatan.
+
+**Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing. Eklandagatan 23 to 25 is pale render
+of 1934, nos. 33, 44 and 46 red-brown brick of six floors; Volrat Tham's three low slabs are dark enamelled sheet with white bands; Engdahlsgatan's
+rows are clad in sheet.

@@ -59,7 +59,7 @@ export function settle(buildings, chance) {
     if (area < 60) continue; // huts and garages have a rule of their own
     b.look = OFFICE.has(b.c) ? 'yardOffice' : area > 1500 ? (k < 0.75 ? 'sheetHall' : 'brickHall') : k < 0.5 || b.c ? 'sheetHall' : k < 0.8 || area < 200 ? 'brickHall' : 'yardOffice';
     const { h } = LOOKS[b.look];
-    b.h = Math.round((h[0] + h[1] * ((j * 91) % 1)) * (area < 300 ? 0.72 : area > 3000 ? 1.25 : 1));
+    if (!b.e) b.h = Math.round((h[0] + h[1] * ((j * 91) % 1)) * (area < 300 ? 0.72 : area > 3000 ? 1.25 : 1));
     found++;
   }
   return found;

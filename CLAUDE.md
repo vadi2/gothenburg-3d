@@ -46,6 +46,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 
 ## Standing instructions from the owner
 These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
+- **The weekly limit is 95%** since 24 December, 07:40 UTC (it was 70%). The owner raised it; it replaces any other number you were given.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
@@ -71,7 +72,15 @@ These replace messages to each session. Merging `main` at the start of a round b
   (`git push origin HEAD:refs/heads/claude/t16-stenpiren`). A branch there without a PR, and with no commit for three hours, is free again.
 - **Who builds which house** (one house was built twice on 23 December). T23: old houses and named buildings. T09: monuments, squares,
   fountains, theatres, museums. T08: the river, cranes and the harbour's landmarks. T35: Chalmers, Guldheden and Högsbo. T36: Nordstan,
-  the blocks by Hisingsbron and Kvillebäcken. T07: every other house, and all shared wall and roof code. Before you build one, search `src/` and the
+  the blocks by Hisingsbron and Kvillebäcken. Districts since 24 December, for every ordinary house in them (x, z in metres, roughly):
+  T39 Majorna, Masthugget, Kungsladugård (x below -900, z 900 to 3400). T40 Inom Vallgraven, Vasastaden, Heden, Avenyn (x -600 to 1400, z -100 to
+  1600). T41 Gårda, Olskroken, Lunden, Bagaregården, Gamlestaden (x above 1400, z below 900). T42 Johanneberg, Krokslätt, Örgryte (x above 500,
+  z above 900, not T40's). T43 Lindholmen, Lundby, Brämaregården, Backaplan, Ringön (north of the river, x above -2600). T47 Haga, Linnéstaden, Olivedal,
+  Annedal. T48 Eriksberg, Sannegården and Hisingen west of x -2600. Rows of T07 in `worst-first.md` that lie in a district go to that
+  session. T07: every house outside the districts, and all shared wall and roof code.
+  Across the whole city: T44 heights, storeys and roof shapes from open data. T45 the layout of streets (width, lanes, who may use them).
+  T49 all cycle paths (place, width, surface, lines, signs, crossings).
+  T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
