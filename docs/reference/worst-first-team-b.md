@@ -3,8 +3,8 @@
 The largest differences between the game and the real streets in Team B's districts, largest first in every district. Written for T51 to T57;
 T58 looks again after every merge and strikes a row only after seeing it fixed. The other list, for the rest of the city, is [worst-first.md](worst-first.md).
 
-**Looked at:** 24 December 2026, Standard, 14:00. T52, T53, T54 and T57 in `main` at `9484aecc`; T51, T55 and T56 (except 56-3 and 56-10), and a closer look at parts of T52 to T54, in `149d1fac`.
-What waits in an open pull request (#1155 for T51, #1202 for T57) is still listed.
+**Looked at:** 24 December 2026, Standard, 14:00. T52, T53 and T54 in `main` at `9484aecc`; T57 in `e50eb9fa`; T51, T55 and T56 (except 56-3 and 56-10), and a closer look at parts of T52 to T54, in `149d1fac`.
+What waits in an open pull request (#1155 for T51) is still listed.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -26,10 +26,10 @@ Numbers such as 53-2 stay with their row.
 4. **56-1** East of x 3760, for example 3850,-1000 (T56)
 5. **56-6** Robertshöjd, 5420,-1190 (T56)
 6. **51-1** Övre Johanneberg, the rows between 840,1890 and 1190,2340 (T51)
-7. **57-9** Heating plant, -1757,3885 (T57)
-8. **52-11** Odontologen, -484,2498 (T52)
-9. **53-11** Carlanderska sjukhuset, 1340,1660 (T53)
-10. **53-2** The works at 2290,3060 (T53)
+7. **52-11** Odontologen, -484,2498 (T52)
+8. **53-11** Carlanderska sjukhuset, 1340,1660 (T53)
+9. **53-2** The works at 2290,3060 (T53)
+10. **53-19** The school at 1661,3366 (T53)
 
 ## Everywhere in Team B's districts
 
@@ -173,14 +173,10 @@ Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slo
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 57-9 | Heating plant, -1757,3885, and the building at -1843,3800 | The plant and its chimney stand at the wrong building, 120 m north-west of the real place. The real one is a plain shed with small windows, on a lawn. | At -1757,3885 a fan of six or seven saw-teeth round a curved lawn, rising outwards, each with a wide edge of green copper, dark felt between them, the southern end a wall of glass in white bars with pipes inside (the other end is not in the photo); a long low wall runs out from each end, the one in the photo of brick with windows and a door. The brick chimney stands free on the lawn at -1750,3898. At -1843,3800 there is a low house with a dark flat roof and a pale sheet roof behind it, no chimney (perhaps a filling station: guessed). `suburbs.md` has the same mistake. | B2 p. 60 (photo and written); A seen, both places | -1757,3953, 34 m up, yaw 0 |
-| 57-1 | Högsbo kyrka, -2164,3987 | Dark grey flat roofs. | Nearly white (`#bdc3c3`), on all three parts. The concrete walls and the free-standing tower are right. | A seen, concrete B1 p. 224 | -2164,4045, 20 m up, yaw 0 |
+| 57-1 | Högsbo kyrka, -2164,3987 | One closed block from the hall to the south wing. The white roofs, the red line along the south wing and the tall tower are right since #1202. | Between the hall and the south wing lies an open, paved court (-2164,4005), closed only in the west by a narrow low building with a dark roof. East of the church a long, narrow low roof runs from the tower to the south. | A seen | -2110,4010, 30 m up, yaw 270 |
 | 57-7 | South of z 4140, for example -2060,4230 and -2230,4215 | Loose grey boxes with painted windows on a lawn; the last finished house stands right beside them. The long rows of orange roofs at -2050 stop halfway. | The rows go on to z 4330: closed yards in a comb, orange tile roofs, lawn and trees in the yards. Round -2230,4215 long houses with red-brown roofs and a curved one with a dark roof. | A seen | -2050,4369, 102 m up, yaw 0 |
-| 57-2 | Axel Dahlströms torg, the two slabs at -2380,4000 and -2290,4020 | Flat dark grey roofs. | Low gabled roofs in grey-brown. | A seen | -2330,4077, 27 m up, yaw 0 |
-| 57-3 | The four point houses, -2944,4116; -2902,4120; -2949,4157; -2908,4161 | Two are finished houses with white roofs, the two southern ones grey boxes with painted windows. | Four alike round a small round yard, blue-grey sheet roofs in two slopes with a white strip. | A seen | -2920,4179, 16 m up, yaw 0 |
-| 57-8 | Parking deck, -3315,3866 | A closed house with a pale green sheet roof. | An open deck full of cars, no roof. | A seen | -3315,3953, 54 m up, yaw 0 |
-| 57-4 | The slab in the wood, -2610,3985 | A yellow-green sheet roof. | Dark brown, like its neighbours. | A seen | -2553,4024, 25 m up, yaw 300 |
-| 57-5 | The point houses at Bankogatan, -2440,3950 and north | Plain walls in one brick; one of them white render. | Red or yellow brick, each with a pale rendered strip up the stairwell and a large eight-sided window in it, sunk balconies lined with boards, wide glazed entrances, a moulding of brick under the hipped tile roof. | B1 p. 218 (written) | -2430,4108, 22 m up, yaw 0 |
+| 57-3 | The two southern point houses, -2949,4157; -2908,4161 | Grey boxes with painted windows, and taller than the two northern ones, which are finished houses with blue-white roofs since #1202. | Four alike round a small round yard: blue-grey sheet roofs in two slopes, with a white strip along the south-east side, which the northern two lack as well. | A seen | -2930,4230, 45 m up, yaw 0 |
+| 57-5 | The point houses at Bankogatan, -2440,3950 and north | Red and yellow brick since #1202, one roof over the whole house, no pale strip, small entrances. | A pale rendered strip up the stairwell with a large eight-sided window in it, sunk balconies lined with boards, wide glazed entrances, a moulding of brick under the roof. From above the roof is several hipped parts at different heights. | B1 p. 218 (written); roof A seen | -2380,3960, 12 m up, yaw 270 |
 | 57-6 | The long terrace, -2195,4020 to -2195,4150 | A straight slab with one smooth roof. | About fourteen parts, each shifted sideways, with sunk terraces between them. | A seen | -2210,4195, 35 m up, yaw 0 |
 
 ## Struck off
@@ -189,6 +185,10 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
+| 57-9 | Heating plant, -1757,3885, and the building at -1843,3800 | #1202 | Six saw-teeth in a fan with green edges, glass in white bars at the south end, a brick wall running out from each end, the chimney free on the lawn. Left: from above the wide green edges hardly show, they are thin lines there. At -1843,3800 a low house with a dark flat roof and an open roof behind it, in lawn; in A it stands in asphalt with parked cars. |
+| 57-2 | Axel Dahlströms torg, the two slabs at -2380,4000 and -2290,4020 | #1202 | Low gabled roofs in brown. Left: the row of white canopies along the western slab, towards the square. |
+| 57-8 | Parking deck, -3315,3866 | #1202 | An open deck with bays, railings and three stairs. Empty; in A it is half full of cars. |
+| 57-4 | The slab in the wood, -2610,3985 | #1202 | Dark brown. |
 | 53-1, eastern part | Mölndal east of x 2000, for example 2110,3795 | #1148 | Villas in orange, red-brown, grey and black, house by house as in A21; slightly darker and redder than the photo. What is left there is 54-13 to 54-19. |
 | 52-17 | Guldhedstorget, 15,1975, and the houses round it | #1146 | Paved in red with pale stone fields; the old restaurant with steep slate roof, six dormers and veranda, and its pavilion; pale house with orange tiles and shops on the east side. Left: the east house has small windows instead of French windows, and separate shops instead of glass from end to end. Between square and street A shows a row of parked cars, in the game lawn and trees. |
 | 52-6 | Norra Guldheden, Dalheimersgatan and Raketgatan, -220 to 110, 1740 to 1930 | #1146 | The right kinds of tower, red or pale, each with its brick box on the roof, and orange tiles. The slabs by Raketgatan are pale: right, A21 shows the white front at -19,1822, so the book's yellow brick does not hold there. Left: bay windows and half-sunk balconies on the slabs, brick piers at the towers' entrances. The white towers (-119,1784 and its neighbours) have eaves at 15.8 m and five floors where the book has seven: find a photo before changing them. |
