@@ -1,0 +1,18 @@
+# The four-masted barque from its middle -86.5,-616 towards the bow: ahead, right. Lamps from the bowsprit over the mastheads to the stern, and down to the rails
+lights 57 0 11.5  29 0 58.8  1.2
+lights 29 0 58.8  10 0 58.3  1.6
+lights 10 0 58.3  -10 0 57.3  1.6
+lights -10 0 57.3  -29 0 47.3  1.8
+lights -29 0 47.3  -46.5 0 8.2  1.2
+lights 29 0 33  26 -5.04 6.2  .5
+lights 29 0 33  26 5.04 6.2  .5
+lights 10 0 33  7 -6.3 6.2  .5
+lights 10 0 33  7 6.3 6.2  .5
+lights -10 0 32  -13 -6.3 6.2  .5
+lights -10 0 32  -13 6.3 6.2  .5
+lights -29 0 27  -32 -6.3 6.2  .5
+lights -29 0 27  -32 6.3 6.2  .5
+floodat 23 0 7  29 0 40  1300 900 520 24
+floodat 4 0 7  10 0 40  1300 900 520 24
+floodat -16 0 7  -10 0 40  1300 900 520 24
+floodat -34 0 7  -29 0 32  800 560 330 24

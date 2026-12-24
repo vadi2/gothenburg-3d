@@ -24,9 +24,9 @@ export default [
 ];
 
 /** Point at `u` along a wall, `y` up and `d` out of it; (x, z) = the wall point, n = its normal. */
-const onto = (x, z, n) => (u, y, d = 0) => [x + n[1] * u + n[0] * d, y, z - n[0] * u + n[1] * d];
+export const onto = (x, z, n) => (u, y, d = 0) => [x + n[1] * u + n[0] * d, y, z - n[0] * u + n[1] * d];
 /** Awning over a wall point: sloping canvas with a short front flap, or a quarter round (`drum`). */
-function awning(f, [x, z], n, w, y0, y1, out, hex, drum = false) {
+export function awning(f, [x, z], n, w, y0, y1, out, hex, drum = false) {
   const P = onto(x, z, n), h = w / 2, a = [n[0], 0, n[1]], k = drum ? 5 : 1, C = Array.from({ length: k + 1 }, (_, i) => (drum ? [0.05 + out * Math.sin((i / k) * Math.PI * 0.5), y0 + (y1 - y0) * Math.cos((i / k) * Math.PI * 0.5)] : [i ? out : 0.05, i ? y0 : y1]));
   for (let i = 0; i < k; i++) { const [[d0, v0], [d1, v1]] = [C[i], C[i + 1]]; for (const [q, e] of [[[n[0], 0.8, n[1]], 0], [[-n[0], -0.8, -n[1]], -0.03]]) f.quad(hex, P(-h, v0 + e, d0), P(h, v0 + e, d0), P(h, v1 + e, d1), P(-h, v1 + e, d1), q); for (const s of [-1, 1]) for (const q of [1, -1]) f.tri(hex, P(s * h, v0, d0), P(s * h, v1, d1), P(s * h, y0, 0.05), [n[1] * s * q, 0, -n[0] * s * q]); }
   const e = C[k][0]; for (const [d, q] of [[e, a], [e - 0.03, a.map((v) => -v)]]) f.quad(hex, P(-h, y0 - 0.2, d), P(h, y0 - 0.2, d), P(h, y0, d), P(-h, y0, d), q);
@@ -39,7 +39,7 @@ function corner(a, b, back) {
   return { n, x: (da * b.n[1] - db * a.n[1]) / c - n[0] * back, z: (a.n[0] * db - b.n[0] * da) / c - n[1] * back };
 }
 /** The turret shapes: rings of `sides` round a centre, their outward faces, and a stack of flaring rings [radius, height]. */
-const around = (p, { x, z, n }, sides) => {
+export const around = (p, { x, z, n }, sides) => {
   const ring = (r) => round(x, z, n, r, sides);
   return { ring, faces(r, least, fn) { for (const e of edges(ring(r))) { const q = e.n[0] * n[0] + e.n[1] * n[1]; if (q > least) fn(e, q, at(e, e.len / 2)); } }, stack(list, hex) { for (let i = 0; i + 1 < list.length; i++) p.walls(ring(list[i][0]), list[i][1], list[i + 1][1], hex, ring(list[i + 1][0])); } };
 };
