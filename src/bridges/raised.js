@@ -40,6 +40,7 @@ export const widthOf = (s) => (s.t === 'rail' ? RAIL_W : roadWidth(s));
 export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
+const LOW_WALK = { from: 0.12, below: 0.03 }; // the same for a path, which has to meet the asphalt without a step
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
@@ -345,9 +346,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       for (let z = Math.floor((b[1] - reach) / CELL); z <= Math.floor((b[3] + reach) / CELL); z++) cells.add(x * 10007 + z);
   }
   // Streets that may cross a low deck on the level.
-  if (on === DRIVE) for (const p of [...above.points, ...water.points]) {
+  const { from: lowFrom, below: lowBelow } = walks ? LOW_WALK : LOW;
+  if (!rails) for (const p of [...above.points, ...water.points]) {
     const h = p.y - ground(p.x, p.z), x = Math.floor(p.x / CELL), z = Math.floor(p.z / CELL);
-    if (h > LOW.from && h < LOW.to) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) cells.add((x + i) * 10007 + z + j);
+    if (h > lowFrom && h < LOW.to) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) cells.add((x + i) * 10007 + z + j);
   }
   // Paths that join a raised street or a river bridge.
   const joints = new Set(), heightOf = (id) => (water.joints.has(id) ? fixed.get(id) : above.joints.get(id)?.y);
@@ -551,10 +553,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     return all.filter((d) => d.y > top - LOW.edge * 3);
   };
   /** Height for street s, running along (ux, uz), at which those decks and their tracks lie on top of it over its whole width; Infinity without any. */
-  const belowDecks = (s, x, z, ux, uz) => Math.min(...[-0.4, -0.2, 0, 0.2, 0.4].flatMap((f) => lowDecks(x - uz * f * widthOf(s), z + ux * f * widthOf(s)).map((d) => d.y))) - LOW.below;
-  if (on === DRIVE) {
+  const belowDecks = (s, x, z, ux, uz) => Math.min(...[-0.4, -0.2, 0, 0.2, 0.4].flatMap((f) => lowDecks(x - uz * f * widthOf(s), z + ux * f * widthOf(s)).map((d) => d.y))) - lowBelow;
+  if (!rails) {
     const runs = [];
-    for (const [s, { at }] of paths) if (!s.br && !(s.lv < 0) && s.c !== 'motorway' && s.c !== 'trunk') for (let i = 1, run = null; i < at.length; i++) {
+    for (const [s, { at }] of paths) if (!s.br && s.c !== 'steps' && !(s.lv < 0) && s.c !== 'motorway' && s.c !== 'trunk') for (let i = 1, run = null; i < at.length; i++) {
       const a = at[i - 1], b = at[i], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, found = lowDecks(x, z, (b.x - a.x) / l, (b.z - a.z) / l);
@@ -565,7 +567,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
         run.tops.push({ s, i, t, x, z, y: belowDecks(s, x, z, (b.x - a.x) / l, (b.z - a.z) / l), half: 0.5 });
       }
     }
-    const crossing = runs.filter((r) => r.high > LOW.from && r.long <= LOW.long && r.along < 0.3 * r.long);
+    const crossing = runs.filter((r) => r.high > lowFrom && r.long <= LOW.long && r.along < 0.3 * r.long);
     for (const { at } of crossing) for (const n of at) if (lowDecks(n.x, n.z).length) n.street = false;
     for (const { s, at, tops } of crossing) {
       const list = tops.filter((_, k) => k % 3 === 0 || k === tops.length - 1);
