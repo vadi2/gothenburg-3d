@@ -11,12 +11,12 @@ const DEEP = 4.8, WIDE = 2.6;  // m: a bay
 const FULL = 0.95;             // nobody finds a place there on a Saturday in spring
 // The number of cars, on which side of the row its lane lies (1: on the right, seen from the first to the last), and the middles of the cars along it.
 const ROWS = [
-  [20, 1, 37, 476.6, 45.5, 472.7, 54, 468, 59, 468.2, 66.8, 472, 74, 474.6, 80, 475.2, 89, 473.6],         // the inner arc, round the market
+  [19, 1, 39, 475.7, 45.5, 472.7, 54, 468, 59, 468.2, 66.8, 472, 74, 474.6, 80, 475.2, 89, 473.6],         // the inner arc, round the market
   [9, 1, 97, 466.4, 98.8, 460.8, 100.4, 456, 101.2, 451, 100.2, 444],
   [3, 1, 98.6, 437.7, 96.8, 431.4],
   [6, -1, 39.6, 486.8, 46, 484.8, 53.5, 484.8], [12, -1, 58, 485.6, 66, 487.6, 74, 487.4, 84, 485.9, 91, 483.6, 95, 481.6], // the outer one, some of them under the trees
   [2, -1, 100.6, 477.4, 104.4, 474.9], [9, -1, 108.8, 469, 111.4, 463, 112.5, 455, 112.2, 442.6], [4, -1, 108.8, 439.4, 105.1, 431],
-  [5, 1, 107.4, 430.4, 117.4, 425.2], [4, -1, 104.6, 418.6, 112.2, 414.8],                                // at the corner of the hall
+  [4, 1, 110.2, 429, 117.6, 425.1], [4, -1, 104.6, 418.6, 112.2, 414.8],                                // at the corner of the hall
   [17, 1, 66, 510.6, 72, 510.4, 80, 511, 88, 509.9, 95, 509, 102, 505.6, 109.8, 501.8],                    // Basargatan, the side of the trees
   [18, 1, 114.6, 497.4, 121.2, 491.6, 126, 485.4, 131, 477.6, 133.6, 471.6, 134.6, 466, 136.2, 460, 136.8, 454.6],
   [12, -1, 47, 518.6, 53, 518.8, 60, 519.9, 70, 521.6, 79, 522.5], [4, -1, 84.8, 523.4, 94, 524.7],         // with their noses to the quay
@@ -50,6 +50,6 @@ function bays() {
 /** Adds the lines and the cars to the lists of parked.js. */
 export function fillKungstorget(ctx, cars, pick, found, random) {
   const street = (s) => !s.bridge && !s.tunnel && (s.name === 'Basargatan' || s.name === 'Kungstorget');
-  const off = (x, z) => { const r = ctx.nearestRoad(x, z, 6, street); return !!r && r.dist < 2.7; }; // two cars can pass
+  const off = (x, z) => { const r = ctx.nearestRoad(x, z, 6, street); return !!r && r.dist < Math.max(2.7, (r.seg.width || 0) / 2 + 0.05); }; // two cars can pass
   ctx.stats.kungstorget = fillBays(ctx, { bays: bays(), full: FULL, trees: (ctx.trees?.list ?? []).filter((t) => onKungstorget(t.x, t.z)), off }, cars, pick, found, random);
 }
