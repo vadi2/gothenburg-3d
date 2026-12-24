@@ -1,5 +1,5 @@
 // Landmarks B: hand-built low-poly models on the hills and squares —
-// Masthuggskyrkan, Göteborgs domkyrka, Götaplatsen (Poseidon, the stairs and the four halls around it),
+// Masthuggskyrkan, Götaplatsen (Poseidon, the stairs and the four halls around it),
 // the Gustaf II Adolf statue and a generic Ferris wheel.
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
@@ -72,7 +72,6 @@ export default {
     const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
 
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
-    site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const gustaf = site('Gustaf II Adolf', 0.95, 9.2, 0.314, solid(0.95, 9.2, 2.3, 8), buildGustaf); // centred between its four lamps, facing the canal
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
@@ -138,11 +137,6 @@ export default {
       const f = face(p, x, z, nx, nz);
       f.box(u, y + 0.53, 0.1, 0.07, 0.07, 1, C.dark); f.box(u, y + 0.4, 0.5, 0.05, 0.22, 0.05, C.dark); lantern(f, u, y, 0.5);
       lights.push([name, x + nx * 0.5 + nz * u, y, z + nz * 0.5 - nx * u, nx, nz]);
-    }
-    /** Lantern on a rod from the ceiling at height `top`, shining towards (nx, nz). */
-    function hang(p, name, x, y, z, top, nx, nz) {
-      lantern(face(p, x, z, nx, nz), 0, y, 0); p.box(0.035, top - y - 0.25, 0.035, C.dark, x, (top + y + 0.25) / 2, z);
-      lights.push([name, x, y, z, nx, nz]);
     }
     /** Glazed iron lantern centred at (u, y), `out` metres from the face; lit after dark. */
     function lantern(f, u, y, out) {
@@ -231,96 +225,6 @@ export default {
       }
       p.box(0.16, 3, 0.16, C.gold, cx, 58.3, cz); p.box(1.2, 0.16, 0.16, C.gold, cx, 58.6, cz);
       p.ball(0.35, C.gold, cx, 57, cz); p.box(0.8, 0.5, 0.1, C.gold, cx, 59.8, cz); // cross and weathercock
-    }
-
-    // ---------------------------------------------------------------- Göteborgs domkyrka
-    function buildDomkyrka(p, drop) {
-      const b = -drop;
-      p.block(-6, 43, b, 0.9, -12.1, 12.7, C.rubble);
-      p.gable(6.9, 43, -11.9, 12.5, 0.9, 13.5, 18, 'x', C.ochre, C.slate);
-      p.block(16.1, 30.6, b, 0.9, -20.7, 20.7, C.rubble);
-      p.gable(16.2, 30.5, -20.5, 20.5, 0.9, 13, 17.5, 'z', C.ochre, C.slate);
-      p.apse(43, 0.3, 12.2, 9.6, b, 13.5, 17.6, C.ochre, C.slate, C.trim, PANE);
-      // Cornices under the eaves, pilasters on the corners and between the windows.
-      p.block(6.9, 43, 12.7, 13.35, -12.15, 12.75, C.trim);
-      p.block(15.95, 30.75, 12.2, 12.85, -20.75, 20.75, C.trim);
-      p.walls(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 7 - 0.5); return i > 7 ? [42.9, 0.3] : [43 + Math.cos(a) * 9.8, 0.3 + Math.sin(a) * 12.45]; }), 12.7, 13.35, C.trim);
-      const pilaster = (x, z, top) => {
-        p.box(1.1, top - 0.9, 1.1, C.trim, x, (top + 0.9) / 2, z);
-        p.box(1.34, 0.5, 1.34, C.trim, x, 1.15, z); p.box(1.22, 0.16, 1.22, C.trim, x, 1.48, z);
-        p.box(1.24, 0.14, 1.24, C.trim, x, top - 0.75, z); p.box(1.26, 0.14, 1.26, C.trim, x, top - 0.31, z); p.box(1.4, 0.24, 1.4, C.trim, x, top - 0.12, z);
-      };
-      // Dentils under the cornices, sills, and a rounded lip on the plinth.
-      const west = face(p, -5.9, 0.3, -1, 0);
-      west.teeth(23.2, 17.42, 0.28, 0.26, 0.24, C.trim); west.box(0, 17.1, 0.04, 23.4, 0.22, 0.24, C.trim); west.box(0, 18.42, 0.3, 25.6, 0.22, 0.6, C.trim);
-      for (const s of [-1, 1]) {
-        const side = face(p, 25, s < 0 ? -11.9 : 12.5, 0, s), arm = face(p, 23.35, s * 20.5, 0, s), body = face(p, 0.5, s < 0 ? -11.9 : 12.5, 0, s);
-        side.teeth(35.8, 12.46, 0.24, 0.24, 0.2, C.trim); arm.teeth(13.8, 11.96, 0.24, 0.24, 0.2, C.trim);
-        body.teeth(12.4, 17.42, 0.28, 0.26, 0.24, C.trim);
-        arm.rake(-1, 7.15, 12.85, 17.35, 0.4, 0.34, C.trim); arm.rake(1, 7.15, 12.85, 17.35, 0.4, 0.34, C.trim);
-        for (const x of [-4.15, 4.15]) arm.box(x, 3.72, 0.14, 2.5, 0.2, 0.5, C.trim);
-        for (const x of [10.5, 34.5, 39]) face(p, x, s < 0 ? -11.9 : 12.5, 0, s).box(0, 3.72, 0.14, 2.7, 0.2, 0.5, C.trim);
-        for (const x of [7.9, 31.25]) face(p, x, s < 0 ? -11.9 : 12.5, 0, s).pipe(0, 12.7, 0.9, 0.4);
-        arm.doors(2.6, 2.9, 0.9, 0.1); arm.box(0, 3.88, 0.12, 2.6, 0.16, 0.2, C.trim);
-      }
-      for (const z of [-8.7, 8.7]) for (const y of [3.12, 12.12]) west.box(z, y, 0.14, 2.6, 0.2, 0.5, C.trim);
-      for (const s of [-1, 1]) {
-        for (const x of [16.6, 30.1]) pilaster(x, s * 20.1, 12.2);
-        for (const x of [32.4, 36.75, 41.3]) pilaster(x, s < 0 ? -11.5 : 12.1, 12.7);
-        for (const x of [-5.5, 6.5]) pilaster(x, s < 0 ? -11.5 : 12.1, 17.7);
-      }
-      p.block(-5.9, 6.9, 0.9, 17.7, -11.9, 12.5, C.ochre);
-      p.block(-6.2, 7.2, 17.7, 18.5, -12.2, 12.8, C.trim);
-      for (const x of [10.5, 34.5, 39]) for (const s of [-1, 1]) p.window(x, s < 0 ? -11.9 : 12.5, 0, s, 4, 1.9, 6.8, true, PANE, 0.06, C.trim, 4);
-      for (const s of [-1, 1]) {
-        for (const x of [19.2, 27.5]) p.window(x, s * 20.5, 0, s, 4, 1.7, 6, true, PANE, 0.06, C.trim, 4);
-        p.window(23.35, s * 20.5, 0, s, 0.9, 2.6, 4.2, true, PANE, 0.06, C.trim, 4);
-        p.steps(23.35, s * 20.6, 0, s, 4.4, 0.9);
-        p.window(23.35, s * 20.5, 0, s, 7, 2, 4.5, true, PANE, 0.06, C.trim, 4);
-      }
-      // West portal: four sandstone columns under a pediment.
-      for (const z of [-3.6, -1.7, 2.3, 4.2]) {
-        p.box(1.24, 0.24, 1.24, C.trim, -7.4, 1.02, z);
-        p.lathe([[0, 0], [0.6, 0], [0.64, 0.09], [0.58, 0.19], [0.51, 0.24], [0.56, 0.32], [0.5, 0.4]], 20, C.trim, -7.4, 1.14, z);
-        p.cyl(0.485, 0.5, 2.5, 20, C.trim, -7.4, 2.75, z); p.cyl(0.41, 0.485, 4.7, 20, C.trim, -7.4, 6.35, z); // swelling below, slimmer above
-        p.lathe([[0.41, 0], [0.47, 0.04], [0.47, 0.1], [0.42, 0.13], [0.42, 0.3], [0.5, 0.36], [0.58, 0.5], [0, 0.5]], 20, C.trim, -7.4, 8.55, z);
-        p.box(1.24, 0.26, 1.24, C.trim, -7.4, 9.17, z);
-      }
-      p.block(-8.4, -5.9, b, 0.9, -5, 5.6, C.rubble);
-      p.steps(-8.4, 0.3, -1, 0, 10.6, 0.9, 0.5);
-      // Entablature in three steps, toothed cornice, and a pediment whose field lies back behind its mouldings.
-      p.block(-8.0, -5.9, 9.3, 9.62, -4.5, 5.1, C.trim); p.block(-8.06, -5.9, 9.62, 10.05, -4.56, 5.16, C.trim);
-      p.gable(-7.9, -5.9, -4.7, 5.3, 10.05, 10.4, 12.6, 'x', C.trim, C.slate);
-      const front = face(p, -8.06, 0.3, -1, 0);
-      front.teeth(9.6, 10.14, 0.18, 0.2, 0.14, C.trim); p.block(-8.4, -5.9, 10.23, 10.45, -4.9, 5.5, C.trim);
-      for (const s of [-1, 1]) {
-        front.rake(s, 5.15, 10.62, 12.72, 0.24, 0.4, C.trim); front.rake(s, 4.85, 10.42, 12.42, 0.14, 0.2, C.trim);
-        face(p, -7, s < 0 ? -4.56 : 5.16, 0, s).teeth(1.9, 10.14, 0.18, 0.2, 0.14, C.trim);
-      }
-      p.window(-5.9, 0.3, -1, 0, 0.9, 2.8, 5.4, true, PANE, 0.06, C.trim, 4);
-      hang(p, 'Göteborgs domkyrka', -7.1, 5.1, 0.3, 9.35, -1, 0);
-      west.doors(2.8, 3.5, 0.9, 0.1); west.box(0, 4.5, 0.14, 2.8, 0.2, 0.2, C.trim);
-      west.arch(3.3, 5.65, 0.9, 0.22, 0.36, C.trim); west.box(0, 6.6, 0.3, 0.44, 0.7, 0.36, C.trim); // outer moulding and keystone
-      for (const z of [-8.4, 9]) { p.window(-5.9, z, -1, 0, 3.4, 1.8, 6, true, PANE, 0.06, C.trim, 4); p.window(-5.9, z, -1, 0, 12.4, 1.8, 2.6, false, PANE, 0.06, C.trim, 4); }
-      // Tower: square yellow-brick shaft, clocks, copper dome, lantern, gilded cross.
-      const cx = 0.5, cz = 0.3;
-      p.block(-5.6, 6.6, 18.5, 29.2, -5.5, 6.1, C.ochre);
-      for (const [x, z] of [[-5.6, -5.5], [6.6, -5.5], [-5.6, 6.1], [6.6, 6.1]]) p.box(1.3, 10.7, 1.3, C.trim, x, 23.85, z);
-      p.block(-6.4, 7.4, 29.2, 30.2, -6.3, 6.9, C.trim);
-      const dome = [[5.6, 0], [5.6, 1.6], [5.1, 3.6], [4.1, 5.4], [2.6, 6.8], [1.6, 7.3]];
-      p.lathe(dome, 8, C.copper, cx, 30.2, cz);
-      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const hx = nx ? 6.1 : 0, hz = nz ? 5.8 : 0, x = cx + nx * hx, z = cz + nz * hz;
-        p.window(x, z, nx, nz, 19.4, 2.2, 5, true, PANE, 0.06, C.trim, 4);
-        p.disc(1.35, C.trim, x, 27.2, z, nx, nz, 0.12); p.disc(1.12, C.dark, x, 27.2, z, nx, nz, 0.17);
-        const along = (o, y, w, h) => p.box(nx ? 0.05 : w, h, nx ? w : 0.05, C.gold, x + nx * 0.2 + nz * o, y, z + nz * 0.2 + nx * o);
-        along(0, 27.6, 0.12, 0.95); along(0.3, 27.2, 0.7, 0.12);
-      }
-      for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; p.box(0.3, 2.8, 0.3, C.trim, cx + Math.cos(a) * 1.35, 38.8, cz + Math.sin(a) * 1.35); }
-      p.cyl(0.95, 0.95, 2.8, 8, C.dark, cx, 38.8, cz);
-      p.lathe([[1.8, 0], [1.7, 0.5], [1.1, 1.3], [0.2, 1.9]], 8, C.copper, cx, 40.2, cz);
-      p.ball(0.4, C.gold, cx, 42.4, cz);
-      p.box(0.18, 2.6, 0.18, C.gold, cx, 43.9, cz); p.box(0.18, 0.18, 1.4, C.gold, cx, 44.3, cz);
     }
 
     // ---------------------------------------------------------------- Poseidon at Götaplatsen

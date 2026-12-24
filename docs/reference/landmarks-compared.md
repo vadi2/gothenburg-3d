@@ -105,13 +105,21 @@ Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
 - Arched stone portal with a carved shell; double doors.
 - The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete. Round it low yellow plaster houses with red tile roofs.
 
-## The water tower in Slottsskogen, -1491,2399
-Photo vattentornet; game -1475,2425 facing yaw 325. Built 1899, architects A. C. Peterson and his son; it stands on the park's highest point, 80 m above the sea ([goteborg.com](https://www.goteborg.com/en/places/vattentornet-i-slottsskogen)).
-**In the game house number 420, a yellow-brick block of flats.** Real:
+From the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57):
+- The brick runs from orange-brown `#9b6f5b` to nearly black, in rough courses. **Flat buttresses up to the eaves** divide the wall into bays of one window; in the game a flat even red wall.
+- **Shutters of weathered copper-green sheet**, `#5e7670` with dark streaks, as tall as the window, one on each side, standing open. Windows dark with small panes, **no white frames**, each under a round relieving arch of brick.
+- The portal is grey stone, 4 to 5 m high, set in a projecting stone frame; the door is dark, not green.
+- **Ground in two kinds**: a field of worn grey setts `#86817e` in straight rows, and along the wall a strip about 4 m wide of round **cobbles** `#756961`. In the game asphalt and pale slabs.
+- Lamps: **black cast-iron posts, about 4 m, with a four-sided lantern**; in the game a tall modern street lamp stands in front of the house. Dark square planters with ivy, green slatted benches along the wall. No parked van.
+- The low house at the end: ochre plaster, brown-red tile, wide low arched gateway, windows with many small panes in grey frames; in the game pale pink.
+
+## The water tower in Slottsskogen, -1369,1646
+**Built since (#809), and right.** The place given here at first, house 420 at -1491,2399, was wrong. Photo vattentornet; game -1369,1612 facing yaw 180. Built 1899, architects A. C. Peterson and his son; it stands on the park's highest point, 80 m above the sea ([goteborg.com](https://www.goteborg.com/en/places/vattentornet-i-slottsskogen)).
+What the photo shows:
 - A **round tower in rough pink-grey granite**, `#877a69` in sun, `#686563` in shade, large blocks of uneven size. Paired narrow windows.
 - Two rings of stone brackets `#807763` under the parapet; above, a **narrower round turret** with a flagpole.
 - A square base with a small gabled portal. It stands on a **terrace with a high wall of rubble** `#6d604c`, with stout corner posts and stairs.
-- Outline on the map 11 x 14 m; height not found, about 20 m with the turret (a; data 13.9 m, guessed). Old oaks close round it.
+- Height not found, about 20 m with the turret (a). Old oaks close round it.
 
 ## The park hotel on Avenyn, 686,960
 Photo hotel-avenyn; game 610,1000 from 45 m up facing yaw 45 (houses 16837 and 16838).

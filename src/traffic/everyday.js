@@ -3,6 +3,8 @@
 // How a car is described: see features/cars/body.js.
 import { BLINK, COLOR as C, curve } from '../features/cars/body.js';
 import { cab } from '../features/cars/cab.js';
+import { VAN } from '../features/cars/liveries.js';
+import { PART as P } from './models.js';
 
 /**
  * Lamps, grille and trim. lamp: { y: upper edge, h, in: metres from the middle where it starts, back: how far round the
@@ -111,6 +113,7 @@ const van = {
   details(k) {
     lampsOfVan(k);
     const { m, near, plain, patch, spec, o, strip } = k, c = spec.cabin, B = c.sides[1];
+    patch(4.05, 4.95, 0.08, 0.84, [0xffffff, P.SIGNED, VAN], { n: 6, k: 3, out: near ? 0.003 : 0.014 }); // the firm's name, on the sliding door
     if (plain) return;
     // The rail of the sliding door, and the gaps of that door and of the pair at the back.
     strip(o.z(-0.98), o.z(-2.3), 1.0, 1.022, C.BLACK, { n: 4, out: 0.006 });
