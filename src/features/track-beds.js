@@ -152,8 +152,14 @@ function* build(ctx, photo) {
       deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift, red[i], red[i + 1]);
       metres[ASPHALT] += pts[i + 1].s - pts[i].s;
     }
-    for (let i = 0; i < rails.length - 1; i++) if (rails[i].piece) for (const o of [-1, 1]) deckRail(tiles, rails[i], rails[i + 1], o);
+    deckRails(rails);
     yield;
+  }
+  // On a bridge over water the street's asphalt is there already.
+  for (const rails of ctx.bridges?.trams ?? []) { deckRails(rails); yield; }
+
+  function deckRails(rails) {
+    for (let i = 0; i < rails.length - 1; i++) if (rails[i].piece) for (const o of [-1, 1]) deckRail(tiles, rails[i], rails[i + 1], o);
   }
 
   function* lay(s, line, lift) {

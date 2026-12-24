@@ -218,6 +218,7 @@ export default {
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
+      trams: decks.filter((d) => d.rails && !d.land).map((d) => d.rails), // above water: track-beds.js lays the rails that one sees from near by
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -793,13 +794,13 @@ function inside({ a, b, d }, { x, z }) {
 }
 
 /**
- * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
+ * Where the decks of two tracks overlap, or a street's and a track's on a bridge, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
  * the left rail are above their own deck.
  */
 function onTop(rails, d, deckAt) {
-  if (!d.land) return rails;
+  const holds = d.land ? (n) => n.land && n.s.c === 'tram' : (n) => !n.land && !PATHS.has(n.s.c); // above water also the street that the track lies in
   const more = rails.map((p) => [-0.72, 0.72].map((o) => {
-    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
+    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
     return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
   }));
   // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
