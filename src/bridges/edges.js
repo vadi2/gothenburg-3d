@@ -2,6 +2,7 @@
 // canal, a tube railing where trams run beside it, and a parapet with blocks and a heavy chain where a street follows a small river.
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { inParkHarbour } from './park-harbour.js';
 import { PATHS } from './plan.js';
 import { SLABS, SLAB_WIDTH } from './moat.js';
 
@@ -18,7 +19,7 @@ const KINDS = {
 };
 export const PARAPET = 0.6; // m above the street
 
-/** Gives each piece of shore in town its kind: e.edge = 'chain', 'rail', 'parapet', 'deck' (nothing stands on it) or nothing. */
+/** Gives each piece of shore in town its kind: e.edge = 'chain', 'rail', 'parapet', 'deck' or 'quay' (nothing stands on them) or nothing. */
 export function planEdges(shore, segments) {
   for (const s of segments) {
     if (s.tu || s.br || s.lv < 0 || (s.t === 'road' ? PATHS.has(s.c) || s.c === 'cycleway' || s.c === 'service' : s.c !== 'tram')) continue;
@@ -45,6 +46,7 @@ export function planEdges(shore, segments) {
     if (b.length < 4 && a[0].edge && a[0].edge === c[0].edge && follows(a[a.length - 1], b[0]) && follows(b[b.length - 1], c[0])) for (const e of b) e.edge = a[0].edge;
   }
   for (const r of runsOf(shore.edges)) if (r[0].edge && lengthOf(r) < 20) for (const e of r) e.edge = undefined;
+  for (const e of shore.edges) if (inParkHarbour(e.mx, e.mz)) e.edge = 'quay';
 }
 
 const follows = (a, b) => a.p === b.p && Math.abs(a.bx - b.ax) + Math.abs(a.bz - b.az) < 0.01;
