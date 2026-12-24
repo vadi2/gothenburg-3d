@@ -1,0 +1,108 @@
+// Roofs over a T, an L or a cross: every wing has a ridge of its own, and the lower ones run in under the highest. For looks with `wings`.
+// Plain geometry, metres, x east and y north. Heights are above the eaves.
+import { inside, orientedBox } from './shapes.js';
+import { edgeCuts, roofAt, roofPlanes } from './roofs.js';
+
+const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4, MISFIT = 0.13; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left; how much of the plan may be without a roof or the roof without a plan
+
+/** The lines along one direction on which corners of the outline lie; those close together are one, the outermost where it is the edge. */
+function lines(at) {
+  const s = [...at].sort((p, q) => p - q), groups = [[s[0]]];
+  for (const v of s.slice(1)) if (v - groups.at(-1).at(-1) < JOG) groups.at(-1).push(v); else groups.push([v]);
+  return groups.map((g, i) => (i === 0 ? g[0] : i === groups.length - 1 ? g.at(-1) : g.reduce((p, q) => p + q) / g.length));
+}
+
+/**
+ * The wings of an outline, the main one first, as { cx, cy, ax, ay, hl, hw, ring, planes, rise }; null where the plan is no sum of rectangles.
+ * `pitch`: rise per metre, less where a side wing would stand higher than the main one; `shape` as in roofPlanes().
+ */
+export function wingsOf(outer, pitch, shape) {
+  const frame = orientedBox(outer);
+  if (!frame) return null;
+  const { ax, ay } = frame, us = [], vs = [];
+  for (let i = 0; i < outer.length; i += 2) { us.push(outer[i] * ax + outer[i + 1] * ay); vs.push(outer[i + 1] * ax - outer[i] * ay); }
+  const U = lines(us), V = lines(vs), across = U.length - 1, along = V.length - 1;
+  if (across < 1 || along < 1) return null;
+  const full = [], todo = [];
+  let area = 0;
+  const size = (i, k) => (U[i + 1] - U[i]) * (V[k + 1] - V[k]);
+  for (let i = 0; i < across; i++) for (let k = 0; k < along; k++) {
+    const u = (U[i] + U[i + 1]) / 2, v = (V[k] + V[k + 1]) / 2, on = inside(outer, u * ax - v * ay, u * ay + v * ax);
+    full.push(on); todo.push(on);
+    if (on) area += size(i, k);
+  }
+  let left = area;
+  const out = [];
+  while (left > area * LEFT && out.length < MOST) {
+    // The rectangle that covers most of what has no roof yet; it may run through what has one.
+    let best = null, most = 0;
+    for (let i0 = 0; i0 < across; i0++) for (let i1 = i0; i1 < across; i1++) for (let k0 = 0; k0 < along; k0++) for (let k1 = k0; k1 < along; k1++) {
+      if (Math.min(U[i1 + 1] - U[i0], V[k1 + 1] - V[k0]) < THIN) continue;
+      let sum = 0, whole = true;
+      for (let i = i0; i <= i1 && whole; i++) for (let k = k0; k <= k1; k++) { const c = i * along + k; if (!full[c]) { whole = false; break; } if (todo[c]) sum += size(i, k); }
+      if (whole && sum > most + 0.01) { most = sum; best = [i0, i1, k0, k1]; }
+    }
+    if (!best) break;
+    const [i0, i1, k0, k1] = best;
+    for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) todo[i * along + k] = false;
+    left -= most;
+    let box = [U[i0], U[i1 + 1], V[k0], V[k1 + 1]], turned = box[3] - box[2] > box[1] - box[0];
+    const main = out[0];
+    if (main) {
+      // A side wing starts under the ridge of the main one; its own runs across, unless the two lie side by side.
+      const m = main.turned ? [box[0], box[1], main.box[0], main.box[1]] : [box[2], box[3], main.box[2], main.box[3]], mid = (m[2] + m[3]) / 2, o = main.turned ? 0 : 2;
+      const before = m[0] < m[2] - 0.1, after = m[1] > m[3] + 0.1;
+      if (before && !after && m[1] > m[2] - 0.1) { box[o + 1] = mid; turned = !main.turned; }
+      else if (after && !before && m[0] < m[3] + 0.1) { box[o] = mid; turned = !main.turned; }
+      else if (before && after) turned = !main.turned;
+    }
+    const [u0, u1, v0, v1] = box, u = (u0 + u1) / 2, v = (v0 + v1) / 2, hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
+    const w = { cx: u * ax - v * ay, cy: u * ay + v * ax, ax: turned ? -ay : ax, ay: turned ? ax : ay, hl: turned ? hv : hu, hw: turned ? hu : hv, box, turned };
+    w.rise = Math.min(w.hw * pitch, main?.rise ?? Infinity);
+    w.planes = roofPlanes(shape, w, w.rise);
+    out.push(w);
+  }
+  return misfit(outer, out) > MISFIT ? null : out;
+}
+
+/** The part of the plan without a roof plus the roof beyond the plan, against the plan, counted on a grid of one metre. */
+function misfit(outer, wings) {
+  const xs = outer.filter((_, i) => !(i & 1)), ys = outer.filter((_, i) => i & 1);
+  let plan = 0, wrong = 0;
+  for (let x = Math.min(...xs) - 2.5; x < Math.max(...xs) + 3; x++) for (let y = Math.min(...ys) - 2.5; y < Math.max(...ys) + 3; y++) {
+    const on = inside(outer, x, y), roofed = wings.some((w) => over(w, x, y, 0));
+    if (on) plan++;
+    if (on !== roofed) wrong++;
+  }
+  return wrong / plan;
+}
+
+const over = (w, x, y, d) => Math.abs((x - w.cx) * w.ax + (y - w.cy) * w.ay) < w.hl + d && Math.abs((y - w.cy) * w.ax - (x - w.cx) * w.ay) < w.hw + d;
+
+/** The corners of a wing, `d` metres further out. */
+export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([s, t]) => {
+  const u = s * (hl + d), v = t * (hw + d);
+  return [cx + ax * u - ay * v, cy + ay * u + ax * v];
+});
+
+/** Does a wing reach out over this point of the eaves, `d` metres from the wall? Not on a bay with a lid of its own. */
+export const coversAt = (wings, x, y, d) => wings.some((w) => over(w, x, y, d + 0.25));
+
+/** How high the roof is over a point on or near the walls; `d`: as far out as the eaves go. */
+export function wingsAt(wings, x, y, d = 0) {
+  let top = -Infinity;
+  for (const w of wings) if (over(w, x, y, d + JOG / 2)) top = Math.max(top, roofAt(w.planes, x, y));
+  return d ? (top > -1 ? top : 0) : Math.max(top, 0); // a wall never ends below the eaves: a bay or a corner that no wing covers has a lid there
+}
+
+/** Where along a wall the edge of the roof bends, 0 to 1. */
+export function wingCuts(wings, x, y, dx, dy) {
+  const cuts = new Set([0, 1]);
+  for (const w of wings) {
+    for (const s of edgeCuts(w.planes, x, y, dx, dy)) cuts.add(s);
+    // The sides of the wing: a wall may be the gable of one wing and then run on along another.
+    const u = (x - w.cx) * w.ax + (y - w.cy) * w.ay, v = (y - w.cy) * w.ax - (x - w.cx) * w.ay, du = dx * w.ax + dy * w.ay, dv = dy * w.ax - dx * w.ay;
+    for (const [p, d, half] of [[u, du, w.hl], [v, dv, w.hw]]) for (const e of [-half, half]) { const s = (e - p) / d; if (s > 0.01 && s < 0.99) cuts.add(s); }
+  }
+  return [...cuts].sort((p, q) => p - q);
+}

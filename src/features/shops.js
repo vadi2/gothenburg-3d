@@ -2,7 +2,8 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { chance, classify, isMeasured } from '../buildings/classify.js';
+import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
+import { LOOKS } from '../buildings/suburbs.js';
 import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -45,7 +46,7 @@ const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary',
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
-varying float vGlow; varying float vLit; flat varying float vRoom; varying vec3 vRay;
+varying float vGlow; varying float vLit; flat varying float vRoom; flat varying vec2 vDoor; varying vec3 vRay;
 #ifdef SHOP_REFLECT
   uniform samplerCube shopEnv; varying vec3 vMirror;
 #endif
@@ -81,7 +82,7 @@ ${PHOTO}vec3 shopRoom() {
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   bool photo = shopPhoto(room, o, d, w, real);
-  if (photo) { vec4 m = shopStand(room, o, d, w, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, real), m.rgb, m.a); }
+  if (photo) { vec4 m = shopStand(room, o, d, w, vDoor, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a); }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.
@@ -309,9 +310,10 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
       sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nflat varying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
+vDoor = doorway;
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
 vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));
 #ifdef SHOP_REFLECT
@@ -423,7 +425,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     if (i % 2000 === 1999) yield;
   }
   // Real storefronts choose first, offices and clinics take what is left.
-  const late = (t) => (['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0);
+  const late = (t) => (t !== 'tryck' && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // a print shop has an office behind the glass, but is a shop
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
   yield;
 
@@ -610,7 +612,8 @@ function facadeSlots(ctx, { b }, runs) {
  */
 function balconiesOf(b) {
   const h = b.h / 10, f = b.r[0], j = chance(b);
-  if (h < 8 || h > 41 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
+  const above = LOOKS[b.look]?.set?.[0] ?? 0, floors = storeys(b, h - above, LAMELLA, b.look, above);
+  if (floors < 3 || floors > 12 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
   let area = 0, best = 0, ccw = true;
   for (const r of b.r) {
     let a = 0;
@@ -688,7 +691,7 @@ function streetSide(ctx, s, e) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -705,7 +708,7 @@ class Builder {
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
       this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow || this.lit); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
+      this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -746,7 +749,7 @@ class Builder {
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
     yield;
     g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    if (rooms) g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1));
+    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 2)); }
     else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
     yield;
     g.setIndex(this.idx.concat(this.fine));
@@ -834,6 +837,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = isPlain(s);
+  panes.door = [0.765 * s.w, s.w]; // metres along the drawing: nothing stands in the doorway
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
   t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.

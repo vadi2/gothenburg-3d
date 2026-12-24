@@ -77,7 +77,7 @@ export function addReflections(ctx, dome, lights) {
     pmrem = new THREE.PMREMGenerator(renderer);
     const { vertexShader, fragmentShader } = dome.material;
     const mesh = new THREE.Mesh(dome.geometry, new THREE.ShaderMaterial({
-      name: 'sky-reflection', uniforms, vertexShader, fragmentShader: surroundings(fragmentShader), side: THREE.BackSide, depthWrite: false,
+      name: 'sky-reflection', uniforms, vertexShader, fragmentShader: surroundings(fragmentShader), side: THREE.DoubleSide, depthWrite: false,
       depthTest: false, fog: false, toneMapped: false,
     }));
     mesh.frustumCulled = false;

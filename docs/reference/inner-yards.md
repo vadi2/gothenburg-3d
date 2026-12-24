@@ -8,8 +8,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel.
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (437 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
-  drawn as grass, asphalt does (46 pieces, 9.0 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
+  lies there (435 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+  drawn as grass, asphalt does (46 pieces, 8.9 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
   Drottningtorget, the ground round Karlatornet). Not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
