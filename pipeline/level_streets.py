@@ -1,10 +1,10 @@
 """Streets on hillsides lie level from side to side, in finer steps than the height grid has: writes terrain-fine.bin.
 
-Usage: python3 -I pipeline/level_streets.py [DATA_DIR]   (default: public/data)
-Needs: pip install numpy scipy shapely. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
+Usage: python3 pipeline/level_streets.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw)
+Needs: pip install numpy scipy shapely pyproj tifffile. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
-above it and filled up below it. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
 
 terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
@@ -17,11 +17,13 @@ from scipy import sparse
 from scipy.sparse import linalg
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
+from shapely.ops import substring
 
 N = 5             # steps per cell of 16 m
 STEP = 3.0        # m between the places looked at along a street
 SIDE = 4.0        # m from the middle to where the tilt is measured
 TILT = (0.10, 0.14)  # tilt that starts to count, and that counts in full
+LANES, STEP_UP = 6.5, 0.12  # m between the middles of two highways that share lanes; difference in height from which that counts, and twice that in full
 SPREAD = 20.0     # m further along the street that is levelled too, fading out
 WALK = 2.6        # m of pavement beside the carriageway
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
@@ -29,7 +31,11 @@ SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same
 MOST = 4.0        # m that a bed may rise or sink, about
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (5.0, 20.0), "tunnel": (12.0, 30.0), "water": (12.0, 32.0)}  # m round these: nothing moves within the first, all may beyond the second
+KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
+LANDS = 8.0      # m
+UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
+LOW = 0.4         # m that the grid has to be too high for that
+QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -37,6 +43,14 @@ WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary"
 def smooth(t):
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def pack(raw):
+    try:
+        import zopfli.gzip
+        return zopfli.gzip.compress(raw, numiterations=15)
+    except ImportError:
+        return gzip.compress(raw, 9, mtime=0)
 
 
 def heights(data):
@@ -83,7 +97,26 @@ def streets(segments):
     return P, D, np.concatenate(W), np.concatenate(K), np.concatenate(triples), np.array(same)
 
 
-def main(data):
+def below(P, K, segments, y0, data, raw):
+    """How far each place lies under a bridge (1 = right below, 0 = nowhere near), and how much lower than the grid it was measured there."""
+    from real_ground import Ground
+    decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
+    roads = {k: LineString(np.reshape(segments[k]["p"], (-1, 2)) / 10) for k in np.unique(K)}
+    tree, under = shapely.STRtree(decks), np.zeros(len(P))
+    for k, line in roads.items():
+        spots = [shapely.get_coordinates(line.intersection(decks[i])) for i in tree.query(line, predicate="crosses")]
+        if spots:
+            i = np.flatnonzero(K == k)
+            far = cKDTree(np.concatenate(spots)).query(P[i])[0]
+            under[i] = smooth((UNDER[1] - far) / (UNDER[1] - UNDER[0]))
+    origin = json.loads((data / "meta.json").read_text())["origin"]
+    z, known = Ground(raw, origin).at(P[:, 0], P[:, 1], soft=False)
+    lower = np.where(known, np.maximum(z - QUAY, 0) - y0, 0)
+    under *= smooth(-lower / LOW - 1)
+    return under, np.clip(lower, -MOST, 0)
+
+
+def main(data, raw):
     head, ground = heights(data)
     segments = json.loads((data / "roads.json").read_text())["segments"]
     P, D, W, K, triples, same = streets(segments)
@@ -94,7 +127,12 @@ def main(data):
     keep = {"bridge": [], "tunnel": [], "water": []}
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
-            keep["tunnel" if s.get("tu") else "bridge"].append(LineString(np.reshape(s["p"], (-1, 2)) / 10))
+            line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
+            if s.get("tu"):
+                keep["tunnel"].append(line)
+            else:  # near its ends a deck lies on the ground, as wide as it is; farther out it is high above what passes below
+                for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
+                    keep["bridge"].append(end.buffer(s["w"] / 20 if s.get("w") else WIDTH.get(s["c"], 3) / 2, cap_style="flat"))
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
@@ -108,15 +146,27 @@ def main(data):
 
     # How much each place asks to be levelled: its own tilt, or that of a place near it
     own = np.clip((tilt - TILT[0]) / (TILT[1] - TILT[0]), 0, 1)
-    tree, bad = cKDTree(P), np.flatnonzero(own > 0)
+    tree = cKDTree(P)
+    # Two highways that part or join share their lanes for a while: at different heights there would be a step, in a cutting even a wall.
+    fast = np.array([s["c"] in ("motorway", "trunk") for s in segments])[K]
+    i, j = tree.query_pairs(LANES, output_type="ndarray").T
+    step = np.abs(ground(P)[i] - ground(P)[j])
+    shared = fast[i] & fast[j] & (K[i] != K[j]) & (np.abs(((P[i] - P[j]) * D[i]).sum(axis=1)) < STEP * 0.6) & (np.abs((D[i] * D[j]).sum(axis=1)) > 0.9)
+    for a in (i, j):
+        np.maximum.at(own, a[shared], np.clip(step[shared] / STEP_UP - 1, 0, 1))
+    bad = np.flatnonzero(own > 0)
     ask, near = own.copy(), cKDTree(P[bad])
     pairs = tree.sparse_distance_matrix(near, SPREAD, output_type="coo_matrix")
     np.maximum.at(ask, pairs.row, own[bad][pairs.col] * smooth(1.4 * (1 - pairs.data / SPREAD)))
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
     ask *= free(P) * ((P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE))
 
-    # The height of the bed: that of the ground down the middle, ironed out, and the same for streets side by side
     y0, n = ground(P), len(P)
+    under, lower = below(P, K, segments, y0, data, raw)
+    y0 += under * lower
+    ask = np.maximum(ask, under * free(P))
+
+    # The height of the bed: that of the ground down the middle, ironed out, and the same for streets side by side
     rows = np.arange(len(triples))
     bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
     beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
@@ -125,8 +175,8 @@ def main(data):
     touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
     beside = beside[across]
-    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), 2 * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1)])
-    tie = np.concatenate([same, touch, beside])
+    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), 2 * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
+    tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
     rows = np.arange(len(tie))
     link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
     hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
@@ -177,14 +227,10 @@ def main(data):
     d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
     z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
     raw = np.array([len(at), N], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
-    try:
-        import zopfli.gzip
-        packed = zopfli.gzip.compress(raw, numiterations=15)
-    except ImportError:
-        packed = gzip.compress(raw, 9, mtime=0)
+    packed = pack(raw)
     (data / "terrain-fine.bin").write_bytes(packed)
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data"))
+    main(*(pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]))
