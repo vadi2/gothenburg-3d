@@ -6,6 +6,7 @@
 //   onDeck: true for things on a viaduct: they stand at their own height, item.y, and the street below stays free.
 // This file indexes the lists and registers ctx.postAt(x, z, r, dx, dz, y), which src/bike/bike.js asks every
 // step: what does a disc of radius r at x,z touch while moving towards (dx, dz), at height y?
+// Without dx and dz: does anything stand there, whichever way one moves? For those who look for a free spot.
 // Posts are kept out of ctx.blockedAt on purpose: a lamp must not pull in the camera or count as a wall.
 const CELL = 8;                           // hashed grid of 8 m cells
 const MARGIN = 0.5;                       // m; the largest disc that may be asked about
@@ -114,7 +115,7 @@ function* index(kind, items, parts, near, which, bit) {
       const ax = flat[i], az = flat[i + 1], ux = flat[i + 2] - ax, uz = flat[i + 3] - az, reach = r + flat[i + 4];
       const t = ux || uz ? Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))) : 0;
       const px = ax + ux * t - x, pz = az + uz * t - z; // from the disc to the nearest point of the bar
-      if (px * px + pz * pz < reach * reach && px * dx + pz * dz > 0) return { kind, x: x + px, z: z + pz, r: flat[i + 4] };
+      if (px * px + pz * pz < reach * reach && (dx === undefined || px * dx + pz * dz > 0)) return { kind, x: x + px, z: z + pz, r: flat[i + 4] };
     }
     return null;
   };

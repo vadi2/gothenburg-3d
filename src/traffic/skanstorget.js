@@ -65,7 +65,7 @@ function bays() {
 /** Adds the asphalt, the lines and the cars to the lists of parked.js. */
 export function fillSkanstorget(ctx, cars, pick, found, random) {
   const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: 0, cars: 0 };
-  const solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   const trees = (ctx.trees?.list ?? []).filter((t) => onSkanstorget(t.x, t.z));
   const line = (ax, az, bx, bz) => {
     const l = Math.hypot(bx - ax, bz - az), y0 = high(ax, az), y1 = high(bx, bz);

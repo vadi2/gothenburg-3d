@@ -3,6 +3,7 @@
 import { distSqToSegment, ringBounds } from './geo.js';
 
 const CELL = 30, N = 512, HALF = N / 2; // m; cells each way: what lies further than 7.6 km out shares the outermost ones
+const AROUND = 6; // m that nearby() looks further than it was asked to
 const cell = (v) => { const i = Math.floor(v / CELL) + HALF; return i < 0 ? 0 : i >= N ? N - 1 : i; };
 const longer = (a) => { const b = new a.constructor(a.length * 2); b.set(a); return b; };
 
@@ -49,6 +50,45 @@ export function createRoadIndex() {
       const p = seg.xz, ax = p[at], az = p[at + 1], dx = p[at + 2] - ax, dz = p[at + 3] - az, l2 = dx * dx + dz * dz;
       const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
       return { seg, dist: Math.sqrt(bd), x: ax + t * dx, z: az + t * dz, dir: Math.atan2(dx, dz) };
+    },
+
+    /**
+     * nearest() for one who asks about many spots close together, one after the other: ask(x, z, r) => { seg, dist } or null, the same object
+     * every time. It keeps the pieces of street around, and looks for others only when it has gone too far from there.
+     */
+    nearby(filter) {
+      const found = { seg: null, dist: 0 };
+      const owner = [];
+      let line = new Float64Array(1 << 10), many = 0, x0 = Infinity, z0 = Infinity, reach = -1, known = 0;
+      const collect = (x, z, r) => {
+        const q = ++question, x1 = cell(x + r), a = cell(z - r), b = cell(z + r);
+        many = 0; owner.length = 0; x0 = x; z0 = z; reach = r; known = segs.length;
+        for (let ix = cell(x - r); ix <= x1; ix++) for (let c = ix * N + a; c <= ix * N + b; c++) for (let n = first[c]; n; n = next[n]) {
+          const id = item[n], s = segs[id];
+          if (met[id] === q) continue;
+          met[id] = q;
+          const o = 4 * id;
+          if (bounds[o] > x + r || bounds[o + 1] > z + r || bounds[o + 2] < x - r || bounds[o + 3] < z - r || (filter && !filter(s))) continue;
+          const p = s.xz;
+          for (let i = 0; i < p.length - 2; i += 2) {
+            if (Math.min(p[i], p[i + 2]) > x + r || Math.max(p[i], p[i + 2]) < x - r || Math.min(p[i + 1], p[i + 3]) > z + r || Math.max(p[i + 1], p[i + 3]) < z - r) continue;
+            if (4 * many === line.length) line = longer(line);
+            for (let k = 0; k < 4; k++) line[4 * many + k] = p[i + k];
+            owner[many++] = s;
+          }
+        }
+      };
+      return (x, z, r) => {
+        if (known !== segs.length || Math.max(Math.abs(x - x0), Math.abs(z - z0)) + r > reach) collect(x, z, r + AROUND);
+        let bd = r * r, at = -1;
+        for (let i = 0; i < many; i++) {
+          const d = distSqToSegment(x, z, line[4 * i], line[4 * i + 1], line[4 * i + 2], line[4 * i + 3]);
+          if (d < bd) { bd = d; at = i; }
+        }
+        if (at < 0) return null;
+        found.seg = owner[at]; found.dist = Math.sqrt(bd);
+        return found;
+      };
     },
   };
 }
