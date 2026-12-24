@@ -12,7 +12,13 @@ const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
-export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, pier: 0.635 };
+export const STONE_RED = { dark: 0.52, haga: 0.55, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, pier: 0.635, arsenal: 0.648 };
+
+/** Kronhuset, the old arsenal: the middle of the house, the way it runs (a unit vector) and half its depth, as in landmarks/kronhuset.js. Its yard is laid by street-surfaces.js. */
+export const ARSENAL = { x: -187.6, z: -73.1, ux: 0.9583, uz: -0.2857, half: 7.55 };
+/** A place in metres along the house from its door, and out from its front. */
+export const fromArsenal = (x, z) => { const dx = x - ARSENAL.x, dz = z - ARSENAL.z; return [dx * ARSENAL.ux + dz * ARSENAL.uz, dz * ARSENAL.ux - dx * ARSENAL.uz - ARSENAL.half]; };
+export const inArsenalYard = (x, z) => { const [along, out] = fromArsenal(x, z); return Math.abs(along) < 26 && out > 0 && out < 22; };
 
 /** For walking only: mapped as such, or with a sign that closes it to cars (pipeline/street_access.py).
  * Closed 'unclassified' roads are links across car parks and squares, not streets to stroll in. */
@@ -52,10 +58,10 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Gustaf Adolfs torg red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs. ring: the outline of a square, x, z in metres. */
+/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Gustaf Adolfs torg red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(300.5, 461) ? STONE_RED.dark : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(1222, 823) ? STONE_RED.arena : red;
+  return at(21, 14) ? STONE_RED.torg : at(300.5, 461) ? STONE_RED.dark : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
 }
