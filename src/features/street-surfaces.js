@@ -4,6 +4,7 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { settStreet } from '../core/street-stone.js';
 
@@ -194,6 +195,7 @@ const COMMON = (deep) => /* glsl */`
     return tone * (0.62 + 0.42 * far.x + 0.34 * close.x);
   }
   ${PIER_PAVING}
+  ${KUGGEN_PAVING}
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -204,6 +206,7 @@ const COMMON = (deep) => /* glsl */`
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     if (colour.r > 0.622) return pierSlabs(colour, blotch);
+    if (colour.r > 0.614) return kuggenSlabs(colour, blotch);
     float trodden = 0.7 + 0.3 * blotch.x + 0.3 * blotch.y;
     if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
     if (colour.r > 0.59) { // in front of Scandinavium: long narrow grey ones
