@@ -75,3 +75,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T02** Linnégatan, -908,1172 and north and south of it: the clipped trees stand 1.2 m from the houses, their crowns more than a metre inside
 - **T16** Skanstorget (-540,1262) is a car park of about 150 places round an oval lawn with shrubs (city's photos of 2010 and 2022, see `docs/reference/skanstorget.md`); the game has a large lawn with winding paths and hardly a car.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
+  rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them, `park-hedges.js` plants them.
