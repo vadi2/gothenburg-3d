@@ -26,6 +26,10 @@ def flat(points):
     return dm([(x, -z) for x, z in points])
 
 
+def here(p):
+    return abs(p[0] + 19500) < 300 and abs(p[1] + 9350) < 300  # dm: does this wall begin at the square?
+
+
 def main(data):
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
@@ -40,7 +44,7 @@ def main(data):
     path = data / "cemetery-walls.json"
     layer = json.loads(path.read_text())
     ours = [{"s": "ashlar", "t": 4, "p": [round(v * 10) for x, z, *high in wall for v in (x, -z, *high)]} for wall in WALLS]
-    layer["walls"] = sorted([w for w in layer["walls"] if w not in ours] + ours, key=lambda w: w["p"])
+    layer["walls"] = sorted([w for w in layer["walls"] if not here(w["p"])] + ours, key=lambda w: w["p"])
     path.write_text(json.dumps(layer, separators=(",", ":")))
 
 
