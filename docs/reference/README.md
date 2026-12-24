@@ -26,6 +26,7 @@ same photo are more reliable than any single value.
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
+| [ambassador-bike.md](ambassador-bike.md) | The player's bike: motor in front, battery behind the seat tube, lamp low on the left of the fork |
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
@@ -36,6 +37,7 @@ same photo are more reliable than any single value.
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, the cottages in the park (low since #634); brick lines ready for `SEEN` |
+| [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
 | [heights.md](heights.md) | Four houses in five have a measured eaves height; what is left on a guess, and which source would give roof shapes |
 | [towers.md](towers.md) | Heights and walls of the tall houses. Kineum, Draken and Gårda Vesta are in since #598; Gamlestads torg since #623 |
 | [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
@@ -45,6 +47,7 @@ same photo are more reliable than any single value.
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); the new peninsula is a building site (so in the game since #652) |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
+| [lunden.md](lunden.md) | Yellow three-storey blocks under orange tiles, and which of them stand in the hill |
 | [bagaregarden.md](bagaregarden.md) | Landshövdingehus of 1914 to 1925, block by block: floors, walls and roofs, and what is still missing |
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |
 | [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |

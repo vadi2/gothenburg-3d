@@ -65,6 +65,7 @@ THICKETS = [
 ]
 PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
+YARD = [(-83, -271), (-70, -270.5), (-59, -266), (-49, -272), (-49, -284)]  # the cathedral's weeping birches, as high as the eaves round them
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
 PARK_ROOM = 5.6   # m from the next tree
@@ -166,7 +167,7 @@ def main(raw, out):
 
     # What the photo shows in a thicket takes the place of what is mapped there.
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not any(g.contains(shapely.Point(p)) for g in THICKETS)]))
-    pts += PINES + OLD; kinds += ["pine"] * len(PINES) + ["broad"] * len(OLD)
+    pts += PINES + OLD + YARD; kinds += ["pine"] * len(PINES) + ["broad"] * len(OLD) + ["birch"] * len(YARD)
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]

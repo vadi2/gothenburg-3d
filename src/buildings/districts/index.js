@@ -5,11 +5,13 @@ import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as karlJohanstorget from './karl-johanstorget.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
@@ -17,6 +19,7 @@ import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as majorna from './majorna.js';
+import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parkgatan from './parkgatan.js';
@@ -24,6 +27,7 @@ import * as parks from './parks.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
+import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as valhalla from './valhalla.js';
@@ -37,11 +41,13 @@ const DISTRICTS = [
   bramaregarden,
   cathedral,
   chalmers,
+  eklandagatan,
   eriksberg,
   garda,
   guldheden,
   hogsbo,
   hogsbohojd,
+  karlJohanstorget,
   johanneberg,
   krokslatt,
   newTown,
@@ -51,10 +57,12 @@ const DISTRICTS = [
   langgatorna,
   majorna,
   linnegatan,
+  lunden,
   olofshojd,
   parkgatan,
   sandarna,
   slakthuset,
+  skatberget,
   skeppsbron,
   stigberget,
   valhalla,

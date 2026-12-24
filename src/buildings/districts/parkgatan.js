@@ -51,7 +51,7 @@ export const LOOKS = {
   parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'flat', felt: '#494c52', cap: '#3f4247', board: 0.5, plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
   parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#c9cac6', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
   parkFlat: flat(LAMELLA, '#b8a078', '#b7b8b4', { brick: 1, cap: '#e0ded6', plain: 0, balcony: { cols: ['#e2e0d2'], every: 3, min: 9 } }),
-  parkDeck: { style: LAMELLA, walls: ['#b5683f'], roof: 'flat', felt: '#77787a', cap: '#b5683f', gable: '#b5683f', blind: 1 },
+  parkGarage70: { style: LAMELLA, walls: ['#b5683f'], roof: 'flat', felt: '#77787a', cap: '#b5683f', gable: '#b5683f', blind: 1 },
   parkLowFlat: flat(LAMELLA, '#b8a078', '#8b8d8e', { brick: 1 }),
   parkBrickGlass: { style: MODERN, seed: 80, walls: ['#6d4339'], brick: 1, roof: 'flat', felt: '#66696e', cap: BLACK },
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
@@ -106,7 +106,7 @@ const HOUSES = [
   [2196, 3749, 'parkWorkshop', 67],
   // The estate at Marielundsgatan: three slabs, five towers, two lower houses.
   [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135], [2468, 3851, 'parkPoint', 222], [2428, 3877, 'parkPoint', 222], [2382, 3878, 'parkPoint', 222],
-  [2342, 3904, 'parkPoint', 222], [2295, 3903, 'parkPoint', 222], [2431, 3925, 'parkFlat', 135], [2381, 3941, 'parkFlat', 135], [2432, 3974, 'parkDeck', 32], [2340, 3968, 'parkLowFlat', 42],
+  [2342, 3904, 'parkPoint', 222], [2295, 3903, 'parkPoint', 222], [2431, 3925, 'parkFlat', 135], [2381, 3941, 'parkFlat', 135], [2432, 3974, 'parkGarage70', 32], [2340, 3968, 'parkLowFlat', 42],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
   [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2321, 4035, 'parkForest', 143], [2335, 4098, 'parkForest', 143], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
