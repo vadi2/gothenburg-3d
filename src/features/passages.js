@@ -103,13 +103,15 @@ export default {
       return false;
     });
 
-    const mesh = buildInteriors(ctx, byBuilding);
+    // Nordstan's streets are far wider than these runs, and lit: nordstan-inside.js draws them, and knows their roof.
+    const drawn = new Map([...byBuilding].filter(([b]) => b.n !== 'Nordstan'));
+    const mesh = buildInteriors(ctx, drawn);
     ctx.scene.add(mesh);
     ctx.passages = { byBuilding, mesh };
 
     // The camera keeps below the ceilings, and landings keep out of the houses above.
     const roofs = new Grid(20);
-    for (const [b, { runs }] of byBuilding) for (const { p, r, h } of runs) for (let i = 0; i + 3 < p.length; i += 2) {
+    for (const [b, { runs }] of drawn) for (const { p, r, h } of runs) for (let i = 0; i + 3 < p.length; i += 2) {
       const [ax, az, bx, bz] = [p[i], p[i + 1], p[i + 2], p[i + 3]];
       roofs.insert({ ax, az, bx, bz, r2: r * r, h: passageHeight(h, b.h / 10), top: b.h / 10 },
         Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);

@@ -14,12 +14,14 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { domeOfVisions } from '../landmarks/dome-bath.js';
 import { PAINTED_HALL } from '../landmarks/painted-hall.js';
 import { frihamnenSauna } from '../landmarks/frihamnen-sauna.js';
+import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
-import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { karlatornet } from '../landmarks/lindholmen.js';
+import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
@@ -96,6 +98,7 @@ export default {
       { name: 'Röda Sten Konsthall', e: -3871.6, n: -2006.8, build: rodaSten, extra: [[-3894.7, -2016.1], [-3865.2, -2011.8]] },
       { name: 'Dome of Visions', e: -1713.8, n: -26.4, build: domeOfVisions, extra: [[-1726.5, -18.5]] },
       { name: 'Allmänna bastun', e: -577.5, n: 1080.3, build: frihamnenSauna },
+      { name: 'Jubileumsbadet', e: -588.4, n: 1018.7, build: harbourPool },
       { name: 'Posthuset', e: 500, n: 98.8, build: posthuset },
     ];
     const clearMat = new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });

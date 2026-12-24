@@ -2,6 +2,7 @@
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow } from '../core/low-water.js';
+import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
 import { SHORE_GLSL, shoreLights } from '../core/shore-lights.js';
@@ -24,9 +25,11 @@ export default {
     // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
+      const pool = poolWater(w); // the harbour pool
+      if (pool === 'river') continue;
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) || pool ? 1 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });

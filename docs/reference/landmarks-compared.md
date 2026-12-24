@@ -133,6 +133,9 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
 
+**Built** (T08 round 42, `src/landmarks/harbour-pool.js`; plan and floors in `src/bridges/harbour-pool.js`): pontoons of pale boards close above the water, the ring with its raised walkway on pale green posts, dark railing and pennants, a stair down, seating steps in grey sheet, a truss bridge to land at each end, jumping boards, the swimming pool among the pontoons, a concrete dolphin with a lattice lamp mast. A bike rides on both levels.
+The outlines are the map's, except the stair: on the map it begins in the middle of the walkway, here it runs beside it from a landing, so that it can be reached. Assumed: heights (boards 0.7 m, walkway 2.9 m above those; ±0.3 m), the dolphin's place (±2 m), the mast's height (28 m), where people sit. Left out: a pier the map draws east of the long pool, because the photo shows a single arm there. Still to do: the changing houses in grey sheet.
+
 ## The maritime museum and its tower, -2068,893 and -2037,856
 Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Built since #888 and right (0f80d1c6); the table describes the game before. Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
 

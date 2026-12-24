@@ -18,7 +18,7 @@ SMOOTH = 2      # rounds of averaging with the neighbours, per pass
 SAME = 0.9      # cosine: tracks at a sharper angle than this cross or join, they do not run side by side
 CELL = 10.0
 CAP = 1.2       # m; no point ends up further than this from where it is mapped (junctions would drift apart)
-ENOUGH = 1000   # m of track closer than 2.5 m that switches account for
+ENOUGH = 1800   # m of track closer than 2.5 m that switches account for (since smooth_tracks.py their branches curve away slowly)
 CORNER = 5      # degrees; sharper bends than this are rounded
 KEEP = 0.05     # m; smaller moves are not worth extra points
 
@@ -144,7 +144,8 @@ def fix(segments):
 def report(segments):
     tracks = [densify([(s["p"][i] / 10, s["p"][i + 1] / 10) for i in range(0, len(s["p"]), 2)])
               for s in segments if s["t"] == "rail" and s["c"] == "tram"]
-    return {limit: sum(STEP for need in too_close(tracks) for n in need if GAP - 2 * n < limit) for limit in (1, 2, 2.5, 2.8)}
+    close = [(math.dist(a, b), GAP - 2 * max(m, n)) for t, need in zip(tracks, too_close(tracks)) for a, b, m, n in zip(t, t[1:], need, need[1:])]
+    return {limit: sum(l for l, gap in close if gap < limit) for limit in (1, 2, 2.5, 2.8)}
 
 
 if __name__ == "__main__":
