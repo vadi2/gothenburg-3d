@@ -5,11 +5,11 @@ Run after build_city.py and split_blocks.py. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
-Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, by which the next run finds and replaces them.
+Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, or 2 for setts, by which the next run finds and replaces them.
 Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
 for that, the yard gets gravel only. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
 """
-import json, math, pathlib, sys, urllib.request
+import json, math, pathlib, sys, urllib.request, zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -20,6 +20,7 @@ from scipy import ndimage
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
 from crowns import PHOTO
+from level_streets import heights
 from measure_heights import M_LAT, M_LON, ORIGIN
 
 BOX = (-3000, -2800, 1500, 700)    # m, x0, y0, x1, y1, north up: Majorna to Heden, the canal to Guldheden
@@ -29,13 +30,16 @@ RAYS, SIGHT = 24, 46               # directions, m
 SHUT = 0.74                        # of the directions end at a wall
 WALL = 0.9                         # m of paving that stays along the walls
 PAVEMENT = 2.6                     # m beside a street
-LEAST = {"yard": 80, "garden": 12, "gravel": 18}  # m2
+LEAST = {"yard": 80, "garden": 12, "gravel": 30}  # m2
 WALKS = {"footway", "path", "cycleway", "steps", "service", "track", "corridor"}
 ON_FOOT = {"footway", "path", "cycleway", "steps"}
 WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "residential": 7, "unclassified": 7, "living_street": 6, "pedestrian": 6}
 DARK = 0.13                        # brightness below which the photo tells nothing
 GREEN = 0.04                       # (green - the mean of red and blue) / brightness
+COPPER = 0.35                      # brighter than this and more blue than red: not a lawn but the green roof of a house that leans over its yard in the photo
 LIT, GREY = 0.36, 0.1              # brightness of ground in the sun, and (red - blue) / brightness below which that is asphalt or slabs
+STEEP, LEVEL = 0.2, 0.08           # m of rise per m: above this a hillside keeps the grass and rock it has; below that some yards have setts
+SETTS = 0.35                       # of the level yards; the photo cannot tell setts from gravel, so which ones is a guess
 
 
 def photo(raw, i, j):
@@ -102,6 +106,14 @@ def shut_in(walls, streets):
     return np.repeat(np.repeat(seen, 2, 0), 2, 1) / RAYS
 
 
+def slopes(data):
+    """m of rise per m for every cell, over 8 m."""
+    x, y = np.meshgrid(np.arange(BOX[0], BOX[2], 8) + 4, np.arange(BOX[3], BOX[1], -8) - 4)
+    h = heights(data)[1](np.c_[x.ravel(), y.ravel()]).reshape(x.shape)
+    k = int(8 / CELL)
+    return np.repeat(np.repeat(np.hypot(*np.gradient(h, 8)), k, 0), k, 1)[:ROWS, :COLS]
+
+
 def outlines(mask, least, rough=0.45):
     """A mask as polygons in metres, with smooth edges."""
     parts, n = ndimage.label(mask)
@@ -150,16 +162,22 @@ def main(raw, data, debug=None):
     hue = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (light + 0.02)
     inner = yards & ~drawn([g.buffer(WALL) for g in houses])
     paths = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 1.7) for s, g in segments if s.get("c") in WALKS])
-    green = inner & ~paths & (hue > GREEN) & (light > DARK)
+    green = inner & ~paths & (hue > GREEN) & (light > DARK) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
     green = ndimage.binary_opening(ndimage.binary_closing(green, iterations=3), iterations=2) & inner & ~paths
     lawns = outlines(green, LEAST["garden"])
     grey = (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY) & (hue <= GREEN)
     grey = ndimage.binary_opening(ndimage.binary_closing(grey, iterations=4), iterations=5)
-    gravel = outlines(inner & ~grey & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
+    slope = slopes(data)
+    gravel = outlines(inner & ~grey & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
     print(f"{len(lawns)} lawns, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} pieces of gravel, {sum(g.area for g in gravel) / 1e4:.1f} ha; {(inner & grey).sum() * CELL ** 2 / 1e4:.1f} ha stay paved; "
           f"{(inner & (light <= DARK)).sum() / inner.sum():.0%} too dark to tell")
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
-    new = [{"r": [dm(g.exterior), *(dm(h) for h in g.interiors)], "c": c, "yard": 1} for c, list_ in (("garden", lawns), ("court", gravel)) for g in list_]
+    item = lambda g, c, kind: {"r": [dm(g.exterior), *(dm(h) for h in g.interiors)], "c": c, "yard": kind}
+
+    def setts(g):
+        (x, y), = pixel(g.representative_point().coords)
+        return slope[int(y), int(x)] < LEVEL and zlib.crc32(str(dm(g.exterior)[:2]).encode()) / 2 ** 32 < SETTS
+    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel]
     if debug:
         return yards, green, inner, light, hue, new
     land["landuse"] = kept + new

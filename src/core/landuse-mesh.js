@@ -1,7 +1,7 @@
 // Vertex arrays for the parks, lawns, pitches and plazas. Runs in worker-landuse.js, or on the
 // main thread if that is not possible.
 import { Color } from 'three';
-import { flatToXZArray, triangulateRings, flatNormals, squareBlue, hash01 } from './geo.js';
+import { flatToXZArray, triangulateRings, flatNormals, squareBlue } from './geo.js';
 import { squareRed } from './street-stone.js';
 
 export const COLORS = {
@@ -23,7 +23,7 @@ export function landuseMesh(landuse) {
     c.set(hex);
     const before = pos.length, square = l.c === 'plaza' || l.c === 'pedestrian';
     if (square) { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = squareRed(ring, c.r); }
-    if (l.c === 'court') { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = hash01(`${l.r[0][0]} ${l.r[0][1]}`) < 0.35 ? 1 : 0.92; }
+    if (l.c === 'court') { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = l.yard === 2 ? 1 : 0.92; }
     triangulateRings(l.r, square || l.c === 'gravel' || l.c === 'court' ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);
   }
