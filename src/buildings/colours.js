@@ -128,8 +128,8 @@ export const METAL_ROOF = ['#4a4d50', '#45443f', '#8b9294', '#7a463c', '#8b9e86'
 export const clay = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return r > g * 1.18 && r > b * 1.12; };
 /** How far a colour is from grey, 0 to 1. The `s` of HSL is no use for that in pale colours: near-white has plenty of it. */
 export const depthOf = ({ s, l }) => { const chroma = s * (1 - Math.abs(2 * l - 1)); return chroma / (l + chroma / 2); };
-/** Green copper, as an aerial photo shows it. White and grey sheet comes out as pale cyan there and dark felt as a dull green: copper is greener or deeper. */
-export const verdigris = (c) => c.h > 0.28 && c.h < 0.52 && c.s > 0.09 && depthOf(c) > (c.l < 0.45 ? 0.3 : c.h < 0.49 ? 0.05 : 0.1);
+/** Green copper, as an aerial photo shows it, often weathered to a pale yellowish green. White and grey sheet comes out as pale cyan there and dark felt or moss as a dull green: copper is greener or deeper. */
+export const verdigris = (c) => c.h > (c.l > 0.55 ? 0.24 : 0.28) && c.h < 0.52 && c.s > 0.09 && depthOf(c) > (c.l < 0.45 ? 0.3 : c.h < 0.49 ? 0.05 : 0.1);
 export const SOFFIT = '#d9d4c6', STEP = { r: 0.3, g: 0.29, b: 0.27 }; // granite, linear
 export const FELT = ['#5e6266', '#575a5c', '#6d6c68', '#7c7d7a', '#8f918e', '#666f6c']; // old felt, gravel, pale membrane
 export const PLANT = ['#a9adad', '#8f9596', '#bcbab2', '#7d8486'];
