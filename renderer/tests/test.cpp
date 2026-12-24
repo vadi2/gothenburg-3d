@@ -32,9 +32,9 @@ int main() {
   for (uint32_t seed : {1u, 2u, 3u}) {
     Scene s = soup(seed); Renderer r(g); r.setScene(s, 2); r.setTextures({}); Env e; e.w = 64; e.h = 32; e.rgb.assign(64 * 32 * 3, 1); r.setEnv(e); r.resize(16, 16);
     std::mt19937 q(seed + 9); std::uniform_real_distribution<float> u(-1, 1); std::vector<Renderer::Ray> rays;
-    for (int i = 0; i < 6000; i++) { Renderer::Ray a{{12 * u(q), 5 * u(q), 12 * u(q)}, i % 5 ? 1000.f : 6.f, {u(q), u(q) * .5f, u(q)}, i % 3 == 0 ? 1.f : 0.f}; if (i % 50 == 0) { a.d[0] = 0; a.d[1] = 0; } float l = std::sqrt(a.d[0] * a.d[0] + a.d[1] * a.d[1] + a.d[2] * a.d[2]); for (float& x : a.d) x /= l; rays.push_back(a); }
+    for (int i = 0; i < 6000; i++) { Renderer::Ray a{{12 * u(q), 5 * u(q), 12 * u(q)}, i % 5 ? 1000.f : 6.f, {u(q), u(q) * .5f, u(q)}, float(i % 3)}; if (i % 50 == 0) { a.d[0] = 0; a.d[1] = 0; } float l = std::sqrt(a.d[0] * a.d[0] + a.d[1] * a.d[1] + a.d[2] * a.d[2]); for (float& x : a.d) x /= l; rays.push_back(a); }
     auto out = g.read(r.probe(rays), rays.size() * sizeof(Renderer::Ray)); auto* h = reinterpret_cast<const Renderer::Ray*>(out.data()); int wrong = 0, hits = 0;
-    for (size_t i = 0; i < rays.size(); i++) { bool any = rays[i].any > .5f; float t = brute(s, rays[i], any); bool hit = h[i].tmax > .5f; hits += hit; if (any ? hit != (t < rays[i].tmax) : std::fabs(h[i].o[0] - t) > 2e-3f + 1e-3f * t) wrong++; }
+    for (size_t i = 0; i < rays.size(); i++) { const bool any = rays[i].any == 1; float t = brute(s, rays[i], rays[i].any > .5f); bool hit = h[i].tmax > .5f; hits += hit; if (any ? hit != (t < rays[i].tmax) : std::fabs(h[i].o[0] - t) > 2e-3f + 1e-3f * t) wrong++; }
     CHECK(wrong <= 3, "rays agree with trying every triangle (seed %u): %d of %zu differ, %d hit something", seed, wrong, rays.size(), hits); // grazing an edge may differ by rounding
   }
   { // Walking people are bent by the graphics card and by the processor: rays must find the same, also after many steps.
