@@ -7,7 +7,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 
 /**
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
- * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
+ * shader makes up (255 on MODERN: dark glass from edge to edge, never a blind); `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
  * windows, in this colour, or all walls with `blind`; `ends`: which walls are ends, as a part of the longest; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
  * `set`: a top floor set back, [height, metres in from the edge, wall]; `deck`: colours of a flat roof; `rail`: colour of the balconies; `glazed`: with glass fronts; `fresh`: windows of after 2000;
  * `eaves`: how far a pitched roof hangs out, in metres; `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour] of darker floors at the bottom;
