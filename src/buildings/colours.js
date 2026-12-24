@@ -25,6 +25,7 @@ export const LANG_ROOFS = ['#855048', '#7e463f', '#8b574a', '#744340', '#8c5f55'
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
+// `bays`: flat bays under a pointed gable, see gabledBay there;
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
@@ -55,6 +56,11 @@ export const SEEN = [
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
   // Linnéplatsen, docs/reference/linneplatsen-and-slottsskogen.md
   { at: [-935, -1808], style: 2, wall: '#a3917a', brick: 1, roof: '#8a5a50', tiles: 1, cap: '#93a39a', towers: [[-928.5, -1812.5, 2.6, 'hood', 1.2, 0], [-939.2, -1839.2, 2.6, 'hood', 1.2, 0]] }, // Malmgården
+  // Linnégatan south of the church and at no. 40, docs/reference/linnegatan.md: the brick is what most of the street has, its shade is by eye
+  { at: [-906, -1408], style: 2, wall: '#8c6250', brick: 1, roof: '#8a4a40', bays: [[-896.6, -1405.6, 7.8, 5.4]] },
+  { at: [-899, -1425], style: 2, wall: '#b39a74', brick: 1, roof: '#8a4a40', cap: '#717d76', towers: [[-893.2, -1432.3, 2.3, 'hood', 1.4]] },
+  { at: [-848, -1370], style: 2, wall: '#a08c70', brick: 1, roof: '#8f9b92', cap: '#7f9a8e', towers: [[-857.4, -1364.2, 2.7, 'dome', 1.8]], bays: [[-854, -1385.5, 5.2, 3.6]] },
+  { at: [-954, -1636], style: 2, wall: '#cfc8b6', roof: '#8a5548', tiles: 1, bays: [[-967, -1629, 7.8, 5.6, 0]] }, // Nordenskiöldsgatan 20
   { at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' },  // Bäckebron
   { at: [-843, -1825], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' },  // the rounded house of 1985, west and east
   { at: [-798, -1791], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' },

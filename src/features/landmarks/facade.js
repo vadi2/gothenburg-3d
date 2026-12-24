@@ -388,7 +388,7 @@ function recess(lists, openings) {
         if (at) at.push(id); else byHeight.set(l[i + 1], [id]);
         continue;
       }
-      if (len < 0.3 || Math.abs(ny) > len * 1e-3) { for (let k = i; k < i + 9; k++) keep.push(l[k]); continue; } // too small to hold a window, or not upright
+      if (len < 0.3 || Math.abs(ny) > len * 1e-3) { keep.push(l[i], l[i + 1], l[i + 2], l[i + 3], l[i + 4], l[i + 5], l[i + 6], l[i + 7], l[i + 8]); continue; } // too small to hold a window, or not upright
       const X = nx / len, Z = nz / len, w = 3 * wallAt.length;
       plane[w] = X; plane[w + 1] = Z; plane[w + 2] = l[i] * X + l[i + 2] * Z;
       wallFrom.push(l); wallAt.push(i); wallPolys.push(null);
