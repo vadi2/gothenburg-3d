@@ -232,6 +232,7 @@ export default {
     let tables = null;
     /** Café tables as shops.js put them on the pavement. Most are taken. */
     function findTables(fx, fz) {
+      if (ctx.seating && !ctx.seating.done) return; // the yards add theirs to the list last
       if (!(tables = ctx.cafeTables)) return;
       for (const table of tables.items) {
         const c = cellAt(table.x, table.z), it = { kind: 'table', x: table.x, z: table.z, table, pop: table.top || !table.seats ? 0.8 : 0.5 };
