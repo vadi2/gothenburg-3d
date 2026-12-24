@@ -2,9 +2,10 @@
 // tiers, and a broad low clipped hedge round it, after a photo of 2005 in the county's care plan. Places and widths are the
 // map's (OpenStreetMap); heights, the number of jets and all of the two small ones are guesses.
 import { KIND, paint } from '../../core/landmark-kit.js';
+import { Drops, around, hash, thrown } from '../../landmarks/falling-water.js';
 
 const RIM = paint('#99958d', KIND.granite + 64), PIPE = paint('#3d4442', 0), POOL = paint('#2f4a48', KIND.water + 32);
-const JET = paint('#e1ebef', KIND.spray);
+const LEVEL = 0.16, turn = (i, n, tier) => ((i + 0.5 * (tier % 2)) / n) * TAU; // of the water; where each jet stands in its ring
 const TAU = Math.PI * 2;
 
 /** r: m to the outside of the rim; jets: tiers of [how many, from r, height, to r]; hedge: m from the middle to the middle of the hedge. */
@@ -24,23 +25,27 @@ export function hedgeRows({ x, z, hedge }) {
 }
 
 export function buildParkFountain(THREE, p, drop, { r, jets }) {
-  const RIM_TOP = 0.32, LEVEL = 0.16, foot = -drop - 0.4;
+  const RIM_TOP = 0.32, foot = -drop - 0.4;
   p.lathe([[r, foot], [r, RIM_TOP - 0.05], [r - 0.05, RIM_TOP], [r - 0.4, RIM_TOP], [r - 0.44, RIM_TOP - 0.04], [r - 0.44, 0]], 56, RIM, 0, 0, 0);
   p.cyl(r - 0.42, r - 0.42, 0.04, 56, POOL, 0, LEVEL - 0.02, 0);
-  const hash = (a, b) => Math.abs(Math.sin(a * 12.99 + b * 78.23) * 437.58) % 1;
+  jets.forEach(([n, from], tier) => {
+    if (from < 0.5) return;
+    p.add(new THREE.TorusGeometry(from, 0.035, 5, 48).rotateX(Math.PI / 2), PIPE, new THREE.Matrix4().makeTranslation(0, LEVEL + 0.03, 0));
+    for (let i = 0; i < n; i++) { const [x, y, z] = around(turn(i, n, tier), from, LEVEL + 0.08); p.cyl(0.02, 0.03, 0.14, 6, PIPE, x, y, z); }
+  });
+}
+
+/** Thin jets that fray on their way down. */
+export function parkFountainWater({ jets }) {
+  const drops = new Drops();
   jets.forEach(([n, from, high, to], tier) => {
-    if (from > 0.5) p.add(new THREE.TorusGeometry(from, 0.035, 5, 48).rotateX(Math.PI / 2), PIPE, new THREE.Matrix4().makeTranslation(0, LEVEL + 0.03, 0));
     for (let i = 0; i < n; i++) {
-      const a = ((i + 0.5 * (tier % 2)) / n) * TAU, h = high * (0.95 + 0.1 * hash(i, tier)), at = (q, y) => new THREE.Vector3(Math.sin(a) * q, y, Math.cos(a) * q);
-      if (from > 0.5) p.cyl(0.02, 0.03, 0.14, 6, PIPE, Math.sin(a) * from, LEVEL + 0.08, Math.cos(a) * from);
-      // A quadratic curve reaches half the height of its middle point.
-      p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(from, LEVEL + 0.1), at((from + to) / 2, LEVEL + 2 * h), at(to, LEVEL)), 12, 0.016, 3), JET);
-      for (let k = 0; k < 2; k++) { // it frays on its way down
-        const q = to + (hash(i, k + 3) - 0.4) * 0.35, side = (hash(k, i) - 0.5) * 0.16, end = new THREE.Vector3(Math.sin(a + side / to) * q, LEVEL, Math.cos(a + side / to) * q);
-        p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(at(from, LEVEL + 0.1), at((from + to) / 2, LEVEL + 2 * h * (0.86 + 0.13 * hash(i + k, 5))), end), 9, 0.007, 3), JET);
-      }
+      const a = turn(i, n, tier);
+      drops.jet(thrown(around(a, from, LEVEL + 0.1), around(a, to, LEVEL), high * (0.95 + 0.1 * hash(i, tier))), Math.round(50 + 35 * high), 0.011, 0.018);
+      drops.splash(around(a, to, LEVEL), 12, 0.25, 0.15);
     }
   });
+  return drops;
 }
 
 /** The dark inside of the hedge: all that is seen from far away and from the air. In a plain material, for it fills much of the picture. */
