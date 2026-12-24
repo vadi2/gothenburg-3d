@@ -15,7 +15,7 @@ export const LOOKS = {
   // The block on Göteborgsvägen: every house another.
   parkRed: { style: LAMELLA, walls: ['#96543f'], brick: 1, roof: 'hipped', sheet: '#c08478', balcony: { cols: ['#dcdcd6'], every: 3, min: 5 } },
   parkOrange: block('#b27a50', ORANGE, { brick: 1, dormers: 1, plain: 0, balcony: { cols: ['#e0ded6'], every: 4, min: 9 } }),
-  parkGreyHovding: { style: LANDSHOVDING, felt: '#b0605e', walls: ['#99a1a8'], seed: 60, roof: 'gabled', tiles: 1, plain: 1 },
+  parkGreyHovding: { style: LANDSHOVDING, felt: '#b0605e', walls: ['#99a1a8'], seed: 60, roof: 'gabled', tiles: 1 },
   parkPaleBrown: block('#e0cfa6', BROWN),
   parkPaleOrange: block('#e2dccb', ORANGE, { dormers: 1 }),
   parkNewWhite: block('#e2e1db', ORANGE),
@@ -45,8 +45,8 @@ export const LOOKS = {
   parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#b36a55', tiles: 1 },
   parkPavilion: { style: MODERN, hall: 1, walls: ['#5e4a44'], roof: 'flat', felt: '#c4d8d0', cap: '#d5e2dc', board: 0.6 },
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#85878a', cap: '#5d6064', board: 0.5 },
-  parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'gabled', sheet: '#4a5160', plain: 1 },
-  parkWorkshop: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#565d6b', cap: '#5a6070', board: 0.4, plain: 1 },
+  parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'gabled', sheet: '#4a5160' },
+  parkWorkshop: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#565d6b', cap: '#5a6070', board: 0.4 },
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
   parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'flat', felt: '#494c52', cap: '#3f4247', board: 0.5, plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
   parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#c9cac6', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
