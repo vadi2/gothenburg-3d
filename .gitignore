@@ -16,4 +16,5 @@ public/data/buildings.bin
 public/data/water.bin
 public/data/landuse.bin
 public/data/places.bin
+public/data/roofs.bin
 *.bin.new

@@ -9,7 +9,7 @@ const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok
 const json = (dir, name) => JSON.parse(readFileSync(`${dir}/data/${name}.json`, 'utf8'));
 const inOrder = (list) => [...list.filter((i) => !i.new), ...list.filter((i) => i.new).map(({ new: _, ...i }) => i)];
 
-for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'trees', 'places']) {
+for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'trees', 'places', 'roofs']) {
   const want = json('public', name), bytes = readFileSync(`dist/data/${name}.bin`);
   for (const key in want) if (Array.isArray(want[key]) && !Array.isArray(want[key][0])) want[key] = inOrder(want[key]);
   if (name === 'places') want.places = want.places.map((p) => p.slice(0, 3)); // the real names stay behind
