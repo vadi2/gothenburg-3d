@@ -634,9 +634,12 @@ export const extruder = {
         const y = yE - PARAPET + 0.35;
         t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(0, 1, 0);
         for (const [x0, z0, x1, z1, wide] of look.solar.at) {
-          const long = Math.hypot(x1 - x0, z1 - z0), nx = ((z1 - z0) / long) * wide / 2, nz = (-(x1 - x0) / long) * wide / 2; // to the left of the way from 0 to 1
-          t.vert(x0 - nx, y, z0 - nz, 0, 0, 0, 0); t.vert(x1 - nx, y, z1 - nz, 0, long, 0, 0); t.vert(x1 + nx, y, z1 + nz, wide, long, 0, 0); t.vert(x0 + nx, y, z0 + nz, wide, 0, 0, 0);
-          t.quad();
+          const long = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / long, uz = (z1 - z0) / long, half = wide / 2, rows = Math.max(1, Math.round(long / 2.1));
+          const put = (u, v) => t.vert(x0 + ux * u - uz * v, y, z0 + uz * u + ux * v, v + half, u, 0, 0);
+          for (let q = 0; q < rows; q++) { // with the roof showing between them
+            const a = ((q + 0.07) / rows) * long, b = ((q + 0.93) / rows) * long;
+            put(a, -half); put(a, half); put(b, half); put(b, -half); t.quad();
+          }
         }
       } else if (look?.solar && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;

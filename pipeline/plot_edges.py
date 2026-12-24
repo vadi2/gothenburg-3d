@@ -5,7 +5,7 @@ Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the ty
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
 wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
-Put it in MEASURED too for the real height of its walls, and for all its fences: also those far from villas and those that stand on a wall.
+Put it in MEASURED too for the real height of its walls, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
 """
 import json, pathlib, re, sys, urllib.request
 
@@ -17,7 +17,8 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
-MEASURED = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "Kallebäck"]
+ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp"]  # elsewhere only those near villas: the long ones stand along motorways and railways
+MEASURED = [*ALL_FENCES, "Skår", "Kallebäck"]
 DISTRICTS = ["Överås", "Kärralund", *MEASURED]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
@@ -26,7 +27,7 @@ KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 LEFT_OUT = shapely.union_all([
-    shapely.box(2090, -2030, 2270, -1830),  # by Kallebäcksmotet, where the city blurs its aerial photo: nothing is added there (docs/reference/skar.md)
+    shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
 ])
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
@@ -92,7 +93,7 @@ def main(raw="data-raw", out="public/data"):
     houses = [(c, g) for c, g in houses if g.intersects(land)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
-    everywhere = shapely.union_all(exact)
+    everywhere = shapely.union_all([outline(n) for n in ALL_FENCES])
     shapely.prepare(land)
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
