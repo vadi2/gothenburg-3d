@@ -42,7 +42,7 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
     }
     // Headlamps, wrapping round the corner; in them two lenses and a bar of light.
     const l0 = o.front(lampIn), l1 = o.z(f - lampBack), at = (s) => l0 + (l1 - l0) * s, rise = 0.045;
-    strip(l0, l1, (s) => lampY - lampH + rise * s + 0.03 * s * s, (s) => lampY + rise * s, C.HOUSING, { n: 14, k: 3, out: 0.008 });
+    strip(l0, l1, (s) => lampY - lampH + rise * s + 0.03 * s * s + lampH * (0.32 * Math.max(0, s - 0.62) / 0.38 + 0.3 * Math.max(0, 1 - s / 0.09) ** 2), (s) => lampY + rise * s - 0.02 * Math.max(0, (s - 0.86) / 0.14) ** 2, C.HOUSING, { n: near ? 24 : 14, k: 3, out: 0.008 });
     strip(at(0.05), at(0.7), (s) => lampY - lampH * 0.6 + rise * s * 0.7, (s) => lampY - lampH * 0.4 + rise * s * 0.7, C.LENS, { n: 8, out: 0.014 });
     if (near) for (const [a, b] of [[0.12, 0.28], [0.42, 0.58]]) strip(at(a), at(b), lampY - lampH * 0.88 + rise * a, lampY - lampH * 0.62 + rise * a, C.LENS, { n: 2, out: 0.012 });
     strip(at(0.76), at(0.94), lampY - lampH * 0.42 + rise * 0.7, lampY - lampH * 0.34 + rise * 0.8, BLINK, { n: 3, out: 0.014 });

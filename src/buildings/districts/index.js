@@ -7,6 +7,7 @@ import * as bramaregarden from './bramaregarden.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
@@ -15,6 +16,7 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
@@ -58,6 +60,7 @@ const DISTRICTS = [
   buras,
   cathedral,
   chalmers,
+  chapmans,
   egnahem,
   eklandagatan,
   eriksberg,
@@ -96,6 +99,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  annedalSlabs,
   konstepidemin,
   kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
