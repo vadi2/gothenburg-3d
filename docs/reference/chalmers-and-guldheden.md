@@ -46,7 +46,7 @@ The heights are the roofs' level on the base map above the city's laser-scanned 
   six bikes at simple hoops, lawn with a long low bench of rough granite blocks and a wooden seat.
 - *Game*: yellow brick with red balconies, white plaster beside it, a shop front, six floors.
 
-**Student union**, inner court, about 515,2030 facing west: brick `#684232` with **pale stone squares set in at every corner of the frames**; two large openings with
+**Student union**, from the square with the white frame, about 480,2005 facing southwest (first noted as 515,2030; the gable of 1952 can only stand to the left from here): brick `#684232` with **pale stone squares set in at every corner of the frames**; two large openings with
 red curtains behind, a glass balcony. To the left the steep gable of the first union house of 1952: orange-red brick `#7c4832`, a lopsided roof of **dark grey glazed tiles `#7e808a`** nearly down
 to the ground floor. Ground: large pale slabs `#c3bab0` with bands and rings of small setts, bare trees standing in the paving. The game has a lawn with a grove here.
 

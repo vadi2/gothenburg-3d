@@ -7,16 +7,18 @@ import { paint } from '../../core/landmark-kit.js';
 import { LIT, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 
-const BRICK = paint('#87604f', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate');
+const BRICK = paint('#87604f', 'brick'), OLD_BRICK = paint('#7c4832', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate');
 const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0), CUBE = paint('#efede6', 'step'), POLE = paint('#e4e3dd', 0), ROUGH = paint('#8c8780', 'step'), PLANK = paint('#8d7252', 'wood');
 const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#6d5650', 'copper'), DOME_RIB = paint('#83605a', 'copper'), MOSS = paint('#6b6143', 'step'), PALE = paint('#b9b7ae', 'copper'), TERRACE = paint('#c9c5b8', 'paving'), SKYLIGHT = paint('#5f7f88', 'glass'), BLACK = paint('#34363a', 'copper'), TIMBER = paint('#e8e6df', 0), PORCH = paint('#30241f', 'wood');
 
 const O = [408.4, 1990.5], L = (list) => list.map(([x, z]) => [x - O[0], z - O[1]]);
 const HALL = L([[400.3, 1995.5], [416.6, 1985.6], [430, 2007.7], [413.7, 2017.6]]);
 const LINK = L([[418.2, 1988.2], [443.8, 1972.6], [448.8, 1980.8], [438.5, 1987.1], [443.8, 1995.8], [441.1, 1997.5], [427.6, 2003.7]]);
-const UNION = L([[413.7, 2017.6], [430, 2007.7], [441.1, 1997.5], [442.6, 2000.1], [445.4, 1998.3], [465.9, 2032.3], [470.4, 2029.5], [469, 2027.1], [482.3, 2019], [489.2, 2030.6], [490.2, 2029.9], [502, 2049.3], [489.7, 2055.9],
-  [490.3, 2056.8], [494.1, 2054.6], [511.8, 2086.5], [483.5, 2104], [485, 2106.4], [477, 2111.3], [476.4, 2110.4], [473.1, 2112.4], [460.8, 2092.2], [459.3, 2092.9], [458.4, 2091.7], [434.1, 2052.1], [446.6, 2044.5], [443.4, 2039.3], [431, 2046.7]]);
-const COURT = L([[488.5, 2068.5], [477.7, 2050.3], [461.2, 2060.1], [469.7, 2073.8], [462.9, 2077.9], [465.8, 2082.2]]);
+// The students' union in the parts that the roof outlines of the city's survey show, each with its own height.
+const MAIN = L([[430, 2007.7], [445.4, 1998.3], [475.3, 2047.9], [443.2, 2067.2], [434.1, 2052.1], [446.6, 2044.5], [443.4, 2039.3], [431, 2046.7], [413.7, 2017.6]]);
+const PASSAGE = L([[465.9, 2032.3], [470.4, 2029.5], [477, 2040.5], [478.2, 2040], [489, 2057.7], [490, 2057.9], [495.7, 2067.2], [489.9, 2070.7], [477.7, 2050.1], [461.4, 2060.2], [469.7, 2073.8], [462.8, 2077.9], [452.8, 2061.4], [475.3, 2047.9]]);
+const TERRACED = L([[443.2, 2067.2], [452.8, 2061.4], [465.6, 2082.5], [462.3, 2087.6], [460.8, 2092.2], [459.3, 2092.9]]);
+const PORCHED = L([[490, 2057.9], [494.2, 2055.4], [499.9, 2065], [495.7, 2067.2]]), ANNEX = L([[460.8, 2092.2], [464, 2090.2], [476.4, 2110.4], [473.1, 2112.4]]);
 const COPPER = [812, 2195], HEX = [[804, 2178.1], [822.5, 2180], [829.9, 2195], [819.3, 2211.3], [800.8, 2209.4], [793.4, 2194.5]].map(([x, z]) => [x - COPPER[0], z - COPPER[1]]);
 
 // The square in front: a row of white stone cubes, a flagpole and, on the lawn, a long bench of rough granite with a wooden seat.
@@ -98,47 +100,85 @@ function entrance(p, f, drop) {
     flatRoof(f, ring, [], Y + 0.02, FELT); copperEdge(p, f, ring, Y, 0.35);
   }
 
-  // ---- students' union: three floors of brick round a yard
-  const T = 14, union = edges(UNION), FLOORS = [1.9, 6.1, 10.1], court = 14; // edge 14 faces the inner court
-  const rows = (e, skip = 0) => {
+  // ---- students' union: a main house as high as the hall, and low houses round a yard behind it
+  const T = H, main = edges(MAIN), FLOORS = [1.4, 5.3, 9.2];
+  const rows = (e, skip = 0, top = T) => {
     const n = Math.floor((e.len - 1.2) / 2.7);
     for (let i = 0; i < n; i++) {
       const [x, z] = at(e, e.len / 2 + (i - (n - 1) / 2) * 2.7), g = Math.max(p.ground(x + e.n[0], z + e.n[1]), skip);
-      for (const y of FLOORS) if (y > g + 0.6) f.window(x, z, ...e.n, y, 1.55, 1.75, { frame: SASH, fw: 0.08, out: 0.03, bars: [1, 0], bar: SASH, lit: 0.4 });
+      for (const y of FLOORS) if (y > g + 0.6 && y + 1.75 < top) f.window(x, z, ...e.n, y, 1.55, 1.75, { frame: SASH, fw: 0.08, out: 0.03, bars: [1, 0], bar: SASH, lit: 0.4 });
     }
   };
-  union.forEach((e, i) => { if (e.len < 0.3) return; wall(f, e, -drop, T, BRICK); if (i !== court && i !== 0) rows(e, i === 1 ? LOW : 0); });
-  edges(COURT).forEach((e) => { const inward = { ...e, n: e.n.map((v) => -v) }; wall(f, inward, -drop, T, BRICK); rows(inward); });
-  flatRoof(f, UNION, [COURT], T + 0.02, FELT); copperEdge(p, f, UNION, T, 0.4);
-  // The roofs as in the aerial photo of 2025: moss either side of a long glazed strip, a terrace, black sheet in the east, a pale slab in the south with a row of rooflights in the felt before it.
+  const PASS = 4.6, court = part(main[1], 18.2, main[1].len), above = part(main[1], 0, 18.2); // the front on the square, and what stands behind the house of 1952
+  main.forEach((e, i) => { if (i === 8) return; wall(f, e, -drop, T, BRICK); if (i !== 1) rows(e, i === 0 ? LOW : i === 2 ? PASS : 0); });
+  rows(above, PASS);
+  flatRoof(f, MAIN, [], T + 0.02, FELT); copperEdge(p, f, MAIN, T, 0.4);
+  const low4 = (ring, y, glazed = []) => { // flat-roofed parts of one storey
+    edges(ring).forEach((e, i) => { wall(f, e, -drop, y, glazed.includes(i) ? LIT : BRICK); if (glazed.includes(i)) for (let k = 0, n = Math.round(e.len / 1.5); k <= n; k++) f.block(...at(e, (e.len * k) / n), ...e.n, 0.08, -drop, y, 0.08, IRON); });
+    flatRoof(f, ring, [], y + 0.02, FELT); copperEdge(p, f, ring, y, 0.3);
+  };
+  low4(PASSAGE, PASS, [7, 8]); low4(TERRACED, 4.7); low4(PORCHED, 4.8, [1]); low4(ANNEX, 4.2);
+  rows(edges(TERRACED)[5], 0, 4.7); rows(edges(ANNEX)[3], 0, 4.2);
+  // The roofs as in the aerial photo of 2025: moss either side of a long glazed strip, a terrace, and glass over the passages.
   const lay = (list, y, side, top, h = 0.14) => p.prism(L(list), y, y + h, side, top);
   p.prism(p.grow(HALL, -0.45), H, H + 0.16, EDGE, MOSS);
   lay([[414.6, 2018], [429.4, 2009.1], [447.5, 2038.6], [443.6, 2038.7], [431.3, 2045.9]], T, SLATE, MOSS);
-  lay([[434.6, 2004.6], [441.2, 1998.6], [442.6, 2000.4], [444.9, 1999.2], [473.8, 2047], [462.2, 2054.3]], T, SLATE, MOSS);
-  lay([[435, 2052.3], [447, 2045.2], [450.2, 2046.2], [457.7, 2058.6], [444.1, 2067]], T, SLATE, MOSS);
-  lay([[445, 2068.2], [455, 2062.2], [463.6, 2076.7], [462.5, 2077.8], [465.2, 2082.3], [461, 2090.8], [458.9, 2091.1]], T, FELT, TERRACE);
-  lay([[430.6, 2008], [433.7, 2005.4], [461.3, 2054.7], [460.2, 2059.4], [457.9, 2058.2]], T, SLATE, SKYLIGHT, 0.7);
-  for (let i = 1; i < 25; i++) { const t = i / 25, a = [430.6 + 27.3 * t - O[0], T + 0.74, 2008 + 50.2 * t - O[1]]; p.limb(a, [a[0] + 3.4, a[1], a[2] - 2.6], 0.05, 0.05, SHEET, 4); }
-  lay([[470.6, 2027.6], [481.9, 2020.2], [488.9, 2031.6], [490, 2031], [501, 2048.9], [489.3, 2055.2], [478.6, 2050]], T, SLATE, BLACK, 0.3);
-  lay([[462.2, 2092.2], [498, 2069.8], [506.4, 2082.6], [470.4, 2104.9]], T, FELT, PALE, 0.3);
-  for (let i = 0; i < 6; i++) p.box(1.7, 0.4, 1.7, SKYLIGHT, 484.2 + i * 4.5 - O[0], T + 0.2, 2099.2 - i * 2.75 - O[1]);
+  lay([[434.6, 2005.6], [445, 1999.2], [474.4, 2047.7], [462.2, 2054.9]], T, SLATE, MOSS);
+  lay([[435, 2052.3], [447, 2045.2], [450.2, 2046.2], [457.7, 2058.1], [443.6, 2066.4]], T, SLATE, MOSS);
+  lay([[430.8, 2007.8], [434, 2005.7], [461.8, 2055.3], [458.3, 2057.5]], T, SLATE, SKYLIGHT, 0.7);
+  for (let i = 1; i < 25; i++) { const t = i / 25, a = [430.8 + 27.5 * t - O[0], T + 0.74, 2007.8 + 49.7 * t - O[1]]; p.limb(a, [a[0] + 3.3, a[1], a[2] - 2.2], 0.05, 0.05, SHEET, 4); }
+  lay([[444, 2067.3], [452.6, 2062.2], [464.7, 2082.4], [461.6, 2087.4], [459.6, 2092]], 4.7, FELT, TERRACE);
+  lay([[453.6, 2061.6], [461, 2057.2], [468.8, 2073.7], [463, 2077.1]], PASS, SLATE, SHEET, 0.3);
+  lay([[471.4, 2041.1], [475.7, 2039.4], [478, 2042.8], [475.2, 2047.1]], PASS, SLATE, PALE, 0.3);
+  lay([[462.3, 2061.1], [477.4, 2051.9], [477.6, 2050.5], [461.8, 2060.3]], PASS, SLATE, SKYLIGHT, 0.1); lay([[477.8, 2050.4], [489.9, 2070.3], [491.4, 2069.4], [479.3, 2049.5]], PASS, SLATE, SKYLIGHT, 0.1);
+  lay([[490.7, 2058.2], [494, 2056.2], [499.2, 2064.8], [495.9, 2066.5]], 4.8, SLATE, MOSS);
+  /** A sloping piece of roof over corners [x, z, height], with walls under the edges in `sides`. */
+  const slope = (corners, hex, sides = [], clad = BRICK) => {
+    const P = corners.map(([x, z, y]) => [x - O[0], y, z - O[1]]), [a, b, c] = P, u = b.map((v, i) => v - a[i]), v = c.map((w, i) => w - a[i]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    f.quad(hex, ...P, n[1] < 0 ? n.map((w) => -w) : n);
+    edges(P.map(([x, , z]) => [x, z])).forEach((e, i) => { const q = P[(i + 1) % 4]; if (sides.includes(i)) f.quad(clad, [e.a[0], -drop, e.a[1]], [e.b[0], -drop, e.b[1]], q, P[i], [e.n[0], 0, e.n[1]]); });
+  };
+  // The first house, of 1952: a lopsided roof of dark tiles, short and steep to the yard, long to the east, lower eaves in its northern half.
+  slope([[469, 2027.1, 7.1], [473.9, 2024.1, 12.5], [482.2, 2037.6, 12.5], [477, 2040.5, 7.1]], SLATE, [0, 2, 3], OLD_BRICK);
+  slope([[473.9, 2024.1, 12.5], [482.3, 2019, 4.3], [490.2, 2032, 4.3], [482.2, 2037.6, 12.5]], SLATE, [0, 1, 2], OLD_BRICK);
+  slope([[478.2, 2040, 9.4], [482.2, 2037.6, 12.5], [493, 2055.2, 12.5], [489, 2057.7, 9.4]], SLATE, [0, 2, 3], OLD_BRICK);
+  slope([[482.2, 2037.6, 12.5], [490.9, 2031.3, 6.5], [502, 2049.5, 6.5], [493, 2055.2, 12.5]], SLATE, [0, 1, 2], OLD_BRICK);
+  rows(edges(L([[469, 2027.1], [482.3, 2019], [490.2, 2032]]))[1], 0, 4); rows(edges(L([[490.9, 2031.3], [502, 2049.5], [489, 2057.7]]))[0], 0, 4); rows(edges(L([[469, 2027.1], [482.3, 2019], [490.2, 2032]]))[0], 0, 4);
+  // The hall in the south: one slope, high and glazed to the yard, low over the terrace in front, where rooflights stand in darker felt.
+  slope([[462.3, 2087.6, 10.7], [498.8, 2065.3, 10.7], [500.8, 2068.7, 9.3], [464.6, 2091, 9.3]], EDGE, [0, 1, 3]);
+  slope([[464.6, 2091, 9.3], [500.8, 2068.7, 9.3], [508.7, 2081.5, 5.3], [472.4, 2103.9, 5.3]], PALE, [1, 3]);
+  slope([[472.4, 2103.9, 5.3], [508.7, 2081.5, 5.3], [511.8, 2086.5, 4], [475.5, 2108.9, 4]], FELT, [1, 2, 3]);
+  slope([[470.4, 2100.2, 6.6], [478.3, 2095.3, 6.6], [484.9, 2106.3, 10.5], [477, 2111.2, 10.5]], SHEET, [1, 2, 3]);
+  for (let i = 0; i < 6; i++) p.box(1.7, 0.4, 1.7, SKYLIGHT, 485.6 + i * 4.5 - O[0], 4.75, 2099.3 - i * 2.75 - O[1]);
+  { // its glass to the yard, and doors to the terrace
+    const [yard, , front] = edges(L([[462.3, 2087.6], [498.8, 2065.3], [511.8, 2086.5], [475.5, 2108.9]]));
+    f.row(yard, 14, 5.4, 2.3, 4.4, { frame: IRON, fw: 0.08, out: 0.04, bars: [1, 1], bar: IRON, lit: 0.6 });
+    const open = part(front, 1, 31.5), y = p.ground(...middle(open));
+    f.row(open, 11, y + 0.1, 2.4, 2.9, { frame: IRON, fw: 0.08, out: 0.04, bars: [1, 0], bar: IRON, lit: 0.6 });
+  }
 
-  const e = union[court], M = e.len, y0 = p.ground(...middle(part(e, M / 2 - 1, M / 2 + 1, 2)));
+  const e = court, M = e.len, y0 = p.ground(...middle(part(e, M / 2 - 1, M / 2 + 1, 2)));
   const open = (u0, u1, y, h, bars, o = {}) => f.window(...middle(part(e, u0, u1)), ...e.n, y, u1 - u0, h, { frame: STONE, fw: 0.24, out: 0.07, bars, bar: IRON, thick: 0.045, glass: LIT, depth: 0.55, ...o });
   const A = [1, 17.4], R = [19.2, M - 1];
-  open(...A, 5.7, 6.3, [7, 1]); open(...R, 5.7, 2.3, [8, 0]); open(...R, 9.6, 2.4, [8, 0]);
+  open(...A, 5.1, 6, [7, 1]); open(...R, 5.1, 2.3, [9, 0]); open(...R, 8.7, 2.4, [9, 0]);
   for (const [u0, u1] of [A, R]) { const s = part(e, u0, u1, 0.03); wall(f, s, y0 + 0.1, y0 + 3.2, LIT); for (let i = 0; i <= 9; i++) f.block(...at(s, (s.len * i) / 9), ...s.n, 0.1, y0, y0 + 3.2, 0.1, IRON); f.block(...middle(s), ...s.n, s.len + 0.3, y0 + 3.2, y0 + 3.45, 0.16, STONE); }
-  for (const [u0, u1] of [[1.3, 4.6], [12.6, 14], [15.2, 17.2]]) f.block(...middle(part(e, u0, u1, -0.5)), ...e.n, u1 - u0, 5.75, 11.95, 0.06, CURTAIN);
-  for (const y of [y0 + 3.75, 12.55]) for (let u = 0.6; u < M; u += 2.32) f.block(...middle(part(e, u - 0.2, u + 0.2)), ...e.n, 0.42, y, y + 0.42, 0.03, STONE);
-  for (let u = 19.8; u < M; u += 2.32) f.block(...middle(part(e, u - 0.2, u + 0.2)), ...e.n, 0.42, 8.6, 9.02, 0.03, STONE);
+  for (const [u0, u1] of [[1.3, 4.6], [12.6, 14], [15.2, 17.2]]) f.block(...middle(part(e, u0, u1, -0.5)), ...e.n, u1 - u0, 5.15, 11.05, 0.06, CURTAIN);
+  for (const y of [4.45, 11.25]) for (let u = 0.6; u < M; u += 2.32) f.block(...middle(part(e, u - 0.2, u + 0.2)), ...e.n, 0.42, y, y + 0.42, 0.03, STONE);
+  for (let u = 19.8; u < M; u += 2.32) f.block(...middle(part(e, u - 0.2, u + 0.2)), ...e.n, 0.42, 7.85, 8.27, 0.03, STONE);
+  { // roofs of glass over the doors, and one on two posts out to the steps
+    for (const [u0, u1] of [[7.3, 13.4], [15.6, 21.5], [23, 38.6]]) f.block(...middle(part(e, u0, u1)), ...e.n, u1 - u0, 3.45, 3.55, 2.1, SKYLIGHT);
+    const [c, d, a, b] = L([[459, 2020.9], [457.9, 2019.1], [465.6, 2014.4], [466.7, 2016.2]]);
+    p.prism([c, d, a, b], 4.2, 4.32, SHEET, SKYLIGHT); for (const [x, z] of [a, b]) p.limb([x, p.ground(x, z) - 0.2, z], [x, 4.2, z], 0.07, 0.07, SHEET, 6);
+  }
   { // a gangway of steel and glass hangs out over the court from two stays
     const s = part(e, 8.4, 13.2), m = middle(s), P = (u, y, d) => { const q = middle(part(e, 10.8 + u - 0.01, 10.8 + u + 0.01, d)); return [q[0], y, q[1]]; };
-    f.block(...m, ...e.n, 4.8, 5.7, 5.95, 2.6, SHEET);
+    f.block(...m, ...e.n, 4.8, 5.1, 5.35, 2.6, SHEET);
     for (const [a, b] of [[[-2.4, 0], [-2.4, 2.6]], [[-2.4, 2.6], [2.4, 2.6]], [[2.4, 2.6], [2.4, 0]]]) {
-      for (const y of [6.4, 6.95]) p.limb(P(a[0], y, a[1]), P(b[0], y, b[1]), 0.03, 0.03, SHEET, 5);
-      for (let i = 0; i <= 3; i++) { const u = a[0] + ((b[0] - a[0]) * i) / 3, d = a[1] + ((b[1] - a[1]) * i) / 3; p.limb(P(u, 5.9, d), P(u, 6.95, d), 0.025, 0.025, SHEET, 5); }
+      for (const y of [5.8, 6.35]) p.limb(P(a[0], y, a[1]), P(b[0], y, b[1]), 0.03, 0.03, SHEET, 5);
+      for (let i = 0; i <= 3; i++) { const u = a[0] + ((b[0] - a[0]) * i) / 3, d = a[1] + ((b[1] - a[1]) * i) / 3; p.limb(P(u, 5.3, d), P(u, 6.35, d), 0.025, 0.025, SHEET, 5); }
     }
-    for (const u of [-2.3, 2.3]) p.limb(P(u, 5.9, 2.5), P(u * 0.4, 12.4, 0), 0.03, 0.03, IRON, 5);
+    for (const u of [-2.3, 2.3]) p.limb(P(u, 5.3, 2.5), P(u * 0.4, 11.6, 0), 0.03, 0.03, IRON, 5);
   }
 }
 

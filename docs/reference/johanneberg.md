@@ -50,6 +50,8 @@ map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the s
 
 From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both sides of a long glazed strip, a paved terrace in the south-west, black sheet over the eastern part, a pale slab in the south with
 six rooflights in the felt before it. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
+**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall, the brick of its walls.
+
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
 
