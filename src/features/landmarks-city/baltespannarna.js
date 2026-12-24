@@ -91,6 +91,11 @@ export function buildPark(THREE, p) {
   slab(1.05, 0.78, 0.4, 0.62, DEEP); slab(1.02, 0.75, 0.62, 0.67, BRONZE);
   slab(0.9, 0.63, 0.67, 1.66, BRONZE);
   slab(0.95, 0.68, 1.66, 1.71, BRONZE); slab(1.0, 0.73, 1.71, 1.76, DEEP); slab(1.04, 0.77, 1.76, 1.85, RAISED); slab(1.0, 0.73, 1.85, 1.89, BRONZE); slab(0.84, 0.56, 1.89, 2.04, BRONZE);
+}
+
+/** What is worked on the sides of the plinth: a mesh of its own, for it is too small to throw a shadow one would see. */
+export function buildReliefs(THREE, p) {
+  const { x, z } = STATUE, y = p.ground(x, z);
   for (let i = 0; i < 4; i++) {
     const a = (i * TAU) / 4, long = i % 2 === 0, half = long ? 0.9 : 0.63, deep = long ? 0.63 : 0.9, c = Math.cos(a), s = Math.sin(a);
     const at = (u, h, out) => [x + u * c + (deep + out) * s, y + h, z - u * s + (deep + out) * c];
@@ -99,7 +104,7 @@ export function buildPark(THREE, p) {
     p.add(new THREE.PlaneGeometry(2 * panel, hi - lo), DEEP, new THREE.Matrix4().makeRotationY(a).setPosition(...at(0, (lo + hi) / 2, 0.003))); // the sunken field
     for (const [u0, h0, u1, h1] of [[-panel, lo, panel, lo], [-panel, hi, panel, hi], [-panel, lo, -panel, hi], [panel, lo, panel, hi]]) rod(u0, h0, u1, h1, 0.02, BRONZE);
     for (const e of [-1, 1]) for (let k = 0; k < 5; k++) { // loops that pass through each other
-      const loop = new THREE.TorusGeometry(0.062, 0.011, 4, 12); loop.scale(0.95, 1.45, 0.6);
+      const loop = new THREE.TorusGeometry(0.062, 0.011, 3, 9); loop.scale(0.95, 1.45, 0.6);
       p.add(loop, RAISED, new THREE.Matrix4().makeRotationY(a).setPosition(...at(e * (half - 0.15), 0.85 + k * 0.162, 0.004)));
       rod(e * (half - 0.15) - 0.05, 0.87 + k * 0.15, e * (half - 0.15) + 0.05, 0.94 + k * 0.15, 0.009);
     }
@@ -144,18 +149,18 @@ export function buildParkJets(THREE, p) {
     g.computeVertexNormals(); p.add(g, hex);
   };
   core(0.12, 6.2, WHITE, 0.9, 8, 1); core(0.3, 7.6, FALL, 0.8, 12, 3);
-  for (let i = 0; i < 64; i++) { // most of it goes up nearly to the top, and falls back in a skirt that widens downwards
-    const a = (i / 64) * TAU * 5, top = 8.2 * (1 - 0.55 * hash(i, 4) ** 1.6), r = 0.3 + 0.95 * hash(i, 6);
-    throwing(at(a, 0.05 + 0.1 * hash(i, 2), Y), at(a, r, Y), top, 0.03, 0.022, 14, 3, i % 3 ? FALL : JET);
+  for (let i = 0; i < 44; i++) { // most of it goes up nearly to the top, and falls back in a skirt that widens downwards
+    const a = (i / 44) * TAU * 5, top = 8.2 * (1 - 0.55 * hash(i, 4) ** 1.6), r = 0.3 + 0.95 * hash(i, 6);
+    throwing(at(a, 0.05 + 0.1 * hash(i, 2), Y), at(a, r, Y), top, 0.034, 0.028, 10, 3, i % 3 ? FALL : JET);
   }
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU + TAU / 12, from = at(a, 0.75, 0.1), side = (d, r) => at(a + d / r, r, Y);
     throwing(from, at(a, 4.75, Y), 5.4, 0.04, 0.07, 9, 5, WHITE, 0.7, i, 0.3); // solid where it leaves the nozzle, torn to strands and drops on its way
-    for (let k = 0; k < 30; k++) {
-      const spread = Math.sqrt(k / 30), r = 4.75 + spread * 1.5 * (hash(i, k + 1) - 0.55), high = 5.6 - 1.3 * spread * hash(k + 5, i);
-      throwing(from.clone().add(at(k * 2.4, 0.03, 0)), side((hash(k, i + 3) - 0.5) * 1.7 * spread, r), high, 0.022, 0.02 + 0.02 * hash(k, i), 13, 3, k % 3 ? FALL : JET);
+    for (let k = 0; k < 18; k++) {
+      const spread = Math.sqrt(k / 18), r = 4.75 + spread * 1.5 * (hash(i, k + 1) - 0.55), high = 5.6 - 1.3 * spread * hash(k + 5, i);
+      throwing(from.clone().add(at(k * 2.4, 0.03, 0)), side((hash(k, i + 3) - 0.5) * 1.7 * spread, r), high, 0.026, 0.028 + 0.024 * hash(k, i), 8, 3, k % 3 ? FALL : JET);
     }
-    for (let k = 0; k < 12; k++) { const b = (k / 12) * TAU, c = at(a, 4.85, Y), r = 0.3 + 0.35 * hash(k, i); throwing(c.clone().add(at(b, 0.1, 0)), c.clone().add(at(b, r, 0)), 0.18 + 0.25 * hash(i, k + 7), 0.02, 0.03, 4, 3, FALL); } // splash
+    for (let k = 0; k < 7; k++) { const b = (k / 7) * TAU, c = at(a, 4.85, Y), r = 0.3 + 0.35 * hash(k, i); throwing(c.clone().add(at(b, 0.1, 0)), c.clone().add(at(b, r, 0)), 0.18 + 0.25 * hash(i, k + 7), 0.024, 0.036, 3, 3, FALL); } // splash
   }
-  for (let k = 0; k < 20; k++) { const b = (k / 20) * TAU; throwing(at(b, 0.3, Y), at(b, 0.8 + 0.6 * hash(k, 8), Y), 0.25 + 0.3 * hash(k, 9), 0.02, 0.03, 4, 3, FALL); }
+  for (let k = 0; k < 14; k++) { const b = (k / 14) * TAU; throwing(at(b, 0.3, Y), at(b, 0.8 + 0.6 * hash(k, 8), Y), 0.25 + 0.3 * hash(k, 9), 0.02, 0.03, 3, 3, FALL); }
 }

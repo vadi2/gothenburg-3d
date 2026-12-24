@@ -8,7 +8,7 @@ import { inflate } from '../core/unpack.js';
 import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
 import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
-import { PARK, bowlAt, buildPark, buildParkJets, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { PARK, bowlAt, buildPark, buildParkJets, buildReliefs, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { addRiders } from './landmarks-city/riders.js';
@@ -90,6 +90,8 @@ export default {
     }
     const jets = solid(PARK.x, PARK.z, PARK.solid, 20), middle = () => ctx.heightAt(PARK.x, PARK.z);
     const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
+    const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
+    reliefs.castShadow = reliefs.userData.depthFirst = false;
     site('Bältespännarparken, jets', PARK.x, PARK.z, PARK.rot, jets, (p) => buildParkJets(THREE, p), middle).castShadow = false;
     for (const ring of parkSolids()) ctx.addCollider(ring, 'landmark');
     ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
