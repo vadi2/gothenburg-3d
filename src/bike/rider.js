@@ -140,7 +140,7 @@ export function buildRider(ctx) {
   }, { standard: true });
 
   let lights = null;
-  const headlamp = toFork(HEADLAMP).toArray();
+  const headlamp = toFork(HEADLAMP).toArray(), standAt = g.userData.standAt = [...FOOT]; // sky-contact.js draws the shade of that foot there
   let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, step = 0, stepTo = 0, roll = 0, aside = ASIDE[0], footL = FOOT[0], footA = FOOT[1], braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
@@ -196,6 +196,7 @@ export function buildRider(ctx) {
       }
       frontY += (frontTo - frontY) * ease(28); rearY += (rearTo - rearY) * ease(28); step += (stepTo - step) * ease(14);
       footL += (FOOT[0] + aside[0] - footL) * ease(14); footA += (FOOT[1] + aside[1] - footA) * ease(14);
+      standAt[0] = footL; standAt[1] = footA;
       const pitch = THREE.MathUtils.clamp((frontY - rearY) / (FRONT[2] - REAR[2]), -0.4, 0.4);
       lift = rearY - pitch * REAR[2];
       lean.position.y = lift;
