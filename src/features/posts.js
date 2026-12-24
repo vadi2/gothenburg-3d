@@ -8,7 +8,6 @@
 // step: what does a disc of radius r at x,z touch while moving towards (dx, dz), at height y?
 // Without dx and dz: does anything stand there, whichever way one moves? For those who look for a free spot.
 // Posts are kept out of ctx.blockedAt on purpose: a lamp must not pull in the camera or count as a wall.
-// Parked cars are posts too, but the camera does keep out of them: it asks ctx.parkedAt (traffic/parked.js).
 const CELL = 8;                           // hashed grid of 8 m cells
 const MARGIN = 0.5;                       // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge

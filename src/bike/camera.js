@@ -3,7 +3,7 @@
 //  - Beside a wall it drifts to the open side, so that the city stays in view and not a facade.
 //  - With a wall right behind the rider it swings out to an open side, and the rider always stays in the picture.
 //  - Whoever looks around (look.js) moves it round the rider.
-//  - It keeps out of walls and cars, and only banks slightly in corners (not at all with "reduce motion"). A parked car is a wall, too, while you look ahead.
+//  - It keeps out of walls, and only banks slightly in corners (not at all with "reduce motion").
 import * as THREE from 'three';
 import { paceLens } from '../core/lens-fade.js';
 
@@ -26,7 +26,6 @@ const KEEP_IN = 0.5;               // how far from the middle the rider may slid
 const HEAD = 1.5, KEEP_UP = 0.72; // m: the rider's head, and how far down the picture it may be, as a share of half the view
 const WHEEL = 0.6, WHEELS_IN = 0.93, CLOSE = 3; // m: rear tyre behind the rider; how far down the picture it may be; nearer than this (m) it need not be in it
 const TIGHT = 3, SWINGS = [0.5, 0.9, 1.3, 1.7]; // with less than this behind the rider (m), it tries these angles to both sides
-const GLANCE = 0.3;               // rad: looking further round than this, the camera passes over parked cars
 const BANK = 0.06;                // share of the rider's lean
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,18 +36,13 @@ export function createChaseCamera(ctx, player) {
   const stood = new THREE.Vector3(), was = new THREE.Quaternion();
   let sinceProbe = 0, turning = false;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  /** Is there a wall at (x, z), or a parked car that the camera, d metres behind the rider, would not clear? Not while you look to
-   *  the side along a row of them: the camera would go in and out at every gap. */
-  const wall = (x, z, d = BACK) => {
-    const c = ctx.blockedAt(x, z);
-    return c ? c.kind !== 'water' : Math.abs(cam.look) < GLANCE && !!ctx.parkedAt?.(x, z, cam.y + UP + Math.sin(cam.pitch) * d); // water does not block the view
-  };
+  const wall = (x, z) => { const c = ctx.blockedAt(x, z); return !!c && c.kind !== 'water'; }; // water does not block the view
 
   /** How far behind the rider the camera can go before a wall gets in between. */
   function freeBack(want, swing = cam.swing) {
     const { x, z } = player.position, a = cam.yaw + cam.look + swing, s = Math.sin(a), c = Math.cos(a), k = cam.side / BACK;
     for (let d = NEAR; d < want + ROOM; d += 0.5) {
-      if (wall(x - (s + c * k) * d, z - (c - s * k) * d, d)) return Math.max(NEAR, d - ROOM);
+      if (wall(x - (s + c * k) * d, z - (c - s * k) * d)) return Math.max(NEAR, d - ROOM);
     }
     return want;
   }

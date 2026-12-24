@@ -97,7 +97,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       const b = ringBounds(ring);
       colliders.insert({ ring, kind, data, ...b }, b.minx, b.minz, b.maxx, b.maxz);
     },
-    /** Thin things the bike bumps into but the camera ignores (all but parked cars, see ctx.parkedAt in traffic/parked.js): push({ kind, items, parts }), see features/posts.js. */
+    /** Thin things the bike bumps into but the camera ignores: push({ kind, items, parts }), see features/posts.js. */
     posts: [],
     /** Register fn(x, z, collider) => true to let the bike through a collider (e.g. bridges over water). */
     addPassRule(fn) { passFns.push(fn); },

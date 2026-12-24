@@ -2,7 +2,7 @@
 import { dividedPath } from '../core/road-width.js';
 
 const KERB = 1;         // m between the bike and the edge of the carriageway
-const ROW = [-6, -4, -2, 0, 2, 4, 6], BESIDE = 0.5; // m along the way that have to be free of parked cars, for the camera behind the bike too; and how far to stay from them
+const ROW = [-6, -4, -2, 0, 2, 4, 6], BESIDE = 0.5; // m along the way that have to be free of parked cars, as the camera comes down behind the bike; and how far to stay from them
 const CARS = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street']);
 
 /** Where the middle of the way to ride is, m to the right of the drawn line: cycle paths have a side to walk on. */

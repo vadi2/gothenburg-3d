@@ -59,7 +59,7 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
-      const fits = (px, pz) => clear(px, pz) && !ctx.penAt?.(px, pz) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
+      const fits = (px, pz) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, ctx.heightAt(px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
         const other = new Set();
@@ -68,7 +68,7 @@ export function createBike(ctx) {
           other.add(q.seg);
         }
       }
-      // Some streets run through a building or water (passages, piers), or behind the shut gates of the animal park: the bike would be stuck there for good.
+      // Some streets run through a building or water (passages, piers), or behind the shut gates of the animal park: the bike would be stuck there for good. Some lanes run through parked cars.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
       for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
         let best = null, bd = Infinity;

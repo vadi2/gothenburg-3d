@@ -396,7 +396,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       stand.insert(c, c.x - half, c.z - half, c.x + half, c.z + half);
       if (++n % 200 === 0) yield;
     }
-    /** The parked car that is in the way at (x, z) and height y (up to a metre over its roof), or less than `grow` m beside it; or null. For landings and the camera: to the bike they are ctx.posts, and to ctx.blockedAt they do not exist. */
+    /** The parked car at (x, z) and about height y, or less than `grow` m beside there; or null. For landings: to the riding bike they are ctx.posts, and ctx.blockedAt does not know them. */
     ctx.parkedAt = (x, z, y, grow = 0) => stand.near(x, z, grow).find((c) => {
       const dx = x - c.x, dz = z - c.z, s = Math.sin(c.rot), k = Math.cos(c.rot);
       return Math.abs(y - c.y) < 2.5 && Math.abs(dx * s + dz * k) < c.type.length / 2 + grow && Math.abs(dz * s - dx * k) < c.type.width / 2 + grow;
