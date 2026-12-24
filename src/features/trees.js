@@ -15,6 +15,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
+import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
 import { cardGeometry, CARD_VERTEX, CARD_FRAGMENT, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 
@@ -96,6 +97,7 @@ export default {
         if (i % 500 === 499) yield;
         if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
       }
+      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? [])]);
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
@@ -259,7 +261,7 @@ function* plant(mask, mapped, ctx, segments) {
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
-    if (sunk !== undefined) return;
+    if (sunk !== undefined) { t.next = null; return; } // null: not in a bucket yet
     const k = bucket(x, z);
     t.next = taken.get(k);
     taken.set(k, t);
@@ -390,7 +392,7 @@ function* plant(mask, mapped, ctx, segments) {
   const gone = new Set();
   for (const t of trees) {
     if (++n % 5000 === 0) yield;
-    if (!('next' in t)) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
+    if (!('next' in t) || t.next === null) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
   }
   for (const m of masts() ?? []) {
     if (++n % 500 === 0) yield;
@@ -437,8 +439,8 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
       p.set(t.x, heightAt(t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
-      // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks.
-      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? 1))).toArray(mat, i * 16);
+      // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks. flat: as much, for a tree by a wall.
+      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? t.flat ?? 1))).toArray(mat, i * 16);
       kind[2 * i] = t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
     });

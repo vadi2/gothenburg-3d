@@ -34,6 +34,7 @@ CELL = 4                           # m
 SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
+WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
 # Patches of the photo, m, x0, y0, x1, y1, north up: evergreen for certain, and bare wood for certain (looked at one by one)
@@ -241,6 +242,10 @@ def main(raw="data-raw", out="public/data"):
     new = cKDTree(known).query(city)[0] > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
+    new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
+    # Where a house stands now, or right at its wall: the tree went when the house was built
+    walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
+    new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
     rand, side = np.random.default_rng(1621), int(KM * 1000 / STAND)
     x, y = np.meshgrid(np.arange(side), np.arange(side))
     spot = np.c_[WEST + (x.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND, NORTH - (y.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND]
