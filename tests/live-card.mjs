@@ -1,8 +1,11 @@
 // The card "Being built right now" (src/ui/live-card.js), with saved answers instead of GitHub and only the streets of the city. Build first (npm run build).
 // Usage: node tests/live-card.mjs [outDir]
 import { spawn, execSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { today } from '../public/updates/feed.js';
 import { paceFrames, startUndrawn } from './lib/frames.mjs';
 
 let pw;
@@ -15,6 +18,25 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${ok ? '' : detail}`); if (!ok) failed++; };
 const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 
+// --- What the build leaves for the game: scripts/updates-copy.mjs, with an answer of our own
+const dir = mkdtempSync(join(tmpdir(), 'live-card-'));
+const [head, seconds] = execSync('git log -1 --format=%H,%ct').toString().trim().split(',');
+writeFileSync(join(dir, 'stub.mjs'), `const merged = process.env.MERGED;
+globalThis.fetch = async (url) => ({ ok: true, json: async () => (merged && /closed/.test(url) && /&page=1$/.test(url) ? [{ number: 1, title: 'A', body: '', merged_at: merged, updated_at: merged, merge_commit_sha: '${head}',
+  head: { ref: 'claude/t07-a', repo: { full_name: 'vadi2/gothenburg-3d' } } }] : []) });`);
+const plainPage = readFileSync('dist/index.html', 'utf8'), marks = () => [...readFileSync(join(dir, 'index.html'), 'utf8').matchAll(/<meta name="updates" content="([^"]*)">/g)].map((m) => m[1]);
+const save = (env) => execSync(`node --import "${join(dir, 'stub.mjs')}" scripts/updates-copy.mjs "${join(dir, 'updates.json')}"`, { env: { ...process.env, ...env }, stdio: 'pipe' });
+for (const [name, env, want] of [['when its last change was merged', { MERGED: '2026-12-24T10:00:07Z' }, '2026-12-24T10:00:07.000Z'], ['or else when that was committed', {}, new Date(seconds * 1000).toISOString()]]) {
+  writeFileSync(join(dir, 'index.html'), plainPage);
+  save(env); save(env);
+  same(`the published page says once ${name}`, marks(), [want]);
+}
+rmSync(dir, { recursive: true });
+const midnight = new Date().setHours(0, 0, 0, 0), list = () => [{ at: midnight + 3, agent: 'T07' }, { at: midnight + 2, agent: 'other' }, { at: midnight + 1, agent: 'T07' }, { at: midnight - 1, agent: 'T02' }];
+same('changes of today', today({ list, from: midnight - 5 }), { count: 3, agents: 1, more: false });
+same('or more, if the list does not reach back to midnight', today({ list, from: midnight + 1 }).more, true);
+
+// --- The card
 const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
 await new Promise((r, j) => {
@@ -30,23 +52,23 @@ const saved = (id, agent, title, age, pictures = 1) => ({ id, agent, title, at: 
 const pull = (number, title, age) => ({ number, title, body: `Secret words ![Before and after: Haga](${RAW}${number}.jpg)`, draft: false, merged_at: new Date(at(age)).toISOString(), updated_at: new Date(at(age)).toISOString(),
   user: { login: 'secret-login' }, head: { ref: 'claude/t10-x', repo: { full_name: 'vadi2/gothenburg-3d' } } });
 const EVIL = 'Roofs <img src=x onerror="window.hacked=1">';
-const copy = { at: at(20), built: at(35), from: at(3000), scanned: 100, open: [], updates: [saved(5, 'T07', EVIL, 30), saved(4, 'T22', 'No picture', 40, 0), saved(3, 'T02', 'Trees', 50), saved(2, 'T02', 'More trees', 60), saved(1, 'T16', 'Kerbs', 70)] };
+const copy = { at: at(20),  from: at(3000), scanned: 100, open: [], updates: [saved(5, 'T07', EVIL, 30), saved(4, 'T22', 'No picture', 40, 0), saved(3, 'T02', 'Trees', 50), saved(2, 'T02', 'More trees', 60), saved(1, 'T16', 'Kerbs', 70)] };
 
-async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, ...options } = {}) {
+async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
-  const page = await context.newPage(), asked = [], errors = [], answers = { closed };
+  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status };
   page.on('pageerror', (e) => errors.push(String(e)));
   await context.route(/^https?:\/\/(?!localhost)/, (route) => {
     const url = route.request().url();
     asked.push(url);
-    if (url.startsWith(RAW)) return route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
-    return url.startsWith(API) ? route.fulfill({ status, headers: { 'access-control-allow-origin': '*' }, json: answers.closed }) : route.abort();
+    if (url.startsWith(RAW)) return pictures && route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
+    return url.startsWith(API) ? route.fulfill({ status: answers.status, headers: { 'access-control-allow-origin': '*', ...headers }, json: answers.closed }) : route.abort();
   });
   await context.route('**/updates.json', (route) => { asked.push('updates.json'); return route.fulfill({ json: copy }); });
   if (published) {
     await context.route((url) => url.pathname === '/', async (route) => { // the mark scripts/updates-copy.mjs leaves
       const answer = await route.fetch();
-      return route.fulfill({ response: answer, body: (await answer.text()).replace('</head>', '<meta name="updates" content="x"></head>') });
+      return route.fulfill({ response: answer, body: (await answer.text()).replace('</head>', `<meta name="updates" content="${new Date(at(35)).toISOString()}"></head>`) });
     });
   }
   await paceFrames(page);
@@ -55,8 +77,11 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     window.__early = 0;
     const { open } = XMLHttpRequest.prototype;
     XMLHttpRequest.prototype.open = function (...a) { if (!window.__game?.ready) window.__early++; return open.apply(this, a); };
+    window.__counted = 0; // fetch() would hold up a landing until GitHub answers
+    let real = window.fetch;
+    Object.defineProperty(window, 'fetch', { get: () => { const now = real; return (...a) => { if (/github|updates\.json/.test(a[0]?.url ?? a[0])) window.__counted++; return now(...a); }; }, set: (f) => { real = f; } });
   });
-  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,live-card`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
+  const load = async () => { await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,live-card,touch-controls,sky,audio`); await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 }); };
   await load();
   return { page, asked, errors, answers, load };
 }
@@ -66,13 +91,16 @@ const mode = (page) => page.evaluate(() => window.__game.ctx.mode);
 /** Some minutes later: the card looks at the clock when the tab comes back into view. */
 const later = (page, minutes) => page.evaluate((ms) => { const { now: real } = Date; Date.now = () => real() + ms; document.dispatchEvent(new Event('visibilitychange')); }, minutes * 60_000);
 
+/** Seconds of the game, however slow this machine is. */
+const played = (page, s) => page.evaluate((end) => new Promise((r) => { let t = 0; window.__game.ctx.onUpdate((dt) => { t += dt; if (t > end) r(); }); }), s);
+
 async function desktop() {
   const { page, asked, errors, answers, load } = await visit();
   await three(page);
   same('newest with pictures, newest first', await rows(page), [EVIL, 'Trees', 'More trees']);
   check('HTML in a title stays text', !(await page.evaluate(() => window.hacked)));
-  same('nothing is asked before the city can be played', await page.evaluate(() => window.__early), 0);
-  const count = await page.locator('#live-card .count').textContent(), midnight = new Date().setHours(0, 0, 0, 0), mine = copy.updates.filter((u) => u.at >= midnight);
+  same('nothing is asked before the city can be played', await page.evaluate(() => [window.__early, window.__counted]), [0, 0]);
+  const count = await page.locator('#live-card .count').textContent(), mine = copy.updates.filter((u) => u.at >= midnight);
   if (mine.length > 1) check('real numbers', count.startsWith(`${mine.length} changes today by `), count);
   same('what is not in this game yet says so', await page.locator('#live-card li').evaluateAll((l) => l.map((li) => !!li.querySelector('em'))), [true, false, false]);
   same('each leads to its place on the page', await page.locator('#live-card li a').evaluateAll((l) => l.map((a) => a.getAttribute('href'))), ['/updates.html#u5', '/updates.html#u3', '/updates.html#u2']);
@@ -89,13 +117,27 @@ async function desktop() {
   await page.waitForFunction(() => document.querySelector('#live-card li b').textContent === 'Second new' && document.querySelectorAll('#live-card li').length === 3);
   same('new ones come in at the top', await rows(page), ['Second new', 'First new', EVIL]);
   check('and slide', await page.evaluate(() => window.__moved) >= 2);
+
+  // Someone takes the pictures out of a pull request that is shown.
+  answers.closed = [pull(7, 'Second new', 1), { ...pull(6, 'First new', 2), body: '' }, pull(5, EVIL, 30)];
+  await later(page, 4);
+  await page.waitForFunction(() => ![...document.querySelectorAll('#live-card li b')].some((b) => b.textContent === 'First new'), null, { timeout: 10_000 });
+  await page.waitForTimeout(1500);
+  same('one that lost its pictures goes, and the next takes its place', await rows(page), ['Second new', EVIL, 'Trees']);
+  const settled = asked.length;
+  await page.waitForTimeout(1500);
+  check('and then it is quiet', asked.length === settled && !(await page.evaluate(() => document.getElementById('live-card').getAnimations({ subtree: true }).some((a) => !a.animationName))));
+
   check('nothing else of the text is on the page', !/Secret words|secret-login/.test(await page.content()));
 
   // The keys and the wheel belong to the card while they are on it.
+  await page.evaluate(() => { window.__wheels = 0; addEventListener('wheel', () => requestAnimationFrame(() => { window.__wheels++; }), { capture: true, passive: true }); });
+  const wheel = async (n) => { await page.mouse.wheel(0, 400); await page.waitForFunction((k) => window.__wheels >= k, n); return page.evaluate(() => window.__game.ctx.fly.dist); };
   const dist = await page.evaluate(() => window.__game.ctx.fly.dist);
   await page.locator('#live-card .count').hover();
-  await page.mouse.wheel(0, 400);
-  same('the wheel on the card does not zoom', await page.evaluate(() => window.__game.ctx.fly.dist), dist);
+  same('the wheel on the card does not zoom', await wheel(1), dist);
+  await page.mouse.move(500, 300);
+  check('beside it, it does', await wheel(2) > dist);
   await page.locator('#live-card header button').first().focus();
   await page.keyboard.press('Enter');
   check('Enter makes it small, and does not land', await page.locator('#live-card .badge').isVisible() && await mode(page) === 'fly', await mode(page));
@@ -114,7 +156,7 @@ async function desktop() {
   check('closed: the plain link is back', !(await page.locator('#live-card').count()) && await page.locator('#updates-link').isVisible());
   await load();
   asked.length = 0;
-  await page.waitForTimeout(2500);
+  await played(page, 3);
   check('and stays closed', !(await page.locator('#live-card').count()) && !asked.length, asked.join(' '));
   same('no errors', errors, []);
   await page.context().close();
@@ -122,7 +164,7 @@ async function desktop() {
 
 async function unpublished() {
   const { page, asked, errors } = await visit({ published: false });
-  await page.waitForTimeout(2500);
+  await played(page, 3);
   check('a build without a list: no card, no questions, the plain link', !(await page.locator('#live-card').count()) && !asked.length && await page.locator('#updates-link').isVisible(), asked.join(' '));
   same('no errors (unpublished)', errors, []);
   await page.context().close();
@@ -130,24 +172,50 @@ async function unpublished() {
 
 async function phone() {
   const { defaultBrowserType, deviceScaleFactor, ...device } = pw.devices['Pixel 7'];
-  const { page, asked, errors } = await visit({ ...device, reducedMotion: 'reduce', status: 403 });
+  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
   await page.waitForSelector('#live-card .badge', { state: 'visible' });
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
+  const under = () => page.evaluate(() => {
+    const b = document.querySelector('#live-card .badge').getBoundingClientRect();
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, body > button, #sky-ui')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
+    }).map((e) => e.id || e.className).join(' ');
+  });
+  same('the badge covers no control', await under(), '');
+  await page.evaluate(() => window.__game.land(0, 0));
+  await page.waitForSelector('#touch .sprint', { state: 'visible' });
+  same('nor while riding', await under(), '');
   await page.tap('#live-card .badge');
   await three(page);
   same('GitHub refuses: the list of the build', await rows(page), [EVIL, 'Trees', 'More trees']);
   const { x, y, width, height } = await page.locator('#live-card .card').boundingBox(), size = page.viewportSize();
   check('the card fits', x >= 0 && y >= 0 && x + width <= size.width && y + height <= size.height, JSON.stringify([x, y, width, height]));
   same('no motion for who asked for none', await page.evaluate(() => document.getElementById('live-card').getAnimations({ subtree: true }).length), 0);
-  await later(page, 0.5);
+  await later(page, 4);
   await page.waitForTimeout(300);
   same('refused: not asked again at once', asked.filter((u) => u.startsWith(API)).length, 1);
   await page.screenshot({ path: `${out}/live-card-phone.png` });
+  await page.evaluate(() => { window.__moved = 0; Element.prototype.animate = () => { window.__moved++; return { finished: Promise.resolve() }; }; });
+  answers.status = 200;
+  answers.closed = [pull(7, 'Second new', 1), pull(6, 'First new', 2), pull(5, EVIL, 30)];
+  await later(page, 11);
+  await page.waitForFunction(() => document.querySelector('#live-card li b').textContent === 'Second new');
+  same('new ones do not slide for who asked for no motion', await page.evaluate(() => window.__moved), 0);
   same('no errors (phone)', errors, []);
   await page.context().close();
 }
 
-for (const r of await Promise.allSettled([desktop(), unpublished(), phone()])) if (r.status === 'rejected') { console.error(r.reason); failed++; }
+async function tablet() { // wide enough for the card, but its right side is for the thumb. And the pictures never come.
+  const { page } = await visit({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, pictures: false });
+  await page.waitForSelector('#live-card .badge', { state: 'visible' });
+  await page.tap('#live-card .badge');
+  await page.waitForSelector('#live-card li');
+  check('without its picture a change is shown all the same', true);
+  await page.context().close();
+}
+
+for (const r of await Promise.allSettled([desktop(), unpublished(), phone(), tablet()])) if (r.status === 'rejected') { console.error(r.reason); failed++; }
 await browser.close();
 server.removeAllListeners('exit');
 server.kill();

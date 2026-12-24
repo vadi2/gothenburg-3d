@@ -32,7 +32,7 @@ export function caption(alt) {
 }
 
 /** Where a picture was taken, in the game's metres: "...jpg#at=545,800" (scripts/pr-photos.mjs --at) → { x: 545, z: 800 }, else null. */
-export function placeOf(address) {
+function placeOf(address) {
   const [, x, z] = /#at=(-?\d{1,5}),(-?\d{1,5})$/.exec(address) ?? [];
   return x === undefined ? null : { x: Number(x), z: Number(z) };
 }

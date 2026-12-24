@@ -1,12 +1,14 @@
 // "Being built right now": the newest changes to this game, each with a small picture before and after. Shrinks to a badge while riding and on small
 // screens. Everything from GitHub goes in with textContent (public/updates/parse.js reads it).
 import { agentName } from '../../public/updates/agents.js';
-import { ago, createFeed, plural, today } from '../../public/updates/feed.js';
+import { ago, createFeed, el, plural, today } from '../../public/updates/feed.js';
 import './live-card.css';
 
+const PATIENCE = 4000; // ms a row waits for its picture
 const ROWS = 3, EVERY = 3 * 60_000, NOW = 2 * 3600_000; // the last change is no older than NOW: "right now"
 const PAGE = `${import.meta.env.BASE_URL}updates.html`;
-const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
+/** When the last change in this very build was merged. updates.json may already be of a newer one. */
+const BUILT = Date.parse(document.querySelector('meta[name=updates]')?.content);
 const short = (at) => ago(at).replace(/minutes?/, 'min');
 const button = (className, text, label, act) => {
   const b = el('button', className, text);
@@ -69,9 +71,11 @@ export function createLiveCard() {
     const now = feed.list(), { count: n, agents, more } = today(feed), right = now.length && Date.now() - now[0].at < NOW;
     name.textContent = right ? 'Being built right now' : 'Still being built';
     root.classList.toggle('now', !!right);
-    count.textContent = n ? `${more ? 'More than ' : ''}${plural(n, 'change')} today by ${more ? 'at least ' : ''}${plural(agents, 'agent')}` : now.length ? `Last change ${ago(now[0].at)}` : '';
+    const [over, least] = more ? ['More than ', 'at least '] : ['', ''];
+    if (n) count.textContent = `${over}${plural(n, 'change')} today by ${least}${plural(agents, 'agent')}`;
+    else count.textContent = now.length ? `Last change ${ago(now[0].at)}` : '';
     badgeText.textContent = n ? `${plural(n, 'change')} today` : 'How it\'s built';
-    for (const li of rows.values()) li.lastElementChild.querySelector('time').textContent = short(li.at);
+    for (const li of rows.values()) li.querySelector('time').textContent = short(li.at);
   }
 
   async function render() {
@@ -82,19 +86,23 @@ export function createLiveCard() {
     words();
     if (busy || !open) return; // pictures are fetched only for who sees them
     busy = true;
-    // One after the other, oldest first, so that each new one is seen to come in.
+    // One after the other, oldest first, so that each new one is seen to come in and an old one to go.
     try {
-      const wanted = () => feed.list().filter((u) => u.pictures.length).slice(0, ROWS), first = !rows.size;
-      for (let u; open && !closed && (u = wanted().reverse().find((w) => !rows.has(w.id)));) {
-        const li = await row(u);
+      for (const first = !rows.size; open && !closed;) {
+        const wanted = feed.list().filter((u) => u.pictures.length).slice(0, ROWS), u = wanted.findLast((w) => !rows.has(w.id));
+        const li = u && await row(u);
         if (closed) return;
-        rows.set(u.id, li);
-        const after = [...list.children].find((other) => other.at < u.at) ?? null;
-        list.insertBefore(li, after);
-        const old = [...list.children].slice(ROWS);
+        const over = [...rows].filter(([id]) => !wanted.some((w) => w.id === id)).map(([, li]) => li).sort((a, b) => a.at - b.at);
+        const old = u ? over.slice(0, Math.max(0, rows.size + 1 - ROWS)) : over;
+        if (u) {
+          const newer = wanted.slice(0, wanted.indexOf(u)).findLast((w) => rows.has(w.id));
+          if (newer) rows.get(newer.id).after(li); else list.prepend(li);
+          rows.set(u.id, li);
+        }
         for (const o of old) rows.delete(Number(o.dataset.id));
-        if (!first && !still.matches) await slide(li, old);
+        if (u && !first && !still.matches) await slide(li, old);
         for (const o of old) o.remove();
+        if (!u) break;
       }
     } finally { busy = false; }
     if (!closed) words();
@@ -109,7 +117,7 @@ export function createLiveCard() {
     time.dateTime = new Date(u.at).toISOString();
     by.append(el('span', '', agentName(u.agent)), time);
     text.append(el('b', '', u.title), by);
-    if (feed.published(u) === false) {
+    if (!(u.at <= BUILT)) {
       const next = el('em', '', 'in the next version');
       next.title = 'Finished, but not yet in the game you see here';
       text.append(next);
@@ -124,7 +132,8 @@ export function createLiveCard() {
       pair.append(half);
       return img;
     });
-    try { await Promise.all(images.map((img) => img.decode())); fit(images[0], false); fit(images[1], true); } catch { pair.classList.add('lost'); }
+    const drawn = Promise.all(images.map((img) => img.decode())).then(() => { fit(images[0], false); fit(images[1], true); }).catch(() => pair.classList.add('lost'));
+    await Promise.race([drawn, new Promise((r) => { setTimeout(r, PATIENCE); })]); // a slow picture comes in later
     return li;
   }
   return { follow };

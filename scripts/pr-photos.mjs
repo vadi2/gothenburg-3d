@@ -2,7 +2,7 @@
 // Puts a before and an after picture side by side and stores them on the branch `pr-photos`, outside the game's history.
 // Prints the line to paste into the PR body:
 //   node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15" --at=545,800
-// --at: x,z of the place in the picture (the game's metres, as in ?ride&x=..&z=..). Visitors find the change there, on the city itself.
+// --at: x,z of the place in the picture (the game's metres, as in ?ride&x=..&z=..). For the pins on the city that show visitors what changed where (T50).
 // Leave it out if the change has no place of its own. Both pictures come from the same camera. Only pictures of the game: this repository is public.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -12,8 +12,8 @@ import { join } from 'node:path';
 const REPO = 'vadi2/gothenburg-3d', BRANCH = 'pr-photos';
 const args = process.argv.slice(2), at = args.find((a) => a.startsWith('--at='))?.slice(5);
 const [before, after, caption = ''] = args.filter((a) => !a.startsWith('--'));
-if (!after) { console.error('usage: node scripts/pr-photos.mjs <before> <after> "<place, quality level, time>" [--at=x,z]'); process.exit(2); }
-const place = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(at ?? '');
+if (!after || args.includes('--at')) { console.error('usage: node scripts/pr-photos.mjs <before> <after> "<place, quality level, time>" [--at=x,z]'); process.exit(2); }
+const place = /^(-?\d{1,5}(?:\.\d+)?),\s*(-?\d{1,5}(?:\.\d+)?)$/.exec(at ?? '');
 if (at !== undefined && !place) { console.error(`--at=${at} is not x,z in metres, such as --at=545,800`); process.exit(2); }
 
 const dir = mkdtempSync(join(tmpdir(), 'pr-photos-')), jpg = join(dir, 'pair.jpg');
@@ -41,5 +41,5 @@ try {
     }
   }
   console.log(`**Before | After** ${caption}\n![Before and after: ${caption.replace(/[[\]]/g, '')}](https://raw.githubusercontent.com/${REPO}/${BRANCH}/${name}${place ? `#at=${Math.round(place[1])},${Math.round(place[2])}` : ''})`);
-  if (!place) console.error('No --at=x,z given: visitors will not find this change on the city itself. Add it if the picture has a place.');
+  if (!place) console.error('No --at=x,z given: this change can get no pin on the city. Add it if the picture has a place.');
 } finally { rmSync(dir, { recursive: true, force: true }); }

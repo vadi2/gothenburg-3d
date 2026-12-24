@@ -45,8 +45,6 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
     get onlyCopy() { return doneAt === feed.copy?.at; },
     /** Newest first, with none missing between them. */
     list: () => [...known.values()].filter((u) => u.at >= feed.from).sort((a, b) => b.at - a.at || b.id - a.id),
-    /** Is it in the game as published here? null if that is not known. */
-    published: (u) => (feed.copy?.built ? u.at <= feed.copy.built : null),
     older, start, again, stop,
   };
 
@@ -74,19 +72,20 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
     busy = true;
     feed.checked = Date.now();
     let restarted = false;
-    const [closed, testing] = await Promise.allSettled([ask(closedUrl(LIVE)), tested ? ask(openUrl) : null]);
-    if (testing.value) feed.open = readOpen(testing.value);
-    feed.live = closed.status === 'fulfilled';
-    if (feed.live) {
-      const parts = [readClosed(closed.value, LIVE)], gap = () => feed.from !== Infinity && parts.at(-1).from > doneAt;
-      await saved; // so that it is known how far back to ask
-      // More was merged since the last time than fits in one answer: ask further back until the two meet, before anything on the page changes.
-      try { for (let page = 1; gap() && page <= 3; page++) parts.push(await page50(page)); } catch { /* with what there is */ }
-      if (gap()) { feed.from = Infinity; scanned = 0; restarted = true; } // away for too long: start again from the top
-      parts.forEach(learn);
-      doneAt = feed.checked;
-    }
-    busy = false;
+    try {
+      const [closed, testing] = await Promise.allSettled([ask(closedUrl(LIVE)), tested ? ask(openUrl) : null]);
+      if (testing.value) feed.open = readOpen(testing.value);
+      feed.live = closed.status === 'fulfilled';
+      if (feed.live) {
+        const parts = [readClosed(closed.value, LIVE)], gap = () => feed.from !== Infinity && parts.at(-1).from > doneAt;
+        await saved; // so that it is known how far back to ask
+        // More was merged since the last time than fits in one answer: ask further back until the two meet, before anything on the page changes.
+        try { for (let page = 1; gap() && page <= 3; page++) parts.push(await page50(page)); } catch { /* with what there is */ }
+        if (gap()) { feed.from = Infinity; scanned = 0; restarted = true; } // away for too long: start again from the top
+        parts.forEach(learn);
+        doneAt = feed.checked;
+      }
+    } finally { busy = false; }
     onChange({ restarted });
   }
 
@@ -130,8 +129,14 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
   return feed;
 }
 
-// --- Words both use
+// --- What both use
 
+export function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text) e.textContent = text;
+  return e;
+}
 export const plural = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 export function ago(at) {
   const minutes = Math.max(0, Math.round((Date.now() - at) / 60_000));

@@ -1,11 +1,10 @@
 // The page updates.html: what the agents finished, newest first. Shows the copy made with the last build at once, then asks GitHub,
 // and again every few minutes while the page is visible. Everything from GitHub goes in with textContent.
 import { AGENTS, agentName } from './agents.js';
-import { ago, createFeed, plural, today } from './feed.js';
+import { ago, createFeed, el, plural, today } from './feed.js';
 
 const STEP = 10;
 const $ = (id) => document.getElementById(id);
-const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
 
 let shownTo = Infinity; // later ones wait behind the "new updates" button, so that nothing moves while you read
 let room = STEP, touched = false;
@@ -129,8 +128,8 @@ function render() {
     testing.lastElementChild.replaceChildren(...open.map((u) => { const li = el('li'); li.append(el('span', '', u.title), agentButton(u.agent)); return li; }));
   }
   const note = !feed.checked || feed.busy || feed.live || !all.length ? '' : feed.onlyCopy
-    ? `GitHub, where the agents hand in their work, does not answer right now. This is the list of ${ago(copy.at)}.`
-    : 'GitHub, where the agents hand in their work, does not answer right now. This page keeps trying.';
+    ? `GitHub, where the agents hand in their work, cannot be asked right now. This is the list of ${ago(copy.at)}.`
+    : 'GitHub, where the agents hand in their work, cannot be asked right now. This page keeps trying.';
   if ($('note').textContent !== note) $('note').textContent = note;
   fillPicker(all);
   const target = wantedId && $(`u${wantedId}`);
