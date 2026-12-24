@@ -9,7 +9,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 ## Villas
 - **Prospect Hill, Odinslundsgatan, Carlbergsgatan** (1710 to 1880, 318 to 610). Written: large villas of the 1860s (Odinslund, Adolfsberg), two small ones, of which Carlbergsgatan 2, "Drakevillan", is in Norse style: wood, the upper floor in scales, dragon coils
   carved on the west gable; most of the rest of 1920 to 1931. Seen: light walls, tiles, some with tent roofs, four or five with red sheet.
-- **Överåsgatan** (1791 to 1930, 680 to 903), 1925 to 1931, Nils Olsson and others. Written: mostly wood, **one floor and rooms under a very steep tiled roof**, smooth boards or boards with cover strips, a few rendered; entrances with columns (in the game two under a small gable, 1.6 m apart: (a)); low parts
+- **Överåsgatan** (1791 to 1930, 680 to 903), 1925 to 1931, Nils Olsson and others. Written: mostly wood, **one floor and rooms under a very steep tiled roof**, smooth boards or boards with cover strips, a few rendered; entrances with columns (in the game two under a small gable, 1.6 m apart: (a); 20 of 28 houses, the others have no room for them); low parts
   and fences join the houses; a square at the south end. Four **brick villas of 1973** on the west side, in the garden of Wilhelmsberg.
   Seen: white fences close the gaps between 1791,870 and 1823,820 (`src/features/toltorp-fences.js`); in the game 1.9 m of upright boards (a).
 - **Valåsgatan, Lunnatorpsgatan, Barrskogsgatan** (1930 to 2220, 60 to 480). Seen: white, two floors, gabled tiled roofs or tent roofs, a few cream (2092,102; 2105,145; 2108,168). Written: 1930s, some classicist, some functionalist; not what the walls are of: smooth render (a). Villa Lange,
