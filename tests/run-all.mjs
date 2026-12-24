@@ -48,7 +48,7 @@ if (full) {
   if (git('status', '--porcelain')) { console.error('Commit first: a full run tests the last commit. For what is not committed yet: npm run build, then --only=...'); process.exit(1); }
   // Two at once run out of memory. The port is free again when this one ends, however it ends.
   await new Promise((r) => createServer().once('error', () => { console.error('Another full run is busy on this machine (port 6999 is taken).'); process.exit(1); }).listen(6999, 'localhost', r).unref());
-  commit = git('rev-parse', '--short=12', 'HEAD');
+  commit = git('rev-parse', 'HEAD'); // in full: ci.yml compares it with the head of the pull request
   try { main = git('rev-parse', '--short=12', git('merge-base', 'HEAD', 'origin/main')); } catch { main = 'unknown'; }
   // CI installs what the lock file says, so a pass with other packages would say nothing about this commit.
   const packages = (file) => JSON.parse(readFileSync(file, 'utf8')).packages, wanted = packages('package-lock.json'), installed = packages('node_modules/.package-lock.json');
