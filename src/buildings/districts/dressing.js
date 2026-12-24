@@ -1,7 +1,8 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows, a thin row of windows under the
-// edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`). A look asks for them with `dress`. All of it is a few flat
+// edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
+// piers of brick (`piers`, `from` a height) and slits of light in a closed wall of `boards` (`slits`). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
-import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
+import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
 const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin row; a wall without windows
@@ -57,6 +58,29 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
     // Drawn as the upper one of two very low floors.
     t.setFac(MODERN, 200, 2, F_BRICK);
     at(0.3, y0, 0.045, 0, HIGH_ROW, L, H); at(L - 0.3, y0, 0.045, L, HIGH_ROW, L, H); at(L - 0.3, y1, 0.045, L, H, L, H); at(0.3, y1, 0.045, 0, H, L, H); t.quad();
+  }
+  if (d.piers) {
+    // Thin upright piers of brick over the floors of glass, some one floor high and some two, at uneven distances.
+    const step = 3.2, n = Math.floor(L / step), out = 0.32, top = eaves - 0.7;
+    t.setDepth(0);
+    for (let i = 0; i <= n; i++) {
+      const luck = hash01(i * 5.7 + L + seed), w = 0.62, u = Math.min(L - w, i * (L - w) / n + (i && i < n ? (luck - 0.5) * 1.6 : 0));
+      const mid = (d.from + top) / 2, y0 = luck > 0.8 ? mid : d.from, y1 = luck < 0.2 ? mid : top;
+      t.setColor(cap.set(d.piers)); t.setFac(CLOSED, seed, floors, F_BRICK);
+      const side = (a, s) => { t.setNormal(ux * s, 0, -uy * s); const [p, q] = s > 0 ? [out, 0] : [0, out]; at(a, y0, p, 0, y0, L, eaves); at(a, y0, q, out, y0, L, eaves); at(a, y1, q, out, y1, L, eaves); at(a, y1, p, 0, y1, L, eaves); t.quad(); };
+      side(u, -1); side(u + w, 1);
+      t.setNormal(nx, 0, nz); at(u, y0, out, u, y0, L, eaves); at(u + w, y0, out, u + w, y0, L, eaves); at(u + w, y1, out, u + w, y1, L, eaves); at(u, y1, out, u, y1, L, eaves); t.quad();
+    }
+  }
+  if (d.slits) {
+    // A closed wall of dark boards over a floor of glass, with narrow upright slits of light scattered over it.
+    const wall = (y0, y1, out) => { at(-out, y0, out, 0, y0, L, eaves); at(L + out, y0, out, L, y0, L, eaves); at(L + out, y1, out, L, y1, L, eaves); at(-out, y1, out, 0, y1, L, eaves); t.quad(); };
+    t.setNormal(nx, 0, nz); t.setColor(cap.set(d.boards)); t.setFac(WOOD | (15 << 4), seed, floors, 0); wall(d.from, eaves, 0.05);
+    paint(d.slits);
+    for (let i = 0, n = Math.floor(L / 1.6); i < n; i++) {
+      const u = (i + 0.3 + 0.4 * hash01(i * 3.1 + L)) * (L / n), y = 4.8 + hash01(i * 9.7 + L + 1) * (eaves - 9.2);
+      flat(u, u + 0.13, y, y + 3, 0.09);
+    }
   }
   if (d.slats && L > 18) {
     const free = [door ? (door - 2) * bw : L, door ? (door + 1) * bw : L], top = cell - 0.3;
