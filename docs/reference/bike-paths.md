@@ -79,3 +79,8 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 | Steps of over 6 cm | 260 places | where a path runs into the pavement beside a street it disappears under the slabs, 5 to 14 cm higher, and often meets a full kerb; a deck by 207, -596, over a metre |
 | Wall or water in the way | 2 or 3 places | 231, -604 |
 | Something standing on it | 33 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |
+
+**Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired in `src/bridges/plan.js`:
+the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river
+bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
+ground that falls away.
