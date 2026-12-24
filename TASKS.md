@@ -76,7 +76,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
 - **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
   headless Chromium, Standard, `?t=14`, at -1606, 2350 facing 225°; pictures at other angles did not show it. Not checked on a real graphics card.
-- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
+- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk. In the same way one stood in the wall of a house at -2528,1317, once in CI: walkers round corners off in `people.js` without a look at the walls, perhaps that is it.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
