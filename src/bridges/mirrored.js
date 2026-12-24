@@ -35,10 +35,21 @@ export function mirrorSpans(ctx) {
   return uniforms;
 }
 
+/** The parts of a deck over water, each from bank to bank: a tram line may come back over the same canal. */
+function crossings(pts) {
+  const runs = [];
+  let dry = Infinity;
+  pts.forEach((p, i) => {
+    if (!p.wet || !p.piece) { if (i) dry += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z); return; }
+    if (dry > 20) runs.push([]); // less is a pier or an islet
+    runs[runs.length - 1].push(p); dry = 0;
+  });
+  return runs;
+}
+
 async function measure(ctx, px, pause) {
   const spans = [];
-  for (const pts of ctx.bridges?.overWater ?? []) {
-    const wet = pts.filter((p) => p.wet && p.piece);
+  for (const wet of (ctx.bridges?.overWater ?? []).flatMap(crossings)) {
     if (wet.length < 3) continue;
     const a = wet[0], b = wet[wet.length - 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz);
     if (l < 6 || l > 60) continue;
