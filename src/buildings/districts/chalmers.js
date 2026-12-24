@@ -53,7 +53,7 @@ const NAMED = {
   'Fysik': ['campusRows', M(4, 3.3)],
   'Maskinteknik': ['campusSquares', M(3, 3.8)],
 };
-// The blocks that pipeline/split_blocks.py cuts up: x east, z south of the middle, look.
+// The blocks that pipeline/blocks/chalmers.py cuts up: x east, z south of the middle, look.
 const PARTS = [
   [636, 2340, 'schoolTower'], [624, 2299, 'schoolTower'], [646, 2358, 'schoolTower'], [613, 2281, 'schoolTower'], [629, 2320, 'schoolTower'], [662, 2274, 'schoolLow'], [642, 2314, 'schoolLow'], [600, 2275, 'schoolLow'], [606, 2221, 'schoolTower'], [646, 2281, 'schoolTower'], [671, 2327, 'schoolTower'], [596, 2198, 'schoolCopper'], [578, 2155, 'schoolGlass'],
   [556, 2080, 'tankHall'], [538, 2016, 'tankOffice'], [582, 2027, 'tankBrown'], [601, 2038, 'schoolCopper'], [598, 2088, 'tankVaults'], [645, 2169, 'tank'],
