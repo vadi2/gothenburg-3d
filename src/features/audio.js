@@ -15,6 +15,7 @@
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { outsideTunnel } from '../core/tram-tunnels.js';
 import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
@@ -322,8 +323,7 @@ function createCity(ctx) {
       if (s.tu) continue;
       const loud = s.t === 'road' && NOISE[s.c];
       if (loud) yield* walk(flatToXZArray(s.p), 30, (x, z) => points.roads.insert({ x, z, w: loud }, x, z, x, z));
-      else if (s.t === 'rail' && s.c === 'tram') {
-        const p = flatToXZArray(s.p);
+      else if (s.t === 'rail' && s.c === 'tram') for (const p of outsideTunnel(flatToXZArray(s.p))) {
         yield* walk(p, 40, (x, z) => { points.tracks.insert({ x, z }, x, z, x, z); points.roads.insert({ x, z, w: TRAM_NOISE }, x, z, x, z); });
         for (let i = 0; i < p.length - 2; i += 2) {
           const q = { ax: p[i], az: p[i + 1], bx: p[i + 2], bz: p[i + 3] };
