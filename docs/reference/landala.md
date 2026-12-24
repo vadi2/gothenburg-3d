@@ -35,6 +35,6 @@ every wall that only the aerial picture shows.
 
 **Still wrong in the game.** Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
 Kapellgången have no stacks of balconies. 
-Three outlines by the hospital were houses that are gone (286,1882; 274,1863; 307,1894): the chapel's model removes them. The one at 251,1871 is a real shed with
+Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in the aerial photo but a car park with trees: `pipeline/ghosts.py` takes them out of the data. The one at 251,1871 is a real shed with
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
