@@ -1,21 +1,20 @@
-// The old town inside the moat: Börsen and the town hall at Gustaf Adolfs torg, Tyska kyrkan, the East India House
-// (city museum) and Kronhuset. Outlines come from the map data. Each function says what follows
+// The old town inside the moat: Börsen and the town hall at Gustaf Adolfs torg, Tyska kyrkan and the East India House
+// (city museum). Outlines come from the map data. Each function says what follows
 // drawings or photos; the rest is an interpretation of the general appearance, not a survey.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step');
 const YELLOW = plaster('#dac596'), CREAM = plaster('#e6dcc3'), WHITE = plaster('#f0eadb'), PALE = plaster('#e4d3a6');
-const DUTCH = brick('#b8a27c'), DUTCH_DARK = brick('#a08a66'), RED = brick('#7f5043'), RED_DARK = brick('#694238');
+const DUTCH = brick('#b8a27c'), DUTCH_DARK = brick('#a08a66');
 const VERDIGRIS = metal('#86b3a0'), BLACK_TIN = metal('#4b4f52'), STONE = stone('#b8ae9c'), GREY = stone('#9a948a');
-const DOOR = paint('#4a3324', 'wood'), GREEN_DOOR = paint('#31493c', 'wood');
+const DOOR = paint('#4a3324', 'wood');
 
 export default [
   { name: 'Börsen', at: [5, -50], origin: [17.8, -31.45], heading: 16.3, door: [0, 1.5], solids: [rect(-9.45, 9.45, 0, 2.2), rect(-9.45, -8, 2, 3.7), rect(8, 9.45, 2, 3.7)], build: borsen },
   { name: 'Rådhuset', at: [-45, 40], origin: [-43.55, 35.75], heading: 106, door: [0, 1.5], solids: [rect(-6.4, 6.4, 0, 2.8)], build: radhuset },
   { name: 'Tyska kyrkan', at: [-120, 58], origin: [-121, 55.7], heading: 16.3, door: [-14, 12], hall: true, solids: [rect(3.1, 7.6, 11, 13.2)], build: tyska },
   { name: 'Ostindiska huset', at: [-200, 97], origin: [-200.2, 98.9], heading: 16.2, door: [0, 1.5], build: ostindiska },
-  { name: 'Kronhuset', at: [-187, -73], origin: [-187.6, -73.1], heading: 16.6, door: [0, 9], build: kronhuset },
 ];
 
 /** Standing robed figure for a parapet. */
@@ -476,30 +475,4 @@ function ostindiska(p, f, drop) {
     relief(f, x + s * 0.15, y + 0.42 * k, mz + 0.1, leaf(0.75 * k, 0.32 * k, s * 0.7), 0.12 * k + 0.02, LIME); relief(f, x + s * 0.1, y - 0.45 * k, mz + 0.1, leaf(0.75 * k, 0.34 * k, s * -1.1), 0.12 * k + 0.02, LIME);
   }
   for (const [x, z] of [[-28, -46], [28, -46], [0, -46]]) f.chimney(x, z, 18, 22.6, 1.1, 2, UP);
-}
-
-/** Kronhuset, 1655: the oldest secular house in town. Dark red brick, small windows, an enormous copper roof. */
-function kronhuset(p, f, drop) {
-  const EAVE = 10.2, body = rect(-23.5, 23.5, -7.6, 7.6), [north, east, south, west] = edges(body);
-  f.band(body, -drop, 0.6, 0.15, C.granite);
-  f.walls(body, 0.6, EAVE, RED);
-  f.band(body, EAVE - 0.4, EAVE, 0.3, RED_DARK);
-  f.hip(-23.5, 23.5, -7.6, 7.6, EAVE, 21, VERDIGRIS, { over: 0.45, end: 4.2 });
-  const w = { frame: RED_DARK, fw: 0.14, bar: C.trim, bars: [1, 2], lit: 0.3 };
-  for (const e of [north, south]) {
-    f.drains(e, 0.45, -drop, EAVE - 0.4, { out: 0.16 });
-    const n = 11, door = (i) => (e === south ? i === 3 || i === 7 : i === 5);
-    f.row(e, n, 1.5, 1.15, 1.7, { ...w, margin: 1, arch: 0.3, skip: door });
-    f.row(e, n, 4.5, 1.15, 1.8, { ...w, margin: 1, arch: 0.3 }); f.row(e, n, 7.4, 1.15, 1.5, { ...w, margin: 1, arch: 0.3 });
-    f.row(e, n, 0.6, 1.9, 2.8, { glass: GREEN_DOOR, frame: STONE, fw: 0.3, arch: 0.5, bars: [1, 0], planks: true, margin: 1, skip: (i) => !door(i) });
-    for (let i = 0; i < n; i++) { // iron wall anchors between the storeys
-      const t = 1 + ((e.len - 2) / n) * i, x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len;
-      for (const y of [3.75, 6.85]) f.block(x, e.a[1], ...e.n, 0.08, y - 0.35, y + 0.35, 0.05, C.dark);
-    }
-    for (const [row, m, y, back] of [[7, 0, 11.6, 1.05], [5, 3, 14.8, 3.2]]) for (let i = 0; i < row; i++) {
-      const x = -23.5 + m + ((47 - 2 * m) * (i + 0.5)) / row;
-      if (Math.abs(x) < 20 - (row === 5 ? 1 : 0)) f.dormer(x, e.n[1] * (7.6 - back), ...e.n, y, 1.3, 1.35, 1.5, VERDIGRIS, VERDIGRIS, { frame: C.trim, lit: 0.1, trim: 0.45 });
-    }
-  }
-  for (const e of [east, west]) for (const y of [1.5, 4.5, 7.4]) f.row(e, 3, y, 1.15, y > 7 ? 1.5 : 1.75, { ...w, margin: 1.2, arch: 0.3 });
 }
