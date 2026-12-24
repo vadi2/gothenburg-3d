@@ -42,9 +42,14 @@ function theatre(p, f, drop) {
       f.quad(hex, at(a, r1, 0), at(b, r1, 0), at(b, r1, out), at(a, r1, out), [w[3] * c, s, -w[2] * c]);
     }
   };
-  /** Raised frame round a sunk panel. */
+  /** Raised frame round a sunk panel; a thin one is drawn without its edges. */
   const panel = (w, half, y0, y1, hex = TRIM, t = 0.14, d = 0.07) => {
     const [x, z, nx, nz] = w;
+    if (d <= 0.06) {
+      const P = face(...w), bar = (u0, u1, v0, v1) => f.quad(hex, P(u0, v0, d), P(u1, v0, d), P(u1, v1, d), P(u0, v1, d), [nx, 0, nz]);
+      bar(-half, half, y0, y0 + t); bar(-half, half, y1 - t, y1); bar(-half, t - half, y0 + t, y1 - t); bar(half - t, half, y0 + t, y1 - t);
+      return;
+    }
     for (const v of [y0, y1 - t]) f.block(x, z, nx, nz, half * 2, v, v + t, d, hex);
     for (const s of [-1, 1]) f.block(x + nz * s * (half - t / 2), z - nx * s * (half - t / 2), nx, nz, t, y0 + t, y1 - t, d, hex);
   };
@@ -61,14 +66,19 @@ function theatre(p, f, drop) {
   /** Ground floor of dressed plaster: pale courses with dark joints between them, on a plinth. */
   const ground = (r) => {
     f.band(r, -drop, 0.6, 0.12, PLINTH); f.walls(r, 0.6, 4.5, JOINT);
-    for (let i = 0; i < 9; i++) f.band(r, 0.63 + i * 0.43, 1.02 + i * 0.43, 0.05, LOW);
+    const out = p.grow(r, 0.05); // 5 cm: too thin to need an upper and a lower edge
+    for (let i = 0; i < 9; i++) f.walls(out, 0.63 + i * 0.43, 1.02 + i * 0.43, LOW);
     f.band(r, 4.5, 4.72, 0.12, TRIM); f.walls(r, 4.72, 5.15, LOW); f.band(r, 5.15, 5.4, 0.24, TRIM);
   };
   /** Cornice on brackets, all round. */
   const cornice = (r, skip) => edges(r).forEach((e, i) => {
     if (skip === i) return;
     const n = Math.round(e.len / 0.66);
-    for (let k = 0; k < n; k++) f.block(...on(e, (e.len * (k + 0.5)) / n), 0.24, 13.22, 13.72, 0.34, TRIM);
+    for (let k = 0; k < n; k++) { // seen from below and from both sides, never from above
+      const P = face(...on(e, (e.len * (k + 0.5)) / n)), q = (a, b, c, d, dir) => f.quad(TRIM, P(...a), P(...b), P(...c), P(...d), dir), h = 0.12, y0 = 13.22, y1 = 13.72, o = 0.34, [nx, nz] = e.n;
+      q([-h, y0, o], [h, y0, o], [h, y1, o], [-h, y1, o], [nx, 0, nz]); q([-h, y0, 0], [h, y0, 0], [h, y0, o], [-h, y0, o], [0, -1, 0]);
+      for (const s of [-1, 1]) q([s * h, y0, 0], [s * h, y0, o], [s * h, y1, o], [s * h, y1, 0], [nz * s, 0, -nx * s]);
+    }
   });
   const storeys = (r, skip) => { ground(r); f.walls(r, 5.4, EAVE, WALL); f.band(r, 13.05, 13.2, 0.1, TRIM); f.band(r, 13.72, 13.92, 0.45, TRIM); f.band(r, 13.92, EAVE, 0.6, TRIM); cornice(r, skip); };
 
@@ -86,7 +96,7 @@ function theatre(p, f, drop) {
     const [x, z, nx, nz] = w;
     f.window(...w, 10.3, 1.12, 2, { ...LAMP, arch: true, fw: 0.12, out: 0.07, bars: [1, 2], lit: 0.45 });
     f.block(x, z, nx, nz, 1.62, 10.02, 10.16, 0.24, TRIM); for (const s of [-1, 1]) f.block(x + nz * s * 0.5, z - nx * s * 0.5, nx, nz, 0.16, 9.82, 10.02, 0.15, TRIM);
-    arch(w, 11.66, 1.04, 1.24, 0.15, TRIM, 10, 0, 0.12);
+    arch(w, 11.66, 1.04, 1.24, 0.15, TRIM, 8, 0, 0.12);
   };
   /** Corner strip with two sunk panels and a ring between them. */
   const strip = (e, t) => {
