@@ -1,6 +1,7 @@
 // What grows and stands in the allotment gardens, as plain geometry with vertex colours. A bed is 3 m long (x) and 1.3 m wide (z), its origin on the ground.
 import { model, box, cyl } from '../features/street-models.js';
-import { tuft } from './garden-models.js';
+import { tuft, wooden } from './garden-models.js';
+import { BARE } from '../core/board-look.js';
 
 const luckOf = (i, j) => Math.abs(Math.sin(i * 12.9 + j * 78.2 + 3.7) * 437.5) % 1;
 
@@ -130,8 +131,8 @@ export function compost(T) {
     parts.push([box(T, 0.98, 0.12, 0.022, 0, y, -0.52), WOOD[i % 3]], [box(T, 0.022, 0.12, 0.98, -0.52, y, 0), WOOD[(i + 1) % 3]], [box(T, 0.022, 0.12, 0.98, 0.52, y, 0), WOOD[(i + 2) % 3]]);
     if (i < 2) parts.push([box(T, 0.98, 0.12, 0.022, 0, y, 0.52), WOOD[i]]);
   }
-  parts.push([new T.CylinderGeometry(0.2, 0.62, 0.55, 7).translate(0, 0.27, 0), '#6b5238'], [new T.CylinderGeometry(0.1, 0.3, 0.12, 6).translate(0.05, 0.58, -0.05), '#7c8a4c']);
-  return model(T, parts);
+  parts.push([new T.CylinderGeometry(0.2, 0.5, 0.55, 9).translate(0, 0.27, 0), '#6b5238'], [new T.CylinderGeometry(0.1, 0.3, 0.12, 6).translate(0.05, 0.58, -0.05), '#7c8a4c']);
+  return wooden(T, parts, (colour) => (WOOD.includes(colour) ? BARE : 0));
 }
 
 /** A barrel for rain, 200 litres, with a lid. */
