@@ -1,7 +1,7 @@
 // Kallebäck: the three landshövdingehus of 1932, the estate of the 1960s and Kallebäcks Terrasser, built from 2019 where the dairy stood.
 // Read off the city's aerial photo of 2025, where a strip of wall shows beside most roofs, and off photos in a thesis of 2022;
 // see docs/reference/kalleback.md, also for what is a guess.
-import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#5f676d', CONCRETE = '#a19f99', COPPER = '#9cc3b4';
@@ -65,8 +65,6 @@ export const LOOKS = {
   kalDarkBrick: fresh('#5e3d35', { brick: 1, roof: 'gabled', sheet: ZINC, pitch: 0.55 }),
   // School and nursery school in shingles of cedar.
   kalCedar: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64' },
-  // The office along the motorway: slabs like the granite of Bohuslän, dark strips of windows.
-  kalOffice: { style: MODERN, walls: ['#98938b'], seed: 60, roof: 'flat', cap: '#6d7072' },
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -112,7 +110,6 @@ const HOUSES = {
   kalYellowBrick: [[2687, 2942]],
   kalDarkBrick: [[2783, 3131]],
   kalCedar: [[2670, 3080], [2757, 3156]],
-  kalOffice: [[2519, 3062]],
 };
 
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));

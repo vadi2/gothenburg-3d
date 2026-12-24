@@ -629,8 +629,16 @@ export const extruder = {
         }
       }
 
-      // ---- solar panels on one side of a ridged roof, in fields of about 14 m
-      if (look?.solar && roof.box) {
+      // ---- solar panels: fields lying on a flat roof, or on one side of a ridged one in fields of about 14 m
+      if (look?.solar?.at) {
+        const y = yE - PARAPET + 0.35;
+        t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(0, 1, 0);
+        for (const [x0, z0, x1, z1, wide] of look.solar.at) {
+          const long = Math.hypot(x1 - x0, z1 - z0), nx = ((z1 - z0) / long) * wide / 2, nz = (-(x1 - x0) / long) * wide / 2; // to the left of the way from 0 to 1
+          t.vert(x0 - nx, y, z0 - nz, 0, 0, 0, 0); t.vert(x1 - nx, y, z1 - nz, 0, long, 0, 0); t.vert(x1 + nx, y, z1 + nz, wide, long, 0, 0); t.vert(x0 + nx, y, z0 + nz, wide, 0, 0, 0);
+          t.quad();
+        }
+      } else if (look?.solar && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;
         t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(ay * e, 1, ax * e);
         const put = (u, v) => { const x = cx + ax * u + ay * v * e, y = cy + ay * u - ax * v * e; t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v, 0, 0); };
