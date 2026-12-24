@@ -31,7 +31,7 @@ async function open(query) {
   await paceFrames(page);
   await startUndrawn(page);
   await page.goto(`http://localhost:${PORT}/${query}`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
   // Game time, not wall time or frames: rendering speed must not decide the outcome.
   await page.evaluate(() => { window.__t = 0; window.__game.ctx.onUpdate((dt) => { window.__t += dt; }); });
   const cdp = await context.newCDPSession(page);
@@ -113,7 +113,8 @@ async function flyChecks() {
   const flung = await flick(0), rested = await flick(20);
   check('a flick glides on, a rested finger does not', flung > 0.1 && rested < 0.02, `${flung.toFixed(2)} and ${rested.toFixed(2)} of the height`);
 
-  await page.touchscreen.tap(...c); await play(2.6);
+  await page.touchscreen.tap(...c);
+  await page.waitForFunction(() => { const { ctx } = window.__game; return ctx.mode === 'ride' && !ctx.loading.active; }, null, { timeout: 60_000 }).catch(() => {}); // first the place is built, then the flight down
   check('tap lands on a bike', (await state()).mode === 'ride');
   check('no page errors (fly)', !errors.length, errors.join('; '));
 }

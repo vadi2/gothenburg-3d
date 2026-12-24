@@ -10,7 +10,7 @@
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.
 const SILENT = 30_000;   // ms without a byte: this download is given up
 const STILL = 60_000;    // ms in which nothing at all moved; a worker may be busy for long on a slow machine
-const MOST = 240_000;    // ms for one settling, however busy it is
+const MOST = 400_000;    // ms for one settling, however busy it is: only against something that never gets done
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn

@@ -34,7 +34,7 @@ async function open(query, before) {
   await page.goto(`http://localhost:${PORT}/${query}`);
   return { page, errors, requests, said };
 }
-const isReady = (page) => page.waitForFunction(() => window.__game?.ready, null, { timeout: 300_000 });
+const isReady = (page) => page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
 const shown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('loading')).opacity !== '0' && !document.getElementById('loading').classList.contains('done'));
 
 // ---------- The whole city, with its clock running.

@@ -45,7 +45,7 @@ async function load(debug) {
     page.on('console', (m) => say(m.type(), m.text()));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
     await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`);
-    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 300_000, polling: 200 });
+    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000, polling: 200 });
     const missing = await page.evaluate(() => {
       const { ctx } = window.__game;
       window.__start = { time: ctx.sky.time, far: ctx.camera.far };
