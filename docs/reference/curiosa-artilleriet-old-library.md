@@ -4,6 +4,8 @@ Set beside the game in Standard on c5f136f0, 24 December 2026; not compared in C
 Photo names: [photos.md](photos.md). Colours are averages of a patch of wall. Signs in the photos carry real names: invent others.
 
 ## Liseberg's hotel on Södra Vägen, house 6923, from 1566,1689 facing yaw 137
+**Built since** (#928, looked at in Standard on 462c69d3): foot, arches, brick, gables and balconies. Left: the forecourt (last line of the table), where grass still grows along the wall and an asphalt loop runs up to it. What was wrong before:
+
 Photo [curiosa-front], summer 2023. The outline is a star with five arms; the photo stands in the bay to the north-west, where the corner is cut off (a: from the outline, it fits the picture).
 **In the game a red office block with bands of glass; real: a castle-like brick hotel on a foot of rough granite.**
 
@@ -30,11 +32,11 @@ Photo [artilleriet-yard], August 2024. The yard itself is right: tables, people,
 - Left of the hall the brick back of the corner house 15963 with green copper dormers and its **dome**, see [Torget, library, Kuggen](torget-library-kuggen.md).
 
 ## The same yard to the north-west, houses 15972 and 15975, from -247,479 facing yaw 300 and -256,470 facing yaw 285
-Photos [matteo-yard], April 2023 (a), and [grandpa-yard], spring, year not known. The corner where the two houses meet falls on the same spot in photo and game, so the outlines are right. *Game* (Standard, a42af9c9): **both are palaces of five storeys, in striped yellow brick over grey stone arches and in white plaster**, 20 and 17 m (guessed).
+Photos [matteo-yard], April 2023 (a), and [grandpa-yard], spring, year not known. The corner where the two houses meet falls on the same spot in photo and game, so the outlines are right. *Game* (Standard, a42af9c9): **both are palaces of five storeys, in striped yellow brick over grey stone arches and in white plaster**, 20 and 17 m (guessed). **Since #933 both have their measured eaves, 7.0 and 7.7 m** (20b181ba): size right, walls still yellow brick and white.
 - **15972, in the corner: two storeys**, about 7 m to the eaves (a). **Rough brushed plaster in pink-brown**, `#dfc1a1` in full sun, `#634f49` to `#725f4f` in shade. Dark red-brown windows in twos and threes, each pane divided by one or two bars; below, larger shop windows set flat in the wall. Grey standing-seam roof `#b9c8cb`, low slope,
   dark gutter, big silver ventilation boxes on it.
 - **Its south wing and 15975's west wing end in blind walls in cream plaster**, two to three storeys high, each with **one flower painting 6 to 7 m high**, purple, blue and white, in a round field. (Invent another picture: these are an artist's work.) The painting starts 2.5 m up.
-- **15975's west wing: three storeys**, about 10 m (a), cream to yellow plaster, `#8a7462` in shade; few windows, dark brown, nine panes, not in line; an **outside stair in red-brown steel** to a door on the first floor; red sheet roof that slopes away from the wall.
+- **15975's west wing: three low storeys**; about 10 m by eye, 7.7 m measured for the house as a whole, cream to yellow plaster, `#8a7462` in shade; few windows, dark brown, nine panes, not in line; an **outside stair in red-brown steel** to a door on the first floor; red sheet roof that slopes away from the wall.
 - From the air [magasin-air] shows the same: the pink-brown house under a flat grey roof, both paintings, the cream house round its own small court under **red sheet roofs**, and towards Magasinsgatan a **blind end wall in rough grey-brown plaster**, three to four storeys, without windows. Both houses are clearly lower than everything around them.
 - Behind them **a bare fire wall in grey-blue plaster** `#788088`, five storeys, patched, without windows: that is where the tall house stands.
 - Ground: pale worn asphalt `#bab4a2` in the sun, `#d3cfcc` where it is brightest, with patches; no setts, no pavement. Raw timber benches and long tables, black iron chairs, woven tubs with spring flowers, thick rope between low posts, **strings of bulbs** across the yard. Full of people: about 60 in one picture.

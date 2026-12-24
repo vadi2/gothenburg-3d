@@ -5,6 +5,8 @@ Photo names: [photos.md](photos.md). Leave out the names on the houses.
 
 ## The restaurant boat below Kungsportsbron, "house" 16251, from 186,476 facing yaw 352
 Photo [moat-boat], May 2023. **On the map a boat, in the game a block of flats of five storeys that stands in the water.** It is what one sees first from the bridge between Avenyn and the old town (235,420 facing yaw 275).
+**Since #933** (20b181ba) it is a long white shed of one floor under a red tiled roof: no longer a tower, still a house.
+
 The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - A **flat white houseboat with two decks**, 6 to 7 m high above the water (a). Lower deck white boards with small square windows, upper deck a long unbroken row of windows under a **flat dark roof** that sticks out a little.
 - White `#e6e7e6`, the hull a thin **rust-red band** `#aa5738` at the waterline. Thin white railings, white posts.
