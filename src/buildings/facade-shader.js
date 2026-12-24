@@ -925,7 +925,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       }
     }
     // A rendered plinth takes the most of all: patchy paint, damp that climbs out of the pavement and leaves a pale edge of salt,
-    // splashed soil at the bottom, moss in some places. On some houses the render has come off here and there, down to the stones,
+    // splashed soil at the bottom, moss in some places. On every fifth house the render has come off in places, down to the stones,
     // or to cast concrete under post-war ones.
     if (plinth && kind == 3 && px1 < 0.2) {
       float up = max(0.0, v + below), worn = fract(seed * 71.3), seen = shown * (1.0 - dressed_) * (1.0 - smoothstep(0.1, 0.2, px1)), foul = 0.6 * seen * smoothstep(-0.3, -0.05, v + below); // the ground may lie lower than the wall knows
@@ -933,7 +933,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float big = fNoise(q * vec2(0.7, 1.1)), small = fNoise(q * vec2(3.7, 5.3)), grit = px1 < 0.03 ? mix(fNoise(q * 34.0), 0.5, smoothstep(0.01, 0.03, px1)) : 0.5;
       c *= 1.0 + seen * (0.3 * (big - 0.5) + 0.2 * (small - 0.5) + 0.35 * (grit - 0.5));
       fTilt *= 1.0 + 0.9 * seen;
-      float loose = 0.62 * fNoise(q * vec2(0.55, 1.2) + 7.0) + 0.34 * worn + 0.12 * exp(-4.0 * up) - 0.05 * min(up, 4.0) - 0.71, gone = 0.0;
+      float loose = 0.62 * fNoise(q * vec2(0.55, 1.2) + 7.0) + 0.6 * worn + 0.12 * exp(-4.0 * up) - 0.05 * min(up, 4.0) - 0.99, gone = 0.0;
       float edge = fRagged(q);
       if (loose > -0.18) {
         float soft = 0.005 + 0.4 * px1;
