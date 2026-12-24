@@ -6,7 +6,8 @@ Usage: python3 -I pipeline/round_bends.py public/data/roads.json           fix t
 
 Maps draw a bend as a few straight lines. On a ramp ten metres wide every corner shows in the edge line, the asphalt and
 the railing. New points go on the smooth curve through the mapped ones (centripetal Catmull-Rom). Mapped points stay where
-they are, so roads still meet; a road that goes on in the next piece bends through the joint. build_city.py calls fix() and flow().
+they are, so roads still meet; a road that goes on in the next piece bends through the joint. flow() then moves the last stretch of
+a ramp; only its ends and the points it shares with other roads stay. build_city.py calls fix() and flow().
 Run it once on fresh data: a second run rounds what is left a little more.
 Points are stored in decimetres, so they stay far enough apart that rounding them does not show as a new kink.
 """
@@ -23,6 +24,7 @@ MEET = 12     # degrees between a ramp and the road it runs into or comes from; 
 MOVE = 3      # m that a ramp may move for that
 LEFT = 15     # degrees; no corner sharper than this may come of it
 WIDE = 50     # dm between the middles of a ramp and of a road beside it: closer, and they lie over each other
+CLEAR = 35    # dm from the middle of a ramp to a house or a wall
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"}
 MOVE_IN = 7   # m at a highway: a ramp that runs beside it starts to come nearer (or leaves) further away
 
@@ -92,8 +94,15 @@ def fix(segments):
     return added, furthest
 
 
-def flow(segments):
-    """Ramps that meet another road at a corner run into its direction instead, in place. Returns (ends bent, ends that met at a corner, furthest from the old line in m)."""
+def solid(houses):
+    """What a ramp must not be bent into: the outlines of the houses, and the walls, fences and hedges of plot_edges.py."""
+    edges = json.loads((pathlib.Path(__file__).parent.parent / "public/data/plot-edges.json").read_text(encoding="utf-8"))
+    flat = [ring + ring[:2] for b in houses for ring in b["r"][:1]] + [l for kind in ("wall", "fence", "hedge") for l in edges[kind]]
+    return [list(zip(l[::2], l[1::2])) for l in flat]
+
+
+def flow(segments, things):
+    """Ramps that meet another road at a corner run into its direction instead, in place, clear of the things from solid(). Returns (ends bent, ends that met at a corner, furthest from the old line in m)."""
     lines = {i: list(zip(s["p"][::2], s["p"][1::2])) for i, s in enumerate(segments) if s["t"] == "road"}
     used = collections.Counter(p for l in lines.values() for p in set(l))
     streets = {p for i, l in lines.items() if not bends(segments[i]) and segments[i]["c"] in STREETS for p in l}
@@ -120,10 +129,13 @@ def flow(segments):
             shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
             beside = [lines[k] for k in level if k not in [h for h, _ in here] and near(lines[k], l)]
             room = [min(WIDE, gap(l, o), *(apart(at, *s) for s in zip(o, o[1:]))) for o in beside]  # the joint itself may be closer
+            walls = [w for w in things if near(w, l, 100)]
+            free = [min(CLEAR, clear(l, w)) for w in walls]
             tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on])), off, new)
                      for reach in range(100, 1000, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
             for worst, off, new in sorted(tries):
-                if worst <= min(turn * 0.6, LEFT) and all(gap(new, o) >= r - 1 for o, r in zip(beside, room)):
+                if worst <= min(turn * 0.6, LEFT) and all(gap(new, o) >= r - 1 for o, r in zip(beside, room)) \
+                        and all(clear(new, w) >= r for w, r in zip(walls, free)):
                     lines[i] = new if end else new[::-1]
                     segments[i]["p"] = [v for p in lines[i] for v in p]
                     bent, furthest = bent + 1, max(furthest, off)
@@ -143,6 +155,11 @@ def near(a, b, r=150):
 def gap(a, b):
     """How close the points of line a come to line b, dm; where they meet doesn't count."""
     return min((apart(p, *q) for p in a[1:-1] if math.dist(p, b[0]) > WIDE and math.dist(p, b[-1]) > WIDE for q in zip(b, b[1:])), default=WIDE)
+
+
+def clear(a, b):
+    """How close line a comes to line b, dm."""
+    return min(apart(p, *q) for one, other in ((a, b), (b, a)) for p in one for q in zip(other, other[1:]))
 
 
 def arrive(l, first, on, reach):
@@ -195,7 +212,7 @@ if __name__ == "__main__":
     if "--check" not in sys.argv:
         if "--flow" not in sys.argv:
             print("added %d points, up to %.2f m from the old line" % fix(data["segments"]))
-        print("%d of %d ends of ramps run into the next road without a corner, up to %.2f m from the old line" % flow(data["segments"]))
+        print("%d of %d ends of ramps run into the next road without a corner, up to %.2f m from the old line" % flow(data["segments"], solid(json.loads(path.with_name("buildings.json").read_text(encoding="utf-8"))["buildings"])))
         print("now:", report(data["segments"]))
         sys.path.insert(0, str(pathlib.Path(__file__).parent))
         import pack
