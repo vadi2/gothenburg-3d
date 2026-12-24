@@ -4,14 +4,17 @@
 import { hash01 } from '../../core/geo.js';
 
 // Streets where people eat outside: the share of the places with a terrace of their own, the share of those under a glass-sided
-// roof (the rest have parasols or low screens), and how far they may come out from the wall.
+// roof (the rest have parasols or low screens), and how far they may come out from the wall. `whole`: where the street has no
+// cars they take the footway along the houses too, and people walk down the middle. `dark`: black rails under green-black cloth.
 const SOME = { share: 0.5, glass: 0.12, most: 3.2 }, FEW = { share: 0.3, glass: 0, most: 2.9 };
 const STREETS = new Map([
   ['Kungsportsavenyen', { share: 0.85, glass: 0.55, most: 4.4 }],
+  ['Tredje Långgatan', { share: 0.9, glass: 0.4, most: 3.3, whole: true, dark: true }],
   ...['Linnégatan', 'Vasagatan', 'Viktoriagatan', 'Södra Hamngatan', 'Norra Hamngatan', 'Magasinsgatan', 'Järntorget', 'Mariaplan'].map((n) => [n, SOME]),
   ...['Östra Hamngatan', 'Västra Hamngatan', 'Karl Johansgatan', 'Första Långgatan', 'Storgatan', 'Teatergatan', 'Rosenlundsgatan', 'Södra Vägen', 'Prinsgatan', 'Nordhemsgatan', 'Övre Husargatan', 'Nordenskiöldsgatan'].map((n) => [n, FEW]),
 ]);
 const EATING = new Set(['restaurang', 'bar', 'kafe', 'snabbmat', 'hotell']);
+const WALKED = new Set(['footway', 'path']);
 const LEAST = 2.3;                               // metres out from the wall, at the very least
 const WALKWAY = 1.7;                             // kept free on each side of the line people walk along
 const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4; // surfaces, as in shops.js
@@ -20,6 +23,7 @@ export const GLASS = 0, SCREENS = 1, PARASOLS = 2;
 const ROOFS = ['#d9d3c4', '#cfc8b8', '#b9b4a9', '#8f8d88', '#3a3c3f', '#5b2a2c'];
 const METALS = ['#25282a', '#25282a', '#3b3f42', '#d6d4cd', '#2c3a33'];
 const PLANKS = [['#7d6b57', '#71604d'], ['#8a8378', '#7e776d'], ['#6a5442', '#5f4b3a']];
+const DARK_ROOFS = ['#26302b', '#2b302e', '#34383a'], DARK_METALS = METALS.slice(0, 3);
 const SHADES = ['#232426', '#232426', '#77777a', '#d5cfc1'];
 const SEATS = ['#26282a', '#6b4a2e', '#a67c48', '#d8d2c4', '#54585a'];
 
@@ -28,7 +32,7 @@ export function* planTerraces(ctx, shops, mapped) {
   const along = [];
   for (const s of shops) {
     const road = EATING.has(s.type) && s.w >= 4 && s.drop <= 0.7 && !s.dry && ctx.nearestRoad(s.x + s.nx * 8, s.z + s.nz * 8, 14, (g) => STREETS.has(g.name));
-    if (road) along.push([s, STREETS.get(road.seg.name)]);
+    if (road) along.push([s, STREETS.get(road.seg.name), WALKED.has(road.seg.cls)]);
     yield;
   }
   const near = new Set(), trees = new Map(), key = (x, z) => Math.floor(x / 10) + ',' + Math.floor(z / 10); // the trees round each of them
@@ -41,13 +45,13 @@ export function* planTerraces(ctx, shops, mapped) {
     }
   }
   yield;
-  for (const [s, street] of along) {
-    plan(ctx, s, street, [-10, 0, 10].flatMap((i) => [-10, 0, 10].flatMap((j) => trees.get(key(s.x + i, s.z + j)) || [])));
+  for (const [s, street, walked] of along) {
+    plan(ctx, s, street, street.whole && walked, [-10, 0, 10].flatMap((i) => [-10, 0, 10].flatMap((j) => trees.get(key(s.x + i, s.z + j)) || [])));
     yield;
   }
 }
 
-function plan(ctx, s, street, trees) {
+function plan(ctx, s, street, whole, trees) {
   const h = (k) => hash01('terrace' + k + s.seed);
   if (h('any') > street.share) return;
   const hw = s.w / 2 - 0.05, at = (u, d) => [s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d];
@@ -58,8 +62,8 @@ function plan(ctx, s, street, trees) {
   });
   // On a footway the line people walk along is what counts, on a street its edge.
   const roomy = (d) => [-hw, 0, hw].every((u) => {
-    const [x, z] = at(u, d), r = ctx.nearestRoad(x, z, 16, (g) => g.level >= 0);
-    return !r || r.dist > (r.seg.cls === 'footway' || r.seg.cls === 'path' ? WALKWAY : (r.seg.width || 4) / 2 + 2);
+    const [x, z] = at(u, d), r = ctx.nearestRoad(x, z, 16, (g) => g.level >= 0 && !(whole && !g.name && WALKED.has(g.cls)));
+    return !r || r.dist > (WALKED.has(r.seg.cls) ? WALKWAY : (r.seg.width || 4) / 2 + 2);
   });
   let depth = 0, most = street.most;
   for (const [x, z] of trees) {
@@ -70,14 +74,14 @@ function plan(ctx, s, street, trees) {
   if (depth < LEAST) return;
   const ground = [];
   for (const u of [-hw, 0, hw]) for (const d of [0.4, depth / 2, depth]) ground.push(ctx.heightAt(...at(u, d)) - s.y);
-  const high = Math.max(...ground), low = Math.min(...ground);
+  const high = Math.max(...ground), low = Math.min(...ground), edge = [ground[2], ground[5], ground[8]]; // edge: the ground along the street side
   if (high > 0.35 || high - low > 0.9) return;
   const ring = Float64Array.from([at(-hw, -0.1), at(hw, -0.1), at(hw, depth + 0.1), at(-hw, depth + 0.1)].flat());
   const p = ctx.player?.position;
   if (p && Math.abs((p.x - s.x) * s.nz - (p.z - s.z) * s.nx) < hw + 2 && Math.abs((p.x - s.x) * s.nx + (p.z - s.z) * s.nz) < depth + 2) return; // the rider stands there
   ctx.addCollider(ring, 'terrace', s);
   const k = h('kind');
-  s.terrace = { depth, floor: Math.max(0.1, high + 0.06), low, kind: k < (s.type === 'bar' ? 0 : street.glass) ? GLASS : k < 0.78 && s.type !== 'bar' || k > 0.55 && s.type === 'bar' ? SCREENS : PARASOLS };
+  s.terrace = { depth, edge, dark: !!street.dark, floor: Math.max(0.1, high + 0.06), low, kind: k < (s.type === 'bar' ? 0 : street.glass) ? GLASS : k < 0.78 && s.type !== 'bar' || k > 0.55 && s.type === 'bar' ? SCREENS : PARASOLS };
 }
 
 const opening = (hw, door) => { const gate = Math.max(0.75 - hw, Math.min(hw - 0.75, door)); return [gate - 0.6, gate + 0.6]; };
@@ -100,7 +104,7 @@ export function terraceTables(s, door) {
 /** Draws the terrace into `t`, its panes into `glass`, and what only shows close by (planks, rails, chairs, tables, leaves) into `inside`. `door`: where along the front the shop's door is. */
 export function buildTerrace(t, glass, inside, s, { T, late, door }) {
   const { depth: D, floor: y, low, kind } = s.terrace, h = (k) => hash01('terrace' + k + s.seed), pick = (l, k) => l[Math.floor(h(k) * l.length) % l.length];
-  const hw = s.w / 2 - 0.05, metal = pick(METALS, 'metal'), lit = 0.99 * late;
+  const hw = s.w / 2 - 0.05, metal = pick(s.terrace.dark ? DARK_METALS : METALS, 'metal'), lit = 0.99 * late;
   const [g0, g1] = opening(hw, door);
   t.lit = inside.lit = 0.16 * late; // lamps hang over it
 
@@ -118,7 +122,9 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
     const d = 0.2 + i * step, tone = t.c.set(planks[i % 2]).multiplyScalar(0.9 + 0.2 * hash01('p' + i + s.seed)).getHexString();
     inside.quad([[-hw, y, d + step - 0.008], [hw, y, d + step - 0.008], [hw, y, d], [-hw, y, d]], '#' + tone);
   }
-  if (y - low > 0.16) { inside.box(g0, g1, low - 0.2, (y + low) / 2, D, D + 0.32, planks[0]); }
+  // The step is half as high as the deck where it stands: on a slope the ground may reach the deck at one end.
+  const [e0, e1, e2] = s.terrace.edge, m = (g0 + g1) / 2 / hw, there = m < 0 ? e1 + (e0 - e1) * -m : e1 + (e2 - e1) * m;
+  if (y - there > 0.16) inside.box(g0, g1, low - 0.2, (y + there) / 2, D, D + 0.32, planks[0]);
 
   // Fields between posts, each side a list of [from, to] along the edge.
   const front = [...split(-hw, g0, 1.5), ...split(g1, hw, 1.5)], sides = split(0.3, D, 1.45);
@@ -143,7 +149,7 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
   if (roofed) roof(); else parasols();
 
   function roof() {
-    const cloth = pick(ROOFS, 'roof'), edge = h('edge') < 0.22 ? T.bg : cloth, out = D + 0.12, bays = Math.max(2, Math.round(s.w / 1.5));
+    const cloth = pick(s.terrace.dark ? DARK_ROOFS : ROOFS, 'roof'), edge = h('edge') < 0.22 ? T.bg : cloth, out = D + 0.12, bays = Math.max(2, Math.round(s.w / 1.5));
     const under = '#' + t.c.set(cloth).lerp(t.c2.set('#ffd9a0'), 0.25).getHexString();
     t.k = METAL; t.box(-hw, hw, eave - 0.06, eave, D - 0.07, D - 0.01, metal, true); t.k = CLOTH;
     for (let i = 0; i < bays; i++) {
