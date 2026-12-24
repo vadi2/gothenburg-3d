@@ -15,11 +15,12 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath } from './furniture.js';
+import { onBikeWay } from '../core/bike-ways.js';
 import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
-import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, seatGeo, walkSign, walkSignFine } from './street-walks.js';
-import { inInnerCity, onTorget } from '../core/street-stone.js';
+import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
+import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -716,12 +717,12 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   function kerbside(x, z, p, dir, from) {
     const ux = p.ux * dir, uz = p.uz * dir;
     let first = null;
-    for (const off of [p.hw + 0.55, p.hw + 1.5]) for (let b = from; b <= from + 12; b += 1.5) {
+    for (const off of [p.hw + 0.55, p.hw + 1.5, p.hw + 2.6, p.hw + 3.8]) for (let b = from; b <= from + 12; b += 1.5) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
       if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
-      if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
+      if (!ctx.nearestRoad(qx, qz, 0.6, walked) && !onBikeWay(ctx, qx, qz)) return q;
       first ??= q;
     }
     return first;
@@ -847,10 +848,15 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     counts.seats = seats.length; counts.pots = pots.length;
     kind(seatGeo(THREE), lambert, seats);
     // The pots come with their leaves: a bare stem in summer would look dead.
+    const tubs = TUBS.map(([along, out, turn]) => {
+      const o = out + ARSENAL.half;
+      return { x: ARSENAL.x + along * ARSENAL.ux - o * ARSENAL.uz, z: ARSENAL.z + along * ARSENAL.uz + o * ARSENAL.ux, rot: Math.atan2(-ARSENAL.uz, ARSENAL.ux) + turn };
+    });
+    ctx.posts.push({ kind: 'planter', items: tubs, parts: [[-0.3, 0, 0.3, 0, 0.4]] });
     if (pots.length) ctx.later('potted-trees', async ({ texture }) => {
-      const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 });
-      kind(potGeo(THREE), lambert, pots);
-      kind(crownGeo(THREE), clearLens(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide })), pots);
+      const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 }), leaves = clearLens(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }));
+      kind(potGeo(THREE), lambert, pots); kind(tubGeo(THREE), lambert, tubs);
+      kind(crownGeo(THREE), leaves, pots); kind(ivyGeo(THREE), leaves, tubs);
       ctx.prepare(all, true);
       ctx.posts.push({ kind: 'pot', items: pots, parts: [[0, 0, 0, 0, 0.42]] });
       lx = Infinity;
