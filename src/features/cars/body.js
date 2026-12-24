@@ -147,9 +147,9 @@ export function* buildCar(THREE, spec, detail) {
   const footAt = (z) => { let i = A, j = B; for (let k = 0; k < 24; k++) { const c = (i + j) / 2; if (foot(c)[1] > z) i = c; else j = c; } return foot(i)[0]; };
 
   const nF = pick(11, 3, 2), fronts = range(nF, 0, o.corner), rears = range(nF, o.tail, 1), lampStops = near ? range(7, o.corner, o.z(f - 0.35)) : [];
-  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(20, spec.press ? 7 : 5, 2)), ...(spec.press && !plain ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
+  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(16, spec.press ? 7 : 5, 2)), ...(spec.press && !plain ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
   const stop = (t) => { let k = 0; ts.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(ts[k] - t)) k = i; }); return k; };
-  const nw = pick(press ? 18 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
+  const nw = pick(press ? 13 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
   const lip = (t, k = 1) => { // the rounded upper edge; k = 1: where the deck starts
     const z = o.at(t)[1], y = top(z), q = k * Math.PI / 2, p = wall(t, y - R, -R * (1 - Math.cos(q)));
     p[1] = y - R + R * Math.sin(q);
@@ -160,7 +160,7 @@ export function* buildCar(THREE, spec, detail) {
   const rowAt = (z, j) => {
     const lo = hem(z), hi = top(z) - R;
     if (!near || !press?.lines) return lerp(bottom(z), hi, j / nw);
-    const [a, b, c] = press.lines(z, top(z)), y = [lo, Math.max(lo + 0.01, a), Math.max(lo + 0.02, b), Math.min(hi - 0.01, Math.max(lo + 0.03, c)), hi], at = [0, 2, 5, 14, nw];
+    const [a, b, c] = press.lines(z, top(z)), y = [lo, Math.max(lo + 0.01, a), Math.max(lo + 0.02, b), Math.min(hi - 0.01, Math.max(lo + 0.03, c)), hi], at = [0, 1, 3, 10, nw];
     let k = 0; while (k < 3 && j > at[k + 1]) k++;
     return Math.max(bottom(z), lerp(y[k], y[k + 1], (j - at[k]) / (at[k + 1] - at[k])));
   };
@@ -174,7 +174,7 @@ export function* buildCar(THREE, spec, detail) {
   m.grid(ts.length - 1, nw + ns, (i, j) => {
     const t = ts[i], z = o.at(t)[1];
     return j <= nw ? wall(t, rowAt(z, j)) : lip(t, (j - nw) / ns);
-  }, C.PAINT, { ...both, normal });
+  }, (i, j) => (near && j < nw && [ts[i], ts[i + 1]].every((t) => { const z = o.at(t)[1]; return rowAt(z, j + 1) - rowAt(z, j) < 1e-6; }) ? null : C.PAINT), { ...both, normal }); // nothing where an arch is cut out
   yield;
 
   // ---- decks
@@ -286,7 +286,7 @@ export function* buildCar(THREE, spec, detail) {
     /** A band round the wheel arches: cladding, or a rolled edge. */
     arches(look, w, out) {
       if (plain || (!near && look === C.PAINT)) return;
-      const n = pick(28, spec.press ? 7 : 5, 3);
+      const n = pick(20, spec.press ? 7 : 5, 3);
       for (const z0 of axles) {
         const lo = Math.asin(clamp((sill - tyre) / arch, -1, 1));
         m.grid(n, 1, (i, j) => { const k = lerp(lo, Math.PI - lo, i / n), q = arch + (j ? w : -0.03), y = Math.max(sill, tyre + Math.sin(k) * q); return wall(o.z(z0 + Math.cos(k) * q), y, out); }, look, { mirror: true });
