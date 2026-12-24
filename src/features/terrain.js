@@ -54,6 +54,7 @@ export default {
       pitch += (Math.atan(slope) - pitch) * Math.min(1, dt * 10);
       p.model.rotation.order = 'YXZ';
       p.model.rotation.x = -pitch;
+      p.model.userData.slope = pitch; // the rider leans into it
     });
   },
 };

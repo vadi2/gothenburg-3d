@@ -5,7 +5,10 @@ Needs: pip install numpy scipy shapely pyproj tifffile. Run it again whenever th
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+<<<<<<< HEAD
 Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
+=======
+>>>>>>> origin/main
 
 terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
@@ -37,12 +40,15 @@ LANDS = 8.0      # m
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
 LOW = 0.4         # m that the grid has to be too high for that
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
+<<<<<<< HEAD
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 CLIMB = 6.0       # m that a rock face may differ from the big grid
+=======
+>>>>>>> origin/main
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -123,6 +129,7 @@ def below(P, K, segments, y0, data, raw):
     return under, np.clip(lower, -MOST, 0)
 
 
+<<<<<<< HEAD
 def crags(head, ground, data, raw):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, 0..1, and how much higher the real ground is there."""
     from real_ground import Ground
@@ -142,6 +149,8 @@ def crags(head, ground, data, raw):
     return c0, r0, np.where(much > 0.02, much, 0), np.clip(off, -CLIMB, CLIMB)
 
 
+=======
+>>>>>>> origin/main
 def main(data, raw):
     head, ground = heights(data)
     segments = json.loads((data / "roads.json").read_text())["segments"]

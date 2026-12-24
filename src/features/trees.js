@@ -270,8 +270,8 @@ function* plant(mask, mapped, ctx, segments) {
     const m = mask.at(x, z);
     if (m < FIRM) return true;
     if (m === FIRM) return false;
-    for (const { xz, width } of streets) {
-      const d2 = (width / 2 + 0.5) ** 2;
+    for (const { xz, width, cls } of streets) {
+      const d2 = (cls === 'cycleway' ? Math.max(1.3, width / 2 + 0.25) : width / 2 + 0.5) ** 2; // trees stand right beside the asphalt of a cycle path, but nobody rides into one
       for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
     }
     return !ctx.blockedAt(x + 1.4, z) && !ctx.blockedAt(x - 1.4, z) && !ctx.blockedAt(x, z + 1.4) && !ctx.blockedAt(x, z - 1.4);
