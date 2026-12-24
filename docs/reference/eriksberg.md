@@ -20,11 +20,11 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 
 ## Ground
 - **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This is the largest difference from the air.
-- **Car parks** at about -2925,250 and -2990,290 (a): asphalt `#89867b`, white bays, 10 to 30 cars, a row of small trees on both sides. In the game lawn.
+- **Car parks** at about -2925,250 and -2990,290 (a): asphalt `#89867b`, white bays, 10 to 30 cars, a row of small trees on both sides. Bays, asphalt and cars are in the game (`parking-bays.js`, from the mapped bays); the trees are not.
 - Östra Eriksbergsgatan: two carriageways with a grass strip and a row of thin trees between them, a second row at the footway. The game has the rows.
 - A dry stone or concrete wall by the open field to the west.
 
-**Order by effect:** the thicket on the ridge and the car parks; dark red brick on the office and the long house; brick foot and grey top floor on the white houses; light grey brick on the tower.
+**Order by effect:** the thicket on the ridge; dark red brick on the office and the long house; brick foot and grey top floor on the white houses; light grey brick on the tower.
 
 # The harbour, west of the crane
 Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on fdd8836. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
