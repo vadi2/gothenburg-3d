@@ -29,7 +29,7 @@ SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same
 MOST = 4.0        # m that a bed may rise or sink, about
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (5.0, 20.0), "tunnel": (12.0, 30.0), "water": (12.0, 32.0)}  # m round these: nothing moves within the first, all may beyond the second
+KEEP = {"bridge": (0.0, 4.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0)}  # m round these: nothing moves within the first, all may beyond the second
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -37,6 +37,14 @@ WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary"
 def smooth(t):
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def pack(raw):
+    try:
+        import zopfli.gzip
+        return zopfli.gzip.compress(raw, numiterations=15)
+    except ImportError:
+        return gzip.compress(raw, 9, mtime=0)
 
 
 def heights(data):
@@ -177,11 +185,7 @@ def main(data):
     d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
     z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
     raw = np.array([len(at), N], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
-    try:
-        import zopfli.gzip
-        packed = zopfli.gzip.compress(raw, numiterations=15)
-    except ImportError:
-        packed = gzip.compress(raw, 9, mtime=0)
+    packed = pack(raw)
     (data / "terrain-fine.bin").write_bytes(packed)
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
