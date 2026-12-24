@@ -28,7 +28,7 @@ const LIMITS = {
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
-  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0,
+  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
@@ -424,6 +424,11 @@ try {
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
         player.chaseView(eye, aim); // where the camera comes to rest
+        // Along the street, whichever way: of those that meet here, one has to go where the bike faces.
+        const passed = new Set();
+        let along = false;
+        for (let q; !along && passed.size < 6 && (q = ctx.nearestRoad(at.x, at.z, 12, (o) => !passed.has(o))); passed.add(q.seg)) along = Math.abs(Math.cos(player.heading - q.dir)) > 0.5; // 60 degrees: on a sharp bend
+        if (!along) list.push(['landing across the street', at.x, at.z]);
         if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
       }
     }
