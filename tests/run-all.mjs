@@ -21,7 +21,7 @@ const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileS
 const SECONDS = {
   'city-sense': 153, smoke: 148, 'bike-share-docks': 148, 'wet-streets': 143, map: 133, city: 133, 'touch-controls': 121, 'ride-feel': 117, 'audio-ride': 103, cinematic: 99, queues: 96, 'closed-streets': 94,
   'far-models': 87, materials: 77, 'depth-first': 76, 'tram-boarding': 73, later: 70, 'people-feet': 52, reflections: 47, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-pool': 28, 'museum-decks': 25,
-  'bike-wheels': 22, clock: 18, keyboard: 15, audio: 14, heights: 1,
+  'bike-wheels': 22, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, heights: 1,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
