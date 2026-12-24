@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/cemetery_walls.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP (lines "Mur" with the height of the top, and "Staket", with that of the foot only) and Höjdmodell (the ground), Göteborgs Stad, CC0, no account needed.
-What a wall is made of is not in it: MADE_OF, after the City Museum's inventories of the cemeteries (docs/reference/parks-and-cemeteries.md).
+What a wall is made of is not in it: MADE_OF, after the City Museum's inventories of the cemeteries (docs/reference/cemetery-walls.md).
 Writes cemetery-walls.json, all in decimetres:
   walls:  [{s: what it is made of, t: thickness, p: [x, y, top, high, low, ...], f: the kind of fence that stands on it, e: 1 on the edge of the cemetery}]
   fences: [{s: kind, p: [x, y, ...]}]

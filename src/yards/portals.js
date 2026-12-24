@@ -1,6 +1,6 @@
 // The four portals of Stampens kyrkogård towards Stampgatan (T46), of sandstone blocks: the main one, after C. W. Carlberg's drawing of 1797, has a
 // pediment with the tablet TÄNK PÅ DÖDEN; its two neighbours carry an oil lamp each side; the southern one came later and is the only one that is open.
-// Proportions from photos; see docs/reference/parks-and-cemeteries.md. Models face +z, the street, and stand on y = 0.
+// Proportions from photos; see docs/reference/cemetery-walls.md. Models face +z, the street, and stand on y = 0.
 import { model, box, cyl } from '../features/street-models.js';
 
 const WALL = Math.atan2(-0.862, -0.507); // the way out to the street, across the wall: it runs 59.5° north of east

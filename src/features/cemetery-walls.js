@@ -1,5 +1,5 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
-// portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/parks-and-cemeteries.md.
+// portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
 import { net, netPicture, TALL } from '../animals/pens.js';
@@ -9,7 +9,8 @@ import { PORTALS, portal, lettering } from '../yards/portals.js';
 const STEP = 1.5, LONGEST = 6;           // m between two places looked at; m, the longest piece drawn
 const CELL = 200, SEEN = 420, FINE = 170; // m: size of a piece of the city, how far its walls and its railings are seen
 const DEEP = 0.35;                       // m the foot goes into the ground
-const BESIDE = 0.12, GIVE = 1.4;         // m from the edge of a path that runs along the wall; the most the wall makes way for it
+const BESIDE = 0.2, GIVE = 1.6;          // m from the edge of a path that runs along the wall; the most the wall makes way for it
+const CLEAR = 0.1, BEND = 0.09, GROUP = 14; // m from a trunk or a lamp, which the map has a little off; how sharply the wall bends round it; m between two that it passes on the same side
 const SCRAP = 1.8;                       // m: what is left of a wall between two ways and shorter than this is not drawn
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
@@ -48,7 +49,7 @@ export default {
     let job = null, done = false;
     ctx.onUpdate(() => {
       if (!done) {
-        if (!ctx.trees || !ctx.lampHeads || (!job && !ctx.postsIndexed)) return;
+        if (!ctx.lampHeads || ctx.stats.postsMs?.tree === undefined || (!job && !ctx.postsIndexed)) return; // the trunks and lamps were there first
         job ??= build();
         ctx.spare(() => (done = !!job.next().done));
         return;
@@ -81,7 +82,7 @@ export default {
         if (p.main) { const text = lettering(THREE); text.rotation.y = p.rot; text.position.set(p.x, p.y, p.z); c.meshes.push(text); }
         for (const [x, z, len, r] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2, len, r });
       }
-      ctx.posts.push({ kind: 'wall', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
+      ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
       const bars = railing(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2).translate(0, 1, 0), '#8f9691']]);
       for (const c of cells.values()) {
         yield;
@@ -134,8 +135,8 @@ export default {
       if (!kind) return;
       const half = kind === 'sandstone' ? 0.33 : kind === 'tall' ? 0.25 : 0.2, x = e.x + (dx / l) * half * 0.6, z = e.z + (dz / l) * half * 0.6;
       const y = Math.min(ctx.heightAt(x + 0.3, z), ctx.heightAt(x - 0.3, z), ctx.heightAt(x, z + 0.3), ctx.heightAt(x, z - 0.3)), high = kind === 'sandstone' ? 2.2 : kind === 'tall' ? 2 : Math.max(1.2, Math.min(2.6, e.top - y + 0.25));
-      const parts = [[box(THREE, 2 * half, high + DEEP, 2 * half, 0, (high - DEEP) / 2, 0), kind === 'sandstone' ? '#a08a6c' : '#8b8983']];
-      if (kind === 'sandstone') parts.push([box(THREE, 2.3 * half, 0.12, 2.3 * half, 0, high, 0), '#97825f'], [new THREE.SphereGeometry(half * 0.98, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, high + 0.05, 0), '#8c7a5e']);
+      const parts = [[box(THREE, 2 * half, high + DEEP, 2 * half, 0, (high - DEEP) / 2, 0), kind === 'sandstone' ? '#a39480' : '#8b8983']];
+      if (kind === 'sandstone') parts.push([box(THREE, 2.3 * half, 0.12, 2.3 * half, 0, high, 0), '#998a77'], [new THREE.SphereGeometry(half * 0.98, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, high + 0.05, 0), '#938371']);
       if (kind === 'tall') parts.push([box(THREE, 2.5 * half, 0.14, 2.5 * half, 0, high + 0.07, 0), '#8b8983']);
       cellAt(x, z).faces.place(model(THREE, parts), { x, y, z, rot: Math.atan2(-dz, dx) }, RENDER);
       solid.push({ x, z, rot: 0, len: 0, r: half, kind: 'post' });
@@ -161,19 +162,11 @@ function* runsOf(ctx, wall, portals) {
     const q = nodes[Math.max(0, i - 1)], ux = o.ux + q.ux, uz = o.uz + q.uz, l = Math.hypot(ux, uz) || 1, wide = Math.min(1.6, 2 / Math.max(0.4, l)); // wider at a corner
     o.nx = (-uz / l) * wide; o.nz = (ux / l) * wide;
   });
-  const open = (o) => {
-    const road = ctx.nearestRoad(o.x, o.z, 9);
-    if (road) {
-      const side = Math.abs(Math.cos(road.dir - Math.atan2(o.ux, o.uz))), need = road.seg.width / 2 + half + BESIDE;
-      if (side < 0.75) { if (road.dist < road.seg.width / 2 + 0.2) return true; } else if (road.dist < need) {
-        const off = (o.x - road.x) * o.nx + (o.z - road.z) * o.nz, way = off < 0 ? -1 : 1, more = need - Math.abs(off);
-        if (more > GIVE) return true;
-        o.x += o.nx * way * more; o.z += o.nz * way * more;
-      }
-    }
-    return !!ctx.blockedAt(o.x, o.z) || portals.some((q) => Math.hypot(q.x - o.x, q.z - o.z) < q.room);
-  };
-  const shut = nodes.map((o) => !open(o));
+  const shut = nodes.map((o) => beside(ctx, o, half));
+  if (ctx.postAt) giveWay(ctx, nodes, half, portals);
+  nodes.forEach((o, i) => {
+    if (!shut[i] || ctx.blockedAt(o.x, o.z) || portals.some((q) => Math.hypot(q.x - o.x, q.z - o.z) < q.room) || !beside(ctx, o, half, 0.1)) shut[i] = false;
+  });
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
     if (i < nodes.length && shut[i]) { run.push(nodes[i]); continue; }
@@ -184,6 +177,51 @@ function* runsOf(ctx, wall, portals) {
     if (run.length > 1 && Math.hypot(run[0].x - run.at(-1).x, run[0].z - run.at(-1).z) > SCRAP) yield finish(ctx, run, wall, half);
     run = [];
   }
+}
+
+/** Moves a place on a wall out of the path or street along it. False where a way crosses the wall, or it would have to move too far. */
+function beside(ctx, o, half, most = GIVE) {
+  let moved = 0;
+  for (const wide of [false, true, false]) {
+    const road = ctx.nearestRoad(o.x, o.z, 12, wide ? (s) => s.width > 4 : null);
+    if (!road) continue;
+    if (Math.abs(Math.cos(road.dir - Math.atan2(o.ux, o.uz))) < 0.75) { if (road.dist < road.seg.width / 2 + 0.2) return false; continue; }
+    const off = (o.x - road.x) * o.nx + (o.z - road.z) * o.nz, more = road.seg.width / 2 + half + BESIDE - road.dist;
+    if (more <= 0) continue;
+    if ((moved += more) > most) return more < 0.05;
+    const way = off < 0 ? -more : more;
+    o.x += o.nx * way; o.z += o.nz * way;
+  }
+  return true;
+}
+
+/** Bends a wall gently round the trunks, lamps and masts that stand in it. */
+function giveWay(ctx, nodes, half, portals) {
+  const hits = new Map();
+  let s = 0;
+  nodes.forEach((o, i) => {
+    const q = nodes[i + 1], len = q ? Math.hypot(q.x - o.x, q.z - o.z) : 0;
+    o.along = s;
+    for (let k = 0; k < (q ? 4 : 1); k++) {
+      const x = o.x + (q ? (q.x - o.x) * k / 4 : 0), z = o.z + (q ? (q.z - o.z) * k / 4 : 0);
+      for (const way of [1, -1]) {
+        const hit = ctx.postAt(x, z, Math.min(0.5, half + CLEAR), way * o.nx, way * o.nz);
+        if (hit) hits.set(`${hit.x.toFixed(2)},${hit.z.toFixed(2)}`, { s: s + (hit.x - o.x) * o.ux + (hit.z - o.z) * o.uz, off: (hit.x - o.x) * o.nx + (hit.z - o.z) * o.nz, need: half + CLEAR + 0.03 + hit.r });
+      }
+    }
+    s += len;
+  });
+  const groups = [];
+  for (const h of [...hits.values()].sort((a, b) => a.s - b.s)) { if (groups.length && h.s - groups.at(-1).at(-1).s < GROUP) groups.at(-1).push(h); else groups.push([h]); }
+  const by = nodes.map(() => 0);
+  for (const g of groups) {
+    const left = Math.max(...g.map((h) => h.off + h.need)), right = Math.max(...g.map((h) => h.need - h.off)), way = left < right ? 1 : -1;
+    if (Math.min(left, right) > GIVE) continue;
+    nodes.forEach((o, i) => {
+      for (const h of g) { const d = Math.max(0, way * h.off + h.need - BEND * Math.max(0, Math.abs(o.along - h.s) - STEP)); if (d > Math.abs(by[i])) by[i] = way * d; }
+    });
+  }
+  nodes.forEach((o, i) => { if (by[i] && !portals.some((p) => Math.hypot(p.x - o.x, p.z - o.z) < 6)) { o.x += o.nx * by[i]; o.z += o.nz * by[i]; } });
 }
 
 function finish(ctx, run, wall, half) {

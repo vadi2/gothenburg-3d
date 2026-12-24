@@ -40,6 +40,7 @@ python3 -I pipeline/pier_square.py public/data                # the paved ground
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries, from the city's survey
 python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
+python3 -I pipeline/cemetery_walls.py data-raw public/data   # the walls and fences of the cemeteries, with their heights
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
