@@ -58,7 +58,7 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget pale slabs with dark squares, round its kiosks plain ones. ring: the outline of a square, x, z in metres. */
+/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks plain ones. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }

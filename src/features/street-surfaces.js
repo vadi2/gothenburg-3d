@@ -20,7 +20,7 @@ export default {
     const [look, slopes] = patternTextures(THREE, ctx.quality === 'cinematic' ? 16 : 2), pattern = { value: look }, bumps = { value: slopes }, noise = { value: noiseTexture(THREE) };
 
     const photo = ctx.materials.use(PHOTOS);
-    ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return Math.abs(along) < 120 && Math.abs(out - 10) < 110; });
+    ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return (Math.abs(along) < 120 && Math.abs(out - 10) < 110) || Math.hypot(x + 1944, z - 935) < 100; }); // Kronhuset's yard, Stigbergstorget
     ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet({ n: s.name, t: 'road', c: s.cls, p: [s.xz[0] * 10, -s.xz[1] * 10] }))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
@@ -227,7 +227,7 @@ const COMMON = (deep) => /* glsl */`
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     if (colour.r > 0.643) return arsenalYard(colour, blotch);
     if (colour.r > 0.631) return pierSlabs(colour, blotch);
-    if (colour.r > 0.622) return stigbergSlabs(colour, blotch);
+    if (colour.r > 0.622) return stigbergSetts(colour, blotch);
     if (colour.r > 0.614) return kuggenSlabs(colour, blotch);
     float trodden = 0.7 + 0.3 * blotch.x + 0.3 * blotch.y;
     if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
