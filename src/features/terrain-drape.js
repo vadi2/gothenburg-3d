@@ -2,6 +2,7 @@
 // The fitting itself is in core/drape.js.
 import { drape } from '../core/drape.js';
 import { heightField } from '../core/height-field.js';
+import { laidLawn } from '../core/laid-lawn.js';
 import { Cutter, lowWater } from '../core/low-water.js';
 import { groundSurface } from './terrain.js';
 
@@ -38,6 +39,7 @@ export default {
       const g = new THREE.BufferGeometry();
       for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], 3));
       if (tiles) g.userData.tiles = tiles; // for perf.js
+      if (mesh.name === 'landuse') ctx.lawnTop = laidLawn(arrays.position);
       mesh.geometry.dispose();
       mesh.geometry = g;
       ctx.stats.drapedTriangles += arrays.position.length / 9;
