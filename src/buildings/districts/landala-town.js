@@ -30,13 +30,13 @@ export const LOOKS = {
   ltGalleryEast: gallery(0.85, 0.52),
   ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', pitch: 0.9 },
   // Sångsvanen: two floors of boards over one of roughcast, under a steep edge of sheet or tiles that runs on from house to house.
-  ltSwanPale: { ...hovding, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#5e3331', skirt: [2.6, 2.7, '#8d5a55', 1] },
-  ltSwanRed: { ...hovding, tiles: 1, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, '#8a5049', 1], felt: '#a65e45', dormers: 1 },
+  ltSwanPale: { ...hovding, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#5e3331', skirt: [2.6, 2.7, '#7a5450', 1] },
+  ltSwanRed: { ...hovding, tiles: 1, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, '#7a4f49', 1], felt: '#a65e45', dormers: 1 },
   ltHovdingPale: { ...hovding, walls: ['#cfcdc6'], seed: 219, roof: 'gabled', pitch: 0.9, sheet: '#45474b' }, // Kapellplatsen 1, of the 1880s
   // The great block at Kapellplatsen: steep tiles towards the streets, sheet in the middle.
   ltYellow: { ...town, walls: ['#a08d6b'], foot: [4, '#5b5d60', 0, 0, 1], skirt: [3.4, 3, '#a9b5ae', 1], dormers: 1 }, // Kapellplatsen 2, 1923
   ltYellowStrips: { ...town, walls: ['#a08d6b'], foot: [4, '#c9c4b8', 0, 0, 1], skirt: [3.4, 3, '#6f6663', 1], fields: { col: '#d6d1c4', at: [0.2, 0.4, 0.6, 0.8].map((s) => [s - 0.02, s + 0.02]) } },
-  ltRedStreet: { ...town, seed: 79, walls: ['#6d4a3e', '#74503f'], skirt: [3.4, 3, '#8f4a43', 1], felt: '#6a4a3f', dormers: 1 }, // Aschebergsgatan, 1915 to 1925
+  ltRedStreet: { ...town, seed: 79, walls: ['#6d4a3e', '#74503f'], skirt: [3.4, 3, '#7a524a', 1], felt: '#6a4a3f', dormers: 1 }, // Aschebergsgatan, 1915 to 1925
   ltErikBrown: { ...tiled, walls: ['#5f4335', '#664636'], foot: [3.6, '#7a4d3e', 1], skirt: [3.2, 2.8, '#8f9aa0', 1] },
   ltHospital: { style: STONE, walls: ['#d8bd7c'], seed: 40, roof: 'hipped', sheet: '#c9cdcb', pitch: 0.7 }, // Holtermanska sjukhuset, 1894: yellow render with red brick
   ltPassage: { style: LAMELLA, walls: ['#d8bd7c'], roof: 'gabled', sheet: '#b9bfc0', pitch: 0.35, plain: 1 },
