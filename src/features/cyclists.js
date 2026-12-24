@@ -72,6 +72,7 @@ export default {
       const jumped = !before || Math.hypot(before[0] - fx, before[1] - fz) > 60;
       before = [fx, fz];
       list = list.filter((r) => Math.hypot(r.x - fx, r.z - fz) < RADIUS + KEEP && !(r.leaving && !r.shown));
+      for (const r of list) if (!r.leaving && r.route.some((e) => !clear(e))) r.leaving = true; // nowhere to go but through a wall
       const places = [], reach = Math.ceil(RADIUS / CELL), cx = Math.floor(fx / CELL), cz = Math.floor(fz / CELL);
       let want = 0, sum = 0;
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) for (const p of net.cells.get(cellKey(cx + i, cz + j)) ?? []) {

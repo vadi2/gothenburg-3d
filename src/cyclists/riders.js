@@ -38,7 +38,7 @@ function middle(r, out) {
 
 /** open(edge): can that edge be ridden? r.on: the edge where r is, r.route and r.s begin a little behind. */
 export function newRider(edge, s, random, open = () => true) {
-  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, turn: 0, held: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
+  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, phase: 0, held: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
   extend(r, random);
   middle(r, ends);
   r.x = ends[0]; r.z = ends[1];
@@ -111,14 +111,17 @@ export function think(r, movers, cars, post, light = () => null) {
     for (let d = 2; d < 28; d += 3) { onRoute(r, MID + d); if (light(at[0], at[1], at[2], at[3], 0)) return true; }
     return false;
   };
-  if (way !== undefined && !(way > Math.max(r.to, r.shift) + 0.05 && met.some((m) => m.who && hits(0)(m)) && lights())) { // there nobody starts to pass others on bikes: they may have to wait side by side
+  // There nobody starts to pass others on bikes, or they may have to wait side by side; unless those just stand there, or somebody on foot does.
+  const stay = way > Math.max(r.to, r.shift) + 0.05 && r.wait < 10 && met.some((m) => m.who && hits(0)(m)) && !met.some((m) => !m.who && hits(r.shift)(m)) && lights();
+  if (way !== undefined && !stay) {
     r.to = way;
     r.wait = 0;
   } else {
     let first = null;
     for (const m of met) if (hits(r.shift)(m) && (!first || m.a < first.a)) first = m;
     if (first) {
-      if (first.queues) { r.held = first.who.held - 1; r.wait = r.past = 0; } else if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
+      const held = first.queues ? first : met.find((m) => m.queues); // also when somebody on foot stands between them
+      if (held) { r.held = held.who.held - 1; r.wait = r.past = 0; } else if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
       if (!r.past) r.limit = Math.min(r.limit, Math.max(0, first.on) + Math.max(0, first.a - 1.9) * 0.8); // else past it after all: nobody waits for ever
     }
@@ -127,11 +130,11 @@ export function think(r, movers, cars, post, light = () => null) {
   onRoute(r, MID);
   // Whoever is on a crossing already gets off it, and over the tracks or the other half of the street behind it.
   const on = light(r.x, r.z, at[2], at[3], 0);
-  if (on) { r.over = OVER; r.turn = on.phase; } else if (r.over) r.over--;
+  if (on) { r.over = OVER; r.phase = on.phase; } else if (r.over) r.over--;
   for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
     onRoute(r, MID + d);
     const x = at[0] - at[3] * (at.e.base - r.shift), z = at[1] + at[2] * (at.e.base - r.shift);
-    const lamp = on ? null : light(x, z, at[2], at[3], d / Math.max(r.v, 1)), red = !!lamp && !lamp.green && !(r.over && r.turn === lamp.phase);
+    const lamp = on ? null : light(x, z, at[2], at[3], d / Math.max(r.v, 1)), red = !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase);
     let hit = red;
     for (const c of cars) {
       const f = (x - c.x) * c.dx + (z - c.z) * c.dz, b = Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx);
@@ -151,7 +154,7 @@ export function move(r, dt, pace, random) {
   r.push = want > r.v - 0.25 && want > 0.4;
   r.v += Math.max(-3 * dt, Math.min(0.9 * dt, want - r.v));
   if (r.v < 0.05 && want <= 0) r.v = 0;
-  r.shift += Math.max(-DRIFT * dt, Math.min(DRIFT * dt, r.to - r.shift)) * Math.min(1, r.v / 1.5);
+  r.shift += Math.max(-DRIFT * dt, Math.min(DRIFT * dt, r.to - r.shift)) * Math.max(r.held ? 0 : 0.35, Math.min(1, r.v / 1.5)); // face to face with somebody: the bike is walked aside
   // The line that is ridden is the mean of BEND metres of the path: that rounds every corner, and never leads far from it.
   const go = r.v * dt, a = side(r, 0, ends), ax = a[0], az = a[1], b = side(r, BEND, ends), dx = b[0] - ax, dz = b[1] - az, per = Math.hypot(dx, dz) / BEND;
   const apart = Math.atan2(dx, dz) - r.h, turn = per > 0.05 ? Math.atan2(Math.sin(apart), Math.cos(apart)) : 0, yaw = Math.max(-TURN, Math.min(TURN, turn * 10)) * Math.min(1, r.v);

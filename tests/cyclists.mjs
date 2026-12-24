@@ -90,6 +90,20 @@ function beside(r) {
     if (row.some((r) => r.z < 40)) stuck++;
   }
   check('where two paths meet nobody waits for each other for good', !stuck, `${stuck} of ${merges}, a minute after green`);
+  let through = 0, met = 0;
+  for (const half of [1.5, 2]) for (const before of [4, 6, 8, 10, 12]) for (const pace of [4.2, 5, 5.5, 6]) for (const gap of [3, 4]) { // three in a row, and somebody on foot who stands before the red light
+    const wide = { ...path, half, base: half / 2 }, on = { x: -half / 2, z: 60 - before, vx: 0, vz: 0, room: 0.55 };
+    const row = [0, 1, 2].map((i) => Object.assign(newRider(wide, 30 - i * gap, () => 0.5), { v: pace, seed: i }));
+    let near = 9;
+    for (let f = 0; f < 1200; f++) for (const r of row) {
+      if ((f + r.seed) % 6 === 0) think(r, [on, ...others(row, r)], [], () => false, (x, z) => (z > 60 && z < 72 ? { green: false, phase: 0 } : null));
+      move(r, 1 / 60, pace, () => 0.5);
+      near = Math.min(near, Math.hypot(r.x - on.x, r.z - on.z));
+    }
+    met++;
+    if (near < 0.4) through++;
+  }
+  check('nobody rides through somebody on foot before the light', !through, `${through} of ${met}`);
   check('they queue at a red light', waited === 36 && close > 0.6, `${waited} of 36 wait, ${close.toFixed(1)} m apart at least, limit 0.6`);
 }
 
@@ -145,7 +159,7 @@ try {
           const dx = Math.sin(r.h), dz = Math.cos(r.h);
           const [best, wrong] = window.__beside(r);
           if (best > 0.5) hit('off', r, ` ${best.toFixed(1)}`);
-          else if (wrong) n.left++;
+          else if (wrong && ![...ctx.cyclists.list, ...(ctx.crowd?.groups ?? [])].some((o) => o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 14)) hit('left', r); // or else they may be passing somebody
           ctx.placing = true; // only what stands still: cars and trams are counted below
           const wall = ctx.blockedAt(r.x, r.z);
           ctx.placing = false;
@@ -179,7 +193,7 @@ try {
   const share = (k) => (100 * sum[k]) / sum.poses;
   const most = (what, k, limit) => check(what, share(k) <= limit, `${share(k).toFixed(2)}% of ${sum.poses} poses, at most ${limit}%`);
   most('they stay on the path', 'off', 0.2);
-  most('they keep right', 'left', 5);
+  most('they keep right with nobody near', 'left', 0.5);
   most('nobody rides in a wall', 'wall', 0);
   most('nobody rides through a car or tram', 'car', 0.1);
   most('nobody rides through somebody else on a bike', 'each', 0.2);

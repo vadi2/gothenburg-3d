@@ -540,7 +540,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       const cost = flat < 1 && c.tall ? flat / c.tall : flat;
       const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
       const down = c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half);
-      y = Math.max(y, (walks && c.over ? Math.min(c.y, low + c.y - ground(c.x, c.z)) : c.y) - down); // from a low deck a path goes down with the hillside
+      y = Math.max(y, (walks && c.over && !lowDecks(x, z).length ? Math.min(c.y, low + c.y - ground(c.x, c.z)) : c.y) - down); // from a low deck a path goes down with the hillside
     };
     if (span) y = Math.max(y, b ? lineAt(a, b, f) : line.get(a));
     if (a.tops) for (const c of a.tops) reachFrom(c);
