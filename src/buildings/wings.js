@@ -3,7 +3,7 @@
 import { inside, orientedBox } from './shapes.js';
 import { edgeCuts, roofAt, roofPlanes } from './roofs.js';
 
-const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left
+const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4, MISFIT = 0.13; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left; how much of the plan may be without a roof or the roof without a plan
 
 /** The lines along one direction on which corners of the outline lie; those close together are one, the outermost where it is the edge. */
 function lines(at) {
@@ -62,8 +62,22 @@ export function wingsOf(outer, pitch, shape) {
     w.planes = roofPlanes(shape, w, w.rise);
     out.push(w);
   }
-  return left > area * 0.15 ? null : out;
+  return misfit(outer, out) > MISFIT ? null : out;
 }
+
+/** The part of the plan without a roof plus the roof beyond the plan, against the plan, counted on a grid of one metre. */
+function misfit(outer, wings) {
+  const xs = outer.filter((_, i) => !(i & 1)), ys = outer.filter((_, i) => i & 1);
+  let plan = 0, wrong = 0;
+  for (let x = Math.min(...xs) - 2.5; x < Math.max(...xs) + 3; x++) for (let y = Math.min(...ys) - 2.5; y < Math.max(...ys) + 3; y++) {
+    const on = inside(outer, x, y), roofed = wings.some((w) => over(w, x, y, 0));
+    if (on) plan++;
+    if (on !== roofed) wrong++;
+  }
+  return wrong / plan;
+}
+
+const over = (w, x, y, d) => Math.abs((x - w.cx) * w.ax + (y - w.cy) * w.ay) < w.hl + d && Math.abs((y - w.cy) * w.ax - (x - w.cx) * w.ay) < w.hw + d;
 
 /** The corners of a wing, `d` metres further out. */
 export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([s, t]) => {
@@ -74,11 +88,8 @@ export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0) => [[-1, -1], [1, -1
 /** How high the roof is over a point on or near the walls; `d`: as far out as the eaves go. */
 export function wingsAt(wings, x, y, d = 0) {
   let top = -Infinity;
-  for (const w of wings) {
-    const u = (x - w.cx) * w.ax + (y - w.cy) * w.ay, v = (y - w.cy) * w.ax - (x - w.cx) * w.ay;
-    if (Math.abs(u) < w.hl + d + JOG / 2 && Math.abs(v) < w.hw + d + JOG / 2) top = Math.max(top, roofAt(w.planes, x, y));
-  }
-  return top > -1 ? top : 0; // a bay or a corner that no wing covers has a lid at the eaves
+  for (const w of wings) if (over(w, x, y, d + JOG / 2)) top = Math.max(top, roofAt(w.planes, x, y));
+  return d ? (top > -1 ? top : 0) : Math.max(top, 0); // a wall never ends below the eaves: a bay or a corner that no wing covers has a lid there
 }
 
 /** Where along a wall the edge of the roof bends, 0 to 1. */

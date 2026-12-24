@@ -37,7 +37,7 @@ export const LOOKS = {
   torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, balcony: { cols: WHITE, every: 4, min: 20, long: 1 } },
   torgPoint: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'flat', cap: '#aeb7bd', board: 0.5, deck: ['#a9b3ba'], balcony: { cols: ['#d8c98f', '#a9b79a'], every: 2, min: 7 } },
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
-  ngNursery: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'gabled', wings: 1, pitch: 0.6, felt: ORANGE, plain: 1 },
+  ngNursery: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 },
   ngRowHouses: { style: LAMELLA, walls: ['#a8644c'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#7e8b95', balcony: { cols: WHITE, every: 2, min: 20, to: WEST } },
   geo: { style: MODERN, walls: ['#ddd6c2'], seed: 60, roof: 'flat', cap: '#5d6469', deck: ['#565b60'] },
   ngGarage: { style: LAMELLA, walls: ['#b9ae9a'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7d8081'], plain: 1 },

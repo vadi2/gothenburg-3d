@@ -499,7 +499,14 @@ export const extruder = {
             const x = poly[v], y = poly[v + 1];
             t.vert(x, yE + a * x + c * y + d, -y, uv[v] - u0, uv[v + 1], row ? row[1] : 0, row ? row[2] : 0);
           }
-          t.faces(start, triangulate([poly]));
+          const tris = triangulate([poly]);
+          t.faces(start, tris);
+          if (roof.wings) { // the underside, seen where the wall steps back under the roof
+            t.setNormal(0, -1, 0);
+            const below = t.nv;
+            for (let v = 0; v < poly.length; v += 2) t.vert(poly[v], yE + a * poly[v] + c * poly[v + 1] + d - 0.02, -poly[v + 1], uv[v], uv[v + 1], 0, 0);
+            t.faces(below, tris, true);
+          }
         }
       } else if (stepped) {
         addStacks(stepped.top, stepped.y, area);
@@ -837,7 +844,7 @@ export const extruder = {
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
-      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
+      if (box && area / (4 * box.hl * box.hw) > (own && !look?.wings ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
         const way = b.way ?? LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
         // `rx`: houses in a row have their ridge along the street, though they are deeper than they are wide (pipeline/set_roofs.py).
         if (way ? Math.abs(box.ax * way[0] + box.ay * way[1]) < 0.7 : b.rx) { [box.ax, box.ay, box.hl, box.hw] = [-box.ay, box.ax, box.hw, box.hl]; }

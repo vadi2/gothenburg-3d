@@ -26,7 +26,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle];
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js;
- * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one;
+ * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a skirt instead, with `tiles` up to the ridge;
  * `sober`: 1 for no moulding under the eaves and no windows in the roof;
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour];
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
