@@ -182,13 +182,26 @@ function lay(ctx, p, kind, gates, { fence, posts }) {
     const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], many = Math.max(1, Math.round(Math.hypot(dx, dz) / PIECE[kind]));
     for (let k = i ? 1 : 0; k <= many; k++) at.push(aside(p[i] + (dx * k) / many, p[i + 1] + (dz * k) / many));
   }
+  // Round what stands between two posts as well, with one more post beside it.
+  const near = (x, z) => ctx.postAt?.(x, z, 0.12, 1, 0.01) ?? ctx.postAt?.(x, z, 0.12, -1, -0.01);
+  for (let round = 0; round < 3; round++) for (let i = at.length - 2; i >= 0; i--) {
+    const [ax, az] = at[i], [bx, bz] = at[i + 1], len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+    for (let s = 0.1; s < len; s += 0.1) {
+      const hit = near(ax + ux * s, az + uz * s);
+      if (!hit) continue;
+      // Level with the middle of it, and out to the side on which the fence passes already.
+      const along = Math.max(0.1, Math.min(len - 0.1, (hit.x - ax) * ux + (hit.z - az) * uz)), off = (hit.x - ax) * uz - (hit.z - az) * ux, out = (off > 0 ? -1 : 1) * (hit.r + TRUNKS - 0.1) + off;
+      at.splice(i + 1, 0, [ax + ux * along + uz * out, az + uz * along - ux * out]);
+      break;
+    }
+  }
   const stands = new Set(), post = (i) => { if (!stands.has(i)) { stands.add(i); posts[kind].push({ x: at[i][0], z: at[i][1], y: ctx.heightAt(...at[i]) }); } };
   for (let i = 0; i + 1 < at.length; i++) {
     const [ax, az] = at[i], [bx, bz] = at[i + 1], len = Math.hypot(bx - ax, bz - az), x = (ax + bx) / 2, z = (az + bz) / 2;
     if (len < 0.15) continue;
     const over = [0.2, 0.5, 0.8].some((t) => { const u = ax + (bx - ax) * t, v = az + (bz - az) * t, r = ctx.nearestRoad(u, v, 5); return r && r.dist < r.seg.width / 2; });
     const shut = gates.some(([u, v]) => Math.hypot(u - x, v - z) < 3);
-    if ((over && !shut) || [0.1, 0.5, 0.9].some((t) => { const hit = ctx.blockedAt(ax + (bx - ax) * t, az + (bz - az) * t); return hit && hit.kind !== 'water'; })) continue; // the path goes through, or a house stands there
+    if ((over && !shut) || [0.1, 0.5, 0.9].some((t) => ctx.blockedAt(ax + (bx - ax) * t, az + (bz - az) * t))) continue; // the path goes through, or a house or water is there
     const y0 = ctx.heightAt(ax, az), y1 = ctx.heightAt(bx, bz);
     fence[over || shut ? 'gate' : kind].push({ x, z, y: (y0 + y1) / 2, rise: y1 - y0, rot: Math.atan2(bx - ax, bz - az), len });
     post(i); post(i + 1);

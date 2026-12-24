@@ -133,7 +133,7 @@ export default {
   },
 };
 
-/** Chooses a place for every boulder, log and stump, not in the garden of a house; pauses after each row. */
+/** Chooses a place for every boulder, log and stump, not in the garden of a house; no dead wood in the pens of the animal park. Pauses after each row. */
 function* place(ctx, free, garden, post) {
   const out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
   const { extent_m: [x0, south, x1, north] } = yield* wait(ctx.load('meta')), z0 = -north, z1 = -south;
@@ -148,7 +148,7 @@ function* place(ctx, free, garden, post) {
         const x = (i + 0.15 + 0.7 * hash(i, j, 12)) * SPOT, z = (j + 0.15 + 0.7 * hash(i, j, 13)) * SPOT;
         const s = from + (to - from) * hash(i, j, 14) ** 2.2, rot = 6.283 * hash(i, j, 15), long = kind === 'log' ? 2.7 * s : 0;
         const ends = long ? [-1, -0.5, 0, 0.5, 1].map((k) => [x + Math.sin(rot) * long * k, z + Math.cos(rot) * long * k]) : [[x, z]];
-        if (!garden(x, z) && ends.every(([a, b]) => free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 1)].some((t) => Math.hypot(t.x - a, t.z - b) < 0.5 + s * 0.6))) out[kind].push({ x, z, s, rot });
+        if (!garden(x, z) && ends.every(([a, b]) => (kind === 'boulder' || !ctx.penAt?.(a, b)) && free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 1)].some((t) => Math.hypot(t.x - a, t.z - b) < 0.5 + s * 0.6))) out[kind].push({ x, z, s, rot });
         break;
       }
     }
