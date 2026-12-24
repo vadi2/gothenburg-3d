@@ -149,7 +149,7 @@ same photo are more reliable than any single value.
 | Magasinsgatan's corner house | -205,560 | Right since #915 | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | Right since #928; the forecourt is left | curiosa-artilleriet-old-library |
 | Artilleriet's yard | -262,457 | The yellow hall right since #915; pale setts for asphalt | curiosa-artilleriet-old-library |
-| Old city library, Vasagatan | -301,1062 | Pink flats for sandstone and orange brick | curiosa-artilleriet-old-library |
+| Old city library, Vasagatan | -301,1062 | Built since (#949) | curiosa-artilleriet-old-library |
 | World Culture Museum | 1306,1319 | A low hall with bands of windows for a glass corner and blank concrete; no playground | museum-theatre-moat-from-above |
 | Stadsteatern's doors | 776,1099 | Pale stone and wood for black stone, marble and bent steel | museum-theatre-moat-from-above |
 | Färjenäs café | -3900,1303 | Grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
