@@ -39,9 +39,6 @@ def main(raw="data-raw", out="public/data"):
     parts = shapely.get_parts(TALL.difference(shut))
     # Everything behind the fences: what cannot be reached from outside with the gates shut
     behind = [p for p in shapely.get_parts(TALL.difference(tall.buffer(0.6))) if not p.touches(TALL.boundary) and not p.intersects(TALL.boundary) and p.area > 20]
-    closed = [shapely.Polygon(p.exterior).simplify(0.4) for p in shapely.get_parts(shapely.union_all([p.buffer(0.7) for p in behind])) if p.area > 60]
-    closed += [shapely.Polygon(p.exterior) for p in shapely.get_parts(shapely.polygonize(shapely.get_parts(low.buffer(0.3).boundary))) if 200 < p.area < 5000][:1]  # the ponies' ring
-    print("closed:", [round(p.area) for p in closed])
     pens = {}
     for name, at in ANIMALS.items():
         pen = min(parts, key=lambda p: p.distance(shapely.Point(at)))
@@ -51,6 +48,9 @@ def main(raw="data-raw", out="public/data"):
         print(f"{name}: {pen.area:.0f} m2, {pen.distance(shapely.Point(at)):.1f} m from its point")
         pens[name] = pen
 
+    closed = [shapely.Polygon(p.exterior).simplify(0.4) for p in shapely.get_parts(shapely.union_all([p.buffer(0.7) for p in behind] + [p.buffer(REACH + 0.7) for p in pens.values()])) if p.area > 60]
+    closed += [shapely.Polygon(p.exterior) for p in shapely.get_parts(shapely.polygonize(shapely.get_parts(low.buffer(0.3).boundary))) if 200 < p.area < 5000][:1]  # the ponies' ring
+    print("closed:", [round(p.area) for p in closed])
     flat = lambda c: [int(v) for v in np.round(np.array(c) * 10).ravel()]
     lines = lambda g: sorted(flat(p.simplify(0.15).coords) for p in shapely.get_parts(shapely.line_merge(g)) if p.length >= SHORTEST)
     data = {"fences": {"tall": lines(tall), "low": lines(low)}, "pens": {k: flat(p.exterior.coords) for k, p in pens.items()}, "closed": [flat(p.exterior.coords) for p in closed], "gates": [flat([g]) for g in GATES]}
