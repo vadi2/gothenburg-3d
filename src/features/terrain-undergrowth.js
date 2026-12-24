@@ -75,7 +75,7 @@ export default {
       near.forEach(([, t], i) => {
         terrain.normalAt(t.x, t.z, n, 0);
         turn.setFromUnitVectors(Y, up.set(n[0] * lean, 1 + (n[1] - 1) * lean, n[2] * lean).normalize()).multiply(spin.setFromAxisAngle(Y, t.rot));
-        mesh.setMatrixAt(i, m.compose(pos.set(t.x, t.y ?? ctx.heightAt(t.x, t.z) - 0.05, t.z), turn, size.setScalar(t.s)));
+        mesh.setMatrixAt(i, m.compose(pos.set(t.x, t.y ?? ctx.heightAt(t.x, t.z) - (ctx.sunkAt?.(t.x, t.z) ?? 0) - 0.05, t.z), turn, size.setScalar(t.s)));
       });
       mesh.count = near.length;
       mesh.visible = near.length > 0;
