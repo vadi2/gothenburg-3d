@@ -83,7 +83,7 @@ function* build(ctx, photo) {
     return kind;
   };
 
-  const tiles = new Map(), metres = [0, 0, 0, 0], laid = new Strips();
+  const tiles = new Map(), metres = [0, 0, 0, 0], laid = new Strips(), loose = new Strips();
   let track = 0;
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
@@ -133,7 +133,7 @@ function* build(ctx, photo) {
       quad(tiles, pts[i], pts[j], half, lift, kind, H);
       const [a, b] = [pts[i], pts[j]], side = (q, u = -half, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z];
       const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      laid.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift, side(a, half)[1], side(b, half)[1]);
+      for (const strips of kind === BALLAST || kind === GRASS ? [laid, loose] : [laid]) strips.add(side(a), side(b), -(b.z - a.z) / l, (b.x - a.x) / l, 2 * half, SHOULDER, lift, side(a, half)[1], side(b, half)[1]);
       i = j;
     }
     yield;
@@ -163,6 +163,8 @@ function* build(ctx, photo) {
   ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), deckM: Math.round(metres[ASPHALT]), triangles: tris };
   /** For wheels and feet: how far the bed at x,z lies above the ground, or 0. */
   ctx.trackBedAt = (x, z) => Math.max(0, laid.at(x, z) - H(x, z));
+  /** Whether a track lies in gravel or grass at x,z: its rails stand free there, without a groove for the flanges. */
+  ctx.looseBedAt = (x, z) => loose.at(x, z) > -Infinity;
   ctx.mark('trackBedsBuilt');
 }
 
