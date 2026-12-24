@@ -83,4 +83,4 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
   shows how to plant them (it does so for the parks only).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
-- **T07** `roof_colours.py`: in a corner of Skår (2490 to 2590, 2080 to 2120, and 2750, 2113) the aerial photo leans north, the script expects south, and black and brown roofs got the near-white of the walls below them. Set by hand in `districts/skar.js`; look for the same along other seams between strips: a colour far from that at the middle of the outline gives them away.
+- **T07** `roof_colours.py`: five roofs are still read off the wrong strip of the aerial photo: (950,1049), (-218,1101), (2095,1008), (2102,1024) and (2461,1036). Each stands on the far side of a seam that suits its neighbours. The outline of (175,1062) takes in a white wall, so its grey roof is near-white. At (1072,2898) neither strip fits: look at the outline there.
