@@ -82,12 +82,12 @@ export default {
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < MOVE) return;
-      const found = [], end = performance.now() + Math.max(1, dt * 60); // a few new blocks per frame
+      const found = [], end = performance.now() + (ctx.loading.active ? 50 : Math.max(1, dt * 60)); // a few new blocks per frame
       for (let bz = Math.floor((z - to) / BLOCK); bz <= (z + to) / BLOCK; bz++) for (let bx = Math.floor((x - to) / BLOCK); bx <= (x + to) / BLOCK; bx++) {
         const key = `${bx},${bz}`;
         let list = blocks.get(key);
         if (!list) {
-          if (performance.now() > end) return;
+          if (performance.now() > end) { ctx.loading.more(); return; }
           blocks.set(key, list = tuftsIn(bx, bz));
         }
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) found.push([d, t]); }

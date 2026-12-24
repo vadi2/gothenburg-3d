@@ -9,7 +9,7 @@ import { keys, isGameKey } from './core/keys.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
-import { readQuality } from './core/quality.js';
+import { readQuality, resume } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 import { createLoadingScreen } from './ui/loading-screen.js';
 
@@ -161,7 +161,7 @@ async function boot() {
     const t = performance.now();
     ctx._building(f.name);
     try {
-      await loading.limited(f.name, f.init(ctx) ?? Promise.resolve());
+      await loading.limited(f.name, Promise.resolve(f.init(ctx)));
       if (lost) break;
       // Submit this feature's shaders now, so they link in parallel while the next feature builds.
       // Not before there is a sun: shaders depend on the lights.
@@ -180,14 +180,20 @@ async function boot() {
   const tp = performance.now();
   optimiseScene(ctx, warm);
   ctx.timings.perf = Math.round(performance.now() - tp);
-  const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z')), start = () => {
-    if (params.has('ride')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else { ctx.mode = 'fly'; placeFly(); }
+  if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
+    const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
+    if (params.has('ride')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
+  }
+  const riding = ctx.mode === 'ride', at = player.position.clone(), { heading } = player;
+  /** To where the player begins. */
+  const start = () => {
+    if (riding) { player.spawn(at.x, at.z, heading, at.y); ctx.mode = 'ride'; } else { player.model.visible = false; ctx.mode = 'fly'; placeFly(); }
   };
   start();
   compileNew();
   ctx.mark('built');
   await finishCity(built);
-  if (!params.has('ride')) { landNow(fly.target.x, fly.target.z); await visit(); drawFrame(); } // where most will land first
+  if (!riding) { landNow(fly.target.x, fly.target.z); await visit(); drawFrame(); } // where most will land first
   // Two frames nobody sees: whatever still happens at first sight happens here.
   start(); // the game ran for a while, and a tram may have pushed the bike
   await warm.ready();

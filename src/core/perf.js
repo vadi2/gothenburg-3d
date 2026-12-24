@@ -355,7 +355,7 @@ function adaptivePixelRatio(ctx) {
   let work = 0;
   ctx._update = (dt) => { const t = performance.now(); update(dt); work = performance.now() - t; };
   return () => {
-    if (ctx.covered) return; // nothing is drawn behind the full map
+    if (ctx.covered || ctx.loading.active) return; // nothing is drawn behind the full map or the loading screen
     const ratio = sharpness(performance.now(), work, innerWidth, innerHeight);
     if (ratio !== null) { renderer.setPixelRatio(ratio); ctx.stats.perf.pixelRatio = ratio; }
   };
