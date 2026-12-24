@@ -87,8 +87,9 @@ export default {
 
     // ---------- From rows to single plants, worked out when first seen: 16 numbers for its place and 3 for its colour
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), n = [0, 1, 0];
+    const sunk = (x, z) => ctx.sunkAt?.(x, z) ?? 0, FLAT = 0.03; // m a flat thing stays above bare ground, which has creases
     function plantsOf(r) {
-      const list = [], dx = Math.sin(r.rot), dz = Math.cos(r.rot), h = (x, z) => ctx.heightAt(x, z);
+      const list = [], dx = Math.sin(r.rot), dz = Math.cos(r.rot), h = (x, z) => ctx.heightAt(x, z) - sunk(x, z);
       if (r.kind === 'hedge') {
         const sort = SORTS[Math.floor(r.luck * 0.999 * 3)], many = Math.max(1, Math.round(r.len)), l = r.len / many, wide = r.wide ?? 0.7 + 0.25 * hash(r.rot, r.h, 21);
         for (let i = 0; i < many; i++) {
@@ -112,7 +113,7 @@ export default {
     function bedOf(x, z, r, rot) {
       terrain.normalAt(x, z, n, 0);
       const s = Math.sin(rot), c = Math.cos(rot), slope = (a, b) => -(n[0] * a + n[2] * b) / n[1];
-      m.makeBasis(X.set(c * r, slope(c, -s) * r, -s * r), Y.set(...n), Z.set(s * r, slope(s, c) * r, c * r)).setPosition(x, ctx.heightAt(x, z) + 0.016, z);
+      m.makeBasis(X.set(c * r, slope(c, -s) * r, -s * r), Y.set(...n), Z.set(s * r, slope(s, c) * r, c * r)).setPosition(x, ctx.heightAt(x, z) - Math.max(sunk(x, z) - FLAT, 0) + 0.016, z);
       return Float32Array.from(m.elements);
     }
 
@@ -126,13 +127,13 @@ export default {
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
     }
 
-    let job = null, grid = null;
+    let job = null, grid = null, listed = 0;
     const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds and what stands at the doors: they were there first.
       if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings) return;
       if (!grid) {
-        if (!job && !ctx.postsIndexed) return;
+        if (!job && (++listed < 3 || !ctx.postsIndexed)) return; // posts.js sees the things at the doors one frame later
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;

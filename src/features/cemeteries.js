@@ -63,9 +63,9 @@ export default {
     const m = new THREE.Matrix4(), q = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     /** Worked out when first seen: the places of the stone, near and far, and its colour. */
     function look(it) {
-      const s = Math.sin(it.rot), c = Math.cos(it.rot), h = (a) => ctx.heightAt(it.x + c * a, it.z - s * a);
+      const s = Math.sin(it.rot), c = Math.cos(it.rot), ground = (x, z) => ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), h = (a) => ground(it.x + c * a, it.z - s * a);
       if (it.hedge) {
-        const y0 = ctx.heightAt(it.x - (s * it.len) / 2, it.z - (c * it.len) / 2), y1 = ctx.heightAt(it.x + (s * it.len) / 2, it.z + (c * it.len) / 2);
+        const y0 = ground(it.x - (s * it.len) / 2, it.z - (c * it.len) / 2), y1 = ground(it.x + (s * it.len) / 2, it.z + (c * it.len) / 2);
         it.place = Float32Array.from(m.makeBasis(X.set(c * 0.42, 0, -s * 0.42), Y.set(0, 0.62, 0), Z.set(s * it.len, y1 - y0, c * it.len)).setPosition(it.x, (y0 + y1) / 2 - 0.03, it.z).elements);
         it.tint = [0.14 + 0.05 * it.luck, 0.255, 0.085];
         return;
