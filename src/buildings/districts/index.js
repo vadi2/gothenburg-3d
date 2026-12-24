@@ -12,12 +12,15 @@ import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
+import * as eriksbergDocks from './eriksberg-docks.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
+import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as idegranen from './idegranen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
@@ -37,12 +40,15 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
+import * as overas from './overas.js';
+import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
@@ -73,9 +79,11 @@ const DISTRICTS = [
   egnahem,
   eklandagatan,
   eriksberg,
+  eriksbergDocks,
   gamlestaden,
   garda,
   graberget,
+  gubbero,
   guldheden,
   hogsbo,
   hogsbohojd,
@@ -100,7 +108,10 @@ const DISTRICTS = [
   olivedal,
   olofshojd,
   olskroken,
+  overas,
+  karralund,
   parkgatan,
+  molndal,
   ringon,
   sandarna,
   skar,
@@ -116,6 +127,7 @@ const DISTRICTS = [
   annedalSlabs,
   konstepidemin,
   kommendantsangen,
+  idegranen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 

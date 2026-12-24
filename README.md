@@ -15,6 +15,7 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 npm run build && npm run smoke    # headless boot + short ride, screenshots in test-results/
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 node tests/city-sense.mjs         # houses on streets, lamps in walls and other nonsense, about 15 s
+node tests/run-all.mjs            # every test on the last commit, in a folder of its own; fits in 16 GB, ends with one line for the pull request
 ```
 
 ## CI and deploy
@@ -46,6 +47,7 @@ python3 -I pipeline/market_square.py public/data             # Kungstorget: sett
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
+python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
 python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
 python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
@@ -63,4 +65,4 @@ The game loads small binary copies (`public/data/*.bin`); `npm run build` and `n
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 
-Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html`.
+Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.

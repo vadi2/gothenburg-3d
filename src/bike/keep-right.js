@@ -21,9 +21,9 @@ function otherHalf(ctx, r) {
 
 /**
  * r: a point on a street, from ctx.nearestRoad. facing: the way you would like to go, or null.
- * free(x, z, heading): is there room? Returns { x, z, heading }.
+ * free(x, z, heading): is there room? parked(x, z, m): does a car stand there, or less than m from it? Returns { x, z, heading }.
  */
-export function keepRight(ctx, r, facing, free) {
+export function keepRight(ctx, r, facing, free, parked = () => null) {
   let heading = r.dir;
   if (facing !== null && Math.cos(facing - r.dir) < 0) {
     const o = otherHalf(ctx, r);
@@ -33,7 +33,7 @@ export function keepRight(ctx, r, facing, free) {
   const middle = rideOff(r.seg) * Math.sign(Math.cos(heading - r.dir));
   for (let out = outBy(r.seg); out > 0.3; out -= 0.5) {
     const x = r.x - Math.cos(heading) * (middle + out), z = r.z + Math.sin(heading) * (middle + out);
-    if (ROW.some((d) => ctx.parkedAt?.(x + Math.sin(heading) * d, z + Math.cos(heading) * d, BESIDE))) continue; // beside the row, not in a gap of it
+    if (ROW.some((d) => parked(x + Math.sin(heading) * d, z + Math.cos(heading) * d, BESIDE))) continue; // beside the row, not in a gap of it
     // Room to set off, too: not right behind a post or a corner.
     if ([0, 2, 4].every((d) => free(x + Math.sin(heading) * d, z + Math.cos(heading) * d, heading))) return { x, z, heading, seg: r.seg };
   }

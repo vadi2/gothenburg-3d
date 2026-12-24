@@ -3,7 +3,7 @@
 //  - Beside a wall it drifts to the open side, so that the city stays in view and not a facade.
 //  - With a wall right behind the rider it swings out to an open side, and the rider always stays in the picture.
 //  - Whoever looks around (look.js) moves it round the rider.
-//  - It keeps out of walls and cars, and only banks slightly in corners (not at all with "reduce motion").
+//  - It keeps out of walls and cars, and only banks slightly in corners (not at all with "reduce motion"). A parked car is a wall in all of this.
 import * as THREE from 'three';
 import { paceLens } from '../core/lens-fade.js';
 
@@ -36,13 +36,17 @@ export function createChaseCamera(ctx, player) {
   const stood = new THREE.Vector3(), was = new THREE.Quaternion();
   let sinceProbe = 0, turning = false;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const wall = (x, z) => { const c = ctx.blockedAt(x, z); return c ? c.kind !== 'water' : !!ctx.parkedAt?.(x, z); }; // water does not block the view
+  /** Is there a wall at (x, z), or a parked car that the camera, d metres behind the rider, would not clear? */
+  const wall = (x, z, d = BACK) => {
+    const c = ctx.blockedAt(x, z);
+    return c ? c.kind !== 'water' : !!ctx.parkedAt?.(x, z, cam.y + UP + Math.sin(cam.pitch) * d); // water does not block the view
+  };
 
   /** How far behind the rider the camera can go before a wall gets in between. */
   function freeBack(want, swing = cam.swing) {
     const { x, z } = player.position, a = cam.yaw + cam.look + swing, s = Math.sin(a), c = Math.cos(a), k = cam.side / BACK;
     for (let d = NEAR; d < want + ROOM; d += 0.5) {
-      if (wall(x - (s + c * k) * d, z - (c - s * k) * d)) return Math.max(NEAR, d - ROOM);
+      if (wall(x - (s + c * k) * d, z - (c - s * k) * d, d)) return Math.max(NEAR, d - ROOM);
     }
     return want;
   }

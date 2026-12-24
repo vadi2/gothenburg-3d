@@ -81,17 +81,18 @@ export function createBike(ctx) {
       }
       if (r) {
         const free = (px, pz, h) => clear(px, pz) && !ctx.postAt?.(px, pz, POST_RADIUS, Math.sin(h), Math.cos(h), surfaceOf(r.seg, px, pz));
-        let at = keepRight(ctx, r, facing, free);
+        const parked = (px, pz, by) => ctx.parkedAt?.(px, pz, surfaceOf(r.seg, px, pz), by);
+        let at = keepRight(ctx, r, facing, free, parked);
         // Coming down to a dead end, a yard or the foot of a gangway: rather face the open street than the wall.
         if ((outside || facing === null) && roomAhead(ctx, at, DEAD_END) < DEAD_END) {
-          const back = keepRight(ctx, r, at.heading + Math.PI, free);
+          const back = keepRight(ctx, r, at.heading + Math.PI, free, parked);
           if (roomAhead(ctx, back, WAY_OUT) === WAY_OUT) at = back;
         }
-        // The camera comes down behind the bike. With a wall or a parked car there, start a little further along the street.
-        const walled = (q) => [2, 4, 6].some((d) => [ctx.blockedAt, ctx.parkedAt].some((at) => at?.(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d)));
+        // The camera comes down behind the bike. With a wall there, start a little further along the street.
+        const walled = (q) => [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
         for (let d = 3, first = at; outside && d <= 15 && walled(at); d += 3) {
           const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
-          const next = q && fits(q.x, q.z) ? keepRight(ctx, q, first.heading, free) : null;
+          const next = q && fits(q.x, q.z) ? keepRight(ctx, q, first.heading, free, parked) : null;
           if (next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9) at = next; // not round a corner
         }
         player.spawn(at.x, at.z, at.heading, surfaceOf(at.seg, at.x, at.z));

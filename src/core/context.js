@@ -61,6 +61,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return h;
     },
     setHeightFn(fn) { heightFn = fn; },
+    /** The hill alone, without what raiseGround has put on it. */
+    bareAt(x, z) { return heightFn(x, z); },
     /**
      * Something to stand on above the ground, a stair or terrace: fn(x, z, below) gives the height there, `below` being what it was.
      * box: {minx, minz, maxx, maxz} round all of it; fn is asked only in there. Give one: the height is asked for thousands of times a frame.
@@ -95,7 +97,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       const b = ringBounds(ring);
       colliders.insert({ ring, kind, data, ...b }, b.minx, b.minz, b.maxx, b.maxz);
     },
-    /** Thin things the bike bumps into but the camera ignores: push({ kind, items, parts }), see features/posts.js. */
+    /** Thin things the bike bumps into but the camera ignores (all but parked cars, see ctx.parkedAt in traffic/parked.js): push({ kind, items, parts }), see features/posts.js. */
     posts: [],
     /** Register fn(x, z, collider) => true to let the bike through a collider (e.g. bridges over water). */
     addPassRule(fn) { passFns.push(fn); },
@@ -122,6 +124,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     addRoad(seg) { roads.add(seg); },
     /** Nearest road segment within r metres: {seg, dist, x, z, dir} or null. filter(seg) optional. */
     nearestRoad(x, z, r = 50, filter = null) { return roads.nearest(x, z, r, filter); },
+    /** The same for thousands of spots in rows, one close to the next (for scattered ones it is slower): const ask = ctx.roadsNearby(filter), then ask(x, z, r) => { seg, dist } or null. Read it at once: the next answer overwrites it. */
+    roadsNearby(filter = null) { return roads.nearby(filter); },
 
     /**
      * Compile the shaders of a mesh that will only be made when the player comes near, before that: see

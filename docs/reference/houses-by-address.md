@@ -85,6 +85,8 @@ Along Norra Hamngatan west of Smedjegatan nearly all fronts are white or cream, 
 ## Gårda
 Seen [garda], cloudy, 2017.
 
+House by house in [garda.md](garda.md), which corrects two lines here: 1450,153 is yellow brick, and the yellow tenement is 1654,854.
+
 | House | Where | Walls | Details |
 |---|---|---|---|
 | Tenements on Fabriksgatan, both sides | about 1571,864 (east front), 1654,854 and 1637,771 | Brick or plaster ground floor and two floors of **upright boards**: yellow `#aa9874` to `#ceb288` one side, white `#80868e` (shade) the other | Paint **peeling to bare grey wood** in large flakes; plaster fallen off the ground floor; brown arched gates; black balconies on the white side |

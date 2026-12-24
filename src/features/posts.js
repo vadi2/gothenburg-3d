@@ -6,7 +6,9 @@
 //   onDeck: true for things on a viaduct: they stand at their own height, item.y, and the street below stays free.
 // This file indexes the lists and registers ctx.postAt(x, z, r, dx, dz, y), which src/bike/bike.js asks every
 // step: what does a disc of radius r at x,z touch while moving towards (dx, dz), at height y?
+// Without dx and dz: does anything stand there, whichever way one moves? For those who look for a free spot.
 // Posts are kept out of ctx.blockedAt on purpose: a lamp must not pull in the camera or count as a wall.
+// Parked cars are posts too, but the camera does keep out of them: it asks ctx.parkedAt (traffic/parked.js).
 const CELL = 8;                           // hashed grid of 8 m cells
 const MARGIN = 0.5;                       // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
@@ -45,8 +47,8 @@ export default {
       const some = which[fieldOf(Math.floor(x / CELL), Math.floor(z / CELL))];
       for (let n = 0; n < lists.length; n++) {
         if (!(some & (1 << (n & 31)))) continue; // of some 60 lists, few have anything here
-        const touching = lists[n], hit = touching(x, z, r, dx, dz);
-        if (hit && !touching.away?.(hit.x, hit.z) && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
+        const touching = lists[n], hit = touching(x, z, r, dx, dz, touching.away);
+        if (hit && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
       }
       return null;
     };
@@ -108,13 +110,13 @@ function* index(kind, items, parts, near, which, bit) {
   const next = start.slice(), flat = new Float32Array(start[size] * 5);
   for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { const o = 5 * next[c]++; for (let k = 0; k < 5; k++) flat[o + k] = bars[i + k]; }); }
 
-  return (x, z, r, dx, dz) => {
+  return (x, z, r, dx, dz, away) => {
     const c = cellOf(Math.floor(x / CELL), Math.floor(z / CELL));
     for (let i = start[c] * 5; i < start[c + 1] * 5; i += 5) {
       const ax = flat[i], az = flat[i + 1], ux = flat[i + 2] - ax, uz = flat[i + 3] - az, reach = r + flat[i + 4];
       const t = ux || uz ? Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))) : 0;
       const px = ax + ux * t - x, pz = az + uz * t - z; // from the disc to the nearest point of the bar
-      if (px * px + pz * pz < reach * reach && px * dx + pz * dz > 0) return { kind, x: x + px, z: z + pz, r: flat[i + 4] };
+      if (px * px + pz * pz < reach * reach && (dx === undefined || px * dx + pz * dz > 0) && !away?.(x + px, z + pz)) return { kind, x: x + px, z: z + pz, r: flat[i + 4] };
     }
     return null;
   };

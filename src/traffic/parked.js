@@ -67,7 +67,7 @@ function* plan(ctx, segments, landuse, pick) {
   }
   yield;
 
-  const ground = ctx.groundAt ?? ctx.heightAt, solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  const ground = ctx.groundAt ?? ctx.heightAt, solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   const docks = new Grid(20); // bike-share.js
   for (const s of ctx.bikeShare?.stations || []) docks.insert(s, s.x - 9, s.z - 9, s.x + 9, s.z + 9);
   /** Does the asphalt of that bay (from under the aisle to just behind it) stay clear of the bike-share stations? */
@@ -205,7 +205,7 @@ function sidesOf({ xz, cum, length }, recorded) {
  */
 function* kerbs(ctx, segments, lanes, pick, recorded) {
   const streets = yield* streetIndex(ctx, segments), ground = ctx.groundAt ?? ctx.heightAt;
-  const cars = [], moved = [], solid = (x, z) => ctx.postAt?.(x, z, 0.4, 1, 0.01) || ctx.postAt?.(x, z, 0.4, -1, -0.01);
+  const cars = [], moved = [], solid = (x, z) => ctx.postAt?.(x, z, 0.4);
   const isPath = (s) => PATHS.has(s.cls);
   let n = 0;
   for (const lane of lanes) {
@@ -392,14 +392,14 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);
       grid.insert(c, c.x, c.z, c.x, c.z);
-      const s = Math.abs(Math.sin(c.rot)), k = Math.abs(Math.cos(c.rot)), w = c.type.width / 2, l = c.type.length / 2;
-      stand.insert(c, c.x - s * l - k * w, c.z - k * l - s * w, c.x + s * l + k * w, c.z + k * l + s * w);
+      const half = Math.hypot(c.type.width, c.type.length) / 2; // whichever way it stands
+      stand.insert(c, c.x - half, c.z - half, c.x + half, c.z + half);
       if (++n % 200 === 0) yield;
     }
-    /** The parked car over (x, z), or less than `grow` m from it, or null. For landings and the camera: to the bike they are ctx.posts, and to ctx.blockedAt they do not exist. */
-    ctx.parkedAt = (x, z, grow = 0) => stand.near(x, z, grow).find((c) => {
+    /** The parked car that is in the way at (x, z) and height y (up to a metre over its roof), or less than `grow` m beside it; or null. For landings and the camera: to the bike they are ctx.posts, and to ctx.blockedAt they do not exist. */
+    ctx.parkedAt = (x, z, y, grow = 0) => stand.near(x, z, grow).find((c) => {
       const dx = x - c.x, dz = z - c.z, s = Math.sin(c.rot), k = Math.cos(c.rot);
-      return Math.abs(dx * s + dz * k) < c.type.length / 2 + grow && Math.abs(dz * s - dx * k) < c.type.width / 2 + grow;
+      return Math.abs(y - c.y) < 2.5 && Math.abs(dx * s + dz * k) < c.type.length / 2 + grow && Math.abs(dz * s - dx * k) < c.type.width / 2 + grow;
     }) ?? null;
     paintGrid = new Grid(60);
     for (const l of found.lines) {
