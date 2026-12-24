@@ -100,6 +100,9 @@ def main(raw="data-raw", out="public/data"):
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
         lines = pieces(shapely.intersection(lines, gardens | everywhere if name == "fence" else land))
         lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT)), 0.8)
+        if name == "wall":  # those round cemeteries come from cemetery-walls.json, five numbers a point
+            others = [shapely.LineString(np.reshape(w["p"], (-1, 5))[:, :2] / 10) for w in json.loads((out / "cemetery-walls.json").read_text())["walls"]]
+            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in others if g.intersects(land)]).buffer(1)))
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
             lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
         if name == "hedge":  # those of parks and cemeteries are set out from layers of their own (cemetery_hedges.py)

@@ -14,11 +14,10 @@ const UPPER = [
   [2486, 2970, [2484.8, 2965.2, 2487.4, 2975, 10]], [2500, 3010, [2498.7, 3004.8, 2501.4, 3014, 10]], [2513, 3050, [2512.3, 3046, 2514, 3055, 10]],
   [2522, 3091, [2521.3, 3087, 2523.3, 3095.5, 10]], [2558, 3162, [2555, 3157, 2560.5, 3166, 8]],
 ];
-const ROOF = ['#74787b'];
 
 export const LOOKS = {};
 const add = (name, walls) => ([x, z, ...at]) => {
-  LOOKS[`${name}${z}`] = { style: MODERN, walls, seed: 60, roof: 'flat', noPlant: 1, cap: '#5c6063', deck: ROOF, felt: ROOF[0], solar: { at } };
+  LOOKS[`${name}${z}`] = { style: MODERN, walls, seed: 60, roof: 'flat', noPlant: 1, cap: '#5c6063', felt: '#74787b', solar: { at } };
   return [x, z, `${name}${z}`];
 };
 const HOUSES = [...LOWER.map(add('kalOffice', ['#98938b'])), ...UPPER.map(add('kalOfficeTop', ['#6f6d69']))];

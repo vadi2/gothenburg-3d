@@ -1,15 +1,15 @@
 """Two houses in Skår and Kallebäck whose parts differ in height, docs/reference/skar.md and kalleback.md. The form is that of BLOCKS in split_blocks.py."""
 BLOCKS = [
-    # The office along the motorway, stepped up the slope with a set back floor on every part; the levels are the survey's, the outlines of the upper floors read off the photo
+    # The office along the motorway, stepped up the slope with a set back floor on every part; the levels are the survey's (that at 36.1 m is a guess after the others), the outlines of the upper floors read off the photo
     ((25190, -30395), 10, [
         (19.6, [24806,-29812,24760,-29650,24907,-29596,24869,-29488,24680,-29554,24824,-29964,25013,-29895,24966,-29761]),  # 2484,2973 590 m2, eaves at 32.1 m
         (19.8, [25062,-30735,25259,-30700,25231,-30574,25068,-30612,25030,-30426,25191,-30398,25190,-30395,25102,-30145,24943,-30207,24900,-30046,25048,-29993,25013,-29895,24824,-29964,24998,-30456]),  # 2504,3032 1086 m2, eaves at 34.8 m
-        (21.6, [25178,-31239,25363,-31155,25319,-30963,25155,-31005,25122,-30833,25284,-30808,25259,-30700,25062,-30735,25177,-31238]),  # 2521,3098 706 m2, eaves at 38.5 m
-        (23.0, [25579,-31748,25612,-31728,25470,-31580,25594,-31515,25364,-31161,25363,-31155,25178,-31239,25425,-31618]),  # 2540,3141 960 m2, eaves at 42.7 m
+        (23.0, [25178,-31239,25363,-31155,25319,-30963,25155,-31005,25122,-30833,25284,-30808,25259,-30700,25062,-30735,25177,-31238]),  # 2521,3098 706 m2, eaves at 38.5 m
+        (24.4, [25579,-31748,25612,-31728,25470,-31580,25594,-31515,25364,-31161,25363,-31155,25178,-31239,25425,-31618]),  # 2540,3141 960 m2, eaves at 42.7 m
         (23.9, [24806,-29812,24966,-29761,24907,-29596,24760,-29650]),  # 2486,2971 279 m2, eaves at 36.1 m
         (25.5, [24943,-30207,25102,-30145,25048,-29993,24900,-30046]),  # 2500,3010 267 m2, eaves at 38.8 m
         (23.1, [25068,-30612,25231,-30574,25191,-30398,25030,-30426]),  # 2513,3050 305 m2, eaves at 38.8 m
-        (25.2, [25155,-31005,25319,-30963,25284,-30808,25122,-30833]),  # 2522,3090 277 m2, eaves at 42.6 m
+        (26.3, [25155,-31005,25319,-30963,25284,-30808,25122,-30833]),  # 2522,3090 277 m2, eaves at 42.6 m
         (25.4, [25612,-31728,25693,-31677,25600,-31525,25594,-31515,25470,-31580]),  # 2559,3162 229 m2, eaves at 46.0 m
     ]),
     # The brick house by the churchyard: a tower round a well of light, two lower parts and a sunken court; levels of the survey, but for the court (a guess)
