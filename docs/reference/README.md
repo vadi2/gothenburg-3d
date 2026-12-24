@@ -81,6 +81,7 @@ same photo are more reliable than any single value.
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [skanstorget.md](skanstorget.md) | The wooden row is cream and white, not red; eight tall houses in order; Annedal's tan and brown brick of the 1970s |
 | [eriksberg-docks.md](eriksberg-docks.md) | The dock, plateau, towers and quay west of the halls: brown clay to the street, cream to the yard, coloured gables |
+| [haga-campus.md](haga-campus.md) | The university in Haga: a hollow front of red brick over two floors of glass, and yellow brick south of Pilgatan |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
