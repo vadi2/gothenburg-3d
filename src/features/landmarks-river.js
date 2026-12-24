@@ -30,6 +30,7 @@ import { carve, gateBlocks, gatesOf, inBlocks } from '../landmarks/gateways.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 import { SUGAR_WORKS } from '../landmarks/sugar-works.js';
 import { FRIHAMNEN } from '../landmarks/frihamnen.js';
+import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
@@ -70,6 +71,7 @@ export default {
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
+      ROSENLUND_CANAL,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,

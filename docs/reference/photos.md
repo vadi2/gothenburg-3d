@@ -111,7 +111,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | masthugg-winter | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Masthuggskyrkan_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), snow | Tower, cap and roof | -1500,900, 45 m up / 226 (a) |
 | saluhallen | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Saluhallen_Peter-Kvarnstrom_1912-2`) | Peter Kvarnström, © | Dec 2019 (a) | Market hall, barrel roof and awnings | 128,462 / 318 (a) |
 | kronhuset | goteborg.com guides (`Kronhusomradet_-Kvarnstrom_2311-5`) | Peter Kvarnström, © (a) | Nov 2023 (a) | Kronhuset and its yard | -150,-15 / 325 (a) |
-| vattentornet | goteborg.com guides (`Vattentornet-i-Slottsskogen_Higab-Hans-Wretling`) | Higab, Hans Wretling, © | date unknown | The water tower in Slottsskogen | -1475,2425 / 325 (a) |
+| vattentornet | goteborg.com guides (`Vattentornet-i-Slottsskogen_Higab-Hans-Wretling`) | Higab, Hans Wretling, © | date unknown | The water tower in Slottsskogen | -1369,1612 / 180 |
 | hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 610,1000 / 45 (a) |
 | balte | goteborg.com guides (`baltesspannarparken-43-1`) | © goteborg.com | date unknown, summer | The park, its fountain, Stora Teatern | 430,575, 70 m up / 312 (a) |
 | jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -520,-1000, 28 m up / 318 (a) |
@@ -156,6 +156,13 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | landshovding-garden | goteborg.com guides (`Landshovdingshus_Peter-Kvarnstrom_2409-3`) | Peter Kvarnström, © | Sep 2024 (a) | Dark boards over brick, garden bed | not placed |
 | majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
 | jarntorget-cherry | goteborg.com guides (`Jarntorget_Peter-Kvarnstrom_2304_10`) | Peter Kvarnström, © | Apr 2023 (a) | Older tram, cherries, banded brick house | Järntorget, not matched |
+| pier-hotel | goteborg.com guides (`Clarion-The-pier-1`) | not named, © | evening, before Nov 2022 (a) | The hotel's glass wall and top floor | house 19378, direction not known |
+| pier-view | goteborg.com guides (`Hotel-The-Pier_Klara-Hammerth_2504`) | Klara Hammerth, © | Apr 2025 (a) | Shipyard halls, cranes and river from the terrace | from house 19378, not matched |
+| gotaplatsen-snow | goteborg.com guides (`Gotaplatsen_Happy-Visuals_2112_1`) | Happy Visuals, © | Dec 2021 (a) | Götaplatsen in snow at dusk, from above | 686,1019, 24 m up / 143 (a) |
+| poseidon-low | goteborg.com guides (`Gotaplatsen-43-4`) | not named, © | not dated | Poseidon against the sun | 748,1112 / 100 (a) |
+| scandinavium-entrance | goteborg.com guides (`Scandinavium_arenabild_06`) | not named, © | not dated | The entrance and its square | 1198,772 / 165 (a) |
+| folkteatern-night | goteborg.com guides (`Folkteatern-utsida-2015`) | not named, © | 2015 (a) | The theatre's entrance at night | -869,756 / 338 (a) |
+| kyrkogatan-passage | goteborg.com guides (`Kyrkogatan_Emma-Backman_2510_1`) | Emma Backman, © | Oct 2025 (a) | A gateway and its yard | near -233,310 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

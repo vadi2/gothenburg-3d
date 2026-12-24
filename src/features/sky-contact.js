@@ -69,7 +69,9 @@ export default {
       for (const crowd of crowds) {
         const m = crowd.instanceMatrix.array;
         for (let i = 0, o = 0; i < crowd.count; i++, o += 16) {
-          if (Math.abs(m[o + 12] - eye.x) < REACH && Math.abs(m[o + 14] - eye.z) < REACH) patches.add(m[o + 12], Math.max(m[o + 13] + 0.02, surface(m[o + 12], m[o + 14])), m[o + 14], 0.13, 0.1, Math.atan2(m[o + 8], m[o + 10]), DARK.person);
+          if (Math.abs(m[o + 12] - eye.x) > REACH || Math.abs(m[o + 14] - eye.z) > REACH) continue;
+          const feet = m[o + 13] + 0.02, top = surface(m[o + 12], m[o + 14]); // guests on a barge sit far below the street beside it
+          patches.add(m[o + 12], top > feet + 0.7 ? feet : Math.max(feet, top), m[o + 14], 0.13, 0.1, Math.atan2(m[o + 8], m[o + 10]), DARK.person);
         }
       }
       for (const p of ctx.pramSpots || []) if (Math.abs(p.x - eye.x) < REACH && Math.abs(p.z - eye.z) < REACH) patches.add(p.x, p.y + 0.02, p.z, 0.16, 0.26, p.h, DARK.person * 0.8); // people/pram.js
