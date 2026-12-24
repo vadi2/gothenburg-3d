@@ -87,7 +87,7 @@ function toothed(f, e, holes) {
 /** Gable over the eaves at `t`: plaster fields in brick, a sheet roof `deep` metres back into the main one. `clip` = half-hipped. */
 function gable(f, e, t, hw, rise, deep, clip = false) {
   const P = on(e), g = (u, v, d) => P(t + u, EAVE + v, d), D = 0.1, F = 0.36, W = hw + 0.28, c = clip ? 0.42 : 0, vc = rise * (1 - c), R = clip ? -0.7 : F, line = (u) => rise * (1 - Math.abs(u) / hw); // height of the wall at u
-  const top = c ? [[c * hw, vc - 0.1], [-c * hw, vc - 0.1]] : [[0, rise - 0.12]];
+  const top = c ? [[c * hw, vc - 0.02], [-c * hw, vc - 0.02]] : [[0, rise - 0.12]];
   { const q = [[-hw, -0.02], [hw, -0.02], ...top].map(([u, v]) => g(u, v, D)); for (let i = 1; i + 1 < q.length; i++) f.tri(RED, q[0], q[i], q[i + 1], N3(e.n)); }
   const n = Math.max(3, Math.round((2 * hw) / 0.55)), w = (2 * hw) / n; // fields that follow the slope
   for (let i = 0; i < n; i++) { const a = -hw + w * i + 0.09, b = a + w - 0.18, lid = (u) => Math.min(line(u) - 0.3, vc - 0.32, 1.45), ha = lid(a), hb = lid(b); if (Math.max(ha, hb) > 0.12) f.quad(OCHRE, g(a, 0.02, D + 0.015), g(b, 0.02, D + 0.015), g(b, Math.max(0.03, hb), D + 0.015), g(a, Math.max(0.03, ha), D + 0.015), N3(e.n)); }
@@ -95,7 +95,7 @@ function gable(f, e, t, hw, rise, deep, clip = false) {
     const lip = [s * W, -0.28 * (rise / hw)], q = [g(...lip, F), g(s * c * hw, vc, F), g(0, rise, R), g(0, rise, -deep), g(...lip, -deep)]; face(f, SHEET, ...q);
     f.quad(RIM, g(...lip, F), g(s * c * hw, vc, F), g(s * c * hw, vc - 0.24, F), g(lip[0], lip[1] - 0.24, F), N3(e.n)); f.quad(RIM, g(lip[0], lip[1] - 0.02, F), g(s * c * hw, vc - 0.02, F), g(s * c * hw, vc - 0.02, 0), g(lip[0], lip[1] - 0.02, 0), [0, -1, 0]);
   }
-  if (c) { face(f, SHEET, g(-c * hw, vc, F), g(c * hw, vc, F), g(0, rise, R)); f.quad(RIM, g(-c * hw, vc, F), g(c * hw, vc, F), g(c * hw, vc - 0.24, F), g(-c * hw, vc - 0.24, F), N3(e.n)); }
+  if (c) { face(f, SHEET, g(-c * hw, vc, F), g(c * hw, vc, F), g(0, rise, R)); f.quad(RIM, g(-c * hw, vc, F), g(c * hw, vc, F), g(c * hw, vc - 0.24, F), g(-c * hw, vc - 0.24, F), N3(e.n)); f.quad(RIM, g(-c * hw, vc - 0.02, F), g(c * hw, vc - 0.02, F), g(c * hw, vc - 0.02, 0), g(-c * hw, vc - 0.02, 0), [0, -1, 0]); }
 }
 /** Skylights at `ts` along the eave line `e`, in a slope that rises `rise` over `run` metres. */
 function skylights(f, e, ts, run, rise, y, u = 0.42) {
@@ -154,9 +154,11 @@ function lojtnanten(p, f, drop) {
   const R = [E[3], E[9], E[13], E[15]], lie = [Y[1], Y[7], Y[5], Y[3]], deep = R.map((e, i) => (e.a[0] - (lie[i].a[0] + lie[i].b[0]) / 2) * e.n[0] + (e.a[1] - (lie[i].a[1] + lie[i].b[1]) / 2) * e.n[1]);
   const out = inner(R, [-0.45, -0.45, -0.45, -0.45]), top = inner(R, deep.map((d) => d / 2)), low = inner(R, deep.map((d) => d + 0.35)), yard = inner(R, deep), Q = R.map((_, i) => edge(yard[(i + 1) % 4], yard[i]));
   R.forEach((e, i) => {
-    const j = (i + 1) % 4, y = EAVE, r = EAVE + RIDGE; face(f, TILE, V(out[i], y), V(out[j], y), V(top[j], r), V(top[i], r)); face(f, TILE, V(low[i], y), V(low[j], y), V(top[j], r), V(top[i], r));
+    const j = (i + 1) % 4, y = EAVE, r = EAVE + RIDGE, m = edge(out[i], out[j]), tip = (k) => V(out[k].map((v, q) => v + (top[k][q] - v) * 0.45), y + RIDGE * 0.45);
+    face(f, TILE, V(at(m, 3.5), y), V(at(m, m.len - 3.5), y), tip(j), V(top[j], r), V(top[i], r), tip(i)); // without its outer tips, which would stick out at the cut corners
+    face(f, TILE, V(low[i], y), V(low[j], y), V(top[j], r), V(top[i], r));
     f.quad(RIM, V(low[i], y), V(low[j], y), V(low[j], y - 0.14), V(low[i], y - 0.14), N3(e.n, -1)); f.quad(RIM, V(low[i], y - 0.14), V(low[j], y - 0.14), V(yard[j], y - 0.14), V(yard[i], y - 0.14), [0, -1, 0]);
-    const m = edge(out[i], out[j]), a = m.len * 0.33, b = m.len * 0.67; skylights(f, m, spread(a, b, 5), deep[i] / 2 + 0.45, RIDGE, EAVE); skylights(f, Q[i], spread(Q[i].len * 0.15, Q[i].len * 0.85, 6), deep[i] / 2, RIDGE, EAVE);
+    skylights(f, m, spread(m.len * 0.33, m.len * 0.67, 5), deep[i] / 2 + 0.45, RIDGE, EAVE); skylights(f, Q[i], spread(Q[i].len * 0.15, Q[i].len * 0.85, 6), deep[i] / 2, RIDGE, EAVE);
     for (const t of [0.36, 0.64]) chimney(f, off(at(m, m.len * t), m.n, -deep[i] / 2 - 1.4), EAVE + 2, EAVE + RIDGE + 1.2, 0.8, 1.2);
   });
   // Steep sheet roofs over the corner parts, each up to a point beside a tall yellow chimney.
