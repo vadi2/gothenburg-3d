@@ -1,0 +1,32 @@
+# Landala
+
+The hill between Kapellplatsen and Guldheden (x -259 to 392, z 1211 to 1925). From photos on Wikimedia Commons ("Kapellplatsen 2 i Göteborg", "Kapellplatsen i
+Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "Landalagatan 8-20", "Landala kapell", "Fjäderborgen"), the city museum's
+*Kulturhistoriskt värdefull bebyggelse*, part 1, the city's base map (Baskarta, CC0) and its aerial picture of 2025. The photos were used as reference only.
+
+**Seen.**
+
+| House | Walls | Roof |
+|---|---|---|
+| Kapellplatsen 2, 1923 | yellow-brown brick over a dark grey ground floor | steep tiles towards the streets with dormers, pale sheet in the middle |
+| its neighbour towards Aschebergsgatan | the same brick, white strips from top to bottom, pale ground floor | tiles, brown sheet behind |
+| Aschebergsgatan's west side, 1915 to 1925 | red-brown brick, five to six floors | brown edge, red sheet in the middle |
+| Erik Dahlbergsgatan, 1915 to 1920 | *landshövdingehus*: red brick at the bottom, brown boards above | tiles towards the street, grey-blue or brown sheet behind |
+| Sångsvanen, the block at Aschebergsgatan 53 to 59 | grey-beige render and boards in the north; red boards over pale roughcast at Landalagatan's corner | dark red sheet in the north, red tiles in the south |
+| Landalagatan and Kapellgången, 1970s | balconies of pale pink slabs along every floor between dark uprights; smooth beige slabs to the yard; a yellow-brown foot | brown sheet |
+| Landalabergen, 1970s | brown-red brick, a thin line of concrete at every floor, low wide windows | tiles, low |
+| Karl Gustavsgatan's new houses | dark red brick, upright white strips | tiles, low |
+| Övre Besvärsgatan | nearly black brick, brown balconies, concrete stairwells | tiles, low |
+| Landala kapell, 1885 | red boards laid flat, white pointed windows, a slate tower with a thin spire | pantiles |
+| Fjäderborgen | a foot of boulders, grey-green boards with blue fields | sheet with a white edge |
+| The old Holtermanska hospital, 1894 | yellow render with red brick | pale sheet |
+
+**Measured.** Where one house ends and the next begins in the two old blocks: read off the roofs in the aerial picture, to about half a metre
+(`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan.
+
+**Assumed.** The colours of the houses on Erik Dahlbergsgatan one by one, which way the balconies of the southern house on Kapellgången face, and the tint of
+every wall that only the aerial picture shows.
+
+**Still wrong in the game.** The row on Erik Dahlbergsgatan has the height of the whole block (16.4 m, five floors) and should be about 5 m lower with three floors.
+Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
+Kapellgången have no stacks of balconies. Four outlines by the hospital are not there any more: 286,1882; 251,1871; 274,1863; 307,1894.

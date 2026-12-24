@@ -115,6 +115,22 @@ export function insetRing(r, d) {
   return out;
 }
 
+/** insetRing() that leaves the edges alone where another house stands against them: `joined[i]` is not 0 for the edge from corner i (see partyWalls()). */
+export function insetFree(r, d, joined) {
+  const n = r.length, out = new Array(n), by = (i) => (joined[i] ? 0 : d);
+  for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n, la = Math.hypot(r[i] - r[h], r[i + 1] - r[h + 1]) || 1, lb = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) || 1;
+    const ax = (r[i] - r[h]) / la, ay = (r[i + 1] - r[h + 1]) / la, bx = (r[k] - r[i]) / lb, bv = (r[k + 1] - r[i + 1]) / lb, turn = ax * bv - ay * bx, p = by(h), q = by(i);
+    // Where the two moved edges meet; along a line that all but runs on, straight inwards by the larger of the two.
+    if (Math.abs(turn) < 0.12) { const w = Math.abs(p) > Math.abs(q) ? p : q; out[i] = r[i] - ay * w; out[i + 1] = r[i + 1] + ax * w; } else { out[i] = r[i] + (bx * p - ax * q) / turn; out[i + 1] = r[i + 1] + (bv * p - ay * q) / turn; }
+  }
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n;
+    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
+  }
+  return out;
+}
+
 /** The ring without corners that stand out less than `d` metres from the line between their neighbours, smallest first. */
 export function withoutJogs(r, d) {
   const out = [...r];
