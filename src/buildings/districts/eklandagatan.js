@@ -21,7 +21,8 @@ export const LOOKS = {
   eklaSlabPale: { style: LAMELLA, felt: RED, walls: ['#ded3bd'], roof: 'gabled', balcony: { cols: ['#ddd6c8'], every: 3, min: 9 } },
   // The student homes Volrat Tham, 1960: black enamelled sheet between white windows, end walls of pale concrete.
   volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#4b4e51', trim: 1, gable: '#b8b2a7' },
-  volratTower: { style: MODERN, walls: ['#54483f'], seed: 80, roof: 'flat', cap: '#463d37' },
+  // The tower, a hotel now: white rows of windows between dark brown bands.
+  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#4f463f', from: 0, to: 0.36 } },
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
   // Homes for pensioners, 1949, and the pumping station of 1923: yellow brick under hipped tiles.

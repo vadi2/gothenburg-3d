@@ -11,7 +11,7 @@ From the city museum's book on the modern city (part 1, Johanneberg and Krokslä
 | Eklandagatan 45 | White front, dark window frames, a patisserie |
 | Eklandagatan 44 to 50, Kristinehöjdsgatan | Two blocks round courtyards, 1934 to 1946: six floors, red brick, red tiles; balconies grey-brown, grey-green or salmon, one colour a house |
 | Eklandagatan 52 to 72 | 1938 to 1939. Slabs of four floors, smooth pale render, red tiles, some balconies run round the corner |
-| Volrat Thamsgatan | 1960. Slabs of three floors: black enamelled sheet, white windows, end walls of pale concrete, red doors. The tower is a hotel now, brown with bands of windows |
+| Volrat Thamsgatan | 1960. Slabs of three floors: black enamelled sheet, white windows, end walls of pale concrete, red doors. The tower is a hotel now: white rows of windows between dark brown bands, with a brown floor for machines on top; a painting covers the side to the valley, not in the game |
 | Brodhéns minne, Lagerbringsgatan 2 | 1949. Two houses of 2½ floors in yellow-grey brick under hipped tiles, an arcade along the front |
 | The pumping station, Volrat Thamsgatan 4 | 1923. One floor of yellow brick under a high hipped roof |
 | Johannebergsskolan | 1950. Two to three floors of yellow brick, tiles |
