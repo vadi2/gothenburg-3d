@@ -12,7 +12,7 @@ export const LOOKS = {
   marklands: { style: LAMELLA, walls: ['#a38f69'], brick: 1, sheet: COPPER, skirt: [2.4, 0.9, '#6a6e70'], balcony: { cols: [COPPER], every: 2, long: 1 } },
   // Partly clad anew since: the same brick, plainer fronts.
   marklandsNew: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, sheet: '#a3aeb3', skirt: [2.4, 0.9, '#54595e'], balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
-  // Högsbotorp, the three courts south of the slabs: hipped roofs of bright orange tiles; walls as before, not seen in a photo.
+  // Högsbotorp, the two long courts south of the slabs: hipped roofs of bright orange tiles; walls as before, not seen in a photo.
   torpCourt: { style: LAMELLA, walls: ['#b0976c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#f0a070', balcony: { cols: [COPPER], every: 3, min: 8 } },
   pennygangen: PENNY,
   pennygangenStep: { ...PENNY, penny: { ...PENNY.penny, steps: 1 } }, // a part of the long block
