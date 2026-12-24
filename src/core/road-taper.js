@@ -5,16 +5,14 @@ import { highwayLanes, isHighway, linesOf, roadWidth } from './road-width.js';
 
 const PER_METRE = 26, LEAST = 14, MOST = 46; // m along the road for each metre sideways
 const PIECE = 8; // m: guard rails follow in steps of this
-const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)$/;
 const cache = new WeakMap();
 
-/** The places where exactly two parts of a highway meet that differ in width: [{ wide, slim }], each { s, end: 0 first, 1 last }. */
+/** The places where a highway goes on in another width, with or without a ramp beside it: [{ wide, slim }], each { s, end: 0 first, 1 last }. */
 export function widthChanges(segments) {
   const nodes = new Map(), out = [];
-  for (const s of segments) if (s.t === 'road' && isHighway(s)) for (const end of [0, 1]) nodes.set(key(s, end), []);
-  for (const s of segments) if (s.t === 'road' && DRIVEN.test(s.c)) for (const end of [0, 1]) nodes.get(key(s, end))?.push({ s, end });
+  for (const s of segments) if (s.t === 'road' && isHighway(s)) for (const end of [0, 1]) { const k = key(s, end); if (nodes.has(k)) nodes.get(k).push({ s, end }); else nodes.set(k, [{ s, end }]); }
   for (const arms of nodes.values()) {
-    if (arms.length !== 2 || arms[0].s === arms[1].s || !arms.every(({ s }) => isHighway(s))) continue;
+    if (arms.length !== 2 || arms[0].s === arms[1].s || arms[0].end === arms[1].end) continue;
     const [wide, slim] = arms.sort((a, b) => roadWidth(b.s) - roadWidth(a.s));
     if (roadWidth(wide.s) - roadWidth(slim.s) >= 0.3) out.push({ wide, slim });
   }
@@ -50,7 +48,7 @@ export function tapered(s, xz, ends) {
   const own = roadWidth(s) / 2, n = xz.length / 2, cum = [0];
   for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(xz[2 * i] - xz[2 * i - 2], xz[2 * i + 1] - xz[2 * i - 1]));
   const all = cum[n - 1], room = all * (ends[0] && ends[1] ? 0.45 : 0.9);
-  const slopes = ends.map((o) => o && { half: roadWidth(o) / 2, edge: edge(o), o, long: slopeLength(Math.abs(roadWidth(o) / 2 - own), room) });
+  const slopes = ends.map((o) => o && { half: roadWidth(o) / 2, o, long: slopeLength(Math.abs(roadWidth(o) / 2 - own), room) });
   const cuts = [...cum];
   slopes.forEach((q, end) => {
     if (q) for (let k = 1, m = Math.ceil(q.long / PIECE); k <= m; k++) { const d = (q.long * k) / m, at = end ? all - d : d; if (cum.every((c) => Math.abs(c - at) > 0.5)) cuts.push(at); }
@@ -59,7 +57,8 @@ export function tapered(s, xz, ends) {
   // How far along the slope (1: at the end of the road), and on which.
   const slope = (d) => { for (const [end, q] of slopes.entries()) { const k = q && 1 - (end ? all - d : d) / q.long; if (k > 0) return [k, q]; } return [0, null]; };
   const mix = (d, a, b) => { const [k, q] = slope(d); return q ? a + (q[b] - a) * k : a; };
-  const line = new Float64Array(2 * cuts.length), halves = new Float64Array(cuts.length), lines = [], lanes = [], mine = linesOf(s), side = edge(s);
+  const line = new Float64Array(2 * cuts.length), halves = new Float64Array(cuts.length), lines = [], lanes = [], mine = linesOf(s);
+  const at = (l, d) => { const [k, q] = slope(d); return edgeTowards(l, s, q?.o ?? s, k); };
   for (let k = 0, i = 0; k < cuts.length; k++) {
     while (i < n - 2 && cum[i + 1] < cuts[k]) i++;
     const f = Math.min(1, (cuts[k] - cum[i]) / (cum[i + 1] - cum[i] || 1));
@@ -67,10 +66,9 @@ export function tapered(s, xz, ends) {
     halves[k] = mix(cuts[k], own, 'half');
     if (!k) continue;
     const [far, q] = slope((cuts[k - 1] + cuts[k]) / 2), same = !q || highwayLanes(q.o).lanes === highwayLanes(s).lanes;
-    const a = mix(cuts[k - 1], side, 'edge'), b = mix(cuts[k], side, 'edge');
     lanes.push(highwayLanes(same || far < 0.5 ? s : q.o));
     // Between the edges its own dashes; with another number of lanes ahead, those of the next road for the second half.
-    lines.push((same || far < 0.5 ? mine : linesOf(q.o)).map((l) => (l.gap ? l : { ...l, off: Math.sign(l.off) * a, to: Math.sign(l.off) * b })));
+    lines.push((same || far < 0.5 ? mine : linesOf(q.o)).map((l) => (l.gap ? l : { ...l, off: at(l, cuts[k - 1]), to: at(l, cuts[k]) })));
   }
   return { xz: line, halves, lines, lanes };
 }
@@ -84,5 +82,7 @@ export function halfAt({ xz, halves }, x, z) {
   }
   return half;
 }
-/** Metres from the middle of a highway to its edge lines. */
-export const edge = (s) => { const { lanes, lane } = highwayLanes(s); return (lanes * lane) / 2; };
+/** Where the edge line of a highway is on one side (-1: left, 1: right), in metres to the right of the drawn line. */
+const edge = (s, side) => { const { lanes, lane, off } = highwayLanes(s); return off + (side * lanes * lane) / 2; };
+/** Where edge line l (its side counts) is, k of the way (0 to 1) from its place on highway s to that on highway o. */
+export const edgeTowards = (l, s, o, k) => { const side = Math.sign(l.off), mine = edge(s, side); return mine + k * (edge(o, side) - mine); };
