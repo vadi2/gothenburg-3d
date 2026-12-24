@@ -27,6 +27,7 @@ const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.
 const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
 // Two who come together face each other. [across, back, which way they look from the table's own direction]
 const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
+const FOUR = SIX.filter(([x]) => x);
 const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
 const GRAIN = new Map([...WOODS, CHAIRS[0], CHAIRS[3]].map((c) => [c, BARE]).concat([CHAIRS[1], CHAIRS[2]].map((c) => [c, PAINTED])));
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#71894a'];
@@ -72,13 +73,13 @@ export function furnishYards(ctx, mat) {
     const it = { x: e, z: -n, y: y + ctx.heightAt(TERRACE_QUAY.e, -TERRACE_QUAY.n), rot: turn }, r = (k) => hash01(`terrace${i}${k}`);
     deck.at(it, () => it.y);
     if (long) longTable(deck, r); else smallTable(deck, r);
-    serve(ctx, it, long);
+    if (i % 3) serve(ctx, it, long, FOUR); // guests are what costs time to draw: every third table is free
   }
   show(ctx, deck, mat, 'terrace-tables');
 }
 
 /** Guests may sit down at this table. */
-const serve = (ctx, it, long) => ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long, seats: long ? SIX : [[0.66, 0], [-0.66, 0]] }));
+const serve = (ctx, it, long, bench = SIX) => ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long, seats: long ? bench : [[0.66, 0], [-0.66, 0]] }));
 
 function show(ctx, shape, mat, name) {
   const mesh = new ctx.THREE.Mesh(shape.done(), mat);
