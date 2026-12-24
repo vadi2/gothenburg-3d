@@ -362,7 +362,11 @@ function finishDeck(d) {
   const { pts } = d;
   // Over water never lower than a small bridge, which may be what this one runs into.
   for (const p of pts) p.h = Math.max(p.h, p.low);
-  for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
+  // On land it is the deck itself that has to be even, not its height above the ground: that falls away steeply below it.
+  if (d.land) for (let pass = 2; pass > 0; pass--) {
+    const y = pts.map((p) => p.base + p.h);
+    for (let i = 1; i < pts.length - 1; i++) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base);
+  } else for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
     let prev = pts[0].h, pb = pts[0].base;
     for (let i = 1; i < pts.length - 1; i++) {
       const h = pts[i].h, b = pts[i].base;
