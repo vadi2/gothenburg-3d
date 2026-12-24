@@ -49,6 +49,12 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
   return out;
 }
 
+/** One more plane, for a gabled roof whose end towards the point `at` is hipped. */
+export function hipEnd({ cx, cy, ax, ay, hl, hw }, rise, at) {
+  const s = rise / hw, e = (at[0] - cx) * ax + (at[1] - cy) * ay < 0 ? -s : s;
+  return [-e * ax, -e * ay, s * hl + e * (ax * cx + ay * cy)];
+}
+
 export function roofAt(planes, x, y) {
   let m = Infinity;
   for (const p of planes) { const e = p[0] * x + p[1] * y + p[2]; if (e < m) m = e; }
@@ -261,16 +267,20 @@ export function rowOfLights(uv, share) {
 
 /**
  * Dormer with a window on a slope that rises `slope` metres per metre inwards. (x, y) is the middle of its front, `z` the height
- * of the sill; (dx, dy) runs along the eaves with the house on the left. `arch`: its roof is a barrel that rises this much.
+ * of the sill; (dx, dy) runs along the eaves with the house on the left. `arch`: its roof is a barrel that rises this much;
+ * `wide`: so many windows beside each other in one box.
  */
-export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0) {
-  const [W, H] = DORMER, w = W / 2, deep = H / slope, over = 0.12, fall = 0.1;
+export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, wide = 1) {
+  const [W, H] = DORMER, w = W * wide / 2, deep = H / slope, over = 0.12, fall = 0.1;
   const at = (u, d) => [x + dx * u - dy * d, y + dy * u + dx * d]; // d metres into the roof
   const put = (u, d, h, s, v, L = 0, e = 0) => { const [px, py] = at(u, d); t.vert(px, z + h, -py, s, v, L, e); };
   t.setColor(color); t.setFac(DORMER_FRONT, seed, 0, 0); t.setNormal(dy, 0, dx);
   const own = Math.abs(Math.round((x * 7 + y * 13) * 10)) % 97 + 1; // which window it is, for its curtains and lamps
-  put(-w, 0, 0, 0, 0, 0, own); put(w, 0, 0, W, 0, 0, own); put(w, 0, H, W, H, 0, own); put(-w, 0, H, 0, H, 0, own);
-  t.quad();
+  for (let q = 0; q < wide; q++) {
+    const a = W * q - w, b = a + W;
+    put(a, 0, 0, 0, 0, 0, own + q); put(b, 0, 0, W, 0, 0, own + q); put(b, 0, H, W, H, 0, own + q); put(a, 0, H, 0, H, 0, own + q);
+    t.quad();
+  }
   t.setFac(ROOF_METAL, seed, 0, 0);
   for (const e of [-1, 1]) {
     t.setNormal(dx * e, 0, -dy * e);
