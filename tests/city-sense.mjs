@@ -370,6 +370,10 @@ try {
       const dx = x - c.x, dz = z - c.z, s = Math.sin(c.rot), k = Math.cos(c.rot);
       return [Math.abs(dx * s + dz * k), Math.abs(dz * s - dx * k)];
     };
+    const inside = (c, p) => {
+      const [along, across] = from(c, p);
+      return along < c.type.length / 2 && across < c.type.width / 2 && Math.abs(p.y - c.y) < 2.5;
+    };
     let kerbside = 0;
     for (const [i, car] of cars.entries()) {
       if (i % Math.ceil(cars.length / 300)) continue;
@@ -384,13 +388,10 @@ try {
           return along < 6 && across < c.type.width / 2 && Math.abs(at.y - c.y) < 2.5 && Math.abs(Math.cos(player.heading - c.rot)) > 0.97;
         });
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
-        if ((ahead && ahead < line.length) || line.some((c) => from(c, at)[0] < c.type.length / 2)) list.push(['landing between parked cars', at.x, at.z]);
+        if ((ahead && ahead < line.length) || near.some((c) => inside(c, at))) list.push(['landing between parked cars', at.x, at.z]);
         ctx._update(0.05);
-        const eye = ctx.camera.position, over = near.some((c) => {
-          const [along, across] = from(c, eye);
-          return along < c.type.length / 2 && across < c.type.width / 2 && Math.abs(eye.y - c.y) < 2.5;
-        });
-        if (over) list.push(['camera in a parked car', eye.x, eye.z]);
+        const eye = ctx.camera.position;
+        if (near.some((c) => inside(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
       }
     }
     // People only live around the bike: land in places spread over the map and look at who is there.

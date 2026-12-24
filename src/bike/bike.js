@@ -59,7 +59,7 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
-      const fits = (px, pz) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, ctx.heightAt(px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
+      const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
         const other = new Set();
@@ -70,12 +70,12 @@ export function createBike(ctx) {
       }
       // Some streets run through a building or water (passages, piers), or behind the shut gates of the animal park: the bike would be stuck there for good. Some lanes run through parked cars.
       // Look for the nearest clear street point in growing circles; keep the first answer if there is none.
-      for (let d = 6; r && !fits(r.x, r.z) && d < 250; d *= 1.5) {
+      for (let d = 6; r && !fits(r) && d < 250; d *= 1.5) {
         let best = null, bd = Infinity;
         for (let a = 0; a < 12; a++) {
           const q = ctx.nearestRoad(x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d, 60, rideable);
           const qd = q ? Math.hypot(q.x - x, q.z - z) : Infinity;
-          if (qd < bd && fits(q.x, q.z)) { best = q; bd = qd; }
+          if (qd < bd && fits(q)) { best = q; bd = qd; }
         }
         if (best) r = best;
       }
@@ -92,7 +92,7 @@ export function createBike(ctx) {
         const walled = (q) => [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
         for (let d = 3, first = at; outside && d <= 15 && walled(at); d += 3) {
           const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
-          const next = q && fits(q.x, q.z) ? keepRight(ctx, q, first.heading, free, parked) : null;
+          const next = q && fits(q) ? keepRight(ctx, q, first.heading, free, parked) : null;
           if (next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9) at = next; // not round a corner
         }
         player.spawn(at.x, at.z, at.heading, surfaceOf(at.seg, at.x, at.z));
