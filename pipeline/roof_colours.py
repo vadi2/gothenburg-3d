@@ -1,7 +1,7 @@
 """Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to buildings.json as `rc`.
 
 Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow and numpy)
-Run after split_blocks.py. The photo goes to RAW_DIR/orto, 56 tiles of 1 km, about 400 MB, and is fetched once; nothing of it ships.
+Run after split_blocks.py. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
 A roof too small or too shaded to read keeps the colour the map gives it, if any. Running it twice changes nothing.
 """
 import json, math, pathlib, sys, time, urllib.request
@@ -15,6 +15,9 @@ import pack
 WMS = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/png"
 TILE, PX = 1000, 2000  # m, pixels
 M_PER_DEG = 111_320.0  # as in build_city.py
+# The plane flew east and west, and from its path the houses lean outwards: north of it to the north. Found by fitting the outlines of
+# all houses over 8 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
+LINE, LINES, FLIGHT = 420, 1060, 2400  # m
 
 
 def fetch(folder, meta):
@@ -63,53 +66,93 @@ class Photo:
         return np.asarray(out, dtype=np.float32), a, b
 
 
-def roof_mask(b, a, c, shape, photo):
-    k = PX / TILE
-    im = Image.new("L", (shape[1], shape[0]))
+def leans(north):
+    """How far roofs may be moved north in the photo, in metres per metre of height; two answers where two strips of photos meet."""
+    off = (north - LINE + LINES / 2) % LINES - LINES / 2
+    return [off / FLIGHT] + ([(off - math.copysign(LINES, off)) / FLIGHT] if abs(off) > LINES / 2 - 250 else [])
+
+
+def edges(px, ring):
+    """How well an outline, in pixels, lies on edges in the picture."""
+    p = np.array(ring)
+    d = np.roll(p, -1, 0) - p
+    n = np.maximum(1, np.hypot(*d.T).astype(int))
+    q, step = np.repeat(p, n, 0), np.repeat(d, n, 0)
+    q = q + step * ((np.arange(len(q)) - np.repeat(np.cumsum(n) - n, n) + 0.5) / np.repeat(n, n))[:, None]
+    side = np.stack([step[:, 1], -step[:, 0]], 1) / np.maximum(np.hypot(*step.T), 1e-6)[:, None] * 1.5
+    at = lambda v: px[np.clip(v[:, 1].astype(int), 0, px.shape[0] - 1), np.clip(v[:, 0].astype(int), 0, px.shape[1] - 1)].mean(1)
+    return np.minimum(np.abs(at(q + side) - at(q - side)), 60).mean()
+
+
+def middle(b):
+    r = b["r"][0]
+    return (min(r[::2]) + max(r[::2])) / 20, (min(r[1::2]) + max(r[1::2])) / 20
+
+
+def roof_pixels(b, photo, choose=None):
+    """The roof's pixels with the house moved by leans()[choose]; without `choose`, how well each of the leans fits."""
+    k, r, tall = PX / TILE, b["r"][0], b["h"] / 10
+    top = tall * 0.35 + 1
+    px, a, c = photo.crop(min(r[::2]) / 10 - 1, min(r[1::2]) / 10 - top, max(r[::2]) / 10 + 1, max(r[1::2]) / 10 + top)
+    rings = lambda lean: [[((q[i] / 10 - photo.west * TILE) * k - a, (photo.north * TILE - q[i + 1] / 10 - lean * tall) * k - c) for i in range(0, len(q), 2)] for q in b["r"]]
+    if choose is None:
+        return [edges(px, rings(v)[0]) for v in leans(middle(b)[1])]
+    placed = rings(leans(middle(b)[1])[choose])
+    im = Image.new("L", (px.shape[1], px.shape[0]))
     d = ImageDraw.Draw(im)
-    for n, r in enumerate(b["r"]):
-        d.polygon([((r[i] / 10 - photo.west * TILE) * k - a, (photo.north * TILE - r[i + 1] / 10) * k - c) for i in range(0, len(r), 2)], fill=0 if n else 255)
-    # Tall houses lean away from the camera: stay clear of the edge, as far as the house allows.
+    for n, q in enumerate(placed):
+        d.polygon(q, fill=0 if n else 255)
     best = np.asarray(im) > 0
-    for _ in range(5 if b["h"] > 100 else 3):
+    for _ in range(3 if tall > 10 else 2):  # clear of the eaves and of what is left of the lean, as far as the house allows
         im = im.filter(ImageFilter.MinFilter(3))
         m = np.asarray(im) > 0
         if m.sum() < 30:
             break
         best = m
-    return best
+    return px[best]
 
 
 def dominant(px):
-    """The colour most of the roof has, sunny and shaded sides taken together, or None."""
-    light = px.max(1)
-    lit = light > 48
+    """The colour most of the sunlit part of the roof has, or None."""
+    lit = px.max(1) > 48
     green = (px[:, 1] > px[:, 0] * 1.04) & (px[:, 1] > px[:, 2] * 1.12)  # grass and leaves; verdigris is bluer
     use = px[lit & ~green] if (lit & ~green).sum() > 0.35 * len(px) else px[lit]
     if len(use) < 12 or len(use) < 0.25 * len(px):
         return None
-    # Hue without brightness: two slopes of one roof differ in light only.
-    s = use.sum(1, keepdims=True)
-    tone = np.floor(use[:, [0, 2]] / s / 0.03).astype(int)
+    # The slope away from the sun is half as bright and bluer: an eighth of the roof in the sun is enough to go by.
+    sunny = np.percentile(use.max(1), 87, method="nearest")
+    use = use[(use.max(1) > sunny * 0.72) & (use.max(1) < sunny * 1.15)]
+    tone = np.floor(use[:, [0, 2]] / use.sum(1, keepdims=True) / 0.03).astype(int)
     keys, back, n = np.unique(tone, axis=0, return_inverse=True, return_counts=True)
-    back = back.ravel()
     near = [n[np.abs(keys - k).max(1) <= 1].sum() for k in keys]
-    k = keys[int(np.argmax(near))]
-    pick = use[np.abs(tone - k).max(1) <= 1]
-    bright = pick.max(1)
-    lo, hi = np.percentile(bright, [45, 85])
-    return pick[(bright >= lo) & (bright <= hi)].mean(0)
+    return use[np.abs(tone - keys[int(np.argmax(near))]).max(1) <= 1].mean(0)
+
+
+def strips(buildings, photo):
+    """Which of the leans each house near a seam has. One house can be mistaken, so the tall houses within 70 m decide together."""
+    mid = [middle(b) for b in buildings]
+    seam = [(i, m) for i, m in enumerate(mid) if len(leans(m[1])) > 1]
+    votes = {}
+    for i, m in seam:
+        b = buildings[i]
+        if b["h"] > 80:
+            fit = roof_pixels(b, photo)
+            votes.setdefault((int(m[0] // 70), int(m[1] // 70)), []).append((*m, (fit[1] - fit[0]) * min(b["h"], 300)))
+    other = {}
+    for i, (x, y) in seam:
+        cells = [(int(x // 70) + u, int(y // 70) + v) for u in (-1, 0, 1) for v in (-1, 0, 1)]
+        other[i] = int(sum(w for c in cells for X, Y, w in votes.get(c, []) if math.hypot(X - x, Y - y) < 70) > 0)
+    return other
 
 
 def main(raw, data):
     path = data / "buildings.json"
     obj = json.loads(path.read_text())
     photo = Photo(fetch(raw / "orto", json.loads((data / "meta.json").read_text())))
+    strip = strips(obj["buildings"], photo)
     read = 0
-    for b in obj["buildings"]:
-        r = b["r"][0]
-        px, a, c = photo.crop(min(r[::2]) / 10 - 1, min(r[1::2]) / 10 - 1, max(r[::2]) / 10 + 1, max(r[1::2]) / 10 + 1)
-        col = dominant(px[roof_mask(b, a, c, px.shape[:2], photo)])
+    for i, b in enumerate(obj["buildings"]):
+        col = dominant(roof_pixels(b, photo, strip.get(i, 0)))
         if col is None:
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
