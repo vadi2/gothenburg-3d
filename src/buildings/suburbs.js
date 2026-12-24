@@ -12,6 +12,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`; `deck`: colours of a flat roof; `rail`: colour of the balconies; `glazed`: with glass fronts; `fresh`: windows of after 2000;
  * `eaves`: how far a pitched roof hangs out, in metres; `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows] of the floors at the bottom;
  * `yard`: smooth walls in this colour towards the yard of a bent house; `penny`: the fronts of Pennygången, see districts/penny.js;
+ * `iron`: 1 for stacks of iron balconies on a STONE house;
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
@@ -23,6 +24,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height.
  */
 export const LOOKS = {

@@ -79,5 +79,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T14** Cars tip over 15° at one point on the ramps by Hisingsbron (226, -594). Usually 4 to 19 of 70,000 poses, but a car that happens to wait there makes hundreds (293 once), and then `queues` fails although nothing changed. The limit is right; the height the car reads there is not.
 - **T02** Linnégatan, -908,1172 and north and south of it: the clipped trees stand 1.2 m from the houses, their crowns more than a metre inside
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
+- **T16** Backaplan's car parks (-850,-1880), (-880,-1560) stand empty; in the aerial photo they hold some 500 cars.
 - **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.

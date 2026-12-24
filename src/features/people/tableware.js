@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // What stands on the table in front of each café guest: coffee, a tall latte, beer or wine, and for some a plate with a bun
 // or cake. One instanced mesh holds everything; the vertex shader folds away all but the thing an instance shows.
-const COFFEE = 0, LATTE = 1, BEER = 2, WINE = 3, BUN = 4, CAKE = 5;
+const COFFEE = 0, LATTE = 1, BEER = 2, WINE = 3, BUN = 4, CAKE = 5, SAUCER = 6, CUP = 7, TALL = 8; // the last three: a coffee or a latte while somebody drinks from it
 const REACH = 38, MOST = 160; // m from the camera; things at once
 const CHINA = '#efece4', GLASS = '#c3cfcd';
 
@@ -29,8 +29,9 @@ function things() {
   const list = [];
   const cup = turned([[0.022, 0.012, CHINA], [0.036, 0.034, CHINA], [0.041, 0.064, CHINA], [0.038, 0.064, CHINA], [0.036, 0.055, '#4b2c19'], [0, 0.055, CHINA]], 16);
   cup.push(painted(new THREE.TorusGeometry(0.015, 0.0038, 5, 9, Math.PI * 1.2).rotateZ(-Math.PI * 0.6).translate(0.039, 0.04, 0), CHINA));
-  list[COFFEE] = [...plate(0.07), ...cup];
-  list[LATTE] = [...plate(0.062), ...turned([[0.025, 0.012, '#6d4426'], [0.029, 0.045, '#a87850'], [0.034, 0.1, '#efe3d0'], [0.036, 0.125, GLASS], [0.037, 0.135, GLASS], [0.034, 0.128, '#f3eadb'], [0, 0.13, CHINA]], 14)];
+  list[COFFEE] = [...plate(0.07), ...cup]; list[SAUCER] = plate(0.066); list[CUP] = cup.map((g) => g.clone());
+  list[TALL] = turned([[0.025, 0.012, '#6d4426'], [0.029, 0.045, '#a87850'], [0.034, 0.1, '#efe3d0'], [0.036, 0.125, GLASS], [0.037, 0.135, GLASS], [0.034, 0.128, '#f3eadb'], [0, 0.13, CHINA]], 14);
+  list[LATTE] = [...plate(0.062), ...list[TALL].map((g) => g.clone())];
   list[BEER] = turned([[0.028, 0, GLASS], [0.029, 0.01, '#c98a1f'], [0.039, 0.125, '#f4ecd8'], [0.04, 0.147, GLASS], [0.0405, 0.155, GLASS], [0.037, 0.149, '#f7f1e2'], [0, 0.151, CHINA]], 16);
   list[WINE] = turned([[0.033, 0, GLASS], [0.032, 0.003, GLASS], [0.0045, 0.009, GLASS], [0.0045, 0.085, '#4c0f1a'], [0.03, 0.105, '#4c0f1a'], [0.036, 0.13, GLASS], [0.032, 0.175, GLASS], [0.03, 0.175, GLASS], [0.034, 0.132, '#5a1420'], [0, 0.132, CHINA]], 16);
   const bun = turned([[0.044, 0.006, '#a5662f'], [0.049, 0.02, '#b87636'], [0.04, 0.038, '#8d5226'], [0.027, 0.043, '#c48a4a'], [0.015, 0.047, '#8d5226'], [0, 0.047, CHINA]], 14); // cinnamon bun, darker in the coils
@@ -51,7 +52,10 @@ function things() {
   return list;
 }
 
-export function createTableware(ctx) {
+export const DRINK_TALL = [0.064, 0.135, 0.155, 0.175]; // m, by kind
+
+/** seconds: { value }, the clock of people.js. */
+export function createTableware(ctx, seconds) {
   const solid = (g) => g.attributes.color.array[3] === 1; // drawn first, so it shows through the glass
   const parts = things().flatMap((list, kind) => list.sort((a, b) => solid(b) - solid(a)).map((g) => {
     g.setAttribute('aThing', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(kind), 1));
@@ -102,7 +106,13 @@ export function createTableware(ctx) {
       const at = (side, near) => [ox * near + oz * side, oz * near - ox * side];
       if (!free(...at(0.1 * hand, meal.near), 0.09)) hand = -hand;
       const [ax, az] = at(0.1 * hand, meal.near), [bx, bz] = at(-0.07 * hand, 0.21);
-      put(meal.drink, mx + ax, y, mz + az, meal.turn, size);
+      const glass = (p.glass ??= { x: 0, y: 0, z: 0, hand: 1, far: 0, up: null, when: 0 }); // for the hands, in scanned.js
+      glass.x = mx + ax; glass.y = y; glass.z = mz + az; glass.hand = hand; glass.far = l;
+      if (glass.up && seconds.value - glass.when < 0.25) { // scanned.js has it at somebody's lips
+        const [ux, uy, uz] = glass.up, cup = meal.drink === COFFEE ? CUP : meal.drink === LATTE ? TALL : meal.drink;
+        put(cup, ux, uy, uz, meal.turn, size);
+        if (cup !== meal.drink) put(SAUCER, glass.x, y, glass.z, 0, size);
+      } else put(meal.drink, glass.x, y, glass.z, meal.turn, size);
       if (meal.food >= 0 && free(bx, bz, 0.13)) put(meal.food, mx + bx, y, mz + bz, meal.turn, size);
     },
     end() {

@@ -39,6 +39,7 @@ Photo [book-hotel], summer 2026 (a). Opened in June 2026, **15 floors** (the tou
 The spot is seen from the motorway, from Liseberg and from Södra Vägen: a dark tower is missing from the skyline.
 
 ## Gathenhielmska huset, 14905, from -1935,985 facing yaw 325
+**Built since** (#994, looked at in Standard on 73adad6d): boards, pilasters, hipped roof, wall with iron rail and gate posts, lanterns. The list shows how it was before.
 Photo [gathenhielm], spring. Built in `src/features/landmarks/museum-school.js`; size, two floors, chimneys and rows of windows are right. Left:
 - **It is a wooden house and looks it**: narrow upright boards, `#cdc3b3`, with flat pilasters of the same boards between the windows, one per window. In the game painted stone joints.
 - **The roof is one plain steep hip** of orange tile `#a1562f` in shade, with **dark red sheet along the ridges**, no dormers on the two sides in the picture. In the game a broken roof with three dormers.
