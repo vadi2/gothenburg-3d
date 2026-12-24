@@ -68,6 +68,8 @@ export function createFloor(ctx, isWalk) {
     slab: (x, z) => slabAt(x, z, complete && Math.hypot(complete.x - x, complete.z - z) < REACH ? -Infinity : null),
     /** Are all kerbs and slabs around x,z in here? Until then `slab` can miss one that a neighbouring tile draws. */
     knows: (x, z) => !!complete && Math.hypot(complete.x - x, complete.z - z) < REACH,
+    /** Is a tile being read? Then `slab` says null where one may be drawn already. */
+    reading: () => job !== null,
     /** Keep up with the tiles around x,z; at most about a millisecond. */
     update(x, z) {
       details ||= ctx.scene.getObjectByName('street-details');
