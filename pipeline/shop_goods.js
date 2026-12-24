@@ -1,12 +1,13 @@
-// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each,
-// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets). Every function returns the things to photograph; x = 0 is the middle.
+// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
+// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets, most of what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
   'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'anthurium_botany_01', 'calathea_orbifolia_01', 'flower_gazania', 'planter_pot_clay',
   'american_football', 'baseball_01', 'rubber_duck_toy', 'chess_set', 'Ukulele_01', 'dutch_ship_medium', 'carved_wooden_elephant', 'horse_statue_01', 'dartboard',
   'gaming_console', 'boombox', 'television_02', 'classic_laptop', 'Camera_01', 'cassette_player', 'portable_cassette_player', 'round_spectacles', 'medical_tape',
   'Drill_01', 'cross_pein_hammer', 'wooden_hammer_01', 'handsaw_wood', 'pipe_wrench', 'adjustable_wrench', 'combination_wrench', 'pliers', 'tongue_groove_pliers', 'metal_toolbox', 'watering_can_metal_01',
-  'wooden_bucket_01', 'hatchet', 'garden_gnome', 'vintage_oil_lamp', 'hand_plane_no4', 'pastic_torch_6v', 'bolt_cutters_01'];
+  'wooden_bucket_01', 'hatchet', 'garden_gnome', 'vintage_oil_lamp', 'hand_plane_no4', 'pastic_torch_6v', 'bolt_cutters_01',
+  'dining_chair_02', 'painted_wooden_chair_01', 'round_wooden_table_01', 'brass_candleholders'];
 const PLACE = 1.3, WIDTH = 1.18;
 
 export function createGoods(THREE, models, timber) {
@@ -374,6 +375,35 @@ export function createGoods(THREE, models, timber) {
         if (!p) g.add(...leads());
         return g;
       });
+    },
+
+    /** Laid tables of restaurants and cafés, two places of 1.95 m: a square one with dark leather chairs, a round one with wooden chairs. */
+    tables() {
+      const china = paint('#ece8de', 0.25), linen = paint('#f1ece0', 0.95), steel = paint('#c9cbcd', 0.25, 1), clear = new THREE.MeshStandardMaterial({ color: '#dfe8ea', roughness: 0.05, transparent: true, opacity: 0.16, side: THREE.DoubleSide }), red = paint('#4a0f16', 0.15);
+      const flame = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }), glow = new THREE.MeshStandardMaterial({ color: '#7a3a1c', emissive: '#b5561f', emissiveIntensity: 0.5, roughness: 0.3 });
+      const plate = (r) => lathe([[0, 0.006], [r * 0.62, 0.006], [r, 0.02], [r, 0.023], [r * 0.6, 0.01], [0, 0.01]], 56, china);
+      const wine = (full) => group(lathe([[0, 0], [0.034, 0.002], [0.005, 0.008], [0.0035, 0.09], [0.022, 0.105], [0.037, 0.14], [0.036, 0.17], [0.029, 0.215]], 40, clear), ...(full ? [lathe([[0, 0.096], [0.021, 0.107], [0.0355, 0.14], [0, 0.14]], 40, red)] : []));
+      const tumbler = () => lathe([[0, 0.003], [0.028, 0.003], [0.034, 0.1]], 36, clear);
+      const napkin = () => group(solid(0.085, 0.012, 0.17, linen), at(solid(0.08, 0.008, 0.165, linen), 0.003, 0.012, 0));
+      const cutlery = (s) => at(solid(0.018, 0.003, 0.2, steel), s, 0, 0);
+      const light = () => group(lathe([[0, 0.002], [0.024, 0.002], [0.031, 0.025], [0.028, 0.055]], 36, glow), at(new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 10), flame), 0, 0.055, 0));
+      const cup = () => group(lathe([[0, 0.004], [0.045, 0.006], [0.07, 0.016]], 44, china), lathe([[0.022, 0.012], [0.036, 0.035], [0.041, 0.068], [0.037, 0.068], [0.02, 0.02]], 40, china), at(new THREE.Mesh(new THREE.CircleGeometry(0.038, 32), paint('#4a2d1b', 0.3)).rotateX(-Math.PI / 2), 0, 0.06, 0), at(new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.0045, 10, 24), china), 0.052, 0.042, 0));
+      const posy = () => group(lathe([[0, 0], [0.028, 0.002], [0.034, 0.04], [0.014, 0.085], [0.018, 0.11]], 36, paint('#5f7f86', 0.3)), ...Array.from({ length: 9 }, (_, k) => { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(between(0.013, 0.02), 1), paint(k % 3 ? '#e9dfca' : '#4f6b3c', 0.9)); return at(f, between(-0.04, 0.04), between(0.13, 0.2), between(-0.03, 0.03)); }));
+      const seat = (model, x, turn, tint) => { const c = thing(model, '', 1, tint); c.rotation.y = turn; return at(c, x, 0, 0); };
+      /** The place of one guest on the side `s` (-1 or 1) of the square table. */
+      const laid = (s) => { const g = group(plate(0.13), at(napkin(), 0, 0.012, 0), cutlery(-0.165), cutlery(0.165)); g.rotation.y = s * Math.PI / 2; return at(g, s * 0.25, 0, 0); };
+      const square = () => {
+        const top = 0.75, legs = [-1, 1].flatMap((a) => [-1, 1].map((b) => at(solid(0.045, top - 0.03, 0.045, dark), a * 0.35, 0, b * 0.3)));
+        return group(board(0.8, 0.035, 0.7, dark, 0, top - 0.0175, 0), board(0.7, 0.07, 0.6, dark, 0, top - 0.07, 0), ...legs,
+          at(group(laid(-1), laid(1), at(wine(true), -0.13, 0, -0.2), at(wine(false), 0.13, 0, 0.17), at(tumbler(), -0.2, 0, 0.2), at(tumbler(), 0.22, 0, -0.2), at(light(), 0.02, 0, 0.03), at(thing('brass_candleholders', 'brass_candleholder_01', 0.8), -0.02, 0, -0.14)), 0, top, 0),
+          seat('dining_chair_02', -0.62, Math.PI / 2 - 0.12), seat('dining_chair_02', 0.62, -Math.PI / 2 - 0.2));
+      };
+      const round = () => {
+        const table = thing('round_wooden_table_01', '', [0.54, 0.735, 0.54]), top = table.userData.size.y;
+        return group(table, at(group(at(cup(), -0.2, 0, 0.06), at(cup(), 0.19, 0, 0.1), at(plate(0.09), 0.2, 0, -0.1), at(posy(), 0, 0, -0.06), at(light(), 0.02, 0, 0.16), at(tumbler(), -0.13, 0, -0.17)), 0, top, 0),
+          seat('painted_wooden_chair_01', -0.62, Math.PI / 2 - 0.35, '#5a3a25'), seat('painted_wooden_chair_01', 0.62, -Math.PI / 2 + 0.3, '#5a3a25'));
+      };
+      return [square, round].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
     },
   };
 }

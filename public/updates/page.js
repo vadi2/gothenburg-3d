@@ -1,81 +1,23 @@
 // The page updates.html: what the agents finished, newest first. Shows the copy made with the last build at once, then asks GitHub,
 // and again every few minutes while the page is visible. Everything from GitHub goes in with textContent.
 import { AGENTS, agentName } from './agents.js';
-import { closedUrl, openUrl, pictureUrl, readClosed, readOpen } from './parse.js';
+import { ago, createFeed, el, plural, today } from './feed.js';
 
-const EVERY = 5 * 60_000, LIVE = 30, OLDER = 50, STEP = 10; // 60 questions an hour are allowed, and each look takes two
+const STEP = 10;
 const $ = (id) => document.getElementById(id);
-const el = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
 
-const known = new Map(); // id -> update
-let from = Infinity; // everything merged after this moment is known
-let scanned = 0; // how far down GitHub's list that is
-let copy = null, open = null, checked = 0, live = false;
-let doneAt = 0; // when the list was last complete at its new end: the last answer, or the copy
 let shownTo = Infinity; // later ones wait behind the "new updates" button, so that nothing moves while you read
-let room = STEP, touched = false, busy = false, notBefore = 0;
+let room = STEP, touched = false;
 let only = /^\w+$/.exec(new URLSearchParams(location.search).get('agent') ?? '')?.[0] ?? '';
+let wantedId = /^#u(\d+)$/.exec(location.hash)?.[1]; // the card in the game links to one update
 
-// --- Where the updates come from
-
-function learn(part) {
-  for (const u of part.updates) known.set(u.id, u);
-  if (part.from < from) { from = part.from; scanned = Math.max(scanned, part.scanned); }
-  // The copy joins on once the answers reach back to when it was made.
-  if (copy && from <= copy.at && copy.from < from) { from = copy.from; scanned = Math.max(scanned, copy.scanned); }
-}
-
-async function ask(url) {
-  if (Date.now() < notBefore) throw new Error('waiting');
-  const answer = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(20_000) }); // the browser sends the ETag along
-  if (answer.status === 403 || answer.status === 429) {
-    const reset = Number(answer.headers.get('x-ratelimit-reset')) * 1000, wait = Number(answer.headers.get('retry-after')) * 1000;
-    notBefore = Math.max(Date.now() + (wait || 60_000), answer.headers.get('x-ratelimit-remaining') === '0' ? reset : 0);
-  }
-  if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
-  return answer.json();
-}
-
-async function look() {
-  if (busy) return;
-  busy = true;
-  checked = Date.now();
-  try {
-    const [closed, tested] = await Promise.allSettled([ask(closedUrl(LIVE)), ask(openUrl)]);
-    if (tested.status === 'fulfilled') open = readOpen(tested.value);
-    live = closed.status === 'fulfilled';
-    if (live) {
-      const parts = [readClosed(closed.value, LIVE)];
-      await first; // the copy, so that it is known how far back to ask
-      // More was merged since the last time than fits in one answer: ask further back until the two meet, before anything on the page changes.
-      try { for (let page = 1; from !== Infinity && parts.at(-1).from > doneAt && page <= 3; page++) parts.push(await page50(page)); } catch { /* with what there is */ }
-      if (from !== Infinity && parts.at(-1).from > doneAt) { from = Infinity; scanned = 0; shownTo = Infinity; } // away for too long: start again from the top
-      parts.forEach(learn);
-      doneAt = checked;
-      if (!touched && scrollY < 80) shownTo = Infinity;
-    }
-  } finally { busy = false; }
+const feed = createFeed('', { onChange({ restarted }) {
+  if (restarted || (!touched && scrollY < 80)) shownTo = Infinity;
   render();
-}
-
-const page50 = async (page) => ({ ...readClosed(await ask(closedUrl(OLDER, page)), OLDER), scanned: page * OLDER });
-async function older() {
-  const part = await page50(Math.floor(scanned / OLDER) + 1);
-  scanned = Math.max(scanned, part.scanned);
-  learn(part);
-}
+} });
 
 // --- What it looks like
 
-const complete = () => [...known.values()].filter((u) => u.at >= from).sort((a, b) => b.at - a.at || b.id - a.id);
-const plural = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
-function ago(at) {
-  const minutes = Math.max(0, Math.round((Date.now() - at) / 60_000));
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${plural(minutes, 'minute')} ago`;
-  if (minutes < 60 * 24) return `${plural(Math.round(minutes / 60), 'hour')} ago`;
-  return `${plural(Math.round(minutes / 60 / 24), 'day')} ago`;
-}
 function time(at) {
   const t = el('time', '', ago(at));
   t.dateTime = new Date(at).toISOString();
@@ -144,7 +86,7 @@ function small(list) {
 
 const nodes = new Map(); // so that a picture on the page is never loaded or drawn again
 function render() {
-  const all = complete(), today = new Date().setHours(0, 0, 0, 0);
+  const all = feed.list(), { from, copy, open } = feed;
   if (shownTo === Infinity && all.length) shownTo = all[0].at;
   const mine = all.filter((u) => !only || u.agent === only), list = mine.filter((u) => u.at <= shownTo);
 
@@ -176,20 +118,22 @@ function render() {
 
   const summary = $('summary');
   if (all.length) {
-    const n = all.filter((u) => u.at >= today).length;
-    summary.replaceChildren(el('strong', '', `${from > today ? 'More than ' : ''}${plural(n, 'update')} today`), ', the latest ', time(all[0].at), '.');
-  } else if (checked && !busy) summary.textContent = 'The updates cannot be fetched right now. This page keeps trying.';
+    const { count, more } = today(feed);
+    summary.replaceChildren(el('strong', '', `${more ? 'More than ' : ''}${plural(count, 'update')} today`), ', the latest ', time(all[0].at), '.');
+  } else if (feed.checked && !feed.busy) summary.textContent = 'The updates cannot be fetched right now. This page keeps trying.';
   const testing = $('testing');
   testing.hidden = !open?.length;
   if (open?.length) {
     testing.firstElementChild.textContent = `${plural(open.length, 'change')} being tested now`;
     testing.lastElementChild.replaceChildren(...open.map((u) => { const li = el('li'); li.append(el('span', '', u.title), agentButton(u.agent)); return li; }));
   }
-  const note = !checked || busy || live || !all.length ? '' : doneAt === copy?.at
-    ? `GitHub, where the agents hand in their work, does not answer right now. This is the list of ${ago(copy.at)}.`
-    : 'GitHub, where the agents hand in their work, does not answer right now. This page keeps trying.';
+  const note = !feed.checked || feed.busy || feed.live || !all.length ? '' : feed.onlyCopy
+    ? `GitHub, where the agents hand in their work, cannot be asked right now. This is the list of ${ago(copy.at)}.`
+    : 'GitHub, where the agents hand in their work, cannot be asked right now. This page keeps trying.';
   if ($('note').textContent !== note) $('note').textContent = note;
   fillPicker(all);
+  const target = wantedId && $(`u${wantedId}`);
+  if (target) { wantedId = null; touched = true; target.scrollIntoView({ block: 'center' }); }
 }
 
 function fillPicker(all) {
@@ -219,14 +163,14 @@ $('agent').addEventListener('change', (e) => choose(e.target.value));
 $('fresh').addEventListener('click', () => { shownTo = Infinity; render(); $('list').focus({ preventScroll: true }); $('pick').scrollIntoView({ block: 'start' }); });
 
 $('more').addEventListener('click', async () => {
-  const button = $('more'), count = () => complete().filter((u) => u.at <= shownTo && (!only || u.agent === only)).length, before = nodesShown();
+  const button = $('more'), count = () => feed.list().filter((u) => u.at <= shownTo && (!only || u.agent === only)).length, before = nodesShown();
   room += STEP;
   render();
-  if (nodesShown() > before || from === 0) return;
+  if (nodesShown() > before || feed.from === 0) return;
   button.disabled = true;
   button.textContent = 'Fetching older ones…';
   const had = count();
-  try { for (let page = 0; page < 4 && count() === had && from > 0; page++) await older(); render(); }
+  try { for (let page = 0; page < 4 && count() === had && feed.from > 0; page++) await feed.older(); render(); }
   catch { $('end').textContent = 'Older ones cannot be fetched right now. Try again in a while.'; }
   button.disabled = false;
   button.textContent = 'Show more';
@@ -279,21 +223,5 @@ viewer.addEventListener('click', (e) => {
 // --- Start
 
 for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { touched = true; }, { once: true, passive: true });
-const first = fetch('updates.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).then((c) => {
-  if (!Array.isArray(c?.updates)) return;
-  for (const u of c.updates) u.pictures = u.pictures.filter((p) => pictureUrl(p.src));
-  copy = c;
-  open ??= c.open;
-  for (const u of c.updates) if (!known.has(u.id)) known.set(u.id, u);
-  if (from === Infinity) { from = c.from; scanned = c.scanned; doneAt = c.at; } else learn({ updates: [], from, scanned });
-  if (!touched && scrollY < 80) shownTo = Infinity;
-  render();
-}).catch(() => {}); // built without one
-look();
-first.then(() => { if (checked && !busy) render(); });
-setInterval(() => {
-  if (document.hidden) return;
-  for (const t of document.querySelectorAll('time')) t.textContent = ago(Date.parse(t.dateTime));
-  if (Date.now() - checked >= EVERY) look();
-}, 30_000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - checked >= EVERY) look(); });
+feed.start();
+setInterval(() => { for (const t of document.querySelectorAll('time')) t.textContent = ago(Date.parse(t.dateTime)); }, 30_000);
