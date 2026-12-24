@@ -16,7 +16,7 @@ Stigberget [stigberget]: about ten parked cars in view, **eight of them black**,
 two wheels near the kerb. On Lundbyleden cars are mostly pale or dark grey, one red, one blue lorry [lundbyleden].
 
 ## The ground of car parks
-OpenStreetMap outlines 984 car parks on the ground inside our map, 83 ha in all (`public/data/car-parks.json`, `pipeline/car_park_ground.py`).
+OpenStreetMap outlines car parks on the ground inside our map: 995 areas, 83 ha in all (`public/data/car-parks.json`, `pipeline/car_park_ground.py`).
 The asphalt runs over all of each: between the rows, round their ends, up to the kerb. Left out: what the map calls gravel, sand or stone,
 and garages. Houses, lawns, water, rails and streets with a pavement are cut out.
 Where the map says nothing about the surface, asphalt is a guess.

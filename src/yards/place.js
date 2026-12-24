@@ -31,7 +31,7 @@ const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'uncl
 const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider where a wall is that near
 const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
-const BEHIND = 0.85, BESIDE = 1.1; // m from parking bays to the middle of the hedge
+const BEHIND = 0.85, BESIDE = 1.1, EDGE = 3; // m from parking bays to the middle of the hedge; how much further out the edge of the asphalt may lie
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 
@@ -78,7 +78,7 @@ export function* placeRows(ctx) {
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
-    if (ctx.baysAt?.(x, z)) return false; // parking bays
+    if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
     for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;
@@ -179,9 +179,17 @@ export function* placeRows(ctx) {
     // One gardener per car park, or per 70 m of a large one; every fifth has none.
     const i = Math.round(q[6] / 70), j = Math.round(q[7] / 70), taste = hash(i, j, 21), kind = hash(i, j, 22) < 0.7 ? 'hedge' : 'shrubs', h = 0.75 + 0.3 * hash(i, j, 23);
     if (L < 5 || taste < 0.2 || others(q[6], q[7])) continue;
-    const plant = (ax, az, ux, uz, a, b) => along(ax, az, ux, uz, a, b, (x, z) => yard(x, z) && free(x, z) && !crowded(x, z), (x, z, len) => add(x, z, ux, uz, len - 0.2, kind, 'bay', taste, h));
-    plant(q[6] + nx * BEHIND, q[7] + nz * BEHIND, dx, dz, -0.4, L + 0.4);
-    if (L > 9) for (const [x, z, out] of [[q[6], q[7], -BESIDE], [q[4], q[5], BESIDE]]) plant(x + dx * out - nx * 0.9, z + dz * out - nz * 0.9, -nx, -nz, 0, 2.8); // not up to the lane: drivers must see
+    /** The hedge from a to b along (ux, uz), moved outwards (ox, oz) to the edge of the car park, if that is near. */
+    const plant = (px, pz, ux, uz, a, b, ox, oz) => {
+      const spots = [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => a + (b - a) * t);
+      let out = 0;
+      while (out < EDGE && spots.filter((m) => ctx.baysAt(px + ux * m + ox * out, pz + uz * m + oz * out)).length > 2) out += 0.25;
+      if (out >= EDGE) out = 0; else if (out) out += 0.25;
+      const ax = px + ox * out, az = pz + oz * out;
+      along(ax, az, ux, uz, a, b, (x, z) => yard(x, z) && free(x, z) && !crowded(x, z), (x, z, len) => add(x, z, ux, uz, len - 0.2, kind, 'bay', taste, h));
+    };
+    plant(q[6] + nx * BEHIND, q[7] + nz * BEHIND, dx, dz, -0.4, L + 0.4, nx, nz);
+    if (L > 9) for (const [x, z, out] of [[q[6], q[7], -BESIDE], [q[4], q[5], BESIDE]]) plant(x + dx * out - nx * 0.9, z + dz * out - nz * 0.9, -nx, -nz, 0, 2.8, dx * Math.sign(out), dz * Math.sign(out)); // not up to the lane: drivers must see
   }
 
   // Clipped hedges along the paths, mostly on one side.

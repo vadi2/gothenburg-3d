@@ -56,7 +56,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.r > 0.87) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (abs(vColor.r - 0.95) < 0.02) diffuseColor.rgb = crushedYard(); else if (vColor.r > 0.84) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
     // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
     const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
@@ -328,6 +328,15 @@ const COMMON = (deep) => /* glsl */`
     }
     return c;
   }
+  // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat. walked: 1 where it is trodden pale.
+  vec3 gardenStone(float walked, float shade) {
+    return mix(vec3(0.345, 0.255, 0.213), vec3(0.435, 0.325, 0.277), walked) * (0.38 + 0.66 * asphalt(0.0, 2)) * (0.94 + 0.12 * shade);
+  }
+  // Its wide yards: paler and darker in patches some metres across.
+  vec3 crushedYard() {
+    vec4 far = textureLod(noise, vStreet * 0.0093, 0.0), mid = textureLod(noise, vStreet * 0.047, 0.0);
+    return gardenStone(smoothstep(0.25, 0.7, 0.6 * far.x + 0.4 * mid.y), mid.z) * (0.88 + 0.2 * far.w);
+  }
   vec3 footpath(vec3 code) {
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
     vec2 px = fwidth(vStreet);
@@ -353,10 +362,9 @@ const COMMON = (deep) => /* glsl */`
       return mix(vec3(0.29, 0.255, 0.21), vec3(0.435, 0.392, 0.332), walked) * (0.2 + 0.88 * grain) * (0.76 + 0.32 * blotch.z + 0.2 * tufts.z);
     }
     if (kind > 3.5) { // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat; the lawn is cut sharp and stands a little higher
-      vec3 grain = asphalt(0.0, 2); float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;
+      float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;
       if (rim < 0.0) discard;
-      vec3 c = mix(vec3(0.4, 0.325, 0.29), vec3(0.5, 0.41, 0.37), smoothstep(0.1, 1.2, edge - 0.5 * blotch.x)) * (0.38 + 0.66 * grain) * (0.94 + 0.12 * blotch.z);
-      return c * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
+      return gardenStone(smoothstep(0.1, 1.2, edge - 0.5 * blotch.x), blotch.z) * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
     }
     if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;

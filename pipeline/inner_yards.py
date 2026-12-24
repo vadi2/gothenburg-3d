@@ -1,7 +1,7 @@
 """The ground in the courtyards of the inner city: lawn and beds where the city's aerial photo shows green, gravel on most of the rest, instead of bare asphalt (T42).
 
 Usage: python3 -I pipeline/inner_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely)
-Run after build_city.py and split_blocks.py. Running it twice changes nothing.
+Run after build_city.py, split_blocks.py and car_park_ground.py. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
@@ -147,6 +147,7 @@ def main(raw, data):
     # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
     blank = {"residential", "commercial", "retail", "religious", "education", "university"}
     taken = drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and shape(o).intersects(region)] + [shapely.box(*b) for b in NOT]
+                  + [g.buffer(0.3) for a in load("car-parks")["areas"] if (g := shape({"r": a})).intersects(region)]
                   + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
     walls = drawn(houses)
     yards = ~walls & ~streets & ~taken & (shut_in(walls, streets) >= SHUT)
