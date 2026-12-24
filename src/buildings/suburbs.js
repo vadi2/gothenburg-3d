@@ -14,10 +14,12 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `yard`: smooth walls in this colour towards the yard of a bent house; `penny`: the fronts of Pennygången, see districts/penny.js;
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
+ * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
  * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well, which otherwise is a skirt of sheet;
- * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: a flat one;
+ * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
  * `balcony`: { cols, every, from, min, long, court }, see lookSides(); `strip`: windows up the `gable`, { from, to, col, seed };
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
+ * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height; flat roofs only.
  */
 export const LOOKS = {
@@ -71,7 +73,7 @@ export function settleSuburbs(buildings, chance) {
     if (place) {
       b.look = place.look; named++;
       const { h } = LOOKS[b.look];
-      if (h && b.g) b.h = Math.round(h[0] + h[1] * chance(b));
+      if (h && b.g && !b.e) b.h = Math.round(h[0] + h[1] * chance(b));
     } else if (ROW.has(b.c) && !b.fc && Math.hypot(x, y) > CENTRE) { rows.push(b); grid.insert(b, x, y, x, y); }
   }
   const seen = new Set();

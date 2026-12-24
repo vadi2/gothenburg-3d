@@ -127,11 +127,11 @@ export function* createWear(ctx, streets) {
   ctx.sky?.reflect(mat);
   const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [], out: [] });
   for (const m of [mat, tint]) ctx.prepare(likeMesh(m, 4));
-  const newOut = () => ({ solid: layer(), tint: layer() });
+  const newOut = () => ({ solid: layer(), tint: layer(), rail: layer() });
 
   /** One flat quad a-b-c-d (each [x, y, z]), uv in px, alpha at a+d and b+c. Turned to face up. */
   function put(out, a, b, c, d, uv, col, a0 = 1, a1 = a0) {
-    out = out[TINT.has(uv[0]) ? 'tint' : 'solid'];
+    out = out[TINT.has(uv[0]) ? 'tint' : uv[0] >= STRIP.rail[0] && uv[0] <= STRIP.rail[1] ? 'rail' : 'solid'];
     const v = [a, b, c, d], up = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
     const order = up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
     for (const k of order) {
@@ -143,8 +143,8 @@ export function* createWear(ctx, streets) {
   }
 
   /** Runs along piece p from t0 to t1 (metres), between the offsets d0 and d1, cut to follow the ground. */
-  function strip(out, p, t0, t1, d0, d1, name, { y = ROAD_Y, y1 = y, bow = null, col = WHITE, a0 = 1, a1 = a0, from = p.from } = {}) {
-    const [u0, u1] = STRIP[name], e0 = (p.m0 ??= miter(p.xz, p.i / 2)), e1 = (p.m1 ??= miter(p.xz, p.i / 2 + 1));
+  function strip(out, p, t0, t1, d0, d1, name, { y = ROAD_Y, y1 = y, bow = null, col = WHITE, a0 = 1, a1 = a0, from = p.from, u: [u0, u1] = STRIP[name] } = {}) {
+    const e0 = (p.m0 ??= miter(p.xz, p.i / 2)), e1 = (p.m1 ??= miter(p.xz, p.i / 2 + 1));
     const pt = (t, d) => {
       const f = t / p.len, b = bow ? p.len * f * (1 - f) * (bow[0] * (1 - f) - bow[1] * f) : 0;
       const x = p.ax + p.ux * t - p.uz * b + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + p.ux * b + (e0[1] + (e1[1] - e0[1]) * f) * d;
@@ -177,9 +177,10 @@ export function* createWear(ctx, streets) {
 
   /**
    * Tram tracks in a street lie in its asphalt, browner than the rest, as on Avenyn and Stigberget (docs/reference/trams-and-tracks.md).
-   * Inside the moat, and where the street itself is laid with setts, they lie in setts. Every rail has a groove beside it.
+   * Inside the moat, and where the street itself is laid with setts, they lie in setts. A rail has its groove on the inner side; in gravel or grass it has none.
    */
   function track(p, out, crossings) {
+    const loose = (s, e) => !!ctx.looseBedAt?.(...at(p, (s + e) / 2, 0));
     const n = Math.max(1, Math.round(p.len / 4)), runs = [], beds = [];
     for (let k = 0; k < n; k++) {
       const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
@@ -199,23 +200,33 @@ export function* createWear(ctx, streets) {
       strip(out, p, s, e, -1.25, 1.25, 'dust');
       // The asphalt cracks along the rails.
       for (const side of [-1, 1]) for (let t = s, k = 0; e - t > 1; t += 5, k++) {
-        if (hash01(`t${p.id}:${p.i}:${side}:${s | 0}:${k}`) < 0.4) strip(out, p, t, Math.min(e, t + 5), side * 0.98 - 0.11, side * 0.98 + 0.11, 'seam');
+        if (hash01(`t${p.id}:${p.i}:${side}:${s | 0}:${k}`) < 0.4 && !loose(t, Math.min(e, t + 5))) strip(out, p, t, Math.min(e, t + 5), side * 0.98 - 0.11, side * 0.98 + 0.11, 'seam');
       }
     }
     // Tram rails have their groove everywhere, a railway's only where a street crosses it: the rest is roads.js's. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
     // draws, which bends with the ground a little differently.
     return () => {
       const railEnds = (out.railEnds ??= new Map()); // of this tile: place -> the rails that end there
-      const lay = (p, s, e, y, y1 = y) => {
+      const lay = (p, s, e, y, y1 = y, free = !!ctx.looseBedAt?.(...at(p, (s + e) / 2, 0))) => {
         const bow = (p.bow ??= bowed(p, streets)), n = Math.max(1, Math.min(6, Math.ceil((e - s) / p.len * (Math.abs(bow[0]) + Math.abs(bow[1])) / 0.05)));
         for (let k = 0; k < n; k++) {
           const a = s + (e - s) * k / n, b = s + (e - s) * (k + 1) / n;
-          for (const o of [-0.72, 0.72]) strip(out, p, a, b, o - 0.125, o + 0.125, 'rail', { y: y + (y1 - y) * k / n, y1: y + (y1 - y) * (k + 1) / n, bow });
+          const how = { y: y + (y1 - y) * k / n, y1: y + (y1 - y) * (k + 1) / n, bow };
+          for (const side of [-1, 1]) {
+            const o = side * 0.72;
+            if (!free) { strip(out, p, a, b, o + side * 0.125, o - side * 0.125, 'rail', how); continue; }
+            // Both halves are the outer one, from the dirt to the middle of the head.
+            for (const d of [-0.096, 0.096]) strip(out, p, a, b, o + d, o, 'rail', { ...how, u: [STRIP.rail[0], STRIP.rail[0] + 24.5] });
+          }
         }
       };
       const rails = (s, e, y) => {
         if (e - s <= 0.01) return;
-        lay(p, s, e, y);
+        const steps = Math.max(1, Math.round((e - s) / 4)), t = (k) => s + (e - s) * k / steps;
+        for (let k = 0, j; k < steps; k = j) { // as long as they lie in the same kind of bed
+          for (j = k + 1; j < steps && loose(t(j), t(j + 1)) === loose(t(k), t(k + 1));) j++;
+          lay(p, t(k), t(j), y, y, loose(t(k), t(k + 1)));
+        }
         // Where they go on 5 cm higher or lower, a short slope on the lower side: without it the ground shows in between.
         for (const [t, way] of [[s, 1], [e, -1]]) {
           const [x, z] = at(p, t, 0), key = `${x.toFixed(1)},${z.toFixed(1)}`, met = railEnds.get(key), end = { p, t, way, y };
@@ -345,7 +356,7 @@ export function* createWear(ctx, streets) {
   }
 
   function meshes(out) {
-    return [build(out.solid, mat, -2), build(out.tint, tint, -1)].filter(Boolean);
+    return [build(out.solid, mat, -2), build(out.tint, tint, -1), build(out.rail, mat, -0.5)].filter(Boolean); // the wheels keep the dust off the rails
   }
   function build(out, material, order) {
     if (!out.pos.length) return null;
@@ -457,16 +468,21 @@ function* wearTexture({ THREE, quality }) {
     }
   }
   yield;
-  // Rail: tar, steel head, groove, tar. 25 cm wide in all.
+  // Rail: steel head, groove and the thin lip beyond it, 13 cm in all. The street runs right up to them: only a joint of uneven width, and dirt that thins out.
   {
-    const [x0, x1] = STRIP.rail, w = x1 - x0;
-    g.fillStyle = '#1d1c1c'; g.fillRect(x0 - 4, 0, w + 8, SIZE);
-    dots(x0, 0, w, SIZE, 900, 2.5, () => grey(40 + R() * 50, 0.6, 3));
-    g.fillStyle = '#4c3f36'; g.fillRect(x0 + 14, 0, 36, SIZE);
-    const head = g.createLinearGradient(x0 + 16, 0, x0 + 33, 0);
+    const [x0, x1] = STRIP.rail, from = x0 + 16, to = x0 + 48, ph = [R() * 6, R() * 6, R() * 6, R() * 6];
+    const dirt = g.createLinearGradient(x0, 0, x1, 0);
+    for (const [t, a] of [[0, 0], [0.12, 0.12], [0.25, 0.42], [0.75, 0.42], [0.88, 0.12], [1, 0]]) dirt.addColorStop(t, `rgba(38,29,23,${a})`);
+    g.fillStyle = dirt; g.fillRect(x0, 0, x1 - x0, SIZE);
+    // Whole waves only, as the strip repeats.
+    const joint = (y, k) => { const a = (y / SIZE) * Math.PI * 2; return 2.6 + 1.3 * Math.sin(a * 3 + ph[k]) + 0.9 * Math.sin(a * 11 + ph[k + 1]); };
+    g.fillStyle = 'rgba(22,20,19,.72)';
+    for (let y = 0; y < SIZE; y += 2) { const l = joint(y, 0), r = joint(y, 2); g.fillRect(from - l, y, l, 2); g.fillRect(to, y, r, 2); }
+    g.fillStyle = '#4c3f36'; g.fillRect(from, 0, to - from, SIZE);
+    const head = g.createLinearGradient(from, 0, from + 17, 0);
     head.addColorStop(0, '#6e6a66'); head.addColorStop(0.35, '#b9bbbc'); head.addColorStop(0.7, '#9fa1a3'); head.addColorStop(1, '#5a5551');
-    g.fillStyle = head; g.fillRect(x0 + 16, 0, 17, SIZE);
-    g.fillStyle = '#080808'; g.fillRect(x0 + 33, 0, 11, SIZE);
+    g.fillStyle = head; g.fillRect(from, 0, 17, SIZE);
+    g.fillStyle = '#080808'; g.fillRect(from + 17, 0, 11, SIZE);
   }
   // Paint. The material wears it through to the stones.
   {

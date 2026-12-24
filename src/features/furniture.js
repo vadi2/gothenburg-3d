@@ -11,7 +11,7 @@ import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js'
 import { model, box, cyl } from './street-models.js';
 import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, beamBench, gardenFine, shining } from './furniture-fine.js';
 import { inInnerCity, onTorget } from '../core/street-stone.js';
-import { inGarden } from '../core/garden.js';
+import { inGarden, inSeminaryPark } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
@@ -281,7 +281,11 @@ export function* racksOffPaths(ctx, streets, racks) {
 }
 
 function* placeBenches(ctx, flat, streets, room) {
+<<<<<<< HEAD
   const items = [], row = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c));
+=======
+  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#5d4b38'); // the last: in Seminarieparken
+>>>>>>> origin/main
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
@@ -324,7 +328,7 @@ function* placeBenches(ctx, flat, streets, room) {
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;
     }
-    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
   return items;
 }

@@ -56,7 +56,13 @@ export default {
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
     surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
-    surface('rails', 'rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));');
+    // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
+    const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
+    surface('rails', `if (distance(vStreet, cameraPosition.xz) < railsLaid && all(lessThan(abs(vColor.rgb - vec3(0.2, 0.19, 0.18)), vec3(0.004)))) discard;
+      rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));`, (mat) => {
+      const before = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, renderer) => { before(sh, renderer); sh.uniforms.railsLaid = laid; sh.fragmentShader = `uniform float railsLaid;\n${sh.fragmentShader}`; };
+    });
   },
 };
 
@@ -293,6 +299,17 @@ const COMMON = (deep) => /* glsl */`
       if (rim < 0.0) discard;
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
+    }
+    if (kind > 4.5) { // Seminarieparken: pale crushed stone between flat granite edging, which is the ribbon below
+      if (kind < 5.5 && edge < 0.3) {
+        float cell = floor(y / 1.1), pick = fract(sin(mod(cell, 289.0) * 12.99 + step(0.0, x) * 78.23) * 437.58), gap = min(fract(y / 1.1), 1.0 - fract(y / 1.1)) * 1.1;
+        float joint = mix(min(0.9, 0.4 + 8.0 * soft), 1.0, smoothstep(0.003, 0.01 + soft, gap)) * mix(0.75, 1.0, smoothstep(0.0, 0.02 + soft, edge));
+        rough = 0.8;
+        return vec3(0.4, 0.385, 0.36) * joint * (0.84 + 0.24 * pick) * (0.7 + 0.5 * texture2D(pattern, vStreet * 0.71).r) * (0.85 + 0.3 * fine.x);
+      }
+      vec3 grain = asphalt(0.0, 2);
+      float walked = smoothstep(0.1, 1.0, edge - 0.6 * blotch.x + 0.5 * (fine.y - 0.5)); // paler where people walk, damp and leaf-stained at the sides
+      return mix(vec3(0.29, 0.255, 0.21), vec3(0.435, 0.392, 0.332), walked) * (0.2 + 0.88 * grain) * (0.76 + 0.32 * blotch.z + 0.2 * tufts.z);
     }
     if (kind > 3.5) { // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat; the lawn is cut sharp and stands a little higher
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;

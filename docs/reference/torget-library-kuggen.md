@@ -4,7 +4,7 @@ Set beside the game in Standard on c1d45422 (the Götaplatsen, Gothia, Kuggen, t
 Photo names: [photos.md](photos.md). Shop names and logos in the photos are not for the game.
 
 ## Gustaf Adolfs torg, north side, from 8,43 facing yaw 345
-Photo [torget-north], midday sun, year not known. **This is where the ride starts for most players, and two of the three houses are the wrong shape.** All three stand wall to wall, and the first two share one black roof line.
+Photo [torget-north], midday sun, year not known. **This is where the ride starts for most players. The three houses are right since #883** (0f80d1c6); the table describes the game before that, the statue's points are still open. All three stand wall to wall, and the first two share one black roof line.
 
 | House | Real | In the game |
 |---|---|---|
@@ -41,6 +41,8 @@ Shape right. Left:
 - **Poseidon's bowl** is streaked black, brown and green `#6b7260`; in the game one even pale green. The round steps are reddish grey granite `#968b83`, the game's are cream.
 
 ## Kuggen, Lindholmen, from -1688,15 facing yaw 141
+**Built since** (#889, looked at in Standard on 58c79d28): bays, slanting windows, colours, bridge, rails, steps and wall. Left: house 14832 and the ground. What was wrong before:
+
 Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **the game has rows of equal triangles between dark red rings; in the photo there are no rings and nothing is symmetrical.**
 
 - **One bay**, about 2.2 m wide (from the photo: 32 round the top as in the game): first a **flat upright panel** about 0.75 m wide the whole storey high, standing out like the tooth of a saw; then a window with a level top and an upright right side, whose **left side slants from the top left corner down to the foot of the right side**; the triangle under the slant is a panel too. **Every bay leans the same way.**
@@ -68,6 +70,13 @@ Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not 
 - **The quay is reddish-brown setts** `#977e72`, large, worn round, with moss in the joints, up to one row of long granite blocks at the edge. No kerb, no rail. In the game pale smooth slabs.
 - **Benches**: two heavy grey timber beams side by side on two timber blocks, no back, along the edge.
 - Against the sun the ships are one grey `#596174` with fine masts and radar dishes against a pale sky.
+
+**Built** (T08, round 43, 24 December): the ships and the two floating decks, after [maritiman-air], the museum's own photo straight down, and [maritiman-quay].
+- The map draws the two decks as buildings called Ada I and Ada II; they were built as cargo ships. They are now flat dark decks a bike can ride on, each down a gangway from the quay: the north-eastern one with a red hut, white awnings and a café, the other nearly empty with a boat under a sheet. The other gangways, to the ferry, the destroyer, the monitor, the submarine and the lightship, are drawn but closed.
+- The destroyer has J19 on its sides, white-topped gun houses, rocket launchers on the foredeck, a ball on the bridge and one stout mast with strings of lamps; the lightship is red with FLADEN on it, the ferry lies across with a green deck, and two of the small warships wear brown camouflage.
+- Read off the photos, not measured: heights (decks 1.1 m above the water, about 0.3 m either way), the ships' upper works. Made up: where the café's tables stand, the lamps over them, the pattern of the camouflage, what the far sides look like.
+- **The quay** (round 44): one field of large reddish-brown setts with moss in the joints, no bands of slabs, also on the square behind it. The map's benches on this stretch are of timber beams and stand in one row along the edge; in the map they are scattered up to 14 m from it. That the row is unbroken but for the gangways is made up.
+- **Still open:** the boats and other exhibits that stand on the quay. The old crane in [maritiman-air] stays away: number 89 went in 2021 (shipyard-cranes.md).
 
 ## Andra Långgatan by the pubs, near -888,860
 Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
