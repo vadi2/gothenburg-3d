@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
@@ -48,7 +49,7 @@ const LOW = 45;          // "street level": camera less than this above the grou
 const TALLEST = 18;      // m, about the height of a large tree: how far its shadow reaches
 const UPRIGHT = 20;      // cards only below this height: seen from above, an upright picture looks squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
-const FAR = 1600;        // matches the fog: nothing is visible beyond
+const FAR = CLEAR;       // from the street nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
@@ -270,22 +271,33 @@ function* plant(mask, mapped, ctx, segments) {
     taken.set(k, t);
   }
 
+  /** Off these streets and paths? stem: its radius, m, where it is known. */
+  function clear(x, z, streets, stem = 0) {
+    for (const { xz, width, cls } of streets) {
+      const d2 = (cls === 'cycleway' ? Math.max(1.3, width / 2 + 0.25) + stem : width / 2 + 0.5 + stem) ** 2; // trees stand right beside the asphalt of a cycle path, but nobody rides into one
+      for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
+    }
+    return true;
+  }
+  /** The streets and paths within 12 m. */
+  function streetsAt(x, z) {
+    const streets = [];
+    ctx.nearestRoad(x, z, 12, (s) => { streets.push(s); return false; }); // only collects. Level -1 too: tunnels are not in there, but dips under a bridge are
+    return streets;
+  }
+
   /** May a mapped tree stand here? Close to walls and kerbs the raster is too coarse, so measure. */
   function free(x, z, streets) {
     const m = mask.at(x, z);
     if (m < FIRM) return true;
     if (m === FIRM) return false;
-    for (const { xz, width, cls } of streets) {
-      const d2 = (cls === 'cycleway' ? Math.max(1.3, width / 2 + 0.25) : width / 2 + 0.5) ** 2; // trees stand right beside the asphalt of a cycle path, but nobody rides into one
-      for (let i = 0; i < xz.length - 2; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < d2) return false;
-    }
+    if (!clear(x, z, streets)) return false;
     return !ctx.blockedAt(x + 1.4, z) && !ctx.blockedAt(x - 1.4, z) && !ctx.blockedAt(x, z + 1.4) && !ctx.blockedAt(x, z - 1.4);
   }
   /** The mapped spot or the nearest free one: streets here are drawn a little wider or narrower than they are. */
   function settle(x, z) {
     if (mask.at(x, z) < FIRM) return [x, z];
-    const streets = [];
-    ctx.nearestRoad(x, z, 12, (s) => { streets.push(s); return false; }); // only collects. Level -1 too: tunnels are not in there, but dips under a bridge are
+    const streets = streetsAt(x, z);
     if (free(x, z, streets)) return [x, z];
     for (let r = 1; r <= 4; r++) for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r;
@@ -329,6 +341,26 @@ function* plant(mask, mapped, ctx, segments) {
       if (!r || crowded(r.x, r.z, 4)) continue;
       add(r.x, r.z, LINDEN, 1);
       if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: r.dir + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
+      continue;
+    }
+    if (kind === 'alder') { // at the edge of a pond, where the raster allows no tree (FIRM), so settle() is not asked: with a second stem from the same root, a bush beside it, or both; leaves low over the water
+      const s = 1.1 + rand() * 0.4, way = rand() * 6.283, tint = rand() * 0.3, lot = rand();
+      const streets = streetsAt(mx, mz), fits = (x, z, k) => clear(x, z, streets, STEM[LINDEN] * s * k);
+      let root = fits(mx, mz, 1) && [mx, mz]; // where a path runs along the bank: beside it, on whichever side is nearer and dry
+      for (let r = 0.5; !root && r <= 4; r += 0.5) for (let k = 0; !root && k < 12; k++) {
+        const x = mx + Math.cos(k * Math.PI / 6) * r, z = mz + Math.sin(k * Math.PI / 6) * r;
+        if (fits(x, z, 1) && !ctx.blockedAt(x, z) && !crowded(x, z, 2.2)) root = [x, z];
+      }
+      if (!root) continue;
+      const parts = [[1, 0, 0]]; // size, m from the root, which way
+      if (lot < 0.5) parts.push([0.8, 1.1, way]);
+      if (lot > 0.3) parts.push([0.42, 2.2, way + 2.4]);
+      for (const [k, off, a] of parts) {
+        const x = root[0] + Math.sin(a) * off, z = root[1] + Math.cos(a) * off, stood = trees.length;
+        if (off && (ctx.blockedAt(x, z) || !fits(x, z, k))) continue;
+        add(x, z, LINDEN, s * k);
+        if (trees.length > stood) Object.assign(trees[stood], { sunk: s * k * (k < 0.5 ? 2.6 + rand() : 1.1 + rand() * 0.9), wide: 0.95 + rand() * 0.25, tint });
+      }
       continue;
     }
     if (kind === 'cherry') { // forked low, with a flat, wide crown that reaches over the path
@@ -698,13 +730,16 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   // Re-select tiles only after the camera has moved or turned noticeably; the culling frustum is
   // widened to cover the movement in between.
   let level = false; // so low that cards will do
+  let lastSeen = 0;  // m, how far trees are seen in this weather
   const fall = new THREE.Vector3(), shadow = new THREE.Box3(), shaded = new THREE.Box3();
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
-    if (camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    const seen = Math.min(FAR, ctx.scene.fog?.far ?? FAR);
+    if (seen === lastSeen && camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    lastSeen = seen;
     lastPos.copy(camera.position); lastDir.copy(dir);
-    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = FAR;
+    wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = seen;
     wide.updateProjectionMatrix();
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(wide.projectionMatrix, camera.matrixWorldInverse));
     // From the air also those of which only the shadow can be seen.
@@ -721,7 +756,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     const behind = 1 - HIDDEN * Math.min(1, Math.max(0, (around50 / 2.5 - 50) / 40)); // about 2.5 ha
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
-      if (d > FAR) continue;
+      if (d > seen) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(far.mesh.castShadow ? shaded.copy(t.box).union(shadow.copy(t.box).translate(fall)) : t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);

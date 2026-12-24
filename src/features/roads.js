@@ -1,4 +1,5 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
+import { offTheStreet } from '../core/stair-steps.js';
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -8,6 +9,7 @@ import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../c
 import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
+import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
@@ -58,8 +60,13 @@ export default {
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
+          else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
+            const parts = offTheStreet(ctx, line, w / 2);
+            seg.drawn = seg.drawn.flatMap((l) => (l === line ? parts : [l]));
+            for (const part of parts) paths.push(footpath(ctx, part, w, top, 2, s));
+          });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
-          else if (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])) line.bare = true; // all asphalt: traffic/skanstorget.js
+          else if (DRIVEWAYS.has(s.c) && (onKungstorget(line[2], line[3]) || (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])))) line.bare = true; // paved all over: traffic/skanstorget.js, kungstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
