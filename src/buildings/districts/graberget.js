@@ -20,7 +20,6 @@ export const LOOKS = {
   cistern: { style: PLAIN, walls: ['#8b8a83'], roof: 'flat', cap: '#77766f', board: 0.5 },                             // 1940: a tank of concrete above ground
 };
 
-const RED_TILES = ['#bd8a74', '#b07f6c', '#a87767', '#b8917f'];
 const floors = (n) => n * 31 + 10; // dm, as the map has it where somebody has counted the floors
 // Middle of each house on the map (x east, z south, metres), its look, its floors.
 const HOUSES = [
@@ -38,13 +37,11 @@ const HOUSES = [
   // Blåsutgatan: the gallery house round a yard, the slabs, the row along Kabelgatan (one outline with a wooden house of the 1930s in it)
   [-2671, 1603, 'blasut', 7], [-2654, 1678, 'blasut', 7], [-2694, 1686, 'blasut', 7], [-2733, 1694, 'blasut', 7], [-2770, 1707, 'blasut', 7], [-2594, 1730, 'blasut', 4],
   // Seglaregatan: three tall ones, two long low ones
-  [-2768, 1809, 'seglare', 7], [-2822, 1858, 'seglare', 7], [-2791, 1915, 'seglare', 7], [-2843, 1823, 'seglare', 4], [-2871, 1910, 'seglare', 4],
+  [-2768, 1809, 'seglare', 7], [-2822, 1858, 'seglare', 7], [-2791, 1915, 'seglare', 7], [-2843, 1815, 'seglare', 4], [-2871, 1910, 'seglare', 4],
   [-2394, 1894, 'graLow', 1],
   [-2665, 1859, 'cistern', 2],
 ];
 
-export function settle(buildings, chance) {
-  const found = settleHouses(buildings, HOUSES.map(([x, z, look, n]) => [x, z, look, floors(n), look === 'seglare' && n === 4 ? 0 : 1]), LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.tiles) b.rc = RED_TILES[Math.floor(((chance(b) * 577) % 1) * RED_TILES.length)];
-  return found;
+export function settle(buildings) {
+  return settleHouses(buildings, HOUSES.map(([x, z, look, n]) => [x, z, look, floors(n), look === 'seglare' && n === 4 ? 0 : 1]), LOOKS);
 }

@@ -9,7 +9,10 @@
 // colour with height above the sea, on ground, houses and trees alike: what stands on a hill melts into the hill.
 // The ground beyond the reach of the fog comes from sky-ridges.js.
 import { BufferAttribute, ShaderChunk } from 'three';
+import { readQuality } from './quality.js';
 
+/** Metres that you see from the street on a dry day. It decides how much of the city is drawn. */
+export const CLEAR = readQuality() === 'cinematic' ? 2200 : 1600;
 export const SIGHT = 3.2;     // times fog.far; there even a tower is lost
 export const HANDOVER = 0.58; // times fog.far: from here on only the far version, which carries the attribute
 const TALL = 48;              // m from foot to top
@@ -28,7 +31,7 @@ patch('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;
 patch('fog_pars_fragment', 'uniform float fogFar;', `uniform float fogFar;
 ${LOOK_DOWN}
 // 1 in dry weather, 0 in rain: environment.js brings the fog closer then, but also thins it with height.
-float airDry() { return smoothstep( 0.65, 0.88, fogFar / ( 1600.0 + 2.5 * max( 0.0, cameraPosition.y - 15.0 ) ) ); }
+float airDry() { return smoothstep( 0.65, 0.88, fogFar / ( ${CLEAR.toFixed(1)} + 2.5 * max( 0.0, cameraPosition.y - 15.0 ) ) ); }
 // How high up the eye is, 0 to 1.
 float airAloft() { return smoothstep( 80.0, 380.0, cameraPosition.y ) * airDry(); }
 // The haze takes this off the colour of the horizon: over hills, and looking down from high up.

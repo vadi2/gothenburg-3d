@@ -1,8 +1,8 @@
 """Cuts up what the map draws as one outline, though it is many houses, or steps down a slope: each part gets walls, a height and a roof of its own.
 
 Usage: python3 -I pipeline/split_blocks.py [DATA_DIR]   (default: public/data)
-Run after build_city.py. The pieces were cut along the courtyards and every 20 to 25 m along the street; where exactly one house ends,
-and how high each is, is a guess. Running it twice changes nothing.
+Run after build_city.py. The pieces in the list below were cut along the courtyards and every 20 to 25 m along the street; where
+exactly one house ends, and how high each is, is a guess. Running it twice changes nothing.
 A new place gets a file of its own, pipeline/blocks/<place>.py, with a list BLOCKS like the one below.
 """
 import json, pathlib, runpy, sys
@@ -363,11 +363,13 @@ def main(data):
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
     for corner, corners, houses in blocks():
+        if any(tuple(ring[:2]) == corner and len(ring) == corners * 2 for _, ring, *_ in houses):
+            sys.exit(f"a piece of the block at {corner} looks like the block and would be cut again: begin its ring at another corner")
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
-        parts = [{**blds[at], "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
+        parts = [{**{k: v for k, v in blds[at].items() if k not in ("ro", "rx")}, "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
         blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
     pack.write_layer(path, layer)
 

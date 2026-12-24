@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { groundNoise } from './terrain.js';
 import { RODA_STEN } from './terrain-tall-grass.js';
+import { TRUNK } from './posts.js';
 
 // reach: m to which solid things and ferns are drawn; ferns: at most this many; fronds, steps: of one fern
 const LEVELS = {
@@ -54,7 +55,7 @@ export default {
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
     const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
-    const post = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01); // lamps, benches, the trees beside the wood
+    const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
     let job = null, placed = null, due = [];
     const blocks = new Map();
@@ -86,6 +87,7 @@ export default {
       if (!terrain.woodAt || !ctx.trees) return;
       if (!placed) {
         if (!job && ctx.postAt && (ctx.stats.postsMs.tree === undefined || (ctx.furniture && ctx.stats.postsMs.lamp === undefined))) return;
+        if (!job && ctx.postAt && ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) return; // the bins in the parks come with these
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
@@ -115,12 +117,12 @@ export default {
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
 
       // New ground first: a few blocks per frame.
-      const to = level.fernReach + STEP, near = [], end = performance.now() + Math.max(1, dt * 60);
+      const to = level.fernReach + STEP, near = [], end = performance.now() + (ctx.loading.active ? 50 : Math.max(1, dt * 60));
       for (let bz = Math.floor((z - to) / BLOCK); bz <= (z + to) / BLOCK; bz++) for (let bx = Math.floor((x - to) / BLOCK); bx <= (x + to) / BLOCK; bx++) {
         const key = `${bx},${bz}`;
         let list = blocks.get(key);
         if (!list) {
-          if (performance.now() > end) return;
+          if (performance.now() > end) { ctx.loading.more(); return; }
           blocks.set(key, list = fernsIn(bx, bz));
         }
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) near.push([d, t]); }
@@ -149,7 +151,7 @@ function* place(ctx, free, garden, post) {
         const x = (i + 0.15 + 0.7 * hash(i, j, 12)) * SPOT, z = (j + 0.15 + 0.7 * hash(i, j, 13)) * SPOT;
         const s = from + (to - from) * hash(i, j, 14) ** 2.2, rot = 6.283 * hash(i, j, 15), long = kind === 'log' ? 2.7 * s : 0;
         const ends = long ? [-1, -0.5, 0, 0.5, 1].map((k) => [x + Math.sin(rot) * long * k, z + Math.cos(rot) * long * k]) : [[x, z]];
-        if (!garden(x, z) && ends.every(([a, b]) => (kind === 'boulder' || !fenced(a, b)) && free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 1)].some((t) => Math.hypot(t.x - a, t.z - b) < 0.5 + s * 0.6))) out[kind].push({ x, z, s, rot });
+        if (!garden(x, z) && ends.every(([a, b]) => (kind === 'boulder' || !fenced(a, b)) && free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 2)].some((t) => Math.hypot(t.x - a, t.z - b) < Math.max(0.5, TRUNK[t.sp] * t.s + 0.2) + s * 0.6))) out[kind].push({ x, z, s, rot });
         break;
       }
     }

@@ -4,6 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
+import { PANE_EDGE, PANE_NORMAL, PANE_PARS, PANE_VERTEX_PARS } from './cars/panes.js';
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
@@ -66,7 +67,7 @@ export default {
     const { segments } = await ctx.load('roads');
     const [{ points }, { landuse }] = await Promise.all([ctx.load('furniture'), ctx.load('landuse')]);
     const random = rng(1404);
-    // Built in slices of a few ms per frame once the game runs, so traffic doesn't delay loading.
+    // Built in slices, once all features are there.
     let net = null;
     const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building');
     const fleet = createFleet(ctx);
@@ -121,7 +122,7 @@ export default {
         type, lane, s, prev: null, route: [], tour: [], came: 0, // tour: the nodes of the crossing at the end of the route, came: the direction into it
         speed: Math.min(lane.speed * 0.7, Math.sqrt(2 * 2 * line)), cruise: 0.85 + random() * 0.25,
         side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
-        off: 0,                                    // metres to the right of the middle of a highway; eases towards its lane
+        off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
@@ -203,7 +204,7 @@ export default {
         });
         if (l.lanes === 2 && v.side === 0 && beside(to) && !beside(-to)) to = -to; // the middle lane ended
         if (to !== v.side && Math.abs(laneOffset(v) - v.off) < 0.3 && (!beside(to) || (l.lanes === 2 && v.side === 0))) {
-          v.side = to;
+          v.side = to; v.changing = true;
           l.vehicles.splice(l.vehicles.indexOf(v), 1); insertVehicle(l, v); // it may have overtaken some: line up again
         }
       }
@@ -222,7 +223,7 @@ export default {
           const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
           if (tail > 40) break;
           if (d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
-          const p = pointOnLane(n, Math.max(0, tail), laneOffset(v), BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
+          const p = pointOnLane(n, Math.max(0, tail), laneOffset(v) + v.lane.offset - n.offset, BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
           if (Math.abs((o.x + Math.sin(o.heading) * h - p.x) * p.dz - (o.z + Math.cos(o.heading) * h - p.z) * p.dx) > (o.type.width + v.type.width) / 2 + 0.15) continue;
           out.gap = gap; out.speed = o.speed; out.who = o;
         }
@@ -467,7 +468,8 @@ export default {
       v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
       v.grow = Math.min(1, v.grow + dt * 2);
       const slide = v.lane.highway ? changeLane(v, dt) : 0;
-      v.blink = (Math.abs(slide) > 0.4 ? Math.sign(slide) : blinker(v, toEnd)) * (Math.floor(time * 3) % 2);
+      if (Math.abs(slide) <= 0.4) v.changing = false; // lanes that merely lie a little further left on the next road need no signal
+      v.blink = (Math.abs(slide) > 0.4 && (v.changing || v.lane.ramp) ? Math.sign(slide) : blinker(v, toEnd)) * (Math.floor(time * 3) % 2);
       // Anything that hasn't moved for ages is gridlocked (not politely waiting for the bike).
       v.stuck = v.speed < 0.2 && !forBike ? v.stuck + dt : 0;
 
@@ -483,7 +485,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); if (n.ramp || v.prev.ramp) v.changing = true; v.off = n.highway && v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -628,7 +630,7 @@ export default {
       crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
       for (const [k, c] of footCells) if (c.length) c.length = 0; else footCells.delete(k);
       let n = 0;
-      for (const mesh of crowds || []) {
+      for (const mesh of [...(crowds || []), ...(ctx.cyclists?.meshes || [])]) {
         const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;
         if (!mesh.visible || !m) continue;
         for (let i = 0, o = 0; i < Math.min(mesh.count, size); i++, o += 16) {
@@ -1004,7 +1006,7 @@ function makeLane(g, xz, from, to) {
   const highway = isHighway(g.seg) && highwayLanes(g.seg), wide = !!highway || (g.oneway && width >= 10);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
+    offset: highway ? highway.off : g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
@@ -1373,11 +1375,11 @@ const P0 = {}, P1 = {}, P2 = {}, E = {}, BESIDE = {};
 /** Where v should drive now, in metres to the right of the middle of its lane. The end of a ramp bends towards the lane it joins. */
 function laneOffset(v) {
   const l = v.lane, n = v.route[0];
-  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.laneGap * rampSide(l) : 0;
+  if (l.highway && l.ramp) return n?.lanes && l.length - v.s < TAPER ? n.offset + n.laneGap * rampSide(l) : 0;
   return l.laneGap * v.side;
 }
 /** Where v drives on l: on highways it glides from lane to lane, on city streets it keeps to one and turns with it. */
-const offsetOn = (v, l) => (l.highway && v.lane.highway ? v.off : l.laneGap * v.side);
+const offsetOn = (v, l) => (l.highway && v.lane.highway ? v.off + v.lane.offset - l.offset : l.laneGap * v.side); // the lanes of one road may lie further left than those of the next
 /** Point on the vehicle's path: its lane, with junctions rounded by a Bézier curve. */
 function pathPoint(v, s, out) {
   let a = null, b = null, d = 0; // d = signed distance from the node
@@ -1613,7 +1615,7 @@ export function vehicleShader(material, night, glass) {
         varying float vFlakes; // metal in the paint
         varying vec3 vLamp;
         ${PLATE_VERTEX_PARS}
-        ${glass ? '' : RUBBER_VERTEX_PARS}
+        ${glass ? PANE_VERTEX_PARS : RUBBER_VERTEX_PARS}
         varying vec3 vSurface; // roughness, metalness, clear coat
         varying vec3 vInside, vInto, vCabin; // see THROUGH_WINDOW
         uniform float uNight;
@@ -1629,11 +1631,6 @@ export function vehicleShader(material, night, glass) {
         P = int(part + 0.5);
         bool lettered = P == P_SIGNED && hub.z > 1.5 && hub.z < 3.5; // on the paint of a van or a taxi
         vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
-        if (P == P_PAINTED) { // road dirt low on the sides, more on some than on others
-          float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.08 + 0.34 * fract(looks * 7.0));
-          vColor.rgb = mix(vColor.rgb, vec3(0.1, 0.095, 0.088), dirt);
-          vGloss *= 1.0 - dirt;
-        }
         vFlakes = P == P_PAINTED && fract(looks * 17.0) < 0.7 ? vGloss * (1.0 - smoothstep(0.5, 0.7, vColor.g)) : 0.0; // white is plain paint
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
         vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
@@ -1656,11 +1653,15 @@ export function vehicleShader(material, night, glass) {
         }
         if (P == P_SKIN) vColor.rgb = mix(vec3(0.72, 0.44, 0.31), vec3(0.16, 0.08, 0.045), pow(fract(who * 91.0), 2.5));
         if (P == P_HAIR) { float k = fract(who * 53.0); vColor.rgb = k < 0.35 ? vec3(0.03, 0.02, 0.015) : k < 0.65 ? vec3(0.12, 0.06, 0.03) : k < 0.85 ? vec3(0.42, 0.28, 0.12) : vec3(0.42); }`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);')
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nobjectNormal = spin(objectNormal);${glass ? PANE_NORMAL : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         transformed = hub + spin(transformed - hub);
         vCabin = P == P_GLOSSY && hub.y > 0.0 && color.b > 0.01 ? hub : vec3(0.0); // a dark pane; pillars are darker still
         vInside = position;
+        ${glass ? `vOnCar = position - vec3(0.0, 1.2, 0.0);
+        #ifdef USE_INSTANCING
+          vOnCar = mat3(instanceMatrix) * vOnCar;
+        #endif` : ''}
         ${PLATE_VERTEX}
         ${LAMP_VERTEX}
         ${LIVERY_VERTEX}
@@ -1673,15 +1674,15 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : `varying vec3 vInside, vInto;${PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? PANE_PARS : `varying vec3 vInside, vInto;${PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
+${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
-        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film)'};
 // Under the lacquer the paint has no surface of its own that mirrors: only its metal flakes do. Without this black turns milky.
 material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlended -= 0.04 * (1.0 - metalnessFactor) * material.clearcoat; material.specularF90 = mix(1.0, metalnessFactor, material.clearcoat);
 #endif`)
@@ -1695,12 +1696,13 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
               vec4 seen = houseRow(to, 0.0);
               clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
-          #endif`)
+          #endif${glass ? `
+          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : ''}`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
-            atNight *= vSurface.z * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            atNight *= vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
             totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
           }
           outgoingLight += vLamp${glass ? '' : ' * glow'};
@@ -1711,10 +1713,10 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}${STREET_AT_NIGHT}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? PANE_PARS : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS + RUBBER_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
-${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
+${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
       .replace('#include <opaque_fragment>', `
@@ -1724,7 +1726,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
           // A street all round, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix); vec4 seen = houseRow(to, 0.0);
+          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' vec3 shifted = fromCar(to); up = shifted.y;' : ''} vec4 seen = houseRow(${glass ? 'shifted' : 'to'}, 0.0);
           vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
           #ifdef SUN_DIRECTION
             street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
@@ -1732,28 +1734,31 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           #endif
           #define MIRRORED(seen) mix(mix(street * 1.2, wall * 1.7, smoothstep(-0.05, 0.01, up)) * seen.rgb, sky * (1.0 - 0.3 * up) * (1.3 + 1.1 * seen.g), seen.a)
           vec3 mirrored = MIRRORED(seen);
-          float fresnel = 0.07 + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
-          vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
+          bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
+          if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
+          float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
+          float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = vFlakes${glass ? '' : ' * (1.0 - film)'}; // none through dirt
+          vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
-          ${glass ? '' : `if (vFlakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
+          ${glass ? '' : `if (flakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
             vec4 wide = houseRow(to, 5.0);
-            outgoingLight *= 1.0 - 0.6 * vFlakes;
-            shine += 0.85 * vFlakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
+            outgoingLight *= 1.0 - 0.6 * flakes;
+            shine += 0.85 * flakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
           }`}
           if (uLit.x > 0.0) {
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
             outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
-            shine += vGloss * fresnel * atNight + vFlakes * diffuseColor.rgb * lampBroad;
+            shine += gloss * fresnel * atNight + flakes * diffuseColor.rgb * lampBroad;
           }
           #ifdef SUN_DIRECTION
             float facing = saturate(dot(normal, SUN_DIRECTION));
             float full = dot(SUN_COLOR * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
             float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
-            shine += vGloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
-            ${glass ? '' : 'shine += vFlakes * sunlit * SUN_COLOR * diffuseColor.rgb * 0.8 * pow(saturate(dot(away, SUN_DIRECTION)), 10.0);'}
+            shine += gloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
+            ${glass ? '' : 'shine += flakes * sunlit * SUN_COLOR * diffuseColor.rgb * 0.8 * pow(saturate(dot(away, SUN_DIRECTION)), 10.0);'}
           #endif
           ${glass ? '' : `float soft = length(fwidth(vInside));
-          if (vCabin.y > 0.5) outgoingLight += (1.0 - fresnel) * 0.5 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
+          if (isPane) outgoingLight += (1.0 - fresnel) * 0.3 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(vGloss * fresnel); // what the glass mirrors hides what is behind it
           diffuseColor.a = saturate(clear + (1.0 - clear) * mirror + 0.06 * vLamp.g);
           outgoingLight = (outgoingLight * clear + shine) / diffuseColor.a;` : 'outgoingLight += shine;'}
@@ -1825,7 +1830,7 @@ function createFleet(ctx) {
         const near = [mesh(`traffic-${type.name}-near`, body, paintNear, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, paneNear, MAX_NEAR)];
         yield;
         // New shaders: have them ready before the first frame that needs them.
-        Promise.all(near.map((m) => ctx.renderer.compileAsync(m, ctx.camera, ctx.scene))).then(() => { models.get(type).near = near; });
+        ctx.background('traffic', Promise.all(near.map((m) => ctx.renderer.compileAsync(m, ctx.camera, ctx.scene))).then(() => { models.get(type).near = near; }));
         yield;
       }
     },

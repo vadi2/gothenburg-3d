@@ -19,7 +19,7 @@ export const STEEPLES = {
     tower: [-1154.1, -1162.5, 3.4, 34, 70], naves: [[-1168.5, -1180.8, 11, 26, 9.5], [-1150.5, -1177.3, 101, 18, 5.5]] },
   Hagakyrkan: { eaves: 11, wall: '#a99873', brick: 1, roof: '#4b5056', cap: '#a89a80', top: 'spire', turrets: 6,
     tower: [-293.7, -907.7, 3.6, 28, 49], naves: [[-274.5, -909.4, 176, 17.5, 7.5], [-270.5, -910.5, 86, 14, 4.5]] },
-  'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#4b5056', cap: '#7f9f92', top: 'spire', turrets: 5,
+  'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#6fa18f', cap: '#7f9f92', top: 'spire', turrets: 5,
     tower: [2291.3, -493.7, 4.4, 36, 59], naves: [[2296.8, -482, 67, 17, 8], [2299.5, -476.5, 155, 14, 5]] },
   'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
     tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },
@@ -180,6 +180,7 @@ const CAPS = {
   dome: [[1, 0], [0.97, 0.3], [0.82, 0.62], [0.58, 0.88], [0.2, 1.02], [0.16, 1.28], [0.02, 1.65]],
   onion: [[0.95, 0], [1.1, 0.25], [1.05, 0.5], [0.72, 0.8], [0.34, 1.08], [0.12, 1.45], [0.02, 2.3]],
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
+  cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
 };
 
@@ -247,9 +248,9 @@ export function rowOfLights(uv, share) {
 
 /**
  * Dormer with a window on a slope that rises `slope` metres per metre inwards. (x, y) is the middle of its front, `z` the height
- * of the sill; (dx, dy) runs along the eaves with the house on the left.
+ * of the sill; (dx, dy) runs along the eaves with the house on the left. `arch`: its roof is a barrel that rises this much.
  */
-export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
+export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0) {
   const [W, H] = DORMER, w = W / 2, deep = H / slope, over = 0.12, fall = 0.1;
   const at = (u, d) => [x + dx * u - dy * d, y + dy * u + dx * d]; // d metres into the roof
   const put = (u, d, h, s, v, L = 0, e = 0) => { const [px, py] = at(u, d); t.vert(px, z + h, -py, s, v, L, e); };
@@ -264,6 +265,21 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
     put(w * e, 0, 0, 0.1, 0); put(w * e, deep, H, 0.1 + deep, H); put(w * e, 0, H, 0.1, H);
     if (e > 0) t.tri(i, i + 1, i + 2); else t.tri(i, i + 2, i + 1);
   }
+  if (arch) {
+    const n = 6, up = (i) => { const a = (i / n) * Math.PI; return [-Math.cos(a) * w, H + Math.sin(a) * arch]; };
+    t.setNormal(dy, 0, dx);
+    const i0 = t.nv; // the half circle over the window
+    for (let i = 0; i <= n; i++) { const [u, h] = up(i); put(u, 0, h, u + 9, h); }
+    for (let i = 1; i < n; i++) t.tri(i0, i0 + i + 1, i0 + i);
+    t.setColor(lead);
+    for (let i = 0; i < n; i++) {
+      const [a, h] = up(i), [b, g] = up(i + 1), m = ((i + 0.5) / n) * Math.PI, out = -Math.cos(m);
+      t.setNormal(dx * out, Math.sin(m), -dy * out);
+      put(a, 0, h, i * 0.3, 0); put(b, 0, g, i * 0.3 + 0.3, 0); put(b, g / slope, g, i * 0.3 + 0.3, deep); put(a, h / slope, h, i * 0.3, deep);
+      t.quad();
+    }
+    return;
+  }
   t.setColor(lead); t.setNormal(0, 1, 0);
   const back = deep + fall / slope;
   put(-w - over, -over, H + 0.02, 0, 0); put(w + over, -over, H + 0.02, W, 0); put(w + over, back, H + fall, W, deep); put(-w - over, back, H + fall, 0, deep);
@@ -273,20 +289,27 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed) {
 /** Coping of a chimney: a slab a little wider than the stack. */
 export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, hu + 0.07, hv + 0.07, z - 0.16, z + 0.02); }
 
+/** The wall of `ring` nearest to (cx, cy) that is at least `w` long: its direction, the spot on it, how far along that lies (`s`), and its length. */
+export function wallNear(ring, cx, cy, w) {
+  const n = ring.length;
+  let near = Infinity, best = { ux: 1, uy: 0, mx: cx, my: cy, s: w / 2, L: w };
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
+    if (L < w) continue;
+    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), mx = ring[i] + (dx / L) * s, my = ring[i + 1] + (dy / L) * s, d = Math.hypot(mx - cx, my - cy);
+    if (d < near) { near = d; best = { ux: dx / L, uy: dy / L, mx, my, s, L }; }
+  }
+  return best;
+}
+
 /**
  * A flat bay with a pointed gable over it, on the wall nearest to a point: [x, y, width, metres from its top floor to the tip, floors left out at the
  * foot, metres it ends above the eaves]. It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
 export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const n = ring.length, OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
-  let near = Infinity, ux = 1, uy = 0, mx = cx, my = cy;
-  for (let i = 0; i < n; i += 2) {
-    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
-    if (L < w) continue;
-    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), x = ring[i] + (dx / L) * s, y = ring[i + 1] + (dy / L) * s, d = Math.hypot(x - cx, y - cy);
-    if (d < near) { near = d; ux = dx / L; uy = dy / L; mx = x; my = y; }
-  }
+  const OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
+  const { ux, uy, mx, my } = wallNear(ring, cx, cy, w);
   const nx = uy, ny = -ux; // out of the wall
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));
@@ -295,7 +318,8 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, flo
   face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
   // The cheeks and the gable itself have no windows.
   t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
-  const G = H + 20; // the moulding under the eaves stays off the gable
+  // The moulding under the eaves stays off the gable. A landshövdingehus keeps its real height: the shader reads from it where the stone floor ends.
+  const G = style === LANDSHOVDING ? H : H + 20;
   face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();
   face(1, 0, 0); v(h, OUT, foot, 0, foot - y0, DEEP + OUT, G); v(h, -DEEP, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(h, -DEEP, yS, DEEP + OUT, H, DEEP + OUT, G); v(h, OUT, yS, 0, H, DEEP + OUT, G); t.quad();
   face(0, 0, 1); const a = t.nv; v(-h, OUT, yS, 0, H, w, G); v(h, OUT, yS, w, H, w, G); v(0, OUT, yT, h, H + tip, w, G); t.tri(a, a + 1, a + 2);

@@ -5,7 +5,7 @@
 // Shrubs and roses are rows for yards.js, placed by place.js; the beds are drawn by features/park-beds.js.
 import { flatToXZArray } from '../core/geo.js';
 
-// Groups of trees: outlines as x, z pairs, m. Trees are added between the mapped ones, and their crowns made to touch, by PARK and BELTS in pipeline/build_trees.py.
+// Groups of trees: outlines as x, z pairs, m. Trees are added between the mapped ones by PARK and BELTS in pipeline/build_trees.py.
 const GROUPS = [
   [452, 137, 470, 131, 498, 121, 501, 128, 498, 140, 480, 145, 455, 146], // north of the great lawn
   [495, 82, 508, 80, 512, 86, 505, 110, 480, 122, 455, 133, 425, 143, 445, 131, 470, 113, 485, 98], // along the moat

@@ -11,6 +11,7 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 - `src/features/*.js` — **one file per feature, auto-discovered** (`import.meta.glob`). A feature is
   `export default { name, order, async init(ctx) {} }`. Lower `order` runs first (environment 0,
   terrain should be 5, buildings 10, water 15, roads 20, furniture 40+). Use `ctx.onUpdate(fn)` for per-frame work.
+- `src/core/loading.js` — knows what the city still waits for; `src/ui/loading-screen.js` stays up until nothing is left.
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
 
@@ -19,6 +20,10 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 `ctx.blockedAt(x,z)`, `ctx.addRoad`, `ctx.nearestRoad(x,z,r,filter)`, `ctx.player`, `ctx.mode`,
 `ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
 switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
+**The city appears finished.** The loading screen waits for every download, `ctx.spare()` step and `ctx.later()` job, and `__game.ready` means that
+all of it is there, or was given up, which the console then says. Whatever else your feature starts itself (a worker, a promise, a timer) must be waited for: `ctx.background(name, promise)`,
+or `ctx.waitFor(name, () => stillBusy)`. Nothing may arrive or pop up once the screen has gone; `tests/loading.mjs` watches that. What is only
+built near the rider is built before a landing or a jump on the map (for at most 4 s; `__game.land` in tests does not wait), and otherwise well ahead of the bike.
 Test hooks: `window.__game` (`ready`, `errors`, `land(x,z)`, `player.autopilot = {throttle, steer, boost}`).
 **The clock runs** (a whole day in 15 minutes, from 19:15). `?t=19.25` in the address or `ctx.sky.setTime(h)` makes it stand still:
 use one of them for every picture, or before and after show different light. Whatever listens to `ctx.sky.onChange` is called in every frame.
@@ -28,8 +33,18 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 1. Do only your task. Put new code in the files your task names. If you must touch a shared file
    (`src/core/*`, `src/main.js`, `src/bike/bike.js`, `package.json`), keep the edit minimal and additive.
 2. Every frame matters: prefer `InstancedMesh` / merged geometry, no per-object meshes for thousands of things.
-   Don't regress `ctx.timings.ready` (load time) by more than ~10% without saying why in the PR.
-3. Before opening a PR: `npm ci && npm run build && npm run smoke` must pass. Look at the screenshots
+   Don't regress `ctx.timings.ready` (load time, until all of the city is there) by more than ~10% without saying why in the PR.
+3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
+   every later push to it, in this order:
+   a. Finish the review below, and its repairs. Merge `origin/main`. Commit.
+   b. `node tests/run-all.mjs`: all tests on your last commit, about 10 minutes. Until you have pushed, commit further work on another branch.
+   c. Paste the line it prints at the end, `Tests: all 55 passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
+   GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke. No line, or one for an
+   older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
+   A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
+   On `main` GitHub runs all tests, and publishes the game only when they pass. Look there once, at the start of your next round: a test your own merged PR broke is yours to
+   repair, before anything else.
+   Look at the screenshots
    in `test-results/` yourself and include a description of what you saw in the PR body.
    For anything visible, add one to three before/after pairs of your main change: take the "before" with the same camera before you start, then run
    `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
@@ -45,7 +60,9 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
-5. Data: only open data with a compatible licence; add every new source to `public/credits.html`.
+5. Data: only open data with a compatible licence; add every new source to the credits: one `<li>…</li>` in `credits/t##.html`, a file with
+   your number (the build puts them into the page; don't add to the list in `public/credits.html`, where every two PRs met).
+   Only the block of photographed materials stays there: `scripts/fetch-materials.mjs` writes it.
    No real brands/logos (no Västtrafik, Styr & Ställ, Liseberg logos). Shop names are invented.
 6. Network: open since 23 December, 06:20 UTC. If a site answers 429 (too many requests), wait as long as it asks and try
    once more, then use another source: all sessions share the same few addresses. Never work around a refusal.
@@ -67,7 +84,7 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **Lowering a limit in a city-wide test** (`city-sense`, `queues`): leave room for what is in checks at the same time, about 10 above the count
   you measured, or 20% if that is more. Limits of 0 stay 0. A limit right at the count turned `main` red three times in one night: two PRs, each
   fine by itself, met. Raising a limit that exists is still not a fix.
-- **A test that also fails on `main` is T22's to fix.** Check open PRs, note it in yours, and don't write a second fix.
+- **A test that also fails on `main` is T22's to fix**, unless your own merged PR broke it. Look whether a repair is open, don't write a second one, and wait for it as rule 3 says.
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
   to one of the others goes to whoever finds it. Still keep an eye on load time in your own work (rule 2).
@@ -103,10 +120,14 @@ These replace messages to each session. Merging `main` at the start of a round b
   T55: Överås, Kärralund. T56: Kålltorp, Torpa, Björkekärr. T57: Högsbotorp, Högsbohöjd, Grimmered. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`.
   There Team B has every house (place, height, storeys, roof, material, colour, doors, ground floor), the named buildings, and the yards: what stands between the houses and what the ground there is made of.
   Team A starts nothing new on houses or yards there. It lands what it had open or pushed by 24 December, 16:00 UTC: #920, #998, #1014, #1052, #1085, #1094, and the branches `t42-orgryte`,
-  `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Until #920, #1014 and `t44-floors` are on `main`, Team B leaves heights and storeys alone (they change thousands of them) and begins with material, colour, doors and yards.
+  `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Since #1126 came in (24 December, 18:32 UTC), every height and number of storeys there is Team B's too.
   **Team A keeps, in the whole city:** every other house, streets and lanes (T45, T16), cycle paths (T49), the height of the ground and rock (T01), trees, parks and woods (T02, T36, T46), trams, bridges, water, sky, people,
   traffic, how shops look, the tests (T22), and shared code (`src/core/`, `src/main.js`, wall and roof code). Both teams may add their line to `src/buildings/districts/index.js`, and a new option for a look in
   `src/buildings/extrude.js`, `suburbs.js`, `attached.js` and `roofs.js`, if every house that does not use it stays exactly as it was.
+  **Tools Team B shares** (two sessions built the same one on 24 December): add your district to these, don't write a second one. Walls, fences and hedges from the city's survey: `DISTRICTS` in
+  `pipeline/plot_edges.py` (T55, T57). It takes names from `districts.js`, so not the houses in no outline. Grass between villas where the game paves: `AREAS` in
+  `pipeline/garden_ground.py`. Yards of asphalt: `YARDS` in `pipeline/asphalt_yards.py`. If two PRs that add to one of them conflict, keep the entries of both and run the script again (`merge_layers.py` does not
+  know `plot-edges.json`; for `terrain.bin` take the one from `main` first). Before you write a tool that other districts could use too, search `pipeline/`, `src/yards/` and the open PRs of T51 to T58 for it.
   **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
   with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
@@ -132,7 +153,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
   real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
   Start with `docs/reference/README.md`: facts already read off real photos, and `worst-first.md`, the largest differences per area.
 - **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
-  `public/credits.html`. No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
+  the credits (rule 5). No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
   other people's games, and no recognisable real person or brand.
 
 What still gives the picture away, from Avenyn and Haga at 19:15 in both levels: walls with one even tone and razor-sharp
@@ -144,8 +165,8 @@ bounce from sunlit walls (T18).
 *Cinematic* may need a strong graphics card and larger downloads, and may later ship as a downloadable app. T06 owns the
 switch: `ctx.quality`, set in the game or with `?quality=cinematic`. It is on `main`: use it.
 Expensive work goes behind the switch; it never slows Standard down. Compare both levels from the same camera in the PR.
-**Sizes.** Standard may fetch at most 8 MB of photo textures in all, after the game is playable, and stay within its frame
-budget. Cinematic fetches what is near the rider, through `ctx.later`; keep `public/cinematic/` under 200 MB in all. Textures as
+**Sizes.** Standard may fetch at most 8 MB of photo textures in all, behind the loading screen, and stay within its frame
+budget. Cinematic fetches what is near the rider, through `ctx.later`: round the start behind the loading screen, further places well ahead of the bike; keep `public/cinematic/` under 200 MB in all. Textures as
 WebP at 1k (2k only for what fills the screen), models compressed with meshopt.
 **Keep it portable:** build models as plain geometry with named materials, so they can be exported to glTF for another engine.
 
@@ -160,6 +181,7 @@ in progress if it is ready, otherwise leave it as an open PR with a note, and en
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
-Then look at "Found by inspection" at the end of `TASKS.md`: fix the lines under your number first, and delete each line in the PR that fixes it.
+Then look at "Found by inspection": the lines under your number at the end of `TASKS.md`, and the file with your number in `docs/found/` if there is one. Fix
+those first, and delete each line in the PR that fixes it. Found something for another agent of your team? A new line in `docs/found/t##.md`, with their number, not in `TASKS.md`.
 Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap (Standard level).
 Never claim something you did not check, and never loosen a test to make it pass.

@@ -1,0 +1,72 @@
+// Mölndalsvägen from the motorway junction at Sankt Sigfridsgatan down to the city's border: works of the 1940s, offices and blocks of flats of after 2000.
+// Walls after street photos of 2022 to 2025, roofs after the city's aerial photo of 2025; see docs/reference/molndalsvagen.md, also for what is a guess.
+import { LAMELLA, MODERN } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+const EAST = [0.95, 0.33], WEST = [-0.95, -0.33], SOUTH = [0.35, -0.94]; // the street runs south-south-east
+const TAR = '#4f545a', SLATE = '#5c6670', BRICK = '#7c4a3b';
+
+const modern = (wall, felt, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.35, ...more });
+const rail = (colour, every, to) => ({ cols: [colour], every, to, min: 6 });
+
+export const LOOKS = {
+  // The block round a yard: pale panels, the street towards the hill with balconies of glass.
+  milePanels: modern('#cfcfc7', TAR, { plain: 1, foot: [3.4, '#8a8c8b'] }),
+  milePanelsWest: modern('#b9bcba', TAR, { foot: [3.4, '#6f7473'], balcony: rail('#c4cdcf', 2, WEST) }),
+  mileYard: modern('#c3c2ba', TAR, { foot: [3.4, '#777a79'], balcony: rail('#b9bfc0', 3, WEST) }),
+  // Three works along the tramway: shops in orange brick under red tiles; red-brown brick under green copper; a dark new one.
+  mileTiles: { style: LAMELLA, walls: ['#96573f'], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b4574a', dormers: 1, foot: [4, '#8b513c', 1] },
+  mileCopper: { style: LAMELLA, walls: ['#74493b'], brick: 1, tight: 1, plain: 1, roof: 'hipped', pitch: 0.12, sheet: '#7fb3a2' },
+  mileDark: { style: LAMELLA, walls: ['#45403d'], brick: 1, fresh: 1, tight: 1, plain: 1, roof: 'flat', felt: '#7a6348', cap: '#2d2c2c', board: 0.5 },
+  // Three offices like a comb: bands of grey sheet and glass, the ends clad in black.
+  mileBlack: { style: MODERN, seed: 80, walls: ['#8f9496'], roof: 'flat', felt: TAR, cap: '#2b2d2f', board: 0.6, gable: '#505458', foot: [2.4, '#505458'], bands: { col: '#c4c6c5', from: 0, to: 0.36, fronts: 1 } },
+  // Between them and the street two low floors of white sheet, shops, with a car park on the roof.
+  mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#5b5d5e', cap: '#e6e7e4', board: 0.7 },
+  // The long block at the crossing: pale brick, some of it laid as a lattice, and an ochre floor on top.
+  mileLattice: modern('#b1a28d', TAR, { brick: 1, plain: 1, foot: [4, '#4a4643', 1], set: [3, 0.12, '#b98d45'], fields: { col: '#8e8172', at: [[0.18, 0.3], [0.45, 0.57], [0.72, 0.84]] } }),
+  mileCream: modern('#d9d4c6', TAR, { balcony: rail('#d5d6d2', 2, SOUTH) }),
+  mileWhite: { style: LAMELLA, fresh: 1, walls: ['#e0dfda'], roof: 'gabled', felt: '#4b4f55', plain: 1 },
+  mileWhiteSouth: { style: LAMELLA, fresh: 1, walls: ['#e0dfda'], roof: 'gabled', felt: '#565c63', balcony: rail('#e2e2de', 2, SOUTH) },
+  // Works of the 1940s: red-brown brick, windows in even rows, tiles with dormers.
+  mileBrick: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#a8604f', dormers: 1, foot: [4, '#6a4034', 1] },
+  mileBrickTan: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b58c68', dormers: 1, foot: [4, '#6a4034', 1] },
+  // White uprights with green panels under every window.
+  mileGreen: { style: MODERN, seed: 80, walls: ['#d9dcd9'], roof: 'flat', felt: TAR, cap: '#dfe0dc', board: 0.5, bands: { col: '#48605c', from: 0, to: 0.36 } },
+  // Flats in four slabs beside the river: white, the southern one with balconies edged in blue.
+  mileRiver: modern('#e3e3dd', SLATE, { balcony: rail('#d8e0e3', 2, WEST) }),
+  mileRiverSouth: modern('#e3e3dd', SLATE, { balcony: { ...rail('#3f7392', 2, SOUTH), cols: ['#dfe3e2', '#3f7392'] } }),
+  // The office tower: bands of blue glass and white sheet; the one beside it glass, with white ends and small square windows.
+  mileTower: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#5a5f5a', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 } },
+  mileGlass: { style: MODERN, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#77704e', cap: '#dcdcd6', board: 0.8 },
+  mileYellow: { style: MODERN, seed: 80, walls: ['#b8954a'], roof: 'flat', felt: '#7e8283', cap: '#c3a458' },
+  mileDeck: { style: MODERN, hall: 5, seed: 60, walls: ['#b4b8b8'], roof: 'flat', felt: '#8b8d8b', cap: '#c4c7c6', board: 1 },
+  // The works by the river: two floors of red brick with rows of windows round four light wells, and long halls behind, each under a ridge of its own.
+  mileWorks: { style: MODERN, seed: 40, hall: 2, walls: ['#96543f'], brick: 1, roof: 'flat', cap: '#6f8f82', board: 0.5 },
+  mileHall: { style: MODERN, seed: 40, hall: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', pitch: 0.16, sheet: '#59656c' },
+  // The bent row under the wood: white walls, orange tiles, dormers along both sides.
+  mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#b8674a', dormers: 1 },
+  // The upper car park on the slope behind Krokslätts Parkgata: closed walls of concrete, the tarmac level with the hill.
+  mileUpperDeck: { style: MODERN, walls: ['#a3a19a'], gable: '#a3a19a', blind: 1, roof: 'flat', felt: '#8f8c86', cap: '#b3b0a8', board: 0.9 },
+  // Car dealers: bands of white sheet over glass.
+  mileCars: { style: MODERN, hall: 2, seed: 60, walls: ['#cfd2d2'], roof: 'flat', felt: '#737c84', cap: '#dfe1e0', board: 0.9 },
+  mileCarsDark: { style: MODERN, hall: 1, seed: 60, walls: ['#33373a'], roof: 'flat', felt: '#768491', cap: '#2c2f31', board: 1 },
+};
+
+const HOUSES = [
+  [1919, 2643, 'milePanels'], [1948, 2682, 'milePanels'], [1904, 2693, 'milePanelsWest'], [1938, 2714, 'milePanels'], [1944, 2764, 'mileYard'],
+  [1984, 2679, 'mileTiles'], [2002, 2730, 'mileCopper'], [2012, 2781, 'mileDark'],
+  [1995, 2822, 'mileBlack'], [2002, 2853, 'mileBlack'], [2018, 2882, 'mileBlack'],
+  [2079, 2962, 'mileLattice'], [2018, 2950, 'mileCream'],
+  [2021, 3015, 'mileWhite'], [2042, 2990, 'mileWhite'], [2071, 2995, 'mileWhite'], [2057, 3034, 'mileWhiteSouth'],
+  [2117, 3071, 'mileBrick'], [2146, 3120, 'mileBrick'], [2110, 3095, 'mileBrick'], [2066, 3114, 'mileBrickTan'],
+  [2164, 3190, 'mileGreen'],
+  [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],
+  [2156, 2634, 'mileTower'], [2093, 2638, 'mileGlass'], [2176, 2702, 'mileYellow'], [2197, 2660, 'mileDeck'],
+  [2031, 2843, 'mileLow'], [1509, 2889, 'mileUpperDeck'],
+  [2249, 3080, 'mileWorks'], [2331, 3155, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
+  [2290, 3001, 'mileHall'], [2298, 3022, 'mileHall'], [2304, 3043, 'mileHall'], [2301, 3068, 'mileHall'], [2306, 3113, 'mileHall'], [2299, 3094, 'mileHall'], [2314, 3132, 'mileHall'],
+  [1777, 3057, 'mileBent'],
+  [2196, 2848, 'mileCars'], [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
+];
+
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

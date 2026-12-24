@@ -58,7 +58,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
-    ctx.progress('Building bridges', 0.55);
+    ctx.progress('Building the bridges');
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
@@ -76,8 +76,9 @@ export default {
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
+    const deckUnder = (x, z, y) => { const on = deckAt(x, z, y); return on && !(on.past && !inWater(x, z)) ? on : null; }; // not the level floor past its end, where there is ground
     ctx.heightAt = (x, z, y) => {
-      const on = deckAt(x, z, y);
+      const on = deckUnder(x, z, y);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
       const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? ground(x, z);
       return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
@@ -211,13 +212,14 @@ export default {
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
       quaysFrom,
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, deckUnder, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
       /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing. */
       moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
       berths: pontoons.berths,
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
+      trams: decks.filter((d) => d.rails && !d.land).map((d) => d.rails), // above water: track-beds.js lays the rails that one sees from near by
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -772,7 +774,7 @@ function drawLines(d, lines, deckAt) {
     // The outermost lines stay whole. Where a ramp joins or leaves a highway, that one's edge line is broken, and wider.
     const n = shared ? Math.ceil(l) : 1, kind = (t) => {
       const o = shared && under(t);
-      if (!o || onwards(o, a, b) || Math.sqrt(o.off) >= inside(o.piece.d)) return 1;
+      if (!o || onwards(o, a, b) || Math.sqrt(o.off) >= inside(o.piece, at(t))) return 1;
       const { a: p, b: q } = o.piece, c = (q.x - p.x) * (b.x - a.x) + (q.z - p.z) * (b.z - a.z);
       if (!highway || !isRamp(o.piece.d.s) || c < 0.8 * l * Math.hypot(q.x - p.x, q.z - p.z)) return 0;
       return Math.floor((a.s + l * t) / dash) % 2 ? 0 : 2;
@@ -786,25 +788,36 @@ function drawLines(d, lines, deckAt) {
     }
   }
 }
-/** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
-const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
+/** How far from the drawn line of a deck its edge line on the side of x, z is; without one, how far in the lines of others end. */
+function inside({ a, b, d }, { x, z }) {
+  const right = (z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z) > 0, edges = linesOf(d.s).filter((l) => !l.gap);
+  return Math.abs(edges.at(right ? -1 : 0)?.off ?? d.hw - EDGE_IN) - 0.1;
+}
 
 /**
- * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
- * the left rail are above their own deck.
+ * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and the left rail are above their own deck.
+ * On a bridge over water also where a track lies in a street, whose deck is higher: there both rails rise alike, and gently.
  */
 function onTop(rails, d, deckAt) {
-  if (!d.land) return rails;
-  const more = rails.map((p) => [-0.72, 0.72].map((o) => {
-    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
-    return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
-  }));
-  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
-  return rails.map((p, i) => {
-    const up2 = more[i].map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0));
-    return up2[0] || up2[1] ? { ...p, up2 } : p;
+  const holds = d.land ? (n) => n.land && n.s.c === 'tram' : (n) => !n.land && !PATHS.has(n.s.c) && n.s.c !== 'cycleway';
+  const more = rails.map((p) => {
+    const up2 = [-0.72, 0.72].map((o) => {
+      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
+      return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
+    });
+    return d.land ? up2 : up2.fill(Math.max(0, ...up2.map((up) => up - IN_STREET)));
   });
+  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
+  const lifts = more.map((up2, i) => up2.map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0)));
+  if (!d.land) for (const step of [1, -1]) { // there and back: up before a higher deck begins, and down after it
+    for (let i = step > 0 ? 1 : rails.length - 2; rails[i - step] && rails[i]; i += step) {
+      lifts[i].fill(Math.max(lifts[i][0], lifts[i - step][0] - RISE * Math.abs(rails[i].s - rails[i - step].s)));
+    }
+  }
+  return rails.map((p, i) => (lifts[i][0] || lifts[i][1] ? { ...p, up2: lifts[i] } : p));
 }
+const IN_STREET = 0.04; // m that rails stand less high above a street's deck than above their own, as in the streets on the ground
+const RISE = 0.03; // m per metre
 
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });
 const SAME_FLOOR = 0.5; // m between a footway and the roadway beside it: how far their edges go down
@@ -1160,7 +1173,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || (e.p.quay && e.g <= 4));
+  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
