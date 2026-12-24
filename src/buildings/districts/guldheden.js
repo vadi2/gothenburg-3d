@@ -14,11 +14,12 @@ export const LOOKS = {
   // Doktor Forselius backe: two long bent houses of grey panels, balconies in blue and green towards the yard. See slabs.js.
   forselius: { style: LAMELLA, walls: ['#aba8a2'], seed: 100, roof: 'flat', cap: '#7f968a', board: 0.4, plain: 1,
     slab: { foot: '#6f766d', ledge: '#c9c5bc', dark: '#85807c', frame: '#5d646b', white: '#e2e1db', pipe: '#56685f', fronts: ['#4f8590', '#7ba062', '#5b8f98', '#4a7f8b', '#729860'] } },
-  // Doktor Belfrages gata: 180 m in a slow bend, orange-red with pale parts at every bend.
-  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', panels: { col: '#dccbad', width: 8 }, balcony: { cols: ['#5c5a58'], every: 2, long: 1 } },
+  // Doktor Belfrages gata, "Toppklockan": 180 m in a slow bend, orange-red render with a pale bay at every bend. Cut into its six parts in pipeline/blocks/guldheden.py.
+  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#a87460', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] } },
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
   salen: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: { cols: ['#cfcac0'], every: 4, min: 13 } },
   salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped' },
+  salenBend: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', tiles: 1, felt: '#b9775a' },
   salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#3f444a', felt: '#3a3e43', board: 0.5, balcony: { cols: ['#d9d3ca'], every: 3, long: 1 } },
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
   heyman: { style: LAMELLA, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
@@ -65,12 +66,21 @@ export const LOOKS = {
   estridNew: { style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] } },
   estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#77805a'], planted: 1 },
   // Guldhedsskolan's hall of 2025 along the tramway: pale salmon render under a steep roof of dark blue-grey sheet, a flat link to the old school; two pavilions by the pitch.
-  schoolHall: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'gabled', pitch: 0.5, sheet: '#4a5d72', trim: 1, plain: 1, sober: 1 },
+  schoolHall: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'gabled', pitch: 0.5, sheet: '#46535f', trim: 1, plain: 1, sober: 1, gable: '#c9a288' },
   schoolLink: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.5, deck: ['#6b5a50'], plain: 1 },
   schoolWing: { style: LAMELLA, walls: ['#d8d6cf'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#6d6a42'], planted: 1 },
   schoolGrey: { style: MODERN, walls: ['#a3a7a3'], seed: 60, roof: 'flat', cap: '#59616a', board: 0.4, deck: ['#6d777a'] },
   schoolPale: { style: MODERN, walls: ['#d3d1c8'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#c9cdcf'] },
-  westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 3, min: 20 } },
+  // Doktor Westrings gata: point houses of dark red brick under two gabled roofs that cross, a small lantern where they meet.
+  westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', cross: 1, pitch: 0.5, tiles: 1, felt: '#c07d5c', sober: 1, hood: [1.3, 1.1, 1, '#8b979f', 0, '#9aa8b2'], balcony: { cols: WHITE, every: 2, min: 13 } },
+  // Four white slabs on the slope above the valley, each under one dark grey slope; a low shop between the first two, and a row of garages across the street.
+  whiteSlab: { style: LAMELLA, walls: ['#e9e8e3'], roof: 'skillion', sheet: '#50575c', falls: [0, -2950], fresh: 1, trim: 1, balcony: { cols: ['#e4e4df'], every: 2, long: 1 } },
+  slabShop: { style: MODERN, walls: ['#a98d78'], seed: 60, roof: 'flat', cap: '#dcdcd6', board: 0.4, deck: ['#73868f'] },
+  slabGarage: { style: MODERN, walls: ['#c9c6bb'], plain: 1, roof: 'flat', cap: '#d5d2c8', board: 0.3, deck: ['#aaa698'] },
+  // Geovetarcentrum: pale yellow brick. The older half lies under dark red sheet, a street of glass between them, the rest under grey.
+  geoRed: { style: LAMELLA, walls: ['#d3c096'], brick: 1, plain: 1, sober: 1, roof: 'flat', cap: '#8a4a48', board: 0.4, deck: ['#7d5a54'] },
+  geoGlass: { style: MODERN, walls: ['#6d7f8c'], seed: 20, roof: 'flat', cap: '#4b5a66', board: 0.2, deck: ['#33475a'] },
+  geoGrey: { style: LAMELLA, walls: ['#d3c096'], brick: 1, fresh: 1, plain: 1, sober: 1, roof: 'flat', cap: '#8d969c', board: 0.4, deck: ['#69737a'] },
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
@@ -81,9 +91,9 @@ const HOUSES = [
   [-1, 2206, 'schoolHall'], [12, 2171, 'schoolLink'], [17, 2184, 'schoolWing'], [131, 2175, 'schoolGrey'], [153, 2190, 'schoolPale'],
   // The studio houses on the same street are models of their own: src/features/landmarks/estrid-studios.js.
   [827, 3196, 'forselius'], [745, 3236, 'forselius'],
-  [41, 2450, 'belfrage', 220],
+  [74, 2514, 'belfrage'], [52, 2493, 'belfrage'], [34, 2470, 'belfrage'], [20, 2445, 'belfrage'], [10, 2418, 'belfrage'], [3, 2389, 'belfrage'],
   [78, 2340, 'salen', 227], [37, 2314, 'salen', 227], [114, 2397, 'salen', 227], [127, 2450, 'salen', 227], [120, 2501, 'salen', 227], [143, 2548, 'salen', 227], [177, 2581, 'salen', 227],
-  [139, 2339, 'salenRow', 118], [151, 2399, 'salenRow'],
+  [139, 2339, 'salenRow', 118], [151, 2399, 'salenBend'], [160, 2419, 'salenBend'], [168, 2430, 'salenBend'], [178, 2441, 'salenBend'],
   [185, 2497, 'salenSlab'], [215, 2525, 'salenSlab'], [245, 2556, 'salenSlab'],
   [217, 2328, 'heyman'], [231, 2376, 'heyman'], [245, 2423, 'heyman'], [264, 2469, 'heymanGreen'], [287, 2517, 'heyman'],
   [283, 2585, 'friesRow', 112, 1], [320, 2600, 'friesRow', 112, 1], [222, 2596, 'friesLow', 70], [277, 2654, 'forum'],
@@ -104,10 +114,12 @@ const HOUSES = [
   [344, 3182, 'wengberg'], [355, 3246, 'wengberg'], [333, 3258, 'wengberg'], [352, 3297, 'wengberg'],
   [668, 3029, 'weltzin'], [616, 3092, 'weltzin'], [634, 3070, 'weltzin'], [653, 3049, 'emma'], [271, 3259, 'roundabout'],
   [400, 2985, 'westring', 118], [429, 3009, 'westring', 118], [458, 3033, 'westring', 118], [487, 3057, 'westring', 118],
+  [831, 2971, 'whiteSlab'], [869, 3023, 'whiteSlab'], [909, 3074, 'whiteSlab'], [952, 3123, 'whiteSlab'], [840, 3005, 'slabShop'], [855, 3075, 'slabGarage'],
+  [-46, 2076, 'geoRed'], [-33, 2087, 'geoGlass'], [-2, 2064, 'geoGrey'], [-27, 2103, 'geoGrey'],
 ];
 
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (/^(estrid|school)/.test(b.look) && LOOKS[b.look]?.deck) b.rc = undefined; // a flat roof keeps the colour given here: the layer 'roofs' took a shadow or a lift house for some
+  for (const b of buildings) if (/^(estrid|school|geo|slab)/.test(b.look) && LOOKS[b.look]?.deck) b.rc = undefined; // a flat roof keeps the colour given here: the layer 'roofs' took a shadow or a lift house for some
   return n;
 }
