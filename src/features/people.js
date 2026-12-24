@@ -5,7 +5,7 @@
 //    people are spawned when it comes into range and forgotten when it leaves.
 //  * Everybody is drawn with two instanced draw calls (detailed + distant body, plus one shadow pass).
 //    Limbs move in the vertex shader; the CPU only moves one point per group along a path graph.
-//  * The path graph is built in small slices after the game is ready, so loading doesn't wait for it.
+//  * The path graph is built in small slices behind the loading screen.
 //  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
@@ -36,13 +36,13 @@ const WALK = { footway: [1, 0.8], pedestrian: [2.2, 2.2], living_street: [1.2, 2
 const QUIET = new Set(['parking', 'taxi_or_ride_share_service', 'storage_facility', 'home_service', 'automotive_service', 'building_or_construction_service', '']);
 const LIVELY = /restaurant|eatery|cafe|coffee|bar$|store|shopping|station|theat|museum/;
 
-const TOPS = ['#2b2e33', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#7d5040', '#8a7048', '#6b2733', '#8b9dab', '#dcd8cf', '#dcd8cf', '#8a423c', '#5f7674', '#b39690', '#929f8e', '#574e62', '#456173'];
+export const TOPS = ['#2b2e33', '#26324a', '#26324a', '#4a4f57', '#7d8288', '#b9a888', '#8a7a5c', '#3d5240', '#7d5040', '#8a7048', '#6b2733', '#8b9dab', '#dcd8cf', '#dcd8cf', '#8a423c', '#5f7674', '#b39690', '#929f8e', '#574e62', '#456173'];
 const COATS = ['#2b2e33', '#26324a', '#a08560', '#b8a27c', '#8d8f8c', '#6b6256', '#3b3f45', '#4c5a48', '#7a3b2e'];
-const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#2b2d33'];
-const LEGS = ['#292a2f', '#292a2f', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
-const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#80563c', '#694836'];
-const DARK_HAIRS = ['#4a3323', '#33241b', '#1f1815', '#191615'];
-const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#85492e'];
+export const JEANS = ['#2b3a55', '#2b3a55', '#3f5678', '#1f2a3d', '#5f7793', '#2b2d33'];
+export const LEGS = ['#292a2f', '#292a2f', '#2a2f3b', '#54575c', '#8d7f66', '#3a332d', '#5b5f4a'];
+export const SKINS = ['#f0c9ae', '#f0c9ae', '#e6b795', '#e6b795', '#d3a07a', '#a8744f', '#80563c', '#694836'];
+export const DARK_HAIRS = ['#4a3323', '#33241b', '#1f1815', '#191615'];
+export const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2a1f1a', '#191615', '#a9a6a0', '#85492e'];
 // Share of the full crowd that is out, by hour of the day.
 const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_CHAIR = 5, POSE_BENCH = 7; // from 3 on: sitting
@@ -290,14 +290,17 @@ export default {
     const [CLOSE, NEAR] = DETAIL[ctx.quality];
     const floor = ctx.floor = createFloor(ctx, (s) => !!WALK[s.cls]); // also for sky-contact.js
     const carRoad = (s) => !WALK[s.cls] && s.cls !== 'cycleway' && s.level >= 0;
-    /** Is this a bad spot to stand still: in a building, on tram tracks or in the carriageway? */
+    const cyclePath = (s) => s.cls === 'cycleway' && s.level >= 0;
+    /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
       for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 1.8 * 1.8) return true;
       const road = ctx.nearestRoad(x, z, 7, carRoad);
-      return !!road && road.dist < road.seg.width / 2 + 0.3;
+      if (road && road.dist < road.seg.width / 2 + 0.3) return true;
+      const path = ctx.nearestRoad(x, z, 5, cyclePath);
+      return !!path && path.dist < path.seg.width / 2 + 0.4;
     }
-    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r);
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
@@ -350,9 +353,9 @@ export default {
         Object.assign(p, colours, { style: HAIR[hair], top: TOP[top], legs: LEGS_IN[legs], flags: p.flags & (F_UMBRELLA | F_PACK | F_BAG | F_TOTE), girth: 1 });
       }
     }
-    const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
+    const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
-      const { createScanned } = await import('./people/scanned.js'); // after the game is playable, so not in the main download
+      const { createScanned } = await import('./people/scanned.js'); // not in the main download
       const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
       scanned = s; scanReach = s.reach; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);
@@ -723,6 +726,7 @@ export default {
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
+      g.mx = null; // the middle of the path beside them, for those on one
       const check = g.fresh || (frame + g.id) % 12 === 0;
       if (g.mode === 'path') {
         g.s += g.dir * g.v * dt;
@@ -904,7 +908,7 @@ export default {
       const probe = new THREE.Group();
       for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) overLamplight(m);
       probe.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh);
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh));
+      ctx.background('people', ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh)));
       for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) ctx.prepare(m); // their shadows
     }
 
@@ -1009,9 +1013,10 @@ export default {
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
         // The corner of a house may jut out between two looks ahead (see step): along the wall then, not through it.
-        if (g.mode === 'path' && solidAt(g.x, g.z)) {
-          const ox = g.x - g.mx, oz = g.z - g.mz, off = Math.hypot(ox, oz);
-          for (let r = off - 0.1; r > 0; r -= 0.1) if (!solidAt(g.mx + (ox * r) / off, g.mz + (oz * r) / off)) { g.x = g.mx + (ox * r) / off; g.z = g.mz + (oz * r) / off; break; }
+        if (g.mx !== null && solidAt(g.x, g.z) && !solidAt(g.mx, g.mz)) {
+          let free = 0, wall = 1; // found to a centimetre: with coarser steps they shake
+          for (let k = 0; k < 7; k++) { const u = (free + wall) / 2; if (solidAt(g.mx + (g.x - g.mx) * u, g.mz + (g.z - g.mz) * u)) wall = u; else free = u; }
+          g.x = g.mx + (g.x - g.mx) * free; g.z = g.mz + (g.z - g.mz) * free;
         }
         const c = d < CLOSE ? close : d < NEAR ? near : far;
         if (g.rug) drawRug(c, g);

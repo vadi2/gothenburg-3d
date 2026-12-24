@@ -1,0 +1,379 @@
+// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each,
+// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets). Every function returns the things to photograph; x = 0 is the middle.
+export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
+  'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
+  'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'anthurium_botany_01', 'calathea_orbifolia_01', 'flower_gazania', 'planter_pot_clay',
+  'american_football', 'baseball_01', 'rubber_duck_toy', 'chess_set', 'Ukulele_01', 'dutch_ship_medium', 'carved_wooden_elephant', 'horse_statue_01', 'dartboard',
+  'gaming_console', 'boombox', 'television_02', 'classic_laptop', 'Camera_01', 'cassette_player', 'portable_cassette_player', 'round_spectacles', 'medical_tape',
+  'Drill_01', 'cross_pein_hammer', 'wooden_hammer_01', 'handsaw_wood', 'pipe_wrench', 'adjustable_wrench', 'combination_wrench', 'pliers', 'tongue_groove_pliers', 'metal_toolbox', 'watering_can_metal_01',
+  'wooden_bucket_01', 'hatchet', 'garden_gnome', 'vintage_oil_lamp', 'hand_plane_no4', 'pastic_torch_6v', 'bolt_cutters_01'];
+const PLACE = 1.3, WIDTH = 1.18;
+
+export function createGoods(THREE, models, timber) {
+  let seed = 7;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, between = (a, b) => a + (b - a) * random();
+  const wood = (tint) => new THREE.MeshStandardMaterial({ map: timber, color: tint, roughness: 0.75 }), pale = wood('#e2b67c'), dark = wood('#8d6040');
+  const group = (...things) => { const g = new THREE.Group(); g.add(...things); return g; };
+  const at = (thing, x, y, z) => { thing.position.set(x, y, z); return thing; };
+
+  function board(w, h, d, material, x, y, z) {
+    const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, off = random();
+    for (let i = 0; i < uv.count; i++) { // metres; the grain runs up on boards higher than wide and on their ends, else along the width
+      const face = i >> 2, u = uv.getX(i) * (face < 2 ? d : w), v = uv.getY(i) * (face === 2 || face === 3 ? d : h);
+      uv.setXY(i, ...(face < 2 || h > w ? [u + off, v] : [v + off, u]));
+    }
+    return at(new THREE.Mesh(g, material), x, y, z);
+  }
+  /** One part of a model (all of it without a name), its foot on the floor and its middle at 0, as often as wanted. */
+  const parts = new Map();
+  function thing(model, name = '', scale = 1, tint = '') {
+    const key = `${model}/${name}/${tint}`;
+    if (!parts.has(key)) {
+      const g = new THREE.Group();
+      models[model].updateMatrixWorld(true);
+      models[model].traverse((o) => { if (o.isMesh && (o.name.endsWith(name) || o.parent.name.endsWith(name))) { const c = o.clone(); o.matrixWorld.decompose(c.position, c.quaternion, c.scale); if (tint) { c.material = c.material.clone(); c.material.color.set(tint); } g.add(c); } });
+      if (!g.children.length) throw new Error(`${model} has no part ${name}`);
+      const box = new THREE.Box3().setFromObject(g, true), mid = box.getCenter(new THREE.Vector3());
+      for (const c of g.children) c.position.sub(new THREE.Vector3(mid.x, box.min.y, mid.z));
+      g.userData.size = box.getSize(new THREE.Vector3());
+      parts.set(key, g);
+    }
+    const copy = group(parts.get(key).clone());
+    copy.children[0].scale.set(...(Array.isArray(scale) ? scale : [scale, scale, scale]));
+    copy.userData.size = parts.get(key).userData.size.clone().multiply(copy.children[0].scale);
+    return copy;
+  }
+  /** A layer of things over w x d metres, a second one in the gaps of the first; `lie`: how far they may be turned over. */
+  function heap(make, w, d, { gap = 0.92, lie = 0.5, turn = Math.PI, layers = 2 } = {}) {
+    const g = new THREE.Group(), { x: sx, y: sy, z: sz } = make().userData.size, long = lie > 0.9 ? Math.max(sx, sy, sz) * 0.9 : 0, dx = Math.max(sx, long) * gap, dz = Math.max(sz, long) * gap;
+    for (let l = 0; l < layers; l++) for (let z = -d / 2 + dz * (l + 1) / 2; z <= d / 2 - dz * (l + 1) / 2 + 1e-6; z += dz) for (let x = -w / 2 + dx * (l + 1) / 2; x <= w / 2 - dx * (l + 1) / 2 + 1e-6; x += dx) {
+      const one = make(); one.children[0].position.y = -sy / 2; // turned about its middle
+      one.rotation.set(between(-lie, lie), between(-turn, turn), between(-lie, lie));
+      const low = Math.min(sx, sy, sz) / 2; // how high its middle lies
+      g.add(at(one, x + between(-0.08, 0.08) * sx, low * (1 + l * 1.35 + between(0, 0.15)), z + between(-0.08, 0.08) * sz));
+    }
+    return g;
+  }
+  /** Three steps, each further back and higher than the one before it: [height of its front edge, middle]. */
+  const STEPS = [[0.16, 0.3], [0.52, 0.02], [0.88, -0.26]];
+  function steps(x, material, tilt, fill) {
+    const g = group(...[-1, 1].flatMap((s) => STEPS.map(([y, z]) => board(0.035, y + 0.12, 0.05, material, s * (WIDTH / 2 - 0.02), (y + 0.12) / 2, z - 0.1))));
+    STEPS.forEach(([y, z], i) => {
+      const shelf = group(board(WIDTH, 0.02, 0.36, material, 0, 0, 0), board(WIDTH, 0.075, 0.018, material, 0, 0.03, 0.18));
+      shelf.rotation.x = tilt; at(shelf, 0, y + 0.18 * Math.sin(tilt), z);
+      shelf.add(...fill(i));
+      g.add(shelf);
+    });
+    return at(g, x, 0, 0);
+  }
+  /** Side by side on a shelf, `every` metres from one middle to the next. */
+  const row = (kinds, names, every) => names.map((name, i) => at(kinds[name](), (i - (names.length - 1) / 2) * every, 0.012, 0));
+  const places = (make) => [0, 1, 2].map((i) => make((i - 1) * PLACE, i));
+  const paint = (color, roughness = 0.5, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness }), block = (w, h, d, material) => at(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material), 0, h / 2, 0);
+  const solid = (...size) => group(block(...size)); // placed by its foot, a block by its middle
+  /** Upright, its middle at 0; `open`: without its ends, as for a label around a tin. */
+  const cylinder = (r, h, segments, material, open = false) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, segments, 1, open), material);
+  const lathe = (outline, segments, material) => new THREE.Mesh(new THREE.LatheGeometry(outline.map(([a, b]) => new THREE.Vector2(a, b)), segments), material);
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  /** What `draw(g)` paints on a canvas of w x h pixels, as a texture. */
+  function drawn(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'));
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; return map;
+  }
+  /** Shelves of WIDTH x D metres at the `heights` between two sides, with a back; `fill(i)`: what stands on shelf i, from the lowest up. */
+  function shelves(x, material, back, H, D, heights, fill) {
+    const part = (w, h, d, m, px, y, z) => at(block(w, h, d, m), px, y, z);
+    const g = group(part(WIDTH, H, 0.012, back, 0, H / 2, -D / 2), ...[-1, 1].map((s) => part(0.024, H, D, material, s * (WIDTH / 2 - 0.012), H / 2, 0)), part(WIDTH, 0.024, D, material, 0, H - 0.012, 0));
+    heights.forEach((y, i) => g.add(part(WIDTH - 0.048, 0.022, D, material, 0, y - 0.011, 0), at(group(...fill(i)), 0, y, 0)));
+    return at(g, x, 0, 0);
+  }
+  /** Side by side in the middle of a shelf, `gap` metres apart, each as wide as it is; the last ones stay away if there is no room. `z`: how far forward. */
+  function line(things, gap = 0.04, z = 0.02) {
+    const spans = things.map((t) => { const b = new THREE.Box3().setFromObject(t, true); return [b.min.x, b.max.x]; }), wide = () => spans.reduce((n, [a, b]) => n + b - a + gap, -gap);
+    while (wide() > WIDTH - 0.06) spans.pop();
+    let u = -wide() / 2;
+    return spans.map(([a, b], i) => { things[i].position.x = u - a; things[i].position.z = z; u += b - a + gap; return things[i]; });
+  }
+  const turned = (thing, y, x = 0) => { const g = group(thing); g.rotation.set(x, y, 0); const box = new THREE.Box3().setFromObject(g, true); g.position.y = -box.min.y; return group(g); };
+  /** A carton: bands of colour for the picture and the name. */
+  function carton(w, h, d, material, band, picture = band) {
+    const g = block(w, h, d, material), front = (bw, bh, y, m) => at(new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.001), m), 0, y - h / 2, d / 2 + 0.0005);
+    g.add(front(w * 0.8, h * 0.4, h * 0.36, picture), front(w * 0.8, h * 0.12, h * 0.8, band)); return group(g);
+  }
+
+  return {
+    fruit() {
+      const crate = (options, ...what) => () => heap(() => thing(...what), 0.52, 0.31, options);
+      const kinds = {
+        apple: crate({}, 'food_apple_01', '', 0.85), avocado: crate({ lie: 1.4 }, 'food_avocado_01', '', 0.85), kiwi: crate({ lie: 1.4 }, 'food_kiwi_01', '', 0.9), lime: crate({ lie: 1.4 }, 'food_lime_01'),
+        pear: crate({ lie: 1.2 }, 'food_pears_asian_01', '_a', 1.35), pomegranate: crate({}, 'food_pomegranate_01', '', 0.9), lemon: crate({ lie: 1.5 }, 'lemon'),
+        potato: crate({ lie: 1.5 }, 'sweet_potato', '', [1.1, 1.3, 1.1]), onion: crate({ lie: 1 }, 'yellow_onion'),
+        banana: () => heap(() => thing('bananas', '_bunch'), 0.5, 0.3, { lie: 0.25, turn: 0.5, layers: 1, gap: 0.8 }),
+      };
+      const rows = [[['potato', 'onion'], ['apple', 'lime'], ['banana', 'pomegranate']], [['onion', 'avocado'], ['lemon', 'pomegranate'], ['pear', 'kiwi']], [['apple', 'potato'], ['kiwi', 'lemon'], ['avocado', 'banana']]];
+      return places((x, i) => steps(x, dark, 0.5, (step) => [board(0.018, 0.09, 0.36, dark, 0, 0.04, 0), ...row(kinds, rows[i][step], 0.57)]));
+    },
+
+    bread() {
+      const loaf = () => thing('hamburger_buns', '_01', [2.5, 1.7, 1.15], '#d9ab78'), stick = () => thing('hamburger_buns', '_02', [4.4, 1.0, 0.62], '#e6bd88'), bun = () => thing('hamburger_buns', '_03', 0.85, '#ecc592');
+      const basket = (goods) => { const b = thing('wicker_basket_01', '', [0.98, 0.8, 1.05]); goods.position.y = 0.045; return group(b, goods); };
+      const china = new THREE.MeshStandardMaterial({ color: '#f2efe8', roughness: 0.25 });
+      const cake = (model) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.145, 0.012, 48), china), foot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.09, 32), china); const g = group(at(foot, 0, 0.045, 0), at(plate, 0, 0.095, 0), at(thing(model), 0, 0.1, 0)); g.rotation.x = -0.3; return g; }; // level on the tilted shelf
+      const kinds = {
+        croissant: () => basket(heap(() => thing('croissant', '', 0.85), 0.33, 0.25, { lie: 0.2, turn: 0.4 })), bun: () => basket(heap(bun, 0.33, 0.25, { lie: 0.2 })),
+        loaf: () => basket(heap(loaf, 0.33, 0.25, { lie: 0.06, turn: 0.1 })),
+        stick: () => heap(stick, 1.04, 0.32, { lie: 0.02, turn: 0.05, gap: 1.02, layers: 1 }), // a whole shelf
+        carrot: () => cake('carrot_cake'), strawberry: () => cake('strawberry_chocolate_cake'),
+      };
+      const rows = [[['loaf', 'bun', 'loaf'], ['croissant', 'loaf', 'bun'], ['carrot', 'croissant', 'strawberry']], [['bun', 'loaf', 'croissant'], ['stick'], ['bun', 'carrot', 'loaf']], [['loaf', 'croissant', 'bun'], ['bun', 'croissant', 'loaf'], ['strawberry', 'loaf', 'carrot']]];
+      return places((x, i) => steps(x, pale, 0.3, (step) => row(kinds, rows[i][step], 0.385)));
+    },
+
+    books() {
+      const covers = ['#8f2a1e', '#b8923f', '#1f4a60', '#c9bfa6', '#38553a', '#161c2b', '#a85a26', '#5a1826', '#6f8f96', '#cfcabd', '#1d1d1f', '#101a1c', '#7a6a50', '#c8b48a'];
+      const cloth = covers.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })), paper = new THREE.MeshStandardMaterial({ color: '#efe6d3', roughness: 0.9 });
+      const label = (material) => pick(cloth.filter((c) => c !== material));
+      /** A block of paper between two boards. Its back to the front, with one band of colour; with `face`: its cover, with bands for title and picture. */
+      const book = (h, t, d, face) => {
+        const m = pick(cloth), g = group(at(new THREE.Mesh(new THREE.BoxGeometry(t - 0.004, h - 0.006, d - 0.004), paper), 0, h / 2, -0.002)), l = label(m);
+        for (const s of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.002, h, d), m), s * (t / 2 - 0.001), h / 2, 0));
+        const back = new THREE.Mesh(new THREE.CylinderGeometry(t / 2, t / 2, h, 12, 1, false, -Math.PI / 2, Math.PI), m); back.scale.z = 0.35; g.add(at(back, 0, h / 2, d / 2 - 0.002));
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(t / 2 + 0.0004, t / 2 + 0.0004, h * between(0.12, 0.35), 12, 1, true, -Math.PI / 2, Math.PI), l); band.scale.z = 0.36; g.add(at(band, 0, h * between(0.55, 0.75), d / 2 - 0.002));
+        if (!face) return g;
+        const front = (w2, h2, y, c) => at(new THREE.Mesh(new THREE.BoxGeometry(0.001, h2, w2), c), t / 2 + 0.0005, y, 0);
+        g.add(front(d * 0.7, h * 0.42, h * 0.36, l), front(d * 0.7, h * 0.05, h * 0.8, l), front(d * 0.45, h * 0.03, h * 0.7, l));
+        g.rotation.y = -Math.PI / 2; const stand = group(g); stand.rotation.x = -0.16; return stand;
+      };
+      const old = () => { // a set of leather volumes
+        const g = new THREE.Group(); let x = 0;
+        for (let i = 1; i <= 12; i++) { const b = thing('book_encyclopedia_set_01', `_book${String(i).padStart(2, '0')}`), w = b.userData.size.x; g.add(at(b, x + w / 2, 0, 0)); x += w + 0.001; }
+        g.userData.width = x; return g;
+      };
+      return places((x, place) => {
+        const H = 1.95, D = 0.27, frame = place === 1 ? dark : pale, g = group(board(WIDTH, H, 0.012, frame, 0, H / 2, -D / 2)), GAP = 0.318;
+        for (const s of [-1, 1]) g.add(board(0.026, H, D, frame, s * (WIDTH / 2 - 0.013), H / 2, 0));
+        for (let i = 0; i <= 6; i++) {
+          const y = 0.03 + i * GAP; g.add(board(WIDTH - 0.05, 0.024, D, frame, 0, y, 0));
+          if (i === 6) break;
+          const top = y + 0.012; let u = -WIDTH / 2 + 0.035; const end = WIDTH / 2 - 0.035;
+          if ((i + place) % 3 === 2) { for (; u + 0.16 < end; u += 0.185) g.add(at(book(between(0.21, 0.26), between(0.015, 0.03), 0.16, true), u + 0.08, top, 0.06)); continue; }
+          if (i === (place + 3) % 6) { const set = old(); g.add(at(set, u, top, 0)); u += set.userData.width + 0.02; }
+          while (true) {
+            if (random() < 0.1 && u + 0.2 < end) { let h = top; for (let k = 0; k < 4; k++) { const t = between(0.02, 0.035), b = book(0.2, t, 0.15); b.rotation.z = Math.PI / 2; g.add(at(b, u + 0.2, h + t / 2, 0.03)); h += t; } u += 0.215; continue; }
+            const t = between(0.014, 0.042); if (u + t > end) break;
+            g.add(at(book(between(0.18, 0.27), t, between(0.13, 0.17)), u + t / 2, top, 0.03)); u += t + 0.0015;
+          }
+        }
+        return at(g, x, 0, 0);
+      });
+    },
+
+    flowers() {
+      const pot = (model, part, scale, size = 0.75) => () => group(thing('planter_pot_clay', '', size), at(thing(model, part, scale), 0, 0.17 * size, 0));
+      const kinds = {
+        tree: () => thing('potted_plant_01', '', 0.56), broad: () => thing('potted_plant_02', '', 0.5), aloe: () => thing('potted_plant_04', '', 1), striped: pot('calathea_orbifolia_01', '_b', 0.75, 0.62),
+        round: pot('calathea_orbifolia_01', '_c', 0.75, 0.62), tall: pot('anthurium_botany_01', '_b', 0.5, 0.62), slim: pot('anthurium_botany_01', '_c', 0.55, 0.62), bloom: pot('flower_gazania', '_h_LOD0', 1.05, 0.6), blooms: pot('flower_gazania', '_f_LOD0', 0.95, 0.6), small: pot('calathea_orbifolia_01', '_e', 0.9, 0.5),
+      };
+      const rows = [[['aloe', 'bloom', 'aloe', 'small'], ['bloom', 'broad', 'blooms'], ['tall', 'tree', 'slim']], [['bloom', 'aloe', 'small', 'bloom'], ['round', 'tall', 'striped'], ['broad', 'blooms', 'broad']], [['small', 'blooms', 'aloe', 'bloom'], ['broad', 'striped', 'bloom'], ['bloom', 'tree', 'round']]];
+      return places((x, i) => steps(x, i === 1 ? pale : dark, 0, (step) => { const pots = row(kinds, rows[i][step], (WIDTH - 0.38) / (rows[i][step].length - 1)); for (const p of pots) p.rotation.y = between(-3, 3); return pots; }));
+    },
+
+    toys() {
+      const white = paint('#e9e4d8'), wall = [paint('#8fb3bd'), paint('#d9b45f'), paint('#a9bd8d')], colours = ['#b8342c', '#d8a02a', '#2f6d9a', '#3f8a55', '#d8693a', '#7a4a86', '#e6dcc6'].map((c) => paint(c));
+      const blocks = () => { // a tower of building blocks
+        const g = new THREE.Group(); let y = 0;
+        for (const n of [3, 2, 1]) { for (let i = 0; i < n; i++) { const b = block(0.062, 0.062, 0.062, pick(colours)); b.position.set((i - (n - 1) / 2) * 0.07, y + 0.031, 0); b.rotation.y = between(-0.15, 0.15); g.add(b); } y += 0.062; }
+        return g;
+      };
+      const games = () => { const g = new THREE.Group(); let y = 0; for (let i = 0; i < 4; i++) { const h = between(0.045, 0.065), c = pick(colours), b = carton(0.3, h, 0.24, c, pick(colours.filter((o) => o !== c))); b.rotation.y = between(-0.05, 0.05); g.add(at(b, 0, y, 0)); y += h; } return g; };
+      const game = () => { const c = pick(colours); return carton(0.24, 0.27, 0.06, c, colours[6], pick(colours.filter((o) => o !== c))); };
+      const rings = () => { const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.062 - i * 0.009, 0.017, 16, 40), colours[i]); t.rotation.x = Math.PI / 2; g.add(at(t, 0, 0.017 + i * 0.031, 0)); } g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.022, 24, 16), colours[0]), 0, 0.18, 0)); return g; };
+      const beach = () => group(...[0, 1, 2, 3, 4, 5].map((k) => at(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 32, k * Math.PI / 3, Math.PI / 3), k % 2 ? colours[6] : colours[k]), 0, 0.12, 0)));
+      const make = {
+        ball: () => turned(beach(), 0.6, 0.5), oval: () => turned(thing('american_football', '', 0.8), 0.3), baseballs: () => group(...[-1, 1, 0].map((k) => at(thing('baseball_01'), k * 0.042, k ? 0 : 0.066, 0))),
+        duck: () => turned(thing('rubber_duck_toy', '', 0.6), -0.5), ducks: () => group(...[0, 1, 2].map((k) => at(turned(thing('rubber_duck_toy', '', 0.38), -0.7), k * 0.12, 0, 0))), chess: () => thing('chess_set', '', 0.62),
+        guitar: () => turned(thing('Ukulele_01', '', 0.7), 0, -0.12), ship: () => turned(thing('dutch_ship_medium', '', 0.0125), Math.PI / 2),
+        elephant: () => turned(thing('carved_wooden_elephant', '', 1.3), 0.25), horse: () => turned(thing('horse_statue_01', '', 1), 0.3), darts: () => turned(thing('dartboard', '', 0.72), 0, -0.1), blocks, games, game, rings,
+      };
+      const rows = [[['games', 'ball', 'games'], ['blocks', 'ducks', 'rings'], ['game', 'chess', 'game'], ['elephant', 'ship', 'horse']],
+        [['game', 'game', 'darts', 'game'], ['ship', 'duck', 'blocks'], ['rings', 'baseballs', 'oval', 'elephant'], ['games', 'guitar', 'games']],
+        [['ball', 'games', 'oval'], ['game', 'rings', 'game', 'horse'], ['ducks', 'games', 'blocks'], ['guitar', 'game', 'ship']]];
+      return places((x, p) => shelves(x, white, wall[p], 1.72, 0.34, [0.07, 0.48, 0.88, 1.27], (i) => line(rows[p][i].map((k) => make[k]()), 0.05)));
+    },
+
+    screens() {
+      const white = paint('#d9dbdc'), grey = paint('#5b6166'), black = paint('#121315', 0.3), alloy = paint('#b9bdc0', 0.35, 0.7);
+      /** A glowing picture, hills under a sky: nobody's photo and nobody's logo. */
+      const lit = (hue) => new THREE.MeshBasicMaterial({ map: drawn(512, 288, (g) => {
+        const sky = g.createLinearGradient(0, 0, 0, 200); sky.addColorStop(0, `hsl(${hue} 60% 38%)`); sky.addColorStop(1, `hsl(${hue + 150} 65% 72%)`); g.fillStyle = sky; g.fillRect(0, 0, 512, 288);
+        for (let k = 0; k < 4; k++) { const a = between(0, 6), b = between(0, 6); g.fillStyle = `hsl(${hue + 10 * k} 35% ${34 - 8 * k}%)`; g.beginPath(); g.moveTo(0, 288); for (let i = 0; i <= 512; i += 4) g.lineTo(i, 150 + 32 * k - 26 * Math.sin(i / 90 + a) - 11 * Math.sin(i / 31 + b)); g.lineTo(512, 288); g.fill(); }
+      }) });
+      const flat = (w, hue) => { const h = w * 0.58, g = group(at(block(w, h, 0.025, black), 0, 0.06 + h / 2, 0), at(new THREE.Mesh(new THREE.PlaneGeometry(w - 0.016, h - 0.02), lit(hue)), 0, 0.062 + h / 2, 0.0135), block(0.05, 0.08, 0.02, black), block(w * 0.4, 0.008, 0.15, black)); return g; };
+      const phone = (hue) => { const g = group(at(block(0.075, 0.155, 0.009, black), 0, 0.078, 0), at(new THREE.Mesh(new THREE.PlaneGeometry(0.069, 0.147), lit(hue)), 0, 0.078, 0.005)); g.rotation.x = -0.25; return group(at(g, 0, 0.012, 0), block(0.06, 0.02, 0.07, alloy)); };
+      const phones = () => group(...[0, 1, 2, 3].map((k) => at(phone(between(150, 260)), k * 0.115, 0, 0)));
+      const speaker = () => group(block(0.15, 0.26, 0.14, black), ...[[0.085, 0.052], [0.19, 0.028]].map(([y, r]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.7, 0.008, 40), grey); m.rotation.x = Math.PI / 2; return at(m, 0, y, 0.071); }));
+      const make = {
+        big: () => flat(0.98, between(190, 215)), wide: () => flat(0.62, between(10, 40)), phones, speaker, boom: () => thing('boombox', '', 0.62), tube: () => turned(thing('television_02', '', 0.85), -0.15), portable: () => turned(thing('television_02', '', 0.75), 0.15),
+        laptop: () => turned(thing('classic_laptop', '', 0.62), 0.25), camera: () => turned(thing('Camera_01', '', 0.9), -0.2), tape: () => thing('cassette_player'), walkman: () => turned(thing('portable_cassette_player'), 0, -0.1), console: () => thing('gaming_console', '', 1),
+      };
+      const rows = [[['speaker', 'tube', 'speaker'], ['camera', 'phones', 'camera'], ['big']], [['boom', 'console'], ['walkman', 'laptop', 'tape', 'walkman'], ['speaker', 'wide', 'speaker']], [['portable', 'boom'], ['phones', 'tape', 'camera'], ['big']]];
+      return places((x, p) => shelves(x, white, grey, 1.72, 0.36, [0.1, 0.56, 1.0], (i) => line(rows[p][i].map((k) => make[k]()), 0.055)));
+    },
+
+    pharmacy() {
+      const white = paint('#bcc4bf'), back = paint('#7f9f8b'), ink = ['#1f6b46', '#2f6d9a', '#c9683a', '#7a4a86', '#b8342c', '#4b9aa3', '#d0a640'].map((c) => paint(c)), paper = ['#dcdcd6', '#ccd6dc', '#dacfbc'].map((c) => paint(c));
+      const amber = new THREE.MeshPhysicalMaterial({ color: '#7a3d12', roughness: 0.12, clearcoat: 1 });
+      const bottle = (r, h, glass, cap, label) => group(lathe([[0, 0], [r * 0.94, 0], [r, 0.006], [r, h * 0.68], [r * 0.45, h * 0.8], [r * 0.45, h * 0.86], [0, h * 0.86]], 40, glass),
+        at(cylinder(r * 0.52, h * 0.14, 32, cap), 0, h * 0.93, 0), at(cylinder(r + 0.0006, h * 0.36, 40, label, true), 0, h * 0.36, 0));
+      /** The same product several times over, as in a shop. */
+      const many = (n, make, gap = 0.006) => { const w = new THREE.Box3().setFromObject(make(), true), step = w.max.x - w.min.x + gap; return group(...Array.from({ length: n }, (_, k) => at(make(), k * step, 0, between(-0.004, 0.004)))); };
+      const box = (n, w, h) => { const c = pick(paper), a = pick(ink), b = pick(ink); return many(n, () => carton(w, h, 0.06, c, a, b)); };
+      const pile = (n, w, h) => { const c = pick(paper), a = pick(ink); return many(n, () => group(...[0, 1, 2].map((k) => at(carton(w, h, 0.08, c, a), 0, k * (h + 0.001), 0)))); };
+      const jars = (n, r, h) => { const brown = random() < 0.5, l = brown ? pick(paper) : pick(ink), cap = brown ? white : pick(ink); return many(n, () => bottle(r, h, brown ? amber : paper[0], cap, l), 0.012); };
+      const make = [() => box(4, 0.075, 0.15), () => jars(4, 0.034, 0.17), () => pile(3, 0.13, 0.045), () => box(3, 0.11, 0.12), () => jars(5, 0.026, 0.13), () => box(5, 0.058, 0.19), () => jars(3, 0.042, 0.21), () => many(4, () => turned(thing('medical_tape', '', 1.3), 0, Math.PI / 2), 0.01)];
+      return places((x, p) => shelves(x, white, back, 1.86, 0.28, [0.08, 0.39, 0.68, 0.97, 1.26, 1.55], (i) => line([0, 3, 5].map((k) => make[(k + i * 3 + p * 2) % 8]()), 0.045, 0.05)));
+    },
+
+    glasses() {
+      const white = paint('#eceae4'), back = [paint('#f1f1ec'), paint('#e4ebea'), paint('#efe8db')];
+      const ledge = new THREE.MeshPhysicalMaterial({ color: '#cfe3e0', roughness: 0.08, clearcoat: 1 });
+      const lens = new THREE.MeshPhysicalMaterial({ color: '#b9cdd0', roughness: 0.05, transparent: true, opacity: 0.22 }), frames = ['#0c0d0e', '#0c0d0e', '#3a1a0c', '#7a3a12', '#7a1420', '#173a5e', '#1f4a38'].map((c) => paint(c, 0.25));
+      /** Thick frames of acetate, round, oval or square: seen from the street where wire would vanish. */
+      const thick = () => {
+        const frame = pick(frames), square = pick([2, 2.6, 4.5]), a = between(0.0255, 0.028), b = a * between(0.76, 0.95), rim = new THREE.CatmullRomCurve3(Array.from({ length: 32 }, (_, i) => { const t = i / 16 * Math.PI, f = (v) => Math.sign(v) * Math.abs(v) ** (2 / square); return new THREE.Vector3(a * f(Math.cos(t)), b * f(Math.sin(t)), 0); }), true);
+        const g = group(at(new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0033, 10, 20, Math.PI), frame), 0, b * 1.15, 0));
+        for (const e of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.TubeGeometry(rim, 64, 0.0039, 10, true), frame), e * (a + 0.0105), b + 0.004, 0), at(new THREE.Mesh(new THREE.CircleGeometry(a, 24), lens), e * (a + 0.0105), b + 0.004, 0),
+          at(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.008, 0.13), frame), e * (2 * a + 0.013), b * 1.5, -0.066));
+        return g;
+      };
+      const pair = () => { if (random() < 0.8) return thick(); const g = thing('round_spectacles', '', 0.95), frame = pick(frames); g.traverse((o) => { if (o.isMesh) o.material = o.material.name.endsWith('glass') ? lens : frame; }); return g; };
+      return places((x, p) => {
+        const g = group(at(block(WIDTH, 1.62, 0.03, back[p]), 0, 1.01, -0.1), at(block(WIDTH, 0.17, 0.3, white), 0, 0.085, 0), at(block(WIDTH, 0.04, 0.05, white), 0, 1.84, -0.09));
+        for (let i = 0; i < 8; i++) {
+          const y = 0.32 + i * 0.18, mirror = i === 3 && p !== 1; g.add(at(block(WIDTH - 0.06, 0.008, 0.17, ledge), 0, y - 0.004, 0));
+          if (mirror) g.add(at(block(0.3, 0.17, 0.004, paint('#c9d6da', 0.15)), (p - 1) * 0.36, y + 0.09, -0.05)); // a mirror to look at oneself in
+          for (let k = 0; k < 6; k++) { const u = (k - 2.5) * 0.182; if (mirror && Math.abs(u - (p - 1) * 0.36) < 0.2) continue; g.add(at(pair(), u, y, 0.02)); }
+        }
+        return at(g, x, 0, 0);
+      });
+    },
+
+    tools() {
+      const steel = paint('#9a9ea1', 0.4, 0.6), white = paint('#d8d5cc'), panel = [paint('#c9a878', 0.8), paint('#8a9599', 0.8), paint('#c9a878', 0.8)];
+      const hues = ['#b8342c', '#d8a02a', '#2f6d9a', '#3f8a55', '#e6e0d2', '#d8693a', '#5b4a7a', '#4b9aa3'].map((c) => paint(c, 0.35));
+      const tin = (size, hue) => group(at(cylinder(0.085 * size, 0.19 * size, 40, steel), 0, 0.095 * size, 0), at(cylinder(0.0858 * size, 0.13 * size, 40, white, true), 0, 0.09 * size, 0),
+        at(cylinder(0.0866 * size, 0.06 * size, 40, hue, true), 0, 0.09 * size, 0), at(new THREE.Mesh(new THREE.TorusGeometry(0.083 * size, 0.004 * size, 10, 40), steel), 0, 0.19 * size, 0).rotateX(Math.PI / 2));
+      const tins = (n, size) => () => { const g = new THREE.Group(); for (let k = 0; k < n; k++) g.add(at(tin(size, hues[(k + n) % 8]), k * 0.18 * size, 0, 0)); for (let k = 0; k < n - 1; k++) g.add(at(tin(size, hues[(k * 3 + 1) % 8]), (k + 0.5) * 0.18 * size, 0.197 * size, 0)); return g; };
+      const make = {
+        tins: tins(3, 1), more: tins(4, 0.8), few: tins(2, 1.1), drill: () => turned(thing('Drill_01', '', 1.1), 0.2), box: () => turned(thing('metal_toolbox', '', 0.9), 0.15), red: () => turned(thing('metal_toolbox', '', 0.9, '#e0604a'), -0.15), torch: () => turned(thing('pastic_torch_6v'), 0.6),
+        can: () => turned(thing('watering_can_metal_01'), Math.PI / 2 - 0.2), bucket: () => thing('wooden_bucket_01', '_bucket_01', 0.75), gnome: () => turned(thing('garden_gnome', '', 0.62), 0.2), lamp: () => thing('vintage_oil_lamp', 'vintage_oil_lamp', 0.8), plane: () => turned(thing('hand_plane_no4', '', 0.95), 0.2),
+      };
+      /** Hung on the panel, its middle at x, y: the turns bring its flat side to the street and its head up. */
+      const hung = (model, x, y, turn = [0, 0, 0], scale = 1.1) => { const t = thing(model, '', scale), g = group(t); t.position.y = -t.userData.size.y / 2; g.rotation.set(...turn); return at(g, x, y, -0.1); };
+      const UP = [Math.PI / 2, 0, 0], SIDE = [0, Math.PI / 2, 0];
+      const walls = [
+        [['cross_pein_hammer', -0.46, 1.48], ['wooden_hammer_01', -0.3, 1.48], ['cross_pein_hammer', -0.14, 1.48], ['pipe_wrench', 0.06, 1.43], ['adjustable_wrench', 0.24, 1.5], ['adjustable_wrench', 0.37, 1.51, , 0.95], ['pliers', 0.49, 1.52, , 1.3], ['handsaw_wood', -0.16, 1.14, SIDE], ['pliers', 0.32, 1.14, , 1.4], ['tongue_groove_pliers', 0.47, 1.14, UP]],
+        [['bolt_cutters_01', -0.44, 1.25, , 0.95], ['hatchet', -0.2, 1.46, SIDE], ['hatchet', 0.0, 1.46, SIDE], ['combination_wrench', 0.17, 1.46, UP, 1.1], ['combination_wrench', 0.27, 1.47, UP, 0.95], ['combination_wrench', 0.36, 1.48, UP, 0.8], ['combination_wrench', 0.44, 1.49, UP, 0.68], ['combination_wrench', 0.51, 1.5, UP, 0.56], ['handsaw_wood', 0.12, 1.12, SIDE]],
+      ];
+      const rows = [[['tins', 'few'], ['red', 'drill', 'torch']], [['box', 'more'], ['drill', 'torch', 'plane']], [['tins', 'bucket'], ['can', 'lamp', 'more'], ['more', 'gnome', 'few']]];
+      return places((x, p) => {
+        const g = shelves(x, p === 1 ? dark : pale, panel[p], 1.72, 0.34, [[0.08, 0.56], [0.08, 0.56], [0.08, 0.6, 1.14]][p], (i) => line(rows[p][i].map((k) => make[k]()), 0.05));
+        for (const h of walls[p] ?? []) g.add(hung(...h));
+        return g;
+      });
+    },
+
+    music() {
+      const black = new THREE.MeshPhysicalMaterial({ color: '#0d0d0f', roughness: 0.15, clearcoat: 1 }), chrome = paint('#c8ccd0', 0.25, 0.7), brass = paint('#d9aa4a', 0.3, 0.6);
+      const white = paint('#e9e6de', 0.4), cloth = paint('#2a2b2e', 0.9), grille = paint('#6b655a', 0.9), neck = paint('#5a3520', 0.45), sheet = paint('#eae6da', 0.8);
+      const rod = (a, b, r, m) => { const from = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(from), t = cylinder(r, d.length(), 16, m); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); t.position.copy(from.addScaledVector(d, 0.5)); return t; };
+      /** Flat, with a rounded edge, along a smooth outline; its back 6 mm behind z = 0. */
+      const plate = (points, depth, m) => { const shape = new THREE.Shape(new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, 'catmullrom', 0.5).getPoints(120).map((v) => new THREE.Vector2(v.x, v.y))); return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: depth - 0.012, bevelSize: 0.005, bevelThickness: 0.006, bevelSegments: 4, curveSegments: 60 }), m); };
+      const both = (half) => [...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y])];
+      /** Neck, head, pegs and strings, from the body at `y` upwards; `bridge`: where the strings end. */
+      const strung = (y, z, bridge, m = neck) => { const g = group(at(solid(0.052, 0.42, 0.02, m), 0, y, z), at(solid(0.075, 0.15, 0.016, m), 0, y + 0.42, z - 0.004)); for (let i = 0; i < 6; i++) g.add(at(solid(0.0016, y + 0.46 - bridge, 0.0016, chrome), (i - 2.5) * 0.0085, bridge, z + 0.013), at(solid(0.02, 0.012, 0.012, chrome), (i % 2 ? 1 : -1) * 0.045, y + 0.45 + 0.04 * (i >> 1), z - 0.004)); return g; };
+      const acoustic = (tint) => { const top = wood(tint); top.map = null; top.roughness = 0.3; return group(plate(both([[0, 0], [0.11, 0.012], [0.185, 0.09], [0.18, 0.18], [0.125, 0.28], [0.135, 0.37], [0.12, 0.44], [0, 0.475]]), 0.1, top), at(new THREE.Mesh(new THREE.CircleGeometry(0.047, 40), cloth), 0, 0.31, 0.0975), at(new THREE.Mesh(new THREE.RingGeometry(0.05, 0.058, 40), white), 0, 0.31, 0.0975), at(solid(0.13, 0.02, 0.01, neck), 0, 0.13, 0.1), strung(0.42, 0.1, 0.14)); };
+      const electric = (color) => group(plate([[0, 0], [0.12, 0.015], [0.165, 0.09], [0.12, 0.19], [0.13, 0.27], [0.165, 0.37], [0.125, 0.385], [0.07, 0.31], [0, 0.3], [-0.07, 0.31], [-0.13, 0.41], [-0.17, 0.39], [-0.135, 0.27], [-0.125, 0.19], [-0.17, 0.09], [-0.12, 0.015]], 0.04, paint(color, 0.15)),
+        at(plate([[0.03, 0.06], [0.1, 0.08], [0.075, 0.18], [0.085, 0.27], [0, 0.285], [-0.08, 0.28], [-0.06, 0.18], [-0.05, 0.1]], 0.014, white), 0, 0, 0.034), ...[0.12, 0.17, 0.22].map((y) => at(solid(0.075, 0.018, 0.012, black), 0, y, 0.05)), at(solid(0.075, 0.02, 0.012, chrome), 0, 0.07, 0.05), strung(0.27, 0.05, 0.08, paint('#c79a62', 0.4)));
+      const amp = (w, h) => group(solid(w, h, 0.22, cloth), at(solid(w * 0.9, h * 0.68, 0.005, grille), 0, h * 0.06, 0.111), at(solid(w * 0.9, h * 0.1, 0.005, brass), 0, h * 0.82, 0.111), ...[0, 1, 2, 3, 4].map((k) => at(cylinder(0.008, 0.012, 20, black), (k - 2) * w * 0.15, h * 0.87, 0.12).rotateX(Math.PI / 2)));
+      const hang = (guitar, x, y, z = -0.13) => { const g = group(guitar); g.scale.setScalar(0.94); return at(g, x, y, z); };
+      const guitars = () => group(board(WIDTH, 1.98, 0.02, dark, 0, 0.99, -0.17), ...[-0.02, 0.98].map((y) => at(solid(WIDTH, 0.03, 0.03, black), 0, y + 0.92, -0.15)),
+        hang(electric('#a3231d'), -0.4, 1.06), hang(acoustic('#d79a55'), 0, 1.0), hang(electric('#2c6e78'), 0.4, 1.06), hang(acoustic('#8d4a22'), -0.36, 0.05, -0.02), at(amp(0.42, 0.4), 0.02, 0, 0.02), at(amp(0.28, 0.27), 0.02, 0.4, 0.02), hang(electric('#e0c07a'), 0.41, 0.06, 0));
+      const drums = () => {
+        const shell = new THREE.MeshPhysicalMaterial({ color: '#8c1c22', roughness: 0.25, clearcoat: 1 });
+        const drum = (r, h) => group(cylinder(r, h, 56, shell, true), ...[-1, 1].flatMap((s) => [at(cylinder(r * 0.985, 0.004, 56, white), 0, s * h * 0.5, 0), at(new THREE.Mesh(new THREE.TorusGeometry(r + 0.004, 0.008, 12, 56), chrome), 0, s * (h / 2 - 0.006), 0).rotateX(Math.PI / 2)]),
+          ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => at(cylinder(0.006, h * 0.7, 8, chrome), (r + 0.01) * Math.sin(k * Math.PI / 4 + 0.2), 0, (r + 0.01) * Math.cos(k * Math.PI / 4 + 0.2))));
+        const cymbal = (x, y, z, r, tilt) => { const c = lathe([[0, 0.022], [r * 0.18, 0.018], [r * 0.24, 0.008], [r, 0], [r, -0.002], [0, 0.004]], 64, brass); c.rotation.set(0.35, 0, tilt); return group(at(c, x, y, z), rod([x, 0.2, z], [x, y + 0.04, z], 0.008, chrome), ...[0, 2.1, 4.2].map((a) => rod([x, 0.2, z], [x + 0.13 * Math.sin(a), 0, z + 0.13 * Math.cos(a)], 0.006, chrome))); };
+        const feet = (x, z, r, y) => [0.5, 2.6, 4.7].map((a) => at(cylinder(0.007, y, 16, chrome), x + r * Math.sin(a), y / 2, z + r * Math.cos(a)));
+        return group(at(drum(0.25, 0.32), 0, 0.26, 0).rotateX(Math.PI / 2), at(drum(0.125, 0.17), -0.14, 0.66, -0.02).rotateX(0.35), at(drum(0.14, 0.19), 0.15, 0.66, -0.02).rotateX(0.35), at(drum(0.165, 0.3), 0.4, 0.33, 0.02), ...feet(0.4, 0.02, 0.17, 0.4), at(drum(0.155, 0.12), -0.4, 0.52, 0.02).rotateX(0.12), ...feet(-0.4, 0.02, 0.1, 0.46), cymbal(-0.38, 1.0, -0.12, 0.19, 0.1), cymbal(0.37, 1.12, -0.14, 0.21, -0.14));
+      };
+      const piano = () => {
+        const g = group(solid(WIDTH, 1.16, 0.26, black), at(solid(WIDTH, 0.03, 0.31, black), 0, 1.16, 0), at(solid(WIDTH, 0.07, 0.46, black), 0, 0.6, 0.1), at(solid(0.92, 0.36, 0.01, black), 0, 0.14, 0.133), ...[-1, 1].flatMap((s) => [at(solid(0.045, 0.16, 0.46, black), s * (WIDTH / 2 - 0.0225), 0.6, 0.1), at(solid(0.045, 0.6, 0.05, black), s * (WIDTH / 2 - 0.03), 0, 0.29)]));
+        const keys = 42, w = (WIDTH - 0.1) / keys;
+        for (let k = 0; k < keys; k++) { const u = (k - (keys - 1) / 2) * w; g.add(at(solid(w - 0.0015, 0.02, 0.15, white), u, 0.67, 0.235)); if (![2, 6].includes(k % 7)) g.add(at(solid(w * 0.55, 0.03, 0.09, black), u + w / 2, 0.675, 0.205)); }
+        for (const s of [-1, 1]) { // the music, open on its stand
+          const map = drawn(210, 297, (d) => {
+            d.fillStyle = '#efeade'; d.fillRect(0, 0, 210, 297); d.fillStyle = '#222';
+            for (let l = 0; l < 7; l++) { for (let i = 0; i < 5; i++) d.fillRect(14, 28 + l * 37 + i * 5, 182, 1); for (let u = 24; u < 190; u += between(9, 20)) { const v = 28 + l * 37 + between(0, 20); d.beginPath(); d.ellipse(u, v, 3.6, 2.6, -0.3, 0, 7); d.fill(); d.fillRect(u + 3, v - 15, 1, 15); } }
+          });
+          const page = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28), new THREE.MeshStandardMaterial({ map, roughness: 0.8 })); page.rotation.set(-0.2, s * -0.06, 0); g.add(at(page, s * 0.102, 0.9, 0.17));
+        }
+        const beat = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.055, 0.2, 4, 1), wood('#8d5a30')); beat.rotation.y = Math.PI / 4; g.add(at(beat, 0.42, 1.29, 0));
+        g.add(at(turned(thing('Ukulele_01', '', 0.72), 0, -0.1), -0.36, 1.19, 0.03), ...[sheet, neck, white, paint('#3f8a55'), sheet].map((m, k) => at(solid(0.21, 0.012, 0.16, m), 0.08, 1.19 + k * 0.012, 0)));
+        return g;
+      };
+      return places((x, i) => at([guitars, drums, piano][i](), x, 0, i === 2 ? -0.08 : 0));
+    },
+
+    pets() {
+      const white = paint('#d9d6cd'), back = paint('#7fa0a3'), plush = paint('#b9a58a', 1), dim = paint('#4a4038', 1), steel = paint('#b9bdc0', 0.3, 0.6);
+      const hues = ['#b8342c', '#d8892a', '#2f6d9a', '#3f8a55', '#7a4a86', '#4b9aa3'], colours = hues.map((c) => paint(c));
+      const paw = (d, x, y, r) => { d.beginPath(); d.ellipse(x, y + r * 0.35, r * 0.62, r * 0.5, 0, 0, 7); for (const [a, b] of [[-0.75, -0.25], [-0.28, -0.68], [0.28, -0.68], [0.75, -0.25]]) { d.moveTo(x + a * r, y + b * r); d.ellipse(x + a * r, y + b * r, r * 0.22, r * 0.29, 0, 0, 7); } d.fill(); };
+      const bag = (w, h, hue, second) => { // a sack of food: filled in the middle, flat along its seams
+        const H = Math.round(200 * h / w), map = drawn(200, H, (d) => {
+          d.fillStyle = hue; d.fillRect(0, 0, 200, H); d.fillStyle = second; d.beginPath(); d.ellipse(100, H * 0.62, 78, H * 0.2, 0, 0, 7); d.fill(); d.fillRect(30, H * 0.17, 140, H * 0.07); d.fillRect(55, H * 0.28, 90, H * 0.035); d.fillStyle = hue; paw(d, 100, H * 0.61, 44);
+        });
+        map.anisotropy = 8;
+        const geo = new THREE.BoxGeometry(w, h, 0.012, 16, 20, 1), pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const u = pos.getX(i) / w * 2, v = pos.getY(i) / h * 2, full = (1 - Math.abs(u) ** 3) * (1 - Math.abs(v) ** 5); pos.setZ(i, pos.getZ(i) + Math.sign(pos.getZ(i)) * w * 0.17 * full); }
+        geo.computeVertexNormals(); return at(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.35 })), 0, h / 2, 0);
+      };
+      const bags = (n, w, h, k) => () => group(...Array.from({ length: n }, (_, i) => at(turned(bag(w, h, hues[k], i % 2 ? '#efe6d0' : '#f3ecd8'), between(-0.1, 0.1), -0.06), i * w * 1.02, 0, 0)));
+      const tin = (hue) => group(at(cylinder(0.036, 0.075, 32, steel), 0, 0.0375, 0), at(cylinder(0.0364, 0.062, 32, hue, true), 0, 0.0375, 0), at(cylinder(0.0368, 0.02, 32, white, true), 0, 0.04, 0));
+      const tins = () => { const h = pick(colours), g = new THREE.Group(); for (let l = 0; l < 3; l++) for (let k = 0; k < 4; k++) g.add(at(tin(h), k * 0.077, l * 0.076, 0)); return g; };
+      const bowl = () => lathe([[0, 0.012], [0.07, 0.014], [0.088, 0.062], [0.095, 0.062], [0.115, 0], [0, 0]], 48, pick(colours));
+      const bowls = () => group(...[0, 1, 2].map((k) => at(bowl(), 0, k * 0.056, 0)));
+      const balls = () => group(...[[-0.066, 0.035, 0], [0.004, 0.035, 0.03], [0.07, 0.035, 0], [-0.03, 0.095, 0.01], [0.037, 0.095, 0.01]].map(([a, b, c], k) => at(new THREE.Mesh(new THREE.SphereGeometry(0.034, 28, 20), colours[k]), a, b, c)));
+      const leads = () => Array.from({ length: 9 }, (_, k) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.0055, 10, 40), colours[k * 5 % 6]); m.scale.y = between(3.2, 3.9); return at(m, (k - 4) * 0.115, 1.68 - 0.045 * m.scale.y, -0.12); });
+      const tank = () => { // an aquarium, lit from its lid
+        const W = 1.06, H = 0.46, D = 0.3, map = drawn(256, 256, (d) => { const deep = d.createLinearGradient(0, 0, 0, 256); deep.addColorStop(0, '#7fc4cf'); deep.addColorStop(0.5, '#2f7f92'); deep.addColorStop(1, '#123f4e'); d.fillStyle = deep; d.fillRect(0, 0, 256, 256); });
+        const water = new THREE.MeshBasicMaterial({ map }), black = paint('#141618'), glow = (color, share = 0.25) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, emissive: color, emissiveIntensity: share });
+        const g = group(at(new THREE.Mesh(new THREE.PlaneGeometry(W, H), water), 0, H / 2, -D / 2), ...[-1, 1].map((s) => at(new THREE.Mesh(new THREE.PlaneGeometry(D, H), water), s * W / 2, H / 2, 0).rotateY(-s * Math.PI / 2)), at(solid(W + 0.02, 0.06, D + 0.02, black), 0, H, 0), at(solid(W + 0.02, 0.018, D + 0.02, black), 0, -0.018, 0), at(solid(W, 0.05, D, glow('#b39a6d', 0.1)), 0, 0, 0));
+        for (const s of [-1, 1]) g.add(at(solid(0.008, H, 0.008, black), s * W / 2, 0, D / 2));
+        for (let k = 0; k < 110; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(between(0.006, 0.014), 10, 8), glow(pick(['#c8b287', '#a98d5e', '#8b7a5c', '#d8cba8']), 0.08)); g.add(at(s, between(-0.51, 0.51), 0.05, between(-0.12, 0.14))); }
+        for (const [x, r, z] of [[-0.3, 0.075, -0.03], [-0.19, 0.05, 0.03], [0.24, 0.085, -0.05], [0.35, 0.05, 0.02]]) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), glow('#5b5f5c', 0.1)); s.scale.set(1.2, 0.85, 0.8); s.rotation.set(between(0, 3), between(0, 3), 0); s.material.flatShading = true; g.add(at(s, x, 0.05 + r * 0.5, z)); }
+        const leaf = (x, z, h, bend, color) => { const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, 0.04, z), new THREE.Vector3(x + bend * 0.2, 0.04 + h * 0.6, z), new THREE.Vector3(x + bend, 0.04 + h, z)), geo = new THREE.TubeGeometry(curve, 16, 0.011, 6), pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const t = Math.floor(i / 7) / 16, m = curve.getPoint(t), wide = Math.sin(Math.PI * (0.12 + 0.86 * t)); pos.setXYZ(i, m.x + (pos.getX(i) - m.x) * wide, pos.getY(i), m.z + (pos.getZ(i) - m.z) * 0.25); } geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, glow(color))); };
+        for (const [x, n, h, color] of [[-0.43, 9, 0.34, '#4f9a3c'], [-0.07, 7, 0.2, '#7fb04a'], [0.08, 6, 0.3, '#3f8a45'], [0.45, 9, 0.32, '#5fa044'], [-0.22, 6, 0.24, '#a8483c']]) for (let k = 0; k < n; k++) leaf(x + between(-0.05, 0.05), between(-0.1, 0.02), h * between(0.7, 1.05), between(-0.06, 0.06), color);
+        for (const [x, y, s, turn, color] of [[-0.27, 0.3, 1.1, 1, '#f08a2c'], [-0.13, 0.36, 0.9, 1, '#f08a2c'], [0.02, 0.24, 1.2, -1, '#f0a23c'], [0.2, 0.33, 0.8, -1, '#4fb0e0'], [0.27, 0.37, 0.8, -1, '#4fb0e0'], [0.32, 0.31, 0.8, -1, '#4fb0e0'], [-0.36, 0.2, 0.9, 1, '#e9e0c0'], [0.12, 0.15, 0.9, 1, '#e05a3c']]) {
+          const m = glow(color, 0.45), body = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), m), tail = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.034, 3), m), fin = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.024, 3), m); body.scale.set(1, 0.6, 0.32); tail.rotation.z = -Math.PI / 2; tail.scale.z = fin.scale.z = 0.15;
+          const f = group(body, at(tail, -0.038, 0, 0), at(fin, -0.004, 0.022, 0), at(new THREE.Mesh(new THREE.SphereGeometry(0.0035, 10, 8), black), 0.02, 0.004, 0.0075)); f.scale.set(s * turn, s, s); m.side = THREE.DoubleSide; g.add(at(f, x, y, between(0.02, 0.1)));
+        }
+        return g;
+      };
+      const tree = () => { // for cats to climb and scratch
+        const rope = (h) => { const map = drawn(8, 16, (d) => { d.fillStyle = '#c9a873'; d.fillRect(0, 0, 8, 16); d.fillStyle = '#8f713f'; d.fillRect(0, 0, 8, 5); }); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(1, h / 0.012); return new THREE.MeshStandardMaterial({ map, roughness: 1 }); };
+        const post = (x, z, y, h) => at(cylinder(0.04, h, 28, rope(h)), x, y + h / 2, z), soft = (w, h, dp) => { const s = new THREE.Shape(), r = 0.05; s.moveTo(-w / 2 + r, -dp / 2); for (const [a, b, e] of [[1, -1, 0], [1, 1, 1], [-1, 1, 2], [-1, -1, 3]]) s.absarc(a * (w / 2 - r), b * (dp / 2 - r), r, (e - 1) * Math.PI / 2, e * Math.PI / 2); const geo = new THREE.ExtrudeGeometry(s, { depth: h - 0.02, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 4 }); geo.rotateX(-Math.PI / 2); geo.translate(0, 0.01, 0); return new THREE.Mesh(geo, plush); };
+        const hole = new THREE.Mesh(new THREE.CircleGeometry(0.09, 40), dim), ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 12, 40), plush), string = solid(0.003, 0.16, 0.003, dim), rest = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 16, 44), plush); rest.rotation.x = Math.PI / 2;
+        return group(soft(0.62, 0.04, 0.4), post(-0.2, 0, 0.04, 0.5), post(0.2, 0, 0.04, 0.32), at(soft(0.36, 0.32, 0.32), 0.14, 0.36, 0), at(hole, 0.14, 0.52, 0.175), at(ring, 0.14, 0.52, 0.17), at(soft(0.34, 0.035, 0.32), -0.18, 0.54, 0), post(-0.2, 0, 0.575, 0.75), post(0.16, 0, 0.68, 0.32), at(soft(0.3, 0.035, 0.28), 0.16, 1.0, 0), at(rest, -0.18, 1.37, 0), at(soft(0.27, 0.03, 0.27), -0.18, 1.32, 0), at(string, 0.24, 0.84, 0.12), at(new THREE.Mesh(new THREE.SphereGeometry(0.028, 24, 16), colours[0]), 0.24, 0.83, 0.12));
+      };
+      const bed = (hue) => { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.055, 20, 56), paint(hue, 1)), pad = new THREE.Mesh(new THREE.SphereGeometry(0.17, 36, 20), paint('#e2d8c4', 1)); rim.rotation.x = Math.PI / 2; pad.scale.y = 0.28; return group(at(rim, 0, 0.055, 0), at(pad, 0, 0.05, 0)); };
+      const make = { sacks: bags(3, 0.33, 0.5, 0), more: bags(3, 0.33, 0.5, 5), small: bags(4, 0.2, 0.3, 3), orange: bags(4, 0.2, 0.3, 1), pair: bags(2, 0.23, 0.33, 4), tins, bowls, balls };
+      const rows = [[['sacks'], ['bowls', 'tins', 'pair'], ['balls', 'small']], [['more'], [], ['orange', 'balls']]];
+      return places((x, p) => {
+        if (p === 2) return group(at(tree(), x - 0.22, 0, -0.02), at(bed('#5f7f88'), x + 0.36, 0, 0.09), at(turned(bag(0.3, 0.46, hues[3], '#efe6d0'), -0.15, -0.08), x + 0.38, 0, -0.17));
+        const g = shelves(x, white, back, 1.72, 0.36, p ? [0.08, 0.64, 1.28] : [0.08, 0.64, 1.02], (i) => (p && i === 1 ? [at(tank(), 0, 0.018, 0)] : line(rows[p][i].map((k) => make[k]()), 0.05)));
+        if (!p) g.add(...leads());
+        return g;
+      });
+    },
+  };
+}

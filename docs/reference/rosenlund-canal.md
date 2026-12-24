@@ -26,7 +26,7 @@ little more than a metre). The quays are paved on both sides from the river's mo
 
 ## Feskekörka, -535,690
 Shape, roof and door are right in the game. Left:
-- **Walls are brick**, small, yellow-grey, lively, `#78624b` in evening shade; paler by lamplight. In the game smooth yellow plaster or boards.
+- **Walls are brick**, small, yellow-grey, lively, `#78624b` in evening shade; paler by lamplight. Right in the game since #1058.
 - **Roof**: pale grey sheet in long lanes, `#b7aeaa`, with a white shine; the lower points between the side windows reach nearly to the ground (right in the game).
 - A **knob with a point** in sheet metal on each end of the ridge and on every side gable.
 - **Side windows**: one tall pointed window in each gable, small panes, almost the gable's full height. At night they glow warm and are the brightest thing on the quay.
@@ -45,8 +45,8 @@ Shape, roof and door are right in the game. Left:
 | House | Real | In the game |
 |---|---|---|
 | **Draken's east side**, tower near -847,661 | **About 45 m wide** (47 m between its edges, seen nearly head-on at 408 m). Its south side is 22 to 25 m, measured in another photo ([towers](towers.md)): a slab, not a square. The top is right to within 1 m | 23 m deep, about 30 m between its edges. It lacks about 11 m to the north and 5 m to the south |
-| **15895**, Rosenlund's office | White slabs, **five rows** of small square windows, then **two set-back floors in black glass**; pale roof with rows of roof lights | Eight rows of larger windows up to the edge, no black floors |
-| **15915**, east of Feskekörka | **Low and long: 11.8 m to the eaves (measured, #933), flat roof with a wide grey-blue edge `#3b414d`, below it nearly only dark glass behind thin upright bars**, in two high storeys [feske-water]. The house behind it (probably 15923) has **brown-yellow bands** with shaded windows between; an earlier version of this page had the two mixed up | Cream plaster house with a red tiled roof |
+| **15895**, Rosenlund's office | White slabs, **five rows** of small square windows, then **two set-back floors in black glass**; pale roof with rows of roof lights | Right since #1157 (a8e7f1d1) |
+| **15915**, east of Feskekörka | **Low and long: 11.8 m to the eaves (measured, #933), flat roof with a wide grey-blue edge `#3b414d`, below it nearly only dark glass behind thin upright bars**, in two high storeys [feske-water]. The house behind it (probably 15923) has **brown-yellow bands** with shaded windows between; an earlier version of this page had the two mixed up | Right since #1157 (a8e7f1d1); the end wall is plain grey |
 | **15897, 15898**, at the canal's bend | **Ochre plaster, three floors** and a green copper roof; the next one grey-white, five to six floors, modern | Red brick, four to five floors; the green roof is right |
 | **15913, 15911**, south quay | Cream plaster with a lot of white trim, four floors, **red tiled roof with rows of roof lights**, the ground floor in grooved plaster | Four to five floors, flat red sheet; close |
 | Two houses left of Draken (Våghuset 15780 is probably the right-hand one) | **Dark red-brown** in even rows of windows, stepped tops | White with grey bands, and pale grey |

@@ -45,14 +45,15 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | Gothia Towers and the wheel | The lift shaft in the middle of each front outlined in thin green tubes, a broad green strip on either side; blue-white wheel. In the game since T18's round 29. The photo also shows **flat** roofs with a lower, set-back cap; the game's slope down to the front |
 | Kungsgatan | One corner house of several: a small lamp at the foot of each pier, on the moulding above the shops, throws a fan of warm light up; a light line under the eaves; the houses beside it are dark. In the game since T18's round 32 (`sky-facades.js`), on some of the old houses: which one the photo shows is not known |
 
-**Far away** (row 17 of worst-first.md): by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33
+**Far away**: by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33
 (`src/core/tall-fog.js`): what is taller than 48 m keeps about a third of its colour in the haze, more the higher up, and its foot goes under with the
 houses round it. Since round 36 that haze is darker and bluer than the sky, as on the hills. In rain only the tallest show, and from above 250 m none, or they float in the grey. The hills are in the game since round 35: the haze
 itself gets a little darker and bluer with height above the sea, on ground, houses and trees alike, and `src/features/sky-ridges.js` draws the high
 ground beyond the reach of the fog as one coarse mesh in just that colour. In rain they are lost, as in life.
 From high up (round 37) the haze over land is darker and bluer than the horizon, on the dome below the horizon too, and above some 80 m it lets a little
 of the ground through: the mesh carries a small map of the city, so river, parks and roofs run on to the edge of the map.
-On a dry day the haze begins at 600 m on the ground and 2 m further out for every metre up (round 39): from 317 m up it begins at 1.2 km and is complete at 2.4.
+On a dry day the haze begins at 600 m on the ground and 2 m further out for every metre up (round 39): from 317 m up it begins at 1.2 km and is complete at 2.4. That is Standard; Cinematic sees 600 m further
+(`CLEAR` in `tall-fog.js`). In Standard that would cost 16 to 44% more triangles and 35 to 75% more draw calls, and by Ramberget three times the triangles (round 40). Rain is as thick in both.
 Measure it with the player's own fly camera (`ctx.fly`): a camera moved by a test after the frame's updates keeps the haze of street level.
 Whatever multiplies or adds to the picture in a shader of its own must fade with the fog as well: the shade on the floors of gateways stood as black specks in the haze.
 

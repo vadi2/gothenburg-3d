@@ -6,8 +6,8 @@ Usage: python3 -I pipeline/road_widths.py public/data/roads.json           set t
 Overture has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
 motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
 either side, a ramp one lane. Where the opposite carriageway is close, both get narrower so that a median is left.
-The E6 through town has three lanes wherever the distance between its carriageways shows that there is room for them.
-build_city.py calls fix(); after running this by hand, run pack.py too.
+The E6 through town has three lanes wherever there is room for them between its carriageways for LASTS or more.
+build_city.py calls fix().
 """
 import collections, json, math, pathlib, sys
 
@@ -15,6 +15,7 @@ WANT = {"motorway": 9.0, "trunk": 8.5}
 THREE = 12.5            # m, three lanes
 LEAST = {"motorway": 7.0, "trunk": 6.5}
 RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
+LASTS = 300             # m; a third lane that ends sooner is no lane
 MEDIAN = 1.6            # m between the asphalt of both directions
 E6 = (1500, -1700, 2150, 2100)  # x0, z0, x1, z1 in m, z to the south
 STEP, REACH, CELL = 10.0, 30.0, 30.0
@@ -65,11 +66,15 @@ def fix(segs):
         found.sort()
         gaps.append(found[len(found) // 10] if found else None)  # the narrowest place, but for a tenth
 
+    def room(k):
+        x, z = lines[k][len(lines[k]) // 2]
+        return big[k]["c"] == "motorway" and gaps[k] and gaps[k] >= THREE + MEDIAN and E6[0] < x < E6[2] and E6[1] < z < E6[3]
+
+    three = lasting([k for k in range(len(big)) if room(k)], lines)
     widths = {}
-    for s, line, gap in zip(big, lines, gaps):
+    for k, (s, gap) in enumerate(zip(big, gaps)):
         w = WANT[s["c"]]
-        x, z = line[len(line) // 2]
-        if s["c"] == "motorway" and gap and gap >= THREE + MEDIAN and E6[0] < x < E6[2] and E6[1] < z < E6[3]:
+        if k in three:
             w = THREE
         elif gap:
             w = max(LEAST[s["c"]], min(w, gap - MEDIAN))
@@ -85,6 +90,28 @@ def fix(segs):
     return changes
 
 
+def lasting(some, lines):
+    """Those of the lines numbered in `some` that together, end to end, go on for LASTS or more."""
+    at = collections.defaultdict(list)
+    for k in some:
+        for p in (lines[k][0], lines[k][-1]):
+            at[p].append(k)
+    out, seen = set(), set()
+    for first in some:
+        if first in seen:
+            continue
+        run, todo = {first}, [first]
+        while todo:
+            k = todo.pop()
+            more = {o for p in (lines[k][0], lines[k][-1]) for o in at[p]} - run
+            run |= more
+            todo += more
+        seen |= run
+        if sum(math.dist(*q) for k in run for q in zip(lines[k], lines[k][1:])) >= LASTS:
+            out |= run
+    return out
+
+
 if __name__ == "__main__":
     path = pathlib.Path(sys.argv[1])
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -93,4 +120,6 @@ if __name__ == "__main__":
     print(f"{changes} changes", *(f"{c} {sc} {w / 10} m: {n}" for (c, sc, w), n in sorted(count.items())), sep="\n")
     if "--check" in sys.argv:
         sys.exit(1 if changes else 0)
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    sys.path.insert(0, str(pathlib.Path(__file__).parent))
+    import pack
+    pack.write_layer(path, data)

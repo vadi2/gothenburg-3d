@@ -5,7 +5,7 @@
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hash01 } from '../core/geo.js';
+import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
@@ -44,7 +44,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }, { places }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places')]);
+    const [{ segments }, { points }, { places }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -89,7 +89,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
@@ -623,17 +623,20 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   // An edge line meets that of the next piece in a bend: across, it goes the way that the corner does.
   const [m0, m1] = gap ? [[rx, rz], [rx, rz]] : [(p.m0 ??= miter(p.xz, p.i / 2)), (p.m1 ??= miter(p.xz, p.i / 2 + 1))];
+  const rise = (x, z) => ctx.pathRise?.(x, z, p.ax, p.az, p.bx, p.bz, p.hw) ?? 0;
   const offAt = (t) => o0 + ((to - o0) * t) / p.len;
   const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
-  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
     if (end - from < (gap ? 0.3 : 0.01)) continue;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5, true)) continue;
-    const mid = stop(tm), n = gap || (stop(from) === mid && stop(end) === mid) ? 1 : Math.ceil((end - from) / SHORT); // an edge line ends right where it meets another
+    const mid = stop(tm), cut = !gap && (stop(from) !== mid || stop(end) !== mid); // an edge line ends right where it meets another
+    const climbs = p.kind === CYCLE && [from, tm, end].some((t) => rise(p.ax + p.ux * t + rx * offAt(t), p.az + p.uz * t + rz * offAt(t)) > 0); // to a kerb
+    const n = climbs ? Math.ceil((end - from) / 0.5) : cut ? Math.ceil((end - from) / SHORT) : 1;
     for (let i = 0; i < n; i++) {
-      const t0 = from + ((end - from) * i) / n, t1 = from + ((end - from) * (i + 1)) / n, no = n > 1 ? stop((t0 + t1) / 2) : mid;
+      const t0 = from + ((end - from) * i) / n, t1 = from + ((end - from) * (i + 1)) / n, no = cut ? stop((t0 + t1) / 2) : mid;
       if (no && !(no === MERGE && k % 2)) continue;
       const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
       wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
@@ -674,7 +677,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -820,6 +823,13 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
+  // The walls round the cemeteries are built later, up to a metre beside their line where a path runs along them. Five numbers a point, see cemetery-walls.js.
+  const wallLines = new Grid(20), WALL_ROOM = 1;
+  for (const { p } of walls) for (let i = 0; i + 5 < p.length; i += 5) {
+    const l = [p[i] / 10, -p[i + 1] / 10, p[i + 5] / 10, -p[i + 6] / 10];
+    wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
+  }
+  const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -838,7 +848,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     for (const back of [0, 1.2, 2.4]) for (const a of [3, -3, 6, -6, 9, -9]) {
       if (open) break;
       const [sx, sz] = at(a, o + back), corners = [-2, -1, 0, 1, 2].flatMap((da) => [-0.8, 0.8].map((dd) => at(a + da, o + back + dd)));
-      if (!corners.every((q) => free(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      if (!corners.every((q) => free(...q) && !atWall(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }

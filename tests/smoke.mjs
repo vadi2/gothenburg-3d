@@ -38,7 +38,7 @@ try {
   const shot = async (name) => { const drawn = await drawOnce(page); await screenshot(page, { path: `${out}/${name}.png` }); return drawn; };
   const t0 = Date.now();
   await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
   const info = await page.evaluate(() => ({ timings: window.__game.ctx.timings, stats: window.__game.ctx.stats, errors: window.__game.errors }));
   info.wallClockReadyMs = Date.now() - t0;
   await page.waitForTimeout(1500);

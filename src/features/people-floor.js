@@ -57,7 +57,7 @@ export function createFloor(ctx, isWalk) {
       if (distSqToSegment(px, pz, ax, az, bx, bz) >= r) continue;
       const along = (px - ax) * (bx - ax) + (pz - az) * (bz - az);
       if ((i === 0 && along < 0) || (i === end && along > (bx - ax) ** 2 + (bz - az) ** 2)) continue; // roads.js draws square ends, not round ones
-      street = y;
+      street = y + (s.cls === 'cycleway' && !s.bridge ? ctx.pathRise?.(px, pz, ax, az, bx, bz, s.width / 2) ?? 0 : 0); // by a kerb it lies higher
       return false;
     }
     return false;
@@ -96,7 +96,7 @@ export function createFloor(ctx, isWalk) {
       if (platform) return platform;
       px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity); // track-beds.js
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity); // track-beds.js, stairs.js
       if (street === -Infinity) street = ctx.sunkAt ? -ctx.sunkAt(x, z) : LAWN_Y;
       const slab = slabAt(x, z) - h;
       return slab > street && slab < 0.6 ? slab : street;

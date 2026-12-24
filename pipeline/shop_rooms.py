@@ -3,7 +3,7 @@
 Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each room's cell is the half of a panorama
 that lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
 middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
-The last three cells are what stands in front of the rooms, from pipeline/shop_stands.mjs.
+The last cells (STANDS) are what stands in front of the rooms, from pipeline/shop_stands.mjs.
 Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
 """
 import pathlib
@@ -21,11 +21,11 @@ COLUMNS = 4
 ROOMS = [
     ('cafe', 'comfy_cafe', 0.12), ('counter', 'comfy_cafe', 0.66), ('dining', 'warm_restaurant_night', 0.10), ('booths', 'cowboy_town_saloon', 0.36),
     ('kitchen', 'aft_lounge', 0.96), ('taps', 'warm_bar', 0.70), ('bottles', 'cowboy_town_saloon', 0.80), ('home', 'decor_shop', 0.42),
-    ('gallery', 'sculpture_exhibition', 0.58), ('office', 'poly_haven_studio', 0.92),
+    ('gallery', 'sculpture_exhibition', 0.58), ('office', 'poly_haven_studio', 0.74),
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
-STANDS = ['bikes', 'clothes', 'chairs']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
@@ -40,6 +40,8 @@ BLUR = {
     'booths': [(0.000, 0.164, 0.014, 0.289), (0.021, 0.334, 0.053, 0.459), (0.072, 0.328, 0.146, 0.463), (0.193, 0.328, 0.256, 0.463), (0.156, 0.134, 0.305, 0.194), (0.933, 0.303, 0.980, 0.464)],
     'bottles': [(0.365, 0.323, 0.465, 0.369), (0.454, 0.305, 0.531, 0.444), (0.689, 0.212, 0.739, 0.269)],
     'home': [(0.525, 0.450, 0.648, 0.541)],
+    'office': [(0.443, 0.630, 0.463, 0.720), (0.664, 0.555, 0.700, 0.640)],
+    'bikes': [(0.055, 0.310, 0.145, 0.410)],
     'gym': [(0.000, 0.534, 0.039, 0.588)],
     'taps': [(0.199, 0.541, 0.422, 0.609), (0.768, 0.519, 0.895, 0.581), (0.592, 0.344, 0.662, 0.412), (0.698, 0.336, 0.782, 0.431), (0.160, 0.336, 0.224, 0.411)],
 }
@@ -51,6 +53,9 @@ HIDE = {
     'salon': [((0.372, 0.374, 0.648, 0.430), (0.385, 0.435, 0.445, 0.500)), ((0.445, 0.420, 0.585, 0.527), (0.385, 0.435, 0.445, 0.500))],
     'clothes': [((0.208, 0.510, 0.376, 0.625), (0.215, 0.465, 0.365, 0.495))],
 }
+
+# Windows and doors with a sunny garden behind them, in shops that are lit at night too: left, top, right, bottom, and how much of the light stays.
+DIM = {'office': [(0.703, 0.236, 0.974, 0.640, 0.3)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)]}
 
 
 def panorama(name):
@@ -99,6 +104,8 @@ def cell(room, name, middle, w, h):
         out = Image.composite(Image.new('RGB', (w, h), mean), out, soft_mask(place, w, h, w / 400))
     for box in BLUR.get(room, []):
         out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 70)), out, soft_mask(box, w, h, w / 200))
+    for *box, light in DIM.get(room, []):
+        out = Image.composite(ImageEnhance.Brightness(out).enhance(light), out, soft_mask(box, w, h, w / 250))
     if room not in TONE:
         return out
     colour, light, curve, warm = (*TONE[room], 1)[:4]

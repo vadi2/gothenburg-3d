@@ -73,14 +73,27 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 - Of 3,519 crossings 1,696 have a zebra and 975 squares, 466 of them both; 1,232 have no paint. The game painted a zebra at all of them.
 - Where bikes and walkers cross side by side, bikes are mostly on the side of the junction. The game does so everywhere until the paths say it themselves.
 
+## How many ride there
+- The city counted 5,130 cyclists a day on Vasagatan in 2006 and 4,630 in 2007, 3,680 on the old Göta älvbron, 3,600 on Ullevigatan and 2,800 on
+  Örgrytevägen in 2006, on weekdays in summer ([Cykelåret i Göteborg 2007](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/Cykeltrafik_3_Cykelåret%20i%20Göteborg%202007.pdf)).
+  Read from a search result, not from the report itself; newer counts were not found.
+- The game (`src/features/cyclists.js`) takes a tenth of a day for the busiest hour: about one cyclist every 35 m on the paths in the centre at 7:30 and 17:00,
+  a tenth of that in the suburbs, few at night, half as many in rain.
+- They ride on every path that leads somewhere, 184 km. `tests/cyclists.mjs` lets 1,500 of them ride for two minutes each, spread over the whole city, and watches four places with traffic and people.
+
 ## The main routes in the game
 `tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair and
-once the city had its cycle paths as wide as they are:
+once paths were as wide as they are, met kerbs and decks without a step, and stood free:
 
 | | Before | Now | Worst |
 |---|---|---|---|
-| No path within 5 m of the real one | 856 m | 856 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
-| Narrower than 2 m | 27.3 km | 336 m | nearly every path is drawn 1.8 m wide |
-| Steps of over 6 cm | 260 places | 61 places | where a path runs into the pavement beside a street it disappears under the slabs, 5 to 14 cm higher, and often meets a full kerb; a deck by 207, -596, over a metre |
-| Wall or water in the way | 2 or 3 places | 2 places | 231, -604 |
-| Something standing on it | 33 places | 6 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |
+| No path within 5 m of the real one | 856 m | 666 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
+| Narrower than 2 m | 27.3 km | 330 m | Skånegatan, 320 m |
+| Steps of over 6 cm | 260 places | 43 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
+| Wall or water in the way | 2 or 3 places | none | |
+| Something standing on it | 33 places | 8 places | rails at both ends of Älvsborgsbron, -3711, 2247; lamps and signs on Södra Vägen and Skånegatan |
+
+**Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired, the first two in `src/bridges/plan.js`, the third in `ctx.heightAt` of `src/features/bridges.js`:
+the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river
+bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
+ground that falls away.

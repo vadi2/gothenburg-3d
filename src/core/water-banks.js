@@ -1,6 +1,6 @@
 // What the water in town mirrors in Standard, where drawing the city a second time (water-mirror.js) costs too much:
 // a small map of how high quays, trees and houses stand, and in what colour. The shader follows the mirrored ray over it.
-// Drawn after the game is playable; until then the water makes do with a dull band along its banks.
+// Drawn behind the loading screen, or when the rider comes near; until then the water makes do with a dull band along its banks.
 import { flatToXZArray } from './geo.js';
 
 const CELL = 3; // m
@@ -26,9 +26,9 @@ export function mirrorBanks(ctx, water) {
   const maps = new Map(); // area -> its texture, or null while it is drawn
   const fetch = (area) => {
     maps.set(area, null);
-    ctx.later(area.name, async ({ pause }) => {
+    ctx.later(area.name, async ({ pause, until }) => {
       await ctx.buildings?.ready;
-      const px = await draw(ctx, water, pause, area), t = new THREE.DataTexture(px, area.COLS, area.ROWS);
+      const px = await draw(ctx, water, pause, until, area), t = new THREE.DataTexture(px, area.COLS, area.ROWS);
       await pause();
       t.mipmaps = coarser(px, area.COLS, area.ROWS);
       t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
@@ -77,7 +77,7 @@ function coarser(px, w, h) {
   return levels;
 }
 
-async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
+async function draw(ctx, water, pause, until, { COLS, ROWS, X0, Z0 }) {
   const px = new Uint8Array(COLS * ROWS * 4), ground = ctx.groundAt ?? ctx.heightAt;
   const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
   const col = (x) => Math.floor((x - X0) / CELL), row = (z) => Math.floor((z - Z0) / CELL);
@@ -92,7 +92,7 @@ async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
   for (const area of water) if (area.r) fill(area.r.map(flatToXZArray), (i) => { px[i + 3] = 0; });
   await pause();
 
-  while (ctx.treesComing) await pause(); // still being planted
+  await until(() => !ctx.treesComing); // still being planted
   for (const [n, t] of (ctx.trees?.list ?? []).entries()) {
     if (n % 4000 === 3999) await pause();
     if (!inside(t.x, t.z)) continue;
@@ -228,7 +228,7 @@ function inDaylight(rgb) {
   return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
-/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. span: what a bridge until metres away hides of the rest (bridges/mirrored.js). */
+/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree, house or bridge that water at p mirrors in direction dir, a: how much of it is not sky. `span`: the bridge on that ray, its colour and how much it covers, `until`: how far away it is, m, both from spans() (bridges/mirrored.js); it hides what lies behind it. */
 export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
   float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }

@@ -8,6 +8,7 @@ import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
+import { layersOf } from '../core/spare-time.js';
 
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind
@@ -128,8 +129,7 @@ const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot)
 /** Lays out every yard; pauses often. */
 function* place(ctx) {
   const { terrain } = ctx, out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
-  const data = {};
-  for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const data = yield* layersOf(ctx, ['landuse', 'roads']);
   const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield');
   const onGreen = indexGreen(data.landuse.landuse);
   yield;
@@ -153,7 +153,7 @@ function* place(ctx) {
     if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
     for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < 1.5) return false;
-    return !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
+    return !ctx.postAt?.(x, z, 0.5);
   };
   const n = [0, 1, 0];
   /** Level ground, room for all of it, and room to stand beside it. */

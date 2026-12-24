@@ -9,9 +9,7 @@ const CLAY = '#bf8a69';
 const block = (wall, balcony, more) => ({ style: LAMELLA, felt: RED, walls: [wall], roof: 'gabled', tiles: 1, ...(balcony ? { balcony: { cols: [balcony], every: 3, min: 9 } } : { plain: 1 }), ...more });
 
 export const LOOKS = {
-  // The curve: eight floors of yellow brick between rendered strips, a red ledge over the ground floor, a low roof of light brown tiles.
-  krokArc: { style: LAMELLA, hall: 8, felt: TAN, walls: ['#bfa370'], brick: 1, tight: 1, plain: 1, roof: 'gabled', tiles: 1, pitch: 0.2,
-    dress: { min: 4, to: [0.9, 0.3], joints: { col: CLAY, width: 0.9 }, ledge: { col: '#a8523c', at: 5 } } },
+  // Behind the curved block (src/features/landmarks/krokslatt-arc.js): two houses of the same yellow brick.
   krokArcBack: { style: LAMELLA, felt: TAN, walls: ['#bfa370'], brick: 1, roof: 'hipped', pitch: 0.25, balcony: { cols: [CLAY], every: 3, min: 9 } },
   // One floor of shops along the tracks, and the two slabs behind it: yellow brick, dark balconies and roofs.
   krokShops: { style: MODERN, hall: 1, seed: 60, walls: ['#4c4d4e'], roof: 'flat', felt: '#3a3a3c', cap: '#d3d3cf', board: 0.9 },
@@ -56,8 +54,8 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look. The heights are the measured ones, docs/reference/heights.md.
 const HOUSES = [
-  // The curved block on Mölndalsvägen and the two houses behind it.
-  [1690, 2171, 'krokArc'], [1670, 2189, 'krokArcBack'], [1647, 2131, 'krokArcBack'],
+  // The two houses behind the curved block on Mölndalsvägen.
+  [1670, 2189, 'krokArcBack'], [1647, 2131, 'krokArcBack'],
   // Mölndalsvägen northwards: a row of shops with two slabs behind it, and the slabs up to Södra vägen.
   [1630, 2011, 'krokShops'], [1597, 1978, 'krokSlab'], [1635, 2044, 'krokSlab'], [1567, 1896, 'krokTiled'], [1515, 1809, 'krokAmber'], [1481, 1805, 'krokAmber'],
   [1463, 1707, 'krokGrey'], [1427, 1726, 'krokRed'],

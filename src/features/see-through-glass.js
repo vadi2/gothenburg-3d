@@ -1,16 +1,20 @@
 // Clear glass in front of rooms that are really modelled: one see-through sheet per building. The sky lies in the glass, stronger the more
 // sideways you look; after dark the lamps inside make it glow a little. The buildings themselves: features/landmarks/.
 import { CULTURE_MUSEUM, HALL_PANES, HALL_ROOF } from '../landmarks/culture-museum-plan.js';
+import { PALM_HOUSE, PANES } from '../landmarks/palm-house-plan.js';
 
-// tint = share of sky in a pane seen straight on; glow = colour of the light inside after dark
-const SITES = [{ name: 'Världskulturmuseet, glass', at: CULTURE_MUSEUM, panes: HALL_PANES, roof: HALL_ROOF, tint: 0.3, glow: [0.24, 0.36, 0.37] }];
+// tint = share of sky in a pane seen straight on, dark = the same at night; colour = of the glass; glow = colour of the light inside after dark
+const SITES = [
+  { name: 'Världskulturmuseet, glass', at: CULTURE_MUSEUM, panes: HALL_PANES, roof: HALL_ROOF, tint: 0.3, dark: 0.3, colour: [0.62, 0.83, 0.86], glow: [0.24, 0.36, 0.37] },
+  { name: 'Palmhuset, glass', at: PALM_HOUSE, panes: PANES, tint: 0.13, dark: 0.2, colour: [1, 1, 1], glow: [0.5, 0.33, 0.15] },
+];
 
 export default {
   name: 'see-through-glass',
   order: 9.5, // like the houses themselves on the bare ground, before anything raises it
   async init(ctx) {
     const { THREE } = ctx, night = ctx.sky?.uniforms?.night ?? { value: 0 };
-    for (const { name, at: { x, z, heading, door: [dx, dz] }, panes, roof, tint, glow } of SITES) {
+    for (const { name, at: { x, z, heading, door: [dx, dz] }, panes, roof, tint, dark, colour, glow } of SITES) {
       const rot = (heading * Math.PI) / 180, c = Math.cos(rot), s = Math.sin(rot), pos = [], nor = [];
       const face = (A, B, C, D, n) => { pos.push(...A, ...B, ...C, ...A, ...C, ...D); for (let i = 0; i < 6; i++) nor.push(...n); };
       for (const [ax, az, bx, bz, y0, y1] of panes) {
@@ -21,14 +25,14 @@ export default {
       const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       const mat = new THREE.MeshBasicMaterial({ name: 'see-through-glass', transparent: true, depthWrite: false, side: THREE.DoubleSide });
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { uNight: night, uTint: { value: tint }, uGlow: { value: new THREE.Vector3(...glow) } });
+        Object.assign(sh.uniforms, { uNight: night, uTint: { value: tint }, uDark: { value: dark }, uColour: { value: new THREE.Vector3(...colour) }, uGlow: { value: new THREE.Vector3(...glow) } });
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vToEye, vFace;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvToEye = -mvPosition.xyz; vFace = normalMatrix * normal;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uTint; uniform vec3 uGlow; varying vec3 vToEye, vFace;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight, uTint, uDark; uniform vec3 uColour, uGlow; varying vec3 vToEye, vFace;')
           .replace('#include <color_fragment>', `#include <color_fragment>
             float flat_ = 1.0 - abs(dot(normalize(vToEye), normalize(vFace)));
-            diffuseColor.a = mix(uTint + 0.6 * pow(flat_, 3.0), 0.3, uNight);
-            diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.62, 0.83, 0.86), uGlow, uNight);`);
+            diffuseColor.a = mix(uTint + 0.6 * pow(flat_, 3.0), uDark, uNight);
+            diffuseColor.rgb = mix(diffuseColor.rgb * uColour, uGlow, uNight);`);
       };
       ctx.sky?.onChange?.((sky) => mat.color.setFromVector3(sky.uniforms.horizon.value).convertSRGBToLinear());
       const mesh = new THREE.Mesh(geo, mat);

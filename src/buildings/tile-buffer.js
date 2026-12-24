@@ -36,12 +36,12 @@ export class TileBuffer {
   /** The last four vertices form a quad. */
   quad() { const i = this.nv - 4; this.tri(i, i + 1, i + 2); this.tri(i, i + 2, i + 3); }
   /** Upward-facing triangles whose indices are relative to `start`. */
-  faces(start, tris) {
+  faces(start, tris, below = false) {
     const p = this.pos;
     for (const [a, b, c] of tris) {
       const i = start + a, k = start + b, l = start + c;
       const up = (p[k * 3 + 2] - p[i * 3 + 2]) * (p[l * 3] - p[i * 3]) - (p[k * 3] - p[i * 3]) * (p[l * 3 + 2] - p[i * 3 + 2]);
-      if (up >= 0) this.tri(i, k, l); else this.tri(i, l, k);
+      if (up >= 0 !== below) this.tri(i, k, l); else this.tri(i, l, k);
     }
   }
   arrays() {

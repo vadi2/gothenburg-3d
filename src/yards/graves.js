@@ -6,6 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { barsOf, between } from '../features/elbow-room.js';
 import { STONES } from './grave-models.js';
 import { distSqToSegment, flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
+import { layersOf } from '../core/spare-time.js';
 
 const LAND = new Set(['cemetery', 'grave_yard']);
 const PAIRS = 5, PERIOD = 6.2;   // pairs of rows beside a path; m from one pair to the next, with the aisle between them
@@ -27,8 +28,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses often. Returns { graves: [{ x, z, rot, kind, luck, big }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
 export function* placeGraves(ctx) {
-  const data = {};
-  for (const layer of ['landuse', 'roads', 'cemetery-hedges']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] } });
   const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [];
   for (const l of data.landuse.landuse) {
     if (!LAND.has(l.c)) continue;
@@ -58,7 +58,7 @@ export function* placeGraves(ctx) {
     const road = off && ctx.nearestRoad(x, z, off + 1);
     if (off) { last.x = x; last.z = z; last.dist = road ? road.dist : Infinity; }
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
-    return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
+    return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5);
   };
 
   /** Generator: a row of graves `off` metres beside the line p; off may be a function of the place and the way across. */
@@ -131,7 +131,7 @@ export function* placeGraves(ctx) {
     if (taken.near(h.x, h.z, 2).some((g) => between(bar, barsOf(g, stoneParts)[0]) < 0)) continue;
     if (trees.near(h.x, h.z, 2).some((t) => between(bar, [t.x, t.z, t.x, t.z, 0.4]) < 0)) continue;
     if (inDoorway(bar) || [0, 0.5, 1].some((t) => { const [x, z] = at(t), path = ctx.nearestRoad(x, z, 3); return path && path.dist < path.seg.width / 2 + 0.1; })) continue;
-    if ([0, 0.25, 0.5, 0.75, 1].some((t) => { const [x, z] = at(t); return ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.35, 1, 0.01) || ctx.postAt?.(x, z, 0.35, -1, -0.01); })) continue;
+    if ([0, 0.25, 0.5, 0.75, 1].some((t) => { const [x, z] = at(t); return ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.35); })) continue;
     clear.push(h);
   }
   return { graves, hedges: clear };

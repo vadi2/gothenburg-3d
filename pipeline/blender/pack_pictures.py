@@ -4,6 +4,7 @@
   <out>-sun.webp     half as large; what comes back of the sun: slope x, y, z in rgb as (v / 3.2 + 0.5), the even part as (v + 0.4) / 2 in alpha
 A column per side, a row per tree, the first one at the bottom (three.js turns pictures over).
 Prints how wide each tree is, for OUTLINE in cards.js.
+With --above the pictures are those of tree_pictures.py --up: smaller, a row per tree and height, and it prints BOXES for above.js.
 """
 import sys
 
@@ -28,7 +29,21 @@ def spread(px, weight, steps=9):
 WIDE, HIGH, ROWS = 8.4, 12.6, [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]  # as in cards.js
 GAIN = np.array([1.3, 1.22, 1.45])  # leaves only; towards the crowns in photos: lit #556e3b, in the shade #30451d (docs/reference/trees-and-planting.md)
 
-rows = [(np.load(p + '-sky.npy'), np.load(p + '-sun.npy')) for p in sys.argv[2:]]
+above = '--above' in sys.argv; names = [v for v in sys.argv[1:] if v != '--above']; names, NAME = names[1:], names[0]
+rows = [(np.load(p + '-sky.npy'), np.load(p + '-sun.npy')) for p in names]
+if above:
+    SQUARE, PIXELS, VIEWS = 13.6, 128, 8  # as in above.js
+    boxes = []
+
+    def smaller(v):
+        return np.stack([np.stack([np.asarray(Image.fromarray(im[..., c]).resize((PIXELS, PIXELS), Image.BOX)) for c in range(4)], -1) for im in v])
+    trees = rows; rows = []
+    for sky, sun in trees:
+        sun = smaller(sun * sky[..., 3:]); sky = smaller(sky); sun /= np.maximum(sky[..., 3:], 1e-3)
+        for k in range(0, len(sky), VIEWS):
+            full = (sky[k:k + VIEWS, ..., 3] > 0.15).any(0)[::-1]; y, x = np.nonzero(full); at = lambda v: v / PIXELS * SQUARE - SQUARE / 2
+            boxes.append([max(-at(x.min()), at(x.max() + 1)) + 0.05, at(y.min()) - 0.05, at(y.max() + 1) + 0.05])
+            rows.append((sky[k:k + VIEWS], sun[k:k + VIEWS]))
 join = lambda i: np.concatenate([np.concatenate(list(r[i]), 1) for r in rows[::-1]], 0)
 sky, sun = join(0), join(1)
 cover = sky[..., 3]
@@ -40,9 +55,13 @@ sun = spread(sun, seen)
 print('sun: even', np.percentile(sun[seen > 0][:, 0], [1, 50, 99]).round(2), 'slope', np.percentile(sun[seen > 0][:, 1:], [1, 50, 99], 0).round(2).tolist())
 half = lambda v: v.reshape(v.shape[0] // 2, 2, v.shape[1] // 2, 2, -1).mean((1, 3))
 byte = lambda v: (np.clip(v, 0, 1) * 255 + 0.5).astype('u1')
-Image.fromarray(byte(np.concatenate([np.sqrt(np.clip(colour, 0, 1)), cover[..., None]], -1))).save(sys.argv[1] + '-colour.webp', quality=82, alpha_quality=80, method=6, exact=True)
-Image.fromarray(byte(half(np.concatenate([sun[..., 1:] / 3.2 + 0.5, (sun[..., :1] + 0.4) / 2], -1)))).save(sys.argv[1] + '-sun.webp', quality=70, alpha_quality=60, method=6, exact=True)
-for (s, _), name in zip(rows, sys.argv[2:]):
+Image.fromarray(byte(np.concatenate([np.sqrt(np.clip(colour, 0, 1)), cover[..., None]], -1))).save(NAME + '-colour.webp', quality=82, alpha_quality=80, method=6, exact=True)
+Image.fromarray(byte(half(np.concatenate([sun[..., 1:] / 3.2 + 0.5, (sun[..., :1] + 0.4) / 2], -1)))).save(NAME + '-sun.webp', quality=70, alpha_quality=60, method=6, exact=True)
+if above:
+    per = len(boxes) // len(names)
+    for k, name in enumerate(names): print('  ' + ', '.join(f'{v:.2f}' for b in boxes[k * per:(k + 1) * per] for v in b) + f', // {name.split("/")[-1]}')
+    sys.exit()
+for (s, _), name in zip(rows, names):
     full = (s[..., 3] > 0.2).any(0)[::-1]; h, w = full.shape  # from the foot up, all sides
     reach = [np.abs(np.nonzero(full[round(a * h):round(b * h)])[1] + 0.5 - w / 2).max(initial=0) / w * WIDE for a, b in zip(ROWS, ROWS[1:])]
     print('  ' + ', '.join(f'{min(WIDE / 2, 0.08 + max(reach[max(0, k - 1)], reach[min(len(reach) - 1, k)])):.2f}' for k in range(len(ROWS))) + f', // {name.split("/")[-1]}')

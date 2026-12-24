@@ -1,0 +1,147 @@
+// The other cyclists behave: at busy cycle paths some are about, they stay on the path, keep right, stop for cars and trams, ride through
+// nobody and nothing, and nobody stands still for good. Watches three minutes of game time at each place. Draws nothing.
+// Build first (npm run build). Usage: node tests/cyclists.mjs [outDir] [--list]
+import { readFileSync } from 'node:fs';
+import { cityPage } from './lib/city-page.mjs';
+import { cycleNetwork } from '../src/cyclists/network.js';
+import { newRider, think, move } from '../src/cyclists/riders.js';
+
+const PLACES = [['Hisingsbron', -60, -1010, 5], ['Skånegatan', 390, 900, 2], ['Järntorget', -1000, 1200, 2], ['under the E6 by Örgryte', 1680, 1040, 1]]; // the last with traffic overhead that is no reason to stop; and how many ride there at least, on average
+const LONGEST = 60; // seconds that somebody stands; nobody waits for a light, only for gaps in the traffic
+const ASTRAY = 1;   // m beside the path, nowhere more than this
+let failed = 0;
+const list = process.argv.includes('--list');
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0 }, where = [];
+
+/** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one. */
+function beside(r) {
+  let best = Infinity, left = false;
+  for (const { xz, mid, half, base } of r.route.slice(0, 4)) for (let k = 0; k + 3 < xz.length; k += 2) {
+    const [ax, az, bx, bz] = xz.subarray(k, k + 4), l = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l, uz = (bz - az) / l;
+    const t = Math.max(0, Math.min(l, (r.x - ax) * ux + (r.z - az) * uz)), d = Math.hypot(r.x - ax - ux * t, r.z - az - uz * t) - Math.abs(mid) - half;
+    if (d < best) { best = d; left = base > mid && (r.z - az) * ux - (r.x - ax) * uz < mid - 0.2; }
+  }
+  return [best, left];
+}
+{ // Everywhere in the city, without anybody else: 1500 of them for two minutes each.
+  let seed = 7, all = 0, off = 0, left = 0, worst = 0, there = '';
+  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; }, at = {};
+  const steps = cycleNetwork(JSON.parse(readFileSync('public/data/roads.json')).segments);
+  let done;
+  do done = steps.next(); while (!done.done);
+  const { edges } = done.value;
+  for (let n = 0; n < 1500; n++) {
+    const e = edges[Math.floor(random() * edges.length)], r = newRider(e, random() * e.len, random);
+    for (let i = 0; i < 2400; i++) {
+      if (i % 6 === 0) think(r, [], [], () => false);
+      move(r, 0.05, 5, random);
+      if (i % 5) continue;
+      const [away, wrong] = beside(r);
+      all++;
+      if (away > worst) { worst = away; there = `${Math.round(r.x)} ${Math.round(r.z)}`; }
+      if (away > 0.5) { off++; const w = `${Math.round(r.x / 10) * 10} ${Math.round(r.z / 10) * 10}`; at[w] = (at[w] || 0) + 1; } else if (wrong) left++;
+    }
+  }
+  const km = edges.reduce((a, e) => a + e.len, 0) / 2000;
+  check('every path can be ridden', (100 * off) / all < 0.5 && (100 * left) / all < 2, `${km.toFixed(0)} km; ${((100 * off) / all).toFixed(2)}% beside the path, at most 0.5%, ${((100 * left) / all).toFixed(2)}% on the left, at most 2%`);
+  check('nobody loses the way in a bend', worst < ASTRAY, `${worst.toFixed(1)} m beside the path at most (${there}), limit ${ASTRAY}`);
+  if (list) console.log(Object.entries(at).sort((a, b) => b[1] - a[1]).slice(0, 15).map((w) => w.join(': ')).join(', '));
+}
+
+{ // On a straight path of 3 m, without the city: past somebody on foot with a post behind them, and past slower ones on bikes.
+  const straight = (from, len, to) => ({ xz: Float32Array.from([0, from, 0, from + len]), cum: Float32Array.from([0, len]), len, own: true, mid: 0, half: 1.5, base: 0.75, to });
+  const end = straight(400, 9000, []), path = straight(0, 400, [end]);
+  end.to.push(end);
+  const ride = (riders, people, posts, each) => {
+    const stands = (x, z) => posts.some((p) => Math.hypot(p.x - x, p.z - z) < 0.38);
+    for (let f = 0; f < 1200; f++) {
+      const all = [...people, ...riders.map((r) => ({ x: r.x, z: r.z, vx: Math.sin(r.h) * r.v, vz: Math.cos(r.h) * r.v, room: 0.36, who: r }))];
+      for (const r of riders) { if ((f + r.seed) % 6 === 0) think(r, all.filter((m) => m.who !== r), [], stands); move(r, 1 / 60, r.pace, () => 0.5); }
+      each();
+    }
+  };
+  const rider = (s, pace, seed) => Object.assign(newRider(path, s, () => 0.5), { pace, seed, v: pace, height: 0 });
+  let hits = 0, tries = 0, touched = 0;
+  for (let gap = 1; gap <= 8; gap++) for (let s = 20; s < 22; s += 0.25) { // the person stands on the right, the post where bikes go round them
+    const r = rider(s, 5, 1), post = { x: 0.3, z: 60 + gap };
+    let near = 9;
+    ride([r], [{ x: -0.75, z: 60, vx: 0, vz: 0, room: 0.55 }], [post], () => { near = Math.min(near, Math.hypot(r.x - post.x, r.z - post.z)); });
+    tries++;
+    if (near < 0.23 || r.z < 70) hits++;
+  }
+  check('past somebody on foot, and not through the post behind them', !hits, `${hits} of ${tries}`);
+  for (let gap = 6; gap < 20; gap += 0.5) { // slow, faster, fastest: each passes the one in front
+    const [a, b, c] = [rider(60, 3.8, 50), rider(40, 5, 1), rider(40 - gap, 6.5, 90)];
+    let hit = false;
+    ride([a, b, c], [], [], () => { for (const [p, q] of [[a, b], [a, c], [b, c]]) if (Math.abs(p.x - q.x) < 0.4 && Math.abs(p.z - q.z) < 1.2) hit = true; });
+    if (hit) touched++;
+  }
+  check('nobody who passes somebody comes back into them', !touched, `${touched} of 28`);
+}
+
+let city;
+try {
+  city = await cityPage();
+  await city.page.evaluate(`window.__beside = ${beside}`);
+  for (const [name, x, z, least] of PLACES) {
+    const r = await city.page.evaluate(async ({ x, z }) => {
+      const { ctx, land } = window.__game, n = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0 }, where = {}, stood = new Map(), high = new WeakMap();
+      const hit = (key, r, more = '') => { n[key]++; (where[key] ??= new Set()).add(`${Math.round(r.x)} ${Math.round(r.z)}${more}`); };
+      for (let i = 0; i < 4000 && !ctx.scene.getObjectByName('cyclists-near'); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
+      land(x, z);
+      let longest = 0, at = '', speed = 0;
+      for (let i = 0; i < 3600; i++) {
+        ctx._update(0.05);
+        if (i % 25 === 0) await new Promise((q) => { setTimeout(q, 0); });
+        if (i % 5 || i < 200) continue;
+        const list = ctx.cyclists.list.filter((r) => r.shown > 0.9);
+        for (const r of list) {
+          n.poses++; speed += r.v;
+          const dx = Math.sin(r.h), dz = Math.cos(r.h);
+          const [best, wrong] = window.__beside(r);
+          if (best > 0.5) hit('off', r, ` ${best.toFixed(1)}`);
+          else if (wrong) n.left++;
+          ctx.placing = true; // only what stands still: cars and trams are counted below
+          const wall = ctx.blockedAt(r.x, r.z);
+          ctx.placing = false;
+          if (wall) hit('wall', r, ` ${wall.kind}`);
+          if (ctx.trams?.at(r.x, r.z, 0)) hit('car', r, ' tram');
+          if (ctx.postAt?.(r.x, r.z, 0.15, dx, dz)) hit('post', r);
+          for (const v of ctx.traffic.vehicles) if (!v.gone && v.heading !== null && Math.abs(v.x - r.x) < 12 && Math.abs(v.z - r.z) < 12) {
+            const a = (r.x - v.x) * Math.sin(v.heading) + (r.z - v.z) * Math.cos(v.heading), b = (r.x - v.x) * Math.cos(v.heading) - (r.z - v.z) * Math.sin(v.heading);
+            if (Math.abs(a) < v.type.length / 2 && Math.abs(b) < v.type.width / 2 && Math.abs(v.y - r.height) < 2) hit('car', r, ` ${v.type.name} v${v.speed.toFixed(0)}`);
+          }
+          for (const o of list) if (o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 0.45) hit('each', r, ` v${r.v.toFixed(1)}/${o.v.toFixed(1)}`);
+          for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.9 && Math.hypot(g.x - r.x, g.z - r.z) < 0.4) hit('foot', r, ` v${r.v.toFixed(1)}/${g.v.toFixed(1)}`);
+          const last = high.get(r);
+          if (last && Math.abs(r.height - last[0]) > 0.12 + 0.12 * Math.hypot(r.x - last[1], r.z - last[2])) hit('jump', r, ` ${(r.height - last[0]).toFixed(2)}`);
+          high.set(r, [r.height, r.x, r.z]);
+          const s = r.v < 0.3 ? (stood.get(r) || 0) + 0.25 : 0;
+          stood.set(r, s);
+          if (s > longest) { longest = s; at = `${Math.round(r.x)} ${Math.round(r.z)}`; }
+        }
+      }
+      return { n, where: Object.fromEntries(Object.entries(where).map(([k, v]) => [k, [...v].slice(0, 25)])), longest, at, speed: speed / n.poses, about: n.poses / 680, wanted: ctx.stats.cyclistsWanted };
+    }, { x, z });
+    check(`cyclists ride at ${name}`, r.about >= least && r.speed > 3, `${r.about.toFixed(1)} on average, at least ${least}; ${(r.speed * 3.6).toFixed(0)} km/h`);
+    check(`nobody stands still for good at ${name}`, r.longest < LONGEST, `longest ${Math.round(r.longest)} s (${r.at}), at most ${LONGEST}`);
+    for (const k in sum) sum[k] += r.n[k];
+    where.push([name, r.where, r.n, r.wanted]);
+  }
+  const share = (k) => (100 * sum[k]) / sum.poses;
+  const most = (what, k, limit) => check(what, share(k) <= limit, `${share(k).toFixed(2)}% of ${sum.poses} poses, at most ${limit}%`);
+  most('they stay on the path', 'off', 0.2);
+  most('they keep right', 'left', 5);
+  most('nobody rides in a wall', 'wall', 0);
+  most('nobody rides through a car or tram', 'car', 0.1);
+  most('nobody rides through somebody else on a bike', 'each', 0.2);
+  most('nobody rides through people on foot', 'foot', 0.2);
+  most('nobody rides through posts', 'post', 0.2);
+  most('nobody jumps up or down', 'jump', 0.5);
+  if (list || failed) console.log(JSON.stringify(where, null, 1));
+  const errors = await city.errors();
+  check('no errors', !errors.length, errors.join('\n'));
+} catch (e) { console.error(e); failed++; }
+await city?.close();
+process.exit(failed ? 1 : 0);

@@ -1,6 +1,6 @@
 // Guard rails along the motorways and trunk roads: down the median and along the outer edge, and on ramps while they run
-// beside the highway, on the outside of tight bends and where something hard or low is near. Steel W-beams on posts, one ribbon per tile. Planned and built in slices once the city runs, so that they
-// don't delay `ready`. Solid for the bike through ctx.posts. Railings of decks belong to bridges.js; only the barrier
+// beside the highway, on the outside of tight bends and where something hard or low is near. Steel W-beams on posts, one ribbon per tile. Planned and built in slices.
+// Solid for the bike through ctx.posts. Railings of decks belong to bridges.js; only the barrier
 // between the two halves of a viaduct is made here.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -187,7 +187,7 @@ function heading(line, i, t) {
 
 /** What keeps a rail away from (x, z), if anything. */
 function taken(ctx, streets, p, x, z, ground) {
-  if (streets.covering(x, z, M_ALL, -0.35)) return 'street';
+  if (streets.covering(x, z, M_ALL, -0.35, p)) return 'street'; // where it narrows, its own piece behind is wider and reaches to here
   if (ctx.blockedAt(x, z)) return 'wall';
   if (streets.stopAt(x, z)) return 'stop';
   const y = ground(x, z), deck = ctx.bridges?.deckAt(x, z, y);
