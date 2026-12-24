@@ -1006,7 +1006,8 @@ export default {
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
           if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
           if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
-          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
+          const step = g.run ? 1 : 1 - 0.24 * ((p.seed * 27.1) % 1); // some take shorter steps, and more of them
+          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / (p.size * step) + p.seed, g.run ? Math.max(0, g.v / 2.1) : step * Math.min(1, g.v / 1.2),
             p.pose >= POSE_KNEES ? p.pose + 0.99 * g.up : (p.pram ? POSE_PUSH + p.pram.hands / 4 : p.luggage ? POSE_PULL + 0.06 * p.luggage.stand : p.pose) || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
