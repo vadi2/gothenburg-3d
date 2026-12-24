@@ -4,6 +4,7 @@
 // bike and camera ask ctx.heightAt(x, z, y) and ctx.bridges as before. terrain-trenches.js opens the ground above.
 import { buildRibbons } from '../core/geo.js';
 import { linesOf } from '../core/road-width.js';
+import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { ROAD_Y } from './roads.js';
@@ -14,8 +15,8 @@ const CEILING = 4.75, OVER_TRACK = 5.9; // m above the road; above a track, with
 const STOP = 8;                      // m before the drawn end of a tunnel, where the bike has to turn round
 const LAMP = 8;                      // m between the lamps
 const PLINTH = 0.85, PANELS = 3.1;   // m, where the pale panels on the walls of a tunnel begin and end
-const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', rail: '#8d8a86' };
-const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rail: SKIN.paint };
+const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', ...RAIL_COLOURS };
+const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rust: SKIN.paint, rail: SKIN.paint, siding: SKIN.paint };
 /** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
 const high = (run) => (run.rail ? OVER_TRACK : CEILING);
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
@@ -79,7 +80,7 @@ export default {
         const l = Math.hypot(b.x - a.x, b.z - a.z), n = a.hw, o = b.hw;
         inner.strip(a, b, n, o, -n, -o, top, IN.ceiling);
         inner.strip(a, b, n, o, -n, -o, ROAD_Y, run.rail ? IN.bed : IN.road);
-        if (run.rail) for (const r of [-0.72, 0.72]) inner.strip(a, b, r + 0.06, r + 0.06, r - 0.06, r - 0.06, ROAD_Y + 0.13, IN.rail);
+        if (run.rail) railStrips((r, half, up, c) => inner.strip(a, b, r + half, r + half, r - half, r - half, ROAD_Y + 0.13 + up, IN[c]));
         for (const { off, w, dash, gap } of linesOf(s)) if (!gap || Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) inner.strip(a, b, off + w / 2, off + w / 2, off - w / 2, off - w / 2, ROAD_Y + 0.02, IN.line);
         const under = Math.max(Math.floor(a.d / LAMP), Math.floor(b.d / LAMP)) * LAMP; // tunnel-look.js lights the walls at the same places
         if (Math.floor(a.d / LAMP) !== Math.floor(b.d / LAMP) && light(under) > 0.02) for (const side of [-0.45, 0.45]) lamps.push([a, b, (under - a.d) / (b.d - a.d), side, light(under), top]);
@@ -98,7 +99,7 @@ export default {
       if (tube) return;
       let s = 0;
       const bed = pts.map((p, i) => ({ x: p.x, z: p.z, nx: -p.nx, nz: -p.nz, y: p.y + ROAD_Y, s: i ? (s += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z)) : 0, piece: { l: p.hw, r: p.hw, gapL: 1, gapR: 1 } }));
-      for (let i = 0; i + 1 < bed.length; i++) for (const o of [-0.72, 0.72]) rails.strip(bed[i], bed[i + 1], o + 0.06, o - 0.06, 0.13, 'steel');
+      for (let i = 0; i + 1 < bed.length; i++) railStrips((o, half, up, c) => rails.strip(bed[i], bed[i + 1], o + half, o - half, 0.13 + up, c));
       bridges.railways?.push(bed);
     }
     function at(p, o, y) { return [p.x + p.nx * o, y, p.z + p.nz * o]; }
