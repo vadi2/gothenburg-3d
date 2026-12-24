@@ -65,3 +65,11 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 **T18 (light)**, seen by T28
 - (1300,-230), (2901,-900) at 22:30: the pool of light under a lamp is a flat sheet 0.32 m above the ground (`sky-lamps.js`), so whatever is lower, the
   foot of a gravestone, a flower bed, looks washed out where the sheet covers it. On a lawn or a path without kerbs it could lie lower.
+
+**T13 (people)**, seen by T22
+- Prams on the slopes round Haga Nygata, at (-796,943), (-844,907) and (-811,891): now and then the wheels are 0.2 to 0.6 m above or below the ground
+  that is drawn, about 3 in 1,000 measurements. `people-feet` measures only a few prams per run, so it fails on this by chance.
+
+**T28 (gardens)**, seen by T22
+- `garden thing inside another` in `city-sense` lists 525 places, mostly graves and letterboxes standing in hedges.
+- `planting inside a building`, same list: (-3074,17), (-3068,-13), (1347,-247), (3011,-565).
