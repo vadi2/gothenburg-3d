@@ -18,7 +18,7 @@ export default {
     const add = (geo, colour, x, y, z, rot = 0) => {
       const g = (geo.index ? geo.toNonIndexed() : geo).rotateY(rot).translate(x, y, z), c = new Color(colour), n = g.attributes.position.count;
       g.deleteAttribute('uv');
-      g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => c.toArray()[i % 3]), 3));
+      g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n }, () => c.toArray()).flat(), 3));
       parts.push(g);
     };
 

@@ -1,6 +1,7 @@
 // Double houses in Skår and Bö whose halves are two houses on the map: one roof lies over both, its ridge running through the wall between them.
 // By itself every half gets a ridge along its longer side, which is that wall. All of these were checked on the city's aerial photo of 2025; the pairs in the
 // garden of Stora Gårda are not here, because there every home does have a ridge of its own. See docs/reference/skar.md.
+import { boxMiddle } from './settle.js';
 
 // The middles of the two halves, x east and z south in metres.
 const PAIRS = [
@@ -22,9 +23,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     const r = b.r[0], x = r[0] / 10;
     if (b.mh || x < west || x > east) continue;
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
-    const cx = (x0 + x1) / 20, cz = -(y0 + y1) / 20, here = (hx, hz) => Math.abs(cx - hx) < 2 && Math.abs(cz - hz) < 2;
+    const [cx, cz] = boxMiddle(r), here = (hx, hz) => Math.abs(cx - hx) < 2 && Math.abs(cz - hz) < 2;
     const pair = PAIRS.find(([ax, az, bx, bz]) => here(ax, az) || here(bx, bz));
     if (!pair) continue;
     const [ax, az, bx, bz] = pair, long = Math.hypot(bx - ax, bz - az);
