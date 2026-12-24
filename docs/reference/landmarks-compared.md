@@ -176,6 +176,8 @@ Ground: a large mown lawn with one young tree; **clipped hedge and a brown woode
 The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game a bare green hill.
 
 ## Klippan's garden and its old stone house, -3300,1700, 38 m up, facing yaw 186
+**Built since** (#899, looked at in Standard on 58c79d28): the low fieldstone smithy with its arched doors and roof windows, the board fence, the brick rows on Klippgatan. Left: the garden and the big trees; two plain grey sheds stand on the lawn.
+
 Photo [klippan-garden], June 2025, evening; the game's view from there matches it house by house (Standard, e1453a3, 18:00). In the game: a mown lawn with a **brick block of five floors** in the middle and a long cream house with a brown mansard roof.
 
 | House | Real | In the game |

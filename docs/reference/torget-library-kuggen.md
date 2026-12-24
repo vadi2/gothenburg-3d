@@ -41,6 +41,8 @@ Shape right. Left:
 - **Poseidon's bowl** is streaked black, brown and green `#6b7260`; in the game one even pale green. The round steps are reddish grey granite `#968b83`, the game's are cream.
 
 ## Kuggen, Lindholmen, from -1688,15 facing yaw 141
+**Built since** (#889, looked at in Standard on 58c79d28): bays, slanting windows, colours, bridge, rails, steps and wall. Left: house 14832 and the ground. What was wrong before:
+
 Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **the game has rows of equal triangles between dark red rings; in the photo there are no rings and nothing is symmetrical.**
 
 - **One bay**, about 2.2 m wide (from the photo: 32 round the top as in the game): first a **flat upright panel** about 0.75 m wide the whole storey high, standing out like the tooth of a saw; then a window with a level top and an upright right side, whose **left side slants from the top left corner down to the foot of the right side**; the triangle under the slant is a panel too. **Every bay leans the same way.**

@@ -112,9 +112,9 @@ same photo are more reliable than any single value.
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
-| Feskekörka and the canal | -447,742 | Empty quays and water, plaster for brick, Draken too narrow | rosenlund-canal |
+| Feskekörka and the canal | -447,742 | No cars on the south quay, plaster for brick | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Right since #888 | landmarks-compared |
-| Klippan | -3300,1700 | Chapel right since #823; a brick block for a low stone house, no garden | landmarks-compared, klippan |
+| Klippan | -3300,1700 | Chapel right since #823; the stone smithy right since #899; no garden | landmarks-compared, klippan |
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | Hill without its rock and woods, old lanterns, Karlatornet's lines | trees, walls, roofs, furniture |
 | Lindholmen's dock | -1430,90, 5 m up | White and brown houses for blue-green glass | hisingen-compared |
@@ -131,7 +131,7 @@ same photo are more reliable than any single value.
 | Scandinavium's entrance | 1198,772 | Spruces in front of the doors | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883; no steps under the statue | torget-library-kuggen |
 | City library | 752,1136 | Yellow brick for pale upright fins | torget-library-kuggen |
-| Kuggen | -1688,15 | Even triangles between rings, no bridge | torget-library-kuggen |
+| Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | Magasinsgatan's corner house | -205,560 | No corner tower, no dome | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | A red office block for granite and tan brick | curiosa-artilleriet-old-library |
 | Artilleriet's yard | -262,457 | Brown brick hall for yellow plaster with arched windows | curiosa-artilleriet-old-library |
