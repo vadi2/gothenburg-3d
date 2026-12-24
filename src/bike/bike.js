@@ -89,9 +89,9 @@ export function createBike(ctx) {
           if (roomAhead(ctx, back, WAY_OUT) === WAY_OUT) at = back;
         }
         // The camera comes down behind the bike. With a wall or a parked car there, start a little further along the street.
-        const walled = (q, along = [2, 4, 6], by = 0.5) => along.some((d) => {
+        const walled = (q) => [2, 4, 6].some((d) => {
           const bx = q.x - Math.sin(q.heading) * d, bz = q.z - Math.cos(q.heading) * d;
-          return ctx.blockedAt(bx, bz) || parked(bx, bz, by);
+          return ctx.blockedAt(bx, bz) || parked(bx, bz, 0.5);
         });
         for (let d = 3, first = at; outside && d <= 15 && walled(at); d += 3) {
           const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
@@ -99,11 +99,11 @@ export function createBike(ctx) {
           if (next && !walled(next) && Math.cos(next.heading - first.heading) > 0.9) at = next; // not round a corner
         }
         // A narrow lane between two rows: then further along it, or the other way, where at least the camera itself is not in a car.
-        const inCar = (q) => walled(q, [5.5, 6, 6.5], 0.15);
-        if ((outside || facing === null) && inCar(at)) search: for (const from of [at, keepRight(ctx, r, at.heading + Math.PI, free, parked)]) for (let d = 0; d <= 30; d += 2) {
+        const inCar = (q) => [5.5, 6, 6.5].some((d) => parked(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d, 0.15));
+        if ((outside || facing === null) && inCar(at)) search: for (const [from, room] of [[at, 0], [keepRight(ctx, r, at.heading + Math.PI, free, parked), DEAD_END]]) for (let d = 0; d <= 30; d += 2) {
           const q = ctx.nearestRoad(from.x + Math.sin(from.heading) * d, from.z + Math.cos(from.heading) * d, 6, rideable);
           const next = q && fits(q) ? keepRight(ctx, q, from.heading, free, parked) : null;
-          if (next && !inCar(next)) { at = next; break search; }
+          if (next && !inCar(next) && Math.cos(next.heading - from.heading) > 0.9 && roomAhead(ctx, next, room) === room) { at = next; break search; }
         }
         player.spawn(at.x, at.z, at.heading, surfaceOf(at.seg, at.x, at.z));
       } else player.spawn(x, z, 0);
