@@ -3,9 +3,11 @@
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
+// And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { createFace, moveFace } from '../src/features/people/face.js';
 
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
 const BENCHES = [-180, 324];
@@ -14,6 +16,28 @@ const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are hal
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
+
+/** Ten minutes in the life of a face, 30 pictures a second; and do the models say what can move? */
+function faces() {
+  const wrong = [], f = createFace(), s = new Float32Array(8), step = 1 / 30;
+  const live = (seconds, look, speaks, see) => { for (let i = 0; i < seconds * 30; i++) { moveFace(f, step, look, speaks, 0.3, s, 0); see?.([...s]); } };
+  let blinks = 0, was = 0, shut = 0, spoke = 0, open = 0;
+  live(600, null, 0, ([lid, , jaw]) => { if (lid > 0.8 && was <= 0.8) blinks++; if (lid > 0.5) shut++; was = lid; spoke = Math.max(spoke, jaw); });
+  if (blinks < 80 || blinks > 400) wrong.push(`${blinks} blinks in ten minutes`);
+  if (shut / 18000 > 0.1) wrong.push(`eyes shut ${Math.round(shut / 180)}% of the time`);
+  if (spoke > 0.01) wrong.push('the mouth moves without speech');
+  live(5, null, 1, ([, , jaw]) => { open = Math.max(open, jaw); });
+  if (open < 0.1) wrong.push('the mouth is still in speech');
+  live(1, [0.4, -0.1], 0);
+  if (Math.hypot(s[4] - 0.4, s[5] + 0.1) > 0.02) wrong.push(`eyes at ${s[4].toFixed(2)}, ${s[5].toFixed(2)} instead of 0.4, -0.1`);
+  if (![...s].every(Number.isFinite)) wrong.push('a face that is no number');
+  for (const name of ['woman_01', 'man_01']) {
+    const glb = readFileSync(`public/cinematic/people/${name}.glb`), { meshes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)));
+    const { attributes } = meshes.find((m) => m.name === 'level0').primitives[0];
+    if (!('_WAYS' in attributes) || !('_JAW' in attributes)) wrong.push(`${name}.glb does not say how its face moves`);
+  }
+  return wrong;
+}
 
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
@@ -174,6 +198,7 @@ try {
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
+  failures.push(...faces().map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, failures }, null, 1));
   console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
