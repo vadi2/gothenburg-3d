@@ -8,6 +8,7 @@ import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as johanneberg from './johanneberg.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
@@ -33,6 +34,7 @@ const DISTRICTS = [
   guldheden,
   hogsbo,
   hogsbohojd,
+  johanneberg,
   newTown,
   lindholmen,
   sannegard,
