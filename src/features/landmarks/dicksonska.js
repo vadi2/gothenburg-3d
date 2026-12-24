@@ -295,7 +295,7 @@ function stable(p, f, drop) {
     p.cyl(0.02, 0.02, 0.9, 5, IRON, cx, 13.4, cz); p.box(0.03, 0.22, 0.42, C.gold, cx, 13.65, cz); }
   const upper = (e, t) => { sash(f, e, t, 5.55, 1.05, 1.65, { arch: 0.24, fw: 0.16, bars: [1, 0], cross: false }); for (const s of [-1, 1]) f.window(...on(e, t + s * 1.05), ...e.n, 5.55, 0.48, 1.45, { frame: TRIM, fw: 0.13, glass: WALL, arch: 0.2, bars: [0, 0], depth: 0.1 }); f.block(...on(e, t), ...e.n, 3, 5.12, 5.36, 0.26, TRIM); for (const s of [-1.2, 0, 1.2]) f.fine.block(...on(e, t + s), ...e.n, 0.18, 4.86, 5.12, 0.16, TRIM); };
   const lower = (e, t) => { for (const s of [-1, 0, 1]) sash(f, e, t + s * 0.85, 1.75, s ? 0.5 : 0.8, 1.7, { fw: 0.14, cross: false, bars: [s ? 0 : 1, 0], glass: hash01(t * 3 + e.n[0]) < 0.5 ? ROOM : UNLIT }); f.block(...on(e, t), ...e.n, 2.6, 1.36, 1.58, 0.22, TRIM); };
-  const portal = (e, t, w) => { const [x, z] = on(e, t, 0.6), y = p.ground(x, z) + YARD + 0.14; f.window(...on(e, t), ...e.n, y, w, 3.1, { glass: DARKDOOR, bar: OAK, frame: TRIM, fw: 0.22, arch: 0.24, panes: true, depth: 0.25 }); p.steps(...on(e, t, 0.1), ...e.n, w + 0.5, y, 0.6); };
+  const portal = (e, t, w) => { const [x, z] = on(e, t, 0.6), y = p.ground(x, z) + YARD + 0.14; f.window(...on(e, t), ...e.n, y, w, 3.1, { glass: DARKDOOR, bar: OAK, frame: TRIM, fw: 0.22, arch: 0.24, panes: true, depth: 0.25 }); f.block(...on(e, t), ...e.n, w + 0.5, y - 0.6, y, 0.7, FOOT); };
   const [back, street, , yard] = E, end = E[2];
   for (const t of [2.6, 5.7, 8.7, 11.8]) { upper(street, t); lower(street, t); upper(yard, t); }
   for (const t of [2.4, 8.5]) lower(yard, t); for (const t of [5.6, 11.8]) portal(yard, t, 2);
