@@ -12,6 +12,7 @@ varying vec4 vWall; flat varying vec4 vFac;
 uniform float uNight;
 #ifdef SKY_IN_GLASS
 uniform samplerCube uSky;
+uniform sampler2D uAcross;
 #endif
 vec2 fToSun = vec2(0.0); // along the wall towards the sun, per metre out; 0 in the distance or when the wall turns away
 vec2 fInto = vec2(0.0);  // along the wall per metre inwards on the line of sight; 0 in the distance
@@ -185,19 +186,15 @@ vec3 fRoom(vec2 p, vec2 into, vec4 box, float id, bool office, float px, out flo
   return c * 1.5 / (1.0 + 0.45 * dot(away, away));
 }
 
-// The houses across the street, as a pane sees them: 17 m away, each with its own height, paint and rows of windows.
-float fEaves(float x, float seed) { return 7.0 + 7.0 * fHash(vec2(floor(x / 19.0), seed * 53.0)); }
-vec3 fAcross(vec2 hit, float seed, float px) {
-  float own = fHash(vec2(floor(hit.x / 19.0), seed * 71.0));
-  vec3 paint = own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : own < 0.8 ? vec3(0.56, 0.52, 0.45) : vec3(0.45, 0.4, 0.3);
-  vec2 cell = hit / vec2(2.71, 3.3), q = abs(fract(cell) - 0.5) * vec2(2.71, 3.3);
-  float d = max(q.x - 0.55, q.y - 0.85), seen = clamp(2.0 - px, 0.0, 1.0);
-  // Pale frames, and panes that hold the sky, a blind or a dark room.
-  vec3 glass = mix(vec3(0.13, 0.14, 0.15), vec3(0.42, 0.45, 0.48), fHash(floor(cell) + own * 30.0) * 0.8);
-  glass = mix(glass, vec3(0.6, 0.58, 0.53), clamp(0.5 - (min(q.x, abs(q.y - 0.3)) - 0.045) / px, 0.0, 1.0));
-  paint = mix(paint, vec3(0.62, 0.59, 0.52), clamp(0.5 - (d - 0.14) / px, 0.0, 1.0) * seen);
-  paint = mix(paint, glass, clamp(0.5 - d / px, 0.0, 1.0) * seen);
-  return hit.y < 0.0 ? vec3(0.4, 0.39, 0.37) : paint * (0.6 + 0.03 * min(hit.y, 12.0));
+// The houses across the street, as a pane sees them: 17 m away, photographed fronts of 19 m (houses-across.js) in any order,
+// some the other way round, each with its own height and paint. a: 1 = house, 0 = the sky above it. px: metres to a pixel.
+vec4 fAcross(vec2 hit, float seed, float px) {
+  float at = hit.x / 19.0, k = floor(at), own = fHash(vec2(k, seed * 71.0)), x = at - k, lod = max(log2(px * 27.0), 0.0), edge = 0.5 * exp2(min(lod, 6.0)) / 512.0;
+  if (fract(own * 7.0) < 0.5) x = 1.0 - x;
+  float y = hit.y / (9.5 + 5.5 * fract(own * 13.0));
+  vec4 c = textureLod(uAcross, vec2((floor(own * 2.999) + clamp(x, edge, 1.0 - edge)) / 3.0, clamp(y, 0.0, 1.0)), lod);
+  vec3 paint = mix(vec3(1.08, 1.0, 0.84), vec3(1.0, 0.94, 0.92), fract(own * 29.0)) * (0.8 + 0.4 * fract(own * 41.0));
+  return vec4(hit.y < 0.0 ? vec3(0.4, 0.39, 0.37) : c.rgb * paint, hit.y < 0.0 ? 1.0 : clamp(c.a * 2.0 - 1.0, 0.0, 1.0) * step(y, 1.0));
 }
 
 // What a pane mirrors along \`back\`: the sky, or the houses across the street.
@@ -212,7 +209,8 @@ vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, flo
     vec2 hit = at + vec2(dot(back, cross(wUp, nrm)), dot(back, wUp)) * 17.0 / max(dot(back, nrm), 0.06);
     // Old panes are not flat (bend, in metres): what they mirror is a little out of true.
     if (bend > 0.0) hit += (vec2(fNoise(at * 2.6 + seed * 17.0), fNoise(at.yx * 2.2 + seed * 31.0)) - 0.5) * bend * (1.0 - far);
-    return mix(fAcross(hit, seed, px1 * 2.0 + 0.1) * grey * 1.7, mirrored, smoothstep(-0.3, 0.3, hit.y - fEaves(hit.x, seed)));
+    vec4 house = fAcross(hit, seed, px1 * 2.0 + 0.02);
+    return mix(mirrored, house.rgb * grey * 2.3, house.a);
   #else
     return vec3(0.1, 0.13, 0.16);
   #endif
@@ -456,6 +454,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int flags = int(vFac.w + 0.5);
   float doorBay = float((flags >> 2) & 63) - 1.0;
   bool brick = (flags & 1) != 0, raised = (flags & 2) != 0;
+  bool stained = style == 4 && brick; // boards in brown wood tar or stain: nothing white on them but the windows, no paint to flake
+  if (stained) brick = false;
   // One window of several panes in a home: they share a room and its lamp. Its seed is not that of a house.
   float luck = seed;
   bool home = style == 5 && doorBay > ${HOME - 1.5};
@@ -582,7 +582,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     c *= 1.0 + near * wear;
 
     // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.
-    float age = raised || fresh ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    float age = raised || fresh || stained ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (age > 0.0) {
       // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
       // start under the eaves, sway a little and end where they dried.
@@ -716,7 +716,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
     // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
     // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
-    float age = smoothstep(0.45, 1.0, fract(seed * 47.3));
+    float age = stained ? 0.0 : smoothstep(0.45, 1.0, fract(seed * 47.3));
     if (kind == 4 && age > 0.0 && px1 < 0.12) {
       float nth = floor((p.x + seed * 37.0) / ${BOARD}), board = fHash(vec2(nth, seed * 71.0)), patchy = fNoise(p * vec2(0.6, 0.45) + seed * 57.0);
       float foot = 1.0 - smoothstep(0.0, 1.6, v - (style == 1 ? g0 : 0.42) + 0.5 * board);
@@ -1030,7 +1030,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float sunWas = fSun, reliefWas = fRelief;
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
-    vec3 paint = style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
+    vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
     if (v > H - 1.6) {
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
@@ -1039,7 +1039,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   if (style == 4) {
     // White corner boards.
-    c = mix(c, vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * step(0.42, v) * (1.0 - smoothstep(0.2, 0.8, px.x)));
+    c = mix(c, stained ? c * 0.85 : vec3(0.8, 0.78, 0.72), fCov(min(u, L - u) - 0.14, px.x) * step(0.42, v) * (1.0 - smoothstep(0.2, 0.8, px.x)));
   }
   // ---- stone houses: hoods and pediments over the windows, keystones in the arches, dressed corners
   if (style == 2 && floors > 2.5 && bays > 0.5 && blank == 0 && !raised && px1 < 0.3 && v > 0.42 && v < H - 0.6) {

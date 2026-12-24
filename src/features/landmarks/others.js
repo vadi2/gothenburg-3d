@@ -1,19 +1,14 @@
-// Skansen Lejonet on its hill and Stadsbiblioteket; Annedalskyrkan is in annedal.js.
+// Skansen Lejonet on its hill; Annedalskyrkan is in annedal.js, the city library in city-library.js.
 // Plans follow the map outlines. Heights, colours, windows and roof shapes are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect, lid, wall, curtain, posts } from './facade.js';
-import { slidingDoors } from './glass-doors.js';
+import { edges, lid } from './facade.js';
 import { annedal } from './annedal.js';
 
-const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick');
-const VERDIGRIS = metal('#86b3a0'), FELT = paint('#6f7272', 0), DARK = paint('#3b4043', 0), ALU = paint('#c3c9cb', 0), DOOR = paint('#4a3324', 'wood');
+const VERDIGRIS = paint('#86b3a0', 'copper'), FELT = paint('#6f7272', 0), DOOR = paint('#4a3324', 'wood');
 const LION_STONE = paint('#918b80', 'granite'), LION_DARK = paint('#6f6a61', 'granite');
-const YELLOW = brick('#c2a877'), YELLOW_DARK = brick('#9d855b'), WHITE = paint('#e4e3dd', 'ochre');
-const CLEAR = paint('#40565a', 'pane'), CLEAR_LIT = paint('#4c6466', 'paneRoom');
 
 export default [
   { name: 'Skansen Lejonet', at: [1348, -789], origin: [1348, -789], heading: 0, door: [2.6, 11], build: lionRedoubt },
-  { name: 'Stadsbiblioteket', at: [755, 1035], origin: [760.8, 1031.7], heading: 38.4, door: [24, 13], build: library },
   { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [-22.4, -0.5], hall: true, solids: [[[-23.6, -18], [-20.2, -18], [-20.2, -14.6], [-23.6, -14.6]]], build: annedal },
 ];
 
@@ -44,26 +39,4 @@ function lionRedoubt(p, f, drop) {
   // Gate in one of the hollow sides.
   const e = edges(foot)[1], q = [(e.a[0] * 0.18 + e.b[0] * 0.82), (e.a[1] * 0.18 + e.b[1] * 0.82)];
   f.window(...q, ...e.n, 0, 1.8, 2.7, { arch: true, planks: true, frame: LION_DARK, fw: 0.45, out: 0.3, glass: DOOR, bars: [1, 0] });
-}
-
-/** Stadsbiblioteket, 1967 and 2014: long bands of windows in Götaplatsen's yellow brick, and a tall glazed hall towards Avenyn. */
-function library(p, f, drop) {
-  const body = [[-24.4, -30.1], [14.4, -26.9], [14, -0.8], [14, 30], [-23.2, 29.7]], hall = rect(13.6, 24.2, -0.4, 26.2), EAVE = 15.4;
-  f.band(body, -drop, 0.5, 0.1, C.granite); lid(f, body, [-5, 0], EAVE, FELT);
-  for (const e of edges(body)) {
-    const street = e.n[0] > 0.7 && e.a[1] > -2;
-    curtain(f, e, 0.5, 4.3, 3.8, 2.4, [CLEAR, CLEAR_LIT], DARK, { lit: 0.9, solid: 0 }); f.grid(e, 0.5, 4.3, 2.4, 1, DARK, 0.1); wall(f, e, 4.3, 5.4, YELLOW);
-    if (street) { wall(f, e, 5.4, EAVE, YELLOW); continue; }
-    for (const y of [5.4, 8.8, 12.2]) { wall(f, e, y, y + 1, YELLOW); curtain(f, e, y + 1, y + 2.9, 1.9, 2.4, [CLEAR, CLEAR_LIT], DARK, { lit: 0.7, solid: 0 }); wall(f, e, y + 2.9, Math.min(EAVE, y + 3.4), YELLOW); f.grid(e, y + 1, y + 2.9, 2.4, 1, DARK, 0.1); }
-    posts(f, e, 5.4, EAVE, 4.8, 0.7, 0.18, YELLOW);
-  }
-  f.band(body, 4.9, 5.4, 0.35, YELLOW_DARK); f.band(body, EAVE - 0.4, EAVE + 0.7, 0.3, WHITE);
-  // Glazed hall: thin white fins the whole height, floors showing behind the glass, a deep flat roof.
-  const T = 17.2; f.band(hall, -drop, 0.3, 0.1, C.granite);
-  for (const e of edges(hall)) { if (e.n[0] < -0.5) { wall(f, e, EAVE, T, WHITE); continue; } curtain(f, e, 0.3, T - 0.8, 4, 1.75, [CLEAR, CLEAR_LIT], WHITE, { lit: 0.95, solid: 0.09 }); posts(f, e, 4.2, T - 0.8, 1.75, 0.12, 0.45, WHITE); wall(f, e, T - 0.8, T, WHITE); }
-  f.band(hall, T - 0.5, T + 0.4, 1.3, WHITE); f.quad(FELT, ...hall.map(([x, z]) => [x, T + 0.1, z]), [0, 1, 0]);
-  f.block(24.2, 13, 1, 0, 9, 3.4, 3.8, 2.4, WHITE); slidingDoors(f, p, 24.2, 13, 1, 0, { sets: 2, metal: DARK, canopy: 0, out: 0.35 });
-  slidingDoors(f, p, 22.15, 26.2, 0, 1, { metal: DARK, canopy: 1.6, out: 0.35 }); // the open end towards the street; the long side faces a passage
-  for (let x = -18; x < 10; x += 7) for (let z = -20; z < 24; z += 11) { const r = rect(x, x + 3.4, z, z + 6); f.walls(r, EAVE, EAVE + 1, ALU); f.quad(CLEAR_LIT, ...r.map(([a, b]) => [a, EAVE + 1, b]), [0, 1, 0]); }
-  p.box(12, 2.6, 8, ALU, -8, EAVE + 1.3, 26 - 5); // plant room
 }

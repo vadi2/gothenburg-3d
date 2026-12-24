@@ -75,6 +75,7 @@ SKIRT_ROOM = 2.2  # m
 ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
 LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
+YARD = [(-83, -271), (-70, -270.5), (-59, -266), (-49, -272), (-49, -284)]  # the cathedral's weeping birches, as high as the eaves round them
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
 PARK_ROOM = 5.6   # m from the next tree
@@ -178,7 +179,7 @@ def main(raw, out):
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not any(g.contains(shapely.Point(p)) for g in THICKETS)]))
     here = shapely.MultiPoint(LIMES + ANCIENT)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 4)]))
-    pts += PINES + OLD + LIMES + ANCIENT; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT)
+    pts += PINES + OLD + LIMES + ANCIENT + YARD; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD)
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]

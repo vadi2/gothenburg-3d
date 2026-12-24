@@ -14,6 +14,7 @@ import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } fro
 import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
+import { hangLights } from './shops/eaves-lights.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -221,6 +222,7 @@ export default {
       furnishYards(ctx, yardWood);
       yield;
       hangFlags(ctx, segments);
+      ctx.buildings?.ready?.then(() => hangLights(ctx)); // the houses are built by then, or soon will be
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.

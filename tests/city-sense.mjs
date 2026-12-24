@@ -22,11 +22,13 @@ const LIMITS = {
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on a street': 0, 'tree on a street': 0, 'stop on a street': 0, 'mast on a street': 0,
+  'lamp on a street': 0, 'tree on a street': 0, 'tree crown in a house': 26, // 16 on 24 December, of 615; 13 of them clipped trees on Linnégatan
+  'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'cars drive through a house': 0,
+  'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
@@ -354,6 +356,24 @@ try {
         }
       });
     }
+    // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
+    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'], walkways = ctx.walkways ?? [];
+    let walked = 0; // km
+    for (const e of walkways) {
+      walked += e.len / 1000;
+      if (e.cross || e.y > 0.2) continue; // or on a bridge
+      for (let i = 0, run = 0; i + 3 < e.xz.length; i += 2) {
+        const [ax, az, bx, bz] = e.xz.slice(i, i + 4), l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 2);
+        for (let k = 0; k < n; k++) {
+          const x = ax + (bx - ax) * (k + 0.5) / n, z = az + (bz - az) * (k + 0.5) / n, q = ctx.nearestRoad(x, z, 9, (g) => KERBED.includes(g.cls) && g.level === 0);
+          const along = q && q.dist < q.seg.width / 2 - 1 && Math.abs(Math.sin(q.dir) * (bx - ax) + Math.cos(q.dir) * (bz - az)) > 0.85 * l;
+          if (!along) { run = 0; continue; }
+          if (run < 8 && run + l / n >= 8) list.push(['people walk in the carriageway', x, z, q.seg.name || q.seg.cls]);
+          run += l / n;
+        }
+      }
+    }
+    if (walked < 100) errors.push(`only ${Math.round(walked)} km of walkways, too few to check`);
     // Every lane, on the path that cars take: both sides of a car stay out of the houses. One find for each stretch.
     for (let i = 0; i < 4000 && !ctx.traffic.network; i++) { ctx._update(0.05); if (i % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
     const paths = ctx.traffic.network?.lanes ?? [], car = {};
@@ -399,7 +419,9 @@ try {
     }
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
-    return { list, kinds, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
+    const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
+    const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
+    return { list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
   }, [...STREETS]);
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
@@ -418,6 +440,16 @@ try {
     homes.set(w.h, home);
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
+  // Leaves may brush a wall, but nobody has a metre of crown in the bedroom. Widths: about those of the models in trees.js.
+  const huts = new Set(r.huts), tall = (b) => !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
+  for (let i = 0; i < r.crowns.length; i += 6) {
+    const [x, z, sp, size, flat, a] = r.crowns.slice(i, i + 6), reach = [3.7, 2.4, 2.4][sp] * size - 1, s = Math.sin(a), c = Math.cos(a);
+    if (reach <= 0) continue;
+    for (let k = 0; k < 16; k++) {
+      const u = reach * Math.cos(k * Math.PI / 8), v = Math.max(0, (reach + 1) * flat - 1) * Math.sin(k * Math.PI / 8);
+      if (city.buildingsAt(x + c * u + s * v, z - s * u + c * v).some(({ b }) => tall(b))) { found('tree crown in a house', x, z, `${(2 * reach + 2).toFixed(1)} m wide`); break; }
+    }
+  }
   // Benches in lamps, bike racks in hire bikes. Rails, fences and hedges are chains whose links do touch.
   const standing = new Grid(4), CHAINS = ['rail', 'barrier', 'railing', 'planting', 'fence'], met = new Set();
   for (const b of r.solids) {
