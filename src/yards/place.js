@@ -73,7 +73,7 @@ export function* placeRows(ctx) {
   };
   const taken = new Grid(6);
   const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
-  const hedged = (x, z, r) => taken.near(x, z, r).some((q) => (q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
+  const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => (any ? q[2] : q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end
     for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len, p = [x + dx * a, z + dz * a, kind]; taken.insert(p, p[0], p[1], p[0], p[1]); }
@@ -114,6 +114,7 @@ export function* placeRows(ctx) {
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn: (x, z) => onGreen(x, z) || terrain.pavedAt(x, z) < 0.45,
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
+    trunk: (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r),
   });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
