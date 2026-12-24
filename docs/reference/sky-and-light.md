@@ -46,8 +46,8 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | Kungsgatan | One corner house of several: a small lamp at the foot of each pier, on the moulding above the shops, throws a fan of warm light up; a light line under the eaves; the houses beside it are dark. In the game since T18's round 32 (`sky-facades.js`), on some of the old houses: which one the photo shows is not known |
 
 **Far away** (row 17 of worst-first.md): by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33
-(`src/core/tall-fog.js`): what is taller than 48 m keeps up to a third of its colour in the haze, more the higher up, and its foot goes under with the
-houses round it. In rain only the tallest show. The hills are in the game since round 35: the haze
+(`src/core/tall-fog.js`): what is taller than 48 m keeps about a third of its colour in the haze, more the higher up, and its foot goes under with the
+houses round it. Since round 36 that haze is darker and bluer than the sky, as on the hills. In rain only the tallest show. The hills are in the game since round 35: the haze
 itself gets a little darker and bluer with height above the sea, on ground, houses and trees alike, and `src/features/sky-ridges.js` draws the high
 ground beyond the reach of the fog as one coarse mesh in just that colour. In rain they are lost, as in life.
 
