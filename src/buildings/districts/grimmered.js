@@ -1,0 +1,128 @@
+// Grimmered: villas of the 1920s to the 2020s, white and cream under orange tiles, a school of 1924 and a few rows.
+// The colour of each wall that shows was read by eye off the city's aerial photos of 2017 to 2025, which show the houses at a slant;
+// the rest is a guess (docs/reference/grimmered.md).
+import { inside } from '../shapes.js';
+import { DISTRICTS } from '../../ui/map/districts.js';
+import { settleHouses } from './settle.js';
+import { LAMELLA, STONE, WOOD } from '../styles.js';
+
+const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
+
+export const LOOKS = {
+  // Dalaskolan: limewashed brick under slate, 1924; its annexe of 1930; the red-roofed hall between them and the one under stonecrop.
+  dalaSchool: { style: STONE, walls: ['#e6d9b0'], foot: [1.4, '#9b978d'], sheet: '#5d666c', roof: 'gambrel' },
+  dalaAnnexe: { style: STONE, walls: ['#e9e5d8'], foot: [0.9, '#9b978d'], sheet: '#666d72', roof: 'gabled', pitch: 0.75, dormers: 1 },
+  dalaHall: { style: LAMELLA, walls: ['#e4e2da'], plain: 1, sheet: '#a4453e', roof: 'gabled', pitch: 0.3 },
+  dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', deck: ['#6c683f'], cap: '#8a4b3d' },
+  // Four dormers of sheet on each slope.
+  grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
+  grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
+  grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
+  // Homes round small gardens, all under low roofs of grey sheet. Their walls are hardly seen from above: a guess.
+  grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'flat', deck: ['#6f777b'], cap: '#5f666a', board: 0.35 },
+  // Preschools of one floor. The walls are a guess.
+  grimmeredPreschool: { style: WOOD, walls: ['#8f4a3b', '#c7a560'], roof: 'gabled', pitch: 0.4 },
+  grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', pitch: 0.3, tiles: 1 },
+  // Villas of brick.
+  grimmeredTanBrick: { style: LAMELLA, walls: ['#a98866', '#b3946f'], brick: 1, plain: 1, roof: 'gabled' },
+  grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
+};
+
+const NAMED = [
+  [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
+  [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
+  [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
+  [-3432, 3567, 'grimmeredBrickRow'], [-3451, 3596, 'grimmeredBrickRow'], [-3468, 3637, 'grimmeredBrickRow'], [-3493, 3677, 'grimmeredBrickRow'],
+  [-3776, 3860, 'grimmeredAtrium'], [-3810, 3857, 'grimmeredAtrium'], [-3845, 3854, 'grimmeredAtrium'],
+  [-3413, 3396, 'grimmeredPreschool'], [-3380, 3402, 'grimmeredPreschool'], [-3400, 3378, 'grimmeredPreschool'],
+  [-3571, 3856, 'grimmeredPreschool'], [-3600, 3824, 'grimmeredPreschool'], [-3576, 3814, 'grimmeredPreschool'],
+  [-3640, 3798, 'grimmeredPreschool'], [-3660, 3814, 'grimmeredPreschool'], [-3636, 3815, 'grimmeredPreschool'], [-3588, 3770, 'grimmeredPreschoolNew'],
+];
+
+const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
+// extrude.js mutes them, and turns a yellow greener than these into cream.
+const PAINT = {
+  cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#dfc182', '#e3c98f'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
+};
+const BRICKS = { tanBrick: 'grimmeredTanBrick', redBrick: 'grimmeredRedBrick' };
+
+// Middle of each house that was not seen to be white, x east and z south in metres. `unseen`: the photos do not show its walls.
+const HOUSES = {
+// table>
+  cream: [
+    -3965, 3479, -3954, 3158, -3948, 3108, -3937, 3518, -3936, 3493, -3906, 3562, -3881, 3072, -3880, 3285, -3867, 3650, -3854, 3474, -3850, 3095, -3848, 3222, -3847, 3718, -3843, 3187,
+    -3840, 3292, -3826, 3111, -3799, 3454, -3793, 3137, -3784, 3442, -3759, 3675, -3756, 3519, -3748, 3328, -3720, 3297, -3707, 3872, -3702, 3292, -3678, 3900, -3669, 3949, -3666, 3210,
+    -3663, 3615, -3653, 3525, -3609, 3376, -3608, 3453, -3603, 3534, -3590, 3365, -3587, 3128, -3570, 3625, -3569, 3651, -3547, 3066, -3543, 3311, -3540, 3621, -3512, 3103, -3496, 3155,
+    -3492, 3539, -3465, 3119, -3446, 3187, -3435, 3253, -3412, 3438, -3291, 3320, -3288, 3352, -3209, 3388,
+  ],
+  yellow: [
+    -3967, 3201, -3925, 3222, -3918, 4128, -3891, 3523, -3875, 3096, -3861, 3570, -3834, 3572, -3814, 3543, -3796, 3322, -3746, 3595, -3738, 3497, -3724, 3589, -3696, 4087, -3655, 3669,
+    -3648, 4004, -3597, 3176, -3593, 3650, -3584, 3708, -3582, 3339, -3546, 3582, -3539, 3693, -3533, 3329, -3502, 3235, -3345, 3407, -3273, 3297, -3263, 3453,
+  ],
+  tanBrick: [
+    -3849, 3689, -3826, 3506, -3788, 3980, -3741, 3096, -3724, 3271, -3721, 3095, -3601, 3326, -3472, 3297, -3434, 3275, -3422, 3149, -3240, 3365,
+  ],
+  apricot: [
+    -3929, 3336, -3742, 3394, -3597, 4133, -3571, 3365, -3559, 3257, -3344, 3352, -3317, 3401,
+  ],
+  red: [
+    -3871, 3690, -3864, 3896, -3844, 3310, -3844, 3328, -3816, 3723, -3808, 3667, -3776, 3911, -3737, 3705, -3737, 3718, -3736, 3730, -3735, 3742, -3734, 3754, -3733, 3766, -3732, 3778,
+    -3732, 3790, -3731, 3802, -3731, 3814, -3730, 3826, -3730, 3838, -3706, 3450, -3564, 4041, -3562, 4020, -3554, 3285, -3550, 3949, -3536, 3980, -3481, 3231, -3476, 3972, -3424, 3187,
+    -3205, 3369,
+  ],
+  redBrick: [
+    -3958, 3796, -3848, 3804, -3825, 3806, -3819, 3781, -3800, 3807, -3785, 3746, -3775, 3789, -3772, 3812, -3766, 3649, -3568, 3241, -3524, 3402, -3282, 3236,
+  ],
+  brown: [
+    -3893, 3456,
+  ],
+  grey: [
+    -3766, 3397, -3682, 3121, -3642, 3138, -3569, 3979, -3564, 3999, -3555, 3299, -3532, 3178, -3517, 3974, -3500, 3171, -3497, 3974, -3312, 3236,
+  ],
+  unseen: [
+    -3966, 3524, -3966, 3558, -3965, 3605, -3965, 3821, -3959, 3292, -3949, 3650, -3940, 3627, -3938, 4130, -3928, 4097, -3896, 3372, -3894, 3542, -3894, 3868, -3886, 4136, -3874, 3670,
+    -3865, 3525, -3824, 3954, -3820, 3349, -3819, 3379, -3817, 3620, -3816, 3927, -3801, 3693, -3790, 3950, -3788, 3548, -3764, 3546, -3762, 3934, -3750, 3451, -3744, 3621, -3743, 3270,
+    -3738, 3547, -3738, 4130, -3735, 3212, -3725, 3932, -3725, 3990, -3722, 3391, -3722, 3421, -3717, 3646, -3711, 3964, -3707, 3896, -3706, 3602, -3704, 3483, -3704, 3559, -3702, 3918,
+    -3700, 3583, -3700, 3941, -3696, 3175, -3693, 3608, -3681, 3316, -3681, 3876, -3679, 3082, -3671, 3925, -3670, 3586, -3665, 3056, -3665, 3631, -3657, 4053, -3655, 3881, -3644, 4095,
+    -3632, 4032, -3628, 3312, -3624, 3886, -3623, 3153, -3622, 3919, -3611, 3294, -3607, 3082, -3605, 3568, -3597, 3921, -3590, 3988, -3582, 3436, -3564, 3598, -3563, 3918, -3543, 3927,
+    -3540, 3557, -3537, 3376, -3532, 3157, -3525, 3347, -3524, 3660, -3523, 3939, -3520, 3574, -3514, 3713, -3513, 3305, -3513, 4060, -3512, 3480, -3506, 3195, -3505, 3211, -3501, 3938,
+    -3497, 3578, -3482, 3931, -3481, 3279, -3476, 3560, -3394, 3459, -3347, 3441, -3342, 3257, -3286, 3411, -3257, 3242,
+  ],
+  // <table
+};
+
+const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
+const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
+const GARAGES = new Set(['garage', 'garages', 'carport']);
+const NEAR = 25; // metres from a garage to the house whose colour it has
+
+/** Sets the looks and the colours of the walls. Heights stay as the map has them. Returns how many houses it found. */
+export function settle(buildings, chance) {
+  let found = settleHouses(buildings, NAMED, LOOKS);
+  const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
+  const homes = [], garages = [];
+  for (const b of buildings) {
+    const r = b.r[0];
+    if (b.mh || b.look || !inside(RING, r[0] / 10, -r[1] / 10)) continue;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
+    const x = (x0 + x1) / 20, z = -(y0 + y1) / 20;
+    if (GARAGES.has(b.c)) { garages.push({ b, x, z }); continue; }
+    if (!HOMES.has(b.c) || (x1 - x0) * (y1 - y0) < 5500) continue; // sheds and cabins keep the colours of sheds
+    let k = 'white';
+    for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) k = colours.get(`${Math.round(x) + dx},${Math.round(z) + dz}`) ?? k;
+    const j = chance(b);
+    if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
+    if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat') b.rs = 'flat'; } // read off the photo, goes before the look's gables
+    const paint = BRICKS[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
+    if (!b.look) b.fc = wall;
+    homes.push({ x, z, wall });
+    found++;
+  }
+  for (const { b, x, z } of garages) {
+    let best = NEAR, wall = WHITE[0];
+    for (const h of homes) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; wall = h.wall; } }
+    b.fc = wall;
+  }
+  return found;
+}
