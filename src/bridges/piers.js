@@ -2,6 +2,7 @@
 // The map gives them as outlines, or as lines where they are narrow. No three.js or ctx here.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { lowWater } from '../core/low-water.js';
+import { inDock } from './pontoons.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
 const HALF = 1.2;     // half the width of a pier that is only a line
@@ -37,6 +38,7 @@ export function planPiers(lines, shore, deckAt, ground) {
   for (const { c, p } of lines ?? []) {
     if (c !== 'pier' || p.length < 4) continue;
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
+    if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
     let edge = closed ? xz.slice(0, n - 2) : strip(xz);
     const size = Math.abs(areaOf(edge));
     if (size < 4) continue;
@@ -78,7 +80,13 @@ export function drawPiers(list, structure, piles, inWater, other) {
       const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, nx = uz, nz = -ux; // outwards: the ring turns that way
       const n = Math.max(1, Math.round(l / APART)), open = (t) => { const x = ax + ux * t + nx * 0.4, z = az + uz * t + nz * 0.4; return inWater(x, z) && other(x, z, p) === null; };
       for (let k = 0; k < n; k++) {
-        const s = (k * l) / n, t = ((k + 1) * l) / n, X = (q, o) => ax + ux * q + nx * o, Z = (q, o) => az + uz * q + nz * o;
+        let s = (k * l) / n, t = ((k + 1) * l) / n;
+        // Only over the water: at the root of a pier the kerb would lie across the quay's coping.
+        const over = (q) => inWater(ax + ux * q - nx * 0.1, az + uz * q - nz * 0.1);
+        while (s < t && !over(s)) s += 0.2;
+        while (t > s && !over(t)) t -= 0.2;
+        if (t - s < 0.1) continue;
+        const X = (q, o) => ax + ux * q + nx * o, Z = (q, o) => az + uz * q + nz * o;
         if (!open((s + t) / 2)) continue;
         structure.quad(X(t, 0), y - deep, Z(t, 0), X(s, 0), y - deep, Z(s, 0), X(s, 0), y + 0.12, Z(s, 0), X(t, 0), y + 0.12, Z(t, 0), colour);
         structure.quad(X(s, 0), y + 0.12, Z(s, 0), X(s, -0.2), y + 0.12, Z(s, -0.2), X(t, -0.2), y + 0.12, Z(t, -0.2), X(t, 0), y + 0.12, Z(t, 0), colour);
