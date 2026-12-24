@@ -1,6 +1,6 @@
 // Högsbohöjd round Pennygången: the blocks on Växelmyntsgatan, rebuilt from 1995 to 2001, each by an architect of its own, and the new blocks of about 2020 on what used to be Pennygången's car park: brick to the street, sage green to
 // the yard. Pennygången itself is in hogsbo.js. Sources and what is assumed: docs/reference/suburbs.md.
-import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { boxMiddle, settleHouses } from './settle.js';
 
 const BROWN = '#75665f', WHITE = '#cdd1d2', SAGE = '#80857b', IRON = '#3a3f42';
@@ -37,8 +37,8 @@ export const LOOKS = {
   hojdRow: { style: WOOD, walls: ['#c9c5ba'], hall: 2, roof: 'gabled', pitch: 0.12, eaves: 0.3, sheet: '#59626b', plain: 1 },
   hojdStore: { style: PLAIN, walls: ['#6d5f55'], roof: 'flat', cap: '#59626b', felt: '#59626b', board: 0.15 },
   // The school and the preschools north of it: pale sheet roofs; walls not seen.
-  hojdSchool: { style: MODERN, walls: ['#a8755c'], brick: 1, roof: 'flat', cap: '#c5cbcb', felt: '#c2c9c8', board: 0.35, plain: 1 },
-  hojdNursery: { style: MODERN, walls: ['#a8755c'], brick: 1, roof: 'gabled', pitch: 0.2, sheet: '#6f777c', plain: 1 },
+  hojdSchool: { style: LAMELLA, walls: ['#cdc3ab'], roof: 'flat', cap: '#d0d2d0', felt: '#c9cbca', board: 0.35, plain: 1 },
+  hojdNursery: { style: LAMELLA, walls: ['#cdc3ab'], roof: 'gabled', pitch: 0.2, sheet: '#6f777c', plain: 1 },
   // One low house in every court, for laundry and the like, in the boards of Pennygången's ground floor.
   courtHouse: { style: LAMELLA, walls: ['#86665d'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.25, plain: 1 },
 };

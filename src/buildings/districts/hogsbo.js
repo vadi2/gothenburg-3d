@@ -7,7 +7,7 @@ const COPPER = '#8ba494';
 
 // Högsbotorp's three-floor slabs of 1951 to 1955: brick (the city's culture office), under gabled roofs of brown tiles (aerial photo), which hardly hang out over the ends.
 const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, hall: 3, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#7f655e', eaves: 0.35, balcony: { cols: ['#cfcabb'], every: 3, to: [-0.5, -0.85] }, ...more });
-const point = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', wells: { col: '#d6cfbf', every: 40 }, balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
+const point = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
 const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
 
@@ -44,7 +44,7 @@ export const LOOKS = {
   mintWhite: mint('#c9c5bc', '#c6cac9', '#8d9192'),
   mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
   // The hall with two gabled parts under orange tiles north of the car park; walls not seen.
-  torpHall: { style: MODERN, walls: ['#a8755c'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.2, tiles: 1, felt: '#b57659', plain: 1 },
+  torpHall: { style: LAMELLA, walls: ['#cbc4b4'], roof: 'gabled', wings: 1, pitch: 0.2, tiles: 1, felt: '#b57659', plain: 1 },
   // The long terrace down to the wood: low ridges of dark grey, a step at every few homes. The walls are not seen in any source: a guess.
   torpTerrace: { style: LAMELLA, walls: ['#9b8b7b'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.12, felt: '#686c77', plain: 1 },
   // The brick point houses on Bankogatan (Å. Wahlberg, 1952), a hipped tiled roof over each wing (book, aerial photo). Which of them is red and which yellow is a guess.
@@ -65,7 +65,7 @@ const HOUSES = [
   [-2084, 3599, 'marklandsSolar', 205, 1], // its roof lies as high as those of the others
   [-2044, 3927, 'torpCourt'], [-2039, 4049, 'torpCourt'],
   [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
-  [-2373, 4006, 'axelWhite'], [-2294, 4030, 'axelCream'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'hogsboShed', 30],
+  [-2375, 4006, 'axelWhite'], [-2294, 4030, 'axelCream'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'hogsboShed', 30],
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
