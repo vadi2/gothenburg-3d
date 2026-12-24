@@ -12,7 +12,7 @@ import { createMaterials } from './materials.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
-const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture'];
+const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'roofs'];
 
 export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now();
@@ -39,7 +39,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     /** Free-form debug counters features can fill in (shown by tests). */
     stats: {},
 
-    /** Load a data layer: 'meta' | 'buildings' | 'roads' | 'water' | 'landuse' | 'furniture' | 'places'. */
+    /** Load a data layer: 'meta' | 'buildings' | 'roads' | 'water' | 'landuse' | 'furniture' | 'roofs' | 'places'. */
     load(name) {
       if (!fetches[name]) fetches[name] = fetchLayer(name);
       return fetches[name];

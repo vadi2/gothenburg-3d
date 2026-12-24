@@ -2,7 +2,7 @@
 import { unpackLayer } from './unpack.js';
 
 // Layers with a small binary twin (pipeline/pack.py). Anything else is plain JSON.
-const PACKED = new Set(['buildings', 'roads', 'water', 'landuse', 'furniture', 'places', 'trees']);
+const PACKED = new Set(['buildings', 'roads', 'water', 'landuse', 'furniture', 'places', 'trees', 'roofs']);
 const url = (name) => `${import.meta.env.BASE_URL}data/${name}`;
 const raw = {};
 
