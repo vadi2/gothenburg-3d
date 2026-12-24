@@ -13,23 +13,28 @@ import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
+import * as kommendantsangen from './kommendantsangen.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
+import * as krokslattSlope from './krokslattSlope.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
+import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
+import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
@@ -55,7 +60,9 @@ const DISTRICTS = [
   hogsbohojd,
   karlJohanstorget,
   johanneberg,
+  krokslattSlope,
   krokslatt,
+  kyrkbyn,
   newTown,
   lindholmen,
   sannegard,
@@ -65,8 +72,10 @@ const DISTRICTS = [
   linnegatan,
   lunden,
   olofshojd,
+  ringon,
   sandarna,
   slakthuset,
+  skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
@@ -74,6 +83,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 
