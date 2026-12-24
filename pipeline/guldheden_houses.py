@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/guldheden_houses.py public/data   (after split_blocks.py and set_heights.py; twice changes nothing)
 
 MISSING: [eaves in dm above the foot of the wall, class, outline in dm], from the city's base map of December 2026 (byggnad_l, CC0) and its ground
-of 2022, as in measure_heights.py: every roof of 6 m2 and more, 1.5 m and more above the ground, that lay on no house of ours; parts of roofs we have in another shape, balconies and terraces are left out by eye. What touches one
+of 2022, as in measure_heights.py: every roof of 6 m2 and more, 1.5 m and more above the ground, that lay on no house of ours; parts of roofs we have in another shape, balconies, terraces and a small roof across a path at Raketgatan (-168, 1798) are left out by eye. What touches one
 of our houses is cut to its wall. The class is ours: the base map has none. GONE: [x, y] in dm, the middle of the box round a house: no roof in
 the base map, and in the aerial photo of 2025 parked cars, a terrace or bare ground in its place.
 """
@@ -184,7 +184,6 @@ MISSING = [
     (17, "shed", [-2345,-22248,-2314,-22234,-2301,-22264,-2332,-22277]),
     (21, "shed", [-2183,-24931,-2173,-24888,-2142,-24896,-2152,-24938]),
     (17, "shed", [-1888,-17371,-1879,-17360,-1812,-17408,-1821,-17420]),
-    (17, "shed", [-1655,-17985,-1660,-17999,-1700,-17983,-1694,-17969]),
     (16, "shed", [-1346,-18386,-1378,-18407,-1394,-18382,-1362,-18361]),
     (28, "shed", [-879,-30293,-901,-30284,-880,-30230,-858,-30239]),
     (17, "shed", [-623,-19052,-672,-18995,-661,-18986,-612,-19043]),
