@@ -18,6 +18,7 @@ import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
+import { layersOf } from '../core/spare-time.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -42,8 +43,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = {};
-  for (const layer of ['landuse', 'roads', 'bedrock', 'plot-edges']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': { areas: [], wall: [], fence: [], hedge: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -132,7 +132,8 @@ export function* placeRows(ctx) {
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, {
-    crowded, surveyed, add, skip: (x, z) => others(x, z) && !surveyed(x, z), far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
+    crowded, surveyed, add, skip: (x, z) => others(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)), // in Högsbo they stay without
+    far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
   yield* openGates(plots.villas, rows, taken);
   const gardens = yield* placeGardens(ctx, plots, {

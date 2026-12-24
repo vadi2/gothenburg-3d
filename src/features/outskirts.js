@@ -2,14 +2,13 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// It arrives after the game is playable. Everything is cut into cells, and far ones draw fewer trees.
+// It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
-import { beyondUniforms, groundNoise } from './terrain.js';
+import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
-const PATIENCE = 60;                   // s to wait for the streets at most
 const STINT = 8;                       // ms of work at a time
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
@@ -22,9 +21,9 @@ const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
 const WOOD = 1;                        // as in KINDS of the pipeline
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', 0.85], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
-const PATH = 10, HEDGE = 11;           // places in STREETS of the pipeline: gravel paths, and hedges
+const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
@@ -37,13 +36,7 @@ export default {
   name: 'outskirts',
   order: 6,
   init(ctx) {
-    // The streets around the rider come first: trees, kerbs and parked bikes are still being placed in the first seconds.
-    let waited = 0, asked = false;
-    ctx.onUpdate((dt) => {
-      if (asked || ((waited += dt) < PATIENCE && !(ctx.trees && ctx.stats.streetProps))) return;
-      asked = true;
-      ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true, first: true }); // Cinematic has a long queue of textures
-    });
+    ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true, first: true });
   },
 };
 
@@ -169,7 +162,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
   for (let v = 0; v < 256; v++) {
     const [c, hides] = GROUND[Math.min(v & 7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
     for (let j = 0; j < 3; j++) bytes[v * 4 + j] = a ? (road[j] * share + base[j] * hides * (1 - share)) / a : base[j];
-    bytes[v * 4 + 3] = a * 255;
+    bytes[v * 4 + 3] = Math.round(a * 255);
   }
   for (let r = 0; r < height; r++) {
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
@@ -222,7 +215,7 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
 }
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
- * Attribute `lane` of streets: m from the middle, m along, half the width (0: no paint, -1: gravel). */
+ * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
 async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause) {
   const parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
@@ -256,7 +249,7 @@ async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, g
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
         pos.push(x + nx * side, (bridge ? Math.max(middle, y, from + (to - from) * i / last) : Math.max(y, middle - half * 0.08)) + lift, z + nz * side);
         nor.push(...up);
-        lane.push(side * half, i * STREET_STEP, kind < PAINTED ? half : kind === PATH ? -1 : 0);
+        lane.push(side * half, kind === BED ? s : i * STREET_STEP, kind < PAINTED ? half : kind === PATH ? -1 : kind === BED ? -2 : 0);
       }
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     });
@@ -300,7 +293,11 @@ function streetMaterial(THREE) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         float px = fwidth(vLane.x), from = abs(vLane.x);
         diffuseColor.rgb *= 1.0 + (texture2D(groundNoise, vOn * 0.027).g - 0.5) * 0.5 + (texture2D(groundNoise, vOn * 0.19).r - 0.5) * 0.35;
-        if (vLane.z < 0.0) diffuseColor.rgb *= vec3(1.32, 1.3, 1.08); // gravel
+        if (vLane.z < -1.5) {
+          // Soil, and rows of leaves along the bed: each has its own green, and gaps.
+          float luck = fract(vLane.y * 0.61803), leaf = texture2D(groundNoise, vOn * 0.31).r + 0.25 * cos(vLane.x * 14.0);
+          diffuseColor.rgb = mix(vec3(0.11, 0.072, 0.046), mix(vec3(0.085, 0.18, 0.045), vec3(0.19, 0.26, 0.08), luck), smoothstep(0.4, 0.6, leaf));
+        } else if (vLane.z < 0.0) diffuseColor.rgb *= vec3(1.32, 1.3, 1.08); // gravel
         else if (vLane.z > 0.0) {
           diffuseColor.rgb *= 1.0 - 0.12 * (1.0 - smoothstep(0.3, 1.1, abs(from - vLane.z * 0.5))); // where the wheels run
           float dash = mix(step(fract(vLane.y / 12.0), 0.25), 0.25, smoothstep(2.0, 6.0, fwidth(vLane.y)));

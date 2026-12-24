@@ -100,7 +100,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
 
 /**
  * Generator, for villas inside the survey: moves each gate of placePlots() onto the surveyed line that the way to the door crosses, cuts the rows open there, and drops a gate
- * that would stand in none. rows: of placeRows(), cut in place. taken: its Grid of spots [x, z, kind]; those in a gate lose their kind.
+ * that would stand in none. rows: of placeRows(), cut in place. taken: its Grid of spots [x, z, kind]; those in a gate are moved out of the way, so the path fits through.
  */
 export function* openGates(villas, rows, taken) {
   const near = new Grid(12);
@@ -132,7 +132,7 @@ export function* openGates(villas, rows, taken) {
           if (i) { rows.push(piece); near.insert(piece, piece.x, piece.z, piece.x, piece.z); }
         });
       }
-      for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half) q[2] = '';
+      for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half) q[0] = Infinity;
       return true;
     });
     yield;
