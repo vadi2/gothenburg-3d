@@ -15,9 +15,11 @@ export const PART = {
   FIXED: 0, PAINTED: 1, BRAKE_LIGHT: 2, WHEEL: 3, BLINK_RIGHT: 4, BLINK_LEFT: 5, HEADLIGHT: 6, LIT: 7, STEERED_WHEEL: 8,
   GLOSSY: 9, SKIN: 10, HAIR: 11, SHIRT: 12, CABIN: 13, LIT_CABIN: 14, SIGNED: 15, // look [colour, SIGNED, kind]: see cars/liveries.js
 };
+/** Red plastic that never lights up; the shader knows it by this colour, see cars/lamps.js. */
+export const REFLECTOR = 0x7c1210;
 const P = PART, TAIL = new Set([P.BRAKE_LIGHT, P.BLINK_RIGHT, P.BLINK_LEFT]);
 const PANE = 0x12181d, RUBBER = 0x17171a, PLASTIC = 0x1b1d1f, GAP = 0x0a0b0c, ALLOY = 0x8f9499, DISC = 0x55585c, LENS = 0xf4f3ea, HOUSING = 0x2a2e33;
-const RED = 0xa80f0c, AMBER = 0xff8a10, REFLECTOR = 0x7c1210, PLATE = 0xeeeeea, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
+const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
 
 /**
  * L, W, H: size. nose/cowl/tail: height of the body at the front, below the windscreen and at the back. square: how boxy

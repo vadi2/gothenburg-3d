@@ -4,10 +4,13 @@
 
 const BAR = 9; // a thin line of light diodes: no bowl, even light
 
+const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+const isRound = (at, ni) => ni > 2 && far(at(0, 0), at(ni, 0)) < 1e-4;
+
 /** hub for the points of a lens given as a grid of ni × nj cells: i along it or round it, j across it or towards the middle. */
 export function lensPlace(pts, ni, nj) {
-  const at = (i, j) => pts[i * (nj + 1) + j], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-  if (ni > 2 && far(at(0, 0), at(ni, 0)) < 1e-4) { // round
+  const at = (i, j) => pts[i * (nj + 1) + j];
+  if (isRound(at, ni)) {
     const c = at(0, nj), rim = Math.hypot(at(0, 0)[0] - c[0], at(0, 0)[1] - c[1]);
     return (i, j) => { const p = at(i, j); return [(p[0] - c[0]) / rim, (p[1] - c[1]) / rim, -rim]; };
   }
@@ -18,11 +21,11 @@ export function lensPlace(pts, ni, nj) {
 
 /** hub for the points of a rear lamp or an indicator, a grid as above: metres from its middle, along and across, and both halves in one number, whole mm + metres. A round one has none. */
 export function tailPlace(pts, ni, nj) {
-  const at = (i, j) => pts[i * (nj + 1) + j], step = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-  if (ni > 2 && step(at(0, 0), at(ni, 0)) < 1e-4) return null;
+  const at = (i, j) => pts[i * (nj + 1) + j];
+  if (isRound(at, ni)) return null;
   const x = [0], y = [0], mi = Math.floor(ni / 2), mj = Math.floor(nj / 2);
-  for (let i = 1; i <= ni; i++) x.push(x[i - 1] + step(at(i, mj), at(i - 1, mj)));
-  for (let j = 1; j <= nj; j++) y.push(y[j - 1] + step(at(mi, j), at(mi, j - 1)));
+  for (let i = 1; i <= ni; i++) x.push(x[i - 1] + far(at(i, mj), at(i - 1, mj)));
+  for (let j = 1; j <= nj; j++) y.push(y[j - 1] + far(at(mi, j), at(mi, j - 1)));
   const w = Math.abs(at(ni, mj)[0]) < 1e-3 ? x[ni] : x[ni] / 2, h = y[nj] / 2, both = Math.round(w * 1000) + Math.min(Math.max(h, 0.002), 0.9); // one that ends in the middle of the car goes on on the other side
   return (i, j) => [x[i] - w, y[j] - h, both];
 }
@@ -64,7 +67,9 @@ export const LAMP_NORMAL = `
       if (room.y < 0.5 && rooms.y > 1.5) { vec2 g = abs(fract(at / 0.007) - 0.5); lit = 0.75 + fine * (1.6 * g.x * g.y * 4.0 - 0.4); } // the reflector: small prisms
       lit *= 0.25 + 0.75 * wall;
     }
-    float inside_ = smoothstep(0.003 - px, 0.004 + px, rim);
+    // From afar all of it is less than a pixel: there the lamp has one even tone, as bright as the pattern is on average.
+    float afar = smoothstep(0.006, 0.025, px), inside_ = mix(smoothstep(0.003 - px, 0.004 + px, rim), 1.0, afar);
+    lit = mix(small > 0.022 ? 1.3 * lit : lit, 1.0, afar);
     diffuseColor.rgb *= lit;
     diffuseColor.rgb = mix(vec3(0.008), diffuseColor.rgb, inside_);
     glow = lit * inside_;
