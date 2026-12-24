@@ -78,6 +78,10 @@ LEVEL = [
 HILLS = [
     {"name": "Skansen Lejonet", "top": 15.0, "falls": 0.03, "side": 0.52,
      "crest": [(1328, 800), (1333, 783), (1348, 771), (1385, 778), (1408, 788), (1410, 803), (1385, 816), (1345, 812)]},
+    # Liseberg's harbour: a level quay all round the basin (spot heights 2.1 to 2.7 m over the sea in the city's base map, the street by the
+    # moat is 2.5). The height map has it rise 3 m from north to south. 1.1 m keeps the water in the basin level with the river outside.
+    {"name": "Liseberg's harbour", "top": 1.1, "falls": 0, "side": 0.2, "level": True,
+     "crest": [(1690, -1344), (1741, -1344), (1746, -1392), (1716, -1402), (1690, -1402)]},
     # The maritime museum stands on a level terrace: behind it a granite wall drops to the road (features/landmarks/maritime-museum.js).
     # The crest ends well before that wall, so that the ground at its foot stays low.
     {"name": "Stigbergsterrassen", "top": 11.6, "falls": 0, "side": 2,
