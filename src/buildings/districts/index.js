@@ -21,6 +21,7 @@ import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
+import * as kubhusen from './kubhusen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -65,6 +66,7 @@ const DISTRICTS = [
   johanneberg,
   krokslattSlope,
   krokslatt,
+  kubhusen,
   kungSverre,
   kyrkbyn,
   newTown,
