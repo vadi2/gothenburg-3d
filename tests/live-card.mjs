@@ -222,7 +222,7 @@ async function tablet() { // wide enough for the card, but its right side is for
 
 async function pins() {
   const placed = (id, title, age, x, z) => { const u = saved(id, 'T07', title, age); return { ...u, pictures: [{ ...u.pictures[0], ...(x === undefined ? {} : { at: { x, z } }) }] }; };
-  const updates = [placed(18, 'Not here yet', 10, 200, 0), placed(17, EVIL, 40, 0, 0), placed(16, 'Doors', 90, 8, 5), placed(15, 'No place', 95), placed(14, 'Windows', 100, -200, 60), placed(13, 'Yesterday', 1500, -100, 200),
+  const updates = [placed(18, 'Not here yet', 10, 130, 0), placed(17, EVIL, 40, 0, 0), placed(16, 'Doors', 90, 8, 5), placed(15, 'No place', 95), placed(14, 'Windows', 100, -200, 60), placed(13, 'Yesterday', 1500, -100, 200),
     ...Array.from({ length: 20 }, (_, i) => placed(i + 40, `Far ${i}`, 200 + i, 3000 + 300 * i, 0))];
   const { page, asked, errors } = await visit({ saves: { ...copy, updates }, closed: [], only: 'roads,change-pins' });
   const onScreen = page.locator('#change-pins .pin:visible'), panel = page.locator('#change-pins .panel');
@@ -260,7 +260,7 @@ async function pins() {
 
   await page.evaluate(() => { window.__game.ctx.fly.dist = 2000; });
   await played(page, 1);
-  same('from higher up, near ones join', await onScreen.first().textContent(), '2');
+  same('from higher up, near ones join', await page.locator('#change-pins .pin[title^="3 changes here"]').textContent(), '3');
   await page.evaluate(() => { window.__game.ctx.fly.dist = 100; });
   await played(page, 1);
   same('close by, each has its own', await page.locator('#change-pins .pin[title="Doors"]').count(), 1);

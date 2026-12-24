@@ -1,6 +1,6 @@
 /* Pins on the city from above, below every panel of the HUD. They move by transform only. */
 #change-pins { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; color: var(--hud-ink); font: 13px/1.35 system-ui, sans-serif; }
-#change-pins[hidden], #change-pins [hidden] { display: none; }
+#change-pins[hidden], #change-pins [hidden] { display: none !important; }
 #change-pins :is(button, a, .panel, .note) { pointer-events: auto; }
 #change-pins button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #change-pins :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
