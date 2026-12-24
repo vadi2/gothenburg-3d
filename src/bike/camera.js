@@ -124,8 +124,10 @@ export function createChaseCamera(ctx, player) {
       const at = cam.yaw + cam.look + cam.swing, sy = Math.sin(at), cy = Math.cos(at);
       const x = p.x - sy * cam.back - cy * side, z = p.z - cy * cam.back + sy * side;
       const y = cam.y + Math.min(UP + squeeze * 0.3 + Math.sin(cam.pitch) * cam.back, cam.up); // squeezed in: over the rider's shoulder
-      cam.lift = Math.max(0, ctx.heightAt(x, z, p.y) + 1 - y); // higher ground behind the rider lifts it...
-      eye.set(x, y + Math.max(cam.lift, cam.held), z);
+      // Higher ground behind the rider lifts it, measured without the look up or down: that has its own pace.
+      const ground = ctx.heightAt(x, z, p.y) + 1;
+      cam.lift = Math.max(0, ground - cam.y - Math.min(UP + squeeze * 0.3, cam.up));
+      eye.set(x, Math.max(y + Math.max(cam.lift, cam.held), ground), z);
       // A little further out than the camera itself: the view turns slightly away from the wall.
       const s = Math.sin(cam.aim + cam.look), c = Math.cos(cam.aim + cam.look), out = side * 1.5;
       target.set(p.x + s * AHEAD - c * out, cam.y + LOOK_UP + cam.rise * 0.75 * Math.cos(cam.look) - squeeze * 0.2 - Math.tan(cam.pitch) * AHEAD, p.z + c * AHEAD + s * out);
@@ -170,7 +172,7 @@ export function createChaseCamera(ctx, player) {
       cam.held = cam.lift + (over + pull) * fade;
       stood.copy(ctx.camera.position);
       chase.view(ctx.camera.position, look);
-      if (cam.lift >= cam.held) { cam.held = cam.lift; cam.heldV = Math.min(0, (cam.lift - held) / dt); }
+      if (cam.lift >= cam.held) { cam.held = cam.lift; cam.heldV = dt > 0 ? Math.min(0, (cam.lift - held) / dt) : 0; }
       paceLens(stood.distanceTo(ctx.camera.position), dt);
       ctx.camera.lookAt(look);
       if (!calm.matches) ctx.camera.rotateZ(lean * BANK);
