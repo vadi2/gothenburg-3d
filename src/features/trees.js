@@ -98,7 +98,7 @@ export default {
         if (i % 500 === 499) yield;
         if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
       }
-      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? [])]);
+      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
