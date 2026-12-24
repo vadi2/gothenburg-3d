@@ -120,14 +120,24 @@ export default {
         return;
       }
       // Where the edge of the road beside it crosses this one, the wall ends right there, not at the next sample.
-      const free = (t) => !opens(run, between(a, b, t), side), all = [0.02, 0.5, 0.98].map(free), cuts = [0];
+      const free = (t) => !opens(run, between(a, b, t), side), tight = (t) => gap(run, between(a, b, t), side) < WALL;
+      const cuts = [0, ...turns(free), ...turns(tight), 1].sort((p, q) => p - q);
+      for (let i = 0; i + 1 < cuts.length; i++) if (cuts[i + 1] - cuts[i] > 0.01 && free(Math.min(0.98, Math.max(0.02, (cuts[i] + cuts[i + 1]) / 2)))) openWall(run, cuts[i] ? between(a, b, cuts[i]) : a, cuts[i + 1] < 1 ? between(a, b, cuts[i + 1]) : b, side);
+    }
+    /** At which shares between 0 and 1 does yes(t) change its answer? Looks at both ends and the middle. */
+    function turns(yes) {
+      const all = [0.02, 0.5, 0.98].map(yes), out = [];
       for (const i of [0, 1]) if (all[i] !== all[i + 1]) {
         let [lo, hi] = i ? [0.5, 0.98] : [0.02, 0.5];
-        for (let n = 0; n < 6; n++) { const m = (lo + hi) / 2; if (free(m) === all[i]) lo = m; else hi = m; }
-        cuts.push((lo + hi) / 2);
+        for (let n = 0; n < 6; n++) { const m = (lo + hi) / 2; if (yes(m) === all[i]) lo = m; else hi = m; }
+        out.push((lo + hi) / 2);
       }
-      cuts.push(1);
-      for (let i = 0; i + 1 < cuts.length; i++) if (free(Math.min(0.98, Math.max(0.02, (cuts[i] + cuts[i + 1]) / 2)))) openWall(run, cuts[i] ? between(a, b, cuts[i]) : a, cuts[i + 1] < 1 ? between(a, b, cuts[i + 1]) : b, side);
+      return out;
+    }
+    /** How thick the wall at p can be: where two roads part it fills the wedge between them and stands in neither. */
+    function gap(run, p, side) {
+      const o = (p.hw + WALL) * side, q = T.at(p.x + p.nx * o, p.z + p.nz * o, false, run, 0, false);
+      return q ? Math.max(0.02, WALL - (q.hw - q.off)) : WALL;
     }
     /** The place at a share t of the way from sample a to b. */
     function between(a, b, t) {
@@ -149,7 +159,7 @@ export default {
       // Out of the ground it grows with the depth, from a kerb to a parapet.
       const rise = (q) => PARAPET * Math.min(1, Math.max(0, (q.base - q.y - 0.25) / 0.5)), top = (q) => (next ? Math.max(q.y, next.y + 0.6) : q.base + 0.06 + rise(q));
       const face = (o, y0, y1) => soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
-      const near = (q) => q.hw * side, outer = (q) => (q.hw + WALL) * side;
+      const near = (q) => q.hw * side, outer = (q) => (q.hw + (next ? WALL : gap(run, q, side))) * side;
       face(near, (q) => q.y - 0.1, top);
       face(outer, (q) => (next ? next.y : q.base) - 0.8, top);
       soup.quad(...at(a, near(a), top(a)), ...at(b, near(b), top(b)), ...at(b, outer(b), top(b)), ...at(a, outer(a), top(a)), 'concrete');
@@ -183,8 +193,8 @@ export default {
 
     // The road is made like the streets, so that it goes on without a seam, at the height of the run it belongs to.
     const ribbons = (items) => {
-      const parts = items.filter(({ run }) => !run.tube).map(({ run, off = 0, w, y, color, from = 0, to = run.pts.length - 1, room, side = 0 }) => { // room: from its edge to the wall, instead of w. side: which edge it follows where the road grows wider
-        const pts = run.pts.slice(from, to + 1), middle = (p) => off + side * (p.hw - run.hw), xz = new Float64Array(pts.length * 2);
+      const parts = items.filter(({ run }) => !run.tube).map(({ run, off = 0, w, y, color, pts = run.pts, room, side = 0 }) => { // room: from its edge to the wall, instead of w. side: which edge it follows where the road grows wider
+        const middle = (p) => off + side * (p.hw - run.hw), xz = new Float64Array(pts.length * 2);
         pts.forEach((p, i) => { xz[2 * i] = p.x; xz[2 * i + 1] = p.z; });
         const g = buildRibbons([{ xz, width: 1, y: 0, color }]), pos = g.attributes.position.array;
         // Corners come as (left a, left b, right a), (right a, left b, right b) per piece.
@@ -207,23 +217,33 @@ export default {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
     const road = mesh('sunk-roads', ribbons(roads.flatMap((run) => [{ run, room: -WALL, y: ROAD_Y - 0.03, color: asphalt }, { run, room: 0.6, y: ROAD_Y, color: asphalt }])), plain);
     for (const run of roads) if (!run.tube) for (const { off, w, dash, gap } of linesOf(run.s)) {
-      if (!gap) { const side = Math.sign(off); lines.push(...open(run, off, side).filter(([from, to]) => Math.hypot(run.pts[to].x - run.pts[from].x, run.pts[to].z - run.pts[from].z) > 1).map(([from, to]) => ({ run, off, side, w, y: ROAD_Y + 0.02, color: paint, from, to }))); continue; }
+      if (!gap) { const side = Math.sign(off); lines.push(...open(run, off, side).filter((pts) => Math.hypot(pts.at(-1).x - pts[0].x, pts.at(-1).z - pts[0].z) > 1).map((pts) => ({ run, pts, off, side, w, y: ROAD_Y + 0.02, color: paint }))); continue; }
       let m = 0;
       for (let i = 0; i + 1 < run.pts.length; i++) { // samples are about as far apart as a dash is long
         const a = run.pts[i], b = run.pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z);
-        if (l > 1 && Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) lines.push({ run, off, w, y: ROAD_Y + 0.02, color: paint, from: i, to: i + 1 });
+        if (l > 1 && Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) lines.push({ run, off, w, y: ROAD_Y + 0.02, color: paint, pts: [a, b] });
         m += l;
       }
     }
-    /** The stretches where an edge line doesn't run across a road that joins. */
+    /** The stretches where an edge line doesn't run across a road that joins, as lists of samples. It ends right where it meets the line of that road. */
     function open(run, at, side) {
-      const out = [];
-      let from = -1;
-      for (let i = 0; i + 1 < run.pts.length; i++) {
-        const a = run.pts[i], b = run.pts[i + 1], off = at + side * ((a.hw + b.hw) / 2 - run.hw), q = T.at((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, run.tube, run, -1.3);
-        if (q || (a.depth < 0.3 && T.level((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, -0.7))) { if (from >= 0) out.push([from, i]); from = -1; } else if (from < 0) from = i;
+      const out = [], { pts } = run;
+      const free = (p) => {
+        const off = at + side * (p.hw - run.hw), x = p.x + p.nx * off, z = p.z + p.nz * off;
+        return !T.at(x, z, run.tube, run, -1.3, false) && !(p.depth < 0.3 && T.level(x, z, -0.7));
+      };
+      // Where the road beside it lies a little higher, its asphalt would hide the line.
+      const shown = (p) => { const off = at + side * (p.hw - run.hw), q = T.at(p.x + p.nx * off, p.z + p.nz * off, run.tube, run); return q && q.y > p.y && q.y - p.y < 0.3 ? { ...p, y: q.y } : p; };
+      let line = null;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const a = pts[i], b = pts[i + 1], cuts = [0, ...turns((t) => free(between(a, b, t))), 1];
+        for (let k = 0; k + 1 < cuts.length; k++) {
+          const p = shown(cuts[k] ? between(a, b, cuts[k]) : a), q = shown(cuts[k + 1] < 1 ? between(a, b, cuts[k + 1]) : b);
+          if (!free(between(a, b, Math.min(0.98, Math.max(0.02, (cuts[k] + cuts[k + 1]) / 2))))) line = null;
+          else if (line) line.push(q);
+          else out.push(line = [p, q]);
+        }
       }
-      if (from >= 0) out.push([from, run.pts.length - 1]);
       return out;
     }
     mesh('sunk-lines', ribbons(lines), plain).userData.maxDist = 350;
