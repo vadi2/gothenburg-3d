@@ -16,7 +16,7 @@ let kit = null;
 
 /**
  * Model house `i` of the list. { x, z, rot, ring } as in modelSite(), `level` = height of its door, `blocks` = gateways through it.
- * Returns { house, details }, each { arrays, sphere, spray, ground, colliders, footings }; details = null without `fine`.
+ * Returns { house, details }, each { arrays, sphere, ground, colliders, footings }; details = null without `fine`.
  */
 export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, quality) {
   kit ??= createKit();
