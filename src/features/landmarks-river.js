@@ -171,11 +171,7 @@ export default {
       const s = sculptor(THREE), clear = sculptor(THREE); // `clear`: see-through parts
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
       const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear, (e, n, y) => inBlocks(blocks, e, y, -n)) || (ring ? [ring] : []);
-      for (const r of solids) {
-        const data = extra.find((x) => x.ring === r)?.data ?? b;
-        solid(r, data); // landing asks how high it is
-        if (data && !m.afloat) (ctx.modelled ??= []).push({ ...data, r: [r.flatMap(([e, n]) => [e * 10, n * 10])] }); // trees and doors keep clear of it, see landmark-kit.js
-      }
+      for (const r of solids) solid(r, extra.find((x) => x.ring === r)?.data ?? b); // landing asks how high it is
       place(m.name, s, base);
       if (blocks.length) carve(THREE, group.children.at(-1).geometry, blocks);
       if (s.railings.pos.length) group.add(barsMesh(THREE, s.railings, base));
