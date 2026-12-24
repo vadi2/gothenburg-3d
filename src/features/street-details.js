@@ -350,7 +350,7 @@ function wallAt(ctx, [x, z, ex, ez], from, to) {
 }
 
 const GARDENS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']), SUBURBS = 1500; // m from Gustaf Adolfs torg, as in yards/plots.js
-const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set(['apartments', 'residential', 'dormitory', undefined]), SHOP = 12; // m: the map puts a shop somewhere in its house
+const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set(['apartments', 'residential', 'dormitory', null]), SHOP = 12; // m: the map puts a shop somewhere in its house
 /**
  * A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. Villas always have one,
  * flats in a side street if they stand further back than one strip of slabs (k) and the map has no shop there, by the wall at x,z.

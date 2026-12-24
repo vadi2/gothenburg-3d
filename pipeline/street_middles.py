@@ -236,7 +236,7 @@ def lay(segs, roads, off, by_corners, users, pinned):
                     l = math.hypot(*v)
                     if l > room:
                         v = (v[0] * room / l, v[1] * room / l)
-                key = p if p in users else (k, i)
+                key = p if p in users else ("added", k, i)
                 moved[key] = v
                 places[k].append((key, p))
             if own:

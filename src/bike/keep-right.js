@@ -20,10 +20,13 @@ function otherHalf(ctx, r) {
 }
 
 /** Where a slip road runs into a wider street, its last metres lie on that street's asphalt: there the wide one counts. */
-function mergedInto(ctx, r) {
+function mergedInto(ctx, r, free) {
   if (!CARS.has(r.seg.cls)) return r;
   const o = ctx.nearestRoad(r.x, r.z, 4, (s) => s !== r.seg && s.name === r.seg.name && s.level === r.seg.level && CARS.has(s.cls) && s.width > r.seg.width + 2);
-  return o && o.dist < o.seg.width / 2 - KERB && Math.cos(o.dir - r.dir) > 0.9 ? o : r;
+  if (!o || o.dist > o.seg.width / 2 - KERB || !free(o.x, o.z, r.dir)) return r;
+  const same = Math.cos(o.dir - r.dir);
+  if (same < -0.9 && !o.seg.way?.ow) return { ...o, dir: o.dir + Math.PI }; // two-way, and only drawn the other way
+  return same > 0.9 ? o : r;
 }
 
 /**
@@ -31,7 +34,7 @@ function mergedInto(ctx, r) {
  * free(x, z, heading): is there room? parked(x, z, m): does a car stand there, or less than m from it? Returns { x, z, heading }.
  */
 export function keepRight(ctx, r, facing, free, parked = () => null) {
-  r = mergedInto(ctx, r);
+  r = mergedInto(ctx, r, free);
   let heading = r.dir;
   if (facing !== null && Math.cos(facing - r.dir) < 0) {
     const o = otherHalf(ctx, r);
