@@ -1075,7 +1075,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
-    if (v > H - 1.6) {
+    if (v > H - 1.6 && !fresh) { // no cornice after 2000
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }

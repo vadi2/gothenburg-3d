@@ -93,3 +93,15 @@ with bends. The game draws them in `src/yards/pools.js` (T28). Decks, loungers, 
 ## Sävenäs waste plant
 A **tall, slim, pale chimney** with a pale block of boxes at its foot and three short dark pipes beside it, seen over trees from kilometres away. Its place in the game's
 data was not found, and it may lie outside the map.
+
+## Kvillebäcken block by block (24 December)
+
+Roofs: the city's aerial photo of 2025. Floors: OpenStreetMap. Fronts: the pages of the architects and engineers (Fredblad, Kjellgren Kaminsky, AFRY).
+
+- **Trädriket** (2015): Jöns Rundbäcks plats 1 to 3, Rundbäcksgatan 6, Solventilsgatan 7. Boards in shifting reds to the street, pale plaster and
+  oak frames at the ground, box windows, glazed stairs, white bar railings, sedum on pitched roofs. Pink-brown brick next door to the north.
+- **Grangläntan** (2015): four houses between Långängen and Borstbindaregatan, placed by their roofs (two pitched with sedum, two flat). Blue-green
+  plaster from pale to dark, paler and darker brick, balconies of gold-coloured expanded metal.
+- **HSB** (2018): white plaster, top floor in seamed sheet, grey brick at the doors. The two houses with white roofs at Penselgatan and Långängen: a guess
+  from the tower over the creek with balconies to its south in the architects' photo.
+- Not found: the walls of the other blocks. Orange balconies on both blocks west of Gustaf Dalénsgatan south of Solventilsgatan, seen from the air.
