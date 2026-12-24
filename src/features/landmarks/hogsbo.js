@@ -152,7 +152,7 @@ function deck(p, f, drop) {
   p.bare(PARK[0], PARK[1], PARK[3], PARK[4]); // no grass through the floor
   lid(f, PARK, [0, 0], Y, ASPHALT);
   const { a, b, n } = walls[WAY_IN], slope = ([x, z]) => [x + n[0] * 3, p.ground(x + n[0] * 3, z + n[1] * 3) + 0.02, z + n[1] * 3];
-  f.quad(ASPHALT, [a[0], Y, a[1]], [b[0], Y, b[1]], slope(b), slope(a), [0, 1, 0]); // features/hogsbo-ramp.js raises the ground under it
+  f.quad(ASPHALT, [a[0], Y, a[1]], [b[0], Y, b[1]], slope(b), slope(a), [0, 1, 0]); // features/deck-ramps.js raises the ground under it
   // A kerb and a railing round it, and a railing along the middle between the stairs (all surveyed; what they look like is a guess).
   /** A bar between a and b, `off` metres to the side of them, seen from both sides. */
   const bar = (e, off, y0, y1, d, hex) => {
