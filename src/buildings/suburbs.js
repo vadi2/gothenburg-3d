@@ -19,6 +19,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
  * `balcony`: { cols, every, from, min, long, court, to, wide }, see lookSides(), `to`: only on walls that face this way, [east, north]; `wide`: joined into one; `strip`: windows up the `gable`, { from, to, col, seed };
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
+ * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height.
