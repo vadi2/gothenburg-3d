@@ -1,16 +1,18 @@
 // A raised middle on a long front: the wall goes on above the eaves under a gable of any outline, with pilasters down the wall and an open lantern on top,
 // as on kvarteret Standaret and Vagnborgen at Karl Johanstorget. A look asks for them with `frontons`, a list of
-//   at: [x, y] near the wall, bays: how many windows wide, storey: 1 for one more row of windows above the eaves,
+//   at: [x, y] near the wall (houses that share a look pass over those further than 3 m from their own walls), bays: how many windows wide, storey: 1 for one more row of windows above the eaves,
 //   gable: [[share of half the width, metres], …] from the edge up to the top, deep: how far the roof behind it goes back,
-//   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof,
+//   pilasters: { at: [bay, …] counted from the edge, foot: metres above the ground floor's floor, wide, col }, sheet: colour of its roof, or tiles: the same for one of tiles,
 //   lantern: { sides, r, h, back, col, cap }, its corner posts `h` high, `back` metres behind the front.
-import { BAY, PLAIN, ROOF_METAL, F_BRICK, F_RAISED } from '../styles.js';
+import { BAY, PLAIN, ROOF_METAL, ROOF_TILE, F_BRICK, F_RAISED } from '../styles.js';
 import { drum, lid, wallNear } from '../roofs.js';
 
 const OUT = 0.06, PROUD = 0.16, OVER = 0.3, SHEET = 0.12; // m: the front before the wall, pilasters before that, the roof over the gable, and how far it lies above the outline
 
 export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, wall, trim, paint }) {
-  const first = wallNear(ring, ...o.at, 0.1), grid = Math.floor(first.L / BAY[style] + 0.25), bw = first.L / grid; // the shader's windows
+  const first = wallNear(ring, ...o.at, 0.1);
+  if (Math.hypot(first.mx - o.at[0], first.my - o.at[1]) > 3) return;
+  const grid = Math.floor(first.L / BAY[style] + 0.25), bw = first.L / grid; // the shader's windows
   const from = Math.max(0, Math.min(grid - o.bays, Math.round(first.s / bw - o.bays / 2))), w = o.bays * bw, h = w / 2, mid = from * bw + h;
   const { ux, uy, L } = first, mx = first.mx + ux * (mid - first.s), my = first.my + uy * (mid - first.s), nx = uy, ny = -ux;
   const up = o.storey ? eaves / floors : 0, rows = floors + (o.storey ? 1 : 0), H = eaves + up, deep = o.deep ?? 5, gable = o.gable, tip = gable.at(-1)[1];
@@ -44,11 +46,13 @@ export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, w
       t.quad();
     }
   }
+  let along = 0; // metres along the outline, which the rows of tiles follow
   for (let i = 0; i + 1 < edge.length; i++) {
-    const [a, b] = [edge[i], edge[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+    const [a, b] = [edge[i], edge[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), at = along;
     if (l < 0.01) continue;
-    t.setColor(paint(o.sheet)); t.setFac(ROOF_METAL, seed, 0, 0); face(-dy / l, dx / l, 0);
-    for (const [[x, y], d] of [[a, OUT + OVER], [b, OUT + OVER], [b, -deep], [a, -deep]]) v(x, d, y + SHEET, d, 0, 0, 0);
+    along += dy < 0 ? -l : l;
+    t.setColor(paint(o.tiles ?? o.sheet)); t.setFac(o.tiles ? ROOF_TILE : ROOF_METAL, seed, 0, 0); face(-dy / l, dx / l, 0);
+    for (const [[x, y], d, row] of [[a, OUT + OVER, at], [b, OUT + OVER, along], [b, -deep, along], [a, -deep, at]]) v(x, d, y + SHEET, d, o.tiles ? row : 0, 0, 0);
     t.quad();
     plain(trim); face(0, 0, 1); // the board along its edge, and that board's underside
     for (const [x, y] of [[a[0], a[1] - 0.2], [b[0], b[1] - 0.2], [b[0], b[1] + SHEET], [a[0], a[1] + SHEET]]) v(x, OUT + OVER, y);
