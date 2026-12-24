@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
+const BENCHES = [-180, 324];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
@@ -99,6 +100,25 @@ try {
     }
     return [...squares].sort((p, q) => q[1] - p[1])[0] || ['', 0];
   }, ORIGIN);
+  // Benches stand on the ground, also where a path, a street or (near the camera) the slabs of a pavement cover it, and whoever sits on one is level with it.
+  const benches = await page.evaluate(async ([OFF, x0, z0]) => {
+    const { ctx, land } = window.__game, sunk = [], apart = [];
+    ctx.mode = 'ride';
+    land(x0, z0); // beside a row of benches on a pavement
+    for (let i = 0; i < 6000 && !(i > 400 && ctx.platformAt && ctx.floor.knows(x0, z0)); i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); }
+    for (let i = 0; i < 300; i++) ctx._update(1 / 30); // furniture.js puts them right a few per frame
+    const all = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => Math.hypot(q.x - x0, q.z - z0) < 35); // the slabs are only there near the camera
+    for (const { x, y, z } of all) { const h = ctx.heightAt(x, z), up = h + ctx.floor.above(x, z, h) - y; if (up > OFF) sunk.push([Math.round(x), Math.round(z), +up.toFixed(2)]); }
+    const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
+    for (const layer of ['people-close', 'people-near', 'people-far']) {
+      const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
+      for (let i = 0; i < m.count; i++) {
+        const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15), g = pose[i * 4 + 2] > 4.9 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
+        if (g && Math.abs(py - g.bench.y) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - g.bench.y).toFixed(2)]);
+      }
+    }
+    return { all: all.length, sitting: sitting.length, sunk, apart };
+  }, [OFF, ...BENCHES]);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
@@ -111,10 +131,13 @@ try {
   if (!places[1].travellers) failures.push(`${places[1].name}: nobody has a suitcase`);
   const floating = places.flatMap((p) => p.floating);
   if (floating.length) failures.push(`prams or suitcases off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
+  if (benches.all < 5 || !benches.sitting) failures.push(`only ${benches.all} benches to measure, ${benches.sitting} in use`);
+  if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
+  if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
-  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre`);
+  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, failures }, null, 1));
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {
