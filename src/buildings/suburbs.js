@@ -59,13 +59,13 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard.
  * `strip`: windows up the `gable`, { from, to, col, seed }.
  * `tight`: narrow windows side by side.
- * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well (as steep as `pitch`), which otherwise is a skirt of sheet.
+ * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`.
  * `tip`: the gable above the eaves in boards of this colour.
  * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as for a house.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js.
  * `walls`: colours to pick from.
  * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides.
- * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a skirt instead, with `tiles` up to the ridge.
+ * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a hipped roof instead, see hip-roof.js.
  * `yard`: smooth walls in this colour towards the yard of a bent house.
  */
 export const LOOKS = {
