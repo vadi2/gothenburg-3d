@@ -73,12 +73,12 @@ THICKETS = [
 PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
 # The Botanical garden's mirror pool (docs/reference/botanic-pool-ship-hotel.md): the egg-shaped hornbeams along both sides, where trees are mapped, and
 # above the steps two Japanese maples, a tall one and a low one before it, where the city's aerial photo of 2025 shows round crowns in the line of sight
+HORNBEAMS = [(-958.0, -2713.2), (-947.2, -2721.6), (-937.2, -2729.6), (-968.8, -2727.2), (-957.2, -2734.0)]
+MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
 # trees before the ground floors on both sides of the stops at Kungsportsplatsen
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
         ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)]))]
-HORNBEAMS = [(-958.0, -2713.2), (-947.2, -2721.6), (-937.2, -2729.6), (-968.8, -2727.2), (-957.2, -2734.0)]
-MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
 # Plikta, the playground in Slottsskogen (docs/reference/playgrounds-and-small-places.md): the closed wood on the slope behind it, south and north of
 # the steps, the same outlines as in src/yards/thicket.js, and the old ash and maple between the things to play on

@@ -33,8 +33,8 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
-// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m, broad and closed.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.3, false] };
+// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
@@ -392,7 +392,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
-    if (ROW[kind]) { // all cut alike, so the lot has little to say
+    if (ROW[kind]) { // kept alike, so the lot has little to say
       const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
       add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
       if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });

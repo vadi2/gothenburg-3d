@@ -79,6 +79,9 @@ STAND = 5.0                        # m between evergreens
 SURE = 1.0                         # log odds from which a square counts as evergreen
 TENDED = {"railway", "industrial", "construction", "residential", "commercial", "greenfield", "allotments", "cemetery", "grave_yard", "retail"}  # no wild wood there
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
+# Lawn in the shade of bare trees and houses, m, north up: as dark and green as evergreens. The slope between Liseberg's round hall and its gate
+LAWN = shapely.Polygon([(1429, -1164), (1444, -1163), (1452, -1178), (1452, -1190), (1438, -1190), (1433, -1176)])
+
 # The rose gardens of Trädgårdsföreningen: bushes in beds, rough like crowns. The same outlines as ROSES in src/yards/park.js, m, north up
 ROSES = [
     shapely.Polygon([(545, -96), (549, -78), (583, -45), (608, -40), (620, -53), (614, -78), (572, -104), (556, -108)]),
@@ -326,7 +329,7 @@ def main(raw="data-raw", out="public/data"):
     rand, side = np.random.default_rng(1621), int(KM * 1000 / STAND)
     x, y = np.meshgrid(np.arange(side), np.arange(side))
     spot = np.c_[WEST + (x.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND, NORTH - (y.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND]
-    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand, spot)]
+    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand.union(LAWN), spot)]
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
