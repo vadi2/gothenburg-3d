@@ -17,7 +17,7 @@ const METAL = '#3a3c40', RUBBER = '#1b1b1c', RIM = '#b9bcbe', FOAM = '#211d1b', 
 const CLOTHS = ['#24262b', '#24262b', '#25304a', '#6c6f70', '#8f8674', '#48513f', '#5d2f35', '#b3a68f', '#4c6470'];
 
 /** Notes on a part: colour, role and sort; hub: [height, z] of the axle it turns about. */
-function part(geo, color, { role = PLAIN, sort = BOTH, hub = [0, 0] } = {}) {
+export function part(geo, color, { role = PLAIN, sort = BOTH, hub = [0, 0] } = {}) {
   const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, c = new THREE.Color(color);
   g.deleteAttribute('uv');
   const col = new Float32Array(n * 3), what = new Float32Array(n * 4);
@@ -26,7 +26,7 @@ function part(geo, color, { role = PLAIN, sort = BOTH, hub = [0, 0] } = {}) {
   return g;
 }
 /** Round tube through points, with soft corners. */
-function tube(points, r, steps = 10, sides = 6) {
+export function tube(points, r, steps = 10, sides = 6) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
   return new THREE.TubeGeometry(curve, steps, r, sides);
 }
@@ -122,9 +122,9 @@ vec3 pramPlace(vec3 p) {
   return p;
 }`;
 
-function material(rich, night) {
+function material(rich, night, name) {
   const mat = rich ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) : new THREE.MeshLambertMaterial({ vertexColors: true });
-  mat.name = 'prams'; mat.side = THREE.DoubleSide;
+  mat.name = name; mat.side = THREE.DoubleSide;
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night;
     sh.vertexShader = sh.vertexShader
@@ -153,26 +153,48 @@ export function choosePram(p) {
   return { sort: r(17.9) < 0.45 ? COT : SEAT, dye: new THREE.Color(CLOTHS[(r(29.3) * CLOTHS.length) | 0]), tilt: null, shift: 0, hands: 0 };
 }
 
-export function createPrams(ctx, night) {
-  const geo = mergeGeometries([...chassis(), ...body(COT), ...body(SEAT)]);
+/** Draws things on wheels in one go. put(sort, turn of the wheels, share dissolved, height of the handle, dye, lamp x, z) after
+ *  writing the 16 numbers of the matrix to m, from n() * 16 on. */
+export function wheeled(ctx, night, parts, name, MOST) {
+  const geo = mergeGeometries(parts);
   const own = (key, size) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * size), size).setUsage(THREE.DynamicDrawUsage); geo.setAttribute(key, a); return a; };
   const pram = own('aPram', 4), dye = own('aDye', 3), lamp = own('aLamp', 2);
-  const mesh = new THREE.InstancedMesh(geo, material(ctx.quality === 'cinematic', night), MOST);
+  const mesh = new THREE.InstancedMesh(geo, material(ctx.quality === 'cinematic', night, name), MOST);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.name = 'prams'; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
+  mesh.name = name; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
   const depth = mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERTEX}`).replace('#include <begin_vertex>', 'vec3 transformed = pramPlace(position);');
   };
   depth.customProgramCacheKey = () => 'prams-depth';
   let n = 0;
-  const spots = [], shown = ctx.pramSpots = []; // where they stand: sky-contact.js puts a soft shadow there
-  const m = mesh.instanceMatrix.array;
   return {
-    mesh,
-    begin() { n = 0; shown.length = 0; },
+    mesh, m: mesh.instanceMatrix.array,
+    n: () => n,
+    begin() { n = 0; },
+    put(sort, turn, gone, high, colour, lx, lz) {
+      const a = pram.array, i = n * 4;
+      a[i] = sort; a[i + 1] = turn; a[i + 2] = gone; a[i + 3] = high;
+      colour.toArray(dye.array, n * 3);
+      lamp.array[n * 2] = lx; lamp.array[n * 2 + 1] = lz;
+      n++;
+    },
+    end() {
+      mesh.count = n;
+      for (const a of [mesh.instanceMatrix, pram, dye, lamp]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; }
+    },
+  };
+}
+
+export function createPrams(ctx, night) {
+  const all = wheeled(ctx, night, [...chassis(), ...body(COT), ...body(SEAT)], 'prams', MOST), { m } = all;
+  const spots = [], shown = ctx.pramSpots = []; // where they stand: sky-contact.js puts a soft shadow there
+  return {
+    mesh: all.mesh,
+    begin() { all.begin(); shown.length = 0; },
     /** The pram of p, who stands at (x, y, z) facing h, d metres from the camera. ground(x, z): height of what is drawn there. */
     add(g, p, x, y, z, h, d, dt, ground) {
+      const n = all.n();
       if (d > REACH || n === MOST) return;
       const { sort, dye: c, shift } = p.pram, sin = Math.sin(h), cos = Math.cos(h), rear = REAR.z + shift, front = FRONT.z + shift, high = GRIP.y * p.size, y0 = ground(x + sin * rear, z + cos * rear), y1 = ground(x + sin * front, z + cos * front);
       // Rolls up and down kerbs instead of jumping.
@@ -186,18 +208,12 @@ export function createPrams(ctx, night) {
       m[o + 4] = -sin * slope * l; m[o + 5] = l; m[o + 6] = -cos * slope * l; m[o + 7] = 0;
       m[o + 8] = sin * l; m[o + 9] = slope * l; m[o + 10] = cos * l; m[o + 11] = 0;
       m[o + 12] = x + sin * shift; m[o + 13] = base; m[o + 14] = z + cos * shift; m[o + 15] = 1;
-      pram.array.set([sort, (g.phase / (Math.PI * 2)) * 1.42, 1 - g.shown * (1 - p.gone), high], n * 4);
-      c.toArray(dye.array, n * 3);
-      lamp.array[n * 2] = g.lx - x; lamp.array[n * 2 + 1] = g.lz - z;
       const spot = (spots[n] ??= {}), mid = (rear + front) / 2;
       spot.x = x + sin * mid; spot.y = (t[0] + t[1]) / 2; spot.z = z + cos * mid; spot.h = h;
       if (g.shown > 0.5 && p.gone < 0.5) shown.push(spot);
-      n++;
+      all.put(sort, (g.phase / (Math.PI * 2)) * 1.42, 1 - g.shown * (1 - p.gone), high, c, g.lx - x, g.lz - z);
     },
-    end() {
-      mesh.count = n;
-      for (const a of [mesh.instanceMatrix, pram, dye, lamp]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; }
-    },
+    end: all.end,
   };
 }
 export { GRIP };

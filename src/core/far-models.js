@@ -2,7 +2,7 @@
 // The city holds over a hundred such houses, and from a hill or across the river most of them are in view.
 // All corners within one cell of a metre become one corner, so what is thinner than that folds up and is left out. Triangles
 // that met before still meet: no holes. The largest triangles decide where that corner is, so walls and roofs stay flat. The rest keep their own colour, normal and surface, and so the same material.
-// perf.js shows it beyond `FAR` instead of meshes with `userData.coarse = true`; those must be opaque and stand still.
+// perf.js shows it beyond `FAR` instead of meshes with `userData.farVersion = true`; those must be opaque and stand still.
 import { BufferAttribute, BufferGeometry } from 'three';
 
 const CELL = 1;                                        // m

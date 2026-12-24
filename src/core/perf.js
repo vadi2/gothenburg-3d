@@ -49,7 +49,7 @@ export function optimiseScene(ctx, warm) {
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask, minDist}
-  const fine = [];   // meshes with userData.coarse that wait for their far version
+  const fine = [];   // meshes with userData.farVersion that wait for their far version
   const compacted = [];
   const hidden = skipHidden();
   const walls = depthFirst();
@@ -57,7 +57,7 @@ export function optimiseScene(ctx, warm) {
   if (shadow) shadow.onCascade = (i, frustum) => { for (const c of compacted) c.cascade(i, frustum); };
 
   function adopt(mesh) {
-    if (mesh.userData.coarse) fine.push(mesh);
+    if (mesh.userData.farVersion) fine.push(mesh);
     const first = walls.add(mesh);
     if (first) { seen.add(first); warm.add(first); }
     if (shadow && canCompact(mesh)) {
@@ -87,15 +87,15 @@ export function optimiseScene(ctx, warm) {
       const sphere = owner.boundingSphere;
       let maxDist = mesh.userData.maxDist ?? Infinity;
       if (still) maxDist = Math.min(maxDist, (apparentSize(mesh.geometry) * maxScale(mesh) * PX) / minPixels);
-      if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || mesh.userData.coarse)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
+      if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || mesh.userData.farVersion)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
     }
   }
   /** Makes the far versions, a little per frame. */
   function* farVersions() {
     while (fine.length) {
       const mesh = fine.shift();
-      if (!mesh.parent || mesh.parent.userData.coarse) continue; // window frames go together with their house
-      const family = [mesh, ...mesh.children.filter((o) => o.userData.coarse)];
+      if (!mesh.parent || mesh.parent.userData.farVersion) continue; // window frames go together with their house
+      const family = [mesh, ...mesh.children.filter((o) => o.userData.farVersion)];
       for (const { geometry: g } of family) if (!g.boundingSphere) g.computeBoundingSphere();
       const made = yield* coarsen(family.map((o) => o.geometry));
       family.forEach((o, i) => {

@@ -7,6 +7,7 @@
 //  * What they carry is in kit.js.
 //  * A step is as long as the recorded one, so feet do not slide.
 import { GRIP } from './pram.js';
+import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 
 const DIR = 'cinematic/people/';
@@ -301,22 +302,30 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
   const settle = (j, q) => { turned[j].premultiply(swing); own.copy(turned[parent[j]]).invert().multiply(turned[j]).toArray(q, j * 4); };
   /** size: how much larger than a body of size 1 this one is, in its own metres; higher: than usual, the handle. */
-  function push(q, h, { offset }, size, higher) {
-    for (const [i, { s, list: [shoulder, elbow, hand] }] of LIMB.entries()) {
-      for (const j of lineage[i]) locate(j, q, h, offset);
-      const S = at[shoulder], E = at[elbow], W = at[hand], out = Math.sign(S.x), a = S.distanceTo(E), b = E.distanceTo(W);
-      goal.set(out * GRIP.half, GRIP.y + higher + 0.04, GRIP.z - 0.075).multiplyScalar(size); // the wrist, behind and above what the fingers hold
-      way.subVectors(goal, S);
-      const l = Math.min(way.length(), (a + b) * 0.995), along = (a * a - b * b + l * l) / (2 * l);
-      way.normalize(); goal.copy(S).addScaledVector(way, l);
-      side.set(out * 0.35, -1, -0.25).addScaledVector(way, -(out * 0.35 * way.x - way.y - 0.25 * way.z)).normalize(); // elbows down and a little out
-      bent.copy(S).addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(0, a * a - along * along)));
-      swing.setFromUnitVectors(from.subVectors(E, S).normalize(), to.subVectors(bent, S).normalize()); settle(shoulder, q);
-      locate(elbow, q, h, offset); locate(hand, q, h, offset);
-      swing.setFromUnitVectors(from.subVectors(W, E).normalize(), to.subVectors(goal, E).normalize()); settle(elbow, q);
-      swing.setFromAxisAngle(to, out * 1.2); settle(elbow, q); // palms down
-      for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
-    }
+  function push(q, h, e, size, higher) {
+    for (const i of [0, 1]) reach(q, h, e, i, (out) => goal.set(out * GRIP.half, GRIP.y + higher + 0.04, GRIP.z - 0.075).multiplyScalar(size), 1.2); // the wrist, behind and above what the fingers hold
+  }
+  /** One hand on a suitcase; stand: 0 pulled along behind, 1 upright beside its owner. */
+  function pull(q, h, e, size, stand) {
+    const t = stand * stand * (3 - 2 * stand), mix = (i) => HAND.pull[i] + (HAND.stand[i] - HAND.pull[i]) * t;
+    reach(q, h, e, 1, (out) => goal.set(out * -HAND.x, mix(0) + 0.075 - 0.03 * t, mix(1) + 0.03 - 0.1 * t).multiplyScalar(size), 0.5 + 0.7 * t);
+  }
+  /** Bends arm i so that its wrist comes to where aim() puts `goal`. */
+  function reach(q, h, { offset }, i, aim, palm) {
+    const { s, list: [shoulder, elbow, hand] } = LIMB[i];
+    for (const j of lineage[i]) locate(j, q, h, offset);
+    const S = at[shoulder], E = at[elbow], W = at[hand], out = Math.sign(S.x), a = S.distanceTo(E), b = E.distanceTo(W);
+    aim(out);
+    way.subVectors(goal, S);
+    const l = Math.min(way.length(), (a + b) * 0.995), along = (a * a - b * b + l * l) / (2 * l);
+    way.normalize(); goal.copy(S).addScaledVector(way, l);
+    side.set(out * 0.35, -1, -0.25).addScaledVector(way, -(out * 0.35 * way.x - way.y - 0.25 * way.z)).normalize(); // elbows down and a little out
+    bent.copy(S).addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(0, a * a - along * along)));
+    swing.setFromUnitVectors(from.subVectors(E, S).normalize(), to.subVectors(bent, S).normalize()); settle(shoulder, q);
+    locate(elbow, q, h, offset); locate(hand, q, h, offset);
+    swing.setFromUnitVectors(from.subVectors(W, E).normalize(), to.subVectors(goal, E).normalize()); settle(elbow, q);
+    swing.setFromAxisAngle(to, out * palm); settle(elbow, q); // palms down
+    for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
   }
   const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
   function stance(g, p, sex) {
@@ -325,7 +334,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     if (p.pose === 2 || (g.mode === 'stand' && g.members.length > 1)) { // they take turns to talk
       return speaker(g) === p ? `${sex}_talk${n(3)}` : `${sex}_listen${n(2)}`;
     }
-    if (!p.pram && (p.pose === 1 || g.pause > 1)) return `${sex}_phone1`;
+    if (!p.pram && !p.luggage && (p.pose === 1 || g.pause > 1)) return `${sex}_phone1`;
     return `${sex}_idle${n(4)}`;
   }
 
@@ -371,6 +380,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (rain) hold(A, e.sex, 'R', 1);
         if (s.bag === TOTE && (g.mode !== 'sit' || up >= 0.5)) hold(A, e.sex, 'L', 0.6);
         if (p.pram) push(A, ha, e, p.size / s.scale, p.pram.hands);
+        if (p.luggage) pull(A, ha, e, p.size / s.scale, p.luggage.stand);
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : texts || (s.clip.endsWith('phone1') && go < 0.5) ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         write(s.row, A, ha, e); moved = true;
       }
