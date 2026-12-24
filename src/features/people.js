@@ -1024,7 +1024,7 @@ export default {
           if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
           if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = g.deck ?? g.bench?.y ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
+          const ground = g.deck ?? (g.bench ? g.bench.y - g.bench.roll * side : null) ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {
