@@ -71,7 +71,8 @@ async function measure(ctx, px, pause) {
   for (const name of ['bridge-surface', 'bridge-structure']) {
     const g = group?.getObjectByName(name)?.geometry, p = g?.attributes.position.array, tint = g?.attributes.color.array, n = g?.attributes.normal.array;
     if (!p) continue;
-    for (let q = 0; q < p.length / 12; q++) { // four corners each
+    const end = name === 'bridge-structure' ? ctx.bridges.quaysFrom : p.length / 12; // quays are in the map of the banks
+    for (let q = 0; q < end; q++) { // four corners each
       if (q % 6000 === 5999) await pause();
       const i = q * 12, cx = (p[i] + p[i + 6]) / 2, cz = (p[i + 2] + p[i + 8]) / 2;
       for (const s of spans) {
@@ -81,7 +82,7 @@ async function measure(ctx, px, pause) {
         const us = [0, 3, 6, 9].map((k, m) => ((p[i + k] - s.x) * s.ux + (p[i + k + 2] - s.z) * s.uz - s.skew * vs[m]) / s.l), ys = [1, 4, 7, 10].map((k) => p[i + k]);
         if (Math.min(...ys) > s.top + 1.4) continue; // masts
         const upright = Math.abs(n[q * 16 + 1]) < 40, area = Math.max(...ys) - Math.min(...ys);
-        if (name === 'bridge-surface' && u > 0.15 * s.l && u < 0.85 * s.l && Math.max(...ys) > s.top - 0.5) { s.n0 = Math.min(s.n0, ...vs); s.n1 = Math.max(s.n1, ...vs); } // the deck: quays and the noses of piers are in the other mesh
+        if (name === 'bridge-surface' && u > 0.15 * s.l && u < 0.85 * s.l && Math.max(...ys) > s.top - 0.5) { s.n0 = Math.min(s.n0, ...vs); s.n1 = Math.max(s.n1, ...vs); } // the deck: the noses of piers are in the other mesh
         for (let k = 0; k < 4; k++) {
           const u0 = us[k] * BINS, u1 = us[(k + 1) % 4] * BINS, y0 = ys[k], y1 = ys[(k + 1) % 4], c0 = Math.max(0, Math.floor(Math.min(u0, u1))), c1 = Math.min(BINS - 1, Math.floor(Math.max(u0, u1)));
           for (let c = c0; c <= c1; c++) {
@@ -111,9 +112,6 @@ async function measure(ctx, px, pause) {
       const o = full.reduce((a, b) => (Math.abs(b - c) < Math.abs(a - c) ? b : a));
       s.low[c] = s.low[o]; s.high[c] = s.high[o]; s.rgb.copyWithin(c * 4, o * 4, o * 4 + 4);
     }
-    // Behind the quay there is land: nothing shines through under the bridge there, or its foot would stand in the water as a spike.
-    const shore = Math.ceil(((OVER + 3) / s.l) * BINS);
-    for (let c = shore; c >= 0; c--) { s.low[c] = Math.min(s.low[c], s.low[c + 1]); s.low[BINS - 1 - c] = Math.min(s.low[BINS - 1 - c], s.low[BINS - 2 - c]); }
   }
   spans.length = Math.min(spans.length, SPANS);
   const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
