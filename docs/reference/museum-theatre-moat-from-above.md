@@ -30,6 +30,7 @@ Photo [museum-play], summer, sun. Camera, corners and the brick houses behind fa
 Positions are read off the photos and fitted to the walls in the game, good to a few metres (a). In the game the ground rises here, in reality it is flat to the foot of the rock. Still different: the bed has green shrubs instead of flowers, the paving round it is setts, the painted boards show a plain disc instead of pictures, nobody plays there.
 
 ## Stadsteatern's doors, house 16902, from 776,1099 facing yaw 110
+**Built since, and right on a8e7f1d1** (#1228). What follows describes the game before.
 Photo [theatre-door], March, sun. The place is right: steps, canopy, balcony, columns. The materials are not.
 
 | What | Real | In the game |
