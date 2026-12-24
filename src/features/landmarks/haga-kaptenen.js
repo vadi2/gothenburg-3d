@@ -18,7 +18,7 @@ const O = [-588, 940], plan = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]
 const SHEET = sheet('#a0655f'), SKIRT = sheet('#7d413f'), TILE = paint('#b9684a', 'tile'), YARD = plaster('#b7b3a8'), GREY = plaster('#c2bdb0'), WHITE = plaster('#e4e0d6'), PIPE = flat('#4b4f55'), CHIM = brick('#96625a');
 const OAK = paint('#5a3a2a', 'wood');
 const EAVE = 13.5, SHOPS = 3.75, SILLS = [4.75, 7.85, 10.85], TALL = 1.75; // eaves, top of the ground floor, window sills, height of a window
-const ROOF = [[0.75, 1.35], [4.7, 3.5]]; // steep over the eaves, then flatter: [distance in from the wall, height]
+const ROOF = [[0.75, 1.35], [4.1, 3.3]]; // steep over the eaves, then flatter: [distance in from the wall, height]. Further in, the south-west corner's short wall folds
 
 /** A front: `cols` windows a floor on `wall`; `side` = the brick round and over them, `over` = that over them alone, `band` = level courses, `low` = the ground floor's wall. */
 const LOOKS = {
@@ -72,11 +72,11 @@ function fire(f, e, ends) {
 }
 
 /** Single bricks and pairs in other shades, strewn over a front above the ground floor and between its windows (`cols` at `w` wide). */
-function flecks(f, e, hexes, cols, w) {
+function flecks(f, e, hexes, cols, w, bands) {
   const n = Math.round(e.len * 14), N = [e.n[0], 0, e.n[1]], P = (t, y) => { const [x, z] = off(at(e, t), e.n, 0.012); return [x, y, z]; };
   for (let i = 0; i < n; i++) {
     const a = (i * 0.618034) % 1, b = (i * 0.754878) % 1, t = 0.2 + a * (e.len - 0.75), y = SHOPS + 0.5 + Math.floor(b * 118) * 0.078;
-    if (cols.some((c) => Math.abs(c - t - 0.2) < w) && SILLS.some((s) => y > s - 0.2 && y < s + TALL + 0.35)) continue;
+    if (cols.some((c) => Math.abs(c - t - 0.2) < w) && SILLS.some((s) => y > s - 0.2 && y < s + TALL + 0.35) || SILLS.some((s) => bands.some((d) => y > s + d - 0.07 && y < s + d + 0.23))) continue;
     const l = i % 3 ? 0.24 : 0.36; f.quad(hexes[i % 5 ? 0 : 1], P(t, y), P(t + l, y), P(t + l, y + 0.068), P(t, y + 0.068), N);
   }
 }
@@ -85,13 +85,13 @@ function house(p, f, drop, { look, ring, street, cut, party, doors, tile, green,
   const K = LOOKS[look], plain = K.low === GREY, fronts = Object.keys(street).map(Number), yard = ring.map((_, i) => i).filter((i) => i !== cut && !party.includes(i) && !fronts.includes(i));
   // The map's outlines run into each other's corners by centimetres, so all nine stand on the block's own plan.
   const E = shell(p, f, plan(ring), -drop, EAVE, ROOF, { wall: K.wall, side: YARD, foot: K.low, footTop: SHOPS, roof: tile ? TILE : SHEET, party, yard });
-  for (const i of party) { const free = (k) => !party.includes((k + E.length) % E.length); if (E[i].len > 7.5) fire(f, E[i], [free(i - 1), free(i + 1)]); }
+  const free = (k) => !party.includes((k + E.length) % E.length); for (const i of party) fire(f, E[i], [free(i - 1), free(i + 1)]);
   const o = { frame: K.side ?? K.wall, bar: K.sash, bars: [1, 1], fw: K.side ? 0.17 : 0.05, out: 0.03, depth: 0.2, lit: 0.4, arch: 0.1 }, glass = { ...o, frame: K.panes ?? K.low, bar: K.panes ?? K.sash, fw: 0.06, arch: undefined };
   for (const i of [...fronts, ...(cut === undefined ? [] : [cut])]) {
     const e = E[i], F = front(f, e), corner = i === cut, cols = corner ? [e.len / 2] : spread(0.45, e.len - 0.45, street[i]), W = 0.98;
     for (const t of cols) for (const y of SILLS) { F.window(t, y, W, TALL, o); F.block(t, W + 0.3, y - 0.17, y - 0.04, 0.09, K.sill ?? o.frame); if (K.side) F.block(t, W + 0.34, y + TALL + 0.12, y + TALL + 0.34, 0.035, K.over ?? K.side); }
     for (const d of K.bands ?? []) F.lines(SILLS.map((y) => y + d), 0.23, K.band);
-    if (K.fleck) flecks(f, e, K.fleck, cols, W / 2 + 0.5);
+    if (K.fleck) flecks(f, e, K.fleck, cols, W / 2 + 0.5, K.bands);
     // Ground floor: grey plaster under a white ledge on Haga Nygata, brick under a small toothed cornice elsewhere; a painted foot.
     if (plain) { ledge(f, e, SHOPS - 0.3, SHOPS, 0.12, WHITE); ledge(f, e, SHOPS, SHOPS + 0.16, 0.28, WHITE); ledge(f, e, SHOPS + 0.16, SHOPS + 0.2, 0.3, PIPE); }
     else { ledge(f, e, SHOPS + 0.05, SHOPS + 0.17, 0.12, K.low); if (K.teeth) F.brackets(SHOPS - 0.1, SHOPS + 0.05, 0.42, 0.16, 0.1, K.teeth); ledge(f, e, -drop, Math.max(...[0, e.len].map((t) => p.ground(...at(e, t)))) + 0.6, 0.06, GREY); }
