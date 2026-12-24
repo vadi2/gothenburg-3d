@@ -289,6 +289,12 @@ async function pins() {
   await quiet.page.waitForSelector('#change-pins .pin', { state: 'visible' });
   await played(quiet.page, 1);
   check('nothing in the last hour: nothing is said', !(await quiet.page.locator('#change-pins .note').isVisible()));
+  await quiet.page.setViewportSize({ width: 390, height: 780 });
+  await quiet.page.evaluate(() => { Object.assign(window.__game.ctx.fly, { yaw: 0, still: true }); });
+  await played(quiet.page, 0.5);
+  await quiet.page.locator('#change-pins .pin').click();
+  const [a, b] = [await quiet.page.locator('#change-pins .pin').boundingBox(), await quiet.page.locator('#change-pins .panel').boundingBox()];
+  check('on a narrow screen the panel leaves the pin free and fits', (b.y >= a.y + a.height || b.y + b.height <= a.y) && b.x >= 0 && b.x + b.width <= 390 && b.y + b.height <= 780, JSON.stringify([a, b]));
   await quiet.page.context().close();
   same('no errors (pins)', errors, []);
 }

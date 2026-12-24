@@ -92,10 +92,12 @@ export function createPins(ctx) {
     show(0);
     panel.hidden = false;
     // Beside the pin, and wholly on the screen.
-    const { width: w, height: h } = panel.getBoundingClientRect(), p = pin.node.getBoundingClientRect(), x = p.left + p.width / 2, gap = 24;
-    const left = x + gap + w < innerWidth - 12 ? x + gap : x - gap - w;
+    const { width: w, height: h } = panel.getBoundingClientRect(), p = pin.node.getBoundingClientRect(), gap = 8;
+    let left = p.right + gap, top = p.top + p.height / 2 - h / 2;
+    if (left + w > innerWidth - 12) left = p.left - gap - w;
+    if (left < 12) { left = p.left + p.width / 2 - w / 2; top = p.bottom + gap + h < innerHeight - 12 ? p.bottom + gap : p.top - gap - h; } // no room beside it on a phone: below or above
     panel.style.left = `${Math.max(12, Math.min(innerWidth - w - 12, left))}px`;
-    panel.style.top = `${Math.max(12, Math.min(innerHeight - h - 12, p.top - h / 2))}px`;
+    panel.style.top = `${Math.max(12, Math.min(innerHeight - h - 12, top))}px`;
     if (from) panel.querySelector('button').focus();
   }
   function close() {
