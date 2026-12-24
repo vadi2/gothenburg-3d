@@ -35,7 +35,7 @@ export const LOOKS = {
   // Backen: pale concrete with a dark line of windows up the stair, glazed balconies at the corners, the top floor in dark sheet.
   hillTower: home('#b4b5b0', { stairLine: { width: 1.3, min: 15, col: '#4a5257', seed: 235 }, set: [3.2, 2.2, '#565a5d'], glazed: 1, balcony: { cols: ['#b9c6ca'], every: 5, min: 17 } }),
   // Kajen: brown brick on a white ground floor, the side towards the sunset white with glazed bays.
-  kajen: home('#836e64', { brick: 1, foot: [3.3, '#c4c2bb'], clad: { col: '#c8c9c5', faces: [{ to: SUNSET }] }, glazed: 1, balcony: { ...stacks('#aeb8bb', 2, 11), to: SUNSET }, cap: '#6d5a50' }),
+  kajen: home('#836e64', { brick: 1, foot: [3.3, '#c4c2bb'], clad: { col: '#c8c9c5', faces: [{ to: SUNSET }] }, glazed: 1, balcony: { ...stacks('#aeb8bb', 2, 8), to: SUNSET }, cap: '#6d5a50' }),
   // Platån: brick towards the streets and a pale top floor, all pale round the yard.
   plateau: plateau(8.7), plateauWhiteRoof: plateau(8.7, { deck: PALE_ROOF }), plateauLow: plateau(7.4), // the last has a floor less
   plateauBent: home('#796c66', { brick: 1, yard: '#bfbdb4', balcony: stacks(STEEL, 4) }),
