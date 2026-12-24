@@ -19,10 +19,44 @@ env:
   PLAYWRIGHT_VERSION: '1.63.0'
 
 jobs:
-  # All tests, on two machines side by side: tests/run-all.mjs says which half does what. Not more, because each extra machine
+  # A pull request whose agent ran all tests in its own container (`node tests/run-all.mjs`) and put the line that prints into the text:
+  # "Tests: all 55 passed on <the full commit at the head>, ...". Here only build and smoke, on one machine, on the pull request merged
+  # into today's main. A line for an older commit does not count, so write the text first and push after that. All tests run on main.
+  quick:
+    name: Build and smoke, all tests ran in the agent's container
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+      - run: node tests/run-all.mjs --only=smoke
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results-smoke
+          path: test-results/
+          if-no-files-found: warn
+
+  # Everything else, and main: all tests, on two machines side by side: tests/run-all.mjs says which half does what. Not more, because each extra machine
   # repeats the setup, and with many PRs at once they have to wait for one.
   test:
     name: Tests, half ${{ matrix.half }}
+    if: >-
+      !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
     timeout-minutes: 30 # some machines are half as fast as others
     strategy:
@@ -140,17 +174,17 @@ jobs:
   # matrix job does not report under its full name.
   all:
     name: Build + smoke
-    needs: test
-    if: ${{ !cancelled() && needs.test.result != 'success' }}
+    needs: [test, quick]
+    if: ${{ !cancelled() && needs.test.result != 'success' && needs.quick.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::A test failed, see the log of the two halves"; exit 1
+      - run: echo "::error::A test failed, see the log of the two halves, or of build and smoke"; exit 1
 
   city:
     name: Test city
-    needs: test
-    if: ${{ !cancelled() && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' city ') }}
+    needs: [test, quick]
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' city ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -158,8 +192,8 @@ jobs:
 
   docks:
     name: Test bike-share-docks
-    needs: test
-    if: ${{ !cancelled() && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' bike-share-docks ') }}
+    needs: [test, quick]
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' bike-share-docks ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -167,28 +201,44 @@ jobs:
 
   touch:
     name: Test touch-controls
-    needs: test
-    if: ${{ !cancelled() && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' touch-controls ') }}
+    needs: [test, quick]
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' touch-controls ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - run: echo "::error::touch-controls did not pass, see the log of the two halves"; exit 1
 
   # Shown on the run's summary page. Warns when loading got slower, but does not fail for it, and nothing waits for it.
-  # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
+  # A PR checkout is the PR merged into its base, so the first parent is exactly that base. On main: everything since it was last green.
   load:
     name: Load time
-    if: github.event_name == 'pull_request'
+    if: >-
+      !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
+      - name: Find what to compare with
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(git rev-parse HEAD^1)
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || true
+            # no answer: compare with the commit before
+            if [ -n "$green" ] && git fetch -q --depth=1 origin "$green"; then base=$green; fi
+          fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
       - name: See whether the game itself changed
         id: scope
         run: |
-          if git diff --quiet HEAD^1 HEAD -- src public index.html package.json package-lock.json vite.config.js; then
+          if git diff --quiet "$BASE" HEAD -- src public index.html package.json package-lock.json vite.config.js; then
             echo "same=true" >> "$GITHUB_OUTPUT"
             echo "The game itself did not change, so its load time was not compared." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -204,15 +254,15 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
-      - name: Compare load time with the base branch
+      - name: Compare load time with the base
         if: steps.scope.outputs.same != 'true'
         continue-on-error: true
         timeout-minutes: 8
         run: |
-          git worktree add base HEAD^1
+          git worktree add base "$BASE"
           # A base that does not build must not block the pull request that repairs it.
           if ! (cd base && npm ci && npm run build); then
-            echo '::warning::The base branch does not build, so there is nothing to compare load time with.'
+            echo '::warning::The base does not build, so there is nothing to compare load time with.'
             exit 0
           fi
           node tests/load-compare.mjs base/dist dist

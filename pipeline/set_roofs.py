@@ -62,18 +62,21 @@ def main(data):
             continue  # a piece from cut_levels.py: it has the roof of the whole, whose middle is not its own
         x, y = middle(b)
         near = [(abs(p - x) + abs(q - y), v) for i in (-1, 0, 1) for k in (-1, 0, 1) for p, q, v in cells.get((x // NEAR + i, y // NEAR + k), [])]
-        b.pop("ro", None)
         if near and min(near)[0] <= NEAR and not b.get("rs") and not b.get("mh"):
             b["ro"] = "pitched" if min(near)[1] else "flat"
             done += 1
+        else:
+            b.pop("ro", None)
     rows = across(layer["buildings"])
     for i, b in enumerate(layer["buildings"]):
-        b.pop("rx", None)
         if "s" in b:
+            b.pop("rx", None)
             continue
         # A hip in the middle of a row was tagged for the whole row; the last house may really have one.
         if i in rows and b.get("rs") != "flat" and b.get("ro") != "flat" and not (rows[i] == 2 and b.get("rs") == "hipped"):
             b["rx"] = 1
+        else:
+            b.pop("rx", None)
     path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
     pack.write_bin(path, layer)
     print(f"{done} roofs set, {sum('rx' in b for b in layer['buildings'])} ridges turned along their row")
@@ -81,3 +84,5 @@ def main(data):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    import toltorp_roofs  # south of the city's border, where this one's photo is blank
+    toltorp_roofs.main(pathlib.Path(sys.argv[1]))
