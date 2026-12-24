@@ -131,6 +131,8 @@ From the city's air photos: the house by the street is black-brown and steps in 
 with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
 In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
 on the upper steps, and the closed walls of the top boxes, which have windows here. A Working Lab (2019) is another house, not built yet.
+Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
+across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
