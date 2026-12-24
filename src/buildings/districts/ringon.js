@@ -34,6 +34,7 @@ export const LOOKS = {
   ringArches: ridge(['#d8d9d6'], { roof: 'round', sheet: '#5f666b' }), // Smidesgatan 4, 1963: arched roofs on glued beams
   ringRedRoof: ridge(['#cfc9b8'], { sheet: '#a35747' }), // Järnmalmsgatan 6, 1952
   ringSheds: ridge(['#8a4a40'], { sheet: '#94594b' }),
+  ringYellowRed: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#a8483e' }, // its wing, under red sheet
   ringYellowTiled: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'hipped', pitch: 0.5, tiles: 1 }, // the house on Smidesgatan
   // Halls of several gables side by side: one colour for all of them. `ringNave` is the bare lightweight concrete of `ringConcrete`.
   ringNave: ridge(['#b9b8b0']), ringNaveGrey: ridge(['#8f999d']), ringNaveBuff: ridge(['#c9b98d']),
@@ -62,7 +63,7 @@ const HOUSES = [
   [403, 1606, 'ringFlat'], [439, 1594, 'ringFlat'], [439, 1573, 'ringSheds'], [357, 1429, 'ringNaveGrey'], [383, 1445, 'ringNaveGrey'],
   [367, 1472, 'ringFlat'], [399, 1464, 'ringFlat'], [461, 1447, 'ringGreen'], [461, 1473, 'ringGreen'], [534, 1419, 'ringGreen'],
   [270, 1229, 'ringFlat'], [298, 1223, 'ringFlat'], [283, 1232, 'ringFlat'], [295, 1243, 'ringFlat'], [280, 1202, 'ringDark'],
-  [146, 1579, 'ringRidge'], [180, 1592, 'ringFlat'], [41, 1541, 'ringRidge'], [60, 1524, 'ringFlat'], [-192, 1546, 'ringYellowTiled'], [-193, 1562, 'ringYellowTiled'],
+  [146, 1579, 'ringRidge'], [180, 1592, 'ringFlat'], [41, 1541, 'ringRidge'], [60, 1524, 'ringFlat'], [-192, 1546, 'ringYellowTiled'], [-193, 1562, 'ringYellowRed'],
   [-169, 1562, 'ringYellow'], [-172, 1619, 'ringFlat'], [-170, 1649, 'ringPale'], [-188, 1635, 'ringPale'], [117, 1752, 'ringYellow2'], [77, 1742, 'ringFlat'],
   [-74, 1578, 'ringCreamRoof'], [-77, 1590, 'ringNaveBuff'], [-81, 1603, 'ringCreamRoof'], [-94, 1620, 'ringFlat'], [-46, 1600, 'ringNave'],
   [-26, 1606, 'ringNave'], [-29, 1631, 'ringFlat'], [-99, 1648, 'ringFlat'], [-50, 1654, 'ringFlat'], [13, 1636, 'ringFlat'],
