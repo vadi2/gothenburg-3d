@@ -10,8 +10,8 @@ import { readLayer } from './lib/sense.mjs';
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 const { buildings } = readLayer('buildings'), { segments } = readLayer('roads');
-const data = new URL('../public/data/', import.meta.url), packed = readFileSync(new URL('terrain.bin', data));
-const land = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await inflate(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.length)));
+const data = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const land = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const inside = (e, n, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > n) !== (r[j][1] > n) && e < ((r[j][0] - r[i][0]) * (n - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (r) => r.reduce((a, [x, y], i) => { const [p, q] = r[(i + 1) % r.length]; return a + x * q - p * y; }, 0) / 2;
 

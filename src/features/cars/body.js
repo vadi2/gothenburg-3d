@@ -146,10 +146,18 @@ export function* buildCar(THREE, spec, detail) {
     p[1] = y - R + R * Math.sin(q);
     return p;
   };
+  // Over the wheels the cells slant with the arch, and the mean of slanting cells gives pleats in what the paint mirrors.
+  const normal = !near ? null : (i, j) => {
+    const t = ts[i], z = o.at(t)[1], y = lerp(bottom(z), top(z) - R, j / nw), k = (j - nw) / ns, e = 0.012;
+    const along = j <= nw ? (u) => wall(u, y) : (u) => lip(u, k), [a, b] = [along(Math.max(0, t - e)), along(Math.min(1, t + e))];
+    const [c, d] = j <= nw ? [wall(t, y - 0.008), wall(t, y + 0.008)] : [lip(t, k - 0.05), lip(t, k + 0.05)];
+    const u = b.map((v, n) => v - a[n]), v = d.map((w, n) => w - c[n]), out = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    return Math.hypot(...out) > 1e-7 ? out : null;
+  };
   m.grid(ts.length - 1, nw + ns, (i, j) => {
     const t = ts[i], z = o.at(t)[1];
     return j <= nw ? wall(t, lerp(bottom(z), top(z) - R, j / nw)) : lip(t, (j - nw) / ns);
-  }, C.PAINT, both);
+  }, C.PAINT, { ...both, normal });
   yield;
 
   // ---- decks

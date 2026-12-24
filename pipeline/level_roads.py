@@ -1,6 +1,6 @@
 """Roads and railways lie level from side to side: the hillside they cross is cut away above them and filled up below.
 
-Usage: python3 -I pipeline/level_roads.py [DATA_DIR]   (default: public/data)
+Usage: python3 -I pipeline/level_roads.py [DATA_DIR] [--landings]   (default: public/data; --landings: only the last step, see STEEP)
 Needs: pip install numpy scipy shapely. build_terrain.py runs it at the end; running it again changes next to nothing.
 Only the heights in terrain.bin change: see build_terrain.py for the format. On a grid of 16 m the land bends with the road,
 so this moves it as little as it can. Water, its banks and the land round bridges stay where they are, and no street gets steeper than it may be.
@@ -20,6 +20,9 @@ SIDE = 5.0        # m from the middle to where the height is compared
 STEP = 8.0        # m between those places
 BANK, POND = 48.0, 32.0  # m round the river and canals, and round ponds, where nothing moves
 BRIDGE = 60.0     # m round bridges where nothing moves: which ones are raised, and where their ramps land, hangs on that ground
+ROUND = 130.0     # m round such a landing where it may: wide enough for the hillside to come down gently
+FOOT = (24.0, 0.12) # beside such a road, up to so many m from its middle, the land stands no higher over it than this for every metre
+STEEP = 0.25      # a road bridge that lands where the land falls this much across it had the hillside lying over the roadway: there it does move
 MOST = 5.0        # m that the land may be raised or lowered
 EASE = 0.05       # m that it may move for every metre from land that stays, so that no step is left at the edge
 ROUNDS = 600
@@ -102,7 +105,46 @@ def level(h, head, segments, fixed):
     return out
 
 
-def add(data):
+def landings(h, head, bridges):
+    """The ends of road bridges, (x, y), where the hillside is STEEP from one side of the road to the other."""
+    found = []
+    for s in bridges:
+        p = np.reshape(s["p"], (-1, 2)) / 10
+        for a, b in ((p[0], p[1]), (p[-1], p[-2])):
+            side = np.array([a[1] - b[1], b[0] - a[0]]) / max(np.hypot(*(b - a)), 0.01) * SIDE
+            q = np.stack([a - side, a + side])
+            z = ndi.map_coordinates(h, [(-head["z0"] - q[:, 1]) / head["cell"], (q[:, 0] - head["x0"]) / head["cell"]], order=1, mode="nearest")
+            if s["t"] == "road" and s["c"] in HIGH | MAIN | STREET and abs(z[1] - z[0]) > STEEP * 2 * SIDE:
+                found.append(a)
+    return found
+
+
+def foot(h, head, roads, ends):
+    """Cuts the foot of the hillside beside the roads that meet at these ends: the grid is so wide that it reached in over their edge."""
+    out = h.copy()
+    for s in roads:
+        line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
+        for e in ends:
+            if min(np.hypot(*(np.array(line.coords[k]) - e)) for k in (0, -1)) > 1:
+                continue
+            for r in range(h.shape[0]):
+                y = -head["z0"] - r * head["cell"]
+                if abs(y - e[1]) > BRIDGE + FOOT[0]:
+                    continue
+                for c in range(h.shape[1]):
+                    x = head["x0"] + c * head["cell"]
+                    if abs(x - e[0]) > BRIDGE + FOOT[0]:
+                        continue
+                    p = shapely.Point(x, y)
+                    at = line.interpolate(line.project(p))
+                    if at.distance(p) > FOOT[0] or np.hypot(at.x - e[0], at.y - e[1]) > BRIDGE:
+                        continue
+                    road = ndi.map_coordinates(h, [[(-head["z0"] - at.y) / head["cell"]], [(at.x - head["x0"]) / head["cell"]]], order=1, mode="nearest")[0]
+                    out[r, c] = min(out[r, c], max(road + at.distance(p) * FOOT[1], h[r, c] - 2 * MOST))
+    return out
+
+
+def add(data, only_landings=False):
     head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
     n = head["cols"] * head["rows"]
     low, high = np.frombuffer(buf, np.uint8, n).astype(np.int32), np.frombuffer(buf, np.uint8, n, n).astype(np.int32)
@@ -118,10 +160,19 @@ def add(data):
         shapes = [Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(wide) for w in some]
         for g in shapes:
             fixed.ravel()[tree.query(g, predicate="intersects")] = True
+    wet = fixed.copy()
     segments = json.loads((data / "roads.json").read_text())["segments"]
     bridges = [s for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2]
     fixed.ravel()[tree.query([LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in bridges], predicate="dwithin", distance=BRIDGE)[1]] = True
-    out = np.round(level(h, head, segments, fixed) / head["scale"]).astype(np.int32)
+    out = h if only_landings else level(h, head, segments, fixed)
+    ends = landings(out, head, bridges)
+    if ends:
+        far = np.min([np.hypot(x - e[0], y - e[1]) for e in ends], axis=0)
+        # The roadway on the bridge counts too, as if it were on the ground: its first metres nearly are.
+        near = [{**s, "br": 0} if s in bridges else s for s in segments]
+        out = level(out, head, near, (far > ROUND) | wet)
+        out = foot(out, head, [s for s in near if s["t"] == "road" and s["c"] in HIGH | MAIN | STREET and not s.get("tu")], ends)
+    out = np.round(out / head["scale"]).astype(np.int32)
     d = np.diff(np.diff(out, axis=0, prepend=0), axis=1, prepend=0)
     z = ((d << 1) ^ (d >> 31)).astype("<u2")
     raw = (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes() + buf[2 * n:]
@@ -129,4 +180,5 @@ def add(data):
 
 
 if __name__ == "__main__":
-    add(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data"))
+    args = [a for a in sys.argv[1:] if a != "--landings"]
+    add(pathlib.Path(args[0] if args else "public/data"), "--landings" in sys.argv)
