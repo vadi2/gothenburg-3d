@@ -418,7 +418,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scrub' || kind === 'pine') continue;
     t.street = kind === 'broad';
     const h = tall(mx, mz);
-    if (h) grow(t, h);
+    if (h && (kind !== 'old' || h > 8)) grow(t, h); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same
   }
   ctx.stats.treesMapped = trees.length;
 
