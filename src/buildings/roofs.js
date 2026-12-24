@@ -284,7 +284,8 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, flo
   face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
   // The cheeks and the gable itself have no windows.
   t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
-  const G = H + 20; // the moulding under the eaves stays off the gable
+  // The moulding under the eaves stays off the gable. A landshövdingehus keeps its real height: the shader reads from it where the stone floor ends.
+  const G = style === LANDSHOVDING ? H : H + 20;
   face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();
   face(1, 0, 0); v(h, OUT, foot, 0, foot - y0, DEEP + OUT, G); v(h, -DEEP, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(h, -DEEP, yS, DEEP + OUT, H, DEEP + OUT, G); v(h, OUT, yS, 0, H, DEEP + OUT, G); t.quad();
   face(0, 0, 1); const a = t.nv; v(-h, OUT, yS, 0, H, w, G); v(h, OUT, yS, w, H, w, G); v(0, OUT, yT, h, H + tip, w, G); t.tri(a, a + 1, a + 2);
