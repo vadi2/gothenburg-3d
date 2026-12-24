@@ -63,4 +63,14 @@ export function tapered(s, xz, ends) {
   }
   return { xz: line, halves, lines, lanes };
 }
+/** Half the width of a tapered street where it passes x, z. */
+export function halfAt({ xz, halves }, x, z) {
+  let best = Infinity, half = halves[0];
+  for (let i = 0; i + 1 < halves.length; i++) {
+    const ax = xz[2 * i], az = xz[2 * i + 1], dx = xz[2 * i + 2] - ax, dz = xz[2 * i + 3] - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+    if (d < best) { best = d; half = halves[i] + (halves[i + 1] - halves[i]) * t; }
+  }
+  return half;
+}
 const edge = (s) => { const { lanes, lane } = highwayLanes(s); return (lanes * lane) / 2; };

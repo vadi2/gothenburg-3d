@@ -106,7 +106,7 @@ try {
     }
     const isStreet = (s) => streets.has(s.cls) && !s.bridge;
     const withCars = (s) => isStreet(s) && s.no !== 1; // what closes a street to cars stands on it, but never on one that has cars
-    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < q.seg.width / 2 - inset; };
+    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < (q.seg.halfAt?.(x, z) ?? q.seg.width / 2) - inset; };
     /** What a point is well inside of: not merely touching a wall. */
     const inside = (x, z, r, own = null) => { // own: the shop whose own terrace may be there
       let hit = null;
