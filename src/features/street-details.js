@@ -622,8 +622,13 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
     const no = streets.unpainted(p, x, z, gap === 0);
     if (no && !(no === MERGE && k % 2)) continue;
     const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
-    const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y, pz]; };
-    wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
+    const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y + (p.kind === CYCLE && ctx.pathRise ? ctx.pathRise(px, pz) : 0), pz]; };
+    // On a cycle path that climbs to a kerb, in short pieces.
+    const n = p.kind === CYCLE && ctx.pathRise && [t0, tm, t1].some((t) => ctx.pathRise(p.ax + p.ux * t, p.az + p.uz * t) > 0) ? Math.ceil((t1 - t0) / 0.5) : 1;
+    for (let i = 0; i < n; i++) {
+      const a = t0 + ((t1 - t0) * i) / n, b = t0 + ((t1 - t0) * (i + 1)) / n;
+      wear.paint(flat, pt(a, -half), pt(b, -half), pt(b, half), pt(a, half), b - a, gap ? hash01(p.id + k) : 0);
+    }
   }
 }
 
