@@ -214,6 +214,7 @@ export default {
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
+      while (ctx.outskirtsComing) yield true; // no shopfront against a house just beyond the map
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
       seating.placed = true; // people.js looks again at which footways are free

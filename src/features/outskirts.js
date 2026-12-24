@@ -36,7 +36,8 @@ export default {
   name: 'outskirts',
   order: 6,
   init(ctx) {
-    ctx.later('outskirts', (tools) => build(ctx, tools), { standard: true, first: true });
+    ctx.outskirtsComing = true; // until its houses are walls, or it is certain that they won't be: trees.js and shops.js keep clear of them
+    ctx.later('outskirts', (tools) => build(ctx, tools).finally(() => { ctx.outskirtsComing = false; }), { standard: true, first: true });
   },
 };
 
