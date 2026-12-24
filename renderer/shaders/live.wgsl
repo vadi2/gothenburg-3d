@@ -64,8 +64,13 @@ fn before(px: vec2u, dist: f32, moved: vec3f) -> vec3f {
   if (any(id.xy >= U.res)) { return; }
   let i = id.y * U.res.x + id.x; let g = guide[i]; let c = frames[i]; var m1 = 0.0; var m2 = 0.0; var s = 0.0;
   for (var y = -2; y <= 2; y++) { for (var x = -2; x <= 2; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); let q = guide[k]; let w = select(0.0, 1.0, abs(q.w - g.w) < 0.05 * g.w + 0.05); let l = luma(frames[k].rgb); m1 += l * w; m2 += l * l * w; s += w; } }
-  m1 /= max(s, 1.0); m2 /= max(s, 1.0);
-  dst[i] = vec4f(c.rgb, max(m2 - m1 * m1, 0.0) * max(1.0, 4.0 / c.w));
+  m1 /= max(s, 1.0); m2 /= max(s, 1.0); var light = c.rgb;
+  if (dot(g.xyz, g.xyz) < 0.5 && g.w < 8000.0) { // a mirror: what is far brighter than its surroundings is one lucky ray, and is shared with them
+    let most = 1.5 * m1; var more = vec3f(0.0); var t = 0.0;
+    for (var y = -3; y <= 3; y++) { for (var x = -3; x <= 3; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); let q = guide[k]; if (dot(q.xyz, q.xyz) >= 0.5 || abs(q.w - g.w) > 0.12 * g.w) { continue; } let e = frames[k].rgb; let l = luma(e); more += e * max(l - most, 0.0) / max(l, 1e-4); t += 1.0; } }
+    let l = luma(light); light = light * min(1.0, most / max(l, 1e-4)) + more / max(t, 1.0);
+  }
+  dst[i] = vec4f(light, max(m2 - m1 * m1, 0.0) * max(1.0, 4.0 / c.w));
 }
 
 @compute @workgroup_size(8, 8) fn smooth_(@builtin(global_invocation_id) id: vec3u) {
@@ -95,17 +100,20 @@ fn squeeze(c: vec3f) -> vec3f { return c / (KNEE + luma(c)); }
 fn unsqueeze(c: vec3f) -> vec3f { return c * KNEE / max(1.0 - luma(c), 1e-3); }
 @compute @workgroup_size(8, 8) fn resolve(@builtin(global_invocation_id) id: vec3u) {
   if (any(id.xy >= U.res)) { return; }
-  let i = id.y * U.res.x + id.x; let c = squeeze(src[i].rgb); var o = c; let n = max(film[i].sum.w, 1.0);
+  let i = id.y * U.res.x + id.x; let c = squeeze(src[i].rgb); var o = c; var moved = false; let n = max(film[i].sum.w, 1.0);
   if (U.fresh == 0u) {
     var near = guide[i].w; var who = i; var m1 = vec3f(0.0); var m2 = vec3f(0.0);
-    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); if (guide[k].w < near) { near = guide[k].w; who = k; } let e = squeeze(src[k].rgb); m1 += e; m2 += e * e; } }
+    for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let k = at(vec2i(id.xy) + vec2i(x, y)); if (guide[k].w < near) { near = guide[k].w; who = k; } moved = moved || film[k].direct.w > 0.5; let e = squeeze(src[k].rgb); m1 += e; m2 += e * e; } }
     m1 /= 9.0; let sd = sqrt(max(m2 / 9.0 - m1 * m1, vec3f(0.0)));
     let f = before(id.xy, near, moves[u32(film[who].direct.w)].xyz);
     if (f.z > 0.0 && all(f.xy > vec2f(-0.5)) && all(f.xy < vec2f(U.res) - 0.5)) {
       let b = floor(f.xy); let r = f.xy - b; let e = vec2i(b);
       let h = mix(mix(squeeze(oldPicture[at(e)].rgb), squeeze(oldPicture[at(e + vec2i(1, 0))].rgb), r.x), mix(squeeze(oldPicture[at(e + vec2i(0, 1))].rgb), squeeze(oldPicture[at(e + vec2i(1, 1))].rgb), r.x), r.y);
-      o = mix(clamp(h, m1 - sd * 1.25, m1 + sd * 1.25), c, max(0.1, n / (n + 9.0)));
+      // A history that differs from what stands around the pixel now is a trail. Not so while the camera and all things here stand still: a yard
+      // thinner than a pixel is missed by most rays, and must not be forgotten each time.
+      let still = !moved && oldPicture[i].w > 0.5 && U.now.tanX == U.old.tanX && distance(U.now.eye, U.old.eye) < 1e-4 && distance(U.now.fwd, U.old.fwd) < 1e-5;
+      let slack = sd * 1.25 + select(0.0, 1.0, still); o = mix(clamp(h, m1 - slack, m1 + slack), c, max(select(0.1, 0.06, still), n / (n + 9.0)));
     }
   }
-  dst[i] = vec4f(unsqueeze(o), 1.0);
+  dst[i] = vec4f(unsqueeze(o), select(1.0, 0.0, moved));
 }
