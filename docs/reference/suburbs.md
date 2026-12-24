@@ -91,12 +91,6 @@ From one air photo of 2015 [kvillebacken], taken from the west over x -1310 to -
 - **Klätterträdet** (2015, 81 flats), Borstbindaregatan 1 and 3: known by the roof garden with a greenhouse, 400 m2 on the five-floor wing. White plaster, grey
   stone foot, loggias with yellow, wine-red, olive and sea-green walls, a grey block of two floors on top, 8 floors to the east. After the builder's picture, not a photo.
 
-**Two blocks with an address of their own (24 December, after the AFRY page, the city's aerial photo of 2025 and an energy declaration):**
-- **Cyklisten** (2013, 75 flats), Rundbäcksgatan 1, 3 and 5: pale beige plaster, 8, 7 and 6 floors stepping down to the west. To the yard stair bays of five
-  floors, windows framed in ochre, olive and plum, pairs of a narrow and a small window beside a grey-beige panel, a steel flue. Street side not found: balconies seen from the air.
-- **Klätterträdet** (2015, 81 flats), Borstbindaregatan 1 and 3: known by the roof garden with a greenhouse, 400 m2 on the five-floor wing. White plaster, grey
-  stone foot, loggias with yellow, wine-red, olive and sea-green walls, a grey block of two floors on top, 8 floors to the east. After the builder's picture, not a photo.
-
 ## Garden pools
 The map has 51 unnamed pools under 60 m². The round ones are 2.8 to 6.6 m across, the usual sizes of steel pools that stand on the lawn; the others are rectangles of about 7 x 4 m and a few
 with bends. The game draws them in `src/yards/pools.js` (T28). Decks, loungers, ladders and covers are made up. Six are left out: on a roof, under a house or without room beside a street.
