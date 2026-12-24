@@ -19,7 +19,7 @@ export const STEEPLES = {
     tower: [-1154.1, -1162.5, 3.4, 34, 70], naves: [[-1168.5, -1180.8, 11, 26, 9.5], [-1150.5, -1177.3, 101, 18, 5.5]] },
   Hagakyrkan: { eaves: 11, wall: '#a99873', brick: 1, roof: '#4b5056', cap: '#a89a80', top: 'spire', turrets: 6,
     tower: [-293.7, -907.7, 3.6, 28, 49], naves: [[-274.5, -909.4, 176, 17.5, 7.5], [-270.5, -910.5, 86, 14, 4.5]] },
-  'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#4b5056', cap: '#7f9f92', top: 'spire', turrets: 5,
+  'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#6fa18f', cap: '#7f9f92', top: 'spire', turrets: 5,
     tower: [2291.3, -493.7, 4.4, 36, 59], naves: [[2296.8, -482, 67, 17, 8], [2299.5, -476.5, 155, 14, 5]] },
   'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
     tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },

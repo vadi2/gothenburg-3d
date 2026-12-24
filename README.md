@@ -15,6 +15,7 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 npm run build && npm run smoke    # headless boot + short ride, screenshots in test-results/
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 node tests/city-sense.mjs         # houses on streets, lamps in walls and other nonsense, about 15 s
+node tests/run-all.mjs            # every test on the last commit, in a folder of its own; fits in 16 GB, ends with one line for the pull request
 ```
 
 ## CI and deploy
@@ -58,6 +59,7 @@ python3 -I pipeline/crowns.py data-raw public/data           # crowns and open g
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
+python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
@@ -66,4 +68,4 @@ The game loads small binary copies (`public/data/*.bin`); `npm run build` and `n
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 
-Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html`.
+Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.
