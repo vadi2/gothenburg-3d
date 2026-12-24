@@ -48,7 +48,7 @@ export function settle(buildings, chance) {
     if (!fair && !inPark(x, y)) continue;
     b.look = fair ? 'fairground' : 'lodge';
     const { h } = LOOKS[b.look];
-    b.h = Math.round((h[0] + h[1] * ((chance(b) * 91) % 1)) * (area < 150 ? 0.9 : area > 500 ? 1.25 : 1.1));
+    if (!b.e) b.h = Math.round((h[0] + h[1] * ((chance(b) * 91) % 1)) * (area < 150 ? 0.9 : area > 500 ? 1.25 : 1.1));
     found++;
   }
   return found;

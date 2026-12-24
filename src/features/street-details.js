@@ -24,6 +24,7 @@ import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;            // m
+const SCRAP = 8;             // m, a kerb without pavement that is shorter and stands alone is left out
 const VIEW = 320;            // m, how far details are shown
 const FINE = 45;             // m, how far furniture has its detailed model
 const MAX_ALTITUDE = 300;    // m above ground; hide everything in the high fly-over
@@ -95,7 +96,7 @@ export default {
       const cam = ctx.camera.position;
       const height = cam.y - ctx.heightAt(cam.x, cam.z);
       group.visible = height < MAX_ALTITUDE;
-      if (!group.visible) return;
+      if (!group.visible) { if (ctx.railsLaid) ctx.railsLaid.value = 0; return; }
       tiles?.fade(Math.min(1, (MAX_ALTITUDE - height) / (MAX_ALTITUDE - WHOLE_ALTITUDE)));
       if (!work) tiles?.update(cam.x, cam.z);
       props?.update(cam.x, cam.z, dt);
@@ -159,7 +160,8 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   photographed(mat, photo);
   ctx.prepare(likeMesh(mat));
   const built = new Map(); // key -> Mesh | null (empty)
-  let job = null;          // the tile being built: { k, steps }
+  let job = null;          // the tile being built: { k, d, steps }
+  let whole = false;       // not see-through, as from high up
 
   function* build(k) {
     const src = content.get(k);
@@ -208,7 +210,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
 
   return {
     /** 0: nothing to see, 1: everything. */
-    fade(amount) { show(amount); wear.fade(amount); },
+    fade(amount) { show(amount); wear.fade(amount); whole = amount === 1; },
     update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
@@ -220,12 +222,13 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       }
       // Fallen leaves need to know the trees, which are planted during the first seconds.
       if (!missing.length && !job && ctx.trees && !ctx.baysComing) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
+      if (ctx.railsLaid) ctx.railsLaid.value = whole ? Math.min(60, ...[job, ...missing].map((m) => (m && !built.has(m.k) ? m.d : 60))) : 0;
       group.userData.laid = missing.length || job ? null : { x, z }; // every tile around here is there, for people-floor.js
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
         let next = 0;
         ctx.spare(() => {
-          job ??= next < missing.length ? { k: missing[next].k, steps: build(missing[next++].k) } : null;
+          job ??= next < missing.length ? { ...missing[next], steps: build(missing[next++].k) } : null;
           if (!job) return true;
           const { done, value } = job.steps.next();
           if (!done) return false;
@@ -384,7 +387,32 @@ function kerbRuns(ctx, streets, crossings, p, side) {
     prev = t;
   }
   runs.push([start, 1, state]);
-  return runs;
+  // Between streets and tracks that cross, a scrap of ground is left here and there: no kerbstones lie about in the middle of a junction.
+  return runs.map((r, k) => {
+    if (r[2] !== KERB_ONLY) return r;
+    let len = (r[1] - r[0]) * p.len;
+    for (const [next, end] of [[runs[k - 1], 0], [runs[k + 1], 1]]) {
+      if (len < SCRAP) len += next ? (next[2] === NONE ? 0 : Infinity) : onwards(ctx, streets, crossings, p, side, end, SCRAP - len);
+    }
+    return len < SCRAP ? [r[0], r[1], NONE] : r;
+  });
+}
+
+/** How many metres a kerb without pavement goes on beyond the start (0) or the end (1) of piece p, if it then stops in the open street. Infinity: something else follows, or it is longer than `most`. */
+function onwards(ctx, streets, crossings, p, side, end, most) {
+  let len = 0;
+  for (;;) {
+    const at = p.i + (end ? 2 : -2), next = [...streets.around(...(end ? [p.bx, p.bz] : [p.ax, p.az]))].find((o) => o.id === p.id && o.i === at);
+    if (!next) return len;
+    p = next;
+    const frame = framesOf(p, side);
+    for (let d = Math.min(0.02, p.len / 2); d < p.len; d += 0.5) {
+      const state = sideState(ctx, streets, crossings, p, ...frame(end ? d / p.len : 1 - d / p.len));
+      if (state === NONE) return len + d;
+      if (state !== KERB_ONLY || len + d > most) return Infinity;
+    }
+    len += p.len;
+  }
 }
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {

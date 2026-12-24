@@ -1,6 +1,6 @@
 // Photographed materials (src/core/materials.js): files complete and small enough, loaded after the game is playable,
 // and really on the wall. Build first (npm run build). Usage: node tests/materials.mjs [outDir]
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
 import { drawing, screenshot } from './lib/frames.mjs';
 import { check, finish, out, page } from './lib/quality-page.mjs';
@@ -11,7 +11,7 @@ for (const level of Object.keys(LEVELS)) {
   const missing = files(level).filter((f) => !existsSync(f));
   check(`every picture is there for ${level}`, !missing.length, missing.join(' '));
 }
-const size = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
+const size = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
 check('Standard fetches at most 8 MB', size <= 8, `${size.toFixed(2)} MB`);
 const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
 const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))

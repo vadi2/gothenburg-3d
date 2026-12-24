@@ -1,4 +1,5 @@
-// Where Trädgårdsföreningen lies, for its paths and lamps (docs/reference/tradgardsforeningen.md). No three.js or ctx: workers use this too.
+// Where Trädgårdsföreningen and Seminarieparken lie, for their paths, lamps and benches (docs/reference: tradgardsforeningen.md,
+// playgrounds-and-small-places.md). No three.js or ctx: workers use this too.
 
 // Between the moat, Slussgatan and Nya Allén: x, z pairs in m.
 const GARDEN = [364, 214, 376, 183, 391, 162, 416, 144, 443, 127, 474, 107, 491, 86, 495, 69, 474, 24, 464, -2, 603, 0, 618, 1, 632, 11, 641, 23, 644, 172, 640, 186, 625, 218, 594, 283, 558, 288, 548, 276, 512, 306, 512, 366, 440, 414, 372, 372, 380, 347, 372, 276];
@@ -24,4 +25,18 @@ export function gardenPath({ c, p, br }) {
   if (there < n / 6) return undefined;
   const m = 2 * (n >> 2), x = (p[m - 2] + p[m]) / 20, z = -(p[m - 1] + p[m + 1]) / 20; // the middle of its middle piece
   return ROSES.some((r) => within(r, x, z)) ? NARROW : WIDE;
+}
+
+/** Seminarieparken, up to the foot of the seminary's hill. */
+const SEMINARY = [-711, 1709, -673, 1716, -646, 1723, -645, 1731, -662, 1757, -676, 1784, -692, 1786, -712, 1798, -722, 1797, -756, 1776, -741, 1752];
+export const inSeminaryPark = (x, z) => x > -756 && x < -645 && z > 1709 && z < 1798 && within(SEMINARY, x, z);
+/** The flat granite along both sides of its paths, m. Path and stone together are as wide as the gaps between the mapped lawns. */
+export const EDGING = 0.18;
+const GRAVEL = 2.5;
+/** Width in m of the gravel of street s if it is a path in Seminarieparken, half of it at least, and not mapped as asphalt or slabs, else undefined. */
+export function seminaryPath({ c, p, br, s }) {
+  if ((s && s !== 3) || c !== 'footway' || br || !(p[0] > -7560 && p[0] < -6450 && p[1] < -17090 && p[1] > -17980)) return undefined;
+  let there = 0;
+  for (let i = 0; i < p.length; i += 2) if (inSeminaryPark(p[i] / 10, -p[i + 1] / 10)) there++;
+  return there >= p.length / 4 ? GRAVEL : undefined;
 }
