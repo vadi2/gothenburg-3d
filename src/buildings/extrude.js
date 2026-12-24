@@ -28,7 +28,7 @@ import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressAttic } from './districts/attic.js';
 import { ramp } from './districts/ramps.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
-import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
+import { lowerStand, LOWER_TIER, balconySides, lookSides, stretchOf, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
@@ -244,7 +244,7 @@ export const extruder = {
             const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
-          const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), inward = court?.includes(i),
+          const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), inward = ri ? !!look?.well : court?.includes(i),
             bits = (look?.penny || look?.pairs || look?.row ? flags : flags | (door << DOOR_SHIFT)) & (inward ? ~F_BRICK : ~0);
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const own = fire || inward ? col.clone() : null;
@@ -254,7 +254,7 @@ export const extruder = {
             const w = (j * 409 + i * 0.31) % 1, clad = h - next[i] > SHOWS && style !== MODERN && !look, sheet = clad && w < 0.45, paint = clad && !sheet && w < 0.55;
             if (sheet) col.set(FIRE_SHEET[Math.floor(w * 7) % FIRE_SHEET.length]); else if (paint) col.set(FIRE_PAINT);
             t.setColor(col); t.setFac((sheet ? INDUSTRY : LAMELLA) | (15 << 4), seed, count, sheet || paint ? flags & ~F_BRICK : flags);
-          } else { if (inward) t.setColor(col.set(look.yard)); t.setFac(kind, seed, count, bits); }
+          } else { if (inward) t.setColor(col.set(ri ? look.well : look.yard)); t.setFac(kind, seed, count, bits); }
           const ways = look?.penny && door && !gates.length ? entrancesOf(door, bays, L) : NO_GATES; // deep entrances: openings like gateways
           if (ways.length) gates = ways.map((o) => [...o, headOf(base)]);
           let cuts = roof.planes ? edgeCuts(roof.planes, ax, ay, dx, dy) : NO_CUTS;
@@ -279,7 +279,7 @@ export const extruder = {
           }
           if (door && !mh) for (const m of ways.length ? ways.map((o) => (o[0] + o[1]) / 2) : [(door - 0.5) / bays, ...more]) entrances.push(ax + dx * m, -ay - dy * m);
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
-          const parts = !ri && !fire && (blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip) : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : null);
+          const parts = !ri && !fire && (blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip) : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 } : look?.stretch ? stretchOf(look.stretch, dx, dy, L) : null);
           if (parts) cuts = [...new Set([...cuts, parts.from, parts.to])].sort((p, q) => p - q);
           const bands = look?.bands && !ri && !fire ? floorBands(look.bands, eaves, floors) : null;
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
@@ -473,7 +473,7 @@ export const extruder = {
             }
           }
           if (!mh && h > 8 && (look?.dormers || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed);
-          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
+          const stacked = !look?.fresh && (homes || style === LAMELLA) ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
