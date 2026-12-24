@@ -5,6 +5,7 @@ import { flatToXZArray, distSqToSegment, ringBounds, pointInRing } from '../core
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
+import { placeCourts } from './courts.js';
 import { roadWidth } from '../core/road-width.js';
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
@@ -79,6 +80,22 @@ export function* placeDoorThings(ctx) {
   };
   const add = (sort, x, z, rot, r, more) => { const it = { x, z, rot, luck: hash(x, z, 1), ...more }; out[sort].push(it); if (r) taken.insert({ x, z, r }, x, z, x, z); return it; };
   const offPath = (x, z) => { const near = ctx.nearestRoad(x, z, 12); return !ctx.blockedAt(x, z) && !(near && near.dist < (near.seg.width || 2) / 2 + 0.3); };
+  /** A stand with bicycles in it, `full`: how many of its places are taken, 0 to 1. */
+  const park = (x, z, rot, full) => {
+    const stand = add('stand', x, z, rot, 1.2, { free: [] }), { free } = stand, nx = Math.sin(rot), nz = Math.cos(rot);
+    stands.insert(stand, x, z, x, z);
+    const bx = x + nx * 1.1, bz = z + nz * 1.1;
+    taken.insert({ x: bx, z: bz, r: 1.2 }, bx, bz, bx, bz); // the bicycles stand in front of it
+    for (let i = 0; i < PLACES; i++) {
+      const h = (q) => hash(x + i * 3.1, z - i * 1.7, q);
+      const u = (i + 0.5 - PLACES / 2) * APART;
+      if (h(6) > full) { free.push(u); continue; }
+      const v = 1.0 + 0.08 * h(7);
+      out.bike.push({ x: x + Math.cos(rot) * u + nx * v, z: z - Math.sin(rot) * u + nz * v, rot: rot + (h(8) < 0.88 ? Math.PI : 0) + 0.1 * (h(9) - 0.5), lean: 0.09 * (h(10) - 0.5) + 0.03, size: 0.95 + 0.08 * h(11), low: h(12) < 0.5, paint: PAINTS[Math.floor(h(13) * 0.999 * PAINTS.length)] });
+    }
+  };
+  /** Across a narrow gap or in an inner corner two stands would push their bicycles into each other. */
+  const crowded = (x, z, rot) => stands.near(x, z, 4.5).some((o) => Math.hypot(o.x - x, o.z - z) < 4.5 && Math.cos(o.rot - rot) < 0.95);
   /** Paving under it, i pieces wide and j deep from its back edge z0, where there is lawn. */
   const pave = (x, z, rot, many, deep, z0, room = () => true) => {
     const s = Math.sin(rot), c = Math.cos(rot);
@@ -120,19 +137,9 @@ export function* placeDoorThings(ctx) {
         if (taste < 0.72 && luck(5) < 0.85) for (const s of [side, -side]) {
           const [x, z] = at(s * (DOOR + 0.35 + wide / 2), 0.35);
           if (!fits(x, z, rot, wide, 0.1, 2, 0.3)) continue;
-          // Across a narrow gap or in an inner corner two stands would push their bicycles into each other.
-          if (stands.near(x, z, 4.5).some((o) => Math.hypot(o.x - x, o.z - z) < 4.5 && Math.cos(o.rot - rot) < 0.95)) continue;
-          const stand = add('stand', x, z, rot, 1.2, { free: [] }), { free } = stand;
-          stands.insert(stand, x, z, x, z);
+          if (crowded(x, z, rot)) continue;
+          park(x, z, rot, 0.25 + 0.65 * taste / 0.72);
           pave(x, z, rot, 2, 2, -0.1);
-          const full = 0.25 + 0.65 * taste / 0.72;
-          for (let i = 0; i < PLACES; i++) {
-            const h = (q) => hash(x + i * 3.1, z - i * 1.7, q);
-            const u = (i + 0.5 - PLACES / 2) * APART;
-            if (h(6) > full) { free.push(u); continue; }
-            const v = 1.0 + 0.08 * h(7);
-            out.bike.push({ x: x + Math.cos(rot) * u + nx * v, z: z - Math.sin(rot) * u + nz * v, rot: rot + (h(8) < 0.88 ? Math.PI : 0) + 0.1 * (h(9) - 0.5), lean: 0.09 * (h(10) - 0.5) + 0.03, size: 0.95 + 0.08 * h(11), low: h(12) < 0.5, paint: PAINTS[Math.floor(h(13) * 0.999 * PAINTS.length)] });
-          }
           break;
         }
         if (luck(14) < 0.34) for (const s of [-side, side]) {
@@ -208,5 +215,6 @@ export function* placeDoorThings(ctx) {
       break;
     }
   }
+  yield* placeCourts(data.landuse.landuse, { fits, add, park, crowded, bikes: PLACES * APART, hash, blocked: ctx.blockedAt });
   return out;
 }

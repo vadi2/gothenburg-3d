@@ -1,0 +1,170 @@
+"""The ground in the courtyards of the inner city: lawn and beds where the city's aerial photo shows green, gravel on most of the rest, instead of bare asphalt (T42).
+
+Usage: python3 -I pipeline/inner_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely)
+Run after build_city.py and split_blocks.py. Running it twice changes nothing.
+
+Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
+What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
+Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, by which the next run finds and replaces them.
+Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
+for that, the yard gets gravel only. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
+"""
+import json, math, pathlib, sys, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import shapely
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import pack
+from crowns import PHOTO
+from measure_heights import M_LAT, M_LON, ORIGIN
+
+BOX = (-3000, -2800, 1500, 700)    # m, x0, y0, x1, y1, north up: Majorna to Heden, the canal to Guldheden
+NOT = [(-500, -2700, 1500, -1400), (-200, -700, 1500, 700)]  # Chalmers and Guldheden (T35); Heden and the streets of offices inside the moat, whose yards are paved
+CELL = 0.5                         # m
+RAYS, SIGHT = 24, 46               # directions, m
+SHUT = 0.74                        # of the directions end at a wall
+WALL = 0.9                         # m of paving that stays along the walls
+PAVEMENT = 2.6                     # m beside a street
+LEAST = {"yard": 80, "garden": 12, "gravel": 18}  # m2
+WALKS = {"footway", "path", "cycleway", "steps", "service", "track", "corridor"}
+ON_FOOT = {"footway", "path", "cycleway", "steps"}
+WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "residential": 7, "unclassified": 7, "living_street": 6, "pedestrian": 6}
+DARK = 0.13                        # brightness below which the photo tells nothing
+GREEN = 0.04                       # (green - the mean of red and blue) / brightness
+LIT, GREY = 0.36, 0.1              # brightness of ground in the sun, and (red - blue) / brightness below which that is asphalt or slabs
+
+
+def photo(raw, i, j):
+    path = raw / "orto-jpg" / f"2025_{i}_{j}.jpg"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        box = (ORIGIN[0] + i * 1000 / M_LON, ORIGIN[1] + j * 1000 / M_LAT, ORIGIN[0] + (i + 1) * 1000 / M_LON, ORIGIN[1] + (j + 1) * 1000 / M_LAT)
+        data = urllib.request.urlopen(PHOTO + ",".join(f"{v:.8f}" for v in box), timeout=120).read()
+        if data[:2] != b"\xff\xd8":
+            sys.exit(f"no picture for tile {i}, {j}: {data[:200]}")
+        path.write_bytes(data)
+    return np.asarray(Image.open(path).convert("RGB"))
+
+
+def picture(raw):
+    """The photo of BOX, a pixel for every cell, north up."""
+    x0, y0, x1, y1 = (math.floor(BOX[0] / 1000), math.floor(BOX[1] / 1000), math.ceil(BOX[2] / 1000), math.ceil(BOX[3] / 1000))
+    tiles = [(i, j) for j in range(y0, y1) for i in range(x0, x1)]
+    whole, side = np.zeros(((y1 - y0) * 2000, (x1 - x0) * 2000, 3), np.uint8), 2000
+    with ThreadPoolExecutor(3) as pool:
+        for (i, j), a in zip(tiles, pool.map(lambda t: photo(raw, *t), tiles)):
+            r, c = (y1 - 1 - j) * side, (i - x0) * side
+            whole[r:r + side, c:c + side] = a
+    r, c = int((y1 * 1000 - BOX[3]) / CELL), int((BOX[0] - x0 * 1000) / CELL)
+    return whole[r:r + ROWS, c:c + COLS]
+
+
+COLS, ROWS = int((BOX[2] - BOX[0]) / CELL), int((BOX[3] - BOX[1]) / CELL)
+ring = lambda r: np.reshape(r, (-1, 2)) / 10
+shape = lambda o: shapely.Polygon(ring(o["r"][0]), [ring(h) for h in o["r"][1:]]).buffer(0)
+pixel = lambda pts: [((x - BOX[0]) / CELL - 0.5, (BOX[3] - y) / CELL - 0.5) for x, y in pts]
+
+
+def drawn(shapes):
+    im = Image.new("1", (COLS, ROWS))
+    d = ImageDraw.Draw(im)
+    for g in shapes:
+        for p in shapely.get_parts(g):
+            if p.geom_type == "Polygon":
+                d.polygon(pixel(p.exterior.coords), fill=1)
+    return np.array(im)
+
+
+def shut_in(walls, streets):
+    """How many of the directions around each cell end at a wall before they come to a street. In cells of 1 m."""
+    w, s = (v[::2, ::2] | v[1::2, ::2] | v[::2, 1::2] | v[1::2, 1::2] for v in (walls, streets))
+    seen = np.zeros(w.shape, np.uint8)
+    far = SIGHT
+    pad = lambda v: np.pad(v, far)
+    W, Z = pad(w), pad(s)
+    for k in range(RAYS):
+        dx, dy = math.cos(2 * math.pi * k / RAYS), math.sin(2 * math.pi * k / RAYS)
+        going, hit, last = ~w, np.zeros(w.shape, bool), None
+        for step in range(1, SIGHT):
+            at = (round(step * dy), round(step * dx))
+            if at == last:
+                continue
+            last = at
+            cut = lambda v: v[far + at[0]:far + at[0] + w.shape[0], far + at[1]:far + at[1] + w.shape[1]]
+            stop = going & cut(W)
+            hit |= stop
+            going &= ~stop & ~cut(Z)
+        seen += hit
+    return np.repeat(np.repeat(seen, 2, 0), 2, 1) / RAYS
+
+
+def outlines(mask, least, rough=0.45):
+    """A mask as polygons in metres, with smooth edges."""
+    parts, n = ndimage.label(mask)
+    out = []
+    for k, (rows, cols) in enumerate(ndimage.find_objects(parts), 1):
+        own = parts[rows, cols] == k
+        if own.sum() * CELL ** 2 < least:
+            continue
+        boxes = []
+        for r in range(own.shape[0]):
+            edge = np.flatnonzero(np.diff(np.r_[0, own[r].astype(np.int8), 0]))
+            for a, b in zip(edge[::2], edge[1::2]):
+                x, y = BOX[0] + (cols.start + a) * CELL, BOX[3] - (rows.start + r) * CELL
+                boxes.append(shapely.box(x, y - CELL, x + (b - a) * CELL, y))
+        g = shapely.union_all(boxes).buffer(0.9, quad_segs=2).buffer(-1.6, quad_segs=2).buffer(0.7, quad_segs=2).simplify(rough)
+        for p in shapely.get_parts(g):
+            if p.area >= least:
+                out.append(shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 4]).buffer(0))
+    return [p for g in out for p in shapely.get_parts(g)]
+
+
+def main(raw, data, debug=None):
+    load = lambda name: json.loads((data / f"{name}.json").read_text())
+    land = load("landuse")
+    kept = [o for o in land["landuse"] if not o.get("yard")]
+    region = shapely.box(*BOX)
+    houses = [g for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
+    segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and not s.get("t") == "rail"]
+    segments = [(s, g) for s, g in segments if g.intersects(region)]
+    streets = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 + PAVEMENT) for s, g in segments if s.get("c") not in WALKS])
+    # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
+    blank = {"residential", "commercial", "retail", "religious", "education", "university"}
+    taken = drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and shape(o).intersects(region)] + [shapely.box(*b) for b in NOT]
+                  + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
+    walls = drawn(houses)
+    yards = ~walls & ~streets & ~taken & (shut_in(walls, streets) >= SHUT)
+    parts, _ = ndimage.label(ndimage.binary_opening(yards, iterations=2))
+    size = np.bincount(parts.ravel()) * CELL ** 2
+    big = size >= LEAST["yard"]
+    big[0] = False
+    yards = big[parts]
+    print(f"{big.sum()} yards, {yards.sum() * CELL ** 2 / 1e4:.1f} ha")
+
+    a = ndimage.gaussian_filter(picture(raw).astype(np.float32) / 255, (1.6, 1.6, 0))
+    light = a.mean(2)
+    hue = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (light + 0.02)
+    inner = yards & ~drawn([g.buffer(WALL) for g in houses])
+    paths = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 1.7) for s, g in segments if s.get("c") in WALKS])
+    green = inner & ~paths & (hue > GREEN) & (light > DARK)
+    green = ndimage.binary_opening(ndimage.binary_closing(green, iterations=3), iterations=2) & inner & ~paths
+    lawns = outlines(green, LEAST["garden"])
+    grey = (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY) & (hue <= GREEN)
+    grey = ndimage.binary_opening(ndimage.binary_closing(grey, iterations=4), iterations=5)
+    gravel = outlines(inner & ~grey & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
+    print(f"{len(lawns)} lawns, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} pieces of gravel, {sum(g.area for g in gravel) / 1e4:.1f} ha; {(inner & grey).sum() * CELL ** 2 / 1e4:.1f} ha stay paved; "
+          f"{(inner & (light <= DARK)).sum() / inner.sum():.0%} too dark to tell")
+    dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
+    new = [{"r": [dm(g.exterior), *(dm(h) for h in g.interiors)], "c": c, "yard": 1} for c, list_ in (("garden", lawns), ("court", gravel)) for g in list_]
+    if debug:
+        return yards, green, inner, light, hue, new
+    land["landuse"] = kept + new
+    pack.write_layer(data / "landuse.json", land)
+
+
+if __name__ == "__main__":
+    main(*(pathlib.Path(v) for v in (sys.argv[1:] + ["data-raw", "public/data"][len(sys.argv) - 1:])))
