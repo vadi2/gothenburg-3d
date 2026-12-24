@@ -1,4 +1,4 @@
-"""Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T55, T57). src/yards/surveyed-edges.js sets them out.
+"""Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T42, T55, T57). src/yards/surveyed-edges.js sets them out.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the types "Mur", "Staket" and "Häck"; for the height of walls the laser-scanned ground, Höjdmodell 2022, CC0 as well.
@@ -17,7 +17,8 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
-MEASURED = ["Grimmered", "Högsbohöjd", "Högsbotorp"]
+INNER = ["Haga", "Linnéstaden", "Annedal", "Vasastaden", "Masthugget", "Stigberget", "Majorna", "Olskroken", "Redbergslid"]  # the yards between blocks of flats: T42
+MEASURED = ["Grimmered", "Högsbohöjd", "Högsbotorp", *INNER]
 DISTRICTS = ["Överås", "Kärralund", *MEASURED]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
