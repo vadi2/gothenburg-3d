@@ -192,13 +192,13 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        ${physical ? 'if (abs(vKind - 1.5) < 0.6 && !(vKind > 1.5 && vPane > 1.5)) { float gone = vKind > 1.5 && vPane < 0.5 ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
+        ${physical ? 'if (abs(vKind - 1.5) < 0.6 && !(vKind > 1.5 && vPane > 1.5)) { float gone = (vKind > 1.5 ? vPane < 0.5 : vPane > 3.5) ? 0.0 : photoOn; if (gone < 1.0) normal = normalize(mix(masonry(normal), normal, gone)); }' : ''}
         if (sPhoto.tilt != vec2(0.0)) { vec3 east = normalize(vAlong); normal = photoBend(normal, east, cross(normal, east), sPhoto.tilt); }
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
         }`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, photoOn);\nif (abs(vKind - 1.0) < 0.5 && vPane > 2.5) reflectedLight.indirectDiffuse *= mix(0.42, 0.2, clamp(vSpot.y / 7.0, 0.0, 1.0)); // inside a deep niche little of the sky is seen')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, photoOn);\nif (abs(vKind - 1.0) < 0.5 && abs(vPane - 3.0) < 0.5) reflectedLight.indirectDiffuse *= mix(0.42, 0.2, clamp(vSpot.y / 7.0, 0.0, 1.0)); // inside a deep niche little of the sky is seen')
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
 ${physical ? COATED_PANES : PANES}
         #include <opaque_fragment>`)
@@ -233,7 +233,7 @@ Photo sPhoto = PHOTO_NONE;
 float sFacing = 1.0; // of a water jet: 1 in its middle, 0 at its rim
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (vPane > 3.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -306,6 +306,13 @@ vec3 drawn(vec3 c) {
   }
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
+  if (k == 1 && vPane > 3.5) { // kind 129: "flamed" brick, every one its own shade from purple-brown to grey-beige; from afar only the average
+    float row = floor(p.y / 0.1), h = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), near = 1.0 - smoothstep(0.3, 1.0, max(px.y / 0.1, px.x / 0.3));
+    float batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
+    vec3 one = h < 0.2 ? vec3(0.62, 0.55, 0.6) : h < 0.45 ? vec3(0.85, 0.78, 0.78) : h < 0.7 ? vec3(1.0, 1.02, 1.0) : h < 0.88 ? vec3(1.3, 1.22, 1.1) : vec3(1.3, 1.4, 1.45);
+    c *= mix(vec3(0.98, 0.95, 0.94) * (1.0 + batch * vec3(0.34, 0.42, 0.42) * (1.0 - smoothstep(0.1, 0.35, px.y))), one, near) * (1.0 + 0.24 * near * (sNoise(p * 34.0) - 0.5));
+    return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.1, c * 0.6 + 0.12, px);
+  }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));
     float dark = mix(smoothstep(-0.12, 0.2, share - burnt), share * 1.25, smoothstep(0.12, 0.5, max(px.y / 0.1, px.x / 0.3)));
@@ -446,6 +453,7 @@ float room(vec3 v, vec3 n) {
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0) return vec3(0.0);
+  if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
   if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.3, 0.5, clamp(vSpot.y / 8.0, 0.0, 1.0)); // a deep niche lit from its floor
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)); // lit niches in a dark wall
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
