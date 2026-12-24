@@ -24,6 +24,8 @@ MEET = 12     # degrees between a ramp and the road it runs into or comes from; 
 MOVE = 3      # m that a ramp may move for that
 LEFT = 15     # degrees; no corner sharper than this may come of it
 WIDE = 50     # dm between the middles of a ramp and of a road beside it: closer, and they lie over each other
+REACH = 1000  # dm of a ramp that may bend
+SINK = 1650   # dm: RAMP and COVER in src/core/trenches.js
 CLEAR = 35    # dm from the middle of a ramp to a house or a wall
 STREETS = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"}
 MOVE_IN = 7   # m at a highway: a ramp that runs beside it starts to come nearer (or leaves) further away
@@ -112,6 +114,7 @@ def flow(segments, things):
         if bends(segments[i]) and len(l) > 1 and l[0] != l[-1]:
             ends[l[0]].append((i, 0))
             ends[l[-1]].append((i, 1))
+    below = sinking(segments, lines)
     met = bent = furthest = 0
     for at, here in ends.items():
         if at in streets:
@@ -125,6 +128,8 @@ def flow(segments, things):
                 continue
             met += 1
             l = lines[i] if end else lines[i][::-1]  # now it ends at the joint
+            if min(below.get(at, SINK), below.get(l[0], SINK) + max(0, length(l) - REACH)) < SINK:
+                continue  # what would bend lies in a cutting
             move = MOVE if segments[j].get("sc") == "link" else MOVE_IN
             shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
             beside = [lines[k] for k in level if k not in [h for h, _ in here] and near(lines[k], l)]
@@ -132,7 +137,7 @@ def flow(segments, things):
             walls = [w for w in things if near(w, l, 100)]
             free = [min(CLEAR, clear(l, w)) for w in walls]
             tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on])), off, new)
-                     for reach in range(100, 1000, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
+                     for reach in range(100, REACH, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
             for worst, off, new in sorted(tries):
                 if worst <= min(turn * 0.6, LEFT) and all(gap(new, o) >= r - 1 for o, r in zip(beside, room)) \
                         and all(clear(new, w) >= r for w, r in zip(walls, free)):
@@ -141,6 +146,34 @@ def flow(segments, things):
                     bent, furthest = bent + 1, max(furthest, off)
                     break
     return bent, met, furthest
+
+
+def sinking(segments, lines):
+    """How far the ends of highways and ramps are from a tunnel along the road, dm, up to SINK. src/core/trenches.js digs cuttings there, and
+    the walls fit the lines as they are."""
+    at = collections.defaultdict(list)
+    for i, l in lines.items():
+        if bends(segments[i]):
+            for p in (l[0], l[-1]):
+                at[p].append(i)
+    reach = {p: 0 for i, l in lines.items() if bends(segments[i]) and segments[i].get("tu") for p in (l[0], l[-1])}
+    todo = list(reach)
+    while todo:
+        p = todo.pop()
+        for i in at[p]:
+            if segments[i].get("tu"):
+                continue
+            l = lines[i]
+            far = reach[p] + length(l)
+            other = l[-1] if p == l[0] else l[0]
+            if far < min(SINK, reach.get(other, SINK)):
+                reach[other] = far
+                todo.append(other)
+    return reach
+
+
+def length(l):
+    return sum(math.dist(*q) for q in zip(l, l[1:]))
 
 
 def raised(s):
