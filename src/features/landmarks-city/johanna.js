@@ -2,10 +2,11 @@
 // round basin of pink granite. Place and width of the basin are the map's (OpenStreetMap); the other measures are read off a
 // photograph by its perspective. That she looks west, and the two of the four flights of steps not seen there, are assumed.
 import { KIND, paint } from '../../core/landmark-kit.js';
+import { Drops, around, hash, thrown } from '../../landmarks/falling-water.js';
 
 const GRANITE = paint('#ab968a', 'step'), PLINTH = paint('#9a887c', 'step'), OCHRE = paint('#9a7f66', 'step'), JOINT = paint('#574c45', 0);
 const BRONZE = paint('#5d7a6b', KIND.bronze), DARK = paint('#55625b', KIND.bronze + 64), GREEN = paint('#7d9a80', KIND.bronze + 64);
-const POOL = paint('#46605c', 'water'), OUT = paint('#e3ecf0', KIND.spray), DOWN = paint('#e0eaed', KIND.spray + 64), FOAM = paint('#ccd8dc', 0);
+const POOL = paint('#46605c', 'water');
 const TAU = Math.PI * 2, BASIN = 3.35, EDGE = 4, FLOOR = 0.36, RIM = 0.92, WATER = 0.76, BOWL = 1.67;
 
 export const JOHANNA = { x: 106.3, z: 49.7, rot: Math.atan2(-0.96, 0.28), solid: EDGE + 0.05 };
@@ -79,22 +80,15 @@ export function buildJohanna(THREE, p, drop) {
 
 }
 
-/** Foaming jets in the basin, the swans', and the drip from the lip of the bowl. A mesh of its own: jets have holes, and a mesh
- * with holes can't be drawn depth first (landmark-kit.js), which for stone and bronze saves most of their cost. */
-export function buildJets(THREE, p) {
-  const { M, hash, at } = tools(THREE);
-  const arc = (a, b, lift, wide, hex, n = 12, sides = 4) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, sides), hex);
-  for (let i = 0; i < 8; i++) { // a thick column of foam: a lumpy core in two running shells of drops, and some that fall outside
-    const a = ((i + 0.5) / 8) * TAU, c = at(a, 2.45, 0), high = 0.52 + 0.1 * hash(i, 1), sides = 14;
-    const column = (wide, rough, tall, n, hex) => {
-      const jet = new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return new THREE.Vector2(wide * (1 - 0.14 * u) * Math.sqrt(1.0001 - u ** 5), u * high * tall); }), sides), q = jet.attributes.position;
-      for (let v = 0; v < q.count; v++) { const row = v % (n + 1), side = Math.floor(v / (n + 1)) % sides, k = 1 + rough * (hash(side + 3 * i, row + wide * 50) - 0.5); q.setXYZ(v, q.getX(v) * k, q.getY(v) + (row ? rough * 0.09 * (hash(row, side + i) - 0.5) : 0), q.getZ(v) * k); }
-      jet.computeVertexNormals(); p.add(jet, hex, M().makeTranslation(c.x, WATER, c.z));
-    };
-    column(0.125, 0.7, 0.94, 10, FOAM); column(0.165, 0.4, 1, 6, DOWN);
-    p.add(new THREE.CircleGeometry(0.3, 14).rotateX(-Math.PI / 2), DOWN, M().makeTranslation(c.x, WATER + 0.012, c.z));
-    for (let k = 0; k < 9; k++) { const b = (k / 9) * TAU + i, r = 0.2 + 0.1 * hash(k, i); arc(new THREE.Vector3(c.x + Math.sin(b) * 0.06, WATER + high * 0.9, c.z + Math.cos(b) * 0.06), new THREE.Vector3(c.x + Math.sin(b) * r, WATER, c.z + Math.cos(b) * r), 0.1, 0.01, DOWN, 4, 3); }
+/** Foaming jets in the basin, the swans', and the drip from the lip of the bowl. */
+export function johannaWater() {
+  const drops = new Drops();
+  for (let i = 0; i < 8; i++) { // a thick column of foam that falls back round itself
+    const c = around(((i + 0.5) / 8) * TAU, 2.45, WATER), high = 0.52 + 0.1 * hash(i, 1), near = (a, r) => [c[0] + Math.sin(a) * r, WATER, c[2] + Math.cos(a) * r];
+    for (let k = 0; k < 230; k++) { const a = hash(k, i) * TAU, r = 0.09 * Math.sqrt(hash(i, k)); drops.toss(near(a, r), near(a, r + 0.13 * hash(k, i + 5) ** 2), high * (1 - 0.6 * hash(k, i + 2) ** 2), 0.014 + 0.022 * hash(k, i + 3)); }
+    drops.splash(c, 40, 0.4, 0.2);
   }
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU, from = at(a, 0.2 + 0.63 * SWAN, 2.5 + 0.87 * SWAN); for (let k = 0; k < 3; k++) arc(from, at(a + (k - 1) * 0.03, 1.38 + 0.05 * k, 2.29), 0.1, k === 1 ? 0.012 : 0.006, OUT); }
-  for (let i = 0; i < 64; i++) { const a = (Math.floor(i / 4) + 0.12 * (i % 4) + 0.5 * hash(Math.floor(i / 4), 3)) / 16 * TAU; arc(at(a, BOWL + 0.015, 2.27), at(a, BOWL + 0.05 + 0.05 * hash(i, 2), WATER), 0.01, 0.0035 + 0.003 * hash(i, 5), DOWN, 3, 3); }
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; drops.jet(thrown(around(a, 0.2 + 0.63 * SWAN, 2.5 + 0.87 * SWAN), around(a, 1.42, 2.29), 0.05), 70, 0.014, 0.03); }
+  for (let i = 0; i < 260; i++) { const a = ((i % 16) + 0.3 * (hash(i, 3) - 0.5)) / 16 * TAU; drops.drop(around(a, BOWL + 0.015, 2.27), around(a, 0.12 * hash(i, 2), 0), WATER, 0.005 + 0.006 * hash(i, 5)); }
+  return drops;
 }
