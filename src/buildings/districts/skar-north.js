@@ -20,7 +20,7 @@ export const LOOKS = {
 const HOUSES = [
   [2127, 1313, 'skarSteps'],
   [1868, 1095, 'skarBrickBlocks'], [1880, 1111, 'skarBrickBlocks'], [1896, 1116, 'skarBrickLow'], [1890, 1116, 'skarBrickLow'],
-  [2394, 1903, 'schoolSolar'], [2447, 1906, 'schoolOrange'], [2436, 1869, 'schoolBrown'],
+  [2394, 1903, 'schoolSolar'], [2444, 1908, 'schoolOrange'], [2467, 1891, 'schoolOrange'], [2436, 1869, 'schoolBrown'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

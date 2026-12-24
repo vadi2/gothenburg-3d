@@ -28,7 +28,7 @@ Camera -604,112 facing yaw 291 (Karlatornet) to 322.
 | Three yard sheds side by side | -1103,-145; -1079,-176; -1037,-198 (known, 16.5 m) | **Dark red corrugated sheet** `#523638`, low saw-tooth and shallow roofs, large sliding doors, hardly a window | White and grey plaster with rows of windows, red and green pitched roofs |
 | Shed by crane B | -880,-180 | Dark red `#2f1b1b` in shade, one tall floor, open canopy on posts along the water | White palace with a red roof |
 | Office at the quay | about -1082,-45 (by bearing) | **Bright yellow** `#fccb75`, two long low floors with window bands, a six-floor part at one end | White plaster |
-| Behind | The Pier -1086,-378 | Dark blue-grey, two heights, small regular windows | Grey, close |
+| Behind | The Pier -1086,-378 | Dark blue-grey, two heights, small regular windows | Black glass with a wine-red top and west side since T43 (not compared again from here) |
 | Skyline | Ramberget, northwest | A **wooded hill with bare rock** `#72645d` closes the view behind the sheds | Hardly visible |
 
 On the quay: yellow forklifts, containers, a strip of rough ground, no trees, no lanterns, no footway. The quay itself is a low dark line of timber and concrete.
