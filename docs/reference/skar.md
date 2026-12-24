@@ -12,5 +12,7 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
 - **Skårs gård**, probably 18th century: wood, two floors, a steep tiled roof, corners covered with boards, a half-round window in the gable.
 - **Skårs kyrka**, 1959, by Johan Tuvert: a gable of brick with a steep roof that comes down almost to the ground, dark, the ridge along the street; a low wing with a flat roof to the west, and in front of it an open bell tower: a box of upright sheet on four white posts.
 
+The colours of tiled roofs come from `public/data/roofs.json`; six that it misreads (7108, 7111, 7123, 7125, 7126, 7238) are set in `districts/skar.js`.
+
 **Guessed:** the walls of houses whose strip lies in the shade of trees; the flat roofed ones in the south; the colour of Skårs gård (the photo is black and white) and of the new gym.
 **Not done:** rounded balcony fronts, garages under terraces, the gables towards the street on the terraces of Sankt Sigfridsgatan north of the church, the dormers, the stone frame of the school's entrance, the church (T23).
