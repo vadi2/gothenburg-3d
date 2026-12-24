@@ -64,7 +64,7 @@ living lab (reference only).
 | 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing, about 4 floors lower than the tower |
 | 627,1709, Gibraltargatan 1 C | yellow-brown brick, a floor of copper set back on top | |
 | 649,1738, Gibraltargatan 3, the old electricity station | three floors of light grey render, small square windows in grey frames, a dark roof with hips | |
-| 760,1957, guest house of the university | black, windows in rows; one end is all glass in a net of white diagonals, not in the game yet | |
+| 760,1957, guest house of the university | black, windows in rows; the end towards Gibraltargatan is all glass in a net of white diagonals (without the net in the game) | |
 | 759,2249, living lab, 2016 | large white panels, windows here and there | |
 | 1033,1776, the water tower of 1924 (E Thorburn) | render over a round foot of rough grey stone; students' homes since 1995 | the tint, where the windows are |
 | 710,1973; 743,2051; 778,2127, lecture halls | yellow brick, a broad pale roof edge, dark felt | how the windows sit |

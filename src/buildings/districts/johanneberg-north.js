@@ -37,7 +37,7 @@ export const LOOKS = {
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
-  njBlack: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#34383a'], roof: 'flat', cap: '#2e3133', deck: ['#45494c'] },
+  njBlack: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#34383a'], roof: 'flat', cap: '#2e3133', deck: ['#45494c'], front: { to: [0.9, 0.43], deep: 0.7, wall: '#b4c1c0', cap: '#34383a', seed: 60 } },
   njLab: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dfe2e1'], roof: 'flat', cap: '#3e4346', deck: ['#565b5f'] },
   // The water tower of 1924 by E Thorburn: render on a foot of rough grey stone, homes for students since 1995.
   njWater: { style: STONE, plain: 1, walls: ['#d6ccb6'], foot: [4.5, '#87847e'], roof: 'flat', cap: '#9aa7ad', deck: ['#a9b5ba'] },
