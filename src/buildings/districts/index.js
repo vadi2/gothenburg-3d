@@ -30,7 +30,9 @@ import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
+import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
+import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
@@ -72,7 +74,9 @@ const DISTRICTS = [
   majorna,
   linnegatan,
   lunden,
+  olivedal,
   olofshojd,
+  ringon,
   sandarna,
   slakthuset,
   skanstorget,

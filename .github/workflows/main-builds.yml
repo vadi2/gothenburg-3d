@@ -12,8 +12,10 @@ permissions:
   actions: read
 
 concurrency:
-  group: main-builds # the newest merge wins: it contains the ones before it
-  cancel-in-progress: true
+  # A run that has its turn finishes, and of the merges that wait only the newest runs: it contains the ones before it.
+  # Cancelling here starves it: with merges every few minutes and a queue for machines, no run got to the end.
+  group: main-builds
+  cancel-in-progress: false
 
 jobs:
   build:
