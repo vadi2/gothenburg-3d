@@ -59,6 +59,19 @@ export default {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
+      /** For tests: how high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it. */
+      state.pavedAt = (x, z) => {
+        let top = 0;
+        for (const p of streets.around(x, z)) {
+          if (!p.kerb) continue;
+          const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
+          const d = Math.hypot(x - cx, z - cz) - p.hw;
+          if (d < 0 || d > KERB_W + PAVE_W) continue;
+          const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), low = (st & 3) === DROPPED;
+          if (st !== NONE && (st !== KERB_ONLY || d < KERB_W)) top = Math.max(top, low ? DROP_Y : d < KERB_W ? KERB_Y : PAVE_Y);
+        }
+        return top;
+      };
       yield;
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
       yield;
