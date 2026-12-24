@@ -111,6 +111,11 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 - *Doktor Saléns gata*: seven point houses in **yellow brick** under low sheet-metal hipped roofs without eaves, and two rows of three to four floors, one with studio windows to the park.
 - *Doktor Heymans gata*: point houses of eight to nine floors in two parts, coloured render, sheet roofs.
 - *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.
+- *Doktor Liborius gata*, the comb (632,2699) and the long angled row (604,2852): **three** floors of **red brick** under **hipped tile roofs**, five half-closed courts; eaves with visible rafters, a few small windows with
+  decorative bars. In the photo (PDF page 183) dark balconies stand in the middle of the end walls, one a floor. The map draws the comb as one house and the ground falls 11 m along it: `pipeline/split_blocks.py` cuts it into
+  the eleven rectangles it is made of. That each stands at a height of its own is assumed.
+- *Doktor Bex gata* (396,2779): 200 m round five half-closed courts, three to five floors, hipped tile roofs; **the outer ends of the wings are higher and stand out as volumes of their own**, five floors against four in the photo
+  (PDF page 179), pale balcony fronts, chimneys. In the game three floors and four. The photos are black and white: that the brick is yellow is assumed.
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
