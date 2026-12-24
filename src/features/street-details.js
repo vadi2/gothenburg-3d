@@ -13,6 +13,7 @@ import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { paintLaneBikes } from '../core/bike-lanes.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath } from './furniture.js';
 import { onBikeWay } from '../core/bike-ways.js';
@@ -197,6 +198,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     for (const p of src.lines) {
       if (++n % 8 === 0) yield;
       for (const line of p.lines) laneLine(ctx, streets, crossings, p, line, wear, flat);
+      if (p.bikes) paintLaneBikes(ctx, streets, crossings, p, wear, flat, ROAD_Y + LIFT);
     }
     for (const c of src.zebras) {
       zebra(ctx, c, wear, flat);
