@@ -57,7 +57,7 @@ same photo are more reliable than any single value.
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [lunden.md](lunden.md) | Yellow three-storey blocks under orange tiles, and which of them stand in the hill |
-| [kalltorp.md](kalltorp.md) | Villas that are nearly all white, eight courtyard blocks of five or six houses each in its own colour, yellow brick and pale render in Västra Torpa |
+| [kalltorp.md](kalltorp.md) | Villas that are nearly all white, eight courtyard blocks of five or six houses, each with its own wall and roof, yellow brick and pale render in Västra Torpa |
 | [torpa.md](torpa.md) | The ball-bearing works, the roundhouse and Sävenäs farm from above; walls of the works not known |
 | [bagaregarden.md](bagaregarden.md) | Landshövdingehus of 1914 to 1925, block by block: floors, walls and roofs, and what is still missing |
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |

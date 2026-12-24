@@ -6,6 +6,7 @@ Run after build_terrain.py and estate_lawns.mjs. Running it twice changes nothin
 build_terrain.py paves wherever houses stand close together. That is right for the old town and wrong for streets of villas, whose houses stand in gardens.
 Only the "how paved" half of the map in terrain.bin changes, and it only ever gets greener: see build_terrain.py for the format.
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out. Streets, houses and what the map knows as car parks do not count.
+Unlike estate_lawns.mjs it also greens the ground beside shops and restaurants, but only as far as the photo shows grass there: Björcksgatan has front gardens.
 Does terrain.bin conflict in a merge? Take the one from main and run this again.
 """
 import gzip, json, math, pathlib, sys, urllib.request
@@ -24,7 +25,7 @@ AREAS = {
 PX = 2000                    # pixels of a tile of 1 km
 WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "footway": 2, "path": 2, "cycleway": 3, "service": 4}  # m, others 7
 GREEN = 0.03                 # (green - the mean of red and blue) / brightness, from where it is grass, moss or a hedge
-NEAR = 14                    # m around a point of the map that count for it
+NEAR = 14                    # m, the sigma of the blur that gives each point of the map the share of green round it
 PAVED, LAWN = 0.15, 0.55     # share of green ground: up to the first it stays as paved as it was, from the second on it is all lawn
 
 

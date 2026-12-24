@@ -95,6 +95,15 @@ export function clipToPlane(ring, planes, i) {
   return poly;
 }
 
+/** Does any edge of ring `r` run the other way in `out`, its inset? */
+function flips(r, out) {
+  for (let i = 0, n = r.length; i < n; i += 2) {
+    const k = (i + 2) % n;
+    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return true;
+  }
+  return false;
+}
+
 /** Ring moved `d` metres into the solid (left of its edges), or null if an edge would flip. */
 export function insetRing(r, d) {
   const n = r.length, out = new Array(n);
@@ -108,14 +117,10 @@ export function insetRing(r, d) {
     out[i] = r[i] - ((ay + by) / m) * d;
     out[i + 1] = r[i + 1] + ((ax + bx) / m) * d;
   }
-  for (let i = 0; i < n; i += 2) {
-    const k = (i + 2) % n;
-    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
-  }
-  return out;
+  return flips(r, out) ? null : out;
 }
 
-/** insetRing() where the walls with `fixed[i]` stay where they are. Null if it folds over itself or two walls in one line should part. */
+/** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip or a corner is nearly straight. */
 export function insetFree(r, d, fixed) {
   const n = r.length, out = new Array(n);
   for (let i = 0; i < n; i += 2) {
@@ -125,11 +130,7 @@ export function insetFree(r, d, fixed) {
     out[i] = r[i] + ((bx / lb) * da - (ax / la) * db) / turn;
     out[i + 1] = r[i + 1] + ((by / lb) * da - (ay / la) * db) / turn;
   }
-  for (let i = 0; i < n; i += 2) {
-    const k = (i + 2) % n;
-    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
-  }
-  return out;
+  return flips(r, out) ? null : out;
 }
 
 /** The ring without corners that stand out less than `d` metres from the line between their neighbours, smallest first. */

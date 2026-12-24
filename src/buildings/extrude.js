@@ -163,7 +163,7 @@ export const extruder = {
       const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
-      const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, joined) : insetRing(r, -ov))) : NO_RINGS;
+      const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, roof.joined) : insetRing(r, -ov))) : NO_RINGS;
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       const lower = bowls.find((o) => o.tiers.includes(b));
@@ -650,7 +650,7 @@ export const extruder = {
         t.setColor(col); t.setFac(PLAIN, seed, 1, (clad ? 0 : F_BRICK) | F_RAISED);
       }
 
-      /** Chimneys on the flat middle of a roof, a little way in from its edge. */
+      /** Chimneys on the flat middle of a roof, a little way in from its edge; on a joined roof, which has next to no flat middle, on the ridge itself. */
       function addStacks(rs, y, area) {
         const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
@@ -661,7 +661,7 @@ export const extruder = {
             if ((!ridge && !clearOf(rs, px, py, 0.7)) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
             put.push([px, py]);
             const up = 1.1 + 0.6 * chance2(u);
-            chimney(t, px, py, ax, ay, hu, 0.36, y - 0.1, y + up);
+            chimney(t, px, py, ax, ay, hu, 0.36, y - (ridge ? 0.6 : 0.1), y + up);
             if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
           }
         }
@@ -799,7 +799,10 @@ export const extruder = {
     function joinedRoof(outer, party, [deepest, slope], h) {
       for (let d = deepest; d > 3; d -= 0.1) {
         const top = insetFree(outer, d, party);
-        if (top && signedArea(top) > 0) return { kind: 'inset', eaves: h, rise: d * slope, top: [top], tris: triangulate([top]), inset: d, joined: true };
+        if (!top || signedArea(top) <= 0) continue;
+        // Two ridges that cross leave a ring that crosses itself; its triangles would lie over the yard.
+        const tris = triangulate([top]), covered = tris.reduce((a, [p, q, r]) => a + Math.abs(signedArea([p, q, r].flatMap((i) => [top[i * 2], top[i * 2 + 1]]))), 0);
+        if (covered < signedArea(top) * 1.02 + 0.01) return { kind: 'inset', eaves: h, rise: d * slope, top: [top], tris, inset: d, joined: party };
       }
       return null;
     }
