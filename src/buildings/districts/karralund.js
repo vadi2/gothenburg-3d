@@ -115,6 +115,13 @@ export const LOOKS = {
   kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#8b9298', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
+  // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
+  kaCamp: { style: WOOD, walls: ['#ece7da'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0.97, 0.24], felt: '#c98663' },
+  kaPlayBarn: render(['#ece7da'], { roof: 'pyramidal', pitch: 0.45, felt: '#c4735a', solar: [
+    { at: [[3735.3, 453.3], [3738.3, 448.7], [3736.3, 445], [3733, 447.3]], rows: 3, cols: 5, fill: [0.92, 0.92] },
+    { at: [[3741.7, 452.7], [3749, 446.3], [3747.3, 444], [3740.5, 451]], rows: 2, cols: 8, fill: [0.92, 0.92] },
+    { at: [[3741.3, 448.7], [3744.3, 446], [3743, 444.3], [3740.5, 447.3]], rows: 1, cols: 4, fill: [0.92, 0.92] },
+  ] }),
   kaWalker: { style: PLAIN, walls: ['#6b5a47'], roof: 'pyramidal', pitch: 0.2, sheet: '#7f888e' }, // where the horses of the riding school walk in a ring; its walls are a guess
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
@@ -313,6 +320,12 @@ const HOUSES = {
   kaCabin: [
     [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
     [3674, 252], [3674, 247], [3686, 248], [3686, 253], [3637, 250], [3648, 242],
+  ],
+  kaCamp: [
+    [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
+  ],
+  kaPlayBarn: [
+    [3740, 444],
   ],
   kaWalker: [
     [3534, 891],

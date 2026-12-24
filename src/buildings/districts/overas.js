@@ -26,7 +26,8 @@ export const LOOKS = {
   ovBoardsRedSheet: boards({ pitch: 0.4, sheet: RED }),
   ovBoardsCopper: boards({ roof: 'hipped', pitch: 0.4, sheet: COPPER }),
   // Överåsgatan, 1925 to 1931: one floor under a very steep tiled roof with rooms in it.
-  ovSteep: boards({ pitch: 1.1, steep: 1, dress: { columns: '#e9e5da' } }),
+  ovSteep: boards({ pitch: 1.1, steep: 1 }),
+  ovSteepColumns: boards({ pitch: 1.1, steep: 1, dress: { columns: '#e9e5da' } }), // where the door has room for them: the roof is high enough and no house in the way
   // Valåsgatan to Barrskogsgatan, 1930s: smooth light render (a guess: the book gives the style, not the wall).
   ovRender: render(),
   ovRenderHipped: render({ roof: 'hipped', pitch: 0.5 }),
@@ -116,8 +117,11 @@ const HOUSES = {
     [1719, 796], [1798, 796], [1872, 578], [2165, 680], [2347, 525], [2324, 549],
   ],
   ovSteep: [
-    [1791, 821], [1814, 837], [1801, 854], [1734, 861], [1760, 863], [1791, 870], [1812, 877], [1777, 882], [1803, 900], [1875, 671], [1930, 677], [1828, 678], [1917, 683], [1907, 698],
-    [1855, 711], [1896, 712], [1880, 727], [1850, 732], [1876, 743], [1841, 753], [1868, 759], [1856, 781], [1832, 786], [1930, 787], [1894, 797], [1823, 820], [1897, 829], [1858, 836],
+    [1760, 863], [1791, 870], [1812, 877], [1803, 900], [1917, 683], [1896, 712], [1880, 727], [1930, 787], [1858, 836],
+  ],
+  ovSteepColumns: [
+    [1791, 821], [1814, 837], [1801, 854], [1734, 861], [1777, 882], [1875, 671], [1930, 677], [1828, 678], [1907, 698], [1855, 711], [1850, 732], [1876, 743], [1841, 753], [1868, 759],
+    [1856, 781], [1832, 786], [1894, 797], [1823, 820], [1897, 829],
   ],
   ovRender: [
     [2032, 112], [2008, 115], [1977, 120], [2056, 132], [2013, 139], [1984, 144], [1944, 145], [2060, 153], [2017, 158], [1988, 163], [2023, 183], [1992, 185], [1966, 191], [2027, 202],

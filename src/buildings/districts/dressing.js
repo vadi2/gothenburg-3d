@@ -16,7 +16,7 @@ const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin ro
  */
 export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
-  if (L < (d.min ?? 6) || bays < 3) return;
+  if (d.ribbon ? bays < 1 : L < (d.min ?? 6) || bays < 3) return;
   const bw = L / bays, cell = eaves / floors, mid = Math.min(1.75, cell * 0.56), nx = uy, nz = ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, tu, tv, tl, te);
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); at(u0, y0, out); at(u1, y0, out); at(u1, y1, out); at(u0, y1, out); t.quad(); };
@@ -27,7 +27,7 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   if (d.columns && door) {
     const p = tools(t, { ax, ay, ux, uy, base, cap }), u = (door - 0.5) * bw, OUT = 0.42, TOP = 2.4;
     p.paint(d.columns);
-    for (const e of [-1, 1]) { p.box(u + e * 0.8 - 0.09, u + e * 0.8 + 0.09, 0, TOP, OUT, OUT - 0.18); p.box(u + e * 0.8 - 0.13, u + e * 0.8 + 0.13, TOP - 0.1, TOP, OUT + 0.04, 0); }
+    for (const e of [-1, 1]) { p.box(u + e * 0.8 - 0.09, u + e * 0.8 + 0.09, -0.8, TOP, OUT, OUT - 0.18); p.box(u + e * 0.8 - 0.13, u + e * 0.8 + 0.13, TOP - 0.1, TOP, OUT + 0.04, 0); }
     p.box(u - 1, u + 1, TOP, TOP + 0.22, OUT + 0.06);
     p.quad([[u - 1.05, TOP + 0.22], [u + 1.05, TOP + 0.22], [u, TOP + 0.68], [u, TOP + 0.68]], OUT + 0.06);
     // The two slopes of its roof.
