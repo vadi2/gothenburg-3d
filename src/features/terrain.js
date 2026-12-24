@@ -118,6 +118,7 @@ const GRAVEL_YARDS = [
 ];
 const DRY = 118; // of 255 on the map of the rocks, at a hump in a lawn: from 128 on it would count as rock
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
+export const INDUSTRIAL_ALPHA = 217; // of 255: marks industrial land on the map of what lies outside the play area
 let woods = null;
 
 /** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock, blue: 1 = gravel), and its corner x, z and 1 / its size in m. */
@@ -233,6 +234,14 @@ vec2 alongStreets(vec2 p) { return vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + 
 /** The fine grain that stands in for the photo until it is there. */
 float drawnGrain(vec2 p, vec2 px, vec2 py) { return photoOn < 1.0 ? (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * (1.0 - photoOn) : 0.0; }
 `;
+
+/** How much of the ground at `at` (0 to 1 across the map of the land outside) is industrial: outskirts.js marks it by an alpha of its own. */
+const INDUSTRIAL = /* glsl */`
+float industrialAt(ivec2 c) { return 1.0 - step(0.5, abs(texelFetch(beyondMap, c, 0).a * 255.0 - ${INDUSTRIAL_ALPHA}.0)); }
+float industrial(vec2 at) {
+  vec2 t = at * vec2(textureSize(beyondMap, 0)) - 0.5, f = fract(t); ivec2 c = ivec2(floor(t));
+  return mix(mix(industrialAt(c), industrialAt(c + ivec2(1, 0)), f.x), mix(industrialAt(c + ivec2(0, 1)), industrialAt(c + ivec2(1, 1)), f.x), f.y);
+}`;
 
 // Yards are a patchwork, as they are dug up and mended piece by piece: worn asphalt with darker repairs and
 // tar along their seams, and fields of concrete slabs between rows of small setts, with moss in the joints. px, py: how far p moves per pixel.
@@ -447,7 +456,7 @@ export function groundSurface(ctx, material, wild) {
       .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${INDUSTRIAL}${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0); float soaks = 0.0;
       Photo skin = PHOTO_NONE;
@@ -464,9 +473,15 @@ export function groundSurface(ctx, material, wild) {
         float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
         float thin = smoothstep(0.12, 0.42, outcrop); // little soil: the grass around the rock dries out
         outcrop = smoothstep(0.42, 0.54, outcrop);
-        ${wild ? `// Paving starts and ends at a ragged edge, with grass left in the corners.
-        float yard = smoothstep(0.45, 0.55, vGround.w + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2) * (1.0 - smoothstep(0.2, 0.5, mapped.g));
-        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, vOpen, vGround.w), yard);
+        ${wild ? `// Outside the play area a map has streets, woods and lakes; industrial land there gets the same ground as in the city.
+        vec2 there = (p - beyondArea.xy) * beyondArea.zw;
+        vec4 other = texture2D(beyondMap, there);
+        float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
+        other.a *= 1.0 - smoothstep(0.3, 0.6, lots);
+        float laid = max(vGround.w, lots);
+        // Paving starts and ends at a ragged edge, with grass left in the corners.
+        float yard = smoothstep(0.45, 0.55, laid + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2) * (1.0 - smoothstep(0.2, 0.5, mapped.g));
+        if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, max(vOpen, lots), laid), yard);
         if (yard < 0.5) { groundPhoto = G_LAWN; groundPhotoOn = 1.0; groundPhotoAt = alongStreets(p); }
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b)); // from 0.04 it looks exactly like the terrain: drape.js counts on that
         base = mix(base, mix(${lawn[0]}, ${lawn[1]}, vGround.w), natural);`}
@@ -521,8 +536,7 @@ export function groundSurface(ctx, material, wild) {
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
-        ${wild ? `vec4 other = texture2D(beyondMap, (p - beyondArea.xy) * beyondArea.zw); // streets, woods and lakes outside the play area
-        diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);` : ''}
+        ${wild ? 'diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);' : ''}
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);

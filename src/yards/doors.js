@@ -7,6 +7,7 @@ import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
 import { placeCourts } from './courts.js';
 import { roadWidth } from '../core/road-width.js';
+import { layersOf } from '../core/spare-time.js';
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
@@ -25,8 +26,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses often. Returns lists of { x, z, rot, luck }, front towards (sin rot, cos rot); bikes also have lean, size, low and paint, stands the places left free. */
 export function* placeDoorThings(ctx) {
-  const data = {};
-  for (const layer of ['landuse', 'roads']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const data = yield* layersOf(ctx, ['landuse', 'roads']);
   const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
   yield;
   const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [], picnic: [], grill: [], pergola: [], pad: [] };
