@@ -13,6 +13,7 @@ import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { PARK, bowlAt, buildPark, buildParkJets, buildReliefs, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
+import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { addRiders } from './landmarks-city/riders.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
@@ -120,10 +121,11 @@ export default {
     ctx.lightLines = { base: gota, lines };
     replace(744, 1143, { solid: false }); replace(787, 1103, { solid: false }); // entrance canopies: rebuilt as roofs on columns
     replace(-1226, 1960, { solid: false }); // Plikta's whale, on the map as a shed: yards/plikta-models.js
-    for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, buildTheatre]]) {
+    for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, (p, drop, ring) => buildTheatre(THREE, p, drop, ring, { face, letters, lights })]]) {
       const outline = replace(x, z);
       if (outline) site(name, GOTA.x, GOTA.z, GOTA.rot, outline, (p, drop) => build(p, drop, gotaRing(outline)), () => Math.max(...[53, 63, 73].map((v) => ctx.heightAt(...gotaWorld((x < 760 ? 1 : -1) * 29, v)))) + 0.45);
     }
+    for (const [x, z, r, round] of POSTS) solid(...gotaWorld(x, z), r + 0.05, round ? 8 : 4); // the theatre's porch
     buildWheel(1458, 1353, 0.6435);
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
@@ -585,26 +587,6 @@ export default {
     }
 
     // The city theatre: brick over a loggia of granite piers with small-capped columns behind them, and a pale band over the doors.
-    function buildTheatre(p, drop, ring) {
-      const front = -31.35, inner = ring.map(([x, z]) => (x > -33.3 ? [-33.3, z] : [x, z])), z0 = 49.5, z1 = 88.45;
-      p.hall(inner, -drop, 15, (x, z) => x > -48 || z > 87, [[-94, -52, 54, 84]]);
-      p.block(-88, -52, 15, 18, 54, 84, C.yellow); p.flatRoof(oblong(-88.3, -51.7, 53.7, 84.3), 17.7, 18.45); // the house
-      p.block(-94, -76, 15, 26, 55, 84, C.yellow); p.flatRoof(oblong(-94.3, -75.7, 54.7, 84.3), 25.7, 26.45); // fly tower over the stage
-      gallery(p, 1, front, 1.95, z0, z1, drop, { z0: 53.4, z1: 84.6, foot: 5.1, head: 9.7, top: 14.9, bays: 7, stone: GREY, upper: C.yellow, transoms: [7.1, 8.5],
-        pier: (_, X, z, a, b) => p.block(Math.min(X(0.05), X(-0.75)), Math.max(X(0.05), X(-0.75)), a, b, z - 0.45, z + 0.45, GREY),
-        column: (_, X, z, a, b) => { for (const e of [-0.95, 0.95]) { p.cyl(0.21, 0.24, b - a - 0.3, 14, GREY, X(-1.15), (a + b - 0.3) / 2, z + e); p.box(0.5, 0.16, 0.62, C.trim, X(-1.15), b - 0.22, z + e); p.cyl(0.28, 0.22, 0.16, 12, C.trim, X(-1.15), b - 0.36, z + e); } } });
-      p.block(front - 0.02, front + 0.07, 9.7, 10.15, 52.7, 85.3, GREY); for (const z of [52.95, 85.05]) p.block(front - 0.3, front + 0.05, 5.1, 9.7, z - 0.45, z + 0.45, GREY);
-      p.flatRoof(oblong(-33.4, front + 0.3, z0 - 0.3, z1 + 0.3), 14.9, 15.45); p.block(-33.4, front + 0.42, 15.3, 15.47, z0 - 0.42, z1 + 0.42, PATINA);
-      for (const z of [57.8, 64.6, 73.4, 80.2]) { p.disc(0.62, GREY, front, 12, z, 1, 0, 0.05); p.disc(0.47, PANE, front, 12, z, 1, 0, 0.07); }
-      p.steps(front, 69, 1, 0, 39, 0, 3.4);
-      canopy(p, 'Göteborgs stadsteater', 1, front, 52.3, 76.6, 3.6, 3, 0.55, C.white);
-      letters(face(p, front + 3.62, 64.5, 1, 0), 'STADSTEATERN', 3.28, 0.34, 0, '#a8322b', 1.35, 0.03);
-      brassDoors(p, 1, front, [55, 59, 63, 67, 71, 75], 2.3);
-      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 88.5, 0, 1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 4; i++) p.window(-35 - i * 3.6, 49.5, 0, -1, 5.6, 1.9, 5.6, false, PANE, 0.06, C.trim, 4);
-      for (let i = 0; i < 6; i++) for (const y of [2, 6, 10]) p.window(-52 - i * 3.4, 87.5, 0, 1, y, 1.4, 1.9, false, PANE, 0.06, C.granite, 1);
-    }
-
     // ---------------------------------------------------------------- Gustaf II Adolf
     /** Raised letters centred on x = 0, `h` metres tall, standing on the plane z; y = middle of the line. */
     function letters(p, line, y, h, z, hex = C.gold, spread = 1, depth = 0.012) {
