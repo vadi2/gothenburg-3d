@@ -7,7 +7,13 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
   streets of the map). Yards the map knows (gardens, playgrounds, squares) stay as mapped.
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel.
 
+- Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
+  lies there (437 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+  drawn as grass, asphalt does (47 pieces, 9.1 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
+  Drottningtorget, the ground round Karlatornet). Not in Team B's districts. No trees or shrubs are invented on the strips.
+
 **Assumed**
+- Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
 - About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless it lies on a hillside, which keeps its grass and rock.
 - Setts or gravel: the photo cannot tell. About a third of the level pieces have setts.
 - Everything that stands or grows there (sheds for bins, bicycle stands, frames for beating carpets, benches, tables, lilacs, strips of shrubs along
@@ -16,4 +22,4 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
 **Left out**
 - Heden and the blocks inside the moat (yards of offices, mostly paved), Chalmers and Guldheden (T35).
 
-**Still missing:** plank fences between plots, cellar stairs, the strips along canals and river.
+**Still missing:** plank fences between plots, cellar stairs; what stands on the hard ground (kiosks, posts, markings).
