@@ -13,6 +13,7 @@ import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
+import { hangFlags } from './shops/street-flags.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -218,6 +219,8 @@ export default {
       yield* publishTables(ctx, shops, atlas);
       yield;
       furnishYards(ctx, yardWood);
+      yield;
+      hangFlags(ctx, segments);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.

@@ -1,14 +1,47 @@
 // The first nightfall and the first rain need new shader programs (lamp lights and wet ground change the ground,
-// walls, trees, ...). Compiling them all in one frame freezes the game for a moment, so as soon as the player
-// opens the clock panel they are prepared one per frame. Whatever is not ready in time compiles as usual.
+// walls, trees, ...). Compiling them all in one frame freezes the game for a moment, so they are prepared one per frame:
+//  - for the lamps while the clock runs, from the start, and for what is built later as it comes. By night the other way
+//    round: for the day. The browser gets them to build in the background first, and they are drawn once they are ready.
+//  - for rain as soon as the player opens the clock panel.
+// Whatever is not ready in time compiles as usual.
+const LOOK = 4; // s between two looks at what is new
+
 export function addWarmUp(ctx, lamps, wet) {
   const { scene, camera, renderer } = ctx;
-  let steps = null;
-  ctx.onUpdate(() => {
-    if (!steps?.length) return;
+  let steps = null, wait = LOOK;
+  const queue = [], known = new Set(); // { o, night, programs }: for the clock
+  ctx.onUpdate((dt) => {
     // The lamps are placed in the background after the start; without them there is nothing to prepare yet.
-    if (ctx.lampHeads) steps.shift()();
+    if (!ctx.lampHeads) return;
+    if (steps?.length) return void steps.shift()();
+    if (!ctx.sky.running || !lamps.prepare()) return;
+    if ((wait -= dt) <= 0) { wait = LOOK; look(); }
+    const next = queue.find((q) => !q.programs);
+    if (next) next.programs = build(next.o, next.night);
+    else if (queue[0]?.programs.every((p) => p.isReady())) { const { o, night } = queue.shift(); if (inScene(o)) compile(o, night); }
   });
+
+  const list = (m) => (Array.isArray(m) ? m : [m]);
+  const isLit = ({ material, parent }) => list(material).some((m) => m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial) || parent?.name === 'lamp-glow';
+  const inScene = (o) => { while (o.parent) o = o.parent; return o === scene; };
+  /** What is in the scene now and has not been drawn in the other half of the day yet. */
+  function look() {
+    const night = !lamps.prepare().visible;
+    if (!lights.length) scene.traverse((o) => { if (o.isLight) lights.push(o); });
+    scene.traverse((o) => {
+      if (!o.material || !o.layers.mask || !isLit(o)) return; // no layers: perf.js draws its tiles instead
+      const key = [...list(o.material).map((m) => m.uuid), !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, night].join();
+      if (!known.has(key)) { known.add(key); queue.push({ o, night, programs: null }); }
+    });
+  }
+  /** Starts building the program and does not wait for it. */
+  function build(o, night) {
+    const group = lamps.prepare(), shown = group.visible;
+    group.visible = night;
+    renderer.compile({ traverse: (fn) => fn(o), traverseVisible() {} }, camera, scene);
+    group.visible = shown;
+    return list(o.material).map((m) => renderer.properties.get(m).currentProgram);
+  }
 
   const lights = [];
   const LAYER = 31; // nobody else draws on it
@@ -56,7 +89,7 @@ export function addWarmUp(ctx, lamps, wet) {
         const key = [o.material.uuid, !!o.isInstancedMesh, !!o.instanceColor, o.receiveShadow].join();
         if (seen.has(key)) return;
         seen.add(key);
-        if (o.material.isMeshLambertMaterial || o.material.isMeshStandardMaterial || o.material.isMeshPhongMaterial || o.parent?.name === 'lamp-glow') steps.push(() => compile(o, true));
+        if (isLit(o)) steps.push(() => compile(o, true));
         if (ground.has(o.material)) steps.push(() => compileWet(o, false), () => compileWet(o, true));
       });
     }];
