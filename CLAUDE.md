@@ -35,6 +35,13 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
    them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
    pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
+   **Review your own change first, every time** (owner, 24 December: mandatory for every session, and for every agent a session starts). Use the skill
+   `review-own-change` before you open a PR, and again on what you changed because of a review: run `/review-pr` over your diff against `origin/main`,
+   take the simplifications, skip the nits, check every other finding by running it on `main` and on your branch, fix what is true, and repeat until
+   a round brings nothing that holds. An agent that cannot start agents of its own leaves its diff to the session that started it, which does this.
+   All of it is in `.claude/`: the skill, the six reviewers (`agents/`) and the command. The skill's "Tests" and `open-pr` mean rules 3 and 4 here.
+   Is a reviewer missing from your list of agents (a session older than these files)? Start a general agent with "Follow .claude/agents/<name>.md" and the diff.
+   Say in the PR in one or two lines what the review found and what you did about it.
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
