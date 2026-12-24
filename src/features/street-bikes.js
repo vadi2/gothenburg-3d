@@ -88,5 +88,9 @@ export function* parkBikes(ctx, hoops) {
       bikes.push({ x, z, rot: p.rot + 0.12, lean: -p.end * FALLEN, size: 1, low: h('fm') < 0.42, color: colors[Math.floor(h('fc') * total)] });
     }
   }
+  for (const { x, z, rot, id } of ctx.yardBikes ?? []) { // those leaning at a café: see shops/yard-cafes.js
+    const h = (k) => hash01(`${id}:${k}`);
+    bikes.push({ x, z, rot: rot + (h('t') - 0.5) * 0.12, lean: (h('b') > 0.5 ? 1 : -1) * (0.05 + 0.06 * h('l')), size: 0.95 + 0.08 * h('s'), low: h('m') < 0.42, color: colors[Math.floor(h('c') * total)] });
+  }
   return bikes;
 }
