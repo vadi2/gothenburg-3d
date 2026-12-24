@@ -132,7 +132,8 @@ export function* placeRows(ctx) {
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, {
-    crowded, surveyed, add, skip: (x, z) => others(x, z) && !surveyed(x, z), far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
+    crowded, surveyed, add, skip: (x, z) => others(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)), // in Högsbo they stay without
+    far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
   yield* openGates(plots.villas, rows, taken);
   const gardens = yield* placeGardens(ctx, plots, {
