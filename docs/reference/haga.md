@@ -9,6 +9,7 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Block | Houses |
 |---|---|
 | Generalen | 1910: brick with natural stone, 4 to 6 floors, steep tiled roofs |
+| Styckjunkaren | On Linnégatan two houses of 1893 (w): 5 floors, pale yellow brick, fields of ceramic tiles in several colours. From the air (the city guide's photo of 2018): the middle one grey-yellow with pale piers, a glazed bay on the first floor, dark red awnings, four red dormers at the eaves; the corner one pinker, pale bands, arched windows on one floor, white sheet with pointed white dormers over both streets, a cut corner in yellow plaster with small balconies. The rest 1992 to 1993 (w): yellow render, red sheet, stair bays and a few balconies to the yard; the plain street front at the south-east looks pinker in the sun |
 | Majoren, south; Löjtnanten | Dickson foundation, 1898 and 1892: red brick with patterns in yellow, 3 floors, raised corners or gables |
 | Kaptenen | 1898: nine houses in brick of slightly different colours, 4 to 5 floors |
 | Fänriken | Dickson foundation, 1859 and 1860: four free-standing houses, red brick with details in yellow, 2 floors, saddle roofs, dark in the aerial photo; an old wash-house in the yard |
@@ -40,4 +41,6 @@ are taken to be the same. Assumed: balconies away from that side, the walls of R
 In the blocks of 1982 to 1989 between Västra Skansgatan and Husargatan the colour was read only off walls that face north; the houses without one take a
 colour of their neighbours, and that the walls are smooth is a reading of a photo from the air, not of a source. Balconies stand on the
 sides where the photo shows them, seen from above as they stick out from under the eaves; their number is assumed. The colour of the brick school of 1896, and which outline it is (the one of 3 floors under red sheet is taken).
+In Styckjunkaren the photo's colours are edited warm, so how pink the corner house is stays open; the pattern of the tiles, all shops and doors and
+the walls on Landsvägsgatan of the new houses are assumed.
 **Not built.** Box dormers and roof terraces on Östra Skansgatan, stair gables to the yard on Pilgatan, the rich front of 1890 at Husargatan. The patterns in yellow brick, the raised corners, round attic windows, corner bays and domes on Haga Nygata.
