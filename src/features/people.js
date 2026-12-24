@@ -338,7 +338,7 @@ export default {
       for (const g of groups) embody(g);
     });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {

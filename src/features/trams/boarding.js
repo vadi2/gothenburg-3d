@@ -357,7 +357,7 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
       const thin = crowd.stops.filter((it) => Math.hypot(it.x - cam.x, it.z - cam.z) < NEAR && it.taken.length < it.pop * 0.7);
       const it = thin[Math.floor(rand() * thin.length)];
       if (!it) return;
-      const g = crowd.groups.find((g) => g.mode === 'path' && !g.run && !g.pram && !g.e.cross && g.members.length <= (it.on.w > 1.7 ? 2 : 1) && !g.members.some((p) => p.child) && g.shown === 1
+      const g = crowd.groups.find((g) => g.mode === 'path' && !g.run && !g.pram && !g.cases && !g.e.cross && g.members.length <= (it.on.w > 1.7 ? 2 : 1) && !g.members.some((p) => p.child) && g.shown === 1
         && it.on.kerb.some((k) => Math.hypot(g.x - k.x, g.z - k.z) < 12) && !(clock - (g.asked ?? -99) < 40) && (g.asked = clock));
       const place = g && crowd.platformSpot(it, g.members.length > 1), free = place && crowd.wayFree(g.x - g.px, g.z - g.pz, place.x, place.z);
       if (free) { g.pace = g.speed; Object.assign(g, { it, place }); send(g, [[place.x, place.z]], wait, place.h); }
