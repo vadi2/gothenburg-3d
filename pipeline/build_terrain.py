@@ -216,8 +216,8 @@ def main(raw, data, heights_only=False):
             ponds.append((p, max(lo - QUAY, 0)))
     dist = ndi.distance_transform_edt(raster(sea, touched=True) == 0) * CELL
     # Flat for one cell beyond the bank, then as steep as Slottsberget, which rises from the water.
-    h = np.minimum(h, np.maximum(dist - 1.5 * CELL, 0) * 1.3)
-    fixed = dist <= 1.5 * CELL
+    h = np.minimum(h, np.maximum(dist - CELL, 0) * 1.1)
+    fixed = dist <= CELL
     for p, level in ponds:
         # Every grid point whose cells touch the pond must be level; then blend out over 1.7 cells.
         flat = raster([p.buffer(CELL * 0.75)], touched=True) > 0

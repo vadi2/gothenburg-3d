@@ -15,9 +15,10 @@ M_LAT = 111_320.0
 BLUR = 6.0        # m: what a grid of 16 m can hold
 SEAM = 250.0      # m over which the other source is shifted to meet this one
 # The pits of the railway tunnel that was being dug in 2022 (Västlänken), and tunnel ramps in low land: below PIT they are no ground to stand on, and get the
-# height of the land round them. At Korsvägen the bottom was above that. [west, south, east, north], m.
+# height of the land round them. At Korsvägen the bottom was above that. [west, south, east, north, what is below this
+# counts as pit, the land is no higher than this], m.
 PIT, LOWLAND = -0.4, 6.0
-PITS = [(1150, -1275, 1315, -1175)]
+PITS = [(1150, -1275, 1315, -1175, 6.2, 7.2)]
 STREET = 9.0      # m: how far a street's own height counts on the grid (the spread of a Gaussian)
 ALONG = 8.0       # m along a street that are averaged
 MOST = 3.0        # m that a street may move the grid: between two streets, one above a cliff and one below it, there is no right answer
@@ -54,9 +55,12 @@ class Ground:
 
     def fill_pits(self):
         pit = self.fine < PIT
-        for w, s, e, n in PITS:
+        cap = np.full(self.fine.shape, np.nan)
+        for w, s, e, n, low, high in PITS:
             r, c = self.spots([w, e, e, w], [s, s, n, n])
-            pit[int(min(r)):int(max(r)) + 1, int(min(c)):int(max(c)) + 1] |= self.fine[int(min(r)):int(max(r)) + 1, int(min(c)):int(max(c)) + 1] < 5.0
+            box = np.s_[int(min(r)):int(max(r)) + 1, int(min(c)):int(max(c)) + 1]
+            pit[box] |= self.fine[box] < low
+            cap[box] = high
         pit = ndi.binary_dilation(pit & self.known, iterations=3) & self.known  # their slopes too
         weight = (~pit & self.known) * 1.0
         near = np.zeros_like(self.fine)
@@ -66,6 +70,7 @@ class Ground:
             ok = pit & ~done & (w > 0.03)
             near[ok] = (ndi.gaussian_filter(self.fine * weight, s)[ok] / w[ok])
             done |= ok
+        near = np.fmin(near, cap)  # not as high as the hill beside a pit
         self.fine = np.where(done & (near < LOWLAND + 3), np.maximum(near, self.fine), self.fine)
 
     def at(self, x, y, soft=True):
