@@ -5,7 +5,8 @@
 // hall's windows, the boat's rigging). No names of the park or its restaurants. Local frame of the row: x south along the fronts, the water at +z.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, lid, LIT, rect, UNLIT } from './facade.js';
+import { edges, lid, LIT, rect, UNLIT, wall } from './facade.js';
+import { on } from './klippan-houses.js';
 
 const CREAM = paint('#dfd9c5', 0), CREAM_TRIM = paint('#ebe5d3', 0), CREAM_LINE = paint('#bdb6a1', 0), YELLOW = paint('#cbbd86', 0), YELLOW_LINE = paint('#a89a66', 0), OLIVE = paint('#969070', 0);
 const BEIGE = paint('#cdb898', 'ochre'), BEIGE_LINE = paint('#a08b6d', 0), STONE = paint('#cbbb9f', 'ochre'), STONE_DARK = paint('#ab9b80', 'ochre');
@@ -18,10 +19,10 @@ const GRANITE = paint('#a59c92', 'granite'), KERB = paint('#b0a89e', 'step'), GL
 const A = 10, B = 19, C = 26.6, TOP = 18.6, FLOOR = 4.3; // where the three fronts meet, their height, the ground floor
 const N = [0, 0, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
 
-/** Two-leaved window with a rail above the middle, in a wall that looks along (nx, nz). `drape`: how much of the glass a curtain hides. */
+/** Two-leaved window with a rail above the middle, in a wall that looks along (nx, nz). `drape`: a curtain at each side, below the rail. */
 function sash(f, x, z, nx, nz, y, w, h, { hex = SASH, rail = 0.66, drape = 0, lit = 0.45, glass, bars = [1, 0], depth = 0.18 } = {}) {
-  f.window(x, z, nx, nz, y, w, h, { frame: hex, bar: hex, fw: 0.07, out: 0.02, bars, thick: 0.035, depth, lit, glass, door: false });
-  if (rail) f.fine.block(x - nx * (depth - 0.02), z - nz * (depth - 0.02), nx, nz, w, y + h * rail - 0.05, y + h * rail + 0.05, 0.08, hex);
+  f.window(x, z, nx, nz, y, w, h, { frame: hex, bar: hex, fw: 0.07, out: 0.02, bars, thick: 0.035, depth, lit, glass });
+  f.fine.block(x - nx * (depth - 0.02), z - nz * (depth - 0.02), nx, nz, w, y + h * rail - 0.05, y + h * rail + 0.05, 0.08, hex);
   if (drape) for (const s of [-1, 1]) f.fine.block(x - nx * (depth - 0.01) + nz * s * w * 0.35, z - nz * (depth - 0.01) - nx * s * w * 0.35, nx, nz, w * 0.26, y + 0.04, y + h * rail - 0.05, 0.03, CURTAIN);
 }
 
@@ -67,7 +68,8 @@ function painted(f, word, x, y, high, z) { // 'customs and storehouse', in worn 
 }
 
 /** Old street lantern: fluted foot, slim post, a glass box that widens upwards under a pointed cap. */
-function lantern(p, x, z, y = 0, high = 3.7) {
+function lantern(p, x, z, y) {
+  const high = 3.7;
   p.cyl(0.13, 0.17, 0.75, 8, IRON, x, y + 0.37, z); p.cyl(0.05, 0.07, high - 0.75, 6, IRON, x, y + 0.75 + (high - 0.75) / 2, z); p.cyl(0.1, 0.1, 0.07, 8, IRON, x, y + 2.1, z); p.box(0.7, 0.04, 0.04, IRON, x, y + high - 0.4, z);
   p.cyl(0.23, 0.14, 0.5, 4, GLOW, x, y + high + 0.25, z); p.cyl(0.04, 0.29, 0.26, 4, IRON, x, y + high + 0.62, z); p.ball(0.05, IRON, x, y + high + 0.8, z);
 }
@@ -100,8 +102,8 @@ function slates(f, x0, x1, y0, z0, y1, z1) {
 }
 
 function creamHouse(p, f, drop) {
-  const wall = (y0, y1, hex) => f.quad(hex, [0, y0, 0], [A, y0, 0], [A, y1, 0], [0, y1, 0], N), m = A / 2;
-  wall(-drop, FLOOR, BEIGE); wall(FLOOR, TOP - 0.7, CREAM);
+  const front = { a: [0, 0], b: [A, 0], n: [0, 1] }, m = A / 2;
+  wall(f, front, -drop, FLOOR, BEIGE); wall(f, front, FLOOR, TOP - 0.7, CREAM);
   const X = [1.35, 3.75, 6.15, 8.75], holes = X.flatMap((x, i) => [[x, 1.7, i === 3 ? FLOOR : 4.7, 8.2], [x, 1.7, 9.5, 12.8], [x, 1.7, 14.2, 16.9]]);
   courses(f, m, 0, 0, 1, A, 0, 3.6, 0.5, BEIGE_LINE, X.map((x) => [x, 1.8, 0, 3.4]));
   for (let x = 0.15; x < A; x += 0.3) for (const [a, b] of between(FLOOR + 0.05, TOP - 0.7, x, holes, true)) f.fine.block(x, 0, 0, 1, 0.055, a, b, 0.03, CREAM_LINE);
@@ -114,8 +116,8 @@ function creamHouse(p, f, drop) {
     casing(f, x, 0, 0, 1, last ? FLOOR + 0.24 : 4.95, last ? 1.15 : 1.2, last ? 2.98 : 2.45, CREAM_TRIM, last ? 'flat' : 'gable');
     sash(f, x, 0, 0, 1, 9.75, 1.15, 2.35); casing(f, x, 0, 0, 1, 9.75, 1.15, 2.35, CREAM_TRIM, last ? 'gable' : 'flat');
     sash(f, x, 0, 0, 1, 14.4, 1.12, 1.95, { rail: 0.6 }); casing(f, x, 0, 0, 1, 14.4, 1.12, 1.95, CREAM_TRIM, 'flat');
-    if (i % 2) f.window(x, 0, 0, 1, 0.05, 1.5, 3.1, { door: true, glass: DOOR, bar: DOOR, frame: DOOR, fw: 0.1, bars: [1, 0], panes: true, lit: 0.7 });
-    else sash(f, x, 0, 0, 1, 0.5, 1.6, 2.6, { hex: DOOR, bars: [2, 0], lit: 1, glass: LIT });
+    if (i % 2) f.window(x, 0, 0, 1, 0.05, 1.5, 3.1, { door: true, glass: DOOR, frame: DOOR, fw: 0.1, panes: true });
+    else sash(f, x, 0, 0, 1, 0.5, 1.6, 2.6, { hex: DOOR, bars: [2, 0], glass: LIT });
   });
   // The balcony over the whole front on six iron posts, with a dark fascia and a cloth that rolls out of it.
   const Z = 2.3, L = A - 0.25;
@@ -128,8 +130,8 @@ function creamHouse(p, f, drop) {
 
 function yellowHouse(p, f, drop) {
   const m = (A + B) / 2, w = B - A, EAVE = 13.3, WAIST = 16.0;
-  const wall = (y0, y1, hex) => f.quad(hex, [A, y0, 0], [B, y0, 0], [B, y1, 0], [A, y1, 0], N);
-  wall(-drop, FLOOR, BEIGE); wall(FLOOR, EAVE + 0.2, YELLOW);
+  const front = { a: [A, 0], b: [B, 0], n: [0, 1] };
+  wall(f, front, -drop, FLOOR, BEIGE); wall(f, front, FLOOR, EAVE + 0.2, YELLOW);
   courses(f, m, 0, 0, 1, w, 0, FLOOR - 0.3, 0.55, BEIGE_LINE, [11.15, 13.35, 15.7, 17.8].map((x) => [x, x === 15.7 ? 1.75 : 1.3, x === 15.7 ? 0 : 0.7, 3.2]));
   courses(f, m, 0, 0, 1, w, FLOOR + 0.2, EAVE, 0.17, YELLOW_LINE, [15.7, 17.75].flatMap((x) => [[x, 1.5, 5.1, 7.9], [x, 1.5, 9.7, 12.1]]), 0.022);
   f.block(m, 0, 0, 1, w, FLOOR, FLOOR + 0.2, 0.16, OLIVE); f.block(m, 0, 0, 1, w, FLOOR + 0.2, FLOOR + 0.28, 0.24, OLIVE); f.block(m, 0, 0, 1, w, EAVE - 0.7, EAVE - 0.55, 0.08, OLIVE);
@@ -151,37 +153,37 @@ function yellowHouse(p, f, drop) {
   wrap(low, FLOOR + 0.65, 8.45, YELLOW); wrap(low, FLOOR + 0.6, FLOOR + 0.76, OLIVE, 0.08); wrap(low, 5.75, 5.92, OLIVE, 0.1); wrap(low, 8.3, 8.48, OLIVE, 0.12); wrap(low, 8.48, 8.62, OLIVE, 0.3);
   edges(low).slice(0, 3).forEach((e, i) => { const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2; sash(f, x, z, ...e.n, 5.98, i === 1 ? 1.75 : 0.82, 2.2, { bars: [i === 1 ? 2 : 0, 0], drape: 1, depth: 0.12, rail: 0.72 }); });
   for (const [x, z] of low.slice(1, 3)) p.limb([x, 5.9, z], [x, 8.35, z], 0.08, 0.08, OLIVE, 6);
-  const z1 = D + 0.3, G = (x, y, z) => [x, y, z]; // its roof runs up to the sill course of the next floor, with a flat gable in front
-  f.quad(OLIVE, G(a - 0.2, 8.62, 0.1), G(b + 0.2, 8.62, 0.1), G(b - 0.6, 8.62, z1), G(a + 0.6, 8.62, z1), UP);
-  f.tri(OLIVE, G(c - 1.3, 8.6, z1), G(c + 1.3, 8.6, z1), G(c, 9.08, z1), N); for (const s of [-1, 1]) f.quad(OLIVE, G(c + s * 1.35, 8.6, z1), G(c, 9.1, z1), G(c, 9.1, 0), G(c + s * 1.35, 8.6, 0), UP);
+  const z1 = D + 0.3; // its roof ends just under the square bay above, with a flat gable in front
+  f.quad(OLIVE, [a - 0.2, 8.62, 0.1], [b + 0.2, 8.62, 0.1], [b - 0.6, 8.62, z1], [a + 0.6, 8.62, z1], UP);
+  f.tri(OLIVE, [c - 1.3, 8.6, z1], [c + 1.3, 8.6, z1], [c, 9.08, z1], N); for (const s of [-1, 1]) f.quad(OLIVE, [c + s * 1.35, 8.6, z1], [c, 9.1, z1], [c, 9.1, 0], [c + s * 1.35, 8.6, 0], UP);
   const sq = rect(a, b, -0.05, 0.8);
-  f.walls(sq, 9.15, EAVE, YELLOW); f.quad(YELLOW, G(a, 9.15, 0), G(b, 9.15, 0), G(b, 9.15, 0.8), G(a, 9.15, 0.8), DOWN);
+  f.walls(sq, 9.15, EAVE, YELLOW); f.quad(YELLOW, [a, 9.15, 0], [b, 9.15, 0], [b, 9.15, 0.8], [a, 9.15, 0.8], DOWN);
   f.block(c, 0, 0, 1, b - a + 0.24, 10.02, 10.2, 0.94, OLIVE); f.block(c, 0, 0, 1, b - a + 0.1, 12.55, 12.7, 0.86, OLIVE);
   for (const [x, l, n] of [[a + 0.6, 0.62, 0], [c, 1.5, 3], [b - 0.6, 0.62, 0]]) sash(f, x, 0.8, 0, 1, 10.35, l, 2.1, { bars: [n, 0], depth: 0.12, rail: 0.7 });
   for (const x of [a + 0.1, a + 1.07, b - 1.07, b - 0.1]) f.block(x, 0.8, 0, 1, 0.14, 10.2, 12.6, 0.08, OLIVE);
   for (const s of [-1, 1]) sash(f, s < 0 ? a : b, 0.38, s, 0, 10.35, 0.45, 2.1, { bars: [0, 0], depth: 0.1, rail: 0.7 });
   soffit(a - 0.2, b + 0.2, 1.65); for (let x = a + 0.1; x < b; x += 0.85) console_(x, 0.8, 0.72);
   slates(f, a - 0.1, b + 0.1, EAVE + 0.32, 1.6, 16.65, 0.9);
-  for (const [x, s] of [[a - 0.1, -1], [b + 0.1, 1]]) f.quad(SLATE, G(x, EAVE + 0.32, 0.3), G(x, EAVE + 0.32, 1.6), G(x, 16.65, 0.9), G(x, 16.65, 0), [s, 0, 0]);
+  for (const [x, s] of [[a - 0.1, -1], [b + 0.1, 1]]) f.quad(SLATE, [x, EAVE + 0.32, 0.3], [x, EAVE + 0.32, 1.6], [x, 16.65, 0.9], [x, 16.65, 0], [s, 0, 0]);
   f.block(c, 0, 0, 1, b - a + 0.3, 16.65, 16.78, 1.06, OLIVE); f.block(c, 0, 0, 1, b - a + 0.45, 16.78, 16.9, 1.2, OLIVE);
   // The round window in that slope, in a frame with a flared foot.
-  const ring = (r, z, hex, n = 14) => Array.from({ length: n }, (_, i) => { const q = (i / n) * 2 * Math.PI, s = ((i + 1) / n) * 2 * Math.PI, O = (k) => [c + Math.cos(k) * r, 15.25 + Math.sin(k) * r, z]; f.tri(hex, [c, 15.25, z], O(q), O(s), N); });
+  const ring = (r, z, hex) => { const O = (i) => { const q = (i / 14) * 2 * Math.PI; return [c + Math.cos(q) * r, 15.25 + Math.sin(q) * r, z]; }; for (let i = 0; i < 14; i++) f.tri(hex, [c, 15.25, z], O(i), O(i + 1), N); };
   f.block(c, 0.9, 0, 1, 1.0, EAVE + 0.35, 14.9, 0.66, OLIVE); f.walls(Array.from({ length: 14 }, (_, i) => { const q = (i / 14) * 2 * Math.PI; return [c + Math.cos(q) * 0.75, 0.9 + (Math.sin(q) > 0 ? 0.66 : 0)]; }), 14.85, 15.6, OLIVE);
   ring(0.8, 1.6, OLIVE); ring(0.52, 1.62, SASH); ring(0.45, 1.64, UNLIT); p.ball(0.12, WHITE, c, 16.2, 1.45);
   for (const x of [15.7, 17.75]) { sash(f, x, 0, 0, 1, 5.35, 1.05, 2.35, { drape: 1 }); casing(f, x, 0, 0, 1, 5.35, 1.05, 2.35, OLIVE, 'gable'); sash(f, x, 0, 0, 1, 9.95, 1.05, 2.0); casing(f, x, 0, 0, 1, 9.95, 1.05, 2.0, OLIVE); }
   // Ground floor: two windows, an oak door under a fanlight, a window under a red hood.
-  for (const x of [11.15, 13.35]) sash(f, x, 0, 0, 1, 0.75, 1.15, 2.3, { lit: 1, glass: LIT });
-  f.window(15.7, 0, 0, 1, 0.05, 1.5, 3.05, { door: true, glass: OAK, bar: OAK, frame: OAK, fw: 0.12, bars: [1, 0], panes: true, lit: 0.8 });
-  sash(f, 17.8, 0, 0, 1, 0.75, 1.15, 2.3, { lit: 1, glass: LIT });
+  for (const x of [11.15, 13.35]) sash(f, x, 0, 0, 1, 0.75, 1.15, 2.3, { glass: LIT });
+  f.window(15.7, 0, 0, 1, 0.05, 1.5, 3.05, { door: true, glass: OAK, frame: OAK, fw: 0.12, panes: true });
+  sash(f, 17.8, 0, 0, 1, 0.75, 1.15, 2.3, { glass: LIT });
   for (const x of [11.15, 13.35, 15.7, 17.8]) f.block(x, 0, 0, 1, 0.3, 3.4, 3.85, 0.1, STONE);
-  const [h0, h1] = [17.05, 18.55]; let last = [3.3, 0.02]; for (let i = 1; i <= 4; i++) { const q = (i / 4) * (Math.PI / 2), at = [3.3 - (1 - Math.cos(q)) * 0.85, 0.02 + Math.sin(q) * 0.9]; f.quad(AWNING, G(h0, ...last), G(h1, ...last), G(h1, ...at), G(h0, ...at), [0, 1, 1]); for (const [x, s] of [[h0, -1], [h1, 1]]) f.tri(AWNING, G(x, ...last), G(x, ...at), G(x, 2.45, 0.02), [s, 0, 0]); last = at; }
+  const [h0, h1] = [17.05, 18.55]; let last = [3.3, 0.02]; for (let i = 1; i <= 4; i++) { const q = (i / 4) * (Math.PI / 2), at = [3.3 - (1 - Math.cos(q)) * 0.85, 0.02 + Math.sin(q) * 0.9]; f.quad(AWNING, [h0, ...last], [h1, ...last], [h1, ...at], [h0, ...at], [0, 1, 1]); for (const [x, s] of [[h0, -1], [h1, 1]]) f.tri(AWNING, [x, ...last], [x, ...at], [x, 2.45, 0.02], [s, 0, 0]); last = at; }
   for (const x of [15, 16.6]) { p.limb([x, FLOOR + 0.05, 0.1], [x, FLOOR + 0.1, 0.5], 0.02, 0.02, IRON, 4); p.cyl(0.05, 0.16, 0.18, 8, IRON, x, FLOOR, 0.52); }
 }
 
 /** Corrugated sheets on a wall from (x0, z0) to (x1, z1): ribs near by, rusty seams and streaks. */
 function sheets(f, x0, z0, x1, z1, nx, nz, y0, y1, seed, door = null) { // door: [from, to, height] along the wall
   const l = Math.hypot(x1 - x0, z1 - z0), at = (t) => [x0 + ((x1 - x0) * t) / l, z0 + ((z1 - z0) * t) / l];
-  f.quad(RUST, [x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], [nx, 0, nz]);
+  wall(f, { a: [x0, z0], b: [x1, z1], n: [nx, nz] }, y0, y1, RUST);
   const from = (t) => (door && t > door[0] && t < door[1] ? door[2] : y0);
   for (let t = 0.09; t < l; t += 0.18) f.fine.block(...at(t), nx, nz, 0.07, from(t), y1, 0.025, RUST_LINE);
   for (let i = 0; i < l * 1.1; i++) { const r = (k) => hash01(seed * 31 + i * 7.7 + k), t = 0.1 + r(2) * (l - 0.2), y = Math.max(from(t), y0 + r(1) * (y1 - y0 - 3)); f.fine.block(...at(t), nx, nz, 0.05 + r(3) * 0.09, y, y + 1 + r(4) * 2.4, 0.03, STREAK); }
@@ -205,11 +207,10 @@ function storehouse(p, f, drop) {
   p.limb([25.3, 7.4, 0], [25.3, 7.4, 1], 0.42, 0.42, PLATE, 12); p.limb([24.95, 6.1, 0], [24.95, 6.1, 0.5], 0.17, 0.17, ZINC, 8); p.limb([24.95, 6.15, 0.42], [24.95, 5.6, 0.7], 0.17, 0.17, ZINC, 8);
   painted(f, 'TULL PACKHUS', 20.2, 4.4, 0.5, 0.04);
   f.block(20.5, 0, 0, 1, 2.3, -drop, 3.5, 0.04, PLATE);
-  f.window(22.95, 0, 0, 1, 0.05, 1.75, 3.0, { frame: SHUTTER, glass: LIT, door: false, bars: [0, 0], fw: 0.1, depth: 0.4 });
-  for (const [x, s] of [[22.02, -1], [23.88, 1]]) { const P = (d, y, o = 0) => [x + s * d * 0.35 + o, y, 0.05 + d]; for (const o of [-0.04, 0.04]) f.quad(SHUTTER, P(0, 0.05, o), P(1.05, 0.05, o), P(1.05, 3, o), P(0, 3, o), [o, 0, 0]); f.quad(SHUTTER, P(1.05, 0.05, -0.04), P(1.05, 0.05, 0.04), P(1.05, 3, 0.04), P(1.05, 3, -0.04), N); }
+  f.window(22.95, 0, 0, 1, 0.05, 1.75, 3.0, { frame: SHUTTER, glass: LIT, bars: [0, 0], fw: 0.1, depth: 0.4 });
+  for (const [x, s] of [[22.02, -1], [23.88, 1]]) { const P = (d, y, o) => [x + s * d * 0.35 + o, y, 0.05 + d]; for (const o of [-0.04, 0.04]) f.quad(SHUTTER, P(0, 0.05, o), P(1.05, 0.05, o), P(1.05, 3, o), P(0, 3, o), [o, 0, 0]); f.quad(SHUTTER, P(1.05, 0.05, -0.04), P(1.05, 0.05, 0.04), P(1.05, 3, 0.04), P(1.05, 3, -0.04), N); }
   p.limb([22.95, 3.75, 0], [22.95, 3.85, 0.45], 0.02, 0.02, IRON, 4); p.cyl(0.05, 0.2, 0.14, 8, IRON, 22.95, 3.76, 0.5);
-  for (const [y0, y1, d] of [[TOP - 0.4, TOP - 0.15, 0.1], [TOP - 0.15, TOP, 0.28]]) { f.block(m, 0, 0, 1, C - B, y0, y1, d, RUST); f.block(C, back / 2, 1, 0, -back, y0, y1, d, RUST); }
-  f.block(m, 0, 0, 1, C - B, TOP, TOP + 0.08, 0.34, LEAD); f.block(C, back / 2, 1, 0, -back, TOP, TOP + 0.08, 0.34, LEAD);
+  for (const [y0, y1, d, hex] of [[TOP - 0.4, TOP - 0.15, 0.1, RUST], [TOP - 0.15, TOP, 0.28, RUST], [TOP, TOP + 0.08, 0.34, LEAD]]) { f.block(m, 0, 0, 1, C - B, y0, y1, d, hex); f.block(C, back / 2, 1, 0, -back, y0, y1, d, hex); }
   for (let i = 0; i < 9; i++) { const z = -1.9 - i * 2.85; f.block(C, z, 1, 0, 1.9, 13.9, 17, 0.05, PLATE); for (let y = 14; y < 16.9; y += 0.22) f.fine.block(C, z, 1, 0, 1.75, y, y + 0.12, 0.12, SHUTTER); if (i % 3 !== 2) shutters(C, z, 1, 0, 9.3, 1.75, 3); }
   // The lean-to of the queue, at the corner.
   const [x0, x1, z0, z1] = [24.6, 30, -4.6, 3.6];
@@ -218,45 +219,45 @@ function storehouse(p, f, drop) {
   for (const s of [1, -1]) f.quad(s > 0 ? PLATE : LEAD, [x0 - o, Y(z1 + o) + s * 0.04, z1 + o], [x1 + o, Y(z1 + o) + s * 0.04, z1 + o], [x1 + o, Y(z0 - o) + s * 0.04, z0 - o], [x0 - o, Y(z0 - o) + s * 0.04, z0 - o], [0, s, 0]);
   f.block((x0 + x1) / 2, z1 + o - 0.05, 0, 1, x1 - x0 + 2 * o, Y(z1 + o) - 0.12, Y(z1 + o) + 0.05, 0.07, PLATE);
   for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(RUST, [x, 5.15, z1], [x, 5.15, z0], [x, Y(z0), z0], [s, 0, 0]); f.quad(RUST, [C, 5.15, z0], [x1, 5.15, z0], [x1, Y(z0), z0], [C, Y(z0), z0], [0, 0, -1]);
-  f.window(26.3, z1, 0, 1, 0.05, 1.6, 2.4, { frame: SHUTTER, glass: UNLIT, door: false, bars: [0, 0], fw: 0.1, depth: 0.3, lit: 0 });
+  f.window(26.3, z1, 0, 1, 0.05, 1.6, 2.4, { frame: SHUTTER, glass: UNLIT, bars: [0, 0], fw: 0.1, depth: 0.3 });
   p.limb([26.3, 3.2, z1], [26.3, 3.3, z1 + 0.4], 0.02, 0.02, IRON, 4); p.cyl(0.05, 0.2, 0.14, 8, IRON, 26.3, 3.2, z1 + 0.45);
 }
 
 /** The plastered house on the corner, and the plain sides behind the fronts. */
-function cornerHouse(p, f, drop) {
-  const x0 = -7.4, z1 = 7.85, H = 20.6, body = rect(x0, 0, -0.9, z1), white = { hex: WHITE, bars: [1, 0], rail: 0.7 };
+function cornerHouse(p, f, drop, ground) {
+  const x0 = -7.4, z1 = 7.85, H = 20.6, body = rect(x0, 0, -0.9, z1), white = { hex: WHITE, rail: 0.7 };
   f.walls(body, -drop, H, STONE); f.band(body, -drop, 0.5, 0.1, STONE_DARK); f.band(body, 4.45, 4.75, 0.16, STONE_DARK); f.band(body, 12.4, 12.7, 0.14, STONE_DARK); f.band(body, 16.9, 17.1, 0.1, STONE_DARK); f.band(body, H - 0.35, H, 0.35, LEAD);
   f.hip(x0, 0, -0.9, z1, H, H + 1.3, LEAD, { over: 0.55 });
-  const [, east, south, west] = edges(body);
-  for (const e of [east, south, west]) {
-    const at = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
+  const [, right, front, left] = edges(body);
+  for (const e of [right, front, left]) {
+    const at = (t) => on(e, t);
     courses(f, ...at(e.len / 2), ...e.n, e.len, 0.5, 4.4, 0.55, STONE_DARK);
-    for (let y = 4.8, i = 0; y < H - 0.6; y += 0.62, i++) for (const t of [0.6, e.len - 0.6]) f.fine.block(...at(t), ...e.n, 1.2, y, y + 0.56, 0.035, STONE); // rusticated corners
-    const n = e === south ? 2 : 3;
-    for (let i = 0; i < n; i++) { // on the park's side only the upper floor has windows
+    for (let y = 4.8; y < H - 0.6; y += 0.62) for (const t of [0.6, e.len - 0.6]) f.fine.block(...at(t), ...e.n, 1.2, y, y + 0.56, 0.035, STONE); // rusticated corners
+    const n = e === front ? 2 : 3;
+    for (let i = 0; i < n; i++) { // windows on the upper floors only; none on the side walls where the row joins on (z < 1)
       const t = (e.len * (i + 0.5)) / n + (n === 2 ? (i ? -0.35 : 0.35) : 0), q = at(t); if (n === 3 && q[1] < 1) continue;
       sash(f, ...q, ...e.n, 13.1, 1.25, 2.9, white); f.window(...q, ...e.n, 18.1, 0.55, 0.55, { frame: STONE_DARK, fw: 0.1, bars: [0, 0], lit: 0 });
     }
   }
-  // The rest: beige plaster, three rows of plain windows.
+  // The rest: beige plaster, three rows of plain windows and a ground floor with every other one, where the ground behind the house has not risen above their sills.
   const n0 = -29.3, back = -26.8, north = -2.3 + 3.2;
   const long = [[[n0, back], [n0, north]], [[n0, north], [x0, north]], [[C, back], [n0, back]]];
   for (const [a, b] of long) {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = a[0] === b[0] ? [-1, 0] : [0, a[1] === back ? -1 : 1], N3 = [n[0], 0, n[1]], at = (t) => [a[0] + ((b[0] - a[0]) * t) / l, a[1] + ((b[1] - a[1]) * t) / l], k = Math.round(l / 3.6);
-    f.quad(STONE, [a[0], -drop, a[1]], [b[0], -drop, b[1]], [b[0], TOP, b[1]], [a[0], TOP, a[1]], N3);
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = a[0] === b[0] ? [-1, 0] : [0, a[1] === back ? -1 : 1], at = (t) => [a[0] + ((b[0] - a[0]) * t) / l, a[1] + ((b[1] - a[1]) * t) / l], k = Math.round(l / 3.6);
+    wall(f, { a, b, n }, -drop, TOP, STONE);
     for (const [y0, y1, d, hex] of [[-drop, 0.5, 0.1, STONE_DARK], [4.45, 4.7, 0.12, STONE_DARK], [TOP - 0.5, TOP, 0.3, STONE_DARK], [TOP, TOP + 0.08, 0.36, LEAD]]) f.block(...at(l / 2), ...n, l, y0, y1, d, hex);
-    for (let i = 0; i < k; i++) for (const y of [1.1, 5.6, 10, 14.2]) if (y > 2 || i % 2) sash(f, ...at((l * (i + 0.5)) / k), ...n, y, 1.2, 2.1, white);
+    for (let i = 0; i < k; i++) { const q = at((l * (i + 0.5)) / k); for (const y of [1.1, 5.6, 10, 14.2]) if (y > 2 || (i % 2 && ground(q[0] + n[0] * 0.3, q[1] + n[1] * 0.3) < 0.9)) sash(f, ...q, ...n, y, 1.2, 2.1, white); }
   }
-  f.quad(STONE, [n0, TOP, back], [C, TOP, back], [C, TOP, 0], [n0, TOP, 0], UP);
+  f.quad(STONE, [n0, TOP, back], [C, TOP, back], [C, TOP, 0], [n0, TOP, 0], UP); f.quad(ZINC, [n0, TOP + 0.05, 0.1], [x0, TOP + 0.05, 0.1], [x0, TOP + 0.05, north], [n0, TOP + 0.05, north], UP);
   // Pale metal roof, hipped, with a flat top full of fans.
   const o = 0.3, lip = rect(n0 - o, C + o, back - o, 0.1), top = rect(n0 + 11, C - 11, back + 9, -10);
   f.slope(lip, top, TOP + 0.05, TOP + 3, ZINC); f.quad(ZINC, ...top.map(([x, z]) => [x, TOP + 3, z]), UP);
   for (const [x, z, w, d, h] of [[-8, -20.5, 3, 2.2, 1.6], [-3, -20.5, 3.4, 2.4, 1.3], [4, -21, 9, 2.6, 1], [-6, -13, 1.2, 1.2, 1], [10, -14, 1.4, 1.2, 1.2]]) p.box(w, h + 1, d, LEAD, x, TOP + 2.4 + h / 2, z);
 }
 
-function quayside(p, f, drop, ground) {
+function quayside(p, f, y) {
   // The terrace before the fronts: a low granite edge, an iron railing with flowers, tables, a red parasol.
-  const Z = 6.2, y = (x, z) => ground(x, z);
+  const Z = 6.2;
   for (const [a, b] of [[[0.6, Z], [6.4, Z]], [[8.4, Z], [14.4, Z]]]) {
     p.box(b[0] - a[0], 0.5, 0.35, KERB, (a[0] + b[0]) / 2, y(a[0], Z) - 0.05, Z); railing(p, f, [a, b], y(a[0], Z) + 0.18, 0, 0.95);
     for (let x = a[0] + 1; x < b[0]; x += 2.2) trough(p, x, Z - 0.32, y(x, Z) + 0.62, 1.3, Math.round(x * 7));
@@ -268,8 +269,7 @@ function quayside(p, f, drop, ground) {
   const px = 11.9, pz = 4.2, g = y(px, pz), eight = Array.from({ length: 8 }, (_, i) => [px + Math.cos((i * Math.PI) / 4) * 1.75, pz + Math.sin((i * Math.PI) / 4) * 1.75]);
   p.limb([px, g, pz], [px, g + 2.9, pz], 0.03, 0.03, OAK, 6); lid(f, eight, [px, pz], (a, c) => g + 2.9 - Math.hypot(a - px, c - pz) * 0.32, RED_CLOTH); eight.forEach((a, i) => { const b = eight[(i + 1) % 8]; f.tri(RED_CLOTH, [a[0], g + 2.34, a[1]], [b[0], g + 2.34, b[1]], [px, g + 2.88, pz], DOWN); });
   // Along the water: a deck of planks with mooring posts, a rope between them, benches and old lanterns.
-  const row = (line, step) => { const pts = []; for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / step); for (let k = i ? 1 : 0; k <= n; k++) pts.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } return pts; };
-  const posts = row([[-7.5, 14.6], [6.9, 14.1]], 2.4).concat(row([[8.6, 10.5], [20.8, 9.2]], 2.4));
+  const posts = [[[-7.5, 14.6], [6.9, 14.1]], [[8.6, 10.5], [20.8, 9.2]]].flatMap(([a, b]) => { const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.4); return Array.from({ length: n + 1 }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); });
   posts.forEach(([x, z], i) => {
     const h = y(x, z) + 0.95 + hash01(i * 3.3) * 0.12; p.cyl(0.13, 0.15, 1.6, 8, TIMBER, x, h - 0.8, z);
     const b = posts[i + 1]; if (!b || Math.abs(b[0] - x) > 2.6 || Math.abs(b[1] - z) > 1) return;
@@ -281,26 +281,26 @@ function quayside(p, f, drop, ground) {
 }
 
 function row(p, f, drop, ground) {
-  creamHouse(p, f, drop); yellowHouse(p, f, drop); storehouse(p, f, drop); cornerHouse(p, f, drop);
-  const front = edges(rect(0, C, -1, 0))[2]; // rainwater pipes where the fronts meet
-  for (const x of [B + 0.12, C - 0.15]) f.drain(front, front.a[0] > front.b[0] ? C - x : x, -drop, TOP - 0.45, { out: 0.12, hex: SLATE });
-  quayside(p, f, drop, ground);
+  creamHouse(p, f, drop); yellowHouse(p, f, drop); storehouse(p, f, drop); cornerHouse(p, f, drop, ground);
+  const front = edges(rect(0, C, -1, 0))[2]; // rainwater pipes at both ends of the storehouse
+  for (const x of [B + 0.12, C - 0.15]) f.drain(front, C - x, -drop, TOP - 0.45, { out: 0.12, hex: SLATE });
+  quayside(p, f, ground);
 }
 
 /** The hall on the north side: cream plaster, a hipped roof of green copper, small red awnings and five big shades towards the water. */
 function hall(p, f, drop) {
-  const X = 15.8, Z = 9.85, H = 15.3, body = rect(-X, X, -Z, Z), [north, east, south, west] = edges(body);
+  const X = 15.8, Z = 9.85, H = 15.3, body = rect(-X, X, -Z, Z), sides = edges(body), [north, , south] = sides;
   f.walls(body, -drop, H, CREAM); f.band(body, -drop, 0.6, 0.08, GRANITE); f.band(body, 4.6, 4.95, 0.14, CREAM_TRIM); f.band(body, H - 0.9, H - 0.5, 0.18, CREAM_TRIM); f.band(body, H - 0.5, H, 0.45, CREAM_TRIM);
   f.hip(-X, X, -Z, Z, H, H + 3.6, COPPER, { over: 0.6, end: 9 });
-  for (const e of [north, east, south, west]) {
-    const n = e.len > 25 ? 7 : 4, at = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
+  for (const e of sides) {
+    const n = e.len > 25 ? 7 : 4, at = (t) => on(e, t);
     for (const t of [0.45, e.len - 0.45]) f.block(...at(t), ...e.n, 0.9, 0.6, H - 0.9, 0.07, CREAM_TRIM);
     for (let i = 0; i < n; i++) {
       const q = at((e.len * (i + 0.5)) / n);
       sash(f, ...q, ...e.n, 5.9, 1.4, 2.5); casing(f, ...q, ...e.n, 5.9, 1.4, 2.5, CREAM_TRIM, 'gable');
       sash(f, ...q, ...e.n, 10.5, 1.4, 2.2); casing(f, ...q, ...e.n, 10.5, 1.4, 2.2, CREAM_TRIM, 'flat');
-      if (i === (n - 1) / 2 || (n === 4 && i === 1)) f.window(...q, ...e.n, 0.05, 1.7, 3.1, { door: true, glass: DOOR, bar: DOOR, frame: CREAM_TRIM, fw: 0.14, bars: [1, 0], panes: true, lit: 0.8 });
-      else if (e === south) sash(f, ...q, ...e.n, 0.75, 2, 2.4, { bars: [2, 0], lit: 1, glass: LIT }); else if (e !== north || i % 2) sash(f, ...q, ...e.n, 1.1, 1.5, 2.1);
+      if (i === Math.floor((n - 1) / 2)) f.window(...q, ...e.n, 0.05, 1.7, 3.1, { door: true, glass: DOOR, frame: CREAM_TRIM, fw: 0.14, panes: true });
+      else if (e === south) sash(f, ...q, ...e.n, 0.75, 2, 2.4, { bars: [2, 0], glass: LIT }); else if (e !== north || i % 2) sash(f, ...q, ...e.n, 1.1, 1.5, 2.1);
       if (e !== south) continue;
       const [x, z] = q; f.quad(RED_CLOTH, [x - 1.25, 4.4, z + 0.05], [x + 1.25, 4.4, z + 0.05], [x + 1.25, 3.6, z + 1.05], [x - 1.25, 3.6, z + 1.05], [0, 1, 1]); f.quad(RED_CLOTH, [x - 1.25, 4.38, z + 0.05], [x + 1.25, 4.38, z + 0.05], [x + 1.25, 3.58, z + 1.05], [x - 1.25, 3.58, z + 1.05], [0, -1, -1]); f.quad(RED_CLOTH, [x - 1.25, 3.35, z + 1.05], [x + 1.25, 3.35, z + 1.05], [x + 1.25, 3.6, z + 1.05], [x - 1.25, 3.6, z + 1.05], N);
     }
@@ -338,8 +338,8 @@ function boat(p, f) {
 }
 
 export default [
-  { name: 'The harbour row in Liseberg', at: [1750, 1360], origin: [1736.5, 1363.2], heading: -79.15, door: [15.7, 2], fine: true, build: row,
-    solids: [rect(0.6, 6.4, 6, 6.4), rect(8.4, 14.4, 6, 6.4), rect(24.6, 30, -4.6, 3.6), rect(-7.5, 6.9, 14.1, 14.7), rect(8.6, 20.8, 9.2, 10.6)] },
+  { name: 'The harbour row in Liseberg', at: [1750, 1360], origin: [1736.5, 1363.2], heading: -79.15, door: [8, 2], fine: true, build: row,
+    solids: [rect(0.6, 6.4, 6, 6.4), rect(8.4, 14.4, 6, 6.4), rect(24.6, 30, -4.6, 3.6), rect(-7.5, 6.9, 14.1, 14.7), [[8.6, 10.3], [20.8, 9], [20.8, 9.4], [8.6, 10.7]]] },
   { name: 'The hall by the harbour in Liseberg', at: [1704, 1345], origin: [1704.6, 1344.65], heading: 8.2, door: [0, 11], fine: true, build: hall },
   { name: 'The boat in the harbour of Liseberg', at: [1709, 1363], origin: [1709.6, 1362.75], heading: 9, door: [0, -6], build: boat },
 ];

@@ -64,8 +64,9 @@ HILLS = [
      "crest": [(1336, 796), (1336, 779), (1352, 777), (1364, 785), (1362, 803), (1348, 803)]},
     # Liseberg's harbour: a level quay all round the basin (spot heights 2.1 to 2.7 m over the sea in the city's base map, the street by the
     # moat is 2.5). The height map has it rise 3 m from north to south. 1.1 m keeps the water in the basin level with the river outside.
+    # It ends 19 m before the pond south of it, whose shore has to stay level.
     {"name": "Liseberg's harbour", "top": 1.1, "falls": 0, "side": 0.2, "level": True,
-     "crest": [(1690, -1344), (1741, -1344), (1746, -1392), (1716, -1402), (1690, -1402)]},
+     "crest": [(1690, -1344), (1741, -1344), (1744, -1376), (1690, -1376)]},
     # The maritime museum stands on a level terrace: behind it a granite wall drops to the road (features/landmarks/maritime-museum.js).
     # The crest ends well before that wall, so that the ground at its foot stays low.
     {"name": "Stigbergsterrassen", "top": 11.3, "falls": 0, "side": 2,
