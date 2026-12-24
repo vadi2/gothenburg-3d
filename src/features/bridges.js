@@ -1173,7 +1173,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || (e.p.quay && e.g <= 4));
+  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;

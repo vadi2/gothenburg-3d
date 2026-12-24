@@ -79,6 +79,7 @@ export function* placeRows(ctx) {
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
+    if (ctx.terraceAt?.(x, z)) return false; // the stone floor of a landmark
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
@@ -115,18 +116,7 @@ export function* placeRows(ctx) {
     }
   };
 
-  /** Where the survey has a wall and the city around it, which is not all surveyed, needs an opening: ways, doors, trunks, lamps, houses, water. */
-  const open = (x, z, dx, dz, kind) => {
-    const half = kind === 'hedge' ? 0.4 : 0.2, street = ctx.nearestRoad(x, z, 8, (s) => s.width > 3.5 && s.level === 0);
-    if (street && street.dist < street.seg.width / 2 + half + 0.15) return true;
-    // Many a wall runs along a path, and the path is on the map a metre beside where it is: only what crosses it has to give way.
-    const path = ctx.nearestRoad(x, z, 3, (s) => s.width <= 3.5 && s.level === 0);
-    if (path && path.dist < (Math.abs(Math.sin(path.dir) * dx + Math.cos(path.dir) * dz) < 0.9 ? path.seg.width / 2 + 0.6 : half + 0.4)) return true;
-    return doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < half + 0.5)
-      || !!ctx.blockedAt(x, z) || !!touch(x, z, half + 0.25)
-      || kind === 'hedge' && taken.near(x, z, 0.8).some((q) => q[2] !== 'hedge' && Math.hypot(q[0] - x, q[1] - z) < 0.8); // the wall or the fence it runs into
-  };
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { open, add });
+  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack: (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4) });
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
