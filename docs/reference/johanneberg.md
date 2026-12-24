@@ -42,7 +42,7 @@ clay tiles, some with small dormers of red sheet. The two blocks at Terrassgatan
 Eklandagatan have saddle roofs; their end walls are white in the aerial photo.
 
 **Terrassgatan's block** (1924 to 1928) is one outline on the map. It is cut into eleven wings, each with a ridge of its own (`pipeline/blocks/johanneberg.py`). Roof edges in the base
-map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the south-west.
+map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the south-west. The walls reach up to them from the laser ground, evened out by up to 2 m so that the edges meet at the corners in the game.
 
 **Assumed.** Which house has iron balconies, the shade of brick and of render house by house.
 
@@ -61,7 +61,7 @@ living lab (reference only).
 | House | Seen or written | Assumed |
 |---|---|---|
 | 471,1550, the workhouse of 1888 (A C Peterson), later Vasa hospital | three long houses under green copper with hips, the yard between two of them under a glazed roof, a link to the third | pale render, the slope of the roofs |
-| 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing: eight floors |
+| 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing: eight floors (2.8 m each in its measured height) |
 | 627,1709, Gibraltargatan 1 C | yellow-brown brick, a floor of copper set back on top | |
 | 649,1738, Gibraltargatan 3, the old electricity station | three floors of light grey render, small square windows in grey frames, a dark roof with hips | |
 | 760,1957, guest house of the university | black, windows in rows; the end towards Gibraltargatan is all glass in a net of white diagonals (without the net in the game) | |
@@ -72,7 +72,13 @@ living lab (reference only).
 | 677,2380, offices | terraces with moss, solar panels on top | the walls |
 | 624,2091 to 691,2248, the long row by Rännvägen | dark low roofs with a pale edge | brick |
 
-**Measured.** Roof edges: 52.1 m above the sea at the workhouse, 50.5 m on the glazed yard; 60.5 m and 78.9 m on the student housing's west wing and tower.
+**Measured.** Roof edges: 52.1 m above the sea at the workhouse, 50.5 m on the glazed yard; 60.2, 68.4 and 79.0 m on the student housing's west wing, middle wing and tower:
+walls of 14.4, 22.8 and 32.5 m above the city's laser ground.
+
+**Every height in Johanneberg, Landala and Landala Egnahem was compared again** with the roof edges of the base map and the laser ground at half a metre (428 houses). 382 were within 1.2 m.
+Put right: the student housing (3 to 5 m too low), Terrassgatan's block (1.7 m), Sångsvanen (1.4 to 2 m), the slab at 228,1802 (28.9 m, now 17.8 like its neighbours), the care home at 594,2527
+(12.6 m, now 9: the edge is 7 to 8 m over the ground at the entrance, a floor more shows downhill), and Fysik (533,1881), one outline of 9.8 m: its high wings round the yard have 16.9 m.
+**Left as they are:** the round hotel tower, the car park at 716,2335 and the round roof at 1018,1753, whose outlines mix several levels.
 
 ## The small houses between the others
 

@@ -128,8 +128,9 @@ export const extruder = {
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
-      const party = look?.joined || look?.skirt?.[3] ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
-      const roof = steeple ? { kind: 'flat', eaves: h } : (party && look.joined && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
+      const joins = look?.joined && rings.length === 1; // a whole block with its yard has no house next door
+      const party = joins || look?.skirt?.[3] ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
+      const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
