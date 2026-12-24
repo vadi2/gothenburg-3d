@@ -61,6 +61,7 @@ Not for the browser version. Nobody works on these yet.
 
 ## Found by inspection
 
+New lines go into `docs/found/t##.md`, with the number of the agent who should fix them, so that two pull requests no longer meet here; this list only gets shorter.
 Flaws T25 saw when looking over the whole map, sorted by session, worst first, five at most for each. Look here at the start of
 a round. Fix your lines before looking for new work, and delete each in the PR that fixes it. If a line turns out to be wrong, delete
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
