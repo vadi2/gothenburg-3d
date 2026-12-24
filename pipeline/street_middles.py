@@ -38,12 +38,13 @@ def points(s):
 
 
 def offsets(segs, kerbs, solid, bays):
-    """{index of a segment: m that its middle lies to the left of it}, 0 for those that lie right."""
+    """{index of a segment: m that its middle lies to the left of it}, 0 for those that lie right, and for the streets where that differs
+    too much along the way, {index: what it is by its first and its last corner, None if unknown}."""
     edges = Edges(kerbs, bays)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     rails = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "rail" and not s.get("tu")])
-    near, out = STRtree(walls), {}
+    near, out, ends = STRtree(walls), {}, {}
     for k, s in enumerate(segs):
         if not ordinary(s):
             continue
@@ -53,11 +54,13 @@ def offsets(segs, kerbs, solid, bays):
             d = [kerb(edges, streets, m, side) for side in (1, -1)]
             if all(d) and sum(d) <= WIDEST[s["c"]] * 1.15:
                 found.append(((d[0] - d[1]) / 2, sum(d), m))
+        by = [by_corner(found, at, half_of(found), Point(c), rails) for c in (line.coords[0], line.coords[-1])] if found else (None, None)
+        ends[k] = by
         if not found or len(found) < SHARE * len(at):
             continue
         found.sort(key=lambda f: f[0])
-        off, half = found[len(found) // 2][0], sorted(f[1] for f in found)[len(found) // 2] / 2
-        if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST:
+        off, half = found[len(found) // 2][0], half_of(found)
+        if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST or any(e is not None and abs(e - off) > STEADY for e in by):
             continue
         off = room_for_trams(off, half, at, rails)
         if abs(off) >= LEAST and walls:  # not through a wall, nor closer to one, where the houses do not fit the kerbs
@@ -65,7 +68,21 @@ def offsets(segs, kerbs, solid, bays):
             if any(free(m, off) < min(half + FREE, free(m, 0)) for m in at):
                 continue
         out[k] = off if abs(off) >= LEAST else 0.0
-    return out
+        del ends[k]
+    return out, ends
+
+
+def half_of(found):
+    """Half the usual width, m."""
+    return sorted(f[1] for f in found)[len(found) // 2] / 2
+
+
+def by_corner(found, at, half, corner, rails):
+    """How far the middle lies to the left near this end of a street, or None if fewer than three places there have kerbs."""
+    here = sorted(f[0] for f in found if corner.distance(Point(f[2][:2])) < FADE)
+    if len(here) < 3 or abs(here[len(here) // 2]) > MOST:
+        return None
+    return room_for_trams(here[len(here) // 2], half, [m for m in at if corner.distance(Point(m[:2])) < FADE], rails)
 
 
 def room_for_trams(off, half, at, rails):
@@ -116,7 +133,7 @@ def split(p, most):
 
 def fix(segs, kerbs, solid=(), bays=()):
     """Moves the streets. Returns the km moved, by class, and a function that takes along points [x, y, x, y ...] that lie on them, such as crossings."""
-    off = offsets(segs, kerbs, solid, bays)
+    off, by_corners = offsets(segs, kerbs, solid, bays)
     roads = [k for k, s in enumerate(segs) if s["t"] == "road"]
     users = collections.defaultdict(set)
     for k in roads:
@@ -140,7 +157,7 @@ def fix(segs, kerbs, solid=(), bays=()):
         return any(abs(houses[i].intersection(now).length - houses[i].intersection(was).length) > INSIDE * 10 for i in inside.query(now, predicate="intersects"))
 
     for whole in (False, False, True, True, True):  # what would run into a house holds its place: first between its corners with streets, then those too
-        done, moved, new = lay(segs, roads, off, users, pinned)
+        done, moved, new = lay(segs, roads, off, by_corners, users, pinned)
         bad = [k for k, p in new.items() if not ordinary(segs[k]) and driven_in(k, p)]
         if not bad:
             break
@@ -169,7 +186,7 @@ def fix(segs, kerbs, solid=(), bays=()):
     return done, take_along
 
 
-def lay(segs, roads, off, users, pinned):
+def lay(segs, roads, off, by_corners, users, pinned):
     """Where everything goes if `pinned` stays: (km moved by class, {place: how far it goes}, {index of a segment: its new line})."""
     wishes = collections.defaultdict(list)
     for k in roads:
@@ -179,8 +196,9 @@ def lay(segs, roads, off, users, pinned):
         ps, known = points(s), k in off
         for i, p in enumerate(ps):
             if known or len(users[p]) > 1:
+                here = off[k] if known else by_corners.get(k, (None, None))[i > 0] if i in (0, len(ps) - 1) else None
                 for nx, ny, l in normals(ps, i):
-                    wishes[p].append((nx, ny, off.get(k, 0.0) * 10, l if known else l * 0.05))
+                    wishes[p].append((nx, ny, (here or 0.0) * 10, l * 0.05 if here is None else l))
     shift = {p: solve(w) for p, w in wishes.items() if p not in pinned and any(o[2] for o in w)}
     shift = {p: v for p, v in shift.items() if math.hypot(*v) >= 1}
     spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not ordinary(segs[k])])
@@ -198,6 +216,7 @@ def lay(segs, roads, off, users, pinned):
             for a, b in zip(whole, whole[1:]):
                 along.append(along[-1] + math.dist(a, b))
             full, own, places[k] = along[-1], off.get(k), []
+            fades = [min(full, max(1.0, SLANT * math.hypot(*v)) if e is not None and abs(e) < LEAST else FADE * 10) for v, e in zip(ends, by_corners.get(k, (None, None)))]
             for i, (p, d) in enumerate(zip(whole, along)):
                 v = shift.get(p)
                 if v is None and p in users and (len(users[p]) > 1 or p in pinned):
@@ -205,7 +224,7 @@ def lay(segs, roads, off, users, pinned):
                 elif v is None and own is not None:
                     v = solve([(nx, ny, own * 10, l) for nx, ny, l in normals(whole, i)])
                 elif v is None:
-                    f, g = max(0, 1 - d / min(FADE * 10, full)), max(0, 1 - (full - d) / min(FADE * 10, full))
+                    f, g = max(0, 1 - d / fades[0]), max(0, 1 - (full - d) / fades[1])
                     v = (ends[0][0] * f + ends[1][0] * g, ends[0][1] * f + ends[1][1] * g)
                 if own is not None and len(users.get(p, ())) < 2:  # back to what stays, at a slant
                     room = min([d] * (ps[0] in pinned) + [full - d] * (ps[-1] in pinned) + [1e9]) / SLANT
