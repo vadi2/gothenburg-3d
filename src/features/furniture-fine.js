@@ -83,6 +83,26 @@ export function lanternFine(T, { iron = IRON, hood = iron, size = 1 } = {}) {
   return weathered(lit(T, model(T, parts)), 4.6).scale(size, size, size);
 }
 
+/** Järntorget's tall mast: a stepped iron foot, four bell lamps on curved arms, and a spike on top. arm: m to a lamp, h: height of its glass. */
+export function mastFine(T, arm, h) {
+  const lathe = (p, n) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n), top = h + 0.75;
+  const parts = [
+    [lathe([[0.4, 0], [0.4, 0.14], [0.33, 0.16], [0.33, 0.3], [0.25, 0.33], [0.19, 0.42], [0.18, 1.05], [0.215, 1.1], [0.215, 1.16], [0.135, 1.26], [0.115, 2.5], [0.14, 2.54], [0.14, 2.61], [0.105, 2.66]], 14), IRON],
+    [lathe([[0.105, 2.66], [0.07, h - 0.3], [0.1, h - 0.26], [0.1, h - 0.18], [0.07, h - 0.14], [0.066, top - 0.12], [0.12, top - 0.05], [0.12, top + 0.05], [0.05, top + 0.12]], 12), IRON],
+    [lathe([[0.05, top + 0.12], [0.075, top + 0.22], [0.03, top + 0.3], [0.018, top + 0.62], [0, top + 0.85]], 10), IRON], // the spike
+  ];
+  for (let i = 0; i < 8; i++) parts.push([box(T, 0.022, 0.5, 0.016, 0, 0.74, 0.186).rotateY((i / 8) * Math.PI * 2), DARK]); // ribs on the foot
+  const bell = [[0.235, 0], [0.245, 0.02], [0.22, 0.1], [0.14, 0.22], [0.09, 0.3], [0.075, 0.4], [0.035, 0.44], [0.03, 0.5]];
+  for (let i = 0; i < 4; i++) for (const [g, hex] of [
+    [tube(T, [[0, h - 0.22, 0.06], [0, h + 0.18, arm * 0.3], [0, h + 0.62, arm * 0.62], [0, h + 0.7, arm * 0.86], [0, h + 0.48, arm]], 0.026, 14, 6), IRON],
+    [tube(T, [[0, h + 0.62, 0.06], [0, h + 0.5, arm * 0.26], [0, h + 0.6, arm * 0.58]], 0.016, 8, 5), IRON], // the stay above
+    [lathe(bell, 16).translate(0, h, arm), IRON],
+    [new T.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.55, 1).translate(0, h + 0.03, arm), LENS], // the glass bulges out below
+    [new T.CircleGeometry(0.235, 16).rotateX(Math.PI / 2).translate(0, h + 0.022, arm), '#dfe0da'],
+  ]) parts.push([g.rotateY((i * Math.PI) / 2), hex]);
+  return weathered(lit(T, model(T, parts)), h);
+}
+
 /** Among the post-war blocks: a white glass globe on a plain galvanised post with a service door, the lower part thicker. */
 export function globeFine(T) {
   const parts = [

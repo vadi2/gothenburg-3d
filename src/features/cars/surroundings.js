@@ -1,23 +1,27 @@
 import * as THREE from 'three';
 
 // What lacquer and glass mirror in Standard, seen from below as in a fisheye picture: the zenith in the middle, the horizon at
-// 0.8 of the edge. Red: sky (or a house), green: how light the house is, blue: cloud. The mipmaps calm it far away.
+// 0.8 of the edge. Red: sky (or a house), green: how light the house is, with rows of dark windows, blue: cloud. The mipmaps calm it far away.
 let around;
 export function surroundings() {
   if (around) return around;
-  const n = 256, houses = 26, data = new Uint8Array(n * n * 4), { smoothstep, lerp } = THREE.MathUtils;
+  const n = 384, houses = 26, data = new Uint8Array(n * n * 4), { smoothstep, lerp } = THREE.MathUtils;
   const random = (k) => { const v = Math.sin(k) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < n * n; i++) {
     const x = ((i % n + 0.5) / n - 0.5) / 0.4, z = ((Math.floor(i / n) + 0.5) / n - 0.5) / 0.4, r2 = x * x + z * z;
+    if (r2 > 1.5) continue; // the corners are never looked up
     const up = (1 - r2) / (1 + r2), k = 2 / (1 + r2) / (Math.max(up, 0) + 0.35), u = x * k, v = z * k;
     const at = (Math.atan2(z, x) / (2 * Math.PI) + 0.5) * houses, a = Math.floor(at) % houses, b = (a + 1) % houses, t = smoothstep(at % 1, 0.7, 1);
     const top = 0.14 + 0.34 * lerp(random(a * 12.9898), random(b * 12.9898), t), tone = lerp(random(a * 78.233), random(b * 78.233), t);
+    // Four windows to a house on every floor, the ground floor nearly all glass.
+    const floor = up / 0.075, wide = Math.abs(((at % 1) * 4) % 1 - 0.5), high = Math.abs((floor % 1) - 0.5);
+    const window = up > 0 && up < top - 0.04 ? (1 - smoothstep(wide, floor < 1 ? 0.34 : 0.2, floor < 1 ? 0.46 : 0.32)) * (1 - smoothstep(high, 0.24, 0.38)) : 0;
     data[i * 4] = 255 * smoothstep(up, top - 0.03, top + 0.03);
-    data[i * 4 + 1] = 255 * (0.2 + 0.55 * tone);
+    data[i * 4 + 1] = 255 * (0.3 + 0.6 * tone) * (1 - 0.6 * window);
     data[i * 4 + 2] = 255 * smoothstep(Math.sin(u * 3.1 + 1.7 * Math.sin(v * 2.3)) * Math.sin(v * 3.7 + u), -0.5, 0.7);
   }
   around = new THREE.DataTexture(data, n, n);
-  around.magFilter = THREE.LinearFilter; around.minFilter = THREE.LinearMipmapNearestFilter; around.generateMipmaps = true; around.needsUpdate = true;
+  around.magFilter = THREE.LinearFilter; around.minFilter = THREE.LinearMipmapLinearFilter; around.generateMipmaps = true; around.needsUpdate = true;
   return around;
 }
 
@@ -56,3 +60,8 @@ float throughWindow(vec3 p, vec3 d, vec3 car, float soft) {
   }
   return open;
 }`;
+
+/** The street below the houses: other cars and their shade just under the horizon, then the lighter road close by. 0..1 */
+export const STREET_BELOW = `
+float streetBelow(float up) { return mix(0.3, 1.0, smoothstep(0.07, 0.3, -up)); }
+vec3 houseRow(sampler2D map, vec3 to) { return texture2D(map, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1)), 0.5).rgb; }`;
