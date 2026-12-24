@@ -24,12 +24,17 @@ const runs = () => FENCE.flatMap(([a, b, gates]) => { // the parts between the g
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (t) => [a[0] + ((b[0] - a[0]) * t) / l, a[1] + ((b[1] - a[1]) * t) / l], stops = [0, ...gates.flatMap(([m, h]) => [m - h, m + h]), l];
   return stops.flatMap((t, i) => (i % 2 ? [] : [[at(t), at(stops[i + 1])]]));
 });
+/** The open leaves of the gates, from the post into the garden. */
+const leaves = () => FENCE.flatMap(([a, b, gates]) => gates.flatMap(([m, h]) => {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  return [-1, 1].map((s) => { const q = [a[0] + t[0] * (m + s * h), a[1] + t[1] * (m + s * h)]; return [q, [q[0] - t[1] * h, q[1] + t[0] * h]]; });
+}));
 const strip = ([a, b], r = 0.12) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (-(b[1] - a[1]) / l) * r, z = ((b[0] - a[0]) / l) * r; return [[a[0] - x, a[1] - z], [b[0] - x, b[1] - z], [b[0] + x, b[1] + z], [a[0] + x, a[1] + z]]; };
-const SHED = rect(-9.8, -5, -28.3, -17.6), STABLE = rect(7, 17.9, -31.8, -17.4), PERGOLA_X = [-1.8, 1.15, 4.1], PERGOLA_Z = [-28, -25.1, -22.3, -19.5], YARD = 0.16;
+const SHED = rect(-9.8, -5, -28.3, -17.6), STABLE = rect(7, 17.9, -31.8, -17.4), PERGOLA_X = [-1.8, 1.15, 4.1], PERGOLA_Z = [-28, -25.1, -22.3, -19.5], YARD = 0.16, PILLARS = [[14, -5.95], [14, -3.65]];
 
 export default [
   { name: 'Dicksonska palatset', ...HERE, at: [434.6, 482.6], door: [0, 18], fine: true, open: true, build: palace,
-    solids: [rect(-A, A, -B, B), rect(-11, 11, B, 16.05), rect(-3.6, 3.6, B, PORCH)], fences: runs().map((r) => strip(r)) },
+    solids: [rect(-A, A, -B, B), rect(-11, 11, B, 16.05), rect(-3.6, 3.6, B, PORCH)], fences: [...[...runs(), ...leaves()].map((r) => strip(r)), ...PILLARS.map(([x, z]) => rect(x - 0.24, x + 0.24, z - 0.24, z + 0.24))] },
   { name: 'Dicksonska palatset, coach house', ...HERE, at: [447.3, 462.3], gone: [[455, 462.1]], door: [-4, -22], fine: true, open: true, solids: [SHED, ...PERGOLA_X.flatMap((x) => PERGOLA_Z.map((z) => rect(x - 0.15, x + 0.15, z - 0.15, z + 0.15)))], build: coachHouse },
   { name: 'Dicksonska palatset, stable', ...HERE, at: [461.4, 476], door: [6, -24], fine: true, open: true, solids: [STABLE], build: stable },
 ];
@@ -167,7 +172,7 @@ function palace(p, f, drop) {
     const Y = 1.02, door = (e, t, hex) => { f.window(...on(e, t), ...e.n, Y, 1.25, 3.6, { glass: hex, frame: PALE, fw: 0.14, bar: OAK, arch: 0.24, depth: 0.35 }); };
     door(side, 1.2, DARKDOOR); door(back, 2.1 + 2 * 3.8, DARKDOOR);
     p.steps(...on(side, 1.2, 0.09), ...side.n, 1.7, Y, 1.1); p.steps(...on(back, 9.7, 0.09), ...back.n, 1.7, Y, 0.9);
-    for (const s of [-1, 1]) { const [x, z] = on(side, 1.2 + s * 1.15, 2.6), r = rect(x - 0.24, x + 0.24, z - 0.24, z + 0.24), g = p.ground(x, z); f.walls(r, g - 0.4, g + 0.35, FOOT); f.walls(p.grow(r, -0.03), g + 0.35, g + 1.15, WALL); f.band(r, g + 1.15, g + 1.27, 0.05, PALE); f.quad(PALE, ...r.map(([a, b]) => [a, g + 1.27, b]), UP); lamp(p, x, z, g + 1.27, 0.9); }
+    for (const [x, z] of PILLARS) { const r = rect(x - 0.24, x + 0.24, z - 0.24, z + 0.24), g = p.ground(x, z); f.walls(r, g - 0.4, g + 0.35, FOOT); f.walls(p.grow(r, -0.03), g + 0.35, g + 1.15, WALL); f.band(r, g + 1.15, g + 1.27, 0.05, PALE); f.quad(PALE, ...r.map(([a, b]) => [a, g + 1.27, b]), UP); lamp(p, x, z, g + 1.27, 0.9); }
   }
 
   // Front to Södra vägen: four columns before the door and a glass house on either side.
@@ -183,7 +188,7 @@ function palace(p, f, drop) {
   for (const e of edges(lintel).slice(1)) for (let t = 0.1; t < e.len; t += 0.24) f.fine.block(...on(e, t), ...e.n, 0.13, 6.3, 6.44, 0.14, PALE);
   f.walls(lintel, 6.3, 6.5, WALL); f.band(lintel, 6.44, 6.72, 0.38, PALE); f.quad(ZINC, ...lintel.map(([x, z]) => [x, 6.72, z]), UP);
   { const x = 3.3, z = PORCH - 0.25; parapet(f, [-x, z], [x, z], 6.72, 0.85); for (const s of [-1, 1]) parapet(f, [s * x, B + 0.1], [s * x, z], 6.72, 0.85); for (const s of [-1.3, 1.3]) f.walls(rect(s - 0.16, s + 0.16, z - 0.17, z + 0.17), 6.72, 7.55, WALL); }
-  f.window(...on(entry, A), 0, 1, FLOOR, 1.55, 3.9, { glass: DOOR, frame: DOOR, fw: 0.12, bar: DOOR, panes: true, depth: 0.3 });
+  f.window(...on(entry, A), 0, 1, FLOOR + 0.01, 1.55, 3.9, { glass: DOOR, frame: DOOR, fw: 0.12, bar: DOOR, panes: true, depth: 0.3 });
   for (const s of [-1, 1]) sash(f, entry, A + s * 2.1, FLOOR + 0.3, 1, 3.5, { frame: PALE, fw: 0.06, glass: LIT, bars: [0, 0] });
   p.steps(0, PORCH, 0, 1, 2.5, FLOOR, 0.31);
   for (const x of [-1.525, 1.525]) { const r = rect(x - 0.225, x + 0.225, PORCH, PORCH + 1.5); f.walls(r, -drop, 1.1, FOOT); f.quad(FOOT, ...r.map(([a, b]) => [a, 1.1, b]), UP); }
@@ -241,10 +246,7 @@ function garden(p, f) {
     }
   });
   // The gates stand open: each leaf turned into the garden.
-  for (const [a, b, gates] of FENCE) for (const [m, h] of gates) {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-t[1], t[0]];
-    for (const s of [-1, 1]) { const q = [a[0] + t[0] * (m + s * h), a[1] + t[1] * (m + s * h)], w = [q[0] + n[0] * h, q[1] + n[1] * h]; panel(q, w, p.ground(...q) + 0.03, p.ground(...q) + 0.03); }
-  }
+  for (const [q, w] of leaves()) panel(q, w, p.ground(...q) + 0.03, p.ground(...q) + 0.03);
   for (const [x, z] of [[-3.4, 19.3], [3.4, 19.3], [-14.6, 9.4], [14.6, 9.4], [-14.6, -9.4], [14.6, -9.4]]) lamp(p, x, z, p.ground(x, z) - 0.05);
 }
 
@@ -295,7 +297,7 @@ function stable(p, f, drop) {
     p.cyl(0.02, 0.02, 0.9, 5, IRON, cx, 13.4, cz); p.box(0.03, 0.22, 0.42, C.gold, cx, 13.65, cz); }
   const upper = (e, t) => { sash(f, e, t, 5.55, 1.05, 1.65, { arch: 0.24, fw: 0.16, bars: [1, 0], cross: false }); for (const s of [-1, 1]) f.window(...on(e, t + s * 1.05), ...e.n, 5.55, 0.48, 1.45, { frame: TRIM, fw: 0.13, glass: WALL, arch: 0.2, bars: [0, 0], depth: 0.1 }); f.block(...on(e, t), ...e.n, 3, 5.12, 5.36, 0.26, TRIM); for (const s of [-1.2, 0, 1.2]) f.fine.block(...on(e, t + s), ...e.n, 0.18, 4.86, 5.12, 0.16, TRIM); };
   const lower = (e, t) => { for (const s of [-1, 0, 1]) sash(f, e, t + s * 0.85, 1.75, s ? 0.5 : 0.8, 1.7, { fw: 0.14, cross: false, bars: [s ? 0 : 1, 0], glass: hash01(t * 3 + e.n[0]) < 0.5 ? ROOM : UNLIT }); f.block(...on(e, t), ...e.n, 2.6, 1.36, 1.58, 0.22, TRIM); };
-  const portal = (e, t, w) => { const [x, z] = on(e, t, 0.6), y = p.ground(x, z) + YARD + 0.14; f.window(...on(e, t), ...e.n, y, w, 3.1, { glass: DARKDOOR, bar: OAK, frame: TRIM, fw: 0.22, arch: 0.24, panes: true, depth: 0.25 }); f.block(...on(e, t), ...e.n, w + 0.5, y - 0.6, y, 0.7, FOOT); };
+  const portal = (e, t, w) => { const [x, z] = on(e, t, 0.6), y = p.ground(x, z) + YARD + 0.14; f.window(...on(e, t), ...e.n, y, w, 3.1, { glass: DARKDOOR, bar: OAK, frame: TRIM, fw: 0.22, arch: 0.24, panes: true, depth: 0.25 }); f.block(...on(e, t), ...e.n, w + 0.5, y - 0.6, y + 0.01, 0.7, FOOT); };
   const [back, street, , yard] = E, end = E[2];
   for (const t of [2.6, 5.7, 8.7, 11.8]) { upper(street, t); lower(street, t); upper(yard, t); }
   for (const t of [2.4, 8.5]) lower(yard, t); for (const t of [5.6, 11.8]) portal(yard, t, 2);
