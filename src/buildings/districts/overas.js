@@ -70,9 +70,9 @@ export const LOOKS = {
   ovRow: row('#e4e1d7'),
   ovRowStrip: row('#e4e1d7', { felt: '#96694f' }), // tiles towards the street and the garden; the pale strip of sheet between them, seen only from above, is left out
   ovRowDormers: row('#e0dccf', { dormers: 1 }),
-  ovRowSlope: row('#e4e1d7', { roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
+  ovRowSlope: row('#e4e1d7', { terrace: 1, roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
   // Brödragatan by Ingrid Wallberg: a low roof of one slope, a terrace along the whole top floor to the west.
-  ovRowTerrace: row('#e6e4dc', { roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: '#545b60' }),
+  ovRowTerrace: row('#e6e4dc', { terrace: 1, roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: '#545b60' }),
   ovRowDeck: flat('#e6e4dc', '#dedcd4', { deck: ['#cfcabd', '#a9a294', '#b39a76'], shut: 1 }), // the terrace of these two
   ovRowSquare: row('#e2dccb', { ridge: [0.68, -0.73], dormers: 1 }),
   ovRowBogatan: row('#e0d9c6', { ridge: [0.98, 0.21] }), // 1925 to 1938
@@ -277,4 +277,9 @@ const HOUSES = {
 };
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
+  for (const b of buildings) if (!b.c && /^ov(Boards|Render|Steep|Flat)/.test(b.look)) b.c = 'detached';
+  return found;
+}

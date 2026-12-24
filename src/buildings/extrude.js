@@ -239,8 +239,9 @@ export const extruder = {
           let gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
           for (const o of gates) o.push(Math.max(bottom, Math.min(yE, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
           const blanks = gates.length && bays ? blankBays(gates, bays, L, base, eaves, floors, style) : NO_GATES;
-          const fire = !ri && !look?.blind && !(look?.penny && L > END) && L >= end && next?.[i] > 0; // against the house next door
-          let door = fire || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
+          const over = !ri && !!look?.terrace && next?.[i] > 0 && h - next[i] > 1; // windows onto the roof of the lower part, in front of it
+          const fire = !ri && !look?.blind && !over && !(look?.penny && L > END) && L >= end && next?.[i] > 0; // against the house next door
+          let door = fire || over || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
           if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
           if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
           // Stairwells where the look says they are; each has its own door, drawn with its own stretch of wall below.

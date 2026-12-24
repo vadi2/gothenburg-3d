@@ -3,7 +3,8 @@
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the types "Mur", "Staket" and "Häck"; for the height of walls the laser-scanned ground, Höjdmodell 2022, CC0 as well.
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
-wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
+wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured], steel: [1 for each fence
+far from any villa: a guess at what it is made of]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
 Put it in MEASURED too for the real height of its walls, and for all its fences: also those far from villas and those that stand on a wall.
 """
@@ -25,7 +26,8 @@ CELL = 0.5  # m, of the scanned ground
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
-PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
+SMALL = 250  # m2: a house without a kind on the map that is smaller is taken for a villa
+PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
 def pieces(geoms):
@@ -102,14 +104,16 @@ def main(raw="data-raw", out="public/data"):
             lines = pieces(shapely.difference(lines, shapely.union_all([g for g in others if g.intersects(land)]).buffer(1)))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
+    homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in houses if c in (None, "residential") and g.area < SMALL)])
+    data["steel"] = [int(g.disjoint(homes)) for g in data["fence"]]
     data["high"] = [0] * len(data["wall"])
     for g in exact:
         height = ground(raw, g.bounds)
         for i, w in enumerate(data["wall"]):
             if g.contains(w.interpolate(0.5, normalized=True)):
                 data["high"][i] = round(10 * min(HIGH, max(LOW, wall_height(w, height))))
-    rows = [f'"{name}":[\n' + ",\n".join(json.dumps([int(v) for v in np.round(np.array(g.coords)[:, :2] * 10).ravel()], separators=(",", ":")) for g in lines) + "\n]" for name, lines in data.items() if name != "high"]
-    rows.append(f'"high":{json.dumps(data["high"], separators=(",", ":"))}')
+    rows = [f'"{name}":[\n' + ",\n".join(json.dumps([int(v) for v in np.round(np.array(g.coords)[:, :2] * 10).ravel()], separators=(",", ":")) for g in lines) + "\n]" for name, lines in data.items() if name not in ("high", "steel")]
+    rows += [f'"{name}":{json.dumps(data[name], separators=(",", ":"))}' for name in ("high", "steel")]
     (out / "plot-edges.json").write_text("{" + ",\n".join(rows) + "}\n")
 
 

@@ -281,4 +281,8 @@ const HOUSES = {
 };
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  for (const b of buildings) if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+  return found;
+}

@@ -77,7 +77,7 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'survey', luck, high), h ? { tall: h } : { up });
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, kind, 'survey', luck, high), h ? { tall: h } : { up, steel: kind === 'fence' && !!edges.steel?.[line] });
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h || WALL, dx, dz]);
             }
             from = null;
