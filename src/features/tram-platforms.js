@@ -249,7 +249,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
 }
 
 /** Place on a track, with the direction to the right of travel. */
-function pointAt(e, s) {
+export function pointAt(e, s) {
   const { pts: p, cum } = e;
   let k = 1;
   while (k < cum.length - 1 && cum[k] < s) k++;

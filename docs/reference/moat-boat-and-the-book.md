@@ -20,10 +20,10 @@ The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - Over the stern an open **terrace with a white parapet** on braced posts; beside it on the quay a **shed of grey slats** with a flat dark roof and the ramp down.
 - By the bridge a floating stage with white rails, two lifebuoys, a dark parasol, a mast with signal flags, an open boat with blue seats and a yellow stripe; at the other end boats with a green stripe.
 - Made up: the side towards the quay, the parasols on the terrace, the steps from the stage. The footbridge in the middle is the map's. The painted board shows a bowl; the name is left out.
-- **Still open:** the grass edge on the park side, the rough dark quay wall, the stairs with yellow rails.
+- **Still open:** the stairs with yellow rails. The edge on the park side and the rough dark quay wall were built in #1063, see [the two sides of the moat](moat-sides.md); not compared yet.
 
 Around it, seen from the path on the park side:
-- **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall.
+- **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall until #1063.
 - Old limes and elms (a) hang over it, trunks more than a metre thick with moss; the shadow of the leaves covers the ground. Black lamp posts with a glass lantern, about 5 m.
 - The bridge is **brown-pink stone** `#947c6e` with a low flat arch and a closed stone parapet; in the game paler, with a light balustrade.
 - The houses behind, left to right: grey-beige with awnings; white, three floors, orange tile; **yellow, two floors under a high black-brown curved roof** (at Kungsportsplatsen's west side); the gap with the green horseman; the grey house in [Kungsportsplatsen](curiosa-artilleriet-old-library.md). In the game they are all taller, with pale green roofs on the nearest.

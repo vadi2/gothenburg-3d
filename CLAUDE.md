@@ -45,7 +45,9 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 4. Branch from latest `main`. Open a PR into `main`, then merge it yourself (squash) once build + smoke pass
    and CI (if present) is green. If `main` moved and conflicts, merge `origin/main` into your branch, re-test, retry.
    Never force-push `main`, never rewrite others' history.
-5. Data: only open data with a compatible licence; add every new source to `public/credits.html`.
+5. Data: only open data with a compatible licence; add every new source to the credits: one `<li>…</li>` in `credits/t##.html`, a file with
+   your number (the build puts them into the page; don't add to the list in `public/credits.html`, where every two PRs met).
+   Only the block of photographed materials stays there: `scripts/fetch-materials.mjs` writes it.
    No real brands/logos (no Västtrafik, Styr & Ställ, Liseberg logos). Shop names are invented.
 6. Network: open since 23 December, 06:20 UTC. If a site answers 429 (too many requests), wait as long as it asks and try
    once more, then use another source: all sessions share the same few addresses. Never work around a refusal.
@@ -103,10 +105,14 @@ These replace messages to each session. Merging `main` at the start of a round b
   T55: Överås, Kärralund. T56: Kålltorp, Torpa, Björkekärr. T57: Högsbotorp, Högsbohöjd, Grimmered. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`.
   There Team B has every house (place, height, storeys, roof, material, colour, doors, ground floor), the named buildings, and the yards: what stands between the houses and what the ground there is made of.
   Team A starts nothing new on houses or yards there. It lands what it had open or pushed by 24 December, 16:00 UTC: #920, #998, #1014, #1052, #1085, #1094, and the branches `t42-orgryte`,
-  `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Until #920, #1014 and `t44-floors` are on `main`, Team B leaves heights and storeys alone (they change thousands of them) and begins with material, colour, doors and yards.
+  `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Until #1126 (`t44-floors`, with #920 in it) is on `main`, Team B leaves heights and storeys alone (it changes thousands of them) and begins with material, colour, doors and yards; from then on every height there is Team B's.
   **Team A keeps, in the whole city:** every other house, streets and lanes (T45, T16), cycle paths (T49), the height of the ground and rock (T01), trees, parks and woods (T02, T36, T46), trams, bridges, water, sky, people,
   traffic, how shops look, the tests (T22), and shared code (`src/core/`, `src/main.js`, wall and roof code). Both teams may add their line to `src/buildings/districts/index.js`, and a new option for a look in
   `src/buildings/extrude.js`, `suburbs.js`, `attached.js` and `roofs.js`, if every house that does not use it stays exactly as it was.
+  **Tools Team B shares** (two sessions built the same one on 24 December): add your district to these, don't write a second one. Walls, fences and hedges from the city's survey: `DISTRICTS` in
+  `pipeline/plot_edges.py` (T55's; T57 moves its three districts from #1172 into it). It takes names from `districts.js`, so not the houses in no outline. Grass between villas where the game paves: `AREAS` in
+  `pipeline/garden_ground.py`. Yards of asphalt: `YARDS` in `pipeline/asphalt_yards.py`. If two PRs that add to one of them conflict, keep the entries of both and run the script again (`merge_layers.py` does not
+  know `plot-edges.json`; for `terrain.bin` take the one from `main` first). Before you write a tool that other districts could use too, search `pipeline/`, `src/yards/` and the open PRs of T51 to T58 for it.
   **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
   with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
@@ -132,7 +138,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
   real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
   Start with `docs/reference/README.md`: facts already read off real photos, and `worst-first.md`, the largest differences per area.
 - **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
-  `public/credits.html`. No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
+  the credits (rule 5). No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
   other people's games, and no recognisable real person or brand.
 
 What still gives the picture away, from Avenyn and Haga at 19:15 in both levels: walls with one even tone and razor-sharp
@@ -160,6 +166,7 @@ in progress if it is ready, otherwise leave it as an open PR with a note, and en
 When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
-Then look at "Found by inspection" at the end of `TASKS.md`: fix the lines under your number first, and delete each line in the PR that fixes it.
+Then look at "Found by inspection": the lines under your number at the end of `TASKS.md`, and the file with your number in `docs/found/` if there is one. Fix
+those first, and delete each line in the PR that fixes it. Found something for another agent of your team? A new line in `docs/found/t##.md`, with their number, not in `TASKS.md`.
 Quality includes speed: an improvement that costs noticeable load time or FPS is not finished until it is cheap (Standard level).
 Never claim something you did not check, and never loosen a test to make it pass.
