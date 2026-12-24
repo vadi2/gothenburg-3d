@@ -126,7 +126,7 @@ export const extruder = {
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
-        : (roof.kind === 'inset' && !look?.tiles) || look?.sheet || style === CHURCH || (style === MODERN && !look?.tiles) || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc)))) ? ROOF_METAL : ROOF_TILE;
+        : (roof.kind === 'inset' && !look?.tiles) || look?.sheet || style === CHURCH || (style === MODERN && look?.tiles !== 2) || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc)))) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
@@ -162,7 +162,7 @@ export const extruder = {
       const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
-      const over = ov ? rings.map((r) => (roof.joined && r === outer ? insetFree(r, -ov, roof.joined) : insetRing(r, -ov))) : NO_RINGS;
+      const over = ov ? rings.map((r) => shrunk(r, -ov, r === outer && roof.joined)) : NO_RINGS;
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       const lower = bowls.find((o) => o.tiers.includes(b));
@@ -304,8 +304,8 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = roof.planes ? roofAt(roof.planes, px, py) : 0, e1 = roof.planes ? roofAt(roof.planes, qx, qy) : 0;
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
+            const on = parts && (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
             if (parts) {
-              const on = (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
               t.setColor(on ? cap.set(parts.col) : col);
               if (blind) { if (on) t.setFac(parts.seed ? MODERN : kind, parts.seed ?? seed, count, flags); else t.setFac(LAMELLA | (15 << 4), seed, count, flags); }
               else t.setFac(kind, seed, count, on ? bits & ~F_BRICK : bits);
@@ -349,7 +349,8 @@ export const extruder = {
                 t.vert(qx, low, -qy, L * s1, f, L, H); deep(s0); t.vert(px, low, -py, L * s0, f, L, H); t.quad();
               }
               const y = Math.max(low, y0);
-              t.setColor(well < 0 ? col : cap.set(look.wells.col)); t.setFac(shut, seed, count, own);
+              if (parts) t.setColor(on ? cap.set(parts.col) : col); else t.setColor(well < 0 ? col : cap.set(look.wells.col));
+              t.setFac(shut, seed, count, on ? own & ~F_BRICK : own);
               deep(s0); t.vert(px, y, -py, L * s0, y - base, L, crown); deep(s1); t.vert(qx, y, -qy, L * s1, y - base, L, crown);
               t.vert(qx, yE + e1, -qy, L * s1, eaves + e1, L, crown); deep(s0); t.vert(px, yE + e0, -py, L * s0, eaves + e0, L, crown); t.quad();
               continue;
@@ -797,6 +798,9 @@ export const extruder = {
       return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
     }
 
+    /** The ring moved inwards by `d`; edges that are `joined` to another house, if any, stay. */
+    function shrunk(r, d, joined) { return joined ? insetFree(r, d, joined) : insetRing(r, d); }
+
     /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
     function planRoof(b, style, outer, rings, h, area, perim, r, hut, joined) {
       const flat = { kind: 'flat', eaves: h };
@@ -804,7 +808,7 @@ export const extruder = {
       const look = LOOKS[b.look], known = b.rs ?? look?.roof, sloped = look && (look.tiles || look.dormers || look.pitch || look.ridge), skirt = look?.skirt;
       const rs = known ?? (b.ro === 'flat' && !sloped ? 'flat' : undefined), pitched = !known && b.ro === 'pitched';
       if (skirt) {
-        const top = rings.map((q) => (joined && q === outer ? insetFree(q, skirt[0], joined) : insetRing(q, skirt[0])));
+        const top = rings.map((q) => shrunk(q, skirt[0], q === outer && joined));
         if (top.every(Boolean)) return { kind: 'inset', eaves: h, rise: skirt[1], top, tris: triangulate(top), inset: skirt[0], joined };
       }
       if (rs === 'flat' || h < 2) return flat;

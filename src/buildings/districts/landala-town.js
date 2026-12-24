@@ -5,7 +5,7 @@ import { settleHouses } from './settle.js';
 
 const CONCRETE = '#aaa69c', TILES = '#b9724f';
 // Landalabergen: long slabs of red brick with a thin pale line of concrete at every floor and low, wide windows side by side.
-const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 1, pitch: 0.45, felt: TILES, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
+const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 2, pitch: 0.45, felt: TILES, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
 // Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, pitch: 0.36,
   balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };
@@ -17,10 +17,9 @@ const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1
 const gallery = (...to) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet: '#5f403b', pitch: 0.3, foot: [3.4, '#9d8b6c'],
   balcony: { cols: ['#cdb9a6'], every: 1, from: 0, to, wide: 1, min: 14 }, piers: { col: '#55524e', every: 5.8, out: 1.5, from: 1 } });
 // Erik Dahlbergsgatan, 1915 to 1920: a ground floor of red brick, brown boards above it, steep tiled roofs.
-const hovding = { style: LANDSHOVDING, tiles: 1, felt: '#a9654b' };
+const hovding = { style: LANDSHOVDING }, tiled = { ...hovding, tiles: 1, felt: '#a9654b' };
 // Kapellplatsen and Aschebergsgatan, 1913 to 1925: brick, five floors, tiles.
 const town = { style: STONE, brick: 1, seed: 125, tiles: 1, felt: '#b06a4c' };
-const swan = { style: LANDSHOVDING, tiles: 1 };
 
 export const LOOKS = {
   ltSlab: { ...slab, walls: ['#7f5a49', '#795544'] },
@@ -29,16 +28,16 @@ export const LOOKS = {
   ltBrick: brick,
   ltGalleryWest: gallery(-0.85, -0.52),
   ltGalleryEast: gallery(0.85, 0.52),
-  ltHovdingBrown: { ...hovding, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', pitch: 0.9 },
+  ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', pitch: 0.9 },
   // Sångsvanen: two floors of boards over one of roughcast, under a steep edge of sheet or tiles that runs on from house to house.
-  ltSwanPale: { ...swan, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#5e3331', skirt: [2.6, 2.7, '#8d5a55', 1], tiles: undefined },
-  ltSwanRed: { ...swan, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, '#8a5049', 1], felt: '#a65e45', dormers: 1 },
-  ltHovdingPale: { ...hovding, walls: ['#cfcdc6'], seed: 219, roof: 'gabled', pitch: 0.9, tiles: undefined, sheet: '#45474b' }, // Kapellplatsen 1, of the 1880s
+  ltSwanPale: { ...hovding, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#5e3331', skirt: [2.6, 2.7, '#8d5a55', 1] },
+  ltSwanRed: { ...hovding, tiles: 1, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, '#8a5049', 1], felt: '#a65e45', dormers: 1 },
+  ltHovdingPale: { ...hovding, walls: ['#cfcdc6'], seed: 219, roof: 'gabled', pitch: 0.9, sheet: '#45474b' }, // Kapellplatsen 1, of the 1880s
   // The great block at Kapellplatsen: steep tiles towards the streets, sheet in the middle.
   ltYellow: { ...town, walls: ['#a08d6b'], foot: [4, '#5b5d60', 0, 0, 1], skirt: [3.4, 3, '#a9b5ae', 1], dormers: 1 }, // Kapellplatsen 2, 1923
   ltYellowStrips: { ...town, walls: ['#a08d6b'], foot: [4, '#c9c4b8', 0, 0, 1], skirt: [3.4, 3, '#6f6663', 1], fields: { col: '#d6d1c4', at: [0.2, 0.4, 0.6, 0.8].map((s) => [s - 0.02, s + 0.02]) } },
   ltRedStreet: { ...town, seed: 79, walls: ['#6d4a3e', '#74503f'], skirt: [3.4, 3, '#8f4a43', 1], felt: '#6a4a3f', dormers: 1 }, // Aschebergsgatan, 1915 to 1925
-  ltErikBrown: { ...hovding, walls: ['#5f4335', '#664636'], foot: [3.6, '#7a4d3e', 1], roof: undefined, skirt: [3.2, 2.8, '#8f9aa0', 1] },
+  ltErikBrown: { ...tiled, walls: ['#5f4335', '#664636'], foot: [3.6, '#7a4d3e', 1], skirt: [3.2, 2.8, '#8f9aa0', 1] },
   ltHospital: { style: STONE, walls: ['#d8bd7c'], seed: 40, roof: 'hipped', sheet: '#c9cdcb', pitch: 0.7 }, // Holtermanska sjukhuset, 1894: yellow render with red brick
   ltPassage: { style: LAMELLA, walls: ['#d8bd7c'], roof: 'gabled', sheet: '#b9bfc0', pitch: 0.35, plain: 1 },
   ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan
