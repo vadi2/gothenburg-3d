@@ -21,9 +21,24 @@ between. Shops at the street corners.
 | Lemansgatan 2 to 10 | 7 | no. 2 yellow-grey, the others off-white, a dark red edge to the roof |
 | Eklandagatan 59 | the map's | new: off-white over a base of dark slate, white curved balconies |
 
+**Measured.** The colour of every roof, off the city's aerial photo of 2025 (CC0). Tall houses lean by up to 10 m in that photo, to the south in some rows and to the north in
+others; the lean was read off each row and taken out. The roofs change from stairwell to stairwell: brick red, orange, copper green, pale and mid grey. Fribergsgatan and
+Meijerbergsgatan have tiles with a hip at each end of the row.
+
 **Assumed.** The colours of houses that no photo shows (Stuartsgatan, Palmstedtsgatan, Gibraltargatan 64 and 66, the far ends of some rows), and seven floors
 on Stuartsgatan and Palmstedtsgatan.
 
 **Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing. Eklandagatan 23 to 25 is pale render
 of 1934, nos. 33, 44 and 46 red-brown brick of six floors; Volrat Tham's three low slabs are dark enamelled sheet with white bands; Engdahlsgatan's
 rows are clad in sheet.
+
+# Nedre Johanneberg
+
+North of the church, 1924 to 1938. From the same book, photos ("Gibraltargatan 18", "22", "Göteborg, Gibraltargatan-1", "Eklandagatan 2") and the aerial photo.
+
+**Written.** Whole blocks of five to seven floors. Fronts of dark red-brown hand-made brick, foot and parts of the ground floor in granite, little ornament. Saddle roofs of red
+clay tiles, some with small dormers of red sheet. The two blocks at Terrassgatan are of 1924 to 1928, the three south of them of 1928 to 1937, and kvarteret Entitan
+(Lagerbringsgatan) of 1935 to 1938 is plainer. The slabs east of Viktor Rydbergsgatan belong to Övre Johanneberg: pale render. Those between Engdahlsgatan and
+Eklandagatan have saddle roofs; their end walls are white in the aerial photo.
+
+**Assumed.** Which house has iron balconies, the shade of brick and of render house by house.
