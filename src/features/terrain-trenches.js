@@ -8,8 +8,8 @@ export default {
   name: 'terrain-trenches',
   order: 97, // after everything that lies on the ground has been asked for
   init(ctx) {
-    const holes = ctx.trenches?.holes;
-    if (!holes?.length) return;
+    const holes = [...(ctx.trenches?.holes ?? []), ...(ctx.groundHoles ?? [])]; // the second: stone that lies below our smooth ground
+    if (!holes.length) return;
     const { THREE, scene } = ctx, before = ctx._background.map(([, work]) => work.catch(() => {}));
     ctx.background('terrain-trenches', Promise.all(before).then(() => {
       const t0 = performance.now(), box = [Infinity, Infinity, -Infinity, -Infinity];
