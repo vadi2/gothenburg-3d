@@ -6,7 +6,7 @@ import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
-import { gardenPath } from '../core/garden.js';
+import { EDGING, gardenPath, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
@@ -26,7 +26,7 @@ export default {
     ctx.progress('Paving streets', 0.6);
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
-      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18);
+      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
@@ -50,7 +50,7 @@ export default {
             for (const run of splitRuns(cutAtEdges(line, squares), squares)) {
               if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
+              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, width: w, y: top, color, tips: s.e });
@@ -73,7 +73,7 @@ export default {
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
         for (const line of lines) {
-          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: tramRail });
+          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: s.lv < 0 ? lowRail : tramRail }); // below the street nothing finer is laid
           else railStrips((off, half, up, colour) => rails.push({ xz: offset(line, off), width: 2 * half, y: 0.18 + y + up, color: iron[colour] }), s.c === 'unknown');
         }
         if (s.br) bridges.push({ xz, width: 4 });
@@ -155,11 +155,19 @@ function laid(xz, squares, color, red = color.r) {
  */
 function footpath(ctx, line, width, y, kind = null, s = null) {
   if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
+  if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
   const xz = kind === 2 ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
   if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
   kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
   return { xz, width, y, colors, kind };
+}
+
+/** The granite edging of a path, as a wider ribbon just below it: where paths meet, the gravel of one covers the stones of the other. */
+function bed({ xz, width, y }) {
+  const wide = width + 2 * EDGING, colors = [];
+  for (let i = 0; i + 3 < xz.length; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], wide, 5));
+  return { xz, width: wide, y: y - 0.012, colors };
 }
 
 /** A drive that stops just short of a house goes on to its wall. ends: the loose ones, 1 the first, 2 the last, 3 both. */

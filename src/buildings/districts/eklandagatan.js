@@ -39,15 +39,15 @@ const HOUSES = [
   // Eklandagatan 23 to 45, west side.
   [1183, 1622, 'eklaPlaster'], [1204, 1684, 'eklaBands'], [1223, 1746, 'eklaBrick'], [1254, 1872, 'eklaWhite'],
   // Eklandagatan 40 to 50 and Kristinehöjdsgatan: two whole blocks.
-  [1318, 1830, 'eklaBlock', 200], [1399, 1813, 'eklaBlock', 200],
+  [1318, 1830, 'eklaBlock'], [1399, 1813, 'eklaBlock'],
   // Eklandagatan 52 to 72.
-  [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale', 143], [1220, 2148, 'eklaSlab', 143], [1199, 2215, 'eklaSlabPale', 143],
+  [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.
   [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlab'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1236, 1965, 'volratTower'],
   // Olof Rudbecksgatan.
-  [1086, 1685, 'rudbeck'], [1106, 1720, 'rudbeck'], [1122, 1747, 'rudbeck'], [1145, 1820, 'rudbeck', 143],
+  [1086, 1685, 'rudbeck'], [1106, 1720, 'rudbeck'], [1122, 1747, 'rudbeck'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
-  [873, 1645, 'brodhen', 109], [900, 1686, 'brodhen', 109], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchool'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaSchool'], [1018, 1753, 'towerRing'],
+  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchool'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaSchool'], [1018, 1753, 'towerRing'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

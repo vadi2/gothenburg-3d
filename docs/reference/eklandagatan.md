@@ -18,6 +18,6 @@ From the city museum's book on the modern city (part 1, Johanneberg and Krokslä
 | Olof Rudbecksgatan | 1942 to 1944. The same pale render as Övre Johanneberg but saddle roofs |
 
 **Assumed.** The roofs of nos. 29 and 45, the colours on Olof Rudbecksgatan, and which of the slabs 52 to 72 is the darker one.
-The map gives three of those slabs five floors where the book says four; the map's height stays, as they stand on a slope.
+The heights are the measured ones of heights.md; they agree with the book: four floors in the slabs, 2½ in Brodhéns minne.
 
 **Still wrong in the game.** The arcade of Brodhéns minne, balconies round the corner, the bands between the floors at nos. 33 to 35. No photo of nos. 41 and 43 found.
