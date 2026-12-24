@@ -14,6 +14,7 @@ const COVER = 45, RAIL_COVER = 55; // m a mouth may move out to pass below stree
 const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
+const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
 const SLOPE = 8;          // m along the road for every metre that half its width changes
 const EASY = 0.08, HARD = 0.12; // slope of a ramp below a stretch that it shares with another road: if there is room, at most
 
@@ -268,7 +269,7 @@ function shareDepth(runs, joints, flat) {
   for (const run of open) for (const p of run.pts) for (const { a, b, run: o, first, last } of grid.at(p.x, p.z)) {
     if (o === run) continue;
     const { t, off } = beside(a.x, a.z, b.x, b.z, p.x, p.z), l = Math.hypot(b.x - a.x, b.z - a.z);
-    if (off > run.hw + o.hw - 2 * SHOULDER || (first && t <= 0) || (last && t >= 1)) continue;
+    if (off > run.hw + o.hw - TOUCH || (first && t <= 0) || (last && t >= 1)) continue;
     link(p, a, t * l); link(p, b, (1 - t) * l);
     const y = a.depth + (b.depth - a.depth) * t;
     lift(p, y);
