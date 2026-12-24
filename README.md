@@ -19,10 +19,11 @@ node tests/run-all.mjs            # every test on the last commit, in a folder o
 ```
 
 ## CI and deploy
-`.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
-`tests/*.mjs` files join by themselves), one half of them on each of two machines. Screenshots and reports are attached to the
-run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. A pull request that only
-changes `docs/` or the `*.md` files next to it skips all that and passes. `main` is tested the same way, then published to
+Who opens a pull request runs every test in `tests/` first (`node tests/run-all.mjs`; new `tests/*.mjs` files join by themselves) and puts
+the line it prints into the text. If that line names the commit at the head, `.github/workflows/ci.yml` only builds the pull request and runs
+the smoke test. Without it, it runs every test, one half on each of two machines. Screenshots and reports are attached to the
+run as `test-results-smoke`, or `-1` and `-2`, and its summary page shows what the change costs in load time and drawing (with the line: only on `main`). A pull request that only
+changes `docs/` or the `*.md` files next to it skips all that and passes. `main` gets every test, and is published only when they pass, to
 GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
@@ -53,6 +54,7 @@ python3 -I pipeline/split_blocks.py public/data               # quarters mapped 
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
 python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
 python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
+python3 -I pipeline/missing_houses.py public/data            # houses the map lacks, or has only a corner of
 python3 -I pipeline/cut_levels.py public/data              # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
