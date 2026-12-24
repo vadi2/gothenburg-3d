@@ -7,10 +7,10 @@ import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
 import { hedge, shrub, sprays, blooms, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 
-// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, wild: how many of those; room: plants at once
+// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
-  standard: { reach: 130, fine: 26, loose: 20, many: 34, bloom: 45, blooms: 700, twigs: 54, farTwigs: 16, wild: 900, room: 2200, px: 512, file: 'materials/leaves.webp' },
-  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, bloom: 110, blooms: 2500, twigs: 110, farTwigs: 30, wild: 2500, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
+  standard: { reach: 130, fine: 26, loose: 20, many: 34, bloom: 45, blooms: 700, twigs: 54, farTwigs: 16, wild: 500, wildReach: 75, room: 2200, px: 512, file: 'materials/leaves.webp' },
+  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, bloom: 110, blooms: 2500, twigs: 110, farTwigs: 30, wild: 2500, wildReach: 200, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
 };
 const STEP = 5;        // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 70;  // m above the ground at which they are too small to matter
@@ -74,7 +74,7 @@ export default {
         const many = kind === 'hedge' ? level.many : Math.round(level.many * 1.3);
         meshes[kind].loose = make(`yard-${kind}-loose`, sprays(THREE, shapes[kind][0], many, 0.27, kind === 'hedge' ? 0.9 : 0.85), material, 260, false);
       }
-      const wild = wildMaterial(THREE, level.reach, map);
+      const wild = wildMaterial(THREE, level.wildReach, map);
       wet.push(wild);
       wild.color.setScalar(rain);
       meshes.wild.fine = make('yard-wild', mergeGeometries([wildBush(THREE, level.twigs, 0.44, false), wildBush(THREE, 0, 0, true)]), wild, 160, true);
@@ -157,7 +157,7 @@ export default {
         const lists = near[r.kind];
         for (const p of r.plants ??= plantsOf(r)) {
           p.d = Math.hypot(p.x - x, p.z - z);
-          if (p.d > to) continue;
+          if (p.d > (r.kind === 'wild' ? level.wildReach + STEP : to)) continue;
           (p.d < level.fine ? lists.fine : lists.far).push(p);
           if (p.d < level.loose + STEP) lists.loose.push(p);
           if (p.bloom && p.d < level.bloom + STEP) open.push(p);

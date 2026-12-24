@@ -287,7 +287,7 @@ function* plant(mask, mapped, ctx, segments) {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
   };
-  const survey = count(SURVEY), dense = count(32);
+  const survey = count(SURVEY), dense = count(32), noFirs = count(64); // the last: where a photo shows no conifers
 
   let n = 0;
   const { young = [], ...grown } = mapped;
@@ -296,6 +296,7 @@ function* plant(mask, mapped, ctx, segments) {
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     rand = from(p[i], p[i + 1]);
     survey.add(mx, mz); dense.add(mx, mz);
+    if (kind === 'leafy') noFirs.add(mx, mz);
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
@@ -326,7 +327,7 @@ function* plant(mask, mapped, ctx, segments) {
       if (roll > (perHa * grove - there) * share || (!leafy && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
       rand = from(Math.round(px * 10), Math.round(pz * 10));
       const k = patch(px, pz, 0.6);
-      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
+      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : noFirs.at(px, pz) ? LINDEN : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
   }
   const before = trees.length;
