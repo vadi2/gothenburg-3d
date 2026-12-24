@@ -55,3 +55,7 @@ A thing to know: level surfaces of a landmark get a blue tint from the sky. A da
 Photo of 2025: fields of panels on the slabs round Ängemarken (both slopes of the six that run north, the southern slope of -150,2224 and -99,2243), on the western slope of -173,2022, on the low
 house in the bend, on the three stepped houses round -72,2019, on the allotment gardens' hall at -229,2289 and in Guldhedsskolan on 196,2237, 82,2176 and 64,2198. Where each field starts and ends is read by eye; the six slabs share
 one pattern, though the photo has a few gaps that differ. **Left out:** the grey ones on the grey roofs at Doktor Lindhs gata, which hardly show, and a small new roof with panels at -20,2243, which our data does not have.
+
+## Houses cut by the edges of their roofs
+Base map, `pipeline/blocks/guldheden.py` and `anggarden.py`: the point house at the square, -30,2025 (24.2 m) and the shops at its foot under a paved terrace (4.1 m); the bent house at Doktor Westrings gata, 550,2978, with
+low white parts at 563,2954 and 552,2990; the row at 544,3160 and its terrace; the house at 575,3135 and a lower one under felt; the nursery, -93,1824 (2.9 and 5.9 m). **Guess:** the height of 563,2954 (3.5 m, no roof edge in the map).

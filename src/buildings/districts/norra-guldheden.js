@@ -1,7 +1,7 @@
 // Norra Guldheden, most of it 1944 to 1954: slabs of three floors, point houses of six to nine, and the square of the housing fair of 1945.
 // Materials are written in the city museum's book on the area; colours, roofs and the sides of the balconies are read off the city's aerial
 // photos of 2021 (which shows the south fronts in the sun) and 2025. See docs/reference/norra-guldheden.md.
-import { LAMELLA } from '../styles.js';
+import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#c58a6b', BROWN = '#957a70', RED = '#ab7d6b', WHITE = ['#e4e3de'];
@@ -55,6 +55,8 @@ export const LOOKS = {
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
   ngNursery: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', wings: 1, tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 },
   ngRowHouses: { style: LAMELLA, walls: ['#a8644c'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#7e8b95', balcony: { cols: WHITE, every: 2, min: 20, to: WEST } },
+  // The shops at the foot of the point house, under a paved terrace.
+  torgFoot: { style: MODERN, walls: ['#c9c4b8'], seed: 60, roof: 'flat', cap: '#d5d3cb', board: 0.5, deck: ['#8f8a80'], noPlant: 1 },
   ngGarage: { style: LAMELLA, walls: ['#b9ae9a'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7d8081'], plain: 1 },
 };
 
@@ -70,8 +72,8 @@ const HOUSES = [
   [-102, 2085, 'ngRedCells'], [-111, 2133, 'ngRedCells'], [-165, 2132, 'ngRedCells'], [-160, 2089, 'ngRedCells'], [-150, 2224, 'ngRedSouth'], [-170, 2176, 'ngRedCells'], [-121, 2180, 'ngRedCells'], [-99, 2243, 'ngRedSouth'],
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
-  [37, 1995, 'torgRow'], [11, 2037, 'torgRow'], [77, 1970, 'torgHome'], [-35, 2028, 'torgPoint'],
-  [-93, 1824, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
+  [37, 1995, 'torgRow'], [11, 2037, 'torgRow'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
+  [-102, 1824, 'ngNursery'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
   [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'],
 ];
 

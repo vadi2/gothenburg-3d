@@ -96,6 +96,10 @@ export const LOOKS = {
   slabPlanted: { style: LAMELLA, walls: ['#d8d4c8'], fresh: 1, roof: 'flat', deck: ['#6f6440'], cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#e4e4df'], every: 2, long: 1 } },
   slabSolar: { style: LAMELLA, walls: ['#cfcabd'], fresh: 1, roof: 'flat', deck: ['#3c454d'], cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#c4683f'], every: 2, long: 1 } },
   slabTerrace: { style: LAMELLA, walls: ['#a5705a'], brick: 1, roof: 'flat', deck: ['#5c6166'], cap: '#4b5055', board: 0.4 },
+  // Low parts cut off three houses that have tiles above: pipeline/blocks/guldheden.py.
+  slabTerraceLow: { style: LAMELLA, walls: ['#8f5d4c'], brick: 1, plain: 1, sober: 1, roof: 'flat', deck: ['#a39c90'], cap: '#c3bfb4', board: 0.3, noPlant: 1 },
+  slabFelt: { style: LAMELLA, walls: ['#8b6a55'], brick: 1, plain: 1, roof: 'flat', deck: ['#565b5e'], cap: '#4b5055', board: 0.4 },
+  slabWhite: { style: LAMELLA, walls: ['#dcd9cf'], plain: 1, roof: 'flat', deck: ['#d3d5d3'], cap: '#e2e1db', board: 0.4 },
   schoolWhite: { style: MODERN, walls: ['#e4e2da'], seed: 60, roof: 'flat', deck: ['#565f60'], cap: '#dddbd2', board: 0.4 },
   schoolSlate: { style: LAMELLA, walls: ['#d9d3c4'], roof: 'gabled', pitch: 0.3, felt: '#5a6162', plain: 1 },
   slabShop: { style: MODERN, walls: ['#a98d78'], seed: 60, roof: 'flat', cap: '#dcdcd6', board: 0.4, deck: ['#73868f'] },
@@ -135,13 +139,13 @@ const HOUSES = [
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
   [706, 2684, 'mossen'], [723, 2725, 'mossen'], [736, 2767, 'mossen'], [727, 2695, 'mossen'], [742, 2739, 'mossen'], [758, 2781, 'mossen'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
-  [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3125, 'emmaBrown'],
-  [569, 3185, 'westringRed'], [577, 3220, 'westringRed'], [580, 3259, 'westringRed'], [541, 3158, 'westringRed', 126],
+  [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3135, 'emmaBrown'], [572, 3110, 'slabFelt'],
+  [569, 3185, 'westringRed'], [577, 3220, 'westringRed'], [580, 3259, 'westringRed'], [544, 3160, 'westringRed'], [538, 3158, 'slabTerraceLow'],
   [344, 3182, 'wengberg'], [355, 3246, 'wengberg'], [333, 3258, 'wengberg'], [352, 3297, 'wengberg'],
   [668, 3029, 'bentTiled'], [616, 3092, 'bentTiled'], [634, 3070, 'bentTiled'], [653, 3049, 'emma'], [271, 3259, 'roundabout'],
   [400, 2985, 'westring'], [429, 3009, 'westring'], [458, 3033, 'westring'], [487, 3057, 'westring'],
   [831, 2971, 'whiteSlab'], [869, 3023, 'whiteSlab'], [909, 3074, 'whiteSlab'], [952, 3123, 'whiteSlab'], [760, 2864, 'whiteSlab'], [796, 2918, 'whiteSlab'], [757, 2930, 'slabGarage'], [944, 3235, 'slabPlanted'], [993, 3236, 'slabSolar'], [246, 2981, 'slabTerrace'], [273, 3028, 'slabTerrace'],
-  [554, 2974, 'bentTiled'], [420, 2652, 'bentTiled'], [487, 2637, 'schoolWhite'], [684, 3141, 'schoolSlate'], [840, 3005, 'slabShop'], [855, 3075, 'slabGarage'],
+  [550, 2978, 'bentTiled'], [563, 2954, 'slabWhite'], [552, 2990, 'slabWhite'], [420, 2652, 'bentTiled'], [487, 2637, 'schoolWhite'], [684, 3141, 'schoolSlate'], [840, 3005, 'slabShop'], [855, 3075, 'slabGarage'],
   [-46, 2076, 'geoRed'], [-33, 2087, 'geoGlass'], [-2, 2064, 'geoGrey'], [-27, 2103, 'geoGrey'],
 ];
 

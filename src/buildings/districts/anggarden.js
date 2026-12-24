@@ -17,6 +17,7 @@ export const LOOKS = {
   // beside it: the art school, flat and dark; two kindergartens under pale sheet, walls guessed.
   slotPavilion: { style: MODERN, walls: ['#c9914f'], seed: 60, roof: 'flat', sheet: '#c2c5bd', skirt: [4.6, 1.1, '#6f7273'] },
   slotDome: render(['#8f7d68'], flat('#3f464c', '#5b6166')),
+  slotStand: render(['#d8d2c4'], flat('#56626d', '#e2e3e0')),
   slotPale: render(['#d8d2c4'], flat('#c4c5bf', '#dcdad2')),
   angRowWhite: row(WHITE, 'hipped'), angRowYellow: row(CREAM, 'hipped'), angRowGrey: row(STONE, 'hipped'), angRowGreen: row(MOSS, 'hipped'),
   angBoardWhite: row(WHITE, 'gabled'), angBoardYellow: row(CREAM, 'gabled'), angBoardGrey: row(STONE, 'gabled'), angBoardGreen: row(MOSS, 'gabled'), angBoardPink: row(PINK, 'gabled'),
@@ -54,6 +55,7 @@ export const LOOKS = {
   botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3 },
   botPlanted: brick(BRICK, flat('#7d7a4e', '#5b5f61')),
   botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', felt: TILES, pitch: 0.8 },
+  botHouse: brick('#a08c78', flat('#93a0a8', '#8b979d')),
   botInstitute: brick('#a08c78', flat('#c3c9cb', '#a9b0b3')),
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
   uniChildren: brick('#a08d72', { roof: 'hipped', wings: 1, tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
@@ -61,7 +63,7 @@ export const LOOKS = {
   uniGlass: { style: MODERN, walls: ['#a9b9bd'], ...flat('#cfd9da', '#e4e7e6') },
   uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#8f9ba2', '#6c777c') },
   uniCrown: render(['#cfc6b2'], flat('#4e5357')),
-  uniYellow: brick(YELLOW, flat('#aeb7bc', '#8b9599')),
+  uniYellow: brick(YELLOW, flat('#8896a1', '#8b9599')),
   uniRed: brick(BRICK, flat('#8f9aa2', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#4e5357')),
 };
@@ -148,12 +150,17 @@ const HOUSES = [
   [-1172, 3345, 'angVillaOld'], [-1366, 3008, 'angSheet'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-909, 2646, 'botPlanted'],
-  [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-976, 2828, 'botInstitute'], [-770, 2435, 'uniWhite'],
+  [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
+  // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py. And the grandstand of Slottsskogsvallen with the hall behind it.
+  [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1014, 2797, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
+  [-1633, 3405, 'slotStand'], [-1623, 3379, 'slotStand'],
   // Medicinareberget.
   [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniWhite'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
-  [-684, 2236, 'uniWhite'], [-636, 2252, 'uniLift'], [-460, 2097, 'uniCrown'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
-  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-490, 2043, 'uniRed'], [-492, 2157, 'uniWhite'], [-648, 2376, 'uniWhite'],
-  [-485, 2324, 'uniYellow'], [-512, 2303, 'uniYellow'], [-458, 2269, 'uniYellow'], [-454, 2340, 'uniYellow'], [-492, 2375, 'uniYellow'], [-522, 2388, 'uniYellow'], [-514, 2289, 'uniYellow'],
+  [-684, 2236, 'uniWhite'], [-636, 2252, 'uniLift'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
+  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-648, 2363, 'uniWhite'], [-676, 2406, 'uniWhite'], [-681, 2355, 'uniWhite'],
+  // The lower parts of the laboratories; their wings are in medicinareberget.js.
+  [-459, 2259, 'uniYellow'], [-461, 2285, 'uniYellow'], [-445, 2243, 'uniYellow'], [-434, 2288, 'uniYellow'], [-434, 2233, 'uniYellow'], [-457, 2262, 'uniYellow'], [-426, 2259, 'uniYellow'], [-439, 2223, 'uniYellow'], [-467, 2303, 'uniYellow'],
+  [-494, 2285, 'uniYellow'], [-436, 2323, 'uniYellow'], [-522, 2388, 'uniYellow'], [-514, 2289, 'uniYellow'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */

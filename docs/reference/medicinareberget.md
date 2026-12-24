@@ -9,6 +9,11 @@ outlines and roof edges in metres above the sea. A **guess** is marked. `src/bui
 - **Natrium**, -379,2350, 2023 ([Akademiska Hus](https://www.akademiskahus.se/en/Campus-Real-Estate/Our-buildings/sodium/), [the university](https://www.gu.se/studera/hitta-utbildning/natrium-nytt-hus-pa-medicinareberget)):
   seven floors, a pale screen with slanting lines. Photo: a dark floor set in from the edge, a glass roof over the court.
 - **The Wallenberg conference centre**, -409,2149, 1994, and **Academicum**, -376,2127, 2004 (Akademiska Hus). Photo: pale blue and pale green sheet.
+- **Cut along their roofs** (map; `pipeline/blocks/medicinareberget.py`): the map had one outline, and the game one height, where the roofs lie up to 16 m apart. The four wings of experimental biomedicine,
+  -458,2269 (15.2 to 16.7 m, links of 2.5 to 10.7 m between them), Medicinarlängan, -380,2448 (three slabs of 16.1 to 18.9 m across a house of 2.8 to 9.1 m), forensic medicine, -490,2043 (15.8 m; 4.5 to 8.6 m at
+  its northern end, some of it under moss), the Biotech Center, -648,2376 (20.1, 10.0 and 9.0 m), neuroscience, biomedicine, and the round hall at -381,2522.
+- **Solar panels** (photo of 2025, field by field; a roof leans off its foot there, which is taken out again): the laboratories, Natrium, the slabs, forensic medicine, Lyktan, Academicum, -460,2097, -492,2157 and -406,2457.
+- **Guess:** how far the square exhausts of the four wings stand above their roofs (4.2 m, from their shadows), and the raised roofs at -460,2097, -492,2157 and -498,2051 (2.5 to 3 m).
 - **Guess:** the walls of Academicum, of the laboratories at -530,2284 and of the low offices at -572,2228.
 
 ## Open car parks

@@ -17,6 +17,9 @@ Looks: `src/buildings/districts/anggarden.js`.
 Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern part, green copper round the corner, grey sheet at the south-west end). Gatehouses of 1928 and marine botany of
 1954, red brick (written). **Missing:** the new greenhouses, a building site in the photo of 2025; the old ones are still in the game.
 
+**Botanhuset**, -976,2828, was one block of 6.4 m. Now nine pieces of 2.1 to 10.8 m (`pipeline/blocks/anggarden.py`): the long house climbs the hill in three steps. The heights are the map's; where the steps
+lie is read from the corners of its roof edge and from the photo. The grandstand of Slottsskogsvallen, -1623,3379, and the hall behind it are two houses of 4.8 and 2.7 m under dark blue-grey roofs. **Guess:** its walls.
+
 ## Medicinareberget
 - **Hälsovetarbacken**, the children's hospital of 1907 to 1909 (written: brownish yellow brick, hipped tiles). One outline on our map; photo and base map show three old houses, a white flat-roofed
   slab, a hall of glass, a flat grey part, a passage under red sheet and a lift tower. Cut so in `pipeline/blocks/anggarden.py`. **Guess:** the walls of the newer parts.

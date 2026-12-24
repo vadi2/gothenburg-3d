@@ -25,15 +25,21 @@ const lanterns = [0, 1, 2].flatMap((j) => [0, 1, 2, 3].map((i) => {
 }));
 
 export const LOOKS = {
-  // The central complex: wings of 1957 under copper, two later blocks under white roofs, and the slab.
+  // The central complex: wings of 1957 under copper, the slab on the southern ones, two later blocks under white roofs. Cut in pipeline/blocks/sahlgrenska.py.
   shCentral: {
     ...COPPER_FLAT,
     tower: [
       slab(0, 1, 0, 6, 56, RED, GRAVEL), slab(1, 141, 0, 6, 56, PALE, GRAVEL), slab(0, 141, 6, 12, 56, RED, GRAVEL), slab(57, 85, 1, 9, 59.6, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 53, PALE, GRAVEL),
+    ],
+  },
+  shLater: brick(flat(DARK, WHITE, {
+    tower: [
       later([-436, -2789.5, -416, -2804.5, -391, -2771, -411, -2756]),
       later([-406.5, -2811.8, -387.3, -2826.3, -364.8, -2796.7, -384, -2782.2]),
     ],
-  },
+  })),
+  shYardRoof: brick(flat('#d3d6d5', '#c9cbc8')),
+  shPlanted: brick(flat('#75693a', '#6d6f66', { planted: 1 })),
   // The houses of the 1920s to 1950s: low hipped roofs of copper, or flat ones laid in it.
   shCopper: brick(ridged({ pitch: 0.28, sheet: GREENS })),
   shCopperFlat: COPPER_FLAT,
@@ -64,15 +70,18 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [-328, 2890, 'shDark'], [-329, 2800, 'shCentral'], [-176, 2867, 'shCopper'], [-181, 2776, 'shCopper'], [-225, 2905, 'shCopperFlat'], [-149, 2914, 'shCopper'], [-147, 2890, 'shDark'],
-  [-232, 2704, 'shCopper'], [-296, 2651, 'shCopper'], [-305, 2647, 'shDark'], [-276, 2626, 'shDark'], [-246, 2620, 'shTiled'], [-243, 2660, 'shYard'], [-187, 2652, 'shCopper'], [-210, 2611, 'shCopperFlat'], [-478, 2711, 'shCopper'], [-211, 2917, 'shCopperFlat'],
+  [-342, 2806, 'shCentral'], [-320, 2753, 'shCopperFlat'], [-390, 2786, 'shLater'], [-243, 2831, 'shCopperFlat'], [-268, 2884, 'shCopperFlat'], [-300, 2861, 'shDark'], [-282, 2872, 'shDark'], [-325, 2814, 'shYardRoof'],
+  [-248, 2793, 'shCopperFlat'], [-267, 2851, 'shDark'], [-274, 2833, 'shDark'], [-346, 2751, 'shCopperFlat'], [-305, 2782, 'shDark'], [-304, 2738, 'shCopperFlat'], [-304, 2736, 'shCopperFlat'],
+  [-328, 2890, 'shDark'], [-176, 2867, 'shCopper'], [-181, 2776, 'shCopper'], [-225, 2905, 'shCopperFlat'], [-149, 2914, 'shCopper'], [-147, 2890, 'shDark'],
+  [-240, 2704, 'shCopper'], [-197, 2719, 'shCopper'], [-296, 2651, 'shCopper'], [-305, 2647, 'shDark'], [-276, 2626, 'shDark'], [-246, 2620, 'shTiled'], [-243, 2660, 'shYard'], [-185, 2636, 'shCopper'], [-167, 2674, 'shDark'], [-169, 2669, 'shDark'], [-212, 2627, 'shDark'], [-181, 2604, 'shCopperFlat'], [-210, 2611, 'shPlanted', 19, 1], [-478, 2711, 'shCopper'], [-211, 2917, 'shCopperFlat'],
   [-362, 2658, 'shKiosk'], [-433, 2719, 'shNew'], [-486, 2839, 'shNew'], [-381, 2723, 'shCopperFlat'], [-405, 2739, 'shNew'], [-382, 2860, 'shNew'], [-194, 2880, 'shNew'],
   [-222, 2838, 'shDark'], [-180, 2913, 'shDark'], [-458, 2802, 'shDark'], [-365, 2908, 'shDark'], [-430, 2769, 'shNew'],
-  [-402, 2870, 'shNurses'], [-554, 2725, 'shOld'], [-538, 2731, 'shOld'], [-570, 2729, 'shOld'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-607, 2720, 'shYellowCopper'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'], [-655, 2695, 'shTiled'],
+  [-402, 2870, 'shNurses'], [-554, 2725, 'shOld'], [-538, 2731, 'shOld'], [-570, 2729, 'shOld'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'], [-655, 2695, 'shTiled'],
   [-617, 2781, 'shPale'], [-572, 2827, 'shPale'], [-458, 2686, 'shPale'], [-332, 2685, 'shBridge'], [-337, 2620, 'shBridge'], [-350, 2564, 'shBridge'],
   [-531, 2564, 'shTiled'], [-411, 2597, 'shTiledBrown'], [-494, 2579, 'shCopper'], [-475, 2578, 'shCopper'], [-650, 2450, 'shHome'], [-629, 2473, 'shHome'], [-616, 2462, 'shHome'], [-613, 2491, 'shHome'], [-592, 2485, 'shHomeNew'], [-608, 2454, 'shPaleFlat'],
   [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-189, 2973, 'shYellow'], [-123, 3010, 'shYellow'], [-141, 2955, 'shYellow'],
-  [-529, 2476, 'shDental'], [-466, 2479, 'shDental'], [-433, 2519, 'shDental'], [-485, 2507, 'shDentalMiddle'], [-249, 2515, 'shYellowCopper'], [-372, 2529, 'shPaleFlat'], [-380, 2448, 'shPaleFlat'], [-406, 2457, 'shPaleFlat'], [-309, 2467, 'shPaleFlat'], [-569, 2446, 'shPaleFlat'], [-609, 2405, 'shPaleFlat'],
+  [-529, 2476, 'shDental'], [-466, 2479, 'shDental'], [-433, 2519, 'shDental'], [-485, 2507, 'shDentalMiddle'], [-249, 2515, 'shYellowCopper'], [-368, 2529, 'shPaleFlat'],
+  [-418, 2386, 'shPaleFlat'], [-365, 2448, 'shPaleFlat'], [-319, 2502, 'shPaleFlat'], [-337, 2430, 'shPaleFlat'], [-348, 2513, 'shPaleFlat'], [-338, 2501, 'shPaleFlat'], [-316, 2472, 'shPaleFlat'], [-309, 2467, 'shPaleFlat'], [-569, 2446, 'shPaleFlat'], [-609, 2405, 'shPaleFlat'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
