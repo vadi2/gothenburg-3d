@@ -15,6 +15,9 @@
 // Something the player is waiting for, such as the sky for another time of day, need not queue: { first: true }. For small files only.
 // `await pause()` often while building, and use frame() rather than requestAnimationFrame: behind the loading screen neither waits.
 //
+// To wait for something another feature makes: await until(() => ctx.trees). Never a loop around pause(), which only shares out work: with
+// none to share it goes round and round.
+//
 // Always draw the Standard version first: a job may fail.
 // Files go in public/cinematic/. Textures: WebP or AVIF. Models: .glb, compressed with
 //   npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
@@ -25,6 +28,7 @@ const url = (path) => import.meta.env.BASE_URL + path;
 
 /** Resolves when the browser has time to spare, at the latest after half a second. */
 const idle = () => new Promise((r) => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: 500 }); else setTimeout(r, 30); });
+const until = async (there) => { while (!there()) await new Promise((r) => { setTimeout(r, 20); }); };
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
 async function download(path) {
@@ -87,7 +91,7 @@ export function createLater(ctx) {
     await pause();
     const t = performance.now();
     try {
-      await job({ texture, model, add, pause, frame });
+      await job({ texture, model, add, pause, frame, until });
       stats.done++;
     } catch (err) {
       // The Standard version is still there, so a lost extra is not an error of the game.
