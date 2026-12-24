@@ -58,7 +58,7 @@ export function* placeGraves(ctx) {
     const road = off && ctx.nearestRoad(x, z, off + 1);
     if (off) { last.x = x; last.z = z; last.dist = road ? road.dist : Infinity; }
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
-    return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
+    return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5);
   };
 
   /** Generator: a row of graves `off` metres beside the line p; off may be a function of the place and the way across. */
@@ -131,7 +131,7 @@ export function* placeGraves(ctx) {
     if (taken.near(h.x, h.z, 2).some((g) => between(bar, barsOf(g, stoneParts)[0]) < 0)) continue;
     if (trees.near(h.x, h.z, 2).some((t) => between(bar, [t.x, t.z, t.x, t.z, 0.4]) < 0)) continue;
     if (inDoorway(bar) || [0, 0.5, 1].some((t) => { const [x, z] = at(t), path = ctx.nearestRoad(x, z, 3); return path && path.dist < path.seg.width / 2 + 0.1; })) continue;
-    if ([0, 0.25, 0.5, 0.75, 1].some((t) => { const [x, z] = at(t); return ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.35, 1, 0.01) || ctx.postAt?.(x, z, 0.35, -1, -0.01); })) continue;
+    if ([0, 0.25, 0.5, 0.75, 1].some((t) => { const [x, z] = at(t); return ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.35); })) continue;
     clear.push(h);
   }
   return { graves, hedges: clear };

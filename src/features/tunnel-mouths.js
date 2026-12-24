@@ -8,6 +8,7 @@ import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { ROAD_Y } from './roads.js';
+import { CLEAR } from '../core/tall-fog.js';
 import { tunnelLook, SKIN } from '../core/tunnel-look.js';
 
 /** The painted lines of a street, counted to the left as everything is here. */
@@ -191,7 +192,7 @@ export default {
     const group = new THREE.Group(), stone = stoneMaterial(ctx, true);
     group.name = 'tunnel-mouths';
     ctx.scene.add(group);
-    const mesh = (name, geometry, material) => { const m = new THREE.Mesh(geometry, material); m.name = name; m.receiveShadow = true; m.userData.maxDist = 1500; group.add(m); return m; };
+    const mesh = (name, geometry, material) => { const m = new THREE.Mesh(geometry, material); m.name = name; m.receiveShadow = true; m.userData.maxDist = CLEAR - 100; group.add(m); return m; };
     mesh('tunnel-walls', soup.geometry(), stone).castShadow = true;
     if (rails.n) mesh('sunk-rails', rails.geometry(), stone);
     mesh('tunnel-inside', inner.geometry(), tunnelLook(ctx, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), LAMP)).castShadow = true; // lamps burn day and night
