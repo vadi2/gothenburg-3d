@@ -76,6 +76,8 @@ try {
   const sum = (key) => places.reduce((a, p) => a + p[key], 0), faults = [...errors, ...places.flatMap((p) => p.wrong.map((w) => `${p.name}: ${w}`))];
   if (sum('on') < 8) faults.push(`only ${sum('on')} people got on`);
   if (sum('off') < 8) faults.push(`only ${sum('off')} people got off`);
+  const alone = sum('on') - 2 * sum('pairs');
+  if (alone < 4) faults.push(`only ${alone} people got on by themselves`); // 15 or so do
   if (sum('set') && !sum('pairs')) faults.push(`${sum('set')} pairs went to a tram, none got on together`);
   if (faults.length) { console.error(faults.join('\n')); exit = 1; }
 } catch (e) { console.error(e); exit = 1; } finally {
