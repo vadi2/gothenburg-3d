@@ -289,20 +289,27 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0) {
 /** Coping of a chimney: a slab a little wider than the stack. */
 export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, hu + 0.07, hv + 0.07, z - 0.16, z + 0.02); }
 
+/** The wall of `ring` nearest to (cx, cy) that is at least `w` long: its direction, the spot on it, how far along that lies (`s`), and its length. */
+export function wallNear(ring, cx, cy, w) {
+  const n = ring.length;
+  let near = Infinity, best = { ux: 1, uy: 0, mx: cx, my: cy, s: w / 2, L: w };
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
+    if (L < w) continue;
+    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), mx = ring[i] + (dx / L) * s, my = ring[i + 1] + (dy / L) * s, d = Math.hypot(mx - cx, my - cy);
+    if (d < near) { near = d; best = { ux: dx / L, uy: dy / L, mx, my, s, L }; }
+  }
+  return best;
+}
+
 /**
  * A flat bay with a pointed gable over it, on the wall nearest to a point: [x, y, width, metres from its top floor to the tip, floors left out at the
  * foot, metres it ends above the eaves]. It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
 export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const n = ring.length, OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
-  let near = Infinity, ux = 1, uy = 0, mx = cx, my = cy;
-  for (let i = 0; i < n; i += 2) {
-    const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
-    if (L < w) continue;
-    const s = Math.max(w / 2, Math.min(L - w / 2, ((cx - ring[i]) * dx + (cy - ring[i + 1]) * dy) / L)), x = ring[i] + (dx / L) * s, y = ring[i + 1] + (dy / L) * s, d = Math.hypot(x - cx, y - cy);
-    if (d < near) { near = d; ux = dx / L; uy = dy / L; mx = x; my = y; }
-  }
+  const OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
+  const { ux, uy, mx, my } = wallNear(ring, cx, cy, w);
   const nx = uy, ny = -ux; // out of the wall
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));
@@ -311,7 +318,8 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, flo
   face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
   // The cheeks and the gable itself have no windows.
   t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
-  const G = H + 20; // the moulding under the eaves stays off the gable
+  // The moulding under the eaves stays off the gable. A landshövdingehus keeps its real height: the shader reads from it where the stone floor ends.
+  const G = style === LANDSHOVDING ? H : H + 20;
   face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();
   face(1, 0, 0); v(h, OUT, foot, 0, foot - y0, DEEP + OUT, G); v(h, -DEEP, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(h, -DEEP, yS, DEEP + OUT, H, DEEP + OUT, G); v(h, OUT, yS, 0, H, DEEP + OUT, G); t.quad();
   face(0, 0, 1); const a = t.nv; v(-h, OUT, yS, 0, H, w, G); v(h, OUT, yS, w, H, w, G); v(0, OUT, yT, h, H + tip, w, G); t.tri(a, a + 1, a + 2);
