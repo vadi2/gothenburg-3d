@@ -48,7 +48,7 @@ Compared from the same positions in Standard. In Cinematic, with the same differ
 - The hotel at Lindholmen's river front (14850): level grey bands; real a patchwork of small silver, blue and dark squares, a leaning end on legs, stones and reeds on the shore beside it (T43). Haga Nygata's east entrance: the left corner in white plaster, real beige boards over yellow brick; the turret in red sheet (T47): all in [Klippan, Karl Johansgatan](klippan-karl-johansgatan-hotel.md).
 - Plaskis: house 807 behind the pool is dark red brick, real long, pale yellow, three floors (T39; which way the photo looks is not certain); the limes came with #1012: [Playgrounds and small places](playgrounds-and-small-places.md).
 - The park side of the moat: old trees and willows over the path are missing (T02); the stone wall there became a low rough slope with #1063, not compared yet: [The two sides of the moat](moat-sides.md).
-- Linnégatan: the house that closes the view has a dark roof, real red tile (T07); the pale green copper roof on the hill is a round dome, real a steep pointed hood with a spike: [Linnégatan](linnegatan.md).
+- Linnégatan: the pale green copper roof on the hill is a round dome, real a steep pointed hood with a spike: [Linnégatan](linnegatan.md).
 - Kronhuset: the roof is too light a green, and the low house in the west of the yard lacks its wide arched gateway (T23): [Places compared](landmarks-compared.md).
 - Gamlestaden's factories: green window frames, setts, tables (T07): [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md).
 - House 16194 by Kungsportsplatsen (206,262): an old house; real a modern block with white bands and a stepped top (T40): [Museum, theatre, moat](museum-theatre-moat-from-above.md).

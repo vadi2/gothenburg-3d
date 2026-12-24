@@ -1,15 +1,15 @@
 // Viktoriahuset at the end of Linnégatan, Mariakyrkan by the canal in Stampen, and Sankt Jakobs kyrka.
 // Outlines come from the map data. Which part is nave, porch or hall, and all heights, window rows, roofs, turrets,
-// materials and colours are interpretations.
+// materials and colours are interpretations; the roof of Viktoriahuset is read off the aerial photo.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
 
 const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
-const RED = brick('#9b7f71'), RED_DARK = brick('#75594e'), BUFF = stone('#bdb09a'), SLATES = paint('#53585b', 'slate'), ROUGH = paint('#8d857a', 'granite');
+const RED = brick('#9b7f71'), RED_DARK = brick('#75594e'), BUFF = stone('#bdb09a'), TILES_RED = paint('#96523f', 'tile'), ROUGH = paint('#8d857a', 'granite');
 const WHITE = plaster('#dedbd0'), WHITE_TRIM = plaster('#ece9df'), TILES = paint('#7d5a4b', 'tile'), COPPER = paint('#83aa9b', 'copper');
 const SAND = plaster('#cfc4a8'), SAND_TRIM = plaster('#e5dfcd'), TILES_DARK = paint('#6b4c42', 'tile');
 const OAK = paint('#4c3727', 'wood'), OAK_BAR = paint('#694d38', 'wood'), GREEN = paint('#44544a', 'wood'), GREEN_BAR = paint('#5a6b60', 'wood'), LOUVRE = paint('#3d3a35', 'wood');
-const IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit'), FELT = paint('#66696a', 0);
+const IRON = paint('#25292b', 0), SKYLIGHT = paint('#39424b', 0), LAMP = paint('#d2bb88', 'paneLit'), FELT = paint('#66696a', 0);
 
 export default [
   { name: 'Viktoriahuset', at: [-963, 1184], origin: [-963, 1184], heading: 100.9, door: [3.15, 10.4], build: viktoria },
@@ -42,16 +42,25 @@ function viktoria(p, f, drop) {
   wings.forEach((r, i) => {
     const [n, east, s, west] = edges(r), outer = i ? east : west, zs = i ? 1 : 1;
     rows(n, 2, 1); rows(s, 2, 1); rows(outer, 6, 0.9); for (const e of [n, s]) for (const t of [0.4, e.len - 0.4]) f.pilaster(e, t, LOW + 0.3, EAVE - 1.05, 0.65, 0.14, RED_DARK, false);
-    const x0 = r[0][0], x1 = r[1][0], c = (x0 + x1) / 2; f.hip(x0, x1, r[0][1], r[2][1], EAVE, 18.6, SLATES, { over: 0.5, end: 3.2 });
+    const x0 = r[0][0], x1 = r[1][0], c = (x0 + x1) / 2; f.hip(x0, x1, r[0][1], r[2][1], EAVE, 18.6, TILES_RED, { over: 0.5, end: 3.2 });
     // Gabled roof window in the middle of the wing's front.
-    f.block(c, r[2][1] - 0.9, 0, zs, 2.9, EAVE, 16, 0.95, RED); f.pediment(c, r[2][1] + 0.05, 0, 1, 2.9, 16, 1.25, 3, RED, BUFF, SLATES, 0.2); f.window(c, r[2][1] + 0.05, 0, 1, EAVE + 0.6, 1.2, 1.9, { ...w, arch: true, bars: [1, 1] });
+    f.block(c, r[2][1] - 0.9, 0, zs, 2.9, EAVE, 16, 0.95, RED); f.pediment(c, r[2][1] + 0.05, 0, 1, 2.9, 16, 1.25, 3, RED, BUFF, TILES_RED, 0.2); f.window(c, r[2][1] + 0.05, 0, 1, EAVE + 0.6, 1.2, 1.9, { ...w, arch: true, bars: [1, 1] });
     for (const e of [n, s]) f.drain(e, i ? 0.15 : e.len - 0.15, -drop, EAVE - 0.4, { out: 0.2 });
   });
-  f.hip(-15.5, 15.9, -8.3, 7.7, EAVE, 17.8, SLATES, { over: 0.45, end: 0 });
+  f.hip(-15.5, 15.9, -8.3, 7.7, EAVE, 17.8, TILES_RED, { over: 0.45, end: 0 });
+  // Off the city's aerial photo: a pale line of sheet along the ridges, four small gabled dormers, three skylights by the ridge.
+  f.block(0.2, -0.45, 0, 1, 29, 17.68, 17.94, 0.3, BUFF); for (const [c, z] of [[-18.5, 0], [19, -0.3]]) f.block(c - 0.15, z, 1, 0, 15, 18.48, 18.74, 0.3, BUFF);
+  for (const [x, s] of [[13.1, -1], [4.1, -1], [-4.7, -1], [11.2, 1]]) {
+    const z = s > 0 ? 7 : -7.6; // the front of the dormer
+    f.block(x, z - s * 2.6, 0, s, 1.5, 13.4, 15.2, 2.6, TILES_RED); f.pediment(x, z, 0, s, 1.5, 15.2, 0.65, 3.8, RED, BUFF, TILES_RED, 0.15);
+    f.window(x, z, 0, s, 14.1, 0.85, 0.95, { frame: BUFF, fw: 0.1, bars: [1, 0], bar: OAK_BAR, lit: 0.3 });
+  }
+  { const S = 4.6 / 8.45, P = (x, z, up) => [x, 17.8 - (z + 0.3) * S + up, z]; // on the front slope
+    for (const x of [-3, -5.2, -7.4]) for (const [w, h, up, hex] of [[0.5, 0.65, 0.07, OAK_BAR], [0.4, 0.55, 0.09, SKYLIGHT]]) f.quad(hex, P(x - w, 1.9 + h, up), P(x + w, 1.9 + h, up), P(x + w, 1.9 - h, up), P(x - w, 1.9 - h, up), [0, 1, 0]); }
   // Entrance bay under a gable.
   { const X = 3.15, H = 4.1, z = 8.5, G = rect(X - H, X + H, 3, z), T = 14.4;
     f.band(G, -drop, 0.9, 0.18, ROUGH); f.walls(G, 0.9, T, RED); f.band(G, LOW, LOW + 0.3, 0.16, BUFF); for (let y = 1.6; y < LOW - 0.3; y += 0.7) f.band(G, y, y + 0.14, 0.04, RED_DARK);
-    f.pediment(X, z, 0, 1, H * 2, T, 3.4, 6, RED, BUFF, SLATES, 0.4); p.disc(0.85, BUFF, X, T + 1.25, z, 0, 1, 0.12); p.disc(0.6, RED_DARK, X, T + 1.25, z, 0, 1, 0.16);
+    f.pediment(X, z, 0, 1, H * 2, T, 3.4, 6, RED, BUFF, TILES_RED, 0.4); p.disc(0.85, BUFF, X, T + 1.25, z, 0, 1, 0.12); p.disc(0.6, RED_DARK, X, T + 1.25, z, 0, 1, 0.16);
     for (const k of [-1, 0, 1]) { f.window(X + k * 2.35, z, 0, 1, 5.3, 1.5, 3.1, { ...w, arch: true, lit: 0.9 }); f.window(X + k * 2.35, z, 0, 1, 9.7, 1.3, 2.5, { ...w, arch: true, bars: [1, 2] }); }
     for (const s of [-1, 1]) { f.block(X + s * 3.75, z, 0, 1, 0.6, LOW + 0.3, T - 0.45, 0.16, RED_DARK); f.window(X + s * 2.75, z, 0, 1, 1.6, 0.8, 2.2, { ...w, bars: [0, 2], lit: 1 }); lantern(p, X + s * 1.95, 2.7, z); }
     f.window(X, z, 0, 1, 0.5, 2, 3.4, { arch: true, glass: OAK, panes: true, frame: BUFF, fw: 0.3, out: 0.2, bars: [1, 1], bar: OAK_BAR, depth: 0.3, proud: 0.18 }); f.block(X, z, 0, 1, 0.4, 3.95, 4.75, 0.34, BUFF); p.steps(X, z + 0.18, 0, 1, 3, 0.5, 1.1); }
