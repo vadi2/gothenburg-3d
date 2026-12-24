@@ -208,6 +208,10 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         if (vKind > 13.5 && vKind < 15.5) { // no pane is quite upright or quite flat, so each mirrors its own piece of the street
           float bend = sNoise(vSurf * 0.8 + vPane * 5.0) - 0.5;
           normal = normalize(normal + mat3(viewMatrix) * vec3(sin(vPane * 2.4) + bend, sin(vPane * 4.1 + 1.0) + bend, cos(vPane * 2.4) - bend) * 0.016);
+        }
+        if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // kind 44: sheets of steel, bent and polished by hand, so what they mirror breaks into streaks
+          vec2 q = vSurf * vec2(1.7, 5.0); float close = 1.0 - smoothstep(0.02, 0.09, length(fwidth(vSurf)));
+          normal = normalize(normal + mat3(viewMatrix) * vec3(sNoise(q) - 0.5, sNoise(q + 31.0) - 0.5, sNoise(q + 67.0) - 0.5) * mix(0.06, 0.2, close));
         }`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, sPhoto.occlusion, photoOn);\nif (abs(vKind - 1.0) < 0.5 && abs(vPane - 3.0) < 0.5) reflectedLight.indirectDiffuse *= mix(0.5, 0.28, clamp((vSpot.y - 4.0) / 13.0, 0.0, 1.0)); // inside the loggia little of the sky is seen')
       .replace('#include <opaque_fragment>', `outgoingLight = wetLook(outgoingLight, normal, normalize(vViewPosition), (normal * mat3(viewMatrix)).y);
@@ -228,6 +232,12 @@ const PANES = /* glsl */ `
           float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
+        }
+        if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
+          vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);
+          vec4 street = across(R, normal);
+          vec3 mirror = uHaze * mix(vec3(0.5, 0.48, 0.45), vec3(1.0, 1.02, 1.05), smoothstep(-0.25, 0.3, up));
+          outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));
         }`;
 // Cinematic mirrors the real sky, and window glass greys its deep blue.
 const COATED_PANES = /* glsl */ `
@@ -421,7 +431,7 @@ vec2 surfaceFinish(inout vec3 c) {
     c *= mix(vec3(1.3, 1.0, 0.65), vec3(1.0), patina);
     return vec2((mix(0.5, 0.62, patina) - 0.14 * sNoise(vSurf * vec2(9.0, 1.5))) * wet, mix(0.6, 0.22, patina));
   }
-  if (k == 12) return vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
+  if (k == 12) return vPane > 0.5 ? vec2(0.42 + 0.1 * sNoise(vSurf * 3.0), 0.7) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0), 0.75);
   if (k == 5) return vec2((0.5 + 0.25 * sNoise(vSurf * vec2(2.0, 0.4))) * wet, 0.25);
   if (k == 11) return vec2(1.0, 0.0); // wetLook() does the mirroring
   if (k == 20) return vPane > 0.5 ? vec2(0.55, 0.0) : vec2(0.28 + 0.12 * sNoise(vSurf * 3.0 + 40.0), 0.0);
@@ -501,6 +511,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
+  if (k == 12 && vPane > 0.5) { float glint = sNoise(vSurf * vec2(1.7, 5.0) + n.xy * 3.0); return c * vec3(1.0, 0.68, 0.26) * (0.45 + 0.9 * glint * glint) * uFlood; } // kind 44: steel under a yellow ceiling
   if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
