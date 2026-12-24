@@ -25,7 +25,7 @@ export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
-  // The sheds between their gardens. Their walls hardly show: a guess.
+  // The sheds between their gardens, and two flat grey buildings elsewhere. Their walls hardly show: a guess.
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
   kaShedWhite: { style: PLAIN, walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
   kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
@@ -62,7 +62,7 @@ export const LOOKS = {
   kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
   // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
   kaTent: tent(),
-  kaTentWest: tent({ to: [-1, 0], at: 0.27, w: 2.1, deep: 1.5, cut: [0.5, 0.4], garages: [0.12, 0.33, 0.62] }), // the bays of these two: size and place from the base map
+  kaTentWest: tent({ to: [-1, 0], at: 0.27, w: 2.1, deep: 1.5, cut: [0.5, 0.4], garages: [0.12, 0.34, 0.62] }), // the bays of these two: size and place from the base map; the garages: a guess after a photo
   kaTentSouth: tent({ to: [0, -1], at: 0.5, w: 3.6, deep: 1.2 }),
   kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
   // Birkagatan, Göketorpsgatan, Lillatorpsgatan: light render today.
@@ -100,13 +100,14 @@ export const LOOKS = {
   kaTennisWhite: hall('#dfe3e1', { roof: 'flat', cap: '#e4e8e6', deck: ['#d5dedb'] }),
   kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#7f8a90'] }),
   kaTennisLink: hall('#c9cdcb', { roof: 'flat', cap: '#6b747a', deck: ['#5d666d'] }),
+  kaPassage: { style: PLAIN, roof: 'flat', walls: ['#c9cdcb'], deck: ['#5d666d'] }, // the covered passage by Lilla Torp's gardener's house; its walls are a guess
   // The houses in the park at Töpelsgatan, under orange tiles.
   kaPark: render(['#e2dccb'], { dormers: 1 }),
   kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
   // Lilla Torp's gardener's house, after 1800: boards with white trim over a white cellar, on the book's photo; dark there, red is a guess.
   kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
   kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', plain: 1 }, // Skillnadsgatan, between two gables
-  kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#8b9298', pitch: 0.2 }), // the long house at Töpelsgatan; its walls are a guess
+  kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#8b9298', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   kaWalker: { style: PLAIN, walls: ['#6b5a47'], roof: 'pyramidal', pitch: 0.2, sheet: '#7f888e' }, // where the horses of the riding school walk in a ring; its walls are a guess
@@ -278,7 +279,10 @@ const HOUSES = {
     [3451, 734], [3482, 740], [3480, 819],
   ],
   kaTennisLink: [
-    [3498, 763], [3462, 852],
+    [3498, 763],
+  ],
+  kaPassage: [
+    [3468, 855], [3461, 844], [3456, 842], [3452, 839],
   ],
   kaPark: [
     [3571, 559], [3559, 587], [3546, 611],
@@ -297,7 +301,7 @@ const HOUSES = {
   ],
   kaCabin: [
     [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
-    [3674, 252], [3674, 247], [3686, 248], [3686, 253],
+    [3674, 252], [3674, 247], [3686, 248], [3686, 253], [3637, 250], [3648, 242],
   ],
   kaWalker: [
     [3534, 891],
