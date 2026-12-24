@@ -283,6 +283,15 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   return { cars, moved };
 }
 
+/** Float32Arrays end to end. */
+function joined(arrays) {
+  if (arrays.length === 1) return arrays[0];
+  const all = new Float32Array(arrays.reduce((n, a) => n + a.length, 0));
+  let at = 0;
+  for (const a of arrays) { all.set(a, at); at += a.length; }
+  return all;
+}
+
 /**
  * `models(type)`: { near: [body, glass], far: [mesh], plain: [mesh] } of the moving cars, whose shapes and materials are shared.
  * `pick(random)`: a type and its paint. Returns { planning, step(): one bit of the planning, for ctx.spare(),
@@ -341,13 +350,19 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     const low = new Map();
     let n = 0;
     for (const rings of areas?.areas ?? []) {
-      const key = `${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(rings[0][1] / 10 / TILE)}`;
+      const key = `${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(-rings[0][1] / 10 / TILE)}`;
       if (!low.has(key)) low.set(key, []);
       for (const v of areas.triangles(rings)) low.get(key).push(v);
       if (++n % 20 === 0) yield;
     }
-    for (const [flat, lift] of [...[...low.values()].map((t) => [t, GROUND_LIFT]), ...[...tiles.values()].map((t) => [t, LIFT])]) {
-      const made = drape({ position: flat, color: null, lift, tol: lift / 2 }, ctx.terrain), geo = new THREE.BufferGeometry();
+    for (const key of new Set([...low.keys(), ...tiles.keys()])) { // one mesh per tile
+      const parts = [];
+      for (const [flat, lift] of [[low.get(key), GROUND_LIFT], [tiles.get(key), LIFT]]) {
+        if (!flat) continue;
+        parts.push(drape({ position: flat, color: null, lift, tol: lift / 2 }, ctx.terrain));
+        yield;
+      }
+      const made = { position: joined(parts.map((p) => p.position)), normal: joined(parts.map((p) => p.normal)) }, geo = new THREE.BufferGeometry();
       const color = new Float32Array(made.position.length);
       for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
       for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
