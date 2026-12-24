@@ -45,11 +45,11 @@ same photo are more reliable than any single value.
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [hisingen-compared.md](hisingen-compared.md) | Lindholmen's dock in blue-green glass, a shipyard hall painted in all colours, a tin sauna on legs, a brick market hall, World of Volvo |
-| [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate and round hall close up; a crooked tower in Lundby |
+| [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate, round hall and harbour close up; a crooked tower in Lundby |
 | [playgrounds-and-small-places.md](playgrounds-and-small-places.md) | Plikta's blue plank whale; the paddling pool Plaskis; the seminary and its cherries; Röhsska's brick; a yard among landshövdingehus |
 | [gotaplatsen-pier-scandinavium.md](gotaplatsen-pier-scandinavium.md) | Hotel The Pier's black glass and dark red; Götaplatsen at dusk; Scandinavium's square; Folkteatern at night; a passage and its yard |
 | [torget-library-kuggen.md](torget-library-kuggen.md) | Gustaf Adolfs torg's north side and statue; the city library and theatre; Kuggen's real pattern; Gothia Towers' tops; the museum ships' quay; Magasinsgatan's corner house |
-| [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and yard; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
+| [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat, in the game a block of flats; The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
@@ -112,7 +112,7 @@ same photo are more reliable than any single value.
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
-| Feskekörka and the canal | -447,742 | No cars on the south quay, plaster for brick | rosenlund-canal |
+| Feskekörka and the canal | -447,742; -583,720 | No cars on the south quay, plaster for brick, a palace for the low glass house behind | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Right since #888 | landmarks-compared |
 | Klippan | -3300,1700 | Chapel right since #823; the stone smithy right since #899; no garden | landmarks-compared, klippan |
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
@@ -132,6 +132,9 @@ same photo are more reliable than any single value.
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883; no steps under the statue | torget-library-kuggen |
 | City library | 752,1136 | Yellow brick for pale upright fins | torget-library-kuggen |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
+| The yard behind Magasinsgatan | -247,479 | Palaces of five storeys for low pink-brown and cream houses | curiosa-artilleriet-old-library |
+| Liseberg's harbour | 1712,1377 | Blocks of flats for painted wooden houses | parks-and-liseberg |
+| The Palm House from the air | 598,191 | Dark glass, no lanterns on the wings, thin paths for a gravel yard | tradgardsforeningen |
 | Magasinsgatan's corner house | -205,560 | No corner tower, no dome | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | A red office block for granite and tan brick | curiosa-artilleriet-old-library |
 | Artilleriet's yard | -262,457 | Brown brick hall for yellow plaster with arched windows | curiosa-artilleriet-old-library |

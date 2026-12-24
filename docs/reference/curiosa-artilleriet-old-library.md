@@ -27,6 +27,15 @@ Photo [artilleriet-yard], August 2024. The yard itself is right: tables, people,
 - Ground: **pale worn asphalt** without markings. Round concrete tubs 0.8 m wide with small trees, folding tables with **dark red slatted chairs**, closed dark parasols, a black board on the ground.
 - Left of the hall the brick back of the corner house 15963 with green copper dormers and its **dome**, see [Torget, library, Kuggen](torget-library-kuggen.md).
 
+## The same yard to the north-west, houses 15972 and 15975, from -247,479 facing yaw 300 and -256,470 facing yaw 285
+Photos [matteo-yard], April 2023 (a), and [grandpa-yard], spring, year not known. The corner where the two houses meet falls on the same spot in photo and game, so the outlines are right. *Game* (Standard, a42af9c9): **both are palaces of five storeys, in striped yellow brick over grey stone arches and in white plaster**, 20 and 17 m (guessed).
+- **15972, in the corner: two storeys**, about 7 m to the eaves (a). **Rough brushed plaster in pink-brown**, `#dfc1a1` in full sun, `#634f49` to `#725f4f` in shade. Dark red-brown windows in twos and threes, each pane divided by one or two bars; below, larger shop windows set flat in the wall. Grey standing-seam roof `#b9c8cb`, low slope,
+  dark gutter, big silver ventilation boxes on it.
+- **Its south wing and 15975's west wing end in blind walls in cream plaster**, two to three storeys high, each with **one flower painting 6 to 7 m high**, purple, blue and white, in a round field. (Invent another picture: these are an artist's work.) The painting starts 2.5 m up.
+- **15975's west wing: three storeys**, about 10 m (a), cream to yellow plaster, `#8a7462` in shade; few windows, dark brown, nine panes, not in line; an **outside stair in red-brown steel** to a door on the first floor; red sheet roof that slopes away from the wall.
+- Behind them **a bare fire wall in grey-blue plaster** `#788088`, five storeys, patched, without windows: that is where the tall house stands.
+- Ground: pale worn asphalt `#bab4a2` in the sun, `#d3cfcc` where it is brightest, with patches; no setts, no pavement. Raw timber benches and long tables, black iron chairs, woven tubs with spring flowers, thick rope between low posts, **strings of bulbs** across the yard. Full of people: about 60 in one picture.
+
 ## The old city library on Vasagatan, house 16510, from -301,1062 facing yaw 313, field of view 40
 Photo [library-vasagatan], October 2024. **In the game a pink plaster block of flats with a bakery; real: a heavy stone house of 1900 (a).**
 - The lower part up to about 8 m (a) in **rough-hewn sandstone** in long flat courses, warm brown, `#a47753` in low sun, smooth stone at the corner.

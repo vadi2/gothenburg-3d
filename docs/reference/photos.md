@@ -153,6 +153,12 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | seminarie-path | goteborg.com guides (`Seminarieparken_Peter-Kvarnstrom_2304_01`) | Peter Kvarnström, © | Apr 2023 (a) | Main path under cherries | not placed |
 | seminarie-arch | goteborg.com guides (`Seminarieparken_Camilla-Sundberg_2308_05`) | Camilla Sundberg, © | Aug 2023 (a) | Arbour with glass drops | not placed |
 | rohsska | goteborg.com guides (`Fasad_Rohsska_Sommar2020_Carl-Ander`) | Carl Ander, © | summer 2020 | Front on Vasagatan | 366,772 / 143 (a) |
+| feske-water | goteborg.com guides (`Fiskekyrkan_Peter-Kvarnstrom_2409-42`) | Peter Kvarnström, © | Sep 2024 (a) | Feskekörka across the canal | -583,720 / 60 |
+| palm-air | goteborg.com guides (`Palmhuset_Happy-Visuals_2210_05`) | Happy Visuals, © | Oct 2022 (a) | The Palm House from the air | 598,191, 19 m up / 278 |
+| eriksberg-hall | goteborg.com (`facade_exterior_eriksbergshallen_drone_view_qualityhotel11_gothenburg`) | not named, © | not known | Eriksbergshallen from the water | -3076,851, 45 m up / 351 |
+| matteo-yard | goteborg.com guides (`Magasinsgatan_Peter-Kvarnstrom_2304_03`) | Peter Kvarnström, © | Apr 2023 (a) | The yard behind Magasinsgatan | -247,479 / 300 |
+| grandpa-yard | goteborg.com (`grandpa-43_0000_Grandpa-vallgatan`) | not named, © | not known, spring | The same yard, farther in | -256,470 / 285 |
+| liseberg-harbour | goteborg.com (`Jul_pa_Liseberg_Hamnkrogen_fasad_20191216_1`) | not named, © | 16 Dec 2019 (a) | Liseberg's harbour, evening | 1712,1377 / 65 (a) |
 | landshovding-garden | goteborg.com guides (`Landshovdingshus_Peter-Kvarnstrom_2409-3`) | Peter Kvarnström, © | Sep 2024 (a) | Dark boards over brick, garden bed | not placed |
 | majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
 | jarntorget-cherry | goteborg.com guides (`Jarntorget_Peter-Kvarnstrom_2304_10`) | Peter Kvarnström, © | Apr 2023 (a) | Older tram, cherries, banded brick house | Järntorget, not matched |
