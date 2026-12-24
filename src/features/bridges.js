@@ -32,7 +32,7 @@ import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
-import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
+import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan, onwards } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -618,12 +618,6 @@ function closeEnds(d, structure, bars, deckAt) {
 /** Is there really roadway? The rim of a ramp, and its round end, also touch the edges of the ramp that goes on from it. */
 const covers = (n) => Math.sqrt(n.off) < n.piece.d.hw + (n.cap ? -0.2 : 0.1);
 
-/** Is this only the round end of the deck that goes on from a to b, or came before? It has its own edges, in line with these. */
-function onwards({ cap, piece: { a: p, b: q } }, a, b) {
-  const x = b.x - a.x, z = b.z - a.z, u = q.x - p.x, v = q.z - p.z;
-  return cap && Math.abs(x * u + z * v) > 0.95 * Math.hypot(x, z) * Math.hypot(u, v);
-}
-
 /** True where the edge of a deck runs onto another one, so that no wall or railing belongs there. */
 function joined(a, b, o, d, deckAt) {
   for (const t of [0.15, 0.5, 0.85]) {
@@ -695,6 +689,12 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   if (d.land && !rail && !PATHS.has(s.c)) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const l = Math.hypot(p.x - q.x, p.z - q.z), t = APRON / (l || 1), e = { ...p, x: p.x + (p.x - q.x) * t, z: p.z + (p.z - q.z) * t };
     if (p.h < LEVEL && l > 0.1 && inStreet(e.x, e.z)) structure.strip(last ? p : e, last ? e : p, hw, -hw, -0.06, colour);
+  }
+  // Where the next deck goes on at a slight angle, the filler beside the road reaches a little under it: no wedge stays open.
+  if (d.land && !rail && colour === 'asphalt') for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
+    const piece = last ? q.piece : p.piece, l = Math.hypot(p.x - q.x, p.z - q.z) || 1, e = { ...p, x: p.x + (p.x - q.x) / l, z: p.z + (p.z - q.z) / l };
+    if (!piece || (piece.gapL === null && piece.gapR === null) || p.h < LEVEL || !deckAt(e.x, e.z, p.y + 1, d)) continue;
+    structure.strip(last ? p : e, last ? e : p, piece.gapL === null ? hw : piece.l, piece.gapR === null ? -hw : -piece.r, -0.08, colour);
   }
   const slim = isFootbridge(d), thick = slim ? 0.6 : major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
   const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;

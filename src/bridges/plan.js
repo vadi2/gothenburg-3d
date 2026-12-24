@@ -105,13 +105,19 @@ function plan({ segments, shore, ground }) {
       if (!alone) q.shared = true;
       if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
         const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
-        if (n && Math.abs(n.y - my) < 1) { gap = g; break; }
+        if (n && Math.abs(n.y - my) < 1 && !onwards(n, a, b)) { gap = g; break; }
       }
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }
   }
   chooseFeet(decks.filter((d) => d.land), land.free);
   return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+}
+
+/** Is this only the round end of the deck that goes on from a to b, or came before? It has its own edges, in line with these. */
+export function onwards({ cap, piece: { a: p, b: q } }, a, b) {
+  const x = b.x - a.x, z = b.z - a.z, u = q.x - p.x, v = q.z - p.z;
+  return cap && Math.abs(x * u + z * v) > 0.95 * Math.hypot(x, z) * Math.hypot(u, v);
 }
 
 /** Footprint index: which deck is at (x, z)? */
