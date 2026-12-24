@@ -2,7 +2,7 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { classify } from '../buildings/classify.js';
+import { classify, isMeasured } from '../buildings/classify.js';
 import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -652,6 +652,7 @@ function eavesOf(ctx, b) {
   }
   const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
   if (b.rs === 'flat' || (!b.rs && (h > 27 || area > 6000))) return base + h;
+  if (isMeasured(b)) return base + h;
   if (b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02) return base + h - 0.9; // height counted in floors: the roof comes on top
   return base + Math.max(h - Math.min(1.44 * area / perim, 5), h / 2);
 }

@@ -3,7 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
   TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, F_BRICK,
-  TIGHT, TIGHT_BAY, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS,
+  TIGHT, TIGHT_BAY, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
@@ -14,7 +14,7 @@ import {
   TILE_ROOF, METAL_ROOF, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
-import { nested, chance, classify, isLow, HAGA, ARENAS, ROWS } from './classify.js';
+import { nested, chance, classify, isLow, isMeasured, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
@@ -386,7 +386,7 @@ export const extruder = {
       }
 
       // ---- underside of the eaves: from a little below the wall top out to the edge of the roof
-      if (ov) { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
+      if (ov) { t.setColor(style === WOOD && brick ? cap.copy(col).multiplyScalar(0.8) : soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
       const lined = ov && toSegment(x0, y0n, ...HAGA_NYGATA) < 70;
       for (let ri = 0; ri < over.length; ri++) {
         const r = rings[ri], o = over[ri];
@@ -514,6 +514,27 @@ export const extruder = {
       if (seen?.bays) {
         const sheet = roofCol.clone(), trim = cap.set(seen.wall).lerp(soffitCol, 0.6).clone(), wall = col.set(seen.wall).clone();
         for (const o of seen.bays) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
+      }
+
+      // ---- dormers along both sides of a ridged roof
+      if (look?.dormers && roof.box && roof.box.hl > 2) {
+        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), lead = roofCol.clone().multiplyScalar(0.8), sill = 0.4, count = Math.max(1, Math.round(hl / 2.3));
+        for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
+          const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
+          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
+          dormer(t, x, y, yE + sill, ax * e, ay * e, slope, wall, lead, seed);
+        }
+        // And two windows side by side up in each gable.
+        const [W, H] = DORMER, foot = yE + 0.2;
+        t.setColor(wall); t.setFac(DORMER_FRONT, seed, 0, 0);
+        for (const e of [-1, 1]) for (const v of [-0.7, 0.7]) {
+          const at = (w) => [cx + ax * (hl + 0.05) * e - ay * (v + w) * e, cy + ay * (hl + 0.05) * e + ax * (v + w) * e], [px, py] = at(-W / 2), [qx, qy] = at(W / 2);
+          if (Math.min(roofAt(roof.planes, px, py), roofAt(roof.planes, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
+          t.setNormal(ax * e, 0, -ay * e);
+          const id = Math.abs(Math.round((px * 7 + py * 13) * 10)) % 97 + 1;
+          t.vert(px, foot, -py, 0, 0, 0, id); t.vert(qx, foot, -qy, W, 0, 0, id); t.vert(qx, foot + H, -qy, W, H, 0, id); t.vert(px, foot + H, -py, 0, H, 0, id);
+          t.quad();
+        }
       }
 
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
@@ -724,12 +745,12 @@ export const extruder = {
       if (!rs && (!homely || h > 27 || area > 6000)) return flat;
       // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
       const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
-      const eavesFor = (rise) => (fromFloors ? h - Math.min(rise * 0.3, 0.9) : Math.max(h - rise, h * 0.5));
+      const eavesFor = (rise) => (isMeasured(b) ? h : fromFloors ? h - Math.min(rise * 0.3, 0.9) : Math.max(h - rise, h * 0.5));
 
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
       if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
-        const way = LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
+        const way = b.way ?? LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
         if (way && Math.abs(box.ax * way[0] + box.ay * way[1]) < 0.7) { [box.ax, box.ay, box.hl, box.hw] = [-box.ay, box.ax, box.hw, box.hl]; }
         const falls = LOOKS[b.look]?.falls; // the point that roofs with one slope fall towards
         if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }

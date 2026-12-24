@@ -44,8 +44,9 @@ export class Mesher {
   /**
    * at(i, j) → point; look(i, j) → [colour, part] of that cell, or null for a hole. mirror: also the other side of the car.
    * The outside is where i × j points. seam: the first/last i lie on the centre line, so the shading must not crease there.
+   * normal(i, j): the direction of the true surface (either way out), where the mean of the cells round a point is too rough.
    */
-  grid(ni, nj, at, look, { mirror = false, seam = false, inside = false } = {}) {
+  grid(ni, nj, at, look, { mirror = false, seam = false, inside = false, normal = null } = {}) {
     const pts = [], nrm = [], id = (i, j) => i * (nj + 1) + j;
     for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) { pts.push(at(i, j)); nrm.push([0, 0, 0]); }
     const face = (a, b, c) => {
@@ -58,6 +59,8 @@ export class Mesher {
       face(a, b, c); face(a, c, d);
     }
     nrm.forEach((n, k) => {
+      const fine = normal?.(Math.floor(k / (nj + 1)), k % (nj + 1));
+      if (fine) { const out = Math.sign(fine[0] * n[0] + fine[1] * n[1] + fine[2] * n[2]); for (let d = 0; d < 3; d++) n[d] = fine[d] * out; }
       if (seam && Math.abs(pts[k][0]) < 1e-4) n[0] = 0;
       const l = (Math.hypot(...n) || 1) * (inside ? -1 : 1);
       n[0] /= l; n[1] /= l; n[2] /= l;
