@@ -13,6 +13,7 @@
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
+import { redLamps } from '../core/red-lamps.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
@@ -159,7 +160,7 @@ export default {
     instances(ctx, group, 'iron-posts', cast.post, C.iron, iron.posts);
     instances(ctx, group, 'iron-bars', cast.bar, C.iron, iron.bars);
     instances(ctx, group, 'iron-rings', cast.ring, C.iron, iron.rings);
-    if (lit) group.add(nightLines(ctx, lit));
+    if (lit) group.add(nightLines(ctx, lit.lit), redLamps(ctx, lit.red, 'Tower lamps'));
     instances(ctx, group, 'quay-posts', new THREE.LatheGeometry([[0.17, 0], [0.155, 0.5], [0.15, 0.58], [0.11, 0.64], [0, 0.665]].map(([x, y]) => new THREE.Vector2(x, y)), 10), C.post, granitePosts, stone);
     instances(ctx, group, 'quay-tubes', new THREE.CylinderGeometry(0.03, 0.03, 0.76, 6).translate(0, 0.38, 0), C.iron, tubePosts);
     instances(ctx, group, 'quay-bollards', new THREE.CylinderGeometry(0.2, 0.15, 0.5, 8).translate(0, 0.25, 0), '#2b2d30', bollards);

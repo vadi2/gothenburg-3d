@@ -9,6 +9,7 @@ import { bikeMaterials, weather } from './materials.js';
 import { photoRider } from './photo-rider.js';
 import { Kit } from './shapes.js';
 import { WEAR, wear } from './wear.js';
+import { overLamplight } from '../core/over-lamplight.js';
 import { simplifyShadows } from '../core/shadow-shape.js';
 
 const RAKE = Math.atan2(0.19, 0.58);                  // backwards tilt of the steering axis
@@ -213,6 +214,7 @@ export function buildRider(ctx) {
     }
   }
 
+  overLamplight(g);
   simplifyShadows(g, 0.015); // a shadow map pixel around the rider is 3 to 5 cm wide
   g.userData.wheels = [rear, front];
   g.userData.pose = pose;
