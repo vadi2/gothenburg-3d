@@ -1,0 +1,36 @@
+name: Film cut
+
+# Cuts the short film of the C++ renderer from frames that the workflow "Film" has rendered, and puts it into the release "renderer-latest".
+# renderer/shots/film/cut.json says which run holds which shot, and which frames of it to use. Only when asked: by hand, or by pushing to a branch cut/<name>.
+on:
+  push:
+    branches: ['cut/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: film-cut
+  cancel-in-progress: true
+
+jobs:
+  cut:
+    name: Cut and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy python3-pil fonts-liberation
+      - name: Fetch the frames
+        run: python3 renderer/tools/film-frames.py renderer/shots/film/cut.json "$RUNNER_TEMP/frames"
+      - name: Cut
+        run: python3 renderer/tools/film-join.py "$RUNNER_TEMP/frames" gothenburg-short-film.mp4
+      - uses: actions/upload-artifact@v6
+        with: { name: film, path: gothenburg-short-film.mp4, retention-days: 5, compression-level: 0 }
+      - name: Put it into the release
+        run: gh release upload renderer-latest gothenburg-short-film.mp4 --clobber

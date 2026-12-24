@@ -130,7 +130,7 @@ ${PHOTO}vec3 shopRoom() {
 }
 `;
 
-const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6; // WOOD: grain runs up; BOARD: grain runs along the wall
+const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6; // WOOD: grain runs up; BOARD: grain runs along the wall; 10 to 19: photographed deck boards, see Builder.board()
 // Surface detail for woodwork, awnings and metal, in metres on the surface. Fades out before it is finer than a pixel.
 const SURFACE = `varying float vKind; varying vec3 vAt; varying vec3 vEye;
 varying vec2 vFace; // the two metres of the face itself: along and up, or along and out on top
@@ -156,7 +156,11 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
     c = mix(c, vec3(0.30, 0.23, 0.16), 0.4 * worn * close);
     c *= 0.72 + 0.28 * smoothstep(-0.1, 0.5, at.y);
   } else if (vKind < 4.5) c *= 0.9 + 0.2 * shopNoise(vec2(at.x * 260.0, at.y * 6.0)) * close; // brushed metal
-  else { // granite, each stone cut from the inside of one of the six slabs in the photo (0.6 x 0.9 m), no two quite alike
+  else if (vKind > 9.5) { // boards of a deck, 14 cm wide, two from each of the five in the photo (0.3 m), clear of the gaps between those
+    float n = floor(vKind - 9.5);
+    if (photoOn > 0.0) hewn = photoFixed(1, vec2(0.3 * floor(n * 0.5) + 0.13 * mod(n, 2.0) + 0.014 + vFace.y, vFace.x + 1.7 * n), hewnX, hewnY);
+    c *= mix(vec3(1.0), hewn.tint, photoOn);
+  } else { // granite, each stone cut from the inside of one of the six slabs in the photo (0.6 x 0.9 m), no two quite alike
     vec2 stone = vec2(0.34, 0.72); // up and along
     float row = floor(vFace.y / 0.34), x = vFace.x / 0.72 + 0.5 * mod(row, 2.0);
     vec2 cell = fract(vec2(vFace.y / 0.34, x)) * stone;
@@ -196,7 +200,7 @@ export default {
   // so terrain, building colliders and roads are all in place by then.
   order: 1,
   async init(ctx) {
-    const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs']), yardWood = yardMaterial(ctx);
+    const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs', 'timber']), yardWood = yardMaterial(ctx);
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
@@ -652,7 +656,8 @@ function streetSide(ctx, s, e) {
     const rise = s.house.base - s.y;
     if (rise > -0.35 && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise); else s.house = null;
   }
-  if (s.drop > 1.2 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
+  const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
+  if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
   for (const [k, d] of [[0, 2.2], [1, 0.7], [-1, 0.7]])
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
@@ -664,12 +669,12 @@ function streetSide(ctx, s, e) {
   const calm = r.seg.cls === 'pedestrian', lane = calm ? 0.5 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
   const cars = ctx.nearestRoad(s.x + s.nx * 0.3, s.z + s.nz * 0.3, 8, (g) => DRIVEN.has(g.cls) && !g.bridge);
   const tight = !!cars && cars.dist < cars.seg.width / 2 - 0.3; // no pavement: whoever leaves the shop stands in the traffic
-  return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 12 : 0), room: r.dist + 2 - lane };
+  return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 20 : 0), room: r.dist + 2 - lane };
 }
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -685,7 +690,7 @@ class Builder {
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
       this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow || this.lit); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y, d); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
+      this.glow.push(glow || this.lit); this.room.push(room); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -697,6 +702,14 @@ class Builder {
     this.quad([[u0, y1, d1], [u1, y1, d1], [u1, y1, d0], [u0, y1, d0]], color);
     if (y0 > 1) this.quad([[u0, y0, d0], [u1, y0, d0], [u1, y0, d1], [u0, y0, d1]], color);
     if (back) this.quad([[u1, y0, d0], [u0, y0, d0], [u0, y1, d0], [u1, y1, d0]], color);
+  }
+  /** A photographed board along the wall (or, on the short sides of a box, across it), never the same one twice in a row. */
+  board(u0, u1, y0, y1, d0, d1, color, luck, back) {
+    this.k = 10 + (this.last = (this.last + 1 + Math.floor(luck * 9)) % 10);
+    this.off = [y0, d0];
+    if (y1 - y0 > 0.001) this.box(u0, u1, y0, y1, d0, d1, color, back);
+    else this.quad([[u0, y1, d1], [u1, y1, d1], [u1, y1, d0], [u0, y1, d0]], color);
+    this.off = [0, 0]; this.k = 0;
   }
   /** A bar of a window frame: its face is drawn far away too, its sides only close by. */
   bar(u0, u1, y0, y1, d0, d1, color) {

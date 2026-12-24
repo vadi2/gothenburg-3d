@@ -31,8 +31,8 @@ export default {
 
     /** The pieces of one bed: 16 numbers for the place and 3 for the colour of each. */
     function piecesOf(p) {
-      const { high, thick } = RIMS[p.kind], s = Math.sin(p.rot), c = Math.cos(p.rot), pieces = [], foot = p.y - SUNK;
-      const put = (u, v, w, l, top, tint, what = p.kind) => pieces.push({ bed: [BED[what], Math.abs(Math.sin((p.luck + pieces.length) * 57.3) * 291.3) % 1], place: [c * w, 0, -s * w, 0, 0, top - foot, 0, 0, s * l, 0, c * l, 0, p.x + c * u + s * v, foot, p.z - s * u + c * v, 1], tint });
+      const { high, thick } = RIMS[p.kind], s = Math.sin(p.rot), c = Math.cos(p.rot), pieces = [], lean = p.lean ?? 0, foot = p.y - SUNK;
+      const put = (u, v, w, l, top, tint, what = p.kind) => pieces.push({ bed: [BED[what], Math.abs(Math.sin((p.luck + pieces.length) * 57.3) * 291.3) % 1], place: [c * w, 0, -s * w, 0, 0, top - foot, 0, 0, s * l, lean * l, c * l, 0, p.x + c * u + s * v, foot + lean * v, p.z - s * u + c * v, 1], tint });
       const side = (length, at) => {
         const many = Math.max(1, Math.round(length / PIECE[p.kind])), l = length / many;
         for (let i = 0; i < many; i++) {
