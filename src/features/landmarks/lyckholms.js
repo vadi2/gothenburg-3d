@@ -33,9 +33,9 @@ function steps(p, e, m, half, y0, n, rise, hex, { deep = 0.5, out = 0.12, cap = 
   }
 }
 /** Toothed course under the eaves. */
-const teeth = (f, e, y, hex, h = 0.45, pitch = 0.62) => { const n = Math.round(e.len / pitch); for (let i = 0; i < n; i++) f.block(...at(e, ((i + 0.5) * e.len) / n), ...e.n, pitch * 0.5, y - h, y, 0.16, hex); };
+export const teeth = (f, e, y, hex, h = 0.45, pitch = 0.62) => { const n = Math.round(e.len / pitch); for (let i = 0; i < n; i++) f.block(...at(e, ((i + 0.5) * e.len) / n), ...e.n, pitch * 0.5, y - h, y, 0.16, hex); };
 /** Courses of another colour along one wall. */
-const course = (f, e, y, h, hex, out = 0.05) => f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + h, out, hex);
+export const course = (f, e, y, h, hex, out = 0.05) => f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + h, out, hex);
 const pilasters = (f, e, n, y0, y1, hex, w = 0.55) => { for (let i = 0; i <= n; i++) f.block(...at(e, Math.min(e.len - w / 2, Math.max(w / 2, (i * e.len) / n))), ...e.n, w, y0, y1, 0.1, hex); };
 /** Slopes over a rectangle whose ridge runs along x or z, with standing seams; open at the ends. */
 export function slopes(f, p, x0, x1, z0, z1, y0, y1, along, hex, over = 0.4) {

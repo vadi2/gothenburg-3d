@@ -134,7 +134,7 @@ const HOUSES = [
   [1241, 1807, 'slopeLowWhite'],
   [1408, 1995, 'slopeTwins'], [1399, 1964, 'slopeTwins'],
   [989, 2598, 'slopeSchool'],
-  [1973, 2293, 'worksYellowSheet'], [1910, 2233, 'worksYellowSheet'], [1939, 2292, 'worksYellowSheet'],
+  [1973, 2293, 'worksYellowSheet'], [1910, 2233, 'worksYellowSheet'], [1905, 2246, 'worksYellowSheet'], [1939, 2292, 'worksYellowSheet'],
   [1971, 2333, 'worksYellowFelt'], [1940, 2331, 'worksYellowFelt'], [1931, 2181, 'worksYellowFelt'],
   [1913, 2176, 'worksYellowRed'], [1906, 2166, 'worksYellowRed'], [1925, 2159, 'worksYellowRed'],
   [1873, 2159, 'worksBrewery'],
