@@ -22,10 +22,12 @@ import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater } from '../core/low-water.js';
+import { atSteps, drawSteps } from '../bridges/water-steps.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
+import { floorAt, inPool, poolStreet, shutAt } from '../bridges/harbour-pool.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
@@ -56,6 +58,8 @@ export default {
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
     joinJetties(decks);
+    const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
+    for (const s of poolStreets) owned.add(s);
     const majors = decks.filter((d) => d.major), piers = planPiers(outlines, shore, deckAt, ground), platforms = planPlatforms(buildings, shore, deckAt, ground, piers);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
@@ -66,7 +70,8 @@ export default {
     ctx.heightAt = (x, z, y) => {
       const on = deckAt(x, z, y);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
-      return platforms.at(x, z) ?? ground(x, z);
+      const g = floorAt(x, z, y) ?? platforms.at(x, z) ?? ground(x, z);
+      return g > y && inPool(x, z) && floorAt(x, z, y) === null ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {
@@ -85,7 +90,7 @@ export default {
       const p = ctx.player?.position;
       // Standing on the quay below a high bridge doesn't let you ride out over the water.
       const y = p && ctx.mode === 'ride' && Math.hypot(p.x - x, p.z - z) < 10 ? p.y : Infinity;
-      return !!deckAt(x, z, y) || platforms.at(x, z) !== null;
+      return !!deckAt(x, z, y) || floorAt(x, z, y) !== null || platforms.at(x, z) !== null;
     });
 
     // Nobody rides off a raised footbridge, whichever way decks and stairs meet: a step down of more than a metre is shut.
@@ -93,7 +98,9 @@ export default {
     const SHUT = { kind: 'water' }, solidAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => {
       const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
-      if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3 || p.y - ground(p.x, p.z) < 1) return hit;
+      if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3) return hit;
+      if (inPool(x, z)) return shutAt(x, z, p.y) ? SHUT : null;
+      if (p.y - ground(p.x, p.z) < 1) return hit;
       const on = deckAt(p.x, p.z, p.y)?.piece.d;
       return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > STEP_DOWN ? SHUT : null;
     };
@@ -134,7 +141,7 @@ export default {
     landSupports(decks.filter((d) => d.land), structure, columns);
     const bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments);
-    drawQuays(shore, structure, bollards, ground, deckAt, moorings);
+    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts);
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null);
 
     // The loop already renders behind the loading screen; don't make every later feature pay for drawing this.
@@ -170,7 +177,7 @@ export default {
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn, trackAt, inWater, pierAt: (x, z) => platforms.at(x, z), berths: pontoons.berths,
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z), berths: pontoons.berths,
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts })),
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
@@ -187,7 +194,9 @@ export default {
  * kilometres of it on land, with no more points there than the map has: too few to follow the hills without draping.
  * `low`: also where the deck is less than this many metres up, on a bank: nothing fits below.
  */
-function groundRuns({ pts }, low = 0) {
+function groundRuns(deck, low = 0) {
+  if (!deck) return [];
+  const { pts } = deck;
   const runs = [];
   let run = null;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -919,7 +928,7 @@ function hideTowerBlocks(ctx, g) {
 /** Granite coping along the harbour, the moat and the canal, with mooring bollards in the harbour. */
 const COPING = 0.35; // m, top of a quay wall above the street
 
-function drawQuays(shore, structure, bollards, ground, deckAt, moorings) {
+function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) {
   const IN = 0.12, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
@@ -935,7 +944,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / (e.edge === 'deck' ? 4.5 : 8)));
-    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, y = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && i < near;
+    const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && i < near;
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
       const under = deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2);
@@ -975,6 +984,8 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings) {
         structure.quad(aix, e.g - 0.05, aiz, bix, e.g - 0.05, biz, box, e.g - 0.05, boz, aox, e.g - 0.05, aoz, 'granite');
         continue;
       }
+      const steps = atSteps((ax + bx) / 2, (az + bz) / 2), y = steps ? e.g + 0.03 : edgeTop; // no raised stone at the head of steps
+      if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
       structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
       structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, 'granite');
       const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;

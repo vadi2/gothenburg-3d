@@ -283,30 +283,31 @@ function fern(THREE, { fronds, steps }) {
 // ---------- Materials ----------
 
 /** Over the last fifth of their reach things sink into the ground. */
-const shrink = (reach) => `
+const shrink = `
   vec4 undergrowthAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  transformed *= 1.0 - smoothstep(${(reach * 0.8).toFixed(1)}, ${reach.toFixed(1)}, distance(undergrowthAt.xz, cameraPosition.xz));`;
+  transformed *= 1.0 - smoothstep(undergrowthReach * 0.8, undergrowthReach, distance(undergrowthAt.xz, cameraPosition.xz));`;
 
 /**
  * Rock, bark and wood, with moss where a side looks up. The drawn grain and the photo are laid on the thing itself, so they
  * turn with it: on rock from the side that each face looks at (blended where two sides meet), on bark around the trunk.
  */
-function solidMaterial(ctx, reach) {
+export function solidMaterial(ctx, reach) {
   const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ vertexColors: true });
   const photo = ctx.materials.use(['rock', 'bark'], { pick: 'solid' });
   m.name = 'mossy';
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, photo.uniforms, { groundNoise: { value: groundNoise(THREE) } });
+    Object.assign(s.uniforms, photo.uniforms, { groundNoise: { value: groundNoise(THREE) }, undergrowthReach: { value: reach } });
     const varyings = 'varying vec3 vOwn, vFace, vMade; varying vec2 vShift; varying float vUp;';
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec3 aMade; ${varyings}`)
+      .replace('#include <common>', `#include <common>\nattribute vec3 aMade; uniform float undergrowthReach; ${varyings}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
-        ${shrink(reach)}
+        ${shrink}
         float size = length(instanceMatrix[1].xyz);
         vOwn = position * size; vFace = normal; vMade = vec3(aMade.xy * size, aMade.z);
         vShift = fract(instanceMatrix[3].xz * 0.37) * 3.0; // every one shows another part of the photo
         vUp = normalize(mat3(instanceMatrix) * normal).y;
+        if (aMade.z == 0.0) vUp -= vMade.x; // yard-rocks.js: large ones are barer
         if (instanceMatrix[3].y < 0.12) vUp -= 1.2; // no moss down by the salt water
         #endif`);
     s.fragmentShader = s.fragmentShader
@@ -355,9 +356,10 @@ function fernMaterial(THREE, reach) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   m.name = 'fern';
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.undergrowthReach = { value: reach };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float undergrowthReach;').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
-      ${shrink(reach)}
+      ${shrink}
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };

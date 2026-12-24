@@ -1,4 +1,4 @@
-// The south bank from Stigberget to Klippan: Sjömanstornet, Amerikaskjulet and Röda Sten Konsthall.
+// The south bank from Stigberget to Klippan: Amerikaskjulet and Röda Sten Konsthall.
 // All draw with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
 // Röda Sten follows photographs. For the others none were at hand: each comment says what is published, everything else is interpreted.
 
@@ -23,63 +23,6 @@ function frame(ring) {
 }
 const rect = (l, w) => [[-l, -w], [l, -w], [l, w], [-l, w]];
 
-/**
- * Sjömanstornet, 1933: the memorial to seamen lost in the First World War. Published: about 44 m high, a bronze woman
- * of about 5 m on top looking out over the river, 194 steps inside. The outline (round, 8 m across) and the total
- * height of 49 m are in the map data. Stonework, windows, lookout and the pose are interpreted.
- */
-export function sjomanstornet(s, ring) {
-  if (!ring) return;
-  const STONE = '#b9b0a0', JOINT = '#a39a8b', PALE = '#cbc3b4', DARK = '#33383a', BRONZE = '#4f6153', SKIN = '#5b6d5c';
-  s.finish([BRONZE, SKIN, DARK], 0.45);
-  const mid = [0, 1].map((k) => { const v = ring.map((p) => p[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
-  s.at(...mid, Math.PI / 2); // u points north, to the river
-  const N = 28, circle = (r, n = N) => Array.from({ length: n }, (_, i) => [r * Math.cos((i / n) * TAU), r * Math.sin((i / n) * TAU)]);
-  const R = (y) => 4 - (y / 40) * 0.45;
-  s.prism(circle(4.7), -3, 0.35, JOINT, PALE);
-  s.prism(circle(4.35), 0.35, 1.6, JOINT, PALE);
-  s.beam([0, 0, 1.6], [0, 0, 38], R(1.6), R(38), STONE, N, true);
-  for (let y = 4.4; y < 37; y += 2.8) s.beam([0, 0, y], [0, 0, y + 0.09], R(y) + 0.025, R(y) + 0.025, JOINT, N, true);
-  // Slit windows climb with the spiral stair.
-  for (let i = 0; i < 13; i++) {
-    const t = i * 1.13 + 0.6, y = 4.8 + i * 2.55, r = R(y) + 0.05, d = 0.27 / r;
-    const P = (a, h, o = 0) => [(r + o) * Math.cos(a), (r + o) * Math.sin(a), h];
-    s.quad(P(t - d * 1.7, y - 0.2), P(t + d * 1.7, y - 0.2), P(t + d * 1.7, y + 1.75), P(t - d * 1.7, y + 1.75), PALE);
-    s.quad(P(t - d, y, 0.03), P(t + d, y, 0.03), P(t + d, y + 1.55, 0.03), P(t - d, y + 1.55, 0.03), PANE);
-  }
-  // Lookout: an open ring of piers between two cornices.
-  s.prism(circle(4.05), 37.6, 38.3, PALE, PALE, JOINT);
-  s.prism(circle(2.6, 14), 38.3, 41, DARK, DARK);
-  for (let i = 0; i < 10; i++) {
-    const a = ((i + 0.5) / 10) * TAU, c = Math.cos(a), d = Math.sin(a), q = (x, y) => [x * c - y * d, x * d + y * c];
-    s.prism([q(3.05, -0.32), q(3.65, -0.32), q(3.65, 0.32), q(3.05, 0.32)], 38.3, 41, STONE, STONE);
-  }
-  s.railing(circle(3.4, 20), 38.3, 1.05, DARK, 1.1);
-  s.prism(circle(4), 41, 41.7, PALE, PALE, JOINT);
-  s.prism(circle(3), 41.7, 42.5, STONE, PALE);
-  s.prism(circle(1.7, 16), 42.5, 44, STONE, PALE);
-  // The woman by the sea: skirt blown back towards the town, one hand shading her eyes.
-  const robe = [[0, 0.95, 0.72, -0.35], [0.5, 0.86, 0.66, -0.28], [1.3, 0.66, 0.56, -0.12], [2.1, 0.5, 0.5, 0], [2.65, 0.34, 0.4, 0.04], [3.2, 0.4, 0.5, 0.06], [3.65, 0.32, 0.58, 0.04], [3.9, 0.17, 0.2, 0.05], [4.1, 0.13, 0.13, 0.08]];
-  const M = 16, rows = robe.map(([y, a, b, o], k) => Array.from({ length: M + 1 }, (_, i) => {
-    const t = (-i / M) * TAU, fold = k < 4 ? 1 + 0.07 * Math.cos(t * 7) : 1, back = Math.cos(t) < 0 && k < 4 ? 1.35 - k * 0.09 : 1;
-    return [o + a * fold * back * Math.cos(t), b * fold * Math.sin(t), 44 + y];
-  }));
-  s.grid(rows, () => BRONZE);
-  const ball = (u, v, y, r, k, stretch = 1.15) => s.grid(Array.from({ length: 9 }, (_, j) => Array.from({ length: 13 }, (_, i) => {
-    const p = -Math.PI / 2 + (j / 8) * Math.PI, t = (-i / 12) * TAU;
-    return [u + r * Math.cos(p) * Math.cos(t), v + r * Math.cos(p) * Math.sin(t), y + r * stretch * Math.sin(p)];
-  })), () => k);
-  ball(0.12, 0, 48.42, 0.27, SKIN); ball(-0.02, 0, 48.5, 0.29, BRONZE); ball(-0.27, 0, 48.42, 0.16, BRONZE);
-  for (const [a, b, r, q] of [[[0.05, -0.5, 47.5], [0.35, -0.82, 47.95], 0.14, 0.11], [[0.35, -0.82, 47.95], [0.42, -0.12, 48.62], 0.11, 0.07],
-    [[0.05, 0.5, 47.5], [-0.12, 0.74, 46.75], 0.14, 0.11], [[-0.12, 0.74, 46.75], [0.18, 0.62, 46.1], 0.11, 0.08]]) s.beam(a, b, r, q, BRONZE, 8, true);
-  // Bronze door towards the museum.
-  s.at(...mid, Math.atan2(-905 - mid[1], -2085 - mid[0]));
-  s.box(3.7, 4.55, -1.2, 1.2, 0.35, 3.5, PALE);
-  s.box(4.5, 4.6, -0.7, 0.7, 0.35, 2.9, '#574a38');
-  for (const y of [1.1, 1.9]) for (const v of [-0.33, 0.33]) s.box(4.58, 4.64, v - 0.24, v + 0.24, y - 0.3, y + 0.3, '#6d5d45');
-  s.at(0, 0, 0);
-  return [circle(4.7, 16).map(([u, v]) => [mid[0] + u, mid[1] + v])];
-}
 
 /**
  * Amerikaskjulet, 1912: terminal of the liners to America until 1975, offices since, one of the city's first buildings

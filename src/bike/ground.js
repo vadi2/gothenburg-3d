@@ -12,6 +12,7 @@ const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'uncl
 export function surface(ctx, x, y, z) {
   const platform = ctx.platformAt?.(x, z); // tram-platforms.js
   if (platform) return platform;
+  if ((ctx.bridges?.poolAt(x, z, y) ?? null) !== null) return 0; // boards: harbour-pool.js
   let street = -1, path = -1, pavement = false;
   // The filter hook visits every road around; the topmost one that covers this spot counts.
   ctx.nearestRoad(x, z, 12, (s) => {

@@ -46,6 +46,9 @@ Högsbo; for Högsbo see below).
 
 **Between the houses**
 - Tall birches, oaks and pines, left standing in groups; bare rock with moss coming through the ground. Lawn is worn to earth under the trees.
+  The rock, on pp. 154 (Rosendal) and 169 (Björkekärr) of [ostra]: low humps, knee to chest high (a), of grey gneiss in tilted layers, smooth on one side and broken off in ledges on the
+  other, with flat scraps of the same rock level with the ground beside them, yellow-green moss on top and thin dry grass or needles around. In the game since the T28 round on yard rocks: where the
+  Geological Survey's soil map has bedrock at the surface (27 % of the map), at invented spots.
 - Paths are asphalt with a strip of **red-brown gravel or slabs** along one side, a low granite edge, and patches and cracks everywhere.
 - Lamps: grey steel posts, 3–5 m, with a white globe or a flat dome.
 
