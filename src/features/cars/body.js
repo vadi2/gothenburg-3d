@@ -270,7 +270,7 @@ export function* buildCar(THREE, spec, detail) {
     plate(s, y, z = null, out = 0.008) {
       if (plain) return;
       const at = z ?? (s > 0 ? wall(0, y)[2] : wall(1, y)[2]);
-      m.centre = [spec.oldPlate ? 0 : 1, y, s]; // the shader writes on it, see plates.js
+      m.centre = [spec.oldPlate ? 0 : spec.taxi ? 2 : 1, y, s]; // the shader writes on it, see plates.js
       m.box(0, y, at + s * out, 0.52, 0.115, 0.02, C.PLATE);
       m.centre = [0, 0, 0];
     },

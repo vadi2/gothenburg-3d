@@ -9,8 +9,9 @@
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
-import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, shining } from './furniture-fine.js';
+import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, gardenFine, shining } from './furniture-fine.js';
 import { inInnerCity, onTorget } from '../core/street-stone.js';
+import { inGarden } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
@@ -21,9 +22,9 @@ import { OUT as RAIL_OUT } from './highway-rails.js';
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
-const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, DOME = 5, HIGH = 6, DOUBLE = 7, SQUARE = 8, STATUE = 9, FOUR = 10;
+const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, DOME = 5, HIGH = 6, DOUBLE = 7, SQUARE = 8, STATUE = 9, FOUR = 10, GARDEN = 11;
 const POLE = [[0, 0, 0, 0, 0.1]], FOOT = [[0, 0, 0, 0, 0.36]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
-const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.1], [1.7, 10.8], [1.7, 10.8], [0, 3.48], [0, 3.48], [0.95, 7.15]]; // arm length, height of the light
+const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.1], [1.7, 10.8], [1.7, 10.8], [0, 3.48], [0, 3.48], [0.95, 7.15], [0, 3.86]]; // arm length, height of the light
 // Chalmers, Guldheden, Högsbo: [west, north, east, south] in metres.
 const MODERN = [[400, 1540, 880, 2360], [355, 1925, 401, 2000], [-150, 2380, 900, 3350], [-3300, 3450, -1700, 4200]];
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
@@ -114,6 +115,7 @@ function* placeLamps(ctx, flat, streets, room) {
         if (!ctx.blockedAt(bx, bz) && !streets.covering(bx, bz, M_ALL)) { x = bx; z = bz; }
       }
     }
+    if (kind !== TALL && inGarden(x, z)) { kind = GARDEN; rot = 0; }
     if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : DOME;
     if (onTorget(x, z)) kind = Math.hypot(x - 1, z - 9) < 9 ? STATUE : SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges
     // Järntorget: tall masts with four lamps. Of two mapped side by side the second is one of the white globes (a guess).
@@ -132,7 +134,7 @@ function* placeLamps(ctx, flat, streets, room) {
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
-    if (kind === GLOBE) round.add(k);
+    if (kind === GLOBE || kind === GARDEN) round.add(k);
     dirs[k++] = rot;
     const count = kind === DOUBLE ? 2 : kind === FOUR ? 4 : 1; // the others, evenly round the pole
     for (let j = 1; j < count; j++) {
@@ -306,9 +308,14 @@ function* placeBenches(ctx, flat, streets, room) {
       if (!spot) continue;
       ({ x, z } = spot);
     }
+    if (inGarden(x, z)) ({ x, z } = offPath(ctx, streets, x, z) ?? { x, z }); // its paths are wide and meet often
     const it = { x, z, rot };
     if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !onTrack(streets, px, pz, 0.9) && !misplaced(ctx, px, pz))) continue;
     ({ x, z } = it);
+    if (inGarden(x, z)) { // no room beside the paths
+      const path = ctx.nearestRoad(x, z, 3, onFoot);
+      if (path && path.dist < path.seg.width / 2) continue;
+    }
     items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
   return items;
@@ -318,7 +325,7 @@ function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
   const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE), domeGeo(THREE), highGeo(THREE, ...HEAD[HIGH], [1]), highGeo(THREE, ...HEAD[DOUBLE], [1, -1]),
-    lanternGeo(THREE, SQUARE_LAMP), lanternGeo(THREE, STATUE_LAMP), mastGeo(THREE, ...HEAD[FOUR])];
+    lanternGeo(THREE, SQUARE_LAMP), lanternGeo(THREE, STATUE_LAMP), mastGeo(THREE, ...HEAD[FOUR]), gardenGeo(THREE)];
   yield;
   const near = yield* createNear(ctx, group, items);
   yield;
@@ -404,7 +411,7 @@ function* createNear(ctx, group, items) {
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
   const shapes = [];
   for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => globeFine(THREE), () => domeFine(THREE), () => highLampFine(THREE, ...HEAD[HIGH], [1]), () => highLampFine(THREE, ...HEAD[DOUBLE], [1, -1]),
-    () => lanternFine(THREE, SQUARE_LAMP), () => lanternFine(THREE, STATUE_LAMP), () => mastFine(THREE, ...HEAD[FOUR])]) { shapes.push(make()); yield; }
+    () => lanternFine(THREE, SQUARE_LAMP), () => lanternFine(THREE, STATUE_LAMP), () => mastFine(THREE, ...HEAD[FOUR]), () => gardenFine(THREE)]) { shapes.push(make()); yield; }
   const meshes = shapes.map((geo) => {
     const m = overLamplight(new THREE.InstancedMesh(geo, mat, MOST));
     m.setColorAt(0, WHITE);
@@ -458,7 +465,7 @@ function* createNear(ctx, group, items) {
 }
 
 // ---------- Models. Fronts face +z, origin on the ground.
-const STEEL = '#7b8287', HIGH_STEEL = '#8f969a', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8';
+const STEEL = '#7b8287', HIGH_STEEL = '#8f969a', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8', WINE = '#4a1c1c', LEAF = '#2f4a33';
 // Gustaf Adolfs torg: lanterns 3.9 m tall under a green copper hood, those round the statue green from top to toe.
 const SQUARE_LAMP = { hood: '#6f9c86', size: 0.85 }, STATUE_LAMP = { iron: '#35564a', hood: '#6f9c86', size: 0.85 };
 const tube = (T, r0, r1, h, n, y) => new T.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, y, 0);
@@ -506,6 +513,15 @@ function globeGeo(T) {
   return model(T, [
     [tube(T, 0.045, 0.045, 3.5, 5, 1.75), STEEL],
     [new T.SphereGeometry(0.225, 8, 6).translate(0, 3.72, 0), GLASS],
+  ]);
+}
+
+function gardenGeo(T) {
+  return model(T, [
+    [tube(T, 0.07, 0.13, 0.62, 6, 0.31), WINE],
+    [tube(T, 0.032, 0.058, 2.96, 5, 2.06), WINE],
+    [tube(T, 0.17, 0.05, 0.16, 6, 3.6), LEAF],
+    [new T.SphereGeometry(0.22, 8, 6).translate(0, 3.86, 0), GLASS],
   ]);
 }
 

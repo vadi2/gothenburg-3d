@@ -1,6 +1,7 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
 // Where the reeds stand is made up; the outlines of the water are from the map.
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { PLASKIS } from './paddling-pool.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 const STEP = 2.2;       // m between points along the shore
@@ -22,6 +23,7 @@ export default {
     for (const w of water) {
       // Stora dammen is plain "water" on the map; the small ones of that kind are fountains.
       if (!w.r || !(NATURAL.has(w.c) || BUILT.has(w.c) || w.c === 'water' && size(w.r[0]) > 1000)) continue;
+      if (w.n === PLASKIS) continue; // has a rim of its own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (BUILT.has(w.c)) rim(ctx, shore, stone);
