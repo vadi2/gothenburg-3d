@@ -37,7 +37,7 @@ try {
       const ground = [], ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), cam = ctx.camera.position;
       ctx.scene.updateMatrixWorld(true);
       // Not the light from shop windows, which lies over the street and is hidden by day.
-      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky/.test(o.name)) ground.push(o); });
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
       ray.far = 1.5;
       const drawn = (x, y, z) => { ray.set(new THREE.Vector3(x, y + 0.6, z), down); return ray.intersectObjects(ground, false)[0]; };
       // A wheel that rolls over an edge is on its way from one height to the other for a moment. In a café chair it is not.
