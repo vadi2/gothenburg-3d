@@ -1,7 +1,7 @@
 # Sannegårdshamnen, homes round a boat harbour
 
 A dock about 130 m wide and 450 m long between Lindholmen and Eriksberg, with blocks of flats from the 2000s and later on both quays. **Real: white and pale plaster, flat roofs, glazed balconies, one green and one ochre
-house, and the water full of small boats. In the game: brick and yellow stone flats of the 1940s** with red tile roofs and chimneys, round water that is almost empty. Outlines and most heights in the data are good; only the look was wrong. **Built since #653** (36d4005); the boats and the open railing are still missing.
+house, and the water full of small boats. In the game: brick and yellow stone flats of the 1940s** with red tile roofs and chimneys, round water that is almost empty. Outlines and most heights in the data are good; only the look was wrong. **Built since #653** (36d4005); the pontoons, boats, walkway and footbridge since T08's round 36 (`src/bridges/pontoons.js`, `footbridge.js`).
 **Seen** = in a photo, (a) = assumed. Photos: sanne-1 to sanne-6 in [photos.md](photos.md). The colours come from small previews, one of them in full sun (sanne-5), the others in dull light or shade: take them as a direction.
 
 ## House by house, west quay, from the bridge northwards
@@ -50,8 +50,15 @@ Balconies have glass or upright-ribbed sheet, and about half of them are glazed 
 - **Lamps**: slim dark grey pole of about 5 m with a short arm held by a stay, and a wide shallow **cone shade** hanging from it. In the game old-town lanterns on the east quay.
 - **Sannegårdsbron** has a railing of **steel wires** between slim flat posts (sanne-1). In the game white bars on a solid side of stained concrete, which hides the harbour from anyone who rides over it.
 
+Seen since, in the city's [study for a harbour bath](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/78E88FA27DDCD76CC1258C1F0034463F/$File/23.%20E%20Genomforbarhetsstudie%20bad%20Sannegardshamnen.pdf) (cover, and figure 15; for looking only):
+- The pontoons **float**, about half a metre over the water, on black floats. Each boom is a Y: two short tubes from the pontoon meet in one long white tube. The boats lie **bow in**, outboard towards the dock.
+- **Sannegårdsbron** rises in a flat arch. Slim pale edge, dark flat posts close together, a pale handrail inside them, pairs of splayed legs, dark above and pale below; near the west end a dark portal. The study says that a leaf there opens for masts.
+- In the outer harbour, south of the bridge: a small sandy beach on the east side, and a curved floating deck. Not built.
+
+Assumed in the game: 13 m between the legs, the portal's size and exact place, how far the walkway reaches, which berths are taken (85 of them), the boats themselves.
+
 ## In the game
 Compared on e3070e1 from -2400,256 facing yaw 325, -2350,262 facing yaw 342, -2318,-85 facing yaw 262, -2428,-40 facing yaw 52 (9e40bb1; the houses line up with sanne-2 one by one), and from -1900,40 at 190 m up facing yaw 270. Cinematic from the first of these shows the same: the same bricks, red roofs and empty water, only a softer light.
 
-**Order by effect:** no red roofs and no 1940s brick here (flat roofs, plaster in white, cream, one ochre, one green); boats and pontoons; the recessed top floors and glazed balconies; the green house and the yellow tower; the wooden walkway; the bridge's railing.
+**Order by effect:** no red roofs and no 1940s brick here (flat roofs, plaster in white, cream, one ochre, one green); the recessed top floors and glazed balconies; the green house and the yellow tower. The boats, pontoons, walkway and railing are done.
 The same rule, "built after 2000", would also help Eriksberg to the west (-3150,850), which I have not yet compared with photos taken at street level.
