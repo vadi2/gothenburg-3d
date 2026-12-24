@@ -20,6 +20,8 @@ from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp"]  # elsewhere only those near villas: the long ones stand along motorways and railways
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck"]
 DISTRICTS = ["Överås", "Kärralund", *MEASURED]
+# Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
+OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
@@ -99,6 +101,8 @@ def main(raw="data-raw", out="public/data"):
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
         lines = pieces(shapely.intersection(lines, gardens | everywhere if name == "fence" else land))
+        if name == "fence":
+            lines = pieces(shapely.difference(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES])))
         lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT)), 0.8)
         if name == "wall":  # those round cemeteries come from cemetery-walls.json, five numbers a point
             others = [shapely.LineString(np.reshape(w["p"], (-1, 5))[:, :2] / 10) for w in json.loads((out / "cemetery-walls.json").read_text())["walls"]]

@@ -56,7 +56,7 @@ From [lorensbergsparken-report] (photos of winter 2020 to 2021).
   *Game*, from 868,912 facing yaw 222: a grey board shed with slots for windows. (T40)
 - **The park**: a few very large, irregular trees on lawn, straight gravel paths, one of them diagonal from the Heden corner to the theatre's columns. At that corner a **round entrance place in small setts** with
   dark benches; in front of the theatre a half-round place in setts; a **row of pollarded limes** (probably 1940s, w) and a tall **columnar poplar** beside the theatre. In the game the paths and the
-  half-round place are there; the trees are many, small and equally round (from 690,1080, 90 m up, facing yaw 30). (T46, T02)
+  half-round place are there; on 43847963 there are two dense groups of large trees and smaller single ones round them (from 690,1080, 90 m up, facing yaw 30). (T46, T02)
 - **The park hotel, 717,926**: its white slab and yellow-brick front are right in the game since T40 rebuilt them (from 628,925 facing yaw 112).
 
 **Berzeliigatan's houses opposite the theatre** (1910 to 1915, w), not compared: at 893,1005 **dark brown hard-burnt brick**, at 868,1028 **red brick**; steep tiled roofs, round-topped dormers.
