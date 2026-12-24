@@ -65,10 +65,7 @@ function plan(ctx, s, street, whole, trees) {
   // On a footway the line people walk along is what counts, on a street its edge.
   const roomy = (d) => [-hw, 0, hw].every((u) => {
     const [x, z] = at(u, d), r = ctx.nearestRoad(x, z, 16, (g) => g.level >= 0 && !(whole && !g.name && WALKED.has(g.cls)));
-    if (!r) return true;
-    if (!WALKED.has(r.seg.cls)) return r.dist > (r.seg.width || 4) / 2 + 2;
-    const driven = r.dist > WALKWAY && ctx.nearestRoad(x, z, 8, (g) => g.level >= 0 && !WALKED.has(g.cls)); // at a corner: the wide street that crosses it
-    return r.dist > WALKWAY && (!driven || driven.dist > (driven.seg.width || 4) / 2 + 0.5);
+    return !r || r.dist > (WALKED.has(r.seg.cls) ? WALKWAY : (r.seg.width || 4) / 2 + 2);
   });
   // The footway along the houses is taken whole or not at all, never half.
   const clear = (d) => !whole || [-hw, -hw / 2, 0, hw / 2, hw].every((u) => !ctx.nearestRoad(...at(u, d), 1.4, (g) => g.level >= 0));
