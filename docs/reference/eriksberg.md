@@ -4,7 +4,7 @@ The harbour itself, with the halls and Kronjuvelen, is [further down](#the-harbo
 
 Homes and offices from the 1990s on, in and round the old shipyard. **Real: dark red and brown brick next to white, grey set-back top floors, a wooded ridge in the middle and car parks. In the game: plain white blocks on open lawn, and two towers in cream.** Roads and outlines are right.
 Sources in [photos.md](photos.md): [eriksberg-air], a drone photo in a city brochure of 2022, spring, bare trees, sun from the front; brick from [browser-finds](browser-finds.md) S3. **Seen** = in the photo, (w) = written, (a) = assumed. Hazy and against the light: colours are a direction.
-Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and from -2950,330 at eye level, yaw 190. Not in Cinematic. The match of houses to positions is by their order in the picture (a).
+Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and from -2950,330 at eye level, yaw 190. Not in Cinematic. **The houses and the tower are built since #756** (seen on fdd8836); the ground is still lawn. The match of houses to positions is by their order in the picture (a).
 
 | Place x,z | Real | In the game |
 |---|---|---|
@@ -27,7 +27,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 **Order by effect:** the thicket on the ridge and the car parks; dark red brick on the office and the long house; brick foot and grey top floor on the white houses; light grey brick on the tower.
 
 # The harbour, west of the crane
-Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on 0dc9c4e. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
+Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on fdd8836. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
 
 | No., place x,z | Real | In the game |
 |---|---|---|
