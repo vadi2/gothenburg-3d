@@ -44,7 +44,7 @@ Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the
 - How high the planted strip on (2093,2638) stands above its roof: 1.2 m. Walls and height of the two small houses at (1435,2299) and (1444,2311): 3.4 and 3 m.
 - The colours of the render in the block at (1303,1448). That it is render: pale edges of walls in the aerial photo.
 - (1906,2498): which bays are dark, the balconies and all of the walls to the court; the steps from the street up to the court, and that it lies on a garage.
-- The walls at Eklandagatan (1181,1437) and (1303,1448): no open street photo there. The look of the yards and the backs of the works.
+- The walls at Eklandagatan (1181,1437) and (1303,1448): guessed when built; a photo of the street side is now described in [Korsvägen](korsvagen-liseberg-orgryte.md#korsvägen-in-2023-from-four-places). The look of the yards and the backs of the works.
 - One colour for each roof; in truth the side to the street and the side to the yard often differ.
 - The heights at Eklandagatan (1318,1830) and (1399,1813): all houses of a block have the one height of the old outline. North of them, at (1181,1437) and (1303,1448), each house has its own, 16.8 to 22.4 m: the edge of the roof in the base map above the ground round the house.
 
