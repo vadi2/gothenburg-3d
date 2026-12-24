@@ -1,13 +1,13 @@
 // Stop/go gate for agents doing improvement rounds. Reads how much of the weekly usage limit is used,
 // from the rate-limit event the Claude CLI emits on a tiny request.
-// Usage: node scripts/usage-gate.mjs [limit=0.95]
+// Usage: node scripts/usage-gate.mjs [limit=0.98]
 // Exit 0 = below the limit, start another round. Exit 1 = limit reached, stop. Exit 2 = could not read it, stop.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const limit = Number(process.argv[2] ?? 0.95);
+const limit = Number(process.argv[2] ?? 0.98);
 
 function read() {
   // An empty directory keeps the request small: no project instructions are loaded.
