@@ -24,12 +24,14 @@ check('Stora Hamnkanalen and the canal at Rosenlund keep their granite', others.
 // The slope is drawn in one piece: where two pieces of shore meet, they have the same corners.
 const corners = [], recorder = { quad: (...p) => corners.push(p), slope() {} };
 drawBank(recorder, [0, 0], [6, 1], [0, -1], [0, -1], -2, () => 1, [false, false]);
-const end = corners.slice(-3).flatMap((q) => [q.slice(3, 6), q.slice(6, 9)]).map(String);
+const end = corners.slice(-4).flatMap((q) => [q.slice(3, 6), q.slice(6, 9)]).map(String);
 corners.length = 0;
 drawBank(recorder, [6, 1], [12, 0], [0, -1], [0, -1], -2, () => 1, [false, false]);
-const start = corners.slice(0, 3).flatMap((q) => [q.slice(0, 3), q.slice(9, 12)]).map(String);
-check('Pieces of the slope meet', start.length === 6 && start.every((p, i) => p === end[i]), `${start.filter((p, i) => p === end[i]).length} of 6 corners`);
+const start = corners.slice(0, 4).flatMap((q) => [q.slice(0, 3), q.slice(9, 12)]).map(String);
+check('Pieces of the slope meet', start.length === 8 && start.every((p, i) => p === end[i]), `${start.filter((p, i) => p === end[i]).length} of 8 corners`);
 
+const inland = start.map((p) => p.split(',').map(Number)).filter(([, , z]) => z < 1 - 0.5); // the shore runs through z = 1 here, the lawn (1 m up) lies at z < 1
+check('The grass goes in under the lawn', inland.length > 0 && inland.every(([, y]) => y < 1 && y > 0.9), `${inland.length} corners more than half a metre in, between the lawn, 1 m up, and the bare ground 0.1 m below it`);
 const { moored, loop } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8')), slopes = shore.edges.filter((e) => e.side === 'bank');
 const least = Math.min(...Array.from({ length: loop.p.length / 2 }, (_, i) => slopes.reduce((d, e) => Math.min(d, Math.hypot(loop.p[2 * i] / 10 - e.mx, -loop.p[2 * i + 1] / 10 - e.mz)), Infinity)));
 check('Sightseeing boats pass clear of the foot of the slope', least > 2.2 + 1.5, `${least.toFixed(1)} m from the shore`);

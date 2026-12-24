@@ -19,11 +19,11 @@ export function planMoat(shore, landuse) {
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** The slope across at one place, from the water up to the lawn: [x, y, z] four times. The same place always gives the same, so that pieces meet. */
+/** The slope across at one place, from the water up to the lawn and in under it: [x, y, z] five times. The same place always gives the same, so that pieces meet. */
 function across(x, z, p, q, foot, lawn) {
   const a = Math.round(x * 10), b = Math.round(z * 10), r = (k) => hash(a, b, k) - 0.5;
   const at = (out, y) => [x - p * out, y, z - q * out], top = lawn - 0.24 + 0.14 * r(1), low = foot + 0.1;
-  return [at(2 + 0.4 * r(2), low), at(1.2 + 0.24 * r(3), low + (top - low) * (0.5 + 0.16 * r(4))), at(0.42 + 0.26 * r(5), top), at(-0.03, lawn + 0.02)];
+  return [at(2 + 0.4 * r(2), low), at(1.2 + 0.24 * r(3), low + (top - low) * (0.5 + 0.16 * r(4))), at(0.42 + 0.26 * r(5), top), at(-0.03, lawn + 0.02), at(-0.9, lawn - 0.07)]; // the lawn is drawn a little higher or lower than the ground: no gap opens beside it; the bare ground lies 0.1 below
 }
 
 /** a, b: the ends [x, z]; na, nb: towards land there; walls: whether a wall begins at a and at b, against which the slope ends. */
@@ -36,8 +36,10 @@ export function drawBank(structure, a, b, na, nb, foot, ground, walls) {
   for (let k = 1; k <= n; k++) {
     const next = at(k);
     for (let i = 0; i < 2; i++) structure.quad(...last[i], ...next[i], ...next[i + 1], ...last[i + 1], 'riprap');
-    structure.quad(...last[2], ...next[2], ...next[3], ...last[3], 'turf');
-    structure.slope(0.24, 0);
+    for (const i of [2, 3]) {
+      structure.quad(...last[i], ...next[i], ...next[i + 1], ...last[i + 1], 'turf');
+      structure.slope(i === 2 ? 0.24 : -0.3, i === 2 ? 0 : -0.3); // under the lawn: no bare soil
+    }
     last = next;
   }
   if (walls[1]) close(last, b);
