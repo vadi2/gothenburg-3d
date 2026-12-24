@@ -9,6 +9,7 @@ import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
+import * as danaplatsen from './danaplatsen.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
@@ -76,6 +77,7 @@ const DISTRICTS = [
   cathedral,
   chalmers,
   chapmans,
+  danaplatsen,
   hangmattan,
   egnahem,
   eklandagatan,

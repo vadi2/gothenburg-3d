@@ -364,7 +364,7 @@ def main(data):
     blds = layer["buildings"]
     for corner, corners, houses in blocks():
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
-        if at is None:
+        if at is None or blds[at]["r"] == list(houses[0][1:]):  # or its first piece has as many corners as the whole
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
         parts = [{**blds[at], "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
