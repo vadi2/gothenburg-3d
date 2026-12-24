@@ -1,8 +1,9 @@
 // Heavy extras for the Cinematic level: big textures, dense models, geometry that takes long to build.
-// They are fetched and built after the game is playable, one job at a time, so they never delay loading.
+// They are fetched and built behind the loading screen, all at once, when every feature has been built. What is asked for later,
+// when the rider comes to a new place, goes one job at a time and in small steps, so that no frame suffers.
 // In Standard nearly all jobs are dropped: nothing runs and nothing is downloaded.
 //
-//   ctx.later('cathedral', async ({ texture, model, add, pause }) => {
+//   ctx.later('cathedral', async ({ texture, model, add, pause, frame }) => {
 //     const stone = await texture('cinematic/stone.webp', { srgb: true, repeat: true });
 //     const { scene } = await model('cinematic/cathedral.glb');
 //     scene.traverse((o) => { if (o.isMesh) o.material.map = stone; });
@@ -12,8 +13,12 @@
 //
 // A small extra that Standard needs too (core/materials.js, bike/rider.js) says so: ctx.later(name, job, { standard: true }).
 // Something the player is waiting for, such as the sky for another time of day, need not queue: { first: true }. For small files only.
+// `await pause()` often while building, and use frame() rather than requestAnimationFrame: behind the loading screen neither waits.
 //
-// Always draw the Standard version first: a job starts seconds after the city appears, and may fail.
+// To wait for something another feature makes: await until(() => ctx.trees). Never a loop around pause(), which only shares out work: with
+// none to share it goes round and round.
+//
+// Always draw the Standard version first: a job may fail.
 // Files go in public/cinematic/. Textures: WebP or AVIF. Models: .glb, compressed with
 //   npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
 // What Standard loads too goes elsewhere (public/models/, public/materials/).
@@ -22,8 +27,9 @@ import { onePass } from './warm-programs.js';
 const url = (path) => import.meta.env.BASE_URL + path;
 
 /** Resolves when the browser has time to spare, at the latest after half a second. */
-const pause = () => new Promise((r) => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: 500 }); else setTimeout(r, 30); });
-const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+const idle = () => new Promise((r) => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: 500 }); else setTimeout(r, 30); });
+const until = async (there) => { while (!there()) await new Promise((r) => { setTimeout(r, 20); }); };
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
 async function download(path) {
   const res = await fetch(url(path), { priority: 'low' });
@@ -33,7 +39,8 @@ async function download(path) {
 }
 
 export function createLater(ctx) {
-  const { THREE, renderer, scene, camera } = ctx;
+  const { THREE, renderer, scene, camera, loading } = ctx;
+  const pause = () => (loading.active ? loading.breath() : idle()), frame = () => (loading.active ? loading.breath() : nextFrame());
   const queue = [], early = [], stats = { waiting: 0, done: 0, failed: 0 };
   let started = false, busy = false;
 
@@ -75,11 +82,16 @@ export function createLater(ctx) {
     return object;
   }
 
-  async function one({ name, job }) {
+  function one(job) {
+    const done = work(job);
+    loading.wait(job.name, done);
+    return done;
+  }
+  async function work({ name, job }) {
     await pause();
     const t = performance.now();
     try {
-      await job({ texture, model, add, pause });
+      await job({ texture, model, add, pause, frame, until });
       stats.done++;
     } catch (err) {
       // The Standard version is still there, so a lost extra is not an error of the game.
@@ -91,7 +103,9 @@ export function createLater(ctx) {
   }
 
   async function run() {
-    if (busy || !started) return;
+    if (!started) return;
+    if (loading.active) { queue.splice(0).forEach(one); return; } // most of it is waiting for downloads
+    if (busy) return;
     busy = true;
     while (queue.length) await one(queue.shift());
     busy = false;
@@ -107,9 +121,8 @@ export function createLater(ctx) {
       queue.push({ name, job });
       run();
     },
-    /** Called once by boot. The first frames are the slowest: let them pass. */
-    async start() {
-      await frame(); await frame();
+    /** Called once by boot, when every feature has been built. */
+    start() {
       started = true;
       early.splice(0).forEach(one);
       run();
