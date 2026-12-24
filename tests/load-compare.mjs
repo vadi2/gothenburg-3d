@@ -2,6 +2,7 @@
 // the speed of a shared machine drifts by 20% within a minute, but then it drifts for both. The same build against
 // itself gave -4% to +1% this way, and -15% to +14% when loading in turns. Reports only, it never fails on a slow result.
 // Usage: node tests/load-compare.mjs <base dist> <new dist> [rounds=7]
+// It stops earlier, after three rounds or more, once the rounds that are left could no longer lead to the warning.
 // In GitHub Actions the table goes to the run's summary page, with a warning when loading got over 10% slower.
 import { execSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
@@ -60,21 +61,24 @@ async function load(k, spots) {
   return { timings, draws, bytes: sent.bytes };
 }
 
-const runs = [[], []], draws = [];
-for (let i = 0; i < Number(n); i++) {
+const median = (list) => { const s = [...list].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
+// One slow pair is noise: nearly all of them have to agree.
+const slower = (list) => median(list) > 1.1 && list.filter((q) => q > 1).length >= list.length * 0.8;
+const rounds = Number(n), runs = [[], []], draws = [], ratios = [];
+for (let i = 0; i < rounds; i++) {
+  if (i >= 3 && !slower([...ratios, ...Array(rounds - i).fill(Infinity)])) break; // not even if all the others were slow
   const order = i % 2 ? [1, 0] : [0, 1]; // neither build always starts first
   const pair = await Promise.all(order.map((k) => load(k, [])));
   order.forEach((k, j) => runs[k].push(pair[j]));
+  ratios.push(runs[1][i].timings.ready / runs[0][i].timings.ready);
 }
 // Drawing comes last: its leftover GPU work would delay the start of the next load by seconds.
 for (const k of [0, 1]) draws.push((await load(k, SPOTS)).draws);
 await Promise.all(browsers.map((b) => b.close()));
 servers.forEach((s) => s.close());
 
-const median = (list) => { const s = [...list].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 const timing = (k, name) => median(runs[k].map((r) => r.timings[name] ?? 0));
 const diff = (name) => median(runs[0].map((r, i) => (runs[1][i].timings[name] ?? 0) - (r.timings[name] ?? 0)));
-const ratios = runs[0].map((r, i) => runs[1][i].timings.ready / r.timings.ready);
 const ratio = median(ratios), percent = (q) => `${q >= 1 ? '+' : ''}${((q - 1) * 100).toFixed(0)}%`;
 const change = (a, b) => (a ? percent(b / a) : 'new');
 const rows = [];
@@ -91,12 +95,11 @@ const steps = [...names].map((t) => [t, diff(t)]).filter(([, d]) => Math.abs(d) 
 for (const [t, d] of steps) rows.push(`| ${t} | ${Math.round(timing(0, t))} ms | ${Math.round(timing(0, t) + d)} ms | ${d > 0 ? '+' : ''}${Math.round(d)} ms |`);
 
 const text = ['## Load time against the base branch', '', '| | Base | This change | |', '|---|--:|--:|--:|', ...rows, '',
-  `Medians of ${n} pairs, both builds loading at the same moment, with software rendering. Ready time per pair: ${ratios.map(percent).join(', ')}.`,
+  `Medians of ${ratios.length} pairs, both builds loading at the same moment, with software rendering. Ready time per pair: ${ratios.map(percent).join(', ')}.`,
   'Differences under 5% are noise. Features are listed when they changed by 40 ms or more.', ''].join('\n');
 console.log(text);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
-// One slow pair is noise: nearly all of them have to agree.
-if (ratio > 1.1 && ratios.filter((q) => q > 1).length >= ratios.length * 0.8) {
+if (slower(ratios)) {
   const why = `Loading until ready to ride: ${percent(ratio)} against the base branch. Make it cheaper, or say why in the PR.`;
   console.log(process.env.GITHUB_ACTIONS ? `::warning title=Slower to load::${why}` : why);
 }
