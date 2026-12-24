@@ -191,4 +191,7 @@ def main(raw, data):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"))
+    data = pathlib.Path(a[1] if len(a) > 1 else "public/data")
+    main(pathlib.Path(a[0] if a else "data-raw"), data)
+    import toltorp_roofs  # south of the city's border, where this one's photo is blank
+    toltorp_roofs.main(data)
