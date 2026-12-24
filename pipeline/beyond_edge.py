@@ -92,7 +92,10 @@ def place(raw, data):
             b.update(h=round(measured[i] * 10), e=1)
         elif shapely.Polygon(list(zip(b["r"][0][::2], b["r"][0][1::2]))).area < heights.HUT * 100:  # a shed is low, whatever its class says
             b["h"] = min(b["h"], 25)
-        b["h"] = LOW.get(tuple(b["r"][0][:2]), b["h"])
+        low = LOW.get(tuple(b["r"][0][:2]))
+        if low:
+            b["h"] = low
+            b.pop("g", None)  # or set_heights.py would guess it anew
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
     path = data / "buildings.json"
