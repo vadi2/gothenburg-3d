@@ -26,8 +26,10 @@ import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
+import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
+import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
@@ -55,7 +57,7 @@ export default {
   order: 18,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), planFile]);
+    const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
     ctx.progress('Building bridges', 0.55);
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
@@ -121,9 +123,10 @@ export default {
     const sides = [], ironSides = [], vasaSides = [], kampeSides = []; // the outer edges of Kungsportsbron, Tyska bron, Vasabron and Kämpebron
     for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides;
     taperDecks(segments, decks);
+    for (const g of list) if (g.lift) for (const d of g.decks) widenBikeDeck(d);
     const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'));
     const ends = trackEnds(segments);
-    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = bendRails(d.pts, d.s, ends);
+    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
@@ -148,13 +151,19 @@ export default {
         const at = hideTowerBlocks(ctx, g);
         g.towers = [at.length ? Math.min(...at) : g.u0, at.length > 1 ? Math.max(...at) : g.u1];
         lit = suspension(g, structure);
-      } else if (g.lift) liftTowers(g, structure);
+      } else if (g.lift) {
+        liftTowers(g, structure);
+        const street = (d) => (x, z, y) => { const o = deckAt(x, z, y + 1, d); return !!o && Math.abs(o.y - y) < 0.5 && !PATHS.has(o.piece.d.s.c); };
+        for (const d of g.decks) if (d.s.c === 'cycleway') drawBikeDeck(d, surface, lines, structure, street(d));
+      }
       else if (g.decks.some(isFootbridge)) { footLegs(g, structure); continue; }
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
     landSupports(decks.filter((d) => d.land), structure, columns);
     const bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
-    planEdges(shore, segments);
+    planEdges(shore, segments); planMoat(shore, landuse);
+    const moat = shore.edges.filter((e) => e.side);
+    ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts);
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || byShed(x, z));
 
@@ -200,7 +209,10 @@ export default {
 
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z), berths: pontoons.berths,
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
+      /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing. */
+      moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
+      berths: pontoons.berths,
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
@@ -294,18 +306,18 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 // ------------------------------------------------------------------ drawing
 
 const C = {
-  ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', plaza: '#b9b0a0', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568',
+  ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#b9b0a0', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', shade: '#1b231e', chain: '#26282a', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', shade: '#1b231e', chain: '#26282a', rubble: '#6b6258', riprap: '#736e66', turf: '#6d7f43', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, slab: CONCRETE, chain: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, slab: CONCRETE, chain: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
-const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil'];
+const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
 
 // Share of a pixel (w wide, at x) covered by stripes of width b, one every p. Exact, so nothing flickers far away.
 const STRIPES = `float stripes(float x, float p, float b, float w) {
@@ -356,7 +368,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
       float dice(vec2 p) { p = fract(p * vec2(0.1234, 0.3457)); p += dot(p, p + 34.345); return fract(p.x * p.y); }`)
       .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      float rough = 0.9, metal = 0.0;
+      float rough = 0.9, metal = 0.0, upward = 0.0;
       Photo hewn = PHOTO_NONE;
       vec3 hewnRight = vec3(0.0), hewnUp = vec3(0.0);
       vec2 laidX = vec2(0.0), laidY = vec2(0.0);
@@ -364,7 +376,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         int kind = int(vColor.a * 10.2 + 0.5);
         diffuseColor.a = 1.0;
         vec3 n = normalize(vUp);
-        bool level = abs(n.y) > 0.9;
+        bool level = abs(n.y) > (kind == ${EARTH} ? 0.6 : 0.9); // a bank is seen from above
         vec2 along = level ? n.xz : vec2(-n.z, n.x);
         along = dot(along, along) > 0.001 ? normalize(along) : vec2(1.0, 0.0);
         float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
@@ -390,16 +402,24 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         else if (kind == ${PATH}) diffuseColor.rgb *= (vColor.r > 0.44 ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
           // Courses of blocks, each row shifted; on top, one row of long slabs. The palest is cut smooth, in long stones without courses (stone.js).
-          bool dressed = vColor.r > 0.5, plain = level || dressed;
+          bool dressed = vColor.r > 0.5, fitted = vColor.r < 0.2, plain = level || dressed;
           if (dressed) diffuseColor.rgb *= 0.62;
           float row = plain ? 0.0 : floor(v / 0.44), size = plain ? 1.7 : 1.25;
           float x = u + row * 0.47 + 0.3 * dice(vec2(row, 7.0));
-          float joint = max(stripes(x, size, dressed ? 0.008 : 0.018, wu), plain ? 0.0 : stripes(v, 0.44, 0.016, wv));
+          float joint = fitted ? 0.0 : max(stripes(x, size, dressed ? 0.008 : 0.018, wu), plain ? 0.0 : stripes(v, 0.44, 0.016, wv));
           float drawn = plain ? 1.0 : 1.0 - photoOn; // the photo of a wall has its own blocks and joints
           float own = dice(vec2(floor(x / size), row));
-          diffuseColor.rgb *= mix(1.0, 0.8 + 0.42 * own, drawn) * mix(0.72 + 0.56 * detail.r, 1.0, photoOn) * (0.85 + 0.3 * tone);
+          if (!fitted) diffuseColor.rgb *= mix(1.0, 0.8 + 0.42 * own, drawn) * mix(0.72 + 0.56 * detail.r, 1.0, photoOn) * (0.85 + 0.3 * tone);
           diffuseColor.rgb *= 1.0 - 0.6 * joint * drawn;
-          if (plain) {
+          if (fitted) {
+            // Boulders fitted by hand (bridges/moat.js), on a wall or up a slope: until their photo is there, only patches. Moss in the slope.
+            sort = 8;
+            float up = 1.0 / sqrt(max(1.0 - n.y * n.y, 0.04));
+            face.y *= up; fx.y *= up; fy.y *= up;
+            vec4 grown = textureLod(blotches, vec2(u * 0.09, face.y * 0.13), 0.0);
+            diffuseColor.rgb *= (0.7 + 0.6 * grown.x) * (0.85 + 0.3 * tone);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.085, 0.03), 0.55 * smoothstep(0.5, 0.75, grown.y) * (n.y * n.y > 0.1 ? 1.0 : 0.45));
+          } else if (plain) {
             // A long slab has no joints of its own: stay within the one slab of the photo, 0.6 by 0.9 m, that lies lengthwise here.
             sort = 1;
             face = 0.03 + mod(vec2(v, u) + own * 7.0, vec2(0.54, 0.84)); fx = fx.yx; fy = fy.yx;
@@ -433,6 +453,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           diffuseColor.rgb = mix(diffuseColor.rgb * (0.8 + 0.4 * soft), vec3(0.115, 0.092, 0.064), bare) * mix(0.6 + 0.8 * grit, 1.0, 0.6 * photoOn);
           diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.62, 0.8, vWay.x);
           sort = bare > 0.5 ? 7 : 6;
+          if (level) upward = 0.65; // the brink is rounded: no hard line where the lawn begins to fall
           rough = mix(0.95, 0.75, smoothstep(0.6, 0.8, vWay.x));
         } else if (kind == ${STEEL}) {
           rough = 0.62; metal = 0.6; // worn by the wheels, with dirt in the groove
@@ -477,6 +498,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         }
         if (sort >= 0 && photoOn > 0.0 && max(wu, wv) < 0.5) {
           hewn = photoPick(sort, face, fx, fy);
+          if (sort == 8) { float there = photoReady(8); hewn = Photo(mix(vec3(1.0), hewn.tint, there), hewn.tilt * there * 1.4, mix(1.0, hewn.occlusion, there), hewn.roughness); }
           if (hewnRight == vec3(0.0)) { hewnRight.xz = right; if (level) hewnUp.xz = up; else hewnUp.y = 1.0; }
           diffuseColor.rgb *= mix(vec3(1.0), hewn.tint, photoOn);
           rough *= mix(1.0, hewn.roughness * 1.18, photoOn);
@@ -488,11 +510,12 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           float rag = damp + 0.6 * (textureLod(blotches, vec2(spot.x * 0.09, v * 0.05), 0.0).x - 0.5) + 0.25 * (detail.r - 0.5);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.49, 0.45), 1.0 - smoothstep(0.4 + 0.35 * rag, 0.62 + 0.45 * rag, above));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.042, 0.017), 0.85 * (1.0 - smoothstep(0.1 + 0.15 * rag, 0.24 + 0.4 * rag, above)));
-          rough = mix(rough, 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, above)); // still wet from the last wave
+          rough = mix(rough, sort == 8 ? 0.5 : 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, above)); // still wet from the last wave
         }
       }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(mix(normal, mat3(viewMatrix) * vec3(0.0, 1.0, 0.0), upward));
         if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);
         else if (dot(hewn.tilt, hewn.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, hewn.tilt * photoOn);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);');
@@ -764,6 +787,23 @@ function drawLines(d, lines, deckAt) {
 /** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
 const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
 
+/**
+ * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
+ * the left rail are above their own deck.
+ */
+function onTop(rails, d, deckAt) {
+  if (!d.land) return rails;
+  const more = rails.map((p) => [-0.72, 0.72].map((o) => {
+    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
+    return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
+  }));
+  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
+  return rails.map((p, i) => {
+    const up2 = more[i].map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0));
+    return up2[0] || up2[1] ? { ...p, up2 } : p;
+  });
+}
+
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });
 const SAME_FLOOR = 0.5; // m between a footway and the roadway beside it: how far their edges go down
 
@@ -803,7 +843,7 @@ const edgeFree = (cut, side, w) => cut.filter(({ free }) => free.some((f) => f[s
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = d.profile === PIER;
-  const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
+  const colour = pier ? 'wood' : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
   // A ramp ends square, the street it runs into rarely does: a little more asphalt under the joint fills the wedge between them.
   if (d.land && !rail && !PATHS.has(s.c)) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const l = Math.hypot(p.x - q.x, p.z - q.z), t = APRON / (l || 1), e = { ...p, x: p.x + (p.x - q.x) * t, z: p.z + (p.z - q.z) * t };
@@ -831,14 +871,17 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (l0 > r0 || l1 > r1) structure.slant(a, b, l0, r0, l1, r1, -0.03, colour);
     }
   }
-  const slim = isFootbridge(d), thick = slim ? 0.6 : major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
+  const slim = isFootbridge(d), thick = slim ? 0.6 : major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail && s.c !== 'cycleway';
   const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
   if (pier) for (const p of [pts[0], pts[pts.length - 1]]) if (p.wet && !p.open) { // the end of a jetty: a beam across
     const w = hw + 0.4;
     structure.quad(p.x + p.nx * w, p.y - 0.3, p.z + p.nz * w, p.x - p.nx * w, p.y - 0.3, p.z - p.nz * w, p.x - p.nx * w, p.y, p.z - p.nz * w, p.x + p.nx * w, p.y, p.z + p.nz * w, 'wood');
   }
   // The rails of a tram, seen from afar; near the camera track-beds.js lays better ones on them.
-  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const o of [-0.72, 0.72]) surface.strip(r[i], r[i + 1], o + 0.045, o - 0.045, 0.13, 'steel');
+  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const [k, o] of [-0.72, 0.72].entries()) {
+    const at = (p) => (p.up2?.[k] ? { ...p, y: p.y + p.up2[k] } : p);
+    surface.strip(at(r[i]), at(r[i + 1]), o + 0.045, o - 0.045, 0.13, 'steel');
+  }
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
@@ -1036,7 +1079,7 @@ function supports(g, structure, columns, ground, segments, owned) {
     if (b.h < 3) continue;
     const ua = g.uv(a)[0], ub = g.uv(b)[0];
     if (Math.floor(ua / SPACING) === Math.floor(ub / SPACING)) continue;
-    if (g.lift && d.hw <= 2.5) continue; // carried by the piers of the carriageway beside it
+    if (g.lift && PATHS.has(d.s.c)) continue; // carried by the piers of the carriageway beside it
     if (g.lift && Math.abs(ub - (g.u0 + g.u1) / 2) < LIFT_HALF) continue; // ships pass here
     for (const o of d.hw > 2.5 && !g.lift ? [-0.6, 0.6] : [0]) found.push({ x: b.x + b.nx * d.hw * o, z: b.z + b.nz * d.hw * o, y: b.y, wet: b.wet, b, hw: d.hw, reach: o && d.hw * Math.sign(o) * 0.85 });
   }
@@ -1115,13 +1158,18 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => e.edge === 'parapet' || (e.p.quay && e.g <= 4);
+  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
     const first = mitre(e, ends.get(key(e.ax, e.az))), last = mitre(e, starts.get(key(e.bx, e.bz)));
     const l = Math.hypot(e.bx - e.ax, e.bz - e.az), n = Math.max(1, Math.round(l / (e.edge === 'deck' ? 4.5 : 8)));
     const dx = (e.bx - e.ax) / n, dz = (e.bz - e.az) / n, edgeTop = e.g + (e.edge === 'parapet' ? PARAPET : COPING), foot = lowWater(e.g) - 0.45, stone = walled(e) && i < near;
+    if (e.side === 'bank') {
+      const wall = (o) => !!o && walled(o);
+      drawBank(structure, [e.ax, e.az], [e.bx, e.bz], first, last, foot, ground, [wall(ends.get(key(e.ax, e.az))), wall(starts.get(key(e.bx, e.bz)))]);
+      continue;
+    }
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
       const under = deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2);
@@ -1156,6 +1204,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
         if (run > 20 && !under) { run = 0; bollards.push(ax + e.nx * 0.3, top, az + e.nz * 0.3, 1); }
         continue;
       }
+      if (e.side === 'wall' && !under) { drawTownWall(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], foot, e.g); continue; }
       if (under) { // below a bridge: the bare wall
         structure.quad(aix, foot, aiz, bix, foot, biz, bix, e.g - 0.05, biz, aix, e.g - 0.05, aiz, 'granite');
         structure.quad(aix, e.g - 0.05, aiz, bix, e.g - 0.05, biz, box, e.g - 0.05, boz, aox, e.g - 0.05, aoz, 'granite');

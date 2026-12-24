@@ -2,11 +2,12 @@ import * as THREE from 'three';
 
 /**
  * The street fronts that window panes mirror: three photographed houses side by side, see pipeline/build_houses_across.py.
- * Their walls are 0.4 of white on average; alpha 1 = house, 0.5 = sky. Until the photo is in, plain walls 13 m high.
+ * Their walls are 0.4 of white on average; alpha 1 = house, 0.5 = sky. Below them, in the last 384 of 816 rows, six pictures
+ * of what stands on window sills (pipeline/build_sill_things.mjs). Until the photo is in, plain walls 8 to 12 m high and bare sills.
  */
 export function housesAcross(later) {
-  const n = 16, data = new Uint8Array(n * 4), wall = [170, 160, 142];
-  for (let i = 0; i < n; i++) data.set([...wall, i < 13 ? 255 : 128], i * 4); // as sRGB
+  const n = 272, sills = 128, data = new Uint8Array(n * 4), wall = [170, 160, 142];
+  for (let i = 0; i < n; i++) data.set([...wall, i < sills ? 0 : i < sills + 120 ? 255 : 128], i * 4); // as sRGB
   const plain = new THREE.DataTexture(data, 1, n), across = { value: plain };
   plain.colorSpace = THREE.SRGBColorSpace; plain.magFilter = plain.minFilter = THREE.LinearFilter; plain.needsUpdate = true;
   later?.('houses in the panes', async ({ texture }) => {
