@@ -175,7 +175,7 @@ function lojtnanten(p, f, drop) {
     g.forEach((a, k) => face(f, SHEET, V(a, EAVE + 0.01), V(g[(k + 1) % g.length], EAVE + 0.01), V(c, tip)));
     const s = [[1, 1], [1, -1], [-1, -1], [-1, 1]][i]; chimney(f, [c[0] + s[0] * 1.3, c[1] + s[1] * 1.3], EAVE + 3, tip + 1.5, 0.95, 1.3, true);
   });
-  for (const [i, t] of [[1, 2.6], [5, 10.2], [7, 1.9], [11, 7.7], [13, 3], [13, 48.8], [15, 2.8], [15, 44]]) { const [x, z] = off(at(E[i], t), E[i].n, -0.75); f.dormer(x, z, ...E[i].n, EAVE + 1, 1.7, 0.55, 1.2, RIM, RIM, { rise: 0.16, sill: 0.12, trim: 0.3, frame: RIM, bar: SASH, fw: 0.04, bars: [4, 0] }); }
+  for (const [i, t, low = 0] of [[1, 2.6], [5, 10.2, 0.1], [7, 1.9, 0.27], [11, 7.7], [13, 3], [13, 48.8, 0.05], [15, 2.8], [15, 44]]) { const [x, z] = off(at(E[i], t), E[i].n, -0.75); f.dormer(x, z, ...E[i].n, EAVE + 1 - low, 1.7, 0.55, 1.2, RIM, RIM, { rise: 0.16, sill: 0.12, trim: 0.3, frame: RIM, bar: SASH, fw: 0.04, bars: [4, 0] }); }
   bay(p, f, drop, E[3], 14.4);
   // Fore-gardens: a hedge behind an iron fence, open in front of the door.
   for (const [e, gap] of GARDENS) garden(p, f, e, gap);
@@ -247,7 +247,7 @@ function majoren(p, f, drop) {
   // Gable walls with a raised rim; the western one stands behind the terrace.
   for (const [a, r, b, k] of [[wI, wR, wO, dirW.map((v) => -v)], [eO, eR, eI, nE]]) {
     const lift = (q, y) => V(off(q, k, 0.02), y); f.tri(RED, lift(a, TOP - 0.1), lift(b, TOP - 0.1), lift(r, H), N3(k)); if (k !== nE) f.quad(RED, V(inside, FLOOR), V(cut, FLOOR), V(cut, TOP), V(inside, TOP), N3(k));
-    for (const s of [a, b]) { const X = (q, y, d) => V(off(q, k, d), y); f.quad(RIM, X(s, TOP + 0.25, 0.15), X(r, H + 0.25, 0.15), X(r, H + 0.25, -0.25), X(s, TOP + 0.25, -0.25), UP); for (const [d, m] of [[0.15, 1], [-0.25, -1]]) f.quad(RIM, X(s, TOP - 0.1, d), X(r, H - 0.1, d), X(r, H + 0.25, d), X(s, TOP + 0.25, d), N3(k, m)); }
+    for (const s of [a, b]) { const X = (q, y, d) => V(off(q, k, d), y); f.quad(RIM, X(s, TOP + 0.25, 0.15), X(r, H + 0.25, 0.15), X(r, H + 0.25, -0.25), X(s, TOP + 0.25, -0.25), UP); for (const [d, m] of [[0.15, 1], [-0.25, -1]]) f.quad(RIM, X(s, TOP - 0.1, d), X(r, H - 0.1, d), X(r, H + 0.25, d), X(s, TOP + 0.25, d), N3(k, m)); f.quad(RIM, X(s, TOP - 0.1, 0.15), X(r, H - 0.1, 0.15), X(r, H - 0.1, -0.25), X(s, TOP - 0.1, -0.25), [0, -1, 0]); f.quad(RIM, X(s, TOP - 0.1, 0.15), X(s, TOP - 0.1, -0.25), X(s, TOP + 0.25, -0.25), X(s, TOP + 0.25, 0.15), N3([s[0] - r[0], s[1] - r[1]])); }
   }
   const T = [W.a, cut, inside, E[10].a, E[11].a]; face(f, SKY, ...T.map((q) => V(q, FLOOR))); // the terrace's floor, its parapet is the wall itself
   for (const e of [edge(W.a, cut), E[11], E[10], edge(inside, E[9].b)]) { f.quad(OCHRE, V(off(e.a, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), FLOOR), V(off(e.b, e.n, -0.3), TOP), V(off(e.a, e.n, -0.3), TOP), N3(e.n, -1)); f.quad(RIM, V(off(e.a, e.n, 0.1), TOP), V(off(e.b, e.n, 0.1), TOP), V(off(e.b, e.n, -0.32), TOP), V(off(e.a, e.n, -0.32), TOP), UP); }
