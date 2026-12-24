@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import polys, rings, write
-from build_trees import GRID, THICKETS
+from build_trees import BELT_ROOM, BELTS, GRID, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -260,10 +260,16 @@ def main(raw="data-raw", out="public/data"):
     square = lambda p: (((NORTH - p[:, 1]) // FINE).astype(int).clip(0, green.shape[0] - 1), ((p[:, 0] - WEST) // FINE).astype(int).clip(0, green.shape[0] - 1))
     under = ndimage.uniform_filter(green.astype(np.float32), 3) > 0.8
     conifers, dropped = cKDTree(city[needle]), 0
-    for name in ("any", "broad"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
+    for name in ("any", "broad", "belt"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
         q = np.array(data["trees"][name]).reshape(-1, 2)
         wrong = (conifers.query(q / 10)[0] <= SAME) | (under[square(q / 10)] if name == "any" else False)
         data["trees"][name], dropped = [int(v) for v in q[~wrong].ravel()], dropped + int(wrong.sum())
+    belts = shapely.union_all(BELTS + [STRIP])
+    for name in ("any", "broad"):  # the mapped ones in a belt: neither birch nor conifer, by the photo
+        q = np.array(data["trees"][name]).reshape(-1, 2)
+        inside = shapely.contains_xy(belts, q / 10)
+        data["trees"][name] = [int(v) for v in q[~inside].ravel()]
+        data["trees"]["leafy"] += [int(v) for v in q[inside].ravel()]
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
 
     x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
@@ -307,9 +313,11 @@ def main(raw="data-raw", out="public/data"):
     write(out / "rocks.json", {"rocks": rocks})
     print(f"{len(data['groves'])} woods that no map has, {sum(p.area for p in shapes) / 1e4:.0f} ha")
 
-    new = cKDTree(known).query(city)[0] > SAME
+    gap = cKDTree(known).query(city)[0]
+    new = gap > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
+    new &= needle | ~shapely.contains_xy(belts, city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
