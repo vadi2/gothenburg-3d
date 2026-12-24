@@ -702,7 +702,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       for (const p of group) groups.set(p, group);
     }
   }
-  const waiting = new Set(plans.map((p) => p.path)); // bridges that haven't had their turn: how high they get isn't known yet
+  const waiting = new Set(plans.map((p) => p.path)); // bridges that haven't had their turn: they may still be raised. Some never are, but then a line too few is the safe side
   /** Whether `group` runs along its line. Asked when the first of it has its turn; not if one of them crosses a bridge that is still waiting. */
   const settle = (group) => {
     for (const p of group) { groups.delete(p); p.path.span = true; }
