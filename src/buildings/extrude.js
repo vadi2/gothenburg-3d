@@ -132,7 +132,7 @@ export const extruder = {
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
-        : (roof.kind === 'inset' && !look?.tiles && !roof.hip) || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc)))) ? ROOF_METAL : ROOF_TILE;
+        : (roof.kind === 'inset' && !look?.tiles && !(roof.hip && clay(b.rc ?? TILE_ROOF[0]))) || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc)))) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
