@@ -1,0 +1,117 @@
+"""Real houses just beyond the eastern edge of the map, where Björcksgatan's rows, Östra Torpa and Kålltorp's villas run on (T56).
+
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
+"houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs". Needs pyproj, pyshp, tifffile, pillow.
+Doing all three again changes nothing.
+
+build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
+kilometre, so the first 300 m east of the line get the same houses as the city: outlines from Overture Maps, eaves measured as in
+measure_heights.py, roofs in the colour of the city's aerial photo of 2025. Houses on the line itself are build_city.py's.
+Their looks are in src/buildings/districts/kalltorp-east.js. outskirts.js leaves out a box where such a house stands.
+"""
+import json, pathlib, sys, time
+
+import pyarrow.dataset as ds
+import pyarrow.fs as pafs
+import pyarrow.parquet as pq
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import measure_heights as heights
+import pack, roof_colours
+from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, polys, proj_geom, rings
+from extract_overture import RELEASE, THEMES
+
+WEST, SOUTH, EAST, NORTH = 3700, -200, 4060, 1910  # m east and north; WEST lies inside the city, whose houses are left out below
+AROUND = 90       # m: the biggest house reaches so far out of this
+LEAST, HUT = 12, 60  # m2: smaller ones are left out; sheds as low as a shed, whatever their class says
+TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
+
+
+def fetch(path):
+    """The rows of Overture Maps for this strip."""
+    if path.exists():
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    f = lambda k: ds.field("bbox", k)
+    x0, y0, x1, y1 = ORIGIN[0] + WEST / M_PER_DEG_LON, ORIGIN[1] + SOUTH / M_PER_DEG_LAT, ORIGIN[0] + EAST / M_PER_DEG_LON, ORIGIN[1] + NORTH / M_PER_DEG_LAT
+    where = (f("xmax") >= x0) & (f("xmin") <= x1) & (f("ymax") >= y0) & (f("ymin") <= y1)
+    s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
+    t0 = time.time()
+    rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES['buildings']}", filesystem=s3, format="parquet").to_table(filter=where)
+    pq.write_table(rows, path, compression="zstd")
+    print(f"{rows.num_rows} houses in {time.time() - t0:.0f} s")
+
+
+def houses(path):
+    """The houses of the strip as items of buildings.json, north to south."""
+    out = []
+    for r in pq.read_table(path).to_pylist():
+        g = proj_geom(shapely.from_wkb(r["geometry"]))
+        x, y = g.centroid.coords[0]
+        if r.get("is_underground") or g.intersects(CLIP) or not (WEST < x < EAST and SOUTH < y < NORTH):
+            continue
+        for p in polys(g):
+            ring = rings(p) if p.area >= LEAST else None
+            if not ring:
+                continue
+            h, _, guessed = guess_height(r, p.area, x)
+            b = {"r": ring, "h": round(h * 10), "c": r.get("class")}
+            if guessed: b["g"] = 1
+            if r.get("roof_shape"): b["rs"] = r["roof_shape"]
+            out.append((-y, b))
+    return [b for _, b in sorted(out, key=lambda v: v[0])]
+
+
+def beyond(b):
+    """Whether a house of the layer is one of this strip."""
+    r = b["r"][0]
+    return min(r[::2]) > CLIP.bounds[2] * 10 + 1 and SOUTH < sum(r[1::2]) / len(r) / 5 < NORTH
+
+
+def place(raw, data):
+    fetch(raw / "beyond-east.parquet")
+    new = houses(raw / "beyond-east.parquet")
+    # The same measuring as in the city, with a piece of ground farther east.
+    heights.WEST, heights.EAST, heights.REACH = 151600, 152200, ((WEST, SOUTH - AROUND), (EAST + AROUND, NORTH + AROUND))
+    heights.download(raw / "city-east")
+    measured = heights.measure(new, raw / "city-east")
+    for i, b in enumerate(new):
+        if i in measured:
+            b.update(h=round(measured[i] * 10), e=1)
+        elif shapely.Polygon(list(zip(b["r"][0][::2], b["r"][0][1::2]))).area < HUT * 100:
+            b["h"] = min(b["h"], 25)
+        b["new"] = 1  # so that no house of the city gets another number: see pack.py
+
+    path = data / "buildings.json"
+    city = [b for b in json.loads(path.read_text())["buildings"] if not beyond(b)]
+    # Behind the last house by the edge, not at the end of the file, where others add theirs.
+    at = max(i for i, b in enumerate(city) if max(b["r"][0][::2]) > WEST * 10 and SOUTH < b["r"][0][1] / 10 < NORTH) + 1
+    pack.write_layer(path, {"buildings": city[:at] + new + city[at:]})
+    print(f"{len(new)} houses, {len(measured)} measured")
+
+
+def roofs(raw, data):
+    """The colour of each roof, and from it whether a roof the map says nothing of is flat."""
+    layer, colours = (json.loads((data / f"{name}.json").read_text()) for name in ("buildings", "roofs"))
+    tile = roof_colours.TILE
+    bbox = (ORIGIN[0] + WEST // tile * tile / M_PER_DEG_LON, ORIGIN[1] + SOUTH / M_PER_DEG_LAT, ORIGIN[0] + (EAST + AROUND) / M_PER_DEG_LON, ORIGIN[1] + NORTH / M_PER_DEG_LAT)
+    photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
+    mine = [b for b in layer["buildings"] if beyond(b)]
+    strip = roof_colours.strips(mine, photo)
+    known = {tuple(r["p"]): r["k"] for r in colours["roofs"] if r["p"][0] <= CLIP.bounds[2]}
+    for i, b in enumerate(mine):
+        col = roof_colours.dominant(roof_colours.roof_pixels(b, photo, strip.get(i, 0)))
+        if col is None:
+            continue
+        known[roof_colours.middle_m(b)] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
+        if "rs" not in b:
+            b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * TILED else "flat"
+    pack.write_layer(data / "buildings.json", layer)
+    pack.write_layer(data / "roofs.json", {"roofs": [{"p": list(p), "k": k} for p, k in sorted(known.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
+    print(f"{len(mine)} roofs")
+
+
+if __name__ == "__main__":
+    what, *a = sys.argv[1:]
+    {"houses": place, "roofs": roofs}[what](pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"))

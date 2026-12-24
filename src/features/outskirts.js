@@ -11,6 +11,7 @@ import { beyondUniforms, groundNoise } from './terrain.js';
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const PATIENCE = 60;                   // s to wait for the streets at most
 const STINT = 8;                       // ms of work at a time
+const CITY = 400;                      // m beyond the map up to which a house may already stand in buildings.json
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
@@ -72,7 +73,7 @@ async function build(ctx, { add, pause: rest }) {
   const map = await groundMap(ctx, data, pause);
   await sowTrees(ctx, data, cellAt, out, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
-  const solid = await placeHouses(data, cellAt, out, pause);
+  const solid = await placeHouses(ctx, data, cellAt, out, pause);
   const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
 
   const group = new THREE.Group();
@@ -281,10 +282,12 @@ function streetMaterial(THREE) {
 }
 
 /** Sorts the houses into cells. Returns the outlines of those that one can ride to. */
-async function placeHouses({ houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
+async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
   const solid = [];
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
+    // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py.
+    if (out(px, pz) < CITY && [-0.3, 0, 0.3].some((s) => ctx.blockedAt(px + Math.cos(turn) * long * s, pz - Math.sin(turn) * long * s)?.kind === 'building')) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {
