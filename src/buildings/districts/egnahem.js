@@ -17,7 +17,7 @@ export const LOOKS = {
   jahnkeSlabs: { style: LAMELLA, plain: 1, walls: ['#d8d5cb', '#d3cdb9', '#cfd1cc', '#d9cda9'], roof: 'gabled', pitch: 0.72 },
   jahnkeBoards: { style: WOOD, walls: ['#dcd8cc', '#d8cba4', '#cdd3cf', '#c9b48a', '#d6cfc0'], roof: 'gabled' },
   hsbSheet: { style: LAMELLA, plain: 1, walls: ['#dcdad2', '#d6d2c4', '#d9d0b5'], roof: 'gabled', pitch: 0.5 },
-  egnahem: { style: WOOD, walls: ['#dcd8cc', '#d8cba4', '#cdd3cf'], roof: 'gabled' },
+  smallKungsladugard: { style: WOOD, walls: ['#dcd8cc', '#d8cba4', '#cdd3cf'], roof: 'gabled' },
 };
 
 // Middle of each house on the map (x east, z south, metres).
@@ -35,7 +35,7 @@ const GUESSED = [[-2499, 2856], [-2376, 2883], [-2546, 2721], [-2512, 2697], [-2
 
 export function settle(buildings, chance) {
   const all = (list, look, h = TWO) => list.map(([x, z]) => [x, z, look, h, 1]);
-  const found = settleHouses(buildings, [...all(VILLAS, 'sundshag', VILLA), ...all(ROWS, 'jahnkeSlabs'), ...all(HSB, 'hsbSheet'), ...all(GUESSED, 'egnahem')], LOOKS);
+  const found = settleHouses(buildings, [...all(VILLAS, 'sundshag', VILLA), ...all(ROWS, 'jahnkeSlabs'), ...all(HSB, 'hsbSheet'), ...all(GUESSED, 'smallKungsladugard')], LOOKS);
   for (const b of buildings) if (b.look === 'jahnkeSlabs' && (chance(b) * 389) % 1 < 0.5) b.look = 'jahnkeBoards';
   return found;
 }
