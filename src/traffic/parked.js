@@ -378,6 +378,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     for (const q of asphalt) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
     /** How far the asphalt under the bays lies above ctx.heightAt; 0: none here. */
     ctx.baysAt = (x, z) => (bays.at(x, z).some((q) => pointInRing(x, z, q)) ? LIFT : 0);
+    ctx.bayRows = found.rows; // four corners each, the last two at the back: yards/place.js plants hedges there
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js

@@ -9,8 +9,8 @@ import { readLayer } from './lib/sense.mjs';
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 const { buildings } = readLayer('buildings'), { segments } = readLayer('roads');
-const data = new URL('../public/data/', import.meta.url), packed = readFileSync(new URL('terrain.bin', data));
-const land = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await inflate(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.length)));
+const data = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const land = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const inside = (e, n, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > n) !== (r[j][1] > n) && e < ((r[j][0] - r[i][0]) * (n - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const outlines = buildings.map(({ r: [r] }) => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, r[2 * i + 1] / 10]));
 const HIGH = { Eriksbergshallen: [17.5, 19], 'Blå hallen': [29, 32], 'Hotell Villan': [13, 14.5] }; // lantern and chimneys count; round things (ventilators, flagpoles, masts) don't

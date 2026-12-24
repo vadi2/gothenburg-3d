@@ -1,0 +1,53 @@
+// Trees close to a house: a round crown would grow through the wall and out of the windows. In reality such a tree is lopsided
+// or cut back: flat towards the wall, broad along it, and smaller where even that is too much.
+import { Grid } from '../../core/spatial.js';
+
+const REACH = [3.7, 2.4, 2.4]; // m from the stem to the edge of the crown, for each species at size 1: linden, birch, spruce
+const TOUCH = 0.3;             // m that leaves may reach past the face of a wall: twigs that brush against it
+const FLATTEST = 0.55, SMALLEST = 0.68, SLIMMEST = 0.55; // the last: of a tree as wide as it grows by itself
+const LOW = 30;                // dm: the crown is above a shed
+
+/** Generator: pauses often. Turns and trims trees where walls are near; data: the buildings of the map. Returns how many. */
+export function* trimByWalls(trees, data) {
+  const walls = new Grid(16), far = 9;
+  let n = 0, trimmed = 0;
+  for (const b of data) {
+    if (!(++n % 1000)) yield;
+    if (b.h < LOW || b.open || !b.r?.[0]) continue;
+    const p = b.r[0];
+    for (let i = 0, k = p.length - 2; i < p.length; k = i, i += 2) {
+      const ax = p[k] / 10, az = -p[k + 1] / 10, bx = p[i] / 10, bz = -p[i + 1] / 10;
+      if (ax !== bx || az !== bz) walls.insert([ax, az, bx, bz], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+    }
+  }
+  for (const t of trees) {
+    if (!(++n % 2000)) yield;
+    if (t.deep) continue; // clipped already
+    const reach = REACH[t.sp] * t.s * t.wide, room = reach - TOUCH;
+    let d = room, nx = 0, nz = 0;
+    const near = walls.near(t.x, t.z, Math.min(reach, far)), ways = [];
+    for (const [ax, az, bx, bz] of near) {
+      const dx = bx - ax, dz = bz - az, f = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.z - az) * dz) / (dx * dx + dz * dz)));
+      const x = ax + f * dx - t.x, z = az + f * dz - t.z, l = Math.hypot(x, z);
+      if (l >= room || l < 0.05) continue;
+      ways.push(x, z, l);
+      if (l < d) { d = l; nx = x / l; nz = z / l; }
+    }
+    if (!ways.length) continue;
+    trimmed++;
+    const slimmest = Math.min(1, SLIMMEST / t.wide); // those in a wood are wider to begin with
+    // A wall round the corner, too: slimmer along the first.
+    let side = 1;
+    for (let i = 0; i < ways.length; i += 3) {
+      const along = Math.abs(ways[i] * nz - ways[i + 1] * nx);
+      if (along > 0.6 * ways[i + 2]) side = Math.min(side, (ways[i + 2] + TOUCH) / reach);
+    }
+    const flat = (d + TOUCH) / reach, size = Math.max(SMALLEST, Math.min(1, flat / FLATTEST / Math.max(slimmest, Math.min(1, side)), side / slimmest));
+    const slim = Math.max(slimmest, Math.min(1, side / size, t.wide > 1 ? Math.max(1 / t.wide, flat / FLATTEST / size) : 1));
+    t.s *= size;
+    t.wide *= slim;
+    t.flat = Math.max(FLATTEST, Math.min(1, flat / size / slim)); // of its width, towards the wall
+    t.a = Math.atan2(nx, nz) + (t.a > Math.PI ? Math.PI : 0);
+  }
+  return trimmed;
+}

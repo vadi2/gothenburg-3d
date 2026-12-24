@@ -6,7 +6,7 @@ import { LANDSHOVDING, LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 export const LOOKS = {
-  kungsladugard: { style: LANDSHOVDING, walls: ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c', '#d8c08a', '#8e9393', '#a6716f', '#7a8468'], roof: 'gabled', tiles: 1 },
+  kungsladugard: { style: LANDSHOVDING, walls: ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c', '#d8c08a', '#8e9393', '#8c5a50', '#7a8468'], roof: 'gabled', tiles: 1 },
   // Broströmska stiftelsen, 1924, homes for seamen: one block of red brick, three floors under a slate roof.
   brostrom: { style: LAMELLA, walls: ['#7d4a3c'], brick: 1, roof: 'gabled', tiles: 1, plain: 1 },
 };
