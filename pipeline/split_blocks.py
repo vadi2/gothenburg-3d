@@ -3,8 +3,9 @@
 Usage: python3 -I pipeline/split_blocks.py [DATA_DIR]   (default: public/data)
 Run after build_city.py. The pieces were cut along the courtyards and every 20 to 25 m along the street; where exactly one house ends,
 and how high each is, is a guess. Running it twice changes nothing.
+A new place gets a file of its own, pipeline/blocks/<place>.py, with a list BLOCKS like the one below.
 """
-import json, pathlib, sys
+import json, pathlib, runpy, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -348,39 +349,27 @@ BLOCKS = [
         (14.3, [18563,-23374,18468,-23444,18383,-23303,18357,-23310,18308,-23206,18438,-23173]),  # 1844,2331 324 m2
         (14.3, [18308,-23206,18357,-23310,18208,-23348,18043,-23273]),  # 1820,2328 241 m2
     ]),
-    # Gamla Björlandavägen, docs/reference/tolered.md: two lengths of row houses, stepped sideways, and the lower house that joins them
-    ((-27835, 25377), 39, [
-        (4.9, [-27906,25320,-27972,25381,-27832,25381,-27835,25377,-27918,25308]),  # -2789,2535 44 m2
-        (4.9, [-27729,25118,-27918,25308,-27835,25377,-27660,25202]),  # -2779,2525 278 m2
-        (4.9, [-27547,24960,-27718,25128,-27647,25216,-27469,25042]),  # -2760,2509 276 m2
-        (4.9, [-27353,24789,-27535,24972,-27459,25053,-27274,24868]),  # -2741,2492 289 m2
-        (2.9, [-27285,24857,-27215,24813,-27268,24730,-27261,24741,-27347,24795]),  # -2728,2479 79 m2
-        (4.9, [-27210,24821,-27044,24717,-27108,24630,-27268,24730]),  # -2716,2472 207 m2
-        (4.9, [-27054,24701,-26845,24574,-26911,24490,-27117,24615]),  # -2698,2460 258 m2
-        (4.9, [-26854,24559,-26637,24419,-26705,24337,-26920,24476]),  # -2678,2445 272 m2
-        (4.9, [-26647,24404,-26440,24273,-26491,24184,-26713,24324]),  # -2657,2430 261 m2
-        (4.9, [-26431,24286,-26213,24144,-26272,24054,-26485,24193]),  # -2635,2417 277 m2
-    ]),
 ]
+
+
+def blocks():
+    """BLOCKS above, then those of pipeline/blocks/*.py: a file for each new place, so that two pull requests never meet in one list."""
+    folder = pathlib.Path(__file__).parent / "blocks"
+    return BLOCKS + [b for f in sorted(folder.glob("*.py")) for b in runpy.run_path(str(f))["BLOCKS"]]
 
 
 def main(data):
     path = data / "buildings.json"
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
-    for corner, corners, houses in BLOCKS:
+    for corner, corners, houses in blocks():
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
         parts = [{**blds[at], "r": [ring], "h": round(h * 10)} for h, ring in houses]
-        blds[at] = parts[0]  # the others go last, so that no house gets another number
-        blds += parts[1:]
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
-    meta = json.loads((data / "meta.json").read_text())
-    meta["counts"]["buildings"] = len(blds)
-    (data / "meta.json").write_text(json.dumps(meta, separators=(",", ":"), ensure_ascii=False))
+        blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
