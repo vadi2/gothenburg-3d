@@ -3,33 +3,60 @@
 // are of 1910 to 1940, round large yards, under tiles; between there and Oscarsleden stand the older ones of 1880 to 1910, under sheet.
 // The programme gives storeys, materials and roofs, not the colour of each house: the colours are spread by chance over those in
 // docs/reference/walls-and-windows.md. Left as they were: kvarteret Kärret and the houses at Hansgatan, partly rebuilt after 1970.
-import { LANDSHOVDING, WOOD } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const WALLS = ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c', '#e9e6de', '#8e9393', '#8c5a50', '#7a8468'];
+const KABYSSEN = { style: LANDSHOVDING, walls: WALLS, seed: 205, tiles: 1 };
+const GABLE = { bays: 2, gable: [[1, 0], [0, 2.1]], deep: 3.2, sheet: '#775c54' };
+
 export const LOOKS = {
   majornaTile: { style: LANDSHOVDING, walls: WALLS, roof: 'gabled', tiles: 1 },
+  // Tiles towards the streets, red sheet towards the yards: the measured colour is the sheet's, this is the tiles'.
+  redYard: { style: LANDSHOVDING, walls: WALLS, roof: 'gabled', tiles: 1, felt: '#b08a7a' },
   // Dicksonska stiftelsen's younger house in Vagnborgen, 1931: the boards go all the way down over the ground floor.
   vagnborgen: { style: WOOD, walls: ['#dfd3bf'], roof: 'hipped', tiles: 1 },
-  // Såggatan and Kaptensgatan, 1897 to 1915. That their sheet is red follows the map's colour; for Eskulapius, which has none, it is a guess.
+  // Kaptensgatan, 1897 to 1900.
   majornaSheet: { style: LANDSHOVDING, walls: ['#e0d6bf', '#dac591', '#d6d5cc', '#cdb99c'], roof: 'gabled', sheet: ['#7e4c42', '#85544a'] },
-  jordklotet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 100, roof: 'gabled', sheet: '#7e4c42' }, // ground floors mostly of brick
+  // Both sides of Såggatan, 1900 to 1924: broken roofs of red sheet with a row of dormers, and at the north corners a bay with a rounded roof and a spire
+  // (Eskulapius) and a broad one under a lantern (Jordklotet, drawn round as well). Ground floors in Jordklotet mostly of brick, in Eskulapius of all kinds.
+  eskulapius: { style: LANDSHOVDING, walls: ['#ddd0b4'], seed: 205, dormers: 1, sheet: '#9c5f56', cap: '#9c5f56', towers: [[-2447.2, -1284, 2.1, 'swept', 0.4]] },
+  jordklotet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 100, dormers: 1, sheet: '#9c5f56', cap: '#9c5f56', towers: [[-2465.6, -1287.5, 2.5, 'dome', 0.4]] },
+  // Kvarteret Pluto on its slope. South: B S Hanson's four houses of 1906 to 1908, smooth brick below, panels under the windows (not drawn). North: three
+  // of 1929 that got thicker walls in 1985 to 1987. Not known: the colour of the boards; from the air those that face south look pale.
+  plutoSouth: { style: LANDSHOVDING, walls: ['#ddd3bd', '#d6d5cc'], seed: 120, sheet: '#8c4a40', cap: '#8c4a40' },
+  plutoNorth: { style: LANDSHOVDING, walls: ['#d9cdb0'], seed: 205, tiles: 1, felt: '#9a8074' }, // the tiles' colour: the narrow part between the wings was read off the red sheet beside it
+  // Kvarteret Standaret, Arvid Fuhre's house of 1922 and 1923 along the south side of the square (page 294, with a photo): upright boards down to a low
+  // base of plaster, the middle a storey higher under a wide low gable of red sheet, six pilasters and an open lantern of copper. Not known: its colours.
+  standaret: { style: WOOD, walls: ['#d9c186'], foot: [1.3, '#b9b0a0'], tiles: 1, eaves: 0.12, dormers: 3, frontons: [{ at: [-2317.2, -1463.1], bays: 7, storey: 1, gable: [[1, 0], [0, 2.7]], sheet: '#9c5f56',
+    pilasters: { at: [0, 1, 2.85, 4.15, 6, 7], foot: 1.3, wide: 0.45, col: '#ece6d6' }, lantern: { sides: 4, r: 1.25, h: 2.9, back: 3, col: '#a9bdb0', cap: '#86a899' } }] },
+  // Vagnborgen's older house, 1916 and 1917, O G Westerberg (the same page): plaster below, boards above, a curved gable over the middle, two pilasters, a
+  // small dark lantern; the red sheet behind the gable shows on the aerial photo, towards the yard as well. Left out: the carved frame with the name.
+  vagnborgenOld: { style: LANDSHOVDING, walls: ['#d8c79c'], seed: 205, tiles: 1, frontons: [
+    { at: [-2428, -1439], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 5.45, sheet: '#a8625a', pilasters: { at: [0, 5], foot: 3.6, wide: 0.55, col: '#ece6d6' }, lantern: { sides: 8, r: 1, h: 1.3, back: 1.6, col: '#4a4540', cap: '#3f403f' } },
+    { at: [-2439, -1441], bays: 5, gable: [[1, 0], [0.86, 0.9], [0.72, 2.2], [0.5, 3], [0.25, 3.4], [0, 3.5]], deep: 5.45, sheet: '#a8625a' }] },
+  // Kvarteret Kabyssen, 1917 to 1925, mostly D Blomqvist (pages 282 and 294): smooth plaster below, upright boards above, tiles. The gables where the aerial
+  // photo shows them, their pilasters as on the photo of the yard. `felt`: the tiles as read next door, its own reading is of the sunny side only. Not known: the colours of the walls.
+  kabyssen: KABYSSEN,
+  kabyssenYard: { ...KABYSSEN, felt: '#a08078', frontons: [{ ...GABLE, at: [-2530.3, -1541.1], pilasters: { at: [0, 2], foot: 3.6, wide: 0.45, col: '#ece6d6' } }] },
+  kabyssenLong: { ...KABYSSEN, frontons: [{ ...GABLE, at: [-2526.9, -1586] }, { ...GABLE, at: [-2507.4, -1587.1], bays: 3, gable: [[1, 0], [0, 3]], deep: 4.5 }, { ...GABLE, at: [-2488.6, -1588.2] }, { ...GABLE, at: [-2541.2, -1577.3] }] },
+  // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
+  bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
 
 const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
-const RED_TILES = ['#bd8a74', '#b07f6c', '#a87767', '#b8917f']; // as on a sunlit photo: the roofs are drawn darker
 // Middle of each block on the map (x east, z south, metres).
 const TILE = [
-  [-2575, 1470], [-2521, 1459], [-2424, 1527], [-2537, 1542], [-2501, 1531], [-2513, 1575], [-2463, 1568], [-2470, 1523], [-2402, 1588], [-2434, 1596], [-2326, 1589], [-2314, 1478],
+  [-2575, 1470], [-2521, 1459], [-2402, 1588], [-2434, 1596], [-2326, 1589],
   [-2182, 1578], [-2201, 1472], [-2237, 1684], [-2201, 1762], [-2137, 1722], [-2113, 1780], [-2068, 1849], [-2174, 1858], [-2252, 1794], [-2169, 1889], [-2160, 1664], [-2249, 1870],
-  [-2218, 1915], [-2232, 1988], [-2245, 2061], [-2255, 2135], [-2260, 2206], [-2172, 2199], [-2097, 1317], [-2030, 1405], [-1980, 1356], [-1948, 1403], [-2018, 1288],
-  [-2433, 1440], // Vagnborgen's older house, 1916, along the square
+  [-2218, 1915], [-2232, 1988], [-2245, 2061], [-2255, 2135], [-2260, 2206], [-2172, 2199], [-2097, 1317], [-1980, 1356], [-2018, 1288],
 ];
-const SHEET = [[-2402, 1324], [-2153, 1214]]; // Eskulapius, Kolumbus
+const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
+const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2024.95, 1397.65], [-2033.85, 1408.05], [-2047.75, 1407.55], [-2052.05, 1392.9], [-2056.1, 1379.9]];
+const KABYSSEN_REST = [[-2424, 1527], [-2501, 1531], [-2463, 1568], [-2470, 1523]];
+const SHEET = [[-2153, 1214]]; // Kolumbus
 
-export function settle(buildings, chance) {
+export function settle(buildings) {
   const all = (list, look) => list.map(([x, z]) => [x, z, look, THREE_FLOORS, 1]);
-  const found = settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-2468, 1449]], 'vagnborgen'), ...all(SHEET, 'majornaSheet'), ...all([[-2486, 1340]], 'jordklotet')], LOOKS);
-  for (const b of buildings) if (b.look === 'majornaTile' || b.look === 'vagnborgen') b.rc = RED_TILES[Math.floor(((chance(b) * 577) % 1) * RED_TILES.length)];
-  return found;
+  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(KABYSSEN_REST, 'kabyssen'), ...all([[-2537, 1542]], 'kabyssenYard'), ...all([[-2513, 1575]], 'kabyssenLong'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
 }
