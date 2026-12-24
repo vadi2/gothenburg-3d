@@ -29,6 +29,14 @@ export const CANAL_BOATS = [[-19.5, 0, 0.45, 0.1], [-23.2, 2, 0.6, -0.08], [-31,
 });
 export const POSTS = [[-17.3, 12.2], [-25.4, 11.6], [-34, 11], [-45, 10.6]].map(([u, off]) => [u, edge(u) + off]).concat([[-21.8, -22.6]]);
 
+/** The north quay's edge beside the hall, and the steps that go down from it (bridges/water-steps.js): from u0 to u1, treads `deep` m deep, each `rise` m lower. */
+const quayEdge = (u) => -15.79 + 0.0128 * u;
+export const STEPS = { u0: -24.26, u1: 22.66, treads: 3, deep: 0.28, rise: 0.36 }; // the ends: where two pieces of the quay wall meet (bridges.js)
+/** Is this spot of the quay's edge at the head of the steps? */
+export const atSteps = (x, z) => { const e = x - E, n = -z - N, u = e * COS + n * SIN, v = n * COS - e * SIN; return u > STEPS.u0 && u < STEPS.u1 && Math.abs(v - quayEdge(u)) < 1; };
+/** Do guests walk here to the gangway? */
+export const onGangway = (x, z) => { const u = (x - E) * COS + (-z - N) * SIN; return u > WALK[0] - 0.4 && u < WALK[1] + 0.4; };
+
 const BOARD = '#80503a', BOARDS = ['#80503a', '#734431', '#8c5a42', '#794a36', '#86563f'], GAP = '#2c1b14';
 const DECKING = ['#8f8272', '#857868', '#988b7b', '#8a7e70', '#7e7263'], SEAM = '#4d4238';
 const CLOTH = '#d2ccbd', UNDER = { hex: '#bdb29c', g: 0.02, glow: 0.3 }, POLE = '#d8d5cc', BLACK = '#232426', STEEL = '#8d9294', PILE = '#3b2f27', GREEN = '#46583a', LEAF = '#5c6f45';

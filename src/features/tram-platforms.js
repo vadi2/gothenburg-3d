@@ -245,7 +245,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   }
   if (shelters.length) ctx.streetDetails.addShelters(shelters);
   ctx.posts.push({ kind: 'stop', items: signs.map((p) => ({ ...p, rot: 0 })), parts: [[0, 0, 0, 0, 0.055]] });
-  ctx.stats.tramStops = { signs: signs.length, shelters: shelters.length };
+  ctx.stats.stopSigns = { signs: signs.length, shelters: shelters.length };
 }
 
 /** Place on a track, with the direction to the right of travel. */

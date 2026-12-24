@@ -14,16 +14,18 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { domeOfVisions } from '../landmarks/dome-bath.js';
 import { PAINTED_HALL } from '../landmarks/painted-hall.js';
 import { frihamnenSauna } from '../landmarks/frihamnen-sauna.js';
+import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
-import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
+import { karlatornet } from '../landmarks/lindholmen.js';
+import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
-import { amerikaskjulet, rodaSten, sjomanstornet } from '../landmarks/klippan.js';
+import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
 import { KVILLEPIREN } from '../landmarks/kvillepiren.js';
@@ -91,12 +93,12 @@ export default {
       { name: 'Hamnskjul 207', e: -41.5, n: 537.3, build: (s, ring) => shed(s, ring, 8.1, '#5f6a5e') },
       { name: 'Karlatornet', e: -1635, n: 294, build: karlatornet },
       { name: 'Kuggen', e: -1663, n: -57, build: kuggen },
-      { name: 'Sjömanstornet', e: -2037.3, n: -855.8, build: sjomanstornet },
       { name: 'Amerikaskjulet', e: -2090.4, n: -783.1, build: amerikaskjulet },
       { name: 'Sjömagasinet', e: -3434.1, n: -1737.6, build: sjomagasinet },
       { name: 'Röda Sten Konsthall', e: -3871.6, n: -2006.8, build: rodaSten, extra: [[-3894.7, -2016.1], [-3865.2, -2011.8]] },
       { name: 'Dome of Visions', e: -1713.8, n: -26.4, build: domeOfVisions, extra: [[-1726.5, -18.5]] },
       { name: 'Allmänna bastun', e: -577.5, n: 1080.3, build: frihamnenSauna },
+      { name: 'Jubileumsbadet', e: -588.4, n: 1018.7, build: harbourPool },
       { name: 'Posthuset', e: 500, n: 98.8, build: posthuset },
     ];
     const clearMat = new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
