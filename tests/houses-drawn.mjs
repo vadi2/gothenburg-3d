@@ -1,4 +1,4 @@
-// The houses as they are drawn, on one loaded page, three parts one after the other:
+// The houses as they are drawn, on one loaded page, three sections one after the other:
 // 1. Photographed materials (src/core/materials.js): files complete and small enough, there when the game is ready, and really on the wall.
 // 2. Finely modelled houses far away are drawn in a coarse version (src/core/far-models.js): far cheaper, and hardly to be told apart.
 // 3. Walls close by are drawn as bare depth first (src/core/depth-first.js). That saves work, and must never show.
