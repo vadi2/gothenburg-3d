@@ -734,6 +734,7 @@ export default {
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         g.passing -= dt;
         g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        g.mx = cx; g.mz = cz;
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
@@ -1006,6 +1007,11 @@ export default {
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
+        // The corner of a house may jut out between two looks ahead (see step): along the wall then, not through it.
+        if (g.mode === 'path' && solidAt(g.x, g.z)) {
+          const ox = g.x - g.mx, oz = g.z - g.mz, off = Math.hypot(ox, oz);
+          for (let r = off - 0.1; r > 0; r -= 0.1) if (!solidAt(g.mx + (ox * r) / off, g.mz + (oz * r) / off)) { g.x = g.mx + (ox * r) / off; g.z = g.mz + (oz * r) / off; break; }
+        }
         const c = d < CLOSE ? close : d < NEAR ? near : far;
         if (g.rug) drawRug(c, g);
         const feet = d < FEET && g.mode !== 'sit'; // near enough to see what the shoes stand on
