@@ -241,7 +241,12 @@ export default {
         if (c.active && Math.hypot(it.x - fx, it.z - fz) < RADIUS && rand() < it.pop) spawnOn(it);
       }
     }
-    function findLamp(g) {
+    function findLamp(g, cp) {
+      if (ctx.indoors?.(g.x, g.z)) { // lamps all over the ceiling: the light falls on the side we see
+        const dx = cp.x - g.x, dz = cp.z - g.z, d = Math.hypot(dx, dz) || 1;
+        g.lx = g.x + (dx / d) * 2.2; g.lz = g.z + (dz / d) * 2.2;
+        return;
+      }
       const ix = Math.floor(g.x / LAMP_CELL), iz = Math.floor(g.z / LAMP_CELL);
       let best = 1e9;
       g.lx = g.lz = 1e6;
@@ -983,7 +988,7 @@ export default {
         if (here) { out += g.members.length; if (g.pram) small++; if (g.cases) travel++; }
         g.shown = here ? Math.min(1, g.shown + dt * 2) : Math.max(0, g.shown - dt * 2);
         if (!g.shown) continue;
-        if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
+        if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g, cp);
         step(g, dt);
         // Their own last height tells the deck of a footbridge from the street below it; the first time, bridge paths are up.
         const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? (g.e?.y === 0.35 ? Infinity : undefined)));

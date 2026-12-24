@@ -36,7 +36,7 @@ try {
     window.__unplug = () => { pad.connected = false; };
   });
   await startUndrawn(page); // input logic needs no pixels: draw only for the screenshots
-  await page.goto(`http://localhost:${PORT}/?only=roads,gamepad`);
+  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   await page.evaluate(() => {
     const { ctx } = window.__game;

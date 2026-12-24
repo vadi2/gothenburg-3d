@@ -33,7 +33,7 @@ try {
       window.__stick = (x, y) => { pad.axes = [0, 0, x, y]; };
     });
     await startUndrawn(page);
-    await page.goto(`http://localhost:${PORT}/?only=roads,gamepad,look-around,touch-controls&ride`);
+    await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad,look-around,touch-controls&ride`);
     await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
     await page.evaluate(() => {
       const { ctx } = window.__game;

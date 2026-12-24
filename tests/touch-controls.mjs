@@ -50,7 +50,7 @@ async function open(query) {
 }
 // Input logic needs neither 24k buildings nor pixels, and drawing in software is what makes this test slow.
 // Everything else in the game loop runs as usual. fullCity() below does draw its pictures.
-const LIGHT = 'only=roads,touch-controls,map-gestures';
+const LIGHT = 't=19.25&only=roads,touch-controls,map-gestures';
 
 async function flyChecks() {
   const { page, errors, W, H, cdp, touch, play, state } = await open(`?${LIGHT}`);
