@@ -56,6 +56,7 @@ GROVES = [(-2330, 580, -1350, 1490),   # Ramberget and Keillers park
           (495, -1335, 585, -1190), (-2015, -1075, -1910, -965), (-1767, -1587, -1697, -1470),
           (3220, 1905, 3390, 1970), (870, 1820, 1000, 1950), (1685, 552, 1783, 680), (2097, -2215, 2160, -2105), (-3910, -2460, -3738, -2250)]  # beside main roads
 DEEP, GROVE = 4, 3500              # squares from the middle to the edge, and m2: narrower and smaller ones are rows and clumps
+RAILS = 7                          # m from the middle of a track to a wood
 FINE = 2                           # m, the squares for evergreens
 BRIGHT = 0.31                      # outside woods a green square this light is grass
 STANDS = 8                         # squares, the smallest patch
@@ -265,6 +266,8 @@ def main(raw="data-raw", out="public/data"):
     for q in GROVES:
         looked[(NORTH - q[3]) // CELL:(NORTH - q[1]) // CELL + 1, max(0, (q[0] - WEST) // CELL):(q[2] - WEST) // CELL + 1] = True
     ours = crowns & ~woods & ~paint(l["r"] for l in land if l["c"] in TENDED)
+    rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and len(g["p"]) > 3]
+    ours &= ~paint([(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(shapely.union_all(shapely.buffer(rails, RAILS))))  # boulders and logs lie about in a wood
     groves = ndimage.binary_opening(ndimage.binary_opening(ours | woods, disk(DEEP)) & ours & looked, disk(2))
     parts, _ = ndimage.label(groves)
     groves &= (np.bincount(parts.ravel()) * CELL ** 2 >= GROVE)[parts]
