@@ -70,6 +70,8 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
   at least 40 cm from a pole to the asphalt; painted bikes and walkers where paths meet and begin; arrows only on paths for bikes alone; no paint needed on shared paths out of the centre.
 - No open data says where each sign stands. The game puts one where a path begins at a street (`src/features/street-path-signs.js`, some 680), and paints
   symbols 5 m in and every 90 m (`paintPathSymbols` in `src/core/bike-lanes.js`): the 90 m are a guess.
+- **Lights.** Where OpenStreetMap has traffic lights within 6 m of a crossing, walkers and bikes have their own, red above green, on the far side of the street
+  (`src/features/street-cross-signals.js`, some 400). They hang on the pole of the traffic light where it stands within 3.5 m. Green comes 1.5 s after the cars get red. Cyclists wait for them; people on foot do not yet.
 
 ## Where paths cross streets
 OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 72 places on

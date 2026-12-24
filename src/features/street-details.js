@@ -23,7 +23,7 @@ import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
-import { crossSignal, lampFigure, lampsOf, mayCross, placeCrossSignals, redZones } from './street-cross-signals.js';
+import { crossingLights, crossSignal, lampFigure, lampsOf, mayCross, placeCrossSignals } from './street-cross-signals.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
 import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
@@ -89,8 +89,7 @@ export default {
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
       props = yield* createProps(ctx, group, streets, crossings, points, stone);
-      state.redAt = props.redAt; // for cyclists.js: is it red here for those who cross?
-      state.crossSignals = props.crossSignals;
+      state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
@@ -1013,11 +1012,10 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     for (const what in figures) { const m = figures[what]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
 
-  const red = redZones(crossings.list);
+  const lights = crossingLights(crossings.list);
   return {
     counts,
-    redAt: (x, z) => red(x, z, clock),
-    crossSignals,
+    lightAt: (x, z) => lights(x, z, clock),
     parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;

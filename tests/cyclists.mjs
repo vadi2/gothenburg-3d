@@ -12,7 +12,7 @@ const ASTRAY = 1;   // m beside the path, nowhere more than this
 let failed = 0;
 const list = process.argv.includes('--list');
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
-const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0 }, where = [];
+const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0 }, where = [];
 
 /** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one. */
 function beside(r) {
@@ -86,7 +86,7 @@ try {
   await city.page.evaluate(`window.__beside = ${beside}`);
   for (const [name, x, z, least] of PLACES) {
     const r = await city.page.evaluate(async ({ x, z }) => {
-      const { ctx, land } = window.__game, n = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0 }, where = {}, stood = new Map(), high = new WeakMap();
+      const { ctx, land } = window.__game, n = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0 }, where = {}, lights = new WeakMap(), stood = new Map(), high = new WeakMap();
       const hit = (key, r, more = '') => { n[key]++; (where[key] ??= new Set()).add(`${Math.round(r.x)} ${Math.round(r.z)}${more}`); };
       for (let i = 0; i < 4000 && !ctx.scene.getObjectByName('cyclists-near'); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
       land(x, z);
@@ -114,6 +114,9 @@ try {
           }
           for (const o of list) if (o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 0.45) hit('each', r, ` v${r.v.toFixed(1)}/${o.v.toFixed(1)}`);
           for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.9 && Math.hypot(g.x - r.x, g.z - r.z) < 0.4) hit('foot', r, ` v${r.v.toFixed(1)}/${g.v.toFixed(1)}`);
+          const light = ctx.streetDetails.lightAt(r.x, r.z); // null: not on a crossing with lights
+          if (light !== null && lights.get(r) === null) { n.crossed++; if (!light) hit('red', r, ` v${r.v.toFixed(1)}`); }
+          lights.set(r, light);
           const last = high.get(r);
           if (last && Math.abs(r.height - last[0]) > 0.12 + 0.12 * Math.hypot(r.x - last[1], r.z - last[2])) hit('jump', r, ` ${(r.height - last[0]).toFixed(2)}`);
           high.set(r, [r.height, r.x, r.z]);
@@ -139,6 +142,7 @@ try {
   most('nobody rides through people on foot', 'foot', 0.2);
   most('nobody rides through posts', 'post', 0.2);
   most('nobody jumps up or down', 'jump', 0.5);
+  check('they wait for a red light', sum.crossed >= 10 && sum.red <= 0.1 * sum.crossed, `${sum.red} of ${sum.crossed} went at red, at most 10%`);
   if (list || failed) console.log(JSON.stringify(where, null, 1));
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));

@@ -25,7 +25,7 @@ export function* placeCrossSignals(ctx, list, signals, fits) {
       if (!q) continue;
       q.rot = Math.atan2(-nx, -nz);
       if ([...taken.near(q.x, q.z, 3)].some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 3 && Math.cos(o.rot - q.rot) > 0.7)) continue;
-      Object.assign(q, { what, phase: Math.abs(p.ux) > Math.abs(p.uz) ? 0 : 12 });
+      Object.assign(q, { what, phase: phaseOf(p) });
       taken.insert(q, q.x, q.z, q.x, q.z);
       out.push(q);
     }
@@ -46,19 +46,20 @@ export function* placeCrossSignals(ctx, list, signals, fits) {
   }
 }
 
+const phaseOf = (p) => (Math.abs(p.ux) > Math.abs(p.uz) ? 0 : ROUND / 2); // cross streets take turns
 /** Is it green for those who cross at `clock`? */
 export const mayCross = (clock, phase) => { const t = (clock + phase) % ROUND; return t > FROM && t < TO; };
 
-/** What says whether (x, z) lies on a crossing where it is red at this moment. */
-export function redZones(list) {
+/** What says how the light is for those on a crossing at (x, z): true for green, false for red, null where there is none. */
+export function crossingLights(list) {
   const grid = new Grid(20);
   for (const c of list) if (c.signal && !c.plain) grid.insert(c, c.x, c.z, c.x, c.z);
   return (x, z, clock) => {
     for (const { x: cx, z: cz, p } of grid.near(x, z, 12)) {
       const dx = x - cx, dz = z - cz;
-      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw && !mayCross(clock, Math.abs(p.ux) > Math.abs(p.uz) ? 0 : 12)) return true;
+      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw ) return mayCross(clock, phaseOf(p));
     }
-    return false;
+    return null;
   };
 }
 
