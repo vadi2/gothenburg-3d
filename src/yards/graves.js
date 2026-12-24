@@ -36,7 +36,7 @@ const kindOf = (mix, x, z) => { const pick = hash(x, z, 93); return KINDS[mix.fi
 /** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel, "." elsewhere. */
 export const quarterAt = ({ cell, yards }) => {
   const squares = new Map(), key = (i, j) => i * 1e5 + j; // the corners of all yards lie on the same lattice
-  for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') squares.set(key(x / cell + i, j - y / cell), row[i]); });
+  for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const k = key(x / cell + i, j - y / cell); if (row[i] !== '.' && !squares.has(k)) squares.set(k, row[i]); } });
   return (x, z) => squares.get(key(Math.floor(x / cell), Math.floor(z / cell))) ?? '.';
 };
 
