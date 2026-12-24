@@ -134,7 +134,7 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
 
 ## The maritime museum and its tower, -2068,893 and -2037,856
-Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
+Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Built since #888 and right (0f80d1c6); the table describes the game before. Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
 
 | Part | Real | In the game |
 |---|---|---|
