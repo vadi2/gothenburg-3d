@@ -14,10 +14,10 @@ The looks are in `src/buildings/districts/lunden.js`. Until T41's round 2 most o
 
 **Which other block is yellow and which pale is a guess**, and so is De Geersgatan's brick for its neighbours at 2519,-364 and 2559,-382.
 
-## Still wrong: blocks that climb a hill
-The map has one outline for a whole block, and the game gives it one eaves line. The real houses step down the street. Ground under one outline, from the base map's points, and how deep the upper end then stands in the ground:
+## Blocks that climb a hill
+The map has one outline for a whole block, and so one eaves line. The real houses step down the street. Nine blocks are cut into 80 pieces in `pipeline/split_blocks.py`, where the roof edges in the city's base map jump in height or in line. Ground under each block, and how deep its upper end stood in the ground at three floors:
 
-| Block, x,z | Climbs | Buried |
+| Block, x,z | Climbs | Was buried |
 |---|---|---|
 | 2241,-631 between Svensksundsgatan, Karlagatan and Sankt Pauligatan | 18 m | 13 m |
 | 2145,-666 Mäster Johansgatan | 16 m | 11 m |
@@ -27,4 +27,4 @@ The map has one outline for a whole block, and the game gives it one eaves line.
 | 2148,-634 | 10 m | 5 m |
 | 2140,-326 Karlagatan | 9 m | 4 m |
 
-They need cutting into houses, as `pipeline/split_blocks.py` does for Linnégatan.
+2213,-286 and 2238,-444 are cut too. The pieces have the look of their block: which house has which colour is not checked.
