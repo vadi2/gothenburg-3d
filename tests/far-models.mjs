@@ -51,12 +51,15 @@ const seen = await page.evaluate(async () => {
   // From Guldheden's hill the centre lies in the fog.
   land(30, 3010);
   settle();
-  out.fogged = far.flatMap((o) => [o, o.parent]).filter((o) => o.layers.mask && o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).distanceTo(camera.position) - o.geometry.boundingSphere.radius > scene.fog.far + 20).length;
+  const beyond = far.flatMap((o) => [o, o.parent]).filter((o) => o.layers.mask && o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).distanceTo(camera.position) - o.geometry.boundingSphere.radius > scene.fog.far + 20);
+  out.fogged = beyond.filter((o) => !o.geometry.attributes.aTall).length;
+  out.towers = beyond.filter((o) => o.geometry.attributes.aTall).map((o) => o.parent.name);
   return out;
 });
 check('houses far away have a coarse version', seen.made > 100 && seen.shown > 30, `${seen.made} made, ${seen.shown} in use`);
 check('it has a third of the triangles at most', seen.coarse < seen.full / 3, `${Math.round(seen.coarse)} instead of ${Math.round(seen.full)}`);
 check('no house is drawn twice', seen.both === 0, `${seen.both} are`);
+check('towers stay in view beyond the fog', seen.towers.includes('Karlatornet'), seen.towers.join(', ') || 'none');
 check('the picture stays the same but for a few edges', seen.different < 0.005, `${(seen.different * 100).toFixed(3)}% of the pixels differ visibly`);
 check('close by the full model is drawn', seen.near === '0,1', seen.near);
 check('what the fog hides is not drawn', seen.fogged === 0, `${seen.fogged} houses are`);

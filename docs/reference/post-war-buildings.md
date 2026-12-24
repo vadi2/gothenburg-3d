@@ -26,6 +26,7 @@ Real height in metres is **assumed** below: 3 m a floor for homes, 3.6 m for off
 | Rosenlund office, Rosenlundsgatan | -602,610 | 16.8 | arcade + **4** + set-back attic, counted | about 22 |
 | Yellow slabs above Hjalmar Brantingsgatan, Övre Hallegatan | -1750,-1257 | 16.3 | **4 to 7**, stepping | 13 to 22 |
 | Medical library, Per Dubbsgatan | -317,2588 | 10.0 | **5** towards the street, 2 towards the campus | 17 over the rock |
+| Covered walkway from the library to the hospital, over Per Dubbsgatan | -337,2620 | 10.5, a house on the street | one, high above the trams: the city's [plan description](https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/%C3%84ngg%C3%A5rden%20-%20V%C3%A5rd%20och%20forskning%20vid%20Per%20Dubbsgatan-Plan%20ut%C3%B6kat%20f%C3%B6rfarande%20-%20samr%C3%A5d-Planbeskrivning/$File/02.%20Planbeskrivning.pdf) (consultation, October 2018) shows it in an air photo and confirms it as an existing connecting passage | underside 7.2 and roof 10.3 above the street: **not measured**, chosen so that trams and their wires pass; modelled in `landmarks/per-dubbsgatan-walkway.js` |
 
 Right already, because the height is in the map: Hotel Panorama (44.4), the oval at Norra Liden (32.0), Otterhall (66), Vågmästareplatsen's point blocks (35),
 Wieselgrensplatsen's slabs (24), Dalheimers hus (22.7), Masthuggsterrassen (22.7).
