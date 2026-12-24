@@ -45,8 +45,8 @@ export const LOOKS = {
   riverPoint: home('#5b5f62', { set: [3, 6, '#6b7073'], balcony: stacks('#dadcda', 1, 12) }),
   yardShed: home('#7c6d66', { brick: 1, plain: 1, deck: SEDUM, cap: '#5a5552' }), // between the slabs, one floor
   yardHouse: home('#c6c5be', { plain: 1, deck: SEDUM }), yardHouseGrey: home('#c6c5be', { plain: 1, deck: ['#a9acb0'] }),
-  redRoof: home(WHITE, { ...red, balcony: stacks('#d9d9d3', 3) }),
-  redRoofLink: home('#c6c5be', { balcony: stacks('#d9d9d3', 3) }),
+  riverRed: home(WHITE, { ...red, balcony: stacks('#d9d9d3', 3) }),
+  riverRedLink: home('#c6c5be', { balcony: stacks('#d9d9d3', 3) }),
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
@@ -75,8 +75,8 @@ const HOUSES = [
   [-3263, -749, 'squareTower'], [-3247, -935, 'riverPoint'], [-3221, -899, 'riverPoint'], [-3215, -888, 'riverPoint'],
   ...[[-3329, -748], [-3326, -779], [-3321, -826], [-3318, -857], [-3313, -904], [-3255, -699], [-3249, -723], [-3198, -731], [-3224, -738]].map((p) => [...p, 'yardHouse']),
   [-3268, -645, 'yardHouseGrey'], [-3261, -672, 'yardHouseGrey'],
-  ...[[-3175, -761], [-3206, -764], [-3206, -795], [-3198, -823], [-3162, -813], [-3184, -845], [-3189, -851], [-3193, -857]].map((p) => [...p, 'redRoof']),
-  [-3188, -761, 'redRoofLink'], [-3208, -781, 'redRoofLink', 11.8], [-3203, -809, 'redRoofLink', 11.8], [-3194, -842, 'redRoofLink', 11.8],
+  ...[[-3175, -761], [-3206, -764], [-3206, -795], [-3198, -823], [-3162, -813], [-3184, -845], [-3189, -851], [-3193, -857]].map((p) => [...p, 'riverRed']),
+  [-3188, -761, 'riverRedLink'], [-3208, -781, 'riverRedLink', 11.8], [-3203, -809, 'riverRedLink', 11.8], [-3194, -842, 'riverRedLink', 11.8],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
