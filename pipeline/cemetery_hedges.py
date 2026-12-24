@@ -1,8 +1,10 @@
-"""The clipped hedges of the cemeteries, from the City of Gothenburg's survey (T46). src/yards/graves.js sets the rows of graves along them.
+"""The clipped hedges of the cemeteries and the parks, from the City of Gothenburg's survey (T46). src/yards/graves.js sets the rows of graves
+along the first, src/features/park-hedges.js plants the second.
 
 Usage: python3 -I pipeline/cemetery_hedges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the type "Häck".
-Writes cemetery-hedges.json: {hedges: [[x, y, x, y, ...]]} in decimetres, those on the land of a cemetery only.
+Writes cemetery-hedges.json: {hedges: [[x, y, x, y, ...]]} in decimetres, those on the land of a cemetery only, and
+park-hedges.json, the same for parks, but not between houses.
 """
 import json, pathlib, sys, zipfile
 
@@ -12,7 +14,9 @@ import shapefile, shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
-LAND = {"cemetery", "grave_yard"}
+CEMETERY = {"cemetery", "grave_yard"}
+PARK = {"park", "garden", "recreation_ground", "zoo"}
+HOMES = {"residential", "allotments"}
 SHORTEST = 1.5  # m
 
 
@@ -36,8 +40,15 @@ def surveyed(raw, kind="Häck"):
 
 def main(raw="data-raw", out="public/data"):
     out = pathlib.Path(out)
-    land = shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in LAND])
-    lines = np.array(list(surveyed(pathlib.Path(raw))))
+    use = json.loads((out / "landuse.json").read_text())["landuse"]
+    area = lambda kinds: shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in use if l["c"] in kinds])
+    lines, graves = np.array(list(surveyed(pathlib.Path(raw)))), area(CEMETERY)
+    save(lines, graves, out / "cemetery-hedges.json")
+    save(lines, area(PARK) - graves - area(HOMES), out / "park-hedges.json")
+
+
+def save(lines, land, file):
+    shapely.prepare(land)
     lines = shapely.get_parts(shapely.intersection(lines[shapely.intersects(lines, land)], land))
     lines = [g.simplify(0.25) for g in lines if g.geom_type == "LineString" and g.length >= SHORTEST]
     # The survey draws some hedges twice, once for each side: the second within 1 m of the first is the same hedge
@@ -47,8 +58,8 @@ def main(raw="data-raw", out="public/data"):
         kept += [p for p in shapely.get_parts(rest) if p.geom_type == "LineString" and p.length >= SHORTEST]
     kept.sort(key=lambda g: g.coords[0])
     flat = [[int(v) for v in np.round(np.array(g.coords) * 10).ravel()] for g in kept]
-    (out / "cemetery-hedges.json").write_text(json.dumps({"hedges": flat}, separators=(",", ":")))
-    print(f"{len(kept)} hedges, {sum(g.length for g in kept) / 1000:.1f} km (as drawn: {sum(g.length for g in lines) / 1000:.1f} km), {(out / 'cemetery-hedges.json').stat().st_size / 1e3:.0f} kB")
+    file.write_text(json.dumps({"hedges": flat}, separators=(",", ":")))
+    print(f"{file.name}: {len(kept)} hedges, {sum(g.length for g in kept) / 1000:.1f} km (as drawn: {sum(g.length for g in lines) / 1000:.1f} km), {file.stat().st_size / 1e3:.0f} kB")
 
 
 if __name__ == "__main__":

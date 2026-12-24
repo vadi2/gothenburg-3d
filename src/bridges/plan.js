@@ -4,6 +4,7 @@
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { poolStreet } from './harbour-pool.js';
+import { levelTracks } from './tram-decks.js';
 import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 
 const STEP = 3;          // m between deck samples
@@ -109,6 +110,7 @@ function plan({ segments, shore, ground }) {
     finishDeck(d);
     decks.push(d); owned.add(s);
   }
+  levelAgain(decks, fixed);
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
 
   const { grid, deckAt } = indexDecks(decks);
@@ -145,6 +147,16 @@ function plan({ segments, shore, ground }) {
   }
   chooseFeet(decks.filter((d) => d.land), land.free);
   return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+}
+
+/** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
+function levelAgain(decks, fixed) {
+  const tracks = decks.filter((d) => d.land && d.rail).map(({ s, pts }) => ({ s, pts: pts.map((p) => {
+    const y = p.base + p.h;
+    return { x: p.x, z: p.z, y, base: fixed.has(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10)) ? y : p.base, p };
+  }) }));
+  levelTracks(tracks);
+  for (const { pts } of tracks) for (const { p, y } of pts) { p.y += y - p.base - p.h; p.h = y - p.base; }
 }
 
 /** Is this only the round end of the deck that goes on from a to b, or came before? It has its own edges, in line with these. */
