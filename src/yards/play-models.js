@@ -5,7 +5,7 @@ import { grain, BARE, PAINTED } from '../core/board-look.js';
 import { PLIKTA_SORTS, BOARDS } from './plikta-models.js';
 
 const DEEP = 0.55;
-const STEEL = '#8d9498', CHAIN = '#6f777c', RUBBER = '#1d1f20', SAND = '#b9a57c', ROPE = '#33393f', SHEET = '#b4babd';
+const STEEL = '#8d9498', CHAIN = '#6f777c', RUBBER = '#1d1f20', SAND = '#b9a57c', ROPE = '#33393f', SHEET = '#b4babd', WORN = '#7c705a';
 // Timber in the sun goes grey; the glazed parts keep their colour a little longer.
 const TIMBER = ['#8b7a62', '#7d7264', '#94805f'];
 export const PAINTS = [
@@ -53,7 +53,7 @@ function swings(T, { main }, luck) {
       for (const s of [-0.2, 0.2]) { parts.push([box(T, 0.035, 0.05, 0.34, x + s, y + 0.24, out), RUBBER]); for (const z of [-0.15, 0.15]) parts.push([box(T, 0.03, 0.24, 0.03, x + s * 0.88, y + 0.12, out + z), RUBBER]); }
     } else parts.push([box(T, 0.46, 0.035, 0.19, x, y, out), RUBBER]);
     // Bare ground, where feet drag, is worn hollow: a darker, trodden patch.
-    parts.push([new T.CircleGeometry(0.55, 14).rotateX(-Math.PI / 2).scale(0.8, 1, 1.5).translate(x, 0.03, 0), '#7c705a']);
+    parts.push([new T.CircleGeometry(0.55, 14).rotateX(-Math.PI / 2).scale(0.8, 1, 1.5).translate(x, 0.03, 0), WORN]);
   });
   return parts;
 }
@@ -174,15 +174,16 @@ export const SORTS = {
   ...PLIKTA_SORTS,
 };
 
-/** Low timbers along lines [[x, y, z], [x, y, z]], half sunk into the ground. */
-export function timbers(T, lines) {
-  const parts = lines.map(([a, b], i) => [board(T, [a[0], a[1] - 0.14, a[2]], [b[0], b[1] - 0.14, b[2]], 0.13, 0.36), TIMBER[i % 3]]);
+/** Low timbers along lines [[x, y, z], [x, y, z]], half sunk into the ground, their top `up` m over it. */
+export function timbers(T, lines, up = 0.04) {
+  const y = up - 0.18, parts = lines.map(([a, b], i) => [board(T, [a[0], a[1] + y, a[2]], [b[0], b[1] + y, b[2]], 0.13, 0.36), TIMBER[i % 3]]);
   return grain(T, model(T, parts), parts, () => BARE);
 }
 
 /** One thing: its geometry, darker towards the ground, where rain splashes sand and dirt on it. */
-export function build(T, sort, paint, luck) {
-  const parts = SORTS[sort].make(T, PAINTS[paint], luck), geo = model(T, parts), p = geo.attributes.position.array, n = geo.attributes.normal.array, c = geo.attributes.color.array;
+export function build(T, sort, paint, luck, onSand = false) {
+  const parts = SORTS[sort].make(T, PAINTS[paint], luck).filter(([, colour]) => !(onSand && colour === WORN)), // soft-ground.js draws the hollows itself
+    geo = model(T, parts), p = geo.attributes.position.array, n = geo.attributes.normal.array, c = geo.attributes.color.array;
   for (let i = 0; i < p.length; i += 3) {
     const k = (0.7 + 0.3 * Math.min(1, Math.max(0, p[i + 1]) / 0.4)) * (n[i + 1] < -0.5 ? 0.75 : 1);
     c[i] *= k; c[i + 1] *= k; c[i + 2] *= k;

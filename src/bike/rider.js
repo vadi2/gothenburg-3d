@@ -135,7 +135,7 @@ export function buildRider(ctx) {
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
-  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
+  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
     stand += ((speed < 0.4 && throttle <= 0 ? 1 : 0) - stand) * ease(7);
@@ -189,9 +189,11 @@ export function buildRider(ctx) {
     if (!lights && ctx.sky?.night > 0.05) lights = createLights(ctx, g, { front: fork, frontAt: headlamp, rear: lean, rearAt: TAILLAMP });
     lights?.(player.heading + steer, lift);
 
+    // Uphill the rider leans into the hill, downhill sits up; with the bike in a corner the head stays nearly level.
+    hill += (THREE.MathUtils.clamp((g.userData.slope ?? 0) - lean.rotation.x, -0.45, 0.4) * (1 - stand) - hill) * ease(5);
     const bob = Math.sin(turn * 2) * 0.006 * (1 - stand);
     hip.set(0, 1.0 - 0.11 * stand + bob, -0.27 + 0.14 * stand);
-    const bend = 0.2 + 0.32 * sprint - 0.08 * stand;
+    const bend = Math.min(0.2 + 0.32 * sprint - 0.08 * stand + 0.75 * Math.max(hill, -0.15), 0.6);
     // The back curves: the pelvis tips less than the chest.
     pelvis.position.copy(hip);
     pelvis.rotation.set(bend * 0.6, 0, Math.sin(turn) * 0.035 * (1 - stand));
@@ -200,7 +202,7 @@ export function buildRider(ctx) {
     chest.rotation.set(bend * 1.25, steer * 0.3, -Math.sin(turn) * 0.015 * (1 - stand));
     chest.updateMatrix();
     skull.position.set(...size.head).applyMatrix4(chest.matrix);
-    skull.rotation.set(0.05 + sprint * 0.08 + nod, steer * 0.9 + player.steer * 0.25 + yaw, 0);
+    skull.rotation.set(0.05 + sprint * 0.08 + hill * (hill > 0 ? 0.5 : 0.8) + nod, steer * 0.9 + player.steer * 0.25 + yaw, -0.6 * lean.rotation.z);
     // The tail of hair streams back with speed and swings with the pedalling.
     flow += (THREE.MathUtils.clamp(speed / 14, 0, 1) - flow) * ease(3);
     hair.rotation.set(flow * 0.75 + bend * 0.3 + Math.sin(turn * 2 + 1) * 0.05 * flow, 0, Math.sin(turn) * 0.1 * (1 - stand) + player.steer * 0.12);
