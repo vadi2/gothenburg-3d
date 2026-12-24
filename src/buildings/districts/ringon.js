@@ -56,7 +56,7 @@ const HOUSES = [
   [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
   [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'],
-  [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
+  [1250, 1859, 'ringTent'], [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
   // The halls cut apart in pipeline/blocks/ringon.py, block by block as there, and the houses added to them. Roofs from the aerial photo; the walls
   // of ringFlat, ringRidge, ringNave…, ringCreamRoof, ringPyramid, ringTall, ringSilo and ringDark are guesses.
   [770, 1564, 'ringNave'], [767, 1596, 'ringNave'], [796, 1580, 'ringFlat'], [371, 1589, 'ringNave'], [362, 1603, 'ringNave'],
@@ -78,7 +78,7 @@ const HOUSES = [
   [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
   [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'], [469, 1875, 'ringFlat'],
   // Walls guessed.
-  [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
+  [390, 1375, 'ringFlat'], [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],
   [487, 1975, 'ringRidge'], [693, 1926, 'ringRidge'], [509, 1911, 'ringRidge'],
   [624, 1859, 'ringRidge'], [715, 1850, 'ringRidge'], [700, 1826, 'ringFlat', 7.3, 2], [548, 1819, 'ringFlat'],

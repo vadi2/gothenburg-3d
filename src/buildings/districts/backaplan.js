@@ -40,6 +40,7 @@ export const LOOKS = {
   brookTall: { style: MODERN, seed: 40, walls: ['#d3cdbf'], roof: 'flat', cap: '#e4e2da', deck: ['#565f66'] }, brookPale: back([OFF], { deck: ['#dadcd6'], cap: '#dfe0dc' }),
   arcTent: { ...back(['#e3e4df']), blind: 1, roof: 'round', pitch: 0.6, sheet: '#e6e7e3' },
   // Works and stores north of the shops
+  backTent: back(['#dfe0db'], { roof: 'gabled', pitch: 0.3, sheet: '#e2e3df' }), // a white store tent
   backWhite: back(['#d8d8d2', '#cfd0cc'], { deck: [PALE_ROOF, '#d3d5d2'], cap: '#c2c4c1' }), backDark: back(['#6f7679', '#7d7a72', '#5e686d', '#8b8579']),
   backPale: back(['#c9c5b8', '#b9bbb6', '#d0c7ae', '#bdb3a3']), backRed: back(['#b9a894', '#9a5c4a'], { deck: ['#9c5a47'] }),
   depot: back(['#4c605b', '#56625f'], { deck: ['#3d4246', '#454a4d'] }), oldFelt: back(['#8a5a45'], { deck: ['#5d4e44'] }),
@@ -53,6 +54,7 @@ const HOUSES = [
   [-521, 2343, 'backWhite'], [-672, 2487, 'backWhite'], [-845, 2404, 'backWhite'], [-775, 2189, 'backWhite'], [-685, 2446, 'backWhite'], [-873, 2041, 'backDark'],
   [-833, 2344, 'backDark'], [-828, 2256, 'backDark'], [-1032, 2077, 'backDark', 9.4, 2], [-1058, 2076, 'backDark'], [-1016, 2131, 'backDark'],
   [-948, 2103, 'backDark'], [-961, 2210, 'backDark'], [-954, 2288, 'backDark'], [-1083, 2415, 'backDark', 5.9, 2], [-944, 2369, 'backDark'],
+  [-1043, 2272, 'backPale'], [-1149, 2087, 'backDark'], [-1163, 2191, 'backTent'],
   [-1085, 2107, 'backPale'], [-1170, 2054, 'backPale'], [-1185, 2087, 'backPale'], [-1138, 2158, 'backPale'], [-1047, 2340, 'backPale'], [-1079, 2333, 'backPale'],
   [-1044, 2313, 'backPale'], [-1006, 2235, 'backPale'], [-988, 2396, 'backPale'], [-987, 2434, 'backPale'], [-943, 2415, 'backPale'], [-746, 2393, 'backPale'],
   [-726, 2146, 'backPale'], [-768, 2332, 'backPale'], [-1206, 2492, 'backPale'], [-1132, 2342, 'backPale'], [-1051, 2394, 'backPale'], [-1043, 2394, 'backPale'],
