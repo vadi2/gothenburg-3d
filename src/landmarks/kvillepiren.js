@@ -219,7 +219,7 @@ export const KVILLEPIREN = [
     [-774, 897, { front: Wt, floors: 4, look: 'skagen', g: ALL, roof: 'hip', stairs: [[1, 0.6]] }],
     [-781, 832, { front: Wt, floors: 2, look: 'skagen', e: [0, 1.3, 0, 0], stairs: [[1, 0.65]] }], [-777, 812, { front: Wt, floors: 2, look: 'skagen', e: [0, 1.3, 0, 0], stairs: [[1, 0.65]] }],
     [-793, 860, HUT], [-800, 839, HUT],
-  ], [[-794, 850, 0.3], [-790, 847.5, 0.3], [-798, 849, 0.3], [-792, 877, 1.2]]),
+  ], [[-801.5, 846.8, -0.3], [-798.3, 845.7, -0.3], [-803, 850, 1.27], [-796, 871, 1.27]]),
   block('Kvillepiren, plain wood', [
     [-814, 868, danske], [-779, 792, { ...danske, front: [0, 1] }], [-803, 797, { ...danske, front: [0, 1] }], [-827, 806, danske], [-823, 825, danske], [-821, 845, danske], [-803, 884, danske], [-795, 902, danske],
   ]),

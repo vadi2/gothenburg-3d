@@ -14,7 +14,7 @@ for (const r of outlines) if (area(r) < 0) r.reverse();
 // Highest point per block: floors x storey + deck + roof
 const HEIGHT = { 'brown and red': [24, 26.5], white: [15.5, 17], 'honey and olive': [24, 26.5], 'plain wood': [8, 9.5], turquoise: [8, 9.5], orange: [21.5, 24], 'small houses': [3, 4] };
 const pier = outlines.map((r, i) => [r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length, i]).filter(([e, n]) => e > -860 && e < -680 && n > 710 && n < 1070).map((p) => p[2]);
-const taken = new Set();
+const taken = new Set(), stood = [];
 let twice = 0, blocked = 0, places = 0, houses = 0;
 for (const { name, e, n, extra, build } of KVILLEPIREN) {
   const found = [[e, n], ...extra].map(([x, y]) => outlines.findIndex((r) => inside(x, y, r)));
@@ -25,9 +25,18 @@ for (const { name, e, n, extra, build } of KVILLEPIREN) {
   const solids = build(new Proxy({}, flat), outlines[found[0]], () => 0, found.slice(1).map((i) => ({ ring: outlines[i] })));
   const [lo, hi] = HEIGHT[name.split(', ')[1]];
   check(`${name}: as high as its floors`, !bad && top >= lo && top <= hi, `${top.toFixed(1)} m, ${solids.length} solids`);
+  stood.push(...solids);
   for (const r of solids) r.forEach(([x, y], k) => { const [a, b] = r[(k + 1) % r.length], N = Math.ceil(Math.hypot(a - x, b - y)); for (let q = 0; q < N; q++) { places++; if (city.linesAt(x + ((a - x) * q) / N, -(y + ((b - y) * q) / N)).some(({ s }) => STREETS.has(s.c))) blocked++; } });
 }
 check('Every house has an outline of its own', !twice, `${houses} houses`);
 check('No outline on the pier is left to the ordinary houses', pier.every((i) => taken.has(i)), `${pier.filter((i) => taken.has(i)).length} of ${pier.length}`);
 check('Nothing stands on a street', !blocked, `${blocked} of ${places} places`);
+// Small ways count too: the bike rides on them, and a house on one would need a gateway.
+let shut = 0, steps = 0;
+for (const { t, p } of segments) if (t === 'road') for (let i = 2; i < p.length; i += 2) {
+  const [a, b, c, d] = p.slice(i - 2, i + 2).map((x) => x / 10), N = Math.ceil(Math.hypot(c - a, d - b) / 0.3);
+  if (Math.max(a, c) < -870 || Math.min(a, c) > -670 || Math.max(b, d) < 700 || Math.min(b, d) > 1080) continue;
+  for (let q = 0; q <= N; q++) { steps++; if (stood.some((r) => inside(a + ((c - a) * q) / N, b + ((d - b) * q) / N, r))) shut++; }
+}
+check('No way leads into a house, shed or table', !shut && steps > 1000, `${shut} of ${steps} places`);
 process.exit(failed ? 1 : 0);
