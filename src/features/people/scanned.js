@@ -79,10 +79,9 @@ mat4 scanBone(float j) {
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
 ${KIT_VERTEX}`;
 
-// Standard has no photos of denim and leather: bags are plain there.
+// Standard has no photo of denim: bags are plain there.
 const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; const float photoOn = 0.0;
-  Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }
-  Photo leather(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
+  Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
 // What hair, skin and cloth do with light besides, which the plain materials do not know. Not for the people built in Blender: see FINE.
 const BODY_LIGHT = (rich) => /* glsl */`
