@@ -812,7 +812,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       scene.remove(far.mesh);
       far.mesh.geometry = shapes.card; // tells perf.js to drop its copies
       far.mesh.dispose();
-      far = null;
+      shapes.far.dispose(); shapes.far = far = null;
     }
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);
