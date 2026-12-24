@@ -32,6 +32,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     outputs:
       passed_1: ${{ steps.tests.outputs.passed_1 || steps.scope.outputs.untested }}
       passed_2: ${{ steps.tests.outputs.passed_2 || steps.scope.outputs.untested }}
@@ -92,11 +93,27 @@ jobs:
 
       # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
       # "No artifacts named github-pages were found".
+      - name: Make the map layers 5% smaller
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
+        continue-on-error: true # the build makes what is missing, a little larger
+        timeout-minutes: 3
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zopfli" && "$RUNNER_TEMP/zopfli/bin/pip" -q install zopfli
+          touch pipeline/pack.py # so that it makes all of them again
+          "$RUNNER_TEMP/zopfli/bin/python" -I pipeline/pack.py public/data --bins
       - name: Build the site for its Pages URL
         if: github.ref == 'refs/heads/main' && matrix.half == 1
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # Shown by updates.html at once, and when GitHub does not answer a visitor. Without it the page asks GitHub only.
+      - name: Save the latest updates for the page about them
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/updates-copy.mjs site/updates.json
+        env:
+          GH_TOKEN: ${{ github.token }}
       # Built by renderer.yml, at its own pace. If it is not there or the download fails, the game goes out without it.
       - name: Add the page of the film renderer
         if: github.ref == 'refs/heads/main' && matrix.half == 1

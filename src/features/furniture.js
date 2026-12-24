@@ -22,6 +22,7 @@ import { OUT as RAIL_OUT } from './highway-rails.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
+const BEYOND = [4.4, 5.2, 6, 6.8, 7.6]; // m behind the kerb: the city's cycle paths are up to 6.6 m wide, and a lamp stands beyond them, not on the kerb
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
 const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, DOME = 5, HIGH = 6, DOUBLE = 7, SQUARE = 8, FOUR = 9, GARDEN = 10, BEAMS = 11;
@@ -134,7 +135,7 @@ function* placeLamps(ctx, flat, streets, room) {
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
     const open = (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz);
-    const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35)) };
+    const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35), BEYOND) };
     room.settle(it, kind === FOUR ? FOOT : POLE, open, 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
@@ -179,7 +180,7 @@ function highwayLamp(ctx, x, z) {
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
-const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
+const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && s.cls !== 'cycleway' && !s.bridge; // the city's divided cycle paths are up to 6 m wide
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
   if (ctx.blockedAt(x, z)?.kind === 'building') return true;
@@ -199,13 +200,13 @@ export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a 
   return null;
 }
 
-const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && s.width < 6;
+const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || s.cls === 'cycleway');
 /**
  * Something in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible.
  * Where walls stand at both edges, as in front of a gateway, a few metres along the path.
  */
 export function offPath(ctx, streets, x, z) {
-  const r = ctx.nearestRoad(x, z, 3, onFoot);
+  const r = ctx.nearestRoad(x, z, 3.7, onFoot);
   if (!r || r.dist > r.seg.width / 2 + 0.15) return null;
   const sin = Math.sin(r.dir), cos = Math.cos(r.dir);
   const side = (x - r.x) * cos - (z - r.z) * sin < 0 ? -1 : 1, edge = r.seg.width / 2 + 0.3;

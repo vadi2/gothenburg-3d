@@ -28,8 +28,9 @@ To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
 
 ## Rebuild the data
 ```bash
-pip install pyarrow shapely numpy scipy rasterio pillow
+pip install pyarrow shapely numpy scipy rasterio osmium pyshp pillow
 python3 -I pipeline/extract_overture.py data-raw
+python3 -I pipeline/extract_layout.py data-raw                # tags of streets from OpenStreetMap, kerbs from the city's base map
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/build_bedrock.py data-raw public/data
@@ -54,6 +55,7 @@ python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```
+The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 
