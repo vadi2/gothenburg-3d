@@ -27,7 +27,7 @@ SLANT = 15       # m along the street for each metre that it moves to the side, 
 ON_TRACK = 0.5    # m
 BEND = 0.08        # how much further one place may move than the next, for each metre between them
 PINNED = {"motorway", "trunk"}
-ON_STREETS = ("crossing", "traffic_signals")   # the points of furniture.json that lie on the middle of a street
+ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals")   # the points of furniture.json that lie on the middle of a street
 
 
 def movable(s):
@@ -247,7 +247,7 @@ def main(raw, folder):
     pts = furniture["points"]
     done, take_along = fix(roads["segments"], read(raw)[1], rings(load("buildings")["buildings"], load("water")["water"]), load("bays")["rows"])
     for name in ON_STREETS:
-        take_along(pts[name])
+        take_along(pts.get(name, []))
     for c, km in done.most_common():
         print(f"{c}: {km:.1f} km")
     for name, data in (("roads", roads), ("furniture", furniture)):
