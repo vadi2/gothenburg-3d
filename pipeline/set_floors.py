@@ -20,8 +20,9 @@ LOW, HIGH, TALL = 25, 60, 70  # dm: the least and the most a floor can be, and t
 HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadium", "grandstand", "hangar", "roof", "carport", "shelter", "greenhouse", "storage_tank",
          "garage", "garages", "shed", "hut", "kiosk", "service", "toilets", "boathouse"}
 WORK = {"office", "commercial", "retail", "hotel", "hospital", "school", "university", "public", "civic", "industrial", "warehouse", "parking"}
-# Counts that a photograph contradicts, or that the map lacks: the middle of the house as in floors.json, and the floors, or None.
-BY_HAND = {(-35075, 2929): None, (-35002, 3499): None, (-34933, 4046): None, (-34645, 2731): None}  # brick blocks, docs/reference/kyrkbyn.md
+# Counts that a photograph contradicts, or that the map lacks: [x, y, floors] as in floors.json, or None for "as if nobody had counted".
+BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-34645, 2731, None],  # brick blocks, docs/reference/kyrkbyn.md
+           [-25832, 310, None], [-4197, -14541, None], [-4057, -16061, None]]  # counted without the floor that stands set back
 LIKE, SOFT = 4, 30  # houses asked; metres, so that one next door does not decide alone
 
 
@@ -33,9 +34,9 @@ def ring_area(r):
 def counted(buildings):
     cells = {}
     rows = json.loads(pathlib.Path(__file__).with_name("floors.json").read_text())
-    for (x, y), n in ({(x, y): n for x, y, n in rows} | BY_HAND).items():
-        if n:
-            cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, n))
+    rows = [r for r in rows if all(abs(r[0] - x) + abs(r[1] - y) > NEAR for x, y, _ in BY_HAND)] + [r for r in BY_HAND if r[2]]
+    for x, y, n in rows:
+        cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, n))
     out = {}
     for i, b in enumerate(buildings):
         x, y = middle(b)
