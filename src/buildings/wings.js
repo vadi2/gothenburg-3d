@@ -3,7 +3,7 @@
 import { inside, orientedBox } from './shapes.js';
 import { edgeCuts, roofAt, roofPlanes } from './roofs.js';
 
-const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4; // m: smaller steps in the outline count as straight, and no wing is narrower; part of the plan that may stay without a ridge
+const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left
 
 /** The lines along one direction on which corners of the outline lie; those close together are one, the outermost where it is the edge. */
 function lines(at) {
@@ -14,7 +14,7 @@ function lines(at) {
 
 /**
  * The wings of an outline, the main one first, as { cx, cy, ax, ay, hl, hw, ring, planes, rise }; null where the plan is no sum of rectangles.
- * `pitch`: rise per metre, the same for all; `shape` as in roofPlanes().
+ * `pitch`: rise per metre, less where a side wing would stand higher than the main one; `shape` as in roofPlanes().
  */
 export function wingsOf(outer, pitch, shape) {
   const frame = orientedBox(outer);
@@ -24,14 +24,14 @@ export function wingsOf(outer, pitch, shape) {
   const U = lines(us), V = lines(vs), across = U.length - 1, along = V.length - 1;
   if (across < 1 || along < 1) return null;
   const full = [], todo = [];
-  let area = 0, left = 0;
+  let area = 0;
   const size = (i, k) => (U[i + 1] - U[i]) * (V[k + 1] - V[k]);
   for (let i = 0; i < across; i++) for (let k = 0; k < along; k++) {
     const u = (U[i] + U[i + 1]) / 2, v = (V[k] + V[k + 1]) / 2, on = inside(outer, u * ax - v * ay, u * ay + v * ax);
     full.push(on); todo.push(on);
     if (on) area += size(i, k);
   }
-  left = area;
+  let left = area;
   const out = [];
   while (left > area * LEFT && out.length < MOST) {
     // The rectangle that covers most of what has no roof yet; it may run through what has one.
@@ -52,7 +52,6 @@ export function wingsOf(outer, pitch, shape) {
       // A side wing starts under the ridge of the main one; its own runs across, unless the two lie side by side.
       const m = main.turned ? [box[0], box[1], main.box[0], main.box[1]] : [box[2], box[3], main.box[2], main.box[3]], mid = (m[2] + m[3]) / 2, o = main.turned ? 0 : 2;
       const before = m[0] < m[2] - 0.1, after = m[1] > m[3] + 0.1;
-      box = [...box];
       if (before && !after && m[1] > m[2] - 0.1) { box[o + 1] = mid; turned = !main.turned; }
       else if (after && !before && m[0] < m[3] + 0.1) { box[o] = mid; turned = !main.turned; }
       else if (before && after) turned = !main.turned;

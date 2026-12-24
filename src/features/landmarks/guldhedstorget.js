@@ -1,7 +1,7 @@
 // Guldhedstorget's former restaurant of 1945: one floor of roughcast under a steep slate roof that reaches out over an open veranda, six pointed
 // dormers, a low wall of natural stone towards the square, flat-roofed kitchens behind, and a small six-sided pavilion with a flared roof and a spire.
 // From the city museum's text and its photo of 1946; plan, roofs and dormers read off the city's aerial photos of 2015 to 2025. Heights are scaled in
-// the old photo. Guesses: all behind the ridge, the windows, the inside of the veranda. See docs/reference/norra-guldheden.md.
+// the old photo. Guesses: the back of the hall, the walls and windows of the kitchens, the size of the chimneys, the inside of the veranda. See docs/reference/norra-guldheden.md.
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, edges, lid, rect } from './facade.js';
 
@@ -20,8 +20,10 @@ export default [
 function restaurant(p, f, drop) {
   const slope = (RIDGE - EAVE) / (FRONT - TOP), at = (z) => EAVE + (FRONT - z) * slope; // height of the front slope
   // The hall behind the veranda.
-  const hall = rect(0, LONG, BACK, WALL), sides = edges(hall);
-  for (const e of sides) f.quad(RENDER, [e.a[0], -drop, e.a[1]], [e.b[0], -drop, e.b[1]], [e.b[0], e.n[1] > 0.5 ? at(WALL) : BACK_EAVE, e.b[1]], [e.a[0], e.n[1] > 0.5 ? at(WALL) : BACK_EAVE, e.a[1]], [e.n[0], 0, e.n[1]]);
+  for (const { a, b, n } of edges(rect(0, LONG, BACK, WALL))) {
+    const top = n[1] > 0.5 ? at(WALL) : BACK_EAVE;
+    f.quad(RENDER, [a[0], -drop, a[1]], [b[0], -drop, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], [n[0], 0, n[1]]);
+  }
   for (const [x, s] of [[0, -1], [LONG, 1]]) { // the gables, down to the veranda's end
     f.quad(RENDER, [x, BACK_EAVE - 0.01, BACK], [x, BACK_EAVE - 0.01, WALL], [x, at(WALL), WALL], [x, RIDGE, TOP], [s, 0, 0]);
     f.tri(RENDER, [x, BACK_EAVE - 0.01, BACK], [x, RIDGE, TOP], [x, BACK_EAVE - 0.01, TOP], [s, 0, 0]);
@@ -59,7 +61,7 @@ function restaurant(p, f, drop) {
     else f.window(x, WALL, 0, 1, 0.75, 2.9, 1.8, { ...glass, bars: [3, 0] });
   }
   // Half round steps to the door, then the low wall with a hedge before it.
-  for (const [r, y] of [[2.1, 0.12], [1.7, 0.28]]) p.cyl(r, r, 0.6, 24, FLAGS, 6.4, y - 0.3 + (r < 2 ? -0.1 : 0), 1.9);
+  for (const [r, y] of [[2.1, -0.18], [1.7, -0.12]]) p.cyl(r, r, 0.6, 24, FLAGS, 6.4, y, 1.9);
   p.prism(rect(9, 29.8, 1.9, 2.4), -drop, 0.95, STONE); p.prism(rect(8.95, 29.85, 1.84, 2.46), 0.95, 1.05, FLAGS);
   p.prism(rect(9.2, 21, 2.5, 3.3), -drop, 0.75, HEDGE);
 

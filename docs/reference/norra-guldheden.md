@@ -10,13 +10,14 @@ The city's photos of different years were flown along different lines, so a tall
 In Norra Guldheden **2021 shows the south fronts in the sun**: colour of the walls, balconies and their sides, solar panels. 2025 shows the north
 fronts in shade between z 1580 and 2110, and south fronts further down. So a wall's colour can be read without a picture from the street.
 
-## Towers east of Raketgatan
+## Towers outside the bend of Raketgatan, north and east of it
 At -211,1732 · -145,1734 · -85,1737 · -6,1722 · 52,1768 · 111,1817 · 139,1887. Written: 7 floors on a T-shaped plan, red brick, steep tiled roofs with a ridge,
 no eaves; balconies half let into the wall, with sides of corrugated sheet; a low brick house with a tiled ridge of its own in the middle of the roof; entrance
 between heavy brick piers. Written: some have been washed over. Photo 2021: five are pale pink, those at -85,1737 and -6,1722 redder.
 **In the game:** plan, roofs, box on the roof, colours. **Missing:** piers at the entrance, bays on the north front.
+Floors follow from the eaves on the map, so the white towers below get 5 instead of 7 until the city has its own numbers of floors.
 
-## Towers west of it
+## Towers inside the bend
 At -51,1776 · -119,1784 · -197,1781 · 0,1775 · 56,1824: white in 2021, hipped orange tiles with eaves, a reddish box on the roof, balconies along the south front.
 At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves, tall stair windows.
 
@@ -32,14 +33,14 @@ At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves
 
 ## Guldhedstorget
 - **The square** (photo): 39 × 40 m of nine pale stone fields, 9 m each, with bands of reddish slabs between. It was a lawn with holes in the game, because the map
-  has the nine fields as holes in the square; `pipeline/guldhedstorget_square.py` closes them, `src/features/guldhedstorget.js` lays the bands.
+  has the nine fields (and a tiny tenth in the middle) as holes in the square; `pipeline/guldhedstorget_square.py` closes them, `src/features/guldhedstorget.js` lays the bands.
 - **The restaurant** at 35,1960 (written, and a photo of 1946 in the book): roughcast, steep slate roof reaching over an open veranda behind a low stone wall, pillars of
   flat stones, pointed dormers, an oak door with half-round steps. Photo: six dormers in pale copper, flat-roofed kitchens behind. Built as a model,
-  `src/features/landmarks/guldhedstorget.js`. Scaled in the old photo: eaves 2.9 m, ridge 8.2 m. **Guess:** the back, the windows, the chimneys' size.
+  `src/features/landmarks/guldhedstorget.js`. Scaled in the old photo: eaves 2.9 m, ridge 8.2 m. **Guess:** the back of the hall, the walls and windows of the kitchens, the size of the chimneys, the inside of the veranda.
 - **The pavilion** beside it (written): six sides, a flared pointed roof, a spire of 1945, boards towards the square and slanting bands in the render.
 - **Two rows of shops** at 37,1995 and 11,2037 (written): 3 floors, pale roughcast, hipped tiles, ground floor all glass towards the square. The game puts shops of its own there.
   **Missing:** the French windows with railings, and glass from end to end.
-- **The collective house** at 77,1970: 7 floors, new pale plaster (photo). **The point house** at -35,2028: 9 floors of 1962, yellow brick, flat roof of pale sheet.
+- **The collective house** at 77,1970: 7 floors, new pale plaster (photo). **The point house** at -35,2028: 9 floors of 1962, yellow brick, flat roof of pale sheet; at the 24.4 m of the map the game draws 8.
 - Around it (photo): the nursery school at -93,1824 with a wing on either side; row houses under stepped grey-blue sheet at 187,1826 and 191,1872; the university's house at
   -27,2093 with pale walls and dark sheet roofs.
 

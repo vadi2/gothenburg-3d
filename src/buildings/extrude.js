@@ -165,7 +165,8 @@ export const extruder = {
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
       // Height of the roof above the eaves at a point on a wall or `d` metres out from it, and where along a wall it bends.
-      const upAt = roof.planes ? (x, y) => roofAt(roof.planes, x, y) : roof.wings ? (x, y, d) => wingsAt(roof.wings, x, y, d) : null;
+      // A flat roof has 0 at the wall and drops a little at its edge.
+      const upAt = roof.planes ? (x, y) => roofAt(roof.planes, x, y) : roof.wings ? (x, y, d) => wingsAt(roof.wings, x, y, d) : (x, y, d) => (d ? -eaveDrop : 0);
       const bends = roof.planes ? (x, y, dx, dy) => edgeCuts(roof.planes, x, y, dx, dy) : roof.wings ? (x, y, dx, dy) => wingCuts(roof.wings, x, y, dx, dy) : () => NO_CUTS;
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
@@ -306,7 +307,7 @@ export const extruder = {
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
-            const e0 = upAt ? upAt(px, py, 0) : 0, e1 = upAt ? upAt(qx, qy, 0) : 0;
+            const e0 = upAt(px, py, 0), e1 = upAt(qx, qy, 0);
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
             if (parts) {
               const on = (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
@@ -456,12 +457,12 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const ox = q === 0 ? o[i] : px + nx, oy = q === 0 ? o[i + 1] : py + ny;
             const wx = q === last - 1 ? o[k] : qx + nx, wy = q === last - 1 ? o[k + 1] : qy + ny;
-            t.vert(px, yE - 0.18 + (upAt ? upAt(px, py, 0) : 0), -py, L * s0, 4, L, 5);
-            t.vert(qx, yE - 0.18 + (upAt ? upAt(qx, qy, 0) : 0), -qy, L * s1, 4, L, 5);
-            t.vert(wx, yE + (upAt ? upAt(wx, wy, ov) : -eaveDrop), -wy, L * s1, 4.5, L, 5);
-            t.vert(ox, yE + (upAt ? upAt(ox, oy, ov) : -eaveDrop), -oy, L * s0, 4.5, L, 5);
+            t.vert(px, yE - 0.18 + upAt(px, py, 0), -py, L * s0, 4, L, 5);
+            t.vert(qx, yE - 0.18 + upAt(qx, qy, 0), -qy, L * s1, 4, L, 5);
+            t.vert(wx, yE + upAt(wx, wy, ov), -wy, L * s1, 4.5, L, 5);
+            t.vert(ox, yE + upAt(ox, oy, ov), -oy, L * s0, 4.5, L, 5);
             t.quad();
-            if (lined) edges.push(ox, yE + (upAt ? upAt(ox, oy, ov) : -eaveDrop), -oy, wx, yE + (upAt ? upAt(wx, wy, ov) : -eaveDrop), -wy, bi, ov);
+            if (lined) edges.push(ox, yE + upAt(ox, oy, ov), -oy, wx, yE + upAt(wx, wy, ov), -wy, bi, ov);
           }
         }
       }

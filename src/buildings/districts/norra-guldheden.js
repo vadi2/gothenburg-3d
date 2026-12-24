@@ -1,4 +1,4 @@
-// Norra Guldheden, 1944 to 1954: slabs of three floors, point houses of six to nine, and a square with shops, shown at the housing fair of 1945.
+// Norra Guldheden, most of it 1944 to 1954: slabs of three floors, point houses of six to nine, and the square of the housing fair of 1945.
 // Materials are written in the city museum's book on the area; colours, roofs and the sides of the balconies are read off the city's aerial
 // photos of 2021 (which shows the south fronts in the sun) and 2025. See docs/reference/norra-guldheden.md.
 import { LAMELLA, MODERN } from '../styles.js';
@@ -11,10 +11,10 @@ const washed = (wall, roof = ORANGE) => ({ style: LAMELLA, walls: [wall], brick:
 const slab = (wall, roof, balcony) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', pitch: 0.5, felt: roof, ...(balcony ? { balcony } : { plain: 1 }) });
 
 export const LOOKS = {
-  // East of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
+  // Outside the bend of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
   ngWashed: washed('#c3a294'),
   ngWashedRed: washed('#9c6a59'),
-  // West of it: white towers under hipped tiles, balconies along the whole south front (2021).
+  // Inside it: white towers under hipped tiles, balconies along the whole south front (2021).
   ngWhite: { style: LAMELLA, walls: ['#dfddd6'], roof: 'hipped', wings: 1, pitch: 0.55, felt: ORANGE, hood: [2.8, 1.8, 1.6, '#8f5a4c', 0, '#8f5a4c'], balcony: { cols: WHITE, every: 1, from: 0, min: 14, to: SOUTH, both: 1 } },
   ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, hood: [2.2, 1.5, 1.4, '#8f5a4c', 0, '#8f5a4c'], balcony: { cols: ['#d8d4c8'], every: 3, min: 10, to: SOUTH, both: 1 } },
   // Dalheimers gata and the streets round it: three floors of yellow brick, three slabs with white balconies along the front.
@@ -29,7 +29,7 @@ export const LOOKS = {
   ngRed: slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }),
   ngRedWest: slab('#8f5c4c', BROWN, { cols: WHITE, every: 2, min: 20, to: WEST }),
   ngRedNew: slab('#8f5c4c', ORANGE, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }),
-  ngDark: slab('#6f473c', BROWN, null),
+  ngDark: slab('#6f473c', BROWN),
   ngSteps: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'gabled', pitch: 0.45, trim: 1, felt: BROWN, balcony: { cols: ['#d5cfc4'], every: 3, min: 10, to: SOUTH } },
   ngBent: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'hipped', pitch: 0.45, wings: 1, felt: BROWN, plain: 1 },
   // Guldhedstorget: shops with homes above in pale roughcast, the collective house, a point house of 1962 in yellow brick.
