@@ -9,11 +9,13 @@ import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
+import * as haga from './haga.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
+import * as krokslatt from './krokslatt.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
@@ -47,6 +49,7 @@ const DISTRICTS = [
   hogsbohojd,
   karlJohanstorget,
   johanneberg,
+  krokslatt,
   newTown,
   lindholmen,
   sannegard,
@@ -65,6 +68,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 
 // Two looks of one name: the later one would silently dress the houses of both.
