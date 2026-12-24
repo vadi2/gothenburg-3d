@@ -21,7 +21,7 @@ export function surroundings(later) {
     around = { value: plain };
   }
   later?.('street in the paint', async ({ texture }) => {
-    const photo = await texture('sky/street.webp', { srgb: true }), { value } = around;
+    const photo = await texture('sky/street.webp', { srgb: true, anisotropy: 1 }), { value } = around;
     around.value = photo; value.dispose();
   }, { standard: true, first: true });
   return around;
