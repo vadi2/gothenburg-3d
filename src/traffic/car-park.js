@@ -6,7 +6,7 @@ const LINE = 5; // m: the painted lines of parked.js
 export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0 }, cars, pick, found, random) {
   const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: bays.length, cars: 0 };
   const trees = (ctx.trees?.list ?? []).filter((t) => on(t.x, t.z));
-  const solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01);
+  const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   for (const { x, z, ax, az, long, wide } of bays) {
     const dx = (ax * long) / 2, dz = (az * long) / 2; // from the middle to the far end
     for (const o of [1, -1]) {
