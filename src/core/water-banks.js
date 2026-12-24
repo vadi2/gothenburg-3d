@@ -15,7 +15,7 @@ const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW
 const QUAY = [104, 97, 87], LAWN = [126, 134, 76], LEAVES = [[58, 72, 40], [78, 92, 52], [38, 52, 36]]; // as on the screen; linden, birch, spruce
 const GLASS = new Set([9, 14, 15, 17]);            // kinds of landmark-kit.js
 const CROWNS = [[2.7, 9.9], [1.65, 11.1], [2.2, 11.6]]; // radius and height of those, m, at size 1 (features/trees.js)
-const STEPS = 18, GROWTH = 1.33, FINE = 20, SMALL = 1.2; // the ray's steps, each longer than the last, to 300 m; on ponds, where single trees stand round the shore, shorter ones, from 4 m out
+const STEPS = 18, GROWTH = 1.33, FINE = 26, SMALL = 1.2; // the ray's steps, each longer than the last, to 300 m; on ponds, where single trees stand round the shore, shorter ones, from 4 m out
 
 /** Uniforms for BANKS_GLSL. uBanks: the map of the area the camera is in or near, uBanksAt: its corner and size, uBanksOn rises from 0 to 1 when it is there. */
 export function mirrorBanks(ctx, water) {
@@ -155,7 +155,7 @@ async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
       if (!g.boundingSphere) g.computeBoundingSphere();
       const { center, radius } = g.boundingSphere.clone().applyMatrix4(m.matrixWorld), e = m.matrixWorld.elements;
       if (!p || !inside(center.x, center.z)) { models.splice(k, 1); continue; }
-      const walls = [], areas = new Map(), n = ix?.length ?? p.length / 3;
+      const walls = [], areas = new Map(), tops = new Map(), n = ix?.length ?? p.length / 3;
       for (let i = 0; i < n; i += 3) {
         const [a, b, c] = ix ? [ix[i], ix[i + 1], ix[i + 2]] : [i, i + 1, i + 2];
         const y0 = Math.min(p[a * 3 + 1], p[b * 3 + 1], p[c * 3 + 1]), y1 = Math.max(p[a * 3 + 1], p[b * 3 + 1], p[c * 3 + 1]);
@@ -165,15 +165,21 @@ async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
         if (long < 1.5) continue;
         const flat = Math.abs((p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) - (p[c * 3] - p[a * 3]) * (p[b * 3 + 2] - p[a * 3 + 2])); // twice its area seen from above
         if (flat > 0.3 * long * (y1 - y0)) continue; // a roof
+        const [ux, uy, uz, vx, vy, vz] = [0, 1, 2].map((q) => p[b * 3 + q] - p[a * 3 + q]).concat([0, 1, 2].map((q) => p[c * 3 + q] - p[a * 3 + q]));
+        const area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+        if (area < 0.2 * long * (y1 - y0)) continue; // the slanting rail of a stair is no wall
         walls.push(u, v, y1);
+        const top = Math.round(y1 * 2) / 2;
+        tops.set(top, (tops.get(top) ?? 0) + long);
         if (GLASS.has(kinds[a] % 32)) continue;
         const key = (Math.round(tint.getX(a) * 255) << 16) | (Math.round(tint.getY(a) * 255) << 8) | Math.round(tint.getZ(a) * 255);
-        areas.set(key, (areas.get(key) ?? 0) + long * (y1 - y0));
+        areas.set(key, (areas.get(key) ?? 0) + 2 * area);
       }
       let key = 0, most = 0;
       for (const [c, area] of areas) if (area > most) { most = area; key = c; }
       if (most < 60) { models.splice(k, 1); continue; } // statues, fountains
-      models[k] = { x: center.x, z: center.z, radius, walls, p, e, rgb: inDaylight([key >> 16, (key >> 8) & 255, key & 255].map((c) => Math.sqrt(c / 255) * 255)) };
+      const top = [...tops].reduce((a, b) => (b[1] > a[1] ? b : a))[0]; // where most of its walls end: a tower is higher, but narrow
+      models[k] = { x: center.x, z: center.z, radius, top: top + e[13], walls, p, e, rgb: inDaylight([key >> 16, (key >> 8) & 255, key & 255].map((c) => Math.sqrt(c / 255) * 255)) };
       await rest();
     }
     for (const b of [...(ctx.modelled ?? []), ...(ctx.buildings?.data ?? []).filter((b) => b.modelled)]) {
@@ -181,7 +187,7 @@ async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
       let own = null, near = Infinity;
       for (const m of models) { const d = Math.hypot(m.x - x, m.z - z) / m.radius; if (d < near) { near = d; own = m; } }
       if (near > 1.3) continue;
-      const y = code(ground(x, z) + b.h / 10);
+      const y = code(Math.max(ground(x, z) + b.h / 10, own.top)); // the map's height is often that of a lower part
       fill([ring], (i) => { px.set(own.rgb, i); px[i + 3] = y; });
     }
     for (const { walls, p, e, rgb } of models) {
@@ -238,7 +244,7 @@ export const BANKS_GLSL = /* glsl */`
       if (i >= steps) break;
       vec2 at = p.xz + way * t;
       vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.05)));
-      float y = p.y + t * up, k = smoothstep(y, y + 0.5 + 0.05 * t, s.a * ${TALL}.0 + ${LOW}.0) * (1.0 - sum.a);
+      float y = p.y + t * up, k = smoothstep(-0.025 * t, 0.5 + 0.025 * t, s.a * ${TALL}.0 + ${LOW}.0 - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
       if (k > 0.0) {
         vec3 c = s.rgb * day;
         float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
