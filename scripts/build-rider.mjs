@@ -23,7 +23,9 @@ const CURL = [1.15, 1.35, 0.75];         // rad: bend of the three joints of eac
 // The bar in the hand, as onGrip() in photo-rider.js lays it: m from its middle to the bones, and on to the wrist; rad across the palm. thumb: m from there to each joint.
 const GRIP = { over: 0.031, along: 0.074, skew: 0.45, thumb: [0.03, 0.028, 0.025] }, THUMB_TIP = 0.026;
 // The brake lever before that grip, as in electric-bike.js, in the space of the grip: [along the bar, out, up]. And how thick lever and finger are.
-const LEVER = [[0.065, 0.043, -0.012], [0.02, 0.051, -0.018], [-0.03, 0.049, -0.022]], PALM = [-0.62, -0.78], REACH = 0.0135;
+const PULL = 0.1, PIVOT = [0.083, 0.024]; // rad the lever is pulled, and about which point [along, out]: brakeLever() there
+const LEVER = [[0.065, 0.043, -0.012], [0.02, 0.051, -0.018], [-0.03, 0.049, -0.022]].map(([z, x, y]) => [PIVOT[0] + (z - PIVOT[0]) * Math.cos(PULL) - (x - PIVOT[1]) * Math.sin(PULL), PIVOT[1] + (x - PIVOT[1]) * Math.cos(PULL) + (z - PIVOT[0]) * Math.sin(PULL), y]);
+const PALM = [-0.62, -0.78], REACH = 0.0135;
 const JACKET = [158, 120, 62], HAIR = [1.75, 1.3, 1.05]; // our mustard; black hair a little browner
 
 // --- The person as delivered -----------------------------------------------------------------------------------
