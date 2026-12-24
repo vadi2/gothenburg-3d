@@ -11,17 +11,40 @@ const WHITE = paint('#d6d3c8', 'trim'), BAND = paint('#dbd8cd', 0), STEEL = pain
 const FELT = paint('#6d7173', 'roofing'), RAIL = paint('#4e7a72', 0), DARK = paint('#33373a', 0), CREAM = paint('#d9d2ba', 'trim'), FIN = paint('#e4e1d6', 0), FRONT = paint('#a9a698', 0), SLAB = paint('#b9b4a6', 0), SASH = paint('#6a5a4c', 0), BLUE = paint('#4a6d92', 0), SLABS = paint('#a8a298', 'paving');
 const SIGNS = ['#3f5f6d', '#8a4a3c', '#d5cfbd', '#5a6b4c'].map((c) => paint(c, 0)), MARBLE = ['#8d8b86', '#6b6a68', '#a59a8c', '#c9c2b4', '#4a4a4b', '#7f6e60', '#b3aca2', '#5d6468', '#94837a', '#d8d3c8', '#393a3d'].map((c) => paint(c, 0));
 
-const HEADING = 146.7, box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const HEADING = 146.7, SOUTH_EAST = [-2336.8, 4069.1], box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 // The house: origin in the south-east corner towards the square, +x along the front to the north-west. The tower: origin in its middle, same directions.
 const LEN = 61.6, END = 77, DEEP = 9.3, BACK = 14.9, STAIR = { x0: 23.2, x1: 31, z0: 5.6, z1: 7.8, end: 33.5 }, LIFT = box(33.6, 36.1, 3.9, 7); // the stair stands where the map has it
+// The white folded canopies along the slab on the west side, which reach out over the square; from the aerial photo, x east and z south: two corners at the wall, two in front.
+const FOLDS = [[[-2355.7, 3990.0], [-2352.9, 3984.6], [-2350.6, 3987.1], [-2350.3, 3989.6]], [[-2358.4, 3993.7], [-2356.6, 3990.9], [-2350.1, 3989.6], [-2350.4, 3994.4]], [[-2360.7, 3998.2], [-2358.6, 3993.9], [-2353.0, 3997.5], [-2354.3, 3999.3]], [[-2364.3, 4002.3], [-2361.3, 3998.8], [-2356.1, 4002.4], [-2357.5, 4004.1]], [[-2367.4, 4007.3], [-2364.6, 4003.6], [-2359.3, 4007.1], [-2360.7, 4008.9]], [[-2370.2, 4012.1], [-2367.9, 4008.2], [-2362.5, 4011.8], [-2363.9, 4013.7]], [[-2375.7, 4020.4], [-2371.1, 4013.6], [-2365.9, 4016.8], [-2368.6, 4022.0]]].map((q) => q.map(([x, z]) => {
+  const a = HEADING * Math.PI / 180, dx = x - SOUTH_EAST[0], dz = z - SOUTH_EAST[1];
+  return [dx * Math.cos(a) - dz * Math.sin(a), dx * Math.sin(a) + dz * Math.cos(a)];
+}));
 const TX = 9.75, TZ = 7.4;
 
 export default [
-  { name: 'Axelhuset', at: [-2383, 4051], origin: [-2336.8, 4069.1], heading: HEADING, door: [15, 2], build: house, solids: [box(STAIR.x0 - 1.1, STAIR.end, STAIR.z0, STAIR.z1), LIFT] },
+  { name: 'Axelhuset', at: [-2383, 4051], origin: SOUTH_EAST, heading: HEADING, door: [15, 2], build: house, solids: [box(STAIR.x0 - 1.1, STAIR.end, STAIR.z0, STAIR.z1), LIFT] },
   { name: 'Tower block, Axel Dahlströms torg', at: [-2319, 4012], origin: [-2319.4, 4012.3], heading: HEADING, door: [0, 9], build: tower },
 ];
 
+/** Each a thin sheet with a fold down its middle, lowest at the wall. How high they hang is a guess. */
+function canopies(p, f) {
+  for (const [a, b, c, d] of FOLDS) {
+    const mid = ([x0, z0], [x1, z1]) => [(x0 + x1) / 2, (z0 + z1) / 2], m = mid(a, b), n = mid(c, d), y = p.ground(...n) + 3;
+    const V = ([x, z], up) => [x, y + up, z];
+    for (const side of [1, -1]) {
+      const under = side < 0 ? -0.06 : 0;
+      f.quad(FIN, V(a, 0.35 + under), V(m, under), V(n, 0.5 + under), V(d, 1 + under), [0, side, 0]);
+      f.quad(FIN, V(m, under), V(b, 0.35 + under), V(c, 1 + under), V(n, 0.5 + under), [0, side, 0]);
+    }
+    for (const [q, r, hq, hr] of [[b, c, 0.35, 1], [c, n, 1, 0.5], [n, d, 0.5, 1], [d, a, 1, 0.35]]) {
+      const out = [q[1] - r[1], r[0] - q[0]], s = Math.sign(out[0] * ((q[0] + r[0]) / 2 - (m[0] + n[0]) / 2) + out[1] * ((q[1] + r[1]) / 2 - (m[1] + n[1]) / 2)) || 1;
+      f.quad(FIN, V(q, hq - 0.06), V(r, hr - 0.06), V(r, hr), V(q, hq), [out[0] * s, 0, out[1] * s]);
+    }
+  }
+}
+
 function house(p, f, drop) {
+  canopies(p, f);
   const foot = -drop - 0.5, SHOP = 3.65, UP = 5.4, EAVE = 9.35, bays = 10, bay = LEN / bays;
   const main = box(0, 72.4, -DEEP, 0), rear = box(0, END, -BACK, -DEEP), [, , front] = edges(main);
   const glass = { frame: FRAME, bar: FRAME, fw: 0.07, out: 0.05, depth: 0.16, thick: 0.045, lit: 0.6 };

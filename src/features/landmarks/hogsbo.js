@@ -24,7 +24,7 @@ const WAY_IN = 5, railed = (e, i) => i !== WAY_IN; // the sides of the deck: the
 const behind = ([[x0, z0], [x1, z1], [nx, nz]], front = 0) => [[x0 + nx * front, z0 + nz * front], [x1 + nx * front, z1 + nz * front], [x1 - nx * 0.35, z1 - nz * 0.35], [x0 - nx * 0.35, z0 - nz * 0.35]];
 
 export default [
-  { name: 'Högsbo church', at: CHURCH, also: [[-2165, 4007], [-2163, 4029]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,
+  { name: 'Högsbo church', at: CHURCH, also: [[-2163, 4029]], gone: [[-2165, 4007]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,
     solids: [rect(TOWER[0] - BELL[0], TOWER[0] - BELL[3], TOWER[1] - BELL[1], TOWER[1] + BELL[1]), rect(TOWER[0] + BELL[3], TOWER[0] + BELL[0], TOWER[1] - BELL[1], TOWER[1] + BELL[1])] },
   { name: 'Heating plant', at: PLANT, origin: PLANT, heading: 0, door: [4, -4], build: plant,
     solids: [rect(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...TEETH, ...from2(PLANT, WINGS).map((w) => behind(w, 0.2))] }, // 0.2: the same walls are in the survey, and surveyed-edges.js is to leave them to us
@@ -49,22 +49,25 @@ function church(p, f, drop) {
   f.window(17.7, 9.2, 1, 0, 0.5, 5.4, 2.9, { frame: IRON, fw: 0.08, out: 0.02, bars: [4, 0], bar: IRON, depth: 0.4, glass: LIT, lit: 0.6 });
 
   // The parish rooms run south from it: glass at the ground, a row of windows high up under red awnings.
-  const PARISH = 7.6, link = from(CHURCH, [[-2175.1, 3999.9], [-2154.7, 3999.4], [-2154.6, 4014.7], [-2174.8, 4015.2]]), hall = from(CHURCH, [[-2169.6, 4015], [-2156.7, 4014.7], [-2156.3, 4043.9], [-2169.1, 4044.1]]);
-  for (const [ring, top] of [[link, LOW - 0.6], [hall, PARISH]]) {
-    for (const e of edges(ring)) {
-      wall(f, e, foot, top, RAW);
-      if (Math.abs(e.n[0]) < 0.5) continue; // the long sides, east and west
-      const n = Math.floor((e.len - 1) / 2.6), y0 = p.ground(...mid(e).map((v, i) => v + e.n[i] * 1.5));
-      for (let i = 0; i < n; i++) {
-        const t = (i + 0.5) / n, x = e.a[0] + (e.b[0] - e.a[0]) * t, z = e.a[1] + (e.b[1] - e.a[1]) * t;
-        if (e.n[0] > 0) f.window(x, z, ...e.n, y0 + 0.5, 2.1, 2.1, { frame: IRON, fw: 0.08, out: 0.02, bars: [1, 0], bar: IRON, depth: 0.35, lit: 0.5 });
-        if (top - 1.9 > y0 + 3) f.window(x, z, ...e.n, top - 1.9, 2.2, 1.05, { frame: IRON, fw: 0.06, out: 0.02, bars: [1, 0], bar: IRON, depth: 0.25, lit: 0.4 });
-      }
-      if (e.n[0] > 0 && ring === hall) { const m = mid(e); f.block(m[0] + 0.02, m[1], ...e.n, e.len - 2, top - 0.95, top - 0.72, 0.75, AWNING); }
+  const PARISH = 7.6, hall = from(CHURCH, [[-2169.6, 4013], [-2156.8, 4012.7], [-2156.3, 4043.9], [-2169.1, 4044.1]]);
+  for (const e of edges(hall)) {
+    wall(f, e, foot, PARISH, RAW);
+    if (Math.abs(e.n[0]) < 0.5) continue; // the long sides, east and west
+    const n = Math.floor((e.len - 1) / 2.6), y0 = p.ground(...mid(e).map((v, i) => v + e.n[i] * 1.5));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, x = e.a[0] + (e.b[0] - e.a[0]) * t, z = e.a[1] + (e.b[1] - e.a[1]) * t;
+      if (e.n[0] > 0) f.window(x, z, ...e.n, y0 + 0.5, 2.1, 2.1, { frame: IRON, fw: 0.08, out: 0.02, bars: [1, 0], bar: IRON, depth: 0.35, lit: 0.5 });
+      if (PARISH - 1.9 > y0 + 3) f.window(x, z, ...e.n, PARISH - 1.9, 2.2, 1.05, { frame: IRON, fw: 0.06, out: 0.02, bars: [1, 0], bar: IRON, depth: 0.25, lit: 0.4 });
     }
-    lid(f, ring, middle(ring), top + 0.02, PALE); lip(f, ring, top);
+    if (e.n[0] > 0) { const m = mid(e); f.block(m[0] + 0.02, m[1], ...e.n, e.len - 2, PARISH - 0.95, PARISH - 0.72, 0.75, AWNING); }
   }
-  for (const [x, z, a, h] of [[-3, 22, 3, 1.6], [2, 34, 2.4, 1.3], [-14, 0, 2.2, 1.2]]) p.box(a, h, a * 0.8, RAW_EDGE, x, (x < -10 ? LOW : z > 28 ? PARISH : LOW - 0.6) + h / 2, z);
+  lid(f, hall, middle(hall), PARISH + 0.02, PALE); lip(f, hall, PARISH);
+  // Between hall and church an open court; on its west side a canopy on posts under dark felt (surveyed).
+  const cover = from(CHURCH, [[-2175.1, 3999.9], [-2170.1, 3999.8], [-2169.95, 4013.3], [-2174.9, 4013.4]]), under = p.ground(...middle(cover)) + 3.4;
+  lid(f, cover, middle(cover), under + 0.24, FELT);
+  p.block(cover[0][0], cover[1][0], under, under + 0.2, cover[0][1], cover[2][1], RAW_EDGE);
+  for (const x of [cover[0][0] + 0.3, cover[1][0] - 0.3]) for (let k = 0; k < 4; k++) p.box(0.16, under + drop + 0.5, 0.16, IRON, x, (under - drop - 0.5) / 2, cover[0][1] + 0.8 + k * 4);
+  for (const [x, z, a, h] of [[2, 34, 2.4, 1.3], [-14, 0, 2.2, 1.2]]) p.box(a, h, a * 0.8, RAW_EDGE, x, (x < -10 ? LOW : PARISH) + h / 2, z);
 
   // The bell tower: two bent slabs of concrete with a slit right through between them, open at the top where the bells hang. Plan and height are surveyed (30 m).
   const [tx, tz] = TOWER, g = p.ground(tx, tz), H = g + 30.1, B = H - 5.5, [W, D, T, S] = BELL;
