@@ -34,7 +34,7 @@ Photo [lindholmen-hotel], summer.
 ## Oceanen by Stigbergstorget, house 14906, from -1984,948 facing yaw 165
 Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the colours.
 - **Rough beige plaster, stained and scribbled on up to 3 m**, three rows of windows far apart, a basement with low windows, a thin sloping roof edge. Letters painted down the wall near the corner. **In the game since 24 December, without the letters.**
-- **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars.
+- **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars. That is right outside the summer; in 2025 the paint was ochre and violet: [Stigbergstorget](stigbergstorget.md), also for the colour of the walls.
 
 ## Haga Nygata's east entrance, from -348,988, 4 m up, facing yaw 266
 Photo [haga-east], September, sunset. **The right corner house with its bay and turret stands in the game now.** Left to do:
