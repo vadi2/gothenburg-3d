@@ -47,6 +47,8 @@ const CAST = {
   male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
   business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  woman_01: { hem: 0.86, look: ['BOB', 'SWEATER', 'JEANS'] },
+  man_01: { hem: 0.95, look: ['SHORT', 'SWEATER', 'JEANS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
