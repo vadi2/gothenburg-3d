@@ -87,6 +87,16 @@ export function houseDoors(r, g, base, bay, rnd, clear) {
   return out;
 }
 
+/** The wall (index of its first corner in the anticlockwise outline `r`) that shows most of itself towards `to`, [east, north]. */
+export function facing(r, [east, north]) {
+  let best = 0, most = -Infinity;
+  for (let i = 0; i < r.length; i += 2) {
+    const k = (i + 2) % r.length, seen = (r[k + 1] - r[i + 1]) * east - (r[k] - r[i]) * north;
+    if (seen > most) [best, most] = [i, seen];
+  }
+  return best;
+}
+
 /** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed. */
 export function shedDoors(r, garage, area, rnd) {
   const n = r.length, len = [];
