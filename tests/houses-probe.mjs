@@ -1,190 +1,46 @@
-// The houses as they are drawn, on one loaded page, three parts one after the other:
-// 1. Photographed materials (src/core/materials.js): files complete and small enough, there when the game is ready, and really on the wall.
-// 2. Finely modelled houses far away are drawn in a coarse version (src/core/far-models.js): far cheaper, and hardly to be told apart.
-// 3. Walls close by are drawn as bare depth first (src/core/depth-first.js). That saves work, and must never show.
-// Build first (npm run build). Usage: node tests/houses-drawn.mjs [outDir]
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { LEVELS, MATERIALS } from '../src/core/material-table.js';
-import { drawing, screenshot, startUndrawn } from './lib/frames.mjs';
-import { check, finish, out, page } from './lib/quality-page.mjs';
-
-const files = (level) => Object.keys(MATERIALS).filter((n) => level === 'cinematic' || MATERIALS[n].standard !== false)
-  .flatMap((n) => ['colour', 'relief'].map((w) => `public/${LEVELS[level].dir}/${n}-${w}.webp`));
-for (const level of Object.keys(LEVELS)) {
-  const missing = files(level).filter((f) => !existsSync(f));
-  check(`every picture is there for ${level}`, !missing.length, missing.join(' '));
-}
-const size = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', 'public/sky/houses.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
-check('Standard fetches at most 8 MB', size <= 8, `${size.toFixed(2)} MB`);
-const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
-const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))
-  .filter(([a, b]) => !sources.includes(a) || !credits.includes(b)).map(([a]) => a);
-check('every source is named', !unnamed.length, unnamed.join(' '));
-
-const T0=Date.now(), at=(n)=>console.log(`@ ${((Date.now()-T0)/1000).toFixed(1)} ${n}`);
-page.on('console',(m)=>{const t=m.text(); if(t.startsWith('@@')) at(t);});
-await page.addInitScript(()=>{const P=WebGL2RenderingContext.prototype.readPixels;WebGL2RenderingContext.prototype.readPixels=function(...a){const t=Date.now();const r=P.apply(this,a);const d=Date.now()-t;if(d>40)console.log('@@ readPixels '+a[2]+'x'+a[3]+' '+d+' ms');return r;};window.__L=(n)=>console.log('@@ '+n);});
-// ---------- 1.
-const requests = [];
-page.on('request', (r) => { if (/materials\/.*webp/.test(r.url())) requests.push(new URL(r.url()).pathname); });
+import { drawing, startUndrawn } from './lib/frames.mjs';
+import { finish, page } from './lib/quality-page.mjs';
+page.on('console', (m) => { if (m.text().startsWith('@@')) console.log(m.text()); });
 await startUndrawn(page);
-await page.addInitScript(() => { // a wall of our own, half of it without a photo, asked for like any feature does
-  const { get, set } = Object.getOwnPropertyDescriptor(window, '__game'); // of startUndrawn
-  Object.defineProperty(window, '__game', { get, set(g) {
-    set(g);
-    const { ctx } = g, { THREE } = ctx, wall = (m) => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
-    window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' }))];
-  } });
-});
 await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`);
 await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
-await page.waitForFunction(() => { const n = (window.__n = (window.__n ?? 0) + 1); return n > 40; }); // faded in
-const r = await page.evaluate(() => {
-  const { ctx } = window.__game, { THREE, renderer, timings } = ctx, N = 128;
-  /** Mean and spread of the light from a wall that fills the picture. */
-  const look = (mesh) => {
-    const s = new THREE.Scene().add(mesh, new THREE.AmbientLight('#fff', 7)), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10), t = new THREE.WebGLRenderTarget(N, N);
-    c.position.z = 2;
-    s.updateMatrixWorld(); c.updateMatrixWorld();
-    const old = renderer.getRenderTarget(), px = new Uint8Array(4 * N * N);
-    renderer.setRenderTarget(t); window.__render.call(renderer, s, c); renderer.setRenderTarget(old);
-    renderer.readRenderTargetPixels(t, 0, 0, N, N, px);
-    let sum = 0, sq = 0;
-    for (let i = 0; i < px.length; i += 4) { sum += px[i]; sq += px[i] ** 2; }
-    const mean = sum / N / N;
-    return { mean, spread: Math.sqrt(sq / N / N - mean * mean) };
-  };
-  return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
-});
-check('the photos are there when the game is ready', r.materials < r.ready && r.stats.failed === 0, JSON.stringify([r.ready, r.materials, r.stats]));
-check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
-check('a covered wall shows bricks', r.photo.spread > 8 && r.plain.spread < 1, JSON.stringify([r.photo, r.plain]));
-check('and is on average as bright as before', Math.abs(r.photo.mean / r.plain.mean - 1) < 0.15);
-// The forest floor is only fetched near a wood.
-const fetched = () => requests.filter((p) => p.includes('forest-floor')).length, before = fetched();
-await page.evaluate(() => window.__game.land(-1500, 2300)); // Slottsskogen
-await page.waitForFunction(() => window.__game.ctx.timings['later:material forest-floor'], null, { timeout: 60_000 }).catch(() => {});
-const failed = await page.evaluate(() => window.__game.ctx.stats.later.failed);
-check('a photo for few places comes when one is near', before === 0 && fetched() === 2 && failed === 0, JSON.stringify([before, fetched(), failed]));
-await page.evaluate(() => window.__game.land(0, 0));
-at('draw on');await drawing(page, true);
-await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
-at('3 updates');await screenshot(page, { path: `${out}/materials.png`, timeout: 120_000 });
-
-at('shot');
-// ---------- 2. Coarse houses far away, seen from the air. From here on only the pictures that are looked at are drawn.
 await page.keyboard.press('KeyF');
-check('F takes off', await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); return window.__game.ctx.mode; }) === 'fly');
-await page.setViewportSize({ width: 960, height: 540 });
-const far = await page.evaluate(async () => {
-  const { ctx, land } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
-  // Nothing is drawn while they are made: on CI a picture takes a second, and they get only a part of each frame.
-  for (let last = -1, still = 0; still < 100; ctx._update(0.05)) {
-    const n = ctx.stats.perf.farModels;
-    still = n > 0 && n === last ? still + 1 : 0;
-    last = n;
-    if (still % 10 === 0) await new Promise((r) => setTimeout(r));
-  }
-  __L('far made');const settle = () => { for (let i = 0; i < 200; i++) ctx._update(0.05); };
-  Object.assign(ctx.fly, { dist: 1500, yaw: 0.3, pitch: 0.2, still: true }); // over the centre
-  ctx.fly.target.set(0, 5, 600);
-  ctx.fly.place();
-  settle();
-  const far = scene.getObjectsByProperty('name', 'far version'), shown = far.filter((o) => o.layers.mask);
-  const corners = (g) => g.index?.count ?? g.attributes.position.count;
-  const sum = (list, of) => list.reduce((s, o) => s + corners(of(o)) / 3, 0);
-  __L('settled 1');const out = {
-    made: far.length, shown: shown.length, coarse: sum(shown, (o) => o.geometry), full: sum(shown, (o) => o.parent.geometry),
-    both: far.filter((o) => o.layers.mask && o.parent.layers.mask).length,
-  };
-  const picture = () => {
-    const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
-    renderer.render(scene, camera);
-    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    return px;
-  };
-  picture();
-  const now = picture();
-  for (const o of shown) { o.layers.mask = 0; o.parent.layers.mask = 1; }
-  const plain = picture();
-  let n = 0;
-  for (let i = 0; i < now.length; i += 4) if (Math.max(...[0, 1, 2].map((k) => Math.abs(now[i + k] - plain[i + k]))) > 24) n++;
-  __L('compared');out.different = n / (now.length / 4);
-  // Next to such a house its full model stands there.
-  const house = far.find((o) => o.parent.name === 'Rådhuset'), { x, z } = house.parent.position;
-  land(x, z);
-  settle();
-  out.near = [house.layers.mask, house.parent.layers.mask].join();
-  // From Guldheden's hill the centre lies in the fog.
-  land(30, 3010);
-  settle();
-  __L('landed twice');const beyond = far.flatMap((o) => [o, o.parent]).filter((o) => o.layers.mask && o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).distanceTo(camera.position) - o.geometry.boundingSphere.radius > scene.fog.far + 20);
-  out.fogged = beyond.filter((o) => !o.geometry.attributes.aTall).length;
-  out.towers = beyond.filter((o) => o.geometry.attributes.aTall).map((o) => o.parent.name);
-  // From the river in the centre the hills in the south stand beyond the fog, a little darker than the haze before them.
-  Object.assign(ctx.fly, { dist: 200, yaw: 0, pitch: 0.2, still: true });
-  land(0, 300);
-  settle();
-  __L('settled 4');const ridges = scene.getObjectByName('sky-ridges');
-  camera.position.set(0, 120, 300);
-  camera.lookAt(400, 100, 2600);
-  camera.updateMatrixWorld();
-  if (ridges) {
-    const hills = picture();
-    ridges.visible = false;
-    const none = picture();
-    let darker = 0, lighter = 0;
-    for (let i = 0; i < hills.length; i += 4) {
-      const d = hills[i] + hills[i + 1] + hills[i + 2] - none[i] - none[i + 1] - none[i + 2];
-      if (d < -12) darker++; else if (d > 12) lighter++;
-    }
-    ridges.visible = true;
-    out.hills = [darker, lighter].map((v) => v / (hills.length / 4));
-  }
-  return out;
-});
-check('hills beyond the fog stand darker against the sky', far.hills?.[0] > 0.002 && far.hills[1] < far.hills[0] / 10, far.hills ? far.hills.map((v) => `${(v * 100).toFixed(2)}%`).join(' darker, ') + ' lighter' : 'no hills');
-check('houses far away have a coarse version', far.made > 100 && far.shown > 30, `${far.made} made, ${far.shown} in use`);
-check('it has a third of the triangles at most', far.coarse < far.full / 3, `${Math.round(far.coarse)} instead of ${Math.round(far.full)}`);
-check('no house is drawn twice', far.both === 0, `${far.both} are`);
-check('towers stay in view beyond the fog', far.towers.includes('Karlatornet'), far.towers.join(', ') || 'none');
-check('the picture stays the same but for a few edges', far.different < 0.005, `${(far.different * 100).toFixed(3)}% of the pixels differ visibly`);
-check('close by the full model is drawn', far.near === '0,1', far.near);
-check('what the fog hides is not drawn', far.fogged === 0, `${far.fogged} houses are`);
-
-// ---------- 3. Bare depth first, seen from the bike.
+await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); });
+await drawing(page, true);
 await page.setViewportSize({ width: 480, height: 270 });
-const first = await page.evaluate(() => {
-  const { ctx, land, player } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
-  const size = gl.drawingBufferWidth * gl.drawingBufferHeight * 4;
-  const picture = () => {
-    const px = new Uint8Array(size);
-    renderer.render(scene, camera);
-    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    return px;
-  };
-  const marks = [];
-  scene.traverse((o) => { if (o.userData.depthFirst && /^landmarks-(buildings|city)/.test(o.parent.name)) marks.push(o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)); });
-  const some = marks.filter((_, i) => i % Math.ceil(marks.length / 12) === 0);
-  const out = { places: 0, copies: 0, most: 0, different: [] };
-  for (const { x, z } of [{ x: -900, z: 900 }, { x: 900, z: 500 }, { x: 458, z: 746 }, ...some]) {
+await page.evaluate(() => {
+  const { ctx, land, player } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext(), px = new Uint8Array(4);
+  const log = (...a) => console.log('@@ ' + a.join(' '));
+  const time = () => { const t = Date.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return Date.now() - t; };
+  const t00 = Date.now();
+  for (const [name, x, z] of [['458,746', 458, 746], ['torg', 0, 0], ['-900,900', -900, 900]]) {
     land(x, z);
-    player.spawn(player.position.x, player.position.z, Math.atan2(x - player.position.x, z - player.position.z)); // look at it
+    if (name !== 'torg') player.spawn(player.position.x, player.position.z, Math.atan2(x - player.position.x, z - player.position.z));
     for (let i = 0; i < 40; i++) ctx._update(0.05);
-    const copies = scene.getObjectsByProperty('name', 'depth-first');
-    picture(); // cascades and mirrors may take a frame to follow
-    const now = picture();
-    for (const c of copies) c.visible = false;
-    const plain = picture();
-    let n = 0;
-    for (let i = 0; i < size; i++) if (now[i] !== plain[i]) n++;
-    if (n) out.different.push([Math.round(x), Math.round(z), n]);
-    __L('place '+out.places);out.places++; out.copies += copies.length > 0; out.most = Math.max(out.most, copies.length);
-    for (const c of copies) c.visible = true;
+    log('VIEW', name, time(), time(), 'calls', renderer.info.render.calls, 'triangles', renderer.info.render.triangles);
+    const shadows = renderer.shadowMap.enabled, auto = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false; log(' no shadow update', time()); renderer.shadowMap.autoUpdate = auto;
+    const all = [];
+    scene.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.layers.test(camera.layers)) all.push(o); });
+    const masks = new Map(all.map((o) => [o, o.layers.mask]));
+    const only = (set) => { for (const o of all) o.layers.mask = set.has(o) ? masks.get(o) : 0; return time(); };
+    let rest = all;
+    for (let round = 0; round < 6 && Date.now() - t00 < 400_000; round++) {
+      const whole = only(new Set(rest));
+      log(' round', round, rest.length, 'things', whole, 'ms');
+      if (whole < 700) break;
+      let part = rest;
+      while (part.length > 1) {
+        const a = part.slice(0, part.length >> 1), b = part.slice(part.length >> 1), ta = only(new Set(a));
+        if (ta > 600) part = a; else { const tb = only(new Set(b)); if (tb < 600) { log('  split', a.length, ta, b.length, tb); break; } part = b; }
+      }
+      const o = part[0], m = [o.material].flat()[0], path = []; for (let p = o; p; p = p.parent) path.push(p.name || p.type);
+      log('  FOUND', part.length, only(new Set(part)), 'ms', path.join('<'), 'material', m.type, m.name, 'key', String(m.customProgramCacheKey?.()).slice(0, 80), 'vertices', o.geometry.attributes.position?.count, 'index', o.geometry.index?.count, 'instances', o.count, 'castShadow', o.castShadow, 'attributes', Object.entries(o.geometry.attributes).map(([k, v]) => `${k}:${v.itemSize}${(v.array ?? v.data?.array)?.constructor.name[0]}`).join());
+      const same = rest.filter((q) => q !== o && [q.material].flat().includes(m));
+      if (same.length) log('  others with this material', same.length, only(new Set(same)));
+      const out = new Set([...part, ...same]); rest = rest.filter((q) => !out.has(q));
+    }
+    for (const [o, v] of masks) o.layers.mask = v;
   }
-  return out;
 });
-check('there are walls to draw first wherever there are houses', first.copies === first.places, `${first.copies} of ${first.places} places`);
-check('only what is close by is drawn twice', first.most <= 40, `at most ${first.most} meshes`);
-check('the picture is exactly the same without it', !first.different.length, JSON.stringify(first.different));
 await finish();

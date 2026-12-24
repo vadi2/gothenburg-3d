@@ -14,10 +14,3 @@ jobs:
       - run: lscpu | grep -E "Model name|^CPU|Thread|L3|Flags" | cut -c1-900; free -m; swapon --show
       - name: Alone
         run: node tests/houses-probe.mjs out1 2>&1 | cut -c1-150
-      - name: Beside the first half
-        run: |
-          (vmstat 10 > vm.txt) &
-          (timeout 420 node tests/run-all.mjs out2 --only=city,city-sense,cyclists,queues,map > other.txt 2>&1) &
-          sleep 100
-          timeout 500 node tests/houses-probe.mjs out1 2>&1 | cut -c1-150
-          cat vm.txt; grep ===== other.txt || true
