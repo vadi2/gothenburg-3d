@@ -54,6 +54,11 @@ export const QUARTERS = [
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
+  // Round Kronhuset's yard: low, ochre plaster under red tiles. One is seen in a photo; that the other three look the same is a guess
+  { at: [-213, 45], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
+  { at: [-178, 40], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
+  { at: [-157, 44.5], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
+  { at: [-147, 70], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
   { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
@@ -72,6 +77,7 @@ export const SEEN = [
   { at: [-381, -979], style: 1, wall: '#b4b8a6', roof: '#8d5a4c' },
   { at: [-378, -1005], style: 2, wall: '#e6dcd6', roof: '#7a4a3e' },
   { at: [-408, -976], style: 2, wall: '#a88a64', brick: 1, seed: 143, roof: '#45484b', towers: [[-419, -982, 2.1, 'hood', 0.4]] },  // Haga Nygata 24
+  { at: [-915, -1118], style: 2, wall: '#8d674f', brick: 1, seed: 91, roof: '#8fae9f', cap: '#8fae9f', towers: [[-914.8, -1121.8, 2.7, 'dome', 1.8]] }, // Haga's corner at Linnégatan, 1906
   // Vasastaden, facing the park
   { at: [-188, -877], style: 3, wall: '#cfc0a8' },
   { at: [-211, -933], style: 2, wall: '#d3d2cc', roof: '#3f4143' },
