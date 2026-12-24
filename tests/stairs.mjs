@@ -2,7 +2,9 @@
 // the ground, no gaps, landings at corners, none on a street. First on hills made for it, then every stair of the city.
 // Needs no browser. Usage: node tests/stairs.mjs
 import { readFileSync } from 'node:fs';
-import { levelsOf, offTheStreet, wayOf, SOUND } from '../src/core/stair-steps.js';
+import * as THREE from 'three';
+import stairsFeature from '../src/features/stairs.js';
+import { levelsOf, offTheStreet, wayOf } from '../src/core/stair-steps.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roadWidth } from '../src/core/road-width.js';
@@ -63,12 +65,30 @@ check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0
 }
 {
   const street = { cls: 'residential', width: 6, drawn: [[0, -20, 0, 20]] }, ctx = (...segs) => ({ nearestRoad: (x, z, r, visit) => segs.forEach(visit) }), short = (parts) => parts.map((p) => [...p].map((v) => v.toFixed(1)).join()).join(' ');
-  const line = [-10, 0, 10, 0], across = offTheStreet(ctx(street), line);
+  const line = [-10, 0, 10, 0], across = offTheStreet(ctx(street), line, HALF);
   check(short(across) === '-10.0,0.0,-3.5,0.0 3.5,0.0,10.0,0.0', `a street in the middle: a stair on either side (${short(across)})`);
-  check(short(offTheStreet(ctx(street), [0, 0, 10, 0])) === '3.5,0.0,10.0,0.0', 'a street at the end: the stair begins at its kerb');
-  check(offTheStreet(ctx(street), [-2, 0, 2, 0]).length === 0, 'all on the street: no stair');
-  check(offTheStreet(ctx({ ...street, cls: 'footway' }, { ...street, bridge: true }), line)[0] === line, 'footways and bridges: the line as it is');
-  check(offTheStreet(ctx(), [0, 0, 10, 0, 0, 1]).length === 2, 'a hairpin: two stairs');
+  check(short(offTheStreet(ctx(street), [0, 0, 10, 0], HALF)) === '3.5,0.0,10.0,0.0', 'a street at the end: the stair begins at its kerb');
+  const [[x]] = offTheStreet(ctx(street), [0, 0, 10, 10], HALF);
+  check(x > 3.7 && x < 4, `a street at an angle: the edges stay clear of it too (from ${x.toFixed(2)} m)`);
+  check(short(offTheStreet(ctx(street), [3.5, -8, 3.5, 8], HALF)) === '3.5,-8.0,3.5,8.0', 'close along a street: the stair stays');
+  check(offTheStreet(ctx(street), [-2, 0, 2, 0], HALF).length === 0, 'all on the street: no stair');
+  check(offTheStreet(ctx({ ...street, cls: 'footway' }, { ...street, bridge: true }), line, HALF)[0] === line, 'footways and bridges: the line as it is');
+  check(offTheStreet(ctx(), [0, 0, 10, 0, 0, 1], HALF).length === 2, 'a hairpin: two stairs');
+}
+
+// The feature itself, with one stair up a hill: how high one stands on it, and that a landmark keeps its own steps.
+for (const [name, raised, solid] of [['alone', 0, false], ['where a landmark raised the ground', 0.3, false], ['through the steps of a landmark', 0, true]]) {
+  const slope = (x) => 0.4 * x, landmark = (x) => x > 4 && x < 8;
+  let tick;
+  const ctx = {
+    THREE, scene: new THREE.Scene(), camera: new THREE.Object3D(), quality: 'standard', stats: {}, materials: { use: () => ({ uniforms: {}, glsl: '' }) },
+    bareAt: slope, heightAt: (x) => slope(x) + (landmark(x) ? raised : 0), blockedAt: (x) => (solid && landmark(x) ? { kind: 'landmark' } : null),
+    onUpdate(fn) { tick = fn; }, spare(step) { while (!step()); }, nearestRoad(x, z, r, visit) { visit({ cls: 'steps', width: 2, drawn: [Float64Array.of(0, 0, 12, 0)] }); },
+  };
+  await stairsFeature.init(ctx);
+  tick();
+  if (raised || solid) check(ctx.stats.stairs === 0 && ctx.stairAt(2, 0) === 0, `a stair ${name}: not built`);
+  else check(ctx.stats.stairs === 1 && [0.5, 6, 11.5].every((x) => ctx.stairAt(x, 0) > 0.05 && ctx.stairAt(x, 0) < 0.7) && [[-0.5, 0], [12.5, 0], [6, 1.2]].every((p) => ctx.stairAt(...p) === 0 && ctx.stairAt(...p, true) === 0), `a stair ${name}: one stands on it, and on the ground just beside it`);
 }
 
 // The city: its own hills, streets and stairs.
@@ -87,9 +107,10 @@ const onAsphalt = (x, z) => {
   roads.nearest(x, z, 15, (s) => { if (!PATHS.has(s.cls) && !s.bridge && !s.level) for (let k = 0; k + 3 < s.xz.length; k += 2) if (distSqToSegment(x, z, s.xz[k], s.xz[k + 1], s.xz[k + 2], s.xz[k + 3]) < (s.width / 2) ** 2) on = true; return false; });
   return on;
 };
+const MOST = { rise: 0.32, bury: 0.18, side: 0.63, lead: 1.53, end: 0.45 }; // m
 let built = 0;
-const wrong = { gap: [], rise: [], bury: [], side: [], lead: [], end: [], street: [], beyond: [] };
-for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz)) {
+const wrong = { gap: [], rise: [], tread: [], bury: [], side: [], lead: [], end: [], street: [], beyond: [] };
+for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz, seg.width / 2)) {
   const way = wayOf(line), half = seg.width / 2 + 0.02;
   if (way.length < 0.8) continue;
   const levels = levelsOf(way, half, ground);
@@ -97,11 +118,12 @@ for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz)) {
   built++;
   const w = measure(way, half, ground, levels), at = `${line[0].toFixed(1)},${line[1].toFixed(1)}`;
   if (w.gap > 1e-6) wrong.gap.push(at);
-  for (const k of ['rise', 'bury', 'side', 'lead', 'end']) if (w[k] > SOUND[k] + 0.03) wrong[k].push(`${at} (${w[k].toFixed(2)})`); // 3 cm: we look at other points than it does
+  for (const k in MOST) if (w[k] > MOST[k]) wrong[k].push(`${at} (${w[k].toFixed(2)})`);
+  if (w.tread < 0.19) wrong.tread.push(`${at} (${w.tread.toFixed(2)})`);
   for (let s = 0.3; s < way.length - 0.3; s += 0.25) if (onAsphalt(...way.at(s))) { wrong.street.push(at); break; }
   for (const [s, to] of [[0, -0.5], [way.length, 0.5]]) { const [x, z, nx, nz] = way.at(s), off = way.near(x + nz * to, z - nx * to)[1]; if (off <= half && way.length > 3 && !way.corners.length) wrong.beyond.push(at); }
 }
 check(built > 1000, `the city: ${built} stairs`);
-const SAY = { gap: 'gaps', rise: 'steps too high', bury: 'treads in the ground', side: 'edges deep in the ground', lead: 'treads far above the ground', end: 'ends out of reach', street: 'stairs on a street', beyond: 'stairs that go on past their ends' };
+const SAY = { gap: 'gaps', rise: 'steps too high', tread: 'treads too short for a foot', bury: 'treads in the ground', side: 'edges deep in the ground', lead: 'treads far above the ground', end: 'ends out of reach', street: 'stairs on a street', beyond: 'stairs that go on past their ends' };
 for (const k in wrong) check(!wrong[k].length, `the city: no ${SAY[k]}${wrong[k].length ? `, but ${wrong[k].length}: ${wrong[k].slice(0, 5).join(' ')}` : ''}`);
 process.exit(failed ? 1 : 0);

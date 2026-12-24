@@ -1,14 +1,15 @@
 // Where the steps of an outdoor stair go: flights of low granite steps with landings between them, as the slope asks for.
 // Only numbers, no three.js: features/stairs.js builds the stones.
-import { distSqToSegment } from './geo.js';
+import { distSqToSegment, ringBounds } from './geo.js';
 
 export const RISE = 0.15, TREAD = 0.35, LEAST = 0.25; // m up and along for each step as a rule, m of a tread where the hill is very steep
 const EVERY = 0.05, LANDING = 1.2, TURN = 0.15;       // m between two looks at the ground, m that a level must last to be a landing, radians that make a corner
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const DIP = 0.35;                                     // m the way must go down again before the stair does too
+const LOST = 3;                                       // m of a stair we would rather lay partly on a street than lose
 const HAIRPIN = 2;                                    // radians: a line that turns back like this is two stairs
 const STEEP = [RISE / LEAST, 0.72, 0.9, 1.2];         // m up for each m along: what we try, one after the other
-export const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m at most: of a step, of ground above the middle and the edges of a tread, of the step on to the stair, above the ground
+const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m at most: of a step, of ground above the middle and the edges of a tread, of the step on to the stair, above the ground
 
 /** Line p ([x, z, x, z, ...]) by metres: { length, at(s) -> [x, z, nx, nz] with n to the right, as long as a mitre needs, corners: [{ s, turn }] }. */
 export function wayOf(p) {
@@ -20,9 +21,9 @@ export function wayOf(p) {
     ux.push(dx / l); uz.push(dz / l); from.push(from[i] + l);
   }
   const corners = [];
-  for (let i = 1; i < n; i++) corners.push({ s: from[i], i, turn: Math.acos(Math.max(-1, Math.min(1, ux[i - 1] * ux[i] + uz[i - 1] * uz[i]))) });
+  for (let i = 1; i < n; i++) corners.push({ s: from[i], turn: Math.acos(Math.max(-1, Math.min(1, ux[i - 1] * ux[i] + uz[i - 1] * uz[i]))) });
   return {
-    length: from[n] ?? 0, corners,
+    length: from.at(-1), corners,
     at(s) {
       let i = 0;
       while (i < n - 1 && s > from[i + 1]) i++;
@@ -45,34 +46,41 @@ export function wayOf(p) {
   };
 }
 
-/** On the map a stair begins in the middle of the street it leads to, and may cross others: the parts of it that lie clear of the asphalt. */
-export function offTheStreet(ctx, line) {
+/**
+ * On the map a stair begins in the middle of the street it leads to, and may cross others: the parts of it that lie clear of the
+ * asphalt, edges and all. Where it runs along a street for more than LOST metres, only its middle does: better than no stair. half: half its width. */
+export function offTheStreet(ctx, line, half) {
   const way = wayOf(line), n = Math.ceil(way.length / 0.25);
   if (!n) return [line];
-  const [mx, mz] = way.at(way.length / 2), street = [];
+  const [mx, mz] = way.at(way.length / 2), street = [], box = ringBounds(line);
   ctx.nearestRoad(mx, mz, way.length / 2 + 15, (s) => { // the filter hook visits every road around
-    if (!WALK.has(s.cls) && !s.bridge && !s.level) for (const p of s.drawn) for (let k = 0; k + 3 < p.length; k += 2) street.push([p[k], p[k + 1], p[k + 2], p[k + 3], (s.width / 2 + 0.3) ** 2]);
+    if (WALK.has(s.cls) || s.bridge || s.level) return false;
+    const far = s.width / 2 + half + 0.3;
+    for (const p of s.drawn) for (let k = 0; k + 3 < p.length; k += 2) {
+      const [ax, az, bx, bz] = [p[k], p[k + 1], p[k + 2], p[k + 3]];
+      if (Math.max(ax, bx) > box.minx - far && Math.min(ax, bx) < box.maxx + far && Math.max(az, bz) > box.minz - far && Math.min(az, bz) < box.maxz + far) street.push([ax, az, bx, bz, s.width / 2]);
+    }
     return false;
   });
-  const free = (i) => { const [x, z] = way.at((i / n) * way.length); return !street.some(([ax, az, bx, bz, d]) => distSqToSegment(x, z, ax, az, bx, bz) < d); };
+  if (!street.length && !way.corners.some((c) => c.turn > HAIRPIN)) return [line];
+  const clear = (x, z, gap) => !street.some(([ax, az, bx, bz, r]) => distSqToSegment(x, z, ax, az, bx, bz) < (r + gap) ** 2);
+  const middle = Array.from({ length: n + 1 }, (_, i) => clear(...way.at((i / n) * way.length).slice(0, 2), 0.3));
+  const whole = middle.map((ok, i) => { const [x, z, nx, nz] = way.at((i / n) * way.length); return ok && clear(x + nx * half, z + nz * half, 0) && clear(x - nx * half, z - nz * half, 0); });
+  const count = (list) => list.filter(Boolean).length, free = ((count(middle) - count(whole)) * way.length) / n > LOST ? middle : whole;
+  const between = (list, s0, s1) => list.filter((s) => s > s0 + 0.1 && s < s1 - 0.1);
   const cuts = way.corners.filter((c) => c.turn > HAIRPIN).map((c) => c.s), parts = [];
   for (let a = 0; a <= n; a++) {
-    if (!free(a)) continue;
+    if (!free[a]) continue;
     let b = a;
-    while (b < n && free(b + 1)) b++;
+    while (b < n && free[b + 1]) b++;
     if (b - a >= 2 || (!a && b === n)) {
-      const stops = [(a / n) * way.length, (b / n) * way.length];
-      stops.splice(1, 0, ...cuts.filter((s) => s > stops[0] + 0.1 && s < stops[1] - 0.1));
+      const s0 = (a / n) * way.length, s1 = (b / n) * way.length, stops = [s0, ...between(cuts, s0, s1), s1];
       for (let i = 0; i + 1 < stops.length; i++) parts.push([stops[i], stops[i + 1]]);
     }
     a = b;
   }
   if (parts.length === 1 && !parts[0][0] && parts[0][1] === way.length) return [line];
-  return parts.map(([s0, s1]) => {
-    const out = [...way.at(s0).slice(0, 2)];
-    for (const { s } of way.corners) if (s > s0 + 0.1 && s < s1 - 0.1) out.push(...way.at(s).slice(0, 2));
-    return Float64Array.from([...out, ...way.at(s1).slice(0, 2)]);
-  });
+  return parts.map(([s0, s1]) => Float64Array.from([s0, ...between(way.corners.map((c) => c.s), s0, s1), s1].flatMap((s) => way.at(s).slice(0, 2))));
 }
 
 /**
@@ -122,8 +130,8 @@ function layOut(way, half, T, middle, step, steep) {
   for (let i = 1; i <= n; i++) {
     if (T[i] > T[hi]) hi = i;
     if (T[i] < T[lo]) lo = i;
-    if (up >= 0 && T[hi] - T[i] > DIP) { if (up > 0 || hi > 0) ends.push(hi); up = -1; lo = i; hi = i; }
-    else if (up <= 0 && T[i] - T[lo] > DIP) { if (up < 0 || lo > 0) ends.push(lo); up = 1; hi = i; lo = i; }
+    if (up >= 0 && T[hi] - T[i] > DIP) { if (hi) ends.push(hi); up = -1; lo = i; hi = i; }
+    else if (up <= 0 && T[i] - T[lo] > DIP) { if (lo) ends.push(lo); up = 1; hi = i; lo = i; }
   }
   if (ends.at(-1) < n) ends.push(n);
   const out = [];
@@ -141,17 +149,15 @@ function layOut(way, half, T, middle, step, steep) {
 function climb(T, step) {
   const end = T.length - 1, most = new Float64Array(T.length), tread = Math.round(TREAD / step), least = Math.round(LEAST / step), out = [];
   for (let i = end, m = -Infinity; i >= 0; i--) most[i] = m = Math.max(m, T[i]);
-  const holds = (i, y) => { while (i <= end && T[i] <= y + 1e-6) i++; return i; }; // the first place where the ground is above y
   let at = 0, y = Math.max(...T.subarray(0, least + 1));
   while (at < end) {
-    const j = holds(at, y);
+    let j = at; // the first place where the ground is above y
+    while (j <= end && T[j] <= y + 1e-6) j++;
     if (j > end) break;
     const rest = j - at, to = !out.length || rest * step >= LANDING ? Math.max(j, Math.min(at + least, end)) : Math.min(end, at + Math.max(least, Math.min(tread, rest)));
     if (to >= end) break;
     out.push([at, to, y]);
-    let need = -Infinity;
-    for (let i = to; i <= Math.min(end, to + least); i++) need = Math.max(need, T[i]);
-    y = Math.max(need, Math.min(y + RISE, most[to]));
+    y = Math.max(...T.subarray(to, to + least + 1), Math.min(y + RISE, most[to]));
     at = to;
   }
   out.push([at, end, Math.max(y, T[end])]);

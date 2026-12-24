@@ -41,6 +41,7 @@ export default {
     scene.add(group);
     ctx.stats.stairs = 0; ctx.stats.stairsMs = 0;
 
+    const ground = (x, z) => (ctx.groundAt ?? ctx.heightAt)(x, z);
     ctx.stairAt = (x, z, ramp = false) => {
       let best = 0;
       for (const { way, half, levels } of standing.at(x, z)) {
@@ -49,7 +50,7 @@ export default {
         let a = 0, b = levels.length - 1;
         while (a < b) { const m = (a + b) >> 1; if (s < levels[m].s1) b = m; else a = m + 1; }
         const y = ramp ? rampAt(levels, a, s) : levels[a].y;
-        best = Math.max(best, y - (ctx.groundAt ?? ctx.heightAt)(x, z));
+        best = Math.max(best, y - ground(x, z));
       }
       return best;
     };
@@ -82,7 +83,7 @@ export default {
     function build(line, half) {
       const way = wayOf(line);
       if (way.length < 0.8 || onLandmark(way, half)) return null;
-      const ground = ctx.groundAt ?? ctx.heightAt, levels = levelsOf(way, half, (x, z) => ground(x, z) + OVER);
+      const levels = levelsOf(way, half, (x, z) => ground(x, z) + OVER);
       if (levels.length < 3) return null; // the map says steps, the ground is flat or a rock face: the ribbon will do
       const geometry = stones(THREE, way, levels, half, ground), mesh = new THREE.Mesh(geometry, material);
       mesh.name = 'stairs';
@@ -102,7 +103,7 @@ export default {
         const [x, z, nx, nz] = way.at(s);
         for (const o of [-half, 0, half]) {
           const px = x + nx * o, pz = z + nz * o;
-          if (((ctx.groundAt ?? ctx.heightAt)(px, pz) - ctx.bareAt(px, pz) > 0.05 || ctx.blockedAt(px, pz)?.kind === 'landmark') && ++hits > 2) return true;
+          if ((ground(px, pz) - ctx.bareAt(px, pz) > 0.05 || ctx.blockedAt(px, pz)?.kind === 'landmark') && ++hits > 2) return true;
         }
       }
       return false;
@@ -122,6 +123,7 @@ function rampAt(levels, k, s) {
 function stones(THREE, way, levels, half, ground) {
   const pos = [], nor = [], col = [], cut = [], index = [];
   const luck = (k, n = 1) => { const v = Math.sin(k * 127.1 * n + way.length * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const stoneOf = (k) => ({ own: 0.92 + 0.16 * luck(k), shift: 1.8 * luck(k, 3), column: 0.6 * Math.floor(3 * luck(k, 7)) + 0.1 }); // each its own brightness and piece of the photo
   const inner = half - SIDE;
   /** Corners round a face, each [x, y, z, brightness, u, v]: u, v in metres of the photo. */
   const face = (corners, n, tone = STONE) => {
@@ -132,24 +134,28 @@ function stones(THREE, way, levels, half, ground) {
   };
   const corners = way.corners.map((c) => c.s), edge = []; // edge: where the top of the side stones bends, [s, y]
   levels.forEach(({ s0, s1, y }, k) => {
-    const before = levels[k - 1]?.y ?? y, after = levels[k + 1]?.y ?? y, own = 0.92 + 0.16 * luck(k), shift = 1.8 * luck(k, 3), column = 0.6 * Math.floor(3 * luck(k, 7)) + 0.1;
+    const before = levels[k - 1]?.y ?? y, after = levels[k + 1]?.y ?? y, long = s1 - s0 > 0.5, { own, shift, column } = stoneOf(k);
     // The tread: in the corner below the next step lies dirt, the front edge is worn pale.
     const cuts = [s0, s1, ...corners.filter((s) => s > s0 + 0.01 && s < s1 - 0.01)];
-    if (s1 - s0 > 0.5) { if (before > y) cuts.push(s0 + 0.2); if (after > y) cuts.push(s1 - 0.2); }
+    if (before > y && long) cuts.push(s0 + 0.2);
+    if (after > y && long) cuts.push(s1 - 0.2);
     cuts.sort((a, b) => a - b);
-    const light = (s) => own * (s === s0 && before > y ? 0.62 : s === s1 && after > y ? 0.62 : s === s0 && before < y ? 1.12 : s === s1 && after < y ? 1.12 : 1);
+    const light = (s) => {
+      if ((s === s0 && before > y) || (s === s1 && after > y)) return own * 0.62;
+      return (s === s0 && before < y) || (s === s1 && after < y) ? own * 1.12 : own;
+    };
     for (let i = 0; i + 1 < cuts.length; i++) {
       const [ax, az, anx, anz] = way.at(cuts[i]), [bx, bz, bnx, bnz] = way.at(cuts[i + 1]), la = light(cuts[i]), lb = light(cuts[i + 1]), ua = column + cuts[i] - s0, ub = column + cuts[i + 1] - s0;
       face([[ax - anx * inner, y, az - anz * inner, la, ua, shift], [ax + anx * inner, y, az + anz * inner, la, ua, shift + 2 * inner], [bx + bnx * inner, y, bz + bnz * inner, lb, ub, shift + 2 * inner], [bx - bnx * inner, y, bz - bnz * inner, lb, ub, shift]], [0, 1, 0]);
     }
     // The front of the next step, or of this one where the stair goes down.
     if (k + 1 < levels.length) {
-      const [x, z, nx, nz] = way.at(s1), up = after > y ? -1 : 1, low = Math.min(y, after), high = Math.max(y, after), m = up < 0 ? k + 1 : k, tone = 0.84 * (0.92 + 0.16 * luck(m)), v = 1.8 * luck(m, 3), c = 0.6 * Math.floor(3 * luck(m, 7)) + 0.1;
+      const [x, z, nx, nz] = way.at(s1), up = after > y ? -1 : 1, low = Math.min(y, after), high = Math.max(y, after), { own: bright, shift: v, column: c } = stoneOf(up < 0 ? k + 1 : k), tone = 0.84 * bright;
       face([[x - nx * inner, low, z - nz * inner, 0.58 * tone, c + high - low, v], [x + nx * inner, low, z + nz * inner, 0.58 * tone, c + high - low, v + 2 * inner], [x + nx * inner, high, z + nz * inner, tone, c, v + 2 * inner], [x - nx * inner, high, z - nz * inner, tone, c, v]], [nz * up, 0, -nx * up]);
     }
     if (!k) edge.push([s0, y + PROUD]);
-    if (before > y && s1 - s0 > 0.5) edge.push([s0 + 0.35, y + PROUD]);
-    if (after > y && s1 - s0 > 0.5) edge.push([s1 - 0.35, y + PROUD]);
+    if (before > y && long) edge.push([s0 + 0.35, y + PROUD]);
+    if (after > y && long) edge.push([s1 - 0.35, y + PROUD]);
     edge.push([s1, Math.max(y, after) + PROUD]);
   });
   // The side stones follow the edges of the steps.
@@ -164,9 +170,8 @@ function stones(THREE, way, levels, half, ground) {
     for (let i = 0; i + 1 < bends.length; i++) {
       const [sa, ya] = bends[i], [sb, yb] = bends[i + 1];
       if (sb - sa < 0.005) continue;
-      const [ax, az, anx, anz] = way.at(sa), [bx, bz, bnx, bnz] = way.at(sb), l = Math.hypot(sb - sa, yb - ya), n = [0, (sb - sa) / l, 0], d = [bx - ax, bz - az], h = Math.hypot(...d);
+      const [ax, az, anx, anz] = way.at(sa), [bx, bz, bnx, bnz] = way.at(sb), l = Math.hypot(sb - sa, yb - ya), d = [bx - ax, bz - az], h = Math.hypot(...d), lean = -(yb - ya) / l, n = [lean * (d[0] / h), (sb - sa) / l, lean * (d[1] / h)];
       const a = (o) => [ax + anx * side * o, az + anz * side * o], b = (o) => [bx + bnx * side * o, bz + bnz * side * o], [ai, ao, bi, bo] = [a(inner), a(half), b(inner), b(half)];
-      n[0] = (-(yb - ya) / l) * (d[0] / h); n[2] = (-(yb - ya) / l) * (d[1] / h);
       const block = Math.floor(sa / 1.35), tone = 0.96 + 0.14 * luck(block + 50 * side);
       face([[ai[0], ya, ai[1], tone, 0.1, sa], [ao[0], ya, ao[1], tone, 0.1 + SIDE, sa], [bo[0], yb, bo[1], tone, 0.1 + SIDE, sb], [bi[0], yb, bi[1], tone, 0.1, sb]], n);
       const out = [(-d[1] / h) * side, 0, (d[0] / h) * side], ga = Math.min(ground(...ao), ya) - 0.2, gb = Math.min(ground(...bo), yb) - 0.2;
@@ -212,10 +217,7 @@ function stones(THREE, way, levels, half, ground) {
     }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute('stone', new THREE.Float32BufferAttribute(cut, 2));
+  for (const [name, list, size] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['stone', cut, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
   g.setIndex(index);
   g.computeBoundingBox(); g.computeBoundingSphere();
   return g;

@@ -60,7 +60,7 @@ export default {
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
           else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
-            const parts = offTheStreet(ctx, line);
+            const parts = offTheStreet(ctx, line, w / 2);
             seg.drawn = seg.drawn.flatMap((l) => (l === line ? parts : [l]));
             for (const part of parts) paths.push(footpath(ctx, part, w, top, 2, s));
           });
