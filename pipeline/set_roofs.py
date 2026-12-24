@@ -77,3 +77,5 @@ def main(data):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    import toltorp_roofs  # south of the city's border, where this one's photo is blank
+    toltorp_roofs.main(pathlib.Path(sys.argv[1]))

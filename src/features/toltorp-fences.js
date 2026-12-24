@@ -40,6 +40,7 @@ const KINDS = { // boards: their colours; cap: the lath on top; post: its colour
   white: { boards: ['#e6e5df', '#dfded8', '#ebeae5'], cap: null, post: '#e2e1db', wood: 1, half: 0.05, foot: 0, proud: 0.04, bay: 2, grain: COVERED, gap: 0.05 },
 };
 const BOARD = 0.17, THICK = 0.022, FOOT = '#97938a', DEEP = 0.5; // m; DEEP: how far foot and posts go into the ground
+const PAVED = 2.1, SLABS = 0.1; // m from the edge of a street the pavement reaches, m it lies above the ground there: street-details.js
 const PART = 130, SEEN = { standard: 450, cinematic: 900 }; // m of a mesh, m from which it is drawn
 const luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
@@ -58,7 +59,11 @@ export default {
   order: 98.7, // the ground is level under the streets, and says where it lies lower
   async init(ctx) {
     const { THREE, scene, camera } = ctx, items = [], meshes = [];
-    const ground = (x, z) => ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
+    const kerbed = (s) => /^(secondary|tertiary|residential|unclassified)/.test(s.cls);
+    const ground = (x, z) => {
+      const street = ctx.nearestRoad(x, z, 14, kerbed);
+      return ctx.heightAt(x, z) + (street && street.dist < street.seg.width / 2 + PAVED ? SLABS : -(ctx.sunkAt?.(x, z) ?? 0));
+    };
     const material = boardLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true }));
     const parts = new Map(); // by square of PART metres
     let part, turn = 0;

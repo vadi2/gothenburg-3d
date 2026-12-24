@@ -1,6 +1,6 @@
 """Gives the roofs south of the city border, west of x 2000, the colour and shape read off the city's aerial photos (docs/reference/toltorp.md).
 
-Usage: python3 -I pipeline/toltorp_roofs.py [DATA_DIR]   (default: public/data; after roof_colours.py and set_roofs.py; twice changes nothing)
+Usage: python3 -I pipeline/toltorp_roofs.py [DATA_DIR]   (default: public/data; roof_colours.py and set_roofs.py run it at their end; twice changes nothing)
 
 The city's photo of 2025 is blank outside the city, so roof_colours.py finds white there, and read_roofs.py finds nothing. toltorp-roofs.json has one line a house:
 p: middle of the house in m, x and north, as in public/data/roofs.json; k: colour, null where the roof is too small to read;
