@@ -22,7 +22,7 @@ export const LOOKS = {
   gsBrickGabled: tiled(VILLA, YELLOW, '#b57c69'),
   gsBrown: tiled(CROSS, YELLOW, '#94796c'),
   gsBrownGabled: tiled(VILLA, RED, '#8a7363'),
-  gsRedSheet: metal(VILLA, PALE, '#9d4038'),
+  gsRedSheet: metal(VILLA, PALE, '#8a4841'),
   // Slottsskogen: a pale green roof with a gable to each side, a kiosk under red sheet.
   gsPaleCopper: metal({ ...CROSS, cross: 1 }, YELLOW, '#a9c3ad'),
   gsKiosk: metal(HIPPED, PALE, '#c0636a'),
