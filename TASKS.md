@@ -61,3 +61,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls.
 
 **T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place
 - (1894,-1973): a pond reaches into Marieholmsleden's lane.
+
+**T22 (tests)**
+- (445,-68), Drottningtorget: `people-feet` fails now and then with "prams or suitcases off the ground". On the open square a ray down finds only
+  the terrain, 14-18 cm below `ctx.heightAt`, and no paving, so every suitcase that stands there is over the 14 cm the test allows.
