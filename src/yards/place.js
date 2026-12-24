@@ -58,7 +58,17 @@ export function* placeRows(ctx) {
 
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
   const widest = data.roads.segments.reduce((w, s) => (s.t === 'road' ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest wide street, at least
-  const post = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
+  // postAt knows discs of up to half a metre: a larger one is put together from five.
+  const touch = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
+  const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
+  const byStreet = (x, z, room, byWall) => {
+    const reach = Math.max(room, 0.6);
+    // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
+    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + reach + PAVED + byWall + 0.01) return false;
+    const big = ctx.nearestRoad(x, z, STREET, wide);
+    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
+    return big !== null && big.dist < big.seg.width / 2 + reach + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4);
+  };
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
@@ -69,12 +79,8 @@ export function* placeRows(ctx) {
     if (!wild && terrain.woodAt?.(x, z) > 0.4) return false;
     const road = ctx.nearestRoad(x, z, 3 + room);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
-    if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z) || post(x, z, Math.max(0.75, room - 0.6))) return false;
-    // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
-    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + Math.max(room, 0.6) + PAVED + byWall + 0.01) return true;
-    const big = ctx.nearestRoad(x, z, STREET, wide);
-    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
-    return !(big && big.dist < big.seg.width / 2 + Math.max(room, 0.6) + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4));
+    if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z)) return false;
+    return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
   const taken = new Grid(6);
   const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
