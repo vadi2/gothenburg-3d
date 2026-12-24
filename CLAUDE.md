@@ -78,7 +78,8 @@ These replace messages to each session. Merging `main` at the start of a round b
   z above 900, not T40's). T43 Lindholmen, Lundby, Brämaregården, Backaplan, Ringön (north of the river, x above -2600). T47 Haga, Linnéstaden, Olivedal,
   Annedal. T48 Eriksberg, Sannegården and Hisingen west of x -2600. Rows of T07 in `worst-first.md` that lie in a district go to that
   session. T07: every house outside the districts, and all shared wall and roof code.
-  Across the whole city: T44 heights, storeys and roof shapes from open data. T45 the layout of streets (width, lanes, cycle paths, who may use them).
+  Across the whole city: T44 heights, storeys and roof shapes from open data. T45 the layout of streets (width, lanes, who may use them).
+  T49 all cycle paths (place, width, surface, lines, signs, crossings).
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
