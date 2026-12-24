@@ -185,7 +185,11 @@ function* plan(ctx, segments, landuse, pick, filled) {
       const rot = out + (nose ? 0 : Math.PI) + (random() - 0.5) * 0.05, cx = x + nx * deep + ux * aside, cz = z + nz * deep + uz * aside;
       const s = Math.sin(rot), c = Math.cos(rot), half = type.wheelbase / 2, front = ground(cx + s * half, cz + c * half), back = ground(cx - s * half, cz - c * half);
       const left = ground(cx + c * 0.8, cz - s * 0.8), right = ground(cx - c * 0.8, cz + s * 0.8);
-      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks: random() });
+      const looks = random(), w = type.width / 2;
+      let wall = false; // the corners of the bay are free, but a thin wall may run between them, along the car
+      for (let e = -w; !wall && e <= w; e += 0.24) wall = !!ctx.blockedAt(cx + e * c, cz - e * s);
+      if (wall) continue;
+      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks });
     }
   }
 }

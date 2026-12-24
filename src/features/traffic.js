@@ -69,7 +69,11 @@ export default {
     const random = rng(1404);
     // Built in slices, once all features are there.
     let net = null;
-    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building');
+    const onGround = (s) => s.cls === 'cycleway' && s.level === 0 && !s.bridge, cyclePathAlong = (x, z, dx, dz) => {
+      const p = ctx.nearestRoad(x, z, 4, onGround);
+      return !!p && p.dist < p.seg.width / 2 && Math.abs(Math.sin(p.dir) * dx + Math.cos(p.dir) * dz) > 0.9; // one that crosses is no wall
+    };
+    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building', cyclePathAlong);
     const fleet = createFleet(ctx);
     let details = fleet.details(), parking = null, placed = 0;
     const vehicles = [];
@@ -864,7 +868,7 @@ export default {
 // ====================================================================== lane network
 
 /** Generator: yields often so the caller can spread the work; returns the network. */
-function* buildNetwork(segments, points, free) {
+function* buildNetwork(segments, points, free, cyclePathAlong) {
   const nodes = new Map(), lanes = [], segs = [];
   const nodeAt = (p, i) => { // p: raw decimetre coordinates, exact at shared end points
     const k = p[i] * 1e6 + p[i + 1], x = p[i] / 10, z = -p[i + 1] / 10;
@@ -977,7 +981,7 @@ function* buildNetwork(segments, points, free) {
     }
   }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
-  for (const l of lanes) l.free = free;
+  for (const l of lanes) l.free = l.laneGap && !l.highway ? (x, z, dx, dz) => free(x, z) && !cyclePathAlong(x, z, dx, dz) : free; // the outer lane reaches further out than the only one did
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
   yield;
