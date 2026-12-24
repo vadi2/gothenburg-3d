@@ -1,0 +1,145 @@
+// The page updates.html (public/updates/), with saved answers instead of GitHub: titles, agents, pictures, and text that tries to be HTML.
+// Build first (npm run build).
+// Usage: node tests/updates-page.mjs [outDir]
+import { spawn, execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { AGENTS } from '../public/updates/agents.js';
+import { agentOf, caption, pictureUrl, plainTitle } from '../public/updates/parse.js';
+
+let pw;
+try { pw = await import('playwright'); } catch {
+  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+}
+const out = process.argv[2] || 'test-results';
+mkdirSync(out, { recursive: true });
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${ok ? '' : detail}`); if (!ok) failed++; };
+const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+
+// --- Reading
+for (const [title, want] of [
+  ['Domkyrkan: lilacs (T02 round 24)', 'Domkyrkan: lilacs'], ['T04 round 2: racks on slabs', 'Racks on slabs'], ['T19 rounds 3-7: full map', 'Full map'],
+  ['Gym (the big one) in Haga (T13)', 'Gym (the big one) in Haga'], ['Trams: new doors', 'Trams: new doors'], ['(T07)', '(T07)'],
+]) same(`title "${title}"`, plainTitle(title), want);
+for (const [branch, want] of [['claude/t07-roofs', 'T07'], ['t27-film', 'T27'], ['mdlt/quirky-galileo-7uhm01', 'coordinator'], ['fix-t07', 'other'], ['claude/t123-x', 'other']]) same(`agent of ${branch}`, agentOf(branch), want);
+same('caption', caption('Before and after: Haga, Cinematic, rain, 13:00'), { place: 'Haga, rain', detail: '13:00, highest quality' });
+same('caption without the usual parts', caption('Packhuskajen'), { place: 'Packhuskajen', detail: '' });
+const RAW = 'https://raw.githubusercontent.com/vadi2/gothenburg-3d/';
+for (const bad of [`${RAW}../../someone/else/a.jpg`, 'https://example.com/a.jpg', 'http://raw.githubusercontent.com/vadi2/gothenburg-3d/a.jpg', 'https://raw.githubusercontent.com/vadi2/gothenburg-3d-copy/a.jpg', 'javascript:alert(1)']) same(`not a picture of ours: ${bad}`, pictureUrl(bad), null);
+
+// --- The page
+const now = Date.now(), minutes = (n) => new Date(now - n * 60_000).toISOString();
+const pull = (number, ref, title, age, body = '', extra = {}) => ({ number, title, body, draft: false, merged_at: minutes(age), updated_at: minutes(age), user: { login: 'secret-login' }, head: { ref, repo: { full_name: 'vadi2/gothenburg-3d' } }, ...extra });
+const picture = (name, alt = `Before and after: ${name}, Standard, 14:00`) => `![${alt}](${RAW}pr-photos/${name}.jpg)`;
+const EVIL = 'Roofs <img src=x onerror="window.hacked=1"><script>window.hacked=1</script> & walls (T07 round 3)';
+const closed = [
+  pull(20, 'claude/t07-roofs', EVIL, 5, `Secret words, someone@example.com https://claude.ai/code/session_1\n${picture('haga')}\n${picture('avenyn')}\n![x](https://example.com/spy.jpg)`),
+  pull(19, 'claude/t22-ci', 'CI: quicker (T22)', 60),
+  pull(18, 'claude/t99-new', 'Something new (T99)', 90, picture('new', '<b>bold</b>')),
+  pull(17, 'mdlt/quirky-galileo-1', 'Rules: shorter', 100),
+  pull(16, 'claude/t07-fork', 'From a stranger', 110, picture('stranger'), { head: { ref: 'claude/t07-fork', repo: { full_name: 'stranger/gothenburg-3d' } } }),
+  pull(15, 'claude/t07-gone', 'Given up', 120, picture('gone'), { merged_at: null }),
+];
+const open = [pull(21, 'claude/t10-tram', 'Trams with doors (T10)', 1), pull(22, 'x', 'A stranger again', 1, '', { head: { ref: 'x', repo: null } })];
+const PAIR = '<svg xmlns="http://www.w3.org/2000/svg" width="1928" height="540"><rect width="960" height="540" fill="#357"/><rect x="968" width="960" height="540" fill="#b63"/></svg>';
+
+const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+await new Promise((r, j) => {
+  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
+  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
+});
+const browser = await pw.chromium.launch();
+/** `github`: 'answers', 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
+async function visit({ github = 'answers', copy = null, query = '', width = 1280, height = 800, colorScheme = 'light', list = () => closed } = {}) {
+  const page = await (await browser.newContext({ viewport: { width, height }, colorScheme })).newPage();
+  const asked = [], errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.route(/^https?:\/\/(?!localhost)/, (route) => {
+    const url = route.request().url();
+    asked.push(url);
+    if (url.startsWith(RAW)) return route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
+    if (!url.startsWith('https://api.github.com/') || github === 'silent') return route.abort();
+    if (github === 'refuses') return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' });
+    return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: url.includes('state=open') ? open : list(url) });
+  });
+  await page.route('**/updates.json', (route) => (copy ? route.fulfill({ json: copy }) : route.fulfill({ status: 404 })));
+  await page.goto(`http://localhost:${PORT}/updates.html${query}`);
+  return { page, asked, errors };
+}
+const titles = (page) => page.locator('#list article h2').allTextContents();
+
+{
+  const { page, asked, errors } = await visit();
+  await page.waitForSelector('#list article');
+  same('titles, newest first', await titles(page), [plainTitle(EVIL), 'Something new']);
+  check('HTML in a title stays text', !(await page.evaluate(() => window.hacked)) && !(await page.locator('#list script, #list h2 img, #list b:not(.tag)').count()));
+  same('agents', await page.locator('#list article .agent').allTextContents(), [`T07, ${AGENTS.T07}`, 'T99']);
+  same('pictures', await page.locator('.half.before img').evaluateAll((a) => a.map((i) => i.src.split('/').pop())), ['haga.jpg', 'avenyn.jpg', 'new.jpg']);
+  same('places', await page.locator('.place').allTextContents(), ['haga14:00', 'avenyn14:00', '<b>bold</b>']);
+  same('without pictures', await page.locator('.small li > span').allTextContents(), ['CI: quicker', 'Rules: shorter']);
+  same('being tested', await page.locator('#testing li > span').allTextContents(), ['Trams with doors']);
+  const all = await page.content();
+  check('nothing else of the text is on the page', !/Secret words|someone@|session_1|secret-login|stranger/i.test(all));
+  check('nothing is fetched from elsewhere', asked.every((u) => u.startsWith(RAW) || u.startsWith('https://api.github.com/repos/vadi2/gothenburg-3d/')), asked.join(' '));
+  await page.screenshot({ path: `${out}/updates-page.png` });
+
+  await page.locator('.pair').first().click();
+  await page.waitForSelector('.stage.ready');
+  await page.keyboard.press('Home');
+  const colour = async () => { // the middle of the picture, a little beside the handle
+    const r = await page.locator('.stage').boundingBox(), shot = await page.screenshot({ clip: { x: r.x + r.width * 0.75, y: r.y + r.height / 3, width: 1, height: 1 } });
+    return page.evaluate(async (b64) => { const i = new Image(); const c = document.createElement('canvas').getContext('2d'); const bytes = Uint8Array.from(atob(b64), (x) => x.charCodeAt(0)); c.drawImage(await createImageBitmap(new Blob([bytes])), 0, 0); return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)]; }, shot.toString('base64'));
+  };
+  same('pulled to the left it is all after', await colour(), [187, 102, 51]);
+  await page.keyboard.press('End');
+  same('pulled to the right it is all before', await colour(), [51, 85, 119]);
+  const r = await page.locator('.stage').boundingBox();
+  await page.mouse.click(r.x + r.width / 4, r.y + 20);
+  same('a click on the picture moves the line', Math.round(await page.locator('#wipe').inputValue() / 5) * 5, 25);
+  await page.screenshot({ path: `${out}/updates-page-large.png` });
+  await page.getByRole('button', { name: 'Next' }).click();
+  same('next picture', await page.locator('#viewer-place').textContent(), 'avenyn, 14:00');
+  await page.keyboard.press('Escape');
+  check('Escape closes it', !(await page.locator('#viewer').isVisible()));
+
+  await page.locator('.pair').first().click();
+  await page.goBack();
+  check('so does the back button, and the page stays', !(await page.locator('#viewer').isVisible()) && page.url().endsWith('/updates.html'));
+
+  await page.selectOption('#agent', 'T07');
+  same('one agent only', await titles(page), [plainTitle(EVIL)]);
+  check('and in the address', page.url().endsWith('?agent=T07'));
+  same('no errors', errors, []);
+  await page.context().close();
+}
+
+const copy = { at: now - 30 * 60_000, from: 0, scanned: 200, open: [], updates: [{ id: 3, title: 'From the copy', agent: 'T02', at: now - 40 * 60_000, pictures: [{ src: `${RAW}pr-photos/tree.jpg`, place: 'Allén', detail: '' }] }] };
+await Promise.all(['refuses', 'silent'].map(async (github) => {
+  const { page } = await visit({ github, copy });
+  await page.waitForFunction(() => document.querySelector('#note').textContent);
+  same(`GitHub ${github}: the copy`, await titles(page), ['From the copy']);
+  await page.context().close();
+  const { page: bare } = await visit({ github });
+  await bare.waitForFunction(() => /cannot be fetched/.test(document.querySelector('#summary').textContent));
+  check(`GitHub ${github}, no copy: says so`, true);
+  await bare.context().close();
+}));
+
+{ // A long history: more than one answer, with nothing twice, nothing missing and nothing out of order.
+  const many = Array.from({ length: 120 }, (_, i) => pull(500 - i, 'claude/t02-x', `Tree ${500 - i}`, 10 + i * 10, picture(`t${i}`)));
+  const list = (url) => { const q = new URL(url).searchParams, per = Number(q.get('per_page')), page = Number(q.get('page')); return many.slice((page - 1) * per, page * per); };
+  const { page } = await visit({ list, width: 390, height: 800, colorScheme: 'dark' });
+  await page.waitForSelector('#list article');
+  same('ten at first', (await titles(page)).length, 10);
+  check('fits a phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: `${out}/updates-page-phone.png` });
+  for (let i = 0; i < 20 && await page.locator('#more').isVisible(); i++) { await page.locator('#more:enabled').click(); await page.waitForTimeout(100); }
+  same('all of them in the end', await titles(page), many.map((p) => p.title));
+  await page.context().close();
+}
+await browser.close();
+server.kill();
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);
