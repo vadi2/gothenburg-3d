@@ -14,6 +14,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `yard`: smooth walls in this colour towards the yard of a bent house; `penny`: the fronts of Pennygången, see districts/penny.js;
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
+ * `dormers`: small ones in the colour of the walls along both sides of a ridged roof;
  * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well, which otherwise is a skirt of sheet;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: a flat one;
  * `balcony`: { cols, every, from, min, long, court }, see lookSides(); `strip`: windows up the `gable`, { from, to, col, seed };

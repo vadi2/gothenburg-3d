@@ -495,6 +495,16 @@ export const extruder = {
         for (const o of seen.bays) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
       }
 
+      // ---- dormers along both sides of a ridged roof
+      if (look?.dormers && roof.box && roof.box.hl > 3.5) {
+        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), lead = roofCol.clone().multiplyScalar(0.8), sill = 0.4, count = hl > 6.5 ? 3 : 2;
+        for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
+          const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
+          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
+          dormer(t, x, y, yE + sill, ax * e, ay * e, slope, wall, lead, seed);
+        }
+      }
+
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
