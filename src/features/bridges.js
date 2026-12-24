@@ -18,7 +18,7 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
 import { taperDecks } from '../bridges/tapers.js';
-import { linesOf, roadWidth } from '../core/road-width.js';
+import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater } from '../core/low-water.js';
@@ -661,33 +661,48 @@ function streetsBeside(segments, owned, decks) {
 
 /** Painted lines, as on the streets (street-details.js). */
 function drawLines(d, lines, deckAt) {
-  const UP = 0.025, pts = d.drawn ?? d.pts;
+  const UP = 0.025, { pts } = d, own = linesOf(d.s), highway = isHighway(d.s);
   if (d.rail) return;
-  for (const { off, w, dash, gap } of linesOf(d.s)) for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1], l = b.s - a.s;
-    if (!a.piece || l < 0.1) continue;
-    const at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, y: a.y + (b.y - a.y) * t, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t });
-    const m = at(0.5), other = a.piece.shared && deckAt(m.x + m.nx * off, m.z + m.nz * off, m.y, d);
-    // Lanes run together. Where two ramps become one, their edge lines do too, and stay; where they cross, they end.
-    if (gap && other && Math.abs(other.y - m.y) < 0.6 && covers(other)) continue;
-    if (!gap) {
-      const n = a.piece.shared ? Math.ceil(l) : 1; // looked at metre by metre
-      for (let k = 0, from = 0; k < n; k++) {
-        const c = at((k + 0.5) / n), o = n > 1 || a.piece.shared ? deckAt(c.x + c.nx * off, c.z + c.nz * off, c.y, d) : null;
-        const hidden = o && !onwards(o, a, b) && Math.abs(o.y - c.y) < 0.6 && Math.sqrt(o.off) < o.piece.d.hw - EDGE_IN;
-        if (!hidden && k < n - 1) continue;
-        const to = hidden ? k : n;
-        if (to > from) lines.strip(at(from / n), at(to / n), off + w / 2, off - w / 2, UP, 'line');
-        from = k + 1;
+  const cut = new Set(); // dashes that run onto another deck, all of each: no slivers stay
+  for (const draw of [false, true]) for (let i = 0; i < pts.length - 1; i++) for (const [j, { off, to: end = off, w, dash, gap }] of (d.painted?.[i] ?? own).entries()) { // painted: see bridges/tapers.js
+    const a = pts[i], b = pts[i + 1], l = b.s - a.s, shared = a.piece?.shared;
+    if (!a.piece || l < 0.1 || !(draw || (gap && shared))) continue;
+    // The place t along the line itself.
+    const at = (t) => {
+      const nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, o = off + (end - off) * t;
+      return { x: a.x + (b.x - a.x) * t + nx * o, z: a.z + (b.z - a.z) * t + nz * o, y: a.y + (b.y - a.y) * t, nx, nz };
+    };
+    const under = (t) => { const c = at(t), o = deckAt(c.x, c.z, c.y, d); return o && Math.abs(o.y - c.y) < 0.6 ? o : null; };
+    if (gap) {
+      for (let k = Math.floor(a.s / (dash + gap)); k * (dash + gap) < b.s; k++) {
+        const from = (Math.max(a.s, k * (dash + gap)) - a.s) / l, to = (Math.min(b.s, k * (dash + gap) + dash) - a.s) / l, id = j + k * 8;
+        if (to <= from) continue;
+        // Lanes run together.
+        if (!draw) { if ([from, (from + to) / 2, to].some((t) => { const o = under(t); return o && covers(o) && !onwards(o, a, b); })) cut.add(id); }
+        else if (!cut.has(id) && (to - from) * l > 0.05) lines.strip(at(from), at(to), w / 2, -w / 2, UP, 'line');
       }
       continue;
     }
-    for (let k = Math.floor(a.s / (dash + gap)); k * (dash + gap) < b.s; k++) {
-      const from = Math.max(a.s, k * (dash + gap)), to = Math.min(b.s, k * (dash + gap) + dash);
-      if (to - from > 0.05) lines.strip(at((from - a.s) / l), at((to - a.s) / l), off + w / 2, off - w / 2, UP, 'line');
+    // Where two ramps become one, their edge lines do too, and stay; where they cross, they end. Looked at metre by metre.
+    // The outermost lines stay whole. Where a ramp joins or leaves a highway, that one's edge line is broken, and wider.
+    const n = shared ? Math.ceil(l) : 1, kind = (t) => {
+      const o = shared && under(t);
+      if (!o || onwards(o, a, b) || Math.sqrt(o.off) >= inside(o.piece.d)) return 1;
+      const { a: p, b: q } = o.piece, c = (q.x - p.x) * (b.x - a.x) + (q.z - p.z) * (b.z - a.z);
+      if (!highway || !isRamp(o.piece.d.s) || c < 0.8 * l * Math.hypot(q.x - p.x, q.z - p.z)) return 0;
+      return Math.floor((a.s + l * t) / dash) % 2 ? 0 : 2;
+    };
+    for (let k = 0, from = 0, now = kind(0.5 / n); k < n; k++) {
+      const next = k + 1 < n ? kind((k + 1.5) / n) : -1;
+      if (next === now) continue;
+      const half = (now === 2 ? Math.max(w, MERGE_LINE) : w) / 2;
+      if (now) lines.strip(at(from / n), at((k + 1) / n), half, -half, UP, 'line');
+      from = k + 1; now = next;
     }
   }
 }
+/** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
+const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
 
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y, z: p.z + p.nz * o });
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet) {
@@ -723,7 +738,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
     if (cars && i && (major || (d.land && !(s.ramp && q.shared))) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
       const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz });
-      surface.strip(at(0), at(0.16), hw, -hw, 0.03, 'steel'); surface.strip(at(0.16), at(0.22), hw, -hw, 0.03, 'gap'); surface.strip(at(0.22), at(0.38), hw, -hw, 0.03, 'steel');
+      surface.strip(at(0), at(0.08), hw, -hw, 0.03, 'steel'); surface.strip(at(0.08), at(0.14), hw, -hw, 0.03, 'gap'); surface.strip(at(0.14), at(0.22), hw, -hw, 0.03, 'steel');
     }
     const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
     // Just below every surface, so neighbouring decks never z-fight with the filler between them.

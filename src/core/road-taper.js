@@ -84,4 +84,5 @@ export function halfAt({ xz, halves }, x, z) {
   }
   return half;
 }
-const edge = (s) => { const { lanes, lane } = highwayLanes(s); return (lanes * lane) / 2; };
+/** Metres from the middle of a highway to its edge lines. */
+export const edge = (s) => { const { lanes, lane } = highwayLanes(s); return (lanes * lane) / 2; };
