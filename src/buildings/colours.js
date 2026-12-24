@@ -60,6 +60,8 @@ export const SEEN = [
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
   { at: [460, -642], style: 3, wall: '#d2d4d1' },
+  { at: [469, -664], style: 3, wall: '#d2d4d1' }, // the same house, cut by cut_levels.py
+  { at: [466, -626], style: 3, wall: '#d2d4d1' }, // the same house, cut by cut_levels.py
   { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
   // Kungsportsplatsen's long house: grey-beige plaster, black glazed tiles, red-brown casements (docs/reference/curiosa-artilleriet-old-library.md)
   { at: [200, -330], style: 2, wall: '#a79e92', seed: 76, roof: '#34363a', tiles: 1, round: 1 },
@@ -79,6 +81,7 @@ export const SEEN = [
   { at: [-915, -1118], style: 2, wall: '#8d674f', brick: 1, seed: 91, roof: '#8fae9f', cap: '#8fae9f', towers: [[-914.8, -1121.8, 2.7, 'dome', 1.8]] }, // Haga's corner at Linnégatan, 1906
   // Vasastaden, facing the park
   { at: [-188, -877], style: 3, wall: '#cfc0a8' },
+  { at: [-199, -881], style: 3, wall: '#cfc0a8' }, // the same house, cut by cut_levels.py
   { at: [-211, -933], style: 2, wall: '#d3d2cc', roof: '#3f4143' },
   { at: [-208, -960], style: 2, wall: '#d6c9b5', roof: '#5b4a45' },
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
@@ -114,6 +117,7 @@ export const SEEN = [
   { at: [1130, -1136], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1, cap: '#95b8ab', towers: [[1161.2, -1124.2, 2.5, 'dome', 2.4, 2]] },
   { at: [1152, -1090], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1 },
   { at: [1098, -1168], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
+  { at: [1099, -1161], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 }, // the same house, cut by cut_levels.py
   { at: [1080, -1149], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
   { at: [1083, -1190], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
 ];

@@ -17,7 +17,8 @@ export function wallArt(t, list, w) {
   t.setNormal(nx, 0, -ny); t.setColor(col);
 }
 
-function tools(t, { ax, ay, ux, uy, base, cap }) {
+/** Pens for flat pieces on one wall, in metres along it and up. kiosks.js draws with them too. */
+export function tools(t, { ax, ay, ux, uy, base, cap }) {
   const nx = uy, ny = -ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -(ay + uy * u + ny * out), tu, tv, tl, te);
   const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, 0, 1, F_RAISED); };

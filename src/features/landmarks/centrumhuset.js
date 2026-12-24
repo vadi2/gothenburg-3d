@@ -6,7 +6,7 @@
 // Local frame: x along the south front from the corner of Östra Hamngatan to the east, front at z = 0, z out towards the square.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { wall } from './facade.js';
+import { at, wall } from './facade.js';
 
 const WALL = paint('#d8d1c1', 'ochre'), BARE = paint('#c3c2bd', 'ochre'), MARBLE = paint('#bdb8ac', 0), FOOT = paint('#8d8880', 'granite'), GRANITE = paint('#9a8f86', 'granite');
 const VARNISH = paint('#5a382a', 0), METAL = paint('#33302c', 0), BRONZE = paint('#6b5236', 0), RAIL = paint('#a3a7a6', 0), LIP = paint('#77756e', 0), FELT = paint('#6f7374', 0), GREEN = paint('#6b8a80', 'copper'), PANEL = paint('#20252e', 0), COPPER = paint('#7c5a43', 0);
@@ -17,7 +17,6 @@ const ROWS = [9.55, 12.65, 15.75, 18.85], SILL2 = 5.6, HIGH2 = 2.4, SHOP = 3.95,
 const L = 69.9, HEAD = 13.4, PASS = 52.4, B = -16.2, N = -19; // length of the south front, the head on Östra Hamngatan, where the passage begins, back of the high part, back of the east wing
 const BOW = [[L, -2.6], [72.4, -2.85], [74.6, -3.45], [76.6, -4.25], [88, -8.6]];
 
-const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 /** Wall from a to b; out() below turns its normal the right way. */
 const run = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz); return { a, b, len, n: [dz / len, -dx / len] }; };
 
@@ -62,11 +61,13 @@ function painting(f, e, t, y0, y1) {
 function house(p, f, drop) {
   // run() looks to one side; every wall here must look out of the house.
   const out = (e, c) => ((e.a[0] - c[0]) * e.n[0] + (e.a[1] - c[1]) * e.n[1] < 0 ? { ...e, n: e.n.map((v) => -v) } : e);
-  const W = (a, b, y0, y1, hex = WALL, c = [30, -10]) => { const e = out(run(a, b), c); if (hex) wall(f, e, y0, y1, hex); return e; };
+  const W = (a, b, y0, y1, hex = WALL, c = [30, -10]) => { const e = out(run(a, b), c); wall(f, e, y0, y1, hex); return e; };
+  const foot = (e) => f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, 0.36, 0.06, FOOT);
+  const lip = (e, y, more = 0, d = 0.22) => f.block(...at(e, e.len / 2), ...e.n, e.len + more, y - 0.16, y + 0.04, d, LIP);
 
   // South: the shop floors, four rows of offices, the bare corner for the statue to stand against, and the long balcony on top.
   const S = W([0, 0], [PASS, 0], -drop, SILL2 - 1.4), S2 = W([0, 0], [L, 0], SILL2 - 1.4, TOP);
-  f.block(...at(S, S.len / 2), ...S.n, S.len, -drop, 0.36, 0.06, FOOT);
+  foot(S);
   const bay = PASS / 9;
   shops(f, S, 0, PASS, 9, { first: false, awn: (i) => (i === 3 || i === 4 ? CREAM : i === 5 || i === 6 ? RED : null) });
   shops(f, S2, 3 * bay - 1.6, L - 0.4, 9, { ground: false });
@@ -91,7 +92,7 @@ function house(p, f, drop) {
 
   // Östra Hamngatan: wide windows in three parts, the bronze door in the middle of the shops.
   const O = W([0.27, -24.1], [0, 0], -drop, TOP);
-  f.block(...at(O, O.len / 2), ...O.n, O.len, -drop, 0.36, 0.06, FOOT);
+  foot(O);
   for (const y of ROWS) for (let i = 0; i < 7; i++) { const q = at(O, (O.len * (i + 0.5)) / 7); f.window(...q, ...O.n, y, 2.5, 1.72, { ...office, bars: [2, 0] }); f.block(...q, ...O.n, 2.6, y - 0.07, y - 0.02, 0.07, COPPER); }
   for (const [t, w, b] of [[3.3, 5.6, 1], [8.1, 2.9, 1], [12.05, 3.6, 2], [16, 2.9, 1], [20.8, 5.6, 1]]) {
     const q = at(O, t);
@@ -106,21 +107,21 @@ function house(p, f, drop) {
   f.row(K, 36, ROWS[0], 1.42, 1.72, { ...office, margin: 0.4 });
   shops(f, K, 18, K.len - 0.2, 10, { awn: (i) => (i % 4 === 1 ? CREAM : null) }); shops(f, K, 0.3, 18, 3, { first: false, awn: () => RED });
   for (let i = 0; i < 8; i++) f.window(...at(K, 0.4 + PITCH * (i + 0.5)), ...K.n, SILL2 + 0.6, 1.42, 1.72, office);
-  for (const e of [H, K]) f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, 0.36, 0.06, FOOT);
+  foot(H); foot(K);
 
   // East: the bow, five storeys, and the end wall that steps down to three.
   const c = [78, -14];
   for (let i = 0; i + 1 < BOW.length; i++) {
     const e = W(BOW[i], BOW[i + 1], -drop, EAST, WALL, c), k = Math.max(1, Math.round(e.len / 2.1));
-    f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, 0.36, 0.06, FOOT);
+    foot(e);
     for (const y of [SILL2 + 0.6, ...ROWS.slice(0, 3)]) f.row(e, k, y, Math.min(1.42, e.len - 0.6), 1.72, office);
     shops(f, e, 0.1, e.len - 0.1, Math.max(1, Math.round(e.len / 5)), { first: false, awn: () => (i > 2 ? RED : null) });
-    railing(f, e, EAST); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, EAST - 0.16, EAST + 0.04, 0.22, LIP);
+    railing(f, e, EAST); lip(e, EAST, 0.1);
   }
   const E = W([88, -8.6], [88, N], -drop, EAST, WALL, c), E2 = W([88, N], [88, -23.46], -drop, LOW, WALL, c);
   for (const [e, k, ys] of [[E, 4, [SILL2 + 0.6, ...ROWS.slice(0, 3)]], [E2, 2, [SILL2 + 0.6, ROWS[0]]]]) {
     for (const y of ys) f.row(e, k, y, 1.42, 1.72, office);
-    shops(f, e, 0.15, e.len - 0.15, e === E ? 2 : 1, { first: false, awn: () => RED }); f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, 0.36, 0.06, FOOT);
+    shops(f, e, 0.15, e.len - 0.15, e === E ? 2 : 1, { first: false, awn: () => RED }); foot(e);
   }
 
   // The parts that stand up behind the lower roofs.
@@ -133,9 +134,9 @@ function house(p, f, drop) {
   flat(f, 0, L, B, 0, TOP); flat(f, 0.1, 20, N, B, TOP); flat(f, 0.2, HEAD, -24, N, TOP);
   for (let i = 0; i + 1 < BOW.length; i++) f.quad(FELT, [BOW[i][0], EAST, BOW[i][1]], [BOW[i + 1][0], EAST, BOW[i + 1][1]], [BOW[i + 1][0], EAST, N], [BOW[i][0], EAST, N], [0, 1, 0]);
   flat(f, L, 88, -23.5, N, LOW);
-  for (const e of [S2, O, H, R, jog, jogE, HE, up, up2]) { f.block(...at(e, e.len / 2), ...e.n, e.len + 0.3, TOP - 0.16, TOP + 0.04, 0.26, LIP); railing(f, e, TOP); }
-  for (const [e, y] of [[E, EAST], [back, EAST], [E2, LOW]]) { f.block(...at(e, e.len / 2), ...e.n, e.len + 0.2, y - 0.16, y + 0.04, 0.22, LIP); railing(f, e, y); }
-  f.block(...at(K, K.len / 2), ...K.n, K.len, LOW - 0.16, LOW + 0.04, 0.22, LIP);
+  for (const e of [S2, O, H, R, jog, jogE, HE, up, up2]) { lip(e, TOP, 0.3, 0.26); railing(f, e, TOP); }
+  for (const [e, y] of [[E, EAST], [back, EAST], [E2, LOW]]) { lip(e, y, 0.2); railing(f, e, y); }
+  lip(K, LOW);
   railing(f, out(run([88, -23.46], [L, -23.6]), c), LOW);
   // The attic of green sheet on the low wing, with a flat roof behind it.
   const z0 = -23.95, z1 = -20.2;

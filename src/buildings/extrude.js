@@ -515,7 +515,7 @@ export const extruder = {
               t.quad();
             }
           }
-          if (!mh && h > 8 && (look?.dormers || rounded || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.min(0.45, roof.rise - 2.03) : 0);
+          if (!mh && h > 8 && (look?.dormers || rounded || (style === STONE && (j * 389) % 1 < 0.65))) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
@@ -680,7 +680,7 @@ export const extruder = {
           if (bays < 3) continue;
           for (let b = 1; b < bays - 1; b += every) {
             const u = (b + 0.5) * L / bays;
-            dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed, Math.max(0, arch));
+            dormer(t, r[i] + dx * u - dy * sill / slope, r[i + 1] + dy * u + dx * sill / slope, y + sill, dx, dy, slope, col, cap, seed, arch);
           }
         }
       }

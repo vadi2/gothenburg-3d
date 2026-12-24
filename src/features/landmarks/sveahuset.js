@@ -5,7 +5,8 @@
 // Local frame: x along the street from the cut corner to the north, front at z = 0, z out.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, lid } from './facade.js';
+import { at, edges, lid } from './facade.js';
+import { onto } from './corner-turrets.js';
 import { corbels } from './masonry.js';
 
 const WALL = paint('#cdb5a6', 'ochre'), BLOCK = paint('#b7a598', 'granite'), DEEP = paint('#978579', 0), WEDGE = paint('#bda99b', 'granite'), TRIM = paint('#d2bcae', 0), DARK = paint('#a18f84', 0), COPPER = paint('#8fae9c', 'copper'), TOP = paint('#7d9a8b', 'copper');
@@ -14,12 +15,10 @@ const SASH = paint('#3d2e29', 0), OAK = paint('#4a3026', 'wood'), CLOTH = paint(
 const N = 22.55, RING = [[N, 0], [0, 0], [-2.97, -2.98], [-2.54, -28.1], [23, -27.2]];
 const STRING = 6.3, FIRST = 7.3, SECOND = 12.2, ATTIC = 16, CORNICE = 18.1, EAVES = 19.4, BAY = 3.7;
 
-const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
-const side = (x, z, n, u, d) => [x + n[1] * u + n[0] * d, z - n[0] * u + n[1] * d];
 
 /** Stones round the head of an arch of radius `r`, its centre at height `y`: `k` of them, `long` metres, every other one a little longer if `step`. */
 function archivolt(f, x, z, n, y, r, long, out, k, hex, step = 0, gap = 0.012) {
-  const P = (q, a, d) => { const [X, Z] = side(x, z, n, -Math.cos(a) * q, d); return [X, y + Math.sin(a) * q, Z]; };
+  const on = onto(x, z, n), P = (q, a, d) => on(-Math.cos(a) * q, y + Math.sin(a) * q, d);
   for (let i = 0; i < k; i++) {
     const a = (Math.PI * i) / k + gap, b = (Math.PI * (i + 1)) / k - gap, m = (a + b) / 2, q = r + long + (i % 2 ? 0 : step), up = [-n[1] * Math.cos(m), Math.sin(m), n[0] * Math.cos(m)];
     f.quad(hex, P(r, a, out), P(r, b, out), P(q, b, out), P(q, a, out), [n[0], 0, n[1]]);
@@ -29,13 +28,13 @@ function archivolt(f, x, z, n, y, r, long, out, k, hex, step = 0, gap = 0.012) {
 }
 /** Round disc with a rim, as over the pairs of windows. */
 function roundel(f, x, z, n, y, r, hex, rim) {
-  const P = (q, i, d) => { const a = (i / 12) * Math.PI * 2, [X, Z] = side(x, z, n, Math.cos(a) * q, d); return [X, y + Math.sin(a) * q, Z]; }, F = [n[0], 0, n[1]];
+  const on = onto(x, z, n), P = (q, i, d) => { const a = (i / 12) * Math.PI * 2; return on(Math.cos(a) * q, y + Math.sin(a) * q, d); }, F = [n[0], 0, n[1]];
   for (let i = 0; i < 12; i++) { f.quad(rim, P(r * 0.68, i, 0.1), P(r * 0.68, i + 1, 0.1), P(r, i + 1, 0.1), P(r, i, 0.1), F); f.tri(hex, P(0, 0, 0.04), P(r * 0.7, i, 0.04), P(r * 0.7, i + 1, 0.04), F); }
 }
 /** Cream awning shaped like half a dome. */
 function dome(f, x, z, n, w, y, h, out) {
-  const K = 10, M = 4, P = (i, j) => { const a = (i / K) * Math.PI, b = (j / M) * (Math.PI / 2), [p, q] = side(x, z, n, -Math.cos(a) * (w / 2) * Math.cos(b), Math.sin(a) * out * Math.cos(b) + 0.16); return [p, y + Math.sin(b) * h, q]; };
-  for (let i = 0; i < K; i++) for (let j = 0; j < M; j++) { const c = ((i + 0.5) / K) * Math.PI, m = side(0, 0, n, -Math.cos(c), Math.sin(c)); for (const s of [1, -1]) f.quad(CLOTH, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), [m[0] * s, (0.3 + j / M) * s, m[1] * s]); }
+  const K = 10, M = 4, on = onto(x, z, n), P = (i, j) => { const a = (i / K) * Math.PI, b = (j / M) * (Math.PI / 2); return on(-Math.cos(a) * (w / 2) * Math.cos(b), y + Math.sin(b) * h, Math.sin(a) * out * Math.cos(b) + 0.16); };
+  for (let i = 0; i < K; i++) for (let j = 0; j < M; j++) { const c = ((i + 0.5) / K) * Math.PI, m = onto(0, 0, n)(-Math.cos(c), 0.3 + j / M, Math.sin(c)); for (const s of [1, -1]) f.quad(CLOTH, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), m.map((v) => v * s)); }
 }
 /** Rough blocks in courses, leaving `open` ([middle, half width, top] of the arches) free. */
 function blocks(f, e, y0, y1, open, seed) {
@@ -55,7 +54,7 @@ function blocks(f, e, y0, y1, open, seed) {
 const o = { frame: TRIM, bar: SASH, fw: 0.12, out: 0.06, thick: 0.03, arch: true, bars: [1, 1], lit: 0.45 };
 /** One bay of the three upper floors round `t`, `k` of its full width. */
 function bay(f, e, t, k = 1) {
-  const [x, z] = at(e, t), n = e.n, S = (u, d = 0) => side(x, z, n, u, d);
+  const [x, z] = at(e, t), n = e.n, S = (u) => [x + n[1] * u, z - n[0] * u];
   // First floor: two windows with a column between them and a round ornament over them, under one arch.
   const r = 1.42 * k, spring = FIRST + 3.05;
   for (const u of [-0.68 * k, 0.68 * k]) f.window(...S(u), ...n, FIRST + 0.35, 1.02 * k, 2.95, { ...o, bars: [1, 2] });
@@ -82,7 +81,7 @@ function palace(p, f, drop) {
     for (const [k, m] of mids.entries()) {
       const [x, z] = at(e, m), enter = k === door, W = enter ? 1.9 : w;
       f.window(x, z, ...e.n, enter ? 0.12 : 0.75, W, enter ? 4.45 : top - 0.75, enter ? { frame: DARK, fw: 0.14, out: 0.12, glass: OAK, bars: [1, 1], panes: true, fan: true, arch: true, depth: 0.7 } : { frame: DARK, bar: SASH, fw: 0.1, out: 0.05, bars: [2, 1], arch: true, depth: 0.5, lit: 1 });
-      if (enter) { archivolt(f, x, z, e.n, 4.57 - W / 2, W / 2 + 0.14, 0.3, 0.2, 11, TRIM); archivolt(f, x, z, e.n, 4.57 - W / 2, W / 2 + 0.44, 0.36, 0.3, 11, WEDGE, 0.16); for (const u of [-1.55, 1.55]) p.ball(0.42, paint('#4f6a3d', 0), ...(([a, b]) => [a, 1.05, b])(side(x, z, e.n, u, 0.75))), p.cyl(0.26, 0.2, 0.55, 10, DARK, ...(([a, b]) => [a, 0.4, b])(side(x, z, e.n, u, 0.75))); }
+      if (enter) { archivolt(f, x, z, e.n, 4.57 - W / 2, W / 2 + 0.14, 0.3, 0.2, 11, TRIM); archivolt(f, x, z, e.n, 4.57 - W / 2, W / 2 + 0.44, 0.36, 0.3, 11, WEDGE, 0.16); for (const u of [-1.55, 1.55]) { const on = onto(x, z, e.n); p.ball(0.42, paint('#4f6a3d', 0), ...on(u, 1.05, 0.75)); p.cyl(0.26, 0.2, 0.55, 10, DARK, ...on(u, 0.4, 0.75)); } }
       else { archivolt(f, x, z, e.n, top - w / 2, w / 2 + 0.06, 0.62, 0.2, 13, WEDGE, 0.2); if (i < 2) dome(f, x, z, e.n, w + 0.1, top - w / 2 - 0.35, w / 2 + 0.1, 1.05); }
       bay(f, e, m, i === 1 ? 0.92 : 1);
       // The attic: windows in a row of small arches.
@@ -103,7 +102,7 @@ function palace(p, f, drop) {
   f.walls(lip, CORNICE + 0.62, EAVES - 0.12, DARK); f.walls(cap, EAVES - 0.12, EAVES, COPPER);
   for (const [r, y, d, hex] of [[lip, CORNICE + 0.62, -1, DARK], [cap, EAVES, 1, COPPER]]) for (let i = 1; i + 1 < r.length; i++) f.tri(hex, [r[0][0], y, r[0][1]], [r[i][0], y, r[i][1]], [r[i + 1][0], y, r[i + 1][1]], [0, d, 0]);
   f.walls(RING, CORNICE + 0.3, EAVES - 0.05, BLIND);
-  f.slope(RING.map(([x, z], i) => (i < 3 ? [x, z] : [x, z + 0.4])), roof.length === RING.length ? [roof[0], roof[1], roof[2], roof[3], roof[4]] : RING, EAVES, 22, COPPER); lid(f, roof, [11, -14], 22, TOP);
+  f.slope(RING.map(([x, z], i) => (i < 3 ? [x, z] : [x, z + 0.4])), roof, EAVES, 22, COPPER); lid(f, roof, [11, -14], 22, TOP);
   for (const [x, z] of [[6, -8], [16, -9], [9, -20], [18, -21]]) f.chimney(x, z, 21.8, 23.6, 1.1, 0.7, BLIND);
   for (const e of [back, party]) f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, EAVES - 0.05, 0.02, BLIND);
 }

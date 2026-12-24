@@ -1,4 +1,4 @@
-"""Blocks between Västra and Östra Hamngatan and at Grönsakstorget. The form is that of BLOCKS in split_blocks.py."""
+"""Blocks at Västra Hamngatan, Grönsakstorget and the east side of Östra Hamngatan. The form is that of BLOCKS in split_blocks.py."""
 BLOCKS = [
     # Sveahuset's block on Västra Hamngatan and the one at Grönsakstorget, docs/reference/sveahuset-dickson-auction-house.md and wall-paintings.md.
     # The city's base map has a small step in the edge of the roof where one house ends; from there the cuts go straight through the block.
@@ -9,7 +9,7 @@ BLOCKS = [
     ]),
     ((-1240, -4784), 7, [
         (17.5, [-658,-4744,-591,-4881,-824,-4998,-952,-4739,-896,-4735,-822,-4888,-800,-4876,-808,-4859,-802,-4840,-783,-4831,-767,-4840,-739,-4826,-756,-4792]),  # the hotel towards the moat
-        (17.5, [-1240,-4784,-992,-4658,-985,-4672,-952,-4739,-824,-4998,-1013,-5093,-1148,-4938], [-998,-4904,-1018,-4922,-1001,-4944,-919,-4903,-975,-4788,-1048,-4824,-1038,-4848]),  # its neighbour to the west
+        (17.5, [-992,-4658,-985,-4672,-952,-4739,-824,-4998,-1013,-5093,-1148,-4938,-1240,-4784], [-998,-4904,-1018,-4922,-1001,-4944,-919,-4903,-975,-4788,-1048,-4824,-1038,-4848]),  # its neighbour to the west
         (12.7, [-985,-4672,-753,-4552,-658,-4744,-756,-4792,-804,-4692,-896,-4735,-952,-4739]),  # the lower house to the north
     ]),
     # Along Östra Hamngatan: Arkaden's three buildings round their yard, NK's high front with the lower house behind it, and at Kungsgatan the
@@ -20,7 +20,7 @@ BLOCKS = [
         (11.3, [1672,-980,1797,-943,1938,-901,2016,-1164,1750,-1241]),  # the south-east corner
     ]),
     ((1170, -1478), 4, [
-        (16.7, [1170,-1478,1372,-1421,1506,-1921,1304,-1978]),  # the front
+        (16.7, [1372,-1421,1506,-1921,1304,-1978,1170,-1478]),  # the front
         (12.2, [1372,-1421,2035,-1233,2177,-1724,1506,-1921]),  # the rest
     ]),
     ((1672, -2202), 6, [

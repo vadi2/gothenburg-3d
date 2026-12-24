@@ -5,8 +5,8 @@ Usage: python3 -I pipeline/cut_levels.py [DATA_DIR]                 cut as cut_l
 Run after set_heights.py and set_roofs.py, which look an outline up by its middle. Running it twice changes nothing.
 
 RAW holds two layers of the City of Gothenburg's base map (CC0, docs/reference/heights.md), byggnad_l.* and hojdpunkt.*: the edge of every
-roof and spots on the ground, with their height above the sea. taken.json there, if any, lists the keys (see key()) of the houses that are
-modelled or dressed by hand in src/: those are not cut. Measure on data that has not been cut yet.
+roof and spots on the ground, with their height above the sea. taken.json there lists the keys (see key()) of the houses that are
+modelled or dressed by hand in src/: those are not cut. In SEEN of src/buildings/colours.js each piece has a line of its own instead. Measure on data that has not been cut yet.
 
 Each piece gets the height of its own eaves, marked "e": 1 as in set_heights.py. "s" is the dice roll that the pieces of one building share,
 so that they get the same colours. Inside the moat an outline is many houses, and each piece gets its own. It also tells set_heights.py that
@@ -38,14 +38,13 @@ def key(b):
 
 
 def cut(house, at, z, street, ground):
-    """Houses of several heights under one outline: [[height dm, [ring dm, ...]], ...], or None if one height does for nearly all of it.
+    """Houses of several heights under one outline: [[height dm, [ring dm, ...]], ...], or None if no cut makes sense.
 
     The roof edge is followed along each wall. Where it jumps, one house ends and the next begins: every spot of the outline goes to the
-    nearest wall, so the cuts run straight through the block from there. Walls along a street decide if there are any, yards if not.
+    nearest wall, so the cuts run straight through the block from there. Walls along a street decide where there are enough of them, yards as well if not.
     """
     import numpy as np
     from shapely import MultiPoint, coverage_simplify, voronoi_polygons
-    from shapely.geometry import MultiPolygon, Point
     from shapely.ops import unary_union
     from shapely.strtree import STRtree
 
@@ -58,7 +57,7 @@ def cut(house, at, z, street, ground):
         if runs and abs(v - np.median(runs[-1][1])) < STEP and at[i].distance(at[runs[-1][0][-1]]) < 12: runs[-1][0].append(i); runs[-1][1].append(v)
         else: runs.append(([i], [v]))
     cells = voronoi_polygons(MultiPoint([at[i] for i in pick]), extend_to=house.buffer(50))
-    cells, tree = list(cells.geoms), None
+    cells = list(cells.geoms)
     tree = STRtree(cells)
     parts = []
     for members, values in runs:
@@ -104,13 +103,13 @@ def cut(house, at, z, street, ground):
 
 
 def measure(raw, buildings, segments):
-    import xml.etree.ElementTree as ET
     import numpy as np, shapefile
     from pyproj import Transformer
     from shapely.geometry import LineString, Point, Polygon
     from shapely.strtree import STRtree
 
-    taken = set(json.loads((raw / "taken.json").read_text())) if (raw / "taken.json").exists() else set()
+    if any("s" in b for b in buildings): sys.exit("--measure: this data is cut already, run build_city.py and the steps before this one first")
+    taken = set(json.loads((raw / "taken.json").read_text()))
     lon0, lat0 = 11.9668, 57.7072  # as in build_city.py
     kx, ky = 111_320 * math.cos(math.radians(lat0)), 111_320
     there, back = Transformer.from_crs(4326, 3007, always_xy=True), Transformer.from_crs(3007, 4326, always_xy=True)
@@ -195,7 +194,7 @@ def apply(buildings, table):
         new[i] = [{**p, "new": 1} for p in others]
         outlines += 1; pieces += len(table[key(b)])
     for i in sorted(new, reverse=True): buildings[i + 1:i + 1] = new[i]  # see pack.py: no other house gets another number
-    return f"{outlines} outlines cut into {pieces}"
+    return f"{outlines} outlines cut into {pieces}, {len(table) - outlines} not found: cut already, or mapped anew"
 
 
 if __name__ == "__main__":

@@ -3,11 +3,15 @@
 import { MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
+// Windows that several walls share, see grid() in wall-art.js.
+const ARKADEN = { kind: 'grid', wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, frame: '#3d3a37' };
+const STORE = { kind: 'grid', wall: '#857d77', every: 8.4, pair: 1.9, w: 1.05, h: 2.6, frame: '#3b3835', glass: '#cfd6d8' };
+
 // Seeds for STONE: 110 plain with red-brown casements, 85 the same with mouldings over the windows, 76 wine red.
 export const LOOKS = {
   // The yard: two low houses with blind end walls that each carry a painting of flowers (ours, not the artist's).
-  yardPink: { style: STONE, walls: ['#d3b699'], seed: 110, hall: 2, sheet: '#aebcbe', plain: 1, art: [{ kind: 'flowers', to: [0.28, -0.96], near: [-275, -480], wall: '#e2d8c2', seed: 3 }] },
-  yardCream: { style: STONE, walls: ['#e3d6b8'], seed: 110, hall: 3, sheet: '#9a4a40', plain: 1, art: [
+  yardPink: { style: STONE, walls: ['#d3b699'], seed: 110, hall: 2, sheet: '#aebcbe', art: [{ kind: 'flowers', to: [0.28, -0.96], near: [-275, -480], wall: '#e2d8c2', seed: 3 }] },
+  yardCream: { style: STONE, walls: ['#e3d6b8'], seed: 110, hall: 3, sheet: '#9a4a40', art: [
     { kind: 'flowers', to: [0.28, -0.96], near: [-267, -460], wall: '#e2d8c2', seed: 11 }, { kind: 'stair', near: [-265, -456], hex: '#6e3529' }] },
   // Grönsakstorget: one outline on the map, three houses.
   moatHotel: { style: STONE, walls: ['#9a9097'], seed: 85, hall: 4, sheet: '#36465b', dormers: 1, art: [{ kind: 'hotel', to: [0.45, -0.89] }] },
@@ -23,13 +27,13 @@ export const LOOKS = {
   // East side of Östra Hamngatan, by the city's heritage survey of 2015 and its base map. Arkaden, 1973: yellow-brown stone, dark boxes of windows
   // up the street front, a skirt of brown copper. Of its two houses behind, only heights and green roofs are known, so they stay plain.
   arkaden: { style: MODERN, walls: ['#3a3632'], seed: 220, hall: 5, roof: 'hipped', sheet: '#5f4c47', art: [
-    { kind: 'grid', to: [-0.28, 0.96], wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, frame: '#3d3a37' }, { kind: 'grid', to: [0.28, -0.96], wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, frame: '#3d3a37' },
-    { kind: 'grid', to: [-0.96, -0.28], wall: '#b8ad92', every: 2.86, w: 1.7, h: 1.95, frame: '#3d3a37' }, { kind: 'boxes', to: [-0.96, -0.28], hex: '#33302f', n: 5, w: 4.6, out: 1.5 }] },
-  arkadenBack: { style: STONE, walls: ['#cdc2aa'], seed: 76, hall: 4, plain: 1, sheet: '#86aa99' },
-  arkadenLow: { style: STONE, walls: ['#cdc2aa'], seed: 76, hall: 3, plain: 1, sheet: '#86aa99' },
+    { ...ARKADEN, to: [-0.28, 0.96] }, { ...ARKADEN, to: [0.28, -0.96] },
+    { ...ARKADEN, to: [-0.96, -0.28], every: 2.86, w: 1.7 }, { kind: 'boxes', to: [-0.96, -0.28], hex: '#33302f', n: 5, w: 4.6, out: 1.5 }] },
+  arkadenBack: { style: STONE, walls: ['#cdc2aa'], seed: 76, hall: 4, sheet: '#86aa99' },
+  arkadenLow: { style: STONE, walls: ['#cdc2aa'], seed: 76, hall: 3, sheet: '#86aa99' },
   // The department store, 1960s: closed and dark, with a few tall white windows in pairs, and a copper canopy over the entrance.
-  storeFront: { style: MODERN, walls: ['#5b5550'], seed: 220, hall: 4, roof: 'flat', cap: '#6b645f', board: 0.5, art: [{ kind: 'grid', wall: '#857d77', every: 8.4, pair: 1.9, w: 1.05, h: 2.6, frame: '#3b3835', glass: '#cfd6d8', canopy: { to: [-0.96, -0.28], w: 14, hex: '#7fae9c' } }] },
-  storeBack: { style: MODERN, walls: ['#5b5550'], seed: 220, hall: 3, roof: 'hipped', sheet: '#86aa99', art: [{ kind: 'grid', wall: '#857d77', every: 8.4, pair: 1.9, w: 1.05, h: 2.6, frame: '#3b3835', glass: '#cfd6d8' }] },
+  storeFront: { style: MODERN, walls: ['#5b5550'], seed: 220, hall: 4, roof: 'flat', cap: '#6b645f', board: 0.5, art: [{ ...STORE, canopy: { to: [-0.96, -0.28], w: 14, hex: '#7fae9c' } }] },
+  storeBack: { style: MODERN, walls: ['#5b5550'], seed: 220, hall: 3, roof: 'hipped', sheet: '#86aa99', art: [STORE] },
   // White with mouldings, red roof; beside it a small grey house under green copper, its white gable off centre.
   whiteRow: { style: STONE, walls: ['#dcd8d0'], seed: 85, hall: 4, sheet: '#74453f' },
   greyGable: { style: STONE, walls: ['#89939a'], seed: 76, hall: 2, foot: [4, '#dcdad4'], roof: 'mansard', ridge: [0.27, -0.96], sheet: '#7eab98', dormers: 1, art: [{ kind: 'gable', to: [-0.96, -0.28], hex: '#dedcd6', from: 0.2, w: 2.9, up: 3.4 }] },
@@ -37,11 +41,11 @@ export const LOOKS = {
   cornerCafe: { style: MODERN, walls: ['#b5a17a'], seed: 220, hall: 4, roof: 'mansard', pitch: 0.75, sheet: '#7eab98', art: [
     { kind: 'grid', to: [-0.96, -0.28], wall: '#cbb487', every: 4.7, w: 3.3, h: 2, frame: '#7c3532', bars: 4, pier: '#d6c6a0' }, { kind: 'grid', to: [0.28, -0.96], wall: '#cbb487', every: 3.3, w: 1.75, h: 2, frame: '#7c3532', bars: 2, pier: '#d6c6a0' },
     { kind: 'bay', to: [-0.96, -0.28], hex: '#7c3532', at: -1.35 }, { kind: 'bay', to: [0.28, -0.96], hex: '#7c3532', at: 1.35 }] },
-  besideCafe: { style: STONE, walls: ['#9b8468'], seed: 76, hall: 4, plain: 1, foot: [3.5, '#3a342e'], sheet: '#7eab98', dormers: 1 },
+  besideCafe: { style: STONE, walls: ['#9b8468'], seed: 76, hall: 4, foot: [3.5, '#3a342e'], sheet: '#7eab98', dormers: 1 },
   // Kompassen, early 1970s: panels of beige concrete, windows in pairs, dark shops below.
   kompassen: { style: MODERN, walls: ['#3f3a35'], seed: 220, hall: 3, roof: 'flat', cap: '#8f8577', board: 0.7, art: [{ kind: 'grid', wall: '#b5ab9c', every: 4.2, pair: 1.7, w: 1.3, h: 1.9, frame: '#4b4038', joints: '#8f8475' }] },
   // The car park in its new coat of 2014: large framed windows in two greys to the north, upright lamellas to the south.
-  carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#c9cccb', board: 0.6, felt: '#c4c6c3', art: [
+  carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#c9cccb', deck: ['#c4c6c3'], board: 0.6, art: [
     { kind: 'grid', to: [-0.27, 0.96], wall: '#55585c', wall2: '#b4b7ba', split: 0.62, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.27, -0.96], hex: '#cfd1cf' },
     { kind: 'grid', to: [-0.96, -0.28], wall: '#b4b7ba', every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.93, -0.36], hex: '#cfd1cf' }] },
 };
@@ -49,7 +53,7 @@ export const LOOKS = {
 // A point inside each house (metres east and north) and its look. Heights are the map's.
 const HOUSES = [
   [-281, -465, 'yardPink'], [-249, -447, 'yardCream'],
-  [-70, -488, 'moatHotel'], [-110, -480, 'moatNeighbour'], [-75, -461, 'moatLow'],
+  [-70, -488, 'moatHotel', 17.5], [-110, -480, 'moatNeighbour', 17.5], [-75, -461, 'moatLow', 12.7],
   [-248, -205, 'besideSveahuset'],
   [-68, -392, 'victoria'], [-90, -399, 'victoriaNext'],
   [-460, -704, 'barredGlass'],

@@ -2,10 +2,11 @@
 // Vasagrillen's hut is read off the photos in the city's plan for its successor (Detaljplan för kiosk vid Vasaplatsen, 2023, page 9): red upright
 // boards, a low roof with white edges, a green band over the windows, brown slats round the technical box at its end. It stands since 1968.
 // Of the others the map tells only that they sell fast food, and the city's survey how high they are: colours and which sides open are guesses.
-import { MODERN, PLAIN, F_RAISED } from '../styles.js';
+import { PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
+import { tools } from './wall-art.js';
 
-const hut = { style: PLAIN, roof: 'gabled', pitch: 0.3, eaves: 0.35, plain: 1 };
+const hut = { style: PLAIN, roof: 'gabled', pitch: 0.3, eaves: 0.35 };
 const FELT = '#55585a';
 
 export const LOOKS = {
@@ -32,19 +33,9 @@ export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
 const PANE = 1.25, SILL = 1.05, HEAD = 2.12; // m
 
 /** One wall of a kiosk, from (ax, ay) along (ux, uy), `L` metres: counter and windows, or slats, or nothing. */
-export function dressKiosk(t, k, { ax, ay, ux, uy, L, base, eaves, cap }) {
-  const nx = uy, ny = -ux, mx = ax + (ux * L) / 2, my = ay + (uy * L) / 2; // north is up here, the wall looks to its right
-  const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -(ay + uy * u + ny * out), tu, tv, tl, te);
-  const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, 0, 1, F_RAISED); };
-  const flat = (a, b, y0, y1, out) => { t.setNormal(nx, 0, -ny); at(a, y0, out); at(b, y0, out); at(b, y1, out); at(a, y1, out); t.quad(); };
-  /** A board standing off the wall: its front, top and underside. */
-  const shelf = (a, b, y0, y1, out, from = 0) => {
-    flat(a, b, y0, y1, out);
-    t.setNormal(0, 1, 0); at(a, y1, out); at(b, y1, out); at(b, y1, from); at(a, y1, from); t.quad();
-    t.setNormal(0, -1, 0); at(b, y0, out); at(a, y0, out); at(a, y0, from); at(b, y0, from); t.quad();
-    t.setNormal(-ux, 0, uy); at(a, y0, from); at(a, y0, out); at(a, y1, out); at(a, y1, from); t.quad();
-    t.setNormal(ux, 0, -uy); at(b, y0, out); at(b, y0, from); at(b, y1, from); at(b, y1, out); t.quad();
-  };
+export function dressKiosk(t, k, w) {
+  const { ax, ay, ux, uy, L, eaves } = w, mx = ax + (ux * L) / 2, my = ay + (uy * L) / 2;
+  const { paint, flat, pane, box, nx, ny } = tools(t, w); // north is up here, the wall looks to its right
   t.setDepth(0);
   if (k.slats && Math.hypot(mx - k.slats[0], my - k.slats[1]) < k.slats[2]) {
     paint('#2e1c17'); flat(0, L, 0, eaves, 0.02);
@@ -53,11 +44,10 @@ export function dressKiosk(t, k, { ax, ay, ux, uy, L, base, eaves, cap }) {
     return;
   }
   if (L < 1.7 || (k.open && !k.open.some(([x, y]) => x * nx + y * ny > 0.8))) return;
-  const n = Math.max(1, Math.round((L - 0.5) / PANE)), a = Math.min(0.35, L * 0.1), w = (L - 2 * a) / n, head = Math.min(HEAD, eaves - 0.42);
+  const n = Math.max(1, Math.round((L - 0.5) / PANE)), a = Math.min(0.35, L * 0.1), wide = (L - 2 * a) / n, head = Math.min(HEAD, eaves - 0.42);
   paint(k.front); flat(a, L - a, 0.12, SILL, 0.02);
   paint('#e6e3da'); flat(a - 0.06, L - a + 0.06, SILL, head + 0.06, 0.025);
-  t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); t.setNormal(nx, 0, -ny);
-  for (let i = 0; i < n; i++) { const u0 = a + i * w + 0.04, u1 = a + (i + 1) * w - 0.04; at(u0, SILL + 0.05, 0.035, 0.3, 0.6, 3, 3); at(u1, SILL + 0.05, 0.035, 2.7, 0.6, 3, 3); at(u1, head, 0.035, 2.7, 2.4, 3, 3); at(u0, head, 0.035, 0.3, 2.4, 3, 3); t.quad(); }
-  paint('#b9bcb9'); shelf(a, L - a, SILL - 0.05, SILL, 0.32);
-  paint(k.band); shelf(0.05, L - 0.05, head + 0.07, Math.min(head + 0.37, eaves - 0.02), 0.28);
+  for (let i = 0; i < n; i++) pane(a + i * wide + 0.04, a + (i + 1) * wide - 0.04, SILL + 0.05, head, 0.035);
+  paint('#b9bcb9'); box(a, L - a, SILL - 0.05, SILL, 0.32);
+  paint(k.band); box(0.05, L - 0.05, head + 0.07, Math.min(head + 0.37, eaves - 0.02), 0.28);
 }
