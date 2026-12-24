@@ -139,6 +139,24 @@ const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(per
   await page.context().close();
 }
 {
+  // Two workers that never answer, started before the features are built, and one that takes its time after them.
+  const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
+    await fast(p);
+    await p.addInitScript(() => {
+      let game;
+      Object.defineProperty(window, '__game', { get: () => game, set(g) {
+        game = g;
+        for (const n of ['one', 'two']) g.ctx.background(n, new Promise(() => {}));
+        g.ctx.background('slow', new Promise((r) => { setTimeout(r, 3000); }).then(() => { window.__slow = true; }));
+      } });
+    });
+  });
+  await isReady(page);
+  const { errors, slow, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, background: window.__game.ctx.timings.background }));
+  check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && background < 110_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, background]));
+  await page.context().close();
+}
+{
   const { page, said } = await open('?ride&x=1900&z=3400&t=13', (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
   await isReady(page);
   const { yards, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, errors: window.__game.errors }));

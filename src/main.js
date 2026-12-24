@@ -177,7 +177,7 @@ async function boot() {
   const tb = performance.now();
   const early = ctx._background.splice(0);
   ctx._report = report;
-  for (const [name, work] of early) await loading.limited(name, work).catch((err) => report(name, err));
+  for (const [name, work] of early) await loading.limited(name, work, tb).catch((err) => report(name, err));
   ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
   optimiseScene(ctx, warm);

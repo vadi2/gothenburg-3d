@@ -57,20 +57,28 @@ function createLoading() {
   channel.port1.onmessage = () => turns.shift()?.();
   /** Lets the browser paint and answer, once SLICE is used up. Not with a timer or a frame: a tab in the background gets few of those. */
   function breath() {
-    if (performance.now() - turn < SLICE) return Promise.resolve();
+    return performance.now() - turn < SLICE ? Promise.resolve() : pass();
+  }
+  /** The same at once. */
+  function pass() {
     return new Promise((r) => { turns.push(() => { turn = performance.now(); r(); }); channel.port2.postMessage(0); });
   }
   function wait(name, promise) {
     const id = ++ids, over = () => { pending.delete(id); stir(); };
-    pending.set(id, name);
+    pending.set(id, { name, promise });
     promise.then(over, over);
   }
-  const waiting = () => [...new Set([...downloads.values(), ...pending.values(), ...watched.filter((w) => !w.lost && w.busy()).map((w) => w.name)])];
+  const waiting = () => [...new Set([...downloads.values(), ...[...pending.values()].map((p) => p.name), ...watched.filter((w) => !w.lost && w.busy()).map((w) => w.name)])];
 
-  /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL: neither this nor anything else. */
-  function limited(name, promise) {
+  /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL, neither this nor anything else, since `since` or later. */
+  function limited(name, promise, since = performance.now()) {
     return new Promise((resolve, reject) => {
-      const timer = setInterval(() => { if (performance.now() - moved > STILL) reject(new Error(`${name}: still not there, going on without it`)); }, 1000);
+      const timer = setInterval(() => {
+        if (performance.now() - Math.max(moved, since) < STILL) return;
+        clearInterval(timer);
+        for (const [id, p] of pending) if (p.promise === promise) pending.delete(id); // settle() need not wait for it again
+        reject(new Error(`${name}: still not there, going on without it`));
+      }, 1000);
       promise.then(resolve, reject).finally(() => { clearInterval(timer); stir(); });
     });
   }
@@ -91,7 +99,8 @@ function createLoading() {
       quiet = left.length || worked > 1 ? 0 : quiet + 1;
       onRound?.();
       if (left.length && worked <= 1) await new Promise((r) => { setTimeout(r, 10); }); // others are at work
-      else if (quiet) await new Promise((r) => { setTimeout(r); }); // is it really quiet? A timer or an answer may be due
+      else if (quiet === calm - 1) await new Promise((r) => { setTimeout(r); }); // is it really quiet? A timer may be due. Once: a hidden tab gets one a second
+      else if (quiet) await pass();
       else await breath();
       const now = performance.now();
       if (now - moved > STILL || now > until) {
