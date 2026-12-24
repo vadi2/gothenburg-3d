@@ -135,7 +135,7 @@ export function buildRider(ctx) {
 
   let lights = null;
   const headlamp = toFork(HEADLAMP).toArray();
-  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
+  let turn = 0, stand = 1, sprint = 0, steer = 0, stride = 0, hill = 0, braking = 0, lift = STREET, frontY = STREET, rearY = STREET, frontTo = STREET, rearTo = STREET, liftX = Infinity, liftZ = 0, liftH = 0, looked = 0, flow = 0;
   function pose(dt, player, throttle) {
     const speed = player.speed, ease = (rate) => 1 - Math.exp(-rate * dt);
     stand += ((speed < 0.4 && throttle <= 0 ? 1 : 0) - stand) * ease(7);
@@ -145,6 +145,8 @@ export function buildRider(ctx) {
     if (throttle > 0 && speed > 0) turn += (speed * dt * 2 * Math.PI) / METRES_PER_TURN;
     else turn += (Math.round(turn / Math.PI) * Math.PI - turn) * ease(4); // coasting: pedals level
     stride += speed * dt;
+    braking += ((throttle < 0 && speed > 0.2 ? 1 : 0) - braking) * ease(throttle < 0 ? 16 : 9); // the hand is quicker on the lever than off it
+    photo?.brake(braking);
     outdoors(dt, speed);
     live(dt, ease);
     cranks.rotation.x = turn;
