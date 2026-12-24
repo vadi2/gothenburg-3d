@@ -27,6 +27,7 @@ const LIMITS = {
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
   'cars drive through a house': 0,
+  'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
@@ -354,6 +355,24 @@ try {
         }
       });
     }
+    // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
+    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'], walkways = ctx.walkways ?? [];
+    let walked = 0; // km
+    for (const e of walkways) {
+      walked += e.len / 1000;
+      if (e.cross || e.y > 0.2) continue; // or on a bridge
+      for (let i = 0, run = 0; i + 3 < e.xz.length; i += 2) {
+        const [ax, az, bx, bz] = e.xz.slice(i, i + 4), l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / 2);
+        for (let k = 0; k < n; k++) {
+          const x = ax + (bx - ax) * (k + 0.5) / n, z = az + (bz - az) * (k + 0.5) / n, q = ctx.nearestRoad(x, z, 9, (g) => KERBED.includes(g.cls) && g.level === 0);
+          const along = q && q.dist < q.seg.width / 2 - 1 && Math.abs(Math.sin(q.dir) * (bx - ax) + Math.cos(q.dir) * (bz - az)) > 0.85 * l;
+          if (!along) { run = 0; continue; }
+          if (run < 8 && run + l / n >= 8) list.push(['people walk in the carriageway', x, z, q.seg.name || q.seg.cls]);
+          run += l / n;
+        }
+      }
+    }
+    if (walked < 100) errors.push(`only ${Math.round(walked)} km of walkways, too few to check`);
     // Every lane, on the path that cars take: both sides of a car stay out of the houses. One find for each stretch.
     for (let i = 0; i < 4000 && !ctx.traffic.network; i++) { ctx._update(0.05); if (i % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
     const paths = ctx.traffic.network?.lanes ?? [], car = {};

@@ -13,11 +13,12 @@ import { createFloor } from './people-floor.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
+import { createPavements } from './people/pavement.js';
 import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
 import { createLuggage, chooseCase, POSE_PULL } from './people/luggage.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
-import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
+import { flatToXZArray, pooled, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
@@ -108,6 +109,8 @@ export default {
     }
     const nodes = new Map();
     const nodeAt = (k) => { let n = nodes.get(k); if (!n) nodes.set(k, (n = [])); return n; };
+    const pavements = createPavements(ctx, vkey), apart = (s) => !!(s.br || s.lv || s.sc === 'crosswalk' || s.c === 'living_street');
+    const paths = ctx.walkways = []; // for tests/city-sense.mjs
     function addPath(s) {
       const p = s.p, [mult, hw] = WALK[s.c];
       let from = 0, run = 0;
@@ -115,14 +118,15 @@ export default {
         run += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10;
         if (i < p.length - 2 && uses.get(vkey(p, i)) < 2 && run < CELL) continue;
         if (run > 0.3) {
-          const xz = flatToXZArray(p.slice(from, i + 2)), n = xz.length / 2;
+          const line = pavements.line(p, from, i, apart(s)), n = line.length / 2, xz = pooled(2 * n);
+          xz.set(line);
           const cum = new Float32Array(n);
           for (let j = 1; j < n; j++) cum[j] = cum[j - 1] + Math.hypot(xz[2 * j] - xz[2 * j - 2], xz[2 * j + 1] - xz[2 * j - 1]);
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
           const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br ? 0.35 : 0.1,
             cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
-          e.a.push(e); e.b.push(e);
+          e.a.push(e); e.b.push(e); paths.push(e);
           const c = cellAt(mx, mz);
           c.items.push(e); c.pop += e.pop;
         }
@@ -270,6 +274,7 @@ export default {
       for (const p of SUN_SPOTS) { const c = cellAt(p.x, p.z), pop = 0.85; c.items.push({ ...p, kind: 'boards', pop }); c.pop += pop; }
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
+      for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
     }
     let indexing = null, indexed = false;
