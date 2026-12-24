@@ -15,6 +15,7 @@ import {
   TILE_ROOF, METAL_ROOF, clay, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
+import { hipRoof } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
@@ -38,6 +39,7 @@ import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
+const WIDEST = 13, HIGHEST = 5, HIGHEST_TOP = 2.6; // m from a wall to its ridge; of a roof, and of its upper part on a stone house
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
@@ -61,7 +63,7 @@ export const extruder = {
     const t = new TileBuffer();
     const IRON = new THREE.Color('#1d1f20'), soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, hipped = 0, decks = 0;
     const stacks = [], glazed = [], irons = [], doorsteps = [], canopies = []; // see addNearby
     const ramps = []; // outlines of those with a handrail
     const entrances = []; // x, z of the middle of every door at ground level
@@ -77,7 +79,7 @@ export const extruder = {
       tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), irons: new Float32Array(irons), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances), edges: new Float32Array(edges), ramps,
       stats: {
         buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, ironBalconies: irons.reduce((a, n, i) => a + (i % STACK === 7 ? n : 0), 0), doorsteps: doorsteps.length / STACK,
-        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, nested: within.size,
+        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, hippedRoofs: hipped, roofsWithDeck: decks, nested: within.size,
       },
     };
 
@@ -131,7 +133,15 @@ export const extruder = {
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
-        : (roof.kind === 'inset' && !look?.tiles) || look?.sheet || style === CHURCH || (style === MODERN && look?.tiles !== 2) || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc)))) ? ROOF_METAL : ROOF_TILE;
+        : (roof.kind === 'inset' && !look?.tiles && !(roof.hip && (seen ? seen.tiles : clay(b.rc ?? TILE_ROOF[0]))))
+          || look?.sheet
+          || style === CHURCH
+          || (style === MODERN && look?.tiles !== 2)
+          || style === INDUSTRY
+          || b.hut
+          || (seen && !seen.tiles)
+          || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
+          ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
@@ -192,7 +202,12 @@ export const extruder = {
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;
       const bay = mh ? 0 : office ? (narrow ? 1.6 : wide ? 2.7 : 1.35) : look?.tight ? TIGHT_BAY : BAY[style];
-      const kind = look?.fresh && style === LAMELLA ? FRESH : look?.penny || look?.pairs ? LAMELLA | (15 << 4) : look?.slab ? SLAB : look?.row ? CLOSED : style; // for the shader
+      const kind = // for the shader
+        look?.fresh && style === LAMELLA ? FRESH
+        : look?.penny || look?.pairs ? LAMELLA | (15 << 4)
+        : look?.slab ? SLAB
+        : look?.row ? CLOSED
+        : style;
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
       const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, footed = street && quarter?.foot ? [street, quarter.foot[Math.floor(j2 * 7919) % quarter.foot.length], 0] : null;
@@ -262,7 +277,12 @@ export const extruder = {
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), inward = court?.includes(i),
-            bits = (look?.penny || look?.pairs || look?.row ? flags : flags | (door << DOOR_SHIFT)) & (inward ? ~F_BRICK : ~0);
+            bits = (
+              look?.pairs
+              || look?.penny
+              || look?.row
+              ? flags : flags | (door << DOOR_SHIFT)
+            ) & (inward ? ~F_BRICK : ~0);
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const own = fire || inward ? col.clone() : null;
           if (blind) { door = 0; col.set(look.gable); t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, count, look.across?.brick ? flags | F_BRICK : flags); }
@@ -301,8 +321,14 @@ export const extruder = {
             if (rise > -0.13 && rise < 0.66) entrances.push(ax + dx * m, -ay - dy * m);
           }
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
-          const parts = !ri && !fire && (blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip) : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 }
-            : look?.clad ? cladding(look.clad, outer, ax, ay, dx, dy, L) : look?.stairLine ? stairLine(look.stairLine, L) : look?.fields && L > 14 ? look.fields : null);
+          const parts = !ri && !fire && (
+            blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip)
+            : look?.panels && dy < 0 && L > 20 && Math.hypot(r[(k + 2) % n] - r[k], r[(k + 3) % n] - r[k + 1]) > 15 ? { ...look.panels, from: 1 - look.panels.width / L, to: 1 }
+            : look?.clad ? cladding(look.clad, outer, ax, ay, dx, dy, L)
+            : look?.stairLine ? stairLine(look.stairLine, L)
+            : look?.fields && L > 14 ? look.fields
+            : null
+          );
           if (parts) cuts = [...new Set([...cuts, ...(parts.at?.flat() ?? [parts.from, parts.to])])].sort((p, q) => p - q);
           if (wells) cuts = [...new Set([...cuts, ...wells.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
           const bands = look?.bands && !(blind && look.bands.fronts) && !ri && !fire ? floorBands(look.bands, eaves, floors) : null;
@@ -341,8 +367,15 @@ export const extruder = {
               }
               t.setColor(col); continue;
             }
-            const crown = look?.pairs || look?.tip || look?.sober ? eaves + 3 : eaves; // no moulding under this roof
-            const foot = look?.streetFoot && (ri || inward) ? null : look?.foot ?? (ri || fire ? null : footed);
+            const crown = // three metres more: no moulding under this roof
+              look?.pairs
+              || look?.sober
+              || look?.tip
+              ? eaves + 3 : eaves;
+            const foot =
+              look?.streetFoot && (ri || inward) ? null
+              : look?.foot
+              ?? (ri || fire ? null : footed);
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
               // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
@@ -488,9 +521,25 @@ export const extruder = {
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
       const rounded = seen ? seen.round : quarter?.round; // a close row of dormers with round tops
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
-      const lights = steeple || mh || low || area < 70 || look?.row || look?.boxes || look?.sober ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
+      const lights =
+        steeple
+        || mh
+        || low
+        || area < 70
+        || look?.boxes
+        || look?.row
+        || look?.sober
+        ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
       if (!stepped) { t.setColor(roofCol); t.setFac(seen?.tiles && roof.kind === 'inset' ? ROOF_TILE : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0); }
+      /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows. */
+      const slopeFace = (i, flat, uv, yAt, share) => {
+        const start = t.nv, row = share && chance2(i) < lights ? rowOfLights(uv, share) : null, u0 = row ? row[0] : 0;
+        for (let v = 0; v < flat.length; v += 2) t.vert(flat[v], yAt(v), -flat[v + 1], uv[v] - u0, uv[v + 1], row ? row[1] : 0, row ? row[2] : 0);
+        const tris = triangulate([flat]);
+        t.faces(start, tris);
+        return tris;
+      };
       const slopes = roof.planes ? [[over[0] || outer, roof.planes]] : roof.wings?.map((w) => [wingRing(w, ov), w.planes]);
       if (roof.wings) { // the lid under them, seen on bays that stand out from the roof
         t.setNormal(0, 1, 0);
@@ -507,18 +556,12 @@ export const extruder = {
           t.setNormal(-a / nl, 1 / nl, c / nl);
           const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
-          const start = t.nv, uv = [];
+          const uv = [];
           for (let v = 0; v < poly.length; v += 2) {
             const x = poly[v], y = poly[v + 1], rx = x - x0, ry = y - y0n;
             uv.push(rx * ux + ry * uy, up ? (a * x + c * y + d) * up : rx * uy - ry * ux);
           }
-          const row = lights && up && g < 1.3 && chance2(i) < lights ? rowOfLights(uv, style === WOOD ? 0.45 : 0.9) : null, u0 = row ? row[0] : 0;
-          for (let v = 0; v < poly.length; v += 2) {
-            const x = poly[v], y = poly[v + 1];
-            t.vert(x, yE + a * x + c * y + d, -y, uv[v] - u0, uv[v + 1], row ? row[1] : 0, row ? row[2] : 0);
-          }
-          const tris = triangulate([poly]);
-          t.faces(start, tris);
+          const tris = slopeFace(i, poly, uv, (v) => yE + a * poly[v] + c * poly[v + 1] + d, up && g < 1.3 ? (style === WOOD ? 0.45 : 0.9) : 0);
           if (roof.wings) { // the underside, seen where the wall steps back under the roof
             t.setNormal(0, -1, 0);
             const below = t.nv;
@@ -540,17 +583,37 @@ export const extruder = {
               const k = (i + 2) % n;
               const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
               t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
-              const along = (x, y) => ((x - r[i]) * dx + (y - r[i + 1]) * dy) / L;
-              t.vert(r[i], y0, -r[i + 1], 0, 0, 0, 0);
-              t.vert(r[k], y0, -r[k + 1], L, 0, 0, 0);
+              const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
+              t.vert(r[i], y0, -r[i + 1], along(r[i], r[i + 1]), 0, 0, 0);
+              t.vert(r[k], y0, -r[k + 1], along(r[k], r[k + 1]), 0, 0, 0);
               t.vert(s[k], yT, -s[k + 1], along(s[k], s[k + 1]), sl, 0, 0);
               t.vert(s[i], yT, -s[i + 1], along(s[i], s[i + 1]), sl, 0, 0);
               t.quad();
             }
           }
-          if (!mh && (h > 8 ? look?.dormers ?? (rounded || (style === STONE && (j * 389) % 1 < 0.65)) : look?.dormers && look.skirt)) addDormers(outer, yE, roof.rise / roof.inset, seed, rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0, look?.dormers, look?.frontons);
-          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
-          if (area > PLANT_AREA && style !== LANDSHOVDING) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
+          if (
+            !mh
+            && (
+              h > 8
+                ? look?.dormers ?? (
+                  rounded
+                  || (style === STONE && (j * 389) % 1 < 0.65)
+                )
+                : look?.dormers && look.skirt
+            )
+          ) {
+            addDormers(
+              outer,
+              yE,
+              roof.rise / roof.inset,
+              seed,
+              rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0,
+              look?.dormers,
+              look?.frontons,
+            );
+          }
+          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
+          if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         if (roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap)) {
@@ -563,13 +626,31 @@ export const extruder = {
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
-          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set && !look?.noPlant) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          if (
+            area > PLANT_AREA
+            && b.c !== 'stadium'
+            && !seen?.steps
+            && !look?.noPlant
+            && !look?.set
+          ) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
-        t.setNormal(0, 1, 0);
-        const start = t.nv;
-        for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
-        t.faces(start, roof.tris || triangulate(top));
+        if (roof.hip) {
+          hipped++;
+          const { faces, u: walls, slope } = roof.hip, nl = Math.hypot(slope, 1), foot = Math.hypot(roof.inset + (over[0] ? ov : 0), roof.rise + (over[0] ? eaveDrop : 0));
+          faces.forEach((f, i) => {
+            const [dx, dy] = walls[i], uv = [], flat = [];
+            for (let v = 0; v < f.length; v += 3) { flat.push(f[v], f[v + 1]); uv.push((f[v] - x0) * dx + (f[v + 1] - y0n) * dy, foot + f[v + 2] * nl); }
+            t.setNormal(dy * slope / nl, 1 / nl, dx * slope / nl);
+            slopeFace(i, flat, uv, (v) => yT + f[v / 2 * 3 + 2] * slope, 0.9);
+          });
+        } else {
+          if (roof.kind === 'inset' && !roof.joined && !look?.set && !look?.planted && !look?.skirt) decks++;
+          t.setNormal(0, 1, 0);
+          const start = t.nv;
+          for (const r of top) for (let v = 0; v < r.length; v += 2) t.vert(r[v], yT, -r[v + 1], r[v] - x0, r[v + 1] - y0n, 0, 0);
+          t.faces(start, roof.tris || triangulate(top));
+        }
       }
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
@@ -650,7 +731,16 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
-      if (roof.box && !mh && !look?.fresh && !look?.pairs && !look?.row && !look?.wells && area > 60 && (homes || style === WOOD || style === LAMELLA)) {
+      if (
+        roof.box
+        && !mh
+        && !look?.fresh
+        && !look?.pairs
+        && !look?.row
+        && !look?.wells
+        && area > 60
+        && (homes || style === WOOD || style === LAMELLA)
+      ) {
         const { cx, cy, ax, ay, hl } = roof.box;
         const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();
@@ -701,8 +791,8 @@ export const extruder = {
         t.setColor(col); t.setFac(PLAIN, seed, 1, (clad ? 0 : F_BRICK) | F_RAISED);
       }
 
-      /** Chimneys on the flat middle of a roof, a little way in from its edge; on a joined roof, which has next to no flat middle, on the ridge itself. */
-      function addStacks(rs, y, area) {
+      /** Chimneys a little way in from the edge of `rs`, the flat middle of a roof or the upper roof over a foot: there they stand `lift` higher; on a joined roof, which has next to no flat middle, on the ridge itself. */
+      function addStacks(rs, y, area, lift = 0) {
         const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
         for (let i = 0; i < n && put.length < most; i += 2) {
@@ -711,7 +801,7 @@ export const extruder = {
             const hu = 0.4 + 0.5 * chance2(i + u * 3), px = r[i] + ax * u - ay * off, py = r[i + 1] + ay * u + ax * off;
             if ((!ridge && !clearOf(rs, px, py, 0.7)) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
             put.push([px, py]);
-            const up = 1.1 + 0.6 * chance2(u);
+            const up = 1.1 + 0.6 * chance2(u) + lift;
             chimney(t, px, py, ax, ay, hu, 0.36, y - (ridge ? 0.6 : 0.1), y + up);
             if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
           }
@@ -862,11 +952,17 @@ export const extruder = {
       return null;
     }
 
-    /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
+    /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (a sloping foot, with a hipped roof on it: `hip`, or a flat deck where that fails). */
     function planRoof(b, style, outer, rings, h, area, perim, r, hut, party) {
       const flat = { kind: 'flat', eaves: h };
       // `ro`: flat or pitched, read off an aerial photo by a program (pipeline/set_roofs.py). What a person tagged or set by hand goes first.
-      const look = LOOKS[b.look], known = b.rs ?? look?.roof, sloped = look && (look.tiles || look.dormers || look.pitch || look.ridge), skirt = look?.skirt;
+      const look = LOOKS[b.look], known = b.rs ?? look?.roof, skirt = look?.skirt;
+      const sloped = look && (
+        look.dormers
+        || look.pitch
+        || look.ridge
+        || look.tiles
+      );
       const rs = known ?? (b.ro === 'flat' && !sloped ? 'flat' : undefined), pitched = !known && b.ro === 'pitched';
       if (skirt) {
         const top = rings.map((q) => shrunk(q, skirt[0], q === outer && party));
@@ -901,6 +997,14 @@ export const extruder = {
       const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
       if (inset < 0.8) return flat;
       const slope = LOOKS[b.look]?.tiles && own ? own : style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
+      // The slopes run on to their ridges, less steep if they would get too high. Stone houses have a steep foot and a low upper roof ("brutet tak").
+      const ridged = (rise, { top, tris, inset: run }, steep) => {
+        const hip = look?.set || look?.planted || run >= WIDEST ? null : hipRoof(top, WIDEST - run);
+        if (!hip) return { kind: 'inset', eaves: eavesFor(rise), rise, top, tris, inset: run };
+        hip.slope = style === STONE ? Math.min(steep, HIGHEST_TOP / hip.depth) : Math.min(steep, Math.min(HIGHEST, h * 0.8) / (run + hip.depth));
+        if (style !== STONE) rise = hip.slope * run;
+        return { kind: 'inset', eaves: eavesFor(fromFloors ? rise : rise + hip.slope * hip.depth), rise, top, tris, inset: run, hip };
+      };
       const whole = (d, move) => {
         const top = rings.map(move);
         if (top.some((q) => !q)) return null;
@@ -913,10 +1017,10 @@ export const extruder = {
         }
         return want > 0 && Math.abs(got - want) <= want * 0.02 ? { top, tris, inset: d } : null;
       };
-      // `tiles`: slopes that all but meet at the ridge, as far as the outline allows it.
+      // `tiles`: one slope from the eaves to the ridge, as far as the outline allows it.
       if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) {
         const d = width * part, steep = whole(d, (q) => insetRing(q, d));
-        if (steep) return { kind: 'inset', eaves: eavesFor(d * slope), rise: d * slope, ...steep };
+        if (steep) return ridged(d * slope, steep, slope);
       }
       let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
       // Outlines with bays, notches and short corners: leave the small ones out, then try a narrower and steeper roof, before giving up.
@@ -928,7 +1032,7 @@ export const extruder = {
       }
       if (!found) return flat;
       const rise = Math.min(inset * slope, found.inset * (style === STONE ? 2.2 : 1.3));
-      return { kind: 'inset', eaves: eavesFor(rise), rise, ...found };
+      return ridged(rise, found, style === STONE ? 0.42 : slope);
     }
   },
 };
