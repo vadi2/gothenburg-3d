@@ -2,7 +2,7 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { classify } from '../buildings/classify.js';
+import { classify, isMeasured } from '../buildings/classify.js';
 import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -12,6 +12,7 @@ import { awning, CANVAS as PLAIN, claddingOf, crownOf, houseOf, houseFront } fro
 import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
+import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -649,7 +650,7 @@ function eavesOf(ctx, b) {
   }
   const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
   if (b.rs === 'flat' || (!b.rs && (h > 27 || area > 6000))) return base + h;
-  if (b.m) return base + h; // measured at the eaves
+  if (isMeasured(b)) return base + h;
   if (b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02) return base + h - 0.9; // height counted in floors: the roof comes on top
   return base + Math.max(h - Math.min(1.44 * area / perim, 5), h / 2);
 }
@@ -1012,6 +1013,20 @@ function* publishTables(ctx, shops, atlas) {
   yield;
   for (const s of shops) placeBoard(s, atlas, room);
   yield;
+  const goods = [];
+  for (const s of shops) {
+    if (++turn % 200 === 0) yield;
+    s.goods = s.drop > SLOPE || s.tables.length ? [] : goodsOf(s, doorOf(s)).filter((g) => {
+      const at = (i, j) => [s.x + s.nz * (g.u + i) + s.nx * (g.d + j), s.z - s.nx * (g.u + i) + s.nz * (g.d + j)], corners = [[-0.75, 0.27], [0.75, 0.27], [0, 0.27]], under = corners.map(([i, j]) => s.level(g.u + i, g.d + j));
+      g.y = Math.min(...under);
+      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
+      const [x, z] = at(0, 0), it = { x, z, y: s.y + g.y, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
+      if (room?.fits(it, FOOT) === false) return false;
+      room?.add(it, FOOT);
+      return goods.push(it);
+    });
+  }
+  ctx.stats.shopGoods = goods.length;
   const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
   // On the terraces, for the guests only: the terrace as a whole is solid. seats: [across, towards the wall] from the table.
   const inside = shops.flatMap((s) => (s.terrace ? terraceTables(s, doorOf(s)).map(({ u, d, seats }) => ({ x: s.x + s.nz * u + s.nx * d, y: s.y + s.terrace.floor, z: s.z - s.nx * u + s.nz * d,
@@ -1019,8 +1034,9 @@ function* publishTables(ctx, shops, atlas) {
   ctx.cafeTables = { items: [...items, ...inside], closing, away, chair: CHAIR };
   const near = new Grid(8);
   for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
-  ctx.posts.push({ kind: 'table', items, parts,
-    away: (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); } });
+  for (const g of goods) near.insert(g, g.x - 1.5, g.z - 1.5, g.x + 1.5, g.z + 1.5);
+  const cleared = (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); };
+  ctx.posts.push({ kind: 'table', items, parts, away: cleared }, { kind: 'goods', items: goods, parts: FOOT, away: cleared });
 }
 /** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. */
 function placeBoard(s, atlas, room) {
@@ -1050,6 +1066,7 @@ function pavement(t, s, atlas, T, shuts, h) {
     t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
   }
+  for (const g of s.goods) drawGoods(t, g, KINDS, drum);
   // In front of an old house the steps to the door stay clear.
   const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, clear = (u, r) => !s.house || Math.abs(u - door) > 1.05 + r;
   if (T.buckets && s.room > 1.2) {
@@ -1068,6 +1085,7 @@ function pavement(t, s, atlas, T, shuts, h) {
   t.t = 0;
 }
 
+const KINDS = { METAL, WOOD, BOARD, CLOTH };
 /** Upright cylinder with `n` sides (even, at least 6) and a lid; `foot` is its radius at the bottom. */
 function drum(t, u, d, y0, y1, r, n, color, lid = color, foot = r) {
   const at = (i, y) => { const q = y === y1 ? r : foot, a = i * 2 * Math.PI / n; return [u + Math.cos(a) * q, y, d - Math.sin(a) * q]; };
