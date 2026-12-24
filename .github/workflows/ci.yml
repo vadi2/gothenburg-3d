@@ -19,21 +19,24 @@ env:
   PLAYWRIGHT_VERSION: '1.63.0'
 
 jobs:
-  # One job for everything: with many PRs at once, each extra job repeats the setup and waits for a free machine.
-  # It fails if any test fails. Branch protection requires this name and the ones under "report".
+  # All tests, on two machines side by side: tests/run-all.mjs says which half does what. Not more, because each extra machine
+  # repeats the setup, and with many PRs at once they have to wait for one.
   test:
-    name: Build + smoke
+    name: Tests, half ${{ matrix.half }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40 # some machines are half as fast as others: the same tests take 12 minutes or 23
+    timeout-minutes: 30 # some machines are half as fast as others
+    strategy:
+      fail-fast: false # one run shows everything that is wrong
+      matrix:
+        half: [1, 2]
     permissions:
       contents: read
       actions: read
     outputs:
-      passed: ${{ steps.tests.outputs.passed }}
+      passed_1: ${{ steps.tests.outputs.passed_1 }}
+      passed_2: ${{ steps.tests.outputs.passed_2 }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 2
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -45,31 +48,16 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
-      - name: Run every test in tests/
+      - name: Run half of the tests in tests/
         id: tests
-        run: node tests/run-all.mjs
+        run: node tests/run-all.mjs --half=${{ matrix.half }}
       - name: Upload screenshots and reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
         with:
-          name: test-results
+          name: test-results-${{ matrix.half }}
           path: test-results/
           if-no-files-found: warn
-
-      # Shown on the run's summary page. Warns when loading got slower, but does not fail for it.
-      # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
-      - name: Compare load time with the base branch
-        if: github.event_name == 'pull_request'
-        continue-on-error: true
-        timeout-minutes: 8
-        run: |
-          git worktree add base HEAD^1
-          # A base that does not build must not block the pull request that repairs it.
-          if ! (cd base && npm ci && npm run build); then
-            echo '::warning::The base branch does not build, so there is nothing to compare load time with.'
-            exit 0
-          fi
-          node tests/load-compare.mjs base/dist dist
 
       - name: List the merges since main was last green
         if: ${{ failure() && github.event_name == 'push' }}
@@ -86,13 +74,13 @@ jobs:
       # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
       # "No artifacts named github-pages were found".
       - name: Build the site for its Pages URL
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       # Built by renderer.yml, at its own pace. If it is not there or the download fails, the game goes out without it.
       - name: Add the page of the film renderer
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
         continue-on-error: true
         timeout-minutes: 3
         env:
@@ -106,12 +94,23 @@ jobs:
           mkdir "$RUNNER_TEMP/web" && tar -C "$RUNNER_TEMP/web" -xzf "$RUNNER_TEMP/gothenburg-film-web.tar.gz"
           mv "$RUNNER_TEMP/web/film" site/film
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
         with:
           path: site
 
-  # The other checks branch protection asks for by name. They pass on the result of their own test.
-  # Only PRs need them; on main they would just take up machines, and "Build + smoke" already fails if any test does.
+  # The checks branch protection asks for by name. "Build + smoke" passes if every test did, the others on the result of their own test.
+  # Only PRs need those; on main they would just take up machines.
+  all:
+    name: Build + smoke
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "Both halves: ${{ needs.test.result }}"
+          [ "${{ needs.test.result }}" = success ] || { echo "::error::A test failed, see the log of the two halves"; exit 1; }
+
   report:
     name: Test ${{ matrix.test }}
     needs: test
@@ -123,13 +122,45 @@ jobs:
       matrix:
         test: [city, bike-share-docks, touch-controls]
     steps:
-      - name: Look up the result from "Build + smoke"
+      - name: Look up the result from the two halves
         env:
-          PASSED: ${{ needs.test.outputs.passed }}
+          PASSED: ${{ needs.test.outputs.passed_1 }} ${{ needs.test.outputs.passed_2 }}
           TEST: ${{ matrix.test }}
         run: |
           echo "Passed: ${PASSED:-none}"
-          case " $PASSED " in *" $TEST "*) ;; *) echo "::error::$TEST did not pass, see the log of Build + smoke"; exit 1 ;; esac
+          case " $PASSED " in *" $TEST "*) ;; *) echo "::error::$TEST did not pass, see the log of the two halves"; exit 1 ;; esac
+
+  # Shown on the run's summary page. Warns when loading got slower, but does not fail for it, and nothing waits for it.
+  # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
+  load:
+    name: Load time
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Install Playwright Chromium
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+      - name: Compare load time with the base branch
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          git worktree add base HEAD^1
+          # A base that does not build must not block the pull request that repairs it.
+          if ! (cd base && npm ci && npm run build); then
+            echo '::warning::The base branch does not build, so there is nothing to compare load time with.'
+            exit 0
+          fi
+          node tests/load-compare.mjs base/dist dist
 
   deploy:
     name: Deploy to GitHub Pages
