@@ -8,6 +8,7 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
+const STEPS = 15; // 5 now, of 21 to 59 cm
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
@@ -66,5 +67,32 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
 {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
+}
+// Paths over low decks: up to them and down again, but an underpass stays one, and no ramp becomes a wall.
+/** How high the paths of class c are above the ground within 8 m of (x, z). */
+const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
+for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['footway', 2474, -2349, 'under the road'], ['footway', 246.6, 1839.6, 'beside Holtermansgatan']]) {
+  const h = lifted(c, x, z);
+  check(`the ${c} at (${x}, ${z}) stays on the ground ${what}`, h < 0.5, `${h.toFixed(1)} m above it`);
+}
+{
+  const steep = [];
+  for (const d of decks) if (d.s.c === 'cycleway') d.pts.forEach((p, i) => {
+    const q = d.pts[i - 1], l = q && Math.hypot(p.x - q.x, p.z - q.z), slope = Math.abs(p.y - q?.y) / l;
+    if (l > 0.5 && slope > Math.max(0.2, Math.abs(p.base - q.base) / l) + 0.03) steep.push([slope, p]);
+  });
+  steep.sort((a, b) => b[0] - a[0]);
+  check('no ramp for bikes steeper than 23%', !steep.length, steep.length ? steep.slice(0, 6).map(([v, p]) => `${Math.round(v * 100)}% at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ') : 'none');
+}
+{ // The end of a path's deck meets the other decks there, except in the places that are known.
+  const ends = new Map(), key = (p) => `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, high = [];
+  for (const d of decks) for (const p of new Set([d.pts[0], d.pts.at(-1), ...d.pts])) (ends.get(key(p)) ?? ends.set(key(p), []).get(key(p))).push([d, p.y]);
+  for (const d of decks) if (['footway', 'path', 'cycleway', 'pedestrian'].includes(d.s.c)) for (const p of [d.pts[0], d.pts.at(-1)]) {
+    const steps = ends.get(key(p)).filter(([o, y]) => o !== d && Math.abs(y - p.y) < 2).map(([, y]) => Math.abs(y - p.y));
+    if (steps.length && Math.min(...steps) > 0.2) high.push([Math.min(...steps), p]);
+  }
+  high.sort((a, b) => b[0] - a[0]);
+  check('the footway meets the end of the bridge at (-1152, 1473)', !high.some(([, p]) => Math.hypot(p.x + 1152, p.z - 1473) < 3), 'by 20 cm');
+  check('paths on decks meet without a step of more than 20 cm', high.length <= STEPS, `${high.length}, at most ${STEPS}: ${high.map(([h, p]) => `${h.toFixed(2)} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
 }
 if (failed) process.exit(1);

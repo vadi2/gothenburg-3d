@@ -48,6 +48,36 @@ export const ABOVE_VERTEX = `
   vViews = vec3(floor(turn), mod(floor(turn) + 1.0, ${VIEWS}.0), smoothstep(0.35, 0.65, fract(turn)));
   vTurn = vec3(normalize(instanceMatrix[0].xz), shape);`;
 
+/**
+ * Is the tree in the shade of a house or a hill? One answer for all of it, asked just above its top: there neither its own shadow nor that of
+ * its neighbours reaches. Two corners of the crown are asked, so that it does not change in one go.
+ */
+export const ABOVE_SHADE_PARS = `varying float vShade;
+#if defined( USE_SHADOWMAP ) && NUM_SUN_LIGHT_SHADOWS > 0
+  uniform sampler2DShadow sunShadowMap[ NUM_SUN_LIGHT_SHADOWS ];
+  uniform mat4 sunShadowMatrix[ NUM_SUN_LIGHT_SHADOWS * 2 ];
+  uniform vec4 sunShadowCascade[ NUM_SUN_LIGHT_SHADOWS * 2 ];
+#endif`;
+export const ABOVE_SHADE = `
+  vShade = 0.0;
+  #if defined( USE_SHADOWMAP ) && NUM_SUN_LIGHT_SHADOWS > 0
+    vec3 top = instanceMatrix[3].xyz + own[1] * 12.5;
+    float ahead = -(viewMatrix * vec4(top, 1.0)).z;
+    if (ahead < sunShadowCascade[1].y) {
+      mat4 into = ahead < sunShadowCascade[0].y ? sunShadowMatrix[0] : sunShadowMatrix[1];
+      vec3 corner = vec3(2.5, 0.0, 2.5) * size.x, p = (into * vec4(top - corner, 1.0)).xyz, q = (into * vec4(top + corner, 1.0)).xyz;
+      vShade = 1.0 - 0.5 * (texture(sunShadowMap[0], p) + texture(sunShadowMap[0], q));
+      vShade *= 1.0 - smoothstep(sunShadowCascade[1].z, sunShadowCascade[1].y, ahead);
+    }
+  #endif`;
+/** After the light of the sun has been added: takes it away again. Of the sky's light less is lost than on the ground: a crown stands up into it. */
+export const ABOVE_IN_SHADE = `
+  #if defined( USE_SHADOWMAP ) && NUM_SUN_LIGHT_SHADOWS > 0
+    float shade = vShade * sunLightShadows[0].shadowIntensity;
+    reflectedLight.directDiffuse *= 1.0 - shade;
+    reflectedLight.indirectDiffuse *= mix(1.0, (1.0 - 0.3 * sunShadowCascade[0].w) / max(openSky, 0.01), shade); // openSky: what sun-shadow.js has taken
+  #endif`;
+
 /** Finds the pictures; the reading is that of cards.js. */
 export const ABOVE_CELL = `
   vec2 cell = vec2(${(1 / VIEWS).toFixed(5)}, ${(1 / ROWS).toFixed(5)}), line = vec2(0.0, floor(vTurn.z + 0.5) * ${UPS.length}.0) + vCard;
