@@ -10,7 +10,8 @@ const Y = 2.12, LENS = 0.1, APART = 0.13, FRONT = 0.165; // m: the middle of the
 const ROUND = 24, FROM = 12.5, TO = 19;    // s: as the traffic lights, which are red for cars from 11 to 23
 const ALONG = 4;                           // m to either side of its middle that belong to a crossing
 
-/** Lights for the crossings in `list`, from the traffic lights `signals`: [{ x, z, rot, what, own, phase }]. own: with a pole. fits(q): is there room for one? */
+/** Lights for the crossings in `list`, from the traffic lights `signals`: [{ x, z, rot, what, own, phase }]. own: with a pole. fits(q): is there room for one?
+ *  Every crossing gets its c.phase. */
 export function* placeCrossSignals(ctx, list, signals, fits) {
   const poles = new Grid(10), taken = new Grid(10), out = [];
   for (const s of signals) poles.insert(s, s.x, s.z, s.x, s.z);
@@ -18,12 +19,13 @@ export function* placeCrossSignals(ctx, list, signals, fits) {
   for (const c of list) {
     if (++count % 100 === 0) yield;
     if (!c.signal || c.plain) continue;
+    c.phase = streetPhase(c);
     const { p } = c, what = c.zebra && c.bikes ? 'both' : c.bikes ? 'ride' : 'walk';
     for (const side of [1, -1]) {
       const nx = -p.uz * side, nz = p.ux * side, x = c.x + nx * p.hw, z = c.z + nz * p.hw;
       const q = onPole(x, z) ?? beside(x, z, nx, nz, p);
       if (!q) continue;
-      Object.assign(q, { rot: Math.atan2(-nx, -nz), what, phase: phaseOf(p) });
+      Object.assign(q, { rot: Math.atan2(-nx, -nz), what, phase: c.phase });
       if ([...taken.near(q.x, q.z, 3)].some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 3 && Math.cos(o.rot - q.rot) > 0.7)) continue;
       taken.insert(q, q.x, q.z, q.x, q.z);
       out.push(q);
@@ -31,6 +33,15 @@ export function* placeCrossSignals(ctx, list, signals, fits) {
   }
   return out;
 
+  /** The turn of the traffic lights for the same street: where that bends, their direction is not the crossing's. */
+  function streetPhase({ x, z, p }) {
+    let phase = phaseOf(p), d = 20;
+    for (const s of poles.near(x, z, d)) {
+      const e = Math.hypot(s.x - x, s.z - z);
+      if (e < d && Math.abs(s.ux * p.ux + s.uz * p.uz) > 0.7) { d = e; phase = s.phase; }
+    }
+    return phase;
+  }
   function onPole(x, z) {
     let best = null, d = 3.5;
     for (const s of poles.near(x, z, d)) { const e = Math.hypot(s.x - x, s.z - z); if (e < d) { d = e; best = s; } }
@@ -50,14 +61,15 @@ export const phaseOf = ({ ux, uz }) => (Math.abs(ux) > Math.abs(uz) ? 0 : ROUND 
 /** Is it green for those who cross at `clock`? */
 export const mayCross = (clock, phase) => { const t = (clock + phase) % ROUND; return t > FROM && t < TO; };
 
-/** What says how the light is for those on a crossing at (x, z): true for green, false for red, null where there is none. */
+/** What says how the light is for those on a crossing at (x, z) who go towards (dx, dz): true for green, false for red, null where there is
+ *  none, or for who rides along the street and not across it. */
 export function crossingLights(list) {
   const grid = new Grid(20);
   for (const c of list) if (c.signal && !c.plain) grid.insert(c, c.x, c.z, c.x, c.z);
-  return (x, z, clock) => {
-    for (const { x: cx, z: cz, p } of grid.near(x, z, 12)) {
+  return (x, z, clock, ux, uz) => {
+    for (const { x: cx, z: cz, p, phase } of grid.near(x, z, 12)) {
       const dx = x - cx, dz = z - cz;
-      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw) return mayCross(clock, phaseOf(p));
+      if (Math.abs(dx * p.ux + dz * p.uz) < ALONG && Math.abs(dz * p.ux - dx * p.uz) < p.hw && Math.abs(ux * p.ux + uz * p.uz) < 0.8) return mayCross(clock, phase);
     }
     return null;
   };

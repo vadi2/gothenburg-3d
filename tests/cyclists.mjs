@@ -114,7 +114,7 @@ try {
           }
           for (const o of list) if (o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 0.45) hit('each', r, ` v${r.v.toFixed(1)}/${o.v.toFixed(1)}`);
           for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.9 && Math.hypot(g.x - r.x, g.z - r.z) < 0.4) hit('foot', r, ` v${r.v.toFixed(1)}/${g.v.toFixed(1)}`);
-          const light = ctx.streetDetails.lightAt(r.x, r.z); // null: not on a crossing with lights
+          const light = ctx.streetDetails.lightAt(r.x, r.z, dx, dz); // null: not across a street at its lights
           if (light !== null && lights.get(r) === null) { n.crossed++; if (!light) hit('red', r, ` v${r.v.toFixed(1)}`); }
           lights.set(r, light);
           const last = high.get(r);
