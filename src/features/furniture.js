@@ -130,7 +130,7 @@ function* placeLamps(ctx, flat, streets, room) {
     const it = { x, z, rot };
     room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL), 6); // without room it stays: light matters more
     ({ x, z } = it);
-    const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z);
+    const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
     if (kind === GLOBE) round.add(k);
     dirs[k++] = rot;
@@ -309,7 +309,7 @@ function* placeBenches(ctx, flat, streets, room) {
     const it = { x, z, rot };
     if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !onTrack(streets, px, pz, 0.9) && !misplaced(ctx, px, pz))) continue;
     ({ x, z } = it);
-    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
   return items;
 }
