@@ -5,7 +5,8 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
 import { flatRoof, onWall, rod } from './on-wall.js';
-import { chairTurn, HEADING, ORIGIN, SHADES, STALLS, TABLES, TERRACE, TERRACE_FLOOR, TUBS } from './kville-square.js';
+import { chairTurn, CORNER, CORNER_TABLES, HEADING, NETS, ORIGIN, POLES, SHADES, SHUT, STALLS, TABLES, TERRACE, TERRACE_FLOOR, TROLLEY, TROUGHS, TUBS } from './kville-square.js';
+import { bulbs, net, shutParasol, trolley, trough } from './corner-terrace.js';
 import { parasol, stall, tub } from './market.js';
 import { leaves, shrub } from './planters.js';
 
@@ -13,6 +14,8 @@ const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const BRICK = paint('#c2af99', 'brick'), PALE = paint('#cfc0ad', 'brick'), DUSK = paint('#af9883', 'brick'), COPING = flat('#c3c5c2'), STONE = paint('#a9a7a1', 'step'), DECK = paint('#85796c', 'wood');
 const FRAME = flat('#54585a'), BLINDS = flat('#b3c0c5'), PIPE = flat('#b4b7b7'), RAIL = flat('#a3a6a5'), WHITE = flat('#efeee9'), SOFFIT = flat('#6e675d'), INSIDE = paint('#94816f', 'brick'), IRON = flat('#2f3234'), TROUGH = flat('#5d6163');
 const REDS = ['#b3202a', '#c62f36', '#9c1a26'].map(flat), LEAF = ['#4d6a34', '#5f7b3f', '#3e5a2c'].map(flat), TRAIL = ['#9a9a3c', '#7f8a3a'].map(flat);
+
+const CHAIRS = [IRON, flat('#4fa596'), flat('#c9a63a')];
 
 const T1 = 4.6, T2 = 8.75, T3 = 12.2;                       // terrace, roof of the upper floor, roof of the top floor
 const A0 = 12.4, A1 = 27.2, OUT = 2.4, HEAD = 3.55;         // the arcade: from, to, how far out, height of its openings
@@ -65,14 +68,14 @@ function geraniums(p, f, x, y, z, along, seed) {
   leaves(f, 14, [x, y + 0.45, z], 0.35, () => 0.2, 0.09, TRAIL, seed + 5);
 }
 
-/** Round table with dark chairs around it. */
-function seats(p, f, x, y, z, seed) {
+/** Round table with chairs around it, dark unless other colours are given. */
+function seats(p, f, x, y, z, seed, hexes = [IRON]) {
   p.cyl(0.36, 0.36, 0.03, 10, IRON, x, y + 0.74, z); p.cyl(0.03, 0.03, 0.72, 5, IRON, x, y + 0.37, z); p.cyl(0.2, 0.22, 0.03, 8, IRON, x, y + 0.02, z);
   for (let k = 0; k < 3; k++) {
-    const a = chairTurn(seed, k), c = Math.cos(a), s = Math.sin(a), at = (r, o, h) => [x + c * r - s * o, y + h, z + s * r + c * o], q = 0.21;
-    for (const [d, e] of [[UP, 0], [DOWN, -0.02]]) f.quad(IRON, at(0.42, -q, 0.45 + e), at(0.42, q, 0.45 + e), at(0.84, q, 0.45 + e), at(0.84, -q, 0.45 + e), d);
-    for (const g of [1, -1]) f.quad(IRON, at(0.84, -q, 0.6), at(0.84, q, 0.6), at(0.9, q, 0.86), at(0.9, -q, 0.86), [c * g, 0, s * g]);
-    for (const [r, o] of [[0.44, -q], [0.44, q], [0.84, -q], [0.84, q]]) rod(f.fine, at(r, o, 0), at(r, o, r > 0.5 ? 0.86 : 0.45), 0.012, IRON);
+    const a = chairTurn(seed, k), c = Math.cos(a), s = Math.sin(a), at = (r, o, h) => [x + c * r - s * o, y + h, z + s * r + c * o], q = 0.21, hex = hexes[k % hexes.length];
+    for (const [d, e] of [[UP, 0], [DOWN, -0.02]]) f.quad(hex, at(0.42, -q, 0.45 + e), at(0.42, q, 0.45 + e), at(0.84, q, 0.45 + e), at(0.84, -q, 0.45 + e), d);
+    for (const g of [1, -1]) f.quad(hex, at(0.84, -q, 0.6), at(0.84, q, 0.6), at(0.9, q, 0.86), at(0.9, -q, 0.86), [c * g, 0, s * g]);
+    for (const [r, o] of [[0.44, -q], [0.44, q], [0.84, -q], [0.84, q]]) rod(f.fine, at(r, o, 0), at(r, o, r > 0.5 ? 0.86 : 0.45), 0.012, hex);
   }
 }
 
@@ -150,6 +153,11 @@ function hall(p, f) {
   for (const [x, z] of SHADES) parasol(p, f, x, z);
   for (const [x, z, turn] of TABLES) seats(p, f, x, ground(x, z), z, turn);
   for (const [x, z] of TUBS) tub(p, f, x, z, 0.6, x * 3);
+  for (const [i, [x, z, turn]] of CORNER_TABLES.entries()) seats(p, f, x, ground(x, z), z, turn, [CHAIRS[i % 3], CHAIRS[(i * 2 + 1) % 3]]);
+  for (const [i, [a, b, tall]] of TROUGHS.entries()) trough(p, f, a, b, tall, 61 + i * 29);
+  for (const [a, b] of NETS) net(p, f, a, b);
+  for (const [x, z] of SHUT) shutParasol(p, f, x, z, x + z);
+  bulbs(p, f, POLES); trolley(p, f, ...TROLLEY);
   board(f, ground, 9.6, 1.7, 0.5, REDS[1]); board(f, ground, 13.4, 3.6, -0.3, FRAME); board(f, ground, 21.9, 3.5, 0.2, WHITE);
 }
 
@@ -201,6 +209,6 @@ function house(p, f) {
 }
 
 export default [
-  { name: 'Market hall, Vågmästareplatsen', at: [-1322, -1541], origin: ORIGIN, heading: HEADING, door: [14, 3], gates: false, fine: true, solids: [...POTS.map(([x, z, s]) => rect(x - s * 0.7, x + s * 0.7, z - s * 0.7, z + s * 0.7)), ...CRATES.map((c) => rect(...c)), ...STALLS.map(([x, z, w]) => rect(x - w, x + w, z - 1.1, z + 1.1)), ...SHADES.map(([x, z]) => rect(x - 1.6, x + 1.6, z - 0.8, z + 0.8)), ...TUBS.map(([x, z]) => rect(x - 0.6, x + 0.6, z - 0.28, z + 0.28))], build: hall },
+  { name: 'Market hall, Vågmästareplatsen', at: [-1322, -1541], origin: ORIGIN, heading: HEADING, door: [14, 3], gates: false, fine: true, solids: [...POTS.map(([x, z, s]) => rect(x - s * 0.7, x + s * 0.7, z - s * 0.7, z + s * 0.7)), ...CRATES.map((c) => rect(...c)), ...STALLS.map(([x, z, w]) => rect(x - w, x + w, z - 1.1, z + 1.1)), ...SHADES.map(([x, z]) => rect(x - 1.6, x + 1.6, z - 0.8, z + 0.8)), ...TUBS.map(([x, z]) => rect(x - 0.6, x + 0.6, z - 0.28, z + 0.28)), rect(...CORNER), rect(TROLLEY[0] - 1, TROLLEY[0] + 1, TROLLEY[1] - 0.42, TROLLEY[1] + 0.42)], build: hall },
   { name: 'Brick house behind the market hall', at: [-1304.5, -1583], origin: [-1299.2, -1565.8], heading: 87.54, door: [1, 2], keep: 227, gates: false, fine: true, build: house },
 ];

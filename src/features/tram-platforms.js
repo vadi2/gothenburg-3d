@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
-import { roadWidth } from '../core/road-width.js';
+import { alsoWalked, roadWidth } from '../core/road-width.js';
 import { keepRight, LINE_SIGNS, SHIFT_STEP } from './trams.js';
 import { BOARDS, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
@@ -60,7 +60,7 @@ function* build(ctx, photo) {
   for (const s of segments) {
     if (++n % 200 === 0) yield;
     if (s.tu || s.br || s.c === 'tram') continue;
-    const walk = s.t === 'road' && WALK.has(s.c), cars = s.t === 'road' && s.c !== 'cycleway';
+    const walk = s.t === 'road' && (WALK.has(s.c) || alsoWalked(s)), cars = s.t === 'road' && s.c !== 'cycleway';
     const p = flatToXZArray(s.p), r = s.t === 'road' ? roadWidth(s) / 2 + 0.1 : 1.9;
     for (let i = 0; i < p.length - 2; i += 2) {
       const [ax, az, bx, bz] = p.slice(i, i + 4);
