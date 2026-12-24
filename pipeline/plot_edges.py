@@ -14,10 +14,11 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 
-DISTRICTS = ["Överås", "Kärralund"]
+DISTRICTS = ["Överås", "Kärralund", "Skår", "Kallebäck"]
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
+LEFT_OUT = shapely.box(2090, -2030, 2270, -1830)  # by Kallebäcksmotet, where the city blurs its aerial photo: nothing is added there (docs/reference/skar.md)
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
 
 
@@ -47,7 +48,7 @@ def main(raw="data-raw", out="public/data"):
     out = pathlib.Path(out)
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
     areas = [shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS]
-    land = shapely.union_all(areas)
+    land = shapely.union_all(areas).difference(LEFT_OUT)
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
     houses = [(c, g) for c, g in houses if g.intersects(land)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
