@@ -33,7 +33,7 @@ export default {
   name: 'cemetery-walls',
   order: 98.7, // before cemeteries.js: the graves keep clear of the walls
   async init(ctx) {
-    const { THREE, scene, camera } = ctx, data = await ctx.load('cemetery-walls');
+    const { THREE, scene, camera } = ctx, [data, parks] = await Promise.all([ctx.load('cemetery-walls'), ctx.load('park-fences')]);
     const photo = ctx.materials.use(PHOTOS, { pick: 'wall' }), stone = wallMaterial(THREE, photo);
     const iron = new THREE.MeshLambertMaterial({ vertexColors: true }), wire = new THREE.MeshLambertMaterial({ map: netPicture(THREE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
     onePass(wire);
@@ -64,7 +64,7 @@ export default {
     });
 
     function* build() {
-      const solid = [], ends = [], all = [...data.walls, ...data.fences.map((f) => ({ ...f, f: f.s, s: null }))];
+      const solid = [], ends = [], all = [...data.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: 'mesh', s: null }))];
       const portals = PORTALS.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
@@ -92,14 +92,18 @@ export default {
           if (!items.length) return;
           const mesh = new THREE.InstancedMesh(g, material, items.length), m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
           items.forEach((p, i) => {
-            const [a, b] = p, dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz), up = name === 'net-posts';
-            mesh.setMatrixAt(i, m.makeBasis(X.set(dz / len, 0, -dx / len), Y.set(0, high, 0), up ? Z.set(dx / len, 0, dz / len) : Z.set(dx, b.top - a.top, dz)).setPosition(up ? a.x : (a.x + b.x) / 2, up ? a.top : (a.top + b.top) / 2, up ? a.z : (a.z + b.z) / 2));
+            const [a, b, tall = 1] = p, dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz), up = name === 'net-posts';
+            mesh.setMatrixAt(i, m.makeBasis(X.set(dz / len, 0, -dx / len), Y.set(0, high * tall, 0), up ? Z.set(dx / len, 0, dz / len) : Z.set(dx, b.top - a.top, dz)).setPosition(up ? a.x : (a.x + b.x) / 2, up ? a.top : (a.top + b.top) / 2, up ? a.z : (a.z + b.z) / 2));
           });
           mesh.name = `cemetery-${name}`; mesh.castShadow = material === iron; mesh.receiveShadow = true;
           c.fine.push(mesh);
         };
         add(bars, iron, c.panels, 1, 'railing');
-        add(sheet, wire, c.nets, MESH / TALL, 'net'); add(post, iron, c.nets, MESH, 'net-posts'); add(rail, iron, c.nets, MESH, 'net-rail');
+        add(post, iron, c.nets, 1, 'net-posts'); add(rail, iron, c.nets, 1, 'net-rail');
+        add(sheet, wire, c.nets.flatMap(([a, b, high]) => { // a high fence is made of two widths of net
+          const rows = Math.ceil(high / 2.2), up = (o, k) => ({ ...o, top: o.top + (k * high) / rows });
+          return Array.from({ length: rows }, (_, k) => [up(a, k), up(b, k), high / rows]);
+        }), 1 / TALL, 'net');
         let low = Infinity, high = -Infinity;
         for (const m of [...c.meshes, ...c.fine]) {
           m.userData.noTile = true; m.visible = false;
@@ -126,7 +130,7 @@ export default {
         solid.push({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, rot: Math.atan2(b.x - a.x, b.z - a.z), len, r: half, kind: made ? 'wall' : 'fence' });
         if (!wall.f) continue;
         const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t });
-        for (let k = 0; k < many; k++) (wall.f === 'railing' ? c.panels : c.nets).push([at(k / many), at((k + 1) / many)]);
+        for (let k = 0; k < many; k++) if (wall.f === 'railing') c.panels.push([at(k / many), at((k + 1) / many)]); else c.nets.push([at(k / many), at((k + 1) / many), wall.h ? wall.h / 10 : MESH]);
       }
     }
     function gatepost(e, solid) {
