@@ -48,6 +48,8 @@ def quarters(yard, ways, woods, tiles):
     draw, at = ImageDraw.Draw(mask), lambda line: [((x - x0) * PX, (y1 - y) * PX) for x, y in line.coords]
     for part in shapely.get_parts(yard):
         draw.polygon(at(part.exterior), fill=1)
+        for hole in part.interiors:  # a nursery in the middle of Västra
+            draw.polygon(at(hole), fill=0)
     open_ground = mask.copy()
     for wild in woods:
         draw.polygon(at(wild.exterior), fill=0)

@@ -53,14 +53,19 @@ export default {
     const centre = new THREE.Vector2(Infinity, 0), clear = new THREE.Color();
     // The ground looks different to this scene's light, so it needs programs of its own. Grass waits for them: linking
     // them all at the first look stops the game for a moment.
-    const programs = [];
-    let needed = 0, patience = 300; // frames
+    const programs = [], materials = new Set();
+    let patience = 0; // frames
     const prepare = (mesh) => {
       const was = renderer.getRenderTarget();
       renderer.setRenderTarget(target);
       renderer.compile({ traverse: (fn) => fn(mesh), traverseVisible() {} }, eye, above);
       renderer.setRenderTarget(was);
       programs.push(renderer.properties.get(mesh.material).currentProgram);
+    };
+    /** Lists what lies on the ground now and prepares what is new, as the graves are made late. */
+    const gather = () => {
+      collect();
+      for (const o of above.children) o.traverse((m) => { if (m.isMesh && !materials.has(m.material)) { materials.add(m.material); ctx.prepare(() => prepare(m)); patience = 300; } });
     };
     const look = (x, z) => {
       const y = ctx.heightAt(x, z);
@@ -123,16 +128,13 @@ export default {
     ctx.onUpdate((dt) => {
       if (!prepared) {
         prepared = true;
-        collect();
-        const materials = new Map();
-        for (const o of above.children) o.traverse((m) => { if (m.isMesh && !materials.has(m.material)) materials.set(m.material, m); });
-        for (const m of materials.values()) ctx.prepare(() => prepare(m));
-        needed = materials.size;
+        gather();
       }
       const { x, y, z } = camera.position;
-      if (needed && patience-- > 0) {
-        if (programs.length < needed || !programs.every((p) => p.isReady())) return;
-        needed = 0;
+      if (patience > 0) {
+        patience--;
+        if (programs.length < materials.size || !programs.every((p) => p.isReady())) return;
+        patience = 0;
       }
       last.visible = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!last.visible) return;
@@ -160,7 +162,7 @@ export default {
       // If the jump came just now, one frame more: the picture would be black, and black counts as green.
       const jumped = Math.hypot(x - seen.x, z - seen.y) > 50;
       seen.set(x, z);
-      if (due && !jumped) { due = false; collect(); look(px, pz); }
+      if (due && !jumped) { gather(); if (!patience) { due = false; look(px, pz); } }
       else due = Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
     });
   },

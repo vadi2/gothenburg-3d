@@ -32,6 +32,12 @@ for (const [name, x, z, kind, least] of [['Örgryte gamla kyrkogård', 1820, 958
   check(`${name}: ${LETTERS[kind]}`, share >= least, `${Math.round(share * 100)}% of it`);
 }
 
+// The map has 6 m squares, so they reach a little over the fence, but no further.
+const burials = readLayer('landuse').landuse.filter((l) => ['cemetery', 'grave_yard'].includes(l.c));
+const astray = yards.flatMap(({ x, y, rows }) => rows.flatMap((row, j) => [...row].map((kind, i) => kind !== '.' && [10 * (x + (i + 0.5) * cell), 10 * (y - (j + 0.5) * cell)])))
+  .filter((at) => at && ![[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]].some(([a, b]) => burials.some((l) => on(at[0] + a, at[1] + b, l))));
+check('No graves or their gravel outside the cemeteries', !astray.length, `${astray.length} squares${astray.length ? `, the first at ${astray[0].map((v) => Math.round(v / 10))}` : ''}`);
+
 // The running tracks are drawn as ovals (src/features/pitches/tracks.js): their inner edge is where the map has it. The map's own outline of Mossen is rough.
 const { OVALS } = await import('../src/features/pitches/tracks.js');
 const tracks = readLayer('landuse').landuse.filter((l) => l.c === 'track' && l.r.length === 2).map((l) => l.r[1]);

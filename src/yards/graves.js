@@ -34,12 +34,10 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 const kindOf = (mix, x, z) => { const pick = hash(x, z, 93); return KINDS[mix.findIndex((v) => pick < v)] ?? 'low'; };
 
 /** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel, "." elsewhere. */
-export const quarterAt = ({ cell, yards }) => (x, z) => {
-  for (const { x: west, y: north, rows } of yards) {
-    const kind = rows[Math.floor((z + north) / cell)]?.[Math.floor((x - west) / cell)];
-    if (kind && kind !== '.') return kind;
-  }
-  return '.';
+export const quarterAt = ({ cell, yards }) => {
+  const squares = new Map(), key = (i, j) => i * 1e5 + j; // the corners of all yards lie on the same lattice
+  for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') squares.set(key(x / cell + i, j - y / cell), row[i]); });
+  return (x, z) => squares.get(key(Math.floor(x / cell), Math.floor(z / cell))) ?? '.';
 };
 
 /** Generator: pauses often. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
