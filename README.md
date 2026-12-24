@@ -42,6 +42,7 @@ python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges
 python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
+python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
