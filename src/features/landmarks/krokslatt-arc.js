@@ -21,7 +21,7 @@ const pane = { frame: WHITE, bar: WHITE, fw: 0.07, out: 0.02, depth: 0.12, bars:
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], up = ([x, z], y) => [x, y, z];
 
 function build(p, f, drop) {
-  const E = 24.6, TOP = E + 2.5, UP = [0, 1, 0], ring = [...OUT, ...END, ...[...IN].reverse()], W = edges(ring), rows = [0, 1, 2, 3, 4, 5, 6].map((i) => 6.8 + 2.6 * i);
+  const E = 24.6, TOP = E + 2.5, UP = [0, 1, 0], ring = [...OUT, ...END, ...[...IN].reverse()], W = edges(ring), rows = [0, 1, 2, 3, 4, 5, 6].map((i) => 6.8 + 2.6 * i), all = [4.2, ...rows], slabs = rows.map((y) => y - 0.72); // `all` = with the ground floor's windows
   f.walls(ring, -drop, E, BRICK); f.band(ring, E - 0.75, E - 0.05, 0.05, CLAY); f.band(ring, E - 0.05, E + 0.1, 0.35, GREY); f.band(ring, -drop, 3, 0.04, STONE);
   const mid = OUT.map((o, i) => mix(o, IN[i], 0.5)), corner = [13.4, 69.6], tail = [-0.6, 72.6]; mid[0] = mix(mid[0], mid[1], 0.22); mid[7] = corner;
   const lip = (q, i) => mix(mid[i], q, 1.05), face = (a, b, c, d) => f.quad(TILES, up(a, E + 0.1), up(b, E + 0.1), up(c, TOP), up(d, TOP), UP);
@@ -30,23 +30,23 @@ function build(p, f, drop) {
   // The walls between the sections show as pale strips, on both fronts and over the roof.
   for (let i = 1; i < 7; i++) {
     for (const q of [OUT[i], IN[i]]) p.limb(up(lip(q, i), E + 0.25), up(mid[i], TOP + 0.15), 0.24, 0.24, CLAY, 4);
-    for (const [e, u] of [[W[i], 0], [W[16 - i], 0]]) piece(p, e, u, u + 0.9, 0, E - 0.1, 0.1, 0.06, CLAY);
+    for (const e of [W[i], W[16 - i]]) piece(p, e, 0, 0.9, 0, E - 0.1, 0.1, 0.06, CLAY);
   }
   for (let i = 0; i < 7; i++) {
     const street = W[i], yard = W[16 - i], n = Math.max(2, Math.round(street.len / 3)), P = (t, s) => mix(mix(OUT[i], OUT[i + 1], t), mix(IN[i], IN[i + 1], t), s);
     floors(f, street, n, rows, 1.55, 1.35, pane);
-    if (i === 6) { floors(f, yard, 1, [4.2, ...rows], 1.4, 1.35, pane); continue; }
-    const m = Math.round(yard.len / 3.1), stack = yard.len * 0.42; floors(f, yard, m, [4.2, ...rows], 1.55, 1.35, pane); balconies(p, yard, stack, 7.6, rows.map((y) => y - 0.72), WHITE);
+    if (i === 6) { floors(f, yard, 1, all, 1.4, 1.35, pane); continue; }
+    const m = Math.round(yard.len / 3.1); floors(f, yard, m, all, 1.55, 1.35, pane); balconies(p, yard, yard.len * 0.42, 7.6, slabs, WHITE);
     piece(p, yard, yard.len - 4.4, yard.len - 2.8, 2.4, 4.7, 0, 0.08, DOOR); piece(p, yard, yard.len - 4.8, yard.len - 2.4, 4.8, 5, 0, 1.3, GREY);
     // A room for lift and laundry on the street side of every roof, and flues along the ridge.
     const box = [P(0.62, 0.06), P(0.84, 0.06), P(0.84, 0.44), P(0.62, 0.44)], B = edges(box); p.prism(box, E, TOP + 0.55, CLAY, GREY); p.prism(p.grow(box, 0.2), TOP + 0.5, TOP + 0.68, GREY, CLAY);
     if (B[0].len > 3) f.row(B[0], 2, E + 1.4, 1.3, 1, pane);
     for (const t of [0.3, 0.7]) { const [x, z] = P(t, 0.56); p.box(1.3, 1.4, 0.9, CLAY, x, TOP + 0.2, z); }
   }
-  for (const e of [W[7], W[8], W[9]]) { const n = Math.round(e.len / 3.4); floors(f, e, n, [4.2, ...rows], 1.55, 1.35, pane); if (e !== W[8]) for (let i = 1; i < n; i += 3) balconies(p, e, ((i + 0.5) * e.len) / n, 3, rows.map((y) => y - 0.72), WHITE); }
-  floors(f, W[16], 3, [4.2, ...rows], 1.4, 1.35, pane);
+  for (const e of [W[7], W[8], W[9]]) { const n = Math.round(e.len / 3.4); floors(f, e, n, all, 1.55, 1.35, pane); if (e !== W[8]) for (let i = 1; i < n; i += 3) balconies(p, e, ((i + 0.5) * e.len) / n, 3, slabs, WHITE); }
+  floors(f, W[16], 3, all, 1.4, 1.35, pane);
   SHOPS.forEach((wall, k) => {
     const low = [...wall, ...BEHIND[k]], L = edges(low); f.walls(low, -drop, 5.7, BRICK); p.prism(p.grow(low, 0.2), 5.7, 5.95, RED, RED); f.band(low, -drop, 0.5, 0.05, STONE);
-    for (let i = 0; i + 1 < wall.length; i++) { const e = L[i], n = Math.round(e.len / 3.1); f.row(e, n, 1, 1.9, 1.7, { ...pane, bars: [2, 0], lit: 0.5 }); f.row(e, n, 3.9, 1.5, 1, pane); }
+    for (const e of L.slice(0, wall.length - 1)) { const n = Math.round(e.len / 3.1); f.row(e, n, 1, 1.9, 1.7, { ...pane, bars: [2, 0], lit: 0.5 }); f.row(e, n, 3.9, 1.5, 1, pane); }
   });
 }

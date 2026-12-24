@@ -19,13 +19,13 @@ function build(p, f, drop) {
   [[9, 0, 2.9], [8.1, -1, 2.2], [7.1, -1.9, 1.2], [6.9, -2.1, 1]].forEach(([E, low, high], i) => {
     const x0 = -1.4 + 30.1 * i, x1 = x0 + 30.1, z0 = -13.3 - 1.8 * i, z1 = -0.2 - 1.8 * i, m = (z0 + z1) / 2, ring = rect(x0, x1, z0, z1), W = edges(ring), front = i === 3 ? BROWN : RED;
     f.walls(ring, -drop, E, RENDER); piece(p, W[0], 0, W[0].len, -drop, low + 0.5, 0, 0.05, GREY); piece(p, W[0], 0, W[0].len, E - 0.15, E, 0, 0.4, WHITE);
-    f.quad(front, [x0, E - 0.15, z0 - 0.4], [x1, E - 0.15, z0 - 0.4], [x1, E + RISE, m], [x0, E + RISE, m], UP); f.quad(ORANGE, [x0, E - 0.15, z1 + 0.4], [x1, E - 0.15, z1 + 0.4], [x1, E + RISE, m], [x0, E + RISE, m], UP); p.limb([x0, E + RISE, m], [x1, E + RISE, m], 0.13, 0.13, front, 5);
+    for (const [hex, z] of [[front, z0 - 0.4], [ORANGE, z1 + 0.4]]) f.quad(hex, [x0, E - 0.15, z], [x1, E - 0.15, z], [x1, E + RISE, m], [x0, E + RISE, m], UP); p.limb([x0, E + RISE, m], [x1, E + RISE, m], 0.13, 0.13, front, 5);
     for (const [x, s] of [[x0, -1], [x1, 1]]) { f.tri(RENDER, [x, E, z0], [x, E, z1], [x, E + RISE, m], [s, 0, 0]); for (const z of [z0 - 0.4, z1 + 0.4]) p.limb([x, E - 0.1, z], [x, E + RISE + 0.05, m], 0.11, 0.11, WHITE, 4); }
     for (let k = 0; k < 4; k++) {
-      const u = (k + 0.5) * 7.5, x = x0 + u, y = (z) => E + (RISE * (z - z0)) / (m - z0), H = E + 2.1, w = 2.6;
+      const u = (k + 0.5) * 7.5, x = x0 + u, y = E + (RISE * 3) / (m - z0), H = E + 2.1, w = 2.6; // y = the roof 3 m up from the street wall
       // Street: a door, windows and one small dormer for each home.
-      const [dx, dz] = at(W[0], u - 2.4); f.window(dx, dz, 0, -1, low + 0.3, 1, 2.1, { ...pane, glass: DOOR, door: true }); piece(p, W[0], u - 3.4, u - 1.4, low + 2.7, low + 2.82, 0, 1, GREEN); f.window(...at(W[0], u + 1.2), 0, -1, low + 1.1, 2, 1.3, { ...pane, bars: [2, 0] });
-      p.box(1.1, 1.3, 2, DARK, x + 0.4, y(z0 + 3) + 0.3, z0 + 3.4); p.box(1.3, 0.08, 2.2, DARK, x + 0.4, y(z0 + 3) + 0.97, z0 + 3.35); f.block(x + 0.4, z0 + 2.3, 0, -1, 0.95, y(z0 + 3) - 0.2, y(z0 + 3) + 0.85, 0.02, WHITE); f.block(x + 0.4, z0 + 2.28, 0, -1, 0.75, y(z0 + 3) - 0.1, y(z0 + 3) + 0.75, 0.03, DARK);
+      f.window(...at(W[0], u - 2.4), 0, -1, low + 0.3, 1, 2.1, { ...pane, glass: DOOR, door: true }); piece(p, W[0], u - 3.4, u - 1.4, low + 2.7, low + 2.82, 0, 1, GREEN); f.window(...at(W[0], u + 1.2), 0, -1, low + 1.1, 2, 1.3, { ...pane, bars: [2, 0] });
+      p.box(1.1, 1.3, 2, DARK, x + 0.4, y + 0.3, z0 + 3.4); p.box(1.3, 0.08, 2.2, DARK, x + 0.4, y + 0.97, z0 + 3.35); f.block(x + 0.4, z0 + 2.3, 0, -1, 0.95, y - 0.2, y + 0.85, 0.02, WHITE); f.block(x + 0.4, z0 + 2.28, 0, -1, 0.75, y - 0.1, y + 0.75, 0.03, DARK);
       // Garden: a dormer five metres wide, flush with the wall, under a nearly flat roof of copper.
       const back = m + (z1 - m) * (1 - 2.35 / RISE); f.quad(RENDER, [x - w, E - 0.1, z1], [x + w, E - 0.1, z1], [x + w, H, z1], [x - w, H, z1], [0, 0, 1]);
       f.quad(GREEN, [x - w - 0.2, H, z1 + 0.35], [x + w + 0.2, H, z1 + 0.35], [x + w + 0.2, H + 0.3, back], [x - w - 0.2, H + 0.3, back], UP); p.box(2 * w + 0.4, 0.2, 0.1, WHITE, x, H - 0.09, z1 + 0.3);
