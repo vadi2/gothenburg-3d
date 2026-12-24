@@ -117,12 +117,12 @@ export default {
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
 
       // New ground first: a few blocks per frame.
-      const to = level.fernReach + STEP, near = [], end = performance.now() + Math.max(1, dt * 60);
+      const to = level.fernReach + STEP, near = [], end = performance.now() + (ctx.loading.active ? 50 : Math.max(1, dt * 60));
       for (let bz = Math.floor((z - to) / BLOCK); bz <= (z + to) / BLOCK; bz++) for (let bx = Math.floor((x - to) / BLOCK); bx <= (x + to) / BLOCK; bx++) {
         const key = `${bx},${bz}`;
         let list = blocks.get(key);
         if (!list) {
-          if (performance.now() > end) return;
+          if (performance.now() > end) { ctx.loading.more(); return; }
           blocks.set(key, list = fernsIn(bx, bz));
         }
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) near.push([d, t]); }
