@@ -4,6 +4,7 @@
 import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
+import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
 
 const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
@@ -39,7 +40,7 @@ export default {
   },
 };
 
-/** Generator: every row with its front, and ctx.bays: { rows, mouth(x, z): no kerb and no pavement here }. */
+/** Generator: every row with its front, and ctx.bays: { rows, mouth(x, z): no kerb and no pavement here, bare(x, z): a kerb but no pavement }. */
 function* arrange(ctx, data, tracks) {
   const rows = [], mouths = new Grid(20);
   let count = 0;
@@ -53,7 +54,7 @@ function* arrange(ctx, data, tracks) {
     let nx = -dz, nz = dx; // from the front to the back
     const across = Math.abs(nx * lx + nz * lz), half = lined ? wide / 2 : (long * across + wide * Math.sqrt(Math.max(0, 1 - across * across))) / 2;
     const cx = (x0 + x1) / 20, cz = -(y0 + y1) / 20;
-    if (onQuay(cx, cz)) continue; // quay-row.js has them
+    if (onQuay(cx, cz) || onSkanstorget(cx, cz)) continue; // quay-row.js and skanstorget.js have them
     const edge = (x, z) => { const r = ctx.nearestRoad(x, z, 14, drivable); return r ? { gap: r.dist - (r.seg.width || 4) / 2, seg: r.seg } : null; };
     const one = edge(cx - nx * half, cz - nz * half), two = edge(cx + nx * half, cz + nz * half);
     if (two && (!one || two.gap < one.gap)) { nx = -nx; nz = -nz; }
@@ -80,7 +81,7 @@ function* arrange(ctx, data, tracks) {
   }
   const quay = quayGround(ctx);
   for (const q of quay) mouths.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
-  return { rows, quay, mouth: (x, z) => mouths.at(x, z).some((q) => pointInRing(x, z, q)) };
+  return { rows, quay, bare: onSkanstorget, mouth: (x, z) => mouths.at(x, z).some((q) => pointInRing(x, z, q)) };
 }
 
 /** Rails on the ground, for trams and trains. */
@@ -169,6 +170,8 @@ function* fill(ctx, cars, pick, found) {
   }
   for (const q of ctx.bays.quay) found.rows.push(q);
   fillQuay(ctx, cars, pick, found, rng(47));
+  yield;
+  fillSkanstorget(ctx, cars, pick, found, rng(53));
   ctx.stats.bays = stats;
 }
 
