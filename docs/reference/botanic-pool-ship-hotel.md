@@ -22,7 +22,7 @@ on grey posts with a steep roof of silver-grey boards. The pool from the air for
 
 ## The sailing ship and the white sheds on Pier 4, from -2905,830 facing yaw 22
 Photo [east-indiaman], summer (a), from the water. The three-masted *Götheborg*, a copy of a ship of the 1700s, lies with her bow towards land on the west side of the pier, her stern beside the first shed; middle about -2880,655 (a).
-The pier is read off the photo (a); the map marks her at -2855,705. Whether she lies there at the moment was not found; she makes long voyages (a).
+The pier is read off the photo (a); the map marks her at -2855,705. Not known whether she lies there now.
 - **Size** (w, [Wikipedia](https://en.wikipedia.org/wiki/G%C3%B6theborg_(ship)), [the builders](https://gotheborg.com/project/building.shtml)): hull 40.9 m, 58 m with the bowsprit, 11 m wide, rig 40.5 m above the water.
 - **Hull**: weathered brown-black boards `#575150`, white below the waterline, a **bright blue band** `#255990` with yellow mouldings along the top. **Stern** in deep blue `#094482` with two rows of small white-framed windows, a rounded blue top, gilded ornaments.
 - **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
@@ -55,4 +55,3 @@ Photo [crane-containers], May 2026 (a). Place, size and shape in the game fit; t
 - The jib is bleached orange `#be724c`, lighter than the legs `#ba6347`. *Game*: jib and legs nearly the same red.
 - A diagonal stair hangs in the left leg. The yard is black asphalt with a wall of containers painted in all colours, strings of lamps, a wire fence. *Game*: grey slabs, plain containers.
 
-**Order by effect:** ship and sheds; the pool's rim, steps and hornbeams; the hotel; the crane's blue; the corner in Haga.

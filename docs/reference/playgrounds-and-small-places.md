@@ -41,7 +41,7 @@ Photos [seminarie-house], [seminarie-path], April 2023; [seminarie-arch], August
 Position and direction of the first photo are from the outline: the side with two small steps faces the park.
 
 ## Röhsska museet on Vasagatan, from 366,772 facing yaw 143
-Photo [rohsska], summer 2020. The shape is right (`src/features/landmarks/museum-school.js`). **Brick, windows and the gable over the door are right since #1058**; the points below describe the game before that, the rest of them was not checked one by one:
+Photo [rohsska], summer 2020. The shape is right (`src/features/landmarks/museum-school.js`). **Brick, windows and the gable over the door are right since #1058**; "in the game" below means before that. Not checked again: the copper edges, the upper windows and any other point:
 - **The brick is too red and too even.** Real: hand-made brick in **pale pink-brown to orange-brown with grey and plum ones mixed in**, wide pale joints; from across the street about `#a0735c` (a).
 - **A stepped gable over the door** breaks through the eaves, with a round arch in relief; in the game an unbroken eave.
 - Eaves with a band of **green copper**, and a second copper edge halfway up the roof, where the tile starts again with a row of windows below.

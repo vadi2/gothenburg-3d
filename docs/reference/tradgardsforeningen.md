@@ -44,7 +44,7 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 
 **Built since #1087 and #1066, looked at on 9d51c52f:** glass, frames, height, lanterns, porch, yard, oval lawns, round beds, palms in tubs and benches are right; of the list below the closed belt of trees is left.
 
-**The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Left:
+**The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Differences then:
 - **Glass**: you see through the upright walls to the plants; the vaults are milky, pink-grey against the light and grey-blue `#636671` in shade. The game's is dark green below and even blue above.
 - **Frames**: strong white posts every metre and a wide white belt under each vault, so that the house reads as white with glass in it; in the game as glass with thin lines.
 - **The main house is about 1 to 1.5 m higher up to its vault** than in the game, in two rows of tall windows with a belt between.
