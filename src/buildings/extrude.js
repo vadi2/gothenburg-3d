@@ -155,7 +155,8 @@ export const extruder = {
       const eaves = roof.eaves, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
       const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
-      const seed = seen?.seed ?? look?.seed ?? quarter?.seeds?.[Math.floor(j3 * quarter.seeds.length)] ?? Math.floor(j3 * 255);
+      const seeds = look?.seeds ?? quarter?.seeds;
+      const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;

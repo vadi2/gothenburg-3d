@@ -503,14 +503,25 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool rustic = style == 2 && floors > 2.5 && v < g0;
   // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
   bool hewn = rustic && fract(seed * 53.0) < 0.5;
-  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
+  // Landshovdingehus: the "stone" storey under two wooden ones is brick, yellow or red, blocks of stone, or plaster in a colour of its own.
+  // Districts choose with the seed: under 41 (of 255) yellow brick, under 153 red, under 190 stone, above that plaster.
+  int lower = style != 1 || brick || v > g0 ? 0 : seed < 0.16 ? 1 : seed < 0.6 ? 2 : seed < 0.745 ? 3 : 4;
+  int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : lower == 1 ? 1 : lower == 2 ? 0 : lower == 3 ? 5 : lower == 4 ? (fract(seed * 7.7) < 0.6 ? 2 : 3) : style == 2 ? 2 : style == 3 || style == 7 ? 3
     : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : style == 6 ? 11 : -1;
   // Brick with arches of dark and light stones in turn over the windows, tied together by a dark band around the house.
   bool banded = style == 2 && brick && floors > 2.5 && fract(seed * 23.1) >= 0.35;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
   vec3 paint = c;
   if (rustic) paint = hewn ? vec3(0.37, 0.35, 0.32) * (0.85 + 0.3 * fract(seed * 17.0)) : mix(c, vec3(0.45, 0.42, 0.37), brick ? 0.8 : 0.45);
-  if (style == 1 && v <= g0) paint = seed < 0.6 ? vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5) : vec3(0.42, 0.4, 0.36);
+  if (lower == 1) paint = vec3(0.4, 0.345, 0.26) * (0.85 + seed * 1.5);
+  else if (lower == 2) paint = vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5);
+  else if (lower == 3) paint = vec3(0.42, 0.4, 0.36);
+  else if (lower == 4) {
+    // Off-white, cream, yellow-white, grey, or the boards' own colour a little deeper.
+    float own = fract(seed * 13.7);
+    paint = (own < 0.3 ? vec3(0.6, 0.56, 0.46) : own < 0.5 ? vec3(0.62, 0.5, 0.33) : own < 0.7 ? vec3(0.52, 0.45, 0.27) : own < 0.85 ? vec3(0.38, 0.36, 0.31) : base * 0.72)
+      * (0.95 + 0.1 * fNoise(p * 0.45 + seed * 90.0));
+  }
   if (!whole || photoOn < 1.0) {
     if (brick && !rustic) c = fBricks(c, p, vec2(0.27, 0.085), 0.014, px);
     else if (style == 1 && v > g0) c *= 1.0 - 0.3 * fLine(u, 0.2, 0.035, px.x);          // vertical wood panel
@@ -518,10 +529,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (style == 6) c *= 1.0 - 0.22 * fLine(u, 0.3, 0.1, px.x);                      // corrugated sheet
     else if (style == 5) c *= 1.0 - 0.3 * max(fLine(v, fh, 0.05, px.y), seed < 0.75 ? 0.0 : fLine(u, 1.35, 0.03, px.x));
 
-    if (style == 1 && v <= g0) {
-      // Landshovdingehus: the "stone" storey under two wooden ones, in brick or granite-grey blocks.
-      c = seed < 0.6 ? fBricks(vec3(0.36, 0.15, 0.09) * (0.85 + seed * 0.5), p, vec2(0.27, 0.085), 0.014, px)
-                     : fBricks(vec3(0.42, 0.4, 0.36), p, vec2(0.95, 0.45), 0.03, px);
+    if (lower > 0) {
+      c = lower < 3 ? fBricks(paint, p, vec2(0.27, 0.085), 0.014, px) : lower == 3 ? fBricks(paint, p, vec2(0.95, 0.45), 0.03, px) : paint;
     } else if (rustic) {
       if (hewn) c = fBricks(paint, p, vec2(1.3, 0.5), 0.05, px);
       else {
@@ -575,12 +584,12 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (near > 0.0 && style != 5 && style != 0) {
     float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
     float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
-    if ((!brick || rustic) && (style == 2 || style == 3)) {
+    if (lower == 4 || ((!brick || rustic) && (style == 2 || style == 3))) {
       wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
     wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
-    if ((brick && !rustic) || (style == 1 && v <= g0 && seed < 0.6)) {
+    if ((brick && !rustic) || lower == 1 || lower == 2) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
       float batch = 0.6 * fNoise(p * vec2(0.9, 1.7) + seed * 61.0) + 0.4 * fNoise(p * vec2(3.1, 7.3) + seed * 17.0) - 0.5;
       c *= 1.0 + near * batch * vec3(0.0, 0.16, 0.22); // some towards orange, some towards plum
@@ -703,7 +712,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
     // Render lets go just above the plinth, where the damp sits: first the coat of paint and lime down to a grey undercoat,
     // then that too, down to the bricks. On a few houses, in ragged patches wider than they are high.
-    float neglect = raised || brick || hewn || style != 2 ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    float neglect = raised || brick || hewn || (style != 2 && lower != 4) ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (neglect > 0.6 && kind != 7 && v < 2.4 && px1 < 0.12) {
       vec2 q = p + seed * 83.0;
       float loose = 0.62 * fNoise(q * vec2(0.5, 0.8)) + 0.45 * neglect - 0.2 * (v - 0.42) - 0.665;
