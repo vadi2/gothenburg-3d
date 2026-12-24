@@ -1,9 +1,10 @@
-# export.py <draped.blend> <out dir> [eyes=<picture>] [top=<#colour>] [legs=<#colour>] [skin=<#colour>] [hair=<#colour>] [plain=1]: the person as one mesh in the A-pose of MakeHuman, with one picture for everything.
+# export.py <draped.blend> <out dir> [eyes=<picture>] [top=<#colour>] [legs=<#colour>] [skin=<#colour>] [hair=<#colour>] [combed=1] [plain=1]: the person as one mesh in the A-pose of MakeHuman, with one picture for everything.
 #   mesh.json   joints (head of every bone) and the names of the parts;  mesh.bin   floats and indices, see the end
 #   colour.png, normal.png   3072 x 2048: clothes, shoes and hands on the left, face top right, hair, lashes, brows and eyes bottom right
-import bpy, sys, os, json
+import bpy, sys, os, json, gzip
 import numpy as np
-from PIL import Image, ImageFilter
+from mathutils.kdtree import KDTree
+from PIL import Image, ImageDraw, ImageFilter
 blend, out = sys.argv[1:3]; more = dict(a.split('=', 1) for a in sys.argv[3:])
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=blend)
@@ -52,6 +53,40 @@ def bumps(img, strength):
 parts, joints = [], {}
 for b in rig.data.bones: joints[b.name.replace('mixamorig:', '')] = [list(rig.matrix_world @ b.head_local), list(rig.matrix_world @ b.tail_local)]
 names = [b.name for b in rig.data.bones]
+# ---------- What a face can do, from the face units of MakeHuman: how far every point of the body goes when the lids shut, the corners of the mouth rise, the mouth opens.
+UNITS = os.path.expanduser('~/.config/blender/5.3/extensions/user_default/mpfb/data/targets/expression/units/caucasian/')
+def unit(*files):
+    a = np.zeros((len(O['Human'].data.vertices), 3))
+    for f in files:
+        for l in gzip.open(UNITS + f + '.target.gz', 'rt'):
+            if l.strip() and l[0] != '#': i, x, y, z = l.split()[:4]; a[int(i)] += (float(x) * .1, -float(z) * .1, float(y) * .1)
+    return a
+SHUT, SMILE, OPEN = unit('eye-left-closure', 'eye-right-closure'), unit('mouth-corner-puller'), unit('mouth-open') * .5
+def corners(): # of the whole body in the A-pose, helpers too, before anything is hidden
+    o = O['Human']; shown = [(m, m.show_viewport) for m in o.modifiers]
+    for m, _ in shown: m.show_viewport = False
+    bpy.context.view_layer.update(); me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); P = np.array([(o.matrix_world @ v.co)[:] for v in me.vertices])
+    for m, on in shown: m.show_viewport = on
+    bpy.context.view_layer.update(); return P
+REST = corners()
+def tree(ids):
+    t = KDTree(len(ids))
+    for i in ids: t.insert(REST[i], int(i))
+    t.balance(); return t
+lash = [g.index for g in O['Human'].vertex_groups if 'eyelashes' in g.name]
+NEAR = dict(lashes=tree([v.index for v in O['Human'].data.vertices if any(g.group in lash for g in v.groups)]), face=tree(range(13380)))
+def features(spot, P):
+    """Per point: x, y, z and what they are (1: way of a lid that shuts, 2: way to a smile, 3: from the middle of the eye), then the way when the mouth opens."""
+    F = np.zeros((len(P), 8), np.float32)
+    if spot == 'eyes':
+        for side in (P[:, 0] > 0, P[:, 0] <= 0): F[side, :3] = P[side] - (P[side].min(0) + P[side].max(0)) / 2 * (1, 0, 1) - (0, P[side][:, 1].min() + np.ptp(P[side][:, 0]) / 2, 0); F[side, 3] = 3
+    elif spot in ('face', 'mouth', 'neck', 'lashes'):
+        for i, p in enumerate(P):
+            l = NEAR['lashes' if spot == 'lashes' else 'face'].find_n(p, 3 if spot == 'lashes' else 1); w = np.array([1 / (d + 1e-5) for _, _, d in l]); w /= w.sum(); k = [j for _, j, _ in l]
+            shut, smile = w @ SHUT[k], w @ SMILE[k]; lid = np.abs(shut).max() > 2e-4
+            F[i, :3], F[i, 3], F[i, 4:7] = (shut, 1, w @ OPEN[k]) if lid else (smile, 2, w @ OPEN[k])
+    return F
+
 posed = {} # where the parts are while standing, for the shade
 def add(o, spot, faces=None, window=None):
     """window: the part of the texture (u0, v0, u1, v1) that is used."""
@@ -73,7 +108,7 @@ def add(o, spot, faces=None, window=None):
     u0, v0, u1, v1 = window or (0, 0, 1, 1); x, y, w, h = SPOT[spot]; V = U.copy()
     if window is None: V = V - np.floor(np.minimum(V, .9999))
     V[..., 0] = (x + 1 + (V[..., 0] - u0) / (u1 - u0) * (w - 2)) / W; V[..., 1] = (y + 1 + (1 - (V[..., 1] - v0) / (v1 - v0)) * (h - 2)) / H
-    parts.append((spot, P, S, T, V)); print(spot, len(P), 'vertices', len(T), 'triangles', 'window', [round(float(q), 3) for q in (u0, v0, u1, v1)])
+    parts.append((spot, P, S, T, V, features(spot, P))); print(spot, len(P), 'vertices', len(T), 'triangles', 'window', [round(float(q), 3) for q in (u0, v0, u1, v1)])
     return (u0, v0, u1, v1)
 def dye(img, spot):
     """Cloth in another colour: its light and dark stay."""
@@ -122,13 +157,53 @@ for o in O:
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
 
+# ---------- Hair ends in locks, not along a line cut with scissors: narrow pointed strips along every edge of the hair, and a few loose ones over it.
+def strands(combed, count=1500, loose=110, seed=4):
+    """combed: long hair whose picture runs from root (top) to end; its strands follow it. Short hair just goes on over its edge."""
+    rng = np.random.default_rng(seed); _, P, S, T, V, _ = next(p for p in parts if p[0] == 'hair')
+    used = Image.new('L', (W, H)); d = ImageDraw.Draw(used) # what no triangle shows (a web address, in one) goes
+    for t in V: d.polygon([(x * W, y * H) for x, y in t], fill=255, outline=255)
+    a = np.asarray(colour).copy(); x, y, w, h = SPOT['hair']; off = np.asarray(used.filter(ImageFilter.MaxFilter(9)))[y:y + h, x:x + w] == 0; a[y:y + h, x:x + w][off] = (*np.median(a[y:y + h, x:x + w][~off][:, :3], 0), 3); colour.paste(Image.fromarray(a)); alpha = a[..., 3]
+    A, B, C = (P[T[:, i]] for i in range(3)); N = np.cross(B - A, C - A); size = np.linalg.norm(N, axis=1); N /= np.maximum(size, 1e-12)[:, None]
+    E, D = np.stack([B - A, C - A], 1), np.stack([V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]], 1); det = D[:, 0, 0] * D[:, 1, 1] - D[:, 0, 1] * D[:, 1, 0]
+    run = (D[:, 0, :1] * E[:, 1] - D[:, 1, :1] * E[:, 0]) * np.sign(det)[:, None]; run /= np.linalg.norm(run, axis=1)[:, None] + 1e-12 # the way down in the picture
+    middle = P[S[:, names.index('mixamorig:Head')] > .5].mean(0)
+    t = rng.choice(len(T), 40000, p=size / size.sum()); b = rng.random((len(t), 2)); b[b.sum(1) > 1] = 1 - b[b.sum(1) > 1]; b = np.column_stack([1 - b.sum(1), b])
+    at, uv, n, run, skin_ = np.einsum('ni,nij->nj', b, P[T[t]]), np.einsum('ni,nij->nj', b, V[t]), N[t], run[t], np.einsum('ni,nij->nj', b, S[T[t]])
+    n = n * np.sign((n * (at - middle)).sum(1))[:, None]
+    seen = alpha[np.clip((uv[:, 1] * H).astype(int), 0, H - 1), np.clip((uv[:, 0] * W).astype(int), 0, W - 1)] > 127; at, uv, n, run, skin_ = at[seen], uv[seen], n[seen], run[seen], skin_[seen]
+    k = KDTree(len(at)); [k.insert(p, i) for i, p in enumerate(at)]; k.balance()
+    pick = rng.permutation(len(at)); out = [[], [], [], [], 0]
+    def strip(i, way, inside, long, wide, lift, sag):
+        # five corners: two at the root, two in the middle, the tip
+        side = np.cross(n[i], way); side /= np.linalg.norm(side) + 1e-9; bent = side * rng.normal(0, .25) * long; root = at[i] - way * .005 + n[i] * .0006
+        mid = root + way * long * .55 + bent * .4 + n[i] * lift; tip = root + way * long + bent + n[i] * lift * .4 + np.array([0, 0, -1]) * sag * long
+        pts = np.array([root - side * wide / 2, root + side * wide / 2, mid - side * wide * .33, mid + side * wide * .33, tip]); faces = np.array([[0, 1, 2], [2, 1, 3], [2, 3, 4]])
+        if np.cross(pts[1] - pts[0], pts[2] - pts[0]) @ n[i] < 0: faces = faces[:, ::-1]
+        near = uv[inside] if np.abs(uv[inside] - uv[i]).max() < .02 else uv[i]; u = np.array([near, near, (near + uv[i]) / 2, (near + uv[i]) / 2, uv[i]])
+        out[0].append(pts); out[1].append(np.repeat(skin_[i][None], 5, 0)); out[2].append(faces + out[4]); out[3].append(u[faces]); out[4] += 5
+    made = 0
+    for i in pick:
+        around = [j for _, j, _ in k.find_range(at[i], .012)]; away = at[i] - at[around].mean(0); away -= n[i] * (away @ n[i]); far = np.linalg.norm(away)
+        if far < .0032 or len(around) < 6: continue
+        way = away / far; j = k.find(at[i] - way * .008)[1]; low = max(0, -way[2]) # ends that hang down are the longest
+        if combed:
+            if way @ run[i] < -.35: continue
+            way = run[i] + way * rng.uniform(.05, .35); way /= np.linalg.norm(way); strip(i, way, i, rng.uniform(.02, .05), rng.uniform(.0008, .002), rng.uniform(-.001, .002), 0)
+        else: strip(i, way, j, rng.uniform(.006, .012) + .012 * low * rng.random(), rng.uniform(.0012, .0036), rng.uniform(0, .0012), .12)
+        made += 1
+        if made == (count // 3 if combed else count): break
+    for i in pick[::-1][:loose]:
+        down = np.array([0, 0, -1.]) + (at[i] - middle) * (2, 2, 0); down -= n[i] * (down @ n[i]); down /= np.linalg.norm(down) + 1e-9; strip(i, run[i] if combed else down, i, rng.uniform(.02, .04), rng.uniform(.001, .002), rng.uniform(.001, .003), 0)
+    Q, X, G, U = np.concatenate(out[0]), np.concatenate(out[1]), np.concatenate(out[2]), np.concatenate(out[3]); parts.append(('strands', Q, X, G, U, np.zeros((len(Q), 8), np.float32))); print('strands', made, 'along edges')
+
 # ---------- The shade between body, hair and clothes, while standing, goes into the picture: under the chin, the hair and the lids, in folds.
 s = bpy.data.scenes.new('shade'); bpy.context.window.scene = s; s.render.engine = 'CYCLES'; s.cycles.samples = 48; s.world = bpy.data.worlds.new('shade'); s.world.light_settings.distance = .3
 shade = bpy.data.images.new('shade', W // 2, H // 2, float_buffer=True); shade.generated_color = (1, 1, 1, 1)
 flat = colour.transpose(Image.FLIP_TOP_BOTTOM); clear = bpy.data.images.new('clear', W, H, alpha=True); clear.pixels.foreach_set((np.asarray(flat).astype(np.float32) / 255).ravel())
 all_ = []
-for spot, _, _, T, V in parts:
-    if spot == 'sockets': continue
+for spot, _, _, T, V, _ in parts:
+    if spot in ('sockets', 'strands'): continue
     me = bpy.data.meshes.new(spot); me.from_pydata(posed[spot].tolist(), [], T.tolist()); me.uv_layers.new(name='a').data.foreach_set('uv', np.stack([V[..., 0], 1 - V[..., 1]], -1).astype(np.float32).ravel()); o = bpy.data.objects.new(spot, me); s.collection.objects.link(o); all_.append(o)
     m = bpy.data.materials.new(spot); m.use_nodes = True; t = m.node_tree; me.materials.append(m); im = t.nodes.new('ShaderNodeTexImage'); im.image = shade
     if spot in ('hair', 'lashes', 'brows'):
@@ -143,10 +218,11 @@ a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBI
 for spot in SPOT: # light goes through skin: its shade is red and weak
     x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
 c = np.asarray(colour).astype(np.float32).copy(); c[..., :3] *= 1 - k * (1 - a); colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
+strands('combed' in more)
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
 info = dict(joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
-for spot, P, S, T, V in parts:
+for spot, P, S, T, V, F in parts:
     order = np.argsort(-S, 1)[:, :4]; w = np.take_along_axis(S, order, 1); w /= w.sum(1, keepdims=True)
     info['parts'].append(dict(spot=spot, vertices=len(P), triangles=len(T)))
-    data += P.astype('<f4').tobytes() + order.astype('<u4').tobytes() + w.astype('<f4').tobytes() + T.astype('<u4').tobytes() + V.astype('<f4').tobytes()
+    data += P.astype('<f4').tobytes() + order.astype('<u4').tobytes() + w.astype('<f4').tobytes() + F.astype('<f4').tobytes() + T.astype('<u4').tobytes() + V.astype('<f4').tobytes()
 json.dump(info, open(out + '/mesh.json', 'w')); open(out + '/mesh.bin', 'wb').write(data)

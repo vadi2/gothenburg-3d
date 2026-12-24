@@ -13,6 +13,7 @@ import { reorder, quantize } from '@gltf-transform/functions';
 const [DIR, name, sex] = process.argv.slice(2), OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
 const LEVELS = [1, 0.3, 0.075];
+const REACH = 0.02; // m: the furthest any point of a face moves, as in src/features/people/face.js
 
 // ---------- What Blender wrote. Its z is up and people look along -y.
 const info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
@@ -50,11 +51,11 @@ const back = new Map(Object.entries(MIX).map(([k, m]) => [m, bones.indexOf(at(k)
 const boneOf = info.bones.map((n) => back.get(n) ?? (n === 'Hips' ? 1 : back.get(n.replace(/([A-Z][a-z]+)[34]$/, '$12')) ?? back.get(n.replace(/_?End$/, '')) ?? 1));
 
 // ---------- One mesh; corners that share a place and a spot in the picture are one vertex.
-const pos = [], nor = [], uv = [], ji = [], jw = [], index = [], where = [];
+const pos = [], nor = [], uv = [], ji = [], jw = [], index = [], where = [], ways = [], jaw = [];
 let o = 0;
 const floats = (n) => { const a = new Float32Array(raw, o, n); o += n * 4; return a; }, ints = (n) => { const a = new Uint32Array(raw, o, n); o += n * 4; return a; };
 for (const { spot, vertices: n, triangles: m } of info.parts) {
-  const P = floats(n * 3), J = ints(n * 4), W = floats(n * 4), T = ints(m * 3), U = floats(m * 6), N = new Float32Array(n * 3), seen = new Map();
+  const P = floats(n * 3), J = ints(n * 4), W = floats(n * 4), M = floats(n * 8), T = ints(m * 3), U = floats(m * 6), N = new Float32Array(n * 3), seen = new Map();
   const p = (i) => turn(P.subarray(i * 3, i * 3 + 3));
   for (let t = 0; t < m; t++) { const [a, b, c] = T.subarray(t * 3, t * 3 + 3), f = p(b).sub(p(a)).cross(p(c).sub(p(a))); for (const i of [a, b, c]) { N[i * 3] += f.x; N[i * 3 + 1] += f.y; N[i * 3 + 2] += f.z; } }
   for (let k = 0; k < m * 3; k++) {
@@ -62,6 +63,7 @@ for (const { spot, vertices: n, triangles: m } of info.parts) {
     let v = seen.get(key);
     if (v === undefined) {
       seen.set(key, (v = pos.length / 3)); pos.push(...p(i)); nor.push(...V(...N.subarray(i * 3, i * 3 + 3)).normalize()); uv.push(U[k * 2], U[k * 2 + 1]); where.push(spot);
+      for (const [to, q] of [[ways, 0], [jaw, 4]]) to.push(...turn(M.subarray(i * 8 + q, i * 8 + q + 3)).toArray().map((x) => Math.max(-127, Math.min(127, Math.round((x / REACH) * 127)))), M[i * 8 + q + 3]);
       const sum = new Map(); for (let q = 0; q < 4; q++) if (W[i * 4 + q] > 0.004) { const j = boneOf[J[i * 4 + q]]; sum.set(j, (sum.get(j) ?? 0) + W[i * 4 + q]); }
       const l = [...sum], all = l.reduce((s, x) => s + x[1], 0); for (let q = 0; q < 4; q++) { ji.push(l[q]?.[0] ?? 0); jw.push((l[q]?.[1] ?? 0) / all); }
     }
@@ -83,13 +85,13 @@ doc.createExtension(EXTTextureWebP).setRequired(true);
 const image = async (f, how) => doc.createTexture(f).setMimeType('image/webp').setImage(new Uint8Array(await how(sharp(`${DIR}/${f}.png`)).toBuffer()));
 const mat = doc.createMaterial('person').setAlphaMode('MASK').setAlphaCutoff(0.5).setRoughnessFactor(0.8).setMetallicFactor(0).setDoubleSided(true)
   .setBaseColorTexture(await image('colour', (s) => s.webp({ quality: 86, alphaQuality: 92 }))).setNormalTexture(await image('normal', (s) => s.resize(1536, 1024, { kernel: 'lanczos3' }).webp({ quality: 84 })));
-const F = { position: [new Float32Array(pos), 3, 'POSITION'], normal: [new Float32Array(nor), 3, 'NORMAL'], uv: [new Float32Array(uv), 2, 'TEXCOORD_0'], j: [new Uint8Array(ji), 4, 'JOINTS_0'], w: [new Float32Array(jw), 4, 'WEIGHTS_0'] };
+const F = { position: [new Float32Array(pos), 3, 'POSITION'], normal: [new Float32Array(nor), 3, 'NORMAL'], uv: [new Float32Array(uv), 2, 'TEXCOORD_0'], j: [new Uint8Array(ji), 4, 'JOINTS_0'], w: [new Float32Array(jw), 4, 'WEIGHTS_0'] }, FACE = { ways: [new Int8Array(ways), 4, '_WAYS'], jaw: [new Int8Array(jaw), 4, '_JAW'] }; // only the nearest level moves its face
 const count = [], KEEP = { face: 1.6, hair: 1.6, brows: 3, lashes: 2, eyes: 0.8, mouth: 0.4, sockets: 0.2, rhand: 0.8, lhand: 0.8, shoes: 0.6 }; // the further levels spend their triangles on the head
 LEVELS.forEach((share, level) => {
   let list = [];
   if (share === 1) list = index.filter((_, k) => where[index[k - (k % 3)]] !== 'sockets');
   else for (const spot of new Set(where)) {
-    if (spot === 'sockets' || (level === 2 && /mouth|lashes/.test(spot))) continue;
+    if (spot === 'sockets' || spot === 'strands' || (level === 2 && /mouth|lashes/.test(spot))) continue;
     const own = new Uint32Array(index.filter((_, k) => where[index[k - (k % 3)]] === spot)), attrs = new Float32Array(where.length * 5);
     for (let i = 0; i < where.length; i++) { attrs.set(nor.slice(i * 3, i * 3 + 3), i * 5); attrs.set(uv.slice(i * 2, i * 2 + 2), i * 5 + 3); }
     list.push(...MeshoptSimplifier.simplifyWithAttributes(own, F.position[0], 3, attrs, 5, level > 1 ? [0.05, 0.05, 0.05, 0.4, 0.4] : [0.15, 0.15, 0.15, 1, 1], null, Math.floor((own.length * Math.min(1, share * (KEEP[spot] ?? 1))) / 3) * 3, 0.1, [])[0]);
@@ -97,7 +99,7 @@ LEVELS.forEach((share, level) => {
   count.push(list.length / 3);
   const used = new Map(), out = new Uint32Array(list.length); list.forEach((i, k) => { let u = used.get(i); if (u === undefined) used.set(i, (u = used.size)); out[k] = u; });
   const prim = doc.createPrimitive().setMaterial(mat).setIndices(doc.createAccessor().setType('SCALAR').setArray(out).setBuffer(buffer));
-  for (const [a, s, key] of Object.values(F)) { const b = new a.constructor(used.size * s); for (const [i, u] of used) for (let k = 0; k < s; k++) b[u * s + k] = a[i * s + k]; prim.setAttribute(key, doc.createAccessor().setType(`VEC${s}`).setArray(b).setBuffer(buffer)); }
+  for (const [a, s, key] of Object.values(level ? F : { ...F, ...FACE })) { const b = new a.constructor(used.size * s); for (const [i, u] of used) for (let k = 0; k < s; k++) b[u * s + k] = a[i * s + k]; prim.setAttribute(key, doc.createAccessor().setType(`VEC${s}`).setArray(b).setNormalized(b instanceof Int8Array).setBuffer(buffer)); }
   scene.addChild(doc.createNode(`level${level}`).setMesh(doc.createMesh(`level${level}`).addPrimitive(prim)).setSkin(skin));
 });
 await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^(NORMAL|TEXCOORD|JOINTS|WEIGHTS)/, quantizeTexcoord: 16, quantizeNormal: 10 }));

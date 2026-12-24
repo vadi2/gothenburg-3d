@@ -239,6 +239,7 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   geo.setAttribute('aJoint', join(body.joint, out.joint, Uint8Array, 4, false));
   geo.setAttribute('aWeight', join(body.weight, out.weight, Uint8Array, 4, true));
   geo.setAttribute('aKit', join(new THREE.BufferAttribute(new Uint8Array(first * 2), 2), out.kit, Uint8Array, 2, false));
+  for (const [name, a] of [['aWays', body._ways], ['aJaw', body._jaw]]) if (a) geo.setAttribute(name, join(a, new Array(out.position.length / 3 * 4).fill(0), Int8Array, 4, true)); // see face.js
   geo.setIndex([...body.index.array, ...out.index]);
   geo.userData.foot = foot;
   return geo;
@@ -257,8 +258,8 @@ vec3 kitStand() {
   if (aKit.x < 2.5) p = vec3(-p.z, p.y, p.x);
   return p + vec3(0.29, 0.0, 0.27);
 }
-vec3 kitPlace(mat4 pose) { return kitDown() ? kitStand() : aKit.x < 3.5 ? (pose * vec4(position, 1.0)).xyz : (pose * vec4(aKit.x < 4.5 ? uGripL : uGripR, 1.0)).xyz + position; }
-vec3 kitNormal(mat4 pose) { return kitDown() ? (aKit.x < 2.5 ? vec3(-normal.z, normal.y, normal.x) : normal) : aKit.x < 3.5 ? mat3(pose) * normal : normal; }
+vec3 kitPlace(mat4 pose, vec3 at) { return kitDown() ? kitStand() : aKit.x < 3.5 ? (pose * vec4(at, 1.0)).xyz : (pose * vec4(aKit.x < 4.5 ? uGripL : uGripR, 1.0)).xyz + position; }
+vec3 kitNormal(mat4 pose, vec3 n) { return kitDown() ? (aKit.x < 2.5 ? vec3(-n.z, n.y, n.x) : n) : aKit.x < 3.5 ? mat3(pose) * n : n; }
 `;
 const dark = 'vec3(0.022, 0.022, 0.025)';
 /** For the fragment shader: colour and roughness of the things. vKit: aKit, then the colour of the bag; vCarry: the seed. photo: denim and leather. */
