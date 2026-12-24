@@ -627,19 +627,21 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   }
 }
 
-/** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
+const LIT = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+/** Stop lines before a crossing with lights: across the right-hand half on both approaches, or the whole of a one-way street on the one that it has. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {
-  if (p.hw < 3) return;
-  for (const dir of [1, -1]) {
+  if (p.hw < 3 && !LIT.has(p.cls)) return;
+  const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
+  for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
     const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
-      const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
+      const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    wear.paint(flat, pt(0.15, 2.8), pt(p.hw - 0.25, 2.8), pt(p.hw - 0.25, 3.2), pt(0.15, 3.2), p.hw - 0.4, hash01(x));
+    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x));
   }
 }
 const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);

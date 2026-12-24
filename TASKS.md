@@ -72,9 +72,8 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
 - **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
-- **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
-  has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T14** One-way streets with three lanes, Nya Allén (628,238), Parkgatan (418,528) or Ullevigatan (1064,-7): cars only drive in the outer two (`lanes` is 0 for all but highways in `makeLane`). About 7 km.
 - **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
 - **T16** Backaplan's car parks (-850,-1880), (-880,-1560) stand empty; in the aerial photo they hold some 500 cars.
 - **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).

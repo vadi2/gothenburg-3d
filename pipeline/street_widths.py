@@ -1,6 +1,6 @@
 """Streets as wide as they are between their kerbs (T45).
 
-Usage: python3 -I pipeline/street_widths.py data-raw public/data/roads.json    sets them in place
+Usage: python3 -I pipeline/street_widths.py data-raw public/data/roads.json    sets them in place, once
 Then, because what stands beside and under a street follows its width: clear_streets.mjs, level_streets.py and pack.py.
 data-raw holds osm_ways.json and kerbs.json of extract_layout.py.
 
@@ -8,7 +8,9 @@ src/core/road-width.js has one width for every class of street. This looks to bo
 carriageway that the city has measured, and gives the street a "w" (dm) of its own. A junction, a lay-by or a bus bay is wider: the street
 gets the width that it has along most of its length, not those. Where the other direction runs beside it without a kerb between, only the
 outer kerb counts. A one-way street without such lines is as wide as its lanes need. Highways and ramps have theirs from road_widths.py; streets that street_room.py squeezed between two houses keep that.
-"ln" is the number of lanes of both directions together, where OpenStreetMap has it and always in a one-way street; two is left out in the others.
+"ln" is the number of lanes of both directions together, where OpenStreetMap has it. In a street for both directions a 2 is left out: that is the usual.
+A bridge is not measured, for the kerbs of the street below would count: it is as wide as the street that it carries on,
+or as its lanes need where it has more or fewer of them.
 build_city.py calls fix() if data-raw has the files.
 """
 import collections, json, math, pathlib, sys
@@ -28,14 +30,17 @@ REACH = 12.0                        # m, to either side
 SHARE = 0.4                         # of the places along a street that must have an edge
 SAME = 0.4                          # m: closer to the usual width than this is left as it is
 LANE = 3.4                          # m, for one-way streets without kerbs that are known: so much for each lane, and half a metre beside them
+LEAST = 2.7                         # m: a lane is no narrower than this, as in road-width.js: a kerb nearer than that is another one
 STEADY = 1.2                        # m: pieces of a street that differ less than this are equally wide
 FREE = 0.3                          # m between a wall and a street that gets wider
 NOSE = 0.2                          # m between a street and the bays beside it: a long car sticks out a little
+KNOWN = {"Tyska Bron"}              # bridges with a width in road-width.js
 AHEAD = 2.0                         # m: another line nearer than this is the street itself, or meets it here
 
 
 def fix(segs, ways, kerbs, solid=(), bays=()):
-    """Sets "w" on the streets with kerbs that are known, and "ln". Returns the length in km of what was set, per class.
+    """Sets "w" on the streets with kerbs that are known, and "ln". Returns the length in km of the streets whose width is known now, per class: those
+    about as wide as usual get no "w".
     solid: rings (dm) of houses and water. bays: the rows of bays.json, which the game paves by itself beside the carriageway."""
     edges = Edges(kerbs, bays)
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
@@ -62,12 +67,14 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
                 whole.append(a + b)
             elif a or b:
                 outer.append(2 * (a or b))
-        found = whole if len(whole) >= SHARE * len(at) else whole + outer if s.get("ow") and len(whole) + len(outer) >= SHARE * len(at) else None
-        if not found:
+        found, enough = whole, SHARE * len(at)
+        if s.get("ow") and len(whole) < enough:
+            found = whole + outer
+        if not found or len(found) < enough:
             continue
         found.sort()
         w = found[int(len(found) * 0.4)]
-        if not low * 0.9 <= w <= high * 1.15:
+        if not low * 0.9 <= w <= high * 1.15 or s.get("ow") and w < s.get("ln", 0) * LEAST:
             continue
         widths[k] = max(low, min(high, w)), line.length
         done[s["c"]] += line.length / 1000
@@ -76,12 +83,12 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
     while todo:  # a piece without kerbs of its own, a stretch between two junctions of paths say, is as wide as the one it goes on from
         a = todo.popleft()
         for b in follows(segs, ends, a):
-            if b not in widths and ordinary(segs[b]):
+            if b not in widths and (ordinary(segs[b]) or carries_on(segs[a], segs[b])):
                 widths[b] = widths[a][0], line_of(segs[b]["p"], 0.1).length
                 done[segs[b]["c"]] += widths[b][1] / 1000
                 todo.append(b)
     for k, s in enumerate(segs):
-        if k not in widths and ordinary(s) and s.get("ow") and "ln" in s:
+        if k not in widths and (ordinary(s) or bridge(s)) and s.get("ow") and "ln" in s:
             widths[k] = min(USUAL[s["c"]], 1 + LANE * s["ln"]), line_of(s["p"], 0.1).length
             done["one-way, by its lanes"] += widths[k][1] / 1000
     for run in runs(segs, widths, ends):
@@ -89,7 +96,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
         for k in run:
             usual, line = USUAL[segs[k]["c"]], line_of(segs[k]["p"], 0.1)
             mine = w
-            if w > usual and walls:  # the drawn middle may be off: rather too narrow than through a front door
+            if w > usual and walls and not segs[k].get("br"):  # the drawn middle may be off: rather too narrow than through a front door
                 i = near.query_nearest(line, max_distance=REACH)
                 if len(i):
                     mine = max(usual, min(w, 2 * (walls[i[0]].distance(line) - FREE)))
@@ -148,8 +155,21 @@ def front(row):
     return line_of([v for x, y, s in ((ax, ay, 1), (bx, by, 1), (bx, by, -1), (ax, ay, -1), (ax, ay, 1)) for v in (x - dy * deep * s, y + dx * deep * s)], 0.1)
 
 
+def plain(s):
+    return s["t"] == "road" and s["c"] in USUAL and s.get("sc") != "link" and not s.get("tu")
+
+
 def ordinary(s):
-    return s["t"] == "road" and s["c"] in USUAL and s.get("sc") != "link" and not s.get("tu") and not s.get("br") and "w" not in s
+    return plain(s) and not s.get("br") and "w" not in s
+
+
+def bridge(s):
+    return plain(s) and s.get("br") and "w" not in s and s.get("n") not in KNOWN
+
+
+def carries_on(a, b):
+    """Is b a bridge as wide as a? Not where it has more or fewer lanes."""
+    return bridge(b) and not (b.get("ow") and "ln" in b and b["ln"] != a.get("ln"))
 
 
 def junctions(segs):
@@ -201,6 +221,8 @@ def rings(buildings, water):
 if __name__ == "__main__":
     raw, path = map(pathlib.Path, sys.argv[1:3])
     data = json.loads(path.read_text(encoding="utf-8"))
+    if sum("w" in s for s in data["segments"] if plain(s)) > 100:  # a few have theirs from street_room.py, and keep it
+        sys.exit(f"{path} has these widths already, and they would stay as they are: start from a file without them")
     beside = {n: json.loads((path.parent / f"{n}.json").read_text(encoding="utf-8")) for n in ("buildings", "water", "bays")}
     for c, km in fix(data["segments"], *read(raw), rings(beside["buildings"]["buildings"], beside["water"]["water"]), beside["bays"]["rows"]).items():
         print(f"{c}: {km:.0f} km")

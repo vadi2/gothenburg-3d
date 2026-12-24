@@ -272,13 +272,13 @@ function createPlacer(ctx, points, segments) {
     for (const p of paths) {
       const r = p.width / 2 + HALF_DEPTH + 0.2;
       if (!within(s.x, s.z, p.xz, r + HALF_LEN) || !touches(p, r)) continue; // most are nowhere near
-      // Bridge decks are raised, and on a slope a path is level across: its lower side stands above the ground, and the rack would have to clear it.
+      // Bridge decks are raised, and where the ground falls away beside a path the rack would have to clear the path, and its other side would stand in the air.
       cost = Math.max(cost, p.bridge ? 60 : (touches(p, HALF_DEPTH + 0.4) ? 40 : 6) + 100 * Math.max(0, above(s, p) - 0.1));
     }
     return cost;
   }
 
-  /** How much higher the path lies than the ground at the long edges of the rack that it runs under; its paving reaches up to a metre further out than its width. */
+  /** How much higher the path lies than the ground at the long edges of the rack that it stands on or beside, up to a metre from its edge. */
   function above(s, p) {
     let most = 0;
     for (const b of [-1, 1]) for (let a = -1; a <= 1; a += 0.25) {

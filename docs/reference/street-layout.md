@@ -6,9 +6,10 @@ Lengths are for the whole city.
 | Difference | How much | State |
 |---|---|---|
 | Signed foot and cycle paths were drawn as footpaths of 1.8 m | about 230 km: 113 km divided, 116 km shared | Done: `pipeline/cycle_paths.py` |
-| Streets had one width per class, whatever was built | 430 km now as wide as between their kerbs, 9 km one-way by their lanes | Done: `pipeline/street_widths.py`; the rest has no kerb lines nearby |
-| One-way carriageways with a single lane were as wide as two-way streets and had a line down the middle: Linnégatan 8 m each way for about 5.5 | most divided streets | Done: lanes from OpenStreetMap (`ln`), else from the width |
-| The middle of a street lies off the middle between its kerbs | half of the streets by 0.2 to 0.6 m, a tenth of the one-way ones by 2 m and more | Open |
+| Streets had one width per class, whatever was built | about 430 km now as wide as between their kerbs, 15 km one-way by their lanes | Done: `pipeline/street_widths.py`; the rest, about 100 km, has kerb lines on one side only, none, or an unlikely width |
+| One-way carriageways with a single lane were as wide as two-way streets and had a line down the middle: Linnégatan 8 m each way for about 5.5 | many divided streets | Done: lanes from OpenStreetMap (`ln`), else from the width |
+| The middle of a street lies off the middle between its kerbs | half of the streets by more than about 0.5 m, a tenth of the one-way ones by 2 m and more | Open |
+| Where a street goes on more than 2 m wider or narrower, a lane less for instance, its kerb makes a square step | 15 places (`tests/street-widths.mjs`) | Open: highways have slopes there (`road-taper.js`) |
 | A street gets one width from junction to junction: bus bays, lay-bys and extra lanes before signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
@@ -26,8 +27,9 @@ the kerb lines have to give the width elsewhere.
 
 ## Streets in `roads.json`
 
-`w` is the width between the kerbs in decimetres, with kerbside parking in it. `ln` is the number of lanes of both directions together,
-left out for two-way streets with two. `laneCount(s)` in `src/core/road-width.js` gives it, or a guess from the width, to lines and traffic.
+`w` is the width between the kerbs in decimetres, with kerbside parking in it but not the bays that the game paves itself. Without kerbs it comes
+from the lanes, or from the piece before; a bridge has that of the street that it carries on. No `w`: unknown, or within 0.4 m of the usual width. `ln` is the number of lanes of both directions together,
+missing in a two-way street with two, and wherever OpenStreetMap does not say. `laneCount(s)` in `src/core/road-width.js` gives it, or a guess from the width, to lines and traffic.
 
 ## Cycle paths in `roads.json`
 

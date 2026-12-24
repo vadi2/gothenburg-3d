@@ -200,6 +200,7 @@ function sidesOf({ xz, cum, length }, recorded) {
  * Generator: cars along the streets, facing the way the traffic goes, at the kerbs where the map records them (`recorded`: kerb-parking.js).
  * Residential streets that it says nothing about have them at one kerb, the right one where the street is one-way,
  * or at both where it is one-way between rows of houses, as beside Avenyn (docs/reference/cars-and-traffic.md). `lanes`: of the traffic's network.
+ * Narrower ones, under 6.4 m, only have them where the map says so and the street is one-way.
  * Returns { cars, moved: [[lane, offset, rows]] }: how far from the middle of the street the lanes run beside those rows, to leave room.
  */
 function* kerbs(ctx, segments, lanes, pick, recorded) {
@@ -211,8 +212,7 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
     const { xz, cum, length, half, seg } = lane;
     if (seg.no || half < ONE_WAY || (lane.wide && half < ABREAST) || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
     const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
-    if (half < 3 && (lane.reverse || !(cars1 || cars0))) continue; // so narrow only where the map records them
-    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue;
+    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue; // so narrow only where the map records them, at one kerb
     if (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)) continue;
     const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
     if (over) moved.push([lane, over, [[14, length - 12]]]);
