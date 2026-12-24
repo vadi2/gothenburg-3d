@@ -19,8 +19,8 @@ node tests/city-sense.mjs         # houses on streets, lamps in walls and other 
 
 ## CI and deploy
 `.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
-`tests/*.mjs` files join by themselves). Screenshots and reports are attached to the run as `test-results`, and its
-summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
+`tests/*.mjs` files join by themselves), one half of them on each of two machines. Screenshots and reports are attached to the
+run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
 GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.

@@ -1,6 +1,7 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. Build first (npm run build).
-// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city]
+// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1]
+// --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines.
 import { spawn } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -12,20 +13,27 @@ const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
-// Tests that use lib/city-page.mjs: one after another on the same loaded page. Not faster with a page for every job: loading costs
-// as much as most of these tests.
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
+// machine ran out of memory.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
-const PAGES = 2;
-// Seconds the long ones take on a slow machine, to start with the longest. A guess is good enough, and none is needed for a short test.
-const SECONDS = { 'audio-ride': 105, cinematic: 100, 'ride-feel': 130, 'touch-controls': 120, smoke: 100, 'bike-share-docks': 130, 'city-sense': 100, 'closed-streets': 90, queues: 80, city: 70, 'tram-boarding': 60 };
+// Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough, and none is
+// needed for a short test. A long one that is missing here starts last, and the machine then waits for it alone.
+const SECONDS = {
+  city: 155, smoke: 149, map: 141, 'bike-share-docks': 137, cinematic: 125, queues: 123, 'touch-controls': 122, 'city-sense': 108, 'audio-ride': 100, 'ride-feel': 99, 'depth-first': 92,
+  'far-models': 82, 'closed-streets': 82, 'wet-streets': 78, materials: 74, 'tram-boarding': 72, later: 70, 'people-feet': 44, quality: 38, gamepad: 37, reflections: 36, 'look-around': 35, 'bike-wheels': 30,
+};
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
 const jobs = Number(option('jobs')) || 3; // more would slow down software rendering until tests time out
-const only = option('only')?.split(',');
+const only = option('only')?.split(','), half = option('half');
+if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
+// So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
+const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'far-models'].includes(t));
+const pages = half === '2' ? 1 : 2;
 const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
-  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)));
+  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)));
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
 
 // Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
@@ -85,7 +93,7 @@ queue.sort((a, b) => (SECONDS[b.test] ?? 0) - (SECONDS[a.test] ?? 0));
 const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
 await Promise.all(Array.from({ length: jobs }, async (_, job) => {
   let city = null;
-  while (job < PAGES && shared.length) {
+  while (job < pages && shared.length) {
     const next = shared.shift();
     if (!city && (shared.length || job > 0)) city = await openCity();
     const result = await run(next, city);
@@ -101,5 +109,5 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Tests\n\n| Test | Result | Seconds |\n|---|---|--:|\n${results.map((r) => `| ${r.name} | ${r.ok ? 'passed' : '**failed**'} | ${r.seconds} |`).join('\n')}\n\n`);
 }
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed=${tests.filter((t) => results.every((r) => r.test !== t || r.ok)).join(' ')}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${tests.filter((t) => results.every((r) => r.test !== t || r.ok)).join(' ')}\n`);
 process.exit(results.every((r) => r.ok) ? 0 : 1);
