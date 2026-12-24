@@ -16,8 +16,20 @@ export function lensPlace(pts, ni, nj) {
   return (i, j) => [(2 * i) / ni - 1, (2 * j) / nj - 1, bar ? BAR : wide / 2];
 }
 
-// Goes in the varying of the number plates, which lamps do not have: x + 20 marks a lens.
-export const LAMP_VERTEX = '  if (P == P_HEADLIGHT) vPlate = vec3(hub.x + 20.0, hub.y, hub.z);';
+/** hub for the points of a rear lamp or an indicator, a grid as above: metres from its middle, along and across, and both halves in one number, whole mm + metres. A round one has none. */
+export function tailPlace(pts, ni, nj) {
+  const at = (i, j) => pts[i * (nj + 1) + j], step = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  if (ni > 2 && step(at(0, 0), at(ni, 0)) < 1e-4) return null;
+  const x = [0], y = [0], mi = Math.floor(ni / 2), mj = Math.floor(nj / 2);
+  for (let i = 1; i <= ni; i++) x.push(x[i - 1] + step(at(i, mj), at(i - 1, mj)));
+  for (let j = 1; j <= nj; j++) y.push(y[j - 1] + step(at(mi, j), at(mi, j - 1)));
+  const w = Math.abs(at(ni, mj)[0]) < 1e-3 ? x[ni] : x[ni] / 2, h = y[nj] / 2, both = Math.round(w * 1000) + Math.min(Math.max(h, 0.002), 0.9); // one that ends in the middle of the car goes on on the other side
+  return (i, j) => [x[i] - w, y[j] - h, both];
+}
+
+// Goes in the varying of the number plates, which lamps do not have: x + 20 marks a headlamp, x + 12 a rear lamp or an indicator.
+export const LAMP_VERTEX = `  if (P == P_HEADLIGHT) vPlate = vec3(hub.x + 20.0, hub.y, hub.z);
+  if ((P == P_BRAKE_LIGHT || P == P_BLINK_RIGHT || P == P_BLINK_LEFT || P == P_GLOSSY && color.r > 0.15 && color.g < 0.01) && hub.z > 0.5) vPlate = vec3(hub.x + 12.0, hub.y, hub.z);`;
 
 /** After the normal is known: bends it as the bowl and the ribs do. `bowl` is above 0 in a bowl, 1 in its middle; `glow` multiplies the light given off. */
 export const LAMP_NORMAL = `
@@ -34,4 +46,26 @@ export const LAMP_NORMAL = `
       normal = normalize(normal + normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) * 0.9 * q.y);
       diffuseColor.rgb *= 0.62 * (1.0 - 0.75 * q.y * q.y) * (1.0 - 0.5 * smoothstep(0.93, 1.0, abs(q.x)));
     }
+  } else if (vPlate.x > 10.2 && vPlate.x < 13.8) { // coloured plastic with rounded corners and a black seal; 3 cm behind it silver bowls between walls
+    vec2 at = vec2(vPlate.x - 12.0, vPlate.y), half_ = vec2(floor(vPlate.z) * 0.001, fract(vPlate.z)), in_ = half_ - abs(at);
+    float px = length(fwidth(at)), small = min(half_.x, half_.y), corner = min(0.022, 0.5 * small);
+    vec2 c = max(corner - in_, 0.0);
+    float rim = min(min(in_.x, in_.y), corner - length(c)), lit = 1.0;
+    if (small > 0.022) {
+      vec3 dx = dFdx(vInside), dy = dFdy(vInside), into = normalize(vInto), n = cross(dx, dy);
+      vec2 aside = normalize(vec2(n.z, -n.x) + 1e-9);
+      float way = sign(dot(vec2(dFdx(at.x), dFdy(at.x)), vec2(dot(dx.xz, aside), dot(dy.xz, aside))));
+      vec2 q = at + 0.03 * vec2(way * dot(into.xz, aside), into.y), rooms = max(floor(half_ / vec2(0.06, 0.045) + 0.5), 1.0);
+      vec2 cell = (q / half_ * 0.5 + 0.5) * rooms, room = floor(cell), w = (abs(fract(cell) - 0.5) - 0.5) * -2.0 * half_ / rooms;
+      vec2 o = (fract(cell) - 0.5) * 2.0;
+      float wall = smoothstep(0.002 - px, 0.006 + px, min(w.x, w.y)), fine = 1.0 - smoothstep(0.0012, 0.004, px);
+      lit = 0.45 + 1.5 * exp(-3.2 * dot(o, o));                                // the bowl round the bulb
+      lit *= 1.0 + 0.45 * fine * sin(at.x * 1050.0);                            // ribs in the plastic, 6 mm
+      if (room.y < 0.5 && rooms.y > 1.5) { vec2 g = abs(fract(at / 0.007) - 0.5); lit = 0.75 + fine * (1.6 * g.x * g.y * 4.0 - 0.4); } // the reflector: small prisms
+      lit *= 0.25 + 0.75 * wall;
+    }
+    float inside_ = smoothstep(0.003 - px, 0.004 + px, rim);
+    diffuseColor.rgb *= lit;
+    diffuseColor.rgb = mix(vec3(0.008), diffuseColor.rgb, inside_);
+    glow = lit * inside_;
   }`;
