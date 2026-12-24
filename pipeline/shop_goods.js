@@ -1,5 +1,5 @@
 // What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies and opticians have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each,
-// on wooden stands made here. The goods are CC0 models from Poly Haven. Every function returns the things to photograph; x = 0 is the middle.
+// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses). Every function returns the things to photograph; x = 0 is the middle.
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
   'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'anthurium_botany_01', 'calathea_orbifolia_01', 'flower_gazania', 'planter_pot_clay',
@@ -71,7 +71,7 @@ export function createGoods(THREE, models, timber) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   /** Shelves of WIDTH x D metres at the `heights` between two sides, with a back; `fill(i)`: what stands on shelf i, from the lowest up. */
   function shelves(x, material, back, H, D, heights, fill) {
-    const part = (w, h, d, m, px, y, z) => (m === pale || m === dark ? board(w, h, d, m, px, y, z) : at(block(w, h, d, m), px, y, z));
+    const part = (w, h, d, m, px, y, z) => at(block(w, h, d, m), px, y, z);
     const g = group(part(WIDTH, H, 0.012, back, 0, H / 2, -D / 2), ...[-1, 1].map((s) => part(0.024, H, D, material, s * (WIDTH / 2 - 0.012), H / 2, 0)), part(WIDTH, 0.024, D, material, 0, H - 0.012, 0));
     heights.forEach((y, i) => g.add(part(WIDTH - 0.048, 0.022, D, material, 0, y - 0.011, 0), at(group(...fill(i)), 0, y, 0)));
     return at(g, x, 0, 0);
@@ -83,7 +83,7 @@ export function createGoods(THREE, models, timber) {
     let u = -wide() / 2;
     return spans.map(([a, b], i) => { things[i].position.x = u - a; things[i].position.z = z; u += b - a + gap; return things[i]; });
   }
-  const turned = (thing, y, x = 0) => { const g = group(thing); g.rotation.set(x, y, 0); const box = new THREE.Box3().setFromObject(g, true); thing.position.applyMatrix4(g.matrix); g.position.y = -box.min.y; return group(g); };
+  const turned = (thing, y, x = 0) => { const g = group(thing); g.rotation.set(x, y, 0); const box = new THREE.Box3().setFromObject(g, true); g.position.y = -box.min.y; return group(g); };
   /** A carton: bands of colour for the picture and the name. */
   function carton(w, h, d, material, band, picture = band) {
     const g = block(w, h, d, material), front = (bw, bh, y, m) => at(new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.001), m), 0, y - h / 2, d / 2 + 0.0005);
@@ -235,15 +235,15 @@ export function createGoods(THREE, models, timber) {
         const g = group(at(new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0033, 10, 20, Math.PI), frame), 0, b * 1.15, 0));
         for (const e of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.TubeGeometry(rim, 64, 0.0039, 10, true), frame), e * (a + 0.0105), b + 0.004, 0), at(new THREE.Mesh(new THREE.CircleGeometry(a, 24), lens), e * (a + 0.0105), b + 0.004, 0),
           at(new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.008, 0.13), frame), e * (2 * a + 0.013), b * 1.5, -0.066));
-        return group(g);
+        return g;
       };
       const pair = () => { if (random() < 0.8) return thick(); const g = thing('round_spectacles', '', 0.95), frame = pick(frames); g.traverse((o) => { if (o.isMesh) o.material = o.material.name.endsWith('glass') ? lens : frame; }); return g; };
       return places((x, p) => {
         const g = group(at(block(WIDTH, 1.62, 0.03, back[p]), 0, 1.01, -0.1), at(block(WIDTH, 0.17, 0.3, white), 0, 0.085, 0), at(block(WIDTH, 0.04, 0.05, white), 0, 1.84, -0.09));
         for (let i = 0; i < 8; i++) {
-          const y = 0.32 + i * 0.18; g.add(at(block(WIDTH - 0.06, 0.008, 0.17, ledge), 0, y - 0.004, 0));
-          if (i === 3 && p !== 1) { const m = at(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.17, 0.004), new THREE.MeshStandardMaterial({ color: '#c9d6da', roughness: 0.15 })), (p - 1) * 0.36, y + 0.09, -0.05); g.add(m); } // a mirror to look at oneself in
-          for (let k = 0; k < 6; k++) { const u = (k - 2.5) * 0.182; if (i === 3 && p !== 1 && Math.abs(u - (p - 1) * 0.36) < 0.2) continue; g.add(at(pair(), u, y, 0.02)); }
+          const y = 0.32 + i * 0.18, mirror = i === 3 && p !== 1; g.add(at(block(WIDTH - 0.06, 0.008, 0.17, ledge), 0, y - 0.004, 0));
+          if (mirror) g.add(at(block(0.3, 0.17, 0.004, paint('#c9d6da', 0.15)), (p - 1) * 0.36, y + 0.09, -0.05)); // a mirror to look at oneself in
+          for (let k = 0; k < 6; k++) { const u = (k - 2.5) * 0.182; if (mirror && Math.abs(u - (p - 1) * 0.36) < 0.2) continue; g.add(at(pair(), u, y, 0.02)); }
         }
         return at(g, x, 0, 0);
       });

@@ -16,7 +16,7 @@ const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: [
   toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true] };
 const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
-// at least how many metres from one to the next (they spread out over the window), metres behind the glass, and how many to go on in the picture from one to the next.
+// about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
   grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
   toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1] };
@@ -47,7 +47,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   c = textureGrad(shopPhotos, (vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})) + at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdx(at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdy(at) / vec2(${f(COLUMNS)}, ${f(ROWS)})).rgb;
   return true;
 }
-/** The low stage behind the glass on which that stands: c, or its colour where the ray lands on it. */
+/** The low stage behind the glass on which that stands: c, or its colour where the ray lands on it. There is none in the doorway (door: from, to). */
 vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   float z = d.y < 0.0 ? (0.4375 - o.y) / d.y * d.z : -1.0;
   float x = o.x + d.x * z / d.z;
@@ -61,8 +61,7 @@ vec4 shopStand(int room, vec3 o, vec3 d, float w, vec2 door, vec2 gx, vec2 gy) {
 ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (room == ${FRONTS.indexOf(n)}) { s = vec4(${names.length + cell}, ${many}, ${f(every)}, ${f(back)}); skip = ${f(next)}; } else`).join('\n')}
   return vec4(0.0);
   vec2 at = (o + d * (s.w / d.z)).xy;
-  if (at.x < 0.0 || at.x > w || at.y < 0.4375 || at.y > 2.85) return vec4(0.0);
-  if (at.x > door.x && at.x < door.y) return vec4(0.0);
+  if (at.x < 0.0 || at.x > w || at.y < 0.4375 || at.y > 2.85 || (at.x > door.x && at.x < door.y)) return vec4(0.0);
   bool past = at.x >= door.y;
   float from = past ? door.y : 0.0, side = past ? w - door.y : min(door.x, w), many = floor(side / s.z + 0.12); // a little closer together rather than one less
   if (many < 1.0) return vec4(0.0);
