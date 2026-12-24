@@ -13,7 +13,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 /** Generator. free, crowded, along, add: those of place.js; blocked(x, z): is there a house? */
 export function* placeCourtPlants(landuse, { free, crowded, along, add, blocked }) {
   for (const l of landuse) {
-    if (!l.yard) continue;
+    if (!l.yard || l.yard === 3) continue; // 3: strips of grass outside the yards
     yield;
     const ring = flatToXZArray(l.r[0]), [x0, z0] = ring, luck = (q) => hash(x0, z0, q), { edges, size } = wallEdges(ring, blocked);
     if (l.c === 'court') {

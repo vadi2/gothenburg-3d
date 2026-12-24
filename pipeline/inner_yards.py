@@ -1,15 +1,18 @@
-"""The ground in the courtyards of the inner city: lawn and beds where the city's aerial photo shows green, gravel on most of the rest, instead of bare asphalt (T42).
+"""The ground in the courtyards of the inner city: lawn and beds where the city's aerial photo shows green, gravel on most of the rest, instead of bare asphalt.
+And the strips of grass outside them that the map does not know, along quays, streets and houses, where terrain.js would draw paving And the reverse: grey fields, forecourts and depots that terrain.js would draw as grass (T42).
 
 Usage: python3 -I pipeline/inner_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely)
 Run after build_city.py, split_blocks.py and car_park_ground.py. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
-Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, or 2 for setts, by which the next run finds and replaces them.
+Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, or 2 for setts, by which the next run finds and replaces them;
+the strips are "grass" with "yard": 3, on which trees.js invents no trees;
+the hard ground is "asphalt", which src/traffic/parked.js lays like that of car parks. Grey gravel and asphalt look the same in the photo.
 Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
 for that, the yard gets gravel only. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
 """
-import json, math, pathlib, sys, urllib.request, zlib
+import gzip, json, math, pathlib, re, sys, urllib.request, zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -30,16 +33,22 @@ RAYS, SIGHT = 24, 46               # directions, m
 SHUT = 0.74                        # of the directions end at a wall
 WALL = 0.9                         # m of paving that stays along the walls
 PAVEMENT = 2.6                     # m beside a street
-LEAST = {"yard": 80, "garden": 12, "gravel": 30}  # m2
+LEAST = {"yard": 80, "garden": 12, "gravel": 30, "strip": 40, "hard": 500}  # m2
 ON_FOOT = {"footway", "path", "cycleway", "steps"}
 WALKS = ON_FOOT | {"service", "track", "corridor"}  # may run through a yard; a service road with a name is a street
 WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "residential": 7, "unclassified": 7, "living_street": 6, "pedestrian": 6}
 DARK = 0.13                        # brightness below which the photo tells nothing
 GREEN = 0.04                       # (green - the mean of red and blue) / brightness
 COPPER = 0.35                      # brighter than this and more blue than red: not a lawn but the green roof of a house that leans over its yard in the photo
+SUNNY = 0.2                        # outside the yards darker green does not count: the shade of a house
 LIT, GREY = 0.36, 0.1              # brightness of ground in the sun, and (red - blue) / brightness below which that is asphalt or slabs
 STEEP, LEVEL = 0.2, 0.08           # m of rise per m: above this a hillside keeps the grass and rock it has; below that some yards have setts
 SETTS = 0.35                       # of the level yards; the photo cannot tell setts from gravel, so which ones is a guess
+
+
+TEAM_B = {"Johanneberg", "Landala", "Landala Egnahem", "Norra Guldheden", "Guldheden", "Änggården", "Krokslätt", "Skår", "Kallebäck"}  # CLAUDE.md, "Two teams": no strips there
+DRY = [(-1558, 514), (-2192, 424), (-2608, 241)]  # x, y of slopes beside the highways whose grass is grey in the photo
+DRAWN_PAVED = 0.3                  # of the terrain's map of paved ground, 0 to 1: below that it shows grass anyway
 
 
 def photo(raw, i, j):
@@ -113,6 +122,27 @@ def slopes(data):
     return np.repeat(np.repeat(np.hypot(*np.gradient(h, 8)), k, 0), k, 1)[:ROWS, :COLS]
 
 
+def drawn_paved(data):
+    """How paved terrain.js draws each cell, 0 to 1: its map has a point every 32 m, and ends on slopes. As pavedAt() in terrain-mesh.js."""
+    head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
+    p, step = head["paved"], head["cell"] * head["paved"]["step"]
+    known = (np.frombuffer(buf, np.uint8, p["cols"] * p["rows"], 2 * head["cols"] * head["rows"]).reshape(p["rows"], p["cols"]) >> 4) / 15
+    x, z = BOX[0] + (np.arange(COLS) + 0.5) * CELL, -BOX[3] + (np.arange(ROWS) + 0.5) * CELL
+    v, u = np.meshgrid((z - head["z0"]) / step, (x - head["x0"]) / step, indexing="ij")
+    return ndimage.map_coordinates(known, [v, u], order=1, output=np.float32)
+
+
+def team_b():
+    """The districts of the other team: the smallest outline round a place decides, and src/ui/map/districts.js has the smallest first."""
+    text = (pathlib.Path(__file__).resolve().parent.parent / "src/ui/map/districts.js").read_text(encoding="utf-8")
+    im = Image.new("1", (COLS, ROWS))
+    d = ImageDraw.Draw(im)
+    for name, flat in reversed(re.findall(r"\['([^']+)', \[([-\d.,\s]+)\]", text)):
+        p = np.array([float(v) for v in flat.split(",") if v.strip()]).reshape(-1, 2) * (1, -1)
+        d.polygon(pixel(p), fill=int(name in TEAM_B))
+    return np.array(im)
+
+
 def outlines(mask, least, rough=0.45):
     """A mask as polygons in metres, with smooth edges."""
     parts, n = ndimage.label(mask)
@@ -146,9 +176,11 @@ def main(raw, data):
     streets = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 + PAVEMENT) for s, g in segments if not walk(s)])
     # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
     blank = {"residential", "commercial", "retail", "religious", "education", "university"}
-    taken = drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and shape(o).intersects(region)] + [shapely.box(*b) for b in NOT]
-                  + [g.buffer(0.3) for a in load("car-parks")["areas"] if (g := shape({"r": a})).intersects(region)]
-                  + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
+    known = lambda *but: drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and o["c"] not in but and shape(o).intersects(region)]
+                               + [g.buffer(0.3) for a in load("car-parks")["areas"] if (g := shape({"r": a})).intersects(region)]
+                               + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
+    mapped = known()
+    taken = mapped | drawn([shapely.box(*b) for b in NOT])
     walls = drawn(houses)
     yards = ~walls & ~streets & ~taken & (shut_in(walls, streets) >= SHUT)
     parts, _ = ndimage.label(ndimage.binary_opening(yards, iterations=2))
@@ -170,6 +202,27 @@ def main(raw, data):
     grey = ndimage.binary_opening(ndimage.binary_closing(grey, iterations=4), iterations=5)
     slope = slopes(data)
     gravel = outlines(inner & ~grey & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
+    # Strips outside the yards. Shade and green roofs that lean over the ground look like thin ones, so only what is wide and light enough counts.
+    alone = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 2.2) for s, g in segments if walk(s)] + [g.buffer(1.5) for g in houses])
+    strip = ~yards & ~streets & ~mapped & ~alone & ~team_b() & (hue > GREEN) & (light > SUNNY) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
+    strip = ndimage.binary_opening(ndimage.binary_closing(strip, iterations=3) & ~streets & ~mapped & ~alone & ~yards, iterations=3)
+    paved = drawn_paved(data)
+    strips = outlines(strip & (paved > DRAWN_PAVED) & (slope < STEEP), LEAST["strip"])
+    def would_be_grass(g):
+        x0, y0, x1, y1 = (int(v) for v in (*pixel([(g.bounds[0], g.bounds[3])])[0], *pixel([(g.bounds[2], g.bounds[1])])[0]))
+        im = Image.new("1", (x1 - x0 + 2, y1 - y0 + 2))
+        ImageDraw.Draw(im).polygon([(x - x0, y - y0) for x, y in pixel(g.exterior.coords)], fill=1)
+        part = paved[max(y0, 0):y1 + 2, max(x0, 0):x1 + 2]
+        return (part[np.array(im)[:part.shape[0], :part.shape[1]]] < 0.6).mean() > 0.3
+    # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
+    lanes = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 if s["t"] == "road" else 2.5) for s, g in segments if not walk(s)])
+    fixed = lanes | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | team_b()
+    hard = ~fixed & (hue < GREEN / 2) & (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY)
+    hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed
+    hard = ndimage.binary_opening(hard, iterations=11) & (slope < STEEP)
+    hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_grass(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
+    print(f"{len(hard)} pieces of hard ground, {sum(g.area for g in hard) / 1e4:.1f} ha")
+    print(f"{len(strips)} strips of grass elsewhere, {sum(g.area for g in strips) / 1e4:.1f} ha")
     print(f"{len(lawns)} lawns, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} pieces of gravel, {sum(g.area for g in gravel) / 1e4:.1f} ha; {(inner & grey).sum() * CELL ** 2 / 1e4:.1f} ha stay paved; "
           f"{(inner & (light <= DARK)).sum() / inner.sum():.0%} too dark to tell")
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
@@ -178,7 +231,7 @@ def main(raw, data):
     def setts(g):
         (x, y), = pixel(g.representative_point().coords)
         return slope[int(y), int(x)] < LEVEL and zlib.crc32(str(dm(g.exterior)[:2]).encode()) / 2 ** 32 < SETTS
-    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel]
+    new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel] + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 1) for g in hard]
     land["landuse"] = kept + new
     pack.write_layer(data / "landuse.json", land)
 

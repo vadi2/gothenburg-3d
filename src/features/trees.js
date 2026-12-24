@@ -193,7 +193,10 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
   // Margins include the ~1.4 m a tree can be from the centre of its cell.
   const byClass = new Map([['wood', woods]]);
   for (const l of landuse) { if (!byClass.has(l.c)) byClass.set(l.c, []); byClass.get(l.c).push(l); }
-  for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) { fill(l.r, zi + 1); yield; }
+  for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) {
+    if (l.yard !== 3) fill(l.r, zi + 1); // 3: strips of grass read off the aerial photo, which would show their trees
+    yield;
+  }
   for (const l of cover) { fill(l.r, COVER); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
