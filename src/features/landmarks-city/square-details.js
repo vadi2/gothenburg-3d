@@ -1,6 +1,6 @@
-// What stands about on Götaplatsen: stone cubes and timber boxes of greenery round Poseidon, and four small bronzes in front of
-// the museum's arches. Kinds, sizes and the places of the bronzes are read off photos; where exactly the boxes and cubes stand is
-// a guess, as they are moved every summer. Everything is in the frame of GOTA (see ../landmarks-city.js): +x west, +z to Avenyn.
+// What stands about on Götaplatsen: stone cubes and timber boxes of greenery round Poseidon, the plants in the two urns
+// by the stairs, and four small bronzes on tall plinths up the broad steps. Kinds, sizes and the places of the bronzes are read off photos; where exactly the boxes and cubes stand is
+// a guess, as they are moved every summer. Everything is in the frame of GOTA (see gotaplatsen.js): +x west, +z to Avenyn.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 
 const CUBES_OF = ['#9b968e', '#8f8b85', '#a39d93'].map((c) => paint(c, 'step')), PLANKS = ['#a88a62', '#9c7e57', '#b0926a'], SOIL = '#3a2f26', PLINTH = paint('#57534e', KIND.granite + 64);
@@ -16,16 +16,13 @@ for (let x = -12; x <= 12; x += 3) if (Math.abs(x) > 2) CUBES.push([x, 48]); // 
 
 /** A square of half width h with cut corners. */
 const corners = (THREE, h, c) => new THREE.Shape([[h, c - h], [h, h - c], [h - c, h], [c - h, h], [-h, h - c], [-h, c - h], [c - h, -h], [h - c, -h]].map(([x, y]) => new THREE.Vector2(x, y)));
-/** `axis` = middle of the arcade, `bay` = from arch to arch. Two figures, each cast twice. */
-export const bronzes = (axis, bay) => [['youth', [-3.5, 1.5]], ['bather', [-1.5, 3.5]]].map(([name, at]) => [name, at.map((k) => ({ k: 0.76, x: axis + k * bay, y: 1.28, z: 2.35, yaw: k * -0.12 }))]);
+/** Two figures, each cast twice, on plinths up the broad steps. */
+export const bronzes = [['youth', [-24.6, 11.35]], ['bather', [-10.25, 25.7]]].map(([name, at]) => [name, at.map((x) => ({ k: 0.76, x, y: 3.95, z: -17, yaw: x * -0.017 }))]);
 
-/** Terrace trees, as places in the frame of the square. */
-export const TREES = [[14.7, 27.3], [-17.1, 27.3]];
-
-export function buildSquareDetails(THREE, p, { ground, fence, axis, bay, foot, fine }) {
-  for (const [, places] of bronzes(axis, bay)) for (const { x, z } of places) {
-    p.block(x - 0.3, x + 0.3, foot, 1.16, z - 0.3, z + 0.3, PLINTH); p.block(x - 0.35, x + 0.35, 1.16, 1.28, z - 0.35, z + 0.35, C.graniteDark);
-    fence(square(x, z, 0.35, 0));
+export function buildSquareDetails(THREE, p, { ground, fence, fine, urns }) {
+  for (const [, places] of bronzes) for (const { x, z } of places) {
+    p.block(x - 0.38, x + 0.38, 0, 3.8, z - 0.38, z + 0.38, PLINTH); p.block(x - 0.45, x + 0.45, 3.8, 3.95, z - 0.45, z + 0.45, C.graniteDark);
+    fence(square(x, z, 0.45, 0));
   }
   const cube = new THREE.ExtrudeGeometry(corners(THREE, 0.21, 0.012), { depth: 0.7, steps: 1, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }).rotateX(-Math.PI / 2).translate(0, -0.35, 0); // worn edges
   CUBES.forEach(([x, z], i) => {
@@ -72,6 +69,11 @@ export function buildSquareDetails(THREE, p, { ground, fence, axis, bay, foot, f
       }
     }
     fence([[-0.85, -0.55], [0.85, -0.55], [0.85, 0.55], [-0.85, 0.55]].map(([u, v]) => put(u, v)));
+  }
+  for (const [x, y, z] of urns) { // the two wide urns by the stairs: coleus and ivy hanging over the rim
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3; heap(x + Math.cos(a) * 1.15, y - 0.02, z + Math.sin(a) * 1.15, 0.55, 0.42, i % 2 ? LIME : DEEP, Math.round(120 * more), 0.17 * small, '#4d6a2b'); }
+    for (const [u, v, h] of [[0, 0, 0.95], [0.5, 0.35, 0.62], [-0.5, 0.3, 0.68], [0.1, -0.55, 0.6]]) heap(x + u, y + 0.2 + h * 0.3, z + v, 0.62, h, DEEP, Math.round(190 * more), 0.2 * small, '#3c5429');
+    for (let i = 0; i < 46 * more; i++) { const a = rand() * 6.283, q = 0.5 + rand() * 0.95; leaf(new THREE.Vector3(x + Math.cos(a) * q, y + 0.62 - q * 0.22 + rand() * 0.2, z + Math.sin(a) * q), new THREE.Vector3(Math.cos(a), 0.9, Math.sin(a)).normalize(), 0.16, i % 3 ? BLOOM : '#e9e4e0', true); }
   }
   for (const [hex, { pos, nor }] of heaps) {
     const g = new THREE.BufferGeometry();

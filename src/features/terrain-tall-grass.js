@@ -2,6 +2,7 @@
 // Röda Sten. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { inParkHarbour } from '../bridges/park-harbour.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 // reach: m to which it is drawn; tufts: at most this many; blades: in each
@@ -82,12 +83,12 @@ export default {
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < MOVE) return;
-      const found = [], end = performance.now() + Math.max(1, dt * 60); // a few new blocks per frame
+      const found = [], end = performance.now() + (ctx.loading.active ? 50 : Math.max(1, dt * 60)); // a few new blocks per frame
       for (let bz = Math.floor((z - to) / BLOCK); bz <= (z + to) / BLOCK; bz++) for (let bx = Math.floor((x - to) / BLOCK); bx <= (x + to) / BLOCK; bx++) {
         const key = `${bx},${bz}`;
         let list = blocks.get(key);
         if (!list) {
-          if (performance.now() > end) return;
+          if (performance.now() > end) { ctx.loading.more(); return; }
           blocks.set(key, list = tuftsIn(bx, bz));
         }
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) found.push([d, t]); }
@@ -130,7 +131,7 @@ function addBanks(grid, water) {
     if (Math.abs(area) > 1e6 || Math.hypot((x0 + x1) / 2, (z0 + z1) / 2) < 700) continue;
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
       const dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], l = Math.hypot(dx, dz) * Math.sign(area);
-      if (l) grid.insert([r[j], r[j + 1], r[i], r[i + 1], dz / l, -dx / l], Math.min(r[i], r[j]), Math.min(r[i + 1], r[j + 1]), Math.max(r[i], r[j]), Math.max(r[i + 1], r[j + 1]));
+      if (l && !inParkHarbour((r[i] + r[j]) / 2, (r[i + 1] + r[j + 1]) / 2)) grid.insert([r[j], r[j + 1], r[i], r[i + 1], dz / l, -dx / l], Math.min(r[i], r[j]), Math.min(r[i + 1], r[j + 1]), Math.max(r[i], r[j]), Math.max(r[i + 1], r[j + 1]));
     }
   }
 }
