@@ -10,20 +10,20 @@ const slab = (walls, more) => ({ style: LAMELLA, walls, foot: [0.7, '#a39e92'], 
 export const LOOKS = {
   langBlock: slab(['#dccb93'], { plain: 1 }),
   langBlockPale: slab(['#ddd3b6', '#d9cfae', '#e0d9c6'], { plain: 1 }),
-  langYellow: slab(['#e0c98c', '#dcc384']),
-  langPink: slab(['#d3a99a', '#cfa293']),
-  langRed: slab(['#a5503f']),
-  langBrick: slab(['#b89f74'], { brick: 1 }),
-  langPale: slab(['#dedacb', '#dbd3bb']),
+  langangenYellow: slab(['#e0c98c', '#dcc384']),
+  langangenPink: slab(['#d3a99a', '#cfa293']),
+  langangenRed: slab(['#a5503f']),
+  langangenBrick: slab(['#b89f74'], { brick: 1 }),
+  langangenPale: slab(['#dedacb', '#dbd3bb']),
   twoPale: slab(['#ddd8c6', '#dccfa6', '#e0dccf']),
   twoYellow: slab(['#dfc67d']),
   twoRow: slab(['#dcd4bd', '#d9c9a0'], { plain: 1 }),
   darkRow: slab(['#cfc8b8'], { plain: 1, pitch: 0.3, sheet: '#4a4d50', tiles: 0 }),
-  hisingeHus: { style: MODERN, walls: ['#b9b09c'], seed: 62, roof: 'flat', cap: '#86a894', board: 1.6, felt: '#4b4e50' },
-  copperL: { style: MODERN, walls: ['#b0714d'], seed: 62, roof: 'flat', cap: '#7fae97', board: 0.9, felt: '#9cc4ae' },
-  darkHall: { style: MODERN, walls: ['#4c5055'], seed: 62, roof: 'flat', cap: '#34373a', board: 1.2, felt: '#33363a' },
-  lowWorks: { style: MODERN, walls: ['#a9a59b'], seed: 62, roof: 'flat', cap: '#5b5e60', board: 0.6, felt: '#54585b' },
-  careHome: { style: MODERN, walls: ['#d9d5c9'], seed: 150, roof: 'flat', cap: '#c9cccb', board: 0.6, felt: '#b9bdbd' },
+  hisingeHus: { style: MODERN, walls: ['#b9b09c'], seed: 62, roof: 'flat', cap: '#86a894', board: 1.6, deck: ['#4b4e50'] },
+  copperL: { style: MODERN, walls: ['#b0714d'], seed: 62, roof: 'flat', cap: '#7fae97', board: 0.9 },
+  darkHall: { style: MODERN, walls: ['#4c5055'], seed: 62, roof: 'flat', cap: '#34373a', board: 1.2 },
+  lowWorks: { style: MODERN, walls: ['#a9a59b'], seed: 62, roof: 'flat', cap: '#5b5e60', board: 0.6 },
+  careHome: { style: MODERN, walls: ['#d9d5c9'], seed: 150, roof: 'flat', cap: '#c9cccb', board: 0.6 },
 };
 
 // A point inside each house, metres east and north, and its look.
@@ -34,13 +34,13 @@ const HOUSES = [
   [-1357, 1592, 'langBlockPale'], [-1358, 1564, 'langBlockPale'], [-1366, 1530, 'langBlockPale'], [-1398, 1542, 'langBlockPale'], [-1396, 1584, 'langBlockPale'],
   [-1397, 1557, 'langBlockPale'],
   // Långängen and the park behind: slabs of the 1940s, material and colour of each as the map has them.
-  [-1702, 1729, 'langYellow'], [-1737, 1730, 'langYellow'], [-1699, 1781, 'langYellow'], [-1737, 1783, 'langYellow'], [-1662, 1729, 'langYellow'],
-  [-1665, 1676, 'langYellow'],
-  [-1514, 1722, 'langPink'], [-1555, 1671, 'langPink'], [-1551, 1776, 'langPink'], [-1588, 1777, 'langPink'], [-1592, 1673, 'langPink'],
-  [-1553, 1723, 'langRed'], [-1591, 1725, 'langRed'],
-  [-1516, 1669, 'langBrick'], [-1477, 1715, 'langBrick'],
-  [-1627, 1720, 'langPale'], [-1774, 1776, 'langPale'], [-1354, 1682, 'langPale'], [-1433, 1652, 'langPale'], [-1432, 1692, 'langPale'],
-  [-1388, 1672, 'langPale'],
+  [-1702, 1729, 'langangenYellow'], [-1737, 1730, 'langangenYellow'], [-1699, 1781, 'langangenYellow'], [-1737, 1783, 'langangenYellow'], [-1662, 1729, 'langangenYellow'],
+  [-1665, 1676, 'langangenYellow'],
+  [-1514, 1722, 'langangenPink'], [-1555, 1671, 'langangenPink'], [-1551, 1776, 'langangenPink'], [-1588, 1777, 'langangenPink'], [-1592, 1673, 'langangenPink'],
+  [-1553, 1723, 'langangenRed'], [-1591, 1725, 'langangenRed'],
+  [-1516, 1669, 'langangenBrick'], [-1477, 1715, 'langangenBrick'],
+  [-1627, 1720, 'langangenPale'], [-1774, 1776, 'langangenPale'], [-1354, 1682, 'langangenPale'], [-1433, 1652, 'langangenPale'], [-1432, 1692, 'langangenPale'],
+  [-1388, 1672, 'langangenPale'],
   // Two floors, between Gamla Björlandavägen and Björlandavägen.
   [-1478, 2072, 'twoPale'], [-1531, 2078, 'twoPale'], [-1583, 2078, 'twoPale'], [-1583, 2107, 'twoPale'], [-1594, 2148, 'twoPale'],
   [-1580, 2187, 'twoPale'], [-1580, 2218, 'twoPale'], [-1467, 2174, 'twoPale'], [-1544, 2126, 'twoPale'], [-1509, 2124, 'twoPale'],
@@ -62,4 +62,8 @@ const HOUSES = [
   [-1662, 2209, 'careHome'],
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const n = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) if (b.look === 'hisingeHus') b.rc = undefined; // the layer 'roofs' takes its copper edge for the whole roof
+  return n;
+}
