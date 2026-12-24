@@ -2,6 +2,7 @@
 // the map, sounds) asks here, so that it all agrees. No three.js or ctx: the build and the workers use this too.
 
 import { gardenPath, seminaryPath } from './garden.js';
+import { labyrinthPath } from './labyrinth.js';
 
 /** Usual width per class, m. Highways and ramps have their own in the data (`w`, see pipeline/road_widths.py). */
 export const ROAD_WIDTH = {
@@ -14,7 +15,7 @@ const WIDE_BRIDGE = { 'Tyska Bron': 9 };
 const HIGHWAY = new Set(['motorway', 'trunk']);
 
 /** Width in m of street s, a segment of the roads layer. */
-export const roadWidth = (s) => (s.w ? s.w / 10 : (s.br ? WIDE_BRIDGE[s.n] : gardenPath(s) ?? seminaryPath(s)) ?? ROAD_WIDTH[s.c] ?? 4);
+export const roadWidth = (s) => (s.w ? s.w / 10 : (s.br ? WIDE_BRIDGE[s.n] : gardenPath(s) ?? seminaryPath(s) ?? labyrinthPath(s)) ?? ROAD_WIDTH[s.c] ?? 4);
 export const isRamp = (s) => s.sc === 'link';
 /** A carriageway of a motorway or trunk road, all of it in one direction. */
 export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);

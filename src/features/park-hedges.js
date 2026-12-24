@@ -1,0 +1,69 @@
+// The clipped hedges of the parks where the city surveyed them (pipeline/cemetery_hedges.py), and those of the labyrinth in Slottsskogen.
+// Only where: yards.js owns the plants, and draws and collides them with its own.
+import { flatToXZArray } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { LABYRINTH, RINGS } from '../core/labyrinth.js';
+
+const PIECE = 2.4;           // m
+const WIDE = [0.7, 0.95], HIGH = [0.8, 1.3]; // m, not in the survey
+const TALL = 1.7;            // m, the labyrinth: from its shadow in the aerial photo
+const APART = 1.2;           // m from a hedge that is there already, of a landmark
+
+const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+export default {
+  name: 'park-hedges',
+  order: 97, // before yards.js, which waits for ctx.hedgesComing
+  async init(ctx) {
+    ctx.hedgesComing = true;
+    const { hedges } = await ctx.load('park-hedges');
+    const job = place(ctx, hedges.map(flatToXZArray));
+    let done = false;
+    ctx.onUpdate(() => {
+      if (done || !ctx.trees || !ctx.lampHeads) return; // they were there first
+      ctx.spare(() => (done = !!job.next().done));
+      if (done) ctx.hedgesComing = false;
+    });
+  },
+};
+
+function* place(ctx, lines) {
+  const there = ctx.hedges ??= [], old = new Grid(8), trees = new Grid(8), rows = [];
+  for (const r of there) old.insert(r, r.x, r.z, r.x, r.z);
+  let n = 0;
+  for (const t of ctx.trees.list) { if (!(++n % 2000)) yield; trees.insert(t, t.x, t.z, t.x, t.z); }
+
+  const clear = (x, z, half) => {
+    const path = ctx.nearestRoad(x, z, 8, (s) => !s.bridge);
+    return !(path && path.dist < path.seg.width / 2 + half) && !ctx.blockedAt(x, z);
+  };
+  const along = (r, t) => [r.x + Math.sin(r.rot) * r.len * t, r.z + Math.cos(r.rot) * r.len * t];
+  for (const p of lines) {
+    const luck = hash(p[0], p[1], 1), wide = WIDE[0] + (WIDE[1] - WIDE[0]) * hash(p[0], p[1], 2), h = HIGH[0] + (HIGH[1] - HIGH[0]) * hash(p[0], p[1], 3);
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      yield;
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], L = Math.hypot(dx, dz), many = Math.max(1, Math.round(L / PIECE));
+      if (L < 0.3) continue;
+      for (let k = 0; k < many; k++) {
+        const r = { x: p[i] + (dx * (k + 0.5)) / many, z: p[i + 1] + (dz * (k + 0.5)) / many, rot: Math.atan2(dx, dz), len: L / many + 0.1, kind: 'hedge', luck, h, wide };
+        if (Math.hypot(r.x - LABYRINTH.x, r.z - LABYRINTH.z) < 16) r.h = TALL;
+        if ([-0.5, 0, 0.5].some((t) => !clear(...along(r, t), 0.3))) continue;
+        if (old.near(r.x, r.z, APART + 2).some((o) => Math.hypot(o.x - r.x, o.z - r.z) < APART + o.len / 2)) continue;
+        if (trees.near(r.x, r.z, 2).some((t) => Math.abs((t.x - r.x) * Math.cos(r.rot) - (t.z - r.z) * Math.sin(r.rot)) < 0.5 && Math.hypot(t.x - r.x, t.z - r.z) < r.len / 2 + 0.3)) continue;
+        rows.push(r);
+      }
+    }
+  }
+  // The labyrinth: short pieces, so that they go round and leave the openings free.
+  for (const [ring, wide] of RINGS) {
+    yield;
+    const many = Math.round(2 * Math.PI * ring / 0.8);
+    for (let k = 0; k < many; k++) {
+      const a = (k / many) * 2 * Math.PI, x = LABYRINTH.x + Math.sin(a) * ring, z = LABYRINTH.z + Math.cos(a) * ring;
+      if (clear(x, z, 0.1)) rows.push({ x, z, rot: a + Math.PI / 2, len: (2 * Math.PI * (ring + wide / 2)) / many, kind: 'hedge', luck: 0.1, h: TALL, wide });
+    }
+  }
+  there.push(...rows);
+  ctx.posts.push({ kind: 'planting', items: rows, shade: [], parts: ({ len, wide }) => { const r = wide / 2, a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; } });
+  ctx.stats.parkHedges = rows.length;
+}
