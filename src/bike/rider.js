@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { createLights } from './lights.js';
 import { createDisplay } from './display.js';
-import { ARM, CHAIN, CRANK, FRONT, GRIP, HEADLAMP, R, RAKE, REAR, STEER, TAILLAMP, alongGrip, chainRound, chainRun, crankset, frame, pedal, steering, wheel } from './electric-bike.js';
+import { ARM, CHAIN, CRANK, FRONT, GRIP, HEADLAMP, R, RAKE, REAR, STEER, TAILLAMP, alongGrip, brakeLever, chainRound, chainRun, crankset, frame, pedal, steering, wheel } from './electric-bike.js';
 import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
 import { STREET, surface } from './ground.js';
 import { bikeMaterials, weather } from './materials.js';
@@ -45,6 +45,9 @@ export function buildRider(ctx) {
   const onFork = (kit) => { const mesh = add(kit, fork, WEAR.bike); mesh.geometry.translate(0, -STEER[1], -STEER[2]).rotateX(RAKE); return mesh; };
   onFork(bars);
   const hands = onFork(fists);
+  const brake = brakeLever(), lever = onFork(brake.kit); // on its own: it turns when the rider brakes
+  brake.axis.applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE);
+  lever.position.copy(toFork(brake.pivot.toArray())); lever.geometry.translate(...lever.position.clone().negate());
   const front = add(wheel(true), fork, WEAR.wheel), display = createDisplay();
   front.position.copy(toFork(FRONT));
   display.mesh.geometry.translate(0, -STEER[1], -STEER[2]).rotateX(RAKE);
@@ -147,6 +150,7 @@ export function buildRider(ctx) {
     stride += speed * dt;
     braking += ((throttle < 0 && speed > 0.2 ? 1 : 0) - braking) * ease(throttle < 0 ? 16 : 9); // the hand is quicker on the lever than off it
     photo?.brake(braking);
+    lever.quaternion.setFromAxisAngle(brake.axis, brake.pull * braking);
     outdoors(dt, speed);
     live(dt, ease);
     cranks.rotation.x = turn;
