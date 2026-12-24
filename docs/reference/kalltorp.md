@@ -43,7 +43,7 @@ Three floors under hipped tiled roofs round a green: **yellow brick in the west,
 |---|---|
 | 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick. Modelled by hand from the published plan (`landmarks/harlanda-terminal.js`). Roofs in the photos of 2017 and 2025: grey-brown on the nave and the parish hall (3342,-1304), redder on the aisle and the sacristy, all edged in green copper; a low copper pyramid on the bell tower (3307,-1308) |
 | 3425,-1407 | Kålltorpshemmet, 1954, Ralph Erskine: two floors, red brick to the street, roughcast to the yard, orange tiles |
-| 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass, sedum roofs |
+| 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass. Roofs by the photo of 2025 (`districts/kalltorp-roofs.js`): dark blue-grey sheet with beds of red-brown or green sedum, a row of low stair heads, blue solar panels on half the roof of the two northern cross houses and in a strip on the others; how high these stand is a guess. A pale brown gravel walk behind the three long houses by the road, planted courts and narrow paths between the others (`pipeline/munkeback_courts.py`); the northern courts lie in shadow in the photo, so what grows there is a guess |
 | 3544,-1308 | Munkebäckstorget: a low centre and a slab under orange tiles |
 | 3711,-1220 | Terraces, pale, flat roofs; west of them (3635,-1225) a long house of flats, white edges and balconies, dark flat roof |
 
