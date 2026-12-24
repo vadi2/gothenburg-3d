@@ -44,6 +44,11 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as bjurslatt from './bjurslatt.js';
+import * as fyrklover from './fyrklover.js';
+import * as lundbypark from './lundbypark.js';
+import * as propellern from './propellern.js';
+import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -130,7 +135,7 @@ const DISTRICTS = [
   vallgraven,
   kvarteretJohanna,
   newTown,
-  lindholmen,
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
   landala,
   langangen,

@@ -3,6 +3,7 @@
 // facades like in the real inner city, or from a generated mast when there is no facade nearby.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { tunnelIn } from '../core/tram-tunnels.js';
 import { behindKerb, MAST } from './elbow-room.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -56,8 +57,6 @@ function* build(ctx) {
   const footH = (x, z) => trackAt('tram', x, z, 3.5) ?? trackAt('standard_gauge', x, z, 3.5) ?? H(x, z);
 
   // ---------- Tracks, indexed per straight piece
-  // Most tram tracks tagged below level 0 are only cuttings; trams.js knows which ones are real tunnels.
-  const tunnels = (ctx.trams?.network.edges || []).filter((e) => e.tunnel);
   // A railway may already be covered some way before its tunnel begins.
   const covered = new Map();
   for (const { s, pts, rail, tube } of ctx.trenches?.runs ?? []) if (rail && !tube) {
@@ -67,9 +66,9 @@ function* build(ctx) {
   }
   const tracks = [], trackGrid = new Grid(30);
   for (const s of segments) {
-    if (s.t !== 'rail' || !GAP[s.c] || s.tu || (s.lv < 0 && !(s.c === 'tram' && ctx.trams))) continue;
+    if (s.t !== 'rail' || !GAP[s.c] || s.tu || (s.lv < 0 && s.c !== 'tram')) continue; // tram tracks below level 0 are mostly cuttings: core/tram-tunnels.js
     const xz = flatToXZArray(s.p), cum = [0];
-    const hole = s.lv < 0 && tunnels.find((e) => Math.hypot(e.pts[0] - xz[0], e.pts[1] - xz[1]) < 1 && Math.hypot(e.pts.at(-2) - xz.at(-2), e.pts.at(-1) - xz.at(-1)) < 1)?.tunnel || covered.get(s);
+    const hole = (s.lv < 0 && tunnelIn(xz)) || covered.get(s);
     const tr = { xz, cum, cls: s.c, len: 0, sup: [], inTunnel: (d) => !!hole && d > hole[0] && d < hole[1] };
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
