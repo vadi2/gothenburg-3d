@@ -143,9 +143,9 @@ function pavilion(p, f, drop, ground) {
   /** Leaves on a trellis: small tilted quads, unevenly tall and with gaps. */
   function climber(e, seed, w) {
     const rnd = (j, k) => { const v = Math.sin(j * 127.1 + k * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); }, dx = (e.b[0] - e.a[0]) / e.len, dz = (e.b[1] - e.a[1]) / e.len;
-    for (let j = 0; j < 620; j++) {
-      const u = (rnd(j, 2) * 2 - 1) * (w + 0.12), high = 1.75 + 0.75 * Math.sin(u * 1.9 + seed * 2.1) + 0.5 * Math.sin(u * 4.3 + seed), v = 0.4 + Math.pow(rnd(j, 1), 0.8) * high;
-      if (Math.sin(u * 5.1 + seed * 3.7) + Math.sin(v * 4.3 + u * 2 + seed) < -1.1 + rnd(j, 7) * 0.9) continue; // gaps, where the slats show
+    for (let j = 0; j < 700; j++) {
+      const u = (rnd(j, 2) * 2 - 1) * (w + 0.12), high = 2.1 + 0.4 * Math.sin(u * 1.9 + seed * 2.1) + 0.5 * Math.sin(u * 4.3 + seed), v = 0.4 + Math.pow(rnd(j, 1), 0.8) * high;
+      if (Math.sin(u * 5.1 + seed * 3.7) + Math.sin(v * 4.3 + u * 2 + seed) < -1.75 + rnd(j, 7) * 1.1) continue; // gaps, where the slats show
       const r = 0.07 + rnd(j, 3) * 0.07, d = 0.09 + rnd(j, 4) * 0.16, a = rnd(j, 5) * 3, q = 0.09 * (rnd(j, 6) - 0.5);
       const P = (g, k) => { const s = u + Math.cos(a + g) * r, y = v + Math.sin(a + g) * r; return [e.m[0] + dx * s + e.n[0] * (d + k), y, e.m[1] + dz * s + e.n[1] * (d + k)]; };
       f.fine.quad(LEAF[j % 3], P(0, q), P(1.4, -q), P(3.14, q), P(4.5, -q), [e.n[0], 0.3, e.n[1]]);
