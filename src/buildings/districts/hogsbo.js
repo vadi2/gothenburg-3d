@@ -17,8 +17,14 @@ export const LOOKS = {
   pennygangen: PENNY,
   pennygangenStep: { ...PENNY, penny: { ...PENNY.penny, steps: 1 } }, // a part of the long block
   // Axel Dahlströms torg: pale render round the community house and the tower, which are models: src/features/landmarks/axel-dahlstrom.js.
-  axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'flat', cap: '#8b9092', felt: '#6d7173', board: 0.3, balcony: { cols: ['#d8d5ca'], every: 3 } },
-  axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'flat', cap: '#8b9092', felt: '#6d7173', board: 0.3, balcony: { cols: ['#cfcabb'], every: 2 } },
+  axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#d8d5ca'], every: 3 } },
+  axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#cfcabb'], every: 2 } },
+  // The slab in the wood by Riksdalersgatan, and the brick point houses on Bankogatan: hipped tiles (book), dark brown on the aerial photo. Which of them is red and which yellow is a guess.
+  woodSlab: { style: LAMELLA, walls: ['#8c5b4b'], brick: 1, roof: 'gabled', pitch: 0.2, tiles: 1, felt: '#6b5850', balcony: { cols: ['#cfcabb'], every: 3 } },
+  bankRed: { style: LAMELLA, walls: ['#8a5645'], brick: 1, roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } },
+  bankYellow: { style: LAMELLA, walls: ['#b0976c'], brick: 1, roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } },
+  // The low house under a flat dark roof on Marklandsgatan, next to an open roof on posts (canopies.js draws that one).
+  marklandsLow: { style: MODERN, walls: ['#a9a69c'], roof: 'flat', cap: '#d3d3ce', felt: '#4f5759', board: 0.35, plain: 1 },
   hogsboShed: { style: MODERN, walls: ['#8d8a80'], roof: 'flat', cap: '#5d6163', felt: '#5d6163', board: 0.2, plain: 1 },
   // The parking house under the tram bridge: bare concrete, outline from pipeline/blocks/. noPlant: air handlers on its roof would stand in the tracks.
   hogsboGarage: { style: INDUSTRY, walls: ['#a3a19a'], roof: 'flat', cap: '#8d8b85', felt: '#55575a', board: 0.2, plain: 1, noPlant: 1 },
@@ -34,6 +40,8 @@ const HOUSES = [
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
+  [-2601, 3992, 'woodSlab'], [-2419, 3929, 'bankRed'], [-2447, 3970, 'bankYellow'], [-2470, 4014, 'bankRed'], [-2489, 4059, 'bankYellow'],
+  [-1843, 3810, 'marklandsLow'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
   // The long bent block, in the parts that pipeline/split_blocks.py cuts it into.
   [-3196, 3715, 'pennygangenStep'], [-3189, 3673, 'pennygangenStep'], [-3181, 3632, 'pennygangenStep'], [-3174, 3592, 'pennygangenStep'],
