@@ -48,7 +48,7 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 
 - Before the lifting span: a **field of red asphalt about 3.5 m long** across the cycle part, and a white stop line. Seen at both ends on the east side and at the south end on the west side.
 - A low raised kerb separates the path from the road, with the lamps along it. The railing is white. Trams and buses run in the middle.
-- **In the game until now**: a strip of pale concrete 1.8 m wide on each side, without a line.
+- In the game since 24 December: `src/bridges/bike-deck.js`, as above. The bays by the pylons, where the walkers' part widens, are there too.
 
 ### At the south end
 - West path: (160, -680) to (196, -579).
@@ -74,12 +74,13 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 - Where bikes and walkers cross side by side, bikes are mostly on the side of the junction. The game does so everywhere until the paths say it themselves.
 
 ## The main routes in the game
-`tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair:
+`tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair and
+once the city had its cycle paths as wide as they are:
 
-| | Count | Worst |
-|---|---|---|
-| No path within 5 m of the real one | 856 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
-| Narrower than 2 m | 27.3 km | nearly every path is drawn 1.8 m wide |
-| Steps of over 6 cm | 260 places | where a path runs into the pavement beside a street it disappears under the slabs, 5 to 14 cm higher, and often meets a full kerb; a deck by 207, -596, over a metre |
-| Wall or water in the way | 2 or 3 places | 231, -604 |
-| Something standing on it | 33 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |
+| | Before | Now | Worst |
+|---|---|---|---|
+| No path within 5 m of the real one | 856 m | 856 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
+| Narrower than 2 m | 27.3 km | 336 m | nearly every path is drawn 1.8 m wide |
+| Steps of over 6 cm | 260 places | 61 places | where a path runs into the pavement beside a street it disappears under the slabs, 5 to 14 cm higher, and often meets a full kerb; a deck by 207, -596, over a metre |
+| Wall or water in the way | 2 or 3 places | 2 places | 231, -604 |
+| Something standing on it | 33 places | 6 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |
