@@ -4,15 +4,20 @@
 // Behind the loading screen (loading.js) nothing is drawn, so there they get RUSH.
 //
 //   ctx.onUpdate(() => { if (!done) done = ctx.spare(() => steps.next().done); });
-const LEAST = 8, MOST = 100, RUSH = 100; // ms per frame
+const LEAST = 8, MOST = 100, RUSH = 200; // ms per frame
+const QUICK = 0.2, BATCH = 16; // behind the loading screen: ms that so many small steps may take together before the clock is read, which would cost more than they do
 const SHARE = 0.5;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
+
+let waits = false;
+/** For a generator that waits for others: while (!there) { waiting(); yield; }. Ends the turn; without it the feature would ask again and again until its time is up. */
+export function waiting() { waits = true; }
 
 /** For a generator: data = yield* layersOf(ctx, ['roads'], { extra: what to do without it }). A layer that does not come ends the work, unless it is an extra. */
 export function* layersOf(ctx, names, extras = {}) {
   let data = null, lost = null;
   const get = async (name) => [name, await ctx.load(name).catch((err) => { if (!(name in extras)) throw err; console.warn(`[data] going on without ${name}:`, err.message); return extras[name]; })];
   Promise.all([...names, ...Object.keys(extras)].map(get)).then((list) => { data = Object.fromEntries(list); }, (err) => { lost = err; });
-  while (!data && !lost) yield;
+  while (!data && !lost) { waiting(); yield; }
   if (lost) throw lost;
   return data;
 }
@@ -40,12 +45,18 @@ export function createSpareTime(hurried = () => false) {
       expected = asked;
       asked = 0;
     },
-    /** Calls step() until it returns true (finished) or the time is up. Returns whether it finished. weight: 2 gets twice the time of 1. */
+    /** Calls step() until it returns true (finished), waits for others or the time is up. Returns whether it finished. weight: 2 gets twice the time of 1. */
     spare(step, weight) {
       const until = part(weight);
-      const t = performance.now();
-      let finished = false, used = 0;
-      while (!finished && used < until) { finished = step(); used = performance.now() - t; }
+      const t = performance.now(), most = hurried() ? BATCH : 1;
+      let finished = false, used = 0, many = 1;
+      waits = false;
+      while (!finished && !waits && used < until) {
+        const before = used;
+        for (let i = 0; i < many && !finished && !waits; i++) finished = step();
+        used = performance.now() - t;
+        many = used - before < QUICK ? Math.min(2 * many, most) : 1;
+      }
       left -= used;
       spent += used;
       return finished;

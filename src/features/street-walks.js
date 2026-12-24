@@ -56,8 +56,9 @@ export function* placeSeats(ctx, streets) {
   const seats = [], pots = [], things = new Grid(8);
   let n = 0;
   const lines = streets.kerbed.filter((p) => p.kind === undefined && (p.setts === 'slabs' || p.setts === 'mixed') && p.len > 6);
-  const reach = lines.map((p) => [Math.min(p.ax, p.bx) - 12, Math.min(p.az, p.bz) - 12, Math.max(p.ax, p.bx) + 12, Math.max(p.az, p.bz) + 12]);
-  const near = (x, z) => reach.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+  const reach = new Grid(40);
+  for (const p of lines) { const box = [Math.min(p.ax, p.bx) - 12, Math.min(p.az, p.bz) - 12, Math.max(p.ax, p.bx) + 12, Math.max(p.az, p.bz) + 12]; reach.insert(box, ...box); }
+  const near = (x, z) => reach.at(x, z).some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
   for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z } of items) {
     if (++n % 3000 === 0) yield;
     if (!near(x, z)) continue;

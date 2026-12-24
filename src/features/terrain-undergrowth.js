@@ -4,6 +4,7 @@
 // placed around the rider only. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Grid } from '../core/spatial.js';
+import { waiting } from '../core/spare-time.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { groundNoise } from './terrain.js';
 import { RODA_STEN } from './terrain-tall-grass.js';
@@ -177,7 +178,7 @@ function shoreStones() {
 function* wait(promise) {
   let value;
   promise.then((v) => { value = v; });
-  while (!value) yield;
+  while (!value) { waiting(); yield; }
   return value;
 }
 
