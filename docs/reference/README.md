@@ -23,6 +23,7 @@ same photo are more reliable than any single value.
 | [kung-sverre.md](kung-sverre.md) | Row houses of about 1970 in a valley: red brick, dark boards, steep dark roofs with pairs of zinc dormers |
 | [sannegarden-slabs.md](sannegarden-slabs.md) | Light plaster slabs of the 1940s without balconies, box dormers near the ends; two in dark brick |
 | [farjenas.md](farjenas.md) | A landshövdingehus by the ferry: brick with round-topped windows, white boards, grey sheet roof |
+| [kubhusen.md](kubhusen.md) | 121 own homes of 1953 of one type: tall, nearly cubes, cellar half above ground; rows that step up the slope, home by home |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |

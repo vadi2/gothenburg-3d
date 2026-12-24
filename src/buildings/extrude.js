@@ -297,6 +297,9 @@ export const extruder = {
             : look?.clad ? cladding(look.clad, outer, ax, ay, dx, dy, L) : look?.stairLine ? stairLine(look.stairLine, L) : null);
           if (parts) cuts = [...new Set([...cuts, parts.from, parts.to])].sort((p, q) => p - q);
           if (wells) cuts = [...new Set([...cuts, ...wells.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
+          // A house on a high cellar: the door is down at the ground, in a stretch of wall of its own.
+          const lift = look?.loft && !ri && !fire ? look.loft : 0;
+          if (lift && door) cuts = [...new Set([...cuts, (door - 1) / bays, door / bays])].sort((p, q) => p - q);
           const bands = look?.bands && !ri && !fire ? floorBands(look.bands, eaves, floors) : null;
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
@@ -327,6 +330,14 @@ export const extruder = {
                 deep(s0); t.vert(px, base + top + (high ? 0 : e0), -py, L * s0, top + (high ? 0 : e0), L, eaves); t.quad();
               }
               t.setColor(col); continue;
+            }
+            if (lift && !(door && s0 >= (door - 1) / bays - 1e-9 && s1 <= door / bays + 1e-9)) {
+              const sunk = (s) => t.setDepth(d0 + (d1 - d0) * s + lift), H = eaves - lift;
+              t.setFac(kind, seed, count, flags);
+              sunk(s0); t.vert(px, y0, -py, L * s0, v0 - lift, L, H); sunk(s1); t.vert(qx, y0, -qy, L * s1, v0 - lift, L, H);
+              t.vert(qx, yE + e1, -qy, L * s1, H + e1, L, H); sunk(s0); t.vert(px, yE + e0, -py, L * s0, H + e0, L, H); t.quad();
+              t.setFac(kind, seed, count, bits);
+              continue;
             }
             const crown = look?.pairs || look?.tip || look?.terrace ? eaves + 3 : eaves; // no moulding under this roof
             const foot = look?.streetFoot && (ri || inward) ? null : look?.foot ?? (ri || fire ? null : footed);
@@ -573,9 +584,10 @@ export const extruder = {
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
       if (look?.boxes && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = cap.set(look.boxes.col).clone();
+        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (look.boxes.col ? cap.set(look.boxes.col) : roofCol).clone();
         const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
         for (const e of [-1, 1]) for (const u of along) {
+            if (look.boxes.to && (ay * look.boxes.to[0] - ax * look.boxes.to[1]) * e < 0) continue;
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
           dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed, wide);
@@ -590,9 +602,11 @@ export const extruder = {
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
           dormer(t, x, y, yE + sill, ax * e, ay * e, slope, wall, lead, seed);
         }
-        // And two windows side by side up in each gable.
-        const [W, H] = DORMER, foot = yE + 0.2;
-        t.setColor(wall); t.setFac(DORMER_FRONT, seed, 0, 0);
+      }
+      // Two windows side by side up in each gable.
+      if ((look?.dormers || look?.loft) && roof.box && roof.box.hl > 2) {
+        const { cx, cy, ax, ay, hl } = roof.box, [W, H] = DORMER, foot = yE + 0.2;
+        t.setColor(col.set(look.walls[Math.floor(j * look.walls.length)])); t.setFac(DORMER_FRONT, seed, 0, 0);
         for (const e of [-1, 1]) for (const v of [-0.7, 0.7]) {
           const at = (w) => [cx + ax * (hl + 0.05) * e - ay * (v + w) * e, cy + ay * (hl + 0.05) * e + ax * (v + w) * e], [px, py] = at(-W / 2), [qx, qy] = at(W / 2);
           if (Math.min(roofAt(roof.planes, px, py), roofAt(roof.planes, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
@@ -825,7 +839,7 @@ export const extruder = {
         if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }
         const shape = b.rx && (!rs || rs === 'hipped') ? 'gabled' : rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
-        const rise = LOOKS[b.look]?.boxes ? box.hw * own : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
+        const rise = LOOKS[b.look]?.boxes || LOOKS[b.look]?.loft ? box.hw * own : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;
