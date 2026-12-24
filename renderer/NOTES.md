@@ -108,6 +108,9 @@
 - `--moving` (films) lets people walk straight on without looking where: check the shot for walls in their way, as at Götaplatsen, where the cut starts later for that reason.
   `--living` (viewer) looks for free ways first.
 - `height()` in `compile.cpp` gives the finished surface once the world is built (`trod`), so whatever stands on the ground is placed after that. The hills' own height is up to 13 cm off beside the streets.
+- 128 MB per buffer is all that many drivers allow: 3.72 M triangles. The game's houses grow every day (landmarks went from 0.25 to 1 M in a night), so `compile.cpp` leaves out loose pieces of modelled
+  houses that look smaller than `--small`, and runs again with less until the scene fits; a scene that cannot fit is an error. The self-test does not see this: start `gbg-view` on a fresh export.
+- What belongs to the game's people (prams, tram passengers) must be skipped with them, see `skip` in `compile.cpp`. Look there when something odd stands in a street.
 
 ## Next
 Weak: leaves of the plant boxes are too shiny and angular.

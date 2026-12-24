@@ -7,7 +7,7 @@ import { cityPage } from './lib/city-page.mjs';
 const PLACES = [['Redbergsplatsen', 1548, -808], ['Partihandelsgatan', 1368, -1256]];
 const LONGEST = 120; // seconds; the longest red light is far shorter, a deadlock lasts until the rider leaves
 const STACKED = { x: 246, z: -575 }, STEEP = 0.001; // ramps, a cutting and level crossings on one spot; before, 1 to 2% of the poses were steep
-const CLASHES = 12; // pairs that overlap by more than 5 cm a side, both places together: 13 and 20 before the halves of a street kept apart, 3 to 7 since (five runs)
+const CLASHES = 12; // pairs that overlap by more than 5 cm a side, both places together: 13 and 20 before the halves of a street kept apart, 3 to 11 since, 6 on average (twelve runs)
 let failed = 0, clashes = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 

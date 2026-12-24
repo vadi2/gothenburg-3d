@@ -163,6 +163,18 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | scandinavium-entrance | goteborg.com guides (`Scandinavium_arenabild_06`) | not named, © | not dated | The entrance and its square | 1198,772 / 165 (a) |
 | folkteatern-night | goteborg.com guides (`Folkteatern-utsida-2015`) | not named, © | 2015 (a) | The theatre's entrance at night | -869,756 / 338 (a) |
 | kyrkogatan-passage | goteborg.com guides (`Kyrkogatan_Emma-Backman_2510_1`) | Emma Backman, © | Oct 2025 (a) | A gateway and its yard | near -233,310 (a) |
+| torget-north | goteborg.com guides (`gustaf-adolfs-torg-43-1`) | name not given, © | summer, year not known | The north side and the statue | 8,43 / 345 |
+| gotaplatsen-theatre | goteborg.com guides (`Stadsteatern_Peter-Kvarnstrom_2403-1`) | Peter Kvarnström, © | Mar 2024 (a) | Theatre, library, Poseidon | 752,1136 / 32 |
+| library-front | goteborg.com guides (`stadsbibloteket-anna-lena-lundkvist-167-1`) | Anna-Lena Lundkvist, © | year not known | The library's entrance | not matched |
+| kuggen | goteborg.com guides (`Lindholmen_Klara-Hammerth_2502-06`) | Klara Hammerth, © | Feb 2025 (a) | Kuggen, its bridge and neighbours | -1688,15 / 141 |
+| gothia-dusk | goteborg.com guides (`gothia-towers-ny-43-1e`) | name not given, © | year not known | The three towers after sunset | 1208,1295, 70 m up / 24 |
+| maritiman-quay | goteborg.com guides (`Maritiman_Peter-Kvarnstrom_2305-1`) | Peter Kvarnström, © | May 2023 (a) | Quay, floating decks, ships | near -390,-175 (a) |
+| andra-pubs | goteborg.com guides (`Andra-Langgatan_Peter-Kvarnstrom_2409-6`) | Peter Kvarnström, © | Sep 2024 (a) | Serving on both sides of the street | near -888,860 / 260 |
+| klippan-garden | goteborg.com guides (`Klippan_Houseofvision_2025_06_01`) | House of Vision, © | Jun 2025 (a), evening | The old stone house, the row and the garden from the air | -3300,1700, 38 m up / 186 |
+| klippan-boats | goteborg.com guides (`Klippan_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | Work boats, old sailing ships, the bridge | about -3352,1690 / 246 (a) |
+| roda-sten-hall | goteborg.com guides (`Roda-Sten-Konsthall-Photo-Hendrik-Zeitler`) | Hendrik Zeitler, © | summer, year not known | The art hall under the bridge | -3908,1968 / 140 |
+| domkyrkan-yard | goteborg.com guides (`Domkyrkan_Peter-Kvarnstrom_2605-5`) | Peter Kvarnström, © | May 2026 (a) | Church roofs, yard and houses from the tower | -105,297, 48 m up / 55 (a) |
+| skansen-snow | goteborg.com guides (`Julstaden-Skansen-Kronan_2017_Studiografen_Mika-Aberra_1802`) | Mika Aberra, Studiografen, © | winter 2017 or 2018 (a) | The yard, the winding road, Linnégatan's side | not matched |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

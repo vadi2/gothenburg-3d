@@ -59,9 +59,12 @@ PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "
 # Nordstaden south and east of Kvarnberget: blocks so dense that the radar sees roofs only, which made an 11 m hill of it.
 # Nearly all entrances of Nordstan lie less than 2.8 m above the sea (the city's plan for Nordstan and Hotel Eggers), and in
 # the few pixels that show Östra Hamngatan between the roofs it is 1.0 to 1.5 m up. Kvarnberget itself is a real hill.
+# Gullbergsvass: the block between Kämpegatan and Torsgatan stands on filled reed land by the river, flat in every photo of its streets
+# and courts, but the roofs of Pagoden and its neighbours made a hump of 2.5 m in the middle of it.
 LEVEL = [
     ([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0),
     ([(-330, -125), (80, -14), (290, 50), (300, 250), (200, 345), (-60, 330), (-105, 262), (-146, 250), (-146, 115), (-203, 85), (-330, 45)], 1.0),
+    ([(365, 925), (450, 985), (560, 905), (575, 780), (480, 725), (400, 790)], 0.2),
 ]
 
 

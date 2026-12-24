@@ -4,7 +4,8 @@ const TIP = 6; // triangles in a rounded end
 let COS, SIN; // of the 4096 directions that a piece of footpath can have
 /**
  * One piece of a footpath, a to b: its direction, centre line and width go into its colour, which stays close to that of
- * paving stone. street-surfaces.js reads them back, so that a path has two edges. kind: 0 gravel, 1 slabs, 2 steps, 3 asphalt.
+ * paving stone. street-surfaces.js reads them back, so that a path has two edges. kind: 0 gravel, 1 slabs, 2 steps, 3 asphalt,
+ * 4 the fine rolled gravel of Trädgårdsföreningen.
  */
 export function footpathColor(ax, az, bx, bz, width, kind) {
   const a = Math.atan2(bz - az, bx - ax) / Math.PI, k = Math.round((a - Math.floor(a)) * 4096) % 4096, t = k / 4096;
