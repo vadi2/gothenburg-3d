@@ -1015,7 +1015,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   const lights = crossingLights(crossings.list);
   return {
     counts,
-    lightAt: (x, z) => lights(x, z, clock),
+    lightAt: (x, z, later = 0) => lights(x, z, clock + later), // later: in so many seconds
     parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;

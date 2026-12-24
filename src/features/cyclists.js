@@ -109,7 +109,7 @@ export default {
       for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, y: c.y, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed });
     }
     const post = (x, z, dx, dz, y) => !!ctx.postAt?.(x, z, 0.3, dx, dz, y) || solid(x, z);
-    const red = (x, z) => ctx.streetDetails?.lightAt?.(x, z) === false;
+    const red = (x, z, later) => ctx.streetDetails?.lightAt?.(x, z, later) === false;
     /** Is o on r's level, not on a bridge above or below? Up a steep street a car far off is much higher too, but on the ground like r. */
     const onGround = (o, y) => Math.abs(y - (ctx.groundAt ?? ctx.heightAt)(o.x, o.z)) < 1;
     const level = (o, r) => r.height === null || !(Math.abs(o.y - r.height) > 2) || (onGround(o, o.y) && onGround(r, r.height));
