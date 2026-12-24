@@ -366,14 +366,27 @@ async function pins() {
     const { x, y } = await pin.boundingBox();
     check('its button leads to the nearest one, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
     same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await toNearest.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here changed in the last hour', false, true, 'fly']);
-    await hid.evaluate(() => { window.__game.ctx.fly.target.x = 900; });
+    const x0 = () => hid.evaluate(() => window.__game.ctx.fly.target.x);
+    if (reducedMotion !== 'reduce') {
+      const press = (type, code) => hid.evaluate(([t, c]) => { dispatchEvent(new KeyboardEvent(t, { code: c })); }, [type, code]);
+      for (const [code, stops] of [['KeyD', true], ['ShiftLeft', false]]) {
+        await hid.evaluate(() => { window.__game.ctx.fly.target.set(900, 0, 0); });
+        await played(hid, 1);
+        await hid.evaluate((c) => { document.querySelector('#change-pins .go').click(); dispatchEvent(new KeyboardEvent('keydown', { code: c })); }, code);
+        await played(hid, 0.3);
+        await press('keyup', code);
+        const then = await x0();
+        await played(hid, 3);
+        const later = await x0();
+        check(stops ? 'whoever steers takes over' : 'another key does not stop it', stops ? then > 899 && Math.abs(later - then) < 1 : Math.abs(later) < 10, JSON.stringify([then, later]));
+      }
+    }
+    await hid.evaluate(() => { // the card over the very middle, as on a phone held sideways
+      Object.assign(document.querySelector('#live-card').style, { right: 'calc(50% - 178px)', bottom: 'calc(50% - 140px)' });
+      window.__game.ctx.fly.target.set(0, 0, 0);
+    });
     await played(hid, 1);
-    await toNearest.click();
-    await hid.keyboard.down('KeyD');
-    await played(hid, 0.3);
-    await hid.keyboard.up('KeyD');
-    await played(hid, 1);
-    check('whoever steers takes over', await hid.evaluate(() => window.__game.ctx.fly.target.x) > 800);
+    same('no button that would do nothing', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', false]);
     same('no errors (behind the card)', wrong, []);
     await hid.context().close();
   }

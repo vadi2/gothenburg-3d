@@ -7,6 +7,7 @@ import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './liv
 import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
+const STEER = /^(Key[WASDQE]|Arrow.*)$/;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
 
@@ -94,10 +95,12 @@ export function createPins(ctx) {
     if (on) pin.node.style.transform = `translate(${pin.left.toFixed(1)}px, ${pin.top.toFixed(1)}px)`;
   }
 
-  /** In sight, and not behind the card, the map or another panel. */
+  /** In sight, and no part of it behind the card, the map, another panel or the edge of the screen. */
   function isClear(pin) {
-    const top = pin.on && document.elementFromPoint(pin.left, pin.top);
-    return !!top && (top === ctx.renderer.domElement || !!top.closest('#change-pins :is(.pin, .panel)'));
+    return pin.on && [[-17, -17], [17, -17], [-17, 17], [17, 17]].every(([x, y]) => {
+      const top = document.elementFromPoint(pin.left + x, pin.top + y);
+      return top && (top === ctx.renderer.domElement || top.closest('#change-pins :is(.pin, .panel)'));
+    });
   }
   const newest = () => pins.filter((p) => p.items[0].update.at > Date.now() - HOUR);
 
@@ -108,25 +111,26 @@ export function createPins(ctx) {
     const later = !next ? '' : next === told.length ? ', to be seen in the next version' : `, ${next} of them in the next version`;
     const text = told.length ? `${plural(told.length, 'place')} ${here.length ? 'here ' : ''}changed in the last hour${later}` : 'Changed in the last hours';
     if (words.textContent !== text) words.textContent = text;
-    const away = last.length ? !here.length : !clear.size;
-    if (!away && document.activeElement === toNearest) [...clear].find((p) => p.node && !p.node.hidden)?.node.focus(); // or the next Enter would land
+    const away = (last.length ? !here.length : !clear.size) && pins.length > 0 && metres(nearest()) > ctx.fly.dist * 0.02; // there already: a panel lies over the middle
+    if (!away && document.activeElement === toNearest) ([...clear].find((p) => p.node && !p.node.hidden)?.node ?? note.lastChild).focus(); // or the next Enter would land
     toNearest.hidden = !away;
     note.hidden = !pins.length;
   }
 
-  /** To the nearest place that changed in the last hour, or else in the last hours. */
-  function go() {
-    const { target } = ctx.fly, far = (p) => Math.hypot(p.x - target.x, p.z - target.z), last = newest();
-    [goal] = [...(last.length ? last : pins)].sort((a, b) => far(a) - far(b));
-    ctx.fly.still = true;
+  const metres = (pin) => Math.hypot(pin.x - ctx.fly.target.x, pin.z - ctx.fly.target.z);
+  /** Of the last hour, or else of the last hours. */
+  function nearest() {
+    const last = newest();
+    return (last.length ? last : pins).reduce((a, b) => (metres(b) < metres(a) ? b : a));
   }
+  function go() { goal = nearest(); ctx.fly.still = true; }
   /** Whoever steers takes over. */
   function glide(dt) {
-    if (ctx.fly.keys.size) { goal = null; return; }
+    if ([...ctx.fly.keys].some((k) => STEER.test(k))) { goal = null; return; }
     const { target, dist: height } = ctx.fly, part = calm.matches ? 1 : 1 - Math.exp(-4 * dt);
     target.x += (goal.x - target.x) * part;
     target.z += (goal.z - target.z) * part;
-    if (Math.hypot(goal.x - target.x, goal.z - target.z) < height * 0.005) goal = null;
+    if (metres(goal) < height * 0.005) goal = null;
   }
   const stop = () => { goal = null; };
   addEventListener('pointerdown', stop, { capture: true });
