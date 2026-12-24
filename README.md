@@ -15,6 +15,7 @@ npm run dev        # http://localhost:5173  (?ride&x=0&z=0 to start on the bike)
 npm run build && npm run smoke    # headless boot + short ride, screenshots in test-results/
 node tests/city.mjs               # 200 landings and short rides all over the map, about 30 s
 node tests/city-sense.mjs         # houses on streets, lamps in walls and other nonsense, about 15 s
+node tests/run-all.mjs            # every test on the last commit, in a folder of its own; fits in 16 GB, ends with one line for the pull request
 ```
 
 ## CI and deploy
@@ -68,4 +69,4 @@ The game loads small binary copies (`public/data/*.bin`); `npm run build` and `n
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
 
-Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html`.
+Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.
