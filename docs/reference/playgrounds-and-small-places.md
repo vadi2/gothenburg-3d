@@ -6,7 +6,7 @@ Photo names: [photos.md](photos.md).
 ## Plikta, the playground in Slottsskogen, from -1196,1964 facing yaw 276
 Photos [plikta-whale], [plikta-wide], September 2025. About 200,000 visits a year, rebuilt February to June 2025 ([goteborg.com](https://www.goteborg.com/platser/lekplatsen-plikta)).
 **Built by T28** (`src/yards/plikta.js` says what stands where, `plikta-models.js` what it looks like), also after the photos of the firm that rebuilt it
-([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). Still open: the slope and the old trees (T02), the brook as a pale concrete channel (T17), the level
+([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). The slope and the old trees came with #1012. Still open: the brook as a pale concrete channel (T17), the level
 ground with its wall (the game's slopes 7 %). The table's last column is how it was before.
 
 | What | Real | In the game |
@@ -20,7 +20,7 @@ ground with its wall (the game's slopes 7 %). The table's last column is how it 
 | Trees | Old ash and maple (a) with trunks up to 0.8 m thick **inside and in front of the playground**, branches from 3 m | A few middle-sized ones |
 
 ## Plaskis, the paddling pool at Älvsborgsplan, -2784,2415
-Photo [plaskis], spring 2026, just rebuilt. **Built since #864** (looked at on 3fb5b058): water, pale rim, low yellow rail are right. Left: the row of limes, the house behind, the framed new trees.
+Photo [plaskis], spring 2026, just rebuilt. **Built since #864** (looked at on 3fb5b058): water, pale rim, low yellow rail are right. The row of limes came with #1012. Left: the house behind, the framed new trees.
 - Just over **1,000 m²**, from the 1930s, the only one of the city's historic paddling pools still in use; filled three months each summer (written: the city's environment committee, papers of 2023).
 - **Water pale turquoise** `#c0e1d9`, flat and shallow over a pale floor, straight edges, a pale stone rim level with the ground, a black handrail at the steps. White loungers or benches along the far side.
 - Outside the rim pale gravel, then a strip of lawn, a low rail, and a **row of six or more large limes (a)** about 12 m high, 8 to 10 m apart.
@@ -33,15 +33,15 @@ Photos [seminarie-house], [seminarie-path], April 2023; [seminarie-arch], August
 | What | Real | In the game |
 |---|---|---|
 | **The seminary, house 4956**, built since #865 and right (c5f136f0) | **Pale yellow plaster**, `#e0c6a4` in sun, with white bands and corners. A **tower at each end**, one step forward, with a white gable and a steep tiled hood cut off at the top. Between them a roof in two slopes of red tile, lower part steep and dark, upper part `#cc9986`; in the middle a **round gable with a clock**. Windows tall, white, with many small panes, singly | Before #865 a flat-roofed block of brick |
-| Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Tall park trees with crowns from 4 m |
+| Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Changed in #1111; the cherries not seen in flower |
 | Paths | Pale grey fine crushed stone between **flat granite edging** (seen in [seminarie-arch] and [seminarie-path]). The gaps between the mapped lawns are **2.0 to 2.9 m**; the main one looks wider in the photo, up to 4 m (a) | Right since T16's round 29: 2.5 m of gravel and 0.18 m of granite on each side |
-| Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Lawn. The benches are brown since round 29 |
-| Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Missing |
+| Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Beds and hoops since #1111, brown benches since round 29 |
+| Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Built in #1111, without the glass drops |
 
 Position and direction of the first photo are from the outline: the side with two small steps faces the park.
 
 ## Röhsska museet on Vasagatan, from 366,772 facing yaw 143
-Photo [rohsska], summer 2020. The shape is right (`src/features/landmarks/museum-school.js`). Left:
+Photo [rohsska], summer 2020. The shape is right (`src/features/landmarks/museum-school.js`). **Brick, windows and the gable over the door are right since #1058**; "in the game" below means before that. Not checked again: the copper edges, the upper windows and any other point:
 - **The brick is too red and too even.** Real: hand-made brick in **pale pink-brown to orange-brown with grey and plum ones mixed in**, wide pale joints; from across the street about `#a0735c` (a).
 - **A stepped gable over the door** breaks through the eaves, with a round arch in relief; in the game an unbroken eave.
 - Eaves with a band of **green copper**, and a second copper edge halfway up the roof, where the tile starts again with a row of windows below.

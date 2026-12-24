@@ -25,6 +25,9 @@ export function edges(ring) {
   });
 }
 
+/** Point `t` metres along a wall and `d` out of it. */
+export const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
+
 /** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
 export function lid(f, ring, c, y, hex) {
   const h = typeof y === 'function' ? y : () => y, P = ([x, z]) => [x, h(x, z), z];
