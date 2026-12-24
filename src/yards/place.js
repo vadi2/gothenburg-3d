@@ -203,13 +203,13 @@ export function* placeRows(ctx) {
     if (!(++n % 1500)) yield;
     if (s.t !== 'road' || s.br || s.tu || !WALKS.has(s.c)) continue;
     const p = flatToXZArray(s.p), luck = hash(p[0], p[1], 5);
-    if (luck > 0.55 || !yard(p[0], p[1]) || surveyed(p[0], p[1])) continue;
+    if (luck > 0.55 || !yard(p[0], p[1])) continue;
     const seg = ctx.nearestRoad((p[0] + p[2]) / 2, (p[1] + p[3]) / 2, 1)?.seg, off = (seg?.width || 2) / 2 + ROOM + 0.05;
     for (const side of luck < 0.1 ? [1, -1] : [luck < 0.32 ? 1 : -1]) for (let i = 0; i + 3 < p.length; i += 2) {
       const ax = p[i], az = p[i + 1], L = Math.hypot(p[i + 2] - ax, p[i + 3] - az), dx = (p[i + 2] - ax) / L, dz = (p[i + 3] - az) / L;
       if (L < 5) continue;
       const nx = -dz * side * off, nz = dx * side * off;
-      along(ax + nx, az + nz, dx, dz, 1.2, L - 1.2, (x, z) => yard(x, z) && Math.sin(x * 0.075 + luck * 40) + Math.sin(z * 0.09 + luck * 70) > -0.35 && free(x, z) && !crowded(x, z), (x, z, len) => {
+      along(ax + nx, az + nz, dx, dz, 1.2, L - 1.2, (x, z) => yard(x, z) && Math.sin(x * 0.075 + luck * 40) + Math.sin(z * 0.09 + luck * 70) > -0.35 && free(x, z) && !crowded(x, z) && !surveyed(x, z), (x, z, len) => {
         add(x, z, dx, dz, len, 'hedge', 'path', luck * 1.8, 0.75 + 0.45 * hash(p[0], p[1], 6));
       });
     }

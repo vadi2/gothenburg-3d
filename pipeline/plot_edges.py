@@ -26,6 +26,7 @@ CELL = 0.5  # m, of the scanned ground
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
+COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
 
@@ -80,19 +81,21 @@ def wall_height(g, height):
     return float(np.median(at[:, 2] - (height(at[:, :2] + side) + height(at[:, :2] - side)) / 2))
 
 
-def drawn_elsewhere(out, land):
+def drawn_elsewhere(out, land, houses):
     """{kind of line: ground where the game already has it from another source}."""
     read = lambda name: json.loads((out / f"{name}.json").read_text())
     here = lambda geoms: shapely.union_all([g for g in geoms if g.intersects(land)])
     line = lambda p, step=2: shapely.LineString(np.reshape(p, (-1, step))[:, :2] / 10)
-    yards = [(a["c"], shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10))) for a in read("landuse")["landuse"] if a["c"] in ("allotments", "kindergarten")]
-    allotments = here([g for c, g in yards if c == "allotments"]).buffer(1)  # src/yards/allotments.js lays out their hedges and gates
-    preschools = here([g.boundary for c, g in yards if c == "kindergarten"]).buffer(PRESCHOOL)  # src/yards/preschool.js
+    use = read("landuse")["landuse"]
+    yards = lambda kind: [shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10)) for a in use if a["c"] == kind]
+    cottages = shapely.STRtree([g.centroid for _, g in houses if g.area >= COTTAGE])
+    allotments = here([g for g in yards("allotments") if len(cottages.query(g, "contains")) > 2]).buffer(1)  # src/yards/allotments.js lays out hedges and gates between cottages
+    preschools = here([g.boundary for g in yards("kindergarten")]).buffer(PRESCHOOL)  # src/yards/preschool.js
     cemetery = read("cemetery-walls")  # cemetery_walls.py; five numbers for each point of a wall
     walls = here([line(w["p"], 5) for w in cemetery["walls"]]).buffer(1)
     fences = here([line(f["p"]) for f in cemetery["fences"]]).buffer(1)
     hedges = here([line(p) for f in ("park-hedges", "cemetery-hedges") for p in read(f)["hedges"]]).buffer(1)  # cemetery_hedges.py
-    return {"wall": allotments | walls, "fence": allotments | walls | fences | preschools, "hedge": allotments | hedges}
+    return {"wall": walls, "fence": allotments | walls | fences | preschools, "hedge": allotments | hedges}
 
 
 def main(raw="data-raw", out="public/data"):
@@ -107,7 +110,7 @@ def main(raw="data-raw", out="public/data"):
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
     everywhere = shapely.union_all(exact)
     shapely.prepare(land)
-    elsewhere = drawn_elsewhere(out, land)
+    elsewhere = drawn_elsewhere(out, land, houses)
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
