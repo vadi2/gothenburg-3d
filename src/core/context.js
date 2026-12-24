@@ -63,9 +63,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     setHeightFn(fn) { heightFn = fn; },
     /**
      * Something to stand on above the ground, a stair or terrace: fn(x, z, below) gives the height there, `below` being what it was.
-     * box: {minx, minz, maxx, maxz} round all of it; fn is asked only in there. The height is asked for thousands of times a frame.
+     * box: {minx, minz, maxx, maxz} round all of it; fn is asked only in there. Give one: the height is asked for thousands of times a frame.
      */
-    raiseGround(fn, box) { raised.insert({ fn, box }, box.minx, box.minz, box.maxx, box.maxz); },
+    raiseGround(fn, box) {
+      if (box) return raised.insert({ fn, box }, box.minx, box.minz, box.maxx, box.maxz);
+      const under = heightFn;
+      heightFn = (x, z) => fn(x, z, under(x, z));
+    },
 
     /** Register a per-frame callback fn(dt, ctx). */
     onUpdate(fn) { updaters.push(fn); },

@@ -98,7 +98,7 @@ export default {
     ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
       if (raise.done) return;
       raise.done = true;
-      ctx.raiseGround((x, z, h) => h + bowlAt(x, z));
+      ctx.raiseGround((x, z, h) => h + bowlAt(x, z), { minx: PARK.x - PARK.bowl, maxx: PARK.x + PARK.bowl, minz: PARK.z - PARK.bowl, maxz: PARK.z + PARK.bowl });
     });
     ctx.hedges = [...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)]; // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
