@@ -1,6 +1,7 @@
 // Street lamps glow at night: a halo at every lamp head and a pool of light under it.
 // Two draw calls for the mapped lamps and two for those of sky-hung-lamps.js, built the first time it gets dark and hidden during the day.
 // The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
+import { LAMPLIGHT } from '../core/over-lamplight.js';
 import { M_RAIL } from './street-index.js';
 
 const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
@@ -156,6 +157,7 @@ function glow(THREE, ctx, lights, uniforms, first) {
       }`,
   }));
 
+  pool.renderOrder = LAMPLIGHT;
   return [pool, halos];
 }
 
