@@ -3,6 +3,7 @@
 // street. Where everything lies and how wide it is: the city's plan of the park. Heights: an aerial photo, by the people in it. That
 // there are six jets round the tall one, the plants, and what the reliefs show on three of the four sides are guesses.
 import { KIND, paint } from '../../core/landmark-kit.js';
+import { Drops, around, hash, thrown } from '../../landmarks/falling-water.js';
 
 const TAU = Math.PI * 2;
 /** Local x runs along Avenyn to the south-east, local z out towards it. */
@@ -26,7 +27,6 @@ const HEDGES = [[253.0, 422.8, 274.3, 450.8, 4], [303.2, 488.2, 310.6, 498.0, 2]
 
 const PALE = paint('#b9b4ab', 'step'), RIM = paint('#a5a097', 'step'), DAMP = paint('#a3acad', KIND.water + 32), KERB = paint('#9b968c', 'step'), SOIL = paint('#4a3d31', 0);
 const BASE = paint('#8b857b', 'step'), BRONZE = paint('#4d5f55', KIND.bronze), RAISED = paint('#5f7468', KIND.bronze), DEEP = paint('#3c4a43', KIND.bronze), GRILLE = paint('#3a3c3c', 0);
-const JET = paint('#e4eef2', KIND.spray), FALL = paint('#dfe9ed', KIND.spray + 64), WHITE = paint('#d3dde1', 0);
 
 const pieces = HEDGES.flatMap(([ax, az, bx, bz, n]) => {
   const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, len = (L - GAP * (n - 1)) / n;
@@ -128,39 +128,17 @@ export function buildReliefs(THREE, p) {
 }
 
 /** A column 8 m high in the middle and six that lean out, 5.5 m high, landing 4.9 m away, where the shader of the water has its rings. */
-export function buildParkJets(THREE, p) {
-  const hash = (a, b) => Math.abs(Math.sin(a * 12.99 + b * 78.23) * 437.58) % 1, Y = 0.05;
-  const at = (a, r, y) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
-  // Water thrown up from a: comes down at b, `high` above the ground at its top, and spreads from r0 to r1 on its way.
-  const throwing = (a, b, high, r0, r1, n, sides, hex, rough = 0, seed = 0, until = 1) => {
-    const curve = new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(2 * high), b);
-    const g = new THREE.TubeGeometry(until < 1 ? new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => curve.getPoint((i / 8) * until))) : curve, n, 1, sides), q = g.attributes.position, c = new THREE.Vector3(), w = new THREE.Vector3();
-    for (let i = 0; i <= n; i++) {
-      c.set(0, 0, 0); for (let j = 0; j < sides; j++) c.add(w.fromBufferAttribute(q, i * (sides + 1) + j)); c.divideScalar(sides);
-      const t = i / n, r = r0 + (r1 - r0) * t ** 1.4;
-      for (let j = 0; j <= sides; j++) { const v = i * (sides + 1) + j; w.fromBufferAttribute(q, v).sub(c).multiplyScalar(r * (1 + rough * (hash(i + seed, j % sides) - 0.5))).add(c); q.setXYZ(v, w.x, Math.max(w.y, Y), w.z); }
-    }
-    g.computeVertexNormals(); p.add(g, hex);
-  };
-  // The tall one: a white core in shells of drops that fall back round it
-  const core = (wide, high, hex, rough, sides, seed) => {
-    const rows = 22, g = new THREE.LatheGeometry(Array.from({ length: rows + 1 }, (_, k) => { const u = k / rows; return new THREE.Vector2(0.05 + wide * Math.sin(Math.PI * Math.min(1, 0.1 + u * 0.9)) ** 0.7 * (0.45 + 0.75 * u) * (1 - u ** 7), Y + u * high); }), sides), q = g.attributes.position;
-    for (let v = 0; v < q.count; v++) { const row = v % (rows + 1), side = Math.floor(v / (rows + 1)) % sides, k = 1 + rough * (hash(side + seed, row + seed) - 0.5); q.setXYZ(v, q.getX(v) * k, q.getY(v) + (row && row < rows ? rough * 0.35 * (hash(row, side + seed) - 0.5) : 0), q.getZ(v) * k); }
-    g.computeVertexNormals(); p.add(g, hex);
-  };
-  core(0.12, 6.2, WHITE, 0.9, 8, 1); core(0.3, 7.6, FALL, 0.8, 12, 3);
-  for (let i = 0; i < 44; i++) { // most of it goes up nearly to the top, and falls back in a skirt that widens downwards
-    const a = (i / 44) * TAU * 5, top = 8.2 * (1 - 0.55 * hash(i, 4) ** 1.6), r = 0.3 + 0.95 * hash(i, 6);
-    throwing(at(a, 0.05 + 0.1 * hash(i, 2), Y), at(a, r, Y), top, 0.034, 0.028, 10, 3, i % 3 ? FALL : JET);
+export function parkWater() {
+  const drops = new Drops(), Y = 0.05;
+  for (let i = 0; i < 1700; i++) { // most of it goes up nearly to the top, and falls back in a skirt that widens downwards
+    const a = hash(i, 1) * TAU; drops.toss(around(a, 0.12 * hash(i, 2), Y), around(a, 0.25 + 1.05 * hash(i, 6), Y), 8 * (1 - 0.55 * hash(i, 4) ** 1.6), 0.018 + 0.034 * hash(i, 5) ** 2);
   }
+  for (let i = 0; i < 500; i++) { const a = hash(i, 7) * TAU; drops.toss(around(a, 0.06, Y), around(a, 0.3 * hash(i, 8), Y), 7.6 - 2.4 * hash(i, 9), 0.05); } // its white core
+  drops.splash([0, Y, 0], 120, 1.4, 0.4);
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + TAU / 12, from = at(a, 0.75, 0.1), side = (d, r) => at(a + d / r, r, Y);
-    throwing(from, at(a, 4.75, Y), 5.4, 0.04, 0.07, 9, 5, WHITE, 0.7, i, 0.3); // solid where it leaves the nozzle, torn to strands and drops on its way
-    for (let k = 0; k < 18; k++) {
-      const spread = Math.sqrt(k / 18), r = 4.75 + spread * 1.5 * (hash(i, k + 1) - 0.55), high = 5.6 - 1.3 * spread * hash(k + 5, i);
-      throwing(from.clone().add(at(k * 2.4, 0.03, 0)), side((hash(k, i + 3) - 0.5) * 1.7 * spread, r), high, 0.026, 0.028 + 0.024 * hash(k, i), 8, 3, k % 3 ? FALL : JET);
-    }
-    for (let k = 0; k < 7; k++) { const b = (k / 7) * TAU, c = at(a, 4.85, Y), r = 0.3 + 0.35 * hash(k, i); throwing(c.clone().add(at(b, 0.1, 0)), c.clone().add(at(b, r, 0)), 0.18 + 0.25 * hash(i, k + 7), 0.024, 0.036, 3, 3, FALL); } // splash
+    const a = (i / 6) * TAU + TAU / 12;
+    drops.jet(thrown(around(a, 0.75, 0.1), around(a, 4.75, Y), 5.4), 520, 0.036, 0.045); // solid where it leaves the nozzle, torn to drops on its way
+    drops.splash(around(a, 4.85, Y), 70, 0.7, 0.4);
   }
-  for (let k = 0; k < 14; k++) { const b = (k / 14) * TAU; throwing(at(b, 0.3, Y), at(b, 0.8 + 0.6 * hash(k, 8), Y), 0.25 + 0.3 * hash(k, 9), 0.02, 0.03, 3, 3, FALL); }
+  return drops;
 }
