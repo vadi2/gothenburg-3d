@@ -21,6 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `cross`: 1 for two gabled roofs that cross, one from side to side and one from front to back, both as high, the narrower one as steep as `pitch`.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
+ * `dormerBay`: metres from one dormer to the next, to match the windows of a `grid`.
  * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable; or { col, every }, dormers of sheet in this colour, one about every so many metres.
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
@@ -43,7 +44,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `joined`: [half the depth of the house at most, slope], a tiled roof that runs on over the houses next door, round the corners of a block.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `plain`: no balconies.
- * `pyramid`: a square glass roof standing on a flat one, { at: [x, z], half, rise, way: [east, north] }.
+ * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }.
  * `rail`: colour of the balconies.
  * `roof`: its shape where the map has none.
  * `seed`: the details the shader makes up.
