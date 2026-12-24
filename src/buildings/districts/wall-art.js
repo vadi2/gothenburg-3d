@@ -169,8 +169,8 @@ const KINDS = {
     for (const s of [-1, 0.06]) pane(m + s * (w - 0.08), m + (s + 0.94) * (w - 0.08), y + 0.75, y + H - 0.15, D + 0.015);
   },
   /** Part of the front goes on above the edge of the roof as a gable with a rounded top and a half-round window. */
-  gable({ paint, quad, box, pane }, { hex, from, w, up }, { eaves }) {
-    const m = from + w / 2, r = w * 0.36, top = eaves + up - r, back = -1.4;
+  gable({ paint, quad, box, pane }, { hex, from, w, up, deep = 1.4 }, { eaves }) {
+    const m = from + w / 2, r = w * 0.36, top = eaves + up - r, back = -deep;
     paint(hex); box(from, from + w, eaves - 0.3, eaves + up * 0.45, 0.1, back); box(m - r - 0.2, m + r + 0.2, eaves + up * 0.45, top, 0.1, back);
     for (let i = 0; i < 4; i++) { const p = (i / 4) * Math.PI / 2, q = ((i + 1) / 4) * Math.PI / 2, R = r + 0.2; box(m - Math.cos(q) * R - 0.02, m + Math.cos(q) * R + 0.02, top + Math.sin(p) * R, top + Math.sin(q) * R, 0.1, back); }
     pane(m - r * 0.85, m + r * 0.85, eaves + 0.3, eaves + 1.7, 0.115);
