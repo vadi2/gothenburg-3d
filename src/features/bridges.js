@@ -774,7 +774,7 @@ function onTop(rails, d, deckAt) {
     const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
     return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
   }));
-  // A sample just past the edge keeps the height of the one before it: the rails would go down through the edge otherwise.
+  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
   return rails.map((p, i) => {
     const up2 = more[i].map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0));
     return up2[0] || up2[1] ? { ...p, up2 } : p;

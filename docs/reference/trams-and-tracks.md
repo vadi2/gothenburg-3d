@@ -43,7 +43,7 @@ rectangular patches. The older tram in sun: blue `#7bcefd`, cream-white `#fffbef
 hatches in the skirt, slight dirt low down.
 
 **Tram bridges and what is below**: by Axel Dahlströms torg the bridge (map level 1) crosses a parking house whose height the map does not give; the game
-guessed 13 m, and trams drove into its wall. It is one low storey now, dug into the slope (`pipeline/split_blocks.py`); how it looks is assumed, no photo was
+guessed 13 m, later 8.8 m, and trams drove into its wall. It is one low storey now, dug into the slope (`pipeline/blocks/axel_dahlstroms_torg.py`); how it looks is assumed, no photo was
 found. Where raised tracks cross or part, their decks are brought to one height (`src/bridges/tram-decks.js`); where one still lies up to 0.5 m higher, the rails lie on that (`onTop()` in `src/features/bridges.js`).
 
 **Curves and switches**: a branch leaves its main track in the same direction and bends away at about 25 m radius in streets; the map draws a corner there. `pipeline/smooth_tracks.py` lays
