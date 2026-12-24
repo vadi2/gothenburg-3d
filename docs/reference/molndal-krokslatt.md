@@ -21,7 +21,18 @@ Swedish Wikipedia "Krokslätts fabriker", Mölndals-Posten of 12 May 2024, and p
 - East of the road, 2617, 3995: red brick with white ornaments under a hipped red roof; 2646, 3990 and 2646, 4050 lower, red. 2615, 3873: black cladding, cars on its roof.
 - East of the river, 2801 to 2922, 4003 to 4106: pale walls with dark strips of windows.
 
+## Second round, off the same photo (T54)
+Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the photo leans, so roofs lie up to 3 m north of their walls.
+- **The two churches** are houses as low as the villas beside them: 2233, 3792 with a small wing, red-brown; 2282, 3597 in two wings, orange, the southern one hipped.
+- **Five towers** (2295, 3903 to 2468, 3851): grey roof with a raised strip 13 by 5.6 m; panels on the strip and a field south of it on all but the easternmost. **Slabs and blocks** round them are hipped, not flat.
+- **The black hall** (2615, 3873) is a parking deck, a flat hall, three saw-teeth of 6.4 m with glass to the north, a larger flat hall and a lower one. **South of it** (2646, 4050) a grey house with
+  rooflights along its ridge, a red gabled one with a strip on its east side, a low one of sheet.
+- **The school in the wood**: hipped, dark, with dormers; the orange house beside it 54 m long, the map had half of it. The nursery school 2340, 3968 is three hipped houses joined.
+- **Halls round 2750, 3700 and 2860, 4030**: neutral grey, one pale green; panels on 2757, 3811. The colours read by the program had the sky's violet in them.
+- **Asphalt**: the car park by the motorway (2680, 3660), the school's yard and its ball court, in `pipeline/asphalt_yards.py`.
+
 ## Guessed
+- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 6.3, the strips on the towers 1.2. Walls of the churches and the school. How many dormers.
 - Height of the chimney (42 m, give or take 6), of the mill tower (28 m to the eaves, 34 to the top) and the stair tower (16 and 20 m), by comparing with the floors beside them in two photos.
 - Light render on the villas that no photo shows: nearly all whose wall shows beside the roof are white or pale. Backs of all halls. Which wall has doors.
 - That villas the map gives no kind are villas; they get hedges, fences and drives like the others.
@@ -31,6 +42,7 @@ Swedish Wikipedia "Krokslätts fabriker", Mölndals-Posten of 12 May 2024, and p
 - Heights: Mölndal has no open measured ones, and floors are being worked on elsewhere.
 - Glazing bars in the mill's windows, the small brick crosses in the white panels, the glass stairwell on the weaving mill. The wall has faint joints of panels where old brick has none.
 - The glass doors of a block of flats on rendered villas.
-- Houses cut by the edge of the map; the two churches (2233, 3792 and 2282, 3597), the schools at 2133, 4017 and the small halls round 2730, 3680, which keep the game's own look.
+- Houses cut by the edge of the map.
+- Cars on the deck of the black hall and in the car park by the motorway, the green island in that car park, the fence round the ball court.
 - Cars and containers that the map holds for houses.
 - Lantmäteriet's photo of 2026 (16 cm, CC BY 4.0) would show more, but needs an account.

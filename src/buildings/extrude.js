@@ -653,10 +653,9 @@ export const extruder = {
 
       // ---- solar panels: fields lying on a flat roof, or on one side of a ridged one in fields of about 14 m
       if (look?.solar?.at) {
-        const y = yE - PARAPET + 0.35;
         t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(0, 1, 0);
-        for (const [x0, z0, x1, z1, wide] of look.solar.at) {
-          const long = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / long, uz = (z1 - z0) / long, half = wide / 2, rows = Math.max(1, Math.round(long / 2.1));
+        for (const [x0, z0, x1, z1, wide, up = 0] of look.solar.at) {
+          const y = yE - PARAPET + 0.35 + up, long = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / long, uz = (z1 - z0) / long, half = wide / 2, rows = Math.max(1, Math.round(long / 2.1));
           const put = (u, v) => t.vert(x0 + ux * u - uz * v, y, z0 + uz * u + ux * v, v + half, u, 0, 0);
           for (let q = 0; q < rows; q++) { // with the roof showing between them
             const a = ((q + 0.07) / rows) * long, b = ((q + 0.93) / rows) * long;
