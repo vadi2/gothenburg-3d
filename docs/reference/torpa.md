@@ -1,6 +1,6 @@
 # Torpa: a ball-bearing works, a railway yard and an old farm
 
-The outline "Torpa" on the game's map has no homes in it: the flats of Västra Torpa lie in Kålltorp's outline, those of Östra Torpa beyond the edge of the map ([kalltorp.md](kalltorp.md)). Looks: `src/buildings/districts/torpa.js`.
+The outline "Torpa" on the game's map has no homes in it: the flats of Västra Torpa lie in Kålltorp's outline, the rest of them and those of Östra Torpa beyond the edge of the map ([kalltorp.md](kalltorp.md)). Looks: `src/buildings/districts/torpa.js`.
 What stands on the big roofs: `src/buildings/districts/torpa-roofs.js`, drawn by `src/buildings/roof-works.js`.
 Source: Ortofoto 2017 and 2025, Göteborgs Stad (CC0). The photo shows roofs, and a strip of the walls that face south, because tall things lean away in it. **No photo of the works from the street has been found.**
 

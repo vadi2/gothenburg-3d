@@ -1,4 +1,4 @@
-"""Real houses just beyond the eastern edge of the map, where Björcksgatan's rows, Östra Torpa and Kålltorp's villas run on (T56).
+"""Real houses just beyond the eastern edge of the map, where Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56).
 
 Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
@@ -6,9 +6,9 @@ that one writes roofs.json anew and has no photo of the far end. Needs pyproj, p
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 300 m east of the line get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. Houses on the line itself stay as build_city.py cut them.
-Their looks are in src/buildings/districts/kalltorp.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js and rosendal.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -23,11 +23,14 @@ import pack, roof_colours
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height, polys, proj_geom, rings
 from extract_overture import RELEASE, THEMES
 
-WEST, SOUTH, EAST, NORTH = 3700, -200, 4060, 1910  # m east and north; WEST lies inside the city, whose houses are left out below
+WEST, SOUTH, EAST, NORTH = 3700, -200, 4640, 1910  # m east and north; WEST lies inside the city, whose houses are left out below
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
-# First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, a gravel court.
-GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911)}
+# First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, gravel courts, car parks, gardens, woods.
+GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
+        (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597)}
+# Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
+LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35}
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
 
@@ -81,7 +84,7 @@ def place(raw, data):
     fetch(raw / "beyond-east.parquet")
     new = houses(raw / "beyond-east.parquet")
     # The same measuring as in the city, with a piece of ground farther east.
-    heights.WEST, heights.EAST, heights.REACH = 151600, 152200, ((WEST, SOUTH - AROUND), (EAST + AROUND, NORTH + AROUND))
+    heights.WEST, heights.EAST, heights.REACH = 151600, 152900, ((WEST, SOUTH - AROUND), (EAST + AROUND, NORTH + AROUND))
     heights.download(raw / "city-east")
     measured = heights.measure(new, raw / "city-east")
     for i, b in enumerate(new):
@@ -89,6 +92,7 @@ def place(raw, data):
             b.update(h=round(measured[i] * 10), e=1)
         elif shapely.Polygon(list(zip(b["r"][0][::2], b["r"][0][1::2]))).area < heights.HUT * 100:  # a shed is low, whatever its class says
             b["h"] = min(b["h"], 25)
+        b["h"] = LOW.get(tuple(b["r"][0][:2]), b["h"])
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
     path = data / "buildings.json"

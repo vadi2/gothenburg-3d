@@ -1,5 +1,5 @@
 // Kålltorp: the landshövdingehus round Björcksgatan, the gardens east of Munkebäcksgatan, Västra Torpa, the slabs in the south and Nya Munkebäck.
-// And the first 300 m beyond the edge of the map, which pipeline/beyond_edge.py brings in: the rows of 1936 to 1938 and their school, Östra Torpa.
+// And the first 300 m beyond the edge of the map, which pipeline/beyond_edge.py brings in: the rows of 1936 to 1938 and their school, more of Västra Torpa.
 // Colours are read off the city's aerial photos of 2017, 2021 and 2025; what is measured and what is a guess: docs/reference/kalltorp.md.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
@@ -113,7 +113,7 @@ const HOUSES = [
   [4025, -715, 'kallCarePlaster'], [3948, -615, 'kallCarePlaster'],
   [3907, -582, 'kallCarePlaster'],
   [3880, -927, 'kallGym'], [3945, -969, 'kallGym'], [3965, -1095, 'kallGym'],
-  // Östra Torpa: walls and balconies by the photo of 2017.
+  // More of Västra Torpa: walls and balconies by the photo of 2017.
   [3812, -1849, 'kallTorpaBrown'], [3843, -1814, 'kallTorpaBrown'],
   [3851, -1865, 'kallTorpaYellowBrown'],
   [3885, -1828, 'kallTorpaYellow'], [3841, -1758, 'kallTorpaYellow'], [3907, -1768, 'kallTorpaYellow'],
