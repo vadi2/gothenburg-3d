@@ -21,7 +21,7 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
-const LILAC = 2.3; // m between them
+const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
 const SORTS = [
@@ -35,7 +35,7 @@ export function* placeThickets({ free, crowded, add }) {
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
     for (let z = Math.min(...zs); z < Math.max(...zs); z += LILAC) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += LILAC) {
-        const px = x + hash(x, z, 81) * 1.2, pz = z + hash(x, z, 82) * 1.2, wide = 2.6 + 0.9 * hash(x, z, 83);
+        const px = x + hash(x, z, 81) * 1.2, pz = z + hash(x, z, 82) * 1.2, wide = 2.8 + 0.8 * hash(x, z, 83);
         if (!inside(ring, px, pz) || !free(px, pz, 0.4 + wide * 0.4) || crowded(px, pz, 1.7)) continue;
         if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !free(px + i * wide * 0.45, pz + j * wide * 0.45, 0.3))) continue; // nothing in its branches
         // Mostly lilac, some hazel and mock orange; taller than a person.
