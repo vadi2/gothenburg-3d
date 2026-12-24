@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as bjurslatt from './bjurslatt.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as buras from './buras.js';
@@ -43,6 +44,7 @@ import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
 import * as lundbypark from './lundbypark.js';
 import * as propellern from './propellern.js';
+import * as rambergsstaden from './rambergsstaden.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
@@ -59,6 +61,7 @@ import * as works from './works.js';
 const DISTRICTS = [
   avenyn,
   bagaregarden,
+  bjurslatt,
   backaplan,
   bramaregarden,
   buras,
@@ -94,6 +97,7 @@ const DISTRICTS = [
   lundbypark,
   olivedal,
   olofshojd,
+  rambergsstaden,
   olskroken,
   propellern,
   ringon,

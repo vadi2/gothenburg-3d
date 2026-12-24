@@ -75,6 +75,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T09** Bjurslätts Torg (-2360,-2480) is a meadow in the game. In the city's aerial photo of 2025 it is paved, with a round of setts in the middle, planted beds and tall narrow trees round it.
 - **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
 - **T16** Backaplan's car parks (-850,-1880), (-880,-1560) stand empty; in the aerial photo they hold some 500 cars.
 - **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).

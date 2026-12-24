@@ -952,7 +952,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Offices let blinds down, some a little, a few all the way.
       float pull = fract(id * 31.0 + (home ? bi * 0.37 : seed * 7.0)), blind = 0.0;
       if (style == 5) {
-        blind = pull < (home ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
+        blind = seed > 0.999 || pull < (home ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
         curtain = 0.8 * mix(fCov((1.0 - blind) * 2.0 * half_.y - half_.y - q.y, px1), blind, far);
       }
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
