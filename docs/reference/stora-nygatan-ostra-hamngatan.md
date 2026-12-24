@@ -1,7 +1,7 @@
 # Stora Nygatan along the moat, and Östra Hamngatan
 
 The row of old houses along the moat and the trade street behind it. **In the game nearly every house in both is the same pale grey plaster house with white
-window frames** (Östra Hamngatan's east side is built after photos since #1157). Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
+window frames** (Östra Hamngatan's east side is built after photos since #1157, **Stora Nygatan's row since its own round, see below**). Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
 
 Source: [sydostra-city-report] in [photos.md](photos.md), photo walks with numbered positions on a map, taken in winter about 2015 under an overcast sky; shops may have
 changed since. (w) = written there, the rest is seen in the photos, (a) = assumed, also **which outline is which house**: worked out from the order of the houses along the street.
@@ -17,6 +17,13 @@ All about three storeys (w), **light brick, ochre, white and grey** (w), in an e
 | South corner of Lilla Kungsgatan, 325,230 | Three floors in **yellow plaster and stone, full of ornament**: masks, garlands, arched ground floor; red roof, and on the cut corner a small tower with a **steep dark red pointed hood** | Pale grey plaster |
 | 330,268 | Three floors, grey-green plaster, a small gable in the middle, green copper roof | Pale grey plaster |
 | **By Bastionsplatsen**, 320,300, the office workers' society (w) | **Higher than its neighbours** (w), six floors (w), **yellow-brown brick** (w), orange-ochre in the photo; a **round corner tower with a dark pointed hood**, stepped gable, black roof, big chimneys, iron balconies | White plaster over grey stone, large arched windows below; the height is there |
+
+*Game*: built after the photos, the "Game" column above is how it was; the synagogue is not. Looks in `src/buildings/districts/stora-nygatan.js`.
+
+From the same photos, further along (left to right from the synagogue northwards, seen from 372,190): a **low brown-yellow brick house of two high floors**, the upper one a close row of tall narrow windows, pale
+grey roof (345,160); the corner of Lilla Drottninggatan in yellow brick with **iron balconies on two floors** on the corner and further on (366,130); a **white** house with balconies in the middle (378,120); a **brown brick** one, the
+same (394,108); a pale one under the only **red roof** (407,97); all of three floors, the others under green copper. South of Bastionsplatsen, Stora Nygatan 25–27 (290,330): **white plaster over a grey stone ground floor,
+wine-red windows, red roof with dormers, and on the corner to the moat a round tower with a red dome**; behind it on Trädgårdsgatan an ochre house. The office workers' house has two towers: a pointed dark hood towards the moat, a **green dome** towards Trädgårdsgatan (aerial photo).
 
 - **Lamps by the quay**: black cast-iron posts with a **four-sided lantern**, milky glass, green-grey hood, about 4 m (a). *Game*: grey steel poles about 7 m high (a) with a flat modern head. (T16)
 - Already in the game: the pavement by the water in setts with one row of slabs, granite posts with chains, and cars parked along the houses, not on the water side (seen from the corner at 363,140).
