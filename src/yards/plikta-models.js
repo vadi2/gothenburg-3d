@@ -70,31 +70,33 @@ function leaf(T, parts, root, tip, side, wide, planks, seed, bend) {
   }
 }
 
-function whale(T) {
+/** Its planks, above or below the line of the mouth. The whale comes in four parts, each made in its own frame. */
+function planks(T, upper) {
   const parts = [], from = -5.2, to = 6.05, steps = 34, zs = Array.from({ length: steps + 1 }, (_, i) => { const t = i / steps; return mix(from, to, t < 0.8 ? t * 0.93 : 0.744 + (1 - (1 - (t - 0.8) / 0.2) ** 1.6) * 0.256); });
-  for (const upper of [true, false]) {
-    const many = upper ? 17 : 18;
-    for (let j = 0; j < many; j++) {
-      const s0 = j / many, s1 = (j + 1) / many, over = upper ? j < many / 2 : j < many / 2; // every plank lies a little over the one below it
-      let i = 0, k = 0;
-      while (i < steps) { // planks of 2 to 4 m, end to end
-        const end = Math.min(steps, i + 6 + Math.floor(6 * luckOf(j + (upper ? 0 : 40), k++))), face = [], edge = [];
-        for (let q = i; q <= end; q++) {
-          const z = zs[q], hi = upper ? 0.011 : 0.022, a = skin(z, s0 + 0.0015, upper, over === upper ? hi : 0), b = skin(z, s1 - 0.0015, upper, over === upper ? 0 : hi), o = over === upper ? skin(z, s0 + 0.0015, upper, -0.02) : skin(z, s1 - 0.0015, upper, -0.02);
-          face.push([a, b]); edge.push(over === upper ? [o, a] : [b, o]);
-        }
-        const l = luckOf(j * 7 + k, upper ? 1 : 2), under = !upper && Math.abs((j + 0.5) / many - 0.5) < 0.3;
-        parts.push([sheet(T, face, upper), under ? pick(BELLY, l) : pick(BLUES, l)], [sheet(T, edge, upper), upper ? BLUES[3] : BELLY[0]]);
-        i = end;
+  const many = upper ? 17 : 18;
+  for (let j = 0; j < many; j++) {
+    const s0 = j / many, s1 = (j + 1) / many, over = j < many / 2; // every plank lies a little over the one below it
+    let i = 0, k = 0;
+    while (i < steps) { // planks of 2 to 4 m, end to end
+      const end = Math.min(steps, i + 6 + Math.floor(6 * luckOf(j + (upper ? 0 : 40), k++))), face = [], edge = [];
+      for (let q = i; q <= end; q++) {
+        const z = zs[q], hi = upper ? 0.011 : 0.022, a = skin(z, s0 + 0.0015, upper, over === upper ? hi : 0), b = skin(z, s1 - 0.0015, upper, over === upper ? 0 : hi), o = over === upper ? skin(z, s0 + 0.0015, upper, -0.02) : skin(z, s1 - 0.0015, upper, -0.02);
+        face.push([a, b]); edge.push(over === upper ? [o, a] : [b, o]);
       }
+      const l = luckOf(j * 7 + k, upper ? 1 : 2), under = !upper && Math.abs((j + 0.5) / many - 0.5) < 0.3;
+      parts.push([sheet(T, face, upper), under ? pick(BELLY, l) : pick(BLUES, l)], [sheet(T, edge, upper), upper ? BLUES[3] : BELLY[0]]);
+      i = end;
     }
-    // Inside it is dark red.
-    const hall = zs.filter((z) => z > -1.4);
-    for (let j = 0; j < 8; j++) parts.push([sheet(T, hall.map((z) => [skin(z, j / 8, upper, -0.07), skin(z, (j + 1) / 8, upper, -0.07)]), !upper), pick(REDS, luckOf(j, upper ? 5 : 6))]);
-    // The cut edges of the jaws, painted pale below and blue above.
-    for (const s of [0, 1]) { const lip = zs.filter((z) => z > CORNER - 0.1); parts.push([sheet(T, lip.map((z) => [skin(z, s, upper, 0.03), skin(z, s, upper, -0.075)]), (s === 1) !== upper), upper ? BLUES[3] : LIP]); }
   }
-  const back = Array.from({ length: 13 }, (_, i) => skin(-1.35, i / 12, true, -0.07)), base = Array.from({ length: 13 }, (_, i) => skin(-1.35, i / 12, false, -0.07));
+  // Inside it is dark red.
+  const hall = zs.filter((z) => z > -1.4);
+  for (let j = 0; j < 8; j++) parts.push([sheet(T, hall.map((z) => [skin(z, j / 8, upper, -0.07), skin(z, (j + 1) / 8, upper, -0.07)]), !upper), pick(REDS, luckOf(j, upper ? 5 : 6))]);
+  // The cut edges of the jaws, painted pale below and blue above.
+  for (const s of [0, 1]) { const lip = zs.filter((z) => z > CORNER - 0.1); parts.push([sheet(T, lip.map((z) => [skin(z, s, upper, 0.03), skin(z, s, upper, -0.075)]), (s === 1) !== upper), upper ? BLUES[3] : LIP]); }
+  return parts;
+}
+function jaws(T) {
+  const parts = [], back = Array.from({ length: 13 }, (_, i) => skin(-1.35, i / 12, true, -0.07)), base = Array.from({ length: 13 }, (_, i) => skin(-1.35, i / 12, false, -0.07));
   parts.push([sheet(T, [back, base]), REDS[2]]);
   // Baleen: black ropes from the upper jaw to the lower, all round the mouth.
   for (const s of [0, 1]) for (let i = 0; i < 24; i++) {
@@ -105,6 +107,10 @@ function whale(T) {
   // The tongue: a black slide out over the lower jaw.
   parts.push([sheet(T, [[5.2, 0.44], [6.1, 0.5], [6.7, 0.34], [7.4, 0.16], [8, 0.1]].map(([z, y]) => [[-0.42, y + 0.07, z], [-0.34, y, z], [0.34, y, z], [0.42, y + 0.07, z]]), true), RUBBER]);
   parts.push([sheet(T, [[5.2, 0.44], [6.1, 0.5], [6.7, 0.34], [7.4, 0.16], [8, 0.1]].map(([z, y]) => [[-0.42, y + 0.05, z], [-0.34, y - 0.05, z], [0.34, y - 0.05, z], [0.42, y + 0.05, z]])), BLACK]);
+  return parts;
+}
+function fins(T) {
+  const parts = [];
   // Eyes, the blowhole, small ridges before the tail.
   for (const s of [-1, 1]) {
     const [x, y, z] = skin(1.35, s > 0 ? 0.07 : 0.93, true, 0.03), turn = new T.Matrix4().makeRotationZ(s * 0.12).setPosition(x, y, z);
@@ -301,7 +307,8 @@ function ropes(T) {
 const line = (r) => [[-1, 0, 1, 0, r]];
 /** As SORTS in play-models.js. */
 export const PLIKTA_SORTS = {
-  whale: { make: whale, bars: [[0, -2, 0, 4.3, 1.55], [0, -4.8, 0, -2, 0.7], [0, 5, 0, 5.4, 0.8], [0, 6, 0, 8, 0.4], [2.1, -6.1, 2.1, -6.1, 0.08], [-2.3, -5.85, -2.3, -5.85, 0.08], [1.5, 0.8, 2.5, -0.75, 0.3], [-1.5, 0.8, -2.5, -0.75, 0.3], [-2.2, 2.45, -1.6, 2.45, 0.35]] },
+  whale: { make: (T) => planks(T, true), bars: [[0, -2, 0, 4.3, 1.55], [0, -4.8, 0, -2, 0.7], [0, 5, 0, 5.4, 0.8], [0, 6, 0, 8, 0.4], [2.1, -6.1, 2.1, -6.1, 0.08], [-2.3, -5.85, -2.3, -5.85, 0.08], [1.5, 0.8, 2.5, -0.75, 0.3], [-1.5, 0.8, -2.5, -0.75, 0.3], [-2.2, 2.45, -1.6, 2.45, 0.35]] },
+  whaleBelly: { make: (T) => planks(T, false), bars: [] }, whaleJaws: { make: jaws, bars: [] }, whaleFins: { make: fins, bars: [] },
   roll: { make: roll, bars: [[-0.4, 0, 0.4, 0, 0.16]] },
   kelp: { make: kelp, bars: [[-1.3, 0, 1.45, 0, 0.5]] },
   lodge: { make: lodge, bars: [[-0.55, -1, -0.55, 1, 0.55], [0.55, -1, 0.55, 1, 0.55]] },
