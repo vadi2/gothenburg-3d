@@ -8,7 +8,8 @@ const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de']
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
 /** Three floors with balconies, whose fronts are of corrugated sheet. */
 const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
-const brick = (wall, more) => slab(wall, { brick: 1, ...more });
+/** The same in brick, with doors framed in stone. */
+const brick = (wall, more) => slab(wall, { brick: 1, stairwell: { stone: '#a39e93' }, ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
 const TORP = '#e0dac9', hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
@@ -44,13 +45,15 @@ export const LOOKS = {
   kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#8fc4ab' },
   // The farm of Stora Torp.
   kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },
+  kaGardener: { style: WOOD, walls: ['#e6e3d8'], tiles: 1, roof: 'gabled', pitch: 0.6 }, // the gardener's house in white boards
+  kaStore: render(['#7f7a70'], { brick: 1, hall: 1 }), // the oldest: a storehouse of rough grey stone, here laid in courses
   // Lilla Torp, round its yard; the riding hall beside it, red under pale sheet.
   kaTorp: render(['#ddd3bd']),
   kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
   // Stora Torp, 1873: a house of stone in smooth pale plaster, slate, a round tower and a square one under steep caps; a white house of 1987 beside it.
-  kaTorpCastle: { style: STONE, walls: [TORP], tiles: 1, roof: 'hipped', pitch: 0.9, sheet: '#59606a', cap: '#66736f', towers: [[3099.9, -899.9, 3.5, 'hood', 4.6, 0]] },
-  kaTorpTower: { style: STONE, walls: [TORP], roof: 'pyramidal', pitch: 2.4, sheet: '#59606a' },
-  kaTorpLow: { style: STONE, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
+  kaTorpCastle: { style: STONE, hall: 2, walls: [TORP], tiles: 1, roof: 'hipped', pitch: 0.9, sheet: '#59606a', cap: '#66736f', towers: [[3099.9, -899.9, 3.5, 'hood', 4.6, 0]] },
+  kaTorpTower: { style: STONE, hall: 3, walls: [TORP], roof: 'pyramidal', pitch: 2.4, sheet: '#59606a' },
+  kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
   kaTorpNew: fresh('#e3e1d8', '#f0eee6', { deck: ['#8b8a86'] }),
   // The tennis halls: sheet all over, the large one with two ridges.
   kaTennisHall: hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#66717b', ridge: [0.96, 0.28] }),
@@ -64,7 +67,8 @@ export const LOOKS = {
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
   // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
-  kaAtrium: render(['#e0dbce'], { tight: 1, pitch: 0.15, sheet: '#3b3c3e' }),
+  // Green boards above the windows: the wall is green, its lower part rendered. The seed is one of those with red window frames.
+  kaAtrium: render(['#5b7359'], { tight: 1, pitch: 0.15, sheet: '#3b3c3e', foot: [2.45, '#e0dbce'], seed: 48 }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -145,7 +149,13 @@ const HOUSES = {
     [3316, 415],
   ],
   kaFarm: [
-    [3195, 918], [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
+    [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
+  ],
+  kaGardener: [
+    [3195, 918],
+  ],
+  kaStore: [
+    [3225, 1044],
   ],
   kaTorp: [
     [3576, 835], [3528, 846],

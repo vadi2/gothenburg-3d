@@ -43,6 +43,7 @@ GRAVEL = [
     [(3195, 467), (3225, 454), (3242, 476), (3216, 495), (3195, 482)],                       # Kärralundsskolan: the pitch, the corner to climb in, the front of the hall
     [(3229, 449), (3237, 447), (3248, 467), (3257, 466), (3255, 474), (3245, 476), (3230, 453)],
     [(3306, 426), (3315, 420), (3322, 409), (3329, 423), (3308, 436)],
+    [(3213, 1020), (3219, 1021), (3236, 1000), (3242, 1005), (3256, 1012), (3240, 1035), (3238, 1040), (3224, 1032), (3213, 1025)],  # the yard of Stora Torp's farm
 ]
 PAVED_FROM = 0.2                  # how paved the ground has to be to become garden, 0 to 1
 VERGE = 2.6                       # m beside a carriageway that stay: its pavement

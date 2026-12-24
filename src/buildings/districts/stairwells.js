@@ -1,5 +1,5 @@
 // What the brick blocks of 1944 to 1948 carry on their fronts, after the text and photos in the city museum's book (Smaragdödlan,
-// Iskällareliden): a small window above every stairwell in a frame of brick, `sides` 12 for a round one or 8, stone in the colour `stone`
+// Iskällareliden): a small window above every stairwell in a frame of brick, round with `sides` 12 or eight-sided with 8, stone in the colour `stone`
 // round the doors, and a ledge of brick with teeth under the eaves (`teeth`). A look asks for them with `stairwell`. The size of all of
 // it is read off the photos, by eye. It is all flat pieces in the mesh of the walls, so it costs no draw calls.
 import { PLAIN, F_RAISED } from '../styles.js';
@@ -19,7 +19,7 @@ export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, 
 
   for (const m of doors) {
     const u = m * L, y = eaves - fh * 0.4;
-    if (floors > 2) {
+    if (d.sides && floors > 2) {
       // From the brick inwards: rim, white frame, glass.
       for (const [r, hex, light, out] of [[0.55, wall, 0.72, 0.015], [0.4, FRAME, 1, 0.025], [0.33, GLASS, 1, 0.035]]) {
         paint(hex, light);
