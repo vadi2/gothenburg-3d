@@ -10,6 +10,7 @@ import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 import { besideQuay } from './quay-row.js';
+import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
@@ -21,6 +22,7 @@ const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic:
 const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 900; // from here on all are drawn with one shape of some 60 triangles, without a shadow
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
+const ONE_WAY = 2.6, ABREAST = 4.7;            // m: half the width of the narrowest street with parked cars: one-way with one lane, and with two
 const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
 const ROAD_Y = 0.14, LANE = 1.05;       // m: top of the asphalt, see roads.js; from the middle of what is left of the street to the middle of a lane
 const LAWNS = new Set(['grass', 'playground', 'gravel', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
@@ -85,7 +87,7 @@ function* plan(ctx, segments, landuse, pick) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || !clearOfDocks(x, z, nx, nz)) return false; // people sit there
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -207,8 +209,9 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.no || half < 3 || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
+    if (seg.no || half < ONE_WAY || (lane.wide && half < ABREAST) || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
     const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
+    if (half < 3 && (lane.reverse || !(cars1 || cars0))) continue; // so narrow only where the map records them
     if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue;
     if (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)) continue;
     const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
@@ -251,7 +254,7 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
       if ([-3, 0, 3].some((e) => ctx.bays?.mouth(mx + ux * e + nx * (half + 0.3), mz + uz * e + nz * (half + 0.3)))) continue; // bays there
       const wall = houses(mx, mz, nx, nz);
       if (random() > (known === 1 ? 0.92 : mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12))) continue; // full where the houses stand at the pavement, few among villas
-      let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
+      let clear = !ctx.roofAt?.(x, z) && !streets.inBikeLane(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
       const wide = type.width / 2, long = type.length / 2; // its sides and corners: some houses stand right at the kerb
       // Those who drive past move over to the other side: no parking where a house stands in their way there, see walls.js.
       const past = (lane.reverse ? apart : 0) + STRIP / 2 + 1.25;
