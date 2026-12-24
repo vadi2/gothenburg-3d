@@ -1,7 +1,7 @@
 // Sannegården's slope between Säterigatan's bend and the quays: slabs of the 1940s in white, cream and yellow plaster under tiles, two of them in brick.
 // Sources, and what is seen and what only assumed: docs/reference/sannegarden-slabs.md.
 import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#d9d8d1', CREAM = '#d8cfb6', YELLOW = '#d3bf8d', BLUE = '#c3ccd0', BRICK = '#6d4e45', STONE = '#8f8c85';
 const ORANGE = '#b67d63', RED = '#8a5e50', BROWN = '#7b6052';
@@ -28,9 +28,7 @@ const HOUSES = [
   [-2804, -524, { style: LAMELLA, walls: [WHITE], roof: 'hipped', felt: ORANGE, tiles: 1, plain: 1, trim: 1, hall: 1, seed: 6 }],
 ];
 
-// Houses that look the same share a look: `sannSlab0`, `sannSlab1` ...
-const kinds = [...new Set(HOUSES.map((h) => JSON.stringify(h[2])))];
-const nameOf = (look) => `sannSlab${kinds.indexOf(JSON.stringify(look))}`;
-export const LOOKS = Object.fromEntries(kinds.map((k, i) => [`sannSlab${i}`, JSON.parse(k)]));
+const { LOOKS, named } = nameLooks('sannSlab', HOUSES);
+export { LOOKS };
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES.map(([x, z, look]) => [x, z, nameOf(look)]), LOOKS);
+export const settle = (buildings) => settleHouses(buildings, named, LOOKS);

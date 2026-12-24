@@ -29,7 +29,7 @@ Code: `src/buildings/districts/jattesten.js`.
 Read off the city's aerial photos of 2015 to 2025, no street photo found:
 - Eleven row houses (x -3925 to -3770, z -1280 to -1190) under tiles, most of them orange, one grey, some brown. **A line of 5 to 12 small box dormers
   towards the garden only** (south, or west where the row runs north to south), none towards the street. The gables that show are white, but the southern one of
-  (-3847,-1231) has red boards above. That the long walls are white as well is assumed. Dormers are red, white or grey from home to home: in the
+  (-3847,-1231) has red boards above (in the game both its gables). That the long walls are white as well is assumed. Dormers are red, white or grey from home to home: in the
   game they have the colour of the roof. Porches and glass rooms are missing.
 - Three point blocks (-3442,-1166; -3426,-1125; -3376,-1137): salmon walls with white corners, white balconies to the south-west, hipped roofs of grey
   sheet. The corners are missing in the game; that they are of about 2010 is assumed.

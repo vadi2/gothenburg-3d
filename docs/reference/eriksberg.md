@@ -35,7 +35,7 @@ Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 
 - **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
 - **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
 - **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.
-- Heights of all these are the measured ones since this round; -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
+- Heights of all these are the measured ones since this round (Eriksbergsgården, -2930,443, keeps 14 m from the photos: the measured 9 m is its low hall, the office half stands higher); -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
 
 Assumed: brick on all sides where only the north and east sides are seen; the hue under haze; where balconies hang, except to the west of -3000,645; the shaft's height (23 m).
 Missing: dark recesses between the brick fields on the street fronts, the brick strip up the north side of the five point houses, solar panels, pyramids at the south ends, the orange parts of the roofs, the cross gable of -3098,537, the second shaft and the roof plant of Sjöporten.
@@ -51,7 +51,7 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 | **14024**, -3129,512 Kronjuvelen, 84.7 m | Finished. **Red-brown brick** `#54454c` in shade, an even grid of equal windows with pale frames, the top floors in bluish glass, set back | Grey with bands |
 | Blocks behind | Red-brown and dark red brick, white balconies in unbroken bands, some white houses, flat roofs | White blocks |
 
-**The hall once more**, photo [eriksberg-hall] (a drone photo, year not known) from -3076,851, 45 m up, yaw 351, field of view 23° (seven corners within 2 pixels, the roof's top within 10): on a42af9c9 the hall, its lettering, roof lights and ventilators, the two sails and the villa all fit. Left: low hedges in long boxes round the tables in front of the gable, dense round trees, and the grey block to the right of the villa (known).
+**The hall once more**, photo [eriksberg-hall] (a drone photo, year not known) from -3076,851, 45 m up, yaw 351, field of view 23° (seven corners within 2 pixels, the roof's top within 10): on a42af9c9 the hall, its lettering, roof lights and ventilators, the two sails and the villa all fit. Left: low hedges in long boxes round the tables in front of the gable, and dense round trees.
 
 **Built** (T08, round 40, `src/landmarks/eriksberg-halls.js`), after two sharper drone photos on the city's visitor site (goteborg.com, "Quality Hotel 11" and "Eriksbergshallen"). Measured in them against the width of each front, about 1 m either way; the map's heights are far too low:
 - *Eriksbergshallen*: 34 x 111 m; eaves 11.8 m; two aisles rise to 13.4 m, then glass up to the nave's flat arch at 17 to 17.9 m; five bays, steel windows of 8 x 6 small panes in two rows; five white round ventilators on the ridge, low roof lights in rows; pale plinth; black block letters. Before it black tables between rusty steel boxes with grass.

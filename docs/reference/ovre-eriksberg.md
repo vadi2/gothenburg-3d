@@ -9,11 +9,13 @@ Read off the photos, house by house in `src/buildings/districts/ovre-eriksberg.j
 - Prebendegatan: five short cream slabs under orange or brown tiles, no balconies.
 - Bautastensgatan: four long cream slabs under low grey sheet with vents in rows; three more under tiles, of which the western has white balconies on both
   sides. Seven short white, cream or yellow slabs north of the street; (-3269,76) has balconies to the west, (-3202,71) box dormers.
-- Danagatan: two bent blocks and a slab, cream-yellow, one roof of red felt or tiles without windows, balconies and planted ledges to the courts.
+- Danagatan: two bent blocks and a slab, cream-yellow, one roof of red felt or tiles without windows, balconies and planted ledges to the courts; the slab has its
+  balconies to the road.
 - North of Biskopsgatan's bend: eight slabs in two rows. Four have large red box dormers, on three of them over a brown roof.
 - Two closed blocks (-3134,-218 and -3049,-219), about ten houses each, white to the south, under tiles that change from house to house.
 - Round the rock east of them: yellow slabs, two with red balconies to the south; two white ones with zinc dormers; three cream houses in a row under hipped grey sheet.
-- Five white houses of about 2010 on the slope north of the road, with roofs of sedum and a higher part with solar panels to the south.
+- (-3543,-170) is white with grey balconies to its court, (-2979,-135) cream under a hipped tiled roof.
+- Five white houses, clearly later (the year is not known), on the slope north of the road, with roofs of sedum and a higher part with solar panels to the south.
 
 Assumed: the pitch of the roofs, the grey plinth, the shade within white and cream, how many balconies there are, where the doors are, all storeys and heights
 (they stay as the map has them).
