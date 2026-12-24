@@ -5,7 +5,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { picketFence, stoneWall, PAINT } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 
-const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 2100, cinematic: 4800 }; // m; pieces of each kind at once: round Överåsgatan (1775, 850) stand more walls than anywhere
+const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once: round Överåsgatan (1775, 850) stand more walls than anywhere
 const STEP = 6, MAX_ABOVE = 60; // m
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
