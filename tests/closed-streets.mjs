@@ -132,7 +132,7 @@ try {
           if (no === 2 && v.type.name === 'bus') buses++;
           else if (no) wrong.set(`${n} (${v.type.name})`, at);
           const on = br || tu || lv ? null : closedAt(v.x, v.z);
-          if (on) driving.set(on, at);
+          if (on) driving.set(on, `${at} (${v.type.name}, ${v.dodge.toFixed(1)} m aside)`);
           if (v.lane.seg.ow) oneway++;
           if (wrongWay(v)) { // where, how far along its lane, and how often in a row (every half second), to tell a wide turn from a wrong way
             const times = v.lastWrong?.i === i - 5 ? v.lastWrong.times + 1 : 1;

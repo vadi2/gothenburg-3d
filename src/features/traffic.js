@@ -457,7 +457,7 @@ export default {
       }
 
       // How far to the right, or to the left between two rows of parked cars, there is room.
-      const most = !v.lane.tight ? Infinity : v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2, least = squeezed(v.lane) ? -0.03 : -Infinity;
+      const most = !v.lane.tight ? roomBeside(v.lane, v.type.width) : v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2, least = squeezed(v.lane) ? -0.03 : -Infinity;
       if (!forBike) { v.bikeWait = 0; const d = Math.max(least, Math.min(most, v.squeeze)) - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
       if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
 
@@ -1088,11 +1088,15 @@ function bendsOf(lane) {
 }
 
 const NARROW = 6; // m
-/** How far from the corner between two lanes a vehicle begins to turn, m. In a bend of a narrow street later, so that it does not cut over the pavement: with a radius of 8 m. */
+/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most. */
+function roomBeside(lane, width) {
+  return lane.half * 2 < NARROW ? Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3) : Infinity;
+}
+/** How far from the corner between two lanes a vehicle begins to turn, m. In a bend of a narrow street later, so that it does not cut over the pavement: with a radius of 6 m. */
 function roundFrom(a, b) {
   const most = Math.min(7, a.length * 0.45, b.length * 0.45);
   if (a.half * 2 >= NARROW && b.half * 2 >= NARROW) return most;
-  return Math.min(most, Math.max(2.5, 8 * Math.tan(Math.min(1.5, Math.abs(wrap(b.startDir - a.endDir)) / 2))));
+  return Math.min(most, Math.max(2.5, 6 * Math.tan(Math.min(1.5, Math.abs(wrap(b.startDir - a.endDir)) / 2))));
 }
 function turnSpeed(a, b) {
   const t = Math.abs(wrap(b.startDir - a.endDir));
