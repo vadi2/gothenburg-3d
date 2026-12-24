@@ -94,21 +94,28 @@ function sheets(ctx, name, pos, at, size, index) {
   g.setAttribute('size', new THREE.Float32BufferAttribute(size, 2));
   g.setIndex(index); g.computeBoundingSphere();
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-    uniforms: { lamps: { value: 0 } },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), lamps: { value: 0 } }, fog: true,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, // what is there, times 1 + light
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: /* glsl */ `
-      attribute vec2 at, size; varying vec2 vAt; varying vec2 vSize;
-      void main() { vAt = at; vSize = size; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      attribute vec2 at, size; varying vec2 vAt; varying vec2 vSize; varying float vFar;
+      void main() { vAt = at; vSize = size; vec4 mv = modelViewMatrix * vec4(position, 1.0); vFar = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: /* glsl */ `
-      uniform float lamps; varying vec2 vAt; varying vec2 vSize;
+      uniform float lamps; varying vec2 vAt; varying vec2 vSize; varying float vFar;
+      #ifdef USE_FOG
+        uniform float fogNear, fogFar;
+      #endif
       void main() {
         // A lamp at the foot of every pier: narrow and strong near it, wider and weaker further up.
         float u = (fract(vAt.x / vSize.x + 0.5) - 0.5) * vSize.x, up = vAt.y, wide = 0.16 + 0.2 * up;
         float fan = exp(-u * u / (wide * wide)) / (0.55 + 0.28 * up) * smoothstep(0.0, 0.25, up);
         float eaves = exp(-max(vSize.y - 0.12 - up, 0.0) / 0.45);
-        gl_FragColor = vec4(min(vec3(1.0, 0.76, 0.34) * (1.15 * fan + 1.0 * eaves + 0.1), 1.0) * lamps, 1.0);
+        float clear = 1.0;
+        #ifdef USE_FOG
+          clear -= smoothstep(fogNear, fogFar, vFar); // the haze in front is not lit
+        #endif
+        gl_FragColor = vec4(min(vec3(1.0, 0.76, 0.34) * (1.15 * fan + 1.0 * eaves + 0.1), 1.0) * lamps * clear, 1.0);
       }`,
   }));
   mesh.name = name; mesh.matrixAutoUpdate = false; mesh.renderOrder = 1; mesh.raycast = () => {};
