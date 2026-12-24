@@ -107,6 +107,8 @@ function* fill(ctx, cars, pick, found) {
   const solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01), stats = { bays: 0, cars: 0, atStreet: 0 };
   for (const q of found.rows) have.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
   const docks = ctx.bikeShare?.stations ?? [], paths = (s) => NO_CARS.has(s.cls) && !s.bridge && !s.tunnel;
+  const parked = new Grid(8), inBox = (o, x, z) => { const a = x - o.x, b = z - o.z; return Math.abs(a * o.c - b * o.s) < o.w && Math.abs(a * o.s + b * o.c) < o.l; };
+  for (const { x, z, rot, type } of cars) parked.insert({ x, z, s: Math.sin(rot), c: Math.cos(rot), w: type.width / 2, l: type.length / 2 }, x, z, x, z);
   let k = 0;
   for (const row of ctx.bays.rows) {
     if (++k % 4 === 0) yield;
@@ -135,8 +137,14 @@ function* fill(ctx, cars, pick, found) {
       const rot = Math.atan2(lx * nose, lz * nose) + (random() - 0.5) * 0.05, s = Math.sin(rot), c = Math.cos(rot), f = type.wheelbase / 2;
       for (const u of [-0.45, -0.22, 0, 0.22, 0.45]) for (const w of [-0.35, 0, 0.35]) if (solid(x + s * type.length * u + c * type.width * w, z + c * type.length * u - s * type.width * w)) return;
       if (ctx.nearestRoad(x, z, 1.8, paths)) return;
+      // The corners stay out of walls, goods and streets; sometimes a bay was mapped twice, a little apart.
+      const w = type.width / 2, l = type.length / 2, corner = (a, b) => [x + a * w * c + b * l * s, z - a * w * s + b * l * c];
+      if ([[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const [ax, az] = corner(a, b), q = ctx.nearestRoad(ax, az, 7, drivable); return ctx.blockedAt(ax, az) || (q && q.dist < (q.seg.width || 4) / 2 - 0.05); })) return;
+      const near = parked.near(x, z, 3.5);
+      if (near.some((o) => Math.hypot(o.x - x, o.z - z) < 1.95 || inBox(o, ...corner(0.9, 0.9)) || inBox(o, ...corner(-0.9, 0.9)) || inBox(o, ...corner(0.9, -0.9)) || inBox(o, ...corner(-0.9, -0.9)))) return;
       const front = ground(x + s * f, z + c * f), rear = ground(x - s * f, z - c * f), left = ground(x + c * 0.8, z - s * 0.8), right = ground(x - c * 0.8, z + s * 0.8);
       if (Math.abs(front - rear) > 0.5 || Math.abs(left - right) > 0.3) return;
+      parked.insert({ x, z, s, c, w, l }, x, z, x, z);
       cars.push({ x, z, y: (front + rear) / 2, rot, pitch: -Math.atan2(front - rear, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random() });
       stats.cars++;
     });

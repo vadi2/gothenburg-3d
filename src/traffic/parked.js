@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { drape } from '../core/drape.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
+import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
@@ -321,12 +322,17 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
   }
 
+  /** The footprint of a car, as ctx.posts wants it. */
+  const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
+
   function* build() {
     while (ctx.baysComing) yield 'wait'; // parking-bays.js
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
     for (const more of ctx.parking) yield* more(found.cars, pick, found); // see car-meets.js and parking-bays.js
+    const inDoorway = yield* doorways(ctx); // nobody parks in front of a door
+    found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway));
     let n = 0;
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);
@@ -349,7 +355,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js
-    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars, parts: ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]] });
+    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars, parts: barOf });
     ctx.stats.parked = found.cars.length;
     ctx.mark('parked');
     last.x = Infinity;

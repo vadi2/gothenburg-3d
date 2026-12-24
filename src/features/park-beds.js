@@ -1,0 +1,138 @@
+// The flower beds of Trädgårdsföreningen: a low mound of soil with rings of summer flowers, round the fountain, before the director's villa
+// and before the Palm House. Where and which: BEDS in src/yards/park.js. The flowers of one place are one draw call, the mounds one for all.
+import { BEDS } from '../yards/park.js';
+import { groundNoise } from './terrain.js';
+import { rng } from '../core/geo.js';
+import { likeMesh } from '../core/warm-programs.js';
+
+const REACH = { standard: 140, cinematic: 280 }, FEWER = { standard: 40, cinematic: 90 }; // m to which flowers are drawn; from where on only some, larger ones
+const STEP = 0.2;     // m between plants
+const HIGH = 0.2;     // m, the mound in its middle
+const MAX_ABOVE = 120; // m above the ground
+const PLACE = 40;     // m; beds this near to each other are one place
+
+export default {
+  name: 'park-beds',
+  order: 98.8,
+  async init(ctx) {
+    const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, fewer = FEWER[ctx.quality] ?? FEWER.standard;
+    if (!ctx.terrain) return;
+    const plant = flower(THREE), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
+    ctx.prepare(likeMesh(petals));
+    for (const bed of BEDS) {
+      let place = places.find((p) => Math.hypot(p.x - bed.x, p.z - bed.z) < PLACE);
+      if (!place) places.push(place = { x: bed.x, z: bed.z, plants: [] });
+      const s = Math.sin(bed.turn), c = Math.cos(bed.turn);
+      for (let u = -bed.a; u <= bed.a; u += STEP) for (let v = -bed.b; v <= bed.b; v += STEP) {
+        const along = u + (rand() - 0.5) * 0.12, across = v + (rand() - 0.5) * 0.12, k = Math.hypot(along / bed.a, across / bed.b);
+        if (k > 0.97) continue;
+        // Rings of equal width, the last one a disc.
+        const ring = bed.rings[Math.min(bed.rings.length - 1, Math.floor((1 - k) * bed.rings.length))], light = 0.8 + 0.4 * rand();
+        place.plants.push({ x: bed.x + s * along + c * across, z: bed.z - c * along + s * across, up: HIGH * (1 - k ** 3), size: (0.7 + 0.35 * rand()) * (1.15 - 0.35 * k), turn: rand() * 6.283, tint: ring.map((q) => q * light) });
+      }
+    }
+    const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
+    ground.renderOrder = 2.55;
+    const mounds = new THREE.Mesh(moundGeometry(THREE, ctx), soil);
+    mounds.name = 'tree-beds'; // the name tells terrain-grass.js that no grass grows there
+    mounds.receiveShadow = true;
+    ground.add(mounds);
+    scene.add(ground);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
+    for (const place of places) {
+      const { plants } = place;
+      for (let i = plants.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plants[i], plants[j]] = [plants[j], plants[i]]; } // so that the first few are spread evenly
+      const mesh = place.mesh = new THREE.InstancedMesh(plant, petals, plants.length);
+      plants.forEach((p, i) => {
+        mesh.setMatrixAt(i, m.compose(at.set(p.x, ctx.heightAt(p.x, p.z) + p.up - 0.03, p.z), q.setFromAxisAngle(Y, p.turn), size.setScalar(p.size)));
+        mesh.setColorAt(i, tint.setRGB(...p.tint));
+      });
+      Object.assign(mesh, { name: 'park-flowers', visible: false, castShadow: false, receiveShadow: true });
+      mesh.userData.noTile = true;
+      mesh.computeBoundingSphere();
+      scene.add(mesh);
+      place.all = plants.length;
+      place.plants = null;
+    }
+    ctx.sky?.onChange?.((sky) => { for (const k of [petals, soil]) k.color.setScalar(sky.rain ? 0.72 : 1); });
+    ctx.stats.parkFlowers = places.reduce((n, p) => n + p.all, 0);
+    ctx.onUpdate(() => {
+      const { x, y, z } = camera.position;
+      for (const p of places) {
+        const d = Math.hypot(p.x - x, p.z - z, Math.max(0, y - ctx.heightAt(p.x, p.z)));
+        p.mesh.visible = d < reach + 20 && y - ctx.heightAt(p.x, p.z) < MAX_ABOVE;
+        p.mesh.count = d < fewer ? p.all : Math.round(p.all * 0.45);
+      }
+    });
+  },
+};
+
+/** One plant, 0.3 m high: a few leaves and a head of blossoms. aBloom: 1 where the colour of the petals goes. */
+function flower(THREE) {
+  const rand = rng(31), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
+  for (let i = 0; i < 7; i++) { // leaves: folded outwards
+    const a = i * 0.898 + rand() * 0.4, c = Math.cos(a), s = Math.sin(a), l = 0.13 + 0.05 * rand(), w = 0.055, y = 0.1 + 0.08 * rand();
+    P([[0, 0.02, 0], [c * l * 0.6 - s * w, y, s * l * 0.6 + c * w], [c * l * 0.6 + s * w, y, s * l * 0.6 - c * w], [c * l, y * 0.8, s * l], [c * l * 0.6 + s * w, y, s * l * 0.6 - c * w], [c * l * 0.6 - s * w, y, s * l * 0.6 + c * w]], [c * 0.35, 0.93, s * 0.35], 0.12 * rand());
+  }
+  for (let i = 0; i < 7; i++) { // blossoms: small six-cornered cups, facing up and out
+    const a = i * 2.4, q = 0.115 * Math.sqrt((i + 0.3) / 7), c = Math.cos(a), s = Math.sin(a), y = 0.24 + 0.05 * rand() - q * 0.45, r = 0.034 + 0.014 * rand(), n = [c * 0.45, 0.89, s * 0.45], t = rand() * 2;
+    for (let k = 0; k < 5; k++) {
+      const e = (j) => { const h = t + (j / 5) * 6.283, x = Math.cos(h) * r, z = Math.sin(h) * r; return [c * q + x, y - (x * c + z * s) * 0.5 + 0.008, s * q + z]; };
+      P([[c * q, y - 0.006, s * q], e(k + 1), e(k)], n, 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, n] of [['position', pos, 3], ['normal', nor, 3], ['aBloom', bloom, 1]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+  return g;
+}
+
+function flowerMaterial(THREE) {
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.name = 'park-flower';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBloom; varying vec2 vBloom;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBloom = vec2(aBloom, position.y);');
+    // The colour of the instance is for the petals only.
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBloom;')
+      .replace('#include <color_fragment>', `
+        #ifdef USE_COLOR
+        diffuseColor.rgb *= vBloom.x > 0.5 ? vColor.rgb * mix(0.6, 1.0, smoothstep(0.15, 0.27, vBloom.y)) : mix(vec3(0.05, 0.1, 0.03), vec3(0.16, 0.28, 0.08), smoothstep(0.02, 0.18, vBloom.y)) * (0.8 + 3.0 * vBloom.x);
+        #endif`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); // lit from above on both sides
+  };
+  return m;
+}
+
+/** All mounds in one: soil, with a sharp cut edge to the lawn. */
+function moundGeometry(THREE, ctx) {
+  const pos = [], index = [], AROUND = 28, RINGS = [0, 0.45, 0.75, 0.93, 1, 1.05];
+  for (const { x, z, a, b, turn } of BEDS) {
+    const s = Math.sin(turn), c = Math.cos(turn), first = pos.length / 3;
+    RINGS.forEach((k, j) => {
+      for (let i = 0; i <= AROUND; i++) {
+        const t = (i / AROUND) * 6.28318, u = Math.cos(t) * a * k, v = Math.sin(t) * b * k, px = x + s * u + c * v, pz = z - c * u + s * v;
+        pos.push(px, ctx.heightAt(px, pz) + (k > 1 ? -0.05 : k === 1 ? 0.02 : 0.02 + HIGH * (1 - k ** 3)), pz);
+        if (i < AROUND && j) { const p = first + j * (AROUND + 1) + i, q = p - AROUND - 1; index.push(q, q + 1, p, p, q + 1, p + 1); }
+      }
+    });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+function moundMaterial(THREE) {
+  const m = new THREE.MeshLambertMaterial();
+  m.name = 'park-soil';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.groundNoise = { value: groundNoise(THREE) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSpot; uniform sampler2D groundNoise;')
+      .replace('#include <color_fragment>', `
+        vec3 fine = texture2D(groundNoise, vSpot * 0.9).rgb - 0.5;
+        diffuseColor.rgb *= mix(vec3(0.05, 0.045, 0.028), vec3(0.1, 0.085, 0.052), clamp(0.5 + fine.g * 2.0, 0.0, 1.0));`);
+  };
+  return m;
+}
