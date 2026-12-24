@@ -11,7 +11,8 @@ GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, 
   4. make every pond flat, and ramp the land down to 0 along the river and canals,
   5. ease the ground under streets that would be steeper than MAX_GRADE: 30 m data cannot tell a
      street from the cliff beside it,
-  6. lift the HILLS that all this has worn down too far.
+  6. lift the HILLS that all this has worn down too far,
+  7. level roads and railways from side to side (level_roads.py, which can also be run alone).
 
 Output: terrain.bin  gzip of the heights, int16, row-major, first row = northernmost, packed by pack_heights(); then
                      one uint8 for every PAVED_STEP-th row and column: high 4 bits how paved the ground is,
@@ -31,6 +32,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import highway_verges
+import level_roads
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
@@ -299,6 +301,7 @@ def main(raw, data):
         "paved": {"step": PAVED_STEP, "cols": paved.shape[1], "rows": paved.shape[0]},
         "source": "Copernicus DEM GLO-30, filtered to ground level"}, separators=(",", ":")))
 
+    level_roads.add(data)
     highway_verges.add(data)
 
     # ---- report

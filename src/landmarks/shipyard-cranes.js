@@ -281,13 +281,3 @@ function parts(s, c, h) {
     },
   };
 }
-
-/** Red lamps at the ends of the jibs, seen at night from any distance. */
-export function tipLamps(ctx, tips) {
-  const { THREE } = ctx, g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(tips.flat(), 3));
-  const lamps = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ff2a14', size: 4, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
-  lamps.name = 'Shipyard crane lamps';
-  ctx.onUpdate(() => { const night = ctx.sky?.night ?? 0; lamps.visible = night > 0.3; lamps.material.opacity = Math.min(1, (night - 0.3) * 2.5); });
-  return lamps;
-}
