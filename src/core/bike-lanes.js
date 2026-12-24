@@ -51,14 +51,24 @@ const FRAME = [
   [[-0.36, LOW], [-0.18, 0.2]], [[-0.18, 0.2], [0.24, 0.2]], [[0.24, 0.2], [-0.04, LOW]], [[-0.04, LOW], [-0.36, LOW]], [[-0.04, LOW], [-0.21, 0.36]],
   [[-0.31, 0.38], [-0.11, 0.38]], [[0.36, LOW], [0.21, 0.42]], [[0.21, 0.42], [0.37, 0.42]],
 ];
-const STROKES = [...AXLES.flatMap(ring), ...FRAME];
+/** Strokes of a bike, [[x, y], [x, y]] in m: 1.2 wide and 0.8 high before it is stretched for the ground. */
+export const BIKE = [...AXLES.flatMap(ring), ...FRAME];
+/** Somebody walking, seen from the front, 0.6 wide and 1.6 long as painted. A third number: how thick, m. */
+export const WALKER = [[[0, 0.62], [0, 0.78], 0.18], [[0, -0.05], [0, 0.5], 0.27], [[-0.1, 0.45], [-0.24, 0.02], 0.08], [[0.1, 0.45], [0.24, 0.02], 0.08], [[-0.07, 0], [-0.13, -0.75], 0.11], [[0.07, 0], [0.15, -0.72], 0.11]];
+const ARROW = [[[0, -0.7], [0, 0.45], 0.1], [[-0.22, 0.2], [0.02, 0.72], 0.1], [[0.22, 0.2], [-0.02, 0.72], 0.1]];
 
-/** Paints a bike at x,z for those who ride along ux,uz. y: above the ground. */
-export function paintBike(ctx, wear, flat, x, z, ux, uz, y, w = 0.09) {
-  const pt = (a, b) => { const px = x - uz * a + ux * b, pz = z + ux * a + uz * b; return [px, ctx.heightAt(px, pz) + y, pz]; };
-  STROKES.forEach(([[a0, b0], [a1, b1]], i) => {
-    const l = Math.hypot(a1 - a0, b1 - b0), na = ((b1 - b0) / l) * w / 2, nb = (-(a1 - a0) / l) * w / 2;
-    wear.paint(flat, pt(a0 - na, b0 - nb), pt(a1 - na, b1 - nb), pt(a1 + na, b1 + nb), pt(a0 + na, b0 + nb), l, hash01(x + i));
+/** The corners [x, y] of the bar that a stroke is, w wide, in order round it. */
+export function strokeCorners([[x0, y0], [x1, y1]], w) {
+  const l = Math.hypot(x1 - x0, y1 - y0), nx = ((y1 - y0) / l) * w / 2, ny = (-(x1 - x0) / l) * w / 2;
+  return [[x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny], [x0 + nx, y0 + ny]];
+}
+
+/** Paints strokes at x,z for those who come along ux,uz. up(x, z): m above the ground. */
+function paintStrokes(ctx, wear, flat, strokes, x, z, ux, uz, up) {
+  const pt = ([a, b]) => { const px = x - uz * a + ux * b, pz = z + ux * a + uz * b; return [px, ctx.heightAt(px, pz) + up(px, pz), pz]; };
+  strokes.forEach((stroke, i) => {
+    const [[a0, b0], [a1, b1], w = 0.09] = stroke;
+    wear.paint(flat, ...strokeCorners(stroke, w).map(pt), Math.hypot(a1 - a0, b1 - b0), hash01(x + i));
   });
 }
 
@@ -71,7 +81,34 @@ export function paintLaneBikes(ctx, streets, crossings, p, wear, flat, y) {
       if (t < 0) continue;
       const mx = p.ax + p.ux * t, mz = p.az + p.uz * t, x = mx - p.uz * off, z = mz + p.ux * off;
       if (crossings.near(mx, mz, 5, true) || streets.unpainted(p, x, z)) continue;
-      paintBike(ctx, wear, flat, x, z, p.ux * way, p.uz * way, y);
+      paintStrokes(ctx, wear, flat, BIKE, x, z, p.ux * way, p.uz * way, () => y);
     }
+  }
+}
+
+const IN = 5, LONG = 90; // m from where a path begins to its first symbols, and between those further on
+/**
+ * What is painted on piece p of a cycle path: bikes, and people walking beside them where a line divides it. The city's handbook wants them where
+ * paths meet and begin. Paths that everybody shares have none, only a sign (features/street-path-signs.js). up(x, z): m above the ground.
+ */
+export function paintPathSymbols(ctx, streets, crossings, p, wear, flat, up) {
+  const { parts, oneWay, run } = p.path, ride = parts?.ride ?? { off: 0, w: 2 * p.hw };
+  const paint = (strokes, t, off, way) => {
+    const mx = p.ax + p.ux * t, mz = p.az + p.uz * t, x = mx - p.uz * off, z = mz + p.ux * off;
+    if (!crossings.near(mx, mz, 3, true) && !streets.unpainted(p, x, z)) paintStrokes(ctx, wear, flat, strokes, x, z, p.ux * way, p.uz * way, up);
+  };
+  const begins = (k) => { // or does it merely go on in the next part of the map?
+    const i = k ? p.xz.length - 2 : 0, arms = streets.armsAt(p.xz[i], p.xz[i + 1]);
+    return !(arms.length === 2 && arms.every((a) => a.p.path) && arms[0].ux * arms[1].ux + arms[0].uz * arms[1].uz < -0.8 && !arms[0].p.path.parts === !arms[1].p.path.parts);
+  };
+  const at = []; // [m along the whole path, direction]
+  if (run.len > 2.5 * IN) { if (begins(0)) at.push([IN, 1]); if (!oneWay && begins(1)) at.push([run.len - IN, -1]); }
+  for (let s = LONG / 2; s < run.len - LONG / 3; s += LONG) { at.push([s, 1]); if (!oneWay) at.push([s + 4, -1]); }
+  for (const [s, way] of at) {
+    const t = s - p.from;
+    if (t < 0 || t >= p.len) continue;
+    paint(BIKE, t, ride.off + (oneWay || ride.w < 2.1 ? 0 : (way * ride.w) / 4), way);
+    if (oneWay) paint(ARROW, Math.min(p.len, t + 1.9), ride.off, 1);
+    if (parts) paint(WALKER, t, parts.walk.off, way);
   }
 }

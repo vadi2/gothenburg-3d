@@ -5,13 +5,13 @@ const PICTURES = `https://raw.githubusercontent.com/${REPO}/`;
 
 /** "claude/t07-roofs" and "t27-film" are T07 and T27; the coordinator has a branch name of its own. */
 export function agentOf(branch) {
-  const number = /^(?:claude\/)?t(\d{2})(?!\d)/i.exec(branch)?.[1];
+  const number = /^(?:claude\/)?t(\d{2,3})(?!\d)/i.exec(branch)?.[1];
   return number ? `T${number}` : branch.startsWith('mdlt/quirky-galileo-') ? 'coordinator' : 'other';
 }
 
 /** Without "(T07 round 3)" at the end or "T04 round 2:" at the start. */
 export function plainTitle(title) {
-  const plain = title.replace(/\s*\([^()]*\bT\d{2}\b[^()]*\)/g, '').replace(/^T\d{2}\b[^:]{0,20}:\s*/, '').trim() || title;
+  const plain = title.replace(/\s*\([^()]*\bT\d{2,3}\b[^()]*\)/g, '').replace(/^T\d{2,3}\b[^:]{0,20}:\s*/, '').trim() || title;
   return plain[0].toUpperCase() + plain.slice(1);
 }
 
@@ -31,11 +31,17 @@ export function caption(alt) {
   return { place, detail: detail.join(', ') };
 }
 
+/** Where a picture was taken, in the game's metres: "...jpg#at=545,800" (scripts/pr-photos.mjs --at) → { x: 545, z: 800 }, else null. */
+function placeOf(address) {
+  const [, x, z] = /#at=(-?\d{1,5}),(-?\d{1,5})$/.exec(address) ?? [];
+  return x === undefined ? null : { x: Number(x), z: Number(z) };
+}
+
 export function picturesOf(body) {
   const found = [], seen = new Set();
   for (const [, alt, address] of (body ?? '').matchAll(/!\[([^\]]*)\]\(\s*([^\s)]+)[^)]*\)/g)) {
-    const src = pictureUrl(address);
-    if (src && !seen.has(src)) { seen.add(src); found.push({ src, ...caption(alt) }); }
+    const src = pictureUrl(address.replace(/#.*/, '')), at = placeOf(address);
+    if (src && !seen.has(src)) { seen.add(src); found.push({ src, ...caption(alt), ...(at && { at }) }); }
   }
   return found;
 }
