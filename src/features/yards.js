@@ -126,13 +126,13 @@ export default {
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
     }
 
-    let job = null, grid = null;
+    let job = null, grid = null, listed = 0;
     const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds and what stands at the doors: they were there first.
       if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings) return;
       if (!grid) {
-        if (!job && !ctx.postsIndexed) return;
+        if (!job && (++listed < 3 || !ctx.postsIndexed)) return; // posts.js sees the things at the doors one frame later
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
