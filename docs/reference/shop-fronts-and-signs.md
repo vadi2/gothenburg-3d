@@ -25,7 +25,7 @@ Seen [night-ljus, bf M3, H4]:
 - Rows of small bulbs or lanterns under awnings; one round neon sign can colour the brick beside it.
 
 ## More on the old streets
-- Haga: awnings dark green `#205852` with a white edge, some half open; goods on tables outside; two stone steps up to a corner door [bf H2].
+- Haga: awnings dark green `#205852` with a white edge, some half open; goods on tables outside (in the game since 24 December: `src/features/shops/goods.js`); two stone steps up to a corner door [bf H2].
 - Magasinsgatan: black awnings with bulbs below, box signs on iron brackets and cloth flags at first-floor height, planters 0.6–0.8 m high (estimated)
   [bf M1, M2]. One modern front entirely in glass between old houses: the exception, not the rule.
 - Avenyn: terraces are continuous, glass-sided, on a wooden deck one step up, with a pale fabric roof sloping to the street [bf A2, A3].
