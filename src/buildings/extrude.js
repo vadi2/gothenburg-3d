@@ -7,7 +7,7 @@ import {
   TIGHT, TIGHT_BAY, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
-  orient, clearOf, insetRing, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
+  orient, clearOf, insetRing, insetFree, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import {
@@ -125,7 +125,8 @@ export const extruder = {
         col.set(pal[Math.floor(j * pal.length)]);
       }
 
-      const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
+      const joined = look?.joined ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
+      const roof = steeple ? { kind: 'flat', eaves: h } : (joined && joinedRoof(outer, joined, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
@@ -165,7 +166,7 @@ export const extruder = {
       const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
-      const over = ov ? rings.map((r) => insetRing(r, -ov)) : NO_RINGS;
+      const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, roof.joined) : insetRing(r, -ov))) : NO_RINGS;
       // Height of the roof above the eaves at a point on a wall or `d` metres out from it, and where along a wall it bends.
       // A flat roof has 0 at the wall and drops a little at its edge.
       const upAt = roof.planes ? (x, y) => roofAt(roof.planes, x, y) : roof.wings ? (x, y, d) => wingsAt(roof.wings, x, y, d) : (x, y, d) => (d ? -eaveDrop : 0);
@@ -195,7 +196,7 @@ export const extruder = {
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
       const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, footed = street && quarter?.foot ? [street, quarter.foot[Math.floor(j2 * 7919) % quarter.foot.length], 0] : null;
       const iron = street && !mh && (j * 631) % 1 < (seen?.iron ?? look?.iron ?? quarter?.iron ?? 0);
-      const next = !mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null; // the houses along each wall
+      const next = joined ?? (!mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null); // the houses along each wall
       const isEnd = (r, i, L) => { // a wall of `gable`: a short one, or one that faces along `across`
         const k = (i + 2) % r.length, to = look?.across?.to;
         return to ? Math.abs((r[k + 1] - r[i + 1]) * to[0] - (r[k] - r[i]) * to[1]) > 0.7 * L : L < end;
@@ -683,18 +684,18 @@ export const extruder = {
         t.setColor(col); t.setFac(PLAIN, seed, 1, (clad ? 0 : F_BRICK) | F_RAISED);
       }
 
-      /** Chimneys on the flat middle of a roof, a little way in from its edge. */
+      /** Chimneys on the flat middle of a roof, a little way in from its edge; on a joined roof, which has next to no flat middle, on the ridge itself. */
       function addStacks(rs, y, area) {
-        const r = rs[0], n = r.length, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
+        const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
         for (let i = 0; i < n && put.length < most; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), ax = (r[k] - r[i]) / L, ay = (r[k + 1] - r[i + 1]) / L;
           for (let u = 3 + 4 * chance2(i); u < L - 2 && put.length < most; u += 9 + 4 * chance2(i + u)) {
-            const hu = 0.4 + 0.5 * chance2(i + u * 3), px = r[i] + ax * u - ay * 1.1, py = r[i + 1] + ay * u + ax * 1.1;
-            if (!clearOf(rs, px, py, 0.7) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
+            const hu = 0.4 + 0.5 * chance2(i + u * 3), px = r[i] + ax * u - ay * off, py = r[i + 1] + ay * u + ax * off;
+            if ((!ridge && !clearOf(rs, px, py, 0.7)) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
             put.push([px, py]);
             const up = 1.1 + 0.6 * chance2(u);
-            chimney(t, px, py, ax, ay, hu, 0.36, y - 0.1, y + up);
+            chimney(t, px, py, ax, ay, hu, 0.36, y - (ridge ? 0.6 : 0.1), y + up);
             if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
           }
         }
@@ -826,6 +827,18 @@ export const extruder = {
         return o;
       });
       return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
+    }
+
+    /** `joined`: the roof of one house in a block round a yard, as deep as [deepest, slope] says: slopes from the free walls up to a ridge that goes on over the next house. */
+    function joinedRoof(outer, party, [deepest, slope], h) {
+      for (let d = deepest; d > 3; d -= 0.1) {
+        const top = insetFree(outer, d, party);
+        if (!top || signedArea(top) <= 0) continue;
+        // Two ridges that cross leave a ring that crosses itself; its triangles would lie over the yard.
+        const tris = triangulate([top]), covered = tris.reduce((a, [p, q, r]) => a + Math.abs(signedArea([p, q, r].flatMap((i) => [top[i * 2], top[i * 2 + 1]]))), 0);
+        if (covered < signedArea(top) * 1.02 + 0.01) return { kind: 'inset', eaves: h, rise: d * slope, top: [top], tris, inset: d, joined: party };
+      }
+      return null;
     }
 
     /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */

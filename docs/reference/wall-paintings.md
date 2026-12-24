@@ -1,7 +1,7 @@
 # Painted house walls, and the hotel by the moat
 
-Gothenburg has had very large paintings on blank walls since a street art festival in 2016, with more in 2021 and 2026. **None of those listed here is in the game** (looked at
-in Standard on a23feb97, 24 December 2026; Lindholmen's sheet hall and the two flower walls behind Magasinsgatan are described in [Lindholmen and Hisingen](hisingen-compared.md)
+Gothenburg has had very large paintings on blank walls since a street art festival in 2016, with more in 2021 and 2026. **Five of those listed here are in the game since #1128** (looked at in Standard
+on 9d51c52f, 24 December 2026): Bruksgatan, Sunnerviksgatan, Kålltorpsgatan 3, Östra Hamngatan and Valhallagatan, each with a motif of the game's own (Lindholmen's sheet hall and the two flower walls behind Magasinsgatan are described in [Lindholmen and Hisingen](hisingen-compared.md)
 and [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md)). They are landmarks: one flat picture on one wall changes a whole street, and costs one texture.
 
 **Seen** = in the photo, (a) = assumed or estimated. Addresses and coordinates come from the city's guide, a page for each work ([start here](https://www.goteborg.com/guider/gatukonst-i-goteborg)).
@@ -25,7 +25,7 @@ The coordinates are those of the address, up to some 50 m from the wall. Photo n
 Beyond the map, for the type: whole gables of **eight- to ten-storey slabs** in Frölunda, Hammarkullen and Hjällbo, painted from the ground to the roof, with one column of stair windows left free.
 
 **How they look close up:** flat matt paint; boards, joints and brick courses show through; lamps, vents and drain pipes are painted over; colours are strong but a little chalky after some years (a).
-**Order by effect:** Kungsportsplatsen (most riders pass), Valhalla's wall, Bruksgatan, Kålltorp's two, then Biskopsgården's two.
+**Left:** Kålltorpsgatan 2, Norrviksgatan 1, Skanstorget 7, Bangatan 6. On Sunnerviksgatan the wall round the painting is grey concrete with streaks in the game, real brown-beige plaster `#9b8075`.
 
 ## The hotel by the moat, house 15945, from -42,578 facing yaw 334, field of view 45
 Photo [moat-hotel], dusk, across the moat from the park.
@@ -38,7 +38,7 @@ Photo [moat-hotel], dusk, across the moat from the park.
 - The quay: dark grey stone in level courses, round-topped posts with rails. *Game*: close, with chains. On the park side a grass bank, a lantern of the old kind and a bench by the water.
 
 ## Smaller things
-- **Gothia Towers** (photo [gothia-pool]): a **glass box with a pool hangs out from the front** of one tower far up, about 10 m wide and 2 m deep (a), green-lit water behind clear glass, bathers on its deck. The glass fronts mirror the clouds, with single dark red panes. *Game*, from 1130,1330 at 60 m up facing yaw 65: three smooth fronts, no box on the sides seen from there (T07).
+- **Gothia Towers** (photo [gothia-pool]): the glass fronts have single dark red panes. *Game*, from 1130,1330 at 60 m up facing yaw 65: three smooth fronts, no pool (T23). The pool and the glass are described in [Haga café, Frihamnen, Björngårdsvillan](haga-cafe-frihamnen-bjorngardsvillan.md).
 - **Klippan at sunset** (photo [klippan-autumn]): from the water the red boathouse, a white octagonal hut with a green lantern roof on the pier end, a row of masts, **red brick rows with orange creepers** behind; a pebble beach at the near side.
 - **A shop row of the 1930s to 1950s** (photo [brick-shops], place not certain, by Stigbergstorget (a)): brown-yellow brick `#a67357`, windows in black frames, below them **every shop with its own sign box and awning**: green cloth, a deep wine-red canopy with neon tubes. Iron railing along the kerb.
 - **An old workshop as a winery** (photo [workshop-winery], in the Slakthuset area in Gamlestaden, says the guide; which hall is not known): yellow plaster, a low gable **glazed from side to side up to the ridge** in black bars, white rafters showing under the eaves, beds of low shrubs and dark benches in front.
