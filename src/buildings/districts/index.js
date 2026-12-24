@@ -2,7 +2,6 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
-import * as bjurslatt from './bjurslatt.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
@@ -14,7 +13,6 @@ import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
-import * as fyrklover from './fyrklover.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -45,13 +43,20 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as bjurslatt from './bjurslatt.js';
+import * as fyrklover from './fyrklover.js';
+import * as lundbypark from './lundbypark.js';
+import * as propellern from './propellern.js';
+import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
@@ -65,9 +70,6 @@ import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
-import * as lundbypark from './lundbypark.js';
-import * as propellern from './propellern.js';
-import * as rambergsstaden from './rambergsstaden.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
@@ -88,7 +90,6 @@ import * as works from './works.js';
 const DISTRICTS = [
   avenyn,
   bagaregarden,
-  bjurslatt,
   backaplan,
   bramaregarden,
   bruksgatan,
@@ -101,7 +102,6 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
-  fyrklover,
   gamlestaden,
   garda,
   graberget,
@@ -116,13 +116,14 @@ const DISTRICTS = [
   johanneberg,
   kalleback,
   krokslattSlope,
+  molndalsvagen,
   krokslatt,
   kungSverre,
   kyrkbyn,
   kiosks,
   vallgraven,
   newTown,
-  lindholmen,
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
   landala,
   langangen,
@@ -133,14 +134,12 @@ const DISTRICTS = [
   majornaParts,
   linnegatan,
   lunden,
-  lundbypark,
+  lundenPark,
   olivedal,
   fiskhamnen,
   masthugget,
   norraGuldheden,
   olofshojd,
-  rambergsstaden,
-  propellern,
   orgryte,
   olskroken,
   osterOmHeden,
