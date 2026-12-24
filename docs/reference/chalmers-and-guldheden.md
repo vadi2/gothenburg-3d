@@ -124,6 +124,14 @@ The table in `src/buildings/districts/guldheden.js` follows it:
   - **Teknikparken** (670,2532): 220 m long, pale, strips of glass, a green roof, dark boxes on it.
   - **Mossen's slabs** (735,2730): grey, a pale band and a dark strip of windows on every floor, dark roofs.
 
+### Johanneberg Science Park, Sven Hultins gata
+
+White Arkitekter, listed as 2015: two houses with rounded corners, joined by a bridge, with bands of windows all the way round.
+From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
+with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
+In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
+on the upper steps, and the closed walls of the top boxes, which have windows here. A Working Lab (2019) is another house, not built yet.
+
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
 - *21 to 23*: a concrete grid `#7e8489` filled with brown panels, tall narrow windows and deep balconies, six and seven floors, thin green copper line at the top.

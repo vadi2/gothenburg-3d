@@ -45,6 +45,9 @@ export const LOOKS = {
   teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
   mossen: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#3b3e43', bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
+  // Johanneberg Science Park, 2015, two houses: dark brown bands round level glass, terraces of rusty sedum; the lower one in copper brown.
+  scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
+  scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
   westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 3, min: 20 } },
 };
 
@@ -69,7 +72,7 @@ const HOUSES = [
   [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveRow'],
   [485, 2825, 'oliveRow'],
   [583, 2520, 'careTile'], [570, 2527, 'careSheet'], [606, 2537, 'careTile'], [605, 2516, 'careSheet'], [590, 2538, 'careSheet'], [618, 2554, 'careTile'], [634, 2563, 'careTile'],
-  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'],
+  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark'], [713, 2431, 'scienceBrown'],
   [706, 2684, 'mossen'], [723, 2725, 'mossen'], [736, 2767, 'mossen'], [727, 2695, 'mossen'], [742, 2739, 'mossen'], [758, 2781, 'mossen'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [400, 2985, 'westring', 118], [429, 3009, 'westring', 118], [458, 3033, 'westring', 118], [487, 3057, 'westring', 118],
