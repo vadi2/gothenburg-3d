@@ -1,8 +1,8 @@
 # Valhalla: the bath, the training halls and the sports ground
 
-Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. Since #713 the bath, the training halls and the ice rink are right in the game; the football ground and the car park are not.**
+Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. Since #713 the bath, the training halls and the ice rink are right in the game; the football ground followed in #737, its pitch and the car park in T16's round 24.**
 
-**State on e7b0a16 (Standard):** built: yellow brick, glass front with its balcony, boiler house, rusty chimney, halls under pale sheet, rink. **Left:** the west stand is a closed grey hall, the east stand a red town house of three floors, the changing rooms a white palace; no masts. The lines and goals of the pitch, the car park's asphalt and the gravel are in since T16's round 24. Where the text below says "in the game" about the bath and the halls, it is the older state.
+**State on e7b0a16 (Standard):** built: yellow brick, glass front with its balcony, boiler house, rusty chimney, halls under pale sheet, rink. Since #737 also the stands, the masts and the white houses, and since T16's round 24 the pitch's lines and goals, the car park's asphalt and the gravel. Where the text below says "in the game" about the bath and the halls, it is the older state.
 **Seen** = in a photo, (w) = written in the source, (p) = measured on the report's plan or elevations against the map's outlines, (a) = assumed. Photo names: [photos.md](photos.md): [valhalla], [event], [scandinavium-2024].
 Compared in Standard on 2125e0c, in Cinematic on 36d4005 from 1492,905 only: the same red block, with sharper brick, a few shrubs and clearer reflections.
 
