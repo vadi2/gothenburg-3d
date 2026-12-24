@@ -10,7 +10,7 @@ import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, gardenFine, shining } from './furniture-fine.js';
-import { inInnerCity, onTorget } from '../core/street-stone.js';
+import { ARSENAL, inArsenalYard, inInnerCity, onTorget } from '../core/street-stone.js';
 import { inGarden, inSeminaryPark } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -152,10 +152,10 @@ function* placeLamps(ctx, flat, streets, room) {
 }
 
 /**
- * Where paths and squares have cast iron lanterns: the inner city and Trädgårdsföreningen beside it. On the quays, on Hisingen
+ * Where paths and squares have cast iron lanterns: the inner city, Kronhuset's yard and Trädgårdsföreningen. On the quays, on Hisingen
  * and further out stand plain grey lamps (docs/reference/street-furniture-and-lamps.md).
  */
-const inOldTown = (x, z) => inInnerCity(x, z) || Math.hypot(x - 620, z - 260) < 280;
+const inOldTown = (x, z) => inInnerCity(x, z) || inArsenalYard(x, z) || Math.hypot(x - 620, z - 260) < 280;
 
 const highway = (s) => s.cls === 'motorway' || s.cls === 'trunk';
 /** The lamp for a place beside a highway, or null. A path nearer than the highway keeps a low lamp, but no old-town lantern. */
@@ -281,7 +281,7 @@ export function* racksOffPaths(ctx, streets, racks) {
 }
 
 function* placeBenches(ctx, flat, streets, room) {
-  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#5d4b38'); // the last: in Seminarieparken
+  const items = [], paint = (c) => new ctx.THREE.Color(c), PAINTS = WOOD.map(paint), OILED = paint('#5d4b38'), GREEN = paint('#4d6a5c'); // the last two: in Seminarieparken and Kronhuset's yard
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
@@ -305,6 +305,8 @@ function* placeBenches(ctx, flat, streets, room) {
         if (free(ex, ez)) { x = ex; z = ez; }
       }
     }
+    const yard = inArsenalYard(x, z);
+    if (yard) rot = Math.atan2(-ARSENAL.uz, ARSENAL.ux); // with their backs to Kronhuset's wall
     if (misplaced(ctx, x, z) || onTrack(streets, x, z, 0.9) || ctx.blockedAt(x, z)?.kind === 'water') {
       const spot = freeSpot(ctx, streets, x, z, 0.8);
       if (!spot) continue;
@@ -321,14 +323,16 @@ function* placeBenches(ctx, flat, streets, room) {
     const ax = Math.cos(rot) * 0.85, az = -Math.sin(rot) * 0.85, rise = ctx.heightAt(x + ax, z + az) - ctx.heightAt(x - ax, z - az); // from one end to the other
     if (Math.abs(rise) > 0.3) continue; // one end would be in the ground
     const roll = Math.max(-0.095, Math.min(0.095, Math.atan(rise / 1.7)));
-    items.push({ kind: BENCH, roll, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    const color = yard ? GREEN : inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)];
+    items.push({ kind: BENCH, roll, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color });
   }
   return items;
 }
 
 function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
-  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  // One for what has a colour per instance, one for the rest: sharing it, three.js would look up the shader again at every change.
+  const [tinted, plain] = [0, 1].map(() => clearLens(new THREE.MeshLambertMaterial({ vertexColors: true })));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE), domeGeo(THREE), highGeo(THREE, ...HEAD[HIGH], [1]), highGeo(THREE, ...HEAD[DOUBLE], [1, -1]),
     lanternGeo(THREE, SQUARE_LAMP), lanternGeo(THREE, STATUE_LAMP), mastGeo(THREE, ...HEAD[FOUR]), gardenGeo(THREE)];
   yield;
@@ -386,7 +390,7 @@ function* createTiles(ctx, group, items) {
   function build(t) {
     t.meshes = t.kinds.map((its, kind) => {
       if (!its.length) return null;
-      const m = overLamplight(new THREE.InstancedMesh(geos[kind], mat, its.length));
+      const m = overLamplight(new THREE.InstancedMesh(geos[kind], its.some((it) => it.color) ? tinted : plain, its.length));
       its.forEach((it, i) => {
         it.mesh = m; it.index = i;
         show(it, true);
