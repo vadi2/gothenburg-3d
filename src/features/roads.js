@@ -6,7 +6,7 @@ import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js'
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
-import { EDGING, gardenPath, seminaryPath } from '../core/garden.js';
+import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 
@@ -48,7 +48,7 @@ export default {
         for (const line of lines) {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
-            for (const run of splitRuns(cutAtEdges(line, squares), squares)) {
+            for (const run of upToYard(splitRuns(cutAtEdges(line, squares), squares), squares)) {
               if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
@@ -334,6 +334,29 @@ function splitRuns(xz, test) {
   }
   if (on !== undefined) runs.push({ xz: start ? xz.slice(start) : xz, on });
   return runs;
+}
+
+/** The cut lies up to 3 m before the edge of a gravel yard, in which no path is drawn. In Trädgårdsföreningen, where both are of one stone, the paths get that last piece back. */
+function upToYard(runs, test) {
+  const out = [], bare = ({ xz }, i) => !test(xz[i], xz[i + 1]);
+  let tip = null; // the last piece of the yard before this run
+  for (const run of runs) {
+    const { xz, on } = run, n = xz.length;
+    if (!(on?.r > 0.75 && inGarden(xz[0], xz[1]))) {
+      out.push(tip && !on ? { xz: Float64Array.from([...tip, ...xz]), on } : run);
+      tip = null;
+      continue;
+    }
+    const before = out[out.length - 1];
+    if (bare(run, 0)) {
+      if (before && !before.on) before.xz = Float64Array.from([...before.xz, xz[2], xz[3]]);
+      else out.push({ xz: xz.slice(0, 4), on: null });
+    }
+    out.push(run);
+    if (bare(run, n - 2) && !(n === 4 && bare(run, 0))) tip = [xz[n - 4], xz[n - 3]];
+    if (tip && run === runs[runs.length - 1]) out.push({ xz: xz.slice(n - 4), on: null });
+  }
+  return out;
 }
 
 function offset(xz, d) {
