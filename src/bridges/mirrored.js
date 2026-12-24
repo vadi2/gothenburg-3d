@@ -1,7 +1,7 @@
 // How the bridges over canals look from the side, for the water in Standard: its map of the banks (core/water-banks.js) knows only
 // what stands on the ground. Each bridge is a straight block; along it, from bank to bank, a row of how low and how high it reaches
 // there and in what colour, measured on the bridge as it was built: arches and piers come out by themselves.
-const BINS = 64, SPANS = 96, NEAREST = 4;  // slices per bridge, bridges, and how many of them the water looks at in one picture
+const BINS = 64, SPANS = 128, NEAREST = 4;  // slices per bridge, bridges, and how many of them the water looks at in one picture
 const LOW = -2, TALL = 14;                 // m; heights from LOW to LOW + TALL fit into a byte
 const REACH = 260;                         // m from the camera
 const OVER = 6;                            // m that a block goes on beyond the water at the middle of the bridge
@@ -37,8 +37,7 @@ export function mirrorSpans(ctx) {
 
 async function measure(ctx, px, pause) {
   const spans = [];
-  for (const { pts, major, land } of ctx.bridges?.list ?? []) {
-    if (major || land) continue;
+  for (const pts of ctx.bridges?.overWater ?? []) {
     const wet = pts.filter((p) => p.wet && p.piece);
     if (wet.length < 3) continue;
     const a = wet[0], b = wet[wet.length - 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz);
