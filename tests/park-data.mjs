@@ -31,4 +31,17 @@ for (const [name, x, z, kind, least] of [['Örgryte gamla kyrkogård', 1820, 958
   const share = all.filter((k) => k === kind).length / all.length;
   check(`${name}: ${LETTERS[kind]}`, share >= least, `${Math.round(share * 100)}% of it`);
 }
+
+// The running tracks are drawn as ovals (src/features/pitches/tracks.js): their inner edge is where the map has it. The map's own outline of Mossen is rough.
+const { OVALS } = await import('../src/features/pitches/tracks.js');
+const tracks = readLayer('landuse').landuse.filter((l) => l.c === 'track' && l.r.length === 2).map((l) => l.r[1]);
+for (const o of OVALS) {
+  const c = Math.cos((o.turn * Math.PI) / 180), k = Math.sin((o.turn * Math.PI) / 180);
+  const off = tracks.map((r) => { // m, the worst corner of the map's inner edge
+    let worst = 0;
+    for (let i = 0; i < r.length; i += 2) { const dx = r[i] / 10 - o.x, dz = -r[i + 1] / 10 - o.z, u = Math.abs(dx * c + dz * k), v = dz * c - dx * k; worst = Math.max(worst, Math.abs(Math.hypot(Math.max(u - o.straight, 0), v) - o.radius)); }
+    return worst;
+  });
+  check(`The track at ${Math.round(o.x)}, ${Math.round(o.z)} lies where the map has it`, Math.min(...off) < (o.lanes ? 1 : 3.5), `${Math.min(...off).toFixed(1)} m off at most`);
+}
 process.exit(failed ? 1 : 0);
