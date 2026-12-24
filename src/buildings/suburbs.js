@@ -29,7 +29,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
- * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance; `dress`: what a front carries on top of its wall, see districts/dressing.js;
  * `stairwell`: small windows above the stairwells, stone round the doors and teeth of brick under the eaves, see districts/stairwells.js;
  * `shut`: no doors, for a part of a house that is entered through another;
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }, `stairLine`: a dark line of windows up the middle, see clad.js; `streetFoot`: 1 for a `foot` only on the outside, not round the yard;
