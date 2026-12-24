@@ -49,12 +49,12 @@ HOMES = {"allotment_house", "detached", "semidetached_house", "house", None}
 COLUMNS = {"buildings": ["geometry", "class", "height", "num_floors"], "segments": ["geometry", "subtype", "class", "road_flags"],
            "water": ["geometry", "class"], "land": ["geometry", "class"], "land_use": ["geometry", "class"], "land_cover": ["geometry", "subtype"]}
 WIDTH = {"motorway": 20, "trunk": 15, "primary": 12, "secondary": 9, "tertiary": 8, "unclassified": 6.5, "residential": 6, "living_street": 5.5,
-         "service": 4, "pedestrian": 5}  # paths are too narrow to see
+         "service": 4, "pedestrian": 5}  # m, in the ground map; paths are too narrow for it
 STREETS = {"motorway": 11, "trunk": 9.5, "primary": 9, "secondary": 8, "tertiary": 7, "link": 6, "unclassified": 6, "residential": 5.5, "living_street": 5,
            "service": 3.6, "path": 1.8, "hedge": 0.9}  # m; the last is no street, but is kept the same way
 PATHS = {"path", "footway", "cycleway", "track", "bridleway"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
-LINED = {"service": 500.0, "path": 300.0}  # ... and those that are narrower still (m)
+LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
@@ -140,12 +140,13 @@ def gardens(houses, use, blocked, lines, area):
     sites = [g for g, c in zip(houses["geometry"], houses["class"]) if c in HOMES and (12 if c == "allotment_house" else 60) < g.area < 260 and land.contains(g.centroid)]
     # Another building within a garden takes no land of its own, but one too large to have a garden does.
     others = [g for g in walls if g.area >= 260]
-    points = shapely.points([g.centroid.coords[0] for g in sites + others])
+    points = shapely.centroid(sites + others)
     cells = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(points)))
     owner = shapely.STRtree(points).query(cells, predicate="contains")
     ways = shapely.union_all([g.buffer(list(STREETS.values())[k] / 2 + 1.2, cap_style="flat") for k, bridge, g in lines if g.intersects(area)])
     free = land.difference(shapely.union_all([ways, blocked]))
     shapely.prepare(free)
+    cut = area.boundary.buffer(1.5)  # where the land ends only because the map does
     hedges, trees = [], []
     solid = shapely.STRtree(walls)
     for c, i in owner.T:
@@ -158,7 +159,7 @@ def gardens(houses, use, blocked, lines, area):
         rim = plot.exterior.simplify(0.8)
         gate = shapely.ops.nearest_points(house.centroid, ways)[1].buffer(2.4)
         near = house.buffer(11 if house.area < 60 else 20)  # no hedges out in the open, far from any house
-        hedges.append(rim.intersection(near).difference(gate))
+        hedges.append(rim.intersection(near).difference(gate).difference(cut))
         for _ in range(1 if plot.area < 500 else 2):
             spot = shapely.Point(random.uniform(plot.bounds[0], plot.bounds[2]), random.uniform(plot.bounds[1], plot.bounds[3]))
             if plot.contains(spot) and spot.distance(rim) > 2 and not len(solid.query(spot, predicate="dwithin", distance=6)):
@@ -212,7 +213,8 @@ def main(raw, data):
                          ("rock", classes(land, {"bare_rock", "rock"})), ("water", wet)]:
         ground[raster(shapes, PIXEL, W, H) > 0] = KINDS.index(kind)
     SUB = 4  # of roads, how much of a pixel they cover
-    lines, rest = streets(roads, shapely.box(west, south, east, north), shapely.box(x0 + 10, bottom + 10, x1 - 10, top - 10))
+    play = shapely.box(west, south, east, north)
+    lines, rest = streets(roads, play, shapely.box(x0 + 10, bottom + 10, x1 - 10, top - 10))
     strips = [g.buffer(WIDTH[c] / 2, cap_style="flat") for c, g in rest]
     share = raster(strips, PIXEL / SUB, W * SUB, H * SUB).reshape(H, SUB, W, SUB).mean(axis=(1, 3))
     ground |= np.round(share * 3).astype(np.uint8) << 3
@@ -220,7 +222,6 @@ def main(raw, data):
     verges = raster([g.buffer(list(STREETS.values())[k] / 2 + 3, cap_style="flat") for k, bridge, g in lines if not bridge], PIXEL, W, H)
     ground[(verges > 0) & ((ground & 7) == KINDS.index("wood"))] &= 0b11111000
     trees = shapely.get_coordinates([g for g, c in zip(land["geometry"], land["class"]) if c == "tree" and g.geom_type == "Point"])
-    play = shapely.box(west, south, east, north)
     houses = table(raw, "buildings")
     around = play.buffer(GARDENS).difference(play)
     hedges, planted = gardens(houses, use, shapely.union_all([g for g in classes(land, {"forest", "wood", "bare_rock"}) + wet if g.intersects(around)]), lines, around)

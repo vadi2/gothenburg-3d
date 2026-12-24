@@ -24,7 +24,7 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 // Colour of the ground, and how much of the terrain's own grass it hides
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', 0.85], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
-const PATH = 10, HEDGE = 11;           // the kinds of paths, of gravel, and of hedges
+const PATH = 10, HEDGE = 11;           // places in STREETS of the pipeline: gravel paths, and hedges
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
@@ -239,17 +239,18 @@ async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, g
       // Square to the street; at a corner, along the line that halves the angle.
       const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l * half, nz = (bx - ax) / l * half;
       if (kind === HEDGE) {
-        // Some are kept low, others grow above one's head.
+        // Some are kept low, others grow to eye level.
         const y = level([x, z]), tall = 0.8 + 0.9 * ((s * 0.61803) % 1), k = pos.length / 3;
         for (const [side, high] of [[-1, -0.3], [-0.8, tall], [0.8, tall], [1, -0.3]]) {
           pos.push(x + nx * side, y + high, z + nz * side);
           nor.push(nx * side / half, high > 0 ? 0.8 : 0.1, nz * side / half);
         }
-        if (i) for (let j = 0; j < 3; j++) idx.push(k + j - 4, k + j, k + j - 3, k + j - 3, k + j, k + j + 1);
-        for (const j of i === 0 || i === last ? [k] : []) idx.push(j, j + 1, j + 2, j, j + 2, j + 3); // its end
+        if (i) for (let j = 0; j < 3; j++) idx.push(k + j - 4, k + j - 3, k + j, k + j, k + j - 3, k + j + 1);
+        if (i === 0) idx.push(k, k + 2, k + 1, k, k + 3, k + 2); // its two ends
+        if (i === last) idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
         return;
       }
-      const lift = 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - Math.min(kind, 9) * 0.02, k = pos.length / 3; // where two meet, the larger one lies on top
+      const lift = 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015, k = pos.length / 3; // where two meet, the larger one lies on top
       gridAt(x, z).normalAt(x, z, up);
       for (const side of [-1, 1]) {
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
