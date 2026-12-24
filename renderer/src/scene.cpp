@@ -21,7 +21,7 @@ uint16_t toHalf(float f) {
   uint32_t x; memcpy(&x, &f, 4);
   uint32_t s = x >> 16 & 0x8000; int e = int(x >> 23 & 255) - 112; uint32_t m = x & 0x7fffff;
   if (e <= 0) return s; if (e >= 31) return s | 0x7bff;
-  return uint16_t(s | (uint32_t(e) << 10) + (m + 0x1000 >> 13));
+  return uint16_t(s | ((uint32_t(e) << 10) + ((m + 0x1000) >> 13)));
 }
 uint32_t packUnitUV(float u, float v) { auto q = [](float f) { return uint32_t(fminf(fmaxf(f, 0), 1) * 65535 + .5f); }; return q(u) | q(v) << 16; }
 uint32_t packUV(float u, float v) { return toHalf(u) | uint32_t(toHalf(v)) << 16; }

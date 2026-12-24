@@ -1,5 +1,5 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows, a thin row of windows under the
-// edge of the roof, upright slats before a set-back ground floor. A look asks for them with `dress`. All of it is a few flat
+// edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
@@ -19,6 +19,22 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   const portal = (b) => door && Math.abs(b - door + 1) <= 1;
   t.setDepth(0);
 
+  if (d.domes && L >= 20) {
+    // A round awning over every window of the ground floor: a quarter of a flattened ball, seen from below too.
+    const R = Math.min(1.25, bw * 0.42), H = 0.95, y0 = Math.min(cell - H - 0.15, mid + cell * 0.12), AROUND = 8, UP = 3;
+    const spot = (u, i, j) => {
+      const a = (i / AROUND) * Math.PI, e = (j / UP) * Math.PI / 2, s = Math.cos(a) * Math.cos(e), o = Math.sin(a) * Math.cos(e);
+      t.setNormal(ux * s + nx * o, Math.sin(e), -uy * s + nz * o); at(u + s * R, y0 + Math.sin(e) * H, 0.03 + o * R);
+    };
+    paint(d.domes);
+    for (let b = 0; b < bays; b++) {
+      const u = (b + 0.5) * bw;
+      for (let i = 0; i < AROUND; i++) for (let j = 0; j < UP; j++) {
+        spot(u, i, j); spot(u, i + 1, j); spot(u, i + 1, j + 1); spot(u, i, j + 1); t.quad();
+        spot(u, i + 1, j); spot(u, i, j); spot(u, i, j + 1); spot(u, i + 1, j + 1); t.quad();
+      }
+    }
+  }
   if (d.panel) {
     const w = bw * 0.36, h = cell * 0.29, lit = nx * -0.6 + nz * 0.8 > 0.1; // awnings only where the sun gets at the windows
     for (let f = 0; f < floors; f++) for (let b = 0; b < bays; b++) {
