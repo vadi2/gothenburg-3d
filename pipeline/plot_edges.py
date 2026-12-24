@@ -5,6 +5,7 @@ Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the ty
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
 wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
+In the districts of INNER only what stands near homes is kept, and nothing that the game draws from another source: see drawn_already().
 Put it in MEASURED too for the real height of its walls, and for all its fences: also those far from villas and those that stand on a wall.
 """
 import json, pathlib, re, sys, urllib.request
@@ -26,6 +27,8 @@ CELL = 0.5  # m, of the scanned ground
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
+HOMES = VILLAS | {"apartments", "residential", "dormitory"}
+OWN = [(-655, -954, 25), (-814, -833, 20), (-130, -876, 20)]  # x, y, m: Dickson's house, the fountain on Järntorget and a café draw their own
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
 
 
@@ -79,6 +82,23 @@ def wall_height(g, height):
     return float(np.median(at[:, 2] - (height(at[:, :2] + side) + height(at[:, :2] - side)) / 2))
 
 
+def drawn_already(out, land):
+    """(for walls, for fences): where the game has edges from other sources: bridges and what runs along highways, quays, cemeteries, preschools, single landmarks."""
+    read = lambda f: json.loads((out / f"{f}.json").read_text())
+    flat = lambda p, n=2: np.reshape(p, (-1, n))[:, :2] / 10
+    segments = [(s, shapely.LineString(flat(s["p"]))) for s in read("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
+    segments = [(s, g, s.get("w", 100) / 20) for s, g in segments if g.intersects(land)]
+    both = [g.buffer(half + 2.5) for s, g, half in segments if s.get("br")]
+    both += [g.buffer(half + 5) for s, g, half in segments if s["c"] in ("motorway", "trunk", "motorway_link", "trunk_link")]
+    both += [shapely.LineString(flat(w["p"], n)).buffer(1.5) for kind, n in (("walls", 5), ("fences", 2)) for w in read("cemetery-walls")[kind]]
+    both += [shapely.Point(x, y).buffer(r) for x, y, r in OWN]
+    ring = lambda o: shapely.make_valid(shapely.Polygon(flat(o["r"][0])))
+    water = [g for w in read("water")["water"] if w.get("r") and (g := ring(w)).intersects(land)]
+    care = [ring(o).boundary.buffer(3) for o in read("landuse")["landuse"] if o["c"] in ("kindergarten", "school", "playground", "pitch")]
+    both = shapely.union_all(both + [g.buffer(2) for g in water])
+    return both, shapely.union_all([both, *(g.buffer(8) for g in water), *(g for g in care if g.intersects(land))])
+
+
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
@@ -89,18 +109,23 @@ def main(raw="data-raw", out="public/data"):
     houses = [(c, g) for c, g in houses if g.intersects(land)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
-    everywhere = shapely.union_all(exact)
+    everywhere, inner = shapely.union_all(exact), shapely.union_all([outline(n) for n in INNER])
+    homes = shapely.union_all([g.buffer(PLOT) for c, g in houses if c is None or c in HOMES])
+    others = {}
+    for name, there in zip(("wall", "fence"), drawn_already(out, inner)):
+        others[name] = (inner - homes) | (inner & there)
     shapely.prepare(land)
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
         lines = pieces(shapely.intersection(lines, gardens | everywhere if name == "fence" else land))
         lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses)), 0.8)
+        lines = pieces(shapely.difference(lines, others.get(name, others["wall"])))
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
             lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
         if name == "hedge":  # those of parks and cemeteries are set out from layers of their own (cemetery_hedges.py)
-            others = [shapely.LineString(np.reshape(p, (-1, 2)) / 10) for f in ("park-hedges", "cemetery-hedges") for p in json.loads((out / f"{f}.json").read_text())["hedges"]]
-            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in others if g.intersects(land)]).buffer(1)))
+            clipped = [shapely.LineString(np.reshape(p, (-1, 2)) / 10) for f in ("park-hedges", "cemetery-hedges") for p in json.loads((out / f"{f}.json").read_text())["hedges"]]
+            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in clipped if g.intersects(land)]).buffer(1)))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
     data["high"] = [0] * len(data["wall"])
