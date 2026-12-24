@@ -41,7 +41,7 @@ jobs:
       - name: Build
         run: docker run --rm -v "$PWD:/work" -w /work ubuntu:22.04 bash renderer/tools/build-linux.sh wgpu "glfw-$GLFW_VERSION" build
       - name: Test
-        run: build/gbg-test
+        run: build/gbg-test && python3 renderer/tools/pack-web.py --check
       - name: Do the shaders compile in a browser?
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION" && playwright install --only-shell chromium
@@ -61,7 +61,7 @@ jobs:
     needs: linux
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:

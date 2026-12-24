@@ -213,7 +213,7 @@ function betweenDecks(ctx) {
           // Where a half gets narrower towards the next bridge, the barrier runs over with its edge line (slim: bridges/tapers.js).
           const mine = d.hw - (p.slim ?? 0), its = q ? q.d.hw - ((q.a.slim ?? 0) + (q.b.slim ?? 0)) / 2 : 0;
           const m = side * (apart > mine + its && q ? (apart + mine - its) / 2 : d.hw + gap / 2 + 0.2);
-          return { x: p.x + p.nx * m, z: p.z + p.nz * m, y: far && Math.abs(far.y - p.y) < 1.5 ? (p.y + far.y) / 2 : p.y, nx: -p.nx * side, nz: -p.nz * side };
+          return { x: p.x + p.nx * m, z: p.z + p.nz * m, y: far && Math.abs(far.y - p.y) < 1.5 ? (p.y + d.hw * side * p.tilt + far.y) / 2 : p.y + m * p.tilt, nx: -p.nx * side, nz: -p.nz * side };
         };
         if (!run) { run = [post(a)]; run.both = run.deck = true; run.joined = [true, true]; }
         run.push(post(b));

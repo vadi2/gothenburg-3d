@@ -60,12 +60,15 @@ function plan({ segments, shore, ground }) {
     owned.add(s);
   }
 
-  // Gangways joined to a floating jetty stay as low as the jetty.
+  // Gangways joined to a floating jetty stay as low as the jetty. A pavement with the name of the bridge beside it is no gangway.
+  const named = new Set(decks.filter((d) => d.profile === CANAL && !PATHS.has(d.s.c) && d.s.n).map((d) => d.s.n));
+  const pavements = decks.filter((d) => d.profile === CANAL && PATHS.has(d.s.c) && named.has(d.s.n));
+  for (const d of decks) if (d.profile === PIER && d.wet < 8 && pavements.some((p) => endsOn(d.xz, p.xz))) d.profile = CANAL; // and the corner of the quay it ends on is no jetty
   for (let again = true; again;) {
     again = false;
     const jetties = decks.filter((d) => d.profile === PIER);
     for (const d of decks) {
-      if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c)) continue;
+      if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c) || named.has(d.s.n)) continue;
       if (jetties.some((j) => j.box[0] < d.box[2] + 1 && j.box[2] > d.box[0] - 1 && j.box[1] < d.box[3] + 1 && j.box[3] > d.box[1] - 1 && (endsOn(d.xz, j.xz) || endsOn(j.xz, d.xz)))) { d.profile = PIER; again = true; }
     }
   }
@@ -96,6 +99,17 @@ function plan({ segments, shore, ground }) {
     const o = deckAt(p.x, p.z, p.y, d);
     if (o && !o.piece.d.rail && o.y > p.y && o.y - p.y < 0.5) { p.h += o.y - p.y; p.y = o.y; }
   }
+  // A pavement follows the asphalt beside it, a kerb higher. Each deck climbs by its own way to the shore, which on a skew
+  // bridge is not the same: the asphalt came through the paving in patches.
+  for (const d of decks) if (!d.land && !d.major && d.profile === CANAL && PATHS.has(d.s.c)) for (const p of d.pts) {
+    if (!(p.h > 0.3)) continue;
+    let top = null;
+    for (const g of [-0.2, 0.6, 1.5]) for (const side of [1, -1]) {
+      const r = (d.hw + g) * side, o = deckAt(p.x + p.nx * r, p.z + p.nz * r, p.y, d), n = o?.piece.d;
+      if (n && top === null && !n.land && !n.major && !n.rail && !PATHS.has(n.s.c) && Math.abs(o.y - p.y) < 0.6) top = o.y + 0.07;
+    }
+    if (top !== null) { p.h += top - p.y; p.y = top; }
+  }
   // Close gaps between neighbouring decks of the same bridge; edges with nothing beside them get a railing.
   for (const d of decks) for (const { piece: q } of d.pts) {
     if (!q) continue;
@@ -120,6 +134,9 @@ export function onwards({ cap, piece: { a: p, b: q } }, a, b) {
   const x = b.x - a.x, z = b.z - a.z, u = q.x - p.x, v = q.z - p.z;
   return cap && Math.abs(x * u + z * v) > 0.95 * Math.hypot(x, z) * Math.hypot(u, v);
 }
+
+/** How much higher a deck that leans to the side is at `off` m to the left of its middle, t of the way from a to b. */
+const lean = (a, b, t, off) => off * ((a.tilt || 0) * (1 - t) + (b.tilt || 0) * t);
 
 /** Footprint index: which deck is at (x, z)? */
 function indexDecks(decks) {
@@ -151,7 +168,7 @@ function indexDecks(decks) {
       const w = (ox * -dz + oz * dx > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) + (skip ? 0 : EDGE);
       const off = ox * ox + oz * oz;
       if (off > w * w) continue;
-      const h = a.y + t * (b.y - a.y);
+      const h = a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, ox * -dz + oz * dx > 0 ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
       if (h > y + HEADROOM) continue;
       // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
       const level = !top && h >= y - STEP_DOWN;
@@ -169,7 +186,7 @@ function indexDecks(decks) {
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
-      if (off < best) { best = off; y = a.y + t * (b.y - a.y); }
+      if (off < best) { best = off; y = a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, (x - a.x - t * dx) * -dz + (z - a.z - t * dz) * dx > 0 ? off : -off) : 0); }
     }
     return y;
   };
@@ -423,7 +440,7 @@ export function packPlan({ segments, shore, ground }) {
 
 /**
  * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, heightOn, trackAt }. A deck has samples
- * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece }].
+ * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece, tilt: see tilt.js }].
  */
 export function openPlan(a, segments) {
   let at = 5;
@@ -444,7 +461,7 @@ export function openPlan(a, segments) {
     for (let j = 0; j < d.pts.length; j++, k++) {
       x += dx += a[X + k]; z += dz += a[Z + k]; h += dh += a[H + k]; base += db += a[B + k];
       const f = a[F + k];
-      d.pts[j] = { x: x / UNITS, z: z / UNITS, y: 0, base: base / UNITS, h: h / UNITS, s: 0, nx: 0, nz: 0, kerb: 0, wet: !!(f & 1), up: !!(f & 2), foot: !!(f & 8), more: f, piece: undefined };
+      d.pts[j] = { x: x / UNITS, z: z / UNITS, y: 0, base: base / UNITS, h: h / UNITS, s: 0, nx: 0, nz: 0, kerb: 0, wet: !!(f & 1), up: !!(f & 2), foot: !!(f & 8), more: f, piece: undefined, tilt: 0 };
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z;
     }
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];

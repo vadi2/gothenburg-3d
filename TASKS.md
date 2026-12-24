@@ -45,6 +45,12 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
 | T38 | **Close up.** How walls, people and cars look from 1 to 15 m: the wall surface (`facade-shader.js`, `wall-material.js`, `core/materials.js`), skin, hair and cloth, car paint, glass and rubber. Not which houses, people or cars there are. |
 
+## Districts (since 24 December)
+
+T39 to T43, T47 and T48 each make one part of the city **correct**: every ordinary house in it with the right height, storeys, roof, material and colour, checked
+against photos. Who has which part: "Who builds which house" in `CLAUDE.md`.
+T44 (heights and roofs from open data), T45 (street layout) and T46 (parks) do the same for one subject in the whole city.
+
 ## Ideas for the downloadable version
 
 Not for the browser version. Nobody works on these yet.
@@ -60,3 +66,4 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
+- **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
