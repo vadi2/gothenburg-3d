@@ -3,37 +3,20 @@
 // Fails if nobody gets on, nobody gets off, a tram is held at a stop for too long, somebody is left standing on the way,
 // a passenger ends up outside the tram or in a place that is taken, or two share a place on a platform.
 // Build first (npm run build). Usage: node tests/tram-boarding.mjs [outDir]. Writes tram-boarding-report.json.
-import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { cityPage } from './lib/city-page.mjs';
 
 const START = [-770, 771];            // Järntorget
 const VISITS = 10, SECONDS = 35;      // stops to go to, and how long to watch each
 const LONGEST = 34;                   // s a tram may stand at a stop
 const LOST = 60;                   // s after which somebody on the way to or from a tram counts as lost
 
-let pw;
-try { pw = await import('playwright'); } catch {
-  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-}
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
-const PORT = Number(process.env.TEST_PORT) || 8100 + Math.floor(Math.random() * 900);
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
-let browser, exit = 0;
+let city, exit = 0;
 try {
-  await new Promise((r, j) => {
-    server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
-    server.stderr.on('data', (d) => process.stderr.write(d));
-    server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
-  });
-  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
-  const errors = [], places = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; }); // no frames are drawn
-  await page.goto(`http://localhost:${PORT}/?ride&x=${START[0]}&z=${START[1]}&t=17`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
+  city = await cityPage({ x: START[0], z: START[1], t: 17 });
+  const { page } = city, places = [];
   for (let i = 0; i < VISITS; i++) {
     places.push(await page.evaluate(async ({ SECONDS, LONGEST, LOST }) => {
       const { ctx, land } = window.__game, rest = () => new Promise((r) => setTimeout(r));
@@ -82,6 +65,7 @@ try {
       return { name: `${Math.round(at.x)}, ${Math.round(at.z)}`, stops, on, off, longest: +longest.toFixed(1), wrong: [...wrong] };
     }, { SECONDS, LONGEST, LOST }));
   }
+  const errors = await city.errors();
   writeFileSync(`${out}/tram-boarding-report.json`, JSON.stringify({ places, errors }, null, 1));
   for (const p of places) console.log(`${p.name}: ${p.stops} trams stopped, ${p.on} people got on, ${p.off} got off, longest stop ${p.longest} s`);
   const sum = (key) => places.reduce((a, p) => a + p[key], 0), faults = [...errors, ...places.flatMap((p) => p.wrong.map((w) => `${p.name}: ${w}`))];
@@ -89,7 +73,6 @@ try {
   if (sum('off') < 8) faults.push(`only ${sum('off')} people got off`);
   if (faults.length) { console.error(faults.join('\n')); exit = 1; }
 } catch (e) { console.error(e); exit = 1; } finally {
-  await browser?.close();
-  server.kill();
+  await city?.close();
 }
 process.exit(exit);
