@@ -1,5 +1,5 @@
 // The fronts of Olofshöjd, after the photo in the city museum's book: narrow white windows in pairs with one tall window at the end of
-// each stretch, closed end walls, and a high edge of brown sheet where the roof is highest. Towards the yard bay windows in copper
+// each stretch, closed end walls, and a thin edge of brown sheet where the roof is highest. Towards the yard bay windows in copper
 // sheet and glazed doors; those are written in the book but not seen, so their sizes are guesses.
 import { MODERN, PLAIN, F_RAISED, ENTRANCES, DOOR_SHIFT, HOME } from '../styles.js';
 
@@ -22,8 +22,8 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
     P(0, eaves + up0 - 0.16, 0.04); P(L, eaves + up1 - 0.16, 0.04); P(L, eaves + up1 + 0.02, 0.04); P(0, eaves + up0 + 0.02, 0.04); t.quad();
     t.setNormal(nx, 0, nz); t.setColor(col); return;
   }
-  // The edge of the roof: a high board that stands out from the wall, or a gutter on the low side.
-  const top = eaves + up0 + 0.03, tall = high ? 1.3 : 0.2, out = high ? 0.35 : 0.14;
+  // The edge of the roof: a strip of sheet on the wall that goes up past the roof, or a gutter on the low side.
+  const top = eaves + up0 + 0.03, tall = high ? 0.35 : 0.2, out = 0.14;
   paint(d.edge); flat(0, L, top - tall, top, out); side(0, top - tall, top, out, -1); side(L, top - tall, top, out, 1); level(0, L, top - tall, out, -1); level(0, L, top, out, 1);
 
   /** A pane of glass, w wide: the shader's, as one of the panes of a home. */
