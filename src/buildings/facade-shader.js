@@ -39,6 +39,8 @@ float fRagged(vec2 q) { return 0.2 * fNoise(q * vec2(2.3, 3.1)) + 0.1 * fNoise(q
 // Signed distance to a box and its anti-aliased coverage, where px is the size of a pixel in metres.
 float fBox(vec2 p, vec2 h) { vec2 d = abs(p) - h; return max(d.x, d.y); }
 float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+// A thin line, d from its middle and w half its width: thinner than a pixel, it covers only its share of it.
+float fHair(float d, float w, float px) { return fCov(abs(d) - w, px) * min(1.0, 2.0 * w / px); }
 // Roof windows in a row along the slope: vWall.z is the length of the row, which starts at u = 0, and vWall.w its height
 // up the slope (both 0 on roofs without). A lead flashing, a dark frame and a pane that mirrors the sky.
 vec3 fRoofLights(vec3 c, float u, float v, float L, float at, float seed, vec2 px, vec3 nrm, vec3 viewDir) {
@@ -354,21 +356,26 @@ vec2 fDoorSize(int style) {
 }
 
 // What the light needs to know about a door, beside its colour.
-struct Door { float pane; vec2 lean; float shade; float shine; }; // glass; how the surface leans along the wall and up; sunlight kept off; how much it mirrors, seen straight on
+struct Door {
+  float pane;   // 1 on glass
+  vec2 lean;    // how the surface leans along the wall and up
+  float shade;  // sunlight kept off by the mouldings
+  float shine;  // how much it mirrors, seen straight on
+};
 
-// A field in a leaf, p from its middle: a moulding around it, then a sunk edge that slopes back up to a level middle.
+// A field in a leaf, p from its middle and h half its size: a moulding around it, then a sunk edge that slopes back up to a level middle.
 // \`near\` holds the nearest field so far: the distance to its sides and to its ends, and how far up from its middle.
 void fField(vec2 p, vec2 h, bool glass, float px, vec2 toSun, inout vec3 near, inout Door o) {
   vec2 d = abs(p) - h;
   float f = max(d.x, d.y);
   if (f < max(near.x, near.y)) near = vec3(d, p.y);
-  if (f > 0.03) return;
+  if (f > 0.03 + 0.5 * px) return;
   vec2 way = d.x > d.y ? vec2(sign(p.x), 0.0) : vec2(0.0, sign(p.y));
-  o.lean += way * (0.8 * fCov(abs(f - 0.007) - 0.007, px) - 1.1 * fCov(abs(f + 0.007) - 0.007, px));
+  o.lean += way * (0.8 * fHair(f - 0.007, 0.007, px) - 1.1 * fHair(f + 0.007, 0.007, px));
   float sunk = fCov(f + 0.014, px);
   if (glass) o.pane = max(o.pane, sunk);
-  else o.lean += way * 0.4 * fCov(abs(f + 0.055) - 0.022, px);
-  // The moulding stands 1.6 cm over the sunk edge: its shadow falls there, and little of the sky gets in beside it.
+  else o.lean += way * 0.4 * fHair(f + 0.055, 0.022, px);
+  // The moulding stands 1.6 cm over the sunk edge: its shadow falls there.
   o.shade = max(o.shade, sunk * (1.0 - fCov(fBox(p + toSun * 0.016, h - 0.014), px + 0.004)));
 }
 
@@ -380,43 +387,45 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
   // The casing: 5 cm all round, and the leaf shut against it.
   float edge = min(half_.x - abs(q.x), half_.y - q.y) - 0.05, wide = half_.x - 0.05, high = 2.0 * half_.y - 0.05;
   float above = style == 2 ? 0.5 : style == 1 ? 0.36 : 0.0, top = high - above, w = pair ? wide * 0.5 : wide;
-  float split = glazed ? 0.22 : 0.0, turn = pair && q.x < 0.0 ? -1.0 : 1.0;           // a narrow pane stands beside a glazed door
+  float split = glazed ? 0.22 : 0.0;           // a narrow pane stands beside a glazed door
+  float turn = pair && q.x < 0.0 ? -1.0 : 1.0; // the left leaf of a pair is the right one mirrored, with its sun and lean
   vec2 l = pair ? vec2(abs(q.x) - w, foot) : vec2(q.x, foot), sun = vec2(toSun.x * turn, toSun.y);
   if (glazed) { w -= split; l.x += split; }
   vec3 wood = tint < 0.3 ? vec3(0.2, 0.095, 0.04) : tint < 0.5 ? vec3(0.05, 0.12, 0.085) : tint < 0.65 ? vec3(0.17, 0.045, 0.03)
     : tint < 0.8 ? vec3(0.1, 0.15, 0.19) : glazed ? vec3(0.27, 0.15, 0.065) : style == 4 ? vec3(0.5, 0.49, 0.44) : vec3(0.1, 0.05, 0.028);
   bool oiled = tint < 0.3 || (tint >= 0.8 && style != 4);  // varnish that shows the grain; the others are painted
-  // Fields: rows of them up the leaf, of which the topmost is a pane, or all of it on a glazed door.
+  // Fields: rows of them up the leaf, the topmost mostly a pane; tall panes on a glazed door; one small pane between planks.
   vec3 near = vec3(9.0);
-  float m = glazed ? 0.075 : pair ? 0.085 : 0.11, r = w - m, planks = 0.0;
+  float m = glazed ? 0.075 : pair ? 0.12 : 0.11, r = w - m;
+  bool planks = small && kind > 0.72;
   if (glazed) {
     fField(l - vec2(0.0, top * 0.5 + 0.06), vec2(r, top * 0.5 - 0.15), true, px, sun, near, o);
     fField(vec2(q.x - wide + split, foot - top * 0.5 - 0.06), vec2(split - 0.05, top * 0.5 - 0.15), true, px, sun, near, o);
-  } else if (small && kind > 0.72) {                       // planks, with a small pane at eye level
-    planks = 1.0;
-    fField(l - vec2(0.0, 1.62), vec2(0.17, 0.2), true, px, sun, near, o);
+  } else if (planks) {                                     // with a small pane at eye level
+    fField(l - vec2(0.0, min(1.62, top - 0.32)), vec2(0.17, 0.2), true, px, sun, near, o);
   } else {
     bool solid = style == 7 || (style == 4 && kind < 0.2);
-    // Where the lowest, the middle and the top row start and end, in parts of the leaf.
+    // Start and end of the lowest row (xy) and of the middle one (zw; z = 2: none), in parts of the leaf. The top row fills what is left.
     vec4 cut = kind < 0.4 ? vec4(0.07, 0.27, 0.315, 0.52) : kind < 0.58 ? vec4(0.07, 0.4, 2.0, 0.4) : vec4(0.07, 0.19, 0.235, 0.54);
-    float mid = max(cut.y, cut.w), end = 1.0 - m / top;
-    float half2 = small && kind >= 0.4 ? 1.0 : 0.0;         // two narrow fields side by side
-    vec2 k = half2 > 0.5 ? vec2(abs(l.x) - 0.5 * r - 0.022, l.y) : l, kSun = half2 > 0.5 && l.x < 0.0 ? vec2(-sun.x, sun.y) : sun;
-    float rk = half2 > 0.5 ? 0.5 * r - 0.022 : r;
+    float end = 1.0 - m / top;
+    if (pair) cut.x = 0.1;                                  // clear of the kick plate
+    bool twin = small && kind >= 0.4, flip = twin && l.x < 0.0; // two narrow fields side by side, the left one mirrored
+    vec2 k = twin ? vec2(abs(l.x) - 0.5 * r - 0.022, l.y) : l, kSun = flip ? vec2(-sun.x, sun.y) : sun;
+    float rk = twin ? 0.5 * r - 0.022 : r;
     fField(k - vec2(0.0, top * 0.5 * (cut.x + cut.y)), vec2(rk, top * 0.5 * (cut.y - cut.x)), false, px, kSun, near, o);
     if (cut.z < 1.0) fField(k - vec2(0.0, top * 0.5 * (cut.z + cut.w)), vec2(rk, top * 0.5 * (cut.w - cut.z)), false, px, kSun, near, o);
-    if (half2 > 0.5 && l.x < 0.0) o.lean.x = -o.lean.x;
-    fField(l - vec2(0.0, top * 0.5 * (mid + 0.045 + end)), vec2(r, top * 0.5 * (end - mid - 0.045)), !solid, px, sun, near, o);
+    if (flip) o.lean.x = -o.lean.x;
+    fField(l - vec2(0.0, top * 0.5 * (cut.w + 0.045 + end)), vec2(r, top * 0.5 * (end - cut.w - 0.045)), !solid, px, sun, near, o);
   }
   if (above > 0.0) fField(vec2(q.x * turn, foot - top - above * 0.5), vec2(wide - 0.05, above * 0.5 - 0.055), true, px, sun, near, o);
   o.lean.x *= turn;
   float f = max(near.x, near.y), fine = 1.0 - smoothstep(0.004, 0.016, px);
 
   // Uprights run the whole height, rails lie between them, and each piece of wood has its own tone.
-  bool lying = near.y > 0.0 && near.x < 0.0 && planks < 0.5;
+  bool lying = near.y > 0.0 && near.x < 0.0 && !planks;
   vec2 g = lying ? l.yx : l;
-  float piece = lying ? 3.0 + floor(l.y * 2.0) : planks > 0.5 ? floor((l.x + w) / 0.115) : f < -0.014 ? 11.0 + floor((l.y - near.z) * 5.0) : step(0.0, l.x);
-  float own = fHash(vec2(piece + 5.0, seed * 60.0 + turn));
+  float piece = lying ? 3.0 : planks ? floor((l.x + w) / 0.115) : f < -0.014 ? 11.0 + floor((l.y - near.z) * 5.0) : step(0.0, l.x);
+  float own = fHash(vec2(piece + 5.0, seed * 60.0 + (foot < top ? turn : 0.0)));
   vec3 c = wood;
   if (fine > 0.0) {
     float wave = fNoise(vec2(g.x * 9.0, g.y * 1.1) + own * 40.0);
@@ -425,22 +434,28 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
     if (oiled) c = mix(c, c * vec3(1.15, 0.95, 0.75), fine * wave);
     o.lean += (lying ? vec2(0.0, 1.0) : vec2(1.0, 0.0)) * hair * fine * 0.05;
   }
-  float seam = lying ? 0.0 : fCov(abs(near.x) - 0.0012, px) * step(0.0, near.y) * (1.0 - planks);
-  if (planks > 0.5) {
+  float seam = lying || planks ? 0.0 : fHair(near.x, 0.0012, px) * step(0.0, near.y);
+  if (planks && f > 0.014) {
     float s = mod(l.x + w, 0.115) - 0.0575, side = abs(s) - 0.0575;
-    if (f > 0.014) { seam = fCov(-side - 0.004, px); o.lean.x += sign(s) * 0.8 * fCov(abs(side + 0.009) - 0.005, px); }
+    seam = fHair(side, 0.004, px);
+    o.lean.x += sign(s) * 0.8 * fHair(side + 0.009, 0.005, px);
   }
   c *= 1.0 - 0.55 * seam;
   // Dirt and shade in the corner of each moulding.
-  c *= 1.0 - 0.5 * fCov(abs(f + 0.017) - 0.005, px) - 0.25 * fCov(abs(f - 0.016) - 0.003, px);
-  if (above > 0.0) { float bar = fCov(abs(foot > top ? q.x : 1.0) - 0.016, px); o.pane *= 1.0 - bar; }
+  c *= 1.0 - 0.5 * fHair(f + 0.017, 0.005, px) - 0.25 * fHair(f - 0.016, 0.003, px);
+  if (above > 0.0 && foot > top) o.pane *= 1.0 - fHair(q.x, 0.016, px); // the bar in the middle of the fanlight
 
   // Dark gaps between the leaves, under the fanlight and along the casing, where the light catches the edges.
-  float gap = pair && foot < top ? abs(q.x) : glazed ? abs(l.x - w) : 1.0, under_ = above > 0.0 ? abs(foot - top) : 1.0;
+  bool joint = pair && foot < top;
+  float gap = joint ? abs(q.x) : glazed ? abs(l.x - w) : 1.0, under_ = above > 0.0 ? abs(foot - top) : 1.0;
   float slit = min(min(gap, under_), min(abs(edge), foot + 0.002));
-  if (pair && foot < top) { float t = abs(q.x + 0.022); c *= 1.0 - 0.3 * fCov(abs(t - 0.022) - 0.0015, px); o.lean.x += 0.5 * sign(q.x + 0.022) * fCov(abs(t - 0.018) - 0.004, px); } // the strip over the joint
-  c *= 1.0 - 0.8 * fCov(slit - 0.003, px);
-  o.lean += (half_.x - abs(q.x) < half_.y - q.y ? vec2(-sign(q.x), 0.0) : vec2(0.0, -1.0)) * 0.8 * fCov(abs(edge + 0.008) - 0.006, px);
+  if (joint) { // a strip covers it
+    float t = abs(q.x + 0.022);
+    c *= 1.0 - 0.3 * fHair(t - 0.022, 0.0015, px);
+    o.lean.x += 0.5 * sign(q.x + 0.022) * fHair(t - 0.018, 0.004, px);
+  }
+  c *= 1.0 - 0.8 * fHair(slit, 0.003, px);
+  o.lean += (half_.x - abs(q.x) < half_.y - q.y ? vec2(-sign(q.x), 0.0) : vec2(0.0, -1.0)) * 0.8 * fHair(edge + 0.008, 0.006, px);
   if (edge < 0.0) { o.pane = 0.0; o.shade = 0.0; }
   // The door stands deep in the wall: less sky towards the head and the jambs.
   c *= 1.0 - 0.38 * exp(min(0.0, q.y - half_.y) * 7.0) - 0.25 * exp(min(0.0, abs(q.x) - half_.x) * 16.0);
@@ -453,21 +468,21 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
   if (glazed || (pair && kind > 0.5)) metal = fCov(max(abs(foot - 0.13) - 0.085, abs(l.x) - w + 0.02), px) * (0.75 + 0.25 * worn);
   o.lean *= 1.0 - metal; o.shade *= 1.0 - metal;
   // The handle: a bar to pull on glazed doors, else a lever on its plate and a keyhole below it. On a pair one leaf opens.
-  vec2 at = vec2(pair ? q.x - 0.085 : l.x + w - 0.065, foot - 1.03);
-  float held;
+  vec2 at = vec2(pair ? q.x - 0.06 : l.x + w - (glazed ? 0.085 : 0.065), foot - 1.03);
+  float held, thin = min(1.0, 0.03 / px); // narrower than a pixel, it covers only its share of it
   if (glazed) {
-    at.x -= 0.02;
-    held = fCov(fBox(at - vec2(0.0, 0.05), vec2(0.014, 0.3)), px);
+    held = thin * fCov(fBox(at - vec2(0.0, 0.05), vec2(0.014, 0.3)), px);
     o.lean = mix(o.lean, vec2(clamp(at.x / 0.014, -1.0, 1.0), 0.0), held);
-    c *= 1.0 - 0.45 * fCov(fBox(at - vec2(0.012, 0.03), vec2(0.018, 0.3)), px + 0.012) * (1.0 - held);
+    c *= 1.0 - 0.45 * thin * fCov(fBox(at - vec2(0.012, 0.03), vec2(0.018, 0.3)), px + 0.012) * (1.0 - held);
   } else {
-    float plate = fCov(fBox(at + vec2(0.0, 0.03), vec2(0.021, 0.115)), px);
+    float plate = thin * fCov(fBox(at + vec2(0.0, 0.03), vec2(0.021, 0.115)), px);
     vec2 a = at - vec2(0.05, 0.02);
-    float lever = max(fCov(length(vec2(max(abs(a.x) - 0.05, 0.0), a.y)) - 0.0105, px), fCov(length(at - vec2(0.0, 0.02)) - 0.016, px));
-    c *= 1.0 - 0.5 * fCov(length(vec2(max(abs(a.x) - 0.05, 0.0), a.y + 0.02)) - 0.012, px + 0.012);
+    float past = max(abs(a.x) - 0.05, 0.0);  // beyond the ends of the lever
+    float lever = thin * max(fCov(length(vec2(past, a.y)) - 0.0105, px), fCov(length(at - vec2(0.0, 0.02)) - 0.016, px));
+    c *= 1.0 - 0.5 * thin * fCov(length(vec2(past, a.y + 0.02)) - 0.012, px + 0.012);
     held = max(plate, lever);
-    brass *= 1.0 - 0.85 * fCov(length(at + vec2(0.0, 0.08)) - 0.006, px) * plate - 0.45 * plate * (1.0 - lever) * fCov(abs(a.y + 0.014) - 0.007, px) * step(-0.02, at.x);
-    o.lean = mix(o.lean, vec2(0.0, 0.0), plate);
+    brass *= 1.0 - 0.85 * fCov(length(at + vec2(0.0, 0.08)) - 0.006, px) * plate - 0.45 * plate * (1.0 - lever) * fHair(a.y + 0.014, 0.007, px) * step(-0.02, at.x);
+    o.lean *= 1.0 - plate;
     o.lean = mix(o.lean, vec2(0.0, clamp(a.y / 0.0105, -1.0, 1.0)), lever);
   }
   metal = max(metal, held);
@@ -1081,15 +1096,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         vec3 stair = vec3(0.4);
         if (near > 0.0 && pane > 0.0) stair = mix(stair, fRoom(q, into, vec4(half_.x + 0.5, -mid, 2.7 - mid, 4.0), (floor(seed * 19.0) + 0.7) / 43.0, false, px1, bulbs), near);
         inside = mix(inside, stair * 0.16, pane) * (1.0 - mirror * clear);
-        float solid = open * (1.0 - side) * (1.0 - pane);
-        fSun *= (1.0 - 0.6 * clear * near) * (1.0 - 0.9 * leaf.shade * near * solid);
-        fRound += (right * leaf.lean.x + up * leaf.lean.y) * near * solid;
+        float solid = near * open * (1.0 - side) * (1.0 - pane); // wood and metal, close by
+        vec3 lean = right * leaf.lean.x + up * leaf.lean.y;
+        fSun *= (1.0 - 0.6 * clear * near) * (1.0 - 0.9 * leaf.shade * solid);
+        fRound += lean * solid;
         fGlow = (fMirror(reflect(-viewDir, nrm), nrm, vec2(u, v), seed, far, px1, style <= 2 || style == 4 ? 0.3 : 0.0) * mirror + vec3(1.0, 0.72, 0.42) * (stair * 1.1 + bulbs) * uNight * 0.6 * (1.0 - mirror)) * clear;
         // Varnish, gloss paint and brass mirror the street too, blurred, each edge of a moulding its own piece of it.
-        if (solid * near > 0.0) {
-          vec3 n = normalize(nrm + (right * leaf.lean.x + up * leaf.lean.y) * near);
+        // Metal (shine 0.42) colours what it mirrors, varnish and paint do not.
+        if (solid > 0.0) {
+          vec3 n = normalize(nrm + lean * near);
           float gloss = leaf.shine + (1.0 - leaf.shine) * 0.6 * pow(1.0 - clamp(dot(viewDir, n), 0.0, 1.0), 5.0);
-          fGlow += fMirror(reflect(-viewDir, n), nrm, vec2(u, v), seed, 1.0, 0.25, 0.0) * gloss * solid * near * mix(vec3(1.0), inside * 2.6, step(0.2, leaf.shine));
+          fGlow += fMirror(reflect(-viewDir, n), nrm, vec2(u, v), seed, 1.0, 0.25, 0.0) * gloss * solid * mix(vec3(1.0), inside * 2.6, smoothstep(0.05, 0.4, leaf.shine));
         }
       }
     } else {
@@ -1304,13 +1321,13 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Below it the entry phone of a house with many flats: a steel plate with a grille, and a lens over the buttons.
       if ((style == 2 || style == 3) && floors > 2.5 && px1 < 0.05) {
         vec2 k = vec2(at.x, v - 1.42);
-        float plate = fCov(fBox(k, vec2(0.055, 0.125)), px1);
-        c *= 1.0 - 0.45 * fCov(fBox(k + vec2(0.0, 0.012), vec2(0.06, 0.13)), px1 + 0.012) * (1.0 - plate);
+        float shown = 1.0 - smoothstep(0.03, 0.05, px1), plate = fCov(fBox(k, vec2(0.055, 0.125)), px1) * shown;
+        c *= 1.0 - 0.45 * shown * fCov(fBox(k + vec2(0.0, 0.012), vec2(0.06, 0.13)), px1 + 0.012) * (1.0 - plate);
         vec2 key = vec2(abs(abs(k.x) - 0.014) - 0.007, abs(fract((k.y + 0.095) / 0.027) - 0.5) * 0.027 - 0.008);
         float keys = fCov(max(key.x, key.y), px1) * step(abs(k.y + 0.041), 0.054) * step(abs(k.x), 0.03);
         float holes = fCov(max(abs(fract(k.y / 0.009) - 0.5) * 0.009 - 0.0016, fBox(k - vec2(0.0, 0.07), vec2(0.028, 0.022))), px1), lens = fCov(length(k - vec2(0.0, 0.031)) - 0.007, px1);
         c = mix(c, mix(vec3(0.36, 0.36, 0.35), vec3(0.02), max(max(holes, lens), 0.75 * keys)) * (1.0 - 0.3 * fCov(abs(fBox(k, vec2(0.05, 0.12))) - 0.001, px1)), plate);
-        fTilt *= 1.0 - plate; fNook = mix(fNook, 1.0, plate); fRound *= 1.0 - plate;
+        fTilt *= 1.0 - plate; fCut *= 1.0 - plate; fRound *= 1.0 - plate; fNook = mix(fNook, 1.0, plate); fRelief = mix(fRelief, 1.0, plate);
       }
       fGlow = mix(fGlow + c * vec3(1.0, 0.62, 0.3) * uNight * pool * pool * pool * 1.7 * fade, vec3(1.0, 0.72, 0.4) * 1.2, globe * uNight);
     }
