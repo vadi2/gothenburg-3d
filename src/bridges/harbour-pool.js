@@ -1,6 +1,6 @@
 // The harbour pool in Frihamnen (Jubileumsbadet): pontoons low on the water, a round pool with a walkway raised above it, and two
 // bridges from the shore. The map has the outlines and the paths; levels are read off a photo of June 2023, about 0.3 m either way
-// (docs/reference/hisingen-compared.md). You can ride on both levels. Drawn by landmarks/harbour-pool.js. No three.js or ctx here.
+// (docs/reference/landmarks-compared.md). You can ride on both levels. Drawn by landmarks/harbour-pool.js. No three.js or ctx here.
 import { pointInRing } from '../core/geo.js';
 import { lowWater } from '../core/low-water.js';
 

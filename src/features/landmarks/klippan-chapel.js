@@ -8,14 +8,15 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
 import { buttress } from './masonry.js';
+import { CHAPEL, FLOOR, slope } from '../../landmarks/klippan-rock.js';
 
 const RED = paint('#7e5a4c', 'brick'), PALE = paint('#9d917a', 'brick'), DRESS = paint('#a9997a', 0), CAPS = paint('#c9c5b8', 'step');
 const SLATE = paint('#686763', 'slate'), COPPER = paint('#7fa996', 'copper'), RUST = paint('#97714a', 0), TRACERY = paint('#8a4f3e', 0), DOOR = paint('#6b332b', 'wood');
-const IRON = paint('#26282a', 0), LEAF = ['#46602f', '#54703a', '#3b5229'].map((h) => paint(h, 0)), LAMP = paint('#d3bd8b', 'paneLit'), WALL = paint('#76736d', 'rubble'), PARAPET = paint('#9b968c', 'step'), GRAVEL = paint('#857f74', 'step');
-const ROCK = ['#7d766e', '#746d65', '#867e75'].map((h) => paint(h, 'step')), TURF = ['#5b6339', '#555d35', '#626a3f'].map((h) => paint(h, 'step'));
+const IRON = paint('#26282a', 0), LEAF = ['#46602f', '#54703a', '#3b5229'].map((h) => paint(h, 0)), LAMP = paint('#d3bd8b', 'paneLit'), WALL = paint('#76736d', 'rubble'), PARAPET = paint('#9b968c', 'step');
+const ROCK = ['#7d766e', '#746d65'].map((h) => paint(h, 'step'));
 const TAR = paint('#2f2a26', 'wood'), SHINGLE = paint('#35322f', 'slate'), SHAFT = paint('#a99d98', 'granite'), ZINC = paint('#70757a', 0), DOORS = paint('#4d5255', 0), BELL = paint('#5d6a58', 'bronze');
 
-const F = 3, EAVE = F + 4.4, K = 1.18; // the chapel's floor over the foot of the stair; pitch of the roofs
+const F = FLOOR, EAVE = F + 4.4, K = 1.18; // the chapel's floor over the foot of the stair; pitch of the roofs
 const NAVE = [-14.8, 8.9, -0.35, 5.85], CHOIR = [8.9, 14.5, -0.15, 3.95], PORCH = [3.2, 8, -3, 2.8]; // from, to, middle, half width
 const TOP = rect(-16.4, 15.8, -7.4, 13), STAIR = -1.1, HALF = 1.15;
 
@@ -159,29 +160,18 @@ function railing(p, line, h = 0.95) {
 }
 
 function chapel(p, f, drop, ground) {
-  // The rock: a walled top, and on the south a slope of bare rock and turf with the stair in it.
-  const [north, east, south, west] = edges(TOP); f.walls(TOP, -drop - 0.5, F, WALL); f.quad(GRAVEL, ...rect(-16.4, 15.8, 5.2, 13).map(([a, b]) => [a, F, b]), [0, 1, 0]); f.quad(TURF[0], ...rect(-16.4, 15.8, -7.4, 5.2).map(([a, b]) => [a, F, b]), [0, 1, 0]);
+  // The rock: a walled top, and on the south a slope of bare rock and turf with the stair in it. The ground itself, lawn, gravel and rock,
+  // is laid by landmarks-klippan-rock.js.
+  const [north, east, south, west] = edges(TOP); f.walls(TOP, -drop - 0.5, F, WALL);
   for (const [e, t0, t1, seed] of [[north, 3, 13, 1], [north, 17, 29, 2], [west, 0.5, 9, 3], [west, 11.5, 19, 4], [east, 4, 15, 5]]) ivy(f, e, t0, t1, ground, F + 0.1, seed);
   for (const e of [north, east, west]) { f.block((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, e.len + 0.3, F - 0.1, F + 0.12, 0.15, PARAPET); f.back((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, e.len, F, F + 0.12, PARAPET); }
   for (const [a, b] of [[-16.4, STAIR - HALF], [STAIR + HALF, 15.8]]) { const m = (a + b) / 2; f.block(m, 12.7, 0, 1, b - a, F - 0.4, F + 0.36, 0.4, PARAPET); f.back(m, 12.7, 0, 1, b - a, F, F + 0.36, PARAPET); railing(p, [[a + 0.1, F + 0.36, 12.9], [b - 0.1, F + 0.36, 12.9]], 0.8); }
   railing(p, [[-16.3, F + 0.12, 12.8], [-16.3, F + 0.12, -7.3], [15.7, F + 0.12, -7.3], [15.7, F + 0.12, 12.8]]);
-  const run = (a) => (a < 3.4 ? 6.4 : a > 6 ? 3.4 : 6.4 - ((a - 3.4) * 3) / 2.6), side = (a) => Math.max(0, Math.min(1, (a + 19.4) / 4, (18.6 - a) / 3.4));
-  const wave = (a, c) => Math.sin(a * 0.9 + 1.3 * Math.sin(c * 0.55)) * Math.sin(c * 0.95 - a * 0.35 + 0.8), fine = (a, c) => Math.sin(a * 2.7 + c * 1.1) * Math.sin(c * 2.3 - a * 1.4);
-  const height = (a, c) => {
-    const g = ground(a, c), s = Math.max(0, Math.min(1, 1 - (c - 13) / run(a))) * side(a), wild = a > 3.4 || a < -9 ? 1 : 0.5;
-    return s <= 0 ? g - 0.4 : g + (F - 0.2 - g) * s + 4 * s * (1 - s) * wild * (0.42 * wave(a, c) + 0.1 * fine(a, c));
-  };
-  const rocky = (a, c) => wave(a, c) + 0.45 * fine(a, c) + (a > 3 ? 0.55 : a < -10.5 ? 0.4 : -0.35) - (c > 18 ? 0.5 : 0) > 0.12;
-  const cut = [STAIR - HALF - 0.06, STAIR + HALF + 0.06], as = [], STEP = 0.55; for (let a = cut[0]; a > -20; a -= STEP) as.unshift(a); for (let a = cut[1]; a < 19.4; a += STEP) as.push(a);
-  for (let i = 0; i + 1 < as.length; i++) for (let j = 0; j < 13; j++) {
-    const a = as[i], b = as[i + 1], c = 13 + j * STEP, d = c + STEP; if (a === cut[0]) continue;
-    const y = [height(a, c), height(b, c), height(b, d), height(a, d)], q = [[a, y[0], c], [b, y[1], c], [b, y[2], d], [a, y[3], d]];
-    if (y.every((v, n) => v < ground(q[n][0], q[n][2]) - 0.3)) continue;
-    for (const [m, n, o] of [[0, 1, 2], [0, 2, 3]]) { const u = (q[m][0] + q[n][0] + q[o][0]) / 3, v = (q[m][2] + q[n][2] + q[o][2]) / 3; f.tri((rocky(u, v) ? ROCK : TURF)[Math.floor(1.5 + 1.4 * Math.sin(u * 0.8 + v * 1.7))], q[m], q[n], q[o], [0, 1, 0]); }
-    if (b === cut[0] || a === cut[1]) { const [m, n] = b === cut[0] ? [1, 2] : [0, 3], low = (v) => [v[0], ground(v[0], v[2]) - 0.5, v[2]]; f.quad(PARAPET, low(q[m]), low(q[n]), q[n], q[m], [b === cut[0] ? 1 : -1, 0, 0]); }
-    if (!j && (a < -16.4 || b > 15.8)) f.quad(ROCK[1], q[0], q[1], [b, ground(b, c) - 0.5, c], [a, ground(a, c) - 0.5, c], [0, 0, -1]);
+  const height = (a, c) => slope(a, c, ground(a, c));
+  for (const [a, s] of [[STAIR - HALF - 0.06, 1], [STAIR + HALF + 0.06, -1]]) for (let c = 13; c < 19.4; c += 0.6) { // the cheeks of the stair, up to the turf
+    const d = c + 0.6; f.quad(PARAPET, [a, ground(a, c) - 0.5, c], [a, ground(a, d) - 0.5, d], [a, height(a, d) + 0.02, d], [a, height(a, c) + 0.02, c], [s, 0, 0]);
   }
-  p.steps(STAIR, 13, 0, 1, 2 * HALF, F, 0.4); p.bare([-19, 12], [19, 12], [19, 20], [-19, 20]);
+  p.steps(STAIR, 13, 0, 1, 2 * HALF, F, 0.4); p.bare([-18.8, 9.8], [18, 9.8], [18, 13], [-18.8, 13]); p.bare([-18.8, 13], [4.6, 13], [4.6, 18.7], [-16, 18.7]); p.bare([4.6, 13], [18, 13], [15.5, 16], [4.6, 16.4]);
 
   // The chapel.
   const [x0, x1, m, h] = NAVE, [c0, c1, cm, ch] = CHOIR, [z0, z1, pm, ph] = PORCH, N = m - h, S = m + h;
@@ -214,5 +204,5 @@ function chapel(p, f, drop, ground) {
   f.block(9.9, 15.7, 0, 1, 1.5, foot - 0.4, foot + 2.35, 0.06, IRON); f.block(9.9, 15.7, 0, 1, 1.1, foot, foot + 2.15, 0.1, DOORS); f.block(9.9, 13.05, 0, -1, 1.1, F, F + 2.15, 0.08, IRON);
 }
 
-export default [{ name: 'Sankta Birgittas kapell', at: [-3398, 1788], origin: [-3400.6, 1786.6], heading: 7.05, door: [STAIR, 20.5],
-  solids: [TOP, [[-18.2, 13], [STAIR - HALF, 13], [STAIR - HALF, 18.6], [-15, 18.6]], [[STAIR + HALF, 13], [17.6, 13], [15.5, 15.9], [5.5, 15.9], [3.4, 18.6], [STAIR + HALF, 18.6]]], build: chapel }];
+export default [{ name: 'Sankta Birgittas kapell', at: [-3398, 1788], ...CHAPEL,
+  solids: [TOP, [[-16.4, 10], [STAIR - HALF, 13], [STAIR - HALF, 18.6], [-15, 18.6], [-18.2, 13], [-18.2, 11.2]], [[STAIR + HALF, 13], [15.8, 10], [17.6, 11.2], [17.6, 13], [15.5, 15.9], [5.5, 15.9], [3.4, 18.6], [STAIR + HALF, 18.6]]], build: chapel }];

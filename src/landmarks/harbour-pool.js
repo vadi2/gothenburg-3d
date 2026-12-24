@@ -1,4 +1,4 @@
-// The harbour pool in Frihamnen (Jubileumsbadet), after a photo of June 2023 (docs/reference/hisingen-compared.md): pale boards on low
+// The harbour pool in Frihamnen (Jubileumsbadet), after a photo of June 2023 (docs/reference/landmarks-compared.md): pale boards on low
 // pontoons, a round pool with a walkway on pale green posts above it, two white bridges from the shore, steps to sit on with
 // a wall of grey sheet, and an old concrete dolphin with a tall lamp mast. Outlines from the map, levels in bridges/harbour-pool.js.
 // Drawn with the sculptor of landmarks-river.js in metres east and north; heights count from the ground of the harbour.

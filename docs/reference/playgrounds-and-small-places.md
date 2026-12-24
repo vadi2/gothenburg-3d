@@ -1,11 +1,13 @@
 # Plikta's whale, Plaskis, Seminarieparken, Röhsska, a yard among landshövdingehus
 
-Set beside the game in Standard on fd76b57, 24 December 2026, 14:00; in Cinematic only Plikta was compared: the whale is the same blue shed there, only grass, trees and light are better. **Seen** = in the photo, (a) = assumed or estimated.
+Set beside the game in Standard on fd76b57, 24 December 2026, 14:00; in Cinematic only Plikta and the seminary were compared: the whale is the same blue shed there and the seminary the same flat brick block, only grass, trees and light are better. **Seen** = in the photo, (a) = assumed or estimated.
 Photo names: [photos.md](photos.md).
 
 ## Plikta, the playground in Slottsskogen, from -1196,1964 facing yaw 276
 Photos [plikta-whale], [plikta-wide], September 2025. About 200,000 visits a year, rebuilt February to June 2025 ([goteborg.com](https://www.goteborg.com/platser/lekplatsen-plikta)).
-**In the game the whale is a blue corrugated shed with a door**: its outline is in the map data as house 4823 (class `shed`, 4.6 m, guessed), with the tail fin as two thin walls.
+**Built by T28** (`src/yards/plikta.js` says what stands where, `plikta-models.js` what it looks like), also after the photos of the firm that rebuilt it
+([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). Still open: the slope and the old trees (T02), the brook as a pale concrete channel (T17), the level
+ground with its wall (the game's slopes 7 %). The table's last column is how it was before.
 
 | What | Real | In the game |
 |---|---|---|
@@ -16,8 +18,6 @@ Photos [plikta-whale], [plikta-wide], September 2025. About 200,000 visits a yea
 | Round it | Pink-grey fine gravel `#918076`, then short lawn. Small **play houses with pale green gable roofs** and white fronts, a wooden tower on posts, tall bright green climbing stalks, wooden poles with ropes, pale green slatted benches | Swings, a climbing net and one slide house, standing far apart |
 | Behind | A **closed, steep wooded slope** right behind the playground, dark under the trees | Open lawn with single trees and the white house |
 | Trees | Old ash and maple (a) with trunks up to 0.8 m thick **inside and in front of the playground**, branches from 3 m | A few middle-sized ones |
-
-Easiest first: leave out house 4823 and put a whale in its place, then the blue ground.
 
 ## Plaskis, the paddling pool at Älvsborgsplan, -2784,2415
 Photo [plaskis], spring 2026, just rebuilt. **The pool is missing in the game**: lawn and swings.
