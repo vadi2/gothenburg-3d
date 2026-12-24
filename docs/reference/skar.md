@@ -34,6 +34,10 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
 The colours of tiled roofs come from `public/data/roofs.json`; six that it misreads (7108, 7111, 7123, 7125, 7126, 7238) are set in `districts/skar.js`. The houses of the second round are in `districts/skar-south.js`.
 
 - **The new gym** (2483, 1866): one white slope from 16.5 m above the sea in the west to 20.6 in the east (survey), panels on its lower half, a low porch (photo; its height is a guess).
+- **Outbuildings:** 143 garages, sheds and small houses the map lacks, in Skår, Bö's south and Kallebäck (`pipeline/skar-sheds.json`, put in by `krokslatt_sheds.py`). Outline and eaves: the city's survey; each one looked up on the
+  photo of 2025, which also gives the colour of the roof. 18 outlines with nothing there now, or a hedge, a pool, a van, are taken away. **Guessed:** which is a garage and which a shed (size, and mostly a street within 14 m), the height of the one at (2240, 1299), the form of
+  their roofs, walls and doors. **Not done:** about 200 roofs of the survey that are balconies, porches or bay windows on a house, or that trees hide on the photo; the porches along the rows at (2364, 1105).
+- **Low wings:** 18 houses with a garage, a porch or a wing under the same outline (`pipeline/blocks/skar_extensions.py`), each part as high as the survey says. The material of the wings is a guess.
 
 **Guessed:** the walls of houses whose strip lies in the shade of trees; the flat roofed ones in the south; the colour of Skårs gård (the photo is black and white) and of the new gym; every wall of the station, the offices, the nurseries and
 the garages (only their roofs are seen from the air); all heights there are the map's.

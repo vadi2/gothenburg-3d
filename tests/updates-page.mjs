@@ -5,7 +5,7 @@ import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { AGENTS } from '../public/updates/agents.js';
-import { agentOf, caption, pictureUrl, plainTitle } from '../public/updates/parse.js';
+import { agentOf, caption, pictureUrl, picturesOf, plainTitle } from '../public/updates/parse.js';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -20,13 +20,18 @@ const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.strin
 // --- Reading
 for (const [title, want] of [
   ['Domkyrkan: lilacs (T02 round 24)', 'Domkyrkan: lilacs'], ['T04 round 2: racks on slabs', 'Racks on slabs'], ['T19 rounds 3-7: full map', 'Full map'],
-  ['Gym (the big one) in Haga (T13)', 'Gym (the big one) in Haga'], ['Trams: new doors', 'Trams: new doors'], ['(T07)', '(T07)'],
+  ['Gym (the big one) in Haga (T13)', 'Gym (the big one) in Haga'], ['Trams: new doors', 'Trams: new doors'], ['(T07)', '(T07)'], ['Pines (T102 round 1)', 'Pines'],
 ]) same(`title "${title}"`, plainTitle(title), want);
-for (const [branch, want] of [['claude/t07-roofs', 'T07'], ['t27-film', 'T27'], ['mdlt/quirky-galileo-7uhm01', 'coordinator'], ['fix-t07', 'other'], ['claude/t123-x', 'other']]) same(`agent of ${branch}`, agentOf(branch), want);
+for (const [branch, want] of [['claude/t07-roofs', 'T07'], ['t27-film', 'T27'], ['mdlt/quirky-galileo-7uhm01', 'coordinator'], ['fix-t07', 'other'], ['claude/t123-x', 'T123'], ['claude/t1234-x', 'other']]) same(`agent of ${branch}`, agentOf(branch), want);
 same('caption', caption('Before and after: Haga, Cinematic, rain, 13:00'), { place: 'Haga, rain', detail: '13:00, highest quality' });
 same('caption without the usual parts', caption('Packhuskajen'), { place: 'Packhuskajen', detail: '' });
 const RAW = 'https://raw.githubusercontent.com/vadi2/gothenburg-3d/';
 for (const bad of [`${RAW}../../someone/else/a.jpg`, 'https://example.com/a.jpg', 'http://raw.githubusercontent.com/vadi2/gothenburg-3d/a.jpg', 'https://raw.githubusercontent.com/vadi2/gothenburg-3d-copy/a.jpg', 'javascript:alert(1)']) same(`not a picture of ours: ${bad}`, pictureUrl(bad), null);
+
+for (const [end, want] of [['#at=545,-800', { x: 545, z: -800 }], ['', undefined], ['#at=5', undefined], ['#at=1,2,3', undefined], ['#at=1e3,x', undefined]]) {
+  const [picture] = picturesOf(`![Before and after: Haga](${RAW}pr-photos/a.jpg${end})`);
+  same(`picture with "${end}"`, [picture.src, picture.at], [`${RAW}pr-photos/a.jpg`, want]);
+}
 
 // --- The page
 const now = Date.now(), minutes = (n) => new Date(now - n * 60_000).toISOString();
@@ -113,6 +118,23 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   same('one agent only', await titles(page), [plainTitle(EVIL)]);
   check('and in the address', page.url().endsWith('?agent=T07'));
   same('no errors', errors, []);
+  await page.context().close();
+}
+
+{
+  const { page } = await visit({ query: '#u18', height: 500 });
+  await page.waitForSelector('#list article');
+  await page.waitForFunction(() => scrollY > 0);
+  const box = await page.locator('#u18').boundingBox();
+  check('a link from the game leads to that change', box.y > 0 && box.y < 500, JSON.stringify(box));
+  // All pages in this browser share what GitHub answers in an hour.
+  const other = await page.context().newPage(), questions = [];
+  await other.route('https://api.github.com/**', (route) => { questions.push(1); return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: [] }); });
+  await other.route('**/updates.json', (route) => route.fulfill({ status: 404 }));
+  await page.evaluate(() => localStorage.setItem('updates-asked', JSON.stringify(Array(50).fill(Date.now() - 1000))));
+  await other.goto(`http://localhost:${PORT}/updates.html`);
+  await other.waitForFunction(() => /cannot be fetched/.test(document.querySelector('#summary').textContent));
+  same('asked often enough: not asked again', questions.length, 0);
   await page.context().close();
 }
 

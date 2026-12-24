@@ -50,6 +50,8 @@ DISTRICTS = {  # of src/ui/map/districts.js. None: not from the survey yet
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
+# Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
+OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLA_KINDS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
@@ -129,6 +131,8 @@ def district(raw, out, land, every_fence, houses):
             lines = clear_of(lines, [shapely.LineString(np.reshape(w["p"], (-1, 5))[:, :2] / 10) for w in layer("cemetery-walls", "walls")], 1)
         if name == "fence" and not every_fence:  # on top of a wall it would stand in the middle of the stones
             lines = clear_of(lines, data["wall"], 0.5)
+        if name == "fence":
+            lines = clear_of(lines, [shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES], 0)
         if name == "hedge":  # those of parks and cemeteries are set out from layers of their own (cemetery_hedges.py)
             lines = clear_of(lines, [shapely.LineString(np.reshape(p, (-1, 2)) / 10) for f in ("park-hedges", "cemetery-hedges") for p in layer(f, "hedges")], 1)
         data[name] = sorted(lines, key=lambda g: g.coords[0])

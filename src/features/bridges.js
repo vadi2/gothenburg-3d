@@ -218,6 +218,7 @@ export default {
       berths: pontoons.berths,
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
+      overWater: decks.filter((d) => d.wet && !d.major && !d.land && d.profile !== PIER).map((d) => d.pts), // also the trams' own, that the map doesn't call bridges; no jetties: the river's waves mirror none
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
       trams: decks.filter((d) => d.rails && !d.land).map((d) => d.rails), // above water: track-beds.js lays the rails that one sees from near by
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
@@ -723,6 +724,17 @@ function joined(a, b, o, d, deckAt) {
   return false;
 }
 
+/** Does the edge of a deck that is down on the ground here point into the end of another one, not in line with its edge? The street or track goes on there: no kerb. */
+function meetsEnd(a, b, o, d, deckAt) {
+  if (Math.min(a.h, b.h) > 0.12) return false;
+  return [0.15, 0.5, 0.85].filter((t) => {
+    const x = a.x + (b.x - a.x) * t + a.nx * o, z = a.z + (b.z - a.z) * t + a.nz * o, y = a.y + (b.y - a.y) * t, n = deckAt(x, z, y + 1, d);
+    if (!n || !covers(n) || Math.abs(n.y - y) >= 0.6) return false;
+    const { a: p, b: q, d: other } = n.piece, l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    return Math.abs((x - p.x) * (q.z - p.z) - (z - p.z) * (q.x - p.x)) / l < other.hw - 0.5;
+  }).length > 1;
+}
+
 const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ramp
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
 const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
@@ -954,10 +966,16 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (rim) { structure.strip(a, b, o, o - side * 0.3, rim, 'concrete'); structure.wall(a, b, o - side * 0.3, -0.05, rim, 'concrete'); }
       structure.strip(p, t, Math.max(o, e), Math.min(o, e), 0, k[2]);
     }
+    // The pale concrete under a deck of a river bridge ends with it where a lower one lies beside it: it would lie on that one's asphalt.
+    const onLower = (side, gap) => {
+      if (!major || gap === null) return false;
+      const o = side * (hw + 0.25), y = (a.y + b.y) / 2, n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, y, d);
+      return !!n && covers(n) && y - n.y < 1 && n.y < y + top;
+    };
     if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
-    } else structure.strip(a, b, kerbL || footL || stepL ? hw : q.l, kerbR || footR || stepR ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    } else structure.strip(a, b, kerbL || footL || stepL || onLower(1, q.gapL) ? hw : q.l, kerbR || footR || stepR || onLower(-1, q.gapR) ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
@@ -973,7 +991,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (pier && a.wet + b.wet) { jettyEdge(a, b, o, side, i, d, structure, posts, deckAt, platforms, ground, piles, moorings); continue; }
       if (q.shared && joined(a, b, o, d, deckAt)) continue;
       // Hardly raised yet and beside it lies the asphalt of a street on the ground: one runs into the other, without a kerb or railing.
-      if (cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
+      if ((cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3)))
+        || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !hangs(a, b);
       if (slim) footEdge(structure, a, b, o, side);
