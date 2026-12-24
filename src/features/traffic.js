@@ -548,7 +548,7 @@ export default {
     const CELL = 16, cellOf = (x, z) => Math.floor(x / CELL) * 65537 + Math.floor(z / CELL);
     const cells = new Map(), around = [], bikeBody = { type: { length: 1.8, width: 0.6 }, x: 0, z: 0, y: 0, heading: 0, speed: 0, lane: null, side: 0 };
     function sortIntoCells() {
-      for (const c of cells.values()) c.length = 0;
+      for (const [k, c] of cells) if (c.length) c.length = 0; else cells.delete(k); // or it grows with every street you ride
       for (const v of vehicles) {
         v.seen = !v.gone && v.heading !== null && Math.hypot(v.x - focus.x, v.z - focus.z) < EYES;
         v.amongPeople = v.seen && Math.hypot(v.x - focus.x, v.z - focus.z) < PEOPLE;
@@ -621,7 +621,7 @@ export default {
     function watchPeople() {
       if (frame % 3) return;
       crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
-      for (const c of footCells.values()) c.length = 0;
+      for (const [k, c] of footCells) if (c.length) c.length = 0; else footCells.delete(k);
       let n = 0;
       for (const mesh of crowds || []) {
         const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;

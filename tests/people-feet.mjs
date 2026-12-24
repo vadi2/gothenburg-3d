@@ -40,7 +40,39 @@ try {
       // Not the light from shop windows, which lies over the street and is hidden by day.
       ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
       ray.far = 1.5;
-      const drawn = (x, y, z) => { ray.set(new THREE.Vector3(x, y + 0.6, z), down); return ray.intersectObjects(ground, false)[0]; };
+      // A ray looks at every triangle of a mesh, and streets and lawns are meshes of the whole city. So those are cut up here into the
+      // triangles over each 4 m square nearby. What has moved or changed since is asked as a whole.
+      const CELL = 4, cut = [], whole = [], square = (v) => Math.floor(v / CELL), v = new THREE.Vector3();
+      for (const o of ground) {
+        const { index, attributes: { position }, drawRange } = o.geometry, count = index?.count ?? position.count;
+        if (count < 600 || Array.isArray(o.material) || o.isSkinnedMesh || o.isBatchedMesh || o.geometry.morphAttributes.position) { whole.push(o); continue; }
+        const squares = new Map(), end = Math.min(count, drawRange.start + drawRange.count);
+        for (let i = drawRange.start; i + 2 < end; i += 3) {
+          const t = [i, i + 1, i + 2].map((k) => (index ? index.getX(k) : k)), p = t.map((k) => { v.fromBufferAttribute(position, k).applyMatrix4(o.matrixWorld); return [v.x, v.z]; });
+          const [x0, x1] = [Math.min(p[0][0], p[1][0], p[2][0]), Math.max(p[0][0], p[1][0], p[2][0])], [z0, z1] = [Math.min(p[0][1], p[1][1], p[2][1]), Math.max(p[0][1], p[1][1], p[2][1])];
+          for (let a = square(Math.max(x0, cam.x - 40)); a <= square(Math.min(x1, cam.x + 40)); a++) for (let b = square(Math.max(z0, cam.z - 40)); b <= square(Math.min(z1, cam.z + 40)); b++) {
+            const k = `${a},${b}`;
+            if (squares.has(k)) squares.get(k).push(...t); else squares.set(k, [...t]);
+          }
+        }
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        for (const [k, list] of squares) {
+          const g = new THREE.BufferGeometry(), piece = new THREE.Mesh(g, o.material);
+          g.setAttribute('position', position); g.setIndex(list); g.boundingSphere = o.geometry.boundingSphere;
+          piece.name = o.name; piece.matrixWorld.copy(o.matrixWorld);
+          squares.set(k, piece);
+        }
+        cut.push({ o, squares, g: o.geometry, position, version: position.version, start: drawRange.start, count: drawRange.count, at: o.matrixWorld.clone() });
+      }
+      const under = (x, z) => {
+        const list = [...whole], k = `${square(x)},${square(z)}`, near = Math.max(Math.abs(x - cam.x), Math.abs(z - cam.z)) < 40;
+        for (const { o, squares, g, position, version, start, count, at } of cut) {
+          if (!near || o.geometry !== g || g.attributes.position !== position || position.version !== version || g.drawRange.start !== start || g.drawRange.count !== count || !at.equals(o.matrixWorld)) list.push(o);
+          else if (squares.has(k)) list.push(squares.get(k));
+        }
+        return list;
+      };
+      const drawn = (x, y, z) => { ray.set(new THREE.Vector3(x, y + 0.6, z), down); return ray.intersectObjects(under(x, z), false)[0]; };
       // A wheel that rolls over an edge is on its way from one height to the other for a moment. In a café chair it is not.
       const onEdge = (p, hit) => {
         if (/shops/.test(hit.object.name)) return false;
@@ -64,8 +96,7 @@ try {
         prams = Math.max(prams, ctx.stats.prams); travellers = Math.max(travellers, ctx.stats.travellers);
         for (const p of ctx.pramSpots) {
           if (Math.hypot(p.x - cam.x, p.z - cam.z) > 35) continue;
-          ray.set(new THREE.Vector3(p.x, p.y + 0.6, p.z), down);
-          const hit = ray.intersectObjects(ground, false)[0];
+          const hit = drawn(p.x, p.y, p.z);
           if (hit) near++;
           if (hit && Math.abs(hit.point.y - p.y) > OFF * 2 && !onEdge(p, hit)) floating.push([Math.round(p.x), Math.round(p.z), +(hit.point.y - p.y).toFixed(2)]); // it may be halfway over a kerb
         }
@@ -74,8 +105,7 @@ try {
           for (let i = 0; i < m.count; i++) {
             const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15);
             if (pose[i * 4 + 2] > 2.9 || Math.hypot(px - cam.x, py - cam.y, pz - cam.z) > 35) continue; // sitting, or too far to see
-            ray.set(new THREE.Vector3(px, py + 0.6, pz), down);
-            const hit = ray.intersectObjects(ground, false)[0];
+            const hit = drawn(px, py, pz);
             if (!hit) continue;
             people++;
             if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
