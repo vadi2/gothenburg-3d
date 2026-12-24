@@ -12,6 +12,8 @@ const SMALL = 12;       // m; roofs no longer than this make way for the camera,
 const EVER = -1e5;      // half size of a roof that never does
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps']);
 
+const PARTS = { position: 3, normal: 3, color: 3, aFoot: 4, look: 3 }; // numbers per corner; aFoot = which roof, see lens-fade.js; look: see canopy-look.js
+
 export default {
   name: 'canopies',
   order: 9.5, // after the landmarks took their buildings, before the rest is extruded
@@ -165,16 +167,27 @@ function build(ctx, list, material) {
   const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
   panes.name = 'canopy glass';
   ctx.scene.add(mesh, panes);
-  ctx.stats.canopyTriangles = solid.pos.length / 9 + glass.pos.length / 9;
+  ctx.stats.canopyTriangles = (solid.count + glass.count) / 3;
 }
 
+/** Triangles written straight into typed arrays: there are 270,000 corners, all made in the first frame. */
 class Tris {
-  constructor() { this.pos = []; this.nrm = []; this.col = []; this.feet = []; this.looks = []; }
+  constructor() { this.count = 0; this.arrays = Object.fromEntries(Object.entries(PARTS).map(([name, size]) => [name, new Float32Array(size * 4096)])); }
   /** Wound so that it is seen from the side n points to. */
   tri(a, b, c, n, k, look) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const f = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    for (const p of f >= 0 ? [a, b, c] : [a, c, b]) { this.pos.push(...p); this.nrm.push(...n); this.col.push(k.r, k.g, k.b); this.feet.push(...this.foot); this.looks.push(...(look ? look(p) : [0, 0, 0])); }
+    this.corner(a, n, k, look);
+    if (f >= 0) { this.corner(b, n, k, look); this.corner(c, n, k, look); } else { this.corner(c, n, k, look); this.corner(b, n, k, look); }
+  }
+  corner(p, n, k, look) {
+    if (this.count * 3 === this.arrays.position.length) for (const name in PARTS) { const old = this.arrays[name]; (this.arrays[name] = new Float32Array(old.length * 2)).set(old); }
+    const { position, normal, color, aFoot, look: looks } = this.arrays, foot = this.foot, i = this.count * 3, j = this.count++ * 4;
+    position[i] = p[0]; position[i + 1] = p[1]; position[i + 2] = p[2];
+    normal[i] = n[0]; normal[i + 1] = n[1]; normal[i + 2] = n[2];
+    color[i] = k.r; color[i + 1] = k.g; color[i + 2] = k.b;
+    aFoot[j] = foot[0]; aFoot[j + 1] = foot[1]; aFoot[j + 2] = foot[2]; aFoot[j + 3] = foot[3];
+    if (look) { const l = look(p); looks[i] = l[0]; looks[i + 1] = l[1]; looks[i + 2] = l[2]; }
   }
   /** uv: two lengths for each corner; what: see canopy-look.js. */
   quad(a, b, c, d, n, k, uv, what) {
@@ -183,9 +196,7 @@ class Tris {
   }
   geometry(THREE) {
     const g = new THREE.BufferGeometry();
-    for (const [name, v] of [['position', this.pos], ['normal', this.nrm], ['color', this.col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(v, 3));
-    g.setAttribute('aFoot', new THREE.Float32BufferAttribute(this.feet, 4)); // which roof: see lens-fade.js
-    g.setAttribute('look', new THREE.Float32BufferAttribute(this.looks, 3));
+    for (const [name, size] of Object.entries(PARTS)) g.setAttribute(name, new THREE.BufferAttribute(this.arrays[name].slice(0, this.count * size), size));
     return g;
   }
 }
