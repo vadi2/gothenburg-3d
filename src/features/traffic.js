@@ -831,7 +831,7 @@ export default {
       fleet.draw(vehicles);
       // The car parks last: trees, lamps and other things have found their places by then.
       const lamps = !ctx.stats.lamps || ctx.stats.postsMs?.lamp !== undefined; // furniture.js, if it is there
-      // And posts.js must know them all, bike racks above all. It sees new things one frame later, hence three frames in a row.
+      // And posts.js must know them all, bike racks and the fences of cemetery-walls.js above all. It sees new things one frame later, hence three frames in a row.
       const coming = ctx.yardsComing || ctx.wallsComing || ctx.undergrowthComing;
       placed = ctx.stats.streetProps && ctx.trees && lamps && !coming && ctx.postsIndexed !== false ? placed + 1 : 0;
       if (!parking && !details && placed > 2) {

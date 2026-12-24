@@ -200,6 +200,9 @@ try {
     land(x0, z0); // beside a row of benches on a pavement
     for (let i = 0; i < 6000 && !(i > 400 && ctx.platformAt && ctx.floor.knows(x0, z0)); i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); }
     for (let i = 0; i < 300; i++) ctx._update(1 / 30); // furniture.js puts them right a few per frame
+    // It does so after the people of that frame have sat down: measure after a frame in which no bench got another height.
+    const heights = () => ctx.posts.find((l) => l.kind === 'bench').items.map((q) => q.y).join();
+    for (let before = ''; before !== (before = heights());) ctx._update(1 / 30);
     const all = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => Math.hypot(q.x - x0, q.z - z0) < 35); // the slabs are only there near the camera
     for (const { x, y, z } of all) { const h = ctx.heightAt(x, z), up = h + ctx.floor.above(x, z, h) - y; if (up > OFF) sunk.push([Math.round(x), Math.round(z), +up.toFixed(2)]); }
     // On a slope neither end is in the ground or in the air, anywhere in the city: how much higher it is below one end than below the other.

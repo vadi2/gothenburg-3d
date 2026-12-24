@@ -1,7 +1,7 @@
 // Turns a person built in Blender (pipeline/blender/people/) into <OUT>/<name>.glb for src/features/people/scanned.js: on the skeleton
 // of the photographed people, so that all recorded movements fit, with three detail levels and one picture for everything.
 // Usage: npm i --no-save meshoptimizer sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
-//        node pipeline/build_lifelike.mjs <folder with mesh.json> <name> <f|m>
+//        node pipeline/build_lifelike.mjs <folder with mesh.json>
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { MeshoptSimplifier, MeshoptEncoder } from 'meshoptimizer';
@@ -11,12 +11,12 @@ import { EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP } from '@glt
 import { reorder, quantize } from '@gltf-transform/functions';
 import { REACH } from '../src/features/people/face.js';
 
-const [DIR, name, sex] = process.argv.slice(2), OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
+const DIR = process.argv[2], info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), { name, sex } = info, OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
 const LEVELS = [1, 0.3, 0.075];
 
 // ---------- What Blender wrote. Its z is up and people look along -y.
-const info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
+const bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), turn = ([x, y, z]) => V(x, z, -y);
 const head = Object.fromEntries(Object.entries(info.joints).map(([k, [a]]) => [k, turn(a)]));
 
