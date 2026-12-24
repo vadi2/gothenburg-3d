@@ -12,6 +12,7 @@ import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
+import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
@@ -62,6 +63,7 @@ const DISTRICTS = [
   eriksberg,
   garda,
   graberget,
+  gubbero,
   guldheden,
   hogsbo,
   hogsbohojd,
