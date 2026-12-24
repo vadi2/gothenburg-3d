@@ -70,25 +70,24 @@ function hall(p, f, drop) {
     if (i % 3 === 0) f.quad(GLOW, Q(GLASS + 5, 0.9, under(c * GLASS + c * 5) - 0.02), Q(GLASS + 5, 1.2, under(c * GLASS + c * 5) - 0.02), Q(GLASS + 5.3, 1.2, under(c * GLASS + c * 5.3) - 0.02), Q(GLASS + 5.3, 0.9, under(c * GLASS + c * 5.3) - 0.02), [0, -1, 0]);
   }
 
-  // Sedum over the whole roof, a white rim, and the upper floor in its three lobes with a strip of gravel round it.
-  const BANDS = 20, RIM = EAVES - 2.4;
-  for (let i = 0; i < N; i++) for (let k = 0; k < BANDS; k++) {
-    const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2, r0 = (RIM * k) / BANDS, r1 = (RIM * (k + 1)) / BANDS;
-    f.quad(sedumAt(...polar((r0 + r1) / 2, (a + b) / 2)), P(r0, a, top), P(r1, a, top), P(r1, b, top), P(r0, b, top), [0, 1, 0]);
-  }
-  annulus(RIM, EAVES - 0.35, (x) => top(x) + 0.06, WHITE);
+  // The upper floor in its three lobes with a strip of gravel round it, sedum over the rest of the roof, and a white rim.
   const PH = 28.2, smooth = LOBES.flatMap((B, i) => { // three points for every one, on a curve through them all
     const [A, C, D] = [-1, 1, 2].map((k) => LOBES[(i + k + LOBES.length) % LOBES.length]);
     return [0, 1 / 3, 2 / 3].map((t) => [0, 1].map((q) => 0.5 * (2 * B[q] + (C[q] - A[q]) * t + (2 * A[q] - 5 * B[q] + 4 * C[q] - D[q]) * t * t + (3 * B[q] - A[q] - 3 * C[q] + D[q]) * t ** 3)));
   });
   const [room, strip] = [p.grow(smooth, -2.4), p.grow(smooth, 0.5)], on = ([x, z], y) => [x, typeof y === 'function' ? y(x) : y, z];
-  smooth.forEach((_, i) => {
-    const j = (i + 1) % smooth.length, [A, B] = [room[i], room[j]], l = Math.hypot(B[0] - A[0], B[1] - A[1]), way = Math.sign((strip[i][0] - A[0]) * (B[1] - A[1]) - (strip[i][1] - A[1]) * (B[0] - A[0]));
-    const n = [(way * (B[1] - A[1])) / l, 0, (-way * (B[0] - A[0])) / l], bump = (x) => top(x) + 0.05;
-    f.quad(PATH, on(A, bump), on(B, bump), on(strip[j], bump), on(strip[i], bump), [0, 1, 0]);
-    f.quad(hash01(i * 1.3) < 0.7 ? LIT : UNLIT, on(A, top), on(B, top), on(B, PH - 0.6), on(A, PH - 0.6), n);
-    f.block(...A, n[0], n[2], 0.09, top(A[0]), PH - 0.6, 0.12, SPRUCE);
-    f.quad(SOFFIT, on(A, PH - 0.6), on(B, PH - 0.6), on(smooth[j], PH - 0.5), on(smooth[i], PH - 0.5), [0, -1, 0]);
+  const BANDS = 20, RIM = EAVES - 2.4, core = Math.min(...room.map((q) => Math.hypot(...q))) - 1, ring = (k) => core + ((RIM - core) * k) / BANDS;
+  for (let i = 0; i < N; i++) for (let k = 0; k < BANDS; k++) {
+    const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2, [r0, r1] = [ring(k), ring(k + 1)];
+    f.quad(sedumAt(...polar((r0 + r1) / 2, (a + b) / 2)), P(r0, a, top), P(r1, a, top), P(r1, b, top), P(r0, b, top), [0, 1, 0]);
+  }
+  annulus(RIM, EAVES - 0.35, (x) => top(x) + 0.06, WHITE);
+  edges(room).forEach((e, i) => {
+    const j = (i + 1) % room.length, bump = (x) => top(x) + 0.05;
+    f.quad(PATH, on(e.a, bump), on(e.b, bump), on(strip[j], bump), on(strip[i], bump), [0, 1, 0]);
+    wall(f, e, top, PH - 0.6, hash01(i * 1.3) < 0.7 ? LIT : UNLIT);
+    f.block(...e.a, ...e.n, 0.09, top(e.a[0]), PH - 0.6, 0.12, SPRUCE);
+    f.quad(SOFFIT, on(e.a, PH - 0.6), on(e.b, PH - 0.6), on(smooth[j], PH - 0.5), on(smooth[i], PH - 0.5), [0, -1, 0]);
   });
   p.prism(smooth, PH - 0.5, PH, LOBE, LOBE);
 
@@ -109,9 +108,10 @@ function hall(p, f, drop) {
   for (let i = 0; i + 1 < rays.length; i++) {
     const a = rays[i], b = rays[i + 1], A = rim[i], B = rim[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), T = (v, k, y = land) => { const r = Math.hypot(...v), q = (GLASS + (r - GLASS) * k) / r, x = v[0] * q; return [x, y(x), v[1] * q]; };
     const part = (v, m) => Math.min(0.96, m / (Math.hypot(...v) - GLASS)); // m: metres from the glass
-    f.quad(PATH, T(A, 0), T(B, 0), T(B, part(B, 14)), T(A, part(A, 14)), [0, 1, 0]); f.quad(BED, T(A, part(A, 14)), T(B, part(B, 14)), T(B, part(B, 19)), T(A, part(A, 19)), [0, 1, 0]);
+    const [paveA, paveB, bedA, bedB] = [part(A, 14), part(B, 14), part(A, 19), part(B, 19)];
+    f.quad(PATH, T(A, 0), T(B, 0), T(B, paveB), T(A, paveA), [0, 1, 0]); f.quad(BED, T(A, paveA), T(B, paveB), T(B, bedB), T(A, bedA), [0, 1, 0]);
     for (let k = 0; k < 10; k++) {
-      const [a0, a1, b0, b1] = [A, B].flatMap((v) => [k, k + 1].map((q) => part(v, 19) + ((1 - part(v, 19)) * q) / 10)), mid = T([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], (a0 + a1) / 2);
+      const [a0, a1, b0, b1] = [bedA, bedB].flatMap((bed) => [k, k + 1].map((q) => bed + ((1 - bed) * q) / 10)), mid = T([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], (a0 + a1) / 2);
       f.quad(sedumAt(mid[0], mid[2]), T(A, a0), T(B, b0), T(B, b1), T(A, a1), [0, 1, 0]);
     }
     if (L < 0.01) continue;
@@ -129,11 +129,10 @@ function hall(p, f, drop) {
     for (let i = 0; i <= 7; i++) { const [x, z] = at(e, (l * i) / 7); p.cyl(0.025, 0.025, 1, 5, MULLION, x, land(x) + 0.6, z); }
     p.limb([g[0], land(g[0]) + 1.1, g[1]], [v[0], land(v[0]) + 1.1, v[1]], 0.03, 0.03, SPRUCE, 5);
   }
-  for (const walk of WALKS) for (let i = 0; i + 1 < walk.length; i++) { // the paths of the garden, three metres wide
-    const [A, B] = [walk[i], walk[i + 1]], l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = (1.5 * (B[1] - A[1])) / l, v = (-1.5 * (B[0] - A[0])) / l, lie = (x) => land(x) + 0.07;
-    f.quad(WALK, ...[[A[0] - u, A[1] - v], [B[0] - u, B[1] - v], [B[0] + u, B[1] + v], [A[0] + u, A[1] + v]].map((q) => on(q, lie)), [0, 1, 0]);
-    p.cyl(1.5, 1.5, 0.02, 12, WALK, B[0], lie(B[0]) - 0.01, B[1]);
-  }
+  const lie = (x) => land(x) + 0.07, legs = WALKS.flatMap((walk) => edges(walk).slice(0, -1)); // the paths of the garden, three metres wide
+  for (const { a, b, n: [u, v] } of legs) f.quad(WALK, ...[[a, 1], [b, 1], [b, -1], [a, -1]].map(([q, s]) => on([q[0] + 1.5 * s * u, q[1] + 1.5 * s * v], lie)), [0, 1, 0]);
+  for (const q of WALKS.flat()) for (let i = 0; i < 12; i++) f.tri(WALK, on(q, lie), ...[i, i + 1].map((k) => { const [x, z] = polar(1.5, (k * Math.PI) / 6); return on([q[0] + x, q[1] + z], lie); }), [0, 1, 0]);
+  const toLeg = ([x, z], { a, b, len }) => { const t = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (len * len))); return Math.hypot(x - a[0] - t * (b[0] - a[0]), z - a[1] - t * (b[1] - a[1])); };
   const [t0, t1] = TUNNEL;
   f.quad(CONCRETE, [t0, HEAD, 57.3], [t1, HEAD, 57.3], [t1, HEAD, -85.6], [t0, HEAD, -85.6], [0, -1, 0]);
   for (const [x, s] of [[t0, 1], [t1, -1]]) { f.quad(CONCRETE, [x, -drop, 57.3], [x, -drop, -85.6], [x, HEAD, -85.6], [x, HEAD, 57.3], [s, 0, 0]); for (let z = -80; z < 56; z += 9) f.block(x, z, s, 0, 0.5, -drop, HEAD, 0.25, EDGE); }
@@ -143,7 +142,9 @@ function hall(p, f, drop) {
   for (let i = 0; i < 70; i++) { // boulders and bushes on the slope
     const a = A0 + 0.1 + (A1 - A0 - 0.2) * hash01(i * 5.9), far = crossing(a) - 3, r = GLASS + 15 + hash01(i * 2.3) * (far - GLASS - 15), s = 0.5 + hash01(i * 8.1);
     if (far < GLASS + 17) continue; // the paving reaches 14 m out
-    const [x, z] = polar(r, a); p.cyl(s * 0.3, s, s, i % 3 ? 7 : 5, i % 3 ? HEDGE : BOULDER, x, land(x) + s * 0.4, z);
+    const [x, z] = polar(r, a);
+    if (legs.some((leg) => toLeg([x, z], leg) < 1.7 + s)) continue;
+    p.cyl(s * 0.3, s, s, i % 3 ? 7 : 5, i % 3 ? HEDGE : BOULDER, x, land(x) + s * 0.4, z);
   }
 }
 

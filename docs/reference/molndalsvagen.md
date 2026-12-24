@@ -15,15 +15,17 @@ the City of Gothenburg's aerial photo of 2025 and base map (CC0). x east, z sout
 - The two old blocks on Eklandagatan nearest the city, (1181,1437) and (1303,1448): roofs change from house to house, 18 and 22 houses, orange, brown, pink; one long dark roof in the south, at (1188,1513).
 
 ## The houses that were missing
-`pipeline/krokslatt-sheds.json` has 78, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), three villas at (1445,2310), the upper car park at (1509,2889). Outlines from the base map, checked one by one against the aerial photo.
+`pipeline/krokslatt-sheds.json` has 76, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298), the upper car park at (1509,2889). Outlines from the base map, checked one by one against the aerial photo.
 Heights: the base map's roof lines above the city's height model. The white shop building is drawn by hand from the aerial photo; its 7 m are two floors, a guess.
-Left out: three rows of garages at (1736,3091), where the street is mapped on top of them; a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
+Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the street is mapped on top of them; a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 
 ## Guesses
 - The walls at Eklandagatan (1181,1437) and (1303,1448): no open street photo there. The look of the yards and the backs of the works.
 - One colour for each roof; in truth the side to the street and the side to the yard often differ.
+- The heights at Eklandagatan (1181,1437) and (1303,1448): all houses of a block have the one height of the old outline.
 
 ## Still wrong
+- The aisles of the car parks on the roofs of (2031,2843) and (1509,2889) are mapped on the ground: the game takes them for a way through the building.
 - No cars on the roofs of the white shop building and the upper car park.
 - (2164,3190) has five to six floors in front and a low back; the map has one low outline. Heights wait for the city-wide work on them.
 - (1690,2171): the real roof steps in height along the curve.

@@ -1,4 +1,4 @@
-"""The works on Mölndalsvägen by the river: front building with four light wells, nine halls side by side, two longer ones; off the city's aerial photo of 2025."""
+"""The works on Mölndalsvägen by the river: front building with four light wells, seven halls side by side, two long flat buildings, two flat annexes; off the city's aerial photo of 2025."""
 BLOCKS = [
     # The works by the river
     ((22561, -31624), 36, [

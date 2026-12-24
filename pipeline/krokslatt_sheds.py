@@ -22,21 +22,22 @@ def main(data):
     sheds = json.loads(pathlib.Path(__file__).with_name("krokslatt-sheds.json").read_text())
     city, colours = (json.loads((data / f"{name}.json").read_text()) for name in ("buildings", "roofs"))
     old = city["buildings"]
-    known = {tuple(b["r"][0]) for b in old}
     tree = shapely.STRtree([shape(b) for b in old])
-    behind, roofs = {}, []  # behind: number of the nearest house -> the new ones that follow it in the file
+    behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file
     for s in sheds:
-        if tuple(s["r"]) in known:
-            continue
         new = {"r": [s["r"]], "h": s["h"], "c": s["c"], "new": 1}  # "new": see pack.py
-        at = int(tree.nearest(shape(new)))
-        behind.setdefault(at, []).append(new)
-        roofs.append({"p": list(middle_m(new)), "k": s["k"]})
+        over = tree.query(shape(new).representative_point(), predicate="within")
+        if len(over):  # there already, perhaps moved a little off a street since
+            new = old[over[0]]
+        else:
+            behind.setdefault(int(tree.nearest(shape(new))), []).append(new)
+        roofs[middle_m(new)] = s["k"]
     city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
-    colours["roofs"] = sorted(colours["roofs"] + roofs, key=lambda r: (r["p"][0] // 256, r["p"][1], r["p"][0]))
+    kept = [r for r in colours["roofs"] if tuple(r["p"]) not in roofs]
+    colours["roofs"] = sorted(kept + [{"p": list(p), "k": k} for p, k in roofs.items()], key=lambda r: (r["p"][0] // 256, r["p"][1], r["p"][0]))
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
-    print(f"{len(roofs)} of {len(sheds)} houses added")
+    print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")
 
 
 if __name__ == "__main__":
