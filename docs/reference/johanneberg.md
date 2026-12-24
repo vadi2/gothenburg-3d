@@ -73,3 +73,10 @@ living lab (reference only).
 | 624,2091 to 691,2248, the long row by Rännvägen | dark low roofs with a pale edge | brick |
 
 **Measured.** Roof edges: 52.1 m above the sea at the workhouse, 50.5 m on the glazed yard; 60.5 m and 78.9 m on the student housing's west wing and tower.
+
+## The small houses between the others
+
+`src/buildings/districts/johanneberg-roofs.js`: 27 houses in Johanneberg, Landala and Landala Egnahem that nobody had looked at. **Seen** in the aerial photo of 2025: the shape and
+colour of each roof, the pale yellow render of Idéläran (708,2218), the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
+1126,2157; 185,1483 and 623,2704. **Assumed:** all other walls.
+At 872,2196, east of Kopparbunken, the map has a house where the photo shows gravel with parked trailers: `pipeline/ghosts.py` takes it away.
