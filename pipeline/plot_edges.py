@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data and every district below; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the types "Mur", "Staket" and "Häck"; for the height of walls the laser-scanned ground, Höjdmodell 2022, CC0 as well.
-In the districts set to VILLAS or ALL the edges of villa plots are not invented any more (src/yards/plots.js). To add one, change its line in DISTRICTS and run this with its name.
+In the districts set to VILLAS or ALL the edges of villa plots are not invented any more (src/yards/plots.js). To add one, change its line in DISTRICTS and run this with its name (without a name it does them all: 8 minutes, much memory).
 
 Writes plot-edges.json: {district: {area: [x, y, x, y, ...], wall: [[high, x, y, x, y, ...], ...], fence: [[steel, x, y, ...], ...], hedge: [[x, y, ...], ...]}}, all in decimetres.
 high: how high the wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured.
@@ -152,6 +152,8 @@ def main(raw="data-raw", out="public/data", *names):
         raise SystemExit(f"Not set to VILLAS or ALL in DISTRICTS: {', '.join(wrong)}")
     file = out / "plot-edges.json"
     blocks = json.loads(file.read_text()) if names else {}
+    if names and (gone := [n for n, fences in DISTRICTS.items() if fences and n not in names and not blocks.get(n)]):
+        raise SystemExit(f"{file} has nothing for {', '.join(gone)}: take the file of main first, or name them too")
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
     for n in names or [n for n, fences in DISTRICTS.items() if fences]:
