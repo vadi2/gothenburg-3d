@@ -33,6 +33,8 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
+// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
@@ -390,6 +392,12 @@ function* plant(mask, mapped, ctx, segments, tall) {
     }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
+    if (ROW[kind]) { // kept alike, so the lot has little to say
+      const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
+      add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
+      if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });
+      continue;
+    }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
@@ -503,11 +511,11 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
     const box = new THREE.Box3();
     list.forEach((t, i) => {
       p.set(t.x, heightAt(t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
-      // Neighbours differ in height and width, and half of the lindens fork low.
+      // Neighbours differ in height and width, and half of the lindens fork low, unless fork says which.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks. flat: as much, for a tree by a wall.
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? t.flat ?? 1))).toArray(mat, i * 16);
-      kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
+      kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && (t.fork ?? vary(53) < 0.5) ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });

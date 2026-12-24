@@ -5,9 +5,9 @@
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hash01 } from '../core/geo.js';
+import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -45,7 +45,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
+    const [{ segments }, { points }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('cemetery-walls')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -88,7 +88,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
       state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
@@ -642,19 +642,20 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
 }
 const SHORT = 0.8; // m
 
-/** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
+/** Stop lines before a crossing with lights: across the right-hand half on both approaches, or the whole of a one-way street on the one that it has. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {
-  if (p.hw < 3) return;
-  for (const dir of [1, -1]) {
+  if (p.hw < 3 && !KERBED.has(p.cls)) return;
+  const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
+  for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
     const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
-      const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
+      const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    wear.paint(flat, pt(0.15, 2.8), pt(p.hw - 0.25, 2.8), pt(p.hw - 0.25, 3.2), pt(0.15, 3.2), p.hw - 0.4, hash01(x));
+    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x));
   }
 }
 const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);
@@ -673,7 +674,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -838,6 +839,13 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
+  // The walls round the cemeteries are built later, up to a metre beside their line where a path runs along them. Five numbers a point, see cemetery-walls.js.
+  const wallLines = new Grid(20), WALL_ROOM = 1;
+  for (const { p } of walls) for (let i = 0; i + 5 < p.length; i += 5) {
+    const l = [p[i] / 10, -p[i + 1] / 10, p[i + 5] / 10, -p[i + 6] / 10];
+    wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
+  }
+  const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -856,7 +864,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     for (const back of [0, 1.2, 2.4]) for (const a of [3, -3, 6, -6, 9, -9]) {
       if (open) break;
       const [sx, sz] = at(a, o + back), corners = [-2, -1, 0, 1, 2].flatMap((da) => [-0.8, 0.8].map((dd) => at(a + da, o + back + dd)));
-      if (!corners.every((q) => free(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      if (!corners.every((q) => free(...q) && !atWall(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }
