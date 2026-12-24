@@ -50,8 +50,11 @@ import * as kalleback from './kalleback.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
+import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
+import * as fiskhamnen from './fiskhamnen.js';
+import * as masthugget from './masthugget.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
@@ -132,10 +135,13 @@ const DISTRICTS = [
   pustervik,
   langstromsgatan,
   majorna,
+  majornaParts,
   linnegatan,
   lunden,
   oddHouses,
   olivedal,
+  fiskhamnen,
+  masthugget,
   norraGuldheden,
   olofshojd,
   orgryte,
