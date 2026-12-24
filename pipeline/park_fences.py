@@ -3,8 +3,8 @@
 Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
 made of or where its gates are. All are drawn as mesh; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
-or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE).
-Run it after cemetery_walls.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
+or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE),
+and the low fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
 """
 import json, pathlib, sys
 
@@ -125,6 +125,8 @@ def main(raw="data-raw", out="public/data"):
     if openings:
         gap = shapely.union_all(openings)
         fences = [(h, q) for h, g in fences for q in shapely.get_parts(g.difference(gap)) if q.length > 0.3]
+    survey = shapely.union_all([line(p) for p in layer("plot-edges")["fence"] if len(p) > 3]).buffer(TWICE)
+    fences = [(h, q) for h, g in fences for q in ([g] if h > LOW else shapely.get_parts(g.difference(survey))) if h > LOW or q.length >= SHORTEST]
     rows = [{"h": round(h * 10), "p": dm(thin(level(g))[:, :2])} for h, g in fences]
     path = out / "park-fences.json"
     path.write_text(json.dumps({"fences": sorted(rows, key=lambda f: f["p"])}, separators=(",", ":")))
