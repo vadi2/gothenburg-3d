@@ -119,7 +119,7 @@ def flow(segments):
             move = MOVE if segments[j].get("sc") == "link" else MOVE_IN
             shared = next((k for k in range(len(l) - 2, 0, -1) if used[l[k]] > 1), 0)  # a point of another road too: it stays
             beside = [lines[k] for k in level if k not in [h for h, _ in here] and near(lines[k], l)]
-            room = [min(WIDE, gap(l, o)) for o in beside]
+            room = [min(WIDE, gap(l, o), *(apart(at, *s) for s in zip(o, o[1:]))) for o in beside]  # the joint itself may be closer
             tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on])), off, new)
                      for reach in range(100, 1000, 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
             for worst, off, new in sorted(tries):
