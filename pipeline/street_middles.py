@@ -16,7 +16,7 @@ from shapely import STRtree
 from shapely.geometry import Point
 
 from cycle_paths import Lines, line_of, marks, read
-from street_widths import FREE, REACH, USUAL, WIDEST, Edges, beyond, lanes, rings
+from street_widths import FREE, USUAL, WIDEST, Edges, kerb, lanes, ordinary, rings
 
 LEAST = 0.7       # m: less than this is left alone
 MOST = 4.0
@@ -30,10 +30,6 @@ PINNED = {"motorway", "trunk"}
 ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals")   # the points of furniture.json that lie on the middle of a street
 
 
-def movable(s):
-    return s["t"] == "road" and s["c"] in USUAL and s.get("sc") != "link" and not s.get("tu") and not s.get("br") and "w" not in s
-
-
 def points(s):
     return [tuple(s["p"][i:i + 2]) for i in range(0, len(s["p"]), 2)]
 
@@ -45,13 +41,13 @@ def offsets(segs, kerbs, solid, bays):
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     near, out = STRtree(walls), {}
     for k, s in enumerate(segs):
-        if not movable(s):
+        if not ordinary(s):
             continue
         line, found = line_of(s["p"], 0.1), []
         at = marks(line)
         for m in at:
-            d = [edges.beside(m, side, REACH) for side in (1, -1)]
-            if all(d) and sum(d) <= WIDEST[s["c"]] * 1.15 and all(o is None or o > e for e, o in zip(d, (beyond(streets, m, side) for side in (1, -1)))):
+            d = [kerb(edges, streets, m, side) for side in (1, -1)]
+            if all(d) and sum(d) <= WIDEST[s["c"]] * 1.15:
                 found.append(((d[0] - d[1]) / 2, sum(d), m))
         if not found or len(found) < SHARE * len(at):
             continue
@@ -112,14 +108,14 @@ def fix(segs, kerbs, solid=(), bays=()):
     tracks = [line_of(s["p"], 0.1) for s in segs if s["t"] == "rail"]
     rails = STRtree(tracks)
     for k in roads:  # a road that a tram drives on goes on as a track
-        if not movable(segs[k]):
+        if not ordinary(segs[k]):
             ps = points(segs[k])
             if any(len(rails.query(Point(p[0] / 10, p[1] / 10), predicate="dwithin", distance=ON_TRACK)) for p in (ps[0], ps[-1])):
                 pinned.update(ps)
     wishes = collections.defaultdict(list)
     for k in roads:
         s = segs[k]
-        if not movable(s):
+        if not ordinary(s):
             continue
         ps, known = points(s), k in off
         for i, p in enumerate(ps):
@@ -128,7 +124,7 @@ def fix(segs, kerbs, solid=(), bays=()):
                     wishes[p].append((nx, ny, off.get(k, 0.0) * 10, l if known else l * 0.05))
     shift = {p: solve(w) for p, w in wishes.items() if p not in pinned and any(o[2] for o in w)}
     shift = {p: v for p, v in shift.items() if math.hypot(*v) >= 1}
-    spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not movable(segs[k])])
+    spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not ordinary(segs[k])])
 
     old = [line_of(segs[k]["p"]) for k in roads]
     done, moved, places = collections.Counter(), {}, {}  # moved: how far each place goes; places: along each street, [its key in moved, where it was]
@@ -136,7 +132,7 @@ def fix(segs, kerbs, solid=(), bays=()):
         s, ps = segs[k], points(segs[k])
         if not any(p in shift for p in ps):
             continue
-        if movable(s):
+        if ordinary(s):
             ends = [shift.get(ps[0], (0, 0)), shift.get(ps[-1], (0, 0))]
             rough = k not in off or ps[0] in pinned or ps[-1] in pinned
             whole = split(ps, 100) if rough else ps
@@ -169,11 +165,9 @@ def fix(segs, kerbs, solid=(), bays=()):
     even(moved, pinned | {p for k in roads if k not in places for p in points(segs[k])}, places.values())
     new = {}
     for k, at in places.items():
-        out = [(p[0] + moved[key][0], p[1] + moved[key][1]) for key, p in at]
-        if any(key != p for key, p in at):
-            out = thin(out, [p for _, p in at], users)
+        out = thin([(p[0] + moved[key][0], p[1] + moved[key][1]) for key, p in at], [p for _, p in at], users)
         new[k] = [round(v) for p in out for v in p]
-    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if movable(segs[k])}
+    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if ordinary(segs[k])}
     for k, p in new.items():
         segs[k]["p"] = p
 

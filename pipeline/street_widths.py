@@ -58,12 +58,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
         whole, outer = [], []
         at = marks(line)
         for m in at:
-            sides = []
-            for side in (1, -1):
-                d = edges.beside(m, side, REACH)
-                o = beyond(streets, m, side)
-                sides.append(d if d and (o is None or o > d) else None)
-            a, b = sides
+            a, b = (kerb(edges, streets, m, side) for side in (1, -1))
             if a and b:
                 whole.append(a + b)
             elif a or b:
@@ -204,6 +199,12 @@ def runs(segs, widths, ends):
                     left.discard(b)
                     run.append(b)
         yield run
+
+
+def kerb(edges, streets, mark, side):
+    """How far away the edge of this street is on that side. None without one, or if another street comes before it."""
+    d, o = edges.beside(mark, side, REACH), beyond(streets, mark, side)
+    return d if d and (o is None or o > d) else None
 
 
 def beyond(streets, mark, side):

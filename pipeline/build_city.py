@@ -311,7 +311,6 @@ def main(raw, out):
         for ln in lines(g):
             water.append({"l": dm(ln.coords), "c": r.get("class")})
     write(out / "water.json", {"water": water})
-    along = None
     if layout:  # needs the water, and the parking bays if bays.py has run before
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []
         solid = street_widths.rings(blds, water)
@@ -347,7 +346,7 @@ def main(raw, out):
             for ln in lines(g) + [p.exterior for p in polys(g)]:
                 lin.append({"c": cls, "p": dm(ln.coords)})
     street_room.take_along(pts.get("crossing", []))
-    if along:
+    if layout:
         for name in street_middles.ON_STREETS:
             along(pts.get(name, []))
     write(out / "furniture.json", {"points": pts, "lines": lin})

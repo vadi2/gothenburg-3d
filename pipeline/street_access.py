@@ -28,12 +28,11 @@ CORRECTED = {
 def from_osm(segs, ways):
     """Adds what Overture leaves out and extract_layout.py reads from OpenStreetMap: which way round a roundabout goes, one-way streets, and
     streets for buses only. It takes nothing away: Overture also knows of streets that are one-way for motor traffic alone. Run it before
-    anything moves the streets. Returns (streets that became one-way, streets for buses only)."""
+    anything moves the streets."""
     from cycle_paths import STRtree, line_of
     ways = [w for w in ways if w["t"].get("highway", "").removesuffix("_link") in STREETS]
     shapes = [line_of(w["g"]) for w in ways]
     tree = STRtree(shapes)
-    one, buses = 0, 0
     for s in segs:
         if s["t"] != "road" or s["c"] not in STREETS or s.get("tu"):
             continue
@@ -53,10 +52,9 @@ def from_osm(segs, ways):
         if n < 3:
             continue
         if ow and not s.get("ow"):
-            s["ow"], one = ow, one + 1
-        if bus and s.get("no") != ONLY_BUSES:
-            s["no"], buses = ONLY_BUSES, buses + 1
-    return one, buses
+            s["ow"] = ow
+        if bus:
+            s["no"] = ONLY_BUSES
 
 
 def heading(line, p):
