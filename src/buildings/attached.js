@@ -20,10 +20,11 @@ export function balconySides(r) {
 
 /**
  * The same for a house whose look says where its balconies are. `min`: shortest wall that has them; `long`: only the long sides;
- * `court`: only the walls that look in on the yard of a bent house; `to`: only walls that face this way, and the entrances are on the other side.
+ * `court`: only the walls that look in on the yard of a bent house; `to`: only walls that face this way, and the entrances are on the other side,
+ * or with `both` on the same one.
  */
-export function lookSides(r, { min = 9, long, court, to }) {
-  const out = { sides: [], backs: !!to, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
+export function lookSides(r, { min = 9, long, court, to, both }) {
+  const out = { sides: [], backs: !!to && !both, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
   let best = 0;
@@ -36,6 +37,18 @@ export function lookSides(r, { min = 9, long, court, to }) {
     out.sides.push(i);
   }
   return out;
+}
+
+/** The bays with a stairwell of a slab that has one about `every` so many metres, each in the middle of its part of the house. */
+export function wellBays(L, bays, every) {
+  const n = Math.max(1, Math.round(L / every));
+  return Array.from({ length: n }, (_, k) => Math.floor(((k + 0.5) * bays) / n));
+}
+
+/** The bays with balconies in the same slab: at both ends of each part, so in pairs along the front and single at the corners. */
+export function pairBays(L, bays, every) {
+  const n = Math.max(1, Math.round(L / every));
+  return Array.from({ length: n }, (_, k) => [Math.round((k * bays) / n), Math.round(((k + 1) * bays) / n) - 1]).flat();
 }
 
 /** Stone landing in front of a raised door and two steps below it. All reach down into the ground, and where it is higher they are buried in it. */
