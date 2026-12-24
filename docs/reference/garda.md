@@ -28,6 +28,12 @@ x, z in metres. "Seen" means in a photo; the rest follows from the decade map an
 | Gårdahallen, 1930 | 1542,-360 | Red brick, tall windows between piers, stepped gables, seen |
 | Vestagatan | 1647,-445, 1639,-540, 1745,-461 | Dark red render with glazed balconies over grey; red brick with pale bands; dark brown brick, seen |
 
+## Roofs
+Shape and colour of every roof in the table were read by eye off Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se, 0.25 m).
+Orange tiles: Neptun, Tomten, Hästskosömfabriken, the two old houses at Apotekarnes. Red sheet: the mill along Tomtegatan, Remfabriken, the school, 1745,-461. Green sheet or
+copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at the river, 1521,810. White: 1559,265 and 1563,310. Stonecrop: 1609,310. Pale sheet sloping on all sides:
+the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
+
 ## Assumed
 The homes at 1563,-287 to 1596,-365 and 1582,-437 are white because the study calls the riverside there "white and red"; which is which was not
 seen. The tram depot's walls are brown from the air; its roof is at about 6 m [map].
@@ -36,4 +42,4 @@ seen. The tram depot's walls are brown from the air; its roof is at about 6 m [m
 - Three towers: the spinning mill's in the yard (red sheet dome, about 1557,625), Tomten's clock tower with a green copper pagoda roof (by 1526,728),
   and Remfabriken's white gable with the firm's name.
 - The mill's pale bands, the car park's lattice, glazed balconies on Vestagatan, stepped gables on Gårdahallen.
-- A house of 2,800 m2 and three floors at 1660,-275 is in the base map and not in the game. No photo of it found.
+- The house of 2,800 m2 at 1660,-275 in the base map is gone: the aerial photo of 2025 shows a cleared plot full of rubble. In the game it is bare ground.
