@@ -18,6 +18,7 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
 import { taperDecks } from '../bridges/tapers.js';
+import { tiltDecks, untwisted } from '../bridges/tilt.js';
 import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -59,6 +60,7 @@ export default {
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
     const { decks, owned, deckAt, heightOn, trackAt } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
     joinJetties(decks);
+    tiltDecks(decks, ground, (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway');
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
     for (const s of poolStreets) owned.add(s);
     const majors = decks.filter((d) => d.major), piers = planPiers(outlines, shore, deckAt, ground), platforms = planPlatforms(buildings, shore, deckAt, ground, piers);
@@ -604,13 +606,16 @@ export class Soup {
   }
   /** Upward-facing strip piece between deck samples a and b, from lateral offset l (left) to r. */
   strip(a, b, l, r, y, colour) {
-    this.quad(a.x + a.nx * l, a.y + y, a.z + a.nz * l, b.x + b.nx * l, b.y + y, b.z + b.nz * l,
-      b.x + b.nx * r, b.y + y, b.z + b.nz * r, a.x + a.nx * r, a.y + y, a.z + a.nz * r, colour);
+    const s = a.tilt || 0, t = b.tilt || 0; // leaning to the side: bridges/tilt.js
+    if (s !== t && Math.abs((s - t) * (l - r)) > 0.051) { for (const [p, e] of untwisted(a, b, l - r)) this.strip(p, e, l, r, y, colour); return; }
+    this.quad(a.x + a.nx * l, a.y + y + l * s, a.z + a.nz * l, b.x + b.nx * l, b.y + y + l * t, b.z + b.nz * l,
+      b.x + b.nx * r, b.y + y + r * t, b.z + b.nz * r, a.x + a.nx * r, a.y + y + r * s, a.z + a.nz * r, colour);
   }
   /** Vertical strip at lateral offset o, y0..y1 relative to the deck. */
   wall(a, b, o, y0, y1, colour) {
     const ax = a.x + a.nx * o, az = a.z + a.nz * o, bx = b.x + b.nx * o, bz = b.z + b.nz * o;
-    this.quad(ax, a.y + y0, az, bx, b.y + y0, bz, bx, b.y + y1, bz, ax, a.y + y1, az, colour);
+    const p = a.y + o * (a.tilt || 0), q = b.y + o * (b.tilt || 0);
+    this.quad(ax, p + y0, az, bx, q + y0, bz, bx, q + y1, bz, ax, p + y1, az, colour);
     if (colour === 'concrete') this.below(y1 - y0, y1 - y0);
   }
   /** Tapered box beam from p to q ([x,y,z]) with half-thickness w0 / w1. */
@@ -699,8 +704,8 @@ function drawLines(d, lines, deckAt) {
     if (!a.piece || l < 0.1 || !(draw || (gap && shared))) continue;
     // The place t along the line itself.
     const at = (t) => {
-      const nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, o = off + (end - off) * t;
-      return { x: a.x + (b.x - a.x) * t + nx * o, z: a.z + (b.z - a.z) * t + nz * o, y: a.y + (b.y - a.y) * t, nx, nz };
+      const nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, o = off + (end - off) * t, tilt = a.tilt + (b.tilt - a.tilt) * t;
+      return { x: a.x + (b.x - a.x) * t + nx * o, z: a.z + (b.z - a.z) * t + nz * o, y: a.y + (b.y - a.y) * t + o * tilt, nx, nz, tilt };
     };
     const under = (t) => { const c = at(t), o = deckAt(c.x, c.z, c.y, d); return o && Math.abs(o.y - c.y) < 0.6 ? o : null; };
     if (gap) {
@@ -734,7 +739,7 @@ function drawLines(d, lines, deckAt) {
 /** How far from the middle of a deck its edge line is; without one, how far in the lines of others end. */
 const inside = (d) => (linesOf(d.s).findLast((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
 
-const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y, z: p.z + p.nz * o });
+const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = d.profile === PIER;
@@ -762,12 +767,14 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     if (rail && s.c === 'tram') for (const o of [-0.72, 0.72]) surface.strip(a, b, o + 0.06, o - 0.06, 0.13, 'steel');
     else if (rail) railStrips((o, half, up, c) => surface.strip(a, b, o + half, o - half, 0.13 + up, c), s.c === 'unknown');
     else {
-      surface.strip(a, b, hw, -hw, 0, colour);
-      if (cars || colour === 'plaza') surface.way(a, b, hw, -hw, !q.shared ? hw : -hw);
+      for (const [p, e] of untwisted(a, b, 2 * hw)) {
+        surface.strip(p, e, hw, -hw, 0, colour);
+        if (cars || colour === 'plaza') surface.way(p, e, hw, -hw, !q.shared ? hw : -hw);
+      }
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
     if (cars && i && (major || (d.land && !(s.ramp && q.shared))) && hangs(a, pts[i + 1]) !== hangs(pts[i - 1], a)) {
-      const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz });
+      const l = b.s - a.s || 1, at = (m) => ({ x: a.x + (b.x - a.x) * m / l, z: a.z + (b.z - a.z) * m / l, y: a.y + (b.y - a.y) * m / l, nx: a.nx, nz: a.nz, tilt: a.tilt });
       surface.strip(at(0), at(0.08), hw, -hw, 0.03, 'steel'); surface.strip(at(0.08), at(0.14), hw, -hw, 0.03, 'gap'); surface.strip(at(0.14), at(0.22), hw, -hw, 0.03, 'steel');
     }
     const body = pier ? 'wood' : major || d.land ? 'concrete' : 'granite';
@@ -805,8 +812,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(a, b, r, y - 0.05, y, iron);
         if (!pier) bars.wall(a, b, r, 0.24, 1, iron);
         structure.strip(a, b, r + 0.05, r - 0.05, pier ? 1 : 1.05, iron);
-        posts.push(a.x + a.nx * r, a.y, a.z + a.nz * r, 1);
-        if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y, b.z + b.nz * r, 1);
+        posts.push(a.x + a.nx * r, a.y + r * a.tilt, a.z + a.nz * r, 1);
+        if (!pts[i + 1].piece) posts.push(b.x + b.nx * r, b.y + r * b.tilt, b.z + b.nz * r, 1);
       }
       const near = deckAt((a.x + b.x) / 2 + a.nx * (o + side), (a.z + b.z) / 2 + a.nz * (o + side), a.y + 2, d);
       if (major && !(near && Math.abs(near.y - a.y) < HEADROOM)) {
