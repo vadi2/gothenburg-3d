@@ -1,7 +1,7 @@
 # What the real city looks like
 
 Facts read off real photos, set against the game. Start here at the beginning of a round, then open the file for your subject.
-The twenty largest differences, with the area each belongs to: **[worst-first.md](worst-first.md)**.
+The twenty largest differences, with the area each belongs to: **[worst-first.md](worst-first.md)**. For Team B's districts (T51 to T57): **[worst-first-team-b.md](worst-first-team-b.md)**.
 
 **Seen** = visible in the photo named in brackets. **Assumed** = my reading, check before building something expensive on it.
 `[bf A2]` is entry A2 in [browser-finds.md](browser-finds.md), photos looked up in a browser by the owner's helper, with the best close views of paving and walls.
