@@ -1,8 +1,8 @@
 // For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof],
 // x and z the middle of the box around the house, in metres.
 
-/** Middle of the box around an outline in decimetres: [x east, z south], metres. */
-export function middle(r) {
+/** The middle of the box around the ring `r`, x east and z south in metres. */
+export function boxMiddle(r) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
@@ -26,7 +26,7 @@ export function settleHouses(buildings, houses, looks) {
     if (b.mh || b.look) continue;
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
     if (x < west || x > east || z < north || z > south) continue;
-    const [mx, mz] = middle(r), house = houses.find(([hx, hz]) => Math.abs(mx - hx) < 2 && Math.abs(mz - hz) < 2);
+    const [cx, cz] = boxMiddle(r), house = houses.find(([hx, hz]) => Math.abs(cx - hx) < 2 && Math.abs(cz - hz) < 2);
     if (!house) continue;
     const look = looks[house[2]];
     b.look = house[2]; found++;

@@ -30,7 +30,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres).
 const HOUSES = [
-  [-2790, -2534, 'tolCream'], [-2779, -2525, 'tolSand'], [-2759, -2509, 'tolCream'], [-2740, -2492, 'tolStone'], [-2728, -2479, 'tolLink'],
+  [-2793, -2542, 'tolCream'], [-2779, -2525, 'tolSand'], [-2759, -2509, 'tolCream'], [-2740, -2492, 'tolStone'], [-2728, -2479, 'tolLink'],
   [-2716, -2473, 'tolSand'], [-2698, -2460, 'tolCream'], [-2678, -2445, 'tolStone'], [-2658, -2429, 'tolSand'], [-2635, -2417, 'tolCream'],
   [-2807, -2532, 'tolRed'], [-2790, -2514, 'tolGreen'], [-2771, -2498, 'tolRed'], [-2752, -2481, 'tolGreen'], [-2728, -2461, 'tolRed'],
   [-2707, -2446, 'tolGreen'], [-2687, -2430, 'tolRed'], [-2667, -2415, 'tolGreen'], [-2645, -2403, 'tolRed'],

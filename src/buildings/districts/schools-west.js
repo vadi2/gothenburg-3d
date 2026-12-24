@@ -40,7 +40,7 @@ const HOUSES = [
   [-3865, 940.3, 'taubeSchool'], [-3914.8, 933.5, 'taubeSports'], [-3908.5, 943.1, 'taubeSportsLow'],
   [-3204.1, -805.3, 'careWhite'], [-3171.7, -811.8, 'careBrick'], [-3191.1, -822.9, 'careLow'], [-3183.2, -815.7, 'careLink'],
   [-3282.6, 425.9, 'shopsBack'], [-3288.9, 441.9, 'shopsFront'],
-  [-3952.2, -217.3, 'yardHomes'], [-3953.2, -194.3, 'yardHomes'], [-3951.4, -170.1, 'yardHomes'], [-3966.7, -179.8, 'yardJoin'], [-3933.2, -200.6, 'yardJoin'], [-3920.6, -188.6, 'yardEnd'],
+  [-3952.2, -216.1, 'yardHomes'], [-3995.3, -208.6, 'yardHomes'], [-3969.2, -189.9, 'yardHomes'], [-3965.8, -168.7, 'yardHomes'], [-3967.9, -179.6, 'yardJoin'], [-3997.9, -173.9, 'yardJoin'], [-3964.7, -161.1, 'yardJoin'], [-3933.2, -200.6, 'yardJoin'], [-3920.6, -188.6, 'yardEnd'],
   [-3511, 112.9, 'preYellow'], [-3531.9, 109.5, 'preYellowEnd'], [-3499.3, 130.4, 'preYellowEnd'],
   [-3028.5, -795.5, 'preHipped'], [-3784.7, -570.6, 'preAngle'], [-3957.7, -1994.8, 'preBlueGrey'], [-3089.8, -2375.3, 'preGrey'],
   [-3698.3, -1318, 'prePlanted'], [-3381, 250.9, 'preOrange'], [-3935.7, -1512, 'preOrangeAngle'], [-3544.9, 371.8, 'preFelt'], [-3403.4, -627.4, 'preFeltPale'],
