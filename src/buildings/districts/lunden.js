@@ -14,17 +14,46 @@ export const LOOKS = {
 };
 
 // The middle of the box round each house (metres east and south), its look, its height in decimetres where the map has none: the eaves as
-// measured in the city's base map, or 98 where it has several levels, and 6 for the part of the roof that extrude.js counts in. Blocks of one
-// outline that climb 9 m or more have no height here: at three floors their upper end would be under the ground. Cut them into houses first.
+// measured in the city's base map, or 98 where it has several levels, and 6 for the part of the roof that extrude.js counts in.
 const HOUSES = [
-  [2114, -385, 'karlagatan', 99], [2057, -424, 'karlagatan', 122], [2140, -326, 'karlagatan'], [2213, -286, 'karlagatan'],
-  [2168, -459, 'karlagatan'], [2238, -444, 'karlagatan'], [2099, -236, 'karlagatan', 97], // Karlagatan, Schéelegatan, Lundgatan
-  [2101, -582, 'lundenYellow', 104], [2079, -501, 'lundenPale', 115], [2186, -574, 'karlagatan'], [2145, -666, 'karlagatan'], // Wrangelsgatan
-  [2148, -634, 'karlagatan'], [2241, -631, 'lundenYellow'], [2289, -269, 'lundenPale', 104], // Mäster Johansgatan, Svensksundsgatan, Hebegatan
+  [2114, -385, 'karlagatan', 99], [2057, -424, 'karlagatan', 122],
+  [2099, -236, 'karlagatan', 97], // Karlagatan, Schéelegatan, Lundgatan
+  [2101, -582, 'lundenYellow', 104], [2079, -501, 'lundenPale', 115], // Wrangelsgatan
+  [2289, -269, 'lundenPale', 104], // Mäster Johansgatan, Svensksundsgatan, Hebegatan
   [2419, -726, 'lundenPale', 110], [2522, -721, 'lundenYellow', 104], [2434, -671, 'lundenYellow', 114], [2519, -663, 'lundenPale', 104], // Nobelgatan to
   [2589, -681, 'lundenYellow', 104], [2467, -589, 'lundenPale', 104], [2454, -507, 'lundenYellow', 104], // Räntmästaregatan and Torkelsgatan
-  [2432, -434, 'lundenPale', 106], [2476, -431, 'lundenYellow', 106], [2354, -464, 'karlagatan'],
+  [2432, -434, 'lundenPale', 106], [2476, -431, 'lundenYellow', 106],
   [2568, -467, 'deGeer', 104], [2532, -423, 'deGeer', 104], [2519, -364, 'deGeer', 104], [2559, -382, 'deGeer', 104], // De Geersgatan
+  // The blocks on the slopes, house by house as pipeline/split_blocks.py cuts them. Each group starts with the middle of its block.
+  // 2213,-286
+  [2162, -263, 'karlagatan'], [2219, -306, 'karlagatan'], [2221, -263, 'karlagatan'], [2214, -255, 'karlagatan'], [2184, -238, 'karlagatan'],
+  // 2140,-326: Karlagatan
+  [2128, -284, 'karlagatan'], [2102, -278, 'karlagatan'], [2089, -288, 'karlagatan'], [2106, -310, 'karlagatan'], [2120, -323, 'karlagatan'],
+  [2130, -334, 'karlagatan'], [2145, -348, 'karlagatan'], [2159, -362, 'karlagatan'], [2173, -368, 'karlagatan'], [2192, -346, 'karlagatan'],
+  [2171, -319, 'karlagatan'], [2150, -298, 'karlagatan'],
+  // 2168,-459: Lundgatan
+  [2168, -418, 'karlagatan'], [2184, -425, 'karlagatan'], [2198, -446, 'karlagatan'], [2207, -471, 'karlagatan'], [2204, -486, 'karlagatan'],
+  [2153, -442, 'karlagatan'], [2151, -477, 'karlagatan'], [2171, -477, 'karlagatan'], [2168, -465, 'karlagatan'],
+  // 2238,-444
+  [2267, -410, 'karlagatan'], [2259, -382, 'karlagatan'], [2224, -375, 'karlagatan'], [2197, -396, 'karlagatan'], [2221, -438, 'karlagatan'],
+  [2246, -493, 'karlagatan'], [2278, -486, 'karlagatan'], [2270, -441, 'karlagatan'],
+  // 2354,-464: Danska Vägen
+  [2341, -501, 'karlagatan'], [2355, -500, 'karlagatan'], [2377, -498, 'karlagatan'], [2381, -481, 'karlagatan'], [2379, -461, 'karlagatan'],
+  [2377, -443, 'karlagatan'], [2367, -428, 'karlagatan'], [2336, -436, 'karlagatan'],
+  // 2186,-574: Wrangelsgatan
+  [2219, -562, 'karlagatan'], [2202, -604, 'karlagatan'], [2187, -622, 'karlagatan'], [2172, -609, 'karlagatan'], [2160, -593, 'karlagatan'],
+  [2159, -567, 'karlagatan'], [2184, -558, 'karlagatan'], [2187, -544, 'karlagatan'], [2178, -527, 'karlagatan'], [2152, -532, 'karlagatan'],
+  [2148, -549, 'karlagatan'],
+  // 2148,-634
+  [2153, -632, 'karlagatan'], [2141, -638, 'karlagatan'],
+  // 2145,-666: Mäster Johansgatan
+  [2168, -648, 'karlagatan'], [2163, -663, 'karlagatan'], [2156, -674, 'karlagatan'], [2143, -682, 'karlagatan'], [2124, -661, 'karlagatan'],
+  // 2241,-631: Svensksundsgatan, Karlagatan, Sankt Pauligatan
+  [2187, -678, 'lundenYellow'], [2197, -662, 'lundenYellow'], [2212, -638, 'lundenYellow'], [2235, -601, 'lundenYellow'],
+  [2258, -556, 'lundenYellow'], [2285, -532, 'lundenYellow'], [2296, -547, 'lundenYellow'], [2300, -567, 'lundenYellow'],
+  [2302, -598, 'lundenYellow'], [2289, -623, 'lundenYellow'], [2279, -639, 'lundenYellow'], [2272, -651, 'lundenYellow'],
+  [2262, -666, 'lundenYellow'], [2253, -681, 'lundenYellow'], [2247, -691, 'lundenYellow'], [2238, -705, 'lundenYellow'],
+  [2231, -717, 'lundenYellow'], [2218, -728, 'lundenYellow'], [2198, -720, 'lundenYellow'], [2181, -709, 'lundenYellow'],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */

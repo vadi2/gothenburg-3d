@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 
 const REACH = 42, MAX = 700;      // m from the camera; patches at a time
 const SPREAD = 0.45, WIDER = 0.35; // m: how far beyond the thing itself the ground is darker; more for each metre it is wide
+const FOOT = { x: 0.285, z: 0.02 };  // m from the middle of the bike: where rider.js puts the sole down
 const DARK = { rider: 0.68, person: 0.68, vehicle: 0.88, tree: 0.6, bench: 0.65, dock: 0.65, bike: 0.55 }, OTHER = 0.5;
 
 export default {
@@ -60,12 +61,17 @@ export default {
         for (const p of still) p.y = p.top ?? surface(p.x, p.z);
       }
       const pl = ctx.player;
-      if (ctx.mode === 'ride' && pl) patches.add(pl.position.x, surface(pl.position.x, pl.position.z, pl.position.y), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
+      if (ctx.mode === 'ride' && pl) {
+        patches.add(pl.position.x, surface(pl.position.x, pl.position.z, pl.position.y), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
+        const down = pl.model.userData.stand ?? 0, c = Math.cos(pl.heading), n = Math.sin(pl.heading); // the left foot, when it carries the bike
+        const x = pl.position.x + FOOT.x * c + FOOT.z * n, z = pl.position.z - FOOT.x * n + FOOT.z * c;
+        if (down > 0.05) patches.add(x, surface(x, z, pl.position.y) - 0.06, z, 0.03, 0.11, pl.heading, 0.75 * down, 0.08); // flat on the ground: it is seen from close by
+      }
       for (const v of ctx.traffic?.vehicles || []) {
         if (!v.gone && Math.abs(v.x - eye.x) < REACH && Math.abs(v.z - eye.z) < REACH) patches.add(v.x, v.y + 0.02, v.z, v.type.width / 2 - 0.12, v.type.length / 2 - 0.1, v.heading, DARK.vehicle);
       }
-      // They appear some time after the start. A search goes through the whole scene, so once a second until all are found.
-      if (crowds.length < CROWDS.length && (seek -= dt) < 0) { seek = 1; crowds = CROWDS.map((name) => ctx.scene.getObjectByName(name)).filter(Boolean); }
+      // They appear some time after the start. Once a second until all are found.
+      if (crowds.length < CROWDS.length && (seek -= dt) < 0) { seek = 1; crowds = CROWDS.map((name) => ctx.scene.children.find((o) => o.name === name)).filter(Boolean); }
       for (const crowd of crowds) {
         const m = crowd.instanceMatrix.array;
         for (let i = 0, o = 0; i < crowd.count; i++, o += 16) {
@@ -98,7 +104,7 @@ function createPatches(ctx) {
       attribute vec4 at, box; attribute vec2 slope; varying vec2 vP; varying vec2 vHalf; varying float vA, vSpread;
       void main() {
         vHalf = box.xy;
-        vSpread = ${SPREAD.toFixed(2)} + ${WIDER.toFixed(2)} * box.x;
+        vSpread = at.w > 0.0 ? at.w : ${SPREAD.toFixed(2)} + ${WIDER.toFixed(2)} * box.x;
         vP = position.xz * (box.xy + vSpread);
         float s = sin(box.z), c = cos(box.z);
         vec2 o = vec2(vP.x * c + vP.y * s, vP.y * c - vP.x * s);
@@ -124,9 +130,9 @@ function createPatches(ctx) {
   let n = 0;
   return {
     begin() { n = 0; },
-    add(x, y, z, w, l, turn, dark) {
+    add(x, y, z, w, l, turn, dark, spread = 0) { // spread: 0 for the usual one
       if (n === MAX) return;
-      at[4 * n] = x; at[4 * n + 1] = y; at[4 * n + 2] = z;
+      at[4 * n] = x; at[4 * n + 1] = y; at[4 * n + 2] = z; at[4 * n + 3] = spread;
       box[4 * n] = w; box[4 * n + 1] = l; box[4 * n + 2] = turn; box[4 * n + 3] = dark;
       slope[2 * n] = ctx.heightAt(x + 0.5, z) - ctx.heightAt(x - 0.5, z);
       slope[2 * n + 1] = ctx.heightAt(x, z + 0.5) - ctx.heightAt(x, z - 0.5);

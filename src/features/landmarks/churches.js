@@ -1,18 +1,17 @@
-// The three tall churches south and west of the moat: Hagakyrkan, Vasakyrkan and Oscar Fredriks kyrka.
-// Plans follow the map outlines. The tower heights of Hagakyrkan (49 m) and Oscar Fredrik
-// (71 m) are the ones collected from the parishes' pages for buildings.js. Other heights, windows, buttresses and
+// Two tall churches south of the moat: Hagakyrkan and Vasakyrkan. The third, Oscar Fredriks kyrka, is in oscar-fredrik.js.
+// Plans follow the map outlines. The tower height of Hagakyrkan (49 m) is the one collected
+// from the parish's page for buildings.js. Other heights, windows, buttresses and
 // roof details are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
 const VERDIGRIS = metal('#86b3a0'), SLATE = paint('#50555a', 'slate'), DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
-const SAND = stone('#cfc3a8'), PALE = brick('#b9ab8b'), RED = brick('#80503f'), RED_DARK = brick('#603c33'), GRANITE = paint('#aaa598', 'granite'), GRANITE_DARK = paint('#8a867b', 'granite');
+const SAND = stone('#cfc3a8'), PALE = brick('#b9ab8b'), GRANITE = paint('#aaa598', 'granite'), GRANITE_DARK = paint('#8a867b', 'granite');
 
 export default [
   { name: 'Hagakyrkan', at: [-275, 908], origin: [-275, 907.7], heading: -4, door: [-25, 1.4], hall: true, build: haga },
   { name: 'Vasakyrkan', at: [390, 1140], origin: [396, 1139], heading: 7, door: [2, -10.5], hall: true, build: vasa },
-  { name: 'Oscar Fredriks kyrka', at: [-1166, 1180], origin: [-1166, 1180], heading: 9.5, door: [-33, 0.8], hall: true, build: oscar },
 ];
 
 const sq = (cx, cz, h) => rect(cx - h, cx + h, cz - h, cz + h);
@@ -117,56 +116,4 @@ function vasa(p, f, drop) {
   p.walls(ring(2), TOP + 9.4, TOP + 11.4, VERDIGRIS, ring(1)); p.roof(ring(1), TOP + 11.4, TOP + 16, VERDIGRIS, 0.05); cross(p, cx, TOP + 16, cz);
   p.cyl(2.5, 2.6, 15 + drop, 14, GRANITE, -17.7, (15 - drop) / 2, -16.6); p.cyl(0.1, 2.9, 4.2, 14, VERDIGRIS, -17.7, 17.1, -16.6);
   for (const y of [4, 8, 12]) f.window(-17.7, -19.12, 0, -1, y, 0.5, 1.3, { ...w, bars: [0, 0], fw: 0.15, out: 0.15 });
-}
-
-/** Oscar Fredriks kyrka, 1893: Helgo Zettervall's red-brick Gothic, all buttresses and pinnacles, a 71 m west tower. */
-function oscar(p, f, drop) {
-  const EAVE = 13.5, RIDGE = 24, w = { frame: RED_DARK, fw: 0.24, bars: [2, 4], bar: SAND }, b = { d: 1.5, y0: -drop, y1: 11.5, hex: RED, cap: SLATE }, mid = 0.45;
-  const wall = (r, eave) => { f.band(r, -drop, 0.9, 0.2, C.granite); f.walls(r, 0.9, eave, RED); f.band(r, 2.1, 2.35, 0.1, SAND); f.band(r, eave - 0.9, eave - 0.6, 0.12, SAND); f.band(r, eave - 0.35, eave, 0.28, RED_DARK); };
-  const nave = rect(-26.5, 21, -9.2, 10.2), [north, , south] = edges(nave);
-  wall(nave, EAVE); f.hip(-26.5, 21, -9.2, 10.2, EAVE, RIDGE, SLATE, { over: 0.35, end: 0, wall: RED });
-  bays(f, part(south, 26, 47.5), 5, 3.6, 2, 7.4, w, b); bays(f, part(north, 0, 21.5), 5, 3.6, 2, 7.4, w, b);
-  for (const [e, t] of [[south, 26], [north, 0]]) for (let i = 1; i < 6; i++) { const x = e.a[0] + ((e.b[0] - e.a[0]) * (t + 4.3 * i)) / e.len; if (x < -5) f.pinnacle(x, e.a[1] + e.n[1] * 0.45, 11.4, 15.4, 2.6, 0.75, RED, SLATE); }
-  // Transept arms: gables with a great window, corner turrets.
-  for (const [zf, zi, s] of [[-14, -8, -1], [14.3, 9, 1]]) {
-    const r = rect(-5.2, 18, Math.min(zf, zi), Math.max(zf, zi)); wall(r, 9.5); f.quad(SLATE, [-5.5, 9.5, zf + s * 0.35], [18.3, 9.5, zf + s * 0.35], [18.3, 13, zi], [-5.5, 13, zi], [0, 1, 0]);
-    const g = s < 0 ? rect(2.6, 12.6, -17.2, 0) : rect(2.6, 12.6, 0, 17.4), z = s < 0 ? -17.2 : 17.4;
-    f.walls(g, -drop, EAVE, RED); f.band(g, -drop, 0.9, 0.2, C.granite); f.hip(2.6, 12.6, g[0][1], g[2][1], EAVE, RIDGE - 1, SLATE, { over: 0.3, end: 0, wall: RED });
-    f.window(7.6, z, 0, s, 5.4, 4.6, 9.4, { ...w, point: true, bars: [3, 4], lit: 1, fw: 0.35 }); f.window(7.6, z, 0, s, 17, 1.3, 2.6, { ...w, point: true, bars: [1, 1] });
-    f.window(7.6, z, 0, s, 0.9, 2.2, 3.6, { point: true, glass: DOOR, frame: SAND, fw: 0.35, out: 0.2, bars: [1, 0] }); p.steps(7.6, z + s * 0.1, 0, s, 3.4, 0.9, 0.9);
-    for (const x of [2.6, 12.6]) { f.pinnacle(x, z - s * 0.3, -drop, 17.5, 4.6, 1.7, RED, SLATE); f.band(sq(x, z - s * 0.3, 0.85), 16.9, 17.5, 0.12, SAND); }
-    for (const x of [-2.4, 15.6]) f.window(x, zf, 0, s, 3, 1.4, 4.4, { ...w, point: true, bars: [1, 2], lit: 1 });
-  }
-  // Polygonal choir with a ring of lower chapels.
-  const low = f.apse(20.6, -0.4, 1, 0, 9.6, -drop, 7.2, 9.6, RED, SLATE, 7), high = f.apse(20.6, mid, 1, 0, 7.2, 6, EAVE, RIDGE - 1.5, RED, SLATE, 7);
-  f.band(low, -drop, 0.9, 0.2, C.granite);
-  edges(low).slice(0, 7).forEach((e, i, all) => { f.row(e, 1, 2.6, 1.5, 3.4, { ...w, point: true, bars: [1, 2], lit: 1 }); if (i) buttress(f, ...e.a, ...bisect(all[i - 1].n, e.n), 0.8, 1.1, -drop, 5.8, RED, SLATE); });
-  edges(high).slice(0, 7).forEach((e) => f.row(e, 1, 9, 1.4, 3.6, { ...w, point: true, bars: [1, 2], lit: 1 }));
-  // West front: tower between two stair turrets.
-  const cx = -23.6, h = 4.6, TOP = 40, T = sq(cx, mid, h);
-  f.walls(T, -drop, TOP, RED); f.band(T, -drop, 0.9, 0.2, C.granite);
-  for (const y of [14.4, 25.6, TOP - 0.6]) { f.band(T, y, y + 0.35, 0.2, SAND); f.band(T, y + 0.6, y + 0.8, 0.12, RED_DARK); }
-  for (const e of edges(T)) {
-    const x = (e.a[0] + e.b[0]) / 2, z = (e.a[1] + e.b[1]) / 2;
-    f.row(e, 2, 28, 1.8, 9, { point: true, glass: LOUVRE, frame: RED_DARK, fw: 0.26, bars: [1, 8], margin: 1.1 });
-    f.row(e, 2, 17.6, 1.1, 5, { ...w, point: true, bars: [1, 2], margin: 1.4 });
-    for (const t of [0.6, e.len - 0.6]) buttress(f, e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, ...e.n, 1.1, 1, -drop, 26, RED, SLATE);
-    const c = 2.7; // gablets over the clocks
-    f.tri(RED, [x - e.n[1] * c, TOP, z + e.n[0] * c], [x + e.n[1] * c, TOP, z - e.n[0] * c], [x, TOP + 5, z], [e.n[0], 0, e.n[1]]);
-    for (const s of [-1, 1]) f.quad(VERDIGRIS, [x + s * e.n[1] * (c + 0.2) + e.n[0] * 0.15, TOP, z - s * e.n[0] * (c + 0.2) + e.n[1] * 0.15], [x + e.n[0] * 0.15, TOP + 5.3, z + e.n[1] * 0.15], [cx, TOP + 5.3, mid], [cx + s * e.n[1] * (c + 0.2), TOP, mid - s * e.n[0] * (c + 0.2)], [0, 1, 0]);
-    f.clock(x, z, ...e.n, TOP + 1.7, 1.05);
-  }
-  for (const [x, z] of T) f.pinnacle(x + Math.sign(cx - x) * 0.6, z + Math.sign(mid - z) * 0.6, TOP - 0.4, TOP + 3.4, 4, 1.2, RED, VERDIGRIS);
-  p.cyl(0.1, 4.2, 29, 8, VERDIGRIS, cx, TOP + 14.5, mid); cross(p, cx, TOP + 28.9, mid);
-  for (const s of [-1, 1]) {
-    const z = mid + s * 7.6;
-    p.cyl(2.3, 2.4, 19 + drop, 8, RED, -29, (19 - drop) / 2, z); p.cyl(2.5, 2.5, 0.4, 8, SAND, -29, 18.8, z); p.cyl(0.08, 2.6, 8, 8, SLATE, -29, 23, z); p.ball(0.22, C.gold, -29, 27.1, z);
-    for (const y of [4, 9, 14]) f.window(-31.2, z, -1, 0, y, 0.6, 2, { ...w, point: true, bars: [0, 0], fw: 0.14, out: 0.12 });
-  }
-  f.window(cx - h, mid, -1, 0, 0.9, 2.8, 5, { point: true, glass: DOOR, frame: SAND, fw: 0.6, out: 0.5, bars: [1, 1] });
-  f.window(cx - h, mid, -1, 0, 7.6, 3, 6, { ...w, point: true, bars: [2, 3], lit: 1 }); p.steps(cx - h - 0.5, mid, -1, 0, 5, 0.9, 1);
-  // Ridge turret over the crossing.
-  p.cyl(1.2, 1.3, 3.4, 8, SLATE, 7.6, RIDGE + 0.8, mid); p.cyl(0.95, 0.95, 1.8, 8, C.dark, 7.6, RIDGE + 3, mid);
-  for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; p.box(0.18, 1.9, 0.18, VERDIGRIS, 7.6 + Math.cos(a) * 1.1, RIDGE + 3, mid + Math.sin(a) * 1.1); }
-  p.cyl(0.06, 1.5, 7, 8, VERDIGRIS, 7.6, RIDGE + 7.4, mid); p.ball(0.2, C.gold, 7.6, RIDGE + 11, mid);
 }
