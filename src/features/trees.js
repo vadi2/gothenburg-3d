@@ -18,6 +18,7 @@ import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
+import { grow } from './trees/heights.js';
 import { meet } from './trees/meet.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
@@ -90,12 +91,14 @@ export default {
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
-    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'tree-heights'].map((n) => ctx.load(n))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
-      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped] = data;
+      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, heights] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
       const planted = yield* plant(mask, mapped.trees, ctx, segments);
+      ctx.stats.treesGrown = yield* grow(planted, heights);
+      ctx.stats.treesMeet = yield* meet(planted);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
       while (ctx.furniture && !ctx.furniture.done) yield;
       const { room, placed } = ctx.furniture ?? {}, trees = [];
@@ -103,7 +106,6 @@ export default {
         if (i % 500 === 499) yield;
         if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
       }
-      ctx.stats.treesMeet = yield* meet(trees);
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
@@ -264,7 +266,7 @@ function* plant(mask, mapped, ctx, segments) {
     // whereas its colliders would also rule out islands.
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
-    const wood = mask.at(x, z) === WOOD, closed = !wood && sp !== SPRUCE && mask.covered(x, z); // darker in a wood; closed: see meet.js
+    const wood = mask.at(x, z) === WOOD, closed = sp !== SPRUCE && (wood || mask.covered(x, z)); // darker in a wood; closed: see meet.js
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : closed ? TOUCHING : 1, closed, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
@@ -489,7 +491,7 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
       kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
     });
-    box.min.x -= 5; box.min.z -= 5; box.max.x += 5; box.max.z += 5; box.max.y += 18;
+    box.min.x -= 8; box.min.z -= 8; box.max.x += 8; box.max.z += 8; box.max.y += 23; // the largest crowns
     tiles.push({ n: list.length, mat, kind, box });
     yield;
   }
@@ -567,6 +569,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to olive, and lighter or darker regardless of that.
         vColor.rgb *= mix(vec3(0.78, 0.86, 1.05), vec3(1.34, 1.1, 0.95), iKind.y) * (0.72 + 0.5 * fract(iKind.y * 7.3));
+        if (abs(iKind.x - 1.0) < 0.1) vColor.rgb *= vec3(0.84, 0.86, 0.9); // birches: in a wood they are only a little lighter than the rest
         ${far || card ? '' : `// Within a crown, some boughs are yellower than others.
         vColor.rgb *= 1.0 + 0.45 * vLeaf.w * sin(dot(position, vec3(1.9, 1.3, 1.6)) + iKind.y * 50.0) * sin(dot(position, vec3(-1.1, 1.7, 1.4))) * vec3(0.32, 0.2, -0.3);`}`);
     if (far) shader.fragmentShader = shader.fragmentShader
