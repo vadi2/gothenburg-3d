@@ -3,54 +3,84 @@
 // Drawn after the game is playable; until then the water makes do with a dull band along its banks.
 import { flatToXZArray } from './geo.js';
 
-const CELL = 3, COLS = 1024, ROWS = 512, X0 = -1200, Z0 = -460; // m; the canals, the moat, the harbour front and Mölndalsån in Gårda
+const CELL = 3; // m
+// One map each, drawn when the rider first comes near. Cells; the north-western corner in m; both sizes in steps of COARSE.
+const AREAS = [
+  { name: 'water-banks', COLS: 1024, ROWS: 512, X0: -1200, Z0: -460 },        // the canals, the moat, the harbour front and Mölndalsån in Gårda
+  { name: 'water-banks-slottsskogen', COLS: 384, ROWS: 256, X0: -1760, Z0: 2030 }, // the ponds in the park
+  { name: 'water-banks-nackros', COLS: 128, ROWS: 128, X0: 770, Z0: 1180 },   // Näckrosdammen by the university
+];
+const NEAR = 350, COARSE = 8; // m; cells that share one height of the ground
 const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
-const QUAY = [104, 97, 87], LEAVES = [58, 72, 40]; // as on the screen
+const QUAY = [104, 97, 87], LAWN = [126, 134, 76], LEAVES = [[58, 72, 40], [78, 92, 52], [38, 52, 36]]; // as on the screen; linden, birch, spruce
 const GLASS = new Set([9, 14, 15, 17]);            // kinds of landmark-kit.js
-const TREE = 9, STEPS = 14, GROWTH = 1.33;         // m above the ground; the ray's steps, each longer than the last
+const CROWNS = [[2.7, 9.9], [1.65, 11.1], [2.2, 11.6]]; // radius and height of those, m, at size 1 (features/trees.js)
+const STEPS = 14, GROWTH = 1.33, FINE = 28, SMALL = 1.18; // the ray's steps, each longer than the last; on ponds, where single trees stand round the shore, shorter ones
 
-/** Uniforms for BANKS_GLSL. uBanksOn rises from 0 to 1 when the map is there. */
+/** Uniforms for BANKS_GLSL. uBanks: the map of the area the camera is in or near, uBanksAt: its corner and size, uBanksOn rises from 0 to 1 when it is there. */
 export function mirrorBanks(ctx, water) {
   const { THREE } = ctx;
   const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   blank.needsUpdate = true;
-  const uniforms = { uBanks: { value: blank }, uBanksOn: { value: 0 } };
-  ctx.later('water-banks', async ({ pause }) => {
-    await ctx.buildings?.ready;
-    const data = await draw(ctx, water, pause);
-    const t = new THREE.DataTexture(data, COLS, ROWS);
-    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = true; t.needsUpdate = true;
-    ctx.renderer.initTexture(t);
-    uniforms.uBanks.value = t;
-    ctx.onUpdate((dt) => { if (uniforms.uBanksOn.value < 1) uniforms.uBanksOn.value = Math.min(1, uniforms.uBanksOn.value + dt); });
-  }, { standard: true });
+  const uniforms = { uBanks: { value: blank }, uBanksAt: { value: new THREE.Vector4(0, 0, 1, 1) }, uBanksOn: { value: 0 } };
+  const maps = new Map(); // area -> its texture, or null while it is drawn
+  const fetch = (area) => {
+    maps.set(area, null);
+    ctx.later(area.name, async ({ pause }) => {
+      await ctx.buildings?.ready;
+      const t = new THREE.DataTexture(await draw(ctx, water, pause, area), area.COLS, area.ROWS);
+      t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+      t.generateMipmaps = true; t.needsUpdate = true;
+      ctx.renderer.initTexture(t);
+      maps.set(area, t);
+    }, { standard: true });
+  };
+  fetch(AREAS[0]);
+  const off = ({ X0, Z0, COLS, ROWS }, { x, z }) => Math.hypot(Math.max(X0 - x, 0, x - X0 - COLS * CELL), Math.max(Z0 - z, 0, z - Z0 - ROWS * CELL));
+  let shown = null, wait = 0;
+  ctx.onUpdate((dt) => {
+    if ((wait -= dt) < 0) {
+      wait = 0.5;
+      let best = AREAS[0], near = NEAR;
+      for (const area of AREAS) { const d = off(area, ctx.camera.position); if (d < near) { near = d; best = area; } }
+      if (!maps.has(best)) fetch(best);
+      if (best !== shown && maps.get(best)) {
+        shown = best;
+        uniforms.uBanks.value = maps.get(best);
+        uniforms.uBanksAt.value.set(best.X0, best.Z0, best.COLS * CELL, best.ROWS * CELL);
+        uniforms.uBanksOn.value = 0;
+      }
+    }
+    if (shown && uniforms.uBanksOn.value < 1) uniforms.uBanksOn.value = Math.min(1, uniforms.uBanksOn.value + dt);
+  });
   return uniforms;
 }
 
-async function draw(ctx, water, pause) {
-  const px = new Uint8Array(COLS * ROWS * 4), ground = ctx.groundAt ?? ctx.heightAt, COARSE = 8;
+async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
+  const px = new Uint8Array(COLS * ROWS * 4), ground = ctx.groundAt ?? ctx.heightAt;
   const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
   const col = (x) => Math.floor((x - X0) / CELL), row = (z) => Math.floor((z - Z0) / CELL);
   const inside = (x, z) => x > X0 && z > Z0 && x < X0 + COLS * CELL && z < Z0 + ROWS * CELL;
   // Every piece of land ends in a quay. The outermost cells stay empty: nothing is mirrored from beyond the map.
   const w = COLS / COARSE, land = new Uint8Array(w * (ROWS / COARSE));
   for (let i = 0; i < land.length; i++) land[i] = code(ground(X0 + ((i % w) + 0.5) * COARSE * CELL, Z0 + (Math.floor(i / w) + 0.5) * COARSE * CELL) + 0.35);
+  const HILL = code(6); // no quay lies that high
   const at = (c, r) => land[Math.floor(r / COARSE) * w + Math.floor(c / COARSE)];
-  for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) { const i = (r * COLS + c) * 4; px.set(QUAY, i); px[i + 3] = at(c, r); }
+  for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) { const i = (r * COLS + c) * 4; px.set(at(c, r) > HILL ? LAWN : QUAY, i); px[i + 3] = at(c, r); }
   await pause();
   for (const area of water) if (area.r) fill(area.r.map(flatToXZArray), (i) => { px[i + 3] = 0; });
   await pause();
 
-  const { trees } = await ctx.load('trees').catch(() => ({ trees: {} }));
-  const high = code(TREE + LOW);
-  for (const flat of Object.values(trees)) for (let k = 0; k < flat.length; k += 2) {
-    const x = flat[k] / 10, z = -flat[k + 1] / 10;
-    if (!inside(x, z)) continue;
-    const c = col(x), r = row(z);
-    for (let b = Math.max(1, r - 1); b <= Math.min(ROWS - 2, r + 1); b++) for (let a = Math.max(1, c - 1); a <= Math.min(COLS - 2, c + 1); a++) {
-      const i = (b * COLS + a) * 4;
-      px.set(LEAVES, i); px[i + 3] = Math.min(255, at(a, b) + high);
+  while (ctx.treesComing) await pause(); // still being planted
+  for (const [n, t] of (ctx.trees?.list ?? []).entries()) {
+    if (n % 4000 === 3999) await pause();
+    if (!inside(t.x, t.z)) continue;
+    const c = col(t.x), r = row(t.z), wide = CROWNS[t.sp][0] * t.s * t.wide + 1, top = CROWNS[t.sp][1] * t.s, reach = Math.ceil(wide / CELL), foot = ground(t.x, t.z);
+    for (let b = Math.max(1, r - reach); b <= Math.min(ROWS - 2, r + reach); b++) for (let a = Math.max(1, c - reach); a <= Math.min(COLS - 2, c + reach); a++) {
+      const d = Math.hypot(X0 + (a + 0.5) * CELL - t.x, Z0 + (b + 0.5) * CELL - t.z) / wide;
+      if (d > 1 && (a !== c || b !== r)) continue;
+      const i = (b * COLS + a) * 4, y = code(foot + top * (0.55 + 0.45 * Math.sqrt(Math.max(0, 1 - d * d)))); // a round crown
+      if (y > px[i + 3]) { px.set(LEAVES[t.sp], i); px[i + 3] = y; }
     }
   }
   await pause();
@@ -171,20 +201,22 @@ function inDaylight(rgb) {
   return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
-/** GLSL: vec4 banks(vec3 p, vec3 dir). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. */
+/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond). rgb: quay, tree or house that water at p mirrors in direction dir, a: how much of it is not sky. */
 export const BANKS_GLSL = /* glsl */`
-  uniform sampler2D uBanks; uniform float uBanksOn;
-  float tall(vec2 at) { return textureLod(uBanks, (at - vec2(${X0}.0, ${Z0}.0)) / vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), 0.0).a * ${TALL}.0 + ${LOW}.0; }
-  vec4 banks(vec3 p, vec3 dir) {
-    float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = 2.5;
+  uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
+  float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }
+  vec4 banks(vec3 p, vec3 dir, float pond) {
+    float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = 2.5, growth = mix(${GROWTH}, ${SMALL}, pond);
+    int steps = pond > 0.5 ? ${FINE} : ${STEPS};
     vec2 way = dir.xz / l;
     // Walls that face the sun are brighter; which way a wall faces is not in the map: towards the water, mostly.
     float sun = smoothstep(-0.3, 0.6, -dot(way, normalize(uSunDir.xz)));
     float day = min(1.0, 1.5 * dot(uHorizon, vec3(0.3, 0.55, 0.15))) * mix(0.6, 0.95, sun);
     vec4 sum = vec4(0.0);
-    for (int i = 0; i < ${STEPS}; i++) {
+    for (int i = 0; i < ${FINE}; i++) {
+      if (i >= steps) break;
       vec2 at = p.xz + way * t;
-      vec4 s = textureLod(uBanks, (at - vec2(${X0}.0, ${Z0}.0)) / vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), log2(max(1.0, t * 0.04)));
+      vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.04)));
       float y = p.y + t * up, k = smoothstep(y, y + 0.5 + 0.05 * t, s.a * ${TALL}.0 + ${LOW}.0) * (1.0 - sum.a);
       if (k > 0.0) {
         vec3 c = s.rgb * day;
@@ -192,7 +224,7 @@ export const BANKS_GLSL = /* glsl */`
         c *= 1.0 + mix(0.5, 0.18, sun) * house * (1.0 - uNight); // even in the shade a pale wall is much brighter than the water
         if (uNight > 0.02 || house > 0.0) {
           // The steps are long: look where the wall is.
-          float a = t / ${GROWTH}, b = t;
+          float a = t / growth, b = t;
           for (int j = 0; j < 4; j++) {
             float m = 0.5 * (a + b);
             if (tall(p.xz + way * m) > p.y + m * up) b = m; else a = m;
@@ -212,7 +244,7 @@ export const BANKS_GLSL = /* glsl */`
         sum += vec4(c * k, k);
       }
       if (sum.a > 0.96 || y > ${TALL + LOW}.0) break; // above every roof
-      t *= ${GROWTH};
+      t *= growth;
     }
     return vec4(sum.rgb / max(sum.a, 0.01), sum.a);
   }`;
