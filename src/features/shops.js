@@ -28,7 +28,7 @@ const FRONTAGE = 20;       // how far from its centre line a shopping street get
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
-const BARE = new Set(['oceanen']); // looks of houses with a plain wall where the list of places says shops
+const BARE = new Set(['oceanen']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
 const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
@@ -422,6 +422,10 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     const type = typeFor(cat, hash01('t' + i));
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
     if (i % 2000 === 1999) yield;
+  }
+  for (const b of buildings) if (BARE.has(b.look)) {
+    const ring = flatToXZArray(b.r[0]);
+    for (let i = wanted.length; i--;) if (pointInRing(wanted[i].x, wanted[i].z, ring)) wanted.splice(i, 1);
   }
   // Real storefronts choose first, offices and clinics take what is left.
   const late = (t) => (['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0);
