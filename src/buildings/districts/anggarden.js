@@ -5,8 +5,9 @@ import { settleHouses } from './settle.js';
 
 const RED_SHEET = { col: '#9a5a4b', every: 7 }, TILES = '#c07a5c', GREY = '#7d868a', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
 const WHITE = '#e6e3da', CREAM = '#e0cf9f', STONE = '#c6cbca', MOSS = '#bfc9b3', PINK = '#dcbfae';
+const boarded = (walls, roof, pitch = 0.75) => ({ style: WOOD, walls, roof, dormers: RED_SHEET, pitch });
 /** A row or pair of the 1920s, hipped, or of the 1930s, ridged, each in one colour with small dormers in red sheet. */
-const row = (wall, roof) => ({ style: WOOD, walls: [wall], roof, dormers: RED_SHEET, pitch: 0.75 });
+const row = (wall, roof) => boarded([wall], roof);
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
 const brick = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, ...more });
 const render = (walls, more) => ({ style: LAMELLA, walls, plain: 1, sober: 1, ...more });
@@ -15,14 +16,14 @@ export const LOOKS = {
   angRowWhite: row(WHITE, 'hipped'), angRowYellow: row(CREAM, 'hipped'), angRowGrey: row(STONE, 'hipped'), angRowGreen: row(MOSS, 'hipped'),
   angBoardWhite: row(WHITE, 'gabled'), angBoardYellow: row(CREAM, 'gabled'), angBoardGrey: row(STONE, 'gabled'), angBoardGreen: row(MOSS, 'gabled'), angBoardPink: row(PINK, 'gabled'),
   // Villas along the wood's edge and south of Apotekaregatan; the tarred ones, and no. 6 in grey-blue.
-  angVilla: { style: WOOD, walls: [WHITE, CREAM, STONE, MOSS, WHITE, PINK], roof: 'hipped', dormers: RED_SHEET, pitch: 0.7 },
+  angVilla: boarded([WHITE, CREAM, STONE, MOSS, WHITE, PINK], 'hipped', 0.7),
   angVillaGreen: { style: WOOD, walls: [WHITE], roof: 'gabled', sheet: COPPER },
-  angVillaOld: { style: WOOD, walls: [CREAM, WHITE, '#8a6a4c', STONE, '#b08a55'], roof: 'hipped', dormers: RED_SHEET, pitch: 0.9 },
+  angVillaOld: boarded([CREAM, WHITE, '#8a6a4c', STONE, '#b08a55'], 'hipped', 0.9),
   angVillaRed: { style: WOOD, walls: [WHITE], roof: 'hipped', sheet: '#8c3a40' },
   angVillaSheet: { style: WOOD, walls: [WHITE, STONE], roof: 'gabled', felt: '#8d8a84' },
   angTarred: { style: WOOD, walls: ['#4a3a30', '#54433a'], roof: 'gabled', felt: TILES, dormers: 1, pitch: 0.95 },
   angBlue: { style: WOOD, walls: ['#8796a1'], roof: 'gabled', felt: '#b98f7c', dormers: 1, pitch: 0.95 },
-  // Villas of the 1950s and later under low roofs of grey sheet; two in dark sheet with hips.
+  // Villas of the 1950s and later under low roofs of grey sheet; four under dark hips.
   angSheet: render(['#d9d5ca', '#c9b9a0', '#a88d78'], flat(GREY, '#6c7478')),
   angDark: { style: WOOD, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', tiles: 1, pitch: 0.45 },
   // The three villas of 1938: white cubes.
@@ -34,7 +35,7 @@ export const LOOKS = {
   angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75, felt: TILES },
   angSlab: render(['#e0dac8'], { roof: 'gabled', felt: '#cd8556', pitch: 0.4, eaves: 0.4 }),
   // Änggårdsplatsen, 1915: one rendered floor under very steep tiles.
-  angPlats: render(['#e8e4d8'], { roof: 'hipped', sober: 0, wings: 1, pitch: 0.95, eaves: 0.3, felt: TILES }),
+  angPlats: { style: LAMELLA, walls: ['#e8e4d8'], plain: 1, roof: 'hipped', wings: 1, pitch: 0.95, eaves: 0.3, felt: TILES },
   // The Botanical Garden: office, gatehouses and marine botany in red brick under high hips of tiles, the office's older wing in copper, its end in
   // sheet; sheds and stores in sheet.
   botOffice: brick(BRICK, { roof: 'hipped', pitch: 0.85, eaves: 0.4, felt: '#c9805a' }),
@@ -49,12 +50,12 @@ export const LOOKS = {
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
   uniChildren: brick('#a08d72', { roof: 'hipped', wings: 1, tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
   uniPassage: brick('#a08d72', { roof: 'gabled', sheet: '#a5624f', pitch: 0.3 }),
-  uniGlass: { style: MODERN, walls: ['#a9b9bd'], glazed: 1, ...flat('#cfd9da', '#e4e7e6') },
+  uniGlass: { style: MODERN, walls: ['#a9b9bd'], ...flat('#cfd9da', '#e4e7e6') },
   uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#8f9ba2', '#6c777c') },
-  uniCrown: render(['#cfc6b2'], flat('#4e5357', '#c9cbc8')),
+  uniCrown: render(['#cfc6b2'], flat('#4e5357')),
   uniYellow: brick(YELLOW, flat('#aeb7bc', '#8b9599')),
   uniRed: brick(BRICK, flat('#8f9aa2', '#7a848b')),
-  uniWhite: render(['#dedcd5'], flat('#4e5357', '#c9cbc8')),
+  uniWhite: render(['#dedcd5'], flat('#4e5357')),
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -147,4 +148,8 @@ const HOUSES = [
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined; // a flat roof keeps the colour given here: the layer 'roofs' took a shadow or a lift house for some
+  return n;
+}

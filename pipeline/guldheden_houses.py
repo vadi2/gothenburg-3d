@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/guldheden_houses.py public/data   (after split_blocks.py and set_heights.py; twice changes nothing)
 
 MISSING: [eaves in dm above the foot of the wall, class, outline in dm], from the city's base map of December 2026 (byggnad_l, CC0) and its ground
-of 2022, as in measure_heights.py: every roof of 6 m2 and more, 1.5 m and more above the ground, that lay on no house of ours. What touches one
+of 2022, as in measure_heights.py: every roof of 6 m2 and more, 1.5 m and more above the ground, that lay on no house of ours; parts of roofs we have in another shape, balconies and terraces are left out by eye. What touches one
 of our houses is cut to its wall. The class is ours: the base map has none. GONE: [x, y] in dm, the middle of the box round a house: no roof in
 the base map, and in the aerial photo of 2025 parked cars, a terrace or bare ground in its place.
 """
@@ -33,12 +33,16 @@ MISSING = [
     (30, "parking", [1769,-29105,1640,-28939,1815,-28927,1820,-28922,1813,-28825,2016,-29087]),  # terrace at Syster Estrids gata
     (119, "school", [-214,-22246,-34,-21892,-18,-21898,3,-21844,-7,-21839,17,-21792,191,-21881,-39,-22334]),  # new hall of Guldhedsskolan
     (66, "school", [40,-21750,110,-21612,140,-21627,125,-21659,205,-21700,151,-21807]),  # flat link to the new hall
+    (28, "school", [323,-21692,248,-21839,264,-21848,175,-22021,132,-21999,192,-21881,31,-21798,52,-21757,151,-21808,232,-21646]),  # its low wing under a planted roof
+    (40, "shed", [421,-19166,387,-19224,314,-19181,348,-19123]),  # hut under a mossy roof, two metres from where ours stood
+    (31, "shed", [-629,-25110,-647,-25134,-604,-25167,-634,-25208,-679,-25174,-682,-25177,-704,-25160,-698,-25153,-678,-25165,-644,-25114,-661,-25102,-653,-25092]),
+    (26, "garage", [-12161,-32738,-12175,-32828,-12219,-32821,-12209,-32759,-12215,-32758,-12211,-32731]),
     (34, "garages", [1352,-22844,1334,-22941,1145,-22905,1164,-22808]),  # garage south of the pitch
     (40, "service", [-17227,-34998,-17271,-34852,-17155,-34817,-17112,-34963]),  # hall under white canvas
     (26, "service", [-9411,-28920,-9403,-28870,-9398,-28871,-9373,-28714,-9313,-28724,-9358,-28998,-9417,-28988,-9406,-28921]),  # long shed in the wood
-    (39, "service", [-17225,-35000,-17110,-34966,-17067,-35110,-17182,-35145]),  # the next one
-    (24, "parking", [1974,-29370,1846,-29205,2026,-29193,2020,-29092,2221,-29353]),  # the same
-    (26, "parking", [2052,-29472,2231,-29460,2226,-29358,2288,-29439,2125,-29566]),  # the same
+    (39, "service", [-17225,-35000,-17110,-34966,-17067,-35110,-17182,-35145]),  # the other hall under white canvas
+    (24, "parking", [1974,-29370,1846,-29205,2026,-29193,2020,-29092,2221,-29353]),  # terrace at Syster Estrids gata
+    (26, "parking", [2052,-29472,2231,-29460,2226,-29358,2288,-29439,2125,-29566]),  # terrace at Syster Estrids gata
     (16, "garages", [9878,-32127,9837,-31919,9942,-31897,9988,-32124]),  # garage
     (24, "shed", [-20562,-22011,-20545,-22028,-20565,-22047,-20582,-22029]),
     (16, "shed", [-20369,-21547,-20339,-21506,-20327,-21515,-20357,-21555]),
@@ -212,11 +216,16 @@ def middle(ring):
     return (min(ring[::2]) + max(ring[::2])) / 2, (min(ring[1::2]) + max(ring[1::2])) / 2
 
 
+def gone(house):
+    x, y = middle(house["r"][0])
+    return any(abs(x - gx) < 10 and abs(y - gy) < 10 for gx, gy in GONE)
+
+
 def main(data):
     path = pathlib.Path(data) / "buildings.json"
     layer = json.loads(path.read_text())
-    near = lambda p, q: abs(p[0] - q[0]) < 10 and abs(p[1] - q[1]) < 10
-    houses = [b for b in layer["buildings"] if not any(near(middle(b["r"][0]), g) for g in GONE)]
+    houses = [b for b in layer["buildings"] if not gone(b)]
+    removed = len(layer["buildings"]) - len(houses)
     known = {tuple(b["r"][0]) for b in houses}
     added = 0
     for h, c, ring in MISSING:
@@ -227,7 +236,7 @@ def main(data):
         i = min(range(len(houses)), key=lambda k: abs(houses[k]["r"][0][0] - at[0]) + abs(houses[k]["r"][0][1] - at[1]))
         houses.insert(i + 1, {"r": [ring], "h": h, "c": c, "g": 1, "e": 1, "new": 1})
         added += 1
-    print(f"{added} houses added, {len(layer['buildings']) + added - len(houses)} taken out")
+    print(f"{added} houses added, {removed} taken out")
     layer["buildings"] = houses
     pack.write_layer(path, layer)
 

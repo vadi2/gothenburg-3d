@@ -1,0 +1,49 @@
+"""What the yards of the schools in Guldheden are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
+
+Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
+Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
+game (x east, z south); see docs/reference/anggarden.md. Later ones lie on top of earlier ones. Running it twice changes nothing.
+"""
+import json, pathlib, sys
+
+YARDS = [
+    # Guldhedsskolan, the east yard: from the path in the north round the pavilions to the long house, the cars south of the low wing.
+    ("asphalt", [(110, 2150), (115, 2150), (121.5, 2154.5), (160, 2173), (167, 2160.5), (173, 2162.5), (168.5, 2171), (167.5, 2180), (170, 2187.5), (174, 2214), (196, 2259), (169, 2270), (155, 2262.5),
+                 (130, 2252.5), (124.5, 2259), (168, 2281), (176, 2286), (180, 2293), (170, 2298), (135, 2298), (135, 2284), (116, 2280), (106, 2274), (110, 2267), (142.5, 2199), (142.5, 2192.5), (114, 2175), (110, 2175)]),
+    ("sand", [(141.7, 2227.7), (147.5, 2230.5), (143.7, 2239), (146, 2241), (147.5, 2242.5), (153.5, 2244), (157, 2247), (155.2, 2252.5), (140, 2245.5), (133.2, 2242.7), (136.5, 2236.5), (137.7, 2236.5)]),
+    ("gravel", [(156, 2239.5), (158, 2237.5), (163.5, 2236.2), (167.5, 2238), (169, 2240), (167.5, 2243), (163.5, 2243.7), (159.5, 2242.2)]),
+    ("grass", [(149, 2234.5), (153, 2240.5), (150.5, 2243), (145.7, 2240.2)]),
+    ("grass", [(162.5, 2247.5), (167, 2246.2), (170.5, 2249), (169.5, 2253.5), (165.5, 2255), (161.5, 2252.5)]),
+    ("turf", [(174.2, 2239.7), (178.2, 2239.7), (178.2, 2247.7), (174.2, 2247.7)]),
+    # The west yard, between the old long house and the pitch: asphalt, and sand under the swings.
+    ("asphalt", [(39.5, 2191), (48, 2197.5), (77, 2208.5), (69.5, 2219), (55, 2253.5), (51, 2250), (37.5, 2249.5), (27, 2254.5), (40, 2197.5)]),
+    ("sand", [(47, 2200), (68, 2210), (63, 2221), (52, 2214)]),
+    ("gravel", [(60, 2141), (65, 2147), (58, 2170), (51, 2189), (40, 2188), (47, 2168)]),
+    # Mossebergsskolan: paved in the colour of sand, gravel under the climbing frame, one bed of shrubs.
+    ("paved", [(317, 2783), (328, 2794.7), (330.7, 2799.3), (340.7, 2819.3), (341.7, 2822.8), (321.7, 2829.3), (310.8, 2815), (304.7, 2810.7), (298.7, 2806.7), (303.7, 2801.7), (300.3, 2797.8)]),
+    ("gravel", [(311, 2808.7), (317.7, 2804.7), (323.3, 2811.3), (317.3, 2816.7)]),
+    ("grass", [(319.7, 2798), (323.3, 2796.3), (327.3, 2802.7), (327.7, 2805.3), (324, 2807.7), (320.3, 2802.7)]),
+]
+# Middle, half length and half width (m, with the 0.4 m that pitches.js leaves outside the lines), degrees from east to north.
+COURT = [153.3, 2217, 9.45, 7.25, 56, "basketball", "asphalt"]
+
+
+def main(data):
+    path = pathlib.Path(data) / "pitches.json"
+    pitches = json.loads(path.read_text())["pitches"]
+    dm = lambda v: round(v * 10)
+    ours = []
+    for surface, ring in YARDS:
+        ring = [n for x, z in ring for n in (dm(x), dm(-z))]
+        xs, ys = ring[::2], ring[1::2]
+        w, h = max(xs) - min(xs), max(ys) - min(ys)
+        ours.append([min(xs) + w // 2, min(ys) + h // 2, w // 2, h // 2, 0, "", surface, ring])
+    x, z, length, width, *rest = COURT
+    ours.append([dm(x), dm(-z), dm(length), dm(width), *rest])
+    pitches = [p for p in pitches if p not in ours] + ours
+    path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(p, separators=(",", ":")) for p in pitches) + "\n]}\n")
+    print(f"{len(ours)} pieces of ground in {path}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "public/data")
