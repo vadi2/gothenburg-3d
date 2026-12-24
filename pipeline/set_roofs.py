@@ -64,9 +64,7 @@ def main(data):
         near = [(abs(p - x) + abs(q - y), v) for i in (-1, 0, 1) for k in (-1, 0, 1) for p, q, v in cells.get((x // NEAR + i, y // NEAR + k), [])]
         if near and min(near)[0] <= NEAR and not b.get("rs") and not b.get("mh"):
             b["ro"] = "pitched" if min(near)[1] else "flat"
-            done += 1
-        else:
-            b.pop("ro", None)
+            done += 1  # without a reading of its own a house keeps what it has: a piece of a cut block has the roof of the whole
     rows = across(layer["buildings"])
     for i, b in enumerate(layer["buildings"]):
         if "s" in b:
