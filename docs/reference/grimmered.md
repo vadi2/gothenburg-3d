@@ -36,7 +36,7 @@ Book and photo are copyright: for reading only.
 
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 40 km of fences,
-34 km of walls and 15 km of hedges in the three districts (`pipeline/surveyed_yards.py`). The game shows 37, 27 and 14 km of them (`src/yards/surveyed.js`).
+34 km of walls and 15 km of hedges in the three districts (`pipeline/plot_edges.py`). The game shows 37, 27 and 14 km of them (`src/yards/surveyed-edges.js`).
 - **Walls:** every plot on a slope has them, many with a fence on top. Half stand less than 0.35 m over the mean of the ground on both sides, one in twenty over 1.2 m (measured
   with the laser-scanned ground). Low ones are drawn in split granite and those over 0.7 m in render or concrete: **a guess**.
 - **Fences and hedges:** what kind, how high and what colour the survey does not say: a guess, one for each line.

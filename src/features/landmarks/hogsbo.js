@@ -27,7 +27,7 @@ export default [
   { name: 'Högsbo church', at: CHURCH, also: [[-2165, 4007], [-2163, 4029]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,
     solids: [rect(TOWER[0] - BELL[0], TOWER[0] - BELL[3], TOWER[1] - BELL[1], TOWER[1] + BELL[1]), rect(TOWER[0] + BELL[3], TOWER[0] + BELL[0], TOWER[1] - BELL[1], TOWER[1] + BELL[1])] },
   { name: 'Heating plant', at: PLANT, origin: PLANT, heading: 0, door: [4, -4], build: plant,
-    solids: [rect(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...TEETH, ...from2(PLANT, WINGS).map((w) => behind(w, 0.2))] }, // 0.2: the same walls are in the survey, and surveyed.js is to leave them to us
+    solids: [rect(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...TEETH, ...from2(PLANT, WINGS).map((w) => behind(w, 0.2))] }, // 0.2: the same walls are in the survey, and surveyed-edges.js is to leave them to us
   { name: 'Parking deck', at: DECK, origin: DECK, heading: 0, door: [38.2, -12.5], build: deck, open: true, deck: { ring: PARK, y: FLOOR },
     solids: [...[...edges(PARK).filter(railed), ...MIDDLE.map((m) => edges(from(DECK, m))[0])].map((e) => behind([e.a, e.b, e.n])), ...HUTS.map((h) => from(DECK, h))] },
 ];
@@ -99,7 +99,7 @@ function plant(p, f, drop) {
     f.quad(COPPER, V(A, RIM + 0.12), V(D, EAVE + 0.12), V(C, EAVE + 0.12), V(B, RIM + 0.12), [0, 1, 0]);
     // Copper along the rim and the eave as well.
     const boards = [[a, b, RIM, low[0], out(a, d, 1)], [d, c, EAVE, low[1], out(d, a, 1)]]; // from, to, their heights, a point outside
-    if (i === N - 1) boards.push([b, c, low[0], low[1], [b[0], b[1] - 1]]);
+    if (i === N - 1) boards.push([[b[0], b[1] - 0.12], [c[0], c[1] - 0.12], low[0], low[1], [b[0], b[1] - 1]]); // clear of the wall under it
     for (const [P, Q, hp, hq, [x, z]] of boards) for (const side of [1, -1]) f.quad(COPPER, V(P, hp - 0.4), V(Q, hq - 0.4), V(Q, hq + 0.1), V(P, hp + 0.1), [(x - P[0]) * side, 0, (z - P[1]) * side]);
     const away = [OUTER[i][0] - INNER[i][0], OUTER[i][1] - INNER[i][1]];
     f.quad(YELLOW, V(OUTER[i], foot), V(OUTER[i + 1], foot), V(OUTER[i + 1], low[0] - 0.2), V(OUTER[i], RIM - 0.2), [away[0], 0, away[1]]);
