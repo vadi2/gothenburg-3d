@@ -15,9 +15,8 @@ const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands b
 const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
-  // New on 24 December: the test used to stop before gardens, graves and doorsteps were there. 525 on that day (276 of them graves in
-  // hedges, 111 letterboxes in hedges), and a little room for the pull requests that were open then.
-  'garden thing inside another': 550, 'planting inside a building': 4,
+  // Of 525 on 24 December, most were graves and trees in cemetery hedges and letterboxes in garden hedges.
+  'garden thing inside another': 6, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
@@ -27,12 +26,13 @@ const LIMITS = {
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'street under the ground': 0,
-  'cars drive through a house': 1,
+  'cars drive through a house': 0,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 28, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
+  'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 3, // of houses that have doors; one inside the wall of the house next door counts too
-  'house in a lane': 6, 'wall or water in a lane': 1, // more than 1.2 m in from the edge of the street, where you ride into it
+  'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];
@@ -105,7 +105,7 @@ try {
     }
     const isStreet = (s) => streets.has(s.cls) && !s.bridge;
     const withCars = (s) => isStreet(s) && s.no !== 1; // what closes a street to cars stands on it, but never on one that has cars
-    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < q.seg.width / 2 - inset; };
+    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < (q.seg.halfAt?.(x, z) ?? q.seg.width / 2) - inset; };
     /** What a point is well inside of: not merely touching a wall. */
     const inside = (x, z, r, own = null) => { // own: the shop whose own terrace may be there
       let hit = null;
@@ -377,13 +377,13 @@ try {
   }
   for (const f of r.list) found(...f);
   // Every door opens onto something: no wall within 1.5 m, unless the house has no other wall left.
-  const homes = new Map();
+  const homes = new Map(), ways = [];
   for (let i = 0; i < r.doors.length; i += 2) {
     const x = r.doors[i], z = r.doors[i + 1], w = city.wallAt(x, z);
     if (!w) continue;
     const home = homes.get(w.h) ?? { x, z, free: 0 };
     if ([0.25, 0.6, 1, 1.5].some((d) => city.buildingsAt(x + w.nx * d, z + w.nz * d).some((o) => !isOpen(o.b)))) found('door facing a wall', x, z, w.h.b.n ?? w.h.b.c ?? '');
-    else home.free++;
+    else { home.free++; ways.push([x + w.nx * 0.85, z + w.nz * 0.85, x + w.nx * 0.95, z + w.nz * 0.95, 0.35]); }
     homes.set(w.h, home);
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
@@ -401,6 +401,10 @@ try {
       found(names.some((n) => GARDEN.test(n)) ? 'garden thing inside another' : names.includes('rail') && !names.includes('tree') ? 'post in a guard rail' : 'thing inside another', x, z, names.join(' and '));
     }
     standing.insert(b, ...box);
+  }
+  for (const w of ways) {
+    const o = standing.near(w[0], w[1], 0.6).find((q) => between(w, q) < 0);
+    if (o) found('thing in front of a door', w[0], w[1], o[5]);
   }
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
   for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);

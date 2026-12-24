@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
   cover: [{r: rings}]               where satellites see mostly trees, and round bare rock, woods or not: yards, parks and cemeteries are leafy there
@@ -44,6 +44,12 @@ PARK = [
     shapely.Polygon([(634, -80), (640, -110), (638, -150), (632, -185), (620, -207), (612, -212), (624, -190), (630, -165), (631, -130)]),
     shapely.Polygon([(442, -290), (456, -283), (474, -284), (480, -300), (480, -325), (472, -338), (456, -332), (446, -312)]),
     shapely.Polygon([(482, -345), (492, -316), (498, -330), (482, -362)]),
+]
+# Woods that a photo shows to be closed and without conifers: the outline as in src/yards/thicket.js, and the hill round it, where no trees are added
+HILLS = [
+    (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-606, -1270), (-619, -1259), (-615, -1293),
+                      (-642, -1291), (-650, -1255), (-655, -1233), (-664, -1200), (-673, -1180), (-690, -1160), (-705, -1130)]),
+     shapely.box(-840, -1378, -563, -1062)),  # Skansen Kronan
 ]
 PARK_ROOM = 5.6   # m from the next tree
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
@@ -141,17 +147,20 @@ def main(raw, out):
             if not len(mapped.query(p, predicate="dwithin", distance=ROW_STEP * 0.75)):
                 pts.append((p.x, p.y)); kinds.append("broad" if k == "any" else k); in_rows += 1
 
-    # A jittered grid over the groups of the park, always the same.
+    # On these hills the photos show no conifers.
+    kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
+
+    # A jittered grid over the groups of the park and those woods, always the same.
     rand = np.random.default_rng(1842)
     before = len(pts)
-    for g in PARK:
+    for g, sort in [(g, "any") for g in PARK] + [(g, "leafy") for g, _ in HILLS]:
         x0, y0, x1, y1 = g.bounds
         for x in np.arange(x0, x1, 2.0):
             for y in np.arange(y0, y1, 2.0):
                 p = (x + rand.uniform(-0.9, 0.9), y + rand.uniform(-0.9, 0.9))
                 if g.contains(shapely.Point(p)) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > PARK_ROOM ** 2 for q in near(pts, g)):
-                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append("any")
-    print(f"{len(pts) - before} added in the park")
+                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append(sort)
+    print(f"{len(pts) - before} added in the park and on the hills")
 
     tree = shapely.STRtree(shapely.points(pts))
     a, b = tree.query(shapely.points(pts), predicate="dwithin", distance=APART)
