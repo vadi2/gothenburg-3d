@@ -2,14 +2,14 @@
 // The city holds over a hundred such houses, and from a hill or across the river most of them are in view.
 // All corners within one cell of a metre become one corner, so what is thinner than that folds up and is left out. Triangles
 // that met before still meet: no holes. The largest triangles decide where that corner is, so walls and roofs stay flat. The rest keep their own colour, normal and surface, and so the same material.
-// perf.js shows it beyond `FAR` instead of meshes with `userData.farVersion = true`; those must be opaque and stand still.
+// The work is in far-shapes.js: a worker does it (worker-far.js), or this file if there is none. perf.js shows it beyond `FAR` instead of meshes with `userData.farVersion = true`; those must be opaque and stand still.
 import { BufferAttribute, BufferGeometry } from 'three';
 import { coarsen } from './far-shapes.js';
 
 export const FAR = { standard: 900, cinematic: 1800 }; // m; there a cell is about one pixel high, on 1080 and on 2160 lines
 
 let worker = null, broken = false, ids = 0;
-const asked = new Map(); // id -> { parts, resolve }
+const asked = new Map(); // id -> { parts, resolve, reject }
 
 /** Promise of the coarse versions of geometries sharing one local frame (a house and its window frames): one each, or null where it would save too little. */
 export async function coarse(geometries) {
@@ -17,7 +17,11 @@ export async function coarse(geometries) {
     index: index?.array ?? null,
     attributes: Object.fromEntries(Object.entries(attributes).map(([name, { array, itemSize, normalized }]) => [name, { array, itemSize, normalized }])),
   }));
-  const made = await new Promise((resolve) => { asked.set(++ids, { parts, resolve }); if (broken) answer(ids, coarsen(parts)); else send(ids); });
+  const made = broken ? coarsen(parts) : await new Promise((resolve, reject) => {
+    const id = ++ids;
+    asked.set(id, { parts, resolve, reject });
+    send(id, parts);
+  });
   return made.map((attributes, k) => {
     if (!attributes) return null;
     const far = new BufferGeometry();
@@ -27,18 +31,20 @@ export async function coarse(geometries) {
   });
 }
 
-function send(id) {
+function send(id, parts) {
   try {
     if (!worker) {
       worker = new Worker(new URL('./worker-far.js', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data }) => answer(data.id, data.made);
-      worker.onerror = failed;
+      worker.onmessage = ({ data: { id, made, error } }) => answer(id, made, error);
+      worker.onerror = worker.onmessageerror = failed;
     }
-    worker.postMessage({ id, parts: asked.get(id).parts });
+    worker.postMessage({ id, parts });
   } catch (err) { failed(err); }
 }
-function answer(id, made) {
-  asked.get(id).resolve(made);
+/** One house that cannot be made coarse costs only itself. */
+function answer(id, made, error) {
+  const { resolve, reject } = asked.get(id);
+  if (error) reject(new Error(`far-models: ${error}`)); else resolve(made);
   asked.delete(id);
   if (!asked.size) { worker?.terminate(); worker = null; }
 }
@@ -47,7 +53,9 @@ function failed(err) {
   console.warn(`far-models worker: ${err.message || 'did not start'}; making the coarse houses on the main thread`);
   broken = true;
   worker?.terminate(); worker = null;
-  for (const [id, { parts }] of [...asked]) answer(id, coarsen(parts));
+  for (const [id, { parts }] of [...asked]) {
+    try { answer(id, coarsen(parts)); } catch (e) { answer(id, null, e.message); }
+  }
 }
 
 function release() { this.array = null; }

@@ -51,7 +51,7 @@ export function optimiseScene(ctx, warm) {
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask, minDist}
-  const fine = [];   // meshes with userData.farVersion that wait for their far version
+  const fine = [];   // meshes with userData.farVersion whose far version has not been asked for yet
   const unmeasured = []; // of `culled`, those that may be tall
   const compacted = [];
   const hidden = skipHidden();

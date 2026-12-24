@@ -17,7 +17,7 @@ export const CLEAR = readQuality() === 'cinematic' ? 2200 : 1600;
 export const SIGHT = 3.2;     // times fog.far; there even a tower is lost
 export const HANDOVER = 0.58; // times fog.far: from here on only the far version, which carries the attribute
 const TALL = 48;              // m from foot to top
-const AT_ONCE = 4000;         // corners between two looks at the clock
+const AT_ONCE = 4000;         // corners per step
 
 /** Air over land, seen at a slope of `down` from `aloft`: darker and bluer than the horizon. Also the dome's, below the horizon. */
 export const LOOK_DOWN = `vec3 lookDown( float down, float aloft ) { return 1.0 - vec3( 0.26, 0.19, 0.12 ) * smoothstep( 0.0, 0.3, down ) * aloft; }`;

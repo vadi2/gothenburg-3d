@@ -1,7 +1,11 @@
 // What the features that place things ask by the hundred thousand. No browser.
 // 1. ctx.roadsNearby() finds what ctx.nearestRoad() finds, wherever one asks and in whatever order.
-// 2. ctx.postAt() without a direction finds whatever stands there, also beside something that has been put away.
+// 2. A Grid that remembers the cell asked about last still sees what is put there afterwards.
+// 3. ctx.spare() gives a feature its time, no more, and ends its turn when it waits for others.
+// 4. ctx.postAt() without a direction finds whatever stands there, also beside something that has been put away.
 import { createRoadIndex } from '../src/core/road-index.js';
+import { createSpareTime, waiting } from '../src/core/spare-time.js';
+import { Grid } from '../src/core/spatial.js';
 import posts from '../src/features/posts.js';
 
 let seed = 7, failed = 0;
@@ -37,6 +41,36 @@ for (const [what, count, size, step] of [['streets far apart', 150, 600, 80], ['
   roads.add({ xz: new Float64Array([0, 0, 10, 0]) });
   ask(NaN, 0, 4);
   check('without a radius, and after a spot that is none', ask(5, 1)?.dist === 1 && ask(5, 1, 4)?.dist === 1);
+}
+{ // where streets meet they are equally near, and the first one counts, whatever was asked before
+  const roads = createRoadIndex(), ask = roads.nearby();
+  for (let i = 0; i < 40; i++) roads.add({ xz: new Float64Array(i % 2 ? [0, 0, 60 * Math.cos(i), 60 * Math.sin(i)] : [60 * Math.cos(i), 60 * Math.sin(i), 0, 0]) });
+  let wrong = 0;
+  for (let i = 0; i < 4000; i++) { const x = (rnd() - 0.5) * 12, z = (rnd() - 0.5) * 12; if (i % 5 === 0) ask(x * 9, z * 9, 4); if (ask(x, z, 9).seg !== roads.nearest(x, z, 9).seg) wrong++; }
+  check('at a junction the same street', !wrong, `${wrong} wrong`);
+}
+{
+  const grid = new Grid(6), all = [];
+  let wrong = 0;
+  for (let i = 0; i < 20000; i++) {
+    const x = (rnd() - 0.5) * 60, z = (rnd() - 0.5) * 60, r = (i % 3) * 2, cell = (v) => Math.floor(v / 6);
+    const right = (r) => all.filter((p) => cell(p.x) >= cell(x - r) && cell(p.x) <= cell(x + r) && cell(p.z) >= cell(z - r) && cell(p.z) <= cell(z + r)).length;
+    if (i % 100 === 0) all.push({ x, z });
+    if (grid.at(x, z).length !== right(0) - (i % 100 === 0)) wrong++; // asked right before something is put there, and after
+    if (i % 100 === 0) grid.insert(all.at(-1), x, z, x, z);
+    if (grid.at(x, z).length !== right(0) || grid.near(x, z, r).length !== right(r)) wrong++;
+  }
+  check('a grid finds what has just been put there', !wrong, `${all.length} things, ${wrong} wrong`);
+}
+for (const hurried of [true, false]) {
+  const real = performance.now, time = createSpareTime(() => hurried), said = hurried ? 'behind the loading screen' : 'while riding';
+  let now = 0, calls = 0;
+  performance.now = () => now; // a clock of our own: a slow machine must not matter
+  const turn = (step) => { calls = 0; time.frame(); return time.spare(() => { calls++; return step(); }); };
+  check(`a step that waits ends the turn ${said}`, turn(() => { waiting(); return false; }) === false && calls === 1, `${calls} calls`);
+  check(`and the next one gets its own ${said}`, turn(() => calls === 37) === true && calls === 37, `${calls} calls`);
+  if (!hurried) check('no more than one step too many while riding', turn(() => { now += calls > 60 ? 3 : 0.1; return false; }) === false && now < 8 + 3.01, `${now.toFixed(1)} ms`);
+  performance.now = real;
 }
 {
   const updates = [], ctx = { posts: [], stats: {}, heightAt: () => 0, onUpdate: (fn) => updates.push(fn), spare: (step) => { while (!step()); return true; } };

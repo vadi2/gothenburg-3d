@@ -6,14 +6,14 @@ const plain = new WeakMap(); // position -> its numbers; tiles of one mesh share
 const FULL = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]); // what stands for 1 when normalized
 /** The corners of a mesh as plain numbers x, y, z, in metres of its own: read one by one through getX() they cost several times as much. */
 export function numbers(p) {
-  const { array, itemSize, normalized } = p;
+  const { array, itemSize } = p, normalized = p.normalized && !(array instanceof Float32Array); // three.js leaves those as they are
   if (itemSize === 3 && !normalized) return array;
   let to = plain.get(p);
   if (!to) {
-    const n = array.length / itemSize, full = normalized ? FULL.get(array.constructor) : 1;
+    const n = array.length / itemSize, full = normalized ? FULL.get(array.constructor) : 1, least = normalized ? -1 : -Infinity;
     if (!full) throw new Error(`far-shapes: corners as normalized ${array.constructor.name}`);
     to = new Float64Array(3 * n);
-    for (let v = 0, o = 0; v < n; v++) for (let k = 0; k < 3; k++) { const m = array[v * itemSize + k] / full; to[o++] = normalized ? Math.max(m, -1) : m; }
+    for (let v = 0, o = 0; v < n; v++) for (let k = 0; k < 3; k++) to[o++] = Math.max(array[v * itemSize + k] / full, least);
     plain.set(p, to);
   }
   return to;

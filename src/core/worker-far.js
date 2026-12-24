@@ -1,7 +1,9 @@
-// Web Worker: the coarse versions of finely modelled houses (far-models.js), about 1.5 s of work for the city.
+// Web Worker: the coarse versions of finely modelled houses (far-models.js), about 1.5 s of work for the city on the machine that tests it.
 import { coarsen } from './far-shapes.js';
 
 self.onmessage = ({ data: { id, parts } }) => {
-  const made = coarsen(parts);
-  self.postMessage({ id, made }, made.flatMap((m) => (m ? Object.values(m).map((a) => a.array.buffer) : [])));
+  try {
+    const made = coarsen(parts);
+    self.postMessage({ id, made }, made.flatMap((m) => (m ? Object.values(m).map((a) => a.array.buffer) : [])));
+  } catch (err) { self.postMessage({ id, error: err.message }); }
 };

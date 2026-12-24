@@ -127,7 +127,7 @@ function createLoading() {
       state.work += ms;
       worked += ms;
       if (ms > 1 && name) state.doing = name;
-      if (!finished) worked += 2; // it goes on
+      if (!finished) worked += 2; // it goes on, or waits for others
     },
     /** For work in small steps that does not go through spare(): there is more to come. */
     more() { worked += 2; },
