@@ -360,6 +360,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   }
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
+  if (ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // a car park right behind the kerb, open where its lanes come out
   if (state === KERB_ONLY) return state;
   // A wide footway runs on to the houses, past trees and terraces, or as far as nothing else is paved.
   if (p.wide) {
