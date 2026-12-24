@@ -5,26 +5,31 @@
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
+// A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
+// landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { createSites } from '../core/landmark-kit.js';
 import { flatToXZArray } from '../core/geo.js';
-import { carve, gateBlocks, gatesOf } from '../landmarks/gateways.js';
+import { heightField } from '../core/height-field.js';
+import { gateBlocks, gatesOf } from '../landmarks/gateways.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
-import { facade, LIT, ROOM } from './landmarks/facade.js';
 
-// Every file in landmarks/ whose default export is a list takes part; the others there are shared parts. Nothing to register here.
-const FILES = import.meta.glob('./landmarks/*.js', { eager: true });
-const BUILDINGS = Object.keys(FILES).sort().flatMap((k) => (Array.isArray(FILES[k].default) ? FILES[k].default : []));
+// Started right away: it has to load its code and tell which houses there are before we can begin.
+const modeller = startWorker();
 
 export default {
   name: 'landmarks-buildings',
   order: 9, // after terrain, before buildings: the extruded footprints we replace are taken out of the layer first
   async init(ctx) {
+    const { THREE } = ctx;
     const { byBuilding } = await loadPassages(ctx); // before we take buildings out of the list
-    const { replace, taken, site, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
-    let triangles = 0;
-    BUILDINGS.forEach((b, i) => {
+    const { replace, taken, place, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
+    const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
+    const bare = ctx.heightAt; // the ground without the bridges, which come later
+    const houses = await modeller.list, jobs = [];
+    houses.forEach((b, i) => {
       const ring = replace(...b.at, { reach: 150, solid: !b.open, keep: b.keep });
       if (!ring) return; // the data changed: keep whatever stands there now
+      if (b.open) (ctx.openSites ??= []).push(taken.get(ring)); // no collider of its own, but no door of a neighbour may open onto it
       const rings = [ring, ...(b.also ?? []).map(([x, z]) => replace(x, z, { reach: 150 }))], gates = [];
       for (const r of rings) {
         const data = taken.get(r), entry = byBuilding.get(data);
@@ -38,30 +43,70 @@ export default {
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
-      const level = ctx.heightAt(...world(lx, lz));
+      const level = bare(...world(lx, lz));
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
-      const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => ctx.heightAt(wx, wz) - level, local));
-      const ground = (a, c) => ctx.heightAt(...world(a, c)) - level; // of the terrain at a local point, for models as wide as a stadium
-      let details;
-      const m = site(b.name, x, z, rot, ring, (p, drop) => {
-        const f = facade(p, i + 1, b.hall ? LIT : ROOM);
-        f.gates = blocks;
-        if (b.fine) details = site(`${b.name}, details`, x, z, rot, ring, (q) => { // `fine`: window frames and the like in a mesh that casts no shadow
-          f.fine = facade(q, i + 1);
-          f.fine.gates = blocks;
-          b.build(p, f, drop, ground, ctx.quality);
-          f.fine.done();
-        }, () => level);
-        else b.build(p, f, drop, ground, ctx.quality);
-        f.done();
-      }, () => level);
-      if (details) { m.add(details); details.position.set(0, 0, 0); details.rotation.set(0, 0, 0); details.castShadow = details.userData.depthFirst = false; triangles += details.geometry.attributes.position.count / 3; }
-      if (blocks.length) for (const part of [m, details]) if (part) carve(ctx.THREE, part.geometry, blocks);
-      triangles += m.geometry.attributes.position.count / 3;
+      const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
+      jobs.push({ i, x, z, rot, ring, level, blocks });
     });
-    noGrass();
-    ctx.stats.landmarkBuildings = group.children.length;
-    ctx.stats.landmarkBuildingsTriangles = triangles;
+
+    let triangles = 0;
+    const made = new Map();
+    const mesh = ({ arrays, sphere: [x, y, z, r], ...rest }) => {
+      const geometry = new THREE.BufferGeometry();
+      for (const name in arrays) geometry.setAttribute(name, new THREE.BufferAttribute(...arrays[name]));
+      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r);
+      triangles += geometry.attributes.position.count / 3;
+      return { ...rest, geometry };
+    };
+    ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
+      const broken = [];
+      for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came
+        const { name } = houses[i], { house, details, error } = made.get(i);
+        if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
+        const m = place(name, x, z, rot, mesh(house));
+        if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
+      }
+      noGrass(bare);
+      ctx.stats.landmarkBuildings = group.children.length;
+      ctx.stats.landmarkBuildingsTriangles = triangles;
+      if (broken.length) throw new Error(`not built: ${broken.join(', ')}`);
+    });
+    ctx.background('landmarks-buildings', ctx.landmarksReady);
   },
 };
+
+/** { list: promise of the houses, model(job, each) }: calls each(one) for every house, and the promise it returns is fulfilled after the last. */
+function startWorker() {
+  let worker = null, told, failed;
+  const first = new Promise((resolve, reject) => { told = resolve; failed = reject; });
+  try {
+    worker = new Worker(new URL('../core/worker-landmarks.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => told(data.list);
+    worker.onerror = failed;
+  } catch (err) { failed(err); }
+  const here = (err) => {
+    if (err) console.warn(`landmarks worker: ${err.message || 'did not start'}; building on the main thread`);
+    worker?.terminate(); worker = null;
+    return import('../landmarks/houses.js');
+  };
+  const list = first.catch(async (err) => (await here(err)).list);
+  list.catch(() => {}); // init() reports it
+  const model = async (job, each) => {
+    const have = new Set();
+    try {
+      if (!worker) throw null; // here() has already said why
+      await new Promise((resolve, reject) => {
+        worker.onmessage = ({ data }) => { if (data.done) resolve(); else { have.add(data.i); each(data); } };
+        worker.onerror = reject;
+        worker.postMessage(job);
+      });
+      worker.terminate();
+    } catch (err) {
+      const { modelHouse } = await here(err);
+      const heightAt = job.grid ? heightField(job.grid).heightAt : () => 0;
+      for (const one of job.jobs) if (!have.has(one.i)) each({ i: one.i, ...modelHouse(one, heightAt, job.quality) });
+    }
+  };
+  return { list, model };
+}
