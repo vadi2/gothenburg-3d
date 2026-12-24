@@ -67,7 +67,6 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-- **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all). Celsiusgatan (-3012,201), 61 %, and
   Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
   Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %; Oscarsleden (-2887,1393) 31 %, below the bridges of Taubegatan.
@@ -77,7 +76,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
 - **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
-- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 15 districts. Everywhere else the game still places its own:
+- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 17 districts. Everywhere else the game still places its own:
   Lindholmen, Rambergsstaden, Majorna, Olskroken, Gamlestaden and the rest. To add one, put its name in `MEASURED` and run the script again.
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
 - **T07** `roof_colours.py`: five roofs are still read off the wrong strip of the aerial photo: (950,1049), (-218,1101), (2095,1008), (2102,1024) and (2461,1036). Each stands on the far side of a seam that suits its neighbours. The outline of (175,1062) takes in a white wall, so its grey roof is near-white. At (1072,2898) neither strip fits: look at the outline there.
