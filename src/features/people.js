@@ -350,7 +350,7 @@ export default {
     }
     const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
-      const { createScanned } = await import('./people/scanned.js'); // after the game is playable, so not in the main download
+      const { createScanned } = await import('./people/scanned.js'); // not in the main download
       const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
       scanned = s; scanReach = s.reach; ctx.scene.add(s.feet);
       for (const g of groups) embody(g);

@@ -46,7 +46,7 @@ export function createLoading() {
           } catch (err) { over(); to.error(err); }
         },
         cancel(why) { over(); return reader.cancel(why); },
-      });
+      }, { highWaterMark: Infinity }); // to the end, also if nobody reads it (a page that was not found)
       return new Response(body, { status: answer.status, statusText: answer.statusText, headers: answer.headers });
     } catch (err) { over(); throw err; }
   }
@@ -77,9 +77,9 @@ export function createLoading() {
 
   /**
    * Runs the game, unseen, until nothing is left to do. round(dt): one step of the game; onRound() is called after each.
-   * Returns what it stopped waiting for: nothing, normally.
+   * Returns what it stopped waiting for: nothing, normally. quietly: no word about that in the console.
    */
-  async function settle(round, { calm = CALM, onRound, most = MOST } = {}) {
+  async function settle(round, { calm = CALM, onRound, most = MOST, quietly = false } = {}) {
     const start = performance.now();
     stir();
     for (let quiet = 0; quiet < calm;) {
@@ -93,7 +93,7 @@ export function createLoading() {
       const now = performance.now();
       if (now - moved > STILL || now - start > most) {
         const names = left.length ? left : [state.doing || 'something'];
-        console.warn(`[loading] started without waiting any longer for: ${names.join(', ')}`);
+        if (!quietly) console.warn(`[loading] started without waiting any longer for: ${names.join(', ')}`);
         return names;
       }
     }

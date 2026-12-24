@@ -1,5 +1,4 @@
-// The whole city in one page, finished and undrawn, for tests that step the game themselves. Loading it and letting it place its
-// trees, posts, kerbs and parked cars takes longer than most of those tests do, so run-all.mjs keeps such a page open and hands it from
+// The whole city in one page, undrawn, for tests that step the game themselves. Loading it takes longer than most of those tests do, so run-all.mjs keeps such a page open and hands it from
 // one test to the next (CITY_PAGE). Run on its own, a test loads its own page here: the same way, so the result is the same.
 //
 //   const city = await cityPage({ x: 1548, z: -808, t: 17 });   // where the bike starts; t: time of day, or the game's own
@@ -14,7 +13,6 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hurry } from './frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -47,27 +45,16 @@ async function load(debug) {
     page.on('console', (m) => say(m.type(), m.text()));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
     await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`);
-    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000, polling: 200 });
-    await hurry(page, true);
-    const missing = await page.evaluate(async () => {
-      const { ctx } = window.__game, start = Date.now();
+    await page.waitForFunction(() => window.__game?.ready, null, { timeout: 300_000, polling: 200 });
+    const missing = await page.evaluate(() => {
+      const { ctx } = window.__game;
       window.__start = { time: ctx.sky.time, far: ctx.camera.far };
-      // Everything is placed bit by bit: go on until all of it is there and nothing new has arrived for a while.
-      const waiting = () => Object.entries({
+      return Object.entries({
         trees: ctx.trees, lamps: ctx.lampHeads, shops: ctx.shops, 'parked cars': ctx.stats.parked, streets: ctx.stats.streetProps, 'door things': ctx.stats.doorThings,
         traffic: ctx.traffic?.network, platforms: ctx.platforms, 'tram stops': ctx.crowd?.stops.length, bays: ctx.baysAt,
       }).filter(([, v]) => !v).map(([k]) => k);
-      for (let quiet = 0, seen = 0; quiet < 300 || waiting().length;) {
-        ctx._update(0.05);
-        const n = ctx.posts.length;
-        if (n !== seen) { seen = n; quiet = 0; } else quiet++;
-        await new Promise((r) => { setTimeout(r, 0); });
-        if (Date.now() - start > 180_000) break;
-      }
-      return waiting();
     });
-    await hurry(page, false);
-    if (missing.length) throw new Error(`the city was not finished after 180 s: no ${missing.join(', ')}`);
+    if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
   } catch (e) {

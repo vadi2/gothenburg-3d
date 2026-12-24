@@ -1,6 +1,6 @@
 // What the water in town mirrors in Standard, where drawing the city a second time (water-mirror.js) costs too much:
 // a small map of how high quays, trees and houses stand, and in what colour. The shader follows the mirrored ray over it.
-// Drawn after the game is playable; until then the water makes do with a dull band along its banks.
+// Drawn behind the loading screen, or when the rider comes near; until then the water makes do with a dull band along its banks.
 import { flatToXZArray } from './geo.js';
 
 const CELL = 3; // m

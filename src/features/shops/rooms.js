@@ -1,5 +1,5 @@
 // Photographed rooms behind the glass (panoramas from Poly Haven, CC0), packed by pipeline/shop_rooms.py in this order.
-// They arrive after the game is playable; until then, and for the trades without a good photo, the drawn rooms show.
+// They arrive behind the loading screen, after the shops; if they do not, and for the trades without a good photo, the drawn rooms show.
 import { FRONTS } from './atlas.js';
 
 // Size of each room in metres, seen from where the camera stood: half the width, depth, height of the lens, and from there to the ceiling.
@@ -36,7 +36,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
 }
 `;
 
-/** Fetches the photos once the game is playable and hands them to the shader. */
+/** Fetches the photos and hands them to the shader. */
 export function loadPhotos(ctx, uniforms) {
   const show = (file, anisotropy, sharp) => async ({ texture }) => {
     const t = await texture(file, { srgb: true, anisotropy });

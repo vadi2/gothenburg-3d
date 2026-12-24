@@ -19,7 +19,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now(), loading = createLoading(); // first: it counts the downloads
   const fetches = {};
   // Start every download immediately; features await the ones they need.
-  for (const name of LAYERS) fetches[name] = fetchLayer(name);
+  for (const name of LAYERS) { fetches[name] = fetchLayer(name); fetches[name].catch(() => {}); } // reported by who needs it
 
   const updaters = [], owners = [], time = createSpareTime(() => loading.active);
   let building = '', busy = ''; // the feature that is being built, and the one whose turn it is in this frame
@@ -163,7 +163,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     /** 'loading' | 'fly' | 'landing' | 'ride' */
     mode: 'loading',
 
-    progress(msg, frac) { onProgress?.(msg, frac); },
+    /** A few words for the loading screen. The bar moves by itself. */
+    progress(msg) { onProgress?.(msg); },
     mark(name) { ctx.timings[name] = Math.round(performance.now()); },
   };
   const extras = createLater(ctx);

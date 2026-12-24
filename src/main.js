@@ -31,7 +31,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-const ctx = createContext({ renderer, scene, camera, onProgress: cover.show }), { loading } = ctx;
+const ctx = createContext({ renderer, scene, camera, onProgress: (words) => cover.show(words) }), { loading } = ctx;
 const params = new URLSearchParams(location.search);
 window.__game = { ctx, errors: [], ready: false };
 
@@ -68,13 +68,42 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
 });
 
-function land(x, z, instant = false) {
-  const swoop = !instant && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PREPARE_MS = 4000; // the longest wait before a landing; whatever is not there by then comes as you ride
+let landing = null;
+
+/** On the bike at once, for `?ride` and the tests. */
+function landNow(x, z) { player.spawnOnRoad(x, z); ctx.mode = 'ride'; }
+
+/** Down from the air, or (still) away to another place on the map without a flight: first builds what stands around there, while the picture stays as it is. */
+function land(x, z, still = false) {
+  landing ??= goTo(x, z, still).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
+}
+async function goTo(x, z, still) {
+  const swoop = !still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // From the air: ride off the way you were looking, so that the view need not swing round.
   player.spawnOnRoad(x, z, swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, swoop);
-  if (!swoop) { ctx.mode = 'ride'; return; }
+  const from = camera.position.clone(), facing = camera.quaternion.clone();
+  const at = player.position.clone(), { heading } = player;
+  cover.wait(true);
+  loading.active = true;
+  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); } finally {
+    loading.active = false;
+    cover.wait(false);
+    clock.getDelta();
+  }
+  player.spawn(at.x, at.z, heading, at.y);
+  if (!swoop) return;
+  camera.position.copy(from); camera.quaternion.copy(facing);
   ctx.mode = 'landing';
   fly.landing = createLanding(ctx);
+}
+/** Builds what belongs around the bike, unseen. */
+async function visit(options) {
+  const look = new THREE.Vector3();
+  player.chaseView(camera.position, look);
+  camera.lookAt(look);
+  ctx.mode = 'ride';
+  await loading.settle((dt) => ctx._update(dt), options);
 }
 
 ctx.land = land; // the map sends you places
@@ -126,7 +155,7 @@ async function boot() {
   const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); };
   let i = 0, built = 0;
   for (const f of features) {
-    ctx.progress(f.name, BUILT * (i++ / features.length));
+    cover.show(f.name, BUILT * (i++ / features.length));
     // Yield so the loading bar repaints between heavy features.
     await loading.breath();
     const t = performance.now();
@@ -152,20 +181,23 @@ async function boot() {
   optimiseScene(ctx, warm);
   ctx.timings.perf = Math.round(performance.now() - tp);
   const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z')), start = () => {
-    if (params.has('ride')) land(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz, true); else { ctx.mode = 'fly'; placeFly(); }
+    if (params.has('ride')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else { ctx.mode = 'fly'; placeFly(); }
   };
   start();
   compileNew();
   ctx.mark('built');
   await finishCity(built);
+  if (!params.has('ride')) { landNow(fly.target.x, fly.target.z); await visit(); drawFrame(); } // where most will land first
   // Two frames nobody sees: whatever still happens at first sight happens here.
   start(); // the game ran for a while, and a tram may have pushed the bike
   await warm.ready();
+  await loading.settle((dt) => ctx._update(dt), { calm: 5 });
+  start();
   for (let k = 0; k < 2; k++) {
     ctx._update(0.001);
     drawFrame();
     renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
-    ctx.progress('', FINISHED + (1 - FINISHED) * (k + 1) / 2);
+    cover.show('', FINISHED + (1 - FINISHED) * (k + 1) / 2);
     await loading.breath();
   }
   loading.active = false;
@@ -185,13 +217,13 @@ async function finishCity(built) {
   await loading.settle((dt) => ctx._update(dt), {
     onRound() {
       const done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower
-      ctx.progress(loading.doing, BUILT + (FINISHED - BUILT) * (done < 0.75 ? done : 1 - 0.25 * Math.exp((0.75 - done) / 0.25)));
+      cover.show(loading.doing, BUILT + (FINISHED - BUILT) * (done < 0.75 ? done : 1 - 0.25 * Math.exp((0.75 - done) / 0.25)));
     },
   });
   ctx.timings.finishing = Math.round(loading.work - before);
 }
 
-window.__game.land = (x, z) => land(x, z, true);
+window.__game.land = landNow;
 window.__game.player = player;
 
 renderer.setAnimationLoop(() => {

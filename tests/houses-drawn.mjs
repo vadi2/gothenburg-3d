@@ -35,7 +35,6 @@ await page.addInitScript(() => { // a wall of our own, half of it without a phot
 });
 await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`);
 await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
-await page.waitForFunction(() => window.__game.ctx.timings.materials || window.__game.ctx.stats.later?.failed, null, { timeout: 60_000 });
 await page.waitForFunction(() => { const n = (window.__n = (window.__n ?? 0) + 1); return n > 40; }); // faded in
 const r = await page.evaluate(() => {
   const { ctx } = window.__game, { THREE, renderer, timings } = ctx, N = 128;
@@ -54,7 +53,7 @@ const r = await page.evaluate(() => {
   };
   return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
 });
-check('the photos come after the game is playable', r.materials > r.ready && r.stats.failed === 0, JSON.stringify([r.ready, r.materials, r.stats]));
+check('the photos are there when the game is ready', r.materials < r.ready && r.stats.failed === 0, JSON.stringify([r.ready, r.materials, r.stats]));
 check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
 check('a covered wall shows bricks', r.photo.spread > 8 && r.plain.spread < 1, JSON.stringify([r.photo, r.plain]));
 check('and is on average as bright as before', Math.abs(r.photo.mean / r.plain.mean - 1) < 0.15);

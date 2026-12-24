@@ -24,7 +24,7 @@ export default {
     const { buildings } = await ctx.load('buildings');
     colourRoofs(buildings, await ctx.load('roofs'));
     const passages = await loadPassages(ctx);
-    ctx.progress('Raising buildings', 0.5);
+    ctx.progress('Building the houses');
     settleHeights(ctx, buildings);
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);

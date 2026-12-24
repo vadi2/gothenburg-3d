@@ -56,7 +56,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), planFile]);
-    ctx.progress('Building bridges', 0.55);
+    ctx.progress('Building the bridges');
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;

@@ -10,7 +10,7 @@ const NAMES = { // feature -> what it is doing, for people. Anything else: see `
 const FACTS = [
   'Gothenburg was founded in 1621. Dutch engineers drew its canals.',
   'Trams have run here since 1879. The first ones were pulled by horses.',
-  'Haga’s houses have a ground floor of stone under two floors of wood: landshövdingehus.',
+  'Many houses in Haga have two floors of wood on a ground floor of stone. They are called landshövdingehus.',
   'Poseidon has stood on Götaplatsen since 1931.',
   'Under Älvsborgsbron there are 45 metres of air, for the ships.',
   'Once you ride: F takes you back into the air, K opens the map.',
@@ -49,13 +49,12 @@ export function createLoadingScreen() {
       text(say, 'The city is ready');
       screen.classList.add('done');
     },
-    /** Hides the view for a moment after a jump to a far place. Returns what shows it again. */
-    veil() {
-      if (up) return () => {};
-      up = true;
-      screen.classList.add('brief');
-      screen.classList.remove('done');
-      return () => { up = false; screen.classList.add('done'); };
+    /** A few words over a picture that stands still before a landing; the style shows them only when it takes long enough to be noticed. */
+    wait(on) {
+      let note = el('landing-note');
+      if (!note) { note = document.createElement('div'); note.id = 'landing-note'; note.setAttribute('role', 'status'); document.body.append(note); }
+      note.classList.toggle('shown', on);
+      text(note, on ? 'Landing' : '');
     },
     /** Nothing to ride through: says so and offers another try. */
     fail(why) {

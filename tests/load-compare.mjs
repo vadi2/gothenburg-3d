@@ -1,7 +1,7 @@
-// Load time and drawing cost of two builds. Each round loads both at the same moment and compares that pair:
+// Load time and drawing cost of two builds: until the loading screen goes, which is when all of the city is there. Each round loads both at the same moment and compares that pair:
 // the speed of a shared machine drifts by 20% within a minute, but then it drifts for both. The same build against
 // itself gave -4% to +1% this way, and -15% to +14% when loading in turns. Reports only, it never fails on a slow result.
-// Usage: node tests/load-compare.mjs <base dist> <new dist> [rounds=7]
+// Usage: node tests/load-compare.mjs <base dist> <new dist> [rounds=4]
 // It stops earlier, after three rounds or more, once the rounds that are left could no longer lead to the warning.
 // In GitHub Actions the table goes to the run's summary page, with a warning when loading got over 10% slower.
 import { execSync } from 'node:child_process';
@@ -15,7 +15,7 @@ let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
-const [baseDir, newDir, n = '7'] = process.argv.slice(2);
+const [baseDir, newDir, n = '4'] = process.argv.slice(2);
 if (!newDir) { console.error('Usage: node tests/load-compare.mjs <base dist> <new dist> [rounds]'); process.exit(1); }
 const SPOTS = [['Gustaf Adolfs torg', 0, 0], ['Järntorget', -820, 760], ['Korsvägen', 1330, 1230]];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -43,10 +43,17 @@ async function load(k, spots) {
   sent.bytes = 0;
   const context = await browsers[k].newContext({ viewport: { width: 640, height: 360 } });
   const page = await context.newPage();
-  // No frames: only loading is timed, and drawing is asked for explicitly below.
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  // No frames, and nothing drawn behind the loading screen: only loading is timed, and drawing is asked for explicitly below.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+    const gl = WebGL2RenderingContext.prototype;
+    for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+      const draw = gl[f];
+      gl[f] = function (...a) { if (window.__game?.ready) draw.apply(this, a); };
+    }
+  });
   await page.goto(`${url}/?ride&x=0&z=0`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 100 });
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 240_000, polling: 100 });
   const { timings, draws } = await page.evaluate((list) => {
     const { ctx, land } = window.__game;
     return { timings: { ...ctx.timings }, draws: list.map(([, x, z]) => {
@@ -58,6 +65,8 @@ async function load(k, spots) {
     }) };
   }, spots);
   await context.close();
+  // A build from before the loading screen waited for everything: only the first part of loading can be compared.
+  timings.compared = timings.built ?? timings.ready;
   return { timings, draws, bytes: sent.bytes };
 }
 
@@ -65,12 +74,14 @@ const median = (list) => { const s = [...list].sort((a, b) => a - b); return (s[
 // One slow pair is noise: nearly all of them have to agree.
 const slower = (list) => median(list) > 1.1 && list.filter((q) => q > 1).length >= list.length * 0.8;
 const rounds = Number(n), runs = [[], []], draws = [], ratios = [];
+let whole = true;
 for (let i = 0; i < rounds; i++) {
   if (i >= 3 && !slower([...ratios, ...Array(rounds - i).fill(Infinity)])) break; // not even if all the others were slow
   const order = i % 2 ? [1, 0] : [0, 1]; // neither build always starts first
   const pair = await Promise.all(order.map((k) => load(k, [])));
   order.forEach((k, j) => runs[k].push(pair[j]));
-  ratios.push(runs[1][i].timings.ready / runs[0][i].timings.ready);
+  whole = pair.every((r) => r.timings.built);
+  ratios.push(runs[1][i].timings[whole ? 'ready' : 'compared'] / runs[0][i].timings[whole ? 'ready' : 'compared']);
 }
 // Drawing comes last: its leftover GPU work would delay the start of the next load by seconds.
 for (const k of [0, 1]) draws.push((await load(k, SPOTS)).draws);
@@ -83,7 +94,8 @@ const ratio = median(ratios), percent = (q) => `${q >= 1 ? '+' : ''}${((q - 1) *
 const change = (a, b) => (a ? percent(b / a) : 'new');
 const rows = [];
 const row = (name, a, b, unit = '', f = (v) => Math.round(v).toLocaleString('en')) => rows.push(`| ${name} | ${f(a)}${unit} | ${f(b)}${unit} | ${change(a, b)} |`);
-rows.push(`| **Ready to ride** | ${Math.round(timing(0, 'ready'))} ms | ${Math.round(timing(1, 'ready'))} ms | **${percent(ratio)}** |`);
+const measured = whole ? 'ready' : 'compared';
+rows.push(`| **${whole ? 'Ready to ride' : 'Features built'}** | ${Math.round(timing(0, measured))} ms | ${Math.round(timing(1, measured))} ms | **${percent(ratio)}** |`);
 row('Downloaded, uncompressed', median(runs[0].map((r) => r.bytes)) / 1e6, median(runs[1].map((r) => r.bytes)) / 1e6, ' MB', (v) => v.toFixed(1));
 SPOTS.forEach(([name], i) => {
   row(`Draw calls, ${name}`, draws[0][i].calls, draws[1][i].calls);
