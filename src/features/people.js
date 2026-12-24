@@ -833,7 +833,6 @@ export default {
         groups.splice(groups.indexOf(g), 1, ...all);
         return all;
       },
-      footing(x, z) { const h = ctx.heightAt(x, z); return h + floor.above(x, z, h); },
       leavePlace(g) { const l = g.it?.taken, i = l ? l.indexOf(g.place) : -1; if (i >= 0) l.splice(i, 1); g.place = null; },
     };
 
