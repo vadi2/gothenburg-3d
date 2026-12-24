@@ -16,6 +16,7 @@ import * as eriksbergDocks from './eriksberg-docks.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
+import * as grimmered from './grimmered.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
@@ -49,6 +50,7 @@ import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
+import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
@@ -67,6 +69,7 @@ import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
+import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as wieselgren from './wieselgren.js';
@@ -91,6 +94,7 @@ const DISTRICTS = [
   gamlestaden,
   garda,
   graberget,
+  grimmered,
   gubbero,
   guldheden,
   hogsbo,
@@ -118,6 +122,7 @@ const DISTRICTS = [
   lunden,
   lundenPark,
   olivedal,
+  norraGuldheden,
   olofshojd,
   olskroken,
   olskrokstorget,
@@ -134,6 +139,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
+  toltorp,
   torpa,
   valhalla,
   parks,

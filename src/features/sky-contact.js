@@ -81,6 +81,7 @@ export default {
           patches.add(m[o + 12], top > feet + 0.7 ? feet : Math.max(feet, top), m[o + 14], 0.13, 0.1, Math.atan2(m[o + 8], m[o + 10]), DARK.person);
         }
       }
+      for (const r of ctx.cyclists?.list ?? []) if (r.shown > 0.5 && r.height !== null && Math.abs(r.x - eye.x) < REACH && Math.abs(r.z - eye.z) < REACH) patches.add(r.x, r.height + 0.02, r.z, 0.04, 0.8, r.h, DARK.rider); // features/cyclists.js
       for (const p of ctx.pramSpots || []) if (Math.abs(p.x - eye.x) < REACH && Math.abs(p.z - eye.z) < REACH) patches.add(p.x, p.y + 0.02, p.z, 0.16, 0.26, p.h, DARK.person * 0.8); // people/pram.js
       for (const p of still) patches.add(p.x, p.y, p.z, p.w, p.l, p.turn, p.dark);
       patches.end();
