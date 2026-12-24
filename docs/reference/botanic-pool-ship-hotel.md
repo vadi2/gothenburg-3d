@@ -12,7 +12,7 @@ The map has it as 33 m long, **9.8 m wide at the gate and 5.7 m at the far end**
 |---|---|---|
 | **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | None: lawn and paving run straight into the water |
 | **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Olive green with ripples and a brown edge |
-| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, same page); make a figure of our own | None |
+| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | None |
 | **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | Flat lawn and thin paths |
 | **Above the steps** | Closed shrubs in layers up the hill: a dark green mass of huge leaves, a wide **Japanese maple**, scarlet in October, blue-green dwarf conifers; at the top tall narrow spruces and, between the crowns, a glass house | Open lawn with round trees |
 | **Along both sides** | **A wall of upright, egg-shaped trees, hornbeam (a)**, 10 to 12 m high (a), foliage from about knee height, crowns touching; benches in front of them | Single park trees with bare trunks |
@@ -22,7 +22,7 @@ on grey posts with a steep roof of silver-grey boards. The pool from the air for
 
 ## The sailing ship and the white sheds on Pier 4, from -2905,830 facing yaw 22
 Photo [east-indiaman], summer (a), from the water. The three-masted *Götheborg*, a copy of a ship of the 1700s, lies with her bow towards land on the west side of the pier, her stern beside the first shed; middle about -2880,655 (a).
-The town guide puts her there and the map has her as a place at -2855,705; she is away on voyages at times.
+The pier is read off the photo (a); the map marks her at -2855,705. Whether she lies there at the moment was not found; she makes long voyages (a).
 - **Size** (w, [Wikipedia](https://en.wikipedia.org/wiki/G%C3%B6theborg_(ship)), [the builders](https://gotheborg.com/project/building.shtml)): hull 40.9 m, 58 m with the bowsprit, 11 m wide, rig 40.5 m above the water.
 - **Hull**: weathered brown-black boards `#575150`, white below the waterline, a **bright blue band** `#255990` with yellow mouldings along the top. **Stern** in deep blue `#094482` with two rows of small white-framed windows, a rounded blue top, gilded ornaments.
 - **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
@@ -41,7 +41,7 @@ Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Må
 - Lamps on the square: two arms bent like a bow with white domes hanging from them.
 
 ## A corner on Kaponjärgatan in Haga, probably house 15523, from -612,928 facing yaw 35
-Photo [haga-corner], July 2026 (a), evening sun. Which corner it is follows from the place on the map (-597,910) and is not certain.
+Photo [haga-corner], July 2026 (a), evening sun. The house is a guess from the place on the map (-597,910).
 - **Two kinds of brick, one above the other**: ground floor in **dark red brick**, above it, from a small toothed cornice, **mottled yellow brick** `#f0caa8` with single darker bricks and red-brown bands at window height; flat arches of upright bricks.
   *Game*: dark red brick above, a grey stone ground floor with a shop, white window frames with gables.
 - **Windows** narrow, dark brown frames, one cross bar; no mouldings. Foot about 0.6 m high in painted grey plaster (a). **Dark green awnings shaped like half barrels** over each ground-floor window, a hanging oval sign on an iron arm.
@@ -50,7 +50,7 @@ Photo [haga-corner], July 2026 (a), evening sun. Which corner it is follows from
 - Ground: red-brown setts in fans from wall to wall, a flat kerb, moss and grass in the joints by the walls.
 
 ## The crane by the containers, crane 10, from -835,-212 facing yaw 163
-Photo [crane-containers], May 2026 (a). Place, size and shape in the game fit; the second crane stands where it should. Left:
+Photo [crane-containers], May 2026 (a). Place, size and shape in the game fit; the second crane stands where it should. Still different:
 - **The machine house is pale, faded blue** `#bfcee3` in the sun, with a white badge on the short side. *Game*: strong dark blue.
 - The jib is bleached orange `#be724c`, lighter than the legs `#ba6347`. *Game*: jib and legs nearly the same red.
 - A diagonal stair hangs in the left leg. The yard is black asphalt with a wall of containers painted in all colours, strings of lamps, a wire fence. *Game*: grey slabs, plain containers.
