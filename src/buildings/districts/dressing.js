@@ -1,6 +1,7 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows, a thin row of windows under the
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
-// piers of brick (`piers`, `from` a height) and slits of light in a closed wall of `boards` (`slits`). A look asks for them with `dress`. All of it is a few flat
+// piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`),
+// a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`. A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
@@ -20,6 +21,18 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   const portal = (b) => door && Math.abs(b - door + 1) <= 1;
   t.setDepth(0);
 
+  const facing = !d.to || nx * d.to[0] + nz * d.to[1] > 0.5;
+  if (d.joints && facing) {
+    // Rendered strips up the wall at both its ends, and one under the edge of the roof.
+    const w = d.joints.width;
+    paint(d.joints.col); flat(0, w, cell, eaves, 0.05); flat(L - w, L, cell, eaves, 0.05); flat(w, L - w, eaves - 0.55, eaves, 0.05);
+  }
+  if (d.ledge && facing) {
+    const y = d.ledge.at ?? cell, out = 1.5, s = 0.94, c = 0.34;
+    paint(d.ledge.col); flat(0, L, y - 0.35, y, out);
+    t.setNormal(nx * c, s, nz * c); at(0, y, out); at(L, y, out); at(L, y + 0.55, 0.02); at(0, y + 0.55, 0.02); t.quad();
+    t.setNormal(0, -1, 0); at(L, y - 0.35, out); at(0, y - 0.35, out); at(0, y - 0.35, 0.02); at(L, y - 0.35, 0.02); t.quad();
+  }
   if (d.domes && L >= 20) {
     // A round awning over every window of the ground floor: a quarter of a flattened ball, seen from below too.
     const R = Math.min(1.25, bw * 0.42), H = 0.95, y0 = Math.min(cell - H - 0.15, mid + cell * 0.12), AROUND = 8, UP = 3;
