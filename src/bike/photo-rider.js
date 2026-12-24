@@ -80,5 +80,6 @@ export async function photoRider({ model, add }, quality, { lean, fork, rake, bo
   await add(overLamplight(group), lean);
   bones.chest.add(bag); bones.head.add(helmet);
   for (const mesh of [chin, pack, ...shoes]) mesh.visible = true;
-  return { size, blink: (shut) => { for (const m of found) m.morphTargetInfluences[0] = shut; } };
+  const shape = (i) => (amount) => { for (const m of found) m.morphTargetInfluences[i] = amount; };
+  return { size, blink: shape(0), brake: shape(1) }; // brake: two fingers of the left hand over the lever
 }
