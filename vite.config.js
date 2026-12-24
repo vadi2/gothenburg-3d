@@ -1,5 +1,5 @@
 import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -8,6 +8,16 @@ import { defineConfig } from 'vite';
 // GitHub Pages serves the game from /<repo>/, so the deploy job sets BASE_PATH.
 // Everywhere else (dev, preview, smoke) it stays at the root.
 const base = `/${(process.env.BASE_PATH || '').replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
+
+// Sources by the agent who added them, one file each (credits/t48.html), so that two pull requests don't meet in one list.
+function creditLines(dir) {
+  const files = readdirSync(dir).filter((file) => file.endsWith('.html')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  return files.map((file) => {
+    const lines = readFileSync(resolve(dir, file), 'utf8').trim();
+    if (!/^(<li>((?!<\/?(li|ul)\b)[^])*<\/li>\s*)+$/.test(lines)) throw new Error(`credits/${file} may only hold lines like <li>…</li>`);
+    return `${lines}\n`;
+  }).join('');
+}
 
 // The commit this build comes from, for the credits page. Empty when built without git.
 function versionLine() {
@@ -78,15 +88,15 @@ export default defineConfig({
         (all, head, path) => (`/${path}`.startsWith(base) && base !== '/' ? all : head + base + path)),
     },
   }, {
-    // credits.html is a plain file in public/, so Vite copies it as is; fill in the version afterwards.
-    name: 'credits-version',
+    // credits.html is a plain file in public/, so Vite copies it as is; add the lines of credits/ and the version afterwards.
+    name: 'credits',
     apply: 'build',
     configResolved: (config) => { outDir = resolve(config.root, config.build.outDir); },
     closeBundle(error) {
       if (error) return; // also called after a failed build: do not hide what went wrong
       const file = resolve(outDir, 'credits.html'), html = readFileSync(file, 'utf8');
       if (!html.includes('<!-- version -->')) throw new Error('public/credits.html lost its <!-- version --> marker');
-      writeFileSync(file, html.replace('<!-- version -->', versionLine()));
+      writeFileSync(file, html.replace(/(?=<\/ul>)/, () => creditLines(resolve(root, 'credits'))).replace('<!-- version -->', versionLine()));
     },
   }, {
     // Finding the streets that run through buildings and the course of every bridge is slow, so the build does it from the data it ships.

@@ -30,7 +30,7 @@ export default [
 
 const roofWindow = (f, e, t, y, w, h, roof, o = {}) => { const [x, z] = at(e, t); f.dormer(x, z, ...e.n, y, w, h, 1.7, roof, roof, { rise: 0.1, bar: SASH, frame: roof, bars: [1, 0], trim: 0.12, sill: 0.1, ...o }); };
 /** Shop window from just above the pavement up to `top`. */
-const shop = (p, F, t, w, top, o) => { const y = low(p, F.e, t, -9); if (top - y > 1.1) F.window(t, y, w, top - y, { lit: 0.85, bars: [Math.max(1, Math.round(w / 1.4) - 1), 0], ...o }); };
+export const shop = (p, F, t, w, top, o) => { const y = low(p, F.e, t, -9); if (top - y > 1.1) F.window(t, y, w, top - y, { lit: 0.85, bars: [Math.max(1, Math.round(w / 1.4) - 1), 0], ...o }); };
 
 /** Low iron grille across a French window. */
 const grille = (F, t, y) => { for (const v of [0.08, 0.95]) F.block(t, 1.2, y + v, y + v + 0.05, 0.12, IRON); for (let i = 0; i <= 8; i++) F.block(t - 0.58 + i * 0.145, 0.03, y + 0.08, y + 0.95, 0.1, IRON); };
