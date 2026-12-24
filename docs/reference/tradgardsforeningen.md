@@ -11,7 +11,7 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 |---|---|---|---|
 | **The director's villa** | 528,111 | **Ochre-orange plaster or boards, two floors**, low red tile roof with two chimneys, wide white eaves. On both gables a **porch on pairs of pale columns** with a balcony on top; dark red windows and doors. The long side is half hidden by pear trees trained flat on the wall. About 8 m to the eaves (a) | Red brick town house, four floors, 13.3 m (guessed height) |
 | **Greenhouse** | 569,129 | A row of low glasshouses with white frames and **white-shaded glass roofs**, one taller square house with a hipped roof and lantern | A beige box without windows |
-| Palm House | 534,182 | White iron, clear to milky glass. The north side stands on a red brick base | Close. The glass is more blue and darker |
+| Palm House | 534,182 | White iron, clear to milky glass. The north side stands on a red brick base | Right since #1087 |
 | **Fountain square** | round basin, about 497,260 (a) | A jet and small bowl in the middle, a low clipped hedge round it, then lawn with **round and oval beds in pink, red and white** `#a16354`, palms in the grass in summer. Round the edge a ring of white benches | A flat grey disc in the lawn |
 | Old rose garden | between villa and Palm House | Waist to man-high rose bushes in long beds, narrow straight gravel paths | Lawn |
 | Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope, few trees near the water |
@@ -46,7 +46,9 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 which it doesn't show, are small. Crowns that nobody had mapped have a tree. Along the moat most are 10 to 16 m tall and stand close. Crowns cover 61% of the canopy that map
 shows in the garden, over 6% of its open ground (before: 49% and 11%).
 
-**The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Left:
+**Built since #1087 and #1066, looked at on 9d51c52f:** glass, frames, height, lanterns, porch, yard, oval lawns, round beds, palms in tubs and benches are right; of the list below the closed belt of trees is left.
+
+**The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Differences then:
 - **Glass**: you see through the upright walls to the plants; the vaults are milky, pink-grey against the light and grey-blue `#636671` in shade. The game's is dark green below and even blue above.
 - **Frames**: strong white posts every metre and a wide white belt under each vault, so that the house reads as white with glass in it; in the game as glass with thin lines.
 - **The main house is about 1 to 1.5 m higher up to its vault** than in the game, in two rows of tall windows with a belt between.
@@ -56,6 +58,6 @@ shows in the garden, over 6% of its open ground (before: 49% and 11%).
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
 - Behind it a closed belt of tall trees, as in row 14.
 
-**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, tubs and benches along the Palm House's walls, the arch at the gate.
+**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.

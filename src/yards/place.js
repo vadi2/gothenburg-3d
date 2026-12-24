@@ -11,6 +11,7 @@ import { indexGreen } from '../features/terrain-tree-beds.js';
 import { OTHERS } from './estates.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
+import { placeSurveyed } from './surveyed-edges.js';
 import { placeGardens } from './gardens.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
@@ -42,10 +43,10 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  */
 export function* placeRows(ctx) {
   const data = {};
-  for (const layer of ['landuse', 'roads', 'bedrock']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  for (const layer of ['landuse', 'roads', 'bedrock', 'plot-edges']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -63,8 +64,9 @@ export function* placeRows(ctx) {
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
   const widest = data.roads.segments.reduce((w, s) => (s.t === 'road' ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest wide street, at least
   // postAt knows discs of up to half a metre: a larger one is put together from five.
-  const touch = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
+  const touch = (x, z, r) => ctx.postAt?.(x, z, r);
   const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
+  const anyRoad = ctx.roadsNearby();
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);
     // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
@@ -82,7 +84,7 @@ export function* placeRows(ctx) {
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
     for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;
     if (!wild && terrain.woodAt?.(x, z) > 0.4) return false;
-    const road = ctx.nearestRoad(x, z, 3 + room);
+    const road = anyRoad(x, z, 3 + room);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
     if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z)) return false;
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
@@ -113,6 +115,19 @@ export function* placeRows(ctx) {
     }
   };
 
+  /** Where the survey has a wall and the city around it, which is not all surveyed, needs an opening: ways, doors, trunks, lamps, houses, water. */
+  const open = (x, z, dx, dz, kind) => {
+    const half = kind === 'hedge' ? 0.4 : 0.2, street = ctx.nearestRoad(x, z, 8, (s) => s.width > 3.5 && s.level === 0);
+    if (street && street.dist < street.seg.width / 2 + half + 0.15) return true;
+    // Many a wall runs along a path, and the path is on the map a metre beside where it is: only what crosses it has to give way.
+    const path = ctx.nearestRoad(x, z, 3, (s) => s.width <= 3.5 && s.level === 0);
+    if (path && path.dist < (Math.abs(Math.sin(path.dir) * dx + Math.cos(path.dir) * dz) < 0.9 ? path.seg.width / 2 + 0.6 : half + 0.4)) return true;
+    return doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < half + 0.5)
+      || !!ctx.blockedAt(x, z) || !!touch(x, z, half + 0.25)
+      || kind === 'hedge' && taken.near(x, z, 0.8).some((q) => q[2] !== 'hedge' && Math.hypot(q[0] - x, q[1] - z) < 0.8); // the wall or the fence it runs into
+  };
+  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { open, add });
+
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
     const s = Math.sin(p.rot), c = Math.cos(p.rot), side = p.luck < 0.4 ? 1 : p.luck < 0.8 ? -1 : 0, kind = p.luck * 7 % 1 < 0.4 ? 'hedge' : 'shrubs', back = PAD.d / 2 + 0.75, by = PAD.w / 2 + 0.75;
@@ -126,7 +141,9 @@ export function* placeRows(ctx) {
   yield* placeThickets({ crowded, add, free: (x, z, room) => free(x, z, room, 0, false, true) });
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
-  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true) });
+  const plots = yield* placePlots(ctx, data.roads.segments, {
+    crowded, surveyed, add, skip: others, far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
+  });
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z),
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
