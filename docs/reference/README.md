@@ -26,10 +26,12 @@ same photo are more reliable than any single value.
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
+| [ambassador-bike.md](ambassador-bike.md) | The player's bike: motor in front, battery behind the seat tube, lamp low on the left of the fork |
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
 | [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights |
+| [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
