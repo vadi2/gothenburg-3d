@@ -42,8 +42,8 @@ export const LOOKS = {
 const HOUSES = [
   // Skanstorget's north side, from the west: three of 1867 and, gable to the square, one of 1859.
   [-540, 1218, 'skCream'], [-526, 1222, 'skWhite'], [-512, 1223, 'skIvory'], [-493, 1221, 'skYellow'],
-  // The corner of Skansberget, and the white house at Husargatan.
-  [-570, 1210, 'skRender'], [-458, 1221, 'skCorner'], [-471, 1211, 'skCorner', 97, 1],
+  // The corner of Skansberget; the white house at Husargatan, and no. 46 behind it, wood of 1858 with a broad gable to the south.
+  [-570, 1210, 'skRender'], [-458, 1221, 'skCorner'], [-471, 1211, 'skIvory'],
   // The university behind it. Its yard wings are guesses in height, as high as the houses round them.
   [-419, 1173, 'skPink'], [-426, 1148, 'skPink'], [-449, 1149, 'skPink'], [-450, 1167, 'skPink'],
   [-439, 1170, 'skGlass', 110], [-447, 1198, 'skPink', 97], [-435, 1199, 'skPink'],
