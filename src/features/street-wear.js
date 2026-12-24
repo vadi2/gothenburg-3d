@@ -6,7 +6,7 @@
 // what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
 import { hash01, pointInRing } from '../core/geo.js';
 import { ROAD_Y } from './roads.js';
-import { MAJOR, CARS, M_RAIL } from './street-index.js';
+import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -35,6 +35,38 @@ export function miter(p, i) {
   const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
   if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
   return [nx * m, nz * m];
+}
+
+/**
+ * A track is mapped as straight pieces, but its rails are one curve through their ends: how far to the right per metre the rails run at both ends of piece p.
+ * There they have the direction halfway between this piece and the next, also where that belongs to another track. In a switch all take the direction of the
+ * straightest way through. Where nothing follows, the piece is taken for a part of an even curve.
+ */
+function bowed(p, streets) {
+  const n = p.xz.length / 2, i = p.i / 2;
+  const lean = (k, x, z) => {
+    let tx, tz;
+    if (k > 0 && k < n - 1) { const [mx, mz] = miter(p.xz, k); tx = mz; tz = -mx; }
+    else {
+      const arms = []; // the tracks that meet here, each with its direction away from here
+      for (const o of streets.around(x, z)) {
+        if (o.kind !== RAIL) continue;
+        if (Math.hypot(o.ax - x, o.az - z) < 0.06) arms.push([o.ux, o.uz, o.xz]);
+        else if (Math.hypot(o.bx - x, o.bz - z) < 0.06) arms.push([-o.ux, -o.uz, o.xz]);
+      }
+      let best = 0.94; // cosine: a sharper turn than 20 degrees is no way through
+      for (let a = 1; a < arms.length; a++) for (let b = 0; b < a; b++) {
+        const [ax, az, at] = arms[a], [bx, bz, bt] = arms[b], straight = -(ax * bx + az * bz) + (at === bt ? 1 : 0); // a track that goes on here comes first
+        const l = Math.hypot(ax - bx, az - bz) || 1, ux = (ax - bx) / l, uz = (az - bz) / l;
+        if (straight > best && Math.abs(ux * p.ux + uz * p.uz) > 0.94) { best = straight; tx = ux; tz = uz; }
+      }
+      if (tx === undefined) return null;
+    }
+    const along = tx * p.ux + tz * p.uz, side = tz * p.ux - tx * p.uz;
+    return Math.max(-0.35, Math.min(0.35, side / along));
+  };
+  const a = lean(i, p.ax, p.az), b = lean(i + 1, p.bx, p.bz);
+  return [a ?? -(b ?? 0), b ?? -(a ?? 0)];
 }
 
 export function* createWear(ctx, streets) {
@@ -111,11 +143,12 @@ export function* createWear(ctx, streets) {
   }
 
   /** Runs along piece p from t0 to t1 (metres), between the offsets d0 and d1, cut to follow the ground. */
-  function strip(out, p, t0, t1, d0, d1, name, { y = ROAD_Y, col = WHITE, a0 = 1, a1 = a0, from = p.from } = {}) {
+  function strip(out, p, t0, t1, d0, d1, name, { y = ROAD_Y, y1 = y, bow = null, col = WHITE, a0 = 1, a1 = a0, from = p.from } = {}) {
     const [u0, u1] = STRIP[name], e0 = (p.m0 ??= miter(p.xz, p.i / 2)), e1 = (p.m1 ??= miter(p.xz, p.i / 2 + 1));
     const pt = (t, d) => {
-      const f = t / p.len, x = p.ax + p.ux * t + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + (e0[1] + (e1[1] - e0[1]) * f) * d;
-      return [x, ctx.heightAt(x, z) + y + LIFT, z];
+      const f = t / p.len, b = bow ? p.len * f * (1 - f) * (bow[0] * (1 - f) - bow[1] * f) : 0;
+      const x = p.ax + p.ux * t - p.uz * b + (e0[0] + (e1[0] - e0[0]) * f) * d, z = p.az + p.uz * t + p.ux * b + (e0[1] + (e1[1] - e0[1]) * f) * d;
+      return [x, ctx.heightAt(x, z) + y + (y1 - y) * (t - t0) / (t1 - t0 || 1) + LIFT, z];
     };
     const cut = (s, e, A, D, B, C, as, ae) => {
       const len = e - s;
@@ -172,7 +205,27 @@ export function* createWear(ctx, streets) {
     // Tram rails have their groove everywhere, a railway's only where a street crosses it: the rest is roads.js's. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
     // draws, which bends with the ground a little differently.
     return () => {
-      const rails = (s, e, y) => { if (e - s > 0.01) for (const o of [-0.72, 0.72]) strip(out, p, s, e, o - 0.125, o + 0.125, 'rail', { y }); };
+      const railEnds = (out.railEnds ??= new Map()); // of this tile: place -> the rails that end there
+      const lay = (p, s, e, y, y1 = y) => {
+        const bow = (p.bow ??= bowed(p, streets)), n = Math.max(1, Math.min(6, Math.ceil((e - s) / p.len * (Math.abs(bow[0]) + Math.abs(bow[1])) / 0.05)));
+        for (let k = 0; k < n; k++) {
+          const a = s + (e - s) * k / n, b = s + (e - s) * (k + 1) / n;
+          for (const o of [-0.72, 0.72]) strip(out, p, a, b, o - 0.125, o + 0.125, 'rail', { y: y + (y1 - y) * k / n, y1: y + (y1 - y) * (k + 1) / n, bow });
+        }
+      };
+      const rails = (s, e, y) => {
+        if (e - s <= 0.01) return;
+        lay(p, s, e, y);
+        // Where they go on 5 cm higher or lower, a short slope on the lower side: without it the ground shows in between.
+        for (const [t, way] of [[s, 1], [e, -1]]) {
+          const [x, z] = at(p, t, 0), key = `${x.toFixed(1)},${z.toFixed(1)}`, met = railEnds.get(key), end = { p, t, way, y };
+          if (!met) { railEnds.set(key, end); continue; }
+          if (met.y === y) continue;
+          const low = met.y < y ? met : end, high = Math.max(met.y, y), l = low.way * 0.3;
+          if (low.t + l < 0 || low.t + l > low.p.len) continue;
+          if (l > 0) lay(low.p, low.t, low.t + l, high, low.y); else lay(low.p, low.t + l, low.t, low.y, high);
+        }
+      };
       let from = 0;
       const own = p.cls === 'tram' ? rails : () => {};
       for (const [s, e] of runs) { own(from, s, RAIL_Y + 0.05); rails(s, e, RAIL_Y); from = e; }
