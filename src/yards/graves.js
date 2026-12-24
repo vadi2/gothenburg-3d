@@ -1,5 +1,6 @@
 // Where the graves of the cemeteries are: rows along every path and following its bends, back to back in pairs, with a clipped hedge between
 // some of the pairs. The map knows the cemeteries and their paths, not the graves; they are invented, always in the same places.
+import { doorways } from '../features/elbow-room.js';
 import { Grid } from '../core/spatial.js';
 import { barsOf, between } from '../features/elbow-room.js';
 import { STONES } from './grave-models.js';
@@ -36,12 +37,13 @@ export function* placeGraves(ctx) {
   for (const t of ctx.trees.list) { if (!(++n % 2000)) yield; if (yards.some(({ box: b }) => t.x > b[0] && t.x < b[2] && t.z > b[1] && t.z < b[3])) trees.insert(t, t.x - 1, t.z - 1, t.x + 1, t.z + 1); }
   yield;
 
+  const inDoorway = yield* doorways(ctx); // the way out of a chapel
   const free = (x, z, off, yard) => {
     if (![[EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]].every(([a, b]) => yard.has(x + a, z + b))) return false;
     if (taken.near(x, z, 1.1).some((q) => Math.hypot(q.x - x, q.z - z) < 1.1) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 1)) return false;
     const road = ctx.nearestRoad(x, z, off + 1);
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
-    return !ctx.blockedAt(x, z) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
+    return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
   };
 
   n = 0;
