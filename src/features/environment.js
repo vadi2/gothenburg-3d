@@ -1,14 +1,15 @@
 // Sky dome, fog, sun/moon light and the ground plane.
 //
 // Other features can read and drive the weather through `ctx.sky`:
-//   ctx.sky.time            local clock time 0..24       ctx.sky.setTime(h)
+//   ctx.sky.time            local clock time 0..24       ctx.sky.setTime(h): and there the clock stands still
+//   ctx.sky.running         does the clock run?          ctx.sky.run(on). It does by default, a whole day in DAY minutes
 //   ctx.sky.rain            0 or 1                        ctx.sky.setRain(on)
 //   ctx.sky.night           0 (day) .. 1 (dark)           ctx.sky.uniforms.night (share it with shaders)
 //   ctx.sky.lamps           0 .. 1: street lamps and windows, lit a little before it gets dark; ctx.sky.uniforms.lamps
 //   ctx.sky.aloft           0 .. 1: how far the view is that of a camera high above the city at night
-//   ctx.sky.onChange(fn)    called now and after every change
+//   ctx.sky.onChange(fn)    called now and after every change: in every frame while the clock runs, so keep it cheap
 //   ctx.sky.reflect(mat)    let a physically based material made after loading mirror the sky (see sky-env.js)
-// URL params: ?t=22.5 (or ?t=22:30) and ?rain
+// URL params: ?t=22.5 (or ?t=22:30), a fixed time: the clock stands still. ?rain
 //
 // sky-photo.js lays a photographed sky over the drawn one once it has arrived.
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
@@ -26,6 +27,7 @@ import { addCloudShade } from './sky-cloud-shade.js';
 import './sky-bounce.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
+const DAY = 15;             // minutes that a whole day takes
 const FOG_NEAR = 250, FOG_FAR = 1600;
 
 export default {
@@ -61,7 +63,9 @@ export default {
     const toVec = (c, v) => { c.getRGB(tmp, srgb); v.set(tmp.r, tmp.g, tmp.b); };
     const sky = ctx.sky = {
       time: DEFAULT_TIME, rain: 0, night: 0, lamps: 0, aloft: 0, uniforms, sunDir: uniforms.sunDir.value,
-      setTime(h) { if (Number.isFinite(h)) { sky.time = ((h % 24) + 24) % 24; apply(); } },
+      running: true,
+      setTime(h) { if (Number.isFinite(h)) { sky.time = ((h % 24) + 24) % 24; sky.running = false; apply(); } },
+      run(on) { sky.running = !!on; apply(); },
       setRain(on) { sky.rain = on ? 1 : 0; apply(); },
       onChange(fn) { listeners.push(fn); fn(sky); },
     };
@@ -100,6 +104,7 @@ export default {
     const focus = new THREE.Vector3(), view = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
     let extent = 0, fittedY = 0, lightDist = 0, texelX = 1, texelY = 1;
     ctx.onUpdate((dt) => {
+      if (sky.running) { sky.time = (sky.time + (dt * 24) / (DAY * 60)) % 24; apply(); }
       dome.visible = true;
       uniforms.time.value += dt;
       camera.getWorldDirection(view);

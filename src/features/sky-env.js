@@ -5,7 +5,8 @@
 //   - Matte materials (Lambert, Phong) do not change. That is why this is not scene.environment: three gives that to them too.
 //   - It adds reflections only. The even light from the sky is the hemisphere light, as for matte materials, so a wall
 //     keeps its brightness when its material becomes physically based with metalness 0 and roughness 1.
-//   - Nothing is made until the first material asks, and it is made again only when the time or the weather changes.
+//   - Nothing is made until the first material asks, and it is made again only when the time or the weather changes: while the
+//     clock runs every EVERY seconds, a small part in each frame: all of it at once would be a hitch on a weak graphics card.
 import * as THREE from 'three';
 
 THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps
@@ -23,22 +24,51 @@ THREE.ShaderChunk.lights_fragment_begin += `
 `;
 
 const SIZE = 256; // pixels, each side of the cube; the least that three blurs well
+const EVERY = 2;  // s
 
 export function addReflections(ctx, dome, lights) {
   const { renderer } = ctx, { sky } = ctx;
   const uniforms = { ...sky.uniforms, groundLight: { value: new THREE.Color() }, wallLight: { value: new THREE.Color() } };
-  let blurred = null, cube, camera, scene, pmrem, stale = false, wait = 0;
+  let blurred = null, cube, camera, scene, pmrem, stale = false, wait = 0, last = null, jumped = false;
+  const parts = []; // what is left to draw of the new map
 
-  const draw = () => {
-    stale = false;
+  const light = () => {
+    stale = jumped = false; parts.length = 0;
     // What the ground and the walls send back, from the same lights that shine on them in the scene.
     const { hemi, sun } = lights, up = Math.max(0, sky.sunDir.y);
     const even = hemi.color.clone().lerp(hemi.groundColor, 0.5).multiplyScalar(hemi.intensity);
     uniforms.groundLight.value.copy(hemi.color).multiplyScalar(hemi.intensity)
       .add(sun.color.clone().multiplyScalar(sun.intensity * up)).multiplyScalar(0.22 / Math.PI);
     uniforms.wallLight.value.copy(even).add(sun.color.clone().multiplyScalar(sun.intensity * 0.25)).multiplyScalar(0.32 / Math.PI);
-    camera.update(renderer, scene);
-    blurred = pmrem.fromCubemap(cube.texture, blurred);
+  };
+  const draw = () => { light(); camera.update(renderer, scene); blurred = pmrem.fromCubemap(cube.texture, blurred); };
+
+  /** Draws `what` into one side of a cube. */
+  const side = (target, i, eye, what, lod = 0) => {
+    const before = renderer.getRenderTarget(), size = target.width >> lod;
+    target.viewport.set(0, 0, size, size);
+    renderer.setRenderTarget(target, i, lod);
+    renderer.render(what, eye);
+    renderer.setRenderTarget(before);
+    target.viewport.set(0, 0, target.width, target.height);
+  };
+  /** The same as draw(), but as a list of parts. three has the blur worked out as usual; its drawings are only noted down. */
+  const drawInParts = () => {
+    light();
+    for (let i = 0; i < 6; i++) parts.push(() => side(cube, i, camera.children[i], scene));
+    parts.push(() => {
+      const maker = pmrem._cubeMapGenerator, now = maker.render;
+      maker.render = (target, lod, material) => {
+        if (target !== blurred) { now.call(maker, target, lod, material); return; } // a copy to blur from, with its smaller sizes
+        const values = Object.entries(material.uniforms).map(([k, u]) => [k, u.value]);
+        for (let i = 0; i < 6; i++) parts.push(() => {
+          for (const [k, v] of values) material.uniforms[k].value = v;
+          maker._boxMesh.material = material;
+          side(target, i, maker._cubeCamera.children[i], maker._boxMesh, lod);
+        });
+      };
+      try { pmrem.fromCubemap(cube.texture, blurred); } finally { maker.render = now; }
+    });
   };
 
   const start = () => {
@@ -52,9 +82,19 @@ export function addReflections(ctx, dome, lights) {
     }));
     mesh.frustumCulled = false;
     scene = new THREE.Scene().add(mesh);
-    sky.onChange(() => { stale = true; wait = 0.25; }); // calls back at once, so before the first draw
+    sky.onChange(() => { // calls back at once, so before the first draw
+      const now = sky.time + 100 * sky.rain, jump = last === null || Math.abs(now - last) > 0.1;
+      last = now;
+      if (!sky.running || jump) { wait = 0.25; jumped = true; } // once the time slider rests, not at every step
+      else if (!stale) wait = EVERY;
+      stale = true;
+    });
     draw();
-    ctx.onUpdate((dt) => { if (stale && (wait -= dt) <= 0) draw(); }); // once the time slider rests, not at every step
+    ctx.onUpdate((dt) => {
+      wait -= dt;
+      const all = jumped || !sky.running;
+      if (stale && wait <= 0 && (all || !parts.length)) { if (all) draw(); else drawInParts(); } else parts.shift()?.();
+    });
   };
 
   sky.reflect = (material) => {

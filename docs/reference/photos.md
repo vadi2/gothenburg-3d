@@ -161,6 +161,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | gotaplatsen-snow | goteborg.com guides (`Gotaplatsen_Happy-Visuals_2112_1`) | Happy Visuals, © | Dec 2021 (a) | Götaplatsen in snow at dusk, from above | 686,1019, 24 m up / 143 (a) |
 | poseidon-low | goteborg.com guides (`Gotaplatsen-43-4`) | not named, © | not dated | Poseidon against the sun | 748,1112 / 100 (a) |
 | scandinavium-entrance | goteborg.com guides (`Scandinavium_arenabild_06`) | not named, © | not dated | The entrance and its square | 1198,772 / 165 (a) |
+| scandinavium-night | goteborg.com (`SCANDINAVIUM_PRIDE_0325`) | not named, © | March 2025 (a, from the name) | The hall at night from the air, from the north-west: its square, pines, big screen and lamps | 1165,770 / 150 from about 40 m up (a) |
 | folkteatern-night | goteborg.com guides (`Folkteatern-utsida-2015`) | not named, © | 2015 (a) | The theatre's entrance at night | -869,756 / 338 (a) |
 | kyrkogatan-passage | goteborg.com guides (`Kyrkogatan_Emma-Backman_2510_1`) | Emma Backman, © | Oct 2025 (a) | A gateway and its yard | near -233,310 (a) |
 | torget-north | goteborg.com guides (`gustaf-adolfs-torg-43-1`) | name not given, © | summer, year not known | The north side and the statue | 8,43 / 345 |
