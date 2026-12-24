@@ -25,7 +25,7 @@ export const page = await (await browser.newContext({ viewport: { width: 640, he
 page.base = `http://localhost:${PORT}`;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
-page.on('console', (m) => { if (/GL_INVALID|Shader Error/.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls these warnings
+page.on('console', (m) => { if (/GL_INVALID|Shader Error|^\[feature /.test(m.text())) errors.push(m.text().slice(0, 300)); }); // the browser calls the first two warnings; the last is a feature that gave up
 await paceFrames(page);
 export const ready = async () => {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
