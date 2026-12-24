@@ -19,6 +19,7 @@ import * as graberget from './graberget.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
+import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as idegranen from './idegranen.js';
 import * as annedalSlabs from './annedalSlabs.js';
@@ -26,6 +27,7 @@ import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
@@ -34,6 +36,8 @@ import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
+import * as kiosks from './kiosks.js';
+import * as vallgraven from './vallgraven.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -47,17 +51,22 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
+import * as overas from './overas.js';
+import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
+import * as skarSouth from './skar-south.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
+import * as toltorp from './toltorp.js';
+import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
@@ -85,6 +94,7 @@ const DISTRICTS = [
   guldheden,
   hogsbo,
   hogsbohojd,
+  kalltorp,
   karlJohanstorget,
   jattesten,
   johanneberg,
@@ -92,6 +102,8 @@ const DISTRICTS = [
   krokslatt,
   kungSverre,
   kyrkbyn,
+  kiosks,
+  vallgraven,
   newTown,
   lindholmen,
   sannegard,
@@ -106,16 +118,21 @@ const DISTRICTS = [
   olivedal,
   olofshojd,
   olskroken,
+  overas,
+  karralund,
   parkgatan,
   molndal,
   ringon,
   sandarna,
+  skarSouth, // before skar: it takes the gabled terraces and the house with shops from it
   skar,
   slakthuset,
   skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
+  toltorp,
+  torpa,
   valhalla,
   parks,
   wieselgren,
@@ -123,6 +140,7 @@ const DISTRICTS = [
   annedalSlabs,
   konstepidemin,
   kommendantsangen,
+  handelshogskolan,
   idegranen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
