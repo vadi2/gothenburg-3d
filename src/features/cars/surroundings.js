@@ -1,27 +1,29 @@
 import * as THREE from 'three';
 
-// What lacquer and glass mirror in Standard, seen from below as in a fisheye picture: the zenith in the middle, the horizon at
-// 0.8 of the edge. Red: sky (or a house), green: how light the house is, with rows of dark windows, blue: cloud. The mipmaps calm it far away.
+// What lacquer and glass mirror, seen from below as in a fisheye picture: the zenith in the middle, the horizon at 0.64 of the
+// edge, the road outside that. Colour: houses, trees, parked cars and road, half = average; in the sky how much cloud. Alpha:
+// 1 = sky, 0.5 = anything else. The mipmaps calm it far away. A photographed street (pipeline/build_street_mirror.py) takes the
+// place of this plain row of blocks once the city is playable.
 let around;
-export function surroundings() {
-  if (around) return around;
-  const n = 384, houses = 26, data = new Uint8Array(n * n * 4), { smoothstep, lerp } = THREE.MathUtils;
-  const random = (k) => { const v = Math.sin(k) * 43758.5453; return v - Math.floor(v); };
-  for (let i = 0; i < n * n; i++) {
-    const x = ((i % n + 0.5) / n - 0.5) / 0.4, z = ((Math.floor(i / n) + 0.5) / n - 0.5) / 0.4, r2 = x * x + z * z;
-    if (r2 > 1.5) continue; // the corners are never looked up
-    const up = (1 - r2) / (1 + r2), k = 2 / (1 + r2) / (Math.max(up, 0) + 0.35), u = x * k, v = z * k;
-    const at = (Math.atan2(z, x) / (2 * Math.PI) + 0.5) * houses, a = Math.floor(at) % houses, b = (a + 1) % houses, t = smoothstep(at % 1, 0.7, 1);
-    const top = 0.14 + 0.34 * lerp(random(a * 12.9898), random(b * 12.9898), t), tone = lerp(random(a * 78.233), random(b * 78.233), t);
-    // Four windows to a house on every floor, the ground floor nearly all glass.
-    const floor = up / 0.075, wide = Math.abs(((at % 1) * 4) % 1 - 0.5), high = Math.abs((floor % 1) - 0.5);
-    const window = up > 0 && up < top - 0.04 ? (1 - smoothstep(wide, floor < 1 ? 0.34 : 0.2, floor < 1 ? 0.46 : 0.32)) * (1 - smoothstep(high, 0.24, 0.38)) : 0;
-    data[i * 4] = 255 * smoothstep(up, top - 0.03, top + 0.03);
-    data[i * 4 + 1] = 255 * (0.3 + 0.6 * tone) * (1 - 0.6 * window);
-    data[i * 4 + 2] = 255 * smoothstep(Math.sin(u * 3.1 + 1.7 * Math.sin(v * 2.3)) * Math.sin(v * 3.7 + u), -0.5, 0.7);
+export function surroundings(later) {
+  if (!around) {
+    const n = 128, blocks = 26, data = new Uint8Array(n * n * 4), { smoothstep } = THREE.MathUtils;
+    const random = (k) => { const v = Math.sin(k) * 43758.5453; return v - Math.floor(v); };
+    for (let i = 0; i < n * n; i++) {
+      const x = ((i % n + 0.5) / n - 0.5) / 0.32, z = ((Math.floor(i / n) + 0.5) / n - 0.5) / 0.32, r2 = x * x + z * z, up = (1 - r2) / (1 + r2);
+      const k = Math.floor((Math.atan2(z, x) / (2 * Math.PI) + 0.5) * blocks), sky = smoothstep(up, 0.14 + 0.34 * random(k * 12.9898), 0.2 + 0.34 * random(k * 12.9898));
+      data.fill(255 * (up < 0 ? 0.7 : 0.6 + 0.2 * random(k * 78.233) * (1 - sky)), i * 4, i * 4 + 3); // as sRGB
+      data[i * 4 + 3] = 128 + 127 * sky;
+    }
+    const plain = new THREE.DataTexture(data, n, n);
+    plain.colorSpace = THREE.SRGBColorSpace;
+    plain.magFilter = THREE.LinearFilter; plain.minFilter = THREE.LinearMipmapLinearFilter; plain.generateMipmaps = true; plain.needsUpdate = true;
+    around = { value: plain };
   }
-  around = new THREE.DataTexture(data, n, n);
-  around.magFilter = THREE.LinearFilter; around.minFilter = THREE.LinearMipmapLinearFilter; around.generateMipmaps = true; around.needsUpdate = true;
+  later?.('street in the paint', async ({ texture }) => {
+    const photo = await texture('sky/street.webp', { srgb: true }), { value } = around;
+    around.value = photo; value.dispose();
+  }, { standard: true, first: true });
   return around;
 }
 
@@ -61,7 +63,10 @@ float throughWindow(vec3 p, vec3 d, vec3 car, float soft) {
   return open;
 }`;
 
-/** The street below the houses: other cars and their shade just under the horizon, then the lighter road close by. 0..1 */
-export const STREET_BELOW = `
-float streetBelow(float up) { return mix(0.3, 1.0, smoothstep(0.07, 0.3, -up)); }
-vec3 houseRow(sampler2D map, vec3 to) { return texture2D(map, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1)), 0.5).rgb; }`;
+/** Looks up what lies in a direction (world, y up). blur: mipmap levels on top of the usual. */
+export const HOUSE_ROW = `
+uniform sampler2D uSurroundings;
+vec4 houseRow(vec3 to, float blur) {
+  vec4 seen = texture2D(uSurroundings, 0.5 + 0.32 * to.xz / max(length(to.xz), 1e-3) * sqrt((1.0 - max(to.y, -0.4)) / (1.0 + max(to.y, -0.4))), blur);
+  return vec4(seen.rgb, saturate(seen.a * 2.0 - 1.0));
+}`;
