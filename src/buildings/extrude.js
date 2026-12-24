@@ -445,7 +445,7 @@ export const extruder = {
               t.quad();
             }
           }
-          if (style === STONE && !mh && h > 8 && (j * 389) % 1 < 0.65) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          if (style === STONE && !mh && h > 8 && (look?.dormers || (j * 389) % 1 < 0.65)) addDormers(outer, yE, roof.rise / roof.inset, seed);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
@@ -719,28 +719,37 @@ export const extruder = {
       }
       if (hut || style === INDUSTRY) return flat;
       const width = (2 * area) / perim;
-      const most = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
+      const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
+      if (inset < 0.8) return flat;
+      const slope = style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
+      const whole = (d, move) => {
+        const top = rings.map(move);
+        if (top.some((q) => !q)) return null;
+        // If the skirt folded over itself the triangles no longer add up to the ring area.
+        const tris = triangulate(top), all = top.flat();
+        let want = 0, got = 0;
+        for (const q of top) want += signedArea(q);
+        for (const [i, k, l] of tris) {
+          got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
+        }
+        return want > 0 && Math.abs(got - want) <= want * 0.02 ? { top, tris, inset: d } : null;
+      };
       // `tiles`: slopes that all but meet at the ridge, as far as the outline allows it.
-      if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) { const steep = skirt(rings, style, width * part, h, eavesFor); if (steep) return steep; }
-      return skirt(rings, style, most, h, eavesFor) ?? flat;
-    }
-
-    /** A roof that slopes for `inset` metres and is flat inside; null where the outline does not take it. */
-    function skirt(rings, style, inset, h, eavesFor) {
-      if (inset < 0.8) return null;
-      const rise = inset * (style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8);
-      const top = rings.map((q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
-      if (top.some((q) => !q)) return null;
-      // If the skirt folded over itself the triangles no longer add up to the ring area.
-      const tris = triangulate(top);
-      let want = 0, got = 0;
-      for (const q of top) want += signedArea(q);
-      const all = top.flat();
-      for (const [i, k, l] of tris) {
-        got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
+      if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) {
+        const d = width * part, steep = whole(d, (q) => insetRing(q, d));
+        if (steep) return { kind: 'inset', eaves: eavesFor(d * slope), rise: d * slope, ...steep };
       }
-      if (want <= 0 || Math.abs(got - want) > want * 0.02) return null;
-      return { kind: 'inset', eaves: eavesFor(rise), rise, inset, top, tris };
+      let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
+      // Outlines with bays, notches and short corners: leave the small ones out, then try a narrower and steeper roof, before giving up.
+      if (!found && (style === STONE || style === LANDSHOVDING)) {
+        for (const part of [1, 0.7, 0.45]) for (const jog of [0, 1, 2, 3.5, 6]) {
+          const d = inset * part;
+          if (!found && d >= 0.7) found = whole(d, (q) => (jog ? insetPlain(q, d, jog) : null) ?? insetRing(q, d));
+        }
+      }
+      if (!found) return flat;
+      const rise = Math.min(inset * slope, found.inset * (style === STONE ? 2.2 : 1.3));
+      return { kind: 'inset', eaves: eavesFor(rise), rise, ...found };
     }
   },
 };

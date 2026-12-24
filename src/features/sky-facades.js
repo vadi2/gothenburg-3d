@@ -1,7 +1,7 @@
 // Houses lit on purpose after dark. On Kungsgatan small lamps stand on the moulding above the shops and throw fans of warm light up the
 // piers between the windows, and a line of light runs under the eaves (the city's lighting policy, docs/reference/sky-and-light.md).
 // The light is a sheet on the wall itself that multiplies what is there: plaster and brick keep their pattern, dark panes stay dark.
-// Built the first time the lamps come on; one draw call.
+// Built the first time the lamps come on; one draw call. Lines of light on other walls (ctx.lightLines, Götaplatsen) are a second one.
 import { STONE, BAY } from '../buildings/styles.js';
 import { collect } from './house-kit.js';
 
@@ -19,15 +19,17 @@ export default {
   name: 'lit-facades',
   order: 47,
   init(ctx) {
-    let work = null, mesh = null, ready = false;
+    let work = null, mesh = null, ready = false, low = null;
     ctx.buildings?.ready?.then(() => { ready = true; });
     ctx.onUpdate(() => {
       const lamps = ctx.sky?.lamps ?? 0;
       if (lamps > 0.05 && ready && !work) work = build(ctx, (m) => { mesh = m; });
       if (work && !work.over && ctx.spare(() => work.next().done)) work.over = true;
-      if (!mesh) return;
-      mesh.visible = lamps > 0.05 && ctx.camera.position.distanceTo(mesh.geometry.boundingSphere.center) < REACH;
-      mesh.material.uniforms.lamps.value = lamps;
+      if (lamps > 0.05 && ctx.lightLines && !low) low = underLines(ctx, ctx.lightLines);
+      for (const m of [mesh, low]) if (m) {
+        m.visible = lamps > 0.05 && ctx.camera.position.distanceTo(m.geometry.boundingSphere.center) < REACH;
+        m.material.uniforms.lamps.value = lamps;
+      }
     });
   },
 };
@@ -68,7 +70,25 @@ function* build(ctx, done) {
   }
   ctx.stats.litFacades = pos.length / 12;
   if (!pos.length) return;
-  const g = new THREE.BufferGeometry();
+  done(sheets(ctx, 'lit-facades', pos, at, size, index));
+}
+
+/** Light that falls from lines under the coping of low walls: { base: the model they belong to, lines: [{ a, b, down }] }. */
+function underLines(ctx, { base, lines }) {
+  const pos = [], at = [], size = [], index = [];
+  base.updateWorldMatrix(true, false);
+  for (const { a, b, down } of lines) {
+    const n = pos.length / 3;
+    for (const p of [a, b]) for (const v of [0, down]) {
+      pos.push(...new ctx.THREE.Vector3(p[0], p[1] - down + v, p[2]).applyMatrix4(base.matrixWorld)); at.push(500, v); size.push(1000, down); // no fans: the lamps are far away
+    }
+    index.push(n, n + 2, n + 1, n + 1, n + 2, n + 3);
+  }
+  return sheets(ctx, 'light-under-coping', pos, at, size, index);
+}
+
+function sheets(ctx, name, pos, at, size, index) {
+  const { THREE } = ctx, g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('at', new THREE.Float32BufferAttribute(at, 2));
   g.setAttribute('size', new THREE.Float32BufferAttribute(size, 2));
@@ -91,7 +111,7 @@ function* build(ctx, done) {
         gl_FragColor = vec4(min(vec3(1.0, 0.76, 0.34) * (1.15 * fan + 1.0 * eaves + 0.1), 1.0) * lamps, 1.0);
       }`,
   }));
-  mesh.name = 'lit-facades'; mesh.matrixAutoUpdate = false; mesh.renderOrder = 1; mesh.raycast = () => {};
+  mesh.name = name; mesh.matrixAutoUpdate = false; mesh.renderOrder = 1; mesh.raycast = () => {};
   ctx.scene.add(mesh);
-  done(mesh);
+  return mesh;
 }
