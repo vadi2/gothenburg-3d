@@ -1,4 +1,4 @@
-// Sannegårdshamnen, the homes of about 2000 to 2015 round a boat harbour, house by house, and Eriksberg to the west of it by the block.
+// Sannegårdshamnen, the homes of about 2000 to 2015 round a boat harbour, house by house and Eriksberg east of the shipyard's halls by the block.
 // Colours and floors from docs/reference/sannegardshamnen.md. Eriksberg has no photo from the ground: "white in the air photo" is all that is known.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
@@ -71,7 +71,6 @@ const HOUSES = [
 const LAND = [
   [-2660, -300, -2440, -300, -2440, 330, -2760, 330, -2760, -60, -2660, -60], // behind the west quay
   [-3060, -690, -2600, -630, -2600, -340, -2830, -300, -3130, -420], // Eriksberg, east of the shipyard's halls
-  [-3870, -1020, -3480, -1160, -3120, -1080, -3120, -740, -3260, -620, -3400, -620, -3560, -760, -3870, -790], // west of them
 ];
 const TURNS = ['quayWhite', 'eastRoof', 'quayBoards', 'quayCream', 'quayPlain', 'eastWhite', 'quayWhite', 'quayYellow', 'eastGrey', 'quayPearl'];
 const KINDS = new Set(['apartments', 'residential']);

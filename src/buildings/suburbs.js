@@ -21,6 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }, `stairLine`: a dark line of windows up the middle, see clad.js; `streetFoot`: 1 for a `foot` only on the outside, not round the yard;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height.
  */
 export const LOOKS = {
