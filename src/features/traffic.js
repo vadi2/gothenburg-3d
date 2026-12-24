@@ -121,7 +121,7 @@ export default {
         type, lane, s, prev: null, route: [], tour: [], came: 0, // tour: the nodes of the crossing at the end of the route, came: the direction into it
         speed: Math.min(lane.speed * 0.7, Math.sqrt(2 * 2 * line)), cruise: 0.85 + random() * 0.25,
         side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
-        off: 0,                                    // metres to the right of the middle of a highway; eases towards its lane
+        off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
         held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
@@ -483,7 +483,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); if (!n.highway || !v.prev.highway) v.off = laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); v.off = n.highway && v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -1377,7 +1377,7 @@ function laneOffset(v) {
   return l.laneGap * v.side;
 }
 /** Where v drives on l: on highways it glides from lane to lane, on city streets it keeps to one and turns with it. */
-const offsetOn = (v, l) => (l.highway && v.lane.highway ? v.off : l.laneGap * v.side);
+const offsetOn = (v, l) => (l.highway && v.lane.highway ? v.off + v.lane.offset - l.offset : l.laneGap * v.side); // the lanes of one road may lie further left than those of the next
 /** Point on the vehicle's path: its lane, with junctions rounded by a Bézier curve. */
 function pathPoint(v, s, out) {
   let a = null, b = null, d = 0; // d = signed distance from the node

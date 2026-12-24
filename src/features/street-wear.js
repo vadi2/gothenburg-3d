@@ -5,6 +5,7 @@
 // layers that overlap never flicker through each other. `solid` has things with a colour of their own. `tint` only makes
 // what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
 import { hash01, pointInRing } from '../core/geo.js';
+import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { DISTRICTS } from '../ui/map/districts.js';
@@ -25,7 +26,6 @@ const ITEM = {
 };
 // These only tint what they lie on, which is cheap. Told apart by their left edge, so nothing else may begin at one of these.
 const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack, ITEM.leaves].map((r) => r[0]));
-const SHOULDER = 1.2;        // m of a highway's right shoulder that is dirty
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
@@ -209,7 +209,7 @@ export function* createWear(ctx, streets) {
   }
 
   const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
-  const clear = (p, t, d) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d));
+  const clear = (p, t, d, isEdge) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d), isEdge);
 
   /**
    * Tram tracks in a street lie in its asphalt, browner than the rest, as on Avenyn and Stigberget (docs/reference/trams-and-tracks.md).
@@ -315,10 +315,10 @@ export function* createWear(ctx, streets) {
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
     const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
     const bands = lanes.map((d) => [d - w / 2, d + w / 2, 'lane']);
-    if (highway) bands.push([p.hw - SHOULDER, p.hw, 'gutter'], [0.4 - p.hw, -p.hw, 'gutter']); // nobody drives there: grit gathers along the guard rails
+    if (highway) for (const [d0, d1] of dirtyEdges(highway, p.hw)) bands.push([d0, d1, 'gutter']);
     for (const [d0, d1, name] of bands) {
-      const on = [], d = (d0 + d1) / 2;
-      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
+      const on = [], d = (d0 + d1) / 2, isEdge = name === 'gutter'; // no grit where ramps join: everybody drives there
+      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d, isEdge) ? 1 : 0);
       let s = 0;
       for (let k = 1; k <= n; k++) {
         // Long even stretches become one strip.

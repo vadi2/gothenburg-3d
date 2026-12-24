@@ -1,6 +1,6 @@
 // Where two raised carriageways of different width meet, the outer edge of the wider one runs over to the edge of the
 // other along a slope, with its railing and edge line, as streets on the ground do (core/road-taper.js). No three.js.
-import { edge, slopeLength, widthChanges } from '../core/road-taper.js';
+import { edgeTowards, slopeLength, widthChanges } from '../core/road-taper.js';
 import { highwayLanes, linesOf, roadWidth } from '../core/road-width.js';
 
 /**
@@ -20,8 +20,7 @@ export function taperDecks(segments, decks) {
     const by = (roadWidth(wide.s) - roadWidth(slim.s)) / 2, long = slopeLength(by, 0.9 * (last.s - pts[0].s));
     const from = (q) => (far ? last.s - q.s : q.s - pts[0].s), zone = pts.slice(0, -1).filter((q, i) => Math.min(from(q), from(pts[i + 1])) < long);
     if (!zone.length || zone.some((q) => !q.piece)) continue;
-    const near = pts.map((q) => Math.max(0, 1 - from(q) / long)), own = linesOf(wide.s), next = linesOf(slim.s),
-      at = (l, k) => { const side = Math.sign(l.off), mine = edge(wide.s, side); return mine + k * (edge(slim.s, side) - mine); };
+    const near = pts.map((q) => Math.max(0, 1 - from(q) / long)), own = linesOf(wide.s), next = linesOf(slim.s), at = (l, k) => edgeTowards(l, wide.s, slim.s, k);
     const same = highwayLanes(wide.s).lanes === highwayLanes(slim.s).lanes;
     d.painted ??= pts.map(() => own);
     for (const [i, k] of near.entries()) {

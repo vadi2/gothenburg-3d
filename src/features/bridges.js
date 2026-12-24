@@ -780,8 +780,8 @@ function drawLines(d, lines, deckAt) {
 }
 /** How far from the drawn line of a deck its edge line on the side of x, z is; without one, how far in the lines of others end. */
 function inside({ a, b, d }, { x, z }) {
-  const right = (z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z) > 0;
-  return Math.abs(linesOf(d.s)[right ? 'findLast' : 'find']((l) => !l.gap)?.off ?? d.hw - EDGE_IN) - 0.1;
+  const right = (z - a.z) * (b.x - a.x) - (x - a.x) * (b.z - a.z) > 0, edges = linesOf(d.s).filter((l) => !l.gap);
+  return Math.abs(edges.at(right ? -1 : 0)?.off ?? d.hw - EDGE_IN) - 0.1;
 }
 
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });

@@ -37,6 +37,12 @@ export function highwayLanes(s) {
   return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
+const DIRTY = 1.2, BESIDE_LINE = 0.15; // m
+/** Where nobody drives and grit gathers along the guard rails of a highway, `half` m from the drawn line to the asphalt's edge: [from, to] on the right and on the left, in metres to the right of that line. */
+export function dirtyEdges({ lanes, lane, off }, half) {
+  return [1, -1].map((side) => [side * Math.max(half - DIRTY, side * off + (lanes * lane) / 2 + BESIDE_LINE), side * half]).filter(([a, b]) => Math.abs(b) - Math.abs(a) > 0.1);
+}
+
 const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
 // Trafikverket 2012:179, tables 7.2-1 and 7.2-2: how wide the lines of a highway are. A ramp has the edge lines of its highway.
 const EDGE = { motorway: 0.3, trunk: 0.2 }, LANE = 0.15;
@@ -47,7 +53,7 @@ function cycleLines(s) {
   if (parts) return [{ ...middle, off: parts.ride.off }, { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
   return s.f || s.ow || roadWidth(s) < 2 ? [] : [{ ...middle, off: 0 }];
 }
-/** Painted lines along a street: offset from the drawn line, to the right, width, dash and gap in metres. gap 0 is an unbroken edge line. */
+/** Painted lines along a street: offset to the right of the drawn line, width, dash and gap, in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
   const edges = (off, w, mid = 0) => [mid - off, mid + off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
   if (s.c === 'cycleway') return cycleLines(s);
