@@ -3,6 +3,7 @@
 // Also the fences round sports pitches and in parks: pipeline/park_fences.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { net, netPicture, TALL } from '../animals/pens.js';
 import { model, box, cyl } from './street-models.js';
 import { PORTALS, portal, lettering } from '../yards/portals.js';
@@ -15,6 +16,7 @@ const CLEAR = 0.1, BEND = 0.09, GROUP = 14; // m from a trunk or a lamp, which t
 const SCRAP = 1.8;                       // m: what is left of a wall between two ways and shorter than this is not drawn
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
 const WIDTH = 2.2;                       // m, the widest net made in one piece
+const DOOR = 1.5;                        // m around a door without a fence
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
 export const PHOTOS = ['granite-blocks', 'brick-yellow', 'plaster-rough'];
 const BLOCKS = 0, BRICK = 1, RENDER = 2;
@@ -52,7 +54,7 @@ export default {
     ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
-        if (!ctx.lampHeads || ctx.stats.postsMs?.tree === undefined || (!job && !ctx.postsIndexed)) return; // the trunks and lamps were there first
+        if (!ctx.lampHeads || (ctx.buildings && !ctx.buildings.entrances) || ctx.stats.postsMs?.tree === undefined || (!job && ctx.streetDetails && !ctx.streetDetails.done) || (!job && !ctx.postsIndexed)) return; // the trunks, lamps, bikes and benches were there first
         job ??= build();
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         return;
@@ -67,10 +69,12 @@ export default {
 
     function* build() {
       const solid = [], ends = [], all = [...data.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: 'mesh', s: null }))];
+      const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
+      for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
       const portals = PORTALS.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
       for (const wall of all) {
         yield;
-        for (const run of runsOf(ctx, wall, portals)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
+        for (const run of runsOf(ctx, wall, portals, doors)) { raise(run, wall, solid); if (wall.s && wall.e) for (const [a, b] of [[0, 1], [run.length - 1, run.length - 2]]) ends.push({ ...run[a], from: run[b], made: wall.s, run }); }
       }
       yield;
       for (const [a, b] of waysIn(ctx, ends)) for (const e of [a, b]) gatepost(e, solid);
@@ -155,7 +159,7 @@ export default {
 };
 
 /** Cuts a wall into the stretches between its openings, as nodes { x, z, nx, nz: the way across, top, foot }. */
-function* runsOf(ctx, wall, portals) {
+function* runsOf(ctx, wall, portals, doors) {
   const n = wall.s ? 5 : 2, p = wall.p, half = wall.s ? wall.t / 20 : 0.05, nodes = [];
   const flat = [];
   for (let i = 0; i < p.length; i += n) flat.push(p[i], p[i + 1]);
@@ -180,7 +184,7 @@ function* runsOf(ctx, wall, portals) {
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
     const open = i === nodes.length || !shut[i], next = open ? [] : [nodes[i]];
-    if (!open && !(run.length && parted(ctx, run.at(-1), nodes[i]))) { run.push(nodes[i]); continue; }
+    if (!open && !(run.length && (parted(ctx, run.at(-1), nodes[i]) || (!wall.s && taken(ctx, doors, run.at(-1), nodes[i]))))) { run.push(nodes[i]); continue; }
     for (const [o, q] of [[run[0], run[1]], [run.at(-1), run.at(-2)]]) { // a portal closes the gap
       const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < Math.min(5, Math.hypot(p.x - q.x, p.z - q.z)));
       if (at) { const d = Math.hypot(o.x - at.x, o.z - at.z), r = (at.open / 2 + 0.6) / d; o.x = at.x + (o.x - at.x) * r; o.z = at.z + (o.z - at.z) * r; }
@@ -196,6 +200,16 @@ function parted(ctx, a, b) {
   if (!road || road.dist > road.seg.width / 2) return false;
   const side = (o) => (o.x - road.x) * Math.cos(road.dir) - (o.z - road.z) * Math.sin(road.dir);
   return side(a) * side(b) < 0;
+}
+
+/** Is there a door behind a fence between two places, or something in it that it could not bend round, a rack of bikes for instance? */
+function taken(ctx, doors, a, b) {
+  const many = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.15);
+  for (let k = 0; k <= many; k++) {
+    const x = a.x + ((b.x - a.x) * k) / many, z = a.z + ((b.z - a.z) * k) / many;
+    if (ctx.postAt?.(x, z, 0) || doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR)) return true;
+  }
+  return false;
 }
 
 /** Moves a place on a wall out of the path or street along it. False where a way crosses the wall, or it would have to move too far. */
