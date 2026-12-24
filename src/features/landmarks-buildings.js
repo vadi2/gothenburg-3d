@@ -77,6 +77,7 @@ export default {
         const { name } = houses[i], { house, details, error } = made.get(i);
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         const m = place(name, x, z, rot, mesh(house));
+        if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
         if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
       }
       noGrass(bare);

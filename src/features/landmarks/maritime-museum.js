@@ -20,7 +20,7 @@ const BOLLARDS = [[-9.8, 21.9], [0.8, 21.9], [13.9, 18.4], [-18.7, 18.4]];
 const small = ([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2);
 
 export default [{
-  name: 'Sjöfartsmuseet', at: [-2068.2, 893.5], also: [[-2037.3, 855.8]], origin: [-2068.2, 893.5], heading: 29.6, door: [4, 18.5], build: maritime,
+  name: 'Sjöfartsmuseet', at: [-2068.2, 893.5], also: [[-2037.3, 855.8]], origin: [-2068.2, 893.5], heading: 29.6, door: [4, 18.5], build: maritime, fine: true,
   deck: { ring: TERRACE, y: T },
   solids: [rect(...HALL), ...BEDS.map((b) => rect(...b)), ...BOLLARDS.map(small), rect(-31.2, 51.2, -23.2, -22.7), rect(50.7, 51.2, -23, -10.2), rect(-31.2, -30.7, -23, -1)],
 }];
@@ -30,12 +30,20 @@ const span = (e, t0, t1) => { const at = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t
 function maritime(p, f, drop, ground, quality) {
   body(p, f, drop);
   wings(p, f, drop);
-  entrance(p);
+  entrance(p, f.fine ?? f, quality === 'cinematic' ? 6 : 5);
   terrace(p, f);
   tower(p, f, quality === 'cinematic' ? 96 : 72);
-  BEDS.forEach((b, i) => bed(p, b, i));
+  BEDS.forEach((b, i) => bed(p, f.fine ?? f, b, i, quality === 'cinematic' ? 12 : 8));
   for (const [x, z] of BOLLARDS) { const y = p.ground(x, z); p.cyl(0.17, 0.17, 1.1, 10, POST, x, y + 0.5, z); p.cyl(0.13, 0.13, 0.12, 8, DARK, x, y + 1.08, z); p.lathe([[0.19, 0], [0.18, 0.12], [0.11, 0.22], [0, 0.26]], 10, POST, x, y + 1.13, z); }
 }
+
+/** Loose triangles into the part that casts no shadow, for what is too thin to need one. */
+const thin = (d, list, hex) => {
+  for (let i = 0; i < list.length; i += 9) {
+    const [a, b, c] = [0, 3, 6].map((k) => list.slice(i + k, i + k + 3)), u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]);
+    d.tri(hex, a, b, c, [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
+  }
+};
 
 /** The main block: fourteen bays to the park and to the river, seven at the ends. */
 function body(p, f, drop) {
@@ -54,14 +62,16 @@ function body(p, f, drop) {
       at(0, 6.4, 1.6, 0.09); at(0, 6.37, 0.07, 3.1); at(0, 11.15, 0.06, 1.55);
     }
     const mine = (i) => side === 2 && (i === 8 || i === 9); // behind the entrance
-    f.row(e, n, 0, 2.55, 2.75, { proud: 0.3, arch: true, depth: 0.55, frame: VOUSSOIR, fw: 0.42, out: 0.015, bars: [1, 1], bar: SASH, thick: 0.03, lit: side === 2 ? 0.8 : 0.4, skip: mine });
+    f.row(e, n, 0, 2.55, 2.75, { proud: 0.3, arch: true, depth: 0.55, fw: 0, bars: [1, 1], bar: SASH, thick: 0.03, lit: side === 2 ? 0.8 : 0.4, skip: mine });
     for (let i = 0; i < n; i++) if (!mine(i)) { // the green edge of the glazing, seen from the side
       const x = e.a[0] + ((e.b[0] - e.a[0]) * (i + 0.5)) / n, z = e.a[1] + ((e.b[1] - e.a[1]) * (i + 0.5)) / n; f.block(x, z, ...e.n, 2.9, -drop, -0.02, 0.36, STONE);
-      for (let j = 1; j < 6; j++) { // joints of the wedge-shaped stones
+      const V = (i, r) => { const q = Math.min(10, Math.max(0, i)), a = (Math.PI * q) / 10, u = Math.cos(a) * r; return [x + e.n[1] * u + e.n[0] * 0.315, i === q ? 1.475 + Math.sin(a) * r : 0, z - e.n[0] * u + e.n[1] * 0.315]; };
+      for (let j = -1; j < 11; j++) f.quad(VOUSSOIR, V(j, 1.25), V(j + 1, 1.25), V(j + 1, 1.695), V(j, 1.695), [e.n[0], 0, e.n[1]]); // the wedge-shaped stones, down to the ground
+      for (let j = 1; j < 6; j++) { // and their joints
         const a = (Math.PI * j) / 6, c = Math.cos(a), q = Math.sin(a), P = (r, w) => { const u = c * r - q * w; return [x + e.n[1] * u + e.n[0] * 0.32, 1.475 + q * r + c * w, z - e.n[0] * u + e.n[1] * 0.32]; };
-        f.quad(JOINT, P(1.29, -0.012), P(1.75, -0.012), P(1.75, 0.012), P(1.29, 0.012), [e.n[0], 0, e.n[1]]);
+        (f.fine ?? f).quad(JOINT, P(1.29, -0.012), P(1.75, -0.012), P(1.75, 0.012), P(1.29, 0.012), [e.n[0], 0, e.n[1]]);
       }
-      arc(p, (u, v, d) => [x + e.n[1] * u + e.n[0] * d, v, z - e.n[0] * u + e.n[1] * d], 1.245, 1.475, -0.5, -0.03);
+      arc(p, (u, v, d) => [x + e.n[1] * u + e.n[0] * d, v, z - e.n[0] * u + e.n[1] * d], 1.25, 1.475, -0.5, 0.015);
     }
     for (const k of side % 2 ? [2, 5] : [2, 5, 9, 12]) {
       f.drain(e, bay * k, FOOT + 0.5, TOP + 0.35, { out: 0.06, hex: PIPE });
@@ -74,7 +84,7 @@ function body(p, f, drop) {
 
 /** Inside of a round arch: a strip from depth d0 to d1 round radius `r`, springing at `y`. */
 function arc(p, at, r, y, d0, d1) {
-  const out = [], n = 8, P = (i, d) => at(Math.cos((Math.PI * i) / n) * r, y + Math.sin((Math.PI * i) / n) * r, d + 0.3);
+  const out = [], n = 10, P = (i, d) => at(Math.cos((Math.PI * i) / n) * r, y + Math.sin((Math.PI * i) / n) * r, d + 0.3);
   const quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
   for (let i = 0; i < n; i++) quad(P(i, d0), P(i, d1), P(i + 1, d1), P(i + 1, d0));
   for (const [s, k] of [[1, 0], [-1, n]]) { const a = at(s * r, 0, d0 + 0.3), b = at(s * r, 0, d1 + 0.3); if (s > 0) quad(a, b, P(k, d1), P(k, d0)); else quad(b, a, P(k, d0), P(k, d1)); }
@@ -89,7 +99,7 @@ const STROKES = {
 };
 function name(p, [x, y, z]) {
   const s = 0.145;
-  for (const l of 'SJÖFART') { for (const [a, b, c, d] of STROKES[l]) p.limb([x + a * s, y + b * s, z + 0.08], [x + c * s, y + d * s, z + 0.08], 0.075, 0.075, LETTER, 6); x += 6 * s; }
+  for (const l of 'SJÖFART') { for (const [a, b, c, d] of STROKES[l]) p.limb([x + a * s, y + b * s, z + 0.08], [x + c * s, y + d * s, z + 0.08], 0.075, 0.075, LETTER, 5); x += 6 * s; }
   p.block(5.1, x - 0.2, y + 0.1, y + 0.14, z - 0.02, z + 0.04, IRON); p.block(5.1, x - 0.2, y + 0.6, y + 0.64, z - 0.02, z + 0.04, IRON);
 }
 
@@ -105,7 +115,7 @@ function wings(p, f, drop) {
 }
 
 /** The glass box of 2022 in front of the fifth and sixth bay, behind a screen of rust-brown fish scales. */
-function entrance(p) {
+function entrance(p, d, N) {
   const [x0, x1, , z1] = HALL, H = 3.55, g = facade(p, 7), glass = rect(x0 + 0.2, x1 - 0.2, 16.6, z1 - 0.2), low = -1.2, door = [x0 + 1.1, x0 + 3.3];
   const [, east, south, west] = edges(glass);
   for (const e of [east, south, west]) g.quad(UNLIT, [e.a[0], low, e.a[1]], [e.b[0], low, e.b[1]], [e.b[0], H, e.b[1]], [e.a[0], H, e.a[1]], [e.n[0], 0, e.n[1]]);
@@ -116,7 +126,7 @@ function entrance(p) {
   for (const x of [...[0, 1, 2, 3, 4].map((i) => x0 + ((x1 - x0) * i) / 4), ...door]) p.block(x - 0.045, x + 0.045, 0, H, z1 - 0.07, z1 + 0.03, RUST);
   for (const x of [x0, x1]) p.block(x - 0.045, x + 0.045, 0, H, 18.2, 18.3, RUST);
   p.block(door[0], door[1], 2.45, 2.55, z1 - 0.07, z1 + 0.04, RUST); p.block((door[0] + door[1]) / 2 - 0.03, (door[0] + door[1]) / 2 + 0.03, 0, 2.45, z1 - 0.16, z1 - 0.1, DARK);
-  const out = [], R = 0.25, step = 0.5, rise = 0.25, N = 5;
+  const out = [], R = 0.25, step = 0.5, rise = 0.25;
   const scales = (len, at, skip) => { // rows of half circles, each hanging from the tops of the row below
     for (let k = 0, y = R; y < H; k++, y += rise) for (let u = k % 2 ? 0 : R; u < len + 0.01; u += step) {
       if (skip(u, y)) continue;
@@ -128,7 +138,7 @@ function entrance(p) {
   };
   scales(x1 - x0, (u, y) => [x0 + u, y, z1], (u, y) => x0 + u > door[0] - 0.1 && x0 + u < door[1] + 0.1 && y < 2.7);
   scales(z1 - 16.6, (u, y) => [x1, y, z1 - u], () => false); scales(z1 - 16.6, (u, y) => [x0, y, 16.6 + u], () => false);
-  p.tris(out, RUST);
+  thin(d, out, RUST);
 }
 
 /** The terrace and its wall of large granite blocks, highest round the tower. */
@@ -187,17 +197,17 @@ function woman(p, x, y, z) {
 }
 
 /** A bed edged in rusty steel, with tall dry grass and bare shrubs. */
-function bed(p, [x0, x1, z0, z1], n) {
+function bed(p, d, [x0, x1, z0, z1], n, blades) {
   const y = Math.min(p.ground(x0, z1), p.ground(x1, z1)) - 0.3, top = Math.max(p.ground(x0, z1), p.ground(x1, z1)) + 0.45;
   p.block(x0, x1, y, top, z0, z1, CORTEN); p.block(x0 + 0.05, x1 - 0.05, top - 0.2, top + 0.02, z0 + 0.05, z1 - 0.05, SOIL);
   const lists = DRY.map(() => []), r = (k) => hash01(n * 997 + k);
   for (let c = 0, count = Math.round((x1 - x0) * 5); c < count; c++) {
     const cx = x0 + 0.3 + r(c * 71) * (x1 - x0 - 0.6), cz = z0 + 0.3 + r(c * 71 + 1) * (z1 - z0 - 0.6), kind = Math.floor(r(c * 71 + 2) * 4), high = kind === 2 ? 1.05 : 0.65;
-    for (let b = 0; b < 12; b++) {
+    for (let b = 0; b < blades; b++) {
       const a = r(c * 71 + 5 + b * 3) * Math.PI * 2, lean = 0.12 + r(c * 71 + 6 + b * 3) * 0.32, h = high * (0.6 + r(c * 71 + 7 + b * 3) * 0.5), dx = Math.cos(a), dz = Math.sin(a), w = 0.02;
       const A = [cx + dx * 0.05 - dz * w, top, cz + dz * 0.05 + dx * w], B = [cx + dx * 0.05 + dz * w, top, cz + dz * 0.05 - dx * w], Q = [cx + dx * lean, top + h, cz + dz * lean];
       lists[kind].push(...A, ...B, ...Q, ...B, ...A, ...Q);
     }
   }
-  lists.forEach((l, i) => l.length && p.tris(l, DRY[i]));
+  lists.forEach((l, i) => thin(d, l, DRY[i]));
 }
