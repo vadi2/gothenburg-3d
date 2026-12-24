@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import polys, rings, write
-from build_trees import BELT_ROOM, BELTS, GRID, STRIP, THICKETS
+from build_trees import BELT_ROOM, BELTS, GRID, ROWS, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -331,6 +331,10 @@ def main(raw="data-raw", out="public/data"):
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
+    for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
+        mine = new & ~needle & shapely.contains_xy(g, city)
+        data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[mine]).ravel())
+        new &= ~mine
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
