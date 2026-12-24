@@ -1,7 +1,7 @@
 """Gardens in the closed courts of Krokslätt which the map leaves blank and the game therefore paves.
 
 Usage: python3 -I pipeline/krokslatt_courts.py [DATA_DIR]   (default: public/data)
-Run it after split_blocks.py; running it again changes nothing. The city's aerial photo of 2025 shows lawn and trees in all three. How wide the paving
+Run it after split_blocks.py; running it again changes nothing. The city's aerial photo of 2025 shows lawn and trees in all of them. How wide the paving
 along the walls is (WALL), is measured on it to about a metre.
 """
 import json, pathlib, sys
@@ -12,7 +12,7 @@ from shapely.geometry.polygon import orient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack
 
-COURTS = [(1181, 1437), (1318, 1830), (1420, 1800)]  # a place near the court's middle, x east and z south
+COURTS = [(1181, 1437), (1256, 1385), (1318, 1830), (1420, 1800)]  # a place near the court's middle, x east and z south
 WALL, LEAST = 2.5, 60  # m, m2
 
 
