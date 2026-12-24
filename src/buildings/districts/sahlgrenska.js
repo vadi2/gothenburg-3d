@@ -14,7 +14,7 @@ const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
 const at = (u, v) => [-394.1 + u * 0.794 - v * 0.608, -2738.9 - u * 0.608 - v * 0.794];
 const slab = (u0, u1, v0, v1, h, wall, cap, more) => ({ ring: [at(u0, v0), at(u0, v1), at(u1, v1), at(u1, v0)].flat(), h, wall, brick: 1, cap, deck: cap, ...more });
 const PALE = '#b8a98c', GRAVEL = '#86847d';
-const later = (ring) => ({ ring, h: 17.4, wall: RED, brick: 1, cap: WHITE, deck: WHITE });
+const later = (ring) => ({ ring, h: 26.5, wall: RED, brick: 1, cap: WHITE, deck: WHITE });
 const COPPER_FLAT = brick(flat(GREENS, '#7fa697'));
 
 // The lanterns of the dental school in its own directions, from the north-western corner of the middle.
@@ -29,7 +29,7 @@ export const LOOKS = {
   shCentral: {
     ...COPPER_FLAT,
     tower: [
-      slab(0, 1, 0, 6, 65, RED, GRAVEL), slab(1, 141, 0, 6, 65, PALE, GRAVEL), slab(0, 141, 6, 12, 65, RED, GRAVEL), slab(57, 85, 1, 9, 69, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 62, PALE, GRAVEL),
+      slab(0, 1, 0, 6, 56, RED, GRAVEL), slab(1, 141, 0, 6, 56, PALE, GRAVEL), slab(0, 141, 6, 12, 56, RED, GRAVEL), slab(57, 85, 1, 9, 59.6, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 53, PALE, GRAVEL),
       later([-436, -2789.5, -416, -2804.5, -391, -2771, -411, -2756]),
       later([-406.5, -2811.8, -387.3, -2826.3, -364.8, -2796.7, -384, -2782.2]),
     ],
@@ -64,7 +64,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [-328, 2890, 'shDark'], [-329, 2800, 'shCentral', 170], [-176, 2867, 'shCopper'], [-181, 2776, 'shCopper'], [-225, 2905, 'shCopperFlat'], [-149, 2914, 'shCopper'], [-147, 2890, 'shDark'],
+  [-328, 2890, 'shDark'], [-329, 2800, 'shCentral'], [-176, 2867, 'shCopper'], [-181, 2776, 'shCopper'], [-225, 2905, 'shCopperFlat'], [-149, 2914, 'shCopper'], [-147, 2890, 'shDark'],
   [-232, 2704, 'shCopper'], [-296, 2651, 'shCopper'], [-305, 2647, 'shDark'], [-276, 2626, 'shDark'], [-246, 2620, 'shTiled'], [-243, 2660, 'shYard'], [-187, 2652, 'shCopper'], [-210, 2611, 'shCopperFlat'], [-478, 2711, 'shCopper'], [-211, 2917, 'shCopperFlat'],
   [-362, 2658, 'shKiosk'], [-433, 2719, 'shNew'], [-486, 2839, 'shNew'], [-381, 2723, 'shCopperFlat'], [-405, 2739, 'shNew'], [-382, 2860, 'shNew'], [-194, 2880, 'shNew'],
   [-222, 2838, 'shDark'], [-180, 2913, 'shDark'], [-458, 2802, 'shDark'], [-365, 2908, 'shDark'], [-430, 2769, 'shNew'],

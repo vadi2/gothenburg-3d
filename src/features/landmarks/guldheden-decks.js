@@ -1,5 +1,5 @@
 // The open car parks of Guldheden and Medicinareberget: decks of concrete with painted bays and parked cars on the roof.
-// Measured on the city's base map: outlines and the top edge of each. Read off its photo of 2025: the rows of bays, the solar cells, the lawn on one
+// Measured on the city's base map: outlines and the top edge of each; y = 0 of the game is 2 m above the sea. Read off its photo of 2025: the rows of bays, the solar cells, the lawn on one
 // deck, the ramp cut into another, stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
 // solar roof stands. docs/reference/medicinareberget.md
 // Frame of each: x along its first side, z along the next one to the right of it, y = 0 on the ground at the corner between them.
@@ -67,16 +67,16 @@ const at = (name, middle, a, b, spec) => ({
 });
 export default [
   at('Car park, Medicinaregatan', [-558, 2052], [-595.4, 2039.5], [-562.2, 2012.7], {
-    long: 67, top: 9.1, floor: DARK, ramp: [6.2, 11.4, 12, 46], lamps: [[17, 14], [17, 33], [17, 52], [31, 14], [31, 33], [31, 52]], rows: [[2.9, 3, 63, 0.04]],
+    long: 67, top: 7.1, floor: DARK, ramp: [6.2, 11.4, 12, 46], lamps: [[17, 14], [17, 33], [17, 52], [31, 14], [31, 33], [31, 52]], rows: [[2.9, 3, 63, 0.04]],
   }),
   at('Car park with the solar roof, Ehrenströmsgatan', [-23, 3045], [-51, 3013.6], [17, 3044.7], {
-    long: 36, top: 19.3, solar: [2, 73, 4, 22], ends: [[-4.1, 0, 0, 3.8, 0], [-2.1, 0.4, 3.5, 6.9, 3.7], [74.8, 78.8, 0, 4, 0]], rows: [[33.2, 4, 72, 0.8, 'x'], [22.4, 4, 72, 0.6, 'x'], [16.5, 4, 72, 0.4, 'x'], [6.5, 4, 72, 0.4, 'x']],
+    long: 36, top: 17.3, solar: [2, 73, 4, 22], ends: [[-4.1, 0, 0, 3.8, 0], [-2.1, 0.4, 3.5, 6.9, 3.7], [74.8, 78.8, 0, 4, 0]], rows: [[33.2, 4, 72, 0.8, 'x'], [22.4, 4, 72, 0.6, 'x'], [16.5, 4, 72, 0.4, 'x'], [6.5, 4, 72, 0.4, 'x']],
   }),
   at('Car park, Ehrenströmsgatan', [64, 3107], [24.1, 3086.3], [46.9, 3065.8], {
-    long: 84.2, top: 13.5, huts: [[22.6, 26.4, 0.2, 3.2, 1.8]], rows: [[2.7, 6, 80, 0.05], [12.9, 9, 76, 0.08], [17.8, 9, 76, 0.04], [28, 6, 80, 0.06]], lamps: [[15.3, 18], [15.3, 42], [15.3, 66]],
+    long: 84.2, top: 11.5, huts: [[22.6, 26.4, 0.2, 3.2, 1.8]], rows: [[2.7, 6, 80, 0.05], [12.9, 9, 76, 0.08], [17.8, 9, 76, 0.04], [28, 6, 80, 0.06]], lamps: [[15.3, 18], [15.3, 42], [15.3, 66]],
   }),
   at('Car park, Doktor Lindhs gata', [79, 2807], [52.9, 2795.5], [96.2, 2785], {
-    long: 35.3, top: 6.7, lawn: [6.5, 11.5, 1.5, 28], rows: [[3.4, 14, 42, 0.5, 'x'], [14.5, 28, 42, 0.5, 'x'], [19.4, 24, 42, 0.45, 'x'], [31.8, 24, 42, 0.4, 'x'], [15.2, 7, 32, 0.4]], lamps: [[22, 17]],
+    long: 35.3, top: 4.7, lawn: [6.5, 11.5, 1.5, 28], rows: [[3.4, 14, 42, 0.5, 'x'], [14.5, 28, 42, 0.5, 'x'], [19.4, 24, 42, 0.45, 'x'], [31.8, 24, 42, 0.4, 'x'], [15.2, 7, 32, 0.4]], lamps: [[22, 17]],
   }),
-  at('Car park, Doktor Allards gata', [551, 3097], [536.2, 3095.7], [548.4, 3083.3], { long: 24.2, top: 5.3, rows: [[2.9, 1, 14, 0.5], [14.4, 1, 22, 0.55]] }),
+  at('Car park, Doktor Allards gata', [551, 3097], [536.2, 3095.7], [548.4, 3083.3], { long: 24.2, top: 3.3, rows: [[2.9, 1, 14, 0.5], [14.4, 1, 22, 0.55]] }),
 ];

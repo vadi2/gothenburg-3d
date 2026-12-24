@@ -12,7 +12,7 @@ outlines and roof edges in metres above the sea. A **guess** is marked. `src/bui
 - **Guess:** the walls of Academicum, of the laboratories at -530,2284 and of the low offices at -572,2228.
 
 ## Open car parks
-The game gave these the roofs of factories, and walls stuck up through two of them. Edge of the roof above the sea (map), ground 55 to 61, 42 to 51, 51 to 60, 71 to 76 and 89 to 90 m:
+The game gave these the roofs of factories, and walls stuck up through two of them. Edge of the roof above the sea (map), ground (its ground model of 2022) 58 to 60, 43 to 53, 55 to 63, 71 to 78 and 91 to 92 m. The game's 0 is 2 m above the sea:
 
 | Where | Edge | On the roof (photo, 2025) |
 | --- | --- | --- |
@@ -30,10 +30,10 @@ the south (148,2267), drawn flat; pale grey pavilions (82,2176 · 64,2198); thre
 The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavilions (131,2175 · 153,2190) are in [anggarden.md](anggarden.md) and the table in `guldheden.js`.
 
 ## Halls west of Slottsskogsvallen
-- **Frölundaborg**, -1849,3293: a grey vault, roof edges 28.4 to 33.3 m, the front house at -1794,3320 34.8 m, ground 19 m (map). The city's
+- **Frölundaborg**, -1849,3293: a grey vault, roof edges 28.4 to 33.3 m, the front house at -1794,3320 34.8 m, ground 21 m (map). The city's
   [study of the area, 2013](https://www5.goteborg.se/prod/intraservice/namndhandlingar/namndhandlingararkiv/samrumportalarkiv.nsf/93ec9160f537fa30c12572aa004b6c1a/9ce995f98485195ac1257be900246be8/$FILE/11.%20Bilaga%201%20Idestudie%20Slottsskogsvallsomradet%2020130612.pdf)
   shows, on p. 7, silver sheet, a corner of dark glass two floors high and three floors of windows beside it. That this is the south-eastern corner is read from the trees and the light.
-- **Friidrottens hus**, -1818,3398: a white vault that starts 2 m above the ground in the north (20.5 m; at its western end the hill reaches as high) and 5 m in the south (23.2 m), its southern edge cream; a grey lean-to in the west (map, photo).
+- **Friidrottens hus**, -1818,3398: a white vault that starts on the ground in the north (20.5 m) and 3 m above it in the south (23.2 m), its southern edge cream; a grey lean-to in the west (map, photo).
 - **The ice hall**, -1724,3378: nearly black, edges 29 m, solar cells on the southern half (photo; it is newer than 2021).
 - **Guess:** how high the vaults rise (3.2, 6 and 1.6 m), the walls of the last two.
 

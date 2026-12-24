@@ -15,7 +15,7 @@ export const LOOKS = {
 
 // Slottsskogen's houses with a photo, docs/reference/korsvagen-liseberg-orgryte.md: a point inside (metres east and north), look, height in metres.
 const HOUSES = [
-  [-1032, -2249, 'logHouse', 5.5], [-1021, -2228, 'logHouse', 5.5], // Gräfsnäsgården, two low floors
+  [-1032, -2249, 'logHouse'], [-1021, -2228, 'logHouse'], // Gräfsnäsgården, two low floors
   [-1041, -2479, 'logHouse', 3.6],                                  // Hallandsstugan, one floor and an attic
   [-1182, -2661, 'pavilion', 6],                                    // the white restaurant of 1936 by the big pond
 ];

@@ -52,7 +52,7 @@ function onRoof(f, top, x0, x1, z0, z1, hex, up) {
   for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); f.quad(hex, [x0, top(a) + up, a], [x1, top(a) + up, a], [x1, top(b) + up, b], [x0, top(b) + up, b], UP); }
 }
 
-const F = frame([-1886.2, 3244.9], [-1800.9, 3279.3]), F0 = 18.8; // height of the ground at its door
+const F = frame([-1886.2, 3244.9], [-1800.9, 3279.3]), F0 = 20.8; // its foot, metres above the sea: the game's ground at the door, whose 0 is 2 m up
 const ARENA = [[-1886.2, 3244.9], [-1800.9, 3279.3], [-1796.4, 3287.3], [-1797.5, 3295.1], [-1812.9, 3335.2], [-1824.8, 3340.3], [-1891.4, 3313.8], [-1902.6, 3287.2]].map(F.at);
 const FRONT = [[-1794.1, 3302.5], [-1782.1, 3307.3], [-1793.8, 3337.4], [-1806.8, 3332.3]].map(F.at);
 function frolundaborg(p, f) {
@@ -74,7 +74,7 @@ function frolundaborg(p, f) {
   p.block(cx - 2, cx + 3, H - 0.3, H + 1.6, cz + 4, cz + 10, UNIT); p.block(cx - 3, cx - 0.5, H - 0.3, H + 1.2, cz - 9, cz - 2, UNIT);
 }
 
-const A = frame([-1877.4, 3382.6], [-1776.6, 3353.7]), A0 = 18.1;
+const A = frame([-1877.4, 3382.6], [-1776.6, 3353.7]), A0 = 20.1;
 const TRACK = [[-1865, 3374.3], [-1777.9, 3349], [-1759.6, 3413.2], [-1846.7, 3438.5]].map(A.at), WEST = [[-1877.6, 3381.8], [-1864, 3377.8], [-1846.7, 3437.5], [-1860.4, 3441.5]].map(A.at);
 function athletics(p, f) {
   const z1 = Math.max(...TRACK.map((v) => v[1])), top = vault(p, f, TRACK, { north: 20.5 - A0, south: 23.2 - A0, rise: 6, wall: WHITE_WALL, roof: (z) => (z > z1 - 11.5 ? CREAM : WHITE_ROOF), n: 24 });
@@ -84,7 +84,7 @@ function athletics(p, f) {
   for (const [z, d] of [[14, 4], [22, 5], [29, 4]]) p.block(7, 10, 26.7 - A0 - z * 0.055 - 0.3, 28.3 - A0 - z * 0.055, z, z + d, UNIT);
 }
 
-const I = frame([-1764.9, 3362.8], [-1701.9, 3343.6]), I0 = 18.5;
+const I = frame([-1764.9, 3362.8], [-1701.9, 3343.6]), I0 = 20.5;
 const RINK = [[-1765.6, 3362.2], [-1701.9, 3343.5], [-1696.3, 3342], [-1690.9, 3351.4], [-1685.3, 3370.8], [-1687.2, 3393.5], [-1751, 3412.2]].map(I.at);
 function rink(p, f) {
   const top = vault(p, f, RINK, { north: 29.1 - I0, south: 28.9 - I0, rise: 1.6, wall: DARK_WALL, roof: () => BLACK_ROOF, n: 10 }), n = 8;

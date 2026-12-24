@@ -36,7 +36,7 @@ const HOUSES = [
   [-760, -836, 'glassBands'],             // Järntorget, south-east side: the map has its height
   [-6, 147, 'whiteStone'],                // Östra Hamngatan 7 and 9: the map has their heights
   [-12, 161, 'whiteStone'],
-  [-317, -2588, 'yellowFlat', 17],        // medical library
+  [-317, -2588, 'yellowFlat'],            // medical library
   [-2872, -1967, 'rawConcrete'],          // Dalheimers hus: the tall part, then the low ones in front of it
   [-2886, -1949, 'greenShades'], [-2898, -1958, 'lowPanels'],
   [-120, 20, 'warmBrick'],                // Köpmansgatan 16 to 26: the map has the whole block as one house
