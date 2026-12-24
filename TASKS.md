@@ -67,3 +67,4 @@ it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `n
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
+- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
