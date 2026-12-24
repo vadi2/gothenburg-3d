@@ -1,6 +1,6 @@
 // Långängen: the ground between Hjalmar Brantingsgatan, Wieselgrensplatsen, Björlandavägen and Kvillebäcken.
 // Seen in: two postcards of Göteborgs stadsmuseum (GhmB:17887, Hjalmar Brantingsgatan about 1950; GMA:14154:36, from the air), the
-// city's aerial photo of 2025 for every roof, and OpenStreetMap, which has the material and colour of most slabs. Heights are the map's.
+// city's aerial photo of 2025 for every roof, and OpenStreetMap, which has the material and colour of most slabs. Heights are the map's, but for four slabs measured at the eaves (2 after the height).
 // Guesses: the walls of the closed blocks one by one, of the houses of two floors, of Hisinge Hus and of the care home.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
