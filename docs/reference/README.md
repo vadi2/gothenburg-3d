@@ -1,7 +1,7 @@
 # What the real city looks like
 
 Facts read off real photos, set against the game. Start here at the beginning of a round, then open the file for your subject.
-The twenty largest differences, with the area each belongs to: **[worst-first.md](worst-first.md)**.
+The twenty largest differences, with the area each belongs to: **[worst-first.md](worst-first.md)**. For Team B's districts (T51 to T57): **[worst-first-team-b.md](worst-first-team-b.md)**.
 
 **Seen** = visible in the photo named in brackets. **Assumed** = my reading, check before building something expensive on it.
 `[bf A2]` is entry A2 in [browser-finds.md](browser-finds.md), photos looked up in a browser by the owner's helper, with the best close views of paving and walls.
@@ -41,6 +41,7 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights |
 | [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
+| [skar.md](skar.md) | Skår is light render throughout, not one red wooden house: Skårsgatan's white villas with almost flat tent roofs, terraces, a school of red brick; what the church looks like |
 | [johanneberg.md](johanneberg.md) | Övre Johanneberg is pale render of six to eight floors under flat red-brown roofs in two steps, not brick; row by row |
 | [linneplatsen-and-slottsskogen.md](linneplatsen-and-slottsskogen.md) | Yellow-brown brick, two pointed copper caps, the museum's onion tower |
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
@@ -75,7 +76,7 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | [haga-cafe-frihamnen-bjorngardsvillan.md](haga-cafe-frihamnen-bjorngardsvillan.md) | Björngårdsvillan is an open veranda at the end of a straight walk; dark reflections and a stony shore in Frihamnen; red and yellow brick with awnings in Haga; the pool on the hotel tower; the Palm House and the villa are right |
 | [sveahuset-dickson-auction-house.md](sveahuset-dickson-auction-house.md) | A pink-brown stone palace on Västra Hamngatan; glass verandas on Dicksonska palatset; Victoriapassagen's cream front and painted frieze; a red brick auction house at Klippan; the moat's rough wall |
 | [klippan-karl-johansgatan-hotel.md](klippan-karl-johansgatan-hotel.md) | New brick flats and a dark red sugar works at Klippan; wooden corners with a turret and balconies on Karl Johansgatan; a hotel in silver and blue squares; Oceanen's painted square; Haga's east entrance |
-| [wall-paintings.md](wall-paintings.md) | Nine very large wall paintings with address, house and size, none in the game; the hotel front by the moat; the pool that hangs out of Gothia Towers |
+| [wall-paintings.md](wall-paintings.md) | Nine very large wall paintings with address, house and size, five of them in the game since #1128; the hotel front by the moat; the pool that hangs out of Gothia Towers |
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
 | [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m |

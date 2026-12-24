@@ -42,7 +42,7 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 
 **Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
 
-**Built since #1087, looked at on d5613b34:** glass, frames, height, lanterns and porch are right; of the list below the wide gravel yard, the oval lawns and the belt of trees are left.
+**Built since #1087 and #1066, looked at on 9d51c52f:** glass, frames, height, lanterns, porch, yard, oval lawns, round beds, palms in tubs and benches are right; of the list below the closed belt of trees is left.
 
 **The Palm House from the south-east**, photo [palm-air], October 2022, low sun, from about 598,191, 19 m up, yaw 278 (Karlatornet, then being built, falls on the same spot in the game). *Game* on a42af9c9, Standard: plan and proportions right. Left:
 - **Glass**: you see through the upright walls to the plants; the vaults are milky, pink-grey against the light and grey-blue `#636671` in shade. The game's is dark green below and even blue above.
@@ -50,10 +50,10 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - **The main house is about 1 to 1.5 m higher up to its vault** than in the game, in two rows of tall windows with a belt between.
 - **A small glazed lantern with a flat pitched roof along the top of every wing and end house**, not only on the middle one. The wings' ends slope down like a hip, not a round cut.
 - The porch has a pointed roof, not a barrel.
-- **Ground: one wide yard of red-brown gravel**, `#966a53` to `#ca8963` in evening sun, 6 to 10 m wide right up to the walls, with oval lawns and three round beds of bare earth in each. In the game a pale path 3 m wide through lawn.
+- **Ground: one wide yard of red-brown gravel**, `#966a53` to `#ca8963` in evening sun, 6 to 10 m wide right up to the walls, with oval lawns and three round beds of bare earth in each. **Built since** (`pipeline/garden_yard.py`): one yard from the greenhouse round the Palm House and the fountain to both gates, outlined on the city's aerial photo of 2025. There, at midday, it is pink-grey, about `#af9e96`; the red-brown is the evening sun. The tone in the game lies between the two.
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
 - Behind it a closed belt of tall trees, as in row 14.
 
-**Order by effect, what is left:** the closed belts of trees, shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
+**Order by effect, what is left:** the closed belts of trees, shrubs and beds, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.

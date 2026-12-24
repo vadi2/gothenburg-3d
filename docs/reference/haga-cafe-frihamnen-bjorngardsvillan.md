@@ -41,4 +41,4 @@ Photo [villa-garden], October or November, low sun; game 549,139 facing yaw 324.
 
 ## The Palm House since #1087: right
 Compared with [palm-air] from the same place: white frames, clear glass with palms behind, the middle hall higher, a lantern along every wing, the porch, tubs with palms. From the ground [palmhouse-ground]: panes run from knee height to the eaves in one piece, white frames about 15 cm wide (a), **red-brown gravel right up to the wall**,
-dark green benches and tables of iron, palms in tubs. Left: the gravel is still pale pink in the game (T16).
+dark green benches and tables of iron, palms in tubs. The yard is there since #1066, in the pink-grey of midday; the red-brown in the photo is the low sun: [Trädgårdsföreningen](tradgardsforeningen.md).

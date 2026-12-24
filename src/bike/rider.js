@@ -20,6 +20,7 @@ const BUILT = { upper: UPPER, fore: FORE, thigh: THIGH, shin: SHIN, hip: [HIP, 0
 const FOOT = [0.27, -0.05];                             // m left of and ahead of the middle of the bike: where the foot stands
 const SOLE = [[0, 0], [0, 0.18], [0, -0.08], [0.05, 0.05], [-0.05, 0.05]]; // m from the ankle to the left and ahead: the middle, toe, heel and both sides
 const ASIDE = [[0, 0], [0, -0.12], [0, 0.1], [0.08, 0], [-0.06, 0], [0.08, -0.12], [0, -0.24], [0, 0.2]]; // where else to put it, if it would stand half on a kerb
+const READY = Math.PI - 0.6;                           // of the cranks: the right pedal 34 degrees above level, ahead
 const RIM = [[0, 0], [0.2, -0.065], [0.3, -0.18]];    // m ahead of the hub, and how much higher the wheel's rim is there
 
 /** Returns a group whose first child is what leans in corners. userData: wheels (spun by the caller), pose(dt, player, throttle). */
@@ -149,7 +150,10 @@ export function buildRider(ctx) {
     // The faster, the less the bars turn for the same corner.
     steer += ((player.steer * 0.5) / (1 + Math.abs(speed) * 0.35) - steer) * ease(12);
     if (throttle > 0 && speed > 0) turn += (speed * dt * 2 * Math.PI) / METRES_PER_TURN;
-    else turn += (Math.round(turn / Math.PI) * Math.PI - turn) * ease(4); // coasting: pedals level
+    else { // coasting: pedals level; at a stop the right one ahead and a little up, ready to push off
+      const rest = stand > 0.5 ? Math.round((turn - READY) / (2 * Math.PI)) * 2 * Math.PI + READY : Math.round(turn / Math.PI) * Math.PI;
+      turn += THREE.MathUtils.clamp((rest - turn) * ease(4), -5 * dt, 5 * dt); // rad: feet do not whirl round
+    }
     stride += speed * dt;
     braking += ((throttle < 0 && speed > 0.2 ? 1 : 0) - braking) * ease(throttle < 0 ? 16 : 9); // the hand is quicker on the lever than off it
     photo?.brake(braking);
@@ -232,7 +236,7 @@ export function buildRider(ctx) {
 
       // Pedal under the ball of the foot; the heel lifts on the way up.
       const a = turn + (s > 0 ? 0 : Math.PI);
-      let pitch = 0.12 - 0.22 * Math.sin(a);
+      let pitch = 0.12 - 0.22 * Math.sin(a) - (s < 0 ? 0.18 * stand : 0); // at a stop the right foot rests nearly flat
       tread.position.set(s * 0.071, CRANK[1] - Math.sin(a) * ARM, CRANK[2] + Math.cos(a) * ARM);
       tread.rotation.x = s > 0 ? pitch * (1 - stand) : pitch;
       ankle.set(s * 0.132, CRANK[1] - Math.sin(a) * ARM + size.ankle + pitch * 0.1, CRANK[2] + Math.cos(a) * ARM - 0.1);
