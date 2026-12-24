@@ -23,6 +23,7 @@ import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
 import * as skeppsbron from './skeppsbron.js';
+import * as stigberget from './stigberget.js';
 import * as valhalla from './valhalla.js';
 import * as works from './works.js';
 
@@ -50,6 +51,7 @@ const DISTRICTS = [
   sandarna,
   slakthuset,
   skeppsbron,
+  stigberget,
   valhalla,
   parks,
   works,
