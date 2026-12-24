@@ -8,7 +8,7 @@ const COPPER = '#8ba494';
 // Högsbotorp's three-floor slabs of 1951 to 1955: brick (the city's culture office), under gabled roofs of brown tiles (aerial photo), which hardly hang out over the ends.
 const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, hall: 3, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#7f655e', eaves: 0.35, balcony: { cols: ['#cfcabb'], every: 3, to: [-0.5, -0.85] }, ...more });
 const point = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
-const garage = (roof) => ({ style: PLAIN, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
+const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
 
 const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
@@ -33,8 +33,8 @@ export const LOOKS = {
   torpPale: slab('#ab8870', { hall: 4 }),
   torpOrange: slab('#7c5d53', { felt: '#a8785f' }),
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
-  torpGarage: garage('#8d6257'),
-  torpGarageGreen: garage('#9aa695'),
+  torpGarage: garage('#8d6257', [-0.88, -0.48]),
+  torpGarageGreen: garage('#9aa695', [0.5, -0.85]),
   // The blocks of about 2020 between Guldmyntsgatan and Riksdalersgatan, white or dark roofs as in the aerial photo; the pale walls are a guess.
   mintWhite: mint('#c9c5bc', '#c6cac9', '#8d9192'),
   mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
@@ -72,7 +72,7 @@ const HOUSES = [
   [-2252, 3688, 'torpRed'], [-2243, 3700, 'torpRed'], [-2235, 3713, 'torpRed'], [-2228, 3725, 'torpRed'], [-2220, 3738, 'torpRed'],
   [-2487, 3762, 'mintWhite'], [-2461, 3800, 'mintWhite'], [-2495, 3833, 'mintWhite'], [-2431, 3834, 'mintWhite'], [-2537, 3790, 'mintWhite'],
   [-2460, 3721, 'mintDark'], [-2417, 3789, 'mintDark'],
-  [-2396, 3751, 'torpShop'], [-2406, 3682, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
+  [-2396, 3751, 'torpShop'], [-2414, 3667, 'torpGarage'], [-2408, 3678, 'torpGarage'], [-2403, 3688, 'torpGarage'], [-2397, 3698, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
   [-2220, 4028, 'torpTerrace'], [-2194, 4058, 'torpTerrace'], [-2192, 4084, 'torpTerrace'], [-2190, 4111, 'torpTerrace'], [-2189, 4137, 'torpTerrace'], [-2188, 4158, 'torpTerrace'],
   [-2419, 3929, 'bankRed'], [-2447, 3970, 'bankYellow'], [-2470, 4014, 'bankRed'], [-2489, 4059, 'bankYellow'], [-2506, 4105, 'bankRed'],
   [-1843, 3810, 'marklandsLow'],
