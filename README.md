@@ -37,7 +37,7 @@ python3 -I pipeline/pier_square.py public/data                # the paved ground
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
-python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken
+python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```
