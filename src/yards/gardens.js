@@ -49,13 +49,17 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       const rot = Math.atan2(ux, uz), count = Math.round((end - 0.9) / SLAB), step = (end - 0.9) / count, side = luck < 0.5 ? 1 : -1;
       const flowers = hash(v.x, v.z, 124) < 0.3; // on both sides of the path
       if (flowers) for (const o of [-1, 1]) plant(x - uz * 0.9 * o, z + ux * 0.9 * o, ux, uz, 1.6, end - 1.6, -uz * o, ux * o, hash(v.x, v.z, 123));
+      for (const back of [0.75, 1.15, 1.5]) { // as near the street as the hedge leaves room
+        const bx = x + ux * (end - back) - uz * BESIDE * side, bz = z + uz * (end - back) + ux * BESIDE * side;
+        if (!free(bx, bz) || ctx.blockedAt(bx, bz) || crowded(bx, bz, 0.66)) continue;
+        things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz);
+        break;
+      }
       for (let i = 0; i < count; i++) {
         const m = 0.9 + (i + 0.5) * step, px = x + ux * m, pz = z + uz * m;
         occupy(px, pz);
         if (stone < many * 0.6 && lawn(px, pz)) things.path.push({ x: px, z: pz, rot, len: step / SLAB, luck });
       }
-      const bx = x + ux * (end - 0.75) - uz * BESIDE * side, bz = z + uz * (end - 0.75) + ux * BESIDE * side;
-      if (free(bx, bz) && !ctx.blockedAt(bx, bz)) { things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz); }
     }
 
     // A drive beside the house, from the pavement to where the car would stand.
@@ -102,7 +106,11 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
         const a = 6.283 * hash(v.x + t, v.z, k), d = v.half + r + 1 + 4 * hash(v.x, v.z + t, k), cx = Math.cos(a), cz = Math.sin(a), x = v.x + cx * d, z = v.z + cz * d;
         if (away && cx * sx + cz * sz > 0.2) continue;
         if (away && doors.near(x, z, r + 3.5).some(([a, b]) => Math.hypot(a - x, b - z) < r + 3.5)) continue; // nobody blocks a door
-        if ([0, 1, 2, 3, 4, 5, 6].every((q) => { const e = q ? r : 0, px = x + e * Math.cos(q * 1.047), pz = z + e * Math.sin(q * 1.047); return lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1); })) { occupy(x, z); return { x, z, rot: a, luck: hash(x, z, 45) }; }
+        const around = (e, ok) => [1, 2, 3, 4, 5, 6].every((q) => ok(x + e * Math.cos(q * 1.047), z + e * Math.sin(q * 1.047))), open = (px, pz) => lawn(px, pz) && free(px, pz) && !crowded(px, pz, 1);
+        if (!open(x, z) || !around(r, open) || (r > 1.2 && !around(r / 2, open))) continue;
+        occupy(x, z);
+        if (r > 1.2) around(r * 0.6, (px, pz) => { occupy(px, pz); return true; }); // so that nothing lands under its edge
+        return { x, z, rot: a, luck: hash(x, z, 45) };
       }
       return null;
     };

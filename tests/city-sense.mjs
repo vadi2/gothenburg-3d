@@ -16,8 +16,8 @@ const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
   // New on 24 December: the test used to stop before gardens, graves and doorsteps were there. 525 on that day (276 of them graves in
-  // hedges, 111 letterboxes in hedges), and a little room for the pull requests that were open then.
-  'garden thing inside another': 550, 'planting inside a building': 4,
+  // hedges, 111 letterboxes in hedges; the letterboxes were moved the same day: 383), and a little room for the pull requests that were open then.
+  'garden thing inside another': 400, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
