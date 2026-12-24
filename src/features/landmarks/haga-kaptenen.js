@@ -67,7 +67,7 @@ function fire(f, e, ends) {
   for (let i = 0; i + 1 < line.length; i++) {
     const [[t0, h0], [t1, h1]] = [line[i], line[i + 1]], y0 = EAVE + h0, y1 = EAVE + h1;
     f.quad(SKIRT, P(t0, y0 + over, -T), P(t1, y1 + over, -T), P(t1, y1 + over, T), P(t0, y0 + over, T), [0, 1, 0]);
-    for (const s of [-1, 1]) f.quad(SKIRT, P(t0, y0 - 0.1, s * T), P(t1, y1 - 0.1, s * T), P(t1, y1 + over, s * T), P(t0, y0 + over, s * T), [e.n[0] * s, 0, e.n[1] * s]);
+    for (const s of [-1, 1]) f.quad(SKIRT, P(t0, y0 - 0.2, s * T), P(t1, y1 - 0.2, s * T), P(t1, y1 + over, s * T), P(t0, y0 + over, s * T), [e.n[0] * s, 0, e.n[1] * s]);
   }
 }
 
