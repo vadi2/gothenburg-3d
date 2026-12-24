@@ -37,7 +37,7 @@ function pavilion(p, f, drop, ground) {
   const face = (g, hex, e, u0, u1, y0, y1, d) => g.quad(hex, pt(e, u0, y0, d), pt(e, u1, y0, d), pt(e, u1, y1, d), pt(e, u0, y1, d), [e.n[0], 0, e.n[1]]);
   const level = (g, hex, e, u0, u1, y, d, up) => g.quad(hex, pt(e, u0, y, -d), pt(e, u1, y, -d), pt(e, u1, y, d), pt(e, u0, y, d), [0, up, 0]);
   const both = (g, hex, e, u0, u1, y0, y1, d = 0.025) => { face(g, hex, e, u0, u1, y0, y1, d); face(g, hex, { ...e, n: [-e.n[0], -e.n[1]] }, u0, u1, y0, y1, d); };
-  const centre = [0, 0], ring = ALL.map((k) => D(k)), low = Math.min(0, ...ALL.map((k) => ground(...D(k, R + 0.3)))) - 0.3;
+  const centre = [0, 0], ring = ALL.map((k) => D(k)), low = Math.min(0, ...ALL.map((k) => ground(...D(k, R + 0.3))), ...HOUSE.map((v) => ground(...v))) - 0.3;
 
   // Dance floor: varnished boards inside a green edge, a low step down to the paving.
   flat(BOARDS, ALL.map((k) => D(k, R - 0.7)), centre, FLOOR + 0.012, 1);
