@@ -19,8 +19,16 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Korpralen | Haga Nygata 11, 1854: wood, 3 floors; 13 and 15 and Västra Skansgatan 10: wood |
 | Soldaten | The school of 1988 |
 | Fanbäraren | The corner at Linnégatan, 1906: brick, 5 floors, a corner tower with a dome |
+| Sergeanten, north half | 1986 (w): ochre brick under red sheet (north wall, aerial) |
+| Matrosen (-817,1073) | All of the 1980s (w): pale render, orange tiles (aerial) |
+| Fanbäraren, off Linnégatan | 1985 (w): ochre brick, brown roof (north wall, aerial) |
+| Hornblåsaren (-890,1157) | All of 1983 (w): orange-yellow brick, pale green roof, balconies on the north side (aerial) |
+| Trumslagaren, under the hill | Car park at Landsvägsgatan: pale render, small square openings in pairs, two levels of open deck with a wall between, a rim of red sheet, a stair house (aerial). Risåsgatan 23 to 25, 1935 and 1909, stone (w): red sheet, orange tiles |
 | Kanonen | Haga Nygata 12: two wooden houses of 3 and 2 floors; 14, 1887: plaster, 3 floors; 16, 1892: landshövdingehus with a domed corner tower |
 
 **Not certain.** Which colour each house has: the programme names materials, hardly ever paint, so the boarded and rendered houses share a palette read
 off photos of Haga. The school's walls and its height (two floors, as seen from its shadow and its neighbours). Which outline is Landsvägsgatan 4.
+(w) = written in the programme; "aerial" = the city's photo of 2025, which leans enough to show the walls that face north. The other walls of those blocks
+are taken to be the same. Assumed: balconies away from that side, the walls of Risåsgatan 23 to 25 and which of them is of 1909, and at the car park the heights
+(from the lean of its walls and the hill behind) and the way in.
 **Not built.** The patterns in yellow brick, the raised corners, round attic windows, corner bays and domes on Haga Nygata.

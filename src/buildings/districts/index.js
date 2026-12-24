@@ -19,6 +19,7 @@ import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
+import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -64,6 +65,7 @@ const DISTRICTS = [
   cathedral,
   chalmers,
   chapmans,
+  hangmattan,
   egnahem,
   eklandagatan,
   eriksberg,
