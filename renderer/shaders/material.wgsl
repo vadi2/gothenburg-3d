@@ -81,7 +81,7 @@ fn room(p: vec2f, into: vec3f, half_: vec2f, seed: u32, lit: f32, day: vec3f) ->
 }
 
 // ---- shops: the drawings of the game, hung up in a room 3.2 m deep
-// Below the 7 rows of drawings may lie 4 rows of photographs: half panoramas, 180 degrees wide, from 72 degrees down to 45 up (src/features/shops/rooms.js).
+// Below the 7 rows of drawings may lie rows of photographs, 4 beside each other and 1024 x 640 each: half panoramas, 180 degrees wide, from 72 degrees down to 45 up (src/features/shops/rooms.js).
 fn drawnShare() -> f32 { let n = vec2f(textureDimensions(rooms)); return select(1.0, 0.875 * n.x / n.y, n.y > n.x); }
 const PHOTO_OF = array<i32, 28>(-1, 0, 2, 6, -1, -1, -1, -1, -1, -1, 7, -1, -1, 8, 9, 11, 3, 4, 1, -1, 5, -1, 12, 10, -1, -1, -1, -1);
 const SPACE_OF = array<vec4f, 13>(vec4f(3.2, 2.7, 1.5, 1.6), vec4f(3.4, 3.6, 1.5, 1.6), vec4f(5.0, 5.0, 1.5, 2.6), vec4f(4.5, 4.5, 1.5, 1.9), vec4f(4.5, 3.4, 1.5, 2.4), vec4f(4.5, 2.6, 1.5, 2.4),
@@ -92,8 +92,9 @@ fn shopPhoto(k: i32, o: vec3f, d: vec3f, w: f32, cone: f32, night: f32) -> vec3f
   let t = (vec3f(select(-s.x, s.x, d.x > 0.0), select(-s.z, s.w, d.y > 0.0), s.y) - p) / d; let h = p + d * min(t.x, min(t.y, t.z));
   let at = clamp(vec2f(0.5 + photoTurn * atan2(h.x, max(h.z, 1e-3)) / PI, 1.0 - (atan2(h.y, length(h.xz)) + 1.25664) / 2.04204), vec2f(0.008, 0.012), vec2f(0.992, 0.988));
   let size = vec2f(textureDimensions(rooms)); let share = drawnShare(); let cell = size.x / 4.0;
+  let rows = round((1.0 - share) * size.y / (0.625 * cell)); // the game's sheet grows: 4 in scenes exported before 24 December 2026, then 5
   let lod = clamp(log2(max(cone / max(length(h), 0.5) * cell / PI, 1e-4)), 0.0, 4.0);
-  var c = textureSampleLevel(rooms, smooth_, vec2f((f32(k % 4) + at.x) / 4.0, share + (1.0 - share) * (f32(k / 4) + at.y) / 4.0), lod).rgb;
+  var c = textureSampleLevel(rooms, smooth_, vec2f((f32(k % 4) + at.x) / 4.0, share + (1.0 - share) * (f32(k / 4) + at.y) / rows), lod).rgb;
   if (k == 6 && at.x > 0.413 && at.x < 0.48 && at.y > 0.309 && at.y < 0.334) { c = vec3f(0.02, 0.022, 0.02); } // a real name on a fridge
   if (k == 9) { // the office has windows of its own, photographed by day; its screens stay on
     let lo = vec4f(0.275, 0.222, 0.672, 0.212); let hi = vec4f(0.536, 0.53, 1.1, 0.462); let e = vec4f(0.006);
