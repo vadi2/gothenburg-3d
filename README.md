@@ -51,8 +51,9 @@ python3 -I pipeline/split_blocks.py public/data               # quarters mapped 
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
 python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
 python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
+python3 -I pipeline/cut_levels.py public/data              # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
-python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of those
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/crowns.py data-raw public/data           # crowns and open ground from the city's aerial photo, and its surveyed trees
@@ -60,6 +61,7 @@ python3 -I pipeline/court_lawns.py public/data               # lawns and trees i
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/kalltorp_courts.py public/data         # asphalt courts in Kålltorp
+python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
