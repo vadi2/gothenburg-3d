@@ -72,7 +72,7 @@ export function settleSuburbs(buildings, chance) {
     if (place) {
       b.look = place.look; named++;
       const { h } = LOOKS[b.look];
-      if (h && b.g) b.h = Math.round(h[0] + h[1] * chance(b));
+      if (h && b.g && !b.e) b.h = Math.round(h[0] + h[1] * chance(b));
     } else if (ROW.has(b.c) && !b.fc && Math.hypot(x, y) > CENTRE) { rows.push(b); grid.insert(b, x, y, x, y); }
   }
   const seen = new Set();
