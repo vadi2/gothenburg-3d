@@ -87,7 +87,7 @@ export default {
       if (!terrain.woodAt || !ctx.trees) return;
       if (!placed) {
         if (!job && ctx.postAt && (ctx.stats.postsMs.tree === undefined || (ctx.furniture && ctx.stats.postsMs.lamp === undefined))) return;
-        if (!job && ctx.postAt && ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) return; // the bins in the parks come with these
+        if (!job && ctx.postAt && ctx.streetDetails && !(ctx.streetDetails.done && !ctx.wallsComing && ctx.postsIndexed)) return; // the bins and the fences in the parks come with these
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
@@ -151,7 +151,7 @@ function* place(ctx, free, garden, post) {
         const x = (i + 0.15 + 0.7 * hash(i, j, 12)) * SPOT, z = (j + 0.15 + 0.7 * hash(i, j, 13)) * SPOT;
         const s = from + (to - from) * hash(i, j, 14) ** 2.2, rot = 6.283 * hash(i, j, 15), long = kind === 'log' ? 2.7 * s : 0;
         const ends = long ? [-1, -0.5, 0, 0.5, 1].map((k) => [x + Math.sin(rot) * long * k, z + Math.cos(rot) * long * k]) : [[x, z]];
-        if (!garden(x, z) && ends.every(([a, b]) => (kind === 'boulder' || !fenced(a, b)) && free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 2)].some((t) => Math.hypot(t.x - a, t.z - b) < Math.max(0.5, TRUNK[t.sp] * t.s + 0.2) + s * 0.6))) out[kind].push({ x, z, s, rot });
+        if (!garden(x, z) && ends.every(([a, b]) => (kind === 'boulder' || !fenced(a, b)) && free(a, b, 0.5) && !post(a, b) && ![...trees.near(a, b, 2)].some((t) => Math.hypot(t.x - a, t.z - b) < Math.max(0.5, TRUNK[t.sp] * t.s + 0.2) + s * 0.6)) && !(kind === 'boulder' && [[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].some(([a, b]) => post(x + a, z + b)))) out[kind].push({ x, z, s, rot });
         break;
       }
     }
