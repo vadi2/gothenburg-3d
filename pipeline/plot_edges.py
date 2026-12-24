@@ -57,6 +57,9 @@ def main(raw="data-raw", out="public/data"):
         lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses)), 0.8)
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
             lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5)))
+        if name == "hedge":  # those of parks and cemeteries are set out from layers of their own (cemetery_hedges.py)
+            others = [shapely.LineString(np.reshape(p, (-1, 2)) / 10) for f in ("park-hedges", "cemetery-hedges") for p in json.loads((out / f"{f}.json").read_text())["hedges"]]
+            lines = pieces(shapely.difference(lines, shapely.union_all([g for g in others if g.intersects(land)]).buffer(1)))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
     rows = [f'"{name}":[\n' + ",\n".join(json.dumps([int(v) for v in np.round(np.array(g.coords) * 10).ravel()], separators=(",", ":")) for g in lines) + "\n]" for name, lines in data.items()]
