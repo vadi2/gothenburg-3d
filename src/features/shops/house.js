@@ -123,6 +123,8 @@ export function houseFront(t, panes, s, o) {
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
   const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
   const trim = pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
+  const before = (plain ? door : n - 1 - door) * bw + (s.w - n * bw) / 2; // metres along the drawing to the bay with the door, where nothing stands behind the glass
+  panes.door = [before, before + bw];
   const glass = (u0, u1, y0, y1) => {
     const U = (u) => { const q = Math.min(1, Math.max(0, (u + hw) / s.w)); return plain ? f[0] + (f[2] - f[0]) * q : f[2] + (f[0] - f[2]) * q; };
     const V = (y) => f[1] + (f[3] - f[1]) * y / tall;

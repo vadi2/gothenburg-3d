@@ -32,7 +32,7 @@ import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
 import { ramp } from './districts/ramps.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
-import { lowerStand, LOWER_TIER, balconySides, lookSides, wellBays, pairBays, floorBands, stands } from './attached.js';
+import { lowerStand, LOWER_TIER, balconySides, lookSides, wellBays, hueBays, pairBays, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
@@ -224,6 +224,7 @@ export const extruder = {
           }
           if (back) { stands(t, r, back, base + (bowls.some((o) => o.b === b) ? LOWER_TIER + 0.6 : 1.2), base, yE - 2.2, yE, col, soffitCol, SEAT[Math.floor(j * SEAT.length)], seed); t.setColor(col); continue; }
         }
+        let hue = 0; // how many of `look.hues` the walls before this one used
         const court = look?.yard && !ri ? lookSides(outer, { min: 3, court: 1 }).sides : null;
         const backs = look?.penny && !ri ? yardWalls(r, look.penny.steps) : null;
         for (let i = 0; i < n; i += 2) {
@@ -305,6 +306,9 @@ export const extruder = {
           if (parts) cuts = [...new Set([...cuts, ...(parts.at?.flat() ?? [parts.from, parts.to])])].sort((p, q) => p - q);
           if (wells) cuts = [...new Set([...cuts, ...wells.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
           const bands = look?.bands && !(blind && look.bands.fronts) && !ri && !fire ? floorBands(look.bands, eaves, floors) : null;
+          // A long front painted as several houses: the colour changes between two bays, so no window is cut in half.
+          const hues = look?.hues && bays && !ri && !fire && !blind && L > 6 ? hueBays(L, bays, look.hues.every) : null, before = hues ? col.clone() : null;
+          if (hues) cuts = [...new Set([...cuts, ...hues.map((b) => b / bays)])].sort((p, q) => p - q);
           const deep = (s) => t.setDepth(mh ? 0 : d0 + (d1 - d0) * s);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
@@ -314,6 +318,7 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const e0 = upAt(px, py, 0), e1 = upAt(qx, qy, 0);
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
+            if (hues) t.setColor(col.set(look.hues.cols[(hue + hues.findLastIndex((b) => b / bays <= s0 + 1e-9)) % look.hues.cols.length]));
             const on = parts && (parts.at ?? [[parts.from, parts.to]]).some(([from, to]) => s0 >= from - 1e-9 && s1 <= to + 1e-9);
             if (parts) {
               t.setColor(on ? cap.set(parts.col) : col);
@@ -389,6 +394,7 @@ export const extruder = {
           }
           t.setCorners(false, false);
           if (parts || wells) t.setColor(col);
+          if (hues) { hue += hues.length; t.setColor(col.copy(before)); }
           if (look?.penny && !fire) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, yard, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.pairs && !ri) {
             const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
@@ -596,6 +602,7 @@ export const extruder = {
       if (look?.boxes && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, homesIn = Math.max(1, Math.round((hl * 2) / look.boxes.every)), step = (hl * 2) / homesIn, zinc = cap.set(look.boxes.col).clone();
         for (const e of [-1, 1]) for (let q = 0; q < homesIn * 2; q++) {
+          if (look.boxes.to && (ay * look.boxes.to[0] - ax * look.boxes.to[1]) * e < 0) continue; // only on the slope that faces there
           const u = ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05), at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
           dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed);
@@ -604,7 +611,7 @@ export const extruder = {
 
       // ---- dormers along both sides of a ridged roof
       if (look?.dormers && roof.box && roof.box.hl > 2) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), { col: sheet, every = 4.6 } = look.dormers, sill = 0.4, count = Math.max(1, Math.round(2 * hl / every));
+        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), { col: sheet, every = 4.6 } = look.dormers, sill = 0.4, count = look.single ? 1 : Math.max(1, Math.round(2 * hl / every));
         const front = sheet ? col.set(sheet).clone() : wall, lead = (sheet ? front : roofCol).clone().multiplyScalar(0.8);
         for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
           const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
