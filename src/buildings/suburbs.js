@@ -69,7 +69,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `tight`: narrow windows side by side.
  * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`.
  * `tip`: the gable above the eaves in boards of this colour.
- * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed`, `gable` and `blind` as for a house.
+ * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed`, `gable` and `blind` as for a house; `tent`: { rise, sheet }, a pointed roof on a square one.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js.
  * `walls`: colours to pick from.
  * `well`: the walls round a closed yard, smooth and in this colour.

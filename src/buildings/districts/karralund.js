@@ -21,7 +21,9 @@ const blueRidge = (more) => fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitc
 /** Terraces cut into a ridged roof, as low white boxes that end `h` metres up. */
 const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap: '#e8e7e2' }));
 
-const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#59606a', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
+/** A square bay set on its corner, `r` metres from the middle to each, `h` high under a white tent. */
+const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
+const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#33404a', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
 export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
@@ -30,15 +32,16 @@ export const LOOKS = {
   // The sheds between their gardens, and two flat grey buildings elsewhere. Their walls hardly show: a guess.
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
   kaShedWhite: { style: PLAIN, walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
-  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
+  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#d5d3cb'], cap: '#8c9296', felt: '#55616a' },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
+  kaGreyRidgeDark: greyRidge({ sheet: '#2c343a' }),
   kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
     [3029.5, -721.8, 3025.9, -724.8, 3028.9, -728.3, 3032.4, -725.4],
     [3020.1, -729.6, 3016.5, -732.6, 3019.5, -736.1, 3023.0, -733.2],
     [3016.0, -733.0, 3012.5, -735.9, 3015.4, -739.5, 3018.9, -736.5],
   ]) }),
-  kaGreyRidgeSouth: greyRidge({ tower: cuts(16.2, [
+  kaGreyRidgeSouth: greyRidge({ sheet: '#2c343a', tower: cuts(16.2, [
     [3053.6, -747.5, 3049.6, -749.7, 3051.8, -753.7, 3055.8, -751.5],
     [3043.8, -752.8, 3039.7, -755.0, 3041.9, -759.0, 3046.0, -756.9],
     [3039.0, -755.4, 3035.0, -757.6, 3037.2, -761.6, 3041.2, -759.4],
@@ -47,12 +50,12 @@ export const LOOKS = {
     [3052.6, -787.9, 3055.9, -786.6, 3054.4, -782.9, 3051.1, -784.2],
     [3070.8, -780.1, 3074.1, -778.8, 3072.6, -775.1, 3069.3, -776.4],
   ]) }),
-  kaBlueRidgeEast: blueRidge({ tower: cuts(15.3, [
+  kaBlueRidgeEast: blueRidge({ sheet: '#4b5963', tower: cuts(15.3, [
     [3093.0, -770.5, 3096.3, -769.2, 3094.8, -765.5, 3091.5, -766.8],
     [3112.3, -762.3, 3115.6, -761.0, 3114.1, -757.3, 3110.8, -758.6],
     [3131.6, -754.2, 3134.9, -752.9, 3133.4, -749.2, 3130.1, -750.5],
   ]) }),
-  kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#6f7a4e' }),
+  kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#574e39' }),
   kaVilla: render(LIGHT),
   // Terraces of 1945 to 1948: two floors, plain light render.
   kaRow: render(['#e2dfd5'], { ridge: [0, 1] }),
@@ -74,6 +77,7 @@ export const LOOKS = {
   kaWhiteRender: slab('#e4e2da'),
   kaRoseRender: slab('#e3d5ca'),
   kaPaleCream: slab('#e0d8c2'),
+  kaPaleCreamBrown: slab('#e0d8c2', { felt: '#9a7355' }),
   // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
   kaSchool: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1 }),
   kaSchoolWing: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1, hall: 3 }), // the long one
@@ -89,13 +93,13 @@ export const LOOKS = {
   // Stora Torp, 1873: a house of stone in smooth pale plaster under slate, each part with a roof of its own: the middle with its round tower, a pavilion under a
   // cut-off roof, one like a tent, the front in the south, a square tower; a white house of 1987 beside it.
   kaTorpCastle: torp({ roof: 'hipped', pitch: 0.85, dormers: 1, shut: undefined, towers: [[3099.9, -899.9, 3.5, 'cone', 4.6, 0]] }),
-  kaTorpPavilion: torp({ skirt: [2.9, 4, '#7d8580'], dormers: 0 }),
+  kaTorpPavilion: torp({ skirt: [2.9, 4, '#434f55'], dormers: 0 }),
   kaTorpTent: torp({ roof: 'pyramidal', pitch: 1 }),
   kaTorpFront: torp({ roof: 'hipped', pitch: 0.9 }),
   kaTorpDeck: torp({ roof: 'flat', deck: ['#a9aca4'], sheet: undefined }),
   kaTorpTower: torp({ hall: 3, roof: 'pyramidal', pitch: 2.4 }),
   kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
-  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { deck: ['#8b8a86'] }),
+  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { felt: '#7a7772' }),
   // The tennis halls: sheet all over, the large one with two ridges.
   // The two halls under one gable each, dark, with solar cells on both southern slopes; those and the darker roofs around: seen.
   kaTennisHall: tennis([[3507.3, 776.4], [3553.9, 762.2], [3551, 749.9], [3503, 764.4]], 9),
@@ -111,8 +115,8 @@ export const LOOKS = {
   kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
   // Lilla Torp's gardener's house, after 1800: boards with white trim over a white cellar, on the book's photo; dark there, red is a guess.
   kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
-  kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', plain: 1 }, // Skillnadsgatan, between two gables
-  kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#8b9298', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
+  kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', felt: '#37393d', plain: 1 }, // Skillnadsgatan, between two gables
+  kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#3f484d', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
@@ -121,6 +125,18 @@ export const LOOKS = {
     { at: [[3735.3, 453.3], [3738.3, 448.7], [3736.3, 445], [3733, 447.3]], rows: 3, cols: 5, fill: [0.92, 0.92] },
     { at: [[3741.7, 452.7], [3748.3, 445.7], [3746.6, 443.4], [3740.5, 451]], rows: 2, cols: 8, fill: [0.92, 0.92] },
     { at: [[3741.3, 448.7], [3744.3, 446], [3743, 444.3], [3740.5, 447.3]], rows: 1, cols: 4, fill: [0.92, 0.92] },
+  ] }),
+  // A house of two storeys with sheet in blue-grey to the north and white to the south, fields of glass or solar cells and two glass ridges across it. Walls: a guess.
+  kaSolar: render(['#d9dad6'], { tiles: undefined, fresh: 1, ridge: [1, 0], pitch: 0.25, sheet: '#9aa6ad', cells: [
+    { at: [[3378.5, 694], [3368, 694], [3368, 699], [3378.5, 699]], rows: 3, cols: 7, fill: [0.92, 0.94] },
+    { at: [[3414.5, 695], [3404, 695], [3404, 699.5], [3414.5, 699.5]], rows: 3, cols: 9, fill: [0.92, 0.94] },
+    { at: [[3384, 692.5], [3380.5, 692.5], [3380.5, 700.5], [3384, 700.5]], rows: 6, cols: 3, fill: [0.96, 0.96] },
+    { at: [[3402, 692.5], [3398.5, 692.5], [3398.5, 700.5], [3402, 700.5]], rows: 6, cols: 3, fill: [0.96, 0.96] },
+  ] }),
+  // The hostel at the camp site: white tents on square bays along both sides and three on the ridge. Place and size of the bays: base map; the height of the tents: from their shadows.
+  kaHostel: render(['#ece7da'], { roof: 'hipped', pitch: 0.4, tower: [
+    ...[[3719.4, 307.9], [3727.5, 308.1], [3735.7, 308.5], [3718.6, 320.2], [3735, 320.9]].map(([x, z]) => tentBay(x, z, 3.4, 3.4, 1)),
+    ...[[3719, 314], [3727, 314.2], [3735.2, 314.5]].map(([x, z]) => tentBay(x, z, 2.2, 5.6)),
   ] }),
   kaWalker: { style: PLAIN, walls: ['#6b5a47'], roof: 'pyramidal', pitch: 0.2, sheet: '#7f888e' }, // where the horses of the riding school walk in a ring; its walls are a guess
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
@@ -153,7 +169,10 @@ const HOUSES = {
     [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369], [3375, 832],
   ],
   kaGreyRidge: [
-    [3052, 702], [3080, 730],
+    [3052, 702],
+  ],
+  kaGreyRidgeDark: [
+    [3080, 730],
   ],
   kaGreyRidgeNorth: [
     [3014, 732],
@@ -225,7 +244,10 @@ const HOUSES = {
   ],
   kaPaleCream: [
     [3375, 213], [3336, 216], [3345, 267], [3379, 271], [3295, 286], [3369, 322], [3303, 323], [3299, 358], [3361, 366], [3377, 581], [3312, 638], [3489, 214], [3491, 266], [3486, 325],
-    [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3405, 634], [3530, 228], [3523, 289],
+    [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3530, 228], [3523, 289],
+  ],
+  kaPaleCreamBrown: [
+    [3405, 634],
   ],
   kaSchool: [
     [3233, 436], [3295, 409],
@@ -326,6 +348,12 @@ const HOUSES = {
   ],
   kaPlayBarn: [
     [3740, 444],
+  ],
+  kaSolar: [
+    [3391, 701],
+  ],
+  kaHostel: [
+    [3735, 322],
   ],
   kaWalker: [
     [3534, 891],

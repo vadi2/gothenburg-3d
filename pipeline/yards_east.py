@@ -6,7 +6,7 @@ build_terrain.py paves wherever houses stand close together. Here they are rows 
 the tennis halls and a few courts stand on paving. The outlines of the gravel are read off the city's aerial photo of 2025
 (docs/reference/overas.md, karralund.md), to a metre or so. The school yards of asphalt are in asphalt_yards.py.
 """
-import gzip, json, pathlib, sys
+import gzip, json, pathlib, re, sys
 import numpy as np
 import shapely
 from shapely.geometry import LineString, Polygon, box
@@ -33,6 +33,14 @@ GRAVEL = [
     [(3306, 426), (3315, 420), (3322, 409), (3329, 423), (3308, 436)],
     [(3213, 1020), (3219, 1021), (3236, 1000), (3242, 1005), (3256, 1012), (3240, 1035), (3238, 1040), (3224, 1032), (3213, 1025)],  # the yard of Stora Torp's farm
     [(3090, 865), (3090, 877), (3092, 885), (3096, 889), (3099, 895), (3105, 893), (3117, 892), (3121, 890), (3119, 880), (3113, 878), (3112, 872), (3111, 862), (3109, 862), (3109, 877), (3100, 878), (3094, 874), (3094, 865)],  # and the drive in front of the manor, round a lawn
+    [(2279.5, 441), (2303, 441), (2306, 446), (2311.5, 449), (2319, 450), (2324.5, 459.5), (2325, 471), (2321, 478.5), (2316, 486), (2313, 495.5), (2308.5, 504), (2306.5, 509.5), (2268, 509.5), (2268, 489), (2273.5, 478.5), (2277, 468), (2280, 457)],  # Örgryte nya kyrka stands on gravel
+    [(1987, 625), (1990, 624), (1996.5, 629), (2006, 636), (2016.5, 634.5), (2035.5, 621.5), (2036.5, 625), (2025, 634.5), (2013.5, 641), (2002.5, 652), (1995, 646), (1991.5, 644), (1990, 632)],  # the forecourt of villa Överås
+    [(2779.5, 274.5), (2804, 274.5), (2804, 290), (2779.5, 290)],  # the preschool at 2803,272: sand to play in
+    [(3590.5, 326), (3618.5, 327), (3621.5, 344), (3586, 350)],  # two paddocks at the riding school
+    [(3579, 355), (3590.5, 355), (3594, 351.5), (3624.5, 347.5), (3635.5, 351), (3641.5, 366), (3586, 372), (3579, 372)],
+    [(1873, 110.5), (1880.5, 104), (1897.5, 93), (1902.5, 97.5), (1905.5, 105), (1902.5, 119.5), (1880.5, 119.5), (1875, 116)],  # the preschool at 1880,97
+    # the clinic by Lilla Torp: its two courts and the yard between its wings
+    [(3381, 763.5), (3390.5, 761), (3393, 771), (3383, 773.5)], [(3365.5, 767), (3373, 765), (3375.5, 775), (3368, 777)], [(3371, 785), (3380, 783), (3382, 793), (3373, 795.5)],
 ]
 PAVED_FROM = 0.2                  # how paved the ground has to be to become garden, 0 to 1
 VERGE = 2.6                       # m beside a carriageway that stay: its pavement
@@ -80,6 +88,11 @@ def beside(s):
     return line(s).buffer(kept_beside(s), quad_segs=2)
 
 
+def outlines(*names):
+    rows = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (pathlib.Path(__file__).parents[1] / "src/ui/map/districts.js").read_text()))
+    return [Polygon(np.reshape([float(v) for v in rows[n].split(",")], (-1, 2))) for n in names]
+
+
 def corners(g):
     return [flat(list(r.coords)[:-1]) for r in (g.exterior, *g.interiors)]
 
@@ -107,7 +120,9 @@ def main(data):
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
     # The map has neither of the two here, so all of them should be from an earlier run; one that is not like any new one is named below.
-    old = [o for o in layer["landuse"] if o["c"] in (LAWN, "gravel") and AREA.contains(shape(o["r"]))]
+    # Beyond the two districts there are lawns of others too: those stay, and so do ours of an earlier run.
+    ours = shapely.union_all(outlines("Överås", "Kärralund"))
+    old = [o for o in layer["landuse"] if o["c"] in (LAWN, "gravel") and (g := shape(o["r"])).intersects(ours) and AREA.contains(g)]
     layer["landuse"] = [o for o in layer["landuse"] if o not in old]
     gravel = [{"r": [flat(r)], "c": "gravel"} for r in GRAVEL]
     lawns = gardens(data, layer["landuse"], segments, [g for g in asphalt if g.intersects(AREA)])
