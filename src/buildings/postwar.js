@@ -10,7 +10,6 @@ export const POSTWAR = {
   police: { style: LAMELLA, plain: 1, tight: 1, walls: ['#4a3a36'], brick: 1, roof: 'flat', cap: COPPER, board: 0.8 },
   copperTower: { style: MODERN, walls: ['#55645b'], seed: 140, roof: 'flat', cap: '#7d9489', board: 0.6 },
   redBands: { style: MODERN, walls: ['#54302a'], seed: 60, roof: 'flat', cap: COPPER, board: 0.7 },
-  redSlab: { style: LAMELLA, walls: ['#8c685c'], brick: 1, roof: 'flat', cap: '#aec3bf', board: 0.8 },
   enamel: { style: MODERN, walls: ['#6d6b74'], seed: 70, roof: 'flat', cap: '#4d525e' },
   marble: { style: MODERN, walls: ['#e2e6e8'], seed: 150, roof: 'flat', cap: '#e0e1dc' },
   glassBands: { style: MODERN, foot: [8.5, '#342d32'], walls: ['#c9cdd7'], seed: 40, roof: 'flat', cap: '#d4d8de' },
@@ -42,8 +41,6 @@ const HOUSES = [
   [-2694, -1290, 'redBands', 22],         // Majviken 1 and 2: seven
   [-2769, -1330, 'redBands', 22],
   [-2836, -1374, 'redBands', 28],         // Majviken 3: nine
-  [-2825, -1576, 'redSlab', 25],          // Chapmans torg: eight
-  [-2839, -1505, 'redSlab', 25],
   [451, -592, 'enamel', 29],              // Södra vägen/Storgatan: eight
   [-586, -649, 'marble', 22],             // Rosenlundsgatan
   [-355, -395, 'travertine', 25],         // Ekelundsgatan: one outline for houses of ten, seven and six floors

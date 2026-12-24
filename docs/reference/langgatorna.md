@@ -30,17 +30,33 @@ Newer than the photos: Första Långgatan has been rebuilt since 2025, Draken st
 | Fjärde Långgatan's entrance, south: -945,1036 | Six floors, **dark red brick** `#6a392d`, on the corner an eight-sided **turret with a red cap and spire** | **Right since #697** (0ec170b) |
 | Entrance, north: -931,991 | Six floors, grey-yellow brick, round corner bay with balconies and a small **onion dome** | Built in #697, seen from the air only |
 | Fjärde Långgatan, north side near Värmlandsgatan (a) | The old telegraph works in **white-painted brick**, arched gate in granite, two to four floors; a house of 1877 in grey-brown rough plaster with a **green sheet mansard** `#71887a`; the old school in brown-red brick, two high floors | White plaster with arches; opposite it red brick with arches |
-| **Första Långgatan, south side**: -1098,862; -1184,862 | Offices of 1950 to 1970, six to eight floors in a row: brown-red brick `#734d3f` in a grid of grey concrete with **bands of windows**; white-grey sheet; slim pale uprights with **blue-black panels** `#27313a`. All with dark glass and a canopy below. Flat roofs | **Right since #674** (0ec170b): red brick and concrete grid with window bands, a white slab with dark glass |
+| **Första Långgatan, south side**: -1098,862; -1184,862 | Offices of 1950 to 1970, six to eight floors in a row: brown-red brick `#734d3f` in a grid of grey concrete with **bands of windows**; white-grey sheet; slim pale uprights with **blue-black panels** `#27313a`. All with dark glass and a canopy below. Flat roofs | **Right since #674** (0ec170b): red brick and concrete grid with window bands, a white slab with dark glass. Corrected since: the black panels between pale uprights, under a copper roof, are the west one, -1184,862; -1127,844 is orange-brown brick under a red roof |
 | **Första Långgatan, north side**: -985,755 | Offices of the 1950s: **yellow brick** `#ceb389`, five floors with cross blocks, small square windows one by one, a **pale green copper edge**, glass annexe of two floors in front | A grey glass office. The banded white house beside it at -1048,768 is not in the photos; it may be newer |
 | -1034,826 | Corner to Nordhemsgatan: cream and yellow brick, round **corner tower with a red cap** | **Right since #697** (0ec170b): ochre brick, round tower |
 
 ## Tredje Långgatan on a summer evening ([lang-tredje], June 2023)
 Looking west with the north side on the right; the house in front stands about -960,935 (a). Compared from -966,951, yaw 264.
 - **Red brick laid with thin dark bands**: every fifth course or so black-brown, arches over doors and windows in the same two colours with a pale keystone. Next to it a plain pinkish brick house over a black shop floor, then brown-grey brick, then ochre brick with a red roof. Hardly any plaster on this side; in the game the north side beyond Nordhemsgatan is white.
-- **Serving outside fills half the street**: a strip about 3 m deep along the whole house, fenced with **glass screens and black railings**, planters of rusty steel or dark boards with bushes and clipped bay trees, a long green-black awning with a string of small lamps. About 25 people sit there. The game has walkers but no tables here.
+- **Serving outside fills half the street**: a strip about 3 m deep along the whole house, fenced with **glass screens and black railings**, planters of rusty steel or dark boards with bushes and clipped bay trees, a long green-black awning with a string of small lamps. About 25 people sit there. **Built since** (47991cdb): tables behind glass screens and awnings on both sides.
 - **Asphalt from wall to wall**, dull grey, patched, white bay marks. The game has pale slabs with setts on this stretch; the photo is older than the map, so not certain.
 - Bikes stand in a loose bunch against a planter, not in a rack.
 
-**Order by effect:** serving outside on Tredje Långgatan; brick on its north side; the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
+**Order by effect:** red brick with dark bands on the north side of Tredje Långgatan (plain tan brick on 47991cdb); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
+
+## House by house (T47, `src/buildings/districts/langgatorna.js`)
+Sources: ages, storeys and materials from the city museum's conservation programme (volume 1, area 12:A, pages 164 to 171); the map of ages on page 11, the air photo from the south on page 12 and the
+street photos in [lang]; roofs also from the city's aerial photo of 2025. **(a)** = assumed.
+| Block | Houses |
+|---|---|
+| Slupen, between Första and Andra | Första 12, 1857: two floors and an attic to the street, a white yard house of four floors behind (1918). Första 6 to 10, 1905: two floors of granite, yellow brick above. Andra 7, 1878: slate-grey roof with dormers. White plaster from Järntorget to there, yellow-brown brick west of it |
+| Kryssaren, offices | Four old houses on Andra Långgatan, all with dark or grey roofs: the corner (four floors, brick), **no. 25 of 1868 (three floors, white plaster)**, a cream one (four), a low brick one. The map gave all four the eight floors of the offices, 26 m. Metres of the last three are (a) |
+| Skutan, between Andra and Tredje | Yellow brick along Andra, one house of the 1990s; plum-coloured roof at Nordhemsgatan. The auction house of 1890 in red brick |
+| Smacken | Andra 16 is one floor, black; no. 20 has three floors in ochre plaster. Brick round the corner to Nordhemsgatan. Tredje 17 is brick with plaster, 19 to 29 are one long row of cream plaster, 1884 to 1886 |
+| Barken, west half | Corners of brick, 1904 and 1905; the telegraph works of 1919 in white brick under orange tiles; beside it yellow-brown brick over a ground floor of dark red brick. **The house of 1877 with the green roof is gone** in the photo of 2025; the ground is a building site |
+| Briggen, Skonaren | Fjärde 4 to 6, 1898: red-brown brick set in cream plaster, cream ground floor. Linnégatan 9 to 11: red brick. Corner to Plantagegatan: 1985 |
+| Fregatten | White house of the 1990s with a grey roof at the west end, brick one of the 1990s at Nordhemsgatan. Patterned brick between them; its colours on Plantagegatan are read off one small air photo |
+
+Not built: the bare side walls in dark red or white sheet (Andra 18, Fjärde 11), the corner tower with its dome at -1185,1052, iron balconies on Första 6 to 10, the mint-coloured skylights on the office block's Andra side,
+and the house of about 1905 that the map has inside the outline of the office block (-1105,848).
