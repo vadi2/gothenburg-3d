@@ -12,7 +12,7 @@ void addSparks(Renderer& r, const std::vector<Spark>& sparks, std::vector<float>
     float sx = tx, sy = ty, b[2]; for (int k = 0; k < 4; k++) { bend(sx, sy, b); if (std::fabs(b[0]) > 1e-6f) sx *= tx / b[0]; if (std::fabs(b[1]) > 1e-6f) sy *= ty / b[1]; } // undo the lens
     if (std::fabs(sx) > 1.05f || std::fabs(sy) > 1.05f) continue; seen.push_back({i, (sx * .5f + .5f) * W - .5f, (.5f - sy * .5f) * H - .5f, z, d});
     // To just before the ball that stands for it in mirrors.
-    Renderer::Ray q{}; for (int k = 0; k < 3; k++) { q.o[k] = u.eye[k]; q.d[k] = v[k] / d; } q.tmax = d - .03f; q.any = 1; rays.push_back(q);
+    Renderer::Ray q{}; for (int k = 0; k < 3; k++) { q.o[k] = u.eye[k]; q.d[k] = v[k] / d; } q.tmax = d - .06f; q.any = 1; rays.push_back(q);
   }
   if (rays.empty()) return; WGPUBuffer buf = r.probe(rays); auto raw = r.g.read(buf, rays.size() * sizeof(Renderer::Ray)); wgpuBufferRelease(buf); std::vector<Renderer::Ray> hit(rays.size()); memcpy((void*)hit.data(), raw.data(), rays.size() * sizeof(Renderer::Ray));
   const float px = 2 * u.tanX / W, py = 2 * u.tanY / H;

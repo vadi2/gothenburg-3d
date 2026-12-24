@@ -10,6 +10,7 @@ import * as olofshojd from './olofshojd.js';
 import * as parks from './parks.js';
 import * as sannegard from './sannegard.js';
 import * as skeppsbron from './skeppsbron.js';
+import * as valhalla from './valhalla.js';
 import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
@@ -24,6 +25,7 @@ const DISTRICTS = [
   langgatorna,
   olofshojd,
   skeppsbron,
+  valhalla,
   parks,
   works,
 ];
