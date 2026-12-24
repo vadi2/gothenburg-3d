@@ -16,7 +16,7 @@ import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
-import { elbowRoom, doorways, MAST } from './elbow-room.js';
+import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { onBikeWay } from '../core/bike-ways.js';
@@ -132,8 +132,9 @@ function* placeLamps(ctx, flat, streets, room) {
       const q = p && beside(p, x, z);
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
-    const it = { x, z, rot };
-    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz), 6); // without room it stays: light matters more
+    const open = (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz);
+    const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35)) };
+    room.settle(it, kind === FOUR ? FOOT : POLE, open, 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
