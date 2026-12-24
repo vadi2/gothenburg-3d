@@ -1,6 +1,7 @@
 // Beds with a rim in the paved yards of the post-war blocks: shrubs in a frame of granite, concrete, timber or rusty steel.
 // The map knows none of them; they are invented, always in the same places. Placed by place.js, drawn by features/planters.js.
 import { Grid } from '../core/spatial.js';
+import { GIVEN } from './given-beds.js';
 
 const PLOT = 12;      // m; at most one bed in each square of this size
 const YARD = 30;      // m from a house: its yard
@@ -23,6 +24,18 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 export function* placePlanters(ctx, homes, { free, paved, crowded, add, skip }) {
   const out = [], seen = new Set(), doors = new Grid(8), e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) { doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]); if (i % 4000 === 0) yield; }
+  for (const b of GIVEN) { // first those that are known
+    const s = Math.sin(b.rot), c = Math.cos(b.rot), rows = Math.round((b.wide - 0.2) / ROW), luck = hash(b.x, b.z, 57), paints = RIMS[b.kind].paints;
+    // They follow the ground: level across, sloping along.
+    const h = (u, v) => ctx.heightAt(b.x + c * u + s * v, b.z - s * u + c * v), end = (o) => Math.max(h(-b.wide / 2, (o * b.len) / 2), h(b.wide / 2, (o * b.len) / 2)), lean = (end(1) - end(-1)) / b.len;
+    let y = -Infinity;
+    for (let v = -b.len / 2; v <= b.len / 2; v += 0.5) for (const u of [-b.wide / 2, b.wide / 2]) y = Math.max(y, h(u, v) - lean * v);
+    out.push({ ...b, y, lean, luck, paint: paints[Math.floor(hash(b.x, b.z, 32) * 0.999 * paints.length)] });
+    for (let r = 0; r < rows; r++) {
+      const o = (r - (rows - 1) / 2) * ROW;
+      Object.assign(add(b.x + c * o, b.z - s * o, s, c, b.len - 0.7, 'shrubs', 'planter', hash(b.x, r, 58), 0.42 + 0.2 * hash(b.z, r, 59)), { top: y + RIMS[b.kind].high - 0.06, lean, loose: true });
+    }
+  }
   for (const { box, ring } of homes) {
     // They line up with the longest wall, and one gardener chose the rim for the whole yard.
     let long = 0, turn = 0;

@@ -90,10 +90,10 @@ export default {
         const many = Math.max(2, Math.round(r.len / APART)), l = r.len / many;
         for (let i = 0; i < many; i++) {
           const a = (i + 0.5) * l - r.len / 2, luck = hash(r.x + i, r.z, 22), off = (luck - 0.5) * 0.3, x = r.x + dx * a + dz * off, z = r.z + dz * a - dx * off;
-          // A few metres of one sort, then the next.
-          const sort = SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)];
-          const size = 0.85 + 0.4 * hash(r.x, r.z + i, 24), high = r.h * (0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
-          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, r.top ?? h(x, z) - 0.06, z);
+          // A few metres of one sort, then the next; loose planting is mixed, and never red.
+          const mixed = hash(r.z - i * 3, r.x, 27), sort = r.loose ? SORTS[Math.floor(mixed * 4.999)] : SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)];
+          const size = r.loose ? 0.6 + 0.6 * hash(r.x, r.z + i, 24) : 0.85 + 0.4 * hash(r.x, r.z + i, 24), high = r.h * (r.loose ? 0.55 + 0.95 * hash(r.z + i, r.x, 25) ** 2 : 0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
+          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, r.top === undefined ? h(x, z) - 0.06 : r.top + (r.lean ?? 0) * a, z);
           list.push({ x, z, place: Float32Array.from(m.elements), tint: sort.map((v) => v * k), bed: bedOf(x, z, 0.85, turn) });
         }
       }
