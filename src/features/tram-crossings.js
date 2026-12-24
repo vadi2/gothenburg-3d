@@ -1,0 +1,170 @@
+// Where a footpath crosses tram tracks on their own ground (T10): a yellow line of ribbed slabs before the first rail, with dark
+// bollards that carry a yellow tram sign, after the city's own rules (docs/reference/trams-and-tracks.md, "Crossings").
+// In a street the zebra does that job, and on squares people cross anywhere. Built after `ready`, a few ms at a time.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
+import { roadWidth } from '../core/road-width.js';
+import { surface } from '../bike/ground.js';
+
+const OFF = 2.3;                        // m from the middle of the track to the middle of the line: a tram is 1.33 m wide on each side
+const DEEP = 0.35, JOINT = 0.012;       // m, one slab, and the gap to the next
+const HIGH = 0.9, THICK = 0.05;         // m, a bollard; its radius
+const MIDDLE = 1.9;                     // m, the shortest line with a bollard in the middle: bikes and prams still pass
+const TOGETHER = 7;                     // m between tracks that are crossed in one go
+const SQUARE_ON = 0.6;                  // sine of the smallest angle between path and track that counts as crossing it
+const WALK = new Set(['footway', 'path', 'pedestrian']);
+const SQUARE = new Set(['pedestrian', 'plaza']); // as in track-beds.js
+const LINE_REACH = 260, POST_REACH = 150; // m
+const YELLOW = '#e2ae1c', DARK = '#2c2c29'; // the city names a "super yellow" slab, and NCS 8502-Y for the bollards
+
+export default {
+  name: 'tram-crossings',
+  order: 47, // after the platforms
+  init(ctx) {
+    let work = null, done = false;
+    ctx.onUpdate(() => {
+      if (done) return;
+      let step;
+      ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for others
+      done = step?.done ?? false;
+    });
+  },
+};
+
+function* build(ctx) {
+  const { THREE } = ctx;
+  let data = null;
+  Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; });
+  // Bollards keep off everything else, and the line lies on paving that has to be there.
+  while (!data || !ctx.trackBedAt || !ctx.platformAt || !ctx.postsIndexed) yield true;
+  const [{ segments }, { landuse }] = data;
+
+  const tracks = new Grid(20), streets = new Grid(20), squares = new Grid(60), paths = [];
+  const lay = (grid, s, r) => {
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i < p.length - 2; i += 2) {
+      const [ax, az, bx, bz] = [p[i], p[i + 1], p[i + 2], p[i + 3]];
+      grid.insert({ ax, az, bx, bz, r }, Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+    }
+  };
+  let n = 0;
+  for (const s of segments) {
+    if (++n % 400 === 0) yield;
+    if (s.tu || s.br) continue;
+    if (s.t === 'rail') { if (s.c === 'tram') lay(tracks, s, OFF - 0.3); }
+    else if (s.t === 'road' && WALK.has(s.c)) paths.push(s);
+    else if (s.t === 'road' && s.c !== 'cycleway' && s.c !== 'steps') lay(streets, s, roadWidth(s) / 2 + 0.3);
+  }
+  for (const a of landuse) if (SQUARE.has(a.c)) { const ring = flatToXZArray(a.r[0]), b = ringBounds(ring); squares.insert({ ring }, b.minx, b.minz, b.maxx, b.maxz); }
+  yield;
+  const within = (grid, x, z) => { for (const { ax, az, bx, bz, r } of grid.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) return true; return false; };
+  const elsewhere = (x, z) => within(streets, x, z) || [...squares.at(x, z)].some(({ ring }) => pointInRing(x, z, ring));
+
+  const lines = [], posts = [];
+  for (const s of paths) {
+    const p = flatToXZArray(s.p), width = Math.min(roadWidth(s), 6), hits = [];
+    for (let i = 0, d = 0; i < p.length - 2; i += 2) {
+      const [x, z] = [p[i], p[i + 1]], dx = p[i + 2] - x, dz = p[i + 3] - z, l = Math.hypot(dx, dz);
+      if (l < 0.01) continue;
+      const seen = new Set(tracks.near(x + dx / 2, z + dz / 2, l / 2));
+      for (const { ax, az, bx, bz } of seen) {
+        const ex = bx - ax, ez = bz - az, turn = dx * ez - dz * ex, m = Math.hypot(ex, ez);
+        if (Math.abs(turn) < SQUARE_ON * l * m) continue;
+        const t = ((ax - x) * ez - (az - z) * ex) / turn, u = ((ax - x) * dz - (az - z) * dx) / turn;
+        if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
+        hits.push({ at: d + t * l, x: x + dx * t, z: z + dz * t, ux: dx / l, uz: dz / l, tx: ex / m, tz: ez / m, sine: Math.abs(turn) / l / m });
+      }
+      d += l;
+    }
+    if (!hits.length) continue;
+    hits.sort((a, b) => a.at - b.at);
+    for (let i = 0; i < hits.length; i++) {
+      const h = hits[i];
+      if (elsewhere(h.x, h.z)) continue;
+      if (!(h.at - hits[i - 1]?.at < TOGETHER)) mark(h, -1, width);
+      if (!(hits[i + 1]?.at - h.at < TOGETHER)) mark(h, 1, width);
+    }
+    yield;
+  }
+
+  /** A line across the path before (-1) or after (1) the crossing h, parallel to the rails. */
+  function mark(h, side, width) {
+    const x = h.x + h.ux * side * OFF / h.sine, z = h.z + h.uz * side * OFF / h.sine, half = (width / 2 - 0.12) / h.sine;
+    const at = (o) => [x + h.tx * o, z + h.tz * o], ends = [-half, half];
+    // Not in the next track, a street, on a platform or where the path has ended.
+    if ([...ends, 0].some((o) => { const [a, b] = at(o); return within(tracks, a, b) || elsewhere(a, b) || ctx.platformAt(a, b) || ctx.blockedAt(a, b); })) return;
+    const [ox, oz] = [x + h.ux * side * 0.5, z + h.uz * side * 0.5];
+    if (!ctx.nearestRoad(ox, oz, 3, (r) => WALK.has(r.cls))) return;
+    if (lines.some((l) => Math.hypot(l.x - x, l.z - z) < Math.max(l.half, half) + 0.3)) return; // two paths side by side: one line
+    lines.push({ x, z, half, tx: h.tx, tz: h.tz });
+    for (const o of [...ends, ...(2 * half > MIDDLE ? [0] : [])]) {
+      const [a, b] = at(o);
+      if (ctx.postAt?.(a, b, 0.3, 1, 0.01) || ctx.postAt?.(a, b, 0.3, -1, -0.01)) continue;
+      posts.push({ x: a, z: b, rot: Math.atan2(h.ux * side, h.uz * side) });
+    }
+  }
+  if (!lines.length) return;
+
+  const top = (x, z) => { const y = ctx.heightAt(x, z); return y + surface(ctx, x, y, z); };
+  const group = new THREE.Group();
+  group.name = 'tram-crossings';
+  const strips = [];
+  for (const l of lines) { strips.push(slabs(THREE, l, top)); yield; }
+  const slab = ctx.materials.cover(new THREE.MeshLambertMaterial({ color: YELLOW, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'concrete');
+  slab.name = 'crossing-line';
+  const paint = new THREE.Mesh(mergeGeometries(strips), slab);
+  paint.receiveShadow = true;
+  paint.userData.maxDist = LINE_REACH;
+  group.add(paint);
+  const post = new THREE.InstancedMesh(bollard(THREE), new THREE.MeshLambertMaterial({ vertexColors: true }), posts.length), m = new THREE.Matrix4();
+  for (let i = 0; i < posts.length; i++) {
+    const { x, z, rot } = posts[i];
+    post.setMatrixAt(i, m.makeRotationY(rot).setPosition(x, top(x, z), z));
+    if (i % 50 === 49) yield;
+  }
+  post.castShadow = true;
+  post.userData.maxDist = POST_REACH;
+  group.add(post);
+  ctx.prepare(group, true);
+  ctx.scene.add(group);
+  ctx.posts.push({ kind: 'bollard', items: posts, parts: [[0, 0, 0, 0, THICK]] });
+  ctx.stats.tramCrossings = { lines: lines.length, bollards: posts.length };
+}
+
+/** The slabs of one line, each following the paving below. */
+function slabs(THREE, { x, z, half, tx, tz }, top) {
+  const n = Math.max(1, Math.round(2 * half / DEEP)), wide = 2 * half / n, pos = [], idx = [];
+  for (let i = 0; i < n; i++) {
+    const v = pos.length / 3, from = -half + i * wide;
+    for (const o of [from, from + wide - JOINT]) for (const w of [-DEEP / 2, DEEP / 2]) {
+      const a = x + tx * o - tz * w, b = z + tz * o + tx * w;
+      pos.push(a, top(a, b) + 0.012, b);
+    }
+    idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  g.setIndex(idx);
+  return g;
+}
+
+/** A dark post with a domed top and a yellow band; on it, to both sides, the front of a tram. */
+function bollard(THREE) {
+  const parts = [], add = (g, colour) => {
+    const c = new THREE.Color(colour);
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => c.toArray()).flat(), 3));
+    parts.push(g);
+  };
+  add(new THREE.CylinderGeometry(THICK, THICK, HIGH - 0.02, 12, 1, true).translate(0, (HIGH - 0.02) / 2, 0), DARK);
+  add(new THREE.ConeGeometry(THICK, 0.02, 12, 1, true).translate(0, HIGH - 0.01, 0), DARK);
+  add(new THREE.CylinderGeometry(THICK + 0.002, THICK + 0.002, 0.15, 12, 1, true).translate(0, 0.76, 0), '#f0c020');
+  for (const s of [1, -1]) {
+    const face = (w, h, y, z, colour) => add(new THREE.PlaneGeometry(w, h).rotateY(s > 0 ? 0 : Math.PI).translate(0, y, s * (THICK + z)), colour);
+    face(0.044, 0.075, 0.757, 0.004, '#111111');
+    face(0.032, 0.026, 0.772, 0.006, '#f0c020'); // its window
+    face(0.05, 0.005, 0.82, 0.004, '#111111');   // the wire
+  }
+  return mergeGeometries(parts);
+}
