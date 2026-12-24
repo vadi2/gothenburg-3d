@@ -12,7 +12,7 @@ Photo [klippan-street], dusk. Bridge tower, houses and road fall in the same pla
 | **Right, west block of 127, the old sugar works** | **Dark red wall** `#472218`, almost closed: three rows of **small, nearly square windows** far apart. On top **a steep green copper roof** `#3f6461` with a big square lantern in two steps under a curved pointed hood, smaller curved gables at the ends. An open iron **spiral stair** up the wall to the roof | Yellow-brown brick with rows of round-arched green windows, pale mint, low domes |
 | **In front of it** | A low brick shed, long roof in red-brown sheet, a dark red gate, one lamp over it | Not there |
 | **Road** | Smooth dark asphalt `#4e5255` that swings to the left, a raised pale granite kerb on both sides, manhole covers in brown iron; no parking, no markings | Close |
-| **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A wide pavement of pale slabs |
+| **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A track with white dashes since, but pale grey (a8e7f1d1) |
 | **The bridge** | Truss **green** `#224f4a`, towers grey | Right |
 
 ## Karl Johansgatan at Kommendörsgatan (a), from -2178,1034 facing yaw 246, field of view 53
@@ -31,13 +31,10 @@ Photo [lindholmen-hotel], summer.
 - **The shore changes at the hotel**: left a quay with a low wooden landing, right **stones, reeds and bushes** and one big round tree. *Game*: a stone quay all along with a row of trees.
 - Near side: a deck of **grey weathered planks**, round timber posts with pale tops, about 0.6 m high (a).
 
-## Oceanen by Stigbergstorget, house 14906, from -1984,948 facing yaw 165
+## Oceanen by Stigbergstorget, house 14841, from -1984,948 facing yaw 165
 Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the colours.
 - **Rough beige plaster, stained and scribbled on up to 3 m**, three rows of windows far apart, a basement with low windows, a thin sloping roof edge. Letters painted down the wall near the corner. **In the game since 24 December, without the letters.**
-- The ground in front was **painted pink with large blue leaves** in that photo, with stepped timber planters, pots and a bench along the wall. **Not any more**: the city's aerial
-  photo of spring 2025 shows bare asphalt, some fifteen parked cars in two rows and two flat kiosks, as in the game. So the car park stays.
-- East of it (-1944,935), same aerial photo: pale slabs with a **grid of darker, reddish squares** of about 2.2 m, 3.75 m from one to the next, turned with the tram stop; a bed of trees
-  about 8 m wide in its east half. In the game since T16's round 35, with the paving round the kiosks.
+- **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars. That is right outside the summer; in 2024 or 2025 the paint was ochre and violet: [Stigbergstorget](stigbergstorget.md), also for the colour of the walls.
 
 ## Haga Nygata's east entrance, from -348,988, 4 m up, facing yaw 266
 Photo [haga-east], September, sunset. **The right corner house with its bay and turret stands in the game now.** Left to do:
