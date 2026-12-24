@@ -72,6 +72,10 @@ LEVEL = [
 HILLS = [
     {"name": "Skansen Lejonet", "top": 15.0, "falls": 0.03, "side": 0.52,
      "crest": [(1328, 800), (1333, 783), (1348, 771), (1385, 778), (1408, 788), (1410, 803), (1385, 816), (1345, 812)]},
+    # The maritime museum stands on a level terrace: behind it a granite wall drops to the road (features/landmarks/maritime-museum.js).
+    # The crest ends well before that wall, so that the ground at its foot stays low.
+    {"name": "Stigbergsterrassen", "top": 11.6, "falls": 0, "side": 2,
+     "crest": [(-2095, -904), (-2037, -871), (-2034, -864), (-2017, -863), (-2007, -888), (-2080, -929)]},
 ]
 
 
