@@ -52,7 +52,8 @@ These replace messages to each session. Merging `main` at the start of a round b
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
   `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
 - **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
-- **At most two open PRs each.** Land them before opening more, and base PRs on `main` rather than on each other.
+- **One open PR each** (since 24 December; it was two). GitHub tests 20 things at a time for all of us, and PRs wait up to an hour for that. While yours waits, keep the
+  next rounds on a branch without a PR, and open that as one PR when the first is in. Don't push small touches to a waiting PR: it goes to the back of the queue. Base PRs on `main`.
 - **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
   is left, and carry on with other work.
 - **Lowering a limit in a city-wide test** (`city-sense`, `queues`): leave room for what is in checks at the same time, about 10 above the count
@@ -83,10 +84,10 @@ These replace messages to each session. Merging `main` at the start of a round b
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
-  longer in git: the build makes them. Two PRs that change different houses no longer conflict. End a script that changes a layer with
-  `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
-  **If your open PR conflicts in this data:** merge `origin/main`, take main's side of every file in `public/data` (`git checkout --theirs`,
-  and `git rm` the `.bin` of buildings, roads, water, landuse, furniture, trees and places), run your own script again, then `npm run build && node tests/packed-layers.mjs`.
+  longer in git: the build makes them (only the streets, `roads`, are still as before). Two PRs that change different houses no longer conflict. End a script that
+  changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
+  **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
+  if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
 ## The target: could pass for a photo

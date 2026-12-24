@@ -47,14 +47,9 @@ def merge_items(base, ours, theirs, notes):
     out = {}
     for k, item in theirs.items():  # main's order
         if k not in base or k not in ours:
-            if k not in base or item == base[k]:
-                if k in base:
-                    continue  # this branch took it away
-            else:
-                notes.append(("cut or taken away here, so what main changed on it is gone", item))
-                continue
-            out[k] = item
-            continue
+            if k not in base:
+                out[k] = item
+            continue  # this branch cut it, moved it or took it away
         if isinstance(item, dict):
             b, o = base[k], ours[k]
             item = dict(item)
@@ -101,6 +96,9 @@ def merge_items(base, ours, theirs, notes):
     for k in twice:
         notes.append(("cut or moved on both sides", base[k]))
     put = {k: ours[a] for k, a in slot.items() if k in theirs}
+    for k in put:
+        if theirs[k] != base[k]:
+            notes.append(("cut or moved here, so what main changed on it is gone", ours[slot[k]]))
     parents = {k: corner(v) for k, v in put.items() if isinstance(v, dict)}
     lost = [corner(ours[slot[k]]) for k in twice if isinstance(ours[slot[k]], dict)]
     extra = collections.defaultdict(list)
