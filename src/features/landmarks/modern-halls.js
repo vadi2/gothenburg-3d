@@ -1,19 +1,30 @@
 // Two modern buildings: the round timber hall south of the amusement park and Guldhedskyrkan.
-// From published descriptions: the hall is 110 m across and almost 30 m high, has a slightly tilted planted roof with a
-// curved penthouse, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has dark brick, large
-// plain walls, flat roofs and a glazed passage to the parish hall. Plans follow the map; all other details are guesses.
+// From published descriptions: the hall is 110 m across and almost 30 m high, has a slightly tilted planted roof with an
+// upper floor in three lobes, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has dark brick, large
+// plain walls, flat roofs and a glazed passage to the parish hall. Plans follow the map, the hall's roof, paving and
+// paths the city's aerial photo of 2025; all other details are guesses.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
+import { hills } from './roof-garden.js';
 import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
 import { revolvingDoor, slidingDoors } from './glass-doors.js';
 
 const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
-const MEADOW = paint('#6d7650', 'step'), HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
+const HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
+const WHITE = paint('#dfe2e1', 0), LOBE = paint('#5b656c', 'roofing'), WALK = paint('#bdbab0', 'paving'), BED = paint('#85775f', 'step');
+// Sedum on the round roof and on the deck: red-brown, olive where it is damp
+const SEDUM = ['#674d42', '#6a5044', '#6d5446', '#705848', '#735c4a', '#75614b'].map((c) => paint(c, 'step')), sedumAt = (x, z) => SEDUM[Math.min(5, Math.floor(Math.max(0, 0.7 * hills(x, z, 13, 5) + 0.3 * hills(x, z, 4, 8) - 0.12) * 7.6))];
 const SHEET = paint('#8b9a98', 0);
 const DARK_BRICK = paint('#694f45', 'brick'), FASCIA = paint('#3b3d3d', 0), FELT = paint('#6a6863', 'roofing'), PINE = paint('#7d6147', 'wood'), PINE_BAR = paint('#7a624b', 0);
 
 /** Clockwise from the north end of the garden deck to its south end; the square in the west stays open under the eaves. */
 const DECK = [[18.8, 51.2], [20.9, 55], [16.8, 62.3], [14, 63.5], [-14.7, 64.4], [-14.7, 57.8], [-32, 57.2], [-72.9, 57.3], [-72.8, -25], [-74.8, -25], [-74.7, -85.6], [15, -85.6], [23, -80.4], [46.2, -80.7], [49.1, -24]];
+// The upper roof in its three lobes and the garden's winding paths, off the city's aerial photo of 2025
+const LOBES = [[-0.4, 28.1], [-4.2, 34.2], [-11.5, 37.9], [-18.9, 37.8], [-26.4, 35], [-32.7, 28.9], [-35.3, 21.5], [-34.2, 14.4], [-30.4, 4.1], [-27.9, -2.4], [-27, -10.6], [-28.1, -20.6], [-27.7, -30.1], [-23.3, -39.1], [-15.4, -45.8], [-6.2, -47.7], [1.8, -46.3], [9.4, -40.8], [13.8, -32.7], [15.4, -22.5], [19.2, -15.8], [25.3, -11.9], [32.4, -10.9], [38, -6.1], [41.4, 2.1], [40, 10.1], [34.8, 16.8], [27.8, 18.4], [21.1, 16.4], [15.2, 9.4], [12, 0.7], [8.5, -4.3], [2, -6.7], [-3.3, -3.9], [-4.4, 3.2], [-1.3, 10.7], [0.9, 19]];
+const WALKS = [[[-13.2, -71.7], [-21.4, -64.1], [-27.3, -59.8], [-33.9, -59.1], [-39.9, -60.3], [-41.9, -66.4], [-40.6, -75.5], [-40.8, -80.9]],
+  [[-13.2, -71.7], [-16.5, -77.2], [-23.3, -81.8], [-28.5, -79.5], [-33.6, -77.2], [-39.9, -77.4]],
+  [[-22.4, -73], [-28.6, -67.8], [-32.7, -59.7]],
+  [[-22.4, -73], [-21.8, -80.2]]];
 const GLASS = 44.6, EAVES = 54.6, TUNNEL = [-69, -59];
 const polar = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
 const A0 = Math.atan2(51.2, 18.8), A1 = Math.atan2(-24, 49.1) + Math.PI * 2;
@@ -50,7 +61,7 @@ function hall(p, f, drop) {
   drum(GLASS + 0.14, -1, 0.12, CONCRETE);
 
   // Eaves: boarded underside between glulam beams that get thinner towards the edge.
-  annulus(GLASS, EAVES, under, SOFFIT, -1); drum(EAVES, under, (x) => under(x) + 0.75, EDGE); drum(EAVES - 0.35, (x) => under(x) + 0.7, top, EDGE); annulus(EAVES - 0.35, EAVES, (x) => under(x) + 0.75, EDGE);
+  annulus(GLASS, EAVES, under, SOFFIT, -1); drum(EAVES, under, (x) => under(x) + 0.75, WHITE); drum(EAVES - 0.35, (x) => under(x) + 0.7, top, WHITE); annulus(EAVES - 0.35, EAVES, (x) => under(x) + 0.75, WHITE);
   for (let i = 0; i < 51; i++) {
     const a = ((i * 2 + 1) / N) * Math.PI * 2, [c, s] = [Math.cos(a), Math.sin(a)], w = 0.19;
     const Q = (r, u, y) => [c * r - s * u, y, s * r + c * u], y0 = under(c * GLASS), y1 = under(c * (EAVES - 0.3)), A = [GLASS, y0 - 2.6], M = [GLASS + 3.2, under(c * (GLASS + 3.2)) - 1.15], B = [EAVES - 0.3, y1 - 0.4];
@@ -60,26 +71,26 @@ function hall(p, f, drop) {
     if (i % 3 === 0) f.quad(GLOW, Q(GLASS + 5, 0.9, under(c * GLASS + c * 5) - 0.02), Q(GLASS + 5, 1.2, under(c * GLASS + c * 5) - 0.02), Q(GLASS + 5.3, 1.2, under(c * GLASS + c * 5.3) - 0.02), Q(GLASS + 5.3, 0.9, under(c * GLASS + c * 5.3) - 0.02), [0, -1, 0]);
   }
 
-  // Roof garden round a curved penthouse.
-  const wave = (a, k = 0) => 18 + 3.4 * Math.sin(a * 2 + 0.7) + 2.2 * Math.sin(a * 3 + 1.9) + k, ox = -5, oz = 3, M = 72;
-  const W = (a, k, y) => { const x = ox + Math.cos(a) * wave(a, k), z = oz + Math.sin(a) * wave(a, k); return [x, typeof y === 'function' ? y(x) : y, z]; };
-  const PH = 28.2, bump = (x) => top(x) + 0.04;
-  for (let i = 0; i < M; i++) {
-    const a = (i / M) * Math.PI * 2, b = ((i + 1) / M) * Math.PI * 2, d = dir((a + b) / 2), out = (s) => d.map((v) => v * s);
-    const aa = Math.atan2(W(a, 4, 0)[2], W(a, 4, 0)[0]), bb = Math.atan2(W(b, 4, 0)[2], W(b, 4, 0)[0]);
-    f.quad(MEADOW, W(a, 4, top), W(b, 4, top), P(EAVES - 0.35, bb, top), P(EAVES - 0.35, aa, top), [0, 1, 0]);
-    f.quad(PATH, W(a, 0, bump), W(b, 0, bump), W(b, 4, bump), W(a, 4, bump), [0, 1, 0]);
-    f.quad(hash01(i * 1.3) < 0.7 ? LIT : UNLIT, W(a, 0, top), W(b, 0, top), W(b, 0, PH - 0.7), W(a, 0, PH - 0.7), d);
-    const [mx, , mz] = W(a, 0, 0); f.block(mx, mz, d[0], d[2], 0.09, top(mx), PH - 0.7, 0.12, SPRUCE);
-    f.quad(SOFFIT, W(a, 0, PH - 0.7), W(b, 0, PH - 0.7), W(b, 2.2, PH - 0.5), W(a, 2.2, PH - 0.5), [0, -1, 0]);
-    f.quad(EDGE, W(a, 2.2, PH - 0.5), W(b, 2.2, PH - 0.5), W(b, 2.2, PH), W(a, 2.2, PH), out(1));
-    f.tri(FELT, W(a, 2.2, PH), W(b, 2.2, PH), [ox, PH + 0.15, oz], [0, 1, 0]);
+  // The upper floor in its three lobes with a strip of gravel round it, sedum over the rest of the roof, and a white rim.
+  const PH = 28.2, smooth = LOBES.flatMap((B, i) => { // three points for every one, on a curve through them all
+    const [A, C, D] = [-1, 1, 2].map((k) => LOBES[(i + k + LOBES.length) % LOBES.length]);
+    return [0, 1 / 3, 2 / 3].map((t) => [0, 1].map((q) => 0.5 * (2 * B[q] + (C[q] - A[q]) * t + (2 * A[q] - 5 * B[q] + 4 * C[q] - D[q]) * t * t + (3 * B[q] - A[q] - 3 * C[q] + D[q]) * t ** 3)));
+  });
+  const [room, strip] = [p.grow(smooth, -2.4), p.grow(smooth, 0.5)], on = ([x, z], y) => [x, typeof y === 'function' ? y(x) : y, z];
+  const BANDS = 20, RIM = EAVES - 2.4, core = Math.min(...room.map((q) => Math.hypot(...q))) - 1, ring = (k) => core + ((RIM - core) * k) / BANDS;
+  for (let i = 0; i < N; i++) for (let k = 0; k < BANDS; k++) {
+    const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2, [r0, r1] = [ring(k), ring(k + 1)];
+    f.quad(sedumAt(...polar((r0 + r1) / 2, (a + b) / 2)), P(r0, a, top), P(r1, a, top), P(r1, b, top), P(r0, b, top), [0, 1, 0]);
   }
-  for (let i = 0; i < 90; i++) { // shrubs and a few stones in the roof meadow
-    const a = hash01(i * 7.1) * Math.PI * 2, r = 30 + hash01(i * 3.3) * 22, [x, z] = polar(r, a), s = 0.5 + hash01(i * 9.7) * 0.9;
-    if (Math.hypot(x - ox, z - oz) < wave(Math.atan2(z - oz, x - ox), 5)) continue;
-    p.cyl(s * 0.3, s, s * 0.9, 7, i % 6 ? HEDGE : BOULDER, x, top(x) + s * 0.35, z);
-  }
+  annulus(RIM, EAVES - 0.35, (x) => top(x) + 0.06, WHITE);
+  edges(room).forEach((e, i) => {
+    const j = (i + 1) % room.length, bump = (x) => top(x) + 0.05;
+    f.quad(PATH, on(e.a, bump), on(e.b, bump), on(strip[j], bump), on(strip[i], bump), [0, 1, 0]);
+    wall(f, e, top, PH - 0.6, hash01(i * 1.3) < 0.7 ? LIT : UNLIT);
+    f.block(...e.a, ...e.n, 0.09, top(e.a[0]), PH - 0.6, 0.12, SPRUCE);
+    f.quad(SOFFIT, on(e.a, PH - 0.6), on(e.b, PH - 0.6), on(smooth[j], PH - 0.5), on(smooth[i], PH - 0.5), [0, -1, 0]);
+  });
+  p.prism(smooth, PH - 0.5, PH, LOBE, LOBE);
 
   // Entrance on the square.
   slidingDoors(f, p, GLASS + 0.1, 0, 1, 0, { sets: 2, h: 2.9, metal: MULLION, canopy: 3.2, landing: 0 });
@@ -97,8 +108,13 @@ function hall(p, f, drop) {
   const inTunnel = (x) => x > TUNNEL[0] && x < TUNNEL[1];
   for (let i = 0; i + 1 < rays.length; i++) {
     const a = rays[i], b = rays[i + 1], A = rim[i], B = rim[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), T = (v, k, y = land) => { const r = Math.hypot(...v), q = (GLASS + (r - GLASS) * k) / r, x = v[0] * q; return [x, y(x), v[1] * q]; };
-    const near = (v) => Math.min(0.9, 5 / (Math.hypot(...v) - GLASS)), ka = near(A), kb = near(B);
-    f.quad(PATH, T(A, 0), T(B, 0), T(B, kb), T(A, ka), [0, 1, 0]); f.quad(MEADOW, T(A, ka), T(B, kb), T(B, 1), T(A, 1), [0, 1, 0]);
+    const part = (v, m) => Math.min(0.96, m / (Math.hypot(...v) - GLASS)); // m: metres from the glass
+    const [paveA, paveB, bedA, bedB] = [part(A, 14), part(B, 14), part(A, 19), part(B, 19)];
+    f.quad(PATH, T(A, 0), T(B, 0), T(B, paveB), T(A, paveA), [0, 1, 0]); f.quad(BED, T(A, paveA), T(B, paveB), T(B, bedB), T(A, bedA), [0, 1, 0]);
+    for (let k = 0; k < 10; k++) {
+      const [a0, a1, b0, b1] = [bedA, bedB].flatMap((bed) => [k, k + 1].map((q) => bed + ((1 - bed) * q) / 10)), mid = T([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], (a0 + a1) / 2);
+      f.quad(sedumAt(mid[0], mid[2]), T(A, a0), T(B, b0), T(B, b1), T(A, a1), [0, 1, 0]);
+    }
     if (L < 0.01) continue;
     const n = [(B[1] - A[1]) / L, -(B[0] - A[0]) / L], e = { a: A, b: B, n: n[0] * A[0] + n[1] * A[1] > 0 ? n : n.map((v) => -v), len: L }, mouth = Math.abs(e.n[1]) > 0.9 && inTunnel((A[0] + B[0]) / 2);
     wall(f, e, mouth ? HEAD : -drop, (x) => land(x), CONCRETE);
@@ -106,8 +122,6 @@ function hall(p, f, drop) {
     wall(f, lip, (x) => land(x) - 0.35, (x) => land(x) + 0.12, EDGE);
     const S = (v, o, y) => [v[0] + e.n[0] * o, land(v[0]) + y, v[1] + e.n[1] * o];
     f.quad(EDGE, S(A, 0.12, 0.12), S(B, 0.12, 0.12), S(B, -0.3, 0.12), S(A, -0.3, 0.12), [0, 1, 0]); f.quad(EDGE, S(A, 0.12, -0.35), S(B, 0.12, -0.35), S(B, 0, -0.35), S(A, 0, -0.35), [0, -1, 0]);
-    for (const [o, d] of [[-0.5, 1], [-1.4, -1]]) f.quad(HEDGE, S(A, o, 0), S(B, o, 0), S(B, o, 0.95), S(A, o, 0.95), [e.n[0] * d, 0, e.n[1] * d]); // hedge behind the edge
-    f.quad(HEDGE, S(A, -0.5, 0.95), S(B, -0.5, 0.95), S(B, -1.4, 0.95), S(A, -1.4, 0.95), [0, 1, 0]);
     for (let t = 1.5; t < L - 0.3; t += 3) f.block(...at(e, t), ...e.n, 0.04, mouth ? HEAD : -drop, land(at(e, t)[0]) - 0.35, 0.012, MULLION); // joints
   }
   for (const [v, s] of [[DECK[0], 1], [DECK[14], -1]]) { // the two ends of the deck, against the square
@@ -116,6 +130,10 @@ function hall(p, f, drop) {
     for (let i = 0; i <= 7; i++) { const [x, z] = at(e, (l * i) / 7); p.cyl(0.025, 0.025, 1, 5, MULLION, x, land(x) + 0.6, z); }
     p.limb([g[0], land(g[0]) + 1.1, g[1]], [v[0], land(v[0]) + 1.1, v[1]], 0.03, 0.03, SPRUCE, 5);
   }
+  const lie = (x) => land(x) + 0.07, legs = WALKS.flatMap((walk) => edges(walk).slice(0, -1)); // the paths of the garden, three metres wide
+  for (const { a, b, n: [u, v] } of legs) f.quad(WALK, ...[[a, 1], [b, 1], [b, -1], [a, -1]].map(([q, s]) => on([q[0] + 1.5 * s * u, q[1] + 1.5 * s * v], lie)), [0, 1, 0]);
+  for (const q of WALKS.flat()) for (let i = 0; i < 12; i++) f.tri(WALK, on(q, lie), ...[i, i + 1].map((k) => { const [x, z] = polar(1.5, (k * Math.PI) / 6); return on([q[0] + x, q[1] + z], lie); }), [0, 1, 0]);
+  const toLeg = ([x, z], { a, b, len }) => { const t = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (len * len))); return Math.hypot(x - a[0] - t * (b[0] - a[0]), z - a[1] - t * (b[1] - a[1])); };
   const [t0, t1] = TUNNEL;
   f.quad(CONCRETE, [t0, HEAD, 57.3], [t1, HEAD, 57.3], [t1, HEAD, -85.6], [t0, HEAD, -85.6], [0, -1, 0]);
   for (const [x, s] of [[t0, 1], [t1, -1]]) { f.quad(CONCRETE, [x, -drop, 57.3], [x, -drop, -85.6], [x, HEAD, -85.6], [x, HEAD, 57.3], [s, 0, 0]); for (let z = -80; z < 56; z += 9) f.block(x, z, s, 0, 0.5, -drop, HEAD, 0.25, EDGE); }
@@ -123,9 +141,11 @@ function hall(p, f, drop) {
   // Garage doors where the parking lanes come out.
   for (const [x, z, s] of [[-31.9, 57.2, 1], [-44, 57.23, 1], [-25.1, -85.6, -1], [-42.1, -85.6, -1]]) { const y = p.ground(x, z + s) - 0.05; f.window(x, z + (s > 0 ? 0.03 : 0), 0, s, y, 4.6, 2.5, { glass: SHUTTER, door: false, frame: EDGE, bar: MULLION, bars: [0, 7], fw: 0.2, depth: 0.35 }); }
   for (let i = 0; i < 70; i++) { // boulders and bushes on the slope
-    const a = A0 + 0.1 + (A1 - A0 - 0.2) * hash01(i * 5.9), far = crossing(a) - 3, r = GLASS + 6.5 + hash01(i * 2.3) * (far - GLASS - 6.5), s = 0.5 + hash01(i * 8.1);
-    if (far < GLASS + 8) continue;
-    const [x, z] = polar(r, a); p.cyl(s * 0.3, s, s, i % 3 ? 7 : 5, i % 3 ? HEDGE : BOULDER, x, land(x) + s * 0.4, z);
+    const a = A0 + 0.1 + (A1 - A0 - 0.2) * hash01(i * 5.9), far = crossing(a) - 3, r = GLASS + 15 + hash01(i * 2.3) * (far - GLASS - 15), s = 0.5 + hash01(i * 8.1);
+    if (far < GLASS + 17) continue; // the paving reaches 14 m out
+    const [x, z] = polar(r, a);
+    if (legs.some((leg) => toLeg([x, z], leg) < 1.7 + s)) continue;
+    p.cyl(s * 0.3, s, s, i % 3 ? 7 : 5, i % 3 ? HEDGE : BOULDER, x, land(x) + s * 0.4, z);
   }
 }
 
