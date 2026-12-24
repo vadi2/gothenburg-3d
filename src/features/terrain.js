@@ -475,6 +475,14 @@ export function groundSurface(ctx, material, wild) {
         float slope = 1.0 - vGround.y;
         float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - wood * ${SOIL_HOLDS};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
+        // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
+        float side = smoothstep(0.05, 0.09, slope);
+        if (side * stone > 0.0) {
+          float holds = mid.g * 1.1 + mid.r * 0.5 + near.g * 0.45 + near.r * 0.2 - wide * 0.3 - smoothstep(0.12, 0.45, slope) * 0.3;
+          vec3 heath = mix(vec3(0.185, 0.17, 0.08), vec3(0.1, 0.085, 0.055), smoothstep(-0.12, 0.2, near.b + mid.b)) * (1.0 + near.r * 1.1);
+          grass = mix(grass, heath, side * stone * 0.85);
+          stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
+        }
         if (stone * natural > 0.0) {
           grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
           rockTilt *= stone * natural;
