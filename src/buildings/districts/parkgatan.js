@@ -1,7 +1,7 @@
 // The south end of Krokslätt: the blocks at Krokslätts Parkgata, the works along the river, and the estate at Marielundsgatan down to the old mill.
 // Colours, floors and roofs after a photo of 2017 from the hill across the valley; see docs/reference/krokslatts-parkgata.md, also for what is a guess.
 // Thirteen roofs after the city's photo of 2021, from straight above.
-import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', GREY = '#a9aaa8', BLACK = '#3c3e42', DARK = '#5a5c61'; // roofs, before the game darkens them
@@ -46,14 +46,14 @@ export const LOOKS = {
   parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#b36a55', tiles: 1 },
   parkPavilion: { style: MODERN, hall: 1, walls: ['#5e4a44'], roof: 'flat', felt: '#c4d8d0', cap: '#d5e2dc', board: 0.6 },
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#85878a', cap: '#5d6064', board: 0.5 },
-  parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'gabled', sheet: '#4a5160' },
+  parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },
   parkWorkshop: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#565d6b', cap: '#5a6070', board: 0.4 },
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
-  parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'flat', felt: '#494c52', cap: '#3f4247', board: 0.5, plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
-  parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#c9cac6', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
-  parkFlat: flat(LAMELLA, '#b8a078', '#b7b8b4', { brick: 1, cap: '#e0ded6', plain: 0, balcony: { cols: ['#e2e0d2'], every: 3, min: 9 } }),
+  parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
+  parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#858b8e', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
+  parkHipped: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.36, sheet: '#686e71', balcony: { cols: ['#e2e0d2'], every: 3, min: 9 } },
   parkGarage70: { style: LAMELLA, walls: ['#b5683f'], roof: 'flat', felt: '#77787a', cap: '#b5683f', gable: '#b5683f', blind: 1 },
-  parkLowFlat: flat(LAMELLA, '#b8a078', '#8b8d8e', { brick: 1 }),
+  parkNursery: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', pitch: 0.4, felt: '#8a7a6c', tiles: 1, plain: 1 },
   parkBrickGlass: { style: MODERN, seed: 80, walls: ['#6d4339'], brick: 1, roof: 'flat', felt: '#66696e', cap: BLACK },
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
   parkSheet: { style: INDUSTRY, hall: 1, walls: ['#a5adb8'], roof: 'gabled', sheet: '#c3ae84' },
@@ -85,6 +85,18 @@ export const LOOKS = {
   parkRowOlive: block('#b3a27e', BROWN),
 };
 
+// The five towers, all of one plan: a strip along the middle of the roof stands higher. Four have panels on it, and a field of them to the south. After the photo of 2021.
+const POINTS = [[2294.65, 3903.1, 1], [2342.45, 3903.6, 1], [2381.55, 3877.7, 1], [2428.1, 3876.6, 1], [2467.6, 3851.05]], RAISED = 1.2;
+const point = ([x, z, panels]) => {
+  const at = (u, v) => [x + 0.28 * u - 0.96 * v, z + 0.96 * u + 0.28 * v], look = `parkPoint${Math.round(x)}`; // metres along the house, to the south, and across it, to the west
+  LOOKS[look] = {
+    ...LOOKS.parkPoint, noPlant: 1,
+    tower: { style: PLAIN, ring: [[7, 2], [7, -3.6], [-6, -3.6], [-6, 2]].flatMap(([u, v]) => { const [e, s] = at(u, v); return [e, -s]; }), h: 22.2 + RAISED, wall: '#d5d6d4', cap: '#858b8e' },
+    ...(panels && { solar: { at: [[...at(-5.4, 0.4), ...at(6.4, 0.4), 2.6, RAISED], [...at(-4, -2.2), ...at(6.4, -2.2), 2.2, RAISED], [...at(8.3, -2.6), ...at(12.6, -2.6), 9]] } }),
+  };
+  return [x, z, look, 222];
+};
+
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it (1: is wrong on the map).
 const HOUSES = [
   // The long house at Baldersgatan: five towers of brick with their wings, white stretches between them.
@@ -107,8 +119,8 @@ const HOUSES = [
   [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2164, 3701, 'parkWorkshop', 75], [2223, 3738, 'parkWorkshop', 75],
   [2196, 3749, 'parkWorkshop', 67],
   // The estate at Marielundsgatan: three slabs, five towers, two lower houses.
-  [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135], [2468, 3851, 'parkPoint', 222], [2428, 3877, 'parkPoint', 222], [2382, 3878, 'parkPoint', 222],
-  [2342, 3904, 'parkPoint', 222], [2295, 3903, 'parkPoint', 222], [2431, 3925, 'parkFlat', 135], [2381, 3941, 'parkFlat', 135], [2432, 3974, 'parkGarage70', 32], [2340, 3968, 'parkLowFlat', 42],
+  ...POINTS.map(point), [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135],
+  [2431, 3925, 'parkHipped', 135], [2381, 3941, 'parkHipped', 135], [2432, 3974, 'parkGarage70', 32], [2336, 3952, 'parkNursery'], [2341, 3968, 'parkNursery'], [2345, 3984, 'parkNursery'],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
   [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2321, 4035, 'parkForest', 143], [2335, 4098, 'parkForest', 143], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],

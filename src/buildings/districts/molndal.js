@@ -4,6 +4,7 @@
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
+const ALONG = [0.17, -0.98]; // north, as the river runs
 const LIGHT = ['#e4e3dd', '#dfdcd1', '#e1dac8', '#d8d9d6'], RED = '#8f4f3c', CREAM = '#e1ddd0', BLACK = '#3a3c3e';
 const villa = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.36, ...more });
 const flat = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', plain: 1, ...more });
@@ -21,16 +22,37 @@ export const LOOKS = {
   // Across the road: red brick with white ornaments, and the lower houses beside it.
   edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4 }),
   edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3 }),
-  edgeDyerRed: mill(['#7c4236'], { hall: 2 }),
+  // Two houses end to end: a grey one with rooflights along its ridge, a red one with a strip along its east side, and a low one of sheet.
+  edgeDyerGrey: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.14, ridge: ALONG, sheet: '#a3abb0', hood: [8, 3.6, 0.12, '#8b9296', 0, '#66757a'] }),
+  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#b5594a' }),
+  edgeDyerStrip: mill(['#7c4236'], { hall: 1, roof: 'skillion', pitch: 0.2, sheet: '#8c4238', falls: [3000, -4030] }),
+  edgeDyerShed: hall(['#c9cbc8'], { hall: 1, roof: 'gabled', pitch: 0.16, sheet: '#a9adab' }),
 
   // Shops, workshops and stores.
-  edgeHallPale: hall(['#d3d4d1', '#c9cbca']),
-  edgeHallDark: hall(['#c4c3bd', '#b4b5b2']),
+  edgeHallPale: hall(['#d3d4d1', '#c9cbca'], { felt: '#c0c0bd' }),
+  edgeHallSolar: hall(['#d3d4d1'], { noPlant: 1, felt: '#c9cac8', cap: '#c9cac8', solar: { at: [[2742.7, 3789.6, 2747.7, 3806.1, 5], [2755.4, 3785.9, 2758.7, 3796.5, 8.3], [2760.9, 3801.9, 2764.9, 3816.3, 8],
+    [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
+  edgeHallGreen: hall(['#d3d4d1'], { felt: '#b7cdc4', cap: '#c6d6cf' }),
+  edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
+  edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
-  edgeBlack: hall(['#3b3d3f'], { cap: '#2c2d2e' }),
-  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6' },
+  // The black hall: a deck full of cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
+  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#74716d' }),
+  edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
+  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#5b5855', noPlant: 1 }),
+  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#5f6265', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
+  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
   edgeRedShed: hall(['#8d4537']),
   edgeCanopy: flat(['#e2e2de'], { cap: '#e2e2de', hall: 1 }),
+
+  // Two churches as low as the villas round them, and the school in the wood: roofs off the photo, walls a guess.
+  edgeChapel: villa(LIGHT, { felt: '#a5694b' }),
+  edgeChurchHipped: villa(LIGHT, { roof: 'hipped', felt: '#cd8672' }),
+  edgeChurchWing: villa(LIGHT, { felt: '#cd8672' }),
+  edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60' }),
+  edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
+  edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
+  edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#6f7376' }),
 
   // Villas, nearly all in light render.
   edgeVilla: villa(LIGHT),
@@ -62,11 +84,29 @@ const HOUSES = {
   edgeDyerLow: [
     [2646, 3990],
   ],
+  edgeDyerGrey: [
+    [2643.4, 4020.3],
+  ],
   edgeDyerRed: [
-    [2646, 4050],
+    [2647.2, 4049.1],
+  ],
+  edgeDyerStrip: [
+    [2657.7, 4041.7],
+  ],
+  edgeDyerShed: [
+    [2647.8, 4079.5],
   ],
   edgeHallPale: [
-    [2785, 3724, 78], [2757, 3811, 70], [2354, 3205], [3714, 3662],
+    [2821, 3790], [2354, 3205], [3714, 3662],
+  ],
+  edgeHallSolar: [
+    [2757, 3811, 70],
+  ],
+  edgeHallGrey: [
+    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768],
+  ],
+  edgeHallGreen: [
+    [2785, 3724, 78],
   ],
   edgeHallDark: [
     [2667, 3592, 73], [2256, 3704, 50], [2274, 3727, 58],
@@ -75,7 +115,16 @@ const HOUSES = {
     [2718, 3674, 90],
   ],
   edgeBlack: [
-    [2615, 3873],
+    [2610.2, 3834.5], [2618.8, 3888.9],
+  ],
+  edgeBlackDeck: [
+    [2596.4, 3808.8],
+  ],
+  edgeBlackTooth: [
+    [2614, 3848], [2615, 3854.4], [2615.6, 3860.8],
+  ],
+  edgeBlackLow: [
+    [2644.5, 3934.6],
   ],
   edgeGlassy: [
     [2801, 4018, 69], [2857, 4005, 77], [2867, 4106, 94], [2922, 4003, 84],
@@ -85,6 +134,27 @@ const HOUSES = {
   ],
   edgeCanopy: [
     [2538, 3946],
+  ],
+  edgeChapel: [
+    [2232.8, 3792.4], [2236.8, 3785.8],
+  ],
+  edgeChurchHipped: [
+    [2280, 3604.2],
+  ],
+  edgeChurchWing: [
+    [2284, 3589.9],
+  ],
+  edgeSchool: [
+    [2133.2, 4016.5],
+  ],
+  edgeSchoolBay: [
+    [2125.4, 4015.4],
+  ],
+  edgeSchoolLong: [
+    [2076.9, 4007.4],
+  ],
+  edgeSchoolGrey: [
+    [2108.3, 3987.5],
   ],
   edgeVillaHipped: [
     [2017, 3835], [2047, 3814], [2306, 3813], [2122, 3845], [2190, 3568], [2277, 3821], [2191, 3719, 63],
