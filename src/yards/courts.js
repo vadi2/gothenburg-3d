@@ -3,29 +3,32 @@
 // invented, always the same. Called by doors.js, which draws it with the things of the housing estates.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 
-const WALL = 1.9;   // m from the edge of the gravel within which there is a house, if it runs along one
+const NEAR = [0.6, 0.9, 1.2, 1.5, 1.9]; // m from the edge of the gravel at which there is a house, if it runs along one
 const APART = 30;   // m between two sheds, and between two frames for carpets: one yard can be several areas
 const TRIES = 14;   // places tried for each thing
 
 /** Signed area of a ring [x, z, …] in m2: positive if its inside lies to the left of its edges, seen with z down. */
 const area = (r) => { let a = 0; for (let i = 0, k = r.length - 2; i < r.length; k = i, i += 2) a += r[k] * r[i + 1] - r[i] * r[k + 1]; return a / 2; };
 
+/** The edges of a yard's area [x, z, …] that run along a wall, (nx, nz) pointing into the yard, `wall`: m from there to the wall; and its size in m2. blocked(x, z): is there a house? */
+export function wallEdges(ring, blocked) {
+  const signed = area(ring), turn = Math.sign(signed), edges = [];
+  for (let i = 0; i < ring.length; i += 2) {
+    const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dz = ring[k + 1] - ring[i + 1], long = Math.hypot(dx, dz);
+    if (long < 2) continue;
+    const nx = (-dz / long) * turn, nz = (dx / long) * turn, mx = ring[i] + dx / 2, mz = ring[i + 1] + dz / 2, wall = NEAR.find((d) => blocked(mx - nx * d, mz - nz * d));
+    if (wall) edges.push({ x: ring[i], z: ring[i + 1], dx: dx / long, dz: dz / long, nx, nz, long, wall });
+  }
+  return { edges, size: Math.abs(signed) };
+}
+
 /** Generator. fits, add, park, crowded: those of doors.js; bikes: m, the width of a stand; spread: where sheds and carpet frames stand; hash(a, b, k): 0 to 1; blocked(x, z): is there a house? */
 export function* placeCourts(landuse, { fits, add, park, crowded, bikes, spread, hash, blocked }) {
   for (const l of landuse) {
     if (l.c !== 'court') continue;
     yield;
-    const ring = flatToXZArray(l.r[0]), signed = area(ring), size = Math.abs(signed), turn = Math.sign(signed), [x0, z0] = ring, luck = (q) => hash(x0, z0, q);
-    if (size < 40) continue;
-    // Its edges along the walls. (nx, nz) points into the yard.
-    const edges = [];
-    for (let i = 0; i < ring.length; i += 2) {
-      const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dz = ring[k + 1] - ring[i + 1], long = Math.hypot(dx, dz);
-      if (long < 2) continue;
-      const nx = (-dz / long) * turn, nz = (dx / long) * turn, mx = ring[i] + dx / 2, mz = ring[i + 1] + dz / 2;
-      if (blocked(mx - nx * WALL, mz - nz * WALL)) edges.push({ x: ring[i], z: ring[i + 1], dx: dx / long, dz: dz / long, nx, nz, long });
-    }
-    if (!edges.length) continue;
+    const ring = flatToXZArray(l.r[0]), { edges, size } = wallEdges(ring, blocked), [x0, z0] = ring, luck = (q) => hash(x0, z0, q);
+    if (size < 40 || !edges.length) continue;
     const total = edges.reduce((sum, e) => sum + e.long, 0);
     /** Tries for a place with its back `off` m from an edge along a wall. Returns [x, z, rot], front into the yard, or null. */
     function* find(q, off, w, back, front, uneven, trunk) {
