@@ -1,12 +1,24 @@
 // Time for work that goes on while the player rides: placing trees, matching shops, building kerbs around the corner.
 // A dozen features do that in the first seconds. All of them share one allowance per frame, or together they
 // take the time of several frames, and a slow frame would hand each of them even more.
+// Behind the loading screen (loading.js) nothing is drawn, so there they get RUSH.
 //
 //   ctx.onUpdate(() => { if (!done) done = ctx.spare(() => steps.next().done); });
-const LEAST = 8, MOST = 100; // ms per frame
+const LEAST = 8, MOST = 100, RUSH = 100; // ms per frame
 const SHARE = 0.5;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
 
-export function createSpareTime() {
+/** For a generator: data = yield* layersOf(ctx, ['roads'], { extra: what to do without it }). A layer that does not come ends the work, unless it is an extra. */
+export function* layersOf(ctx, names, extras = {}) {
+  let data = null, lost = null;
+  const get = async (name) => [name, await ctx.load(name).catch((err) => { if (!(name in extras)) throw err; console.warn(`[data] going on without ${name}:`, err.message); return extras[name]; })];
+  Promise.all([...names, ...Object.keys(extras)].map(get)).then((list) => { data = Object.fromEntries(list); }, (err) => { lost = err; });
+  while (!data && !lost) yield;
+  if (lost) throw lost;
+  return data;
+}
+
+/** hurried(): is the city hidden behind the loading screen? */
+export function createSpareTime(hurried = () => false) {
   let left = 0, asked = 0, expected = 1, start = Infinity, spent = 0;
   const rest = [0, 0, 0]; // ms the last frames took without the work done here, or that work would earn itself more time
 
@@ -24,7 +36,7 @@ export function createSpareTime() {
       start = now;
       spent = 0;
       // The shortest of three: a hiccup, or the slow frames in which the city starts, are no reason for another.
-      left = Math.min(MOST, Math.max(LEAST, Math.min(...rest) * SHARE));
+      left = hurried() ? RUSH : Math.min(MOST, Math.max(LEAST, Math.min(...rest) * SHARE));
       expected = asked;
       asked = 0;
     },
