@@ -34,7 +34,7 @@ export function taperDecks(segments, decks) {
     if (!left && !right) continue;
     const mine = (d.drawn ?? pts).map((q, i) => {
       const k = Math.max(0, 1 - from(pts[i]) / long), l = 1 - (k * left) / d.hw, r = 1 - (k * right) / d.hw, mid = ((l - r) / 2) * d.hw, half = (l + r) / 2;
-      return k ? { ...q, x: q.x + q.nx * mid, z: q.z + q.nz * mid, nx: q.nx * half, nz: q.nz * half } : q;
+      return k ? { ...q, x: q.x + q.nx * mid, z: q.z + q.nz * mid, y: q.y + mid * q.tilt, nx: q.nx * half, nz: q.nz * half, tilt: q.tilt * half } : q;
     });
     d.drawn = mine;
     for (const q of zone) {

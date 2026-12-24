@@ -102,6 +102,10 @@
 - Live picture: `gbg-render --live 24 --step 0` shows what the viewer makes of 24 frames (`--step 0.1`: the camera slides, people and cars move in both). Compare it with a still of 48 rays.
   History is trusted fully only while camera and things stand still (`still` in `resolve`); trusting it more in motion leaves trails behind lamp posts. In mirrors, rays that are far
   brighter than their surroundings are shared with 7 x 7 pixels (`variance`), or every lamp in the water becomes loose sparks.
+- The live picture is traced small and shown large (`Live::show`): `resolve` in `live.wgsl` puts each frame's rays, which are all shifted alike (`jitter`), where they belong in the
+  finer picture. A change of the traced size keeps the picture; `reset()` only for a cut to another place, since it starts from noise. To see it without a window:
+  `gbg-render --live 36 --every 12 --step 0 --size 480x200 --show 960x400 --exposure 1.6` writes the last 12 frames; compare neighbours for flicker, with `--step 0` and `.05`.
+- Fairy lights and lamps remember how much of them showed (`shows` in `sparks.wgsl`), by their number in the list: keep the order of `beacons()` the same from frame to frame.
 - Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
   coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 

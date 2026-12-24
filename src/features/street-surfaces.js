@@ -56,7 +56,13 @@ export default {
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
     surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
-    surface('rails', 'rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));');
+    // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
+    const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
+    surface('rails', `if (distance(vStreet, cameraPosition.xz) < railsLaid && all(lessThan(abs(vColor.rgb - vec3(0.2, 0.19, 0.18)), vec3(0.004)))) discard;
+      rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));`, (mat) => {
+      const before = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, renderer) => { before(sh, renderer); sh.uniforms.railsLaid = laid; sh.fragmentShader = `uniform float railsLaid;\n${sh.fragmentShader}`; };
+    });
   },
 };
 
@@ -161,12 +167,12 @@ const COMMON = (deep) => /* glsl */`
   // Setts of their own colour in some places (STONE_RED in core/street-stone.js); all others as roads.js painted them.
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
   // squareBlue in geo.js), which gets its own value back here. Rows of slabs divide it, on squares both ways.
-  // Kungsgatan: rows of large granite slabs across the street, 75 cm wide and 1.2 m long. x across the street, y along it, m.
-  vec3 slabRows(inout vec3 colour, vec2 at, vec2 dir, float worn) {
-    float row = floor(at.y / 0.75); at.x += 1.2 * fract(row * 0.618);
-    vec2 cell = vec2(floor(at.x / 1.2), row), fit = vec2(0.5, 0.8), wide = abs(px_) + abs(py_);
+  // Kungsgatan: rows of large granite slabs across the street, 75 cm wide and 1.2 m long. x across the street, y along it, m. Other sizes elsewhere.
+  vec3 slabRows(inout vec3 colour, vec2 at, vec2 dir, float worn, vec2 size) {
+    float row = floor(at.y / size.y); at.x += size.x * fract(row * 0.618);
+    vec2 cell = vec2(floor(at.x / size.x), row), fit = 0.6 / size, wide = abs(px_) + abs(py_);
     float pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58), soft = 0.5 * (wide.x + wide.y);
-    vec2 f = min(fract(at / vec2(1.2, 0.75)), 1.0 - fract(at / vec2(1.2, 0.75))) * vec2(1.2, 0.75);
+    vec2 f = min(fract(at / size), 1.0 - fract(at / size)) * size;
     float joint = mix(min(0.9, 0.4 + 8.0 * soft), 1.0, smoothstep(0.003, 0.01 + soft, min(f.x, f.y)));
     colour = vec3(0.385, 0.36, 0.32) * mix(vec3(1.0), pick < 0.3 ? vec3(1.05, 0.98, 0.93) : vec3(0.97, 1.0, 1.03), 0.8);
     vec3 tone = vec3(joint * (0.8 + 0.3 * texture2D(pattern, at * 0.71).r));
@@ -182,7 +188,7 @@ const COMMON = (deep) => /* glsl */`
   // Götaplatsen: a field of dark, rough slabs round the fountain, of uneven length and never one tone. x across the axis, y along it, m.
   vec3 darkField(inout vec3 colour, vec2 at, vec2 dir) {
     at.x *= 0.78 + 0.62 * fract(floor(at.y / 2.25) * 0.618);
-    vec3 tone = slabRows(colour, at, dir, 1.0);
+    vec3 tone = slabRows(colour, at, dir, 1.0, vec2(1.2, 0.75));
     vec4 far = textureLod(noise, vStreet * 0.012, 0.0), close = textureLod(noise, vStreet * 0.075, 0.0);
     colour = mix(vec3(0.2, 0.189, 0.176), vec3(0.168, 0.165, 0.163), far.y);
     return tone * (0.62 + 0.42 * far.x + 0.34 * close.x);
@@ -198,7 +204,13 @@ const COMMON = (deep) => /* glsl */`
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     if (colour.r > 0.622) return pierSlabs(colour, blotch);
-    if (colour.r > 0.595) return slabRows(colour, at * 2.4, dir, 0.7 + 0.3 * blotch.x + 0.3 * blotch.y);
+    float trodden = 0.7 + 0.3 * blotch.x + 0.3 * blotch.y;
+    if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
+    if (colour.r > 0.59) { // in front of Scandinavium: long narrow grey ones
+      vec3 tone = slabRows(colour, at * 2.4, dir, trodden, vec2(1.05, 0.3));
+      colour = vec3(0.34, 0.333, 0.325);
+      return tone;
+    }
     bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
     if (colour.r > 0.505) {
       vec4 mixed = texture2D(noise, at * 1.1); // stones from different quarries, side by side
