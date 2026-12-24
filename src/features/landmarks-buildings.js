@@ -46,7 +46,11 @@ export default {
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = bare(...world(lx, lz));
-      for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
+      for (const r of b.solids ?? []) {
+        const xz = r.flatMap((v) => world(...v));
+        ctx.addCollider(Float64Array.from(xz), 'landmark');
+        if (b.open) (ctx.treeWalls ??= []).push({ r: [xz.map((v, k) => (k % 2 ? -v : v) * 10)], h: taken.get(ring).h }); // trees.js: no crown grows through them
+      }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       if (b.deck) decks.push({ ring: b.deck.ring.flatMap((v) => world(...v)), y: level + b.deck.y });
