@@ -24,7 +24,7 @@ import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-
 import { inflate } from '../core/unpack.js';
 import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
-import { DROP, lowWater } from '../core/low-water.js';
+import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
@@ -959,7 +959,7 @@ function jettyEdge(a, b, o, side, i, d, structure, posts, deckAt, platforms, gro
     structure.strip(p, q, o, o - side * 0.3, 0.12, 'wood');
     if (from > 0 || !a.wet || i % every) continue;
     // A pile every 4 m.
-    const px = a.x + a.nx * (o - side * 0.3), pz = a.z + a.nz * (o - side * 0.3), foot = lowWater(ground(px, pz)) - 0.4;
+    const px = a.x + a.nx * (o - side * 0.3), pz = a.z + a.nz * (o - side * 0.3), foot = pileFoot(ground(px, pz));
     if (dry(px, pz)) piles.push(px, foot, pz, a.y - 0.1 - foot);
     // Ferries lie against tall steel piles.
     const mx = a.x + a.nx * (o + side * 0.32), mz = a.z + a.nz * (o + side * 0.32);
