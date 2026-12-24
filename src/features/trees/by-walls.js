@@ -15,8 +15,7 @@ export function* trimByWalls(trees, data) {
   for (const b of data) {
     if (!(++n % 1000)) yield;
     if (b.h < LOW || b.open || !b.r?.[0]) continue;
-    const p = b.r[0];
-    for (let i = 0, k = p.length - 2; i < p.length; k = i, i += 2) {
+    for (const p of b.r) for (let i = 0, k = p.length - 2; i < p.length; k = i, i += 2) {
       const ax = p[k] / 10, az = -p[k + 1] / 10, bx = p[i] / 10, bz = -p[i + 1] / 10;
       if (ax !== bx || az !== bz) walls.insert([ax, az, bx, bz], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
     }
