@@ -99,10 +99,13 @@ try {
       }
     };
     const driving = new Map(), wrong = new Map(), against = new Map(), vanished = [], parked = [], stuck = new Map();
+    const lined = { 'Linnégatan': 0, 'Ekedalsgatan': 0, 'Slottsskogsgatan': 0, 'Västra Hamngatan': 0 };
     let seen = 0, oneway = 0, buses = 0, cars = 0, quay = 0;
     for (const { kind, items, onDeck } of ctx.posts) if (kind === 'vehicle' && !onDeck) for (const c of items) {
       cars++;
       if (c.quay) quay++;
+      const street = c.kerb && ctx.nearestRoad(c.x, c.z, 6, (s) => s.name in lined && s.cls !== 'residential')?.seg.name;
+      if (street) lined[street]++;
       if (c.kerb || c.quay) { const k = id(Math.floor(c.x / NEAR), Math.floor(c.z / NEAR)); if (!kerbs.has(k)) kerbs.set(k, []); kerbs.get(k).push(c); }
       const on = closedAt(c.x, c.z);
       if (on) parked.push(`${on} ${Math.round(c.x)} ${Math.round(c.z)}`);
@@ -134,7 +137,7 @@ try {
       const still = ctx.traffic.vehicles.filter((v) => v.stuck > 25).length;
       if (still) stuck.set(`${Math.round(x)} ${Math.round(z)}`, `${still} of ${ctx.traffic.vehicles.length}`);
     }
-    return { driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, errors: window.__game.errors };
+    return { driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lined, errors: window.__game.errors };
   }, { places, shut, open });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
@@ -144,6 +147,7 @@ try {
   check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
   check('nobody drives into a car at the kerb', !r.hits.length && r.atKerb > 1000, `${r.atKerb} cars at kerbs ${r.hits.map((d) => d.join(' ')).join('; ')}`);
   check('cars line the quay across from Feskekörka', r.quay >= 40, `${r.quay}, at least 40`); // quay-row.js, as on the photo
+  check('cars stand along the main streets where the map records them', Object.values(r.lined).every((n) => n >= 10), Object.entries(r.lined).map((d) => d.join(' ')).join(', ')); // kerb-parking.js
   const lost = new Set(r.vanished.filter(([, x, z]) => !mayLeave(x, z)).map((d) => d.join(' ')));
   check('nobody vanishes where a street ends', !lost.size, [...lost].join('; '));
   console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);
