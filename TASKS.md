@@ -70,8 +70,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T01** Three streets are still steeper than 30 % (`street too steep`), each where the ground may not move: Solhusgatan (3454,3423) 53 %, right before its tunnel, where the hill above the mouth is on the grid;
   Björkedalsgatan (-3665,3698) 37 %, beside a swimming pool; Oscarsleden (-2887,1393) 32 %, below the bridges of Taubegatan, one of which is still on the scan.
-- **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
-  the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.

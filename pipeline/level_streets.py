@@ -45,9 +45,10 @@ QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
 # Courts that are level and that the big grid lets slope towards the land below them, so they get their measured height as well [west, south, east, north, m]
-COURTS = [(1310, -1700, 1396, -1604),  # Carlanderska
+COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlanderska, and the hill top it lies on
           (2002, -2880, 2070, -2800)]  # the shops above Mölndalsvägen
 SOFT = 6.0        # m along which that ends
+DEEP = 40.0       # m round them where a track below ground has no say
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
@@ -142,11 +143,11 @@ def below(P, K, segments, y0, keep, data, raw):
     wrong = eased(cKDTree(P), P, street * smooth((np.abs(off) - WRONG[0]) / (WRONG[1] - WRONG[0])), EASE)
     i, far = shapely.STRtree(keep["bridge"] + keep["tunnel"] + keep["pool"]).query_nearest(shapely.points(P), max_distance=EASE + 5, return_distance=True, all_matches=False)
     wrong[i[0]] *= smooth((far - 5) / EASE)
-    # Two tracks side by side lie at one height; where the scan says otherwise, something else was measured (Olskroken).
+    # Two tracks side by side lie at about one height; where the scan has metres between them, something else was measured (Olskroken).
     i, j = cKDTree(P[tram]).query_pairs(SIDEWAYS, output_type="ndarray").T
     i, j = np.flatnonzero(tram)[i], np.flatnonzero(tram)[j]
     apart = np.zeros(len(P))
-    odd = np.abs(z[i] - z[j]) > 0.25 * np.hypot(*(P[i] - P[j]).T) + 0.5
+    odd = np.abs(z[i] - z[j]) > 0.25 * np.hypot(*(P[i] - P[j]).T) + 2
     apart[i[odd]] = apart[j[odd]] = 1
     wrong *= 1 - tram * eased(cKDTree(P), P, apart, EASE)
     wrong = np.maximum(wrong, eased(cKDTree(P), P, courts(*P.T) * known, SPREAD))
@@ -161,9 +162,9 @@ def eased(tree, P, much, reach):
     return out
 
 
-def courts(x, y):
-    """How far each place is inside one of COURTS, 0..1."""
-    return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in COURTS], axis=0)
+def courts(x, y, more=0):
+    """How far each place is inside one of COURTS, or not more than so many m outside, 0..1."""
+    return np.max([smooth((np.minimum.reduce([x - w, e - x, y - s, n - y]) + more) / SOFT) for w, s, e, n in COURTS], axis=0)
 
 
 def crags(head, ground, data, raw):
@@ -213,7 +214,8 @@ def main(data, raw):
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
                     keep["bridge"].append(end.buffer(half, cap_style="flat"))
     for line in shapely.get_parts(shapely.line_merge(shapely.MultiLineString(tunnels))):
-        keep["tunnel"] += [line] if line.length < 2 * MOUTH else [substring(line, 0, MOUTH), substring(line, -MOUTH, line.length)]
+        ends = [line] if line.length < 2 * MOUTH else [substring(line, 0, MOUTH), substring(line, -MOUTH, line.length)]
+        keep["tunnel"] += [e for e in ends if not courts(*shapely.get_coordinates(e).T).any()]  # one that ends below a court is deep there
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
@@ -249,7 +251,7 @@ def main(data, raw):
     rows = np.arange(len(triples))
     bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
     beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
-    deep = np.array([s["t"] == "rail" and s.get("lv", 0) < 0 for s in segments])[K] & (courts(*P.T) > 0)  # the tram tunnel below Carlanderska
+    deep = np.array([s["t"] == "rail" and s.get("lv", 0) < 0 for s in segments])[K] & (courts(*P.T, DEEP) > 0)  # the tram tunnel below Carlanderska
     beside = beside[(K[beside[:, 0]] != K[beside[:, 1]]) & ~deep[beside].any(axis=1)]
     d = P[beside[:, 0]] - P[beside[:, 1]]
     touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
