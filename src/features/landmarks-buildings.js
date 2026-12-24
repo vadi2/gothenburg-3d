@@ -3,6 +3,7 @@
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
+//     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
 //     deck: { ring, y } = a terrace at local height y that bikes and people use, where the ground is lower,
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
@@ -46,6 +47,8 @@ export default {
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = bare(...world(lx, lz));
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
+      for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
+      for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       if (b.deck) decks.push({ ring: b.deck.ring.flatMap((v) => world(...v)), y: level + b.deck.y });
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
