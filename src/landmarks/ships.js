@@ -6,6 +6,7 @@
 // Same local frame as the other river models: u points to the bow, v to port, y up from the water.
 
 import * as museum from './museum-ships.js';
+import { largeDock, smallDock } from './floating-docks.js';
 import { ANTIFOUL, BLACK, BUFF, CREAM, DARK, GREY, PLANK, RED, STEEL, WOOD, axis, ensign, funnel, hatch, house, hull, lifeboat, mast, ports } from './ship-parts.js';
 
 /** Name in the data → builder, and the hull: `deck` height amidships, rise at bow and stern, bulwark, paint. */
@@ -23,11 +24,15 @@ const SHIPS = {
   Herkules: [museum.herkules, museum.TUG],
   Stormprincess: [tug, { deck: 1.2, bow: 1.2, stern: 0.3, hull: '#17704a', boot: ANTIFOUL, floor: PLANK, transom: 0.5, bulwark: 0.5 }],
   'Dan Broström': [museum.ferry],
+  'Floating Saigon': null, // the restaurant boat in the moat: moat-boat.js
   // The museum's two floating decks: drawn together with the gangways (museumDecks).
   'Ada I': null,
   'Ada II': null,
   'ESAB IV': [museum.workshopBoat, museum.WORKSHOP],
   Göteborgspråm: [barge, { deck: 1, bow: 0.3, stern: 0.3, hull: WOOD, boot: BLACK, floor: PLANK, transom: 0.7, fine: 4.5 }],
+  // The shipyard's floating docks on Ringön.
+  'Dock 1': [largeDock],
+  'Dock 2': [smallDock],
 };
 /** The map's names for the museum's floating decks. */
 export const DECKS = new Set(['Ada I', 'Ada II']);
@@ -36,7 +41,7 @@ export const DECKS = new Set(['Ada I', 'Ada II']);
 const PAINT = [GREY, DARK, BLACK, CREAM, RED, STEEL, ANTIFOUL, BUFF, '#26384a', ...museum.MUSEUM_PAINT];
 
 /** Whether this data building is one of ours. */
-export const isShip = (b) => (b.n in SHIPS && Math.abs(b.r[0][0]) < 9000 && Math.abs(b.r[0][1]) < 9000) || b.c === 'houseboat';
+export const isShip = (b) => (b.n in SHIPS && Math.abs(b.r[0][0]) < 9000 && Math.abs(b.r[0][1]) < 14000) || b.c === 'houseboat';
 
 /** Draws the vessel whose outline (metres, east/north) is `ring`. `glass` = { cabin } pane colour. */
 export function buildShip(s, b, ring, glass) {

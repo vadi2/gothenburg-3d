@@ -14,6 +14,14 @@ The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - **It lies along the town side of the moat**; between it and the bridge are a floating stage with low open sightseeing boats, flags and yellow poles. At the other end small motor boats and stacks of plastic boats.
 - Quay wall of dark, rough stone, parked cars right on top.
 
+**Built in T08's round 45** (`src/landmarks/moat-boat.js`). Read off the photo at full size, heights from the storeys (a):
+- Hull deck 0.95 m above the water, upper floor at 4.25, edge of the roof at 6.6, top about 7.5. The roof is a low black hip in two lengths with **a sloping band of roof lights** along both sides; the joint shows as two black drainpipes. Seven windows in the length by the stern, six in the other.
+- Only the stern is still red; the sides are white and streaked with rust. A white bulwark with a rounded shoulder runs along the lower deck. A **bright steel duct** climbs from the galley to the roof, three grey piles with yellow timber hold the boat.
+- Over the stern an open **terrace with a white parapet** on braced posts; beside it on the quay a **shed of grey slats** with a flat dark roof and the ramp down.
+- By the bridge a floating stage with white rails, two lifebuoys, a dark parasol, a mast with signal flags, an open boat with blue seats and a yellow stripe; at the other end boats with a green stripe.
+- Made up: the side towards the quay, the parasols on the terrace, the steps from the stage. The footbridge in the middle is the map's. The painted board shows a bowl; the name is left out.
+- **Still open:** the grass edge on the park side, the rough dark quay wall, the stairs with yellow rails.
+
 Around it, seen from the path on the park side:
 - **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall.
 - Old limes and elms (a) hang over it, trunks more than a metre thick with moss; the shadow of the leaves covers the ground. Black lamp posts with a glass lantern, about 5 m.
