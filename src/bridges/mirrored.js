@@ -141,10 +141,11 @@ export const SPANS_GLSL = /* glsl */`
       // Its side, unless p lies below the bridge; and the dark underside, for rays that pass below the edge and rise into it.
       float face = t0 > 0.0 ? ends * smoothstep(e.x - soft, e.x + soft, y) * (1.0 - smoothstep(e.y - soft, e.y + soft, y)) : 0.0;
       vec2 f = spanAt(clamp(u.y, 0.0, 1.0), row);
-      float below = (1.0 - face) * step(-0.02, u.x) * step(u.x, 1.02) * (1.0 - smoothstep(e.x - soft, e.x + soft, y)) * smoothstep(f.x - soft, f.x + soft, p.y + up * min(t1, 60.0));
+      float far = 0.15 + 0.05 * min(t1, 60.0); // ripples blur the far edge most
+      float below = (1.0 - face) * step(-0.02, u.x) * step(u.x, 1.02) * (1.0 - smoothstep(e.x - soft, e.x + soft, y)) * smoothstep(-far, far, p.y + up * min(t1, 60.0) - f.x);
       float k = face + below;
       if (k < 0.02) continue;
-      vec3 lit = stone * day * mix(0.62, 1.05, sun) + uNight * stone * vec3(0.3, 0.19, 0.09), dark = stone * (day * 0.3 + uNight * 0.03);
+      vec3 lit = stone * day * mix(0.62, 1.05, sun) + uNight * stone * vec3(0.3, 0.19, 0.09), dark = stone * (day * 0.42 + uNight * 0.04);
       best = vec4((lit * face + dark * below) / k, k);
       t = t0 > 0.0 ? t0 : 0.0;
     }
