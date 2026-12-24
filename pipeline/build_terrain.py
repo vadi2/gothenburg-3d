@@ -67,14 +67,19 @@ LEVEL = [
 # crest: the outline of the top (x east, y north, m); top: m above the quays; falls: how much lower it is per metre east
 # of the first corner; side: how steep the ground may drop outside. Estimated from the unfiltered height map, which
 # has 13 to 19 m here with the tower and the trees on it, and from photos of the crag under the tower.
+# level: ground that stands higher than the top is lowered to it, too.
 HILLS = [
     {"name": "Skansen Lejonet", "top": 15.0, "falls": 0.03, "side": 0.52,
      "crest": [(1328, 800), (1333, 783), (1348, 771), (1385, 778), (1408, 788), (1410, 803), (1385, 816), (1345, 812)]},
+    # The tower and the walk round it stand on level ground, in the photos about 18 m of wall show at every corner. The height
+    # map has the hill fall 7 m from one side of the tower to the other.
+    {"name": "Skansen Kronan", "top": 45.0, "falls": 0, "side": 0.48, "level": True,
+     "crest": [(-698, -1229), (-664, -1229), (-664, -1254), (-674, -1264), (-698, -1264)]},
 ]
 
 
 def raise_hills(h, x0, ytop):
-    """Lift the ground to HILLS where it is lower. Doing it again changes nothing."""
+    """Lift the ground to HILLS where it is lower, and level those tops that are level. Doing it again changes nothing."""
     out = h.copy()
     for hill in HILLS:
         crest, x1 = Polygon(hill["crest"]), hill["crest"][0][0]
@@ -84,7 +89,10 @@ def raise_hills(h, x0, ytop):
             for c in range(int((left - x0) // CELL), int((right - x0) // CELL) + 2):
                 x, y = x0 + c * CELL, ytop - r * CELL
                 top = hill["top"] - hill["falls"] * max(x - x1, 0)
-                out[r, c] = max(out[r, c], top - hill["side"] * crest.distance(Point(x, y)))
+                away = crest.distance(Point(x, y))
+                out[r, c] = max(out[r, c], top - hill["side"] * away)
+                if hill.get("level"):
+                    out[r, c] = min(out[r, c], top + 0.2 * away)
     return out
 
 
