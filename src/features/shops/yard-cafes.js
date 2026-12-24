@@ -3,6 +3,7 @@
 // The guests come from people.js, by way of ctx.cafeTables.
 import { hash01 } from '../../core/geo.js';
 import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
+import { guestTables } from '../landmarks/kville-square.js';
 import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
 
 /**
@@ -89,6 +90,7 @@ export function furnishYards(ctx, mat) {
     if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
   }
   if (solid.length) ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
+  ctx.cafeTables.items.push(...guestTables(ctx.heightAt)); // the market at Kvillebäcken, whose model has its own furniture
   // The restaurant on the water by Feskekörka: the level of the water is counted from its quay.
   if (!ctx.scene.getObjectByName('Feskekôrka, floating terrace')) return;
   for (const [i, { e, n, y, turn, long }] of TERRACE_TABLES.entries()) {
