@@ -102,6 +102,7 @@ export default {
     const gota = site('Götaplatsen', GOTA.x, GOTA.z, GOTA.rot, museum ?? circle(GOTA.x, GOTA.z, 14), (p, drop) => buildGotaplatsen(p, drop, museum, hall, level), () => level);
     ctx.lightLines = { base: gota, lines };
     replace(744, 1143, { solid: false }); replace(787, 1103, { solid: false }); // entrance canopies: rebuilt as roofs on columns
+    replace(-1226, 1960, { solid: false }); // Plikta's whale, on the map as a shed: yards/plikta-models.js
     for (const [name, x, z, build] of [['Göteborgs konserthus', 703, 1165, buildConcertHall], ['Göteborgs stadsteater', 815, 1080, buildTheatre]]) {
       const outline = replace(x, z);
       if (outline) site(name, GOTA.x, GOTA.z, GOTA.rot, outline, (p, drop) => build(p, drop, gotaRing(outline)), () => Math.max(...[53, 63, 73].map((v) => ctx.heightAt(...gotaWorld((x < 760 ? 1 : -1) * 29, v)))) + 0.45);

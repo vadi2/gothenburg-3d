@@ -6,6 +6,7 @@ import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
+import { gardenPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
@@ -153,6 +154,7 @@ function laid(xz, squares, color, red = color.r) {
  * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
  */
 function footpath(ctx, line, width, y, kind = null, s = null) {
+  if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
   const xz = kind === 2 ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
   if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
   kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
@@ -201,6 +203,30 @@ function besideStreet(ctx, p) {
   return near > 1;
 }
 const isStreet = (s) => ROAD_WIDTH[s.cls] >= 6;
+
+/** Line p as a gentle curve through the same points; its sharp corners stay. */
+function curved(p) {
+  const n = p.length / 2, ring = n > 3 && Math.hypot(p[0] - p[2 * n - 2], p[1] - p[2 * n - 1]) < 0.1, out = [];
+  if (n < 3) return p;
+  const way = (i) => { // at point i, per metre; none at a sharp corner
+    const a = i > 0 ? i - 1 : ring ? n - 2 : -1, b = i < n - 1 ? i + 1 : ring ? 1 : -1;
+    if (a < 0 || b < 0) return null;
+    const ux = p[2 * i] - p[2 * a], uz = p[2 * i + 1] - p[2 * a + 1], vx = p[2 * b] - p[2 * i], vz = p[2 * b + 1] - p[2 * i + 1], u = Math.hypot(ux, uz) || 1, v = Math.hypot(vx, vz) || 1;
+    if (ux * vx + uz * vz < 0.6 * u * v) return null;
+    const x = ux / u + vx / v, z = uz / u + vz / v, l = Math.hypot(x, z);
+    return [x / l, z / l];
+  };
+  for (let i = 0; i + 1 < n; i++) {
+    const ax = p[2 * i], az = p[2 * i + 1], bx = p[2 * i + 2], bz = p[2 * i + 3], L = Math.hypot(bx - ax, bz - az), straight = [(bx - ax) / (L || 1), (bz - az) / (L || 1)];
+    const s = way(i) ?? straight, e = way(i + 1) ?? straight, steps = L < 3 || s[0] * e[0] + s[1] * e[1] > 0.996 ? 1 : Math.min(6, Math.ceil(L / 2));
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps, t2 = t * t, t3 = t2 * t, h = 2 * t3 - 3 * t2 + 1, m = (t3 - 2 * t2 + t) * L, q = (t3 - t2) * L;
+      out.push(h * ax + m * s[0] + (1 - h) * bx + q * e[0], h * az + m * s[1] + (1 - h) * bz + q * e[1]);
+    }
+  }
+  out.push(p[2 * n - 2], p[2 * n - 1]);
+  return Float64Array.from(out);
+}
 
 /** Rounds the sharp corners (more than 35 degrees) of a line. */
 function rounded(p) {

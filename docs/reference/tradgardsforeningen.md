@@ -40,6 +40,8 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - **Fence** all round: wrought iron at the gates and along Slussgatan, elsewhere wooden slats between iron posts, 1904 (w).
 - The gatehouse and seed shop at Slussgatan are pale ochre with dark brown details (w).
 
-**Order by effect, what is left:** the restaurant's height, the closed belts of trees, shrubs and beds, fewer and wider paths in pink-grey, globe lamps, the arch at the gate.
+**Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
+
+**Order by effect, what is left:** the closed belts of trees, shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.
