@@ -51,4 +51,9 @@ const HOUSES = [
   [-1005, 2369, 'backRed'], [-1069, 2181, 'backRed'], [-643, 2302, 'depot'], [-698, 2223, 'depot', 7.5, 2], [-1124, 1936, 'vaults', 9.2, 2], [-1096, 2218, 'oldFelt'],
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const n = settlePostwar(buildings, HOUSES);
+  // The colour in the layer 'roofs' is read from straight above in full sun, and takes one white annex for the whole roof: the slanted photos show these dark.
+  for (const b of buildings) if (LOOKS[b.look]?.deck) b.rc = undefined;
+  return n;
+}
