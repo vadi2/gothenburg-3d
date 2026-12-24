@@ -10,7 +10,8 @@ The looks are in `src/buildings/districts/gubbero.js`. The inner rows and the fi
 **Seen in the photos:** small balconies in stacks, some dark, some pale; stairwells as upright strips of glass; a plain gable with windows and an attic window.
 **Flamman** (2075,-826), 1935: smooth plaster, a nearly flat roof, a round corner with tall windows over the curved stairs and a thin canopy that swings upwards. A church since the 1980s.
 
-**Read, not seen:** that the row west of Kobbarnas Väg and the houses above the terraces in the east are yellow too. The programme draws its border round them and calls the whole area yellow brick. **Guessed:** the walls of the shops, and the shade of Flamman, which is just "yellow" in the map.
+**Read, not seen:** that the row west of Kobbarnas Väg and the houses above the terraces in the east are yellow too. The programme draws its border round them and calls the whole area yellow brick. The programme gives all of them saddle roofs; OpenStreetMap calls the seven in the east hipped, and so they are drawn: not settled.
+**Guessed:** the walls of the shops, and the shade of Flamman, which is just "yellow" in the map.
 
 1911,-564 is white in the aerial photo because a builders' tent stood over it; it has tiles here.
 
