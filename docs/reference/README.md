@@ -26,6 +26,7 @@ same photo are more reliable than any single value.
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
+| [ambassador-bike.md](ambassador-bike.md) | The player's bike: motor in front, battery behind the seat tube, lamp low on the left of the fork |
 | [people-and-clothing.md](people-and-clothing.md) | Groups, and most of them sitting |
 | [shop-fronts-and-signs.md](shop-fronts-and-signs.md) | Shops sit inside the house's own openings; many ground floors have none |
 | [harbour.md](harbour.md) | The far shore is a shipyard: orange cranes 70 m high over dark red sheds, not white palaces |
