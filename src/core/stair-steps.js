@@ -48,7 +48,8 @@ export function wayOf(p) {
 
 /**
  * On the map a stair begins in the middle of the street it leads to, and may cross others: the parts of it that lie clear of the
- * asphalt, edges and all. Where it runs along a street for more than LOST metres, only its middle does: better than no stair. half: half its width. */
+ * asphalt. At their ends the edges do too, unless that costs more than LOST metres: there it runs along a street. half: half its width.
+ */
 export function offTheStreet(ctx, line, half) {
   const way = wayOf(line), n = Math.ceil(way.length / 0.25);
   if (!n) return [line];
@@ -64,20 +65,22 @@ export function offTheStreet(ctx, line, half) {
   });
   if (!street.length && !way.corners.some((c) => c.turn > HAIRPIN)) return [line];
   const clear = (x, z, gap) => !street.some(([ax, az, bx, bz, r]) => distSqToSegment(x, z, ax, az, bx, bz) < (r + gap) ** 2);
-  const middle = Array.from({ length: n + 1 }, (_, i) => clear(...way.at((i / n) * way.length).slice(0, 2), 0.3));
-  const whole = middle.map((ok, i) => { const [x, z, nx, nz] = way.at((i / n) * way.length); return ok && clear(x + nx * half, z + nz * half, 0) && clear(x - nx * half, z - nz * half, 0); });
-  const count = (list) => list.filter(Boolean).length, free = ((count(middle) - count(whole)) * way.length) / n > LOST ? middle : whole;
+  const middle = (i) => clear(...way.at((i / n) * way.length).slice(0, 2), 0.3);
+  const edges = (i) => { const [x, z, nx, nz] = way.at((i / n) * way.length); return clear(x + nx * half, z + nz * half, 0) && clear(x - nx * half, z - nz * half, 0); };
   const between = (list, s0, s1) => list.filter((s) => s > s0 + 0.1 && s < s1 - 0.1);
   const cuts = way.corners.filter((c) => c.turn > HAIRPIN).map((c) => c.s), parts = [];
-  for (let a = 0; a <= n; a++) {
-    if (!free[a]) continue;
-    let b = a;
-    while (b < n && free[b + 1]) b++;
+  for (let i = 0; i <= n; i++) {
+    if (!middle(i)) continue;
+    const from = i;
+    while (i < n && middle(i + 1)) i++;
+    let a = from, b = i;
+    while (a < b && !edges(a)) a++;
+    while (b > a && !edges(b)) b--;
+    if (b - a < 2 || ((i - from - b + a) * way.length) / n > LOST) { a = from; b = i; }
     if (b - a >= 2 || (!a && b === n)) {
       const s0 = (a / n) * way.length, s1 = (b / n) * way.length, stops = [s0, ...between(cuts, s0, s1), s1];
       for (let i = 0; i + 1 < stops.length; i++) parts.push([stops[i], stops[i + 1]]);
     }
-    a = b;
   }
   if (parts.length === 1 && !parts[0][0] && parts[0][1] === way.length) return [line];
   return parts.map(([s0, s1]) => Float64Array.from([s0, ...between(way.corners.map((c) => c.s), s0, s1), s1].flatMap((s) => way.at(s).slice(0, 2))));

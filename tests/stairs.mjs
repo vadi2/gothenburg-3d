@@ -71,6 +71,8 @@ check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0
   const [[x]] = offTheStreet(ctx(street), [0, 0, 10, 10], HALF);
   check(x > 3.7 && x < 4, `a street at an angle: the edges stay clear of it too (from ${x.toFixed(2)} m)`);
   check(short(offTheStreet(ctx(street), [3.5, -8, 3.5, 8], HALF)) === '3.5,-8.0,3.5,8.0', 'close along a street: the stair stays');
+  check(short(offTheStreet(ctx(street), [3.5, -1, 3.5, 1], HALF)) === '3.5,-1.0,3.5,1.0', 'a short one beside a street: it stays too');
+  check(offTheStreet(ctx({ ...street, drawn: [[0, -0.1, 0, 0.1]] }), [3.95, -20, 3.95, 20], HALF).length === 1, 'an edge that grazes a street half way: no hole');
   check(offTheStreet(ctx(street), [-2, 0, 2, 0], HALF).length === 0, 'all on the street: no stair');
   check(offTheStreet(ctx({ ...street, cls: 'footway' }, { ...street, bridge: true }), line, HALF)[0] === line, 'footways and bridges: the line as it is');
   check(offTheStreet(ctx(), [0, 0, 10, 0, 0, 1], HALF).length === 2, 'a hairpin: two stairs');
