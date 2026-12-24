@@ -1,15 +1,15 @@
-// Fills a car park whose bays are known one by one: skanstorget.js, kungstorget.js. Adds the lines and the cars to the lists of parked.js.
+// Fills a car park whose bays are known one by one: skanstorget.js, kungstorget.js, hogsbo-deck.js. Adds the lines and the cars to the lists of parked.js.
 const LINE = 5; // m: the painted lines of parked.js
 
 /** bays: [{ x, z: the middle, ax, az: the way it is driven into, long, wide }]; full: how many of them are taken (0 to 1), on(x, z): is this on
- * the square, off(x, z): no car here, floor: how far the ground they stand on lies above the asphalt that parked.js lays elsewhere. Returns { bays, cars }. */
-export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0 }, cars, pick, found, random) {
+ * the square, off(x, z): no car here, floor: how far the ground they stand on lies above the asphalt that parked.js lays elsewhere, lines: paint them? Returns { bays, cars }. */
+export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0, lines = true }, cars, pick, found, random) {
   const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: bays.length, cars: 0 };
   const trees = (ctx.trees?.list ?? []).filter((t) => on(t.x, t.z));
   const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   for (const { x, z, ax, az, long, wide } of bays) {
     const dx = (ax * long) / 2, dz = (az * long) / 2; // from the middle to the far end
-    for (const o of [1, -1]) {
+    if (lines) for (const o of [1, -1]) {
       const ox = (az * o * wide) / 2, oz = (ax * o * wide) / 2;
       paintLine(ctx, found, x - dx - ox, z - dz + oz, x + dx - ox, z + dz + oz, floor);
     }
