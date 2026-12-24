@@ -58,10 +58,10 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget pale slabs with dark squares, round its kiosks plain ones. ring: the outline of a square, x, z in metres. */
+/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget pale slabs with dark squares, round its kiosks plain ones. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(300.5, 461) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
+  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : at(300.5, 461) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
 }
