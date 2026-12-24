@@ -9,7 +9,7 @@ import { BIKE } from './pose.js';
 const PLAIN = 0, PAINT = 1, FRONT_LIGHT = 2, REAR_LIGHT = 3; // aKind.x
 const STILL = 0, REAR = 1, FRONT = 2, CRANK = 3, LEFT = 4, RIGHT = 5; // aKind.y: what it turns with
 export const ALWAYS = 0, HIGH = 1, LOW = 2, BASKET = 4, PANNIERS = 8, CHILD_SEAT = 16; // aKind.z: bits of `has`
-const RUBBER = '#191a1b', RIM = '#a9adb0', STEEL = '#8d9295', BLACK = '#1d1e20', LEATHER = '#3a2a20', BAG = '#23282d', WICKER = '#6b5236';
+const RUBBER = '#191a1b', RIM = '#a9adb0', STEEL = '#8d9295', BLACK = '#1d1e20', LEATHER = '#3a2a20', BAG = '#23282d', WICKER = '#6b5236', PLASTIC = '#3c4147';
 
 function part(geo, color, { role = PLAIN, turns = STILL, only = ALWAYS } = {}) {
   const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, c = new THREE.Color(color), col = new Float32Array(n * 3), kind = new Float32Array(n * 3);
@@ -38,7 +38,7 @@ function parts(fine) {
     // Mudguard over the top and the back of the wheel.
     const from = turns === REAR ? 0.15 : 0.7, arc = turns === REAR ? 3.1 : 2.3, rings = 14, guard = [];
     for (let i = 0; i <= rings; i++) { const a = from + (arc * i) / rings; guard.push([0, wheel + (wheel + 0.02) * Math.sin(a), z + (wheel + 0.02) * Math.cos(a)]); }
-    bar(guard, 0.02, BLACK, {}, 1);
+    bar(guard, 0.02, BLACK);
     out.at(-1).scale(1.35, 1, 1);
   }
   const paint = { role: PAINT }, seat = [0, saddle.y - 0.06, saddle.z + 0.02], bottom = [0, crank.y, 0], head = [0, 0.86, 0.36], neck = [0, 0.7, 0.41];
@@ -72,15 +72,11 @@ function parts(fine) {
   if (fine) for (const x of [-0.06, 0.06]) bar([[x, 0.735, -0.56], [x, wheel, rear]], 0.005, BLACK);
   box(0.05, 0.05, 0.05, 0, 0.8, 0.425, '#e8e6df', { role: FRONT_LIGHT });
   box(0.07, 0.035, 0.02, 0, 0.7, -0.635, '#8c1510', { role: REAR_LIGHT });
-  const basket = (w, d, h, x, y, z) => {
-    const g = new THREE.CylinderGeometry(0.72, 0.58, h, fine ? 14 : 6, 1, true).rotateY(Math.PI / 4).scale(w, 1, d);
-    add(g.translate(x, y + h / 2, z), WICKER, { only: BASKET });
-    if (fine) add(new THREE.CylinderGeometry(0.58, 0.58, 0.004, 14).scale(w, 1, d).translate(x, y + 0.004, z), WICKER, { only: BASKET });
-  };
-  basket(0.27, 0.2, 0.23, 0, 0.87, 0.55);
+  add(new THREE.CylinderGeometry(0.72, 0.58, 0.23, fine ? 14 : 6, 1, true).rotateY(Math.PI / 4).scale(0.27, 1, 0.2).translate(0, 0.985, 0.55), WICKER, { only: BASKET });
+  if (fine) add(new THREE.CylinderGeometry(0.58, 0.58, 0.004, 14).scale(0.27, 1, 0.2).translate(0, 0.874, 0.55), WICKER, { only: BASKET });
   for (const s of [-1, 1]) box(0.12, 0.3, 0.3, s * 0.13, 0.57, -0.45, BAG, { only: PANNIERS });
-  box(0.24, 0.05, 0.24, 0, 0.8, -0.46, '#3c4147', { only: CHILD_SEAT }); box(0.26, 0.42, 0.045, 0, 1.0, -0.59, '#3c4147', { only: CHILD_SEAT });
-  for (const s of [-1, 1]) { box(0.03, 0.14, 0.22, s * 0.125, 0.88, -0.47, '#3c4147', { only: CHILD_SEAT }); box(0.05, 0.3, 0.05, s * 0.125, 0.62, -0.4, '#3c4147', { only: CHILD_SEAT }); }
+  box(0.24, 0.05, 0.24, 0, 0.8, -0.46, PLASTIC, { only: CHILD_SEAT }); box(0.26, 0.42, 0.045, 0, 1.0, -0.59, PLASTIC, { only: CHILD_SEAT });
+  for (const s of [-1, 1]) { box(0.03, 0.14, 0.22, s * 0.125, 0.88, -0.47, PLASTIC, { only: CHILD_SEAT }); box(0.05, 0.3, 0.05, s * 0.125, 0.62, -0.4, PLASTIC, { only: CHILD_SEAT }); }
   return out;
 }
 

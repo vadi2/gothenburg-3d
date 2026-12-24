@@ -1,6 +1,6 @@
 // Close to a street with kerbs a cycle path lies as high as its pavement: it climbs to the dropped kerb and runs over the slabs down to the
 // street's asphalt, instead of disappearing below them. Only the distance to the street counts, so that paths which meet there are level.
-// Asphalt (roads.js), paint (street-details.js), the bike (bike/ground.js) and people ask here. No three.js.
+// Asphalt and the patches in its bends (roads.js), paint (street-details.js), the bike (bike/ground.js) and people (people-floor.js) ask here. No three.js.
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
@@ -11,7 +11,13 @@ const IN = -0.3, OUT = 0.05;           // m from the street's edge, between whic
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
 
-const riseAt = (over) => (over >= LEVEL ? 0 : over > PAVED ? (TOP * (LEVEL - over)) / (LEVEL - PAVED) : over >= OUT ? TOP : over > IN ? UNDER + ((TOP - UNDER) * (over - IN)) / (OUT - IN) : UNDER);
+/** m that a path lies higher, `over` m from the street's edge. */
+function riseAt(over) {
+  if (over >= LEVEL) return 0;
+  if (over > PAVED) return (TOP * (LEVEL - over)) / (LEVEL - PAVED);
+  if (over >= OUT) return TOP;
+  return over > IN ? UNDER + ((TOP - UNDER) * (over - IN)) / (OUT - IN) : UNDER;
+}
 
 /** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. */
 export function pathRise(segments, owns = () => false) {
@@ -33,8 +39,14 @@ export function pathRise(segments, owns = () => false) {
     }
     return riseAt(over);
   }
-  /** m that a cycle path lies higher at x, z. */
-  const at = (x, z) => above(grid.at(x, z), x, z);
+  /** m that a cycle path lies higher at x, z: a piece of it from a to b, `half` m wide to each side. As shape() lays it, straight from edge to edge. */
+  function at(x, z, ax, az, bx, bz, half) {
+    if (!grid.near(x, z, 2 * half).length) return 0;
+    const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len, off = Math.max(-half, Math.min(half, (z - az) * ux - (x - ax) * uz));
+    const edge = (o) => { const px = x - uz * (o - off), pz = z + ux * (o - off); return above(grid.at(px, pz), px, pz); };
+    const l = edge(-half), r = edge(half);
+    return l + ((r - l) * (off + half)) / (2 * half);
+  }
 
   /** The parts of a line from x, z, len m long, that come within reach m of streets: { streets, parts: [from, to, from, to...], step }. */
   function crossed(x, z, ux, uz, len, reach) {
@@ -66,7 +78,7 @@ export function pathRise(segments, owns = () => false) {
       const put = ([t, l, r]) => { out.push(x + ux * t, z + uz * t); lifts.push(l, r); if (l || r) any = true; };
       put(parts.length ? look(0) : [0, 0, 0]);
       if (more) for (let k = 0; k < parts.length; k += 2) {
-        const [from, to] = [parts[k], parts[k + 1]], n = Math.ceil((to - from) / step);
+        const from = parts[k], to = parts[k + 1], n = Math.ceil((to - from) / step);
         let a = look(from), last = a, lo1 = -Infinity, hi1 = Infinity, lo2 = -Infinity, hi2 = Infinity; // a: the last point put; the slopes that still fit all looks since
         if (from > 0.01) put(a);
         for (let m = 1; m <= n; m++) {

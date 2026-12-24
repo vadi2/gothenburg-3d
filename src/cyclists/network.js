@@ -11,7 +11,7 @@ export const cellKey = (ix, iz) => (ix + 500) * 1000 + iz + 500;
 /**
  * Generator: the edges, each { xz, cum, len, own, to, back, mid, half, base }: own = a real cycle path, to = edges it may go on to,
  * mid and half: the middle of the part to ride on, in metres right of the line, and half its width; base: where one rides, keeping right.
- * Returns { edges, cells }: cells: cellKey -> [edge, metres along it, x, z] of every SPAWN metres of cycle path.
+ * Returns { edges, cells }: cells: cellKey -> [edge, metres along it, x, z, metres it stands for] of every SPAWN metres of cycle path.
  */
 export function* cycleNetwork(segments) {
   const ways = segments.filter(rides), uses = new Map(), nodes = new Map(), all = [];

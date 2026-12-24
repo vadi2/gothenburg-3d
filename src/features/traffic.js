@@ -625,10 +625,10 @@ export default {
     let crowds = null;
     function watchPeople() {
       if (frame % 3) return;
-      crowds ||= ctx.scene.getObjectByName('people-near') && (!ctx.cyclists || ctx.scene.getObjectByName('cyclists-near')) && ['people-close', 'people-near', 'people-far', 'cyclists-close', 'cyclists-near', 'cyclists-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
+      crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
       for (const [k, c] of footCells) if (c.length) c.length = 0; else footCells.delete(k);
       let n = 0;
-      for (const mesh of crowds || []) {
+      for (const mesh of [...(crowds || []), ...(ctx.cyclists?.meshes || [])]) {
         const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;
         if (!mesh.visible || !m) continue;
         for (let i = 0, o = 0; i < Math.min(mesh.count, size); i++, o += 16) {

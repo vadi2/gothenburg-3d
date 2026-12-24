@@ -79,7 +79,7 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
   Read from a search result, not from the report itself; newer counts were not found.
 - The game (`src/features/cyclists.js`) takes a tenth of a day for the busiest hour: about one cyclist every 35 m on the paths in the centre at 7:30 and 17:00,
   a tenth of that in the suburbs, few at night, half as many in rain.
-- They ride on everything that leads somewhere, 184 km. `tests/cyclists.mjs` rides all of it and watches three places with traffic and people.
+- They ride on every path that leads somewhere, 184 km. `tests/cyclists.mjs` lets 1,500 of them ride for two minutes each, spread over the whole city, and watches four places with traffic and people.
 
 ## The main routes in the game
 `tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair:
@@ -92,7 +92,7 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 | Wall or water in the way | 2 or 3 places | 231, -604 |
 | Something standing on it | 33 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |
 
-**Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired in `src/bridges/plan.js`:
+**Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired, the first two in `src/bridges/plan.js`, the third in `ctx.heightAt` of `src/features/bridges.js`:
 the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river
 bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
 ground that falls away.

@@ -91,7 +91,7 @@ export default {
 
     for (const add of later) add();
     for (const b of bends(ends)) roads.push({ ...b, y: ROAD_Y - 0.004, color: asphalt }); // just under the streets that meet there
-    for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, y: CYCLE_Y - 0.004, color: cycle });
+    for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {

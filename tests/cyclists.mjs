@@ -6,25 +6,26 @@ import { cityPage } from './lib/city-page.mjs';
 import { cycleNetwork } from '../src/cyclists/network.js';
 import { newRider, think, move } from '../src/cyclists/riders.js';
 
-const PLACES = [['Hisingsbron', -60, -1010, 5], ['Skånegatan', 390, 900, 2], ['Järntorget', -1000, 1200, 2]]; // and how many ride there at least, on average
-const LONGEST = 60; // seconds that somebody stands; the longest red light is shorter
+const PLACES = [['Hisingsbron', -60, -1010, 5], ['Skånegatan', 390, 900, 2], ['Järntorget', -1000, 1200, 2], ['under the E6 by Örgryte', 1680, 1040, 1]]; // the last with traffic overhead that is no reason to stop; and how many ride there at least, on average
+const LONGEST = 60; // seconds that somebody stands; nobody waits for a light, only for gaps in the traffic
+const ASTRAY = 1;   // m beside the path, nowhere more than this
 let failed = 0;
 const list = process.argv.includes('--list');
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0 }, where = [];
 
-/** Metres from the line that r rides along, and metres to the right of it. */
+/** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one. */
 function beside(r) {
-  let best = Infinity, side = 0;
-  for (const { xz } of r.route.slice(0, 2)) for (let k = 0; k + 3 < xz.length; k += 2) {
+  let best = Infinity, left = false;
+  for (const { xz, mid, half, base } of r.route.slice(0, 4)) for (let k = 0; k + 3 < xz.length; k += 2) {
     const [ax, az, bx, bz] = xz.subarray(k, k + 4), l = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l, uz = (bz - az) / l;
-    const t = Math.max(0, Math.min(l, (r.x - ax) * ux + (r.z - az) * uz)), d = Math.hypot(r.x - ax - ux * t, r.z - az - uz * t);
-    if (d < best) { best = d; side = (r.z - az) * ux - (r.x - ax) * uz; }
+    const t = Math.max(0, Math.min(l, (r.x - ax) * ux + (r.z - az) * uz)), d = Math.hypot(r.x - ax - ux * t, r.z - az - uz * t) - Math.abs(mid) - half;
+    if (d < best) { best = d; left = base > mid && (r.z - az) * ux - (r.x - ax) * uz < mid - 0.2; }
   }
-  return [best, side];
+  return [best, left];
 }
 { // Everywhere in the city, without anybody else: 1500 of them for two minutes each.
-  let seed = 7, all = 0, off = 0, left = 0;
+  let seed = 7, all = 0, off = 0, left = 0, worst = 0, there = '';
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; }, at = {};
   const steps = cycleNetwork(JSON.parse(readFileSync('public/data/roads.json')).segments);
   let done;
@@ -36,13 +37,15 @@ function beside(r) {
       if (i % 6 === 0) think(r, [], [], () => false);
       move(r, 0.05, 5, random);
       if (i % 5) continue;
-      const [{ mid, half, base }] = r.route, [away, side] = beside(r);
+      const [away, wrong] = beside(r);
       all++;
-      if (away > Math.abs(mid) + half + 0.5) { off++; const w = `${Math.round(r.x / 10) * 10} ${Math.round(r.z / 10) * 10}`; at[w] = (at[w] || 0) + 1; } else if (base > mid && side < mid - 0.2) left++;
+      if (away > worst) { worst = away; there = `${Math.round(r.x)} ${Math.round(r.z)}`; }
+      if (away > 0.5) { off++; const w = `${Math.round(r.x / 10) * 10} ${Math.round(r.z / 10) * 10}`; at[w] = (at[w] || 0) + 1; } else if (wrong) left++;
     }
   }
   const km = edges.reduce((a, e) => a + e.len, 0) / 2000;
   check('every path can be ridden', (100 * off) / all < 0.5 && (100 * left) / all < 2, `${km.toFixed(0)} km; ${((100 * off) / all).toFixed(2)}% beside the path, at most 0.5%, ${((100 * left) / all).toFixed(2)}% on the left, at most 2%`);
+  check('nobody loses the way in a bend', worst < ASTRAY, `${worst.toFixed(1)} m beside the path at most (${there}), limit ${ASTRAY}`);
   if (list) console.log(Object.entries(at).sort((a, b) => b[1] - a[1]).slice(0, 15).map((w) => w.join(': ')).join(', '));
 }
 
@@ -64,10 +67,10 @@ try {
         const list = ctx.cyclists.list.filter((r) => r.shown > 0.9);
         for (const r of list) {
           n.poses++; speed += r.v;
-          const [e] = r.route, dx = Math.sin(r.h), dz = Math.cos(r.h);
-          const [best, side] = window.__beside(r); // how far from the line that is ridden, and how far to the right of it
-          if (best > Math.abs(e.mid) + e.half + 0.5) hit('off', r, ` ${best.toFixed(1)}`);
-          else if (side < e.mid - 0.2 && e.base > e.mid) n.left++;
+          const dx = Math.sin(r.h), dz = Math.cos(r.h);
+          const [best, wrong] = window.__beside(r);
+          if (best > 0.5) hit('off', r, ` ${best.toFixed(1)}`);
+          else if (wrong) n.left++;
           if (ctx.blockedAt(r.x, r.z)) hit('wall', r);
           if (ctx.postAt?.(r.x, r.z, 0.15, dx, dz)) hit('post', r);
           for (const v of ctx.traffic.vehicles) if (!v.gone && v.heading !== null && Math.abs(v.x - r.x) < 12 && Math.abs(v.z - r.z) < 12) {
@@ -93,13 +96,13 @@ try {
   }
   const share = (k) => (100 * sum[k]) / sum.poses;
   const most = (what, k, limit) => check(what, share(k) <= limit, `${share(k).toFixed(2)}% of ${sum.poses} poses, at most ${limit}%`);
-  most('they stay on the path', 'off', 1);
+  most('they stay on the path', 'off', 0.2);
   most('they keep right', 'left', 5);
   most('nobody rides in a wall', 'wall', 0);
   most('nobody rides through a car', 'car', 0.1);
-  most('nobody rides through somebody else on a bike', 'each', 0.5);
-  most('nobody rides through people on foot', 'foot', 0.5);
-  most('nobody rides through posts', 'post', 0.5);
+  most('nobody rides through somebody else on a bike', 'each', 0.2);
+  most('nobody rides through people on foot', 'foot', 0.2);
+  most('nobody rides through posts', 'post', 0.2);
   most('nobody jumps up or down', 'jump', 0.5);
   if (list) console.log(JSON.stringify(where, null, 1));
   const errors = await city.errors();

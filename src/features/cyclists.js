@@ -26,8 +26,8 @@ export default {
   async init(ctx) {
     const { THREE } = ctx, random = rng(2612), pick = (a) => a[(random() * a.length) | 0], between = (a, b) => a + (b - a) * random();
     const uniforms = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: ctx.sky?.uniforms.night || { value: 0 } };
-    let share = 0.8, net = null, bodies = null, bikes = null, warm = false, list = [];
-    ctx.cyclists = { get list() { return list; }, get network() { return net; } };
+    let frame = 0, share = 0.8, net = null, bodies = null, bikes = null, warm = false, list = [];
+    ctx.cyclists = { meshes: [], get list() { return list; }, get network() { return net; } };
     ctx.sky?.onChange((sky) => {
       const i = Math.max(1, HOURS.findIndex(([h]) => h >= sky.time)), [h0, v0] = HOURS[i - 1], [h1, v1] = HOURS[i];
       share = (v0 + ((v1 - v0) * (sky.time - h0)) / (h1 - h0)) * (sky.rain > 0 ? 0.55 : 1);
@@ -36,10 +36,16 @@ export default {
     /** No wall across it? Some paths lead through a house that stands wrong on the map, or the other way round. */
     const spot = [0, 0, 0, 0];
     function clear(e) {
-      if (e.open !== undefined) return e.open;
-      e.open = true;
-      for (let s = 0; s < e.len && e.open; s += 0.8) { along(e, s, spot); e.open = !ctx.blockedAt(spot[0] - spot[3] * e.base, spot[1] + spot[2] * e.base); }
+      if (e.open || frame < e.again) return e.open;
+      e.open = true; e.again = frame + 1800; // asked again later: a railing only counts while the player is up there
+      for (let s = 0; s < e.len && e.open; s += 0.8) { along(e, s, spot); e.open = !solid(spot[0] - spot[3] * e.base, spot[1] + spot[2] * e.base); }
       return e.open;
+    }
+    /** Without trams and cars, which drive on. */
+    function solid(x, z) {
+      const was = ctx.placing;
+      ctx.placing = true;
+      try { return !!ctx.blockedAt(x, z); } finally { ctx.placing = was; }
     }
     const open = (e, further = 4) => clear(e) && (!further || e.to.some((o) => open(o, further - 1)));
     const colour = new THREE.Color();
@@ -83,7 +89,7 @@ export default {
         const [edge, s] = places[i];
         if (!open(edge)) continue;
         const r = somebody(edge, Math.max(0, Math.min(edge.len, s + (random() - 0.5) * 20)));
-        if (!list.some((o) => Math.hypot(o.x - r.x, o.z - r.z) < 6) && !ctx.blockedAt(r.x, r.z)) list.push(r);
+        if (!list.some((o) => Math.hypot(o.x - r.x, o.z - r.z) < 6) && !solid(r.x, r.z)) list.push(r);
       }
       ctx.stats.cyclistsWanted = Math.round(want);
     }
@@ -91,18 +97,19 @@ export default {
     // ---------- What is in their way.
     const movers = [], cars = [], near = [];
     let moving = 0;
-    const mover = (x, z, vx, vz, room, who = null) => { const m = (movers[moving] ??= {}); moving++; m.x = x; m.z = z; m.vx = vx; m.vz = vz; m.room = room; m.who = who; };
+    const mover = (x, y, z, vx, vz, room, who = null) => { const m = (movers[moving] ??= {}); moving++; m.x = x; m.y = y; m.z = z; m.vx = vx; m.vz = vz; m.room = room; m.who = who; };
     function lookRound(fx, fz) {
       moving = 0; cars.length = 0;
       const far = (o) => Math.abs(o.x - fx) > RADIUS + KEEP || Math.abs(o.z - fz) > RADIUS + KEEP;
       const pl = ctx.player;
-      if (ctx.mode === 'ride') mover(pl.position.x, pl.position.z, Math.sin(pl.heading) * pl.speed, Math.cos(pl.heading) * pl.speed, 0.42);
-      for (const r of list) if (r.shown > 0.3) mover(r.x, r.z, Math.sin(r.h) * r.v, Math.cos(r.h) * r.v, 0.36, r);
-      for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.3 && !far(g)) mover(g.x, g.z, Math.sin(g.h) * g.v, Math.cos(g.h) * g.v, 0.15 + (g.room ?? 0.4) * (g.shrink ?? 1));
-      for (const v of ctx.traffic?.vehicles ?? []) if (!v.gone && v.heading !== null && !far(v)) cars.push({ x: v.x, z: v.z, dx: Math.sin(v.heading), dz: Math.cos(v.heading), half: v.type.length / 2, room: v.type.width / 2 + 0.55, speed: Math.max(0, v.speed) });
-      for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed });
+      if (ctx.mode === 'ride') mover(pl.position.x, pl.position.y, pl.position.z, Math.sin(pl.heading) * pl.speed, Math.cos(pl.heading) * pl.speed, 0.42);
+      for (const r of list) if (r.shown > 0.3) mover(r.x, r.height, r.z, Math.sin(r.h) * r.v, Math.cos(r.h) * r.v, 0.36, r);
+      for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.3 && !far(g)) mover(g.x, g.at, g.z, Math.sin(g.h) * g.v, Math.cos(g.h) * g.v, 0.15 + (g.room ?? 0.4) * (g.shrink ?? 1));
+      for (const v of ctx.traffic?.vehicles ?? []) if (!v.gone && v.heading !== null && !far(v)) cars.push({ x: v.x, y: v.y, z: v.z, dx: Math.sin(v.heading), dz: Math.cos(v.heading), half: v.type.length / 2, room: v.type.width / 2 + 0.55, speed: Math.max(0, v.speed) });
+      for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, y: c.y, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed });
     }
-    const post = (x, z, dx, dz) => !!ctx.postAt?.(x, z, 0.3, dx, dz) || ctx.blockedAt(x, z);
+    const post = (x, z, dx, dz, y) => !!ctx.postAt?.(x, z, 0.3, dx, dz, y) || solid(x, z);
+    const level = (o, r) => r.height === null || !(Math.abs(o.y - r.height) > 2); // not on a bridge above, or below one; whoever has no height yet counts
 
     // ---------- Drawing.
     function crowd(level, name, material, depth) {
@@ -136,7 +143,7 @@ export default {
       const all = [...bodies.map((b) => b.mesh), ...bikes.map((b) => b.mesh)], probe = new THREE.Group(), show = () => { warm = true; };
       for (const m of all) overLamplight(m);
       probe.add(...all);
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...all));
+      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => { ctx.scene.add(...all); ctx.cyclists.meshes = all.slice(0, bodies.length); });
       for (const m of all) ctx.prepare(m);
     }
 
@@ -169,7 +176,7 @@ export default {
       bikes[d < NEAR ? 0 : 1].put(matrix, r.wheel, r.crank, r.has, gone, r.dye, r.lx - r.x, r.lz - r.z);
     }
 
-    let job = null, frame = 0;
+    let job = null;
     const look = new THREE.Vector3();
     ctx.load('roads').then(({ segments }) => { job = build(segments); }).catch((e) => console.error('[feature cyclists]', e));
     ctx.onUpdate((dt) => {
@@ -201,14 +208,14 @@ export default {
         if (!r.shown) continue;
         if ((frame + r.turn) % 6 === 0) {
           near.length = 0;
-          for (let i = 0; i < moving; i++) { const m = movers[i]; if (m.who !== r && Math.abs(m.x - r.x) < 26 && Math.abs(m.z - r.z) < 26) near.push(m); }
-          think(r, near, cars.filter((c) => Math.abs(c.x - r.x) < 45 && Math.abs(c.z - r.z) < 45), post);
+          for (let i = 0; i < moving; i++) { const m = movers[i]; if (m.who !== r && level(m, r) && Math.abs(m.x - r.x) < 26 && Math.abs(m.z - r.z) < 26) near.push(m); }
+          think(r, near, cars.filter((c) => level(c, r) && Math.abs(c.x - r.x) < 45 && Math.abs(c.z - r.z) < 45), post);
           if (uniforms.uNight.value > 0.05) findLamp(r);
         }
         if (dt) move(r, step, r.pace, random);
         const d = Math.hypot(r.x - cp.x, (r.height ?? cp.y) - cp.y, r.z - cp.z), sin = Math.sin(r.h), cos = Math.cos(r.h), first = r.height === null;
         if (first || d < 60 || (frame + r.turn) % 4 === 0) {
-          const from = first ? (r.route[0].bridge ? Infinity : undefined) : r.height, a = ground(r.x + sin * BIKE.front, r.z + cos * BIKE.front, from), b = ground(r.x + sin * BIKE.rear, r.z + cos * BIKE.rear, from);
+          const from = first ? (r.on.bridge ? Infinity : ctx.groundAt?.(r.x, r.z)) : r.height, a = ground(r.x + sin * BIKE.front, r.z + cos * BIKE.front, from), b = ground(r.x + sin * BIKE.rear, r.z + cos * BIKE.rear, from);
           r.high = b + ((a - b) * -BIKE.rear) / (BIKE.front - BIKE.rear); r.slope = Math.max(-0.3, Math.min(0.3, Math.atan2(a - b, BIKE.front - BIKE.rear)));
         }
         if (first) { r.height = r.high; r.pitch = r.slope; }
