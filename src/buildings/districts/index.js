@@ -13,6 +13,7 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as pustervik from './pustervik.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
@@ -88,6 +89,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  pustervik,
   konstepidemin,
   kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
