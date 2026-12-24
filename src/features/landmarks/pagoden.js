@@ -1,23 +1,16 @@
 // Pagoden: the warehouse and offices of the tobacco monopoly on Gullbergs Strandgata, brown brick under a great bell-cast tile roof, rebuilt as
 // offices in 2012. Bays, floor heights, roof line and dormers from the published elevations, colours and the brick lattice on the court side from
-// photos; the long wings behind follow the outline on the map and the section. Local frame: x along the quay to the north-east, z away from the river.
+// photos; the rest of the block is in bronset.js. Local frame: x along the quay to the north-east, z away from the river.
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, edges, rect } from './facade.js';
-import { flatRoof, onWall, rod } from './on-wall.js';
+import { onWall, rod } from './on-wall.js';
+import { CREAM, GRANITE, SOLIDS, STONE, bronset, window } from './bronset.js';
 import { planter } from './planters.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const BRICK = paint('#81695d', 'brick'), DARK = paint('#66534b', 'brick'), STONE = paint('#b9b2a5', 'step'), PLASTER = flat('#d3cfc5'), TILE = paint('#63493f', 'tile'), GRANITE = paint('#8f9496', 'granite');
-const CREAM = flat('#cfc79f'), OAK = flat('#a8672f'), OAK2 = flat('#8a5225'), IRON = flat('#3a3633'), COPPER = flat('#6d4636'), SOFFIT = flat('#dfe3e4'), ZINC = flat('#7d8283'), RAIL = flat('#a9adaf');
+const BRICK = paint('#81695d', 'brick'), DARK = paint('#66534b', 'brick'), PLASTER = flat('#d3cfc5'), TILE = paint('#63493f', 'tile');
+const OAK = flat('#a8672f'), OAK2 = flat('#8a5225'), IRON = flat('#3a3633'), COPPER = flat('#6d4636'), SOFFIT = flat('#dfe3e4'), RAIL = flat('#a9adaf');
 const L = 86.4, W = 32.1, BELT = 17.7, EAVE = 22.1, RIDGE = 34;
-
-/** Window with many small panes in a flat stone frame that stands a little out of the brick. */
-function window(w, [t0, t1, y0, y1], nx, ny, { rim = 0.42, depth = 0.24, frame = CREAM } = {}) {
-  w.pane(t0, t1, y0, y1, { depth, n: nx, rails: Array.from({ length: ny - 1 }, (_, i) => y0 + ((y1 - y0) * (i + 1)) / ny), reveal: STONE, frame, bar: 0.075, lit: 0.55, blinds: 0.08 });
-  if (!rim) return;
-  for (const [a, b, c, d] of [[t0 - rim, t1 + rim, y0 - rim, y0], [t0 - rim, t1 + rim, y1, y1 + rim], [t0 - rim, t0, y0, y1], [t1, t1 + rim, y0, y1]]) w.quad(STONE, a, b, c, d, 0.09);
-  w.ledge(STONE, t0 - rim, t1 + rim, y1 + rim, 0, 0.09); w.ledge(STONE, t0 - rim, t1 + rim, y0 - rim, 0, 0.09, DOWN);
-}
 
 /** Lattice of brick on edge over the glass, as on the court side. */
 function lattice(w, t0, t1, y0, y1, step = 1.08, r = 0.115) {
@@ -140,39 +133,8 @@ function forecourt(p, f) {
   }
 }
 
-/** Long wing of the same brick with rows of small windows and a pitched roof. `skip(edge)` = joined to something there. */
-function wing(f, x0, x1, z0, z1, eave, ridge, floors, seed, skip) {
-  const S = rect(x0, x1, z0, z1), h = (eave - 0.9) / floors;
-  edges(S).forEach((e, i) => {
-    if (skip.includes(i)) return;
-    const w = onWall(f, e, 0, seed + i), n = Math.max(1, Math.round(e.len / 4.6));
-    w.quad(GRANITE, 0, e.len, -1.5, 0.6, 0.06);
-    w.grid(BRICK, 0.6, eave, w.cols(n, 1.5), Array.from({ length: floors }, (_, k) => [1.7 + k * h, 1.7 + k * h + Math.min(1.9, h - 1.3)]), (t0, t1, y0, y1) => window(w, [t0, t1, y0, y1], 2, 3, { rim: 0.2, depth: 0.18 }));
-    w.box(DARK, 0, e.len, eave - 0.35, eave, 0, 0.12);
-    if (n > 6) w.cols(n, 1.7).forEach(([t0, t1], c) => { // a door every seven windows
-      if (c % 7 !== 3) return;
-      w.box(STONE, t0 - 0.35, t1 + 0.35, -0.6, 3.95, 0, 0.12); w.quad(OAK2, t0, t1, 0.02, 3.6, 0.13); for (const k of [0, 0.87]) for (const [a, b] of [[0.2, 1.05], [1.2, 2.45]]) w.quad(OAK, t0 + 0.08 + k, t0 + 0.75 + k, a, b, 0.14);
-      w.pane(t0 + 0.08, t1 - 0.08, 2.7, 3.5, { d: 0.17, depth: 0.03, n: 3, frame: OAK, lit: 1, blinds: 0 });
-    });
-  });
-  return S;
-}
-
-function build(p, f) {
-  mainHouse(p, f); forecourt(p, f);
-  wing(f, 0, 20.4, W, 146.8, 14.6, 19.6, 4, 981, [0, 2]); // along Kämpegatan
-  f.hip(0, 20.4, W, 147.2, 14.6, 19.8, TILE, { over: 0.45, end: 0, wall: BRICK });
-  wing(f, 0, 29.2, 146.8, 182.3, 17.6, 25, 5, 985, []); f.hip(0, 29.2, 146.8, 182.3, 17.6, 25, TILE, { over: 0.6 });
-  wing(f, 69.1, L, W, 105.9, 16, 21.5, 4, 989, [0]); // along Torsgatan
-  f.hip(69.1, L, W, 105.9, 16, 21.4, TILE, { over: 0.45, end: 0, wall: BRICK });
-  for (const [x0, x1, z0, z1, h] of [[34.2, 42, W, 77, 4.6], [42, 50.9, 65.5, 84.1, 5.4], [20.4, 25.7, 104.7, 112.7, 9]]) { // low houses between the courts
-    const S = rect(x0, x1, z0, z1);
-    edges(S).forEach((e, i) => { if (!i && z0 === W) return; const w = onWall(f, e, 0, 995 + i), n = Math.max(1, Math.round(e.len / 4)); w.grid(DARK, -1.5, h, w.cols(n, 1.7), [[1, 3]], (t0, t1, y0, y1) => window(w, [t0, t1, y0, y1], 2, 2, { rim: 0, depth: 0.15 })); });
-    flatRoof(p, f, S, h + 0.3, { up: 0.3, coping: ZINC, inside: DARK, busy: 0.4 });
-    f.walls(S, h, h + 0.3, ZINC);
-  }
-}
+function build(p, f) { mainHouse(p, f); forecourt(p, f); bronset(p, f); }
 
 export default [
-  { name: 'Pagoden', at: [410, -935], origin: [372.7, -923.2], heading: 34.63, door: [49.8, -1], fine: true, solids: BEDS.map((b) => b.ring), build },
+  { name: 'Pagoden', at: [410, -935], origin: [372.7, -923.2], heading: 34.63, door: [49.8, -1], fine: true, solids: [...BEDS.map((b) => b.ring), ...SOLIDS], build },
 ];
