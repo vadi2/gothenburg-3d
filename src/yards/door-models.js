@@ -52,6 +52,53 @@ export function carpets(T, fine) {
   return shade(model(T, parts));
 }
 
+const TIMBERS = ['#7f6d54', '#766650', '#8a775c', '#6f6250']; // impregnated pine, gone grey and brown
+const plank = (T, w, h, d, x, y, z, turn = 0) => new T.BoxGeometry(w, h, d).rotateX(turn).translate(x, y, z);
+
+/** A table and its two benches in one piece, 1.77 x 1.61 m, 73 cm high: planks on two frames with splayed legs. */
+export function picnic(T, fine) {
+  const parts = [], many = fine ? 5 : 1, tone = (i) => TIMBERS[(i * 3 + 1) % 4];
+  for (let i = 0; i < many; i++) parts.push([plank(T, 1.77, 0.042, 0.76 / many - (fine ? 0.012 : 0), 0, 0.71, ((i + 0.5) / many - 0.5) * 0.76), tone(i)]);
+  for (const s of [-1, 1]) for (let i = 0; i < (fine ? 2 : 1); i++) parts.push([plank(T, 1.77, 0.042, fine ? 0.12 : 0.25, 0, 0.43, s * (fine ? 0.615 + i * 0.13 : 0.68)), tone(i + s + 5)]);
+  for (const x of [-0.6, 0.6]) {
+    for (const s of [-1, 1]) { // from under the top out to the ground below the seat, and on into it
+      const a = Math.atan2(0.42, 0.69), l = (0.69 + DEEP) / Math.cos(a), mid = (0.69 - DEEP) / 2;
+      parts.push([plank(T, 0.045, l, 0.095, x, mid, s * (0.2 + (0.69 - mid) * Math.tan(a)), -s * a), TIMBERS[3]]);
+    }
+    parts.push([plank(T, 0.045, 0.095, 1.5, x + 0.045, 0.36, 0), TIMBERS[1]], [plank(T, 0.045, 0.07, 0.7, x + 0.045, 0.652, 0), TIMBERS[1]]);
+  }
+  return grain(T, shade(model(T, parts)), parts, () => BARE);
+}
+
+/** A ring of concrete with a fire pan in it and a grate on top, black from use. */
+export function grill(T, fine) {
+  const n = fine ? 28 : 12, parts = [
+    [new T.LatheGeometry([[0.36, -DEEP], [0.36, 0.6], [0.35, 0.62], [0.285, 0.62], [0.275, 0.6], [0.275, 0.42]].map(([x, y]) => new T.Vector2(x, y)), n), CONCRETE],
+    [new T.CircleGeometry(0.28, n).rotateX(-Math.PI / 2).translate(0, 0.46, 0), '#1b1917'],
+  ];
+  if (fine) {
+    for (let i = -5; i <= 5; i++) { const x = i * 0.05, l = Math.sqrt(0.3 ** 2 - x * x); parts.push([limb(T, [x, 0.63, -l], [x, 0.63, l], 0.004, 5), '#3a3a39']); }
+    for (const z of [-0.12, 0.12]) parts.push([limb(T, [-0.27, 0.624, z], [0.27, 0.624, z], 0.005, 5), '#3a3a39']);
+    parts.push([limb(T, [0, 0.63, 0.29], [0, 0.65, 0.5], 0.008, 6), '#3a3a39']);
+  }
+  return shade(model(T, parts));
+}
+
+/** Four posts, two beams and rafters over a table, a trellis at the back. 3.3 x 2.7 m, 2.3 m high. */
+export function pergola(T, fine) {
+  const parts = [], w = 1.5, d = 1.2, h = 2.2, rafters = fine ? 7 : 5;
+  for (const x of [-w, w]) for (const z of [-d, d]) {
+    parts.push([plank(T, 0.115, h + DEEP, 0.115, x, (h - DEEP) / 2, z), TIMBERS[(x > 0 ? 1 : 0) + (z > 0 ? 2 : 0)]]);
+    if (fine) parts.push([new T.BoxGeometry(0.07, 0.62, 0.07).rotateZ(Math.sign(x) * Math.PI / 4).translate(x - Math.sign(x) * 0.22, h - 0.24, z), TIMBERS[1]]);
+  }
+  for (const z of [-d, d]) parts.push([plank(T, 2 * w + 0.6, 0.145, 0.07, 0, h + 0.02, z), TIMBERS[2]]);
+  for (let i = 0; i < rafters; i++) parts.push([plank(T, 0.045, 0.12, 2 * d + 0.7, (i / (rafters - 1) - 0.5) * (2 * w + 0.2), h + 0.15, 0), TIMBERS[i % 4]]);
+  const slats = fine ? 9 : 4;
+  for (let i = 0; i < slats; i++) parts.push([plank(T, 2 * w - 0.12, fine ? 0.045 : 0.06, 0.022, 0, 0.35 + (i * 1.5) / (slats - 1), -d), TIMBERS[(i + 1) % 4]]);
+  for (const x of fine ? [-1, -0.5, 0, 0.5, 1] : [-0.75, 0, 0.75]) parts.push([plank(T, 0.045, 1.72, 0.022, x, 1.1, -d - 0.024), TIMBERS[3]]);
+  return grain(T, shade(model(T, parts)), parts, () => BARE);
+}
+
 /** A shed for bins and paper: upright boards with a gap for air under a low roof, a pair of doors and a lamp. 4.1 x 2.9 m. */
 export function shed(T, fine, [wall, trim]) {
   const parts = [], w = 3.9, d = 2.7, front = 2.45, back = 2.15, low = 0.12, tone = new T.Color(), painted = new Set([wall, trim]);
