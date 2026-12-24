@@ -5,11 +5,13 @@ import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as karlJohanstorget from './karl-johanstorget.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
 import * as langgatorna from './langgatorna.js';
@@ -35,11 +37,13 @@ const DISTRICTS = [
   bramaregarden,
   cathedral,
   chalmers,
+  eklandagatan,
   eriksberg,
   garda,
   guldheden,
   hogsbo,
   hogsbohojd,
+  karlJohanstorget,
   johanneberg,
   newTown,
   lindholmen,
