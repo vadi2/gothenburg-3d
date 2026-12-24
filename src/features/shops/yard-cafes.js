@@ -8,6 +8,7 @@ import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
  * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?], small: [u, v], planters: [u, v].
+ * deck: the tables stand on a wooden deck [along, away] behind a black rail, open at gate. bikes: [u, v, turn from the wall], leaning there.
  */
 const YARDS = [
   { // off Magasinsgatan
@@ -26,6 +27,13 @@ const YARDS = [
     long: [], small: [[2.6, 2], [5.2, 2.1], [3.9, 4.7], [24.6, 2], [27.2, 2.1], [25.9, 4.6]],
     planters: [[2.2, 6.6], [4, 6.6], [25, 6.6], [26.8, 6.6]],
   },
+  { // the art hall at Röda Sten: a full deck along the western half of the front, bicycles leaning on it (landmarks-compared.md)
+    at: [-3896.7, 2006.4], along: -2.6767, size: [22, 10.5], deck: [19, 6.6], gate: [13.1, 14.9],
+    long: [[1.9, 1.2], [4.7, 1.2], [17.2, 5.3]],
+    small: [[7.3, 1.2], [9.6, 1.3], [11.7, 1.2], [16.5, 1.2], [1.6, 3.3], [3.9, 3.2], [6.2, 3.3], [8.5, 3.2], [10.8, 3.3], [16.4, 3.2], [1.6, 5.3], [3.9, 5.4], [6.2, 5.3], [8.5, 5.4], [10.9, 5.3]],
+    planters: [[1.2, 7.05], [4.9, 7.05], [8.6, 7.05], [12.1, 7.05], [15.9, 7.05], [17.8, 7.05]],
+    bikes: [[3.05, 7, 0], [6.8, 6.95, 0], [6.9, 7.75, 0.12], [10.4, 7, 3.14], [0.9, 8, 0.5], [2.7, 8.5, 0.75], [9.2, 8.2, 0.35], [11.5, 8.2, 2.7], [16.4, 8.2, 0.6], [19.5, 2, 1.62], [19.55, 4.1, 1.5]],
+  },
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -39,7 +47,8 @@ const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 
 const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
 const FOUR = SIX.filter(([x]) => x);
 const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
-const GRAIN = new Map([...WOODS, CHAIRS[0], CHAIRS[3]].map((c) => [c, BARE]).concat([CHAIRS[1], CHAIRS[2]].map((c) => [c, PAINTED])));
+const DECK = ['#6f675c', '#645c52', '#7a7166'], RAIL = '#232527', RAIL_HIGH = 1.12, PAVING = 0.21; // paving lies up to 0.18 above ctx.heightAt
+const GRAIN = new Map([...WOODS, ...DECK, CHAIRS[0], CHAIRS[3]].map((c) => [c, BARE]).concat([CHAIRS[1], CHAIRS[2]].map((c) => [c, PAINTED])));
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#71894a'];
 
 /** For the furniture of the yards. Call in init: that is when photos can be asked for. */
@@ -54,23 +63,28 @@ export function furnishYards(ctx, mat) {
   const { THREE } = ctx, room = ctx.furniture?.room, solid = [], deck = builder(THREE);
   for (const [n, yard] of YARDS.entries()) {
     const sin = Math.sin(yard.along), cos = Math.cos(yard.along), shape = builder(THREE), before = solid.length;
+    const floor = yard.deck && layDeck(ctx, shape, yard);
     const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
     for (const [i, [sort, u, v, parasol]] of list.entries()) {
-      const r = (k) => hash01(`yard${n},${i}${k}`), loose = sort === 'planter' ? 0 : 1;
+      const r = (k) => hash01(`yard${n},${i}${k}`), loose = sort === 'planter' ? 0 : yard.deck ? 0.4 : 1, raised = yard.deck && sort !== 'planter';
       const a = u + loose * 0.3 * (r('u') - 0.5), b = v + loose * 0.3 * (r('v') - 0.5);
       const it = { x: yard.at[0] - cos * a + sin * b, z: yard.at[1] + sin * a + cos * b, rot: yard.along + loose * (sort === 'long' ? 0.08 : 0.7) * (r('t') - 0.5) };
       const parts = sort === 'long' ? LONG : sort === 'small' ? SMALL : BOX, s = Math.sin(it.rot), c = Math.cos(it.rot);
-      const world = (x, z) => [it.x + x * c + z * s, it.z - x * s + z * c], ground = (x, z) => ctx.heightAt(...world(x, z));
+      const world = (x, z) => [it.x + x * c + z * s, it.z - x * s + z * c], ground = raised ? () => floor : (x, z) => ctx.heightAt(...world(x, z));
       const under = parts.flatMap(([ax, az, bx, bz]) => [ground(ax, az), ground(bx, bz)]), low = Math.min(...under), high = Math.max(...under);
-      if (high - low > 0.25 || parts.some(([ax, az, bx, bz]) => [[ax, az], [bx, bz]].some((p) => ctx.blockedAt(...world(...p)))) || room?.fits(it, parts) === false) continue;
-      room?.add(it, parts);
+      if (!raised && (high - low > 0.25 || parts.some(([ax, az, bx, bz]) => [[ax, az], [bx, bz]].some((p) => ctx.blockedAt(...world(...p)))) || room?.fits(it, parts) === false)) continue;
+      if (!raised) room?.add(it, parts);
       it.y = low + 0.45 * (high - low);
       it.parts = parts;
-      solid.push(it);
+      if (!raised) solid.push(it); // the deck is solid as a whole
       shape.at(it, ground);
       if (sort === 'planter') { planter(shape, r); continue; }
       if (sort === 'long') longTable(shape, r, parasol); else smallTable(shape, r);
-      serve(ctx, it, sort === 'long');
+      if (!raised || i % 5 !== 3) serve(ctx, it, sort === 'long', raised ? FOUR : SIX);
+    }
+    for (const [i, [u, v, turn]] of (yard.bikes ?? []).entries()) { // street-details.js draws them with all others
+      const [x, z] = spot(yard, u, v);
+      if (!ctx.blockedAt(x, z)) (ctx.yardBikes ??= []).push({ x, z, rot: yard.along - Math.PI / 2 + turn, id: `yard${n}bike${i}` });
     }
     if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
   }
@@ -84,6 +98,40 @@ export function furnishYards(ctx, mat) {
     if (i % 3) serve(ctx, it, long, FOUR); // guests are what costs time to draw: every third table is free
   }
   show(ctx, deck, mat, 'terrace-tables');
+}
+
+const spot = ({ at, along }, u, v) => [at[0] - Math.cos(along) * u + Math.sin(along) * v, at[1] + Math.sin(along) * u + Math.cos(along) * v];
+
+/** A wooden deck with a dark skirt, a rail round it and two steps at the gate. Solid as a whole. Returns the height of its floor. */
+function layDeck(ctx, t, yard) {
+  const [W, D] = yard.deck, [g0, g1] = yard.gate, back = 0.12, steps = [];
+  for (let u = 0; u <= W; u += W / 8) for (let v = back; v <= D; v += (D - back) / 3) steps.push(ctx.heightAt(...spot(yard, u, v)));
+  const y = Math.max(...steps) + PAVING;
+  ctx.addCollider(Float64Array.from([spot(yard, 0, 0), spot(yard, W, 0), spot(yard, W, D), spot(yard, 0, D)].flat()), 'deck');
+  t.at({ x: yard.at[0], z: yard.at[1], y, rot: yard.along }, (x, z) => ctx.heightAt(...spot(yard, -x, z)));
+  const luck = (k) => hash01(`deck${yard.at[0]},${k}`), box = (u0, u1, y0, y1, v0, v1, tone, bright) => t.box(-u1, -u0, y0, y1, v0, v1, tone, bright);
+  const rows = Math.round((D - back) / 0.145), wide = (D - back) / rows;
+  for (let i = 0; i < rows; i++) { // boards of about 4.75 m, joints staggered
+    const v = back + i * wide;
+    for (let u = -4.75 * luck('j' + i), k = 0; u < W; u += 4.75, k++) box(Math.max(0, u), Math.min(W, u + 4.744), -0.03, 0, v, v + wide - 0.008, DECK[Math.floor(luck(i + ',' + k) * 3)], 0.86 + 0.24 * luck('l' + i + ',' + k));
+  }
+  const fence = (u0, v0, u1, v1) => { // skirt and rail along one edge
+    const l = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.round(l / 1.6)), flat = v0 === v1;
+    for (let i = 0; i < n; i++) {
+      const a = [u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * i / n], b = [u0 + (u1 - u0) * (i + 1) / n, v0 + (v1 - v0) * (i + 1) / n], w = (r) => (flat ? [a[0], b[0], null, null, a[1] - r, a[1] + r] : [a[0] - r, a[0] + r, null, null, a[1], b[1]]);
+      const strip = (y0, y1, r, tone = RAIL, bright = 1) => { const p = w(r); box(p[0], p[1], y0, y1, p[4], p[5], tone, bright); };
+      strip(null, -0.03, 0.015, RAIL, 0.75 + 0.3 * luck('s' + u0 + i));
+      strip(RAIL_HIGH - 0.05, RAIL_HIGH, 0.035);
+      for (const q of [0.1, 0.35, 0.6, 0.85]) strip(q, q + 0.018, 0.009);
+    }
+    for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n, v = v0 + (v1 - v0) * i / n; box(u - 0.035, u + 0.035, 0, RAIL_HIGH, v - 0.035, v + 0.035, RAIL, 1); }
+  };
+  fence(0.04, D - 0.04, g0, D - 0.04); fence(g1, D - 0.04, W - 0.04, D - 0.04);
+  fence(0.04, back, 0.04, D - 0.04); fence(W - 0.04, back, W - 0.04, D - 0.04);
+  const drop = -Math.min(...[g0, g1].map((u) => ctx.heightAt(...spot(yard, u, D)) - y)), n = Math.max(1, Math.round(drop / 0.17) - 1);
+  box(g0, g1, null, -0.03, D - 0.05, D - 0.02, RAIL, 0.8);
+  for (let i = 1; i <= n; i++) box(g0, g1, null, -drop * i / (n + 1), D + (i - 1) * 0.32, D + i * 0.32, DECK[i % 3], 0.9);
+  return y;
 }
 
 /** Guests may sit down at this table. */

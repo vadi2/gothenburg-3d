@@ -128,7 +128,7 @@ function* atKerbs(ctx, segments, taken) {
       for (; next < len; next += STEP) {
         if (++tries % 40 === 0) yield;
         const x = p[i] + ux * next, z = p[i + 1] + uz * next;
-        if (isLit(taken, x, z)) continue;
+        if (isLit(taken, x, z) || ctx.roofAt(x, z)) continue;
         for (const k of [side, -side, side + 2.5, -side - 2.5]) {
           const px = x - uz * k, pz = z + ux * k, rot = Math.atan2(uz * k, -ux * k);
           if (!free(px, pz)) continue;
@@ -185,7 +185,7 @@ function* hang(ctx, segments, taken) {
       for (; next < len; next += STEP) {
         if (++tries % 40 === 0) yield;
         const x = p[i] + ux * next, z = p[i + 1] + uz * next;
-        if (lit(x, z)) continue;
+        if (lit(x, z) || ctx.roofAt(x, z)) continue; // under a roof there are other lamps
         const lamp = between(ctx, x, z, -uz, ux);
         if (!lamp || lit(lamp.x, lamp.z)) continue;
         lamps.push(lamp);

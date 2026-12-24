@@ -175,6 +175,12 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | roda-sten-hall | goteborg.com guides (`Roda-Sten-Konsthall-Photo-Hendrik-Zeitler`) | Hendrik Zeitler, © | summer, year not known | The art hall under the bridge | -3908,1968 / 140 |
 | domkyrkan-yard | goteborg.com guides (`Domkyrkan_Peter-Kvarnstrom_2605-5`) | Peter Kvarnström, © | May 2026 (a) | Church roofs, yard and houses from the tower | -105,297, 48 m up / 55 (a) |
 | skansen-snow | goteborg.com guides (`Julstaden-Skansen-Kronan_2017_Studiografen_Mika-Aberra_1802`) | Mika Aberra, Studiografen, © | winter 2017 or 2018 (a) | The yard, the winding road, Linnégatan's side | not matched |
+| curiosa-front | goteborg.com guides (`Liseberg_Grand-Curiosa_exterior_s23`) | not named, © | summer 2023 (a) | Liseberg's hotel, the entrance bay | 1566,1689 / 137 (a) |
+| artilleriet-yard | goteborg.com guides (`Magasinsgatan_Peter-Kvarnstrom_2408-5`) | Peter Kvarnström, © | Aug 2024 (a) | The yard off Magasinsgatan with the yellow hall | -262,457 / 170 (a) |
+| library-vasagatan | goteborg.com guides (`Vasagatan-2a_Happy-Visuals_2410_02`) | Happy Visuals, © | Oct 2024 (a) | Corner of the old city library, Haga and Karlatornet behind | -301,1062 / 313 (a) |
+| kungsport-house | goteborg.com guides (`Kungsportsplatsen_Peter-Kvarnstrom_2205-1`) | Peter Kvarnström, © | May 2022 (a) | The long grey house and the tram stop | 141,321 / 104 (a) |
+| gamlestaden-gables | goteborg.com guides (`gamlestaden-43Bild-3`) | not named, © | summer (a), evening | Factory gables with tables in front | not certain, about 2396,-2135 |
+| liseberg-north | goteborg.com guides (`Liseberg_Norra-entren_s23`) | not named, © | summer 2023 (a) | The main gate with its new screen | 1446,1112 / 196 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
