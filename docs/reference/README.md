@@ -24,6 +24,7 @@ same photo are more reliable than any single value.
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
+| [bike-paths.md](bike-paths.md) | Asphalt, 3 to 4.5 m, walkers beside a white line; Hisingsbron measured; which source to believe |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
 | [cars-and-traffic.md](cars-and-traffic.md) | Kerbs lined with parked cars, pedestrian streets without any |
 | [ambassador-bike.md](ambassador-bike.md) | The player's bike: motor in front, battery behind the seat tube, lamp low on the left of the fork |
@@ -38,7 +39,7 @@ same photo are more reliable than any single value.
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, the cottages in the park (low since #634); brick lines ready for `SEEN` |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
-| [heights.md](heights.md) | Four houses in five have a measured eaves height; what is left on a guess, and which source would give roof shapes |
+| [heights.md](heights.md) | Four houses in five have a measured eaves height; what is left on a guess, and how flat and pitched roofs were told apart on an aerial photo |
 | [towers.md](towers.md) | Heights and walls of the tall houses. Kineum, Draken and Gårda Vesta are in since #598; Gamlestads torg since #623 |
 | [drone-notes.md](drone-notes.md) | What photos from a drone could give us, tested, and which flights to ask for |
 | [lindholmshamnen.md](lindholmshamnen.md) | The new quarter by Karlatornet house by house: green metal diamonds, brick-red tiles, white slabs, no eaves |
@@ -70,6 +71,7 @@ same photo are more reliable than any single value.
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
+| [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |
 | [tradgardsforeningen.md](tradgardsforeningen.md) | Closed belts of trees, shrubs, beds, wide pink-grey paths, globe lamps; a low restaurant, not a house of six floors |
@@ -77,7 +79,7 @@ same photo are more reliable than any single value.
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
 |---|---|---|---|
-| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | houses, walls, streets, shops |
+| Haga Nygata | -812,920 to -361,992 | Better since #450 and #473; no corner bays or gables | haga, houses, walls, streets, shops |
 | Haga's park edge | -461,853 to -378,1005 | Colours right since #473; towers and gables are on their way in #484 | houses |
 | Magasinsgatan | -316,210 to -178,674 | Bare roofs; courtyards empty seen from above | streets, roofs, people |
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
@@ -93,7 +95,7 @@ same photo are more reliable than any single value.
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
-| Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard is slabs and asphalt | landmarks-compared |
+| Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
 | The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | One white block; no fountain | landmarks-compared |
 | Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |

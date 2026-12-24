@@ -86,21 +86,21 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it (1: is wrong on the map).
 const HOUSES = [
   // The long house at Baldersgatan: five towers of brick with their wings, white stretches between them.
-  [2111, 3349, 'parkTower'], [2086, 3358, 'parkWhite'], [2121, 3376, 'parkTower'], [2096, 3385, 'parkWhite'], [2131, 3403, 'parkTower'], [2105, 3412, 'parkWhite'],
-  [2140, 3430, 'parkTower'], [2116, 3439, 'parkWhite'], [2150, 3456, 'parkTower'], [2125, 3464, 'parkWhite'], [2107, 3341, 'parkWhite'], [2115, 3364, 'parkWhite'],
-  [2125, 3390, 'parkWhite'], [2134, 3418, 'parkWhite'], [2144, 3443, 'parkWhite'], [2152, 3465, 'parkWhite'],
+  [2111, 3349, 'parkTower', 170], [2086, 3358, 'parkWhite', 155], [2121, 3376, 'parkTower', 170], [2096, 3385, 'parkWhite', 155], [2131, 3403, 'parkTower', 170], [2105, 3412, 'parkWhite', 155],
+  [2140, 3430, 'parkTower', 170], [2116, 3439, 'parkWhite', 155], [2150, 3456, 'parkTower', 170], [2125, 3464, 'parkWhite', 155], [2107, 3341, 'parkWhite', 155], [2115, 3364, 'parkWhite', 155],
+  [2125, 3390, 'parkWhite', 155], [2134, 3418, 'parkWhite', 155], [2144, 3443, 'parkWhite', 155], [2152, 3465, 'parkWhite', 155],
   // The block south of Krokslätts Parkgata, from the red corner house round by the north, and the block north of Sörgårdsgatan.
-  [2421, 3555, 'parkRed'], [2417, 3535, 'parkOrange'], [2394, 3510, 'parkGreyHovding'], [2362, 3523, 'parkPaleBrown'], [2371, 3549, 'parkPaleOrange'], [2396, 3567, 'parkNewWhite'],
-  [2378, 3476, 'parkCream'], [2348, 3467, 'parkPaleBrown'],
+  [2421, 3555, 'parkRed'], [2417, 3535, 'parkOrange', 143], [2394, 3510, 'parkGreyHovding', 109], [2362, 3523, 'parkPaleBrown', 134], [2371, 3549, 'parkPaleOrange', 134], [2396, 3567, 'parkNewWhite', 143],
+  [2378, 3476, 'parkCream'], [2348, 3467, 'parkPaleBrown', 134],
   // The two blocks at Fabriksgatan, and the houses round them.
-  [2401, 3675, 'parkPink'], [2368, 3649, 'parkIvory'], [2318, 3577, 'parkMustard'], [2337, 3569, 'parkIvoryOrange'], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
+  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2318, 3577, 'parkMustard'], [2337, 3569, 'parkIvoryOrange', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
   [2351, 3765, 'parkIvoryOrange', 109, 1],
   // Krokslätts Parkgata: rendered houses of two floors under tiles, two offices and the car dealer.
   [2289, 3467, 'parkRowOrange'], [2247, 3478, 'parkRowOrange'], [2205, 3488, 'parkRow'], [2158, 3500, 'parkRow', 72], [2122, 3509, 'parkRow', 72], [2310, 3402, 'parkOffice', 124],
   [2233, 3429, 'parkWhiteSlab', 205], [2220, 3382, 'parkDealer', 80], [2372, 3283, 'parkGlass', 75],
   // Along the river: a car hall, a shop, a black office with its tower, three works end to end and a long garage.
-  [2460, 3370, 'parkHall', 80], [2495, 3442, 'parkShop', 72], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite'], [2544, 3711, 'parkWorksRed'],
-  [2561, 3743, 'parkWorksDark'], [2514, 3819, 'parkGarage', 42],
+  [2460, 3370, 'parkHall', 80], [2495, 3442, 'parkShop', 72], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
+  [2561, 3743, 'parkWorksDark', 90], [2514, 3819, 'parkGarage', 42],
   // Offices and works between Krokslättsgatan and Åbäcksgatan.
   [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2164, 3701, 'parkWorkshop', 75], [2223, 3738, 'parkWorkshop', 75],
   [2196, 3749, 'parkWorkshop', 67],
