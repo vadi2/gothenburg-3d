@@ -7,6 +7,7 @@ import { MAST } from './elbow-room.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
 import { ROAD_WIDTH } from '../core/road-width.js';
+import { onBikeWay } from '../core/bike-ways.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
@@ -272,6 +273,7 @@ function* build(ctx) {
   for (let i = 0; i < bin.length; i += 2) { const o = { x: bin[i] / 10, z: -bin[i + 1] / 10 }; bins.insert(o, o.x, o.z, o.x, o.z); }
   const vacant = (x, z) => (furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true) && !bins.near(x, z, 2.5).some((o) => Math.hypot(o.x - x, o.z - z) < 2.5);
   const drivable = (s) => !FOOT.has(s.cls);
+  let pathsToo = false; // a mast stands on a cycle path only where nothing else will hold the wire
   /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
   function mastSpot(x, z, nx, nz, max) {
     for (let d = MAST_CLEAR; d <= max; d += 0.9) {
@@ -279,7 +281,7 @@ function* build(ctx) {
       if (ctx.blockedAt(px, pz)) return null;
       if (nearestTrack(px, pz, MAST_CLEAR)) continue;
       const r = ctx.nearestRoad(px, pz, 8, drivable);
-      if ((!r || r.dist > (r.seg.width || 4) / 2 + 0.3) && !inLane(px, pz, -0.3) && vacant(px, pz)) return d; // a path may be nearer than the street that covers this spot
+      if ((!r || r.dist > (r.seg.width || 4) / 2 + 0.3) && !inLane(px, pz, -0.3) && vacant(px, pz) && (pathsToo || !onBikeWay(ctx, px, pz))) return d; // a path may be nearer than the street that covers this spot
     }
     return null;
   }
@@ -381,8 +383,9 @@ function* build(ctx) {
         yield;
         // Nothing to hold on to right here? Look a little up and down the track, then wider.
         const step = Math.min(6, gap / n / 5);
-        tries: for (const wide of [false, true]) for (const k of [0, 1, -1, 2, -2]) {
+        tries: for (const [wide, last] of [[false, false], [true, false], [false, true], [true, true]]) for (const k of [0, 1, -1, 2, -2]) {
           const q = s + k * step;
+          pathsToo = last;
           if (q > 0 && q < tr.len && !tr.inTunnel(q) && fill(tr, q, wide)) break tries;
         }
       }
