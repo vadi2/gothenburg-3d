@@ -23,10 +23,14 @@ it owns 10, 11, 24, 42 and 47, and is taking down 24. Nothing found says that an
 - **43** (Kampnagel 1955), Hammarkajen: gone, for the new ferry stop at Lundbystrand [own article].
 - **50** (Götaverken 1917), Lundbyhamnen, and **89** (Götaverken 1925), Packhuskajen: both gone in the 2020s, 89 in early 2021 [own article].
 
-## Not confirmed for 2026, so not built
-- Gotenius yard on Ringön: two Kampnagel cranes, 1957 (gauge 7 m, 100 t) and 1960 (gauge 6 m, 200 t). Both in use in 2018, one freshly painted in 2019.
-- Blue Marine on Ringön: a crane of unknown make from Lindholmen, on concrete blocks, yellow framework, in use in 2018.
-  OpenStreetMap has one crane without a name on Ringön (100, 1069), drawn in July 2024.
+## Ringön
+Places and directions read off the city's aerial photo of 2025; types, sizes and colours from [inv pp. 33-35 and 55]. Built in `src/landmarks/ringon-cranes.js`.
+- **Kampnagel 1960**, on the quay by the floating docks (548, 1372): gauge 6 m, 20 t at 18 m, 8 t at 30 m, lifts 41 m, 200 t. Came from Lindholmen in 1990. Faded raspberry legs, blue
+  house, yellow mast with a rocking counterweight, orange-red jib.
+- **Liebherr 45A/55**, 1964, on rails along the quay (557, 1421): red tower crane, 30 m jib, 3.7 t at its end.
+- **Raimondi LR 60**, on the west wall of the large dock (583, 1357): cream tower on a grey portal, blue 30 m jib, 5 t.
+- **The boatyard's crane** (102, 1071): maker unknown, from Lindholmen, gauge 7 m, 20 t, on concrete blocks. Turquoise portal, white house, yellow jib. The map has it as a building.
+- **Not found** in the aerial photos of 2015 to 2025, so not built: the Kampnagel of 1957 and the small fixed Tornborg crane with a 25 m folding arm.
 
 ## Shapes and colours
 Seen [inv, photos of 2017-18, mostly under cloud]:
