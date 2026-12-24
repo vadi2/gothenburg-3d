@@ -19,6 +19,7 @@ import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
+import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -28,6 +29,7 @@ import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as kubhusen from './kubhusen.js';
+import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
@@ -42,6 +44,7 @@ import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
 import * as ovreEriksberg from './ovre-eriksberg.js';
+import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
@@ -68,6 +71,7 @@ const DISTRICTS = [
   cathedral,
   chalmers,
   chapmans,
+  hangmattan,
   egnahem,
   eklandagatan,
   eriksberg,
@@ -91,6 +95,7 @@ const DISTRICTS = [
   sannegardSlabs,
   farjenas,
   landala,
+  langangen,
   langgatorna,
   pustervik,
   langstromsgatan,
@@ -100,6 +105,7 @@ const DISTRICTS = [
   olivedal,
   olofshojd,
   olskroken,
+  parkgatan,
   ringon,
   sandarna,
   slakthuset,

@@ -74,6 +74,9 @@ HILLS = [
     {"name": "Carolus Dux", "top": 4.3, "falls": 0, "side": 0.5, "level": True,
      "crest": [(-113, -574), (-110, -586), (-111, -598), (-116, -609), (-124, -618), (-134, -624), (-146, -627), (-157, -626), (-168, -621),
                (-177, -613), (-183, -603), (-195, -571), (-190, -550), (-179, -537), (-161, -527), (-143, -527), (-127, -543)]},
+    # The yard west of it, between the old Latin school and the new house: level too, and 2 m lower. The height map has it fall 6 m.
+    {"name": "Pedagogen's yard", "top": 3, "falls": 0, "side": 0.5, "level": True,
+     "crest": [(-322, -634), (-221, -603), (-205, -658), (-305, -689)]},
 ]
 
 
