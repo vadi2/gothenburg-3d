@@ -67,6 +67,7 @@ export function warmPrograms(ctx) {
   }
   const ready = (key) => known.get(key)?.isReady();
 
+  ctx.waitFor('shaders', () => held.length > 0);
   const age = new WeakMap(); // program -> frames since it was built; Infinity: asked
   /**
    * A linked program still makes the page wait for the driver the first time it is drawn with: three.js then asks for its
@@ -87,6 +88,16 @@ export function warmPrograms(ctx) {
   }
 
   return {
+    /** Resolves when the graphics card has everything that was handed to it, so that nothing is waited for at first sight. */
+    async ready() {
+      this.flush();
+      for (const p of [...renderer.info.programs]) {
+        for (let i = 0; !p.isReady() && i < 500; i++) { await new Promise((r) => { setTimeout(r, 10); }); ctx.loading.stir(); }
+        p.getUniforms(); // see askOne
+        age.set(p, Infinity);
+        await ctx.loading.breath();
+      }
+    },
     /**
      * `what` is a mesh that will be drawn some time (it need not be in the scene), or a function that compiles one
      * program by itself. `compiled`: only the shadow of the mesh is new. Returns the keys of its programs.
@@ -108,8 +119,9 @@ export function warmPrograms(ctx) {
     flush() {
       while (queue.length) queue.shift()();
     },
-    /** Once per frame. */
+    /** Once per frame. Behind the loading screen: everything at once. */
     step() {
+      const { loading } = ctx, t = performance.now(), many = loading.active;
       for (const [what, hold] of ctx._prepare.splice(0)) {
         const keys = [];
         if (what.traverse) what.traverse((o) => keys.push(...this.add(o)));
@@ -117,8 +129,9 @@ export function warmPrograms(ctx) {
         if (hold && what.visible && !keys.every(ready)) { what.visible = false; held.push({ object: what, keys }); }
       }
       const { programs } = renderer.info, before = programs.length, end = performance.now() + 2;
-      while (queue.length && programs.length === before && performance.now() < end) queue.shift()(); // most turn out to exist
-      if (programs.length === before) askOne();
+      while (queue.length && (many ? performance.now() < end + 50 : programs.length === before && performance.now() < end)) queue.shift()(); // most turn out to exist
+      if (many) loading.did('Mixing the colours', performance.now() - t, !queue.length);
+      else if (programs.length === before) askOne();
       for (let i = held.length; i-- > 0;) if (held[i].keys.every(ready)) { held[i].object.visible = true; held.splice(i, 1); }
     },
   };

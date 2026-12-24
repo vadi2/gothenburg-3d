@@ -9,11 +9,18 @@ import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
-import * as danaplatsen from './danaplatsen.js';
 import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
+import * as danaplatsen from './danaplatsen.js';
+import * as kubhusen from './kubhusen.js';
+import * as oddHouses from './odd-houses.js';
+import * as ovreEriksberg from './ovre-eriksberg.js';
+import * as farjenas from './farjenas.js';
+import * as sannegardSlabs from './sannegard-slabs.js';
+import * as smallRows from './small-rows.js';
+import * as tolered from './tolered.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -36,7 +43,6 @@ import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
-import * as kubhusen from './kubhusen.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
@@ -48,10 +54,12 @@ import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
@@ -59,28 +67,22 @@ import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as olskroken from './olskroken.js';
-import * as oddHouses from './odd-houses.js';
 import * as osterOmHeden from './osterOmHeden.js';
 import * as olivedal from './olivedal.js';
-import * as ovreEriksberg from './ovre-eriksberg.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
-import * as farjenas from './farjenas.js';
 import * as sannegard from './sannegard.js';
-import * as sannegardSlabs from './sannegard-slabs.js';
 import * as skar from './skar.js';
 import * as skarSouth from './skar-south.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
-import * as smallRows from './small-rows.js';
 import * as stigberget from './stigberget.js';
-import * as tolered from './tolered.js';
 import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
@@ -98,12 +100,19 @@ const DISTRICTS = [
   cathedral,
   chalmers,
   chapmans,
-  danaplatsen,
   hangmattan,
   egnahem,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  danaplatsen,
+  kubhusen,
+  oddHouses,
+  ovreEriksberg,
+  farjenas,
+  sannegardSlabs,
+  smallRows,
+  tolered,
   gamlestaden,
   garda,
   graberget,
@@ -118,8 +127,8 @@ const DISTRICTS = [
   johanneberg,
   kalleback,
   krokslattSlope,
+  molndalsvagen,
   krokslatt,
-  kubhusen,
   kungSverre,
   kyrkbyn,
   kiosks,
@@ -127,8 +136,6 @@ const DISTRICTS = [
   newTown,
   lindholmen,
   sannegard,
-  sannegardSlabs,
-  farjenas,
   landala,
   langangen,
   langgatorna,
@@ -138,7 +145,7 @@ const DISTRICTS = [
   majornaParts,
   linnegatan,
   lunden,
-  oddHouses,
+  lundenPark,
   olivedal,
   fiskhamnen,
   masthugget,
@@ -159,13 +166,10 @@ const DISTRICTS = [
   skanstorget,
   skatberget,
   skeppsbron,
-  smallRows,
   stigberget,
-  tolered,
   toltorp,
   torpa,
   valhalla,
-  ovreEriksberg,
   parks,
   wieselgren,
   works,
