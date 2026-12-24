@@ -22,7 +22,7 @@ export const LOOKS = {
   // Kvarteret Pluto on its slope. South: B S Hanson's four houses of 1906 to 1908, smooth brick below, panels under the windows (not drawn). North: three
   // of 1929 that got thicker walls in 1985 to 1987. Not known: the colour of the boards; from the air those that face south look pale.
   plutoSouth: { style: LANDSHOVDING, walls: ['#ddd3bd', '#d6d5cc'], seed: 120, sheet: '#8c4a40', cap: '#8c4a40' },
-  plutoNorth: { style: LANDSHOVDING, walls: ['#d9cdb0'], seed: 205, tiles: 1 },
+  plutoNorth: { style: LANDSHOVDING, walls: ['#d9cdb0'], seed: 205, tiles: 1, felt: '#9a8074' }, // the tiles' colour: the narrow part between the wings was read off the red sheet beside it
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
@@ -36,7 +36,7 @@ const TILE = [
   [-2433, 1440], // Vagnborgen's older house, 1916, along the square
 ];
 const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
-const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2035.65, 1402.45], [-2052.05, 1392.9], [-2056.1, 1379.9]];
+const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2024.95, 1397.65], [-2033.85, 1408.05], [-2047.75, 1407.55], [-2052.05, 1392.9], [-2056.1, 1379.9]];
 const SHEET = [[-2153, 1214]]; // Kolumbus
 
 export function settle(buildings) {
