@@ -43,12 +43,53 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   const neck = height('Bip01_Neck'), waist = height('Bip01_Spine'), k = child ? 0.8 : 1, wide = 0.25 * (child ? 0.82 : 1);
   const torso = []; // no arms, no hair
   for (let i = 0; i < shape.position.count; i++) if (Math.abs(P[i * 3]) < wide && U.getX(i) < 0.6667 && P[i * 3 + 1] > waist - 0.2 && P[i * 3 + 1] < neck + 0.05) torso.push(i);
+  const four = (sum) => { // the four bones that count most, adding up to 255
+    const most = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 4), all = most.reduce((n, m) => n + m[1], 0), w = most.map((m) => Math.round((m[1] / all) * 255));
+    w[0] += 255 - w.reduce((a, b) => a + b);
+    while (most.length < 4) { most.push([0]); w.push(0); }
+    return [most.map((m) => m[0]), w];
+  };
+  const CELL = 0.06, cell = (x, y, z) => (Math.floor(x / CELL) + 64) * 65536 + (Math.floor(y / CELL) + 64) * 256 + Math.floor(z / CELL) + 64;
+  // Where the skin is, also between the corners of its triangles: a light body has few of them.
+  const feel = () => {
+    const felt = [], under = [], share = [], ours = new Uint8Array(shape.position.count), T = shape.index.array;
+    for (const i of torso) { ours[i] = 1; felt.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); under.push(i, i, i); share.push(1, 0, 0); }
+    const apart = (i, j) => Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2]);
+    for (let t = 0; t < T.length; t += 3) {
+      const i = T[t], j = T[t + 1], k = T[t + 2];
+      if (!ours[i] || !ours[j] || !ours[k]) continue;
+      const cut = Math.min(4, Math.ceil(Math.max(apart(i, j), apart(j, k), apart(k, i)) / 0.03));
+      for (let a = 0; a < cut; a++) for (let b = a ? 0 : 1; b < cut && a + b <= cut; b++) {
+        const f = (cut - a - b) / cut, g = a / cut, h = b / cut;
+        for (let e = 0; e < 3; e++) felt.push(P[i * 3 + e] * f + P[j * 3 + e] * g + P[k * 3 + e] * h);
+        under.push(i, j, k); share.push(f, g, h);
+      }
+    }
+    const at = Float32Array.from(felt), cells = new Map();
+    for (let i = 0; i < at.length; i += 3) { const c = cell(at[i], at[i + 1], at[i + 2]); if (cells.has(c)) cells.get(c).push(i); else cells.set(c, [i]); }
+    return { felt: at, under: Uint32Array.from(under), share: Float32Array.from(share), cells, near: new Map(), cuts: new Map() };
+  };
+  const { felt, under, share, cells, near, cuts } = shape.felt ??= feel(); // the same for every level of a person
+  /** Where in felt the points are that lie within 6 cm of p (and some more). */
+  const about = (p) => {
+    const key = cell(p.x, p.y, p.z);
+    if (!near.has(key)) {
+      const all = [];
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) all.push(...(cells.get(key + a * 65536 + b * 256 + c) ?? []));
+      near.set(key, all.length ? all : Array.from({ length: felt.length / 3 }, (_, i) => i * 3));
+    }
+    return near.get(key);
+  };
   const rigid = (name) => () => [[at(name)[0], 0, 0, 0], [255, 0, 0, 0]];
   const skin = (p) => { // moves like the spot of the body below it
     let best = 1e9, n = 0;
-    for (const i of torso) { const d = (P[i * 3] - p.x) ** 2 + (P[i * 3 + 1] - p.y) ** 2 + (P[i * 3 + 2] - p.z) ** 2; if (d < best) { best = d; n = i; } }
-    const j = shape.joint.array, w = shape.weight;
-    return [[j[n * 4], j[n * 4 + 1], j[n * 4 + 2], j[n * 4 + 3]], [w.getX(n), w.getY(n), w.getZ(n), w.getW(n)].map((v) => Math.round(v * 255))];
+    for (const i of about(p)) { const d = (felt[i] - p.x) ** 2 + (felt[i + 1] - p.y) ** 2 + (felt[i + 2] - p.z) ** 2; if (d < best) { best = d; n = i; } }
+    const j = shape.joint.array, w = shape.weight, sum = new Map();
+    for (let c = 0; c < 3; c++) for (let e = 0; e < 4; e++) {
+      const i = under[n + c], much = share[n + c] * w.getComponent(i, e);
+      if (much > 0) sum.set(j[i * 4 + e], (sum.get(j[i * 4 + e]) ?? 0) + much);
+    }
+    return four(sum);
   };
   const first = body.position.count;
   const vertex = (p, n, u, v, [j, w], part, made) => {
@@ -96,22 +137,30 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
       for (let i = 0; i < rings.length - 1; i++) { const a = start + i * 2; out.index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
   };
-  /** Lies on the body as it slopes, lift metres above it; twice as many points on a smooth curve. */
-  const drape = (pts, lift) => {
-    const N = shape.normal, laid = pts.map(([p, o]) => {
+  /** Lies on the body as it slopes, lift metres above it; twice as many points on a smooth curve. taut: pulled tight, it spans the hollows. */
+  const drape = (pts, lift, taut = false) => {
+    const N = shape.normal, spare = V(), laid = pts.map(([p, o]) => {
       const n = o.clone().multiplyScalar(0.3);
-      for (const i of torso) { const d = (P[i * 3] - p.x) ** 2 + (P[i * 3 + 1] - p.y) ** 2 + (P[i * 3 + 2] - p.z) ** 2; if (d < 0.0025) n.addScaledVector(V(N.getX(i), N.getY(i), N.getZ(i)), 1 - d / 0.0025); }
+      for (const i of about(p)) {
+        const d = (felt[i] - p.x) ** 2 + (felt[i + 1] - p.y) ** 2 + (felt[i + 2] - p.z) ** 2;
+        if (d < 0.0025) for (let c = 0; c < 3; c++) if (share[i + c]) n.addScaledVector(spare.fromBufferAttribute(N, under[i + c]), share[i + c] * (1 - d / 0.0025));
+      }
       return [p, n.normalize()];
-    }), even = soften(laid), out = even.map(([, n]) => n), last = even.length - 1;
+    }), even = taut ? soften(soften(laid)) : soften(laid), out = even.map(([, n]) => n), last = even.length - 1;
     const over = even.map(([p, n]) => { // how far the body still sticks out through it
       let most = 0;
-      for (const i of torso) {
-        const ax = P[i * 3] - p.x, ay = P[i * 3 + 1] - p.y, az = P[i * 3 + 2] - p.z, up = ax * n.x + ay * n.y + az * n.z;
+      for (const i of about(p)) {
+        const ax = felt[i] - p.x, ay = felt[i + 1] - p.y, az = felt[i + 2] - p.z, up = ax * n.x + ay * n.y + az * n.z;
         if (up > most && up < 0.05 && ax * ax + ay * ay + az * az - up * up < 0.0009) most = up;
       }
       return most;
     }), high = over.map((h, i) => Math.max(h, over[Math.max(0, i - 1)], over[Math.min(last, i + 1)])), rise = high.map((h, i) => (2 * h + high[Math.max(0, i - 1)] + high[Math.min(last, i + 1)]) / 4);
-    const curve = new THREE.CatmullRomCurve3(even.map(([p], i) => p.clone().addScaledVector(out[i], lift + rise[i])));
+    const lies = even.map(([p], i) => p.clone().addScaledVector(out[i], lift + rise[i]));
+    if (taut) for (let n = 0; n < 24; n++) for (let i = 1; i < last; i++) {
+      const pull = V().addVectors(lies[i - 1], lies[i + 1]).multiplyScalar(0.5).sub(lies[i]), outward = pull.dot(out[i]);
+      lies[i].addScaledVector(pull.addScaledVector(out[i], -outward), 0.5).addScaledVector(out[i], Math.max(0, outward));
+    }
+    const curve = new THREE.CatmullRomCurve3(lies);
     return Array.from({ length: last * 2 + 1 }, (_, i) => [curve.getPoint(i / 2 / last), out[i >> 1].clone().add(out[Math.min(last, (i + 1) >> 1)]).normalize()]);
   };
   const soften = (pts) => { for (let n = 0; n < 2; n++) pts = pts.map(([p, o], i) => (i && i < pts.length - 1 ? [p.clone().multiplyScalar(2).add(pts[i - 1][0]).add(pts[i + 1][0]).divideScalar(4), o.clone().add(pts[i - 1][1]).add(pts[i + 1][1]).normalize()] : [p, o])); return pts; };
@@ -122,10 +171,7 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     const near = pts.map(([p]) => skin(p)), eased = (i) => {
       const sum = new Map();
       for (let d = -2; d <= 2; d++) { const [j, w] = near[Math.max(0, Math.min(near.length - 1, i + d))]; j.forEach((b, n) => { if (w[n]) sum.set(b, (sum.get(b) ?? 0) + w[n] * (3 - Math.abs(d))); }); }
-      const most = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 4), all = most.reduce((n, m) => n + m[1], 0), w = most.map((m) => Math.round((m[1] / all) * 255));
-      w[0] += 255 - w.reduce((a, b) => a + b);
-      while (most.length < 4) { most.push([0]); w.push(0); }
-      return [most.map((m) => m[0]), w];
+      return four(sum);
     };
     const profile = [[[-1, 0], [-0.86, 0.75], [-0.4, 1], [0.4, 1], [0.86, 0.75], [1, 0]], [[-1, 0], [-0.6, 1], [0.6, 1], [1, 0]], [[-1, 1], [1, 1]]][2 - detail], m = profile.length, start = first + out.kit.length / 2;
     let far = 0;
@@ -159,11 +205,14 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   sack(mid, [0.3 * k, tall, deep * 1.12], [0.145, 0.24], SACK, 0.8, 0.12);
   sack(V(0, mid.y - tall * 0.19, mid.z - deep * 0.44), [0.235 * k, tall * 0.48, 0.085 * k], [0.115, 0.115], POCKET, 0.9, 0.1);
   if (detail === 2) band(soften(Array.from({ length: 7 }, (_, i) => { const a = (i / 6) * Math.PI; return [V(Math.cos(a) * 0.045, mid.y + tall * 0.47 + Math.sin(a) * 0.045, mid.z + deep * 0.3), V(Math.cos(a), Math.sin(a), 0)]; })), 0.02, 0.005, PACK, WEBBING, rigid('Bip01_Spine2'));
-  const slice = (near, a, b) => outline(torso.filter(near).map((i) => [a(i), b(i)]));
-  const x = (i) => P[i * 3], y = (i) => P[i * 3 + 1], z = (i) => P[i * 3 + 2], arc = 13;
-  const levels = new Map(), level = (h) => { const n = Math.round(h * 50); if (!levels.has(n)) levels.set(n, slice((i) => Math.abs(y(i) - n / 50) < 0.03, x, z)); return levels.get(n); };
+  const slice = (name, among, a, b) => { // the outline of a slice through the body
+    if (!cuts.has(name)) { const cut = []; for (let i = 0; i < felt.length / 3; i++) if (among(i)) cut.push([a(i), b(i)]); cuts.set(name, outline(cut)); }
+    return cuts.get(name);
+  };
+  const x = (i) => felt[i * 3], y = (i) => felt[i * 3 + 1], z = (i) => felt[i * 3 + 2], arc = 13;
+  const level = (h) => { const n = Math.round(h * 50); return slice(n, (i) => Math.abs(y(i) - n / 50) < 0.03, x, z); };
   for (const side of [1, -1]) {
-    const sx = side * 0.09 * k, chest = slice((i) => Math.abs(x(i) - sx) < 0.035 && y(i) > low - 0.05, z, y);
+    const sx = side * 0.09 * k, chest = slice(`chest${side}`, (i) => Math.abs(x(i) - sx) < 0.035 && y(i) > low - 0.05, z, y);
     if (chest.length < 3) continue;
     const pit = low + (neck - low) * 0.56, c = [-0.01, (low + neck) / 2 - 0.03], pad = 0.056 * k, pts = [];
     for (let i = 0; i <= arc; i++) { // from behind, over the top, to the front
@@ -190,14 +239,14 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   // ---------- Shoulder bag: the strap runs from the right shoulder to the left hip, where the bag hangs, a little to the back.
   let hung = null;
   const top = V(-0.07 * k, neck - 0.02, 0), hip = V(0.16 * k, waist - 0.07, 0), down = V().subVectors(hip, top).normalize(), off = (i) => (x(i) - top.x) * down.y - (y(i) - top.y) * down.x;
-  const loop = slice((i) => Math.abs(off(i)) < 0.035, (i) => (x(i) - top.x) * down.x + (y(i) - top.y) * down.y, z);
+  const loop = slice('loop', (i) => Math.abs(off(i)) < 0.035, (i) => (x(i) - top.x) * down.x + (y(i) - top.y) * down.y, z);
   if (loop.length > 2) {
     const c = [top.distanceTo(hip) / 2, 0], turn = 40, pts = [];
     for (let i = 0; i <= turn; i++) {
       const a = (i / turn) * 2 * Math.PI, dt = Math.cos(a), dz = Math.sin(a), r = reach(loop, c, dt, dz) + 0.006;
       pts.push([top.clone().addScaledVector(down, c[0] + dt * r).add(V(0, 0, dz * r)), down.clone().multiplyScalar(dt).add(V(0, 0, dz))]);
     }
-    strap(drape(pts.map(([p, o]) => [p, o]), 0.004).map(([p, o]) => [p, o, 0.032 * k]), 0.004, BAG, STRAP);
+    strap(drape(pts, 0.004, true).map(([p, o]) => [p, o, 0.032 * k]), 0.004, BAG, STRAP);
     const a = -0.35, r = reach(loop, c, Math.cos(a), Math.sin(a)), spot = top.clone().addScaledVector(down, c[0] + Math.cos(a) * r).add(V(0, -0.085 * k, Math.sin(a) * r)), face = V(Math.cos(a), 0, Math.sin(a) * 1.3).normalize();
     spot.addScaledVector(face, 0.045 * k);
     hung = spot;

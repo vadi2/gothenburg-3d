@@ -44,6 +44,7 @@
 // All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
 import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
 
+const LATE = Object.keys(MATERIALS).filter((name) => MATERIALS[name].near); // their place here is that in photoLate
 const SEEN_FROM = 100; // m above the ground: from higher up, a photo with `near: true` adds next to nothing
 
 const camel = (name) => name.replace(/-(.)/g, (_, c) => c.toUpperCase());
@@ -69,7 +70,7 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
   precision highp sampler2DArray;
   uniform sampler2DArray photoColour, photoRelief;
   uniform float photoOn; // 0 until the photos are there, then up to 1
-  uniform vec4 photoLate; // the same for each of those that are only fetched near a place that has them
+  uniform float photoLate[${LATE.length}]; // the same for each of those that are only fetched near a place that has them
   struct Photo { vec3 tint; vec2 tilt; float occlusion; float roughness; };
   #define PHOTO_NONE Photo(vec3(1.0), vec2(0.0), 1.0, 0.85)
   ${lod}
@@ -112,9 +113,7 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
 export function createMaterials(ctx) {
   const { THREE, renderer } = ctx, cinematic = ctx.quality === 'cinematic', level = LEVELS[ctx.quality];
   const layers = new Map(); // name -> layer
-  const uniforms = { photoColour: { value: null }, photoRelief: { value: null }, photoOn: { value: 0 }, photoLate: { value: new THREE.Vector4() } };
-  const late = Object.keys(MATERIALS).filter((name) => MATERIALS[name].near); // their place here is that in photoLate
-  if (late.length > 4) throw new Error('photoLate has room for four materials');
+  const uniforms = { photoColour: { value: null }, photoRelief: { value: null }, photoOn: { value: 0 }, photoLate: { value: LATE.map(() => 0) } };
   const places = new Map(); // name -> [fn(x, z)]
   let asked = false, started = false;
 
@@ -188,7 +187,7 @@ export function createMaterials(ctx) {
   async function load({ pause }) {
     started = true;
     const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));
-    const ready = new Set(), arrived = (names) => { for (const name of names) if (late.includes(name)) ready.add(late.indexOf(name)); };
+    const ready = new Set(), arrived = (names) => { for (const name of names) if (LATE.includes(name)) ready.add(LATE.indexOf(name)); };
     const first = [...layers.keys()].filter((name) => !waiting.has(name));
     try { await fill(first, colour, relief, pause); } catch (err) {
       colour.dispose(); relief.dispose(); // the drawn surfaces stay
@@ -202,8 +201,8 @@ export function createMaterials(ctx) {
     ctx.onUpdate((dt) => {
       if (uniforms.photoOn.value < 1) uniforms.photoOn.value = Math.min(1, uniforms.photoOn.value + dt);
       for (const i of ready) {
-        const on = Math.min(1, uniforms.photoLate.value.getComponent(i) + dt);
-        uniforms.photoLate.value.setComponent(i, on);
+        const on = Math.min(1, uniforms.photoLate.value[i] + dt);
+        uniforms.photoLate.value[i] = on;
         if (on === 1) ready.delete(i);
       }
       if (!waiting.size || (since += dt) < 0.5) return;
@@ -230,7 +229,7 @@ export function createMaterials(ctx) {
     const pick = `const vec4 ${picker}List[${names.length}] = vec4[](${table.join(', ')});
   Photo ${picker}Pick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
   Photo ${picker}Fixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }`;
-    const ready = names.flatMap((name, i) => (late.includes(name) ? [`i == ${i} ? photoLate[${late.indexOf(name)}] : `] : []));
+    const ready = names.flatMap((name, i) => (LATE.includes(name) ? [`i == ${i} ? photoLate[${LATE.indexOf(name)}] : `] : []));
     return { uniforms, glsl: `
 #ifndef HAS_PHOTOS
 #define HAS_PHOTOS
@@ -242,7 +241,7 @@ ${common(cinematic ? SHARP : CHEAP(level.px))}
   /** Covers a whole Lambert, Phong or Standard material with one photo, laid on in world space. Returns the material. */
   function cover(material, name, { loose = true, relief = 1 } = {}) {
     const photo = use([name]), before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material), read = camel(name) + (loose ? 'Loose' : '');
-    const on = late.includes(name) ? '(photoOn * photoReady(0))' : 'photoOn'; // a `near: true` photo may not be there yet
+    const on = LATE.includes(name) ? '(photoOn * photoReady(0))' : 'photoOn'; // a `near: true` photo may not be there yet
     material.onBeforeCompile = function (s, r) {
       before.call(this, s, r);
       Object.assign(s.uniforms, uniforms);

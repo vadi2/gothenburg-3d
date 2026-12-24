@@ -28,6 +28,7 @@ import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
+import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
@@ -41,6 +42,7 @@ import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
 import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
+import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
@@ -85,6 +87,7 @@ const DISTRICTS = [
   lindholmen,
   sannegard,
   landala,
+  langangen,
   langgatorna,
   pustervik,
   langstromsgatan,
@@ -94,6 +97,7 @@ const DISTRICTS = [
   olivedal,
   olofshojd,
   olskroken,
+  parkgatan,
   ringon,
   sandarna,
   slakthuset,
