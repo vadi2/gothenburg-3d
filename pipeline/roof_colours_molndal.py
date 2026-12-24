@@ -1,0 +1,87 @@
+"""The colours of the roofs in Mölndal, beyond the city's border: there the City of Gothenburg's photo of 2025 is blank, and roof_colours.py read them all as white.
+The city's photo of 2021 (CC0) goes on across the border. This reads the same roofs off that one and writes them to roofs.json.
+
+Usage: python3 -I pipeline/roof_colours_molndal.py [RAW_DIR] [DATA_DIR] [WEST EAST]   (defaults: data-raw public/data 2000 3760; needs pillow and numpy)
+Run after roof_colours.py. WEST and EAST are metres east of the middle of the map. It fetches one tile per square kilometre into RAW_DIR/orto, about 1 MB each.
+Only roofs that are white or missing in roofs.json are read, so nothing in the city changes and running it twice changes nothing.
+"""
+import json, math, pathlib, sys, time, urllib.request
+
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import pack
+import roof_colours as city
+
+WMS = city.WMS.replace("orto_2025", "orto_2021").replace("image/png", "image/jpeg")
+SOUTH, BLANK = -3100, "#ffffff"  # the photo of 2025 ends about there (north, m)
+# The lean of the houses, as in roof_colours.py: two lines of flight, and the seam between their photos. Fitted by eye to 40 houses over 8 m.
+LINES, SEAM, FLIGHT = (-3240, -4075), (-3450, -3490), 1300
+# The photo of 2021 is paler than that of 2025: roofs are made this much darker, and their distance from grey this much larger. From the medians of
+# 1,015 roofs just north of the border, which both photos show: 574 grey ones and 441 of tiles.
+DARKER, COLOUR = .92, 1.4
+
+
+def leans(north):
+    return [(north - line) / FLIGHT for line, use in zip(LINES, (north > SEAM[1], north < SEAM[0])) if use]
+
+
+def fetch(folder, lon, lat, tiles):
+    """As city.fetch, for the photo of 2021."""
+    kx, m = city.M_PER_DEG * math.cos(math.radians(lat)), city.TILE
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for i, j in sorted(tiles):
+        path = paths[i, j] = folder / f"orto2021_{i}_{j}.jpg"
+        if path.exists():
+            continue
+        box = (lon + i * m / kx, lat + j * m / city.M_PER_DEG, lon + (i + 1) * m / kx, lat + (j + 1) * m / city.M_PER_DEG)
+        with urllib.request.urlopen(f"{WMS}&width={city.PX}&height={city.PX}&bbox={','.join(f'{v:.8f}' for v in box)}", timeout=180) as r:
+            data = r.read()
+        if data[:3] != b"\xff\xd8\xff":
+            sys.exit(f"no picture for tile {i},{j}: {data[:300]}")
+        path.write_bytes(data)
+        print(path.name, len(data), flush=True)
+        time.sleep(1)
+    return paths
+
+
+def read(b, photo):
+    """The roof's colour in the photo of 2021, in the tones of the photo of 2025, or None."""
+    fits = city.roof_pixels(b, photo)
+    col = city.dominant(city.roof_pixels(b, photo, int(np.argmax(fits))))
+    return None if col is None else np.clip(DARKER * (col.mean() + COLOUR * (col - col.mean())), 0, 255)
+
+
+def tiles_of(b):
+    r = b["r"][0]
+    lean = b["h"] / 10 * .46 + 1
+    return {(math.floor(x / city.TILE), math.floor(y / city.TILE)) for x in (min(r[::2]) / 10 - 1, max(r[::2]) / 10 + 1) for y in (min(r[1::2]) / 10 - lean, max(r[1::2]) / 10 + lean)}
+
+
+def main(raw, data, west, east):
+    meta = json.loads((data / "meta.json").read_text())
+    path = data / "roofs.json"
+    roofs = {tuple(r["p"]): r["k"] for r in json.loads(path.read_text())["roofs"]}
+    houses = [b for b in json.loads((data / "buildings.json").read_text())["buildings"]
+              if city.middle(b)[1] < SOUTH and west <= city.middle(b)[0] < east and roofs.get(city.middle_m(b), BLANK) == BLANK]
+    if not houses:
+        sys.exit("nothing to read")
+    lon, lat = meta["origin"]
+    photo = city.Photo(fetch(raw / "orto", lon, lat, set().union(*map(tiles_of, houses))))
+    city.leans = leans
+    n = 0
+    for b in houses:
+        col = read(b, photo)
+        if col is None:
+            roofs.pop(city.middle_m(b), None)  # too dark to read: better the map's colour than white
+            continue
+        roofs[city.middle_m(b)] = "#" + "".join(f"{min(255, int(v / 8 + .5) * 8):02x}" for v in col)
+        n += 1
+    pack.write_layer(path, {"roofs": [{"p": list(p), "k": k} for p, k in sorted(roofs.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
+    print(f"{n} of {len(houses)} roofs read")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"), *(map(float, a[2:4]) if len(a) > 3 else (2000, 3760)))
