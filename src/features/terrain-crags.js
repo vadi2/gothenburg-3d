@@ -169,7 +169,8 @@ function bumps(line, ground) {
 
 /** The faces of one piece. Colour and moss run on from face to face; the light does so only by WORN, so that the blocks keep their edges. */
 function build(THREE, { line, from, to }, ground, step) {
-  const n = Math.max(2, Math.round((to - from) / step)), wall = Math.max(3, Math.round(5 / step)), top = Math.max(4, Math.round(line.back * 0.8 / step) + 2), rows = wall + top + 1;
+  // An even number, so that the next piece halves its squares along the same diagonals.
+  const n = 2 * Math.max(1, Math.round((to - from) / step / 2)), wall = Math.max(3, Math.round(5 / step)), top = Math.max(4, Math.round(line.back * 0.8 / step) + 2), rows = wall + top + 1;
   // One column more at either end, for the light only: there the next piece goes on.
   const at = new Float32Array((n + 3) * rows * 3), shade = new Float32Array(at.length), faces = [], strip = (rows - 1) * 6;
   for (let i = 0; i < n + 3; i++) {
