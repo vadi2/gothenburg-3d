@@ -28,10 +28,10 @@ NARROW = 0.3     # of its length
 SWERVE = 5       # the same where there is no room for a long taper
 STEP = 2.0       # m between the places that are measured
 SIGHT = 8.0      # m
-SMALL = 15       # m2: a bus shelter in the middle of a path pushes it nowhere, people pass on either side
+SMALL = 15       # m2: a bus shelter or shed of this size on the middle of a path, MIDDLE from its line, pushes it nowhere: people pass on either side
+MIDDLE = 1.0     # m
 SPIKE = 100      # degrees: no path turns back like this within SHORT m, but the inside of a sharp corner may when it moves
 SHORT = 2.0      # m
-SLIGHT = 0.1     # m: smaller moves are not worth extra points
 
 # Ends of a path in dm -> (its width in dm, [(m along it, m to the left)]), from the aerial photos of 2021 (Toltorpsgatan) and 2025.
 WIDTHS = {
@@ -115,7 +115,7 @@ def fix(segs, buildings):
                 return None
             if d == 0:  # on a crossing: this street is no limit
                 continue
-            kind = int(i >= solid)
+            kind = int(solid <= i < limits)
             out[kind] = min(out[kind], ray.intersection(shapes[i]).distance(p))
         return out
 
@@ -128,7 +128,7 @@ def fix(segs, buildings):
             continue
         n = max(2, round(line.length / STEP))
         at = [line.length * i / n for i in range(n + 1)]
-        on_it = {i for i in tree.query(line.buffer(1), predicate="intersects") if i >= limits}
+        on_it = {i for i in tree.query(line.buffer(MIDDLE), predicate="intersects") if i >= limits}
         rows = []
         for d in at:
             p, a, b = line.interpolate(d), line.interpolate(max(0, d - 1)), line.interpolate(min(line.length, d + 1))
@@ -201,8 +201,6 @@ def fix(segs, buildings):
             for i in range(len(at)):
                 if abs(i - j) < reach:
                     off[i] += (there - now) * (1 - abs(i - j) / reach)
-        if max(map(abs, off)) < SLIGHT:
-            continue
         # The old points and the places in between, all moved; then only what the line needs.
         marks = sorted([(j, to[pt], True) for j, pt in pins.items()] + [(j, None, False) for j in range(len(at)) if not any(abs(j - i) < 0.8 for i in pins)])
         places = [xy or (round((rows[j][0].x + rows[j][1][0] * off[j]) * 10), round((rows[j][0].y + rows[j][1][1] * off[j]) * 10)) for j, xy, _ in marks]

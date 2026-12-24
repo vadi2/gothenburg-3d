@@ -37,8 +37,9 @@ Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/c
 
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
-inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.2 km is left, at places
-with too little room: there the street in the game is too wide, or the path is narrower than drawn. The script makes a path narrower only if nobody measured it and it is short of room for 30% of its length (six paths).
+inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.0 km is left, mostly
+where wall and street leave too little room (the street in the game is too wide, or the path is narrower than drawn), and a little at corners and at points shared with a street.
+A shelter or shed of up to 15 m² counts as a wall only if it stands more than 1 m from the path's line. The script makes a path narrower only if nobody measured it and it is short of room for 30% of its length (six paths).
 - In the aerial photo the usual 4.6 m is about right for divided paths elsewhere: 4 to 5.5 m on most of the longest ones. Only read a width by eye where the photo is clear; on seven clear paths the city has measured, the
   eye was within 0.4 m, a program that looks for edges was off by 0.7 m in the middle case and by up to 3.6 m.
 - Toltorpsgatan is an exception: 3.2 m for all of its 1.3 km, with the gardens' fence right beside it (photo of 2021, the one of 2025 ends before Mölndal).
