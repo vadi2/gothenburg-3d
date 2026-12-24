@@ -27,7 +27,7 @@ Photos [gotaplatsen-snow], December 2021, dusk; [poseidon-low], against the sun.
 
 ## Scandinavium's entrance, from 1198,772 facing yaw 165
 Photo [scandinavium-entrance]. The house is right: white curved front, two bands of glass, a glass wedge on the roof, the red-brown strip. Left:
-- **The square in front**: a wide open floor of long pale grey slabs `#b7b5b5`, in rows, without kerbs, with a few low curved steps at the left end. **No row of spruces in front of the doors**; the game has five, about 10 m high, right in the view. A single pine stands further left.
+- **The square in front** is right since T16's round 28 (`pipeline/arena_square.py`): one open floor of long narrow pale grey slabs `#b7b5b5` in rows, a few paler, from the doors to Skånegatan; slim dark posts before the doors; no spruces there, broad pines towards the east end (seen in [scandinavium-night], from the air). **Still missing**: three or four low curved steps with short railings at the east end. The real ground falls to the east there, the game's rises by 0.7 m, so they would lead nowhere.
 - An **outdoor stair with a white railing** runs up to the upper floor on the right, and a railing follows the whole upper floor.
 - The strip over the doors is a **row of lit posters**; in the game plain red-brown.
 - The ground floor lies **in deep shade under the upper one**, with thin dark columns in front of the glass.

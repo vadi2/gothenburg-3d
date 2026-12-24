@@ -45,7 +45,7 @@ Compared from the same positions in Standard. In Cinematic, on earlier builds an
 - The park hotel on Avenyn (16837, 16838; T07; [Places compared](landmarks-compared.md)).
 - Röhsska's brick is too red, its windows too white, the gable over the door is missing (T09): in [Playgrounds and small places](playgrounds-and-small-places.md).
 - Röda Sten's art hall is too red (T09): in [Places compared](landmarks-compared.md).
-- Götaplatsen at dusk lacks its lines of light and Poseidon's green, and Poseidon is too pale by day (T09, T18); five spruces stand in front of Scandinavium's doors where there is open paving (T02, T16): both in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
+- Götaplatsen at dusk lacks its lines of light and Poseidon's green, and Poseidon is too pale by day (T09, T18): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
 Struck off this time, looked at in Standard: on 8149bf89 **Skansen Kronan's level** (#795: the tower stands even, wood round its foot), **Linnégatan's hill and limes** (#854, #880: brick houses in steps, two upright rows of limes) and **Liseberg's round hall** (#876: stripes, crown, canopy, climbers); on c5f136f0 **the seminary** (#865), **Kronhuset's shutters, brick and buttresses**, **the painted hall and the sauna in Frihamnen** (#862), **Risåsgatan 28** (no longer green); on 3fb5b058 **Eriksberg's shipyard halls and villa** (#847), **Saluhallen** (#852), **the pond restaurant** (#833).
 
