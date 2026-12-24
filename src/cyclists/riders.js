@@ -68,10 +68,15 @@ export function think(r, movers, cars, post) {
     dx = at[2]; dz = at[3];
   }
   // Whoever and whatever is on the way, in metres ahead and to the right of the line.
-  const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [];
+  const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of who moves back to the right
   for (const m of movers) {
     const a = (m.x - r.x) * sin + (m.z - r.z) * cos;
-    if (a > 26 || a < (m.who && m.who.seed > r.seed ? -0.5 : 0.3)) continue; // side by side where paths meet: one of the two drops back
+    if (a > 26 || a < -2.4) continue;
+    if (a < (m.who && m.who.seed > r.seed ? -0.5 : 0.3)) { // side by side where paths meet: one of the two drops back
+      onRoute(r, MID + a);
+      passed.push({ off: (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], room: m.room + ELBOW });
+      continue;
+    }
     onRoute(r, MID + a);
     const across = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], on = m.vx * at[2] + m.vz * at[3];
     if (a > 2.5 + Math.max(1, r.v - on) * 2.6) continue;
@@ -83,9 +88,10 @@ export function think(r, movers, cars, post) {
     return post(at[0] - at[3] * off, at[1] + at[2] * off, at[2], at[3], r.height ?? undefined);
   };
   for (const a of [2, 3.5, 5, 6.5]) if (stands(a, r.shift)) met.push({ a, off: at.e.base - r.shift, on: 0, room: 0.75 });
-  const free = (shift) => !met.some((m) => Math.abs(m.off - (e.base - shift)) < m.room);
+  const hits = (shift) => (m) => Math.abs(m.off - (e.base - shift)) < m.room;
+  const free = (shift) => !met.some(hits(shift)) && !(shift < r.shift - 0.05 && passed.some(hits(shift)));
   const ways = [r.to, 0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6];
-  const way = met.length ? ways.find((w) => w <= left && w >= e.base - e.mid - e.half + 0.35 && free(w) && (!w || w === r.to || ![0.5, 2, 3.5, 5].some((a) => stands(a, w)))) : 0;
+  const way = met.length || passed.length ? ways.find((w) => w <= left && w >= e.base - e.mid - e.half + 0.35 && free(w) && (!w || w === r.to || ![0.5, 2, 3.5, 5].some((a) => stands(a, w)))) : 0;
   if (way !== undefined) {
     r.to = Math.abs(way) < 0.05 || free(0) ? 0 : way;
     r.wait = 0;
