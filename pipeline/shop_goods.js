@@ -16,7 +16,7 @@ export function createGoods(THREE, models, timber) {
     const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, off = random();
     for (let i = 0; i < uv.count; i++) { // metres; the grain runs up on boards higher than wide and on their ends, else along the width
       const face = i >> 2, u = uv.getX(i) * (face < 2 ? d : w), v = uv.getY(i) * (face === 2 || face === 3 ? d : h);
-      uv.setXY(i, ...(face < 2 ? [u + off, v] : h > w ? [u + off, v] : [v + off, u]));
+      uv.setXY(i, ...(face < 2 || h > w ? [u + off, v] : [v + off, u]));
     }
     return at(new THREE.Mesh(g, material), x, y, z);
   }
@@ -51,45 +51,47 @@ export function createGoods(THREE, models, timber) {
     return g;
   }
   /** Three steps, each further back and higher than the one before it: [height of its front edge, middle]. */
-  const STEPS = [[0.16, 0.3], [0.52, 0.02], [0.88, -0.26]], TILT = 0.5;
+  const STEPS = [[0.16, 0.3], [0.52, 0.02], [0.88, -0.26]];
   function steps(x, material, tilt, fill) {
     const g = group(...[-1, 1].flatMap((s) => STEPS.map(([y, z]) => board(0.035, y + 0.12, 0.05, material, s * (WIDTH / 2 - 0.02), (y + 0.12) / 2, z - 0.1))));
     STEPS.forEach(([y, z], i) => {
       const shelf = group(board(WIDTH, 0.02, 0.36, material, 0, 0, 0), board(WIDTH, 0.075, 0.018, material, 0, 0.03, 0.18));
       shelf.rotation.x = tilt; at(shelf, 0, y + 0.18 * Math.sin(tilt), z);
-      shelf.add(...fill(i, material));
+      shelf.add(...fill(i));
       g.add(shelf);
     });
     return at(g, x, 0, 0);
   }
+  /** Side by side on a shelf, `every` metres from one middle to the next. */
+  const row = (kinds, names, every) => names.map((name, i) => at(kinds[name](), (i - (names.length - 1) / 2) * every, 0.012, 0));
   const places = (make) => [0, 1, 2].map((i) => make((i - 1) * PLACE, i));
 
   return {
     fruit() {
+      const crate = (options, ...what) => () => heap(() => thing(...what), 0.52, 0.31, options);
       const kinds = {
-        apple: () => heap(() => thing('food_apple_01', '', 0.85), 0.52, 0.31), avocado: () => heap(() => thing('food_avocado_01', '', 0.85), 0.52, 0.31, { lie: 1.4 }),
-        kiwi: () => heap(() => thing('food_kiwi_01', '', 0.9), 0.52, 0.31, { lie: 1.4 }), lime: () => heap(() => thing('food_lime_01'), 0.52, 0.31, { lie: 1.4 }),
-        pear: () => heap(() => thing('food_pears_asian_01', '_a', 1.35), 0.52, 0.31, { lie: 1.2 }), pomegranate: () => heap(() => thing('food_pomegranate_01', '', 0.9), 0.52, 0.31),
-        lemon: () => heap(() => thing('lemon'), 0.52, 0.31, { lie: 1.5 }), potato: () => heap(() => thing('sweet_potato', '', [1.1, 1.3, 1.1]), 0.52, 0.31, { lie: 1.5 }),
-        onion: () => heap(() => thing('yellow_onion'), 0.52, 0.31, { lie: 1 }), banana: () => heap(() => thing('bananas', '_bunch'), 0.5, 0.3, { lie: 0.25, turn: 0.5, layers: 1, gap: 0.8 }),
+        apple: crate({}, 'food_apple_01', '', 0.85), avocado: crate({ lie: 1.4 }, 'food_avocado_01', '', 0.85), kiwi: crate({ lie: 1.4 }, 'food_kiwi_01', '', 0.9), lime: crate({ lie: 1.4 }, 'food_lime_01'),
+        pear: crate({ lie: 1.2 }, 'food_pears_asian_01', '_a', 1.35), pomegranate: crate({}, 'food_pomegranate_01', '', 0.9), lemon: crate({ lie: 1.5 }, 'lemon'),
+        potato: crate({ lie: 1.5 }, 'sweet_potato', '', [1.1, 1.3, 1.1]), onion: crate({ lie: 1 }, 'yellow_onion'),
+        banana: () => heap(() => thing('bananas', '_bunch'), 0.5, 0.3, { lie: 0.25, turn: 0.5, layers: 1, gap: 0.8 }),
       };
       const rows = [[['potato', 'onion'], ['apple', 'lime'], ['banana', 'pomegranate']], [['onion', 'avocado'], ['lemon', 'pomegranate'], ['pear', 'kiwi']], [['apple', 'potato'], ['kiwi', 'lemon'], ['avocado', 'banana']]];
-      return places((x, i) => steps(x, dark, TILT, (step, m) => [board(0.018, 0.09, 0.36, m, 0, 0.04, 0), ...rows[i][step].map((k, s) => at(kinds[k](), (s - 0.5) * 0.57, 0.012, 0))]));
+      return places((x, i) => steps(x, dark, 0.5, (step) => [board(0.018, 0.09, 0.36, dark, 0, 0.04, 0), ...row(kinds, rows[i][step], 0.57)]));
     },
 
     bread() {
       const loaf = () => thing('hamburger_buns', '_01', [2.5, 1.7, 1.15], '#d9ab78'), stick = () => thing('hamburger_buns', '_02', [4.4, 1.0, 0.62], '#e6bd88'), bun = () => thing('hamburger_buns', '_03', 0.85, '#ecc592');
       const basket = (goods) => { const b = thing('wicker_basket_01', '', [0.98, 0.8, 1.05]); goods.position.y = 0.045; return group(b, goods); };
+      const china = new THREE.MeshStandardMaterial({ color: '#f2efe8', roughness: 0.25 });
+      const cake = (model) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.145, 0.012, 48), china), foot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.09, 32), china); const g = group(at(foot, 0, 0.045, 0), at(plate, 0, 0.095, 0), at(thing(model), 0, 0.1, 0)); g.rotation.x = -0.3; return g; }; // level on the tilted shelf
       const kinds = {
         croissant: () => basket(heap(() => thing('croissant', '', 0.85), 0.33, 0.25, { lie: 0.2, turn: 0.4 })), bun: () => basket(heap(bun, 0.33, 0.25, { lie: 0.2 })),
         loaf: () => basket(heap(loaf, 0.33, 0.25, { lie: 0.06, turn: 0.1 })),
+        stick: () => heap(stick, 1.04, 0.32, { lie: 0.02, turn: 0.05, gap: 1.02, layers: 1 }), // a whole shelf
         carrot: () => cake('carrot_cake'), strawberry: () => cake('strawberry_chocolate_cake'),
       };
-      const china = new THREE.MeshStandardMaterial({ color: '#f2efe8', roughness: 0.25 });
-      const cake = (model) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.145, 0.012, 48), china), foot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.09, 32), china); return group(at(foot, 0, 0.045, 0), at(plate, 0, 0.095, 0), at(thing(model), 0, 0.1, 0)); };
       const rows = [[['loaf', 'bun', 'loaf'], ['croissant', 'loaf', 'bun'], ['carrot', 'croissant', 'strawberry']], [['bun', 'loaf', 'croissant'], ['stick'], ['bun', 'carrot', 'loaf']], [['loaf', 'croissant', 'bun'], ['bun', 'croissant', 'loaf'], ['strawberry', 'loaf', 'carrot']]];
-      return places((x, i) => steps(x, pale, 0.3, (step) => (rows[i][step][0] === 'stick' ? [at(heap(stick, 1.04, 0.32, { lie: 0.02, turn: 0.05, gap: 1.02, layers: 1 }), 0, 0.012, 0)]
-        : rows[i][step].map((k, s) => { const g = at(kinds[k](), (s - 1) * 0.385, 0.012, 0); if (k === 'carrot' || k === 'strawberry') g.rotation.x = -0.3; return g; }))));
+      return places((x, i) => steps(x, pale, 0.3, (step) => row(kinds, rows[i][step], 0.385)));
     },
 
     books() {
@@ -110,7 +112,7 @@ export function createGoods(THREE, models, timber) {
       };
       const old = () => { // a set of leather volumes
         const g = new THREE.Group(); let x = 0;
-        for (let i = 1; i <= 12; i++) { const b = thing('book_encyclopedia_set_01', `_book${String(i).padStart(2, '0')}`), w = b.userData.size.x; b.children[0].rotation.y = 0; g.add(at(b, x + w / 2, 0, 0)); x += w + 0.001; }
+        for (let i = 1; i <= 12; i++) { const b = thing('book_encyclopedia_set_01', `_book${String(i).padStart(2, '0')}`), w = b.userData.size.x; g.add(at(b, x + w / 2, 0, 0)); x += w + 0.001; }
         g.userData.width = x; return g;
       };
       return places((x, place) => {
@@ -123,7 +125,7 @@ export function createGoods(THREE, models, timber) {
           if ((i + place) % 3 === 2) { for (; u + 0.16 < end; u += 0.185) g.add(at(book(between(0.21, 0.26), between(0.015, 0.03), 0.16, true), u + 0.08, top, 0.06)); continue; }
           if (i === (place + 3) % 6) { const set = old(); g.add(at(set, u, top, 0)); u += set.userData.width + 0.02; }
           while (true) {
-            if (random() < 0.1 && u + 0.2 < end) { let h = top; for (let k = 0; k < 4; k++) { const t = between(0.02, 0.035), b = book(0.2, t, 0.15); b.rotation.set(0, 0, Math.PI / 2); g.add(at(b, u + 0.2, h + t / 2, 0.03)); h += t; } u += 0.215; continue; }
+            if (random() < 0.1 && u + 0.2 < end) { let h = top; for (let k = 0; k < 4; k++) { const t = between(0.02, 0.035), b = book(0.2, t, 0.15); b.rotation.z = Math.PI / 2; g.add(at(b, u + 0.2, h + t / 2, 0.03)); h += t; } u += 0.215; continue; }
             const t = between(0.014, 0.042); if (u + t > end) break;
             g.add(at(book(between(0.18, 0.27), t, between(0.13, 0.17)), u + t / 2, top, 0.03)); u += t + 0.0015;
           }
@@ -139,7 +141,7 @@ export function createGoods(THREE, models, timber) {
         round: pot('calathea_orbifolia_01', '_c', 0.75, 0.62), tall: pot('anthurium_botany_01', '_b', 0.5, 0.62), slim: pot('anthurium_botany_01', '_c', 0.55, 0.62), bloom: pot('flower_gazania', '_h_LOD0', 1.05, 0.6), blooms: pot('flower_gazania', '_f_LOD0', 0.95, 0.6), small: pot('calathea_orbifolia_01', '_e', 0.9, 0.5),
       };
       const rows = [[['aloe', 'bloom', 'aloe', 'small'], ['bloom', 'broad', 'blooms'], ['tall', 'tree', 'slim']], [['bloom', 'aloe', 'small', 'bloom'], ['round', 'tall', 'striped'], ['broad', 'blooms', 'broad']], [['small', 'blooms', 'aloe', 'bloom'], ['broad', 'striped', 'bloom'], ['bloom', 'tree', 'round']]];
-      return places((x, i) => steps(x, i === 1 ? pale : dark, 0, (step) => rows[i][step].map((k, s, all) => { const g = at(kinds[k](), (s - (all.length - 1) / 2) * (WIDTH - 0.38) / (all.length - 1), 0.012, 0); g.rotation.y = between(-3, 3); return g; })));
+      return places((x, i) => steps(x, i === 1 ? pale : dark, 0, (step) => { const pots = row(kinds, rows[i][step], (WIDTH - 0.38) / (rows[i][step].length - 1)); for (const p of pots) p.rotation.y = between(-3, 3); return pots; }));
     },
   };
 }

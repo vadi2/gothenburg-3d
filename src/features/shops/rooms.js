@@ -70,6 +70,8 @@ ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (ro
 export function loadPhotos(ctx, uniforms) {
   const show = (file, anisotropy, sharp) => async ({ texture }) => {
     const t = await texture(file, { srgb: true, anisotropy });
+    const { width, height } = t.image, rows = height / (width / COLUMNS / 1.6); // cells are 1.6 times as wide as high
+    if (Math.abs(rows - ROWS) > 0.1) { t.dispose(); throw new Error(`${file} has ${rows.toFixed(1)} rows of rooms, not ${ROWS}`); } // an older one from the browser's cache: better the drawn rooms
     if (uniforms.photos.value && !sharp) { t.dispose(); return; } // the sharp ones were quicker
     ctx.renderer.initTexture(t);
     uniforms.photos.value?.dispose();

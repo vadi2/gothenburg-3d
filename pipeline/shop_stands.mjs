@@ -16,11 +16,12 @@ const { chromium } = createRequire('/opt/')('playwright');
 const CHAIR = 'BarberShopChair_01', STORE = `${root}data-raw/models/`, AGENT = { headers: { 'User-Agent': 'asset-fetch/1.0' } };
 const get = async (url) => { const r = await fetch(url, AGENT); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
 for (const name of [CHAIR, ...MODELS]) {
-  if (existsSync(`${STORE}${name}/model.gltf`)) continue;
+  const folder = `${STORE}${name}/`;
+  if (existsSync(`${folder}model.gltf`)) continue;
   const { url, include } = (await (await get(`https://api.polyhaven.com/files/${name}`)).json()).gltf['1k'].gltf;
   for (const [file, from] of [...Object.entries(include).map(([f, v]) => [f, v.url]), ['model.gltf', url]]) { // last: it says that all is there
-    mkdirSync(dirname(`${STORE}${name}/${file}`), { recursive: true });
-    writeFileSync(`${STORE}${name}/${file}`, Buffer.from(await (await get(from)).arrayBuffer()));
+    mkdirSync(dirname(folder + file), { recursive: true });
+    writeFileSync(folder + file, Buffer.from(await (await get(from)).arrayBuffer()));
   }
 }
 const server = await createServer({ root, server: { port: 0, hmr: false }, logLevel: 'error' });
@@ -60,6 +61,7 @@ try {
       const camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, H, 0, 0.1, 30), tip = 0.09; // from a little above; the floor under the things is 7.5 cm above the lower edge
       camera.position.set(0, 10 * Math.sin(tip) - 0.075, 10 * Math.cos(tip)); camera.rotation.x = -tip;
       renderer.render(scene, camera);
+      if (renderer.getContext().isContextLost()) throw new Error('the graphics context was lost');
       const out = document.createElement('canvas'); out.width = renderer.domElement.width; out.height = renderer.domElement.height;
       const c = out.getContext('2d'), m = PX / WIDE;
       c.drawImage(renderer.domElement, 0, 0);
@@ -165,6 +167,7 @@ try {
     for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();
     return made;
   }, { only: process.argv.slice(2), CHAIR, MODELS });
+  if (process.exitCode) throw new Error('something went wrong above: the pictures stay as they were');
   mkdirSync(`${root}data-raw/rooms`, { recursive: true });
   for (const [name, url] of Object.entries(pictures)) {
     writeFileSync(`${root}data-raw/rooms/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
