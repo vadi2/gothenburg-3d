@@ -170,42 +170,31 @@ function bumps(line, ground) {
 /** The faces of one piece. Colour and moss run on from face to face; the light does so only by WORN, so that the blocks keep their edges. */
 function build(THREE, { line, from, to }, ground, step) {
   const n = Math.max(2, Math.round((to - from) / step)), wall = Math.max(3, Math.round(5 / step)), top = Math.max(4, Math.round(line.back * 0.8 / step) + 2), rows = wall + top + 1;
-  const at = new Float32Array((n + 1) * rows * 3), soft = new Float32Array(at.length), shade = new Float32Array(at.length); // per point: where, normal, colour
-  for (let i = 0; i <= n; i++) {
-    const { x, z, nx, nz, points } = column(line, from + (to - from) * i / n, ground, wall, top);
+  // One column more at either end, for the light only: there the next piece goes on.
+  const at = new Float32Array((n + 3) * rows * 3), shade = new Float32Array(at.length), faces = [], strip = (rows - 1) * 6;
+  for (let i = 0; i < n + 3; i++) {
+    const { x, z, nx, nz, points } = column(line, from + (to - from) * (i - 1) / n, ground, wall, top);
     points.forEach(([d, y], j) => at.set([x + nx * d, y, z + nz * d], (i * rows + j) * 3));
   }
-  const faces = [];
-  for (let i = 1; i <= n; i++) {
+  for (let i = 1; i < n + 3; i++) {
     const [a, b] = line.side > 0 ? [(i - 1) * rows, i * rows] : [i * rows, (i - 1) * rows];
     for (let j = 1; j < rows; j++) {
-      if ((i + j) % 2) faces.push(a + j - 1, a + j, b + j, a + j - 1, b + j, b + j - 1); else faces.push(a + j - 1, a + j, b + j - 1, a + j, b + j, b + j - 1);
+      const a0 = a + j - 1, a1 = a + j, b0 = b + j - 1, b1 = b + j;
+      if ((i + j) % 2) faces.push(a0, a1, b0, a1, b1, b0); else faces.push(a0, a1, b1, a0, b1, b0);
     }
   }
-  const flat = new Float32Array(faces.length); // the normal of each face, as long as the face is large
-  for (let f = 0; f < faces.length; f += 3) {
-    const [a, b, c] = [faces[f] * 3, faces[f + 1] * 3, faces[f + 2] * 3];
-    const ex = at[b] - at[a], ey = at[b + 1] - at[a + 1], ez = at[b + 2] - at[a + 2], fx = at[c] - at[a], fy = at[c + 1] - at[a + 1], fz = at[c + 2] - at[a + 2];
-    flat.set([ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx], f);
-    for (const p of [a, b, c]) for (let k = 0; k < 3; k++) soft[p + k] += flat[f + k];
-  }
-  const unit = (v) => { for (let i = 0; i < v.length; i += 3) { const l = Math.hypot(v[i], v[i + 1], v[i + 2]) || 1; v[i] /= l; v[i + 1] /= l; v[i + 2] /= l; } };
-  unit(flat); unit(soft);
-  for (let p = 0; p < at.length; p += 3) shade.set(paint(at[p], at[p + 1], at[p + 2], soft[p + 1]), p);
-  const position = new Float32Array(faces.length * 3), normal = new Float32Array(position.length), color = new Float32Array(position.length);
-  faces.forEach((p, i) => {
-    const f = i - i % 3;
-    for (let k = 0; k < 3; k++) {
-      position[i * 3 + k] = at[p * 3 + k];
-      normal[i * 3 + k] = flat[f + k] * (1 - WORN) + soft[p * 3 + k] * WORN;
-      color[i * 3 + k] = shade[p * 3 + k];
-    }
-  });
-  unit(normal);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  const joined = new THREE.BufferGeometry();
+  joined.setAttribute('position', new THREE.BufferAttribute(at, 3));
+  joined.setIndex(faces);
+  joined.computeVertexNormals();
+  const up = joined.attributes.normal.array;
+  for (let p = 0; p < at.length; p += 3) shade.set(paint(at[p], at[p + 1], at[p + 2], up[p + 1]), p);
+  joined.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+  joined.setIndex(faces.slice(strip, -strip));
+  const g = joined.toNonIndexed(), normal = g.attributes.normal.array, soft = normal.slice();
+  g.computeVertexNormals(); // no corner is shared any more: now the normal of each face
+  for (let i = 0; i < normal.length; i++) normal[i] = normal[i] * (1 - WORN) + soft[i] * WORN;
+  g.normalizeNormals();
   return g;
 }
 
