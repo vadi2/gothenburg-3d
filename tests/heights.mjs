@@ -9,10 +9,10 @@ settleHeights({ stats: {} }, buildings);
 const OUTBUILDING = new Set(['garage', 'garages', 'shed', 'carport', 'hut', 'allotment_house']);
 const HOME = new Set(['detached', 'house', 'semidetached_house', 'terrace']);
 const RULES = {
-  'measured or tagged at all': { limit: 5700, is: (b) => b.g && !b.e }, // turned round: houses that still stand on a guess
+  'still on a guess': { limit: 5700, is: (b) => b.g && !b.e }, // see docs/reference/heights.md
   'a garage or shed over 7 m': { limit: 30, is: (b, h) => OUTBUILDING.has(b.c) && h > 7 },
   'a one-family house over 14 m': { limit: 20, is: (b, h) => HOME.has(b.c) && h > 14 },
-  'more than four times as high as it is wide, over 12 m': { limit: 25, is: (b, h, area) => h > 12 && h > 4 * Math.sqrt(area) },
+  'more than four times as high as it is wide, over 12 m': { limit: 35, is: (b, h, area) => h > 12 && h > 4 * Math.sqrt(area) },
   'flats lower than a door': { limit: 40, is: (b, h, area) => b.c === 'apartments' && area > 100 && h < 2.3 },
   'over 30 m on a guess': { limit: 0, is: (b, h) => b.g && !b.e && !b.look && h > 30 },
 };

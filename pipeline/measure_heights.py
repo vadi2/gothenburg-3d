@@ -131,9 +131,15 @@ def measure(buildings, raw):
     over = collections.defaultdict(list)
     for i, k in zip(*shapely.STRtree(shapes).query(houses, "intersects")):
         over[i].append(k)
+    upon = collections.defaultdict(list)  # smaller houses on a wide one: homes on top of their garage
+    for i, k in zip(*shapely.STRtree(houses).query(houses, "intersects")):
+        if area[k] < area[i] and not buildings[k].get("mh"):
+            upon[i].append(k)
     out = {}
     for i, near in over.items():
         points = inner_points(houses[i], area[i])
+        for k in upon[i]:
+            points = points[~shapely.contains_xy(houses[k], points[:, 0], points[:, 1])]
         if buildings[i].get("mh") or not len(points):
             continue
         top = np.full(len(points), np.nan)
