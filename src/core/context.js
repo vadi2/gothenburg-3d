@@ -21,7 +21,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
   // Start every download immediately; features await the ones they need.
   for (const name of LAYERS) { fetches[name] = fetchLayer(name); fetches[name].catch(() => {}); } // reported by who needs it
 
-  const updaters = [], owners = [], time = createSpareTime(() => loading.active);
+  const updaters = [], owners = [], broken = new Set(), time = createSpareTime(() => loading.active);
   let building = '', busy = ''; // the feature that is being built, and the one whose turn it is in this frame
   const colliders = new Grid(40);
   const roads = createRoadIndex();
@@ -77,7 +77,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     onUpdate(fn) { updaters.push(fn); owners.push(building || busy); },
     _update(dt) {
       time.frame();
-      for (let i = 0; i < updaters.length; i++) { busy = owners[i]; updaters[i](dt, ctx); }
+      for (let i = 0; i < updaters.length; i++) {
+        busy = owners[i];
+        if (!loading.active) { updaters[i](dt, ctx); continue; }
+        // One broken feature must not keep the city from starting. It is said once, not in every round.
+        try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); reportError(err); } }
+      }
       busy = '';
     },
     _building(name) { building = name; },

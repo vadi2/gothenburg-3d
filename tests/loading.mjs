@@ -90,6 +90,16 @@ const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(per
   await page.context().close();
 }
 {
+  const { page, errors } = await open(`?t=13&only=${FEW}`, (p) => p.addInitScript(() => {
+    let game;
+    Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; g.ctx.onUpdate(() => { if (g.ctx.loading.active) throw new Error('on purpose'); }); } });
+  }));
+  await isReady(page);
+  check('a feature that fails in every frame does not keep the game from starting', !(await shown(page)));
+  check('and is reported, once', errors.length === 1 && /on purpose/.test(errors[0]), errors.join());
+  await page.context().close();
+}
+{
   let broken = true;
   const { page } = await open(`?t=13&only=${FEW}`, (p) => p.route('**/data/roads.*', (r) => (broken ? r.abort() : r.continue())));
   const again = page.getByRole('button', { name: 'Try again' });
