@@ -199,7 +199,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
   const byClass = new Map([['wood', woods]]);
   for (const l of landuse) { if (!byClass.has(l.c)) byClass.set(l.c, []); byClass.get(l.c).push(l); }
   for (const [zi, zone] of ZONES.entries()) for (const c of zone.of) for (const l of byClass.get(c) || []) {
-    if (l.yard !== 3) fill(l.r, zi + 1); // 3: strips of grass read off the aerial photo, which would show their trees
+    fill(l.r, l.yard === 3 ? 0 : zi + 1); // 3: strips of grass read off the aerial photo; their trees are those of `cover`
     yield;
   }
   for (const l of cover) { fill(l.r, COVER); yield; }

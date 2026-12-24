@@ -47,7 +47,8 @@ SETTS = 0.35                       # of the level yards; the photo cannot tell s
 
 
 TEAM_B = {"Johanneberg", "Landala", "Landala Egnahem", "Norra Guldheden", "Guldheden", "Änggården", "Krokslätt", "Skår", "Kallebäck"}  # CLAUDE.md, "Two teams": no strips there
-DRY = [(-1558, 514), (-2192, 424), (-2608, 241)]  # x, y of slopes beside the highways whose grass is grey in the photo
+DRY = [(-1558, 514), (-2192, 424), (-2608, 241),  # x, y of slopes beside the highways whose grass is grey in the photo
+       (-2111, 489)]  # and of the ramp down to the tunnel of Lundbyleden, a trench the terrain does not have
 DRAWN_PAVED = 0.3                  # of the terrain's map of paved ground, 0 to 1: below that it shows grass anyway
 
 
@@ -173,7 +174,8 @@ def main(raw, data):
     segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
     segments = [(s, g) for s, g in segments if g.intersects(region)]
     walk = lambda s: s["t"] == "road" and s["c"] in WALKS and not (s["c"] == "service" and s.get("n"))
-    streets = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 + PAVEMENT) for s, g in segments if not walk(s)])
+    half = lambda s: (s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2  # m, of a street
+    streets = drawn([g.buffer(half(s) + PAVEMENT) for s, g in segments if not walk(s)])
     # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
     blank = {"residential", "commercial", "retail", "religious", "education", "university"}
     known = lambda *but: drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and o["c"] not in but and shape(o).intersects(region)]
@@ -198,7 +200,8 @@ def main(raw, data):
     green = inner & ~paths & (hue > GREEN) & (light > DARK) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
     green = ndimage.binary_opening(ndimage.binary_closing(green, iterations=3), iterations=2) & inner & ~paths
     lawns = outlines(green, LEAST["garden"])
-    grey = (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY) & (hue <= GREEN)
+    dull = (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY)
+    grey = dull & (hue <= GREEN)
     grey = ndimage.binary_opening(ndimage.binary_closing(grey, iterations=4), iterations=5)
     slope = slopes(data)
     gravel = outlines(inner & ~grey & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
@@ -215,9 +218,9 @@ def main(raw, data):
         part = paved[max(y0, 0):y1 + 2, max(x0, 0):x1 + 2]
         return (part[np.array(im)[:part.shape[0], :part.shape[1]]] < 0.6).mean() > 0.3
     # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
-    lanes = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 if s["t"] == "road" else 2.5) for s, g in segments if not walk(s)])
+    lanes = drawn([g.buffer(half(s) if s["t"] == "road" else 2.5) for s, g in segments if not walk(s)])
     fixed = lanes | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | team_b()
-    hard = ~fixed & (hue < GREEN / 2) & (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY)
+    hard = ~fixed & (hue < GREEN / 2) & dull
     hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed
     hard = ndimage.binary_opening(hard, iterations=11) & (slope < STEEP)
     hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_grass(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
