@@ -36,4 +36,5 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - Eleven roofs are still white: nine at the map's south edge, where houses are being changed in another pull request, (165,3373) and (1999,3848).
 - The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
+- Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.
 - Ivy on the red fence at (690,3722), and the hedge in front of the grey one.

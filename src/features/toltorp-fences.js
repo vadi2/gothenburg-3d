@@ -1,6 +1,6 @@
 // The board fences along Toltorpsgatan and the streets beside it, south of the city's border: over a kilometre of them, and what one sees of the
 // street there. The lines are read off the city's aerial photos, but the southern one stands up to 2.5 m further out, clear of the cycle path as the game
-// has it; the look and the heights are off street photos: docs/reference/toltorp.md. Red and grey: upright boards, every second one in front of its
+// has it, and three northern ones up to half a metre back, clear of its street lamps; the look and the heights are off street photos: docs/reference/toltorp.md. Red and grey: upright boards, every second one in front of its
 // neighbours, between posts of rough concrete on a foot of concrete. Green and white: wooden posts. All follow the slope bay by bay.
 import { BARE, COVERED, PAINTED, boardLook } from '../core/board-look.js';
 
@@ -12,8 +12,8 @@ const FENCES = [
   ['red', 1.5, [583.1, 3643.0, 601.8, 3661.1]],
   ['red', 1.5, [605.4, 3665.4, 625.2, 3684.6, 647.0, 3705.2]],
   ['red', 1.5, [662.2, 3719.6, 691.2, 3747.1]],
-  ['red', 2, [316.2, 3366.7, 339.9, 3389.4, 350.7, 3389.6]],
-  ['red', 2.4, [459.4, 3504.8, 497.3, 3540.5]],
+  ['red', 2, [316.5, 3366.4, 340.2, 3389.1, 350.7, 3389.2]],
+  ['red', 2.4, [459.7, 3504.5, 497.6, 3540.2]],
   ['red', 2.4, [497.5, 3540.3, 519.2, 3561.0]],
   ['red', 2, [519.1, 3561.1, 533.6, 3574.9]],
   ['red', 2.4, [533.6, 3574.9, 548.0, 3588.7]],
@@ -23,7 +23,7 @@ const FENCES = [
   ['red', 2.4, [619.3, 3656.0, 638.8, 3674.7]],
   ['red', 2, [638.3, 3675.1, 660.1, 3695.8]],
   ['red', 2.4, [660.3, 3695.6, 684.2, 3718.3]],
-  ['red', 2, [684.0, 3718.5, 703.6, 3737.1]],
+  ['red', 2, [684.3, 3718.1, 703.9, 3736.7]],
   ['red', 2.4, [703.7, 3737.0, 718.2, 3750.9]],
   ['grey', 2, [788.8, 3840.7, 809.3, 3858.0]],
   ['grey', 2, [822.2, 3863.2, 828.6, 3863.7, 846.1, 3880.1, 885.0, 3916.1, 897.8, 3934.6]],
