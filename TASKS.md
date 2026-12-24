@@ -67,15 +67,16 @@ it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `n
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
 - **T07**: landshövdingehus can only stand on red brick or grey blocks. Many in Majorna, Kungsladugård and on Stigberget have a ground floor of smooth plaster in its own colour, which the wall shader cannot draw under wooden floors (-1606,1440; `districts/stigberget.js` paints boards instead).
+- **T07** Houses that lie across the edge of the map data are cut (`CLIP` in `pipeline/build_city.py`): 47 are slices under 5 m wide, among them a slab of four floors 2 m wide by Långströmsgatan (-3972,-1826). Keep a house whole or leave it out.
 - **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
   downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
+- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
 - **T14** Cars tip over 15° at one point on the ramps by Hisingsbron (226, -594). Usually 4 to 19 of 70,000 poses, but a car that happens to wait there makes hundreds (293 once), and then `queues` fails although nothing changed. The limit is right; the height the car reads there is not.
 - **T02** Linnégatan, -908,1172 and north and south of it: the clipped trees stand 1.2 m from the houses, their crowns more than a metre inside
-- **T16** Skanstorget (-540,1262) is a car park of about 150 places round an oval lawn with shrubs (city's photos of 2010 and 2022, see `docs/reference/skanstorget.md`); the game has a large lawn with winding paths and hardly a car.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
 - **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
 - **T16** Backaplan's car parks (-850,-1880), (-880,-1560) stand empty; in the aerial photo they hold some 500 cars.
