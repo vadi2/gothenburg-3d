@@ -11,6 +11,9 @@ Photo names such as `[haga-street]` are explained in [photos.md](photos.md): lin
 Compare them with a screenshot at a similar hour, not with a colour constant in the code. Differences between two things in the
 same photo are more reliable than any single value.
 
+**About the house numbers.** They are places in the list in `public/data/buildings.json` and shift when houses are added. #992 moved every number from 8405 up by 25 (7590 to 8404 by less):
+pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordinates decide.** `worst-first.md` has the new numbers.
+
 ## By subject
 | File | The one thing to remember |
 |---|---|
@@ -154,7 +157,7 @@ same photo are more reliable than any single value.
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
 | Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
-| Feskekörka and the canal | -447,742; -583,720 | No cars on the south quay, plaster for brick, a stone house for the glass one behind | rosenlund-canal |
+| Feskekörka and the canal | -447,742; -583,720 | Cars since #945, brick walls since #1058; a cream house for the glass one behind | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Right since #888 | landmarks-compared |
 | Klippan | -3300,1700 | Chapel right since #823; the stone smithy right since #899; no garden | landmarks-compared, klippan |
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
@@ -165,7 +168,7 @@ same photo are more reliable than any single value.
 | Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; a spruce in the way | parks-and-liseberg |
 | Putsegården, Lundby | -3245,-605 | Right since #978 | parks-and-liseberg |
 | Plikta playground, Slottsskogen | -1196,1964 | The whale is a corrugated shed | playgrounds-and-small-places |
-| Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864; the row of limes is missing | playgrounds-and-small-places |
+| Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864, limes since #1012; the house behind is dark red for pale yellow | playgrounds-and-small-places |
 | Seminarieparken | -712,1757 | The house right since #865, tunnel and beds since #1111; the arbour's glass drops missing | playgrounds-and-small-places |
 | Röhsska museet | 366,772 | Right since #1058 | playgrounds-and-small-places |
 | Hotel The Pier, Lindholmen | -1130,-440 | Grey panels for black glass in dark red | gotaplatsen-pier-scandinavium |

@@ -33,15 +33,15 @@ Photos [seminarie-house], [seminarie-path], April 2023; [seminarie-arch], August
 | What | Real | In the game |
 |---|---|---|
 | **The seminary, house 4956**, built since #865 and right (c5f136f0) | **Pale yellow plaster**, `#e0c6a4` in sun, with white bands and corners. A **tower at each end**, one step forward, with a white gable and a steep tiled hood cut off at the top. Between them a roof in two slopes of red tile, lower part steep and dark, upper part `#cc9986`; in the middle a **round gable with a clock**. Windows tall, white, with many small panes, singly | Before #865 a flat-roofed block of brick |
-| Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Tall park trees with crowns from 4 m |
+| Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Changed in #1111; the cherries not seen in flower |
 | Paths | Pale grey fine crushed stone between **flat granite edging** (seen in [seminarie-arch] and [seminarie-path]). The gaps between the mapped lawns are **2.0 to 2.9 m**; the main one looks wider in the photo, up to 4 m (a) | Right since T16's round 29: 2.5 m of gravel and 0.18 m of granite on each side |
-| Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Lawn. The benches are brown since round 29 |
-| Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Missing |
+| Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Beds and hoops since #1111, brown benches since round 29 |
+| Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Built in #1111, without the glass drops |
 
 Position and direction of the first photo are from the outline: the side with two small steps faces the park.
 
 ## Röhsska museet on Vasagatan, from 366,772 facing yaw 143
-Photo [rohsska], summer 2020. The shape is right (`src/features/landmarks/museum-school.js`). Left:
+Photo [rohsska], summer 2020. The shape is right (`src/features/landmarks/museum-school.js`). **Brick, windows and the gable over the door are right since #1058**; the points below describe the game before that, the rest of them was not checked one by one:
 - **The brick is too red and too even.** Real: hand-made brick in **pale pink-brown to orange-brown with grey and plum ones mixed in**, wide pale joints; from across the street about `#a0735c` (a).
 - **A stepped gable over the door** breaks through the eaves, with a round arch in relief; in the game an unbroken eave.
 - Eaves with a band of **green copper**, and a second copper edge halfway up the roof, where the tile starts again with a row of windows below.

@@ -1,7 +1,7 @@
 # The Botanical garden's mirror pool, the sailing ship at Eriksberg, the hotel at Kungstorget, a corner in Haga
 
 Set beside the game in Standard on 193d1d15, 24 December 2026; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated,
-(w) = written source. Photo names: [photos.md](photos.md). Colours are what the pixel shows, light and editing included.
+(w) = written source. Photo names: [photos.md](photos.md). Colours are what the pixel shows, light and editing included. House numbers as on 62f6bc7f.
 
 ## The mirror pool (Spegeldammen), from -969,2716 facing yaw 123
 Photos [botanic-pool] and [botanic-pool-red], both October, low sun. Taken from the gate end; the pool's place and length in the game fit the photo.
@@ -26,12 +26,12 @@ The pier is read off the photo (a); the map marks her at -2855,705. Whether she 
 - **Size** (w, [Wikipedia](https://en.wikipedia.org/wiki/G%C3%B6theborg_(ship)), [the builders](https://gotheborg.com/project/building.shtml)): hull 40.9 m, 58 m with the bowsprit, 11 m wide, rig 40.5 m above the water.
 - **Hull**: weathered brown-black boards `#575150`, white below the waterline, a **bright blue band** `#255990` with yellow mouldings along the top. **Stern** in deep blue `#094482` with two rows of small white-framed windows, a rounded blue top, gilded ornaments.
 - **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
-- **The sheds** (13998 and 13997, about 15 x 31 and 15 x 28 m): **one floor, white plaster**, `#edede9` in the sun, under the wide eaves a dark red-brown band of timber framing `#382c2f`, low roof in blue-grey sheet `#9ca8b2`, few small doors, a baroque white portal.
+- **The sheds** (14023 and 14022, about 15 x 31 and 15 x 28 m): **one floor, white plaster**, `#edede9` in the sun, under the wide eaves a dark red-brown band of timber framing `#382c2f`, low roof in blue-grey sheet `#9ca8b2`, few small doors, a baroque white portal.
   *Game*: two red-brick blocks of flats in three floors with blue balconies. The mapped 9.3 m may be the ridge (a).
 - **The pier's edge**: close brown timber piles with a row of thicker posts, some with red or yellow tops. *Game*: low piles, right in kind.
 - **Behind**: blocks in brick red, cream and yellow, seven to eight floors, white glazed balconies, stepped roofs. *Game*: evenly brick red or cream, flat fronts.
 
-## The hotel at Kungstorget, house 16133, from 128,364 facing yaw 308
+## The hotel at Kungstorget, house 16158, from 128,364 facing yaw 308
 Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Månsson ([strawberryhotels.com](https://www.strawberryhotels.com/hotels/sweden/gothenburg/avalon-hotel/about-the-hotel)), on the narrow plot between Kungstorget and Vallgatan (w).
 - **A modern house of six floors and a roof terrace.** *Game*: a cream house around 1900 with cornices, small-paned windows, a mansard with dormers and four shops.
 - **Short front to the east**, about 11 m: **bands of dark glass from edge to edge** `#426486`, one per floor, between thin cream floor edges; the front is bent inwards a little in the middle. The top floor's right half is an open balcony.
@@ -40,12 +40,12 @@ Photo [square-hotel], May 2024, looking up. Built 2007, architects Semrén & Må
 - **Next to it** an ochre-yellow house around 1900 with a steep grey roof and stone gables.
 - Lamps on the square: two arms bent like a bow with white domes hanging from them.
 
-## A corner on Kaponjärgatan in Haga, probably house 15523, from -612,928 facing yaw 35
+## A corner on Kaponjärgatan in Haga, probably house 15548, from -612,928 facing yaw 35
 Photo [haga-corner], July 2026 (a), evening sun. The house is a guess from the place on the map (-597,910).
 - **Two kinds of brick, one above the other**: ground floor in **dark red brick**, above it, from a small toothed cornice, **mottled yellow brick** `#f0caa8` with single darker bricks and red-brown bands at window height; flat arches of upright bricks.
   *Game*: dark red brick above, a grey stone ground floor with a shop, white window frames with gables.
 - **Windows** narrow, dark brown frames, one cross bar; no mouldings. Foot about 0.6 m high in painted grey plaster (a). **Dark green awnings shaped like half barrels** over each ground-floor window, a hanging oval sign on an iron arm.
-- **Across the side street** (15514, a): red brick with **patterns of diamonds in yellow brick**, thin yellow bands, a round bay on a stepped brick console at the corner, windows with flat curved tops in grey-green frames, foot of rough hewn blocks over a smooth course.
+- **Across the side street** (15539, a): red brick with **patterns of diamonds in yellow brick**, thin yellow bands, a round bay on a stepped brick console at the corner, windows with flat curved tops in grey-green frames, foot of rough hewn blocks over a smooth course.
   *Game*: plain red brick with a blank corner.
 - Ground: red-brown setts in fans from wall to wall, a flat kerb, moss and grass in the joints by the walls.
 
