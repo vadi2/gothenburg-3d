@@ -42,6 +42,7 @@ with too little room: there the street in the game is too wide, or the path is n
 - In the aerial photo the usual 4.6 m is about right for divided paths elsewhere: 4 to 5.5 m on most of the longest ones. Only read a width by eye where the photo is clear; on seven clear paths the city has measured, the
   eye was within 0.4 m, a program that looks for edges was off by 0.7 m in the middle case and by up to 3.6 m.
 - Toltorpsgatan is an exception: 3.2 m for all of its 1.3 km, with the gardens' fence right beside it (photo of 2021, the one of 2025 ends before Mölndal).
+- Mölndalsvägen, (1920, 2462) to (1938, 2515): the line runs right along the front of a new block. In the photo of 2025 the paved path lies up to 2 m further out; how wide it is can't be read in the shadow, the 4.2 m are a guess.
 - For example, two paths go through a gateway under a building: at (1078, 1449) under Humanisten and at (1614, 1755) under the hotel by Liseberg. The path at (1131, 1503) goes through a small tower by mistake: the photo does not show where it runs.
 
 ## Hisingsbron

@@ -33,9 +33,10 @@ SPIKE = 100      # degrees: no path turns back like this within SHORT m, but the
 SHORT = 2.0      # m
 SLIGHT = 0.1     # m: smaller moves are not worth extra points
 
-# Ends of a path in dm -> (its width in dm, [(m along it, m to the left)]), from the aerial photos of 2021.
+# Ends of a path in dm -> (its width in dm, [(m along it, m to the left)]), from the aerial photos of 2021 (Toltorpsgatan) and 2025.
 WIDTHS = {
     (1740, -32305, 11216, -41411): (32, [(0, 0), (440, 0), (465, 0.4), (520, 0.4), (640, 0.8), (740, 0.9), (775, 0)]),  # Toltorpsgatan: fence on its right
+    (19075, -24324, 19566, -25886): (42, [(0, 0), (25, 0), (35, 0.7), (56, 0.7), (72, 1.9), (90, 1.9), (108, 0)]),  # Mölndalsvägen: a new block right on the line
 }
 
 
