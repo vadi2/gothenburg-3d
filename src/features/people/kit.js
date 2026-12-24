@@ -50,22 +50,42 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     return [most.map((m) => m[0]), w];
   };
   // Where the skin is, also between the corners of its triangles: a light body has few of them.
-  const felt = [], under = [], share = [], ours = new Set(torso), T = shape.index.array ?? shape.index;
-  for (const i of torso) { felt.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); under.push(i, i, i); share.push(1, 0, 0); }
-  for (let t = 0; t < T.length; t += 3) {
-    const c = [T[t], T[t + 1], T[t + 2]];
-    if (!c.every((i) => ours.has(i))) continue;
-    const long = Math.max(...c.map((i, n) => Math.hypot(...[0, 1, 2].map((e) => P[i * 3 + e] - P[c[(n + 1) % 3] * 3 + e])))), cut = Math.min(4, Math.ceil(long / 0.02));
-    for (let a = 0; a <= cut; a++) for (let b = 0; a + b <= cut; b++) if (a < cut && b < cut && a + b) {
-      const f = [(cut - a - b) / cut, a / cut, b / cut];
-      for (let e = 0; e < 3; e++) felt.push(P[c[0] * 3 + e] * f[0] + P[c[1] * 3 + e] * f[1] + P[c[2] * 3 + e] * f[2]);
-      under.push(...c); share.push(...f);
+  const feel = () => {
+    const felt = [], under = [], share = [], ours = new Uint8Array(shape.position.count), T = shape.index.array;
+    for (const i of torso) { ours[i] = 1; felt.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); under.push(i, i, i); share.push(1, 0, 0); }
+    const apart = (i, j) => Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2]);
+    for (let t = 0; t < T.length; t += 3) {
+      const i = T[t], j = T[t + 1], k = T[t + 2];
+      if (!ours[i] || !ours[j] || !ours[k]) continue;
+      const cut = Math.min(4, Math.ceil(Math.max(apart(i, j), apart(j, k), apart(k, i)) / 0.03));
+      for (let a = 0; a < cut; a++) for (let b = a ? 0 : 1; b < cut && a + b <= cut; b++) {
+        const f = (cut - a - b) / cut, g = a / cut, h = b / cut;
+        for (let e = 0; e < 3; e++) felt.push(P[i * 3 + e] * f + P[j * 3 + e] * g + P[k * 3 + e] * h);
+        under.push(i, j, k); share.push(f, g, h);
+      }
     }
-  }
+    return { felt: Float32Array.from(felt), under: Uint32Array.from(under), share: Float32Array.from(share), cells: null, near: new Map() };
+  };
+  const { felt, under, share } = shape.felt ??= feel(); // the same for every level of a person
+  /** Where in felt the points are that lie within 6 cm of p (and some more). */
+  const CELL = 0.06, cell = (x, y, z) => (Math.floor(x / CELL) + 64) * 65536 + (Math.floor(y / CELL) + 64) * 256 + Math.floor(z / CELL) + 64;
+  const about = (p) => {
+    const at = shape.felt, key = cell(p.x, p.y, p.z);
+    if (!at.cells) {
+      at.cells = new Map();
+      for (let i = 0; i < felt.length; i += 3) { const c = cell(felt[i], felt[i + 1], felt[i + 2]); if (at.cells.has(c)) at.cells.get(c).push(i); else at.cells.set(c, [i]); }
+    }
+    if (!at.near.has(key)) {
+      const all = [];
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) all.push(...(at.cells.get(key + a * 65536 + b * 256 + c) ?? []));
+      at.near.set(key, all.length ? all : Array.from({ length: felt.length / 3 }, (_, i) => i * 3));
+    }
+    return at.near.get(key);
+  };
   const rigid = (name) => () => [[at(name)[0], 0, 0, 0], [255, 0, 0, 0]];
   const skin = (p) => { // moves like the spot of the body below it
     let best = 1e9, n = 0;
-    for (let i = 0; i < felt.length; i += 3) { const d = (felt[i] - p.x) ** 2 + (felt[i + 1] - p.y) ** 2 + (felt[i + 2] - p.z) ** 2; if (d < best) { best = d; n = i; } }
+    for (const i of about(p)) { const d = (felt[i] - p.x) ** 2 + (felt[i + 1] - p.y) ** 2 + (felt[i + 2] - p.z) ** 2; if (d < best) { best = d; n = i; } }
     const j = shape.joint.array, w = shape.weight, sum = new Map();
     for (let c = 0; c < 3; c++) for (let e = 0; e < 4; e++) {
       const i = under[n + c], much = share[n + c] * w.getComponent(i, e);
@@ -121,17 +141,17 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   };
   /** Lies on the body as it slopes, lift metres above it; twice as many points on a smooth curve. taut: pulled tight, it spans the hollows. */
   const drape = (pts, lift, taut = false) => {
-    const N = shape.normal, laid = pts.map(([p, o]) => {
+    const N = shape.normal, spare = V(), laid = pts.map(([p, o]) => {
       const n = o.clone().multiplyScalar(0.3);
-      for (let i = 0; i < felt.length; i += 3) {
+      for (const i of about(p)) {
         const d = (felt[i] - p.x) ** 2 + (felt[i + 1] - p.y) ** 2 + (felt[i + 2] - p.z) ** 2;
-        if (d < 0.0025) for (let c = 0; c < 3; c++) if (share[i + c]) n.addScaledVector(V(N.getX(under[i + c]), N.getY(under[i + c]), N.getZ(under[i + c])), share[i + c] * (1 - d / 0.0025));
+        if (d < 0.0025) for (let c = 0; c < 3; c++) if (share[i + c]) n.addScaledVector(spare.fromBufferAttribute(N, under[i + c]), share[i + c] * (1 - d / 0.0025));
       }
       return [p, n.normalize()];
     }), even = taut ? soften(soften(laid)) : soften(laid), out = even.map(([, n]) => n), last = even.length - 1;
     const over = even.map(([p, n]) => { // how far the body still sticks out through it
       let most = 0;
-      for (let i = 0; i < felt.length; i += 3) {
+      for (const i of about(p)) {
         const ax = felt[i] - p.x, ay = felt[i + 1] - p.y, az = felt[i + 2] - p.z, up = ax * n.x + ay * n.y + az * n.z;
         if (up > most && up < 0.05 && ax * ax + ay * ay + az * az - up * up < 0.0009) most = up;
       }
