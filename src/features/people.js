@@ -173,7 +173,7 @@ export default {
       }
     }
     // Trees are planted after the start; nobody sits down before that.
-    let trunks = null;
+    let trunks = null, gravel = []; // yards of gravel: { rings }
     const lawnsWaiting = [];
     function* indexTrunks(list) {
       const map = new Map();
@@ -195,7 +195,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || gravel.some((yard) => inPlaza(yard, x, z)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
@@ -268,6 +268,7 @@ export default {
     function* buildIndex() {
       walkSegs = segments.filter(isWalk);
       indexPlaces(); yield;
+      gravel = landuse.filter((l) => l.c === 'gravel').map((l) => ({ rings: l.r.map(flatToXZArray) }));
       for (const l of landuse) if (PARKS.has(l.c)) { addPark(l); yield; }
       for (const s of segments) if (s.t === 'rail' && !s.tu) addRail(s);
       yield;
@@ -722,6 +723,7 @@ export default {
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
+      g.mx = null; // the middle of the path beside them, for those on one
       const check = g.fresh || (frame + g.id) % 12 === 0;
       if (g.mode === 'path') {
         g.s += g.dir * g.v * dt;
@@ -734,6 +736,7 @@ export default {
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         g.passing -= dt;
         g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        g.mx = cx; g.mz = cz;
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
@@ -1006,6 +1009,12 @@ export default {
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
+        // The corner of a house may jut out between two looks ahead (see step): along the wall then, not through it.
+        if (g.mx !== null && solidAt(g.x, g.z) && !solidAt(g.mx, g.mz)) {
+          let free = 0, wall = 1; // found to a centimetre: with coarser steps they shake
+          for (let k = 0; k < 7; k++) { const u = (free + wall) / 2; if (solidAt(g.mx + (g.x - g.mx) * u, g.mz + (g.z - g.mz) * u)) wall = u; else free = u; }
+          g.x = g.mx + (g.x - g.mx) * free; g.z = g.mz + (g.z - g.mz) * free;
+        }
         const c = d < CLOSE ? close : d < NEAR ? near : far;
         if (g.rug) drawRug(c, g);
         const feet = d < FEET && g.mode !== 'sit'; // near enough to see what the shoes stand on

@@ -7,15 +7,16 @@ import { body, leaves } from './planters.js';
 const flat = (hex) => paint(hex, 0), rough = (hex) => paint(hex, 'step'), UP = [0, 1, 0];
 export const GRAVEL = rough('#8f8a80');
 // Sixteen shades from green over dry yellow to the red of sedum in the sun, close enough that no patch has an edge
-const SEDUM = Array.from({ length: 16 }, (_, i) => {
+export const SEDUM = Array.from({ length: 16 }, (_, i) => {
   const at = (i / 15) * 3, k = Math.min(2, Math.floor(at)), t = at - k, [a, b] = [[88, 95, 68], [106, 106, 78], [118, 110, 86], [112, 93, 80]].slice(k, k + 2);
   return rough('#' + a.map((v, c) => Math.round(v + (b[c] - v) * t).toString(16).padStart(2, '0')).join(''));
 });
-const PLANKS = paint('#b5a48d', 'wood'), RIM = flat('#8b7a64'), IRON = flat('#33373a'), PINK = flat('#c46f86'), TOP = flat('#d9d6cd'), CLADDING = paint('#5f5143', 'wood'), DARK = paint('#1f2a30', 'paneRoom');
-const TREE = ['#4f6335', '#62773f', '#718448'].map(flat), BARK = flat('#5d5145');
+const PLANKS = paint('#b5a48d', 'wood'), IRON = flat('#33373a'), PINK = flat('#c46f86'), TOP = flat('#d9d6cd'), CLADDING = paint('#5f5143', 'wood'), DARK = paint('#1f2a30', 'paneRoom');
+export const RIM = flat('#8b7a64'), TREE = ['#4f6335', '#62773f', '#718448'].map(flat);
+const BARK = flat('#5d5145');
 
 /** Smooth random hills, 0 to 1, `size` metres apart. */
-function hills(x, z, size, seed) {
+export function hills(x, z, size, seed) {
   const u = x / size, v = z / size, i = Math.floor(u), k = Math.floor(v), s = (t) => t * t * (3 - 2 * t), at = (a, b) => hash01(seed + a * 57.3 + b * 131.9), p = s(u - i), q = s(v - k);
   return (at(i, k) * (1 - p) + at(i + 1, k) * p) * (1 - q) + (at(i, k + 1) * (1 - p) + at(i + 1, k + 1) * p) * q;
 }
