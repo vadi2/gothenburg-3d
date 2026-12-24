@@ -13,7 +13,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `eaves`: how far a pitched roof hangs out, in metres; `span`: half the width in metres that one ridged roof may cover, instead of 13; `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows] of the floors at the bottom;
  * `yard`: smooth walls in this colour towards the yard of a bent house; `penny`: the fronts of Pennygången, see districts/penny.js;
  * `iron`: 1 for stacks of iron balconies on a STONE house;
- * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
+ * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed` and `gable` as above;
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] };
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof (with `single` one in the middle of each), and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;

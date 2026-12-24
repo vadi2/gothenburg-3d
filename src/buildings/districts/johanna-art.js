@@ -3,13 +3,16 @@
 import { MODERN } from '../styles.js';
 
 export const JOHANNA = {
-  /** A steep roof of sheet above the wall, `back` metres in from its edge, `run` deep and `rise` high, with `rows` of windows every `every` metres. */
-  slope({ t, at, nx, ny, paint }, { hex, back = 0, run, rise, rows, every, w }, { ux, uy, L, eaves, cap }) {
+  /** A steep roof of sheet above the wall, `back` metres in from its edge, `run` deep and `rise` high, with `rows` of windows every `every` metres.
+   * `hip`: [metres at the start, at the end] by which the upper edge is shorter, where the roof goes on round a corner. */
+  slope({ t, at, nx, ny, paint, flat }, { hex, back = 0, run, rise, rows = 0, every, w, hip = [0, 0] }, { ux, uy, L, eaves, cap }) {
     const len = Math.hypot(run, rise), a = rise / len, b = run / len, n = Math.max(1, Math.round(L / every)), P = (u, s, d) => [u, eaves + rise * s + b * d, -back - run * s + a * d];
     const sheet = (u0, u1, s0, s1, d) => { t.setNormal(nx * a, b, -ny * a); for (const [u, s] of [[u0, s0], [u1, s0], [u1, s1], [u0, s1]]) at(...P(u, s, d), u, s * len, L, len); t.quad(); };
-    paint(hex); sheet(0, L, 0, 1, 0);
-    for (const [u, s] of [[0, -1], [L, 1]]) { t.setNormal(ux * s, 0, -uy * s); const p = [[eaves, -back], [eaves, -back - run], [eaves + rise, -back - run], [eaves + rise, -back - run]]; for (const [y, o] of s > 0 ? p : p.reverse()) at(u, y, o); t.quad(); }
-    paint('#8f9493'); for (let i = 1; i < L / 1.2; i++) sheet(i * 1.2 - 0.02, i * 1.2 + 0.02, 0, 1, 0.03); // standing seams
+    paint(hex);
+    if (back) flat(0, L, eaves - 0.75, eaves, -back); // from the deck of the terrace up to the foot of the slope
+    t.setNormal(nx * a, b, -ny * a); for (const [u, s] of [[0, 0], [L, 0], [L - hip[1], 1], [hip[0], 1]]) at(...P(u, s, 0)); t.quad();
+    for (const [u, s, turns] of [[0, -1, hip[0]], [L, 1, hip[1]]]) { if (turns) continue; t.setNormal(ux * s, 0, -uy * s); const p = [[eaves, -back], [eaves, -back - run], [eaves + rise, -back - run], [eaves + rise, -back - run]]; for (const [y, o] of s > 0 ? p : p.reverse()) at(u, y, o); t.quad(); }
+    paint('#8f9493'); for (let u = 1.2; u < L; u += 1.2) sheet(u - 0.02, u + 0.02, 0, Math.min(1, hip[0] ? u / hip[0] : 1, hip[1] ? (L - u) / hip[1] : 1), 0.03); // standing seams
     for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) {
       const m = ((i + 0.5) * L) / n, s0 = (k + 0.22) / rows, s1 = (k + 0.78) / rows;
       paint('#54585a'); sheet(m - w / 2 - 0.12, m + w / 2 + 0.12, s0 - 0.03, s1 + 0.03, 0.05);
@@ -19,18 +22,18 @@ export const JOHANNA = {
   },
   /** The two lowest floors as segmental arches in brick, their stones and the piers' edges in `dark`, with glass and `frame` between and a balcony of `steel` above;
    * `low`: of stone, on the ground floor only. */
-  arches({ paint, brick, quad, flat, pane, box }, { wall, dark, frame, every, steel, low }, { L, eaves, floors }) {
+  arches({ paint, brick, quad, flat, pane, box }, { wall, dark, frame, every, steel, low }, { L, foot, eaves, floors }) {
     const lay = low ? paint : brick, top = ((low ? 1 : 2) * eaves) / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = low ? 0.6 : Math.min(1.1, hw * 0.45), arch = low ? 0.2 : 0.45, spring = top - 0.1 - arch - (low ? 0 : 0.4) - rise, mid = top / 2, N = 10;
     const Y = (x) => spring + rise * (1 - x * x), X = (i) => (2 * i) / N - 1;
     for (let q = 0; q < n; q++) {
       const m = (q + 0.5) * bw;
       lay(wall);
-      for (const [a, b] of [[q * bw, m - hw], [m + hw, (q + 1) * bw]]) flat(a, b, -0.4, top, 0.12);
+      for (const [a, b] of [[q * bw, m - hw], [m + hw, (q + 1) * bw]]) flat(a, b, foot, top, 0.12);
       for (let i = 0; i < N; i++) quad([[m + hw * X(i), Y(X(i))], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i + 1), top], [m + hw * X(i), top]], 0.12);
       lay(dark);
-      for (const s of [-1, 1]) flat(m + s * hw + Math.min(0, s * 0.24), m + s * hw + Math.max(0, s * 0.24), -0.4, spring, 0.14);
+      for (const s of [-1, 1]) flat(m + s * hw + Math.min(0, s * 0.24), m + s * hw + Math.max(0, s * 0.24), foot, spring, 0.14);
       for (let i = 0; i < N; i++) quad([[m + hw * X(i), Y(X(i))], [m + hw * X(i + 1), Y(X(i + 1))], [m + (hw + 0.24) * X(i + 1), Y(X(i + 1)) + arch], [m + (hw + 0.24) * X(i), Y(X(i)) + arch]], 0.14);
-      paint(frame); flat(m - hw, m + hw, -0.4, spring, 0.03); for (let i = 0; i < N; i++) quad([[m + hw * X(i), spring], [m + hw * X(i + 1), spring], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i), Y(X(i))]], 0.03);
+      paint(frame); flat(m - hw, m + hw, foot, spring, 0.03); for (let i = 0; i < N; i++) quad([[m + hw * X(i), spring], [m + hw * X(i + 1), spring], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i), Y(X(i))]], 0.03);
       const g = hw - 0.14, k = Math.max(2, Math.round((2 * g) / 1.5));
       for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; if (!low) pane(a, b, 0.12, mid - 0.75, 0.05); pane(a, b, low ? 0.1 : mid + 0.2, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
     }
@@ -39,14 +42,14 @@ export const JOHANNA = {
     for (let i = 0, k = Math.round(L / 1.4); i <= k; i++) { const u = Math.min(L - 0.04, (L * i) / k); box(u, u + 0.04, top + 0.1, top + 1.05, 0.94, 0.9); }
   },
   /** The two lowest floors as `n` openings from the pavement up, between pillars of stone. */
-  portal({ paint, flat, pane, box }, { wall, frame, n }, { L, eaves, floors }) {
+  portal({ paint, flat, pane, box }, { wall, frame, n }, { L, foot, eaves, floors }) {
     const top = (2 * eaves) / floors, bw = (L - 1.6) / n;
-    paint(wall); flat(0, L, -0.4, top, 0.03);
+    paint(wall); flat(0, L, foot, top, 0.03);
     for (let i = 0; i < n; i++) {
       const a = 0.8 + i * bw + 0.2, b = a + bw - 0.4;
-      paint(frame); flat(a, b, -0.3, top - 0.75, 0.05); pane(a + 0.08, b - 0.08, 0.05, top / 2 - 0.35, 0.07); pane(a + 0.08, b - 0.08, top / 2 + 0.2, top - 0.85, 0.07);
+      paint(frame); flat(a, b, foot, top - 0.75, 0.05); pane(a + 0.08, b - 0.08, 0.05, top / 2 - 0.35, 0.07); pane(a + 0.08, b - 0.08, top / 2 + 0.2, top - 0.85, 0.07);
     }
-    paint(wall); for (let i = 0; i <= n; i++) box(0.8 + i * bw - 0.2, 0.8 + i * bw + 0.2, -0.4, top - 0.75, 0.3);
+    paint(wall); for (let i = 0; i <= n; i++) box(0.8 + i * bw - 0.2, 0.8 + i * bw + 0.2, foot, top - 0.75, 0.3);
   },
   /** A wide bay window from `y` up, its middle `at` metres from the start of the wall, or from its end. */
   oriel({ t, at: put, nx, ny, paint, pane, box, quad }, { hex, roof, at, w, y, h }, { L }) {

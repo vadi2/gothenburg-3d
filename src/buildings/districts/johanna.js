@@ -11,16 +11,18 @@ const N = [-0.28, 0.96], E = [0.96, 0.28], S = [0.28, -0.96], W = [-0.96, -0.28]
 
 const WHITE = '#d9dad8', ORANGE = '#a98a69', YELLOW = '#b89f75', BROWN = '#907461', GREEN = '#3a5753', SHEET = '#b9bfbf', ROOF = '#8d8680';
 const block = (more) => ({ style: MODERN, walls: ['#4a4643'], seed: 220, roof: 'flat', cap: '#c9cac6', board: 0.4, deck: [ROOF], noPlant: 1, ...more });
-/** One of the floors that stand back from the front, its corners as for at(). */
-const floor = (h, wall, brick, ...ring) => ({ ring: ring.flatMap((p) => at(...p)), h, wall, brick, cap: '#d5d6d2' });
+/** One of the floors that stand back from the front, its corners as for at(); `h`: height of its roof, and of the one it stands on if that is another such floor. */
+const floor = ([h, from], wall, brick, ...ring) => ({ ring: ring.flatMap((p) => at(...p)), h, from, wall, brick, cap: '#d5d6d2' });
 const grid = (to, wall, more) => ({ kind: 'grid', to, wall, brick: 1, every: 2.7, w: 1.9, h: 2.2, frame: '#7d7a72', bars: 2, ...more });
-const rails = (hex, ...ways) => ways.map((to) => ({ kind: 'rail', to, hex }));
+const rails = (hex, ...ways) => ways.map((to) => ({ kind: 'rail', to, hex, min: 1.5 }));
 /** Stretches of one front one after the other: [length in metres, art without `to`]. */
 const along = (to, ...parts) => { const all = parts.reduce((n, [m]) => n + m, 0); let u = 0; return parts.map(([m, art]) => ({ ...art, to, part: [u / all, (u += m) / all] })); };
-const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', every: 1.9, w: 1.6, h: 2.6, frame: '#3e4546' };
-const hotel = (floors, eaves, rise, ways, ring) => block({ hall: floors, cap: '#86a596', board: 0.5, tower: { ring: ring.flat(), h: eaves + rise, wall: '#8f979a', cap: '#86a596' }, art: ways.flatMap(([to, n]) => [
-  ...along(to, ...Array.from({ length: 2 * n - 1 }, (_, i) => [i % 2 ? 4 : 13, { ...(i % 2 ? GLASS : MARBLE), only: [1, floors] }])),
-  { kind: 'arches', to, wall: '#8d7772', dark: '#6f5b57', frame: '#3b3a38', every: 6.4, low: 1 }, { kind: 'slope', to, hex: '#86a596', run: 5.5, rise, rows: 0, every: 9, w: 1 }]) });
+const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
+const SW = [-0.56, -0.83];
+/** `ways`: [front, its parts of marble, `hip` of the copper slope there]. */
+const hotel = (floors, eaves, rise, ways, ring) => block({ walls: ['#8d7772'], hall: floors, cap: '#86a596', board: 0.5, tower: { ring: ring.flat(), h: eaves + rise, wall: '#8f979a', cap: '#86a596' }, art: ways.flatMap(([to, n, hip]) => [
+  ...along(to, ...Array.from({ length: 2 * n - 1 }, (_, i) => [i % 2 ? 4 : 13, { ...(i % 2 ? GLASS : MARBLE), only: [1, floors], min: 3 }])),
+  { kind: 'arches', to, wall: '#8d7772', dark: '#6f5b57', frame: '#3b3a38', every: 6.4, low: 1 }, { kind: 'slope', to, hex: '#86a596', run: 5.5, rise, hip, min: 3 }]) });
 const back = { style: MODERN, walls: ['#b9b6ad'], seed: 220, roof: 'flat', cap: '#c9cac6', deck: [ROOF], shut: 1 };
 
 export const LOOKS = {
@@ -28,40 +30,40 @@ export const LOOKS = {
   // Yellow brick with dressings of plaster, a foot of stone, dormers in the roof of sheet.
   jo1887: { style: STONE, walls: ['#b08c66'], brick: 1, seed: 110, sheet: '#5f6464', skirt: [2, 3.6, '#6d7070'], dormers: 1, foot: [4.2, '#b7ab98'] },
   // White stone, two floors of pillars and glass at the bottom.
-  joPlotWhite: block({ hall: 8, cap: WHITE, art: [{ kind: 'grid', wall: WHITE, brick: 0, every: 2.4, w: 1.75, h: 2.9, frame: '#8f8c84', bars: 2, only: [2, 8] }, { kind: 'portal', to: N, wall: WHITE, frame: '#5b5348', n: 5 }] }),
+  joPlotWhite: block({ walls: [WHITE], hall: 8, cap: WHITE, art: [{ kind: 'grid', wall: WHITE, brick: 0, every: 2.4, w: 1.75, h: 2.9, frame: '#8f8c84', bars: 2, only: [2, 8] }, { kind: 'portal', to: N, wall: WHITE, frame: '#5b5348', n: 5 }] }),
   // Three houses of brick in a row under one steep roof, narrow windows at the top of the first.
-  joHamngatan: block({ hall: 6, art: [
+  joHamngatan: block({ walls: ['#a4876a'], brick: 1, hall: 6, art: [
     grid(N, BROWN, { part: [0.65, 1], only: [1, 4] }), grid(N, BROWN, { part: [0.65, 1], only: [4, 6], every: 1.35, w: 0.72, h: 2.7, bars: 0 }),
     grid(N, '#a4876a', { part: [0.35, 0.65], every: 3, w: 2.1 }), grid(N, '#8f7058', { part: [0, 0.35] }),
-    { kind: 'slope', to: N, hex: SHEET, back: 1.2, run: 4.9, rise: 8.2, rows: 2, every: 6.7, w: 4.9 }, ...rails('#3b3f40', N)] }),
-  joStoneWhite: block({ hall: 7, cap: WHITE, art: [{ kind: 'grid', to: N, wall: WHITE, brick: 0, every: 2.55, w: 2, h: 2.5, frame: '#b8ad88', bars: 2, only: [2, 7] }, { kind: 'portal', to: N, wall: WHITE, frame: '#c9b98c', n: 5 }] }),
-  joCorner: block({ hall: 6, tower: [
-    floor(26.6, ORANGE, 1, [102.3, 51], [102.3, 53.5], [104.6, 53.5], [104.6, 55.6], [90.45, 55.5], [90.45, 51]),
-    floor(30.2, '#aab4b6', 0, [102.3, 51], [102.3, 53.2], [90.45, 53.2], [90.45, 51])],
-  art: [grid(N, ORANGE, { every: 2.75, w: 2.05 }), grid(E, ORANGE, { every: 2.2, w: 1.2 }), grid(S, ORANGE, { w: 1.2 }), ...rails('#3b3f40', N, E), { kind: 'oriel', to: N, hex: '#6b2f28', roof: '#5f7f74', at: 4.6, w: 5.6, y: 7.9, h: 3 }] }),
-  joCornerLow: block({ hall: 5, tower: [
-    floor(23, YELLOW, 1, [102.35, 40.35], [106.7, 40.35], [106.7, 53.4], [102.35, 53.4]), floor(26.6, YELLOW, 1, [102.35, 40.35], [104.4, 40.35], [104.4, 53.4], [102.35, 53.4])],
+    { kind: 'slope', to: N, hex: SHEET, back: 1.2, run: 5.5, rise: 8.2, rows: 2, every: 6.7, w: 4.9 }, ...rails('#3b3f40', N)] }),
+  joStoneWhite: block({ walls: [WHITE], hall: 7, cap: WHITE, art: [{ kind: 'grid', to: N, wall: WHITE, brick: 0, every: 2.55, w: 2, h: 2.5, frame: '#b8ad88', bars: 2, only: [2, 7] }, { kind: 'portal', to: N, wall: WHITE, frame: '#c9b98c', n: 5 }] }),
+  joCorner: block({ walls: [ORANGE], brick: 1, hall: 6, tower: [
+    floor([26.6], ORANGE, 1, [102.3, 51], [102.3, 53.5], [104.6, 53.5], [104.6, 55.6], [90.45, 55.5], [90.45, 51]),
+    floor([30.2, 26.6], '#aab4b6', 0, [102.3, 51], [102.3, 53.2], [90.45, 53.2], [90.45, 51])],
+  art: [grid(N, ORANGE, { every: 2.75, w: 2.05 }), grid(E, ORANGE, { every: 2.2, w: 1.2 }), ...rails('#3b3f40', N, E), { kind: 'oriel', to: N, hex: '#6b2f28', roof: '#5f7f74', at: 5.5, w: 5.5, y: 7.9, h: 3 }] }),
+  joCornerLow: block({ walls: [YELLOW], brick: 1, hall: 5, tower: [
+    floor([23], YELLOW, 1, [102.35, 40.35], [106.7, 40.35], [106.7, 53.4], [102.35, 53.4]), floor([26.6, 23], YELLOW, 1, [102.35, 40.35], [104.4, 40.35], [104.4, 53.4], [102.35, 53.4])],
   art: [grid(E, YELLOW, { every: 2.6 }), grid(N, YELLOW, { every: 2, w: 0.9, bars: 0, min: 1.5 }), ...rails('#3b3f40', E, N), { kind: 'hood', to: N, hex: '#3f6b54', at: 1, w: 1.8, min: 1.5, y: 2.7, r: 1.4 }] }),
-  joLarmgatan: block({ hall: 5, art: [grid(E, '#99775c', { part: [0, 0.5], every: 2.5 }), grid(E, '#a68b6b', { part: [0.5, 1], every: 2.5, w: 1.6 }), { kind: 'slope', to: E, hex: SHEET, back: 0.4, run: 6.2, rise: 10.8, rows: 3, every: 8, w: 6 }] }),
+  joLarmgatan: block({ walls: ['#99775c'], brick: 1, hall: 5, art: [grid(E, '#99775c', { part: [0, 0.5], every: 2.5 }), grid(E, '#a68b6b', { part: [0.5, 1], every: 2.5, w: 1.6 }), { kind: 'slope', to: E, hex: SHEET, back: 0.4, run: 6.5, rise: 10.8, rows: 3, every: 8, w: 6 }] }),
   // Glazed green tiles, paler plaster on the first floor, white blinds.
-  joGreen: block({ hall: 5, cap: '#e2e4e0', tower: [
-    floor(22, GREEN, 1, [90.75, 2.3], [103, 2.3], [106.7, 6], [106.7, 16], [90.75, 16]), floor(25.6, GREEN, 1, [90.75, 4.6], [102, 4.6], [104.4, 7], [104.4, 16], [90.75, 16])],
+  joGreen: block({ walls: [GREEN], brick: 1, hall: 5, cap: '#e2e4e0', tower: [
+    floor([22], GREEN, 1, [90.75, 2.3], [103, 2.3], [106.7, 6], [106.7, 16], [90.75, 16]), floor([25.6, 22], GREEN, 1, [90.75, 4.6], [102, 4.6], [104.4, 7], [104.4, 16], [90.75, 16])],
   art: [...[S, E, SE].flatMap((to) => [grid(to, '#93a396', { brick: 0, every: 3.1, w: 2.3, only: [1, 2], frame: '#6f6257', panel: '#2f5f8c', awning: '#e4e2da' }), grid(to, GREEN, { every: 3.1, w: 2.3, only: [2, 5], frame: '#e2e4e0', awning: '#e4e2da' })]), ...rails('#e2e4e0', S, E, SE)] }),
   // Three houses of brick with low walls, a high roof of sheet with windows let in.
-  joDrottninggatan: block({ hall: 4, art: [
+  joDrottninggatan: block({ walls: ['#9c7a5c'], brick: 1, hall: 4, art: [
     grid(S, '#9c7a5c', { part: [0, 0.31], every: 2.4, w: 1.6, h: 1.9 }), grid(S, '#b39b70', { part: [0.31, 0.77], every: 2.5, w: 1.7, h: 1.9 }), grid(S, '#846352', { part: [0.77, 1], every: 2.5, w: 1.7, h: 1.9 }),
     { kind: 'slope', to: S, hex: SHEET, back: 0.1, run: 6.1, rise: 10.8, rows: 3, every: 5.4, w: 3.7 }] }),
   // The hotel: slabs of pale red marble over an arcade, upright strips of glass, copper on the slope of the roof; lower towards Drottninggatan.
-  joHotel: hotel(5, 15.9, 2.8, [[N, 6], [W, 2]], [[320.6, -57], [404, -32.3], [392.3, -7.4], [314, -30]]),
-  joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6], [W, 1]], [[328, -72], [404.8, -51.1], [404.2, -38.5], [323.1, -61.6]]),
+  joHotel: hotel(5, 15.9, 2.8, [[N, 6, [0, 5.3]], [W, 2, [5.3, 0]]], [[322.6, -61.5], [405, -37.7], [395.6, -4.9], [313.3, -29.8]]),
+  joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0]], [W, 1, [0, 2.7]], [SW, 1, [1.4, 2]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
   // Göta Källare: grey-beige, red-brown casements. The yellow house at the moat stands on a foot in wine red.
   joGota: { style: STONE, walls: ['#b9b1a0'], seed: 110, dormers: 0, sheet: '#a5c4b3', foot: [3.6, '#a69d8c'] },
   joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }] },
   // The house of about 1803, dark shops below, pale plaster above.
   joOld: { style: STONE, walls: ['#cdc6b4'], seed: 85, dormers: 0, sheet: '#4d5254', skirt: [2.4, 1.6, '#4d5254'], foot: [3.9, '#3a3b38'] },
   // Two kinds of brick in bands, arches over two floors.
-  joArches: block({ hall: 5, tower: [
-    floor(22, '#c2a878', 1, [2.3, 2.3], [20.95, 2.3], [20.95, 6.2], [27.65, 6.2], [27.65, 22], [2.3, 22]), floor(25.6, '#c2a878', 1, [4.6, 4.6], [20.95, 4.6], [20.95, 6.2], [27.65, 6.2], [27.65, 22], [4.6, 22])],
+  joArches: block({ walls: ['#cdb27e'], brick: 1, hall: 5, tower: [
+    floor([22], '#c2a878', 1, [2.3, 2.3], [20.95, 2.3], [20.95, 6.2], [27.65, 6.2], [27.65, 22], [2.3, 22]), floor([25.6, 22], '#c2a878', 1, [4.6, 4.6], [20.95, 4.6], [20.95, 6.2], [27.65, 6.2], [27.65, 22], [4.6, 22])],
   art: [...[S, W].flatMap((to) => [{ kind: 'grid', to, wall: '#cdb27e', brick: 1, every: 2.6, w: 1.75, h: 2.45, frame: '#6e4038', bars: 2, only: [2, 5], bands: '#4a3a34' }, { kind: 'arches', to, wall: '#cdb27e', dark: '#38302f', frame: '#7d4038', steel: '#2c2e30', every: 5.2 }]), ...rails('#2c2e30', S, W)] }),
 };
 

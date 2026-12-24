@@ -156,7 +156,7 @@ const KINDS = {
       paint(a.frame); flat(u0 - f, u1 + f, y0 - f, y1 + f, 0.05);
       if (a.glass) { paint(a.glass); flat(u0, u1, y0, y1, 0.07); } else pane(u0, u1, y0, y1, 0.07);
       if (a.bars) { paint(a.frame); for (let q = 1; q < a.bars; q++) { const u = u0 + (a.w * q) / a.bars; flat(u - 0.035, u + 0.035, y0, y1, 0.09); } }
-      if (a.panel) { paint(a.panel); flat(u0, u1, y0, y0 + 0.55, 0.095); }
+      if (a.panel) { paint(a.panel); flat(u0, u1, y0, y0 + 0.55, 0.11); }
       if (a.awning) { paint(a.awning); for (const s of [1, -1]) { t.setNormal(nx * 0.6 * s, 0.8 * s, -ny * 0.6 * s); const p = [[u0, y1 - 0.45, 0.75], [u1, y1 - 0.45, 0.75], [u1, y1, 0.1], [u0, y1, 0.1]]; for (const [u, y, o] of s > 0 ? p : p.reverse()) at(u, y, o - (s < 0 ? 0.01 : 0)); t.quad(); } }
     }
     if (a.band) { paint(a.band[1]); box(0, L, top, eaves, 0.1); }
