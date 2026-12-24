@@ -46,11 +46,11 @@ const ONLY_BUSES = 2;                     // the field "no" of a street, see pip
 const ROAD_Y = 0.14;                     // top of the asphalt ribbon, see roads.js
 
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
-const TYPES = [...Object.entries({ hatch: 0.149, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
+const TYPES = [...Object.entries({ hatch: 0.144, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
 // The car of 1927 is only at a gathering (car-meets.js).
-for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.065, v90: 0.045, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
-  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.055, v90: 0.03, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, taxi: 0.03, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
 const BUS_PAINT = ['#1f5f8b', '#1f5f8b', '#2f7199', '#e6e2d6']; // most buses in the photos are blue, see docs/reference/browser-finds.md
 
@@ -800,6 +800,7 @@ export default {
         parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd, name) => {
           let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
           if (!name && type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
+          if (!name && type.name === 'taxi') type = TYPES.find((t) => t.name === 'v90'); // they wait at ranks, not along the kerb
           let paint = null; // of twenty cars at a kerb about one is bright: docs/reference/cars-and-traffic.md
           for (let i = 0; i < 3; i++) { paint = new ctx.THREE.Color(pickPaint(type, rnd)); if (name || Math.max(paint.r, paint.g, paint.b) - Math.min(paint.r, paint.g, paint.b) < 0.12) break; }
           return { type, paint };
@@ -1566,7 +1567,7 @@ export function vehicleShader(material, night, glass) {
         }`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         P = int(part + 0.5);
-        bool lettered = P == P_SIGNED && hub.z > 1.5; // on the paint of a van
+        bool lettered = P == P_SIGNED && hub.z > 1.5 && hub.z < 3.5; // on the paint of a van or a taxi
         vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
         if (P == P_PAINTED) { // road dirt low on the sides, more on some than on others
           float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.08 + 0.34 * fract(looks * 7.0));
