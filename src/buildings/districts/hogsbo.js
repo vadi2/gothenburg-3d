@@ -20,7 +20,7 @@ const HOUSES = [
   [-1902, 3819, 'marklandsNew'], [-1849, 3902, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
   [-1924, 4045, 'hogsboSchool'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
-  [-3013, 3623, 'pennygangen'], [-3043, 3572, 'pennygangen'], [-3083, 3579, 'pennygangen'], [-2871, 3631, 'pennygangen'],
+  [-3013, 3623, 'pennygangen'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
