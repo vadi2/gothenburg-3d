@@ -111,6 +111,9 @@ async function measure(ctx, px, pause) {
       const o = full.reduce((a, b) => (Math.abs(b - c) < Math.abs(a - c) ? b : a));
       s.low[c] = s.low[o]; s.high[c] = s.high[o]; s.rgb.copyWithin(c * 4, o * 4, o * 4 + 4);
     }
+    // Behind the quay there is land: nothing shines through under the bridge there, or its foot would stand in the water as a spike.
+    const shore = Math.ceil(((OVER + 3) / s.l) * BINS);
+    for (let c = shore; c >= 0; c--) { s.low[c] = Math.min(s.low[c], s.low[c + 1]); s.low[BINS - 1 - c] = Math.min(s.low[BINS - 1 - c], s.low[BINS - 2 - c]); }
   }
   spans.length = Math.min(spans.length, SPANS);
   const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
