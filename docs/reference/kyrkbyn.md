@@ -23,3 +23,16 @@ of the western row, towards the street that is also called Kyrkbytorget, has non
 floors. OpenStreetMap says five floors; the game keeps the measured height. The library is 72 dm by eye, from the picture of the square.
 
 **Left as they were, no source found:** Eketrägatan 12, Inägogatan 1 to 6, 17 to 21, Äringsgatan 2 and its neighbour with the yellow roof.
+
+**Later houses**, from the city's aerial photos of 2015 to 2023: the bent house at (-3203,-663) was a building site in 2015 and stands in 2017, red walls and red sheet,
+its western end under grey sheet, balconies to the south (the game has it in red all over; brick is assumed, its two floors are the map's and look too low). The two
+long slabs at (-3310,-906) and (-3264,-878) are white under flat white roofs with solar cells, which the game leaves out.
+
+**Byalagsgatan and the rock south of it**, from the city's aerial photos of 2015 to 2025, no street photo and no written source found:
+- Two towers (-3346,-269; -3319,-290): white walls, windows in staggered rows, a gabled roof of pale yellow sheet with a green terrace cut into its north-western side.
+  In the game the windows stand in line and the terrace is missing.
+- Two houses north of the library (-3554,-593; -3521,-605), a building site in 2017: orange tiles with white patches of flat roof between them. The south walls
+  look like pale red brick with glazed balconies; that the other walls are brick too is assumed. The white patches are missing.
+- Two slabs (-3268,-390; -3228,-396): white, low roofs of grey-brown felt (drawn as sheet), balconies to the west. Two more (-3223,-588; -3240,-515): brown tiles, balconies to the west,
+  glazed galleries with red porches to the east. The galleries are missing; that the long walls are white is assumed from the northern gable.
+- The care home on Byalagsgatan (-3197,-503; -3155,-516): wings under very low hipped roofs of dark grey sheet, dark red-brown walls where the recesses show them (that they are brick is assumed); in the game they were cream under flat roofs. The higher flat part between the wings is missing.

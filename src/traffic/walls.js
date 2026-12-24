@@ -10,7 +10,7 @@ const LOOK = 0.25;     // m, how exactly a wall is found
 
 /**
  * Sets lane.room, and that of the other way: null, or { lo, hi } where a wall is close: how far right of the middle a car may drive,
- * every STEP m. free(x, z): no wall there. Done for a lane when the first car comes: the whole city at once would hold up the traffic.
+ * every STEP m. free(x, z, dx, dz): no wall there, nor a cycle path along a street where cars drive side by side. Done for a lane when the first car comes: the whole city at once would hold up the traffic.
  */
 function findWalls(lane, free) {
   if (lane.reverse && lane.xz[0] > lane.xz[lane.xz.length - 2]) return findWalls(lane.reverse, free); // the same answer, whichever way the first car goes
@@ -25,7 +25,7 @@ function findWalls(lane, free) {
     while (i < cum.length - 2 && cum[i + 1] < s) i++;
     const j = 2 * i, l = cum[i + 1] - cum[i] || 1, dx = (xz[j + 2] - xz[j]) / l, dz = (xz[j + 3] - xz[j + 1]) / l, x = xz[j] + dx * (s - cum[i]), z = xz[j + 1] + dz * (s - cum[i]);
     for (const side of [1, -1]) {
-      const at = (o) => free(x - dz * o * side, z + dx * o * side);
+      const at = (o) => free(x - dz * o * side, z + dx * o * side, dx, dz);
       if (at(usual + PARKED + SIDE) && at(usual + SIDE)) continue; // nothing is so thin that it fits in between
       if (!at(0)) continue; // the street goes through a house
       let o = LOOK;
