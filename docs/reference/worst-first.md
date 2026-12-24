@@ -35,7 +35,7 @@ Compared from the same positions in Standard. In Cinematic, on earlier builds an
 - Gathenhielmska huset has painted stone joints and a broken roof with dormers; real upright boards with pilasters, a plain steep hip, a granite wall with iron fence round the garden (T23): [Moat boat, The Book](moat-boat-and-the-book.md).
 - The park side of the moat has a stone wall; real a grass edge down to the water, old trees over the path (T08, T02): same page.
 - Linnégatan: the house that closes the view has a dark roof, real red tile (T07); the pale green copper roof on the hill is a round dome, real a steep pointed hood with a spike: [Linnégatan](linnegatan.md).
-- Kronhuset's yard: pale slabs and asphalt for grey setts, a tall modern lamp for black lanterns, a parked van, the low house at the end pale pink for ochre; the roof is too light a green (T16, T23): [Places compared](landmarks-compared.md).
+- Kronhuset: the roof is too light a green, and the low house in the west of the yard lacks its wide arched gateway (T23): [Places compared](landmarks-compared.md).
 - Eriksberg: the house right of the villa is a grey block, real red-brown brick with balconies (T07): [Eriksberg](eriksberg.md).
 - Liseberg's gate: a dark screen between the towers, white posts with a bunch of 20 globes, columns in pairs with black tops; Gamlestaden's factories: green window frames, setts, tables (T23, T07): [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md).
 - Eriksberg's thicket stands in separate round bushes (T02): [Eriksberg](eriksberg.md).
