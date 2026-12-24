@@ -63,7 +63,7 @@ const HOUSES = [
   [120, -115, 'arkaden', 16.7, 2], [185, -80, 'arkadenBack', 16.2, 2], [185, -110, 'arkadenLow', 11.3, 2],
   [130, -170, 'storeFront', 16.7, 2], [185, -155, 'storeBack', 12.2, 2], [150, -212, 'whiteRow'],
   [152, -234, 'greyGable', 8.2, 2], [155, -245, 'cornerCafe', 14.6, 2], [178, -235, 'besideCafe', 14, 2],
-  [43, -376, 'squareYellow'], [46, -352, 'squareYellowBack'],
+  [43, -376, 'squareYellow'], [46, -361, 'squareYellowBack'],
   [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassen', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
 ];
 

@@ -48,8 +48,19 @@ function windows(f, e, t0, t1, floors, flowers, seed) {
   }
 }
 
+/** Upright box from the ring of a square, with a lid. */
+const post = (f, x, z, r, y0, y1, hex, top = hex) => { const q = rect(x - r, x + r, z - r, z + r); f.walls(q, y0, y1, hex); f.quad(top, ...q.map(([a, b]) => [a, y1, b]), [0, 1, 0]); };
+/** Floor, ceiling and, where asked for, the sides of an opening set `deep` metres into wall `e`. */
+function lining(f, e, s0, s1, y0, y1, deep, hex, ceiling, ends) {
+  const P = (s, y, d) => { const [x, z] = at(e, s, d); return [x, y, z]; }, u = [(e.b[0] - e.a[0]) / e.len, 0, (e.b[1] - e.a[1]) / e.len];
+  f.quad(hex, P(s0, y0, 0), P(s1, y0, 0), P(s1, y0, -deep), P(s0, y0, -deep), [0, 1, 0]); f.quad(ceiling, P(s0, y1, 0), P(s1, y1, 0), P(s1, y1, -deep), P(s0, y1, -deep), [0, -1, 0]);
+  for (const [s, way, there] of [[s0, 1, ends[0]], [s1, -1, ends[1]]]) if (there) f.quad(hex, P(s, y0, 0), P(s, y0, -deep), P(s, y1, -deep), P(s, y1, 0), u.map((v) => v * way));
+}
+/** Where the line through p along u meets the line from a to b. */
+const meet = (p, u, a, b) => { const v = [b[0] - a[0], b[1] - a[1]], t = ((a[0] - p[0]) * v[1] - (a[1] - p[1]) * v[0]) / (u[0] * v[1] - u[1] * v[0]); return [p[0] + u[0] * t, p[1] + u[1] * t]; };
+
 function palm(f, x, z, y, seed) {
-  f.walls(rect(x - 0.3, x + 0.3, z - 0.3, z + 0.3), y, y + 0.5, STONE); f.block(x, z, 0, 1, 0.16, y + 0.4, y + 1.5, 0.16, TRUNK);
+  post(f, x, z, 0.3, y, y + 0.5, STONE, TRUNK); post(f, x, z, 0.08, y + 0.5, y + 1.5, TRUNK);
   for (let i = 0; i < 11; i++) {
     const a = (i / 11) * Math.PI * 2 + seed, r = 0.85 + 0.25 * hash01(seed * 9 + i), c = Math.cos(a), s = Math.sin(a), w = 0.11, Y = y + 1.5, R = r * 0.55;
     const up = Y + 0.45 * hash01(i + seed), P = [x, Y, z], L = [x + c * R - s * w, up, z + s * R + c * w], Q = [x + c * R + s * w, up, z + s * R - c * w], T = [x + c * r, up - 0.35, z + s * r];
@@ -61,22 +72,24 @@ function hotel(p, f, drop) {
   const [north, tip, front, square, party] = edges(RING), cut = square.len - END;
   const along = (t, d) => at(square, t, d); // from D: 0 is the corner towards Kungsportsplatsen
   // Walls: full height round the short front, one floor less behind the terrace.
-  for (const e of [north, tip, front, party]) wall(f, e, -drop, TOP, PLASTER);
+  for (const e of [north, tip, front]) wall(f, e, -drop, TOP, PLASTER);
+  const run = [(E[0] - D[0]) / square.len, (E[1] - D[1]) / square.len], w0 = along(END, -BACK), w1 = meet(w0, run, E, A), long = Math.hypot(w1[0] - w0[0], w1[1] - w0[1]);
+  wall(f, { ...party, a: w1, b: A }, -drop, TOP, PLASTER); wall(f, { ...party, a: E, b: w1 }, -drop, STEP, PLASTER);
   wall(f, { ...square, b: along(END) }, -drop, TOP, PLASTER); wall(f, { ...square, a: along(END) }, -drop, STEP, PLASTER);
   // The top floor behind the terrace: glass from floor to roof, under a roof that sticks out with a wooden underside.
-  const w0 = along(END, -BACK), w1 = along(square.len, -BACK), set = { a: w0, b: w1, n: square.n, len: cut };
+  const set = { a: w0, b: w1, n: square.n, len: long };
   wall(f, set, STEP, TOP - 0.45, IRON);
-  const n = Math.round(cut / 2.6);
-  for (let i = 0; i < n; i++) { const s = (cut * (i + 0.5)) / n; f.window(...at(set, s), ...set.n, STEP + 0.1, cut / n - 0.16, 2.35, { frame: PIER, fw: 0.05, out: 0.03, bars: [1, 0], thick: 0.03, depth: 0.05, lit: 0.4 }); }
+  const n = Math.round(long / 2.6);
+  for (let i = 0; i < n; i++) { const s = (long * (i + 0.5)) / n; f.window(...at(set, s), ...set.n, STEP + 0.1, long / n - 0.16, 2.35, { frame: PIER, fw: 0.05, out: 0.03, bars: [1, 0], thick: 0.03, depth: 0.05, lit: 0.4 }); }
   const cheek = { a: along(END), b: w0, n: [-square.n[1], square.n[0]] }; if ((w1[0] - w0[0]) * cheek.n[0] + (w1[1] - w0[1]) * cheek.n[1] < 0) cheek.n = cheek.n.map((v) => -v);
   wall(f, cheek, STEP, TOP, PLASTER);
   f.quad(DECK, ...[along(END), along(square.len), w1, w0].map(([x, z]) => [x, STEP, z]), [0, 1, 0]);
-  const e0 = along(END, -BACK + 1.7), e1 = along(square.len, -BACK + 1.7), eave = { a: e0, b: e1, n: square.n };
-  f.quad(WOOD, ...[e0, e1, w1, w0].map(([x, z]) => [x, TOP - 0.45, z]), [0, -1, 0]); wall(f, eave, TOP - 0.45, TOP + 0.05, LIP);
+  const e0 = along(END, -BACK + 1.7), e1 = meet(e0, run, E, A), eave = { a: e0, b: e1, n: square.n };
+  f.quad(WOOD, ...[e0, e1, w1, w0].map(([x, z]) => [x, TOP - 0.45, z]), [0, -1, 0]); for (const e of [eave, { a: w1, b: e1, n: party.n }, { a: w0, b: e0, n: cheek.n.map((v) => -v) }]) wall(f, e, TOP - 0.45, TOP, LIP);
   f.block(...along(END + cut / 2), ...square.n, cut, STEP - 0.12, STEP + 0.05, 0.1, LIP); railing(f, square, END, square.len, STEP, -0.1);
-  for (let i = 0; i < 7; i++) { const [x, z] = along(END + 2 + i * 3.6, -1.3); f.walls(rect(x - 0.28, x + 0.28, z - 0.28, z + 0.28), STEP, STEP + 0.7, i % 2 ? IRON : BOX); }
+  for (let i = 0; i < 7; i++) { const [x, z] = along(END + 2 + i * 3.6, -1.3); post(f, x, z, 0.28, STEP, STEP + 0.7, i % 2 ? IRON : BOX, LEAF); }
   // Roof and its edge
-  lid(f, [A, B, C, D, along(END), w0, w1], [-9, -3.5], TOP, ROOF); f.quad(ROOF, ...[w0, w1, e1, e0].map(([x, z]) => [x, TOP + 0.05, z]), [0, 1, 0]);
+  lid(f, [A, B, C, D, along(END), w0, w1], [-9, -3.5], TOP, ROOF); f.quad(ROOF, ...[w0, w1, e1, e0].map(([x, z]) => [x, TOP, z]), [0, 1, 0]);
   for (const e of [north, tip, front, { ...square, b: along(END), len: END }]) { const m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; f.block(...m, ...e.n, e.len + 0.1, TOP - 0.1, TOP + 0.35, 0.09, LIP); f.back(...m, ...e.n, e.len, TOP, TOP + 0.35, LIP); }
 
   // The short front: a band of glass on each floor from edge to edge, with thin uprights and one dark panel.
@@ -86,8 +99,9 @@ function hotel(p, f, drop) {
       const y0 = k ? FOOT + (k - 1) * FLOOR + 0.3 : 0.25, y1 = k ? FOOT + k * FLOOR - 0.28 : FOOT - 0.45, open = right && k === 5;
       f.block(...mid, ...e.n, len, y1, y1 + 0.09, 0.07, STONE); f.block(...mid, ...e.n, len, y0 - 0.09, y0, 0.07, STONE);
       if (open) { // a balcony in the corner of the top floor: dark behind, wood overhead
-        f.window(...mid, ...e.n, y0, len, y1 - y0, { frame: PIER, fw: 0, bars: [3, 0], thick: 0.04, depth: 1.8, glass: BLUE }); railing(f, e, s0, s1, y0 - 0.05, 0.02); continue;
+        f.window(...mid, ...e.n, y0, len, y1 - y0, { frame: PIER, fw: 0, bars: [3, 0], thick: 0.04, depth: 1.2, glass: BLUE }); lining(f, e, s0, s1, y0, y1, 1.2, PIER, WOOD, [true, true]); railing(f, e, s0, s1, y0 - 0.05, 0.02); continue;
       }
+      lining(f, e, s0, s1, y0, y1, 0.17, PIER, PIER, [!corner, corner]);
       const cuts = right ? [0, 0.3, 0.52, 1] : [0, 0.19, 0.36, 0.55, 0.64, 0.84, 1];
       for (let i = 0; i + 1 < cuts.length; i++) {
         const a = s0 + cuts[i] * len, b = s0 + cuts[i + 1] * len, m = at(e, (a + b) / 2), lit = hash01(k * 31 + i * 7 + right * 3);
@@ -97,23 +111,24 @@ function hotel(p, f, drop) {
       if (right && k > 1 && k < 4) railing(f, e, s0, s1, y0 - 0.1, 0.06);
     }
   }
+  { const u = [tip.n[0] + front.n[0], tip.n[1] + front.n[1]], l = Math.hypot(...u) / 0.11; post(f, C[0] - u[0] / l, C[1] - u[1] / l, 0.09, 0.2, TOP - 0.1, PIER); } // where the glass of the two halves meets
   // The long side to the square, and the one to Vallgatan
   windows(f, square, END, square.len - 0.4, 4, true, 3); windows(f, square, 3.4, END - 0.6, 5, true, 11); windows(f, north, 1, north.len - 0.8, 5, false, 29);
   const door = at(square, 1.9);
   for (let k = 0; k < 5; k++) { const y = FOOT + k * FLOOR + 0.14; f.window(...door, ...square.n, y, 0.95, 2.5, { frame: IRON, fw: 0.06, out: 0.03, bars: [1, 0], depth: 0.25 }); if (k < 4) railing(f, square, 1.4, 2.4, y - 0.08, 0.06); }
   { const y = STEP + 0.05; f.block(...door, ...square.n, 1.9, y - 0.2, y, 1.1, WOOD); railing(f, square, 0.95, 2.85, y, 1.06); for (const t of [0.95, 2.85]) for (let i = 0; i < 5; i++) f.block(...at(square, t, 0.1 + i * 0.24), ...square.n, 0.03, y + 0.05, y + 1.05, 0.03, IRON); }
-  f.drain(square, END + 0.3, 0, STEP - 0.1);
+  f.drain(square, END - 0.17, 3.7, STEP - 0.1); // it ends above the awnings
   // Ground floor: a restaurant behind glass under cream awnings
   const bays = 8, step = (square.len - 2) / bays;
   for (let i = 0; i < bays; i++) {
     const t = 1 + step * (i + 0.5), [x, z] = at(square, t);
     f.window(x, z, ...square.n, i === 4 ? 0.05 : 0.4, step - 0.8, i === 4 ? 2.95 : 2.6, { frame: IRON, fw: 0.08, out: 0.03, bars: [2, 0], thick: 0.04, depth: 0.2, lit: 0.8 });
-    if (i < 6) { const P = (s, y, d) => { const q = at(square, t + s * (step / 2 - 0.12), d); return [q[0], y, q[1]]; }; f.quad(CLOTH, P(-1, 3.5, 0.05), P(1, 3.5, 0.05), P(1, 2.75, 2.4), P(-1, 2.75, 2.4), [0, 1, 0]); f.quad(CLOTH, P(-1, 3.48, 0.05), P(1, 3.48, 0.05), P(1, 2.73, 2.4), P(-1, 2.73, 2.4), [0, -1, 0]); f.quad(CLOTH, P(-1, 2.75, 2.4), P(1, 2.75, 2.4), P(1, 2.5, 2.4), P(-1, 2.5, 2.4), [square.n[0], 0, square.n[1]]); }
+    if (i < 6) { const P = (s, y, d) => { const q = at(square, t + s * (step / 2 - 0.12), d); return [q[0], y, q[1]]; }; f.quad(CLOTH, P(-1, 3.5, 0.05), P(1, 3.5, 0.05), P(1, 2.75, 2.4), P(-1, 2.75, 2.4), [0, 1, 0]); f.quad(CLOTH, P(-1, 3.48, 0.05), P(1, 3.48, 0.05), P(1, 2.73, 2.4), P(-1, 2.73, 2.4), [0, -1, 0]); f.quad(CLOTH, P(-1, 2.75, 2.4), P(1, 2.75, 2.4), P(1, 2.5, 2.4), P(-1, 2.5, 2.4), [square.n[0], 0, square.n[1]]); f.quad(CLOTH, P(-1, 2.74, 2.38), P(1, 2.74, 2.38), P(1, 2.5, 2.38), P(-1, 2.5, 2.38), [-square.n[0], 0, -square.n[1]]); }
   }
   f.row(north, 9, 0.9, 1.6, 2.2, { frame: IRON, fw: 0.07, out: 0.03, bars: [1, 0], depth: 0.2, lit: 0.5 });
 
-  // The pool: a trough of glass between two blocks of grey stone, standing out over the front
-  const P = (s, d) => at(tip, s, d), y0 = TOP - 0.05, y1 = TOP + 1.45, out = 0.75, len = tip.len;
+  // The pool runs along the wall to Vallgatan: a trough of glass between two blocks of grey stone, standing out over the front
+  const P = (s, d) => at(tip, s + Math.max(0, -d) * 0.36, d), y0 = TOP - 0.05, y1 = TOP + 1.45, out = 0.75, len = tip.len;
   const box = (s0, s1, d0, d1, lo, hi, hex) => { const r = [P(s0, d0), P(s1, d0), P(s1, d1), P(s0, d1)]; f.walls(r, lo, hi, hex); f.quad(hex, ...r.map(([x, z]) => [x, hi, z]), [0, 1, 0]); f.quad(hex, ...r.map(([x, z]) => [x, lo, z]), [0, -1, 0]); };
   box(0.05, 0.5, -7, out + 0.06, y0, y1 + 0.12, STONE); box(len - 0.5, len - 0.05, -7, out + 0.06, y0, y1 + 0.12, STONE); box(0.5, len - 0.5, -7, -6.6, TOP, y1, STONE);
   box(0.5, len - 0.5, -6.6, out, y0 + 0.05, y1 - 0.12, POOL); f.quad(WATER, ...[P(0.5, -6.6), P(len - 0.5, -6.6), P(len - 0.5, out), P(0.5, out)].map(([x, z]) => [x, y1 - 0.11, z]), [0, 1, 0]);
@@ -123,7 +138,7 @@ function hotel(p, f, drop) {
   f.quad(DECK, ...[[-5.2, -5.2], [-2.2, -0.9], [-8.5, 2.3], [-15, -3.6]].map(([x, z]) => [x, TOP + 0.03, z]), [0, 1, 0]);
   for (let i = 0; i < 4; i++) palm(f, ...at(front, front.len * (0.12 + i * 0.25), -1.4), TOP, i * 1.7 + 0.4);
   for (let i = 0; i < 3; i++) palm(f, ...along(2.4 + i * 2.3, -1.4), TOP, i * 2.1 + 3);
-  for (const s of [0.35, 1.1, 1.85]) f.block(...at(tip, len + s, -1.6), 0, 1, 0.07, TOP, TOP + 4.2, 0.07, POLE);
+  for (const s of [0.35, 1.1, 1.85]) post(f, ...at(tip, len + s, -1.6), 0.035, TOP, TOP + 4.2, POLE);
   word(f, front, 'LINDEN', 0.35, TOP + 0.4, 1.1); word(f, square, 'LINDEN', square.len - 7.4, TOP + 0.4, 1.1);
 }
 
