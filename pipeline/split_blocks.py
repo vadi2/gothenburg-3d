@@ -10,7 +10,7 @@ import json, pathlib, runpy, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
 
-# The first corner of the outline and its number of corners, to be sure it is the one that was cut; then height in metres and outline
+# The first corner of the outline and its number of corners, to be sure it is the one that was cut; then height in metres and outline, and if need be {what else differs in this piece: "rs", the shape of its roof}
 # in decimetres of each house, and of the courts inside it.
 BLOCKS = [
     # Between Nordhemsgatan and Prinsgatan, docs/reference/linnegatan.md
@@ -369,7 +369,7 @@ def main(data):
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
-        parts = [{**{k: v for k, v in blds[at].items() if k not in ("ro", "rx")}, "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
+        parts = [{**{k: v for k, v in blds[at].items() if k not in ("ro", "rx")}, "r": [r for r in rings if isinstance(r, list)], "h": round(h * 10), **(rings[-1] if isinstance(rings[-1], dict) else {})} for h, *rings in houses]
         blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
     pack.write_layer(path, layer)
 

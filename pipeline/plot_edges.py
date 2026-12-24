@@ -88,13 +88,10 @@ def main(raw="data-raw", out="public/data"):
     outline = lambda n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1])
     areas, exact = [outline(n) for n in DISTRICTS], [outline(n) for n in MEASURED]
     land = shapely.union_all(areas)
-    layer = json.loads((out / "buildings.json").read_text())["buildings"]
-    houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in layer]
-    near = [g.intersects(land) for _, g in houses]
-    high = [b["h"] for b, ok in zip(layer, near) if ok]
-    houses = [h for h, ok in zip(houses, near) if ok]
-    walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
-    gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
+    houses = [(b.get("c"), b["h"], shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
+    houses = [(c, h, g) for c, h, g in houses if g.intersects(land)]
+    walls_of_houses = shapely.union_all([g for _, _, g in houses]).buffer(0.4)
+    gardens = shapely.union_all([g.buffer(PLOT) for c, _, g in houses if c in VILLAS])
     everywhere = shapely.union_all(exact)
     shapely.prepare(land)
     data = {"areas": [g.exterior for g in areas]}
@@ -109,9 +106,8 @@ def main(raw="data-raw", out="public/data"):
             lines = pieces(shapely.difference(lines, shapely.union_all([g for g in others if g.intersects(land)]).buffer(1)))
         data[name] = sorted(lines, key=lambda g: g.coords[0])
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
-    small = lambda c, g, h: c in VILLAS or not c and SMALL[0] < g.area < SMALL[1] and h < LOW_HOUSE
-    homes = shapely.union_all([g.buffer(PLOT) for (c, g), h in zip(houses, high) if small(c, g, h)])
-    homes = homes.difference(shapely.union_all([g.buffer(WORKS[1]) for _, g in houses if g.area > WORKS[0]]))  # sheds of a factory
+    homes = shapely.union_all([g.buffer(PLOT) for c, h, g in houses if c in VILLAS or not c and SMALL[0] < g.area < SMALL[1] and h < LOW_HOUSE])
+    homes = homes.difference(shapely.union_all([g.buffer(WORKS[1]) for _, _, g in houses if g.area > WORKS[0]]))  # sheds of a factory
     data["steel"] = [i for i, g in enumerate(data["fence"]) if not homes.contains(g.interpolate(0.5, normalized=True))]
     data["high"] = [0] * len(data["wall"])
     for g in exact:

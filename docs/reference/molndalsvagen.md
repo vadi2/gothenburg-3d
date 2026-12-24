@@ -31,7 +31,7 @@ street, a car park of asphalt. Railings between the rows and round the edge, lam
 deck lies about a metre higher against the ground and the way in is a ramp of 7 m. The deck is `src/features/landmarks/krokslatt-deck.js`; its cars come from `src/traffic/parked.js`, and one can ride up.
 
 ## Yards and fences
-23 yards in Krokslätt and 11 on Mölndal's side showed as lawn: 31 of asphalt and 3 of gravel, traced off the aerial photos of 2025 and (Mölndal) 2021, in `pipeline/asphalt_yards.py`.
+18 yards in Krokslätt and 10 on Mölndal's side showed as lawn: 25 of asphalt and 3 of gravel, traced off the aerial photos of 2025 and (Mölndal) 2021, in `pipeline/asphalt_yards.py`.
 The survey says where a fence stands, not what it is made of. Pickets stand only by small houses now; elsewhere, by blocks, schools and works, a fence is one of steel bars. That is a rule, not looked up fence by fence.
 
 ## The houses that were missing
