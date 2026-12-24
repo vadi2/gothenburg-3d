@@ -8,7 +8,7 @@ What the user asked for: Avenyn flickered and was blurry, on the film page and i
 - Repair of the lights' memory: branch `t27-avenyn-cut` (code, note, and cut.json of the film the user has). Checked on frames of tram, headlights and fog. Pull request: see GitHub, branch `t27-avenyn-cut`.
 
 ## Running on GitHub without this session
-- Film run **51675949379**, branch `film/avenyn-passers` (the city as in run 51543410571, plus the repair): 21-tram, 99-fog, 3-headlights (22 to 119), parts a b c, 8 rays a pixel. Expected to end about 01:30 to 03:00 UTC on 25 December.
+- Film run **51675949379**, branch `film/avenyn-passers` (the city as in run 51543410571, plus the repair): 21-tram, 99-fog, 3-headlights (22 to 119), parts a b c, 8 rays a pixel. Expected to end about 01:30 to 04:30 UTC on 25 December.
 - The same run copies the frames of all other shots of the film under their old names ("Keep ..." jobs), because the originals expire from 28 December, 19:02 UTC. All are kept for 12 days, until 5 January.
 
 ## Next
@@ -17,3 +17,5 @@ What the user asked for: Avenyn flickered and was blurry, on the film page and i
 3. Push to `cut/<name>`, look at the film (expected 72.1 minus .9 = about 71 s), measure flicker with `docs/t27-tools/flow.py`, send it to the user, PR for cut.json.
 4. The café stays the old one: in the new version the back wall is smeared. Cause not known.
 5. Open: `shaders/sparks.wgsl` of the live page has a similar memory. Does somebody passing a lit tree get lights on them there? `showing()` sees only distance; the actor is in `film[].direct.w`.
+
+State 24 December, 23:40 UTC: the repair of the lights is on `main` (#1277), and the live page was published with it at 23:23. The film run needs until about 04:30 UTC on 25 December.
