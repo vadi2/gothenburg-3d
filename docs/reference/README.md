@@ -44,6 +44,7 @@ same photo are more reliable than any single value.
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, everything pink and white in Liseberg, the cottages in the park (low since #634); brick lines ready for `SEEN` |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
+| [gubbero.md](gubbero.md) | Gubberoparken: one of the city's largest groups of yellow brick, six floors under tiles, and the cinema Flamman |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
 | [krokslatt-slope.md](krokslatt-slope.md) | Villa by villa on the slope at Olofshöjd, the yellow-brick mill and the brewery with its red sheet roofs |
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
