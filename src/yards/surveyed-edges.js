@@ -28,9 +28,9 @@ export function* placeSurveyed(ctx, edges, { open, add }) {
         let from = null; // the first step of the run that the row will stand on
         for (let k = 0; k <= steps; k++) {
           const stands = k < steps && !open(p[i] + dx * (k + 0.5) * step, p[i + 1] + dz * (k + 0.5) * step, dx, dz, kind);
-          if (from !== null && (!stands || (k - from + 1) * step > LONGEST)) {
-            const len = (k - from) * step, mid = ((k + from) / 2) * step;
-            if (len >= SHORTEST) add(p[i] + dx * mid, p[i + 1] + dz * mid, dx, dz, len, kind, 'survey', luck, h);
+          if (from !== null && !stands) {
+            const run = (k - from) * step, many = Math.ceil(run / LONGEST), len = run / many;
+            for (let j = 0, m = from * step + len / 2; run >= SHORTEST && j < many; j++, m += len) add(p[i] + dx * m, p[i + 1] + dz * m, dx, dz, len, kind, 'survey', luck, h);
             from = null;
           }
           if (stands) from ??= k;
