@@ -1,6 +1,6 @@
 // The allotment gardens. Where the map has cottages: a clipped hedge along the lanes and between the plots, a gate and a path to every
 // cottage, beds of vegetables and flowers, a greenhouse, a table. Where it has none: plots side by side with narrow aisles of grass, dug
-// into beds. The map knows the areas, their lanes and the cottages; the rest is invented, always in the same places.
+// over whole or into beds on worn ground, a tool shed on every fourth. The map knows the areas, their lanes and the cottages; the rest is invented, always in the same places.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 
@@ -15,12 +15,15 @@ const SLAB = 0.8;                   // m, a piece of path: garden-models.js
 const PLOT = [9, 6.6], AISLE = 1;   // m, where nobody has a cottage
 export const CROPS = ['greens', 'potatoes', 'beans', 'blooms'];
 const BED = [1.5, 0.65];            // m, half its length and width
+// At the end of a plot without a cottage: sort, share, where along and across it, half its size, m the ground may differ, how it is turned.
+const EXTRAS = [['shed', 0.3, 8, 5.2, 0.95, 1.25, 0.5, -Math.PI / 2], ['greenhouse', 0.08, 7.9, 2, 1.05, 1.35, 0.25, 0], ['collars', 0.16, 8, 2, 0.75, 1.65, 0.3, Math.PI / 2],
+  ['table', 0.1, 7.9, 2, 1.1, 1.2, 0.3, 0], ['compost', 0.5, 8.35, 0.7, 0.55, 0.55, 0.3, 0], ['barrel', 0.45, 8.5, 3.6, 0.3, 0.3, 0.3, 0]];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Generator: pauses often. things: the lists of gardens.js, which draws what is put there. tools: as in place.js. Returns { plots, cottages }. */
 export function* placeAllotments(ctx, { landuse, segments }, things, { free, lawn, crowded, occupy, add, skip }) {
-  for (const k of [...CROPS, 'compost', 'barrel']) things[k] ??= [];
+  for (const k of [...CROPS, 'compost', 'barrel', 'dug']) things[k] ??= [];
   const yards = [], count = { plots: 0, cottages: 0 };
   for (const l of landuse) {
     if (l.c !== 'allotments') continue;
@@ -195,21 +198,25 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
     for (let i = Math.floor(-R / (PLOT[0] + AISLE)); i * (PLOT[0] + AISLE) < R; i++) for (let j = Math.floor(-R / (PLOT[1] + AISLE)); j * (PLOT[1] + AISLE) < R; j++) {
       const u0 = i * (PLOT[0] + AISLE), w0 = j * (PLOT[1] + AISLE), at = (u, w) => [cx + dx * (u0 + u) - dz * (w0 + w), cz + dz * (u0 + u) + dx * (w0 + w)], [mx, mz] = at(PLOT[0] / 2, PLOT[1] / 2), taste = hash(mx, mz, 106);
       if (Math.hypot(mx - cx, mz - cz) > R + 6 || taste < 0.08) continue; // nobody has taken it this year
+      // A third is dug from edge to edge, the others have beds with trodden ground between them, some hardly any.
+      const kind = hash(mx, mz, 109), dug = kind < 0.33, idle = kind > 0.84, sorts = [hash(mx, mz, 111), hash(mx, mz, 112)];
       let some = false;
-      // Three beds beside each other, two deep; here and there a greenhouse, a compost or a barrel in the place of one.
+      // What stands at the end of the plot comes first, so that no bed takes its place. u, w: its middle; a, b: half its size along the plot and across
+      for (const [k, [sort, share, u, w, a, b, uneven, turn]] of EXTRAS.entries()) {
+        if (hash(mx, mz, 113 + k) > share * (idle && k < 4 ? 1.6 : 1)) continue;
+        const [x, z] = at(u, w), up = room(x, z, rot, a, b, uneven, inside, 0.4);
+        if (up !== null) { put(sort, x, z, rot, a, b, up); things[sort].at(-1).rot += turn; some = true; }
+      }
+      // Up to three beds beside each other, two deep.
       for (let k = 0; k < 8; k++) {
-        const [x, z] = at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
-        if (luck < 0.1) continue;
-        const pick = (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, 0.28);
+        const [x, z] = dug ? at(1.75 + (k & 1) * 3.02, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
+        if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
+        const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28); // dug over whole: row touches row
         if (up === null) continue;
         put(sort, x, z, rot, ...BED, up);
         some = true;
       }
-      for (const [k, [sort, share, a, b, uneven]] of [['shed', 0.12, 1.3, 1, 0.25], ['compost', 0.5, 0.55, 0.55, 0.3], ['barrel', 0.4, 0.3, 0.3, 0.3]].entries()) {
-        if (!some || hash(mx, mz, 108 + k) > share) continue;
-        const [x, z] = at(8.35 - (k ? 0 : 0.2), [3.2, 1, 5.4][k]), up = room(x, z, rot, a, b, uneven, inside);
-        if (up !== null) put(sort, x, z, rot + (k ? 0 : -Math.PI / 2), a, b, up);
-      }
+      if (some) things.dug.push({ x: mx, z: mz, rot, a: PLOT[0] / 2, b: PLOT[1] / 2, luck: hash(mx, mz, 110), dug });
       if (some) count.plots++;
       yield;
     }
