@@ -25,6 +25,7 @@ export default {
     BUILDINGS.forEach((b, i) => {
       const ring = replace(...b.at, { reach: 150, solid: !b.open, keep: b.keep });
       if (!ring) return; // the data changed: keep whatever stands there now
+      if (b.open) (ctx.openSites ??= []).push(taken.get(ring)); // no collider of its own, but no door of a neighbour may open onto it
       const rings = [ring, ...(b.also ?? []).map(([x, z]) => replace(x, z, { reach: 150 }))], gates = [];
       for (const r of rings) {
         const data = taken.get(r), entry = byBuilding.get(data);
