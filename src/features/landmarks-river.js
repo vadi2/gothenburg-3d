@@ -26,6 +26,7 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
+import { FLOATING_DOCKS } from '../landmarks/floating-docks.js';
 import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
@@ -82,6 +83,7 @@ export default {
       ...ERIKSBERG_HALLS,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
+      ...FLOATING_DOCKS,
       PAINTED_HALL,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
