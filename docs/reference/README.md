@@ -31,6 +31,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
 | [street-layout.md](street-layout.md) | Widths, lanes and cycle paths: what the open data says, and how far the game follows it |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
+| [cemetery-walls.md](cemetery-walls.md) | Nearly every cemetery has a wall, and each its own (a few have only a fence): yellow brick, rough granite, mortared stone; the portal TÄNK PÅ DÖDEN |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
 | [bike-paths.md](bike-paths.md) | Asphalt, 3 to 4.5 m, walkers beside a white line; Hisingsbron measured; which source to believe |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
