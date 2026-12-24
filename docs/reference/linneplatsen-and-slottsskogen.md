@@ -80,4 +80,4 @@ By Museivägen, about x -1115, z 2070. From the city's aerial photos of 2023 and
 - Seven round lanes, about 0.7 m wide, trodden ground, 2.4, 4.1, 5.4, 7.0, 8.4, 9.9 and 11.4 m from the middle. OpenStreetMap has them and the openings between them as footways.
 - Between them clipped evergreen hedges 0.7 to 1 m wide. How high, no source says: the shadow gives about 1.7 m.
 - Ways in from the north-east, north-west and east. A second hedge goes round the west and south sides, and a gravel path between the two.
-- Not in the game yet: the dead ends inside the lanes, and the mosaic.
+- Not in the game yet: the dead ends inside the lanes, the mosaic, and the way in to it through the innermost hedge (not on the map).
