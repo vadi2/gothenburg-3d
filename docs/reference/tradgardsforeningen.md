@@ -42,6 +42,10 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 
 **Built since:** the main paths are 4 m wide, smooth and pink-grey with a sharp grass edge, those of the rose gardens stay narrow (`src/core/garden.js`); globe lamps on dark red posts with green leaves.
 
-**Order by effect, what is left:** the closed belts of trees, shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
+**Tree heights and places (T46):** every tree has its height from the canopy height map of Meta and WRI (`pipeline/canopy.py`), and crowns that
+nobody had mapped have a tree. Along the moat the trees are 15 to 20 m tall and stand close. Crowns cover 61% of the canopy that map
+shows in the garden, over 6% of its open ground (before: 49% and 11%).
+
+**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.
