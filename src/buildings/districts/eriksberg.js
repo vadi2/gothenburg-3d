@@ -6,7 +6,13 @@ import { settlePostwar } from '../postwar.js';
 
 const WHITE_RAIL = { cols: ['#e2e4e2'], every: 2, min: 12 }, PALE = ['#9fa098', '#a8a9a2'], COPPER = '#8ea896';
 
+// The sheds on the pier: white plaster, a dark band of timber under the eaves, few openings. Seen from the south-west; the other two sides are drawn the same.
+const gate = [{ board: '#4a3935', u: 0, w: 14, y: [5.2, 7.45] }, { door: '#4a4340', u: 4.6, w: 1.4 }, { win: 2, u: 10.2, w: 1.1, y: [1.5, 2.7] }];
+const shed = (sheet) => ({ style: LAMELLA, plain: 1, fresh: 1, seed: 6, walls: ['#dfdfdb'], blind: 1, gable: '#dfdfdb', roof: 'gabled', pitch: 0.31, sheet, eaves: 0.7, boxes: { at: [] },
+  terrace: { unit: 14, white: '#e6e5df', fronts: [[-0.93, -0.36], [0.93, 0.36], [0.36, -0.93], [-0.36, 0.93]].map((to) => ({ to, parts: gate })) } });
+
 export const LOOKS = {
+  pierShed: shed('#7f909e'), pierShedPale: shed('#ccd1d5'),
   shipOffice: { style: MODERN, walls: ['#6f544c'], brick: 1, seed: 140, roof: 'flat', cap: '#8f8f88', deck: PALE },
   headOffice: { style: LAMELLA, plain: 1, walls: ['#7d6250'], brick: 1, roof: 'flat', cap: COPPER, board: 0.7, deck: ['#5d6060'] }, // the shipyard's head office
   // White on a foot of red brick, the top floor stands back and is clad in grey sheet.
@@ -40,6 +46,7 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height in metres where none is measured or the measurement is wrong (Eriksbergsgården's 9 is its low hall; the rows by the park have 5.8 and throw longer shadows).
 const HOUSES = [
+  [-2845, -690, 'pierShed', 8.45, 2], [-2828, -728, 'pierShedPale', 8.15, 2],
   [-2850, -416, 'shipOffice'], [-2882, -494, 'headOffice'], [-2930, -443, 'headOffice', 14],
   [-3004, -386, 'ridgeHouse'], [-3019, -405, 'ridgeHouse'], [-2988, -350, 'ridgeHouse'], [-3040, -430, 'ridgeHouse'],
   [-2970, -518, 'ridgeHouse'], [-2940, -481, 'ridgeHouse'], [-2945, -505, 'ridgeHouse'],

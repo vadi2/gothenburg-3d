@@ -7,7 +7,7 @@ const WHITE = '#d9d8d1', CREAM = '#d8cfb6', YELLOW = '#d3bf8d', BLUE = '#c3ccd0'
 const ORANGE = '#b67d63', RED = '#8a5e50', BROWN = '#7b6052';
 const SHEET = { red: '#9c4a3e', grey: '#83827f', zinc: '#a3a8aa', beige: '#b8a48c' };
 // Two floors on a low cellar, no balconies; box dormers a fifth in from each end where the attic is lived in.
-const slab = (wall, felt, box, wide = 2, at = [0.2, 0.8]) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.58, felt, tiles: 1, plain: 1, trim: 1, hall: 2, foot: [0.9, STONE, 0], seed: 6,
+const slab = (wall, felt, box, wide = 2, at = [0.2, 0.8]) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.58, felt, tiles: 2, plain: 1, trim: 1, hall: 2, foot: [0.9, STONE, 0], seed: 6,
   ...(wall === BRICK ? { brick: 1 } : {}), boxes: { col: SHEET[box ?? 'grey'], sill: 0.9, at: box ? at : [], wide } }); // no box: no roof windows either
 
 const HOUSES = [
@@ -25,7 +25,7 @@ const HOUSES = [
   [-2808, -475, slab(WHITE, BROWN)], [-2775, -404, slab(YELLOW, BROWN, 'grey')], [-2758, -368, slab(CREAM, BROWN, 'red')], [-2811, -367, slab(YELLOW, BROWN, 'red')],
   [-2875, -384, slab(BLUE, BROWN, 'zinc')], [-2848, -331, slab(YELLOW, BROWN)], [-2740, -333, slab(BRICK, BROWN)], [-2795, -331, slab(BRICK, BROWN)],
   // The care home round a garden: one white floor with bays.
-  [-2804, -524, { style: LAMELLA, walls: [WHITE], roof: 'hipped', felt: ORANGE, tiles: 1, plain: 1, trim: 1, hall: 1, seed: 6 }],
+  [-2804, -524, { style: LAMELLA, walls: [WHITE], roof: 'hipped', felt: ORANGE, tiles: 2, plain: 1, trim: 1, hall: 1, seed: 6 }],
 ];
 
 const { LOOKS, named } = nameLooks('sannSlab', HOUSES);

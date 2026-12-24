@@ -13,7 +13,7 @@ const slab = (col, to, more = {}) => {
 const LEMON = '#cdc386', BLUE = '#9db0c0', PEA = '#aebf94', PLAIN = '#c0c1be', LONG = { every: 20, both: 1 }; // LONG: larger flats, balconies and entrances on one side
 
 // Row houses on the hill to the west: white, a storey and a half, with a line of small box dormers towards the garden only.
-const row = (dormers, to, more) => ({ style: LAMELLA, walls: ['#dad9d2'], roof: 'gabled', pitch: 0.8, tiles: 1, plain: 1, trim: 1, foot: [0.5, PLINTH], seed: 6,
+const row = (dormers, to, more) => ({ style: LAMELLA, walls: ['#dad9d2'], roof: 'gabled', pitch: 0.8, tiles: 2, plain: 1, trim: 1, foot: [0.5, PLINTH], seed: 6,
   boxes: { sill: 1, at: Array.from({ length: dormers }, (_, i) => 0.1 + (0.8 * i) / (dormers - 1)), wide: 1, to }, ...more });
 
 export const LOOKS = {
@@ -22,12 +22,12 @@ export const LOOKS = {
   jattPeaW: slab(PEA, WEST), jattPeaLong: slab(PEA, SOUTH, LONG), jattPeaNew: slab(PEA, SOUTH, { ...LONG, sheet: WHITE }),
   jattGreyS: slab(PLAIN, SOUTH), jattGreyW: slab(PLAIN, WEST), jattGreyNew: slab(PLAIN, SOUTH, { sheet: WHITE }),
   // The older shops: two floors of yellow plaster under orange tiles.
-  jattShops: { style: LAMELLA, walls: ['#d6c08c'], roof: 'gabled', felt: '#c98a5e', tiles: 1, plain: 1, hall: 2 },
+  jattShops: { style: LAMELLA, walls: ['#d6c08c'], roof: 'gabled', felt: '#c98a5e', tiles: 2, plain: 1, hall: 2 },
   jattRow5: row(5, SOUTH), jattRow6: row(6, SOUTH), jattRow10: row(10, SOUTH), jattRow12: row(12, SOUTH), jattRow6W: row(6, WEST), jattRow6Red: row(6, WEST, { tip: '#a3564a' }),
   // Three later point blocks by the crossing: salmon plaster, white balconies (their white corners are not made), low hipped roofs of grey sheet.
   jattPoint: { style: LAMELLA, walls: ['#cda491'], roof: 'hipped', pitch: 0.18, sheet: '#8b9396', fresh: 1, seed: 6, foot: [0.6, PLINTH], balcony: { cols: ['#dcdcd6'], every: 2, to: [-0.45, -0.89] } },
   // Shop, boiler house and youth club, 1954: red brick and red tiles, and the tall chimney of the boilers.
-  jattBoiler: { style: LAMELLA, walls: ['#7a443a'], brick: 1, felt: '#b06a58', tiles: 1, plain: 1, hall: 1,
+  jattBoiler: { style: LAMELLA, walls: ['#7a443a'], brick: 1, felt: '#b06a58', tiles: 2, plain: 1, hall: 1,
     tower: { ring: [-3631.8, 1244.2, -3630.2, 1244.2, -3630.2, 1245.8, -3631.8, 1245.8], h: 15, ground: 1, wall: '#7a443a', brick: 1, cap: '#55504c' } },
 };
 

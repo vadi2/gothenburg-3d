@@ -7,7 +7,7 @@ const WALL = '#dedcd2', FRAME = '#e6e5df', DOOR = '#6d4a35';
 // Tiles in the aerial photo of 2023: salmon, dull salmon, orange, red-brown, red, brown, grey-tan, dark. In small letters: the low part at the end of a row.
 const TILES = { S: '#c98e70', T: '#b98a70', O: '#d1865a', R: '#b07c64', C: '#b0644f', B: '#8d6c5d', G: '#a08f7d', D: '#50585a' };
 const THIRD = [{ win: 2, u: 7, w: 1.5, y: [0.95, 2.2] }, { win: 2, u: 7, w: 1.5, y: [3.55, 4.8] }]; // one more window on each floor of a wide home
-const home = (unit, ridge, garden, street) => ({ style: LAMELLA, seed: 6, walls: [WALL], blind: 1, gable: WALL, roof: 'gabled', pitch: 0.55, tiles: 1, plain: 1, ridge, hearth: 1,
+const home = (unit, ridge, garden, street) => ({ style: LAMELLA, seed: 6, walls: [WALL], blind: 1, gable: WALL, roof: 'gabled', pitch: 0.55, tiles: 2, plain: 1, ridge, hearth: 1,
   terrace: { unit, white: FRAME, fronts: [
     { to: garden, parts: [{ win: 3, u: 0.6, w: 2.3, y: [0.85, 2.2] }, { door: DOOR, u: 4, w: 0.95 }, { win: 2, u: 0.8, w: 1.5, y: [3.55, 4.8] }, { win: 2, u: 3.7, w: 1.5, y: [3.55, 4.8] }, ...(unit > 9 ? THIRD : [])] },
     { to: street, parts: [{ door: DOOR, u: 0.8, w: 0.95, over: 1 }, { win: 2, u: 3.3, w: 1.5, y: [0.95, 2.2] }, { win: 1, u: 0.9, w: 0.8, y: [3.7, 4.8] }, { win: 2, u: 3.3, w: 1.5, y: [3.55, 4.8] }, ...(unit > 9 ? THIRD : [])] },
@@ -19,7 +19,7 @@ const WAYS = { // the ridge, the gardens, the street: [east, north]
   South: [[0.86, -0.51], [-0.51, -0.86], [0.51, 0.86]],
 };
 
-export const LOOKS = Object.fromEntries(Object.entries(WAYS).flatMap(([k, w]) => [[`row${k}`, home(6.1, ...w)], [`wide${k}`, home(9.7, ...w)], [`low${k}`, LOW]]));
+export const LOOKS = { ...Object.fromEntries(Object.entries(WAYS).map(([k, w]) => [`row${k}`, home(6.1, ...w)])), wideSouth: home(9.7, ...WAYS.South), rowLow: LOW };
 
 // Middle of each home (x east, z south, metres) and its tiles, a row on each line.
 const HOMES = {
@@ -61,6 +61,6 @@ const HOMES = {
 const WIDE = new Set(['-3767,489', '-3739,465']); // one home, one chimney, 9 to 10 m
 
 export const settle = (buildings) => settleHouses(buildings, Object.entries(HOMES).flatMap(([k, list]) => list.map(([x, z, t]) => {
-  const look = WIDE.has(`${x},${z}`) ? 'wide' : t && t === t.toLowerCase() ? 'low' : 'row';
-  return [x, z, look + k, 0, 0, TILES[t.toUpperCase()]]; // without a letter: the colour of the layer 'roofs'
+  const look = WIDE.has(`${x},${z}`) ? 'wideSouth' : t && t === t.toLowerCase() ? 'rowLow' : `row${k}`;
+  return [x, z, look, 0, 0, TILES[t.toUpperCase()]]; // without a letter: the colour of the layer 'roofs'
 })), LOOKS);

@@ -6,8 +6,8 @@ import { settleHouses } from './settle.js';
 const ORANGE = '#d08a6c', BROWN = '#9c7c6c'; // tiles as an air photo shows them: the map's colours are darkened in the game
 const BASE = [0.9, '#98948a']; // grey concrete
 
-const brick = { style: LAMELLA, felt: ORANGE, walls: ['#9c8a63', '#978560', '#a28f69'], brick: 1, foot: BASE, roof: 'gabled', tiles: 1 };
-const plaster = (wall, more) => ({ style: LAMELLA, felt: BROWN, walls: [wall], foot: BASE, roof: 'hipped', tiles: 1, ...more });
+const brick = { style: LAMELLA, felt: ORANGE, walls: ['#9c8a63', '#978560', '#a28f69'], brick: 1, foot: BASE, roof: 'gabled', tiles: 2 };
+const plaster = (wall, more) => ({ style: LAMELLA, felt: BROWN, walls: [wall], foot: BASE, roof: 'hipped', tiles: 2, ...more });
 const RAILS = { cols: ['#d9d3bd'], every: 3, min: 9 }, WHITE_RAILS = { cols: ['#e3e0d6'], every: 2, min: 9, court: 1 };
 
 export const LOOKS = {
@@ -30,15 +30,15 @@ export const LOOKS = {
   kyrkWhite: plaster('#dfded6', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   kyrkMint: plaster('#ccd6cb', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   // Later houses: a bent one of 2016 in red under red sheet, two long white slabs under flat roofs.
-  kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 1, roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
+  kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 2, roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
   // Two white towers on the rock by Biskopsgatan under pale yellow sheet; two houses finished after 2017 north of the library in brick under orange tiles.
-  kyrkTower: { style: LAMELLA, walls: ['#dedcd4'], sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 1, fresh: 1, plain: 1, trim: 1 },
-  kyrkOrange: { style: LAMELLA, walls: ['#a87a66'], brick: 1, felt: ORANGE, roof: 'gabled', pitch: 0.45, tiles: 1, fresh: 1, boxes: { at: [] }, balcony: { cols: ['#d3d8d8'], every: 4, to: [-0.24, -0.97] } },
+  kyrkTower: { style: LAMELLA, walls: ['#dedcd4'], sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 2, fresh: 1, plain: 1, trim: 1 },
+  kyrkOrange: { style: LAMELLA, walls: ['#a87a66'], brick: 1, felt: ORANGE, roof: 'gabled', pitch: 0.45, tiles: 2, fresh: 1, boxes: { at: [] }, balcony: { cols: ['#d3d8d8'], every: 4, to: [-0.24, -0.97] } },
   // The care home on Byalagsgatan: wings under low hipped roofs of grey sheet, dark brick.
-  kyrkCare: { style: LAMELLA, plain: 1, walls: ['#7d5749'], brick: 1, roof: 'gabled', pitch: 0.22, sheet: '#666d70', tiles: 1, boxes: { at: [] } },
+  kyrkCare: { style: LAMELLA, plain: 1, walls: ['#7d5749'], brick: 1, roof: 'gabled', pitch: 0.22, sheet: '#666d70', tiles: 2, boxes: { at: [] } },
   // Byalagsgatan's east side: white slabs under low grey-brown roofs (drawn as sheet; felt on a low gable becomes tiles), and two under brown tiles.
   kyrkFelt: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.2, sheet: '#8d877d', trim: 1, balcony: { cols: ['#d6d3ca'], every: 2, to: [-1, 0.2] } },
-  kyrkGallery: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.35, felt: '#8f7468', tiles: 1, trim: 1, boxes: { at: [] }, balcony: { cols: ['#d6d3ca'], every: 3, to: [-1, 0] } },
+  kyrkGallery: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.35, felt: '#8f7468', tiles: 2, trim: 1, boxes: { at: [] }, balcony: { cols: ['#d6d3ca'], every: 3, to: [-1, 0] } },
   kyrkNewWhite: { style: LAMELLA, walls: ['#dcdbd5'], roof: 'flat', cap: '#d0d0cb', felt: '#c4c5c2', fresh: 1, plain: 1 },
 };
 

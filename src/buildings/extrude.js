@@ -37,7 +37,7 @@ import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
-const ROUND = 115; // the seed that rounds windows in facade-shader.js (districts/farjenas.js): no house gets it by chance
+const ROUND = 116; // the seed that rounds windows in facade-shader.js (districts/farjenas.js); a landshövdingehus that draws it by lot gets the next one
 
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
@@ -167,7 +167,7 @@ export const extruder = {
       // Churches get a single row of tall windows (two in towers).
       const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
       const seeds = look?.seeds ?? quarter?.seeds;
-      const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? (Math.floor(j3 * 255) === ROUND ? ROUND + 1 : Math.floor(j3 * 255));
+      const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255) + (style === LANDSHOVDING && Math.floor(j3 * 255) === ROUND ? 1 : 0);
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, roof.joined) : insetRing(r, -ov))) : NO_RINGS;
@@ -620,7 +620,7 @@ export const extruder = {
         for (const e of [-1, 1]) for (const v of [-0.7, 0.7]) {
           const at = (w) => [cx + ax * (hl + 0.05) * e - ay * (v + w) * e, cy + ay * (hl + 0.05) * e + ax * (v + w) * e], [px, py] = at(-W / 2), [qx, qy] = at(W / 2);
           if (Math.min(roofAt(roof.planes, px, py), roofAt(roof.planes, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
-          if (![[px, py], [qx, qy]].every(([x, y]) => inside(outer, x - ax * e * 0.3, y - ay * e * 0.3))) continue; // the outline steps back here
+          if (look.loft && ![[px, py], [qx, qy]].every(([x, y]) => inside(outer, x - ax * e * 0.3, y - ay * e * 0.3))) continue; // the outline steps back here
           t.setNormal(ax * e, 0, -ay * e);
           const id = Math.abs(Math.round((px * 7 + py * 13) * 10)) % 97 + 1;
           t.vert(px, foot, -py, 0, 0, 0, id); t.vert(qx, foot, -qy, W, 0, 0, id); t.vert(qx, foot + H, -qy, W, H, 0, id); t.vert(px, foot + H, -py, 0, H, 0, id);
@@ -888,7 +888,7 @@ export const extruder = {
       };
       // `tiles`: slopes that all but meet at the ridge, as far as the outline allows it.
       if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) {
-        const d = width * part, steep = whole(d, (q) => insetRing(q, d)) ?? whole(d, (q) => insetPlain(q, d, 2) ?? insetRing(q, d)); // or without its small jogs
+        const d = width * part, steep = whole(d, (q) => insetRing(q, d)) ?? (LOOKS[b.look].tiles === 2 ? whole(d, (q) => insetPlain(q, d, 2) ?? insetRing(q, d)) : null); // 2: without its small jogs if need be
         if (steep) return { kind: 'inset', eaves: eavesFor(d * slope), rise: d * slope, ...steep };
       }
       let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));

@@ -5,7 +5,7 @@ import { nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#dad9d2', CREAM = '#dbd2b9', YELLOW = '#d6c594', STONE = '#8f8c85', RED = '#9c5a4c', ZINC = '#a3a8aa', BROWN = '#7b6052';
 // Tiled roof without windows; box dormers of sheet where the attic is lived in.
-const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.5, tiles: 1, trim: 1, foot: [0.8, STONE], boxes: { at: [], wide: 2 }, seed: 6, plain: 1, ...more });
+const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.5, tiles: 2, trim: 1, foot: [0.8, STONE], boxes: { at: [], wide: 2 }, seed: 6, plain: 1, ...more });
 // The same under a low roof of grey sheet.
 const low = (wall, more) => slab(wall, { pitch: 0.3, tiles: 0, sheet: '#8b9396', ...more });
 const railed = (cols, more) => ({ balcony: { cols, every: 3, ...more } });

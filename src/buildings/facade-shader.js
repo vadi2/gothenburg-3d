@@ -909,7 +909,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
     vec2 q = vec2(x, y - mid);
     bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5)
-      || (lower == 2 && ground && !door && abs(seed * 255.0 - 115.0) < 0.5)); // round tops in the brick under the boards, for the one look with this seed (ROUND in extrude.js)
+      || (lower == 2 && ground && !door && abs(seed * 255.0 - 116.0) < 0.5)); // round tops in the brick under the boards, for the one look with this seed (ROUND in extrude.js)
     float d = fHole(q, half_, arched);
     float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);

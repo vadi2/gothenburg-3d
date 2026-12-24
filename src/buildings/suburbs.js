@@ -17,7 +17,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap };
  * `pyramid`: a square glass roof standing on a flat one, { at: [x, z], half, rise, way: [east, north] };
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
- * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well (as steep as `pitch`), which otherwise is a skirt of sheet;
+ * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well (as steep as `pitch`), which otherwise is a skirt of sheet; 2: small jogs in the outline left out if it needs that;
  * `joined`: [half the depth of the house at most, slope], a tiled roof that runs on over the houses next door, round the corners of a block;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
  * `balcony`: { cols, every, from, min, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one; `strip`: windows up the `gable`, { from, to, col, seed };

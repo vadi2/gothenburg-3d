@@ -14,8 +14,8 @@ Own homes of 1953 east of Långströmsgatan in Kyrkbyn. Code: `src/buildings/dis
 - Eaves 3.7 m above the ground (base map, the middle of all). The shadow of one house gives a ridge about twice as high, so a pitch of 42 degrees.
 
 ## Assumed
-- The colour of each single house. The register says individual, somewhat more often oxide yellow: here 4 in 10 yellow, the rest white, greys, beige and brown; one
-  detached house in sixteen in pale brick. Which is which is drawn by lot.
+- The colour of 54 of the 64 detached houses and of all homes in rows and pairs; ten are white, read off photos (villa-walls.md). The register says individual,
+  somewhat more often oxide yellow: here about 4 in 10 yellow, the rest white, greys, beige and brown; three detached houses in pale brick. Which is which is drawn by lot.
 - All homes in the rows have the eaves of the type, 3.7 m, each above its own ground. The base map has 2.4 to 3.8 m for whole rows.
 
 ## Missing

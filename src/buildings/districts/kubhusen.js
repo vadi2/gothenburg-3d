@@ -1,6 +1,6 @@
 // Kubhusen, 1953: 64 detached houses, nine rows and seven linked pairs east of Långströmsgatan, all one type of the city's own-homes office: nearly a
 // cube, one floor and an attic on a cellar that stands half out of the ground. The owners have clad and painted each in their own way since.
-// Sources, and what is only assumed (the colour of each single house is): docs/reference/kubhusen.md.
+// Sources, and what is only assumed (the colour of most single houses is): docs/reference/kubhusen.md.
 import { WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
