@@ -22,7 +22,7 @@ const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, load
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
   smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 130, cinematic: 99, cyclists: 95, 'wet-streets': 88, queues: 75,
-  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, 'hip-roofs': 5, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
+  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, 'live-card': 45, keyboard: 15, audio: 14, 'merge-layers': 3, 'hip-roofs': 5, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
   loading: 175,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
@@ -83,7 +83,7 @@ async function nextPort() {
 function copy(name) {
   const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
   folders.add(dir);
-  for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['dist', 'src', 'tests', 'public', 'scripts', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   return dir;
 }
