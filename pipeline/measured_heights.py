@@ -37,7 +37,8 @@ EVEN, SHARE, SEEN = 0.85, 0.6, 0.25  # with less of the edge in one band the out
 
 
 def key(b):
-    return f'{b["r"][0][0]},{b["r"][0][1]},{len(b["r"][0]) // 2}'
+    x, y, x1, y1 = b["r"][0][:4]  # two corners: neighbours can begin at the same one
+    return f'{x},{y},{x1},{y1},{len(b["r"][0]) // 2}'
 
 
 def cut(house, at, z, street, ground):
