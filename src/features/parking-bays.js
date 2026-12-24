@@ -4,6 +4,7 @@
 import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillKey } from '../traffic/car-park-fill.js';
+import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
 import { fillKungstorget, onKungstorget } from '../traffic/kungstorget.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
@@ -174,6 +175,7 @@ function* fill(ctx, cars, pick, found) {
   fillSkanstorget(ctx, cars, pick, found, rng(53));
   yield;
   fillKungstorget(ctx, cars, pick, found, rng(59));
+  fillHogsboDeck(ctx, cars, pick, found, rng(61));
   ctx.stats.bays = stats;
 }
 
