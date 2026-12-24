@@ -44,7 +44,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `plain`: no balconies.
- * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }.
+ * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }; `half`: [along `way`, across] for a long one, `from`: metres above the ground where it starts.
  * `rail`: colour of the balconies.
  * `roof`: its shape where the map has none.
  * `seed`: the details the shader makes up.

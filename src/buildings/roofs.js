@@ -91,8 +91,16 @@ export function skylight(t, cx, cy, ax, ay, hl, hw, y, rise) {
   }
 }
 
-/** A square glass roof with four slopes, `half` from the middle to each side. */
+/** A square glass roof with four slopes, `half` from the middle to each side; [half its length, half its width] for a long one with a ridge. */
 export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
+  if (half.length) {
+    const [l, w] = half, sl = Math.hypot(w, rise), at = (u, v, up, tu, tv) => t.vert(cx + ax * u - ay * v, y + up, -(cy + ay * u + ax * v), tu, tv, 0, 0);
+    for (const s of [1, -1]) {
+      t.setNormal((ay * s * rise) / sl, w / sl, (ax * s * rise) / sl); at(-l * s, -w * s, 0, 0, 0); at(l * s, -w * s, 0, 2 * l, 0); at((l - w) * s, 0, rise, 2 * l - w, sl); at((w - l) * s, 0, rise, w, sl); t.quad();
+      t.setNormal((ax * s * rise) / sl, w / sl, (-ay * s * rise) / sl); at(l * s, -w * s, 0, 0, 0); at(l * s, w * s, 0, 2 * w, 0); at((l - w) * s, 0, rise, w, sl); t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
+    }
+    return;
+  }
   const sl = Math.hypot(half, rise);
   for (const [ux, uy] of [[ax, ay], [-ay, ax], [-ax, -ay], [ay, -ax]]) { // outwards from each side
     const at = (e) => [cx + (ux - uy * e) * half, cy + (uy + ux * e) * half], [px, py] = at(-1), [qx, qy] = at(1);

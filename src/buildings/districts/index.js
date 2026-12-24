@@ -40,6 +40,7 @@ import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
+import * as kvarteretVarnamo from './varnamo.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -121,6 +122,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
+  kvarteretVarnamo,
   newTown,
   lindholmen,
   sannegard,
