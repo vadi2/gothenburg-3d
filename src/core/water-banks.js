@@ -141,6 +141,15 @@ async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
     }
     if (performance.now() - since > 8) { await pause(); since = performance.now(); }
   }
+  await pause();
+  // Between two cells the colours run into each other: with that of the lawn left in the water, pale lines crossed the mirrored trees.
+  for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
+    const i = (r * COLS + c) * 4;
+    if (px[i + 3]) continue;
+    let best = i;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = i + (b * COLS + a) * 4; if (px[j + 3] > px[best + 3]) best = j; }
+    px.copyWithin(i, best, best + 3);
+  }
   return px;
 
   /** The hand-built houses (landmark-kit.js), which are not among the others: each in the colour most of its walls have. */
