@@ -50,7 +50,7 @@ const DETAIL = {
   cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], cards: 400, near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
-const TALLEST = 18;      // m, about the height of a large tree: how far its shadow reaches
+const TALLEST = 30;      // m, about the height of the largest tree: how far its shadow reaches
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = CLEAR;       // from the street nothing is visible beyond
@@ -564,7 +564,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         vLeaf = vec4(position, aCrown);` : ''}
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
-        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / dot(turn[0], turn[0]) - vec3(0.0, 6.5, 0.0); // the same for a whole card
+        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2])) - vec3(0.0, 6.5, 0.0); // the same for a whole card
         toEye = normalize(toEye);
         // From below, the top of a crown is still seen between the boughs and along its edge.
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
