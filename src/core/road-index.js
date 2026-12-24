@@ -12,7 +12,7 @@ export function createRoadIndex() {
   let bounds = new Float64Array(1 << 17), met = new Uint32Array(1 << 15); // per street: four numbers, and the question that met it last
   let next = new Int32Array(1 << 17), item = new Int32Array(1 << 17), nodes = 0, question = 0;
 
-  return {
+  const index = {
     /** seg: {xz: Float64Array, ...} */
     add(seg) {
       const id = segs.length, { minx, minz, maxx, maxz } = ringBounds(seg.xz);
@@ -80,15 +80,16 @@ export function createRoadIndex() {
       };
       return (x, z, r = 50) => {
         if (known !== segs.length || !(Math.max(Math.abs(x - x0), Math.abs(z - z0)) + r <= reach)) collect(x, z, r + AROUND);
-        let bd = r * r, at = -1;
+        let bd = r * r, at = -1, tie = false; // two streets that meet are equally near: which of them counts must not depend on what was asked before
         for (let i = 0; i < many; i++) {
           const d = distSqToSegment(x, z, line[4 * i], line[4 * i + 1], line[4 * i + 2], line[4 * i + 3]);
-          if (d < bd) { bd = d; at = i; }
+          if (d < bd) { bd = d; at = i; tie = false; } else if (d === bd && at >= 0 && owner[i] !== owner[at]) tie = true;
         }
         if (at < 0) return null;
-        found.seg = owner[at]; found.dist = Math.sqrt(bd);
+        found.seg = tie ? index.nearest(x, z, r, filter).seg : owner[at]; found.dist = Math.sqrt(bd);
         return found;
       };
     },
   };
+  return index;
 }
