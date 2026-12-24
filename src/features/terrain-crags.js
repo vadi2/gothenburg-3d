@@ -189,10 +189,10 @@ function build(THREE, { line, from, to }, ground, step) {
   return g;
 }
 
-/** Dark grey stone, with moss where a face looks up. */
+/** Grey stone, the colour of the bare rock round it (rock() in terrain.js), with moss where a face looks up. */
 function paint([ax, ay, az], [bx, by, bz], [cx, cy, cz]) {
   const e = [bx - ax, by - ay, bz - az], f = [cx - ax, cy - ay, cz - az];
   const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], up = n[1] / (Math.hypot(...n) || 1);
   const wide = noise(ax / 2.3 + ay, az / 2.3 - ay, 9), moss = smooth((up - 0.45 + 0.45 * wide) / 0.35) * 0.85, k = 0.85 + 0.2 * noise(ax / 0.8, az / 0.8 + ay / 0.8, 10) + 0.12 * wide;
-  return [0.17, 0.168, 0.16].map((c, i) => k * (c * (1 - moss) + [0.105, 0.135, 0.05][i] * moss));
+  return [0.225, 0.217, 0.207].map((c, i) => k * (c * (1 - moss) + [0.105, 0.135, 0.05][i] * moss));
 }
