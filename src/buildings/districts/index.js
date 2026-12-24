@@ -19,6 +19,7 @@ import * as oddHouses from './odd-houses.js';
 import * as ovreEriksberg from './ovre-eriksberg.js';
 import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
+import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
 import * as tolered from './tolered.js';
 import * as gamlestaden from './gamlestaden.js';
@@ -111,6 +112,7 @@ const DISTRICTS = [
   ovreEriksberg,
   farjenas,
   sannegardSlabs,
+  schoolsWest,
   smallRows,
   tolered,
   gamlestaden,
