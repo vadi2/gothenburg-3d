@@ -74,8 +74,8 @@ export default {
     ctx.heightAt = (x, z, y) => {
       const on = deckAt(x, z, y);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
-      const g = floorAt(x, z, y) ?? platforms.at(x, z) ?? ground(x, z);
-      return g > y && inPool(x, z) && floorAt(x, z, y) === null ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
+      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? ground(x, z);
+      return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
     ctx.addPassRule((x, z, c) => {

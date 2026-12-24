@@ -25,7 +25,10 @@ export function createContext({ renderer, scene, camera, onProgress }) {
   const roads = createRoadIndex();
   const passFns = [];
   const roofFns = [];
+  const raised = new Grid(40); // {fn, box}, see raiseGround
   let heightFn = () => 0;
+  /** May the bike go through this collider? A plain loop: a function made here would be garbage in every one of thousands of calls. */
+  const passes = (x, z, c) => { for (const fn of passFns) if (fn(x, z, c)) return true; return false; };
 
   const ctx = {
     THREE, renderer, scene, camera,
@@ -52,10 +55,17 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     materials: null,
 
     /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
-    heightAt: (x, z) => heightFn(x, z),
+    heightAt(x, z) {
+      let h = heightFn(x, z);
+      for (const { fn, box } of raised.at(x, z)) if (x >= box.minx && x <= box.maxx && z >= box.minz && z <= box.maxz) h = fn(x, z, h);
+      return h;
+    },
     setHeightFn(fn) { heightFn = fn; },
-    /** Something to stand on above the ground, a stair or terrace: fn(x, z, below) gives the height there, `below` being what it was. */
-    raiseGround(fn) { const under = heightFn; heightFn = (x, z) => fn(x, z, under(x, z)); },
+    /**
+     * Something to stand on above the ground, a stair or terrace: fn(x, z, below) gives the height there, `below` being what it was.
+     * box: {minx, minz, maxx, maxz} round all of it; fn is asked only in there. The height is asked for thousands of times a frame.
+     */
+    raiseGround(fn, box) { raised.insert({ fn, box }, box.minx, box.minz, box.maxx, box.maxz); },
 
     /** Register a per-frame callback fn(dt, ctx). */
     onUpdate(fn) { updaters.push(fn); },
@@ -91,8 +101,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
         if (x < c.minx || x > c.maxx || z < c.minz || z > c.maxz) continue;
         // The river has hundreds of corners and is asked about constantly: index big rings on first use.
         if (c.ring.length > 96 ? !(c.inside ??= ringTester(c.ring))(x, z) : !pointInRing(x, z, c.ring)) continue;
-        if (passFns.some((fn) => fn(x, z, c))) continue;
-        return c;
+        if (!passes(x, z, c)) return c;
       }
       return null;
     },

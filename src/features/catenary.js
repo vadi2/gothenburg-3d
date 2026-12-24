@@ -456,7 +456,8 @@ function* build(ctx) {
   }
 
   yield;
-  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  // One for what has a colour per instance, one for the rest: sharing it, three.js would look up the shader again at every change.
+  const [tinted, plain] = [0, 1].map(() => clearLens(new THREE.MeshLambertMaterial({ vertexColors: true })));
   const o = new THREE.Object3D(), geo = supportGeometries(THREE);
   yield;
   // Instances per tile so they can be culled.
@@ -469,7 +470,7 @@ function* build(ctx) {
     }
     for (const list of byTile.values()) {
       yield;
-      const im = new THREE.InstancedMesh(g, mat, list.length);
+      const im = new THREE.InstancedMesh(g, tint ? tinted : plain, list.length);
       list.forEach((it, i) => { place(it); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (tint) im.setColorAt(i, tint(it)); });
       im.castShadow = shadow; im.receiveShadow = true;
       im.computeBoundingSphere();
