@@ -8,8 +8,8 @@ Photo [lindholmen-dock], April 2025 (a), and [lindholmen-air]. Karlatornet, the 
 
 | House | Real | In the game |
 |---|---|---|
-| **14829**, long side to the dock (69 m of zigzag) | **Four or five tall blocks of blue-green glass**, `#355972` to `#28475c`, each a step lower than the one before, all with a slightly sloping top. The upper floors hang out over **two darker floors set back**; a car road and parked cars in front. A dark, smooth house that mirrors the sky | White with grey bands of windows |
-| **14834**, south of it | Glass in a pale frame, green and brown planting on the roof (from the air) | Red-brown tiles or brick with square windows |
+| **14829**, long side to the dock (69 m of zigzag) | **Four or five tall blocks of blue-green glass**, `#355972` to `#28475c`, each a step lower than the one before, all with a slightly sloping top. The upper floors hang out over **two darker floors set back**; a car road and parked cars in front. A dark, smooth house that mirrors the sky | Blue-green glass over two dark floors since T43's round on Lindholmen; still one height, a flat top and no overhang |
+| **14834**, south of it | Glass in a pale frame, green and brown planting on the roof (from the air) | Done: dark green glass, pale frame, planted roof |
 | **Hotel 14825** | Right: glass on the narrow side; the long side in **silvery panels with small windows spread unevenly**, `#637f9e` in blue shade | Pale grey, close |
 | Between the two | A **low brown house with bands of windows**, four floors | A red block |
 

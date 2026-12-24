@@ -1,13 +1,21 @@
 // Bilinear sampling of the terrain's height grid. No three.js or ctx here: workers use it too.
 // Heights outside the grid repeat its edge.
-export function heightField({ cols, rows, cell, x0, z0, h, pavedMap }) {
+// fine: corrections in steps smaller than the grid's, for the beds of streets on hillsides (fineHeights below), if there are any.
+export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
   const heightAt = (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2);
     const fu = u - c, fv = v - r, i = r * cols + c;
     const a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu;
-    return a + (b - a) * fv;
+    return a + (b - a) * fv + (fine && fine.at[i] ? between(fine, fine.d, fine.at[i] - 1, fu, fv) : 0);
   };
+  /** What the corrections add to the height at x, z: above 0 where the ground is filled up under a street or beside it. */
+  const filledAt = (x, z) => {
+    if (!fine) return 0;
+    const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1), c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), p = fine.at[r * cols + c];
+    return p ? between(fine, fine.d, p - 1, u - c, v - r) : 0;
+  };
+  let slopes = null; // of the corrections, made when they are first asked for
   // Smooth normals at the grid points, interpolated in between.
   const nx = new Float32Array(h.length), nz = new Float32Array(h.length);
   for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
@@ -19,10 +27,74 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap }) {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r, i = r * cols + c;
     const w00 = (1 - fu) * (1 - fv), w10 = fu * (1 - fv), w01 = (1 - fu) * fv, w11 = fu * fv;
-    const X = nx[i] * w00 + nx[i + 1] * w10 + nx[i + cols] * w01 + nx[i + cols + 1] * w11;
-    const Z = nz[i] * w00 + nz[i + 1] * w10 + nz[i + cols] * w01 + nz[i + cols + 1] * w11;
+    let X = nx[i] * w00 + nx[i + 1] * w10 + nx[i + cols] * w01 + nx[i + cols + 1] * w11;
+    let Z = nz[i] * w00 + nz[i + 1] * w10 + nz[i + cols] * w01 + nz[i + cols + 1] * w11;
+    if (fine && fine.at[i]) {
+      slopes ??= fineSlopes(fine, cols, rows, cell);
+      X += between(fine, slopes.x, fine.at[i] - 1, fu, fv);
+      Z += between(fine, slopes.z, fine.at[i] - 1, fu, fv);
+    }
     const l = 1 / Math.sqrt(X * X + Z * Z + 1);
     out[k] = X * l; out[k + 1] = l; out[k + 2] = Z * l;
   };
-  return { cols, rows, cell, x0, z0, h, pavedMap, heightAt, normalAt };
+  return { cols, rows, cell, x0, z0, h, pavedMap, fine, heightAt, normalAt, filledAt };
+}
+
+/** The value at fu, fv (0..1) in patch p of `d`, which has (N + 1)^2 values per patch. */
+function between({ N }, d, p, fu, fv) {
+  const u = fu * N, v = fv * N, c = Math.min(u | 0, N - 1), r = Math.min(v | 0, N - 1), k = (p * (N + 1) + r) * (N + 1) + c;
+  const a = d[k] + (d[k + 1] - d[k]) * (u - c), b = d[k + N + 1] + (d[k + N + 2] - d[k + N + 1]) * (u - c);
+  return a + (b - a) * (v - r);
+}
+
+/**
+ * terrain-fine.bin, inflated (format: pipeline/level_streets.py), for a grid of cols x rows. N: steps per cell. at: per cell the number of its patch, from 1; 0 = none.
+ * d: m to add to the height, (N + 1)^2 per patch. sums: for patchesIn().
+ */
+export function fineHeights(buf, cols, rows) {
+  const [count, N] = new Uint32Array(buf, 0, 2), cells = new Uint32Array(buf, 8, count), side = N + 1, n = count * side * side, from = 8 + 4 * count;
+  if (buf.byteLength !== from + 2 * n) throw new Error(`terrain-fine.bin: ${buf.byteLength} bytes, expected ${from + 2 * n}`);
+  const low = new Uint8Array(buf, from, n), high = new Uint8Array(buf, from + n, n), d = new Float32Array(n), at = new Uint16Array(cols * rows), above = new Int32Array(side);
+  for (let p = 0, k = 0, i = 0; p < count; p++) {
+    at[i += cells[p]] = p + 1;
+    above.fill(0);
+    for (let r = 0; r < side; r++) for (let c = 0, left = 0, corner = 0; c < side; c++, k++) {
+      const v = low[k] | high[k] << 8, up = above[c];
+      left += up - corner + (v >> 1 ^ -(v & 1));
+      corner = up;
+      d[k] = (above[c] = left) / 100;
+    }
+  }
+  const sums = new Int32Array((cols + 1) * (rows + 1));
+  for (let r = 0; r < rows; r++) for (let c = 0, row = 0; c < cols; c++) {
+    if (at[r * cols + c]) row++;
+    sums[(r + 1) * (cols + 1) + c + 1] = sums[r * (cols + 1) + c + 1] + row;
+  }
+  return { N, at, d, sums };
+}
+
+/** How many cells with a patch the box touches, in m. */
+export function patchesIn({ cols, rows, cell, x0, z0, fine }, ax, az, bx, bz) {
+  const near = (v, n) => Math.min(Math.max(v, 0), n - 1), w = cols + 1, { sums } = fine;
+  const c0 = near(Math.floor((ax - x0) / cell), cols), c1 = near(Math.floor((bx - x0) / cell), cols) + 1, r0 = near(Math.floor((az - z0) / cell), rows), r1 = near(Math.floor((bz - z0) / cell), rows) + 1;
+  return sums[r1 * w + c1] - sums[r0 * w + c1] - sums[r1 * w + c0] + sums[r0 * w + c0];
+}
+
+/** What the corrections add to the slopes of the ground, at each of their points: down towards +x and +z, as nx and nz above. */
+function fineSlopes({ N, at, d }, cols, rows, cell) {
+  const x = new Float32Array(d.length), z = new Float32Array(d.length), side = N + 1;
+  const value = (r, c, j, i) => { // row j, column i of cell r, c; one step outside it is in the cell beside it
+    if (i < 0) { c--; i += N; } else if (i > N) { c++; i -= N; }
+    if (j < 0) { r--; j += N; } else if (j > N) { r++; j -= N; }
+    const p = r >= 0 && c >= 0 && r < rows && c < cols ? at[r * cols + c] : 0;
+    return p ? d[((p - 1) * side + j) * side + i] : 0;
+  };
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const p = at[r * cols + c];
+    if (p) for (let j = 0, k = (p - 1) * side * side; j < side; j++) for (let i = 0; i < side; i++, k++) {
+      x[k] = (value(r, c, j, i - 1) - value(r, c, j, i + 1)) * N / (2 * cell);
+      z[k] = (value(r, c, j - 1, i) - value(r, c, j + 1, i)) * N / (2 * cell);
+    }
+  }
+  return { x, z };
 }
