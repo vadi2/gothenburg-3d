@@ -21,6 +21,7 @@ STEP = 8.0        # m between those places
 BANK, POND = 48.0, 32.0  # m round the river and canals, and round ponds, where nothing moves
 BRIDGE = 60.0     # m round bridges where nothing moves: which ones are raised, and where their ramps land, hangs on that ground
 ROUND = 130.0     # m round such a landing where it may: wide enough for the hillside to come down gently
+FOOT = (24.0, 0.12) # beside such a road, up to so many m from its middle, the land stands no higher over it than this for every metre
 STEEP = 0.25      # a road bridge that lands where the land falls this much across it had the hillside lying over the roadway: there it does move
 MOST = 5.0        # m that the land may be raised or lowered
 EASE = 0.05       # m that it may move for every metre from land that stays, so that no step is left at the edge
@@ -118,6 +119,31 @@ def landings(h, head, bridges):
     return found
 
 
+def foot(h, head, roads, ends):
+    """Cuts the foot of the hillside beside the roads that meet at these ends: the grid is so wide that it reached in over their edge."""
+    out = h.copy()
+    for s in roads:
+        line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
+        for e in ends:
+            if min(np.hypot(*(np.array(line.coords[k]) - e)) for k in (0, -1)) > 1:
+                continue
+            for r in range(h.shape[0]):
+                y = -head["z0"] - r * head["cell"]
+                if abs(y - e[1]) > BRIDGE + FOOT[0]:
+                    continue
+                for c in range(h.shape[1]):
+                    x = head["x0"] + c * head["cell"]
+                    if abs(x - e[0]) > BRIDGE + FOOT[0]:
+                        continue
+                    p = shapely.Point(x, y)
+                    at = line.interpolate(line.project(p))
+                    if at.distance(p) > FOOT[0] or np.hypot(at.x - e[0], at.y - e[1]) > BRIDGE:
+                        continue
+                    road = ndi.map_coordinates(h, [[(-head["z0"] - at.y) / head["cell"]], [(at.x - head["x0"]) / head["cell"]]], order=1, mode="nearest")[0]
+                    out[r, c] = min(out[r, c], max(road + at.distance(p) * FOOT[1], h[r, c] - 2 * MOST))
+    return out
+
+
 def add(data, only_landings=False):
     head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
     n = head["cols"] * head["rows"]
@@ -145,6 +171,7 @@ def add(data, only_landings=False):
         # The roadway on the bridge counts too, as if it were on the ground: its first metres nearly are.
         near = [{**s, "br": 0} if s in bridges else s for s in segments]
         out = level(out, head, near, (far > ROUND) | wet)
+        out = foot(out, head, [s for s in near if s["t"] == "road" and s["c"] in HIGH | MAIN | STREET and not s.get("tu")], ends)
     out = np.round(out / head["scale"]).astype(np.int32)
     d = np.diff(np.diff(out, axis=0, prepend=0), axis=1, prepend=0)
     z = ((d << 1) ^ (d >> 31)).astype("<u2")
