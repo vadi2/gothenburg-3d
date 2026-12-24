@@ -174,8 +174,8 @@ Above it a **wide round gallery, about 1.4 times the shaft**, on a dark undersid
 | **152, 169**, -3374,1790 | **Dark red boards**, one floor and an attic, red tiles; a red fence between the houses | White boards |
 | Sjömagasinet | Roof dark red-brown against the light, `#3c3436`; [klippan.md](klippan.md) has the tiles as orange from another photo | Bright orange-red |
 
-Ground: a large mown lawn with one young tree; **clipped hedge and a brown wooden fence** round the boarded house's garden, vegetable beds inside; a gravel path along it with white globe lamps on low posts. **Between road and water a closed belt of bushes and trees**, 5 to 8 m high, 10 to 15 m deep; in the game single trees on bare ground.
-The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game a bare green hill.
+Ground: a large mown lawn with one young tree; **clipped hedge and a brown wooden fence** round the boarded house's garden, vegetable beds inside; a gravel path along it with white globe lamps on low posts. **Between road and water a closed belt of bushes and trees**, 5 to 8 m high, 10 to 15 m deep; in the game (again on 43847963) one loose row of small trees on bare ground.
+The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game the tanks are there, no chimney or cranes in sight.
 
 ## Klippan's garden and its old stone house, -3300,1700, 38 m up, facing yaw 186
 **Built since** (#899, looked at in Standard on 58c79d28): the low fieldstone smithy with its arched doors and roof windows, the board fence, the brick rows on Klippgatan. Left: the garden and the big trees; two plain grey sheds stand on the lawn.
