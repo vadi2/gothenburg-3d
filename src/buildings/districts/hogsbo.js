@@ -18,8 +18,8 @@ export const LOOKS = {
   axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'flat', cap: '#8b9092', felt: '#6d7173', board: 0.3, balcony: { cols: ['#d8d5ca'], every: 3 } },
   axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'flat', cap: '#8b9092', felt: '#6d7173', board: 0.3, balcony: { cols: ['#cfcabb'], every: 2 } },
   hogsboShed: { style: MODERN, walls: ['#8d8a80'], roof: 'flat', cap: '#5d6163', felt: '#5d6163', board: 0.2, plain: 1 },
-  // The parking house under the tram bridge: bare concrete, outline from pipeline/split_blocks.py.
-  hogsboGarage: { style: INDUSTRY, walls: ['#a3a19a'], roof: 'flat', cap: '#8d8b85', felt: '#55575a', board: 0.2, plain: 1 },
+  // The parking house under the tram bridge: bare concrete, outline from pipeline/blocks/. noPlant: air handlers on its roof would stand in the tracks.
+  hogsboGarage: { style: INDUSTRY, walls: ['#a3a19a'], roof: 'flat', cap: '#8d8b85', felt: '#55575a', board: 0.2, plain: 1, noPlant: 1 },
   hogsboSchool: { style: LAMELLA, walls: ['#a8946c'], brick: 1, roof: 'flat', cap: COPPER, board: 0.4, plain: 1 },
 };
 
