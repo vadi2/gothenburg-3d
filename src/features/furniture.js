@@ -15,7 +15,7 @@ import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
-import { elbowRoom, MAST } from './elbow-room.js';
+import { elbowRoom, doorways, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 
 const TILE = 250;                          // m
@@ -44,7 +44,7 @@ export default {
     const state = (ctx.furniture = { done: false }); // street-details.js waits for this
     let work = (function* () {
       const streets = yield* streetIndex(ctx, segments);
-      const room = (state.room = elbowRoom(ctx)), masts = points.catenary_mast || [];
+      const room = (state.room = elbowRoom(ctx, yield* doorways(ctx))), masts = points.catenary_mast || [];
       for (let i = 0; i < masts.length; i += 2) room.add({ x: masts[i] / 10, z: -masts[i + 1] / 10 }, MAST); // catenary.js may move a few
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
