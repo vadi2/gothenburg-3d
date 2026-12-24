@@ -318,7 +318,10 @@ function* placeBenches(ctx, flat, streets, room) {
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;
     }
-    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    const ax = Math.cos(rot) * 0.85, az = -Math.sin(rot) * 0.85, rise = ctx.heightAt(x + ax, z + az) - ctx.heightAt(x - ax, z - az); // from one end to the other
+    if (Math.abs(rise) > 0.3) continue; // one end would be in the ground
+    const roll = Math.max(-0.095, Math.min(0.095, Math.atan(rise / 1.7)));
+    items.push({ kind: BENCH, roll, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
   }
   return items;
 }
@@ -349,7 +352,7 @@ function* createTiles(ctx, group, items) {
       t.kinds[BENCH].forEach((it, i) => {
         const up = ctx.platformAt(it.x, it.z);
         if (!up) return;
-        it.y += up;
+        it.y += up; it.roll = 0;
         if (m) show(it, true);
       });
     }
@@ -374,7 +377,7 @@ function* createTiles(ctx, group, items) {
   /** The simple model of an item: hidden (of no size) while the detailed one stands in its place. */
   function show(it, on) {
     if (!it.mesh) return;
-    o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.scale.setScalar(on ? 1 : 0);
+    o.position.set(it.x, it.y, it.z); o.rotation.set(0, it.rot, it.roll || 0); o.scale.setScalar(on ? 1 : 0);
     o.updateMatrix();
     it.mesh.setMatrixAt(it.index, o.matrix);
     it.mesh.instanceMatrix.needsUpdate = true;
@@ -470,7 +473,7 @@ function* createNear(ctx, group, items) {
       for (const dx of [-FINE, 0, FINE]) for (const dz of [-FINE, 0, FINE]) for (const it of cells.get(key(x + dx, z + dz)) || []) {
         const m = meshes[it.kind];
         if (m.count === MOST || (it.x - x) ** 2 + (it.y - y) ** 2 + (it.z - z) ** 2 > FINE * FINE) continue;
-        o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot;
+        o.position.set(it.x, it.y, it.z); o.rotation.set(0, it.rot, it.roll || 0);
         o.updateMatrix();
         m.setMatrixAt(m.count, o.matrix);
         m.setColorAt(m.count++, it.color || WHITE);
