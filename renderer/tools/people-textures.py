@@ -24,8 +24,14 @@ def save(name, colour, alpha, spec, normal):
     for k, a in [('c', colour), ('h', hro), ('n', normal)]: Image.fromarray(a).save(out / 'textures' / f'{name}_{k}.jpg', quality=92, subsampling=0)
 
 
+def tights(col):
+    # f011 wears a short skirt under the coat, and it is December: the bare legs above the boots become dark tights.
+    y, x = np.mgrid[0:N, 0:N] / N; red = col[..., 0].astype(int); legs = (y > .59) & (y < .872) & ((x < .333) | (x > .667)) & (red > np.where(y > .845, 100, 48)) & (red - col[..., 2] > 12)
+    out = col.astype(float); out[legs] = np.array([25, 25, 29]) * (.75 + .5 * red[legs, None] / 255); return out.astype(np.uint8)
+
+
 def body(p):
-    c = p['code']; save(f'{c}_body', picture(c, 'body_color', N), np.full((N, N), 255, np.uint8), picture(c, 'body_specular', N), picture(c, 'body_normal', N))
+    c = p['code']; col = picture(c, 'body_color', N); save(f'{c}_body', tights(col) if c == 'f011' else col, np.full((N, N), 255, np.uint8), picture(c, 'body_specular', N), picture(c, 'body_normal', N))
 
 
 def heads(k):

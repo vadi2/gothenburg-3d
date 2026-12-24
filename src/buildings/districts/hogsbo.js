@@ -26,7 +26,7 @@ const HOUSES = [
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
-  [-3013, 3623, 'pennygangen'], [-3043, 3572, 'pennygangen'], [-3083, 3579, 'pennygangen'], [-2871, 3631, 'pennygangen'],
+  [-3013, 3623, 'pennygangen'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
