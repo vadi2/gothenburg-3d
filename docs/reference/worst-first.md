@@ -60,7 +60,7 @@ Compared from the same positions in Standard. In Cinematic, with the same differ
 - The park hotel on Avenyn (16862, 16863; T40; [Places compared](landmarks-compared.md)).
 - Götaplatsen at dusk lacks its lines of light and Poseidon's green, and Poseidon is too pale by day (T09, T18): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
-Struck off on 24 December, late, looked at in Standard: on 471a5092 **the marble hotel and the brick fronts on Södra Hamngatan** (#1250: pink walls, arches, dark strips of glass; a brick front, white stone and an orange brick corner; what is left is above); on ada963eb **Hotel The Pier** (#975: nearly black glass, wine-red edges, set-back top).
+Struck off on 24 December, late, looked at in Standard: on 471a5092 **the marble hotel and the brick fronts on Södra Hamngatan** (#1250: pink walls, arches, dark strips of glass; a brick front, white stone and an orange brick corner; what is left is above); on ada963eb **Hotel The Pier** (#975: nearly black glass, wine-red edges, set-back top; left: the diamond pattern in the top's sheet, the terrace's glass railing, a sign).
 
 Struck off before that, looked at in Standard: on 8149bf89 **Skansen Kronan's level** (#795: the tower stands even, wood round its foot), **Linnégatan's hill and limes** (#854, #880: brick houses in steps, two upright rows of limes) and **Liseberg's round hall** (#876: stripes, crown, canopy, climbers); on c5f136f0 **the seminary** (#865), **Kronhuset's shutters, brick and buttresses**, **the painted hall and the sauna in Frihamnen** (#862), **Risåsgatan 28** (no longer green); on 3fb5b058 **Eriksberg's shipyard halls and villa** (#847), **Saluhallen** (#852), **the pond restaurant** (#833).
 

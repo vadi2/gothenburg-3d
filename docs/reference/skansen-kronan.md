@@ -1,6 +1,6 @@
 # Skansen Kronan and its hill, between Haga and Linnégatan
 
-The fort of the 1690s on top of the hill is seen from Haga, Linnégatan and half the centre. **Real: a dark rubble tower with a pale blue-grey roof; wood on the side towards Haga, open grass with big single trees on the north-west side. The game has the tower since #742 and the wood since at least 43847963.**
+The fort of the 1690s on top of the hill is seen from Haga, Linnégatan and half the centre. **Real: a dark rubble tower with a pale blue-grey roof; wood on the side towards Haga, open grass with big single trees on the north-west side. The game has the tower since #742 and the wood too (seen on 43847963).**
 **Corrected late on 23 December:** the first version said all the slopes are wood. A second photo shows the other side, and it is open. See "The hill".
 Sources in [photos.md](photos.md): [skansen-air], a drone photo of June 2025 in low evening sun, from Haga's side; [skansen-winter], February 2026, snow, from the north-west (a). **Seen** = in the photo, (a) = assumed. Colours are from that light, so darker than at noon.
 Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and from -650,1262 at eye level, yaw 300. The other side from -745,1100, 58 m up, yaw 156, on e7b0a16. Not compared in Cinematic.
@@ -21,7 +21,7 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 | Top | Green copper neck, `#244240` in shade, then the **gilded crown** with a cross; neck and crown together about 7 m high, crown 3 to 4 m wide (a) | Crown is there |
 | Height | From foot to the tip of the cross about **1.3 times the game's** against the same width; walls 15 to 18 m, roof about 12 m (a, measured in the picture against the map's width of 30 m). The winter photo, taken level with the eaves, gives walls 17 to 20 m, roof about 10 m, neck and crown 7 m: **take 17, 10 and 7** | Walls 11 m, roof 7.4 m, too squat |
 
-**Built since #742** (seen on 49aa3a0). One thing is still wrong, and it is the ground, not the tower: walls of 16.7 m stand on a slope that falls about 10 m across the tower, so towards Haga the lower part of the wall is bare and **28 m high, 0.95 of the tower's width; in the photo it is about 18 m, 0.6 of the width**, at the corner where the foot can be seen. The ground under and just round the tower must be level.
+**Built since #742** (seen on 49aa3a0). **The ground is right too since #795**: the tower stands level, and from Haga its wall shows about half as high as it is wide (43847963). Before that, for the record: walls of 16.7 m stood on a slope that falls about 10 m across the tower, so towards Haga the lower part of the wall is bare and **28 m high, 0.95 of the tower's width; in the photo it is about 18 m, 0.6 of the width**, at the corner where the foot can be seen. 
 
 ## The hill
 **Two different sides.** Both are in the game now (looked at again on 43847963 from both cameras above).
