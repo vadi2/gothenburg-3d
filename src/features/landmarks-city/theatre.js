@@ -7,7 +7,7 @@ const PANE = paint('#35414b', 'paneLit'), FOYER = paint('#3a4148', 'paneRoom'), 
 const ROOF = paint('#565447', 'copper'), EDGE = paint('#6f8a7c', 'copper'), SHEET = paint('#3f4540', 'copper');
 const LIT = paint('#efeee8', KIND.rim + 32), CASE = paint('#2c3036', KIND.rim + 32), SOFFIT = paint('#c9a45c', KIND.brick + 32); // The pillars' stone is lit from its foot after dark; light lines, poster cases (dark glass by day) and the gilded ceiling over the doors
 const PALE = paint('#b4b0a8', KIND.granite + 64), GREYER = paint('#96928c', KIND.granite + 64); // veins in the marble
-const FIGURE = paint('#a59a84', 'ochre');
+const FIGURE = paint('#a59a84', 'ochre'), STEEL = paint('#a9adae', KIND.gold + 32), HANDLE = '#a8281e', JOINT = '#4a4642', BRASS = paint('#8a6a34', KIND.brick + 32), SPRUCE = '#2f4a30', TWIG = '#3f5f3a';
 
 const FRONT = -31.35, Z0 = 49.5, Z1 = 88.45, BACK = -48.8, FOOT = 5.1, HEAD = 9.8, TOP = 15.1, REST = 14, BAY = 4, BAYS = 9, FIRST = 51.2;
 const PORCH = { x0: -44.6, x1: -32.4, z: 92.8 }; // the balcony's floor widens round the corner into the roof of a porch
@@ -124,19 +124,37 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   block(FRONT, FRONT + 0.05, 1.2, 2.55, 77.7, 86.1, C.dark);
   for (let i = 0; i < 9; i++) { const z = 78.2 + i * 0.93; p.window(FRONT, z, 1, 0, 1.28, 0.84, 1.19, false, CASE, 0.07); }
   for (const x of [-32.6, -33.5]) p.window(x, Z1, 0, 1, 1.28, 0.8, 1.19, false, CASE, 0.03);
-  block(FRONT, FRONT + 0.05, 0, 3.15, 50.4, 76.6, DARK);
-  /** Doors behind a gilded lattice of interlocking hooks, `n` leaves of a metre from z on. */
+  block(FRONT, FRONT + 0.075, 0, 3.15, 50.4, 76.6, DARK);
+  for (const [a, b] of [[50.4, 53.4], [57.4, 62.4], [72.4, 76.6]]) { // the joints between the polished slabs
+    for (const y of [0.76, 2.24]) box(0.012, 0.014, b - a, JOINT, FRONT + 0.075, y, (a + b) / 2);
+    for (let z = a + 1.45; z < b - 0.4; z += 1.45) box(0.012, 3.12, 0.014, JOINT, FRONT + 0.075, 1.56, z);
+  }
+  // The doors: glass behind broad bands of bright steel, on every leaf bent to the left, to the right and down into the foot rail; hooks above, by
+  // turns square and round. Drawn a metre wide as one sees them, x to the right.
+  const shape = (draw) => { const q = new THREE.Shape(); draw(q); return new THREE.ExtrudeGeometry(q, { depth: 0.05, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 7 }); };
+  const PI = Math.PI, T = 0.17, bend = (q, y0, y1, e) => { // a band in from one side, round and out again: e = 1 bends on the left, -1 on the right
+    const r = (y1 - y0) / 2, m = (y0 + y1) / 2, u = (v) => (e > 0 ? v : 1 - v), c = 0.12 + r, back = e > 0 ? [PI / 2, PI * 1.5] : [PI / 2, -PI / 2];
+    q.moveTo(u(0.92), y1); q.lineTo(u(c), y1); q.absarc(u(c), m, r, ...back, e < 0); q.lineTo(u(0.92), y0); q.lineTo(u(0.92), y0 + T); q.absarc(u(c), m, r - T, back[1], back[0], e > 0); q.lineTo(u(0.92), y1 - T); q.closePath();
+  };
+  const leaf = [
+    shape((q) => bend(q, 1.57, 2.13, 1)), shape((q) => bend(q, 0.88, 1.42, -1)),
+    shape((q) => { q.moveTo(0.92, 0.72); q.lineTo(0.42, 0.72); q.absarc(0.42, 0.42, 0.3, PI / 2, PI, false); q.lineTo(0.12, 0.18); q.lineTo(0.12 + T, 0.18); q.lineTo(0.12 + T, 0.42); q.absarc(0.42, 0.42, 0.3 - T, PI, PI / 2, true); q.lineTo(0.92, 0.72 - T); q.closePath(); }),
+  ];
+  const hooks = [
+    shape((q) => [[0.02, 2.84], [0.02, 2.67], [0.54, 2.67], [0.54, 2.42], [0.71, 2.42], [0.71, 2.84]].forEach(([u, y], n) => (n ? q.lineTo(u, y) : q.moveTo(u, y)))),
+    shape((q) => { q.moveTo(0, 2.95); q.lineTo(0, 2.67); q.lineTo(0.6, 2.67); q.absarc(0.6, 2.55, 0.12, PI / 2, 0, true); q.lineTo(0.72, 2.42); q.lineTo(0.89, 2.42); q.lineTo(0.89, 2.55); q.absarc(0.6, 2.55, 0.29, 0, PI / 2, false); q.lineTo(0.2, 2.84); q.lineTo(0.2, 2.95); q.closePath(); }),
+  ];
+  /** A row of `n` leaves of a metre, from z on. */
   const doors = (z, n) => {
-    p.window(FRONT, z + n / 2, 1, 0, 0, n, 2.95, false, FOYER, 0.07);
-    const bar = (a, b, y, h) => box(0.07, h, b - a, GILT, FRONT + 0.12, y, (a + b) / 2);
-    for (let i = 0; i <= n; i++) bar(z + i - 0.045, z + i + 0.045, 1.48, 2.95);
-    for (const y of [0.1, 2.32, 2.9]) bar(z, z + n, y, 0.12);
-    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
-      const a = z + i, y = 0.5 + k * 0.62, flip = (i + k) % 2, u = (v) => a + (flip ? 1 - v : v);
-      const run = (v, w, h, t) => bar(Math.min(u(v), u(w)), Math.max(u(v), u(w)), y + h, t);
-      run(0.08, 0.74, 0.16, 0.07); run(0.26, 0.92, -0.16, 0.07); run(0.67, 0.74, 0.06, 0.2); run(0.26, 0.33, -0.06, 0.2);
+    p.window(FRONT, z + n / 2, 1, 0, 0, n, 2.98, false, FOYER, 0.09);
+    const bar = (a, b, y, h, out = 0.15) => box(0.08, h, b - a, STEEL, FRONT + out, y, (a + b) / 2);
+    bar(z, z + n, 0.1, 0.17); bar(z, z + n, 2.38, 0.09); bar(z, z + n, 2.97, 0.06);
+    for (let i = 0; i <= n; i++) { const edge = i % n ? 0.085 : 0.05; bar(z + i - edge, z + i + edge, 1.18, 2.36, 0.16); if ((n - i) % 2 === 0) bar(z + i - 0.03, z + i + 0.03, 2.68, 0.56); }
+    for (let i = 0; i < n; i++) {
+      const at = new THREE.Matrix4().makeRotationY(PI / 2).setPosition(FRONT + 0.11, 0, z + n - i);
+      for (const g of [...leaf, hooks[i % 2]]) p.add(g.clone(), STEEL, at);
+      if (i % 2) box(0.05, 0.56, 0.035, HANDLE, FRONT + 0.23, 1.15, z + n - i - 0.13);
     }
-    for (let i = 0; i < n; i++) { bar(z + i + 0.2, z + i + 0.8, 2.61, 0.07); bar(z + i + 0.46, z + i + 0.54, 2.61, 0.46); }
   };
   doors(62.4, 10); doors(53.4, 4);
 
@@ -146,10 +164,25 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   p.prism(plate, 3.12, 3.56, LIT, SHEET); p.prism(p.grow(plate, 0.05), 3.56, 3.66, C.dark, SHEET); p.prism(p.grow(plate, -0.12), 3.09, 3.13, SOFFIT, SOFFIT);
   const upper = p.grow(plate, -0.9).map(([x, z], i) => [i && i < plate.length - 1 ? x : FRONT, z]); p.prism(upper, 3.66, 4.3, C.dark, SHEET); // the dark face behind the name
   p.tris(plate.slice(1, -1).flatMap(([x, z], i) => { const q = plate[i + 2]; return [FRONT + 1, 3.08, 64, x, 3.08, z, q[0], 3.08, q[1]]; }), SOFFIT);
+  const under = (z) => reach - 0.14 - (z > c1 - r ? r - Math.sqrt(r * r - (z - c1 + r) ** 2) : 0); // the ceiling is laid in square panels
+  for (let z = c0 + 1; z < c1 - 0.4; z++) box(under(z) - 0.1, 0.02, 0.03, BRASS, FRONT + (under(z) + 0.1) / 2, 3.075, z);
+  for (let k = 1; k < reach; k++) { let z = c1 - 0.2; while (under(z) < k) z -= 0.05; box(0.03, 0.02, z - c0 - 0.1, BRASS, FRONT + k, 3.075, (z + c0 + 0.1) / 2); }
   letters(face(p, FRONT + reach, 62, 1, 0), 'DANS  TEATER  MUSIK  HUMOR  BARNTEATER', 3.34, 0.25, 0.01, '#b3271f', 1.12, 0.012);
   letters(face(p, FRONT + 4.12, 72, 1, 0), 'STADSTEATERN', 4.02, 0.58, 0, LIT, 1.02, 0.09);
   box(0.05, 0.06, 5.8, C.dark, FRONT + 4.1, 3.7, 72);
   for (const z of [53, 57.5, 62, 66.5, 71]) { cyl(0.16, 0.16, 0.06, 10, C.glass, FRONT + 2.6, 3.06, z); lights.push(['Göteborgs stadsteater', FRONT + 2.6, 2.95, z, 1, 0]); }
+  cyl(0.04, 0.05, 0.4, 8, C.dark, FRONT + 4.45, 3.85, 52.4); p.add(new THREE.SphereGeometry(0.27, 14, 10), LIT, new THREE.Matrix4().makeTranslation(FRONT + 4.45, 4.3, 52.4)); // a white globe at the far end
+  for (const z of [70.4, 64.4]) for (const e of [-0.55, 0.55]) { // handrails down the steps, in pairs
+    const a = [FRONT + 3.2, 0.9, z + e], b = [FRONT + 4.75, 0.3, z + e]; p.limb(a, b, 0.025, 0.025, C.dark, 7); for (const [x, y] of [a, b]) cyl(0.022, 0.022, 0.95, 7, C.dark, x, y - 0.47, z + e);
+  }
+  for (const [i, z] of [52.6, 58.2, 61.6, 73.4].entries()) { // dark tubs with small spruces beside the doors: whorls of drooping twigs round a stem
+    const x = FRONT + 0.52, high = 1.25 + 0.2 * seed(i + 7); cyl(0.29, 0.23, 0.52, 14, C.dark, x, 0.26, z); cyl(0.31, 0.31, 0.05, 14, C.dark, x, 0.51, z); cyl(0.02, 0.035, high, 5, C.wood, x, 0.5 + high / 2, z);
+    for (let k = 0; k < 9; k++) for (let j = 0, n = 11 - k; j < n; j++) {
+      const t = k / 9, a = (j / n) * PI * 2 + k * 1.3 + 0.4 * seed(i * 31 + k * 7 + j), l = (0.4 - 0.34 * t) * (0.8 + 0.4 * seed(i + k * 13 + j * 3)), y = 0.68 + (high - 0.2) * t;
+      p.limb([x, y + 0.08, z], [x + l * Math.cos(a), y - 0.05 * (1 - t), z + l * Math.sin(a)], 0.075 - 0.04 * t, 0.012, (j + k) % 3 ? SPRUCE : TWIG, 4);
+    }
+    p.limb([x, 0.4 + high, z], [x, 0.66 + high, z], 0.035, 0.008, TWIG, 4);
+  }
   // Two carved women in long folds carry it.
   for (const z of [60.4, 51.7]) {
     const x = FRONT + 2.6, ell = (y, a, h, b, dx = 0, dz = 0) => p.add(new THREE.SphereGeometry(1, 12, 8), FIGURE, new THREE.Matrix4().makeScale(a, h, b).setPosition(x + dx, y, z + dz));
