@@ -20,6 +20,8 @@ LOW, HIGH, TALL = 25, 60, 70  # dm: the least and the most a floor can be, and t
 HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadium", "grandstand", "hangar", "roof", "carport", "shelter", "greenhouse", "storage_tank",
          "garage", "garages", "shed", "hut", "kiosk", "service", "toilets", "boathouse"}
 WORK = {"office", "commercial", "retail", "hotel", "hospital", "school", "university", "public", "civic", "industrial", "warehouse", "parking"}
+# Counts that a photograph contradicts, or that the map lacks: the middle of the house as in floors.json, and the floors, or None.
+BY_HAND = {(-35075, 2929): None, (-35002, 3499): None, (-34933, 4046): None, (-34645, 2731): None}  # brick blocks, docs/reference/kyrkbyn.md
 LIKE, SOFT = 4, 30  # houses asked; metres, so that one next door does not decide alone
 
 
@@ -30,8 +32,10 @@ def ring_area(r):
 
 def counted(buildings):
     cells = {}
-    for x, y, n in json.loads(pathlib.Path(__file__).with_name("floors.json").read_text()):
-        cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, n))
+    rows = json.loads(pathlib.Path(__file__).with_name("floors.json").read_text())
+    for (x, y), n in ({(x, y): n for x, y, n in rows} | BY_HAND).items():
+        if n:
+            cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, n))
     out = {}
     for i, b in enumerate(buildings):
         x, y = middle(b)
@@ -66,10 +70,12 @@ def main(data):
     ask = np.array([i for i, b in enumerate(buildings) if i not in known and tall(b)])
     at, heights = place(buildings), np.array([b["h"] for b in buildings], float)
     found = by_neighbours(at, heights, teach, np.array([known[i] for i in teach]), ask)
-    for b in buildings:
-        b.pop("f", None)
-    for i, n in [*known.items(), *zip(ask, found)]:
-        buildings[i]["f"] = int(n) if i in known else -int(n)
+    floors = {**known, **{i: -int(n) for i, n in zip(ask, found)}}
+    for i, b in enumerate(buildings):
+        if i in floors:
+            b["f"] = floors[i]
+        else:
+            b.pop("f", None)
     pack.write_layer(path, layer)
     print(f"{len(known)} houses have their floors counted on the map, {len(ask)} as in the counted ones round about")
 

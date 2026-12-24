@@ -1,7 +1,8 @@
 // Counts houses with an impossible height, as the game settles them: without a browser, in a second.
 // Usage: node tests/heights.mjs        The limits are what is left today and some room; a fix lowers them.
 import { readFileSync } from 'node:fs';
-import { settleHeights } from '../src/buildings/classify.js';
+import { settleHeights, storeys } from '../src/buildings/classify.js';
+import { LOOKS } from '../src/buildings/suburbs.js';
 
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings);
@@ -16,9 +17,10 @@ const RULES = {
   'flats lower than a door': { limit: 40, is: (b, h, area) => b.c === 'apartments' && area > 100 && h < 2.3 },
   'the data without its roofs (run pipeline/set_roofs.py)': { limit: 0, is: (b) => b === buildings[0] && !(buildings.some((o) => o.ro) && buildings.some((o) => o.rx)) },
   'the data without its floors (run pipeline/set_floors.py)': { limit: 0, is: (b) => b === buildings[0] && !(buildings.some((o) => o.f > 0) && buildings.some((o) => o.f < 0)) },
-  'a floor under 2.4 or over 6.5 m': { limit: 0, is: (b, h) => b.f && b.e === b.h && (h / Math.abs(b.f) < 2.4 || h / Math.abs(b.f) > 6.5) },
+  'a floor under 2.4 or over 6.5 m': { limit: 0, is: (b, h) => b.f && b.e === b.h && (b.f > 0 || !b.look) && !(floor(b, h) >= 2.4 && floor(b, h) <= 6.5) },
   'over 30 m on a guess': { limit: 0, is: (b, h) => b.g && !b.e && !b.look && h > 30 },
 };
+const floor = (b, h, above = LOOKS[b.look]?.set?.[0] ?? 0) => (h - above) / storeys(b, h - above, null, b.look, above); // as drawn: the top one may stand set back
 const area = (r) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const k = (i + 2) % r.length; a += r[i] * r[k + 1] - r[k] * r[i + 1]; } return Math.abs(a) / 200; };
 
 let bad = 0;

@@ -21,6 +21,7 @@ export const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110
 // museum's conservation programme describes stone houses.
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 const STONE_TOWN = [-600, 100, 340, 100, 620, -330, 860, -1040, 700, -1200, 330, -1400, -230, -1130, -230, -860, -600, -760];
+const TOWN_HOUSE = 100; // m2: what is smaller is a kiosk or a shed in a yard
 const LOW_FLOOR = 2.9; // m: floors as low as that are flats of after 1930, never an old stone house
 const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
@@ -39,7 +40,7 @@ export function classify(b, h, area, dist) {
   if (h > 27 && h < 60 && c && FLATS.has(c)) return LAMELLA; // homes have walls and windows, however high they are
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
   if (FLATS.has(c)) {
-    if (h > 4.5 && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return STONE;
+    if (h > 4.5 && area > TOWN_HOUSE && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return STONE;
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
     if (h < 12.6 && area < 2500 && !inside(OLD_TOWN, b.r[0][0] / 10, -b.r[0][1] / 10) && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
@@ -133,9 +134,11 @@ export function isMeasured(b) { return !!b.e && b.e === b.h; }
 /**
  * Floors in a house with its eaves that high: as many as somebody counted (b.f), or as houses round about have in that height (b.f below 0,
  * see pipeline/set_floors.py), or by the usual height of one. `drawn`: made by hand after a photograph, so an estimate says nothing about it.
+ * `above`: metres of the house that stand set back on top of these walls. A landshövdingehus has three floors: a fourth one is its attic.
  */
-export function storeys(b, eaves, drawn) {
-  return isMeasured(b) && b.f && (b.f > 0 || !drawn) ? Math.abs(b.f) : Math.max(1, Math.round((eaves - 0.5) / FLOOR));
+export function storeys(b, eaves, style, drawn, above = 0) {
+  const known = isMeasured(b) && b.f && (b.f > 0 || !drawn) && !(style === LANDSHOVDING && Math.abs(b.f) > 3);
+  return Math.max(1, known ? Math.abs(b.f) - Math.round(above / FLOOR) : Math.round((eaves - 0.5) / FLOOR));
 }
 
 export function isLow(b, style) { return !!b.hut || style === PLAIN && !!b.g && !b.mh && b.h < 60 && LOW.has(b.c); }
