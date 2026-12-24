@@ -43,6 +43,7 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T31 | **Make it faster, round 2** (two agents, same mission as T05/T06 on the new, heavier city). |
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
+| T38 | **Close up.** How walls, people and cars look from 1 to 15 m: the wall surface (`facade-shader.js`, `wall-material.js`, `core/materials.js`), skin, hair and cloth, car paint, glass and rubber. Not which houses, people or cars there are. |
 
 ## Ideas for the downloadable version
 
@@ -59,4 +60,3 @@ a round. Fix your lines before looking for new work, and delete each in the PR t
 it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `node tests/city-sense.mjs out` writes every counted
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
-**T24 (what stands in the lanes)**: `house in a lane` and `wall or water in a lane` in `city-sense` list every place

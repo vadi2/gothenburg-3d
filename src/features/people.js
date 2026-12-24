@@ -10,6 +10,7 @@
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
+import { SUN_SPOTS } from '../bridges/harbour-pool.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
 import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
@@ -240,7 +241,12 @@ export default {
         if (c.active && Math.hypot(it.x - fx, it.z - fz) < RADIUS && rand() < it.pop) spawnOn(it);
       }
     }
-    function findLamp(g) {
+    function findLamp(g, cp) {
+      if (ctx.indoors?.(g.x, g.z)) { // lamps all over the ceiling: the light falls on the side we see
+        const dx = cp.x - g.x, dz = cp.z - g.z, d = Math.hypot(dx, dz) || 1;
+        g.lx = g.x + (dx / d) * 2.2; g.lz = g.z + (dz / d) * 2.2;
+        return;
+      }
       const ix = Math.floor(g.x / LAMP_CELL), iz = Math.floor(g.z / LAMP_CELL);
       let best = 1e9;
       g.lx = g.lz = 1e6;
@@ -261,6 +267,7 @@ export default {
       yield;
       for (let i = 0; i < stops.length; i += 2) addStop(i);
       for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') addPlaza(l);
+      for (const p of SUN_SPOTS) { const c = cellAt(p.x, p.z), pop = 0.85; c.items.push({ ...p, kind: 'boards', pop }); c.pop += pop; }
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
@@ -450,6 +457,10 @@ export default {
         const members = seats.slice(0, n).map(([side, back, turn = Math.atan2(side, back)]) => person(side, back, turn + between(-0.12, 0.12), POSE_BENCH)); // faces the table
         for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
         addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: 0, deck: table.y, up: 0, rug: null, room: 1.15, members });
+      } else if (it.kind === 'boards') { // at the harbour pool, on a towel or on the steps
+        const members = it.h === undefined ? picnic().slice(0, 2) : [person(0, 0, between(-0.3, 0.3), POSE_KNEES)], rug = it.h === undefined ? person(0, 0, 0) : null;
+        if (rug) Object.assign(rug, { flags: F_RUG, shirt: packed(pick(RUGS), 0.15), size: 1, girth: 1 });
+        addGroup({ mode: 'sit', x: it.x, z: it.z, hx: it.x, hz: it.z, h: it.h ?? rand() * 6.28, y: 0.02, deck: it.y, up: 0, rug, members });
       } else if (it.kind === 'lawn') {
         if (!trunks) { lawnsWaiting.push(it); return; }
         const p = lawnPoint(it);
@@ -977,7 +988,7 @@ export default {
         if (here) { out += g.members.length; if (g.pram) small++; if (g.cases) travel++; }
         g.shown = here ? Math.min(1, g.shown + dt * 2) : Math.max(0, g.shown - dt * 2);
         if (!g.shown) continue;
-        if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
+        if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g, cp);
         step(g, dt);
         // Their own last height tells the deck of a footbridge from the street below it; the first time, bridge paths are up.
         const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? (g.e?.y === 0.35 ? Infinity : undefined)));

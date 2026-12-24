@@ -21,6 +21,9 @@ In the game the water is empty but for a passing boat, and the quays are bare as
 
 No grass is seen anywhere on these quays.
 
+**Built since:** the steps, in the quay's granite: 47 m long, three treads of 28 cm, each 36 cm lower, 24 low posts (`src/bridges/water-steps.js`; sizes (a), the barge leaves
+little more than a metre). The quays are paved on both sides from the river's mouth to about -490,725 (`STONE` in `src/core/terrain-mesh.js`). The car park on the tip has its bays from the map.
+
 ## Feskekörka, -535,690
 Shape, roof and door are right in the game. Left:
 - **Walls are brick**, small, yellow-grey, lively, `#78624b` in evening shade; paler by lamplight. In the game smooth yellow plaster or boards.

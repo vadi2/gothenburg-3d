@@ -210,7 +210,9 @@ function betweenDecks(ctx) {
           const far = ctx.bridges.deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), q = far?.piece;
           // Halfway between the edges, measured: the stored gap comes in steps of half a metre.
           const apart = q ? Math.abs((p.x - q.a.x) * (q.b.z - q.a.z) - (p.z - q.a.z) * (q.b.x - q.a.x)) / (Math.hypot(q.b.x - q.a.x, q.b.z - q.a.z) || 1) : 0;
-          const m = side * (apart > d.hw + q?.d.hw ? (apart + d.hw - q.d.hw) / 2 : d.hw + gap / 2 + 0.2);
+          // Where a half gets narrower towards the next bridge, the barrier runs over with its edge line (slim: bridges/tapers.js).
+          const mine = d.hw - (p.slim ?? 0), its = q ? q.d.hw - ((q.a.slim ?? 0) + (q.b.slim ?? 0)) / 2 : 0;
+          const m = side * (apart > mine + its && q ? (apart + mine - its) / 2 : d.hw + gap / 2 + 0.2);
           return { x: p.x + p.nx * m, z: p.z + p.nz * m, y: far && Math.abs(far.y - p.y) < 1.5 ? (p.y + far.y) / 2 : p.y, nx: -p.nx * side, nz: -p.nz * side };
         };
         if (!run) { run = [post(a)]; run.both = run.deck = true; run.joined = [true, true]; }
