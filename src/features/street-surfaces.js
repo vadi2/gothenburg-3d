@@ -212,7 +212,7 @@ const COMMON = (deep) => /* glsl */`
       dark = colour.r < 0.565;
       colour = colour.r < 0.535 ? mix(vec3(0.18, 0.175, 0.17), vec3(0.25, 0.23, 0.21), mixed.x)
         : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.25, 0.235, 0.22), vec3(0.275, 0.195, 0.16), smoothstep(0.25, 0.65, mixed.x));
-      if (quay) colour = mix(vec3(0.335, 0.235, 0.185), vec3(0.265, 0.215, 0.185), smoothstep(0.3, 0.7, texture2D(noise, at * 0.6).x));
+      if (quay) colour = mix(vec3(0.245, 0.18, 0.143), vec3(0.2, 0.17, 0.148), smoothstep(0.3, 0.7, texture2D(noise, at * 0.6).x));
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
