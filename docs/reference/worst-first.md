@@ -6,7 +6,7 @@ Fixed one? Say so in your PR; I check and strike it here.
 
 The area follows the division in CLAUDE.md ("Who builds which house"). New rows take a free number, so numbers do not move.
 
-Compared from the same positions in Standard. In Cinematic, on earlier builds and with the same differences: rows 12 and 15 on 0dc9c4e, row 14 on e7b0a16 (by the villa), row 3 on 3eb1754 (Haga's side), row 20 on fdd8836 (more parked cars, deeper reflections, the rest the same). For the other rows it is still to be done.
+Compared from the same positions in Standard. In Cinematic, on earlier builds and with the same differences: rows 12 and 15 on 0dc9c4e, row 14 on e7b0a16 (by the villa), row 3 on 3eb1754 (Haga's side), row 20 on fdd8836 (more parked cars, deeper reflections, the rest the same), row 18 on fdd8836 (hedges and a warm haze, the same houses). For the other rows it is still to be done.
 
 | # | Difference | Area | Where to see it | Photo, details |
 |---|---|---|---|---|
