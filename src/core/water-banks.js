@@ -64,6 +64,7 @@ export function mirrorBanks(ctx, water) {
  */
 function coarser(px, w, h) {
   const levels = [{ data: px, width: w, height: h }];
+  shoreColours(px, w, h);
   while (levels.length < LEVELS) {
     const from = new Uint32Array(px.buffer, px.byteOffset, w * h), W = w >> 1, H = h >> 1, to = new Uint32Array(W * H);
     for (let r = 0, i = 0; r < H; r++) for (let c = 0; c < W; c++, i++) {
@@ -72,9 +73,21 @@ function coarser(px, w, h) {
       to[i] = best;
     }
     px = new Uint8Array(to.buffer); w = W; h = H;
+    shoreColours(px, w, h);
     levels.push({ data: px, width: w, height: h });
   }
   return levels;
+}
+
+/** Water gets the colour of the tallest cell beside it: between two cells the colours run into each other, and that of the lawn drew pale lines across the mirrored trees. */
+function shoreColours(px, w, h) {
+  for (let r = 1; r < h - 1; r++) for (let c = 1; c < w - 1; c++) {
+    const i = (r * w + c) * 4;
+    if (px[i + 3]) continue;
+    let best = i;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = i + (b * w + a) * 4; if (px[j + 3] > px[best + 3]) best = j; }
+    px.copyWithin(i, best, best + 3);
+  }
 }
 
 async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
@@ -140,15 +153,6 @@ async function draw(ctx, water, pause, { COLS, ROWS, X0, Z0 }) {
       }
     }
     if (performance.now() - since > 8) { await pause(); since = performance.now(); }
-  }
-  await pause();
-  // Between two cells the colours run into each other: with that of the lawn left in the water, pale lines crossed the mirrored trees.
-  for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
-    const i = (r * COLS + c) * 4;
-    if (px[i + 3]) continue;
-    let best = i;
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = i + (b * COLS + a) * 4; if (px[j + 3] > px[best + 3]) best = j; }
-    px.copyWithin(i, best, best + 3);
   }
   return px;
 
