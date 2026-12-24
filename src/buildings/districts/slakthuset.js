@@ -7,8 +7,8 @@ const ZINC = ['#4c5058', '#555960', '#484c53'];
 const old = { style: INDUSTRY, hall: 1, seed: 255, brick: 1, roof: 'gabled', sheet: ZINC, eaves: 0.8 }; // seed 255: arched windows and red doors, see oldHall in the shader
 
 export const LOOKS = {
-  killHall: { ...old, walls: ['#807470', '#877b74', '#8a7f72'], pitch: 0.2 },
-  killStable: { ...old, walls: ['#82766e', '#897d70'], pitch: 0.42 }, // with a hay loft
+  killHall: { ...old, walls: ['#836e61', '#8a7768', '#8d7a68'], pitch: 0.2 },
+  killStable: { ...old, walls: ['#857161', '#8b7867'], pitch: 0.42 }, // with a hay loft
   killShed: { style: INDUSTRY, hall: 1, walls: ['#cbc3ab', '#c4bca6'], roof: 'flat', cap: '#8d8f8c' }, // later: upright cream sheet
   killLater: { style: INDUSTRY, hall: 1, walls: ['#ab9b7d'], brick: 1, roof: 'flat', cap: '#6d6f6e' }, // later: yellow brick
 };
