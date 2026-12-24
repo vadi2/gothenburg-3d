@@ -3,10 +3,8 @@
 // closed street in the city, watches for a minute of game time and measures where the vehicles are. Draws nothing.
 // Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir] [--part=1/2]
 // --part=1/2 lands in every second place, 2/2 in the others; run-all.mjs runs both.
-import { spawn, execSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { roadWidth } from '../src/core/road-width.js';
-import { hurry } from './lib/frames.mjs';
+import { cityPage } from './lib/city-page.mjs';
 import { readLayer, STREETS } from './lib/sense.mjs';
 
 const [part, parts] = process.argv.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
@@ -42,31 +40,10 @@ const mouths = roads.filter((s) => s.tu && STREETS.has(s.c)).flatMap((s) => { co
 const [west, south, east, north] = readLayer('meta').extent_m;
 const mayLeave = (x, z) => x < west + 60 || x > east - 60 || -z < south + 60 || -z > north - 60 || mouths.some(([a, b]) => Math.hypot(a - x, b - z) < 90);
 
-let pw;
-try { pw = await import('playwright'); } catch {
-  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-}
-const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
-await new Promise((r, j) => {
-  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
-  server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
-});
-let browser;
+let city;
 try {
-  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 320, height: 200 } }), errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
-  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
-  await hurry(page, true); // the traffic waits for parked cars, shops and more, which are built in small slices per frame
-  await page.evaluate(async () => {
-    const { ctx } = window.__game;
-    for (let i = 0; i < 6000 && !(ctx.traffic?.network && ctx.stats.parked !== undefined); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
-    for (let i = 0; i < 100; i++) ctx._update(0.05); // the lanes move over for the parked cars, half a metre per second
-  });
-  await hurry(page, false);
+  city = await cityPage();
+  const { page } = city;
   const r = await page.evaluate(async ({ places, shut, open }) => {
     const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
     const CELL = 20, grid = new Map(), id = (i, j) => i * 100003 + j;
@@ -168,8 +145,8 @@ try {
   const lost = new Set(r.vanished.filter(([, x, z]) => !mayLeave(x, z)).map((d) => d.join(' ')));
   check('nobody vanishes where a street ends', !lost.size, [...lost].join('; '));
   console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);
+  const errors = await city.errors();
   check('no errors', !errors.length && !r.errors.length, [...errors, ...r.errors].join('\n'));
 } catch (e) { console.error(e); failed++; }
-await browser?.close();
-server.kill();
+await city?.close();
 process.exit(failed ? 1 : 0);
