@@ -58,6 +58,8 @@ export function createChaseCamera(ctx, player) {
   function chooseSide() {
     const right = open(1), left = open(-1), to = THREE.MathUtils.clamp((right - left) / 3, -1, 1) * SIDE;
     cam.sideTo = Math.sign(to) * Math.min(Math.abs(to), Math.max(0, (to > 0 ? right : left) - ROOM - 0.4));
+    const { x, y, z } = player.position, a = cam.yaw + cam.look, s = Math.sin(a), c = Math.cos(a), off = cam.sideTo;
+    if (off && ctx.parkedAt?.(x - s * BACK - c * off, z - c * BACK + s * off, y, 0.2)) cam.sideTo = 0; // not in among parked cars
   }
 
   /** No room behind: the smallest swing with enough of it, else the one with most. Stays where it is while that will do. */
