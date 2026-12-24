@@ -38,10 +38,11 @@ python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond 
 python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
-python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries, from the city's survey
+python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries and parks, from the city's survey
 python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
+python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
@@ -49,9 +50,11 @@ python3 -I pipeline/set_heights.py public/data              # measured eaves (do
 python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
+python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/crowns.py data-raw public/data           # crowns and open ground from the city's aerial photo, and its surveyed trees
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
+python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge

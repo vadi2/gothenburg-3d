@@ -3,11 +3,12 @@
 // 151 cars on them and at the kerbs, of 166 places. street-details.js lays a kerb without a pavement towards the streets, parked.js draws the
 // asphalt, the lines and the cars, roads.js leaves out the lanes, which would be stripes on the asphalt. World metres.
 import { pointInRing } from '../core/geo.js';
+import { fillBays, paintLine } from './car-park.js';
 
 const RING = [[-554.4, 1230.6], [-503, 1240.2], [-497.5, 1245], [-493.5, 1252], [-487.5, 1265.2], [-497.5, 1278.7], [-504.7, 1287.8], [-512.4, 1298.2], [-516.6, 1305.4], [-525.6, 1324.6], // the pavement of Sprängkullsgatan
   [-536.8, 1320.4], [-550.8, 1313.7], [-564.6, 1307], [-576.6, 1301.2], [-575.4, 1296.2]];
 const LAWN = [-532, 1275.4], AROUND = 18.6; // m: its middle, and from there to the asphalt
-const DEEP = 4.8, LINE = 5;                 // m: a bay, and the painted lines of parked.js
+const DEEP = 4.8;                           // m: a bay
 const FULL = 0.89;                          // of the bays: found by the study
 // From where to where the front of a row runs, the number of bays, and on which side of it they lie.
 const ROWS = [
@@ -64,32 +65,7 @@ function bays() {
 
 /** Adds the asphalt, the lines and the cars to the lists of parked.js. */
 export function fillSkanstorget(ctx, cars, pick, found, random) {
-  const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: 0, cars: 0 };
-  const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
-  const trees = (ctx.trees?.list ?? []).filter((t) => onSkanstorget(t.x, t.z));
-  const line = (ax, az, bx, bz) => {
-    const l = Math.hypot(bx - ax, bz - az), y0 = high(ax, az), y1 = high(bx, bz);
-    found.lines.push({ x: (ax + bx) / 2, y: (y0 + y1) / 2, z: (az + bz) / 2, rot: Math.atan2(bx - ax, bz - az), pitch: Math.atan2(y0 - y1, l), long: l / LINE });
-  };
   found.strips.push(...ground(), [-546.4, 1288.2, -537.9, 1292.5, -540.3, 1297.2, -548.7, 1292.8]); // the last: two bays reach over the lawn's edge
-  MOTORBIKES.forEach((p, i) => line(...p, ...MOTORBIKES[(i + 1) % 4]));
-  for (const { x, z, ax, az, long, wide } of bays()) {
-    stats.bays++;
-    const side = (o) => line(x - (ax * long) / 2 - (az * o * wide) / 2, z - (az * long) / 2 + (ax * o * wide) / 2, x + (ax * long) / 2 - (az * o * wide) / 2, z + (az * long) / 2 + (ax * o * wide) / 2);
-    side(1);
-    side(-1);
-    if (random() > FULL || Math.hypot(x - me.x, z - me.z) < 6) continue; // not on top of the rider
-    let car = pick(random);
-    for (let t = 0; t < 20 && (car.type.length > long + 0.2 || car.type.width > wide - 0.35); t++) car = pick(random);
-    const { type, paint } = car, l = type.length / 2, w = type.width / 2;
-    if (type.length > long + 0.2 || type.width > wide - 0.35) continue;
-    const deep = (random() - 0.5) * Math.max(0, Math.min(0.5, long - type.length)), aside = (random() - 0.5) * 0.2, nose = random() < 0.72 ? 1 : -1;
-    const cx = x + ax * deep - az * aside, cz = z + az * deep + ax * aside, rot = Math.atan2(ax * nose, az * nose) + (random() - 0.5) * 0.04, s = Math.sin(rot), c = Math.cos(rot);
-    const under = [-0.95, -0.5, 0, 0.5, 0.95].some((u) => [-0.95, 0, 0.95].some((v) => { const px = cx + s * l * u + c * w * v, pz = cz + c * l * u - s * w * v; return ctx.blockedAt(px, pz) || solid(px, pz); }));
-    if (under || trees.some((t) => Math.abs((t.x - cx) * s + (t.z - cz) * c) < l + 0.3 && Math.abs((t.x - cx) * c - (t.z - cz) * s) < w + 0.3)) continue;
-    const f = type.wheelbase / 2, front = high(cx + s * f, cz + c * f), back = high(cx - s * f, cz - c * f), left = high(cx + c * 0.8, cz - s * 0.8), right = high(cx - c * 0.8, cz + s * 0.8);
-    cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random() });
-    stats.cars++;
-  }
-  ctx.stats.skanstorget = stats;
+  MOTORBIKES.forEach((p, i) => paintLine(ctx, found, ...p, ...MOTORBIKES[(i + 1) % 4]));
+  ctx.stats.skanstorget = fillBays(ctx, { bays: bays(), full: FULL, on: onSkanstorget }, cars, pick, found, random);
 }

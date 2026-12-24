@@ -166,7 +166,7 @@ export default {
     const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses, flowers, plumes].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds and what stands at the doors: they were there first.
-      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings) return;
+      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings || ctx.hedgesComing) return;
       if (!grid) {
         if (!job && (++listed < 3 || !ctx.postsIndexed)) return; // posts.js sees the things at the doors one frame later
         job ??= placeRows(ctx);
@@ -174,7 +174,7 @@ export default {
         if (!ctx.spare(() => (step = job.next()).done)) return;
         const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind] && !inBeds(r)), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32); talls = new Grid(32);
-        for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
+        for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of landmarks and parks (park-hedges.js), which bring their own colliders
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
         ctx.yardRocks = step.value.rocks; // yard-rocks.js
         ctx.gardenThings = gardens; // gardens.js
