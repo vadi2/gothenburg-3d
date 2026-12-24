@@ -329,6 +329,16 @@ function* plant(mask, mapped, ctx, segments) {
       if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: r.dir + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
       continue;
     }
+    if (kind === 'alder') { // at the edge of a pond, on ground the raster keeps free: often two stems from one root and a bush beside them, leaves low over the water
+      const s = 1.1 + rand() * 0.4, way = rand() * 6.283, tint = rand() * 0.3, lot = rand();
+      for (const [k, off, a] of [[1, 0, 0], ...(lot < 0.5 ? [[0.8, 1.1, way]] : []), ...(lot > 0.3 ? [[0.42, 2.2, way + 2.4]] : [])]) {
+        const x = mx + Math.sin(a) * off, z = mz + Math.cos(a) * off, stood = trees.length;
+        if (off && ctx.blockedAt(x, z)) continue;
+        add(x, z, LINDEN, s * k);
+        if (trees.length > stood) Object.assign(trees[stood], { sunk: s * k * (k < 0.5 ? 2.6 + rand() : 1.1 + rand() * 0.9), wide: 0.95 + rand() * 0.25, tint });
+      }
+      continue;
+    }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
