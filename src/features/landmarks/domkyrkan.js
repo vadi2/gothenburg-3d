@@ -7,7 +7,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const BRICK = paint('#a8967d', 'yellow'), WORN = paint('#9c8f7c', 'yellow'), RECESS = paint('#9b886f', 'yellow'), STONE = paint('#cfbd9c', 'ochre'), SHADE = paint('#b7a486', 'ochre'), PLASTER = paint('#d2b893', 'ochre'), DRUM = paint('#c6b7a4', 'ochre'), JOINT = paint('#a39482', 0), FOOT = paint('#85776a', 'granite');
-const DARK = paint('#53615e', 'copper'), WALL = paint('#5e6c6a', 0), GREEN = paint('#64897c', 0), DOME = paint('#6d7f77', 'copper'), ARMS = paint('#7fa793', 'copper'), NAVE = paint('#6a6560', 0), SEAM = paint('#4b4744', 0);
+const DARK = paint('#58635f', 'copper'), WALL = paint('#616d6c', 0), GREEN = paint('#6b887d', 0), DOME = paint('#6d7f77', 'copper'), ARMS = paint('#7fa793', 'copper'), NAVE = paint('#6a6560', 0), SEAM = paint('#4b4744', 0);
 const LOUVRE = paint('#3b302a', 0), SASH = paint('#8f9a98', 0), DOOR = paint('#6d7683', 0), IRON = paint('#5d8a7d', 0), PIPE = paint('#3d4441', 0);
 
 const MID = 0.35, FRONT = -5.9, SILL = 1.1, FRIEZE = 12.1, CORNICE = 14.6, ATTIC = 20.1, SHAFT = 31.2, DECK = 32.9, CLOCK = 41.5;
@@ -42,7 +42,7 @@ function church(p, f, drop, ground) {
     for (const s of [-1, 1]) {
       const q = (u, v, o) => P(s * u, v, o);
       f.quad(hex, q(half, y0, d), q(0, y1, d), q(0, y1 - t, d), q(half, y0 - t * 0.4, d), [nx, 0, nz]);
-      f.quad(SHADE, q(half, y0 - t * 0.4, 0), q(0, y1 - t, 0), q(0, y1 - t, d), q(half, y0 - t * 0.4, d), [0, -1, 0]);
+      f.quad(hex === GREEN ? DARK : SHADE, q(half, y0 - t * 0.4, 0), q(0, y1 - t, 0), q(0, y1 - t, d), q(half, y0 - t * 0.4, d), [0, -1, 0]);
       f.quad(hex, q(half, y0, -back), q(0, y1, -back), q(0, y1, d), q(half, y0, d), [0, 1, 0]);
     }
   };
@@ -92,8 +92,8 @@ function church(p, f, drop, ground) {
   // Four columns in pairs on two long blocks of granite, the beams they carry, and the pediment.
   PIERS.forEach((r) => { f.walls(r, b, 0.92, FOOT); f.band(r, 0.92, 1.1, 0.06, FOOT); f.quad(FOOT, ...r.map(([x, z]) => [x, 1.1, z]), [0, 1, 0]); });
   for (const u of [-5.7, -3.8, 3.8, 5.7]) {
-    p.lathe([[1.0, 0], [1.0, 0.14], [0.93, 0.24], [0.86, 0.3], [0.86, 3.4], [0.83, 6.2], [0.73, 10.1], [0.73, 10.2], [0.78, 10.24], [0.78, 10.32], [0.74, 10.36], [0.75, 10.5], [0.96, 10.72], [0.96, 10.78]], 28, DRUM, -7.02, 1.1, MID + u);
-    for (let y = 1.3; y < 9.6; y += 1.02) { const q = (y < 3 ? 0.86 : 0.86 - ((y - 3) / 7.1) * 0.13) + 0.006; p.cyl(q, q, 0.022, 28, JOINT, -7.02, y + 1.1, MID + u); }
+    p.lathe([[1.0, 0], [1.0, 0.14], [0.93, 0.24], [0.86, 0.3], [0.86, 3.4], [0.83, 6.2], [0.73, 10.1], [0.73, 10.2], [0.78, 10.24], [0.78, 10.32], [0.74, 10.36], [0.75, 10.5], [0.96, 10.72], [0.96, 10.78]], 32, DRUM, -7.02, 1.1, MID + u);
+    for (let y = 1.3; y < 9.6; y += 1.02) { const q = (y < 3.4 ? 0.86 : y < 6.2 ? 0.86 - ((y - 3.4) / 2.8) * 0.03 : 0.83 - ((y - 6.2) / 3.9) * 0.1) + 0.012; p.cyl(q, q, 0.03, 32, JOINT, -7.02, y + 1.1, MID + u); }
     p.box(2, 0.24, 2, STONE, -7.02, FRIEZE - 0.1, MID + u);
   }
   const beam = rect(-7.95, FRONT, MID - 6.75, MID + 6.75), [side0, , side1, lead] = edges(beam);
