@@ -5,7 +5,7 @@ import { LAMELLA, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 // Not one dark red house shows on the photo; white and light walls everywhere. Colours of roofs are read off the photo elsewhere, but for sheet.
-const LIGHT = ['#e4e2da', '#dedbd0', '#e2d8c0', '#d2d5d3', '#e4e2da', '#dccfae'], GREY = ['#8d969b', '#7b8489', '#a3abae'], COPPER = '#9dc0ae', RED = '#a5493a';
+const LIGHT = ['#e4e2da', '#dedbd0', '#e2d8c0', '#d2d5d3', '#e4e2da', '#e8e6de'], GREY = ['#8d969b', '#7b8489', '#a3abae'], COPPER = '#9dc0ae', RED = '#a5493a';
 const boards = (more) => ({ style: WOOD, walls: LIGHT, tiles: 1, roof: 'gabled', pitch: 0.7, ...more });
 const render = (more) => ({ style: LAMELLA, walls: LIGHT, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
 /** A terrace: one colour from end to end. */
@@ -13,7 +13,7 @@ const row = (wall, more) => render({ walls: [wall], ...more });
 const flat = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, plain: 1, ...more });
 
 export const LOOKS = {
-  // Prospect Hill, Bö villastad and Örgryte Trädgårdsstad, 1890s to 1930: timber villas in light boards.
+  // Prospect Hill, Bö villastad and Örgryte Trädgårdsstad, 1890s to 1930: timber villas in light boards; Skogshyddan.
   ovBoards: boards(),
   ovBoardsHipped: boards({ roof: 'hipped' }),
   ovBoardsGreySheet: boards({ pitch: 0.4, sheet: GREY }),
@@ -21,7 +21,7 @@ export const LOOKS = {
   ovBoardsCopper: boards({ roof: 'hipped', pitch: 0.4, sheet: COPPER }),
   // Överåsgatan, 1925 to 1931: one floor under a very steep tiled roof with rooms in it.
   ovSteep: boards({ pitch: 1 }),
-  // Valåsgatan to Barrskogsgatan and Humlegårdsgatan's north, 1930s: smooth light render.
+  // Valåsgatan to Barrskogsgatan, 1930s: smooth light render (a guess: the book gives the style, not the wall).
   ovRender: render(),
   ovRenderHipped: render({ roof: 'hipped', pitch: 0.5 }),
   ovRenderCream: render({ walls: ['#dccf9f', '#d9c88f', '#e0d6b0'] }),
@@ -43,19 +43,19 @@ export const LOOKS = {
   ovParish: render({ walls: ['#ddd5c0'], pitch: 0.3, tiles: undefined, sheet: '#4b4d50' }),
   ovHospital: render({ walls: ['#ded6c0'], pitch: 0.7, tiles: undefined, sheet: '#4f5257' }), // Ekmanska, 1910
   ovNursing: render({ walls: ['#dcd3bd'], pitch: 0.35, tiles: undefined, sheet: '#54575b' }),
-  ovSchoolNorth: render({ walls: ['#e4e1d8'], pitch: 0.4 }),
+  ovSchoolNorth: render({ walls: ['#e4e1d8'], pitch: 0.4 }), // Lilla Danska Vägen: wings in a ring
   ovApart: render({ walls: ['#e2dccb'], plain: undefined }),
   ovFlatDark: flat('#dddbd4', '#3f4144', { plain: undefined, fresh: 1 }),
   ovNewBlock: render({ walls: ['#e6e1d2'], fresh: 1, pitch: 0.3, tiles: undefined, sheet: '#b4b9bc' }),
   // Terraces. Överås Parkväg, 1977: with dormers in the north, tent roofs in the south.
   ovTerraceEast: row('#e2dfd5', { ridge: [0.81, 0.59], dormers: 1 }),
   ovTerraceTent: row('#e2dfd5', { roof: 'hipped', pitch: 0.4 }),
-  // Daltorpsgatan, Bökersgatan, Bångejordsgatan, Silvandersgatan, 1934 to 1948: two or three floors, light smooth render.
+  // Daltorpsgatan, Bökersgatan, Bångejordsgatan, Silvandersgatan, 1934 to 1948: light smooth render.
   ovRow: row('#e4e1d7'),
   ovRowDormers: row('#e0dccf', { dormers: 1 }),
   ovRowSlope: row('#e4e1d7', { roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
   // Brödragatan by Ingrid Wallberg: a low roof of one slope, a terrace along the whole top floor to the west.
-  ovRowTerrace: row('#e6e4dc', { roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: GREY[2] }),
+  ovRowTerrace: row('#e6e4dc', { roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: GREY[1] }),
   ovRowSquare: row('#e2dccb', { ridge: [0.68, -0.73], dormers: 1 }),
   ovRowBogatan: row('#e0d9c6', { ridge: [0.98, 0.21] }), // 1925 to 1938
   // East of Brödragatan, 1980s: white, brown concrete tiles.
@@ -63,7 +63,7 @@ export const LOOKS = {
   ovRow80Across: row('#e5e4de', { ridge: [0, 1] }),
   // Smaragdödlan, 1945 to 1948: three floors of yellow brick, tiled roofs that end at the wall, fronts of corrugated sheet on the balconies.
   ovYellowSlab: { style: LAMELLA, walls: ['#b8a57c'], brick: 1, tiles: 1, roof: 'gabled', pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } },
-  ovShops: { style: LAMELLA, walls: ['#b8a57c'], brick: 1, tiles: 1, roof: 'gabled', pitch: 0.3, plain: 1 }, // Bö affärscentrum
+  ovShops: { style: LAMELLA, walls: ['#b8a57c'], brick: 1, tiles: 1, roof: 'gabled', pitch: 0.3, plain: 1 }, // Bö affärscentrum, and a low house by Smaragdödlan
   ovPaleSlab: { style: LAMELLA, walls: ['#ddd7c8'], tiles: 1, roof: 'gabled', pitch: 0.4 },
   ovWhiteSlab: { style: LAMELLA, walls: ['#e4e2da'], tiles: 1, roof: 'gabled', pitch: 0.4 },
 };
@@ -71,14 +71,15 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
   ovBoards: [
-    [1805, 318], [1800, 341], [1792, 364], [1788, 385], [1777, 469], [1816, 491], [1719, 706], [1745, 725], [1716, 727], [1769, 737], [1760, 766], [1747, 788], [1751, 814], [1768, 835],
-    [1734, 861], [1760, 863], [1911, 120], [1825, 335], [1822, 361], [1848, 383], [1880, 452], [1877, 518], [1896, 558], [1829, 653], [1875, 671], [1930, 677], [1828, 678], [1917, 683],
-    [2082, 590], [2165, 603], [2088, 716], [2081, 735], [2075, 738], [2066, 746], [2167, 762], [2070, 790], [2131, 800], [2077, 810], [2143, 831], [2114, 842], [2095, 846], [2077, 853],
-    [2292, 578], [2207, 583], [2299, 602], [2224, 604], [2206, 617], [2187, 628], [2291, 638], [2202, 656], [2260, 656], [2275, 676], [2243, 680], [2289, 696], [2226, 712], [2238, 738],
-    [2247, 758], [2216, 768], [2281, 780], [2368, 433], [2411, 460], [2390, 463], [2412, 481], [2381, 560], [2350, 585], [2325, 597], [2413, 616], [2378, 618], [2410, 645], [2507, 396],
-    [2483, 403], [2459, 409], [2438, 417], [2470, 427], [2498, 449], [2446, 457], [2521, 476], [2504, 498], [2482, 510], [2524, 533], [2514, 534], [2460, 544], [2494, 544], [2441, 551],
-    [2421, 564], [2489, 572], [2430, 582], [2523, 590], [2475, 614], [2473, 637], [2441, 645], [2557, 528], [2557, 550], [2557, 571], [2556, 592], [2698, 523], [2672, 525], [2742, 536],
-    [2699, 541], [2675, 546], [2699, 562], [2674, 568],
+    [1805, 318], [1800, 341], [1792, 364], [1788, 385], [1777, 469], [1816, 491], [1719, 706], [1819, 708], [1745, 725], [1798, 727], [1716, 727], [1769, 737], [1793, 749], [1760, 766],
+    [1788, 768], [1747, 788], [1751, 814], [1768, 835], [1911, 120], [1825, 335], [1822, 361], [1848, 383], [1880, 452], [1877, 518], [1896, 558], [1829, 653], [1937, 753], [1954, 724],
+    [2031, 730], [2007, 744], [2036, 749], [1995, 762], [1981, 799], [2043, 805], [2025, 816], [1988, 818], [2056, 826], [1978, 830], [2040, 836], [1995, 837], [1947, 842], [2024, 848],
+    [1958, 865], [2045, 874], [2082, 590], [2165, 603], [2088, 716], [2081, 735], [2075, 738], [2066, 746], [2167, 762], [2070, 790], [2131, 800], [2077, 810], [2143, 831], [2114, 842],
+    [2095, 846], [2077, 853], [2292, 578], [2207, 583], [2299, 602], [2224, 604], [2206, 617], [2187, 628], [2291, 638], [2202, 656], [2260, 656], [2275, 676], [2243, 680], [2289, 696],
+    [2226, 712], [2238, 738], [2247, 758], [2216, 768], [2281, 780], [2337, -41], [2368, 433], [2411, 460], [2390, 463], [2412, 481], [2381, 560], [2350, 585], [2325, 597], [2413, 616],
+    [2378, 618], [2410, 645], [2507, 396], [2483, 403], [2459, 409], [2438, 417], [2470, 427], [2498, 449], [2446, 457], [2521, 476], [2504, 498], [2482, 510], [2524, 533], [2514, 534],
+    [2460, 544], [2494, 544], [2441, 551], [2421, 564], [2489, 572], [2430, 582], [2523, 590], [2475, 614], [2473, 637], [2441, 645], [2557, 528], [2557, 550], [2557, 571], [2556, 592],
+    [2698, 523], [2672, 525], [2742, 536], [2699, 541], [2675, 546], [2699, 562], [2674, 568],
   ],
   ovBoardsHipped: [
     [1819, 408], [1820, 440], [1791, 502], [1769, 601], [1729, 833], [1756, 923], [1823, 388], [1870, 414], [1827, 517], [1872, 820], [1840, 892], [2034, 764], [1982, 778], [2014, 791],
@@ -96,10 +97,9 @@ const HOUSES = {
     [1719, 796], [1798, 796], [1872, 578], [2165, 680], [2347, 525], [2324, 549],
   ],
   ovSteep: [
-    [1819, 708], [1798, 727], [1793, 749], [1788, 768], [1791, 821], [1814, 837], [1801, 854], [1791, 870], [1812, 877], [1777, 882], [1803, 900], [1907, 698], [1855, 711], [1896, 712],
-    [1886, 721], [1880, 727], [1850, 732], [1876, 743], [1841, 753], [1937, 753], [1868, 759], [1856, 781], [1832, 786], [1930, 787], [1894, 797], [1823, 820], [1897, 829], [1858, 836],
-    [1954, 724], [2031, 730], [2007, 744], [2036, 749], [1995, 762], [1981, 799], [2043, 805], [2025, 816], [1988, 818], [2056, 826], [1978, 830], [2040, 836], [1995, 837], [1947, 842],
-    [2024, 848], [1958, 865], [2045, 874],
+    [1791, 821], [1814, 837], [1801, 854], [1734, 861], [1760, 863], [1791, 870], [1812, 877], [1777, 882], [1803, 900], [1875, 671], [1930, 677], [1828, 678], [1917, 683], [1907, 698],
+    [1855, 711], [1896, 712], [1886, 721], [1880, 727], [1850, 732], [1876, 743], [1841, 753], [1868, 759], [1856, 781], [1832, 786], [1930, 787], [1894, 797], [1823, 820], [1897, 829],
+    [1858, 836],
   ],
   ovRender: [
     [2032, 112], [2008, 115], [1977, 120], [2056, 132], [2013, 139], [1984, 144], [1944, 145], [2060, 153], [2017, 158], [1988, 163], [2023, 183], [1992, 185], [1966, 191], [2027, 202],
@@ -113,7 +113,7 @@ const HOUSES = {
   ],
   ovRenderHipped: [
     [2167, 65], [2145, 82], [2177, 90], [2179, 96], [2154, 235], [2140, 288], [2227, 99], [2182, 117], [2215, 155], [2252, 184], [2201, 188], [2269, 212], [2183, 226], [2266, 241],
-    [2255, 264], [2296, 312], [2298, 480], [2306, 288],
+    [2255, 264], [2296, 312], [2306, 288],
   ],
   ovRenderCream: [
     [2092, 102], [2128, 116], [2105, 145], [2108, 168], [2236, 2], [2297, 155], [2238, 643], [2330, 91], [2321, 113], [2311, 135], [2315, 381],
@@ -163,7 +163,7 @@ const HOUSES = {
     [2437, 778], [2484, 781], [2512, 786],
   ],
   ovSchoolNorth: [
-    [2308, -108], [2337, -41],
+    [2308, -108],
   ],
   ovApart: [
     [2251, 98],

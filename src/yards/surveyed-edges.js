@@ -1,4 +1,5 @@
-// The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there nothing is invented.
+// The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
+// Their height, their paint and the stone of the walls still are.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 

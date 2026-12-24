@@ -4,7 +4,7 @@
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#dccfae'];
+const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
 /** Three floors with balconies, whose fronts are of corrugated sheet. */
 const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
@@ -12,7 +12,7 @@ const brick = (wall, more) => slab(wall, { brick: 1, ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
 export const LOOKS = {
-  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark or planted roofs.
+  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, pale or planted roofs.
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
   kaBlockPale: fresh(['#e0dcd1'], '#b9bcbd'),
@@ -39,8 +39,16 @@ export const LOOKS = {
   kaSchoolHall: render(['#8a5443'], { brick: 1, tiles: undefined, sheet: '#9dc0ae', pitch: 0.3 }),
   // The farm of Stora Torp.
   kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },
-  // Broströmsgården, 1972: one floor of pale painted brick round its yards, a low dark roof.
-  kaAtrium: { style: LAMELLA, walls: ['#e0dbce'], brick: 1, tight: 1, roof: 'flat', cap: '#6b7a5a', felt: '#4a4a4a', plain: 1 },
+  // Lilla Torp, round its yard; the riding hall beside it, red under pale sheet.
+  kaTorp: render(['#ddd3bd']),
+  kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
+  // The houses in the park at Töpelsgatan, under orange tiles.
+  kaPark: render(['#e2dccb'], { dormers: 1 }),
+  kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
+  kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
+  kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
+  // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
+  kaAtrium: render(['#e0dbce'], { tight: 1, pitch: 0.15, sheet: '#3b3c3e' }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -113,6 +121,24 @@ const HOUSES = {
   ],
   kaFarm: [
     [3195, 918], [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
+  ],
+  kaTorp: [
+    [3576, 835], [3528, 846],
+  ],
+  kaRiding: [
+    [3482, 871],
+  ],
+  kaPark: [
+    [3571, 559], [3559, 587], [3546, 611],
+  ],
+  kaParkHome: [
+    [3513, 559],
+  ],
+  kaCorner: [
+    [2971, 450],
+  ],
+  kaFlat: [
+    [3211, 450], [3380, 777],
   ],
   kaAtrium: [
     [3281, 218],
