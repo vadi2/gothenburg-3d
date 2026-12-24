@@ -223,11 +223,13 @@ const patch = (from, to) => {
 };
 patch('IncidentLight directLight;', 'IncidentLight directLight;\nfloat openSky = 1.0;');
 patch('directLight.color *= ( directLight.visible && receiveShadow ) ? getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;', `
+    { // a block of its own: the loop is unrolled into main(), where cars and people have names like these
     float facing = dot( geometryNormal, directLight.direction );
     float sunny = ( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && facing > 0.0 ) ? getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;
     float cloudless = directLight.color.g / max( sunLight.color.g, 1e-4 );
     openSky -= sunShadowCascade[ 0 ].w * cloudless * ( 1.0 - sunny * smoothstep( 0.0, sunShadowCascade[ 1 ].w, facing ) );
-    directLight.color *= sunny;`);
+    directLight.color *= sunny;
+    }`);
 patch('#if NUM_LIGHT_PROBE_GRIDS > 0', 'irradiance *= openSky;\n\n\t#if NUM_LIGHT_PROBE_GRIDS > 0');
 
 // For feature shaders that need the sun itself. `directionalLights[0]` does not exist once the light has been swapped, and
@@ -270,6 +272,11 @@ export function swapSun(ctx) {
   swapped.set(ctx, { src, sun });
 }
 
+/** Height of the camera, m. In the air that is over the ground, or all shadows would jump where a high bridge passes below. */
+export function overGround({ mode, camera: { position: { x, y, z } }, heightAt, groundAt }) {
+  return y - (mode === 'ride' ? heightAt : groundAt ?? heightAt)(x, z);
+}
+
 /** Start following ctx.sun. Call after all features: the shadows must see the camera and sun of the same frame. */
 export function installSunShadow(ctx) {
   swapSun(ctx);
@@ -283,12 +290,13 @@ export function installSunShadow(ctx) {
     sun.castShadow = src.castShadow;
     sun.shadow.light = src.intensity;
     sun.shadow.intensity = THREE.MathUtils.smoothstep(src.intensity, FAINT[0], FAINT[1]);
-    const c = ctx.camera.position;
-    sun.shadow.altitude = c.y - ctx.heightAt(c.x, c.z);
+    sun.shadow.altitude = overGround(ctx);
+    dir.copy(sun.position).normalize();
     ctx.camera.updateMatrix();
     sun.shadow.schedule(ctx.camera);
   };
   sync();
+  sun.shadow._shade = null; // starts at once: neither the sun nor the camera is in its place yet
   ctx.onUpdate(sync);
   return sun.shadow;
 }

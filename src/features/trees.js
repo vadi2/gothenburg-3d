@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
@@ -803,7 +804,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     if (now !== was && (was % 1 === 0 || now % 1 === 0)) lastPos.x = Infinity; // select again at the start and the end of the change
     eye.value.copy(camera.position);
     // The simple models cast shadows from the air only: from a street hardly any of those can be seen.
-    const up = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z) > (far.mesh.castShadow ? 30 : 36);
+    const up = overGround(ctx) > (far.mesh.castShadow ? 30 : 36);
     if (up !== far.mesh.castShadow) { far.mesh.castShadow = up; lastPos.x = Infinity; } // select again
     select();
   });
