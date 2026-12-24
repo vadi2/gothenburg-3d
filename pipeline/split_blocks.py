@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import pack
 
 # The first corner of the outline and its number of corners, to be sure it is the one that was cut; then height in metres and outline
-# in decimetres of each house, with its courtyards after it.
+# in decimetres of each house, and of the courts inside it.
 BLOCKS = [
     # Between Nordhemsgatan and Prinsgatan, docs/reference/linnegatan.md
     ((-10199, -12349), 57, [

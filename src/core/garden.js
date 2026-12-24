@@ -3,8 +3,9 @@
 
 // Between the moat, Slussgatan and Nya Allén: x, z pairs in m.
 const GARDEN = [364, 214, 376, 183, 391, 162, 416, 144, 443, 127, 474, 107, 491, 86, 495, 69, 474, 24, 464, -2, 603, 0, 618, 1, 632, 11, 641, 23, 644, 172, 640, 186, 625, 218, 594, 283, 558, 288, 548, 276, 512, 306, 512, 366, 440, 414, 372, 372, 380, 347, 372, 276];
-const ROSES = [ // the rose gardens: a web of narrow paths
+const ROSES = [ // narrow paths: a web of them in the rose gardens, and those in and beside the playground, cut through the lawn
   [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184],
+  [436, 280, 479, 280, 479, 345, 436, 345],
 ];
 const WIDE = 4, NARROW = 2; // m
 
