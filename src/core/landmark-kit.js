@@ -12,14 +12,14 @@ export const C = {
   rubble: '#a39d8f', rubbleDark: '#7d786d', // granite as rough blocks, for ramparts and footings; the two above are cut smooth
   yellow: '#b6a588', yellowDark: '#928367', roofing: '#6f726e',
   brick: '#75574c', brickDark: '#5f483f', tile: '#a8604a', copper: '#7fb8a2', ochre: '#d3c199', trim: '#f1e8d0',
-  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', spray: '#dfeaee', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
+  bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
-// lit windows, the wheel's running lights, lit water, gilding. 11 and 13 also move: ripples and falling water.
+// lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is free.
 export const KIND = {
-  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12, spray: 13,
+  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
   roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
@@ -27,13 +27,10 @@ const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
 export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
-/** Is there falling water (kind 13) among these surfaces? A plain loop: a city of houses has millions of corners. */
-const hasSpray = (kinds) => { for (let i = 0; i < kinds.length; i++) if (kinds[i] % 32 === 13) return true; return false; };
-
 /**
  * The part that needs no scene, so that it can run in a worker (worker-landmarks.js): shapes one site on ground of the given heights.
  * `ring` = flat world [x,z,...] outline used to find the ground level: its mean, or `level(mean, max)`.
- * Returns { geometry, spray, ground, colliders: rings around steps and terraces, footings: world corners [x,z] x 4 of what grass must not grow on }.
+ * Returns { geometry, ground, colliders: rings around steps and terraces, footings: world corners [x,z] x 4 of what grass must not grow on }.
  */
 export function modelSite(kit, heightAt, x, z, rot, ring, build, level = (mean) => mean) {
   const colliders = [], footings = [];
@@ -86,7 +83,7 @@ export function modelSite(kit, heightAt, x, z, rot, ring, build, level = (mean) 
   };
   build(parts, ground - min + 0.8); // second arg: how far walls must reach below y = 0
   const geometry = parts.merge();
-  return { geometry, spray: hasSpray(geometry.attributes.aKind.array), ground, colliders, footings };
+  return { geometry, ground, colliders, footings };
 }
 
 /** Everything a landmark feature needs; `closed` = the models have no open undersides,
@@ -137,14 +134,14 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
 
   const footings = [];
   /** Put a model from modelSite() into the scene. `parent` = the house these are details of. */
-  const place = (name, x, z, rot, { geometry, spray, ground, colliders, footings: bare }, parent = null) => {
+  const place = (name, x, z, rot, { geometry, ground, colliders, footings: bare }, parent = null) => {
     for (const c of colliders) ctx.addCollider(c, 'landmark');
     footings.push(...bare);
     const m = new THREE.Mesh(geometry, mat);
     m.name = name;
     if (!parent) { m.position.set(x, ground, z); m.rotation.y = rot; }
     m.castShadow = !parent; m.receiveShadow = true;
-    m.userData.depthFirst = !parent && !spray; // water jets have holes
+    m.userData.depthFirst = !parent;
     m.userData.farVersion = true; // far away: far-models.js
     (parent ?? group).add(m);
     return m;
@@ -202,7 +199,6 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
-        if (abs(vKind - 13.0) < 0.5) sFacing = dot(normalize(vNormal), normalize(vViewPosition));
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
@@ -245,7 +241,6 @@ const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
 Photo sPhoto = PHOTO_NONE;
-float sFacing = 1.0; // of a water jet: 1 in its middle, 0 at its rim
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
   return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
@@ -301,15 +296,6 @@ vec3 masonry(vec3 n) {
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 drawn(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 13) { // jets break up into drops on their way: outward (0), inward (1) or straight down (2)
-    // Water in the air moves level at an even speed, so the drops are counted along the ground; \`steep\` keeps them from stretching where it falls.
-    float r = length(vSpot.xz), gone = vPane < 0.5 ? (r - 1.05) / 3.85 : clamp((4.2 - r) / 1.9, 0.0, 1.0), rate = vPane < 1.5 ? 7.5 : 4.5;
-    float steep = vPane < 1.5 ? length(vec2(1.0, vPane < 0.5 ? 1.35 - 2.78 * gone : 0.8 - 2.2 * gone)) : 1.0;
-    float run = vPane < 1.5 ? (vPane < 0.5 ? r : -r) * rate - uClock * 13.0 + 3.0 * floor(atan(vSpot.z, vSpot.x) * 1.9099 + 0.5 * vPane) : vSpot.y * rate + uClock * 22.0 + 2.5 * sin(vSpot.x * 7.0);
-    float drop = floor(run), size = 0.55 + 0.45 * sHash(vec2(drop + 300.0, 7.0)), torn = vPane < 1.5 ? smoothstep(0.05, 0.6, gone) : 1.0;
-    float along = (fract(run) - 0.5 - 0.3 * torn * (sHash(vec2(drop + 300.0, 31.0)) - 0.5)) / rate * steep, reach = mix(0.62 / rate * steep, 0.075 * size, torn);
-    if (along * along / (reach * reach) + (1.0 - sFacing * sFacing) / mix(1.0, size, torn) > 1.0) discard;
-  }
   if (k == 0 || (k > 8 && k < 16)) return c;
   if (k == 20 && vPane > 0.5) { // kind 52: rows of stadium seats, 0.5 m apart; blue ones mixed with pale blue and green, a few orange in threes
     vec2 q = vSurf / vec2(0.5, 0.85), pq = fwidth(q);
@@ -450,7 +436,6 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(m, v), 0.0, 1.0), 5.0);
     return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);
   }
-  if (k == 13) return mix(pow(uHorizon, vec3(2.2)) * 0.45, c, 0.2 + 0.8 * (1.0 - facing)); // clear water, bright at the rim of the jet
   if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
   float level = smoothstep(0.6, 0.95, up);
   float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
@@ -500,7 +485,6 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
   if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
-  if (k == 13) return vec3(0.35, 0.5, 0.52);
   if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 || k == 19 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
