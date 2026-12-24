@@ -21,6 +21,7 @@ const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
+const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
@@ -301,6 +302,14 @@ function* plant(mask, mapped, ctx, segments) {
     rand = from(p[i], p[i + 1]);
     survey.add(mx, mz); dense.add(mx, mz);
     if (kind === 'leafy' || kind === 'scrub') noFirs.add(mx, mz);
+    if (kind === 'clipped') { // the kerb of its own carriageway, whatever paths the map has beside it
+      const r = ctx.nearestRoad(mx, mz, 12, kerbed), k = r && Math.max(1, (r.seg.width / 2 + KERB) / Math.max(r.dist, 0.1));
+      const x = r ? r.x + (mx - r.x) * k : mx, z = r ? r.z + (mz - r.z) * k : mz, stood = trees.length;
+      if (crowded(x, z, 4)) continue;
+      add(x, z, LINDEN, 1);
+      if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: (r ? r.dir : 0) + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
+      continue;
+    }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
@@ -411,8 +420,9 @@ function* buildTiles({ THREE, heightAt }, trees) {
       p.set(t.x, heightAt(t.x, t.z) - 0.1 - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
-      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide)).toArray(mat, i * 16);
-      kind[2 * i] = t.sp === LINDEN && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
+      // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks.
+      m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? 1))).toArray(mat, i * 16);
+      kind[2 * i] = t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       box.expandByPoint(p);
     });
     box.min.x -= 5; box.min.z -= 5; box.max.x += 5; box.max.z += 5; box.max.y += 18;
