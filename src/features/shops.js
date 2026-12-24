@@ -2,7 +2,8 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { chance, classify, isMeasured } from '../buildings/classify.js';
+import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
+import { LOOKS } from '../buildings/suburbs.js';
 import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -28,6 +29,7 @@ const FRONTAGE = 20;       // how far from its centre line a shopping street get
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
+const BARE = new Set(['oceanen']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
 const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
@@ -423,6 +425,10 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
     if (i % 2000 === 1999) yield;
   }
+  for (const b of buildings) if (BARE.has(b.look)) {
+    const ring = flatToXZArray(b.r[0]);
+    for (let i = wanted.length; i--;) if (pointInRing(wanted[i].x, wanted[i].z, ring)) wanted.splice(i, 1);
+  }
   // Real storefronts choose first, offices and clinics take what is left.
   const late = (t) => (t !== 'tryck' && ['office', 'gym', 'waiting'].includes(TYPES[t].front) ? 1 : 0); // a print shop has an office behind the glass, but is a shop
   wanted.sort((a, b) => late(a.type) - late(b.type) || a.i - b.i);
@@ -432,7 +438,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   let n = 0;
   for (const b of buildings) {
     if (++n % 2000 === 0) yield;
-    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c)) continue;
+    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
@@ -611,7 +617,8 @@ function facadeSlots(ctx, { b }, runs) {
  */
 function balconiesOf(b) {
   const h = b.h / 10, f = b.r[0], j = chance(b);
-  if (h < 8 || h > 41 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
+  const above = LOOKS[b.look]?.set?.[0] ?? 0, floors = storeys(b, h - above, LAMELLA, b.look, above);
+  if (floors < 3 || floors > 12 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
   let area = 0, best = 0, ccw = true;
   for (const r of b.r) {
     let a = 0;

@@ -19,11 +19,7 @@ export const LOOKS = {
   haCellar: { style: WOOD, walls: ['#d8cdb8'], foot: [2.2, '#a3957a'] },
   haLand: { style: LANDSHOVDING, walls: HAGA_WALLS },
   haRows: { style: LAMELLA, plain: 1, walls: ['#9a6652'], brick: 1, roof: 'gabled', felt: '#5b5f63' },
-  haDickson: { style: LAMELLA, plain: 1, walls: ['#99624e'], brick: 1, hall: 3, tiles: 1, felt: CLAY },
   haNational: { style: STONE, walls: ['#80523f'], brick: 1, seed: 100, tiles: 1, felt: CLAY },
-  haBrickRed: brick('#8a5746'),
-  haBrickBrown: brick('#8b6a52'),
-  haBrickTan: brick('#a5875f'),
   haFrideborg: brick('#a08560'),
   haPlaster: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
   haPlaster3: { style: STONE, walls: ['#d9d2c0'], hall: 3, sheet: RED },
@@ -47,10 +43,7 @@ export const LOOKS = {
 const HOUSES = [
   // Block 2, Generalen, 1910.
   [-695, 849, 'haNational'],
-  // Block 4, Majoren, 1898, and block 6, Löjtnanten, 1892: homes of the Dickson foundation, three floors with raised corners.
-  [-579, 888, 'haDickson'], [-646, 928, 'haDickson'],
-  // Block 5, Kaptenen, 1898: brick, each house in a shade of its own.
-  [-597, 938, 'haBrickRed'], [-572, 918, 'haBrickTan'], [-575, 940, 'haBrickBrown'], [-575, 962, 'haBrickTan'], [-589, 964, 'haBrickBrown'],
+  // Block 5, Kaptenen, is a model of its own: landmarks/haga-kaptenen.js.
   // Block 7, Fänriken, 1859 and 1860: four houses of two floors round a yard, the wash-house in the middle.
   [-733, 905, 'haRows'], [-705, 889, 'haRows'], [-688, 916, 'haRows'], [-716, 933, 'haRows'], [-710, 911, 'haRows'],
   // Block 9, Styckjunkaren: the new houses of 1992 and 1993 towards the east; the old ones are models of their own.
