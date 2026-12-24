@@ -15,7 +15,7 @@ const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW
 const QUAY = [104, 97, 87], LAWN = [126, 134, 76], LEAVES = [[58, 72, 40], [78, 92, 52], [38, 52, 36]]; // as on the screen; linden, birch, spruce
 const GLASS = new Set([9, 14, 15, 17]);            // kinds of landmark-kit.js
 const CROWNS = [[2.7, 9.9], [1.65, 11.1], [2.2, 11.6]]; // radius and height of those, m, at size 1 (features/trees.js)
-const STEPS = 14, GROWTH = 1.33, FINE = 28, SMALL = 1.18; // the ray's steps, each longer than the last; on ponds, where single trees stand round the shore, shorter ones
+const STEPS = 14, GROWTH = 1.33, FINE = 20, SMALL = 1.2; // the ray's steps, each longer than the last; on ponds, where single trees stand round the shore, shorter ones, from 4 m out
 
 /** Uniforms for BANKS_GLSL. uBanks: the map of the area the camera is in or near, uBanksAt: its corner and size, uBanksOn rises from 0 to 1 when it is there. */
 export function mirrorBanks(ctx, water) {
@@ -206,7 +206,7 @@ export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
   float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }
   vec4 banks(vec3 p, vec3 dir, float pond) {
-    float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = 2.5, growth = mix(${GROWTH}, ${SMALL}, pond);
+    float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = mix(2.5, 4.0, pond), growth = mix(${GROWTH}, ${SMALL}, pond);
     int steps = pond > 0.5 ? ${FINE} : ${STEPS};
     vec2 way = dir.xz / l;
     // Walls that face the sun are brighter; which way a wall faces is not in the map: towards the water, mostly.
