@@ -3,9 +3,9 @@
 export const PARTS = { coat: 3, scarf: 4, hat: 5, button: 6, glove: 7 };
 // coat: [hem as a share of the hip's height, how thick (m)]; what a person does not have stays away.
 export const WINTER = {
-  Female_Adult_04: { scarf: 1, hat: 1 }, Female_Adult_07: { coat: [0.58, 0.016], scarf: 1 }, Female_Adult_09: { coat: [0.5, 0.016], hat: 1 }, Female_Adult_11: { coat: [0.62, 0.018], scarf: 1, hat: 1 },
+  Female_Adult_04: { coat: [0.86, 0.022], scarf: 1, hat: 1 }, Female_Adult_07: { coat: [0.58, 0.016], scarf: 1 }, Female_Adult_09: { coat: [0.5, 0.016], hat: 1 }, Female_Adult_11: { coat: [0.62, 0.018], scarf: 1, hat: 1 },
   Female_Adult_15: { coat: [0.8, 0.026], scarf: 1 }, Business_Female_01: { coat: [0.5, 0.016], scarf: 1 }, Business_Female_02: { coat: [0.55, 0.016], scarf: 1 },
-  Male_Adult_03: { coat: [0.55, 0.016], scarf: 1 }, Male_Adult_04: { coat: [0.84, 0.026], scarf: 1 }, Male_Adult_07: { scarf: 1, hat: 1 }, Male_Adult_10: { coat: [0.84, 0.026], hat: 1 },
+  Male_Adult_03: { coat: [0.55, 0.016], scarf: 1 }, Male_Adult_04: { coat: [0.84, 0.026], scarf: 1 }, Male_Adult_07: { coat: [0.88, 0.024], scarf: 1, hat: 1 }, Male_Adult_10: { coat: [0.84, 0.026], hat: 1 },
   Male_Adult_12: { coat: [0.6, 0.018], scarf: 1 }, Male_Adult_18: { coat: [0.84, 0.026], scarf: 1 }, Business_Male_03: { coat: [0.52, 0.016], scarf: 1 },
 };
 const SIDES = 32, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
@@ -58,7 +58,7 @@ export function dress(plan, count, at, share, bone) {
       const c = middle(slab), old = last; let r = soften(belt(slab, c)).map((v) => v + thick - 0.003); if (old) { const mid = [0, 1].map((k) => c[k] * 0.35 + old.c[k] * 0.65); const tight = belt(slab, mid); r = soften(tight).map((v, k) => Math.max(tight[k] + (i > 2 ? 0.012 : 0), v + thick + Math.min(0.012, i * 0.004 - 0.002), old.r[k] * 0.995 + 0.0015)); last = { c: mid, r }; } else last = { c, r }; cut.push({ y, ...last }); }
     // Cloth falls from the ribs to the hips in one line: no ring is much narrower than the one below it.
     for (let i = rows - 1; i >= 0; i--) { const drop = (cut[i].y - cut[i + 1].y) * 0.3; cut[i].r = cut[i].r.map((v, k) => Math.max(v, cut[i + 1].r[k] - drop)); }
-    cut.forEach(({ c, y, r }, i) => { const wave = (a) => (i / rows) ** 1.3 * (0.011 * Math.sin(a * 5 + 1.3) + 0.007 * Math.sin(a * 8 + i * 0.12) + 0.003 * Math.sin(a * 13 + 2)); rings.push(ring(c, y, r.map((v, k) => v + wave(k / SIDES * 2 * Math.PI)))); });
+    cut.forEach(({ c, y, r }, i) => { const wave = (a) => (i / rows) ** 1.3 * (0.017 * Math.sin(a * 5 + 1.3) + 0.011 * Math.sin(a * 8 + i * 0.12) + 0.005 * Math.sin(a * 13 + 2)); rings.push(ring(c, y, r.map((v, k) => v + wave(k / SIDES * 2 * Math.PI)))); });
     rings.unshift(ring([rings[0].reduce((a, q) => a + q[0] / SIDES, 0), rings[0].reduce((a, q) => a + q[2] / SIDES, 0)], waist + 0.004, belt(rings[0], middle(rings[0])).map((v) => v - 0.05)));
     const foot = rings.at(-1); rings.push(ring(last.c, foot[0][1] + 0.004, last.r.map((v) => v - 0.02)), rings.at(-3).map((q) => { const m = last.c, l = Math.hypot(q[0] - m[0], q[2] - m[1]) || 1; return [q[0] - (q[0] - m[0]) / l * 0.02, q[1], q[2] - (q[2] - m[1]) / l * 0.02]; }));   // the hem is turned in
     tube(rings, PARTS.coat);
