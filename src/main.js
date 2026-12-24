@@ -224,9 +224,11 @@ async function finishCity(built) {
   ctx._startLater();
   const before = loading.work, all = Math.max(500, built * REST);
   await loading.settle((dt) => ctx._update(dt), {
-    onRound() {
-      const done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower
-      cover.show(loading.doing, BUILT + (FINISHED - BUILT) * (done < 0.75 ? done : 1 - 0.25 * Math.exp((0.75 - done) / 0.25)));
+    onRound(calmness) {
+      let done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower
+      if (done >= 0.75) done = 1 - 0.25 * Math.exp((0.75 - done) / 0.25);
+      done += (1 - done) * calmness; // less work than expected: the quiet rounds at the end take the bar the rest of the way
+      cover.show(loading.doing, BUILT + (FINISHED - BUILT) * done);
     },
   });
   ctx.timings.finishing = Math.round(loading.work - before);

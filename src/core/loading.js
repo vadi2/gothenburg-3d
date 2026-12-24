@@ -84,7 +84,8 @@ function createLoading() {
   }
 
   /**
-   * Runs the game, unseen, until nothing is left to do. round(dt): one step of the game; onRound() is called after each.
+   * Runs the game, unseen, until nothing is left to do. round(dt): one step of the game; onRound(calmness) is called after each:
+   * 0 while there is work, rising to 1 over the quiet rounds at the end.
    * Returns what it stopped waiting for: nothing, normally. That is said in the console, and nobody waits for it a second time;
    * quietly: neither of the two. All the settlings of a start share MOST.
    */
@@ -97,7 +98,7 @@ function createLoading() {
       const left = waiting();
       if (worked > 1) stir();
       quiet = left.length || worked > 1 ? 0 : quiet + 1;
-      onRound?.();
+      onRound?.(quiet / calm);
       if (left.length && worked <= 1) await new Promise((r) => { setTimeout(r, 10); }); // others are at work
       else if (quiet === calm - 1) await new Promise((r) => { setTimeout(r); }); // is it really quiet? A timer may be due. Once: a hidden tab gets one a second
       else if (quiet) await pass();
