@@ -29,7 +29,14 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    (`src/core/*`, `src/main.js`, `src/bike/bike.js`, `package.json`), keep the edit minimal and additive.
 2. Every frame matters: prefer `InstancedMesh` / merged geometry, no per-object meshes for thousands of things.
    Don't regress `ctx.timings.ready` (load time) by more than ~10% without saying why in the PR.
-3. Before opening a PR: `npm ci && npm run build && npm run smoke` must pass. Look at the screenshots
+3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before opening a PR, and before
+   every later push to it: merge `origin/main`, commit, then `node tests/run-all.mjs` (all tests on your last commit, about 10 minutes; go on
+   working meanwhile). Paste the line it prints at the end, `Tests: all 55 passed on <commit>, ...`, into the PR text, **then** push. GitHub looks for the
+   commit at the head of your branch in that line when you open the PR or push: there, it only builds and runs smoke, a few minutes on one machine; without it, or
+   with the line of an older commit, it runs all tests as before. Never write or change that line by hand. If a test fails, repair it before you open
+   the PR. If it fails on `main` too, it is T22's to fix (see below): then name it in the PR and leave the line out.
+   On `main` GitHub runs all tests, and only publishes the game when they pass. If your PR broke one there, the repair comes before anything else.
+   Look at the screenshots
    in `test-results/` yourself and include a description of what you saw in the PR body.
    For anything visible, add one to three before/after pairs of your main change: take the "before" with the same camera before you start, then run
    `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
