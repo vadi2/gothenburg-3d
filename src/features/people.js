@@ -15,6 +15,7 @@ import { createTableware } from './people/tableware.js';
 import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
 import { createLuggage, chooseCase, POSE_PULL } from './people/luggage.js';
 import { clearLens } from '../core/lens-fade.js';
+import { overLamplight } from '../core/over-lamplight.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
@@ -871,6 +872,7 @@ export default {
       // Compile in the background, then show: no hitch when the first person appears.
       const show = () => { warm = true; };
       const probe = new THREE.Group();
+      for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) overLamplight(m);
       probe.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh);
       ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh));
       for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) ctx.prepare(m); // their shadows
