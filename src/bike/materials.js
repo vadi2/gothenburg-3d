@@ -22,6 +22,7 @@ function standard() {
     cloth: matte, denim: matte, rubber: matte, wicker: matte, black: matte, skin,
     leather: satin, hair: satin, reflex: satin,
     paint: shiny, gloss: shiny, lens: shiny, eye: shiny,
+    lacquer: shiny, anodised: satin,
     chrome: metal, metal, screen: screen(),
   };
 }
@@ -46,6 +47,9 @@ function cinematic(photo) {
     reflex: pbr('reflex', 0.3),
     paint: pbr('paint', 0.45, { clearcoat: 1, clearcoatRoughness: 0.06 }),
     gloss: pbr('gloss', 0.4, { clearcoat: 1, clearcoatRoughness: 0.08 }),
+    // The player's black bike: a full clear coat mirrors so much blue sky that black turns navy.
+    lacquer: pbr('lacquer', 0.42, { clearcoat: 0.4, clearcoatRoughness: 0.07, specularIntensity: 0.45 }),
+    anodised: pbr('anodised', 0.5, { clearcoat: 0, specularIntensity: 0.6 }),
     lens: pbr('lens', 0.08, { clearcoat: 1, clearcoatRoughness: 0.02 }),
     eye: pbr('eye', 0.06),
     chrome: pbr('chrome', 0.1, { metalness: 1 }),
@@ -77,7 +81,7 @@ const SOAK = { cloth: 0.32, denim: 0.42, wicker: 0.3, hair: 0.3, rubber: 0.15, l
 /** Adds wind (skinned meshes only), rain and, if asked, relief to a material. */
 export function outdoors(material, soak, relief = null, photo = null) {
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, weather, { soak: { value: soak } }); // not a constant: materials then share programs
+    Object.assign(shader.uniforms, weather, { soak: { value: soak }, town: { value: material.userData.town ?? 0 } }); // not a constant: materials then share programs
     shader.vertexShader = shader.vertexShader.replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
       attribute float grime; // from wear.js; 0 on meshes without it
@@ -106,10 +110,17 @@ export function outdoors(material, soak, relief = null, photo = null) {
         float behind = skirt * (1.0 - smoothstep(-0.14, -0.04, position.z)) * wind;
         transformed += vec3(0.012 * sin(windTime), 0.02, -0.035) * behind * (0.75 + 0.25 * sin(windTime + position.x * 14.0));
       #endif`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
+    // Between houses a bike mirrors walls and street, not only sky: `town` takes that much of the blue out, or black paint turns navy.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', /* glsl */`#include <lights_fragment_maps>
+      #ifdef RE_IndirectSpecular
+        radiance = mix(radiance, vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), town);
+        #ifdef USE_CLEARCOAT
+          clearcoatRadiance = mix(clearcoatRadiance, vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), town);
+        #endif
+      #endif`).replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
       varying float vOwn, vGrime;
-      uniform float wet, soak; uniform vec3 wetSky;
+      uniform float wet, soak, town; uniform vec3 wetSky;
       float restHash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       // Both patterns fade out where they get finer than the pixels, so they never shimmer.
       float bumps(vec3 p) {

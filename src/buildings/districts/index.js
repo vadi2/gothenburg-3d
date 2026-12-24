@@ -5,18 +5,24 @@ import * as bagaregarden from './bagaregarden.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
+import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
+import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
+import * as haga from './haga.js';
+import * as kommendantsangen from './kommendantsangen.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
+import * as krokslatt from './krokslatt.js';
 import * as langgatorna from './langgatorna.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
+import * as krokslattSlope from './krokslattSlope.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
@@ -25,6 +31,7 @@ import * as parks from './parks.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
+import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
@@ -39,14 +46,18 @@ const DISTRICTS = [
   bramaregarden,
   cathedral,
   chalmers,
+  egnahem,
   eklandagatan,
   eriksberg,
   garda,
+  graberget,
   guldheden,
   hogsbo,
   hogsbohojd,
   karlJohanstorget,
   johanneberg,
+  krokslattSlope,
+  krokslatt,
   newTown,
   lindholmen,
   sannegard,
@@ -58,6 +69,7 @@ const DISTRICTS = [
   olofshojd,
   sandarna,
   slakthuset,
+  skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
@@ -65,6 +77,8 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  kommendantsangen,
+  haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 
 // Two looks of one name: the later one would silently dress the houses of both.

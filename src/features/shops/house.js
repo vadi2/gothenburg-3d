@@ -70,11 +70,24 @@ export function claddingOf(ctx, b) {
     : { color: one(TIMBER, (roll - CLAD) / (1 - CLAD)), kind: 'timber', top: base + 3.75, canopy: false, cloth };
 }
 
-/** How high above its floor such a front ends: at the house's own level, or below the windows of the floor above the shop where the street is far down. */
+/** How high above its floor such a front ends: on a level between two rows of windows of the house, which lie `ROW` apart, or up to a metre above it. */
 export function crownOf(s) {
-  const LEAST = 3.46, up = s.clad.top - s.y; // room for the window and the name
-  if (up < LEAST) return Math.min(up + Math.ceil(LEAST - up), Math.max(LEAST, s.head - 0.15)); // a steep street: one step of a metre now and then
-  return Math.min(up - 3.2 >= LEAST ? up - 3.2 : up, s.head - 0.15);
+  const LEAST = 3.46, ROW = 3.2; // room for the window and the name
+  let up = s.clad.top - s.y;
+  up += ROW * Math.ceil((LEAST - 1 - up) / ROW);
+  return Math.min(up < LEAST ? up + 1 : up, Math.max(LEAST, s.head - 0.15));
+}
+
+/**
+ * How far the ground floor of a post-war house lies above y = 0, or null for any other house. A shop there has its window in the wall
+ * itself, in thin metal, and no joinery that stands out from it.
+ */
+export function flushFloor(ctx, b) {
+  const rings = b.r.map((r, i) => orient(r, i === 0)), style = styleOf(b, rings), f = rings[0];
+  if (style !== LAMELLA && style !== MODERN) return null;
+  let hi = -Infinity, lo = Infinity;
+  for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); hi = Math.max(hi, y); lo = Math.min(lo, y); }
+  return lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)); // as in extrude.js
 }
 
 /** Awning over one window: cloth that sags a little, and a valance. `striped` or one dark colour. */

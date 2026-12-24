@@ -4,6 +4,7 @@ import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { gardenPool } from '../yards/pools.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
 import { SHORE_GLSL, shoreLights } from '../core/shore-lights.js';
 import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
@@ -26,7 +27,7 @@ export default {
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
-      if (pool === 'river') continue;
+      if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
         while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) || pool ? 1 : 0);

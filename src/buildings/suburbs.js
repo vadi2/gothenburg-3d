@@ -8,8 +8,8 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 /**
  * Looks a building can be given as `b.look`. `walls`: colours to pick from; `brick`: laid in brick; `seed`: the details the
  * shader makes up; `roof`: its shape where the map has none; `cap`: colour of the roof edge, on small houses too; `board`: its height in metres; `gable`: end walls without
- * windows, in this colour, or all walls with `blind`; `ends`: which walls are ends, as a part of the longest; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
- * `set`: a top floor set back, [height, metres in from the edge, wall]; `deck`: colours of a flat roof; `rail`: colour of the balconies; `glazed`: with glass fronts; `fresh`: windows of after 2000;
+ * windows, in this colour, or all walls with `blind`; `ends`: which walls are ends, as a part of the longest; `across`: { to, brick }, the ends are the walls that face along `to` instead, 1 for brick; `h`: height in decimetres and how much it varies; `stack`: one brick chimney on the flat roof;
+ * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`; `deck`: colours of a flat roof; `rail`: colour of the balconies; `glazed`: with glass fronts; `fresh`: windows of after 2000;
  * `eaves`: how far a pitched roof hangs out, in metres; `plain`: no balconies; `tight`: narrow windows side by side; `foot`: [height, colour] of darker floors at the bottom;
  * `yard`: smooth walls in this colour towards the yard of a bent house; `penny`: the fronts of Pennygången, see districts/penny.js;
  * `hall`: so many rows of windows, however high the walls; `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`; `style`, `seed` and `gable` as above;
@@ -17,10 +17,11 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `dormers`: small ones in the colour of the walls along both sides of a ridged roof, and two windows up in each gable; `brick` with WOOD: dark stained boards without white trim;
  * `tiles`: tiles and slopes up to the ridge on a roof over a bent plan as well, which otherwise is a skirt of sheet;
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: any other roof in this colour, instead of the map's;
- * `balcony`: { cols, every, from, min, long, court }, see lookSides(); `strip`: windows up the `gable`, { from, to, col, seed };
+ * `balcony`: { cols, every, from, min, long, court, wide }, see lookSides(), `wide`: joined into one; `strip`: windows up the `gable`, { from, to, col, seed };
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
- * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height; flat roofs only.
+ * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height.
  */
 export const LOOKS = {
   ...POSTWAR, ...DISTRICT_LOOKS,

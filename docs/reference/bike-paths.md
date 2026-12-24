@@ -1,0 +1,72 @@
+# Cycle paths
+
+How the city's cycle paths are in reality, from open data and the city's aerial photo of 2025, and how to check them in the game.
+Coordinates are the game's x, z in metres. `node tests/bike-routes.mjs out --list` prints every fault left on the main routes.
+
+## Which source to believe
+| Source | Licence | Use it for |
+|---|---|---|
+| **OpenStreetMap** (24 December 2026) | ODbL, share-alike | Where a path is, one-way or not, divided from walkers, crossings. It lies exactly on the aerial photo, and paths opened in the same month are in it |
+| **Aerial photo 2025**, `ortofoto/wms/v1`, layer `orto_2025`, opengeodata.goteborg.se | CC0 | Width, lines, red fields, arrows. Still sharp at 16 pixels a metre: single dashes can be measured. No layer for 2026 |
+| **Base map** (Baskarta), opengeodata.goteborg.se | CC0 | Kerb lines ("med kantsten" and "ej kantsten"), railings, walls, lamp posts |
+| **Crossings** (`tsobjekt_*`), open.geodata.tkgbg.se | none stated | To compare with only: 609 crossings for walkers and cycles, 395 raised, 167 paths carried on across a side street, 193 over tracks, and which have signals |
+| **"Cykelbanor"**, open.geodata.tkgbg.se | CC0 | **Nothing.** It is from 2018, still has the old Göta älvbron and lies beside the paths in the photo elsewhere |
+| NVDB (the copy on the same server) | not checked | The cycle network layer is empty there |
+
+OpenStreetMap gives a measured width for only about 20 km. For the rest, measure between kerbs in the base map, or in the photo.
+
+## The whole city, by OpenStreetMap
+- About 258 km of cycle path inside the map. 113 km have a part of their own for walkers, 119 km are shared without division.
+- **Asphalt nearly everywhere**, 2 km of paving slabs, and less than 1 km of red asphalt. Red is for crossings and warnings, not for whole paths.
+- 26 km are one-way. Lanes painted in the street: 7 km.
+- Crossings: rows of white squares, often beside a zebra crossing. Some 290 points on crossings are mapped with a coloured surface as well, which on Hisingsbron and around it is red asphalt.
+- Signed routes: Sverigeleden 28 and 29, a national route 1, one along the harbour, one for tourists. In the game: generic signs without a logo.
+
+## Hisingsbron
+Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. From the railing inwards to the road:
+
+| | West side | East side |
+|---|---|---|
+| In all, railing to kerb | 6.5 m | 4.5 m |
+| Walkers | 1.8 to 2 m, **outside**, by the railing | outside, by the railing |
+| Line between | white, unbroken | white, unbroken |
+| Cycles | 4.4 m, both directions | the rest, both directions |
+| Surface | dark asphalt | dark asphalt |
+
+- Before the lifting span: a **field of red asphalt about 3.5 m long** across the cycle part, and a white stop line. Seen at both ends on the east side and at the south end on the west side.
+- A low raised kerb separates the path from the road, with the lamps along it. The railing is white. Trams and buses run in the middle.
+- **In the game until now**: a strip of pale concrete 1.8 m wide on each side, without a line.
+
+### At the south end
+- West path: (160, -680) to (196, -579).
+- Norra Sjöfarten, (137, -538) to (-3, -440): 3 m of asphalt for cycles, slabs for walkers.
+- The path past the new Central Station **opened on 12 and 13 December 2026**: (281, -442) to (486, -604), and (292, -478) to (224, -436).
+- Being built, to open the same month: (190, -384) to (281, -442).
+- The quay, (-459, 59) to (-270, -306): asphalt, both directions, divided; on by (-167, -369) to (-130, -397).
+
+### At the north end
+- West path: (-82, -1046), (-205, -1235), (-265, -1360).
+- East path: (-58, -1062), (-135, -1176), (-251, -1445), across the street at (-226, -1487).
+- To Frihamnen: (-183, -1189) to (-323, -1045). Underpass at (-508, -1535).
+- Along Ringön a pair of one-way paths, (-201, -1500) to (1250, -2116).
+
+## Where paths cross streets
+OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 60 places on
+24 December 2026: right about zebras, bare crossings and red asphalt; `dots`, `dashes` and `yes` are all white squares for bikes.
+`pipeline/crossing_marks.py` puts it into the furniture layer.
+
+- Squares of 0.5 m, one every 1.1 m, along **both** edges of the path. With a zebra beside it: **one** line, on the side away from the zebra.
+- Red asphalt, faded to pink, fills the path across the street at about every third crossing for bikes.
+- Of 3,519 crossings 1,696 have a zebra and 975 squares, 466 of them both; 1,232 have no paint. The game painted a zebra at all of them.
+- Where bikes and walkers cross side by side, bikes are mostly on the side of the junction. The game does so everywhere until the paths say it themselves.
+
+## The main routes in the game
+`tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair:
+
+| | Count | Worst |
+|---|---|---|
+| No path within 5 m of the real one | 856 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
+| Narrower than 2 m | 27.3 km | nearly every path is drawn 1.8 m wide |
+| Steps of over 6 cm | 260 places | where a path runs into the pavement beside a street it disappears under the slabs, 5 to 14 cm higher, and often meets a full kerb; a deck by 207, -596, over a metre |
+| Wall or water in the way | 2 or 3 places | 231, -604 |
+| Something standing on it | 33 places | railing along 24 m at Älvsborgsbron, -3732, 2204; lamps, masts and signs |
