@@ -1244,8 +1244,8 @@ function pickType(random) {
 /** Is it a one-way street with parked cars on both sides? */
 const squeezed = (lane) => !!lane.beside && !lane.reverse && !lane.shift;
 
-/** Main streets with a row of cars at one kerb only: 8 m less those leaves nearly 3 m each way, 6 m nearly 4 m one way. */
-const roomForBuses = (lane) => lane.seg.c !== 'residential' && !squeezed(lane) && lane.half >= (lane.reverse ? 3.9 : 3);
+/** Main streets with a row of cars at one kerb only: 8 m less those leaves nearly 3 m each way, 5.2 m more than 3 m one way. */
+const roomForBuses = (lane) => lane.seg.c !== 'residential' && !squeezed(lane) && lane.half >= (lane.reverse ? 3.9 : 2.6);
 
 /** Metres right of the middle of the street, s along the lane: `shift` more beside the rows of parked cars (`beside`: from, to in metres). */
 function offsetAt(lane, s) {
