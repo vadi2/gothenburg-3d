@@ -634,7 +634,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   ].map((m, i) => Object.assign(m, { onBeforeCompile: patch(model, i === 1), customProgramCacheKey: () => `trees-${model}` }));
   // In this order, because three.js draws by material: what is close hides what is far, which then costs little.
   const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide }), [cardMaterial] = materials('card');
-  const [nearMaterial, nearDepth] = materials('near'), [farMaterial] = materials('far');
+  const [nearMaterial, nearDepth] = materials('near'), [farMaterial, farDepth] = materials('far');
 
   function lod(name, geo, material, capacity) {
     const kind = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
@@ -674,6 +674,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
   const far = lod('trees-far', shapes.far, farMaterial, total);
+  far.mesh.castShadow = false; // from the air it does, see select()
+  far.mesh.customDepthMaterial = farDepth;
   const close = !CLOSE ? [] : SPECIES.map((_, shape) => {
     const l = lod(`trees-close-${['linden', 'birch', 'spruce', 'linden-forked'][shape]}`, shapes.close[shape], closeMaterial, 600);
     l.mesh.castShadow = shadows;
@@ -707,6 +709,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     near.reset(); far.reset(); cards.reset(); for (const c of close) c.reset();
     const height = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z), low = height < LOW;
     level = height < UPRIGHT;
+    far.mesh.castShadow = height > (far.mesh.castShadow ? 25 : 32); // from a street hardly any of those shadows can be seen
     const flatter = cardMap.value && (level || flat.value > 0);
     // In the middle of a wood the nearest crowns hide what stands behind them, so that much less of it is drawn.
     let around50 = 0;
