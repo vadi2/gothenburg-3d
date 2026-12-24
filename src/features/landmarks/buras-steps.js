@@ -20,7 +20,7 @@ export default [
   { ...HILL, name: 'Stepped house 1', at: [1472, 2440], door: [21, -10], build: (p, f, drop) => hill(p, f, drop, 0, 0, 45.4) },
   { ...HILL, name: 'Stepped house 2', at: [1443, 2473], door: [-29, 25], build: (p, f, drop) => hill(p, f, drop, -27.6, 30.4, 44.9) },
   { ...HILL, name: 'Stepped house 3', at: [1502, 2460], door: [54, 0], build: hillEast },
-  { ...COURT, name: 'Stepped comb', at: [1500, 2620], door: [30, -3.5], deck: { ring: DECK, y: 0.3 }, solids: WINGS.flatMap(({ F, teeth }) => teeth.map(([a, b]) => [F(a, 8.5), F(b, 8.5), F(b, TIP), F(a, TIP)])), build: comb },
+  { ...COURT, name: 'Stepped comb', at: [1500, 2620], door: [30, -3.5], deck: { ring: DECK, y: 0.3 }, solids: WINGS.flatMap(({ F, ends, teeth }) => [[...ends, 0, 9], ...teeth.map((t) => [...t, 8.5, TIP])].map(([a, b, c, d]) => [F(a, c), F(b, c), F(b, d), F(a, d)])), build: comb },
   { ...COURT, name: 'Stepped tower', at: [1440, 2620], door: [10, -34], build: tower },
 ];
 
@@ -97,7 +97,7 @@ function wing(p, f, drop, { F, ends: [u0, u1], teeth }) {
   for (let i = 1; i < n; i += 3) balconies(p, outer, ((i + 0.5) * outer.len) / n, 3.2, slabs(rows), WHITE, 1.3);
   const T = TIP, RIDGE = S(13), LIP = RIDGE - 0.8, STEP = LIP - 1.5, inner = rows.slice(1);
   teeth.forEach(([a, b], k) => {
-    brick([a, T], [b, T], [0, 1]); brick([a, 8.5], [a, T], [-1, 0]); brick([b, 8.5], [b, T], [1, 0]); roof(a, b, 6, S(6), 13, RIDGE); roof(a, b, 13, RIDGE, 16.6, LIP); roof(a, b, 16.6, STEP, T, E + 0.05);
+    brick([a, T], [b, T], [0, 1]); brick([a, 8.5], [a, T], [-1, 0]); brick([b, 8.5], [b, T], [1, 0]); if (a < u0 - 0.2) brick([a, 8.5], [u0, 8.5], [0, -1]); roof(a, b, 6, S(6), 13, RIDGE); roof(a, b, 13, RIDGE, 16.6, LIP); roof(a, b, 16.6, STEP, T, E + 0.05);
     f.quad(YELLOW, P(a, 16.6, STEP), P(b, 16.6, STEP), P(b, 16.6, LIP), P(a, 16.6, LIP), way(0, 1)); f.row(side([a, 16.6], [b, 16.6], [0, 1]), 3, STEP + 0.35, 2.6, 0.85, { ...pane, bars: [2, 0] });
     for (const [v, y] of [[13, RIDGE], [16.6, LIP], [T, E + 0.05]]) rim(P(a, v, y), P(b, v, y));
     for (const [u, s] of [[a, -1], [b, 1]]) {
