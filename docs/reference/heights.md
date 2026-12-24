@@ -62,8 +62,14 @@ together 8% of the length of all walls.
 | of these, the flat ones that the game drew with a slope | before 19 of 39, after 11 |
 
 What is still wrong is mostly among the roofs it was not sure of: low slopes in felt or sheet metal, and houses in the shadow of a higher one.
-It knows no angle and no direction of the ridge, and does not tell a gable from a hip. On 167 houses the outline is too crooked for the
+It knows no angle, and does not tell a gable from a hip. On 167 houses the outline is too crooked for the
 roofs the game can build, so they stay flat although the photo shows a slope.
+
+## Which way the ridge runs
+The game lays the ridge along the longer side of a house. In a row of houses deeper than they are wide that is wrong: the ridge runs along the street,
+from one party wall to the next. `set_roofs.py` finds these from the outlines alone (a neighbour along both long sides, both ends free; the last house
+does as its neighbour does) and sets `rx: 1`: 942 houses, most in Kungsladugård, Lunden, Örgryte and the terraces north of the river. Of 60 drawn by lot and
+looked at on the photo, about 50 have a slope; on all but three or four of these the ridge does run along the row. `b.way`, set by hand, goes first.
 
 ## Sources that were not used
 | Source | What it would give | Why not |
