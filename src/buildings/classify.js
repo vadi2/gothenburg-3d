@@ -1,7 +1,7 @@
 // What kind of house an outline on the map is, and how high it stands.
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { CHURCH, PLAIN, WOOD, INDUSTRY, MODERN, LAMELLA, LANDSHOVDING, STONE } from './styles.js';
+import { CHURCH, PLAIN, WOOD, INDUSTRY, MODERN, LAMELLA, LANDSHOVDING, STONE, FLOOR } from './styles.js';
 import { inside, signedArea, orient } from './shapes.js';
 import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 
@@ -15,6 +15,9 @@ const COTTAGES = new Set(['detached', 'house', 'allotment_house', 'cabin', undef
 // Haga between Södra Allégatan, Linnégatan, Skansberget and the church (metres, x east / y north): two and three storeys,
 // where the data guesses six for lack of a height.
 export const HAGA = [-830, -935, -785, -850, -357, -785, -357, -985, -430, -1110, -620, -1110, -720, -1060, -820, -1010];
+// The town of stone, inside the moat and in Vasastaden (metres, x east / y north): no landshövdingehus there and no wooden homes, however low a
+// house is. The museum's conservation programme, vol. 1 part 1, pp. 22-98, describes blocks of stone houses of three to five floors.
+const STONE_TOWN = [-600, 100, 340, 100, 620, -330, 860, -1040, 700, -1200, 330, -1400, -230, -1130, -230, -860, -600, -760];
 const HUT_AREA = 60, GARDEN = 40; // m2; m from a house, where it is a garden shed or a cottage
 const INDUSTRIAL = new Set(['industrial', 'warehouse', 'parking', 'transportation', 'hangar', 'manufacture', 'sports_centre', 'sports_hall', 'stadium', 'grandstand']);
 export const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grandstand']); // one tall room, whatever the height
@@ -31,12 +34,18 @@ export function classify(b, h, area, dist) {
   if (INDUSTRIAL.has(c)) return INDUSTRY;
   if (h > 27 && h < 60 && c && FLATS.has(c)) return LAMELLA; // homes have walls and windows, however high they are
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
-  if (FLATS.has(c)) {
+  if (FLATS.has(c) && !(h > 4.5 && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10))) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
     if (h < 12.6 && area < 2500 && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
   }
   return dist < 1700 ? STONE : LAMELLA;
+}
+
+/** Floors of a house whose eaves are so high. A measured one (b.m) has the map's number, or those of its time: about 3.8 m each in the old stone houses. */
+export function storeys(b, style, eaves) {
+  if (b.m) return b.f ?? Math.max(1, Math.round((eaves - 0.4) / (style === STONE ? 3.75 : 3.3)));
+  return Math.max(1, Math.round((eaves - 0.5) / FLOOR));
 }
 
 /** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
