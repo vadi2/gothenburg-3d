@@ -77,19 +77,23 @@ try {
     for (let i = 0; i < 1500 && !(i > 60 && ctx.stats.streetProps && ctx.floor && (i > 400 || ctx.floor.slab?.(x, z) !== null)); i++) ctx._update(0.05);
     for (let i = 0; i < 40; i++) ctx._update(0.05);
     player.model.updateMatrixWorld(true);
-    const sole = player.model.userData.foot.localToWorld(new THREE.Vector3(0, -0.085, 0)), ground = [];
+    const foot = player.model.userData.foot, ground = [];
     scene.traverseVisible((o) => {
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !(o.layers.mask & 1) || /sky|cloud|shade|water/.test(o.name) || /street (dirt|wear)/.test(o.material.name)) return;
       for (let a = o; a; a = a.parent) if (a === player.model) return;
       ground.push(o);
     });
-    const hit = new THREE.Raycaster(new THREE.Vector3(sole.x, sole.y + 0.3, sole.z), new THREE.Vector3(0, -1, 0), 0, 2).intersectObjects(ground, false).find((h) => h.face.normal.y > 0.5);
-    return { off: hit ? +(sole.y - hit.point.y).toFixed(3) : null };
+    const [off, toe, heel] = [0, 0.16, -0.06].map((ahead) => { // m from the ankle
+      const sole = foot.localToWorld(new THREE.Vector3(0, -0.085, ahead));
+      const hit = new THREE.Raycaster(new THREE.Vector3(sole.x, sole.y + 0.3, sole.z), new THREE.Vector3(0, -1, 0), 0, 2).intersectObjects(ground, false).find((h) => h.face.normal.y > 0.5);
+      return hit ? +(sole.y - hit.point.y).toFixed(3) : null;
+    });
+    return { off, toe, heel };
   }, { x, z, h, way }) });
-  for (const f of feet) {
-    const ok = f.off !== null && Math.abs(f.off) <= STEP;
+  for (const f of feet) for (const part of ['off', 'toe', 'heel']) {
+    const ok = f[part] !== null && Math.abs(f[part]) <= STEP;
     if (!ok) exit = 1;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} foot, ${f.name}, facing ${f.way * 90}°: ${f.off === null ? 'no ground found' : `${Math.abs(f.off * 100).toFixed(1)} cm ${f.off < 0 ? 'sunk in' : 'above the ground'}`}`);
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${part === 'off' ? 'foot' : part}, ${f.name}, facing ${f.way * 90}°: ${f[part] === null ? 'no ground found' : `${Math.abs(f[part] * 100).toFixed(1)} cm ${f[part] < 0 ? 'sunk in' : 'above the ground'}`}`);
   }
   const slabs = [];
   for (const id of STATIONS) slabs.push({ id, ...await page.evaluate(async (id) => {
