@@ -20,12 +20,12 @@ export default [
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 const span = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 });
 
-/** Skeppsbrohuset: a big brick office block round a courtyard. The hill climbs ten metres round it, so storeys disappear into the street. */
+/** Skeppsbrohuset: a big brick office block round a courtyard. The ground is nearly level, a metre higher at Stora Badhusgatan than on the quay. */
 function quay(p, f, drop) {
   const out = [[-5, -28.1], [39, -28.1], [41.8, -23], [41.7, 27.5], [-8, 28], [-28.5, 18.1], [-41.9, -8.1]];
   const yard = [[-4.8, -10.6], [25.6, -10.8], [26.3, -10.2], [26, 10.4], [-6, 10.2], [-13.5, 10.6], [-22.7, -1.8]];
   // Street height along each side, measured at both ends and in the middle (metres over the door).
-  const street = [[7, 9.5, 6.9], [6.9, 6.3, 6], [6, 2, 0], [0, 0, -0.3], [-0.3, -0.4, -0.3], [-0.3, 0.6, 1.6], [1.6, 4.4, 7]];
+  const street = [[1, 0.7, 0.3], [0.3, 0.2, 0.1], [0.1, -0.6, -0.6], [-0.6, -0.2, -0.2], [-0.2, 0, 0.7], [0.7, 0.4, 0.6], [0.6, 0.9, 1]];
   const LOW = 4.6, H = 3.4, EAVE = 21.8, w = { frame: C.trim, fw: 0.1, bars: [1, 1], sill: 0.16, lit: 0.45 };
   const g = (i, t) => { const [a, m, b] = street[i]; return t < 0.5 ? a + (m - a) * t * 2 : m + (b - m) * (t * 2 - 1); };
   f.walls(out, -drop, LOW - 0.3, QUAY_TRIM); f.band(out, -drop, 0.6, 0.14, C.granite); f.band(out, LOW - 0.3, LOW, 0.22, QUAY_TRIM);
@@ -33,21 +33,21 @@ function quay(p, f, drop) {
   f.courtRoof(out, yard, EAVE, 25.6, QUAY_ROOF, 0.5); f.band(out, EAVE - 0.62, EAVE - 0.4, 0.22, QUAY_TRIM); f.band(out, 7.55, 7.75, 0.1, QUAY_TRIM);
   edges(out).forEach((e, i) => {
     const n = Math.max(1, Math.round(e.len / 3.3)), hid = (y) => (k) => y < g(i, (k + 0.5) / n) + 0.7, gate = i === 3 || i === 0 ? n >> 1 : -1;
-    if (i !== 1) f.row(e, n, 1.1, 2.3, 2.7, { ...w, bars: [2, 1], frame: IRON, fw: 0.08, sill: 0, lit: 0.6, skip: (k) => hid(1.1)(k) || k === gate });
-    if (i !== 1) f.row(e, n, 2.9, 1.7, 0.9, { ...w, bars: [1, 0], frame: IRON, fw: 0.08, sill: 0, skip: (k) => !hid(1.1)(k) || hid(2.7)(k) }); // half windows where the street climbs
-    for (let s = 0; s < 5; s++) { const y = LOW + 0.95 + s * H; f.row(e, n, y, 1.7, s === 4 ? 1.6 : 1.95, { ...w, skip: (k) => hid(y)(k) || (i === 0 && k === gate && y < 13.6) }); }
+    f.row(e, n, 1.1, 2.3, 2.7, { ...w, bars: [2, 1], frame: IRON, fw: 0.08, sill: 0, lit: 0.6, skip: (k) => hid(1.1)(k) || k === gate });
+    f.row(e, n, 2.9, 1.7, 0.9, { ...w, bars: [1, 0], frame: IRON, fw: 0.08, sill: 0, skip: (k) => !hid(1.1)(k) || hid(2.7)(k) }); // half windows where the street lies higher
+    for (let s = 0; s < 5; s++) { const y = LOW + 0.95 + s * H; f.row(e, n, y, 1.7, s === 4 ? 1.6 : 1.95, { ...w, skip: hid(y) }); }
     corbels(f, e, EAVE - 0.6, QUAY_DARK, { pitch: 0.9, w: 0.36, h: 0.4, d: 0.2 });
     for (let k = 0; k < n; k++) { // sunk brick panels between the storeys, and stone piers between the shop windows
       const c = at(e, (e.len * (k + 0.5)) / n);
-      for (let s = 2; s < 4; s++) if (LOW + s * H > g(i, (k + 0.5) / n) + 1 && !(i === 0 && k === gate && s < 3)) for (const u of [-0.45, 0.45]) f.block(c[0] + e.n[1] * u, c[1] - e.n[0] * u, ...e.n, 0.62, LOW + s * H - 0.18, LOW + s * H + 0.5, 0.05, QUAY_DARK);
-      if (k && i !== 1) { const q = at(e, (e.len * k) / n), y0 = g(i, k / n) - 0.6; if (y0 < 3 && Math.abs(k - gate - 0.5) > 1) { f.block(...q, ...e.n, 0.62, y0, LOW - 0.3, 0.13, QUAY_TRIM); f.block(...q, ...e.n, 0.78, y0, g(i, k / n) + 0.75, 0.2, QUAY_BASE); } }
+      for (let s = 2; s < 4; s++) if (LOW + s * H > g(i, (k + 0.5) / n) + 1) for (const u of [-0.45, 0.45]) f.block(c[0] + e.n[1] * u, c[1] - e.n[0] * u, ...e.n, 0.62, LOW + s * H - 0.18, LOW + s * H + 0.5, 0.05, QUAY_DARK);
+      if (k) { const q = at(e, (e.len * k) / n), y0 = g(i, k / n) - 0.6; if (y0 < 3 && Math.abs(k - gate - 0.5) > 1) { f.block(...q, ...e.n, 0.62, y0, LOW - 0.3, 0.13, QUAY_TRIM); f.block(...q, ...e.n, 0.78, y0, g(i, k / n) + 0.75, 0.2, QUAY_BASE); } }
     }
     // Brick piers between the bays, from the stone storey to the string course.
     for (let k = 1; k < n; k++) { const y0 = Math.max(LOW, g(i, k / n) - 0.5); f.block(...at(e, (e.len * k) / n), e.n[0], e.n[1], 0.55, y0, EAVE - H - 0.55, 0.14, QUAY); }
     for (const t of [0.35, e.len - 0.35]) if (e.len > 10) { const y0 = g(i, t / e.len) - 0.5, [x, z] = at(e, t); p.cyl(0.07, 0.07, EAVE - 0.4 - y0, 6, TIN, x + e.n[0] * 0.24, (EAVE - 0.4 + y0) / 2, z + e.n[1] * 0.24); }
     if (gate < 0) return;
-    // Doorways: one at the quay, one on the hill side four storeys higher up.
-    const [x, z] = at(e, (e.len * (gate + 0.5)) / n), y = i === 0 ? g(0, 0.5) - 0.25 : 0.15;
+    // Doorways: one at the quay, one in the street behind.
+    const [x, z] = at(e, (e.len * (gate + 0.5)) / n), y = i === 0 ? g(0, 0.5) + 0.15 : 0.15;
     const [nx, nz] = e.n, out = (u, d) => [x + nz * u + nx * d, z - nx * u + nz * d], hill = i === 0, half = hill ? 1.9 : 2.5, head = y + (hill ? 3.7 : 4.1), w2 = hill ? 1.8 : 2.6;
     f.block(x, z, nx, nz, half * 2, y - 1.5, head, 0.5, QUAY_TRIM); feet(f, x, z, nx, nz, w2 / 2 + 0.22, half + 0.1, y - 1.5, y + 0.6, 0.58, QUAY_BASE); f.block(x, z, nx, nz, half * 2 + 0.36, head, head + 0.24, 0.72, QUAY_TRIM);
     f.window(...out(0, 0.5), nx, nz, y, w2, 3, { glass: OAK, panes: true, fan: true, frame: QUAY_TRIM, fw: 0.2, out: 0.08, bars: [1, 2], bar: OAK_BAR, depth: 0.5 });

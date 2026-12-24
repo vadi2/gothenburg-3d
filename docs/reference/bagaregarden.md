@@ -23,4 +23,4 @@ Heights: eaves measured from air photos in the City of Gothenburg's base map (CC
 | Villas on Uddevallagatan | 2416,-1086 to 2519,-1280 | 1923–24: wood, one to one and a half floors, steep tiles; stone walls and wooden fences to the street (w) |
 | Hökensås, Gustavsgatan | 2463,-1423 to 2580,-1459 | 1917, terraces and pairs for SKF's staff: plaster, tiles (w) |
 
-Still missing in the game: the bays, balconies and gables at Uddevallaplatsen, the pediments on Härlandavägen and Kungälvsgatan, the corner lantern and the school's clock turret, plaster ground floors (drawn as stone).
+Still missing in the game: the bays, balconies and gables at Uddevallaplatsen, the pediments on Härlandavägen and Kungälvsgatan, the corner lantern, the school's clock turret.
