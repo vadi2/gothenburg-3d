@@ -120,7 +120,7 @@ export const extruder = {
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
-        : roof.kind === 'inset' || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
+        : (roof.kind === 'inset' && !look?.tiles) || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && !b.rc && (j * 313) % 1 < 0.55) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
@@ -719,11 +719,18 @@ export const extruder = {
       }
       if (hut || style === INDUSTRY) return flat;
       const width = (2 * area) / perim;
-      const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
-      if (inset < 0.8) return flat;
+      const most = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
+      // `tiles`: slopes that all but meet at the ridge, as far as the outline allows it.
+      if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) { const steep = skirt(rings, style, width * part, h, eavesFor); if (steep) return steep; }
+      return skirt(rings, style, most, h, eavesFor) ?? flat;
+    }
+
+    /** A roof that slopes for `inset` metres and is flat inside; null where the outline does not take it. */
+    function skirt(rings, style, inset, h, eavesFor) {
+      if (inset < 0.8) return null;
       const rise = inset * (style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8);
       const top = rings.map((q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
-      if (top.some((q) => !q)) return flat;
+      if (top.some((q) => !q)) return null;
       // If the skirt folded over itself the triangles no longer add up to the ring area.
       const tris = triangulate(top);
       let want = 0, got = 0;
@@ -732,7 +739,7 @@ export const extruder = {
       for (const [i, k, l] of tris) {
         got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
       }
-      if (want <= 0 || Math.abs(got - want) > want * 0.02) return flat;
+      if (want <= 0 || Math.abs(got - want) > want * 0.02) return null;
       return { kind: 'inset', eaves: eavesFor(rise), rise, inset, top, tris };
     }
   },
