@@ -183,6 +183,10 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | kungsport-house | goteborg.com guides (`Kungsportsplatsen_Peter-Kvarnstrom_2205-1`) | Peter Kvarnström, © | May 2022 (a) | The long grey house and the tram stop | 141,321 / 104 (a) |
 | gamlestaden-gables | goteborg.com guides (`gamlestaden-43Bild-3`) | not named, © | summer (a), evening | Factory gables with tables in front | not certain, about 2396,-2135 |
 | liseberg-north | goteborg.com guides (`Liseberg_Norra-entren_s23`) | not named, © | summer 2023 (a) | The main gate with its new screen | 1446,1112 / 196 (a) |
+| moat-boat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`, the same as [moat], now placed) | Peter Kvarnström, © | May 2023 (a) | The restaurant boat, Kungsportsbron and the houses behind | 186,476 / 352 (a) |
+| book-hotel | goteborg.com guides (`The-book-Fasad-4`) | not named, © | 2026 (a), summer | The Book: old printing house and tower | about 1665,1775 / 70 (a) |
+| gathenhielm | goteborg.com guides (`gathenhielmska-reservatet-43-2`) | Hans Wretling, © | spring (a) | Gathenhielmska huset from the lane | not certain, by -1947,957 |
+| sugar-hall | goteborg.com guides (`Sockerbruket_Klara-Hammerth_2507-2`) | Klara Hammerth, © | Jul 2025 (a) | The sugar works at Klippan | not placed |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

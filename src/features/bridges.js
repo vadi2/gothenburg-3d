@@ -309,7 +309,10 @@ const IN_WORLD = (sh) => {
       #ifdef USE_INSTANCING
         at = instanceMatrix * at;
       #endif
-      vAt = (modelMatrix * at).xyz; vUp = normal; vWay = way;`);
+      vAt = (modelMatrix * at).xyz; vUp = normal; vWay = way;`)
+    // Shadows are looked up a little off the surface, along its normal. Half of these two-sided faces have theirs pointing
+    // inwards, where the offset would draw fine stripes on sunlit walls: turn it to the side that is seen.
+    .replace('#include <shadowmap_vertex>', 'if (dot(transformedNormal, mvPosition.xyz) > 0.0) transformedNormal = -transformedNormal;\n#include <shadowmap_vertex>');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vAt, vUp, vWay;\n${STRIPES}`);
 };
 
