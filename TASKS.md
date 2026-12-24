@@ -67,6 +67,7 @@ it and say why in the PR. Coordinates are world x, z: open `?ride&x=..&z=..`. `n
 place to `out/city-sense.json`; lower the limit there when a count falls, but leave room (see `CLAUDE.md`).
 
 - **T07**: landshövdingehus can only stand on red brick or grey blocks. Many in Majorna, Kungsladugård and on Stigberget have a ground floor of smooth plaster in its own colour, which the wall shader cannot draw under wooden floors (-1606,1440; `districts/stigberget.js` paints boards instead).
+- **T01** Masthuggsterrassen (-1470,1000): the ground is up to 7 m higher than in the city's height model (Höjdmodell 2022): Första Långgatan 10 to 13 m where it is 5 to 8, the yards behind up to 21 where the terrace is at 14.5. The houses there have less height than they should so that their roofs come out right.
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
 - **T02** Linnégatan, -908,1172 and north and south of it: the clipped trees stand 1.2 m from the houses, their crowns more than a metre inside
 - **T16** Skanstorget (-540,1262) is a car park of about 150 places round an oval lawn with shrubs (city's photos of 2010 and 2022, see `docs/reference/skanstorget.md`); the game has a large lawn with winding paths and hardly a car.

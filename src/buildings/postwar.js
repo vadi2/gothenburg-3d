@@ -16,10 +16,6 @@ export const POSTWAR = {
   travertine: { style: MODERN, walls: ['#978e7f'], seed: 130, roof: 'flat', cap: COPPER },
   whiteStone: { style: LAMELLA, plain: 1, tight: 1, foot: [3.2, '#2a2a26'], walls: ['#c2c3c0'], roof: 'flat', cap: COPPER },
   yellowFlat: { style: LAMELLA, walls: ['#a99b84'], brick: 1, roof: 'flat', cap: '#6f6a60' },
-  // Masthuggsterrassen: ribbed aluminium sheet, each house in its own colour.
-  brownSheet: { style: LAMELLA, plain: 1, walls: ['#857560'], roof: 'flat', cap: '#6d6152' },
-  yellowSheet: { style: LAMELLA, plain: 1, walls: ['#cdb272'], roof: 'flat', cap: '#a8a59b' },
-  whiteSheet: { style: LAMELLA, plain: 1, walls: ['#d6d6d0'], roof: 'flat', cap: '#b3b5b2' },
   rawConcrete: { style: MODERN, walls: ['#4c5d53'], seed: 60, gable: '#84817e', ends: 0.8, roof: 'flat', cap: '#7b7975' },
   greenShades: { style: MODERN, walls: ['#4c5d53'], seed: 60, roof: 'flat', cap: '#7b7975' },
   lowPanels: { style: MODERN, walls: ['#7c5a4c'], seed: 140, roof: 'flat', cap: '#c9c8c2' },
@@ -50,8 +46,6 @@ const HOUSES = [
   [-335, -1175, 'school', 8],             // school of business: wings of two floors, a tower of eight at the corner (its place is a guess)
   [-317, -2588, 'yellowFlat', 17],        // medical library
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
-  [-1590, -1125, 'brownSheet'],           // Masthuggsterrassen at Klingners plats; which of the others is yellow and which white is a guess
-  [-1457, -1093, 'whiteSheet', 20], [-1460, -1190, 'yellowSheet'], [-1430, -1140, 'whiteSheet'],
   [-2872, -1967, 'rawConcrete'],          // Dalheimers hus: the tall part, then the low ones in front of it
   [-2886, -1949, 'greenShades'], [-2898, -1958, 'lowPanels'],
   [-120, 20, 'warmBrick'],                // Köpmansgatan 16 to 26: the map has the whole block as one house
