@@ -1,8 +1,9 @@
 // Three towers of 2022 and 2023 that the map only knows as low blocks: Kineum (110 m), a glass lens in a net of bronze diamonds;
 // Draken by Järntorget (104 m), a bronze box beside the old Folkets Hus; and Gårda Vesta (97 m), two boxes of rusty steel on one base.
 // Heights and storeys are published figures, walls and tops are read off photographs. The outlines come from the map; which part of each
-// carries the tower follows from the photographs, the number of window bays and the published floor area. Guesses: what no photograph
-// shows, which is Draken's other three sides, the back of Folkets Hus and all entrances. Signs are left out.
+// carries the tower follows from the photographs, the number of window bays and the published floor area. Draken's own outline, the parts of its
+// block and their heights are OpenStreetMap's building parts. Guesses: what no photograph shows, which is Draken's west side, the windows of
+// the lower houses behind it, the wall beside the cinema, the slabs and most entrances. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, lid, rect, wall } from './facade.js';
@@ -10,9 +11,12 @@ import { at } from './school-jarntorget.js';
 
 const FELT = paint('#4f5254', 'roofing'), JOINT = paint('#10171c', 0), LIT = paint('#24333d', 'paneLit'), ROOM = paint('#24333d', 'paneRoom'), UNLIT = paint('#22313b', 'pane'), DARK = paint('#2a2c2d', 0);
 
+// The ground Draken's block covers, without the pavement under the tower's north end.
+const BLOCK = [[-3.6, -4.9], [18.9, -4.9], [18.6, -11.2], [33.5, -11.4], [33.5, -12.4], [50.6, -12.6], [50.6, -11.7], [62.3, -11.8], [62.7, 21.8], [59.2, 33.6], [52.4, 33.9], [52.7, 58.7], [26.2, 59.1], [26, 54.8], [7.5, 54.9], [6.1, 62.2], [1.6, 63.6], [-3.5, 63.2], [-7.2, 61.1], [-7.5, 58.5], [-7.4, 54.9], [-30.1, 54.9], [-30.2, 59.7], [-41.8, 59.4], [-42.3, 65.5], [-44.2, 65.2], [-47.1, 63.8], [-48.4, 59.2], [-49.6, 52.4], [-49.1, 22.2], [-47.4, 22.2], [-47, 11], [-43, 11.2], [-42.8, 8.4], [-40.5, 7.5], [-40.1, 5.6], [-33.8, 5.5], [-27.4, 4.1], [-3.6, 4.3]];
+
 export default [
   { name: 'Kineum', at: [1600, 155], origin: [1600.3, 155], heading: 5, door: [7, 15], build: kineum },
-  { name: 'Clarion Hotel Draken', at: [-840, 690], origin: [-847.5, 661.5], heading: 10.7, door: [3, -13], build: draken },
+  { name: 'Clarion Hotel Draken', at: [-840, 690], origin: [-847.5, 661.5], heading: 10.7, door: [3, -13], open: true, gates: false, solids: [BLOCK], build: draken },
   { name: 'Gårda Vesta', at: [1703, -505], origin: [1717.4, -472.3], heading: 60.6, door: [18, 2], build: vesta },
 ];
 
@@ -84,57 +88,105 @@ function vesta(p, f, drop) {
   f.block(...at(front, 18.1), ...n, 10, 3.5, 3.8, 2.2, RUST);
 }
 
+/** Low roof over a ring: `h(x, z)` gives its height; `c` = a point on the ridge from where the whole ring is in sight. */
+function topped(f, ring, y0, h, c, side, top) { for (const e of edges(ring)) wall(f, e, y0, h, side); lid(f, ring, c, h, top); }
+
 /** Draken and Folkets Hus. +z looks south; the old house stands east (+x) of the tower, with a glazed passage between them. */
-function draken(p, f, drop) {
-  const BRONZE = paint('#77604c', 'copper'), LIGHT = paint('#836a54', 'copper'), FIN = paint('#1f1b19', 0), STONE = paint('#b9babb', 'step'), BRICK = paint('#a9a597', 'brick'), TRIM = paint('#9c9584', 'step'), GREEN = paint('#6f877b', 'copper'), WHITE = paint('#dcdcd6', 0), PLUM = paint('#4a3a37', 'copper');
-  const X0 = -8.9, X1 = 13.6, Z0 = -11.1, Z1 = 11.9, FOOT = 9, HANG = 18.8, CROWN = 91.6, TOP = 104, FLOORS = 23, h = (CROWN - HANG) / FLOORS;
-  // The tower's four walls: twelve bays, a window and a steel panel in each, a dark fin beside some of them for a few storeys.
-  const shaft = edges(rect(X0, X1, Z0, Z1));
+function draken(p, f, drop, ground) {
+  const BRONZE = paint('#77604c', 'copper'), LIGHT = paint('#836a54', 'copper'), FIN = paint('#1f1b19', 0), STONE = paint('#b9babb', 'step'), BRICK = paint('#a9a597', 'brick'), TRIM = paint('#9c9584', 'step'), GREEN = paint('#6f877b', 'copper'), WHITE = paint('#dcdcd6', 0), PLUM = paint('#4a3a37', 'copper'), SPOT = paint('#fff0d1', 42);
+  const X0 = -8.9, X1 = 12.1, Z0 = -11.1, Z1 = 32, IN = -3.6, BACK = -4.9, YARD = 23.65, FOOT = 9, HANG = 18.8, CROWN = 91.6, TOP = 104, FLOORS = 23, h = (CROWN - HANG) / FLOORS, h0 = (HANG - FOOT) / 3;
+  // The tower's walls: a window and a steel panel in each bay of a metre and a half, a dark fin beside some of them for a few storeys.
+  // It is a slab with its long side to the east. The west side stands back behind its south end; the north end hangs out over the pavement.
+  const shaft = edges([[IN, Z0], [X1, Z0], [X1, BACK], [X1, Z1], [X0, Z1], [X0, YARD], [IN, YARD], [IN, BACK]]), over = [0, 1, 7];
   shaft.forEach((e, s) => {
-    const n = 12, w = e.len / n, N = e.n, glassy = s === 2 ? (i) => i > 9 : s === 3 ? (i) => i < 2 : () => false; // the south-west corner is all glass
+    const n = Math.round(e.len / 1.54), w = e.len / n, N = e.n, hangs = over.includes(s), glassy = s === 3 ? (i) => i > n - 4 : s === 4 ? (i) => i < 2 : () => false; // the south-west corner is all glass
     const put = (u, wide, y0, y1, d, hex) => f.block(...at(e, u), ...N, wide, y0, y1, d, hex);
-    const from = s === 2 ? FOOT + 4 : HANG, blank = 4 + s;
-    for (let k = s === 2 ? -2 : 0; k < FLOORS; k++) {
-      const y = HANG + k * h; for (let i = 0; i < n; i++) wall(f, { ...e, a: at(e, i * w), b: at(e, (i + 1) * w) }, y, y + h, hash01(s * 977 + k * 61 + i * 17) < 0.36 ? ROOM : UNLIT);
-      put(e.len / 2, e.len, y - 0.14, y + 0.14, 0.13, LIGHT);
-      const b = blank + (hash01(s * 7 + (k >> 2)) < 0.4 ? 1 : 0); put((b + 0.5) * w, w * 0.62, y, y + h, 0.08, PLUM);
+    const from = hangs ? HANG : FOOT, low = hangs ? 0 : -3, level = (k) => HANG + k * (k < 0 ? h0 : h);
+    const blank = (i, k) => n > 7 && (i - 4 - s - (hash01(s * 7 + i * 3 + (k >> 2)) < 0.4 ? 1 : 0)) % 9 === 0;
+    for (let k = low; k < FLOORS; k++) {
+      const y = level(k), y1 = level(k + 1);
+      for (let i = 0; i < n; i++) {
+        wall(f, { ...e, a: at(e, i * w), b: at(e, (i + 1) * w) }, y, y1, hash01(s * 977 + k * 61 + i * 17) < 0.36 ? ROOM : UNLIT);
+        if (!glassy(i) && blank(i, k)) put((i + 0.5) * w, w * 0.62, y, y1, 0.08, PLUM);
+      }
+      if (hangs && !k) put(e.len / 2, e.len, y, y + 0.95, 0.14, BRONZE); else put(e.len / 2, e.len, y - 0.14, y + 0.14, 0.13, LIGHT);
     }
-    for (let i = 0; i < n; i++) if (!glassy(i)) put(i * w + (i ? 0 : w * 0.22), w * (i ? 0.46 : 0.3), from, CROWN, 0.16, i % 2 ? BRONZE : LIGHT); else put(i * w, 0.12, from, CROWN, 0.1, BRONZE);
+    for (let i = 0; i < n; i++) if (!glassy(i)) put(i * w + (i ? 0 : w * 0.15), w * (i ? 0.46 : 0.3), from, CROWN, 0.16, i % 2 ? BRONZE : LIGHT); else put(i * w, 0.12, from, CROWN, 0.1, BRONZE);
     put(e.len - w * 0.08, w * 0.16, from, CROWN, 0.16, BRONZE);
-    for (let i = 1; i < n; i++) for (let k = Math.floor(hash01(s * 13 + i) * 5); k < FLOORS; k += 5 + Math.floor(hash01(s * 31 + i * 5 + k) * 7)) {
-      if (glassy(i) || glassy(i - 1)) break; const y = HANG + k * h; put(i * w + w * 0.27, 0.17, y, Math.min(CROWN, y + h * (2 + Math.floor(hash01(k * 3 + i * 11 + s) * 5))), 0.24, FIN);
+    for (let i = 1; i < n; i++) for (let k = low + Math.floor(hash01(s * 13 + i) * 5); k < FLOORS; k += 5 + Math.floor(hash01(s * 31 + i * 5 + k) * 7)) {
+      if (glassy(i) || glassy(i - 1)) break; put(i * w + w * 0.27, 0.17, level(k), Math.min(CROWN, level(k + 2 + Math.floor(hash01(k * 3 + i * 11 + s) * 5))), 0.24, FIN);
     }
-    // Two high storeys of glass, then the crown.
-    for (const [y0, y1] of [[CROWN + 0.8, CROWN + 4.6], [CROWN + 5.2, CROWN + 9]]) for (let i = 0; i < n; i += 2) wall(f, { ...e, a: at(e, i * w), b: at(e, (i + 2) * w) }, y0, y1, hash01(i + s * 5) < 0.75 ? LIT : UNLIT);
+  });
+  // Two high storeys of glass over the whole outline, so they stick out over the west side; then a brown band.
+  const crown = rect(X0, X1, Z0, Z1), soffit = (hex, y, x0, x1, z0, z1) => f.quad(hex, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [0, -1, 0]);
+  edges(crown).forEach((e, s) => {
+    const n = Math.round(e.len / 1.54), w = e.len / n, put = (u, wide, y0, y1, d, hex) => f.block(...at(e, u), ...e.n, wide, y0, y1, d, hex);
+    for (const [y0, y1] of [[CROWN + 0.8, CROWN + 4.6], [CROWN + 5.2, CROWN + 9]]) for (let i = 0; i < n; i += 2) wall(f, { ...e, a: at(e, i * w), b: at(e, Math.min(n, i + 2) * w) }, y0, y1, hash01(i + s * 5) < 0.75 ? LIT : UNLIT);
     put(e.len / 2, e.len, CROWN, CROWN + 0.8, 0.16, BRONZE); put(e.len / 2, e.len, CROWN + 4.6, CROWN + 5.2, 0.12, FIN); put(e.len / 2, e.len, CROWN + 9, TOP, 0.16, BRONZE);
     for (let i = 0; i <= n; i++) { put(Math.min(e.len - 0.06, Math.max(0.06, i * w)), 0.1, CROWN + 0.8, CROWN + 9, 0.1, BRONZE); if (i && i < n) put(i * w, 0.12, CROWN + 9, TOP, 0.24, FIN); }
   });
-  p.prism(p.grow(rect(X0, X1, Z0, Z1), 0.14), TOP - 0.02, TOP + 0.05, DARK, FELT); p.box(9, 1.2, 9, DARK, 2, TOP + 0.4, 0);
-  // Under the overhang to the north: three storeys set back, on two of pale stone.
-  f.quad(LIGHT, [X0, HANG, Z0], [X1, HANG, Z0], [X1, HANG, Z1], [X0, HANG, Z1], [0, -1, 0]);
-  for (const [i, e] of edges(rect(X0 + 1.2, X1 - 1.6, Z0 + 4, Z1 - 0.1)).entries()) {
-    if (i === 2) continue; wall(f, e, FOOT, HANG, BRONZE);
-    for (const y of [FOOT + 0.5, FOOT + 3.7, FOOT + 6.9]) f.row(e, 9, y, 1, 2.4, { frame: FIN, fw: 0.05, out: 0.03, depth: 0.12, bars: [0, 0], lit: 0.4 });
+  soffit(LIGHT, CROWN, X0 - 0.14, IN, Z0 - 0.14, YARD);
+  p.prism(p.grow(crown, 0.14), TOP - 0.02, TOP + 0.05, DARK, FELT); p.box(9, 1.2, 20, DARK, 2, TOP + 0.4, 12);
+  // Under the overhang to the north: three storeys of the same steel set back, flush with the stone below; small lamps in the ceiling.
+  soffit(LIGHT, HANG, IN, X1, Z0, BACK);
+  for (let i = 0; i < 5; i++) for (const z of [-9.6, -6.6]) p.box(0.22, 0.04, 0.22, SPOT, -2 + i * 3.1, HANG - 0.02, z);
+  const inner = { a: [IN, BACK], b: [X1, BACK], len: X1 - IN, n: [0, -1] }; wall(f, inner, FOOT, HANG, BRONZE);
+  for (const y of [FOOT + 0.45, FOOT + 3.7, FOOT + 6.95]) f.row(inner, 10, y, 0.75, 2.4, { frame: FIN, fw: 0.05, out: 0.03, depth: 0.12, bars: [0, 0], lit: 0.4 });
+  // The foot: smooth pale stone up to the old house, few openings.
+  const stone = [[IN, BACK], [18.95, BACK], [18.95, 35.8], [X0, 35.8], [X0, YARD], [IN, YARD]], glass = { frame: DARK, bar: DARK, fw: 0.08, out: 0.03, depth: 0.12, bars: [1, 0], lit: 1 };
+  f.walls(stone, -drop, FOOT, STONE); lid(f, stone, [5, 28], FOOT, FELT); f.band([[X1, BACK], [18.95, BACK], [18.95, 35.8], [X1, 35.8]], FOOT, FOOT + 0.25, 0.02, STONE);
+  for (const [x, y, w, hh, bars] of [[4.35, 3.3, 0.9, 3.7, 0], [-0.45, 3.3, 0.9, 3.7, 0], [3.2, 1, 3.3, 1.5, 0], [-0.4, 0.05, 0.9, 2.2, 0], [6.4, 0.05, 1.1, 2.4, 1], [8.2, 0.05, 0.9, 2.4, 0], [14.2, 0.05, 1.5, 2.6, 1], [17, 0.05, 3.4, 2.6, 3], [17, 4, 3.2, 3.9, 2]]) f.window(x, BACK, 0, -1, y, w, hh, { ...glass, bars: [bars, 0] });
+  for (let x = IN + 1.4; x < 18; x += 1.4) f.block(x, BACK, 0, -1, 0.02, 7.95, FOOT, 0.005, DARK); f.block(7.7, BACK, 0, -1, 22.5, 7.93, 7.95, 0.005, DARK); f.block(4.8, BACK, 0, -1, 16.8, 2.75, 2.77, 0.005, DARK);
+  // Slabs under the overhang, as far as the old house stands out.
+  const SLAB = paint('#b4b3ae', 'paving'), low = Z0 - 0.4, y = (x, z) => ground(x, z) + 0.05; p.bare([X0, low], [18.7, low], [18.9, BACK], [X0, BACK]);
+  for (let i = 0; i < 18; i++) for (let k = 0; k < 4; k++) {
+    const a = X0 + (i * (18.7 - X0)) / 18, b = X0 + ((i + 1) * (18.7 - X0)) / 18, c = low + (k * (BACK - low)) / 4, d = low + ((k + 1) * (BACK - low)) / 4;
+    f.quad(SLAB, [a, y(a, c), c], [b, y(b, c), c], [b, y(b, d), d], [a, y(a, d), d], [0, 1, 0]);
   }
-  const stone = [[X0 + 0.1, -11], [12.1, -11.1], [12.1, 0], [X0 + 0.1, 0]]; f.walls(stone, -drop, FOOT, STONE); p.prism(stone, FOOT - 0.05, FOOT + 0.02, STONE, FELT);
-  const [north] = edges(stone), glass = { frame: DARK, bar: DARK, fw: 0.08, out: 0.03, depth: 0.12, bars: [1, 0], lit: 1 };
-  for (const [t, y, w, hh] of [[2.4, 3.4, 1, 3.6], [8, 3.4, 1, 3.6], [4.6, 0.3, 3.6, 2], [9.5, 0.05, 1.8, 2.5], [12, 0.05, 1.8, 2.5]]) f.window(...at(north, north.n[1] < 0 && north.a[0] < north.b[0] ? north.len - t : t), ...north.n, y, w, hh, glass);
 
-  // Folkets Hus: yellow-grey brick, five storeys of square white windows, a green top storey set back; lower wings behind it.
+  // Folkets Hus: yellow-grey brick, five storeys of square white windows, a green top storey set back.
+  const PALE = paint('#b4a583', 'ochre'), SAND = paint('#c8bd9e', 'ochre'), MINT = paint('#a9c0b4', 'copper'), METAL = paint('#c6cbcc', 0), ZINC = paint('#868d8a', 'roofing');
   const o = { frame: WHITE, bar: WHITE, fw: 0.09, out: 0.04, depth: 0.16, bars: [1, 0], lit: 0.35 }, shop = { ...glass, bars: [2, 0], lit: 0.8 };
-  const house = [[18.9, -4.9], [18.6, -11.2], [33.5, -11.4], [33.5, -12.4], [50.6, -12.6], [50.6, -11.7], [62.3, -11.8], [62.7, 21.8], [60.4, 28.3], [59.2, 33.6], [52.4, 33.9], [52.7, 58.7], [26.2, 59.1], [26, 54.8], [18.9, 54.8]];
-  const wings = [[18.9, 54.8], [7.5, 54.9], [6.1, 62.2], [1.6, 63.6], [-3.5, 63.2], [-7.2, 61.1], [-7.5, 58.5], [-30.2, 58.3], [-30.2, 59.7], [-41.8, 59.4], [-42.3, 65.5], [-44.2, 65.2], [-48.3, 62.3], [-49.3, 59.2], [-50.9, 59.2], [-50.7, 52.4], [-49.6, 52.4], [-49.1, 22.2], [-47.5, 22.3], [-47.1, 11], [-43, 11.2], [-42.8, 8.4], [-40, 5.6], [-27.4, 4], [-8.8, 4.2], [-8.8, -0.5], [18.9, -0.5]];
-  for (const [ring, floors, inner] of [[house, 5, (e) => e.a[0] < 19 && e.b[0] < 19], [wings, 4, (e) => e.a[0] > 18.5 && e.b[0] > 18.5 || e.a[1] < 0 || e.b[1] < 0]]) {
-    const eave = 0.9 + floors * 3.45 + 0.5; f.walls(ring, -drop, eave, BRICK); f.band(ring, eave, eave + 0.4, 0.15, TRIM); p.prism(ring, eave + 0.1, eave + 0.2, TRIM, FELT);
+  const windows = (ring, floors, step, seen, street) => {
     for (const e of edges(ring)) {
-      if (inner(e) || e.len < 2.4) continue; const n = Math.max(1, Math.round(e.len / 3.3));
-      for (let k = 1; k < floors; k++) f.row(e, n, 1.75 + k * 3.45, 1.75, 1.75, o);
-      if (e.len > 9 && (e.n[0] > 0.5 || e.n[1] > 0.5)) f.row(e, Math.round(n / 1.5), 0.55, 3.2, 2.6, shop); else f.row(e, n, 1.5, 1.6, 1.6, o);
+      if (e.len < 2.4 || !seen(e)) continue; const n = Math.max(1, Math.round(e.len / 3.3));
+      for (let k = 1; k < floors; k++) f.row(e, n, 1.75 + k * step, 1.75, 1.75, o);
+      if (street?.(e)) f.row(e, Math.max(1, Math.round(n / 1.5)), 0.55, 3.2, 2.6, shop); else f.row(e, n, 1.5, 1.6, 1.6, o);
     }
-  }
-  const attic = [[22, -8.5], [59, -8.5], [59.3, 20], [56, 30], [49, 30.5], [49, 55.5], [29.5, 55.5], [29.5, 50], [22, 50]]; f.walls(attic, 18, 21.6, GREEN); p.prism(p.grow(attic, 0.4), 21.5, 21.8, GREEN, FELT);
-  for (const e of edges(attic)) if (e.len > 5) f.row(e, Math.round(e.len / 3.3), 19.2, 1.75, 1.5, o);
-  p.box(12, 2.6, 7, GREEN, 40, 23, 2); p.box(5, 1.8, 5, DARK, 38, 22.6, 38); p.box(7, 1.8, 5, DARK, -30, 16.1, 32);
-  // The glazed passage.
-  const pass = { a: [12.1, -4.9], b: [18.7, -4.9], len: 6.6, n: [0, -1] }; wall(f, pass, 0, 10.5, LIT); f.grid(pass, 0, 10.5, 1.65, 4, DARK, 0.09); f.quad(FELT, [12.1, 10.5, -4.9], [18.9, 10.5, -4.9], [18.9, 10.5, -0.5], [12.1, 10.5, -0.5], [0, 1, 0]);
+  };
+  const flat = (ring, y, side) => { f.walls(ring, -drop, y, side); f.band(ring, y, y + 0.4, 0.15, TRIM); p.prism(ring, y + 0.1, y + 0.2, TRIM, FELT); };
+  const house = [[18.9, -4.9], [18.6, -11.2], [33.5, -11.4], [33.5, -12.4], [50.6, -12.6], [50.6, -11.7], [62.3, -11.8], [62.7, 21.8], [18.95, 22.4]];
+  flat(house, 18, BRICK); windows(house, 5, 3.45, (e) => e.n[1] < 0.5 && (e.n[0] > -0.5 || e.a[1] < -4.8 && e.b[1] < -4.8), (e) => e.n[0] > 0.5);
+  for (const e of edges(house)) if (e.n[1] > 0.5) for (let k = 3; k < 5; k++) f.row(e, 13, 1.75 + k * 3.45, 1.75, 1.75, o); // over the low roof behind it
+  const attic = [[22, -8.5], [59, -8.5], [59.3, 19.2], [22, 19.6]]; f.walls(attic, 18, 21.6, GREEN); p.prism(p.grow(attic, 0.4), 21.5, 21.8, GREEN, FELT);
+  for (const e of edges(attic)) f.row(e, Math.round(e.len / 3.3), 19.2, 1.75, 1.5, o);
+  p.box(14, 2.6, 7, GREEN, 40, 23, 2);
+  // Two storeys between it and the high house, whose nine storeys carry a white machine room.
+  const shops = [[18.95, 22.4], [62.7, 21.8], [59.2, 33.6], [52.4, 33.9], [25.9, 34.3], [25.9, 35.7], [18.95, 35.8]]; flat(shops, 9.6, BRICK); windows(shops, 2, 4.4, (e) => e.n[0] > 0.5, () => true);
+  const high = [[25.9, 34.3], [52.4, 33.9], [52.7, 58.7], [26.2, 59]]; flat(high, 30.6, PALE);
+  edges(high).forEach((e, s) => {
+    const n = Math.round(e.len / 3.1), first = [3, 0, 0, 5][s];
+    for (let k = first; k < 9; k++) if (k) f.row(e, n, 1.35 + k * 3.35, 2.1, 1.7, { ...o, bars: [1, 0] }); else f.row(e, Math.round(n / 1.5), 0.55, 3.2, 2.5, shop);
+  });
+  f.walls(rect(33, 45.8, 40, 50.6), 30.6, 34, METAL); p.prism(rect(32.8, 46, 39.8, 50.8), 33.9, 34.1, METAL, FELT);
+  // West of it four storeys, and on their middle a shallow roof of pale green sheet.
+  const wide = [[26, 35.8], [26, 54.8], [7.5, 54.9], [6.1, 62.2], [1.6, 63.6], [-3.5, 63.2], [-7.2, 61.1], [-7.5, 58.5], [-7.4, 54.9], [-30.1, 54.9], [-29.6, 35.8]];
+  flat(wide, 15.2, PALE); windows(wide, 4, 3.55, (e) => e.n[1] > 0.2 || e.len < 8 && e.a[1] > 54, (e) => e.len > 9);
+  const hall = [[25.9, 36.4], [25.9, 51.9], [-26, 51.9], [-26, 36.4]], ridge = (y, z0, z1, rise) => (x, z) => y + rise * (1 - Math.abs(z - (z0 + z1) / 2) / ((z1 - z0) / 2));
+  for (const half of [[hall[0], [25.9, 44.15], [-26, 44.15], hall[3]], [[25.9, 44.15], hall[1], hall[2], [-26, 44.15]]]) topped(f, half, 15.2, ridge(17, 36.4, 51.9, 1.6), [0, 44.15], MINT, MINT);
+  // The two storeys along the west street, a lean-to, and the four storeys at their north end.
+  const west = [[-47.4, 18.8], [-29, 19.5], [-30.2, 59.7], [-48.4, 59.2]], top = [[-42, 25], [-34.5, 25], [-35.6, 53.5], [-43, 53.5]];
+  f.walls(west, -drop, 9, SAND); f.slope(p.grow(west, 0.25), top, 8.95, 12, ZINC); lid(f, top, [-39, 40], 12, ZINC); windows(west, 2, 4.2, (e) => e.n[0] < -0.5 || e.n[1] > 0.5);
+  const lean = [[-49.1, 22.2], [-47.4, 22.2], [-48.2, 52.3], [-49.6, 52.4]]; for (const e of edges(lean)) wall(f, e, -drop, 3.4, SAND); lid(f, p.grow(lean, 0.1), [-48.6, 37], (x) => 3.45 + (x + 49.6) * 0.3, MINT);
+  const corner = [[-48.4, 59.2], [-41.8, 59.4], [-42.3, 65.5], [-44.2, 65.2], [-47.1, 63.8]]; flat(corner, 3.6, SAND);
+  const north = [[-47, 11], [-28.7, 11.7], [-29, 19.5], [-47.3, 18.8]]; flat(north, 16, SAND); windows(north, 4, 3.75, (e) => e.n[1] < -0.5 || e.n[0] < -0.5);
+  for (const e of edges(north)) if (e.n[1] > 0.5) f.row(e, 5, 13, 1.75, 1.75, o); else if (e.n[0] > 0.5) f.row(e, 2, 13.2, 1.75, 1.6, o);
+  // The cinema: brick under a gable roof of the same pale green, two low roofs behind it, and a wall across the gap to the tower.
+  const pitch = (x, z) => 13 - (z < 12 ? (12 - z) * 0.36 : (z - 12) * 0.4), a = [-8.9, 12], b = [-28.8, 12];
+  topped(f, [b, [-43, 11.6], [-42.8, 8.4], [-40.5, 7.5], [-40.1, 5.6], [-33.8, 5.5], [-27.4, 4.1], [-8.9, 4.3], a], -drop, pitch, [-26, 12], BRICK, MINT);
+  topped(f, [b, a, [-8.9, 19.3], [-29, 19.5]], 5, pitch, [-20, 12], BRICK, MINT);
+  for (const [x, z, n, len] of [[-18.2, 4.2, 5, 18]]) f.row({ a: [x - len / 2, z], b: [x + len / 2, z], len, n: [0, -1] }, n, 1.4, 1.6, 1.4, o);
+  topped(f, [[-8.9, 19.3], [-8.95, 35.8], [-29.6, 35.8], [-29, 19.5]], 5, () => 9.4, [-20, 28], BRICK, ZINC);
+  const gate = { a: [X0, 4.3], b: [IN, 4.3], len: IN - X0, n: [0, -1] }; wall(f, gate, -drop, 4, BRICK); f.block(...at(gate, 2.65), 0, -1, 5.3, 4, 4.2, 0.12, TRIM); f.window(...at(gate, 2.65), 0, -1, 0, 1.7, 2.4, { frame: TRIM, fw: 0.1, out: 0.03, depth: 0.14, bars: [0, 0], lit: 0 });
+  f.quad(FELT, [X0, 3.9, 4.3], [IN, 3.9, 4.3], [IN, 3.9, YARD], [X0, 3.9, YARD], [0, 1, 0]);
 }
