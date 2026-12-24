@@ -8,6 +8,11 @@ import { settleHouses } from './settle.js';
 const CLAY = '#c9774f', RED = '#8a4f47';
 /** Town houses of brick in four or five floors under red sheet. The seed keeps the windows plain. */
 const brick = (...walls) => ({ style: STONE, walls, brick: 1, seed: 91, sheet: RED });
+/** Homes of the 1980s in render under tiles, with white balconies on some of the walls: `where` as in lookSides(), nothing for none. */
+const rendered = (wall, where, tiles = CLAY) => ({ style: LAMELLA, walls: [wall], tiles: 1, felt: tiles, ...(where ? { balcony: { cols: ['#d8d4c8'], every: 3, min: 6, ...where } } : { plain: 1 }) });
+// The ways the walls of these blocks face, [east, north], and the shades of the walls and tiles. A look is a shade and a side: haNewWhiteE.
+const SIDES = { '': null, E: { to: [0.97, -0.22] }, S: { to: [-0.22, -0.97] }, W: { to: [-0.97, 0.22] } };
+const SHADES = { White: ['#dcdad0', '#c9774f'], Grey: ['#c6c5c0', '#c4805c'], Rose: ['#cfc3b9', '#c0704a'], Yellow: ['#d9c898', '#cc7e52'], Green: ['#d3d2b4', '#c67a55'], Sand: ['#d2c0a0', '#cb8560'] };
 
 export const LOOKS = {
   haWood: { style: WOOD, walls: ['#e3dccd', '#cfd0cb', '#d8cdb8', '#d9c48c', '#b9bfae'], roof: 'gabled' },
@@ -28,6 +33,10 @@ export const LOOKS = {
   haNewBrown: { style: LAMELLA, walls: ['#9d8259', '#a58b64'], brick: 1, tiles: 1, felt: '#75645e', balcony: { cols: ['#d3cdbd'], every: 4, court: 1, min: 6 } },
   haNewOrange: { style: LAMELLA, walls: ['#a87f52'], brick: 1, sheet: '#a9bcae', tiles: 1, felt: '#a9bcae', balcony: { cols: ['#d8d4c8'], every: 3, min: 6 } },
   haNewCream: { style: LAMELLA, walls: ['#d2c0a0'], tiles: 1, felt: CLAY, balcony: { cols: ['#d8d4c8'], every: 4, court: 1, min: 6 } },
+  // Blocks 13, 19, 20, 24 and 25, 1982 to 1989: smooth pale walls between the old boarded houses.
+  ...Object.fromEntries(Object.entries(SHADES).flatMap(([name, [wall, tiles]]) => Object.entries(SIDES).map(([side, where]) => [`haNew${name}${side}`, rendered(wall, where, tiles)]))),
+  haLandRed: { style: LANDSHOVDING, walls: HAGA_WALLS, sheet: RED },
+  haSchoolOld: { style: STONE, walls: ['#ab9670'], brick: 1, seed: 91, hall: 3, sheet: RED },
   haRisas: { style: STONE, walls: ['#d3c8b2'], hall: 4, sheet: RED }, haRisasOld: { style: STONE, walls: ['#a98b66'], brick: 1, seed: 91, hall: 4, tiles: 1, felt: CLAY },
   haSchool: { style: LAMELLA, plain: 1, walls: ['#d3c6ad'], tiles: 1, felt: CLAY },
 };
@@ -58,6 +67,27 @@ const HOUSES = [
   [-882.9, 1147.3, 'haNewOrange'], [-898.5, 1166.6, 'haNewOrange'],
   // Block 18 under the hill: Risåsgatan 23 to 25, of 1935 and 1909. The car park beside them is a model of its own, landmarks/haga-car-park.js.
   [-851, 1160.9, 'haRisas'], [-844.9, 1182.8, 'haRisasOld'],
+  // Block 12: two landshövdingehus round a yard, Västra Skansgatan 13 and 15 of 1891; block 13: Västra Skansgatan 8. Red sheet on both. The first a little east of its middle, where a hut stands.
+  [-720.8, 1018.4, 'haLandRed'], [-679.1, 990.1, 'haLandRed'],
+  // South half of block 13, Korpralen, 1983 and 1984.
+  [-691.5, 1038.2, 'haNewWhite'], [-694.6, 1056.8, 'haNewSand'], [-675.0, 1064.6, 'haNewGrey'], [-654.3, 1066.5, 'haNewWhite'], [-647.1, 1049.8, 'haNewSandW'], [-642.1, 1028.6, 'haNewWhiteW'],
+  [-634.8, 998.2, 'haNewYellow'], [-655.0, 997.4, 'haNewGrey'], [-663.9, 1024.8, 'haNewGrey'],
+  // Block 19, Artilleristen, all of 1982.
+  [-543.0, 1120.6, 'haNewRoseS'], [-560.9, 1113.2, 'haNewYellowS'], [-580.9, 1109.2, 'haNewWhite'], [-583.2, 1122.2, 'haNewWhiteW'], [-600.1, 1105.4, 'haNewYellowS'], [-610.3, 1121.2, 'haNewYellowE'],
+  [-611.3, 1139.0, 'haNewSand'], [-592.4, 1178.2, 'haNewSand'], [-573.9, 1161.3, 'haNewGreyW'], [-595.5, 1161.0, 'haNewGrey'], [-566.9, 1134.0, 'haNewGrey'], [-543.7, 1137.7, 'haNewGreenW'],
+  [-556.8, 1158.5, 'haNewGreenW'], [-553.0, 1177.3, 'haNewWhiteW'], [-557.1, 1194.7, 'haNewSandW'], [-585.1, 1194.1, 'haNewGrey'],
+  // North half of block 20, Grenadieren, 1984 and 1985.
+  [-516.8, 1126.5, 'haNewRoseE'], [-496.1, 1136.2, 'haNewGrey'], [-525.5, 1143.2, 'haNewRoseE'], [-524.4, 1164.8, 'haNewGreenE'], [-488.6, 1171.0, 'haNewGreyW'], [-535.4, 1183.8, 'haNewWhiteE'],
+  [-486.1, 1187.3, 'haNewSandW'],
+  // Block 24, Infanteristen: the brick school of 1896 and the new houses of 1985 to 1989.
+  [-507.1, 1068.3, 'haSchoolOld'], [-507.9, 1096.1, 'haSchool'], [-471.7, 1110.6, 'haNewGreyW'], [-458.9, 1079.3, 'haNewWhite'], [-463.0, 1094.5, 'haNewSandW'], [-455.2, 1063.7, 'haNewWhiteW'],
+  [-471.5, 1075.8, 'haNewWhiteS'],
+  // Block 25, 1985 and 1986, but for the corner of 1859 and the landshövdingehus on Haga Nygata.
+  [-543.1, 1012.7, 'haNewWhiteS'], [-569.0, 1024.4, 'haNewSandS'], [-553.6, 1052.4, 'haNewWhite'], [-584.0, 1054.6, 'haNewWhiteE'], [-556.8, 1065.5, 'haNewGrey'], [-554.7, 1093.5, 'haNewWhite'],
+  [-575.1, 1088.8, 'haNewWhite'], [-592.6, 1080.5, 'haNewRose'], [-536.5, 1094.4, 'haNewSand'], [-529.0, 1077.4, 'haNewWhiteW'], [-530.7, 1059.0, 'haNewGreyW'], [-519.5, 1037.7, 'haNewWhiteW'],
+  [-517.4, 1019.3, 'haNewSandW'],
+  // Block 27: two landshövdingehus in one outline, 1881 and 1890. 10.3 m is the height that three floors have; the map's 13.4 m gives four.
+  [-478.2, 971.0, 'haLand', 103, 1],
   // Block 26: Haga Nygata 14, 1887, plaster of three floors; no. 12, wood.
   [-538, 968, 'haPlaster3'], [-521, 971, 'haWood'], [-505, 969, 'haWood'],
 ];
