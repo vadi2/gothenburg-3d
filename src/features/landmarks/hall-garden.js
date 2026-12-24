@@ -65,7 +65,7 @@ export function garden(p, f, land, drop, local) {
   }
   sheet(smooth(RING, 4).map(local), 0.24, LOOP, loops);
   for (const loop of loops) sheet(loop, 0.22, SOIL);
-  sheet(smooth(round(1899.2, 2026.8, 3), 2).map(local), 0.24, RUBBER);
+  sheet(smooth(round(1898.5, 2024.9, 3), 2).map(local), 0.24, RUBBER);
   sheet(STAIRS.map(local), 0.18, TREADS);
 
   // Low planting, thick in the beds and thinner in the islands.
