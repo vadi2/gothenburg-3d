@@ -105,23 +105,25 @@ function glow(THREE, ctx, lights, uniforms, first) {
   const halos = new THREE.Points(haloGeo, new THREE.ShaderMaterial({
     ...common,
     vertexShader: /* glsl */`
-      uniform float pxPerM, fade; varying float vA;
+      uniform float pxPerM, fade; varying float vA, vPx;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         float dist = length(mv.xyz);
         mv.xyz *= 1.0 - min(0.5, 0.6 / dist); // in front of its own lamp head
         gl_Position = projectionMatrix * mv;
         float px = 2.6 * pxPerM / max(0.1, -mv.z);
-        gl_PointSize = clamp(px, 3.0, 160.0);
-        vA = min(1.0, 0.35 + px / 12.0) * (1.0 - smoothstep(fade, fade * 3.0, dist));
+        gl_PointSize = clamp(px, 4.0, 160.0);
+        vPx = 2.0 / gl_PointSize; // a pixel, as a share of the radius
+        vA = min(1.0, 0.7 + px / 12.0) * (1.0 - smoothstep(fade, fade * 3.0, dist));
       }`,
     fragmentShader: /* glsl */`
-      uniform float night; varying float vA;
+      uniform float night; varying float vA, vPx;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
         if (r > 1.0) discard;
+        // Far away the lamp itself is smaller than a pixel: it spreads over those around it, or it would fall between them.
         float halo = (1.0 - r) * (1.0 - r);
-        gl_FragColor = vec4(mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.93, 0.78), smoothstep(0.35, 0.0, r)), (halo * 0.55 + smoothstep(0.22, 0.08, r)) * vA * night);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.93, 0.78), smoothstep(0.35, 0.0, r)), (halo * 0.55 + smoothstep(max(0.22, 1.5 * vPx), max(0.08, 0.3 * vPx), r)) * vA * night);
       }`,
   }));
 
