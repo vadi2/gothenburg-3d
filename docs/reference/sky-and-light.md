@@ -36,7 +36,8 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | What | How |
 |---|---|
 | Konstmuseet, Götaplatsen | Seven high arches glow orange from inside (`#a54a0f` to `#cc7213`), a lit line under the cornice, the wall between dark; low granite walls in front washed with light. In the game since #395: arches lit yellow, wall too |
-| Poseidon | Green light on the bronze |
+| Götaplatsen | Thin lines of light along the flights of stairs and under the coping of the low granite walls. In the game since T18's round 34 |
+| Poseidon | Green light on the bronze. In the game |
 | Älvsborgsbron | Main cables as bright white lines, towers and road lit. Compared at -4350,2000: dark |
 | Järntorget's fountain | White light in the bowl; the brick corner house behind it washed pink |
 | Centralstationen | Slate roof with a diamond pattern washed blue (`#0b438b` to `#0e5fa6`), brighter by the lamps; warm light under the eaves, running down the brick; the name in white letters on a glowing blue board over the canopy. In the game since T18's round 32, except the light on the brick. The house itself differs: the photo shows **brown-yellow brick**, a hipped roof with a small clock tower in the middle and no gable, pale round awnings over the windows |
