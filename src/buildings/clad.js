@@ -1,0 +1,25 @@
+// Houses clad in one material towards the street and another towards yard or water, in whole faces and round their corners.
+
+/**
+ * Which stretch of a wall is clad: { from, to, col, brick } as parts of its length, or null. `clad` is { col, brick, faces: [{ to, wrap }] }:
+ * every wall that faces along `to` ([east, north], length 1) and, on the walls beside it, the last `wrap` metres before that side of the house.
+ */
+export function cladding(clad, ring, ax, ay, dx, dy, L) {
+  const { col, brick } = clad;
+  for (const { to: [x, y], wrap = 0 } of clad.faces) {
+    if (dy * x - dx * y > 0.7 * L) return { from: 0, to: 1, col, brick };
+    const along = dx * x + dy * y; // metres this wall runs towards that side
+    if (!wrap || Math.abs(along) < 0.7 * L) continue;
+    let far = -Infinity;
+    for (let i = 0; i < ring.length; i += 2) far = Math.max(far, ring[i] * x + ring[i + 1] * y);
+    const s = Math.min(1, Math.max(0, (far - wrap - ax * x - ay * y) / along));
+    const [from, to] = along > 0 ? [s, 1] : [0, s];
+    if ((to - from) * L > 0.5) return L * (1 - to + from) < 0.5 ? { from: 0, to: 1, col, brick } : { from, to, col, brick };
+  }
+  return null;
+}
+
+/** A dark line of windows from the ground to the roof up the middle of a wall of at least `min` metres, for a stair: { width, min, col, seed }. */
+export function stairLine({ width, min, col, seed }, L) {
+  return L < min ? null : { from: 0.5 - width / L / 2, to: 0.5 + width / L / 2, col, seed };
+}
