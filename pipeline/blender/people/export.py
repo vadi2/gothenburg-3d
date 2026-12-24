@@ -152,7 +152,8 @@ def vest(tint):
     skin_ = {g.index for g in body.vertex_groups if g.name == 'body'}
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if (skin_ and not skin_ & set(v[own].keys())) or v.co.z < neck.z - .3 or sum(w for g, w in v[own].items() if g in far and groups[g].startswith('mixamorig')) > .75], context='VERTS')
     bm.normal_update()
-    for v in bm.verts: v.co += v.normal * .004
+    for v in bm.verts: # away from the collar it sinks into the body, or it shows through what is worn over it
+        deep = max(0, min(1, ((v.co - neck).length - .08) / .05)) * max(0, min(1, (abs(v.co.x) - .04) / .03) if v.co.y < neck.y else 1); v.co += v.normal * (.004 - .016 * deep)
     bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=neck + Vector((0, -.05, -.004)), plane_no=(0, -.42, .91), clear_outer=True)
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('vest', me); o.matrix_world = body.matrix_world; bpy.context.scene.collection.objects.link(o)
     for g in groups:
