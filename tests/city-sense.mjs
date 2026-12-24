@@ -323,25 +323,31 @@ try {
       if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
     }
     list.push(...low);
-    // The steepest streets of Gothenburg climb some 20 m in 100. Driveways and garage ramps may be steeper. One find for each hill.
-    const hills = [], RUN = 6;
+    // The steepest streets of Gothenburg climb some 20 m in 100. Driveways and garage ramps may be steeper; bridges and their ramps are not
+    // looked at here. Measured over 6 m on what you ride on, a shorter street (from 3 m) over its own length. One find for each hill.
+    const hills = [], RUN = 6, ridden = (x, z) => ctx.heightAt(x, z, ctx.groundAt(x, z));
+    let climbed = 0;
     for (const s of segments) {
-      if (s.t !== 'road' || s.tu || s.br || s.lv || s.sunk || s.c === 'service' || !streets.has(s.c)) continue;
-      const line = [];
-      for (let i = 0; i + 3 < s.p.length; i += 2) {
-        const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, bx = s.p[i + 2] / 10, bz = -s.p[i + 3] / 10, n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 2));
-        for (let k = 0; k < n; k++) line.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+      if (s.t !== 'road' || s.tu || s.br || s.lv || s.sunk || !streets.has(s.c)) continue;
+      const line = [], p = s.p;
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, n = Math.round(Math.hypot(dx, dz) / 2) || 1;
+        for (let k = 0; k < n; k++) line.push([ax + dx * k / n, az + dz * k / n]);
       }
+      line.push([p.at(-2) / 10, -p.at(-1) / 10]);
+      const far = (i, k) => Math.hypot(line[k][0] - line[i][0], line[k][1] - line[i][1]);
+      const run = Math.min(RUN, Math.max(3, ...line.map((_, k) => far(0, k))));
       for (let i = 0, k = 0; i < line.length; i++) {
-        const [x, z] = line[i];
-        while (k < line.length && (k < i || Math.hypot(line[k][0] - x, line[k][1] - z) < RUN)) k++;
+        while (k < line.length && far(i, k) < run) k++;
         if (k === line.length) break;
-        const [x1, z1] = line[k], slope = Math.abs(ctx.groundAt(x1, z1) - ctx.groundAt(x, z)) / Math.hypot(x1 - x, z1 - z);
-        if (slope < 0.3 || line.slice(i, k + 1).some(([u, v]) => ctx.bridges.deckAt(u, v))) continue;
-        const hill = hills.find((h) => Math.hypot(h.x - x, h.z - z) < 60);
-        if (!hill) hills.push({ x, z, slope, what: s.n ?? s.c }); else if (slope > hill.slope) Object.assign(hill, { x, z, slope, what: s.n ?? s.c });
+        const [x, z] = line[i], slope = Math.abs(ridden(...line[k]) - ridden(x, z)) / far(i, k);
+        climbed += 2;
+        if (slope < 0.3) continue;
+        const place = { x, z, slope, what: s.n ?? s.c }, hill = hills.find((h) => Math.hypot(h.x - x, h.z - z) < 60);
+        if (!hill) hills.push(place); else if (slope > hill.slope) Object.assign(hill, place);
       }
     }
+    if (climbed < 500000) errors.push(`measured the slope of only ${Math.round(climbed / 1000)} km of streets`);
     for (const h of hills.sort((a, b) => b.slope - a.slope)) list.push(['street too steep', h.x, h.z, `${h.what}, ${Math.round(h.slope * 100)} %`]);
     let landed = 0;
     if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
