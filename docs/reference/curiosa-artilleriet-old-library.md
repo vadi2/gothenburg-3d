@@ -19,10 +19,12 @@ Photo [curiosa-front], summer 2023. The outline is a star with five arms; the ph
 At least four floors show above the foot; the top is outside the picture. The game's 20.5 m is guessed.
 
 ## Artilleriet's yard off Magasinsgatan, house 15965, from -262,457 facing yaw 170
+**Built since** (#915, looked at in Standard on 8a857466). Left: worn asphalt for the pale setts. What was wrong before:
+
 Photo [artilleriet-yard], August 2024. The yard itself is right: tables, people, planters. **The long low hall along its south side is brown-yellow brick with square white windows; real: a yellow plaster stable.**
 - **Warm yellow plaster**, `#9b754b` where it lies in shade, on a grey-brown painted band about 2 m high.
 - On the upper floor a row of **small round-arched windows**, about 1.3 by 2 m, 3.5 m apart (a), grey frames with many panes, set in without surrounds. Hardly an opening below; serving hatches and vans stand in front.
-- **Roof in pale grey sheet with standing seams**, low slope, `#dfdee3` in sun, dark red-brown gutter and edge, **long low roof lights** and a dark red vent turret with a hat.
+- **Roof in dark red sheet with standing seams**, long roof lights and a dark red vent turret with a hat. (This page said pale grey: from the ground it shone in the sun. [magasin-air] shows it red.)
 - Black wall lanterns on arms, black down-pipes. Large plain letters painted straight on the wall.
 - Ground: **pale worn asphalt** without markings. Round concrete tubs 0.8 m wide with small trees, folding tables with **dark red slatted chairs**, closed dark parasols, a black board on the ground.
 - Left of the hall the brick back of the corner house 15963 with green copper dormers and its **dome**, see [Torget, library, Kuggen](torget-library-kuggen.md).
@@ -33,6 +35,7 @@ Photos [matteo-yard], April 2023 (a), and [grandpa-yard], spring, year not known
   dark gutter, big silver ventilation boxes on it.
 - **Its south wing and 15975's west wing end in blind walls in cream plaster**, two to three storeys high, each with **one flower painting 6 to 7 m high**, purple, blue and white, in a round field. (Invent another picture: these are an artist's work.) The painting starts 2.5 m up.
 - **15975's west wing: three storeys**, about 10 m (a), cream to yellow plaster, `#8a7462` in shade; few windows, dark brown, nine panes, not in line; an **outside stair in red-brown steel** to a door on the first floor; red sheet roof that slopes away from the wall.
+- From the air [magasin-air] shows the same: the pink-brown house under a flat grey roof, both paintings, the cream house round its own small court under **red sheet roofs**, and towards Magasinsgatan a **blind end wall in rough grey-brown plaster**, three to four storeys, without windows. Both houses are clearly lower than everything around them.
 - Behind them **a bare fire wall in grey-blue plaster** `#788088`, five storeys, patched, without windows: that is where the tall house stands.
 - Ground: pale worn asphalt `#bab4a2` in the sun, `#d3cfcc` where it is brightest, with patches; no setts, no pavement. Raw timber benches and long tables, black iron chairs, woven tubs with spring flowers, thick rope between low posts, **strings of bulbs** across the yard. Full of people: about 60 in one picture.
 

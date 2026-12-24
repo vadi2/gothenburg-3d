@@ -135,9 +135,9 @@ same photo are more reliable than any single value.
 | The yard behind Magasinsgatan | -247,479 | Palaces of five storeys for low pink-brown and cream houses | curiosa-artilleriet-old-library |
 | Liseberg's harbour | 1712,1377 | Blocks of flats for painted wooden houses | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Dark glass, no lanterns on the wings, thin paths for a gravel yard | tradgardsforeningen |
-| Magasinsgatan's corner house | -205,560 | No corner tower, no dome | torget-library-kuggen |
+| Magasinsgatan's corner house | -205,560 | Right since #915 | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | A red office block for granite and tan brick | curiosa-artilleriet-old-library |
-| Artilleriet's yard | -262,457 | Brown brick hall for yellow plaster with arched windows | curiosa-artilleriet-old-library |
+| Artilleriet's yard | -262,457 | The yellow hall right since #915; pale setts for asphalt | curiosa-artilleriet-old-library |
 | Old city library, Vasagatan | -301,1062 | Pink flats for sandstone and orange brick | curiosa-artilleriet-old-library |
 | Kungsportsplatsen | 141,321 | Cream and five storeys for grey-beige and three under a black tile roof | curiosa-artilleriet-old-library |
 | The moat below Kungsportsbron | 186,476; 235,420 | A five-storey house in the water for a restaurant boat | moat-boat-and-the-book |

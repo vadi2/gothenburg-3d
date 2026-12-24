@@ -3,7 +3,7 @@
 import { F_HAT, F_PACK, HAIR, LEGS_IN, POSE_GLSL, TOP, bodyGeometry, dress } from '../people-body.js';
 import { clearLens } from '../../core/lens-fade.js';
 
-const POSE = { stand: 0, phone: 1, talk: 2, bench: 5 };
+const POSE = { stand: 0, phone: 1, talk: 2, bench: 7 };
 const SEE = 260, CLOSE = 45, OPEN = [10, 23]; // metres; opening hours
 const TOPS = ['#26324a', '#7d8288', '#b9a888', '#3d5240', '#8a423c', '#dcd8cf', '#8b9dab', '#574e62', '#a08560'];
 const LEGS = ['#2b3a55', '#3f5678', '#1f2a3d', '#3b3a38', '#6b6256'], SKINS = ['#f0c9ae', '#e6b795', '#d3a07a', '#a8744f', '#694836'];
