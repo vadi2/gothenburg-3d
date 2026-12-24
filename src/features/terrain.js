@@ -112,9 +112,11 @@ function around(x, z, fn) {
 }
 
 const WOODS_CELL = 6; // m, a pixel of the map of the woods
-// Trodden yards of brown gravel in parks, [x, z, ...] in m: what the map leaves open between the lawns around Skansen Kronan.
+// Trodden yards of brown gravel, [x, z, ...] in m, that the map lacks: between the lawns around Skansen Kronan,
 const GRAVEL_YARDS = [
   [-711, 1202, -708, 1205, -707, 1210, -710, 1216, -701, 1234, -704, 1239, -702, 1250, -699, 1251, -692, 1239, -697, 1236, -695, 1224, -691, 1221, -684, 1221.5, -672, 1212, -678, 1200, -682, 1200.5, -692, 1196, -695, 1200, -700, 1205, -708, 1200],
+  // round Örgryte nya kyrka, up to its walls (aerial photo of 2025)
+  [2279.5, 441, 2309, 444.5, 2317, 448, 2323, 456, 2325.5, 465, 2326, 473, 2323.5, 482, 2319, 491, 2315, 500, 2309, 504, 2300, 511, 2290, 514, 2282, 514, 2280, 509, 2272, 505, 2268.5, 499, 2270, 487, 2274, 479, 2277, 470, 2279, 455],
 ];
 const DRY = 118; // of 255 on the map of the rocks, at a hump in a lawn: from 128 on it would count as rock
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
@@ -150,7 +152,8 @@ function mapWoods(ctx) {
   ctx.onUpdate(() => {
     if (asked) return;
     asked = true;
-    Promise.all(['meta', 'trees', 'rocks'].map((n) => ctx.load(n))).then(([{ extent_m: [x0, south, x1, north] }, trees, { rocks }]) => {
+    const graves = ctx.load('cemetery-quarters').catch(() => ({ yards: [] })); // without it their ground stays lawn
+    Promise.all([...['meta', 'trees', 'rocks'].map((n) => ctx.load(n)), graves]).then(([{ extent_m: [x0, south, x1, north] }, trees, { rocks }, { cell, yards }]) => {
       const z0 = -north, z1 = -south; // z points south
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil((x1 - x0) / WOODS_CELL);
@@ -170,6 +173,7 @@ function mapWoods(ctx) {
       for (const r of rocks) fill(r.r);
       g.fillStyle = '#00f';
       for (const yard of GRAVEL_YARDS) fill([yard.map((v, i) => (i % 2 ? -10 : 10) * v)]);
+      for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (const run of row.matchAll(/g+/g)) g.fillRect(x + run.index * cell, j * cell - y, run[0].length * cell, cell); });
       g.globalCompositeOperation = 'source-over';
       g.resetTransform(); // the outermost pixels go on for ever beyond the map: neither wood nor rock there
       g.strokeRect(0.5, 0.5, canvas.width - 1, canvas.height - 1);

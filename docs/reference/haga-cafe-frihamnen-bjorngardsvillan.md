@@ -32,7 +32,7 @@ Photo [haga-cafe], summer, midday, strongly overexposed. Which houses these are 
 Photos [tower-pool] and [gothia-pool] ([Painted walls](wall-paintings.md)), evening, against the sun; game 1436,1108 from 72 m up facing yaw 278 (a).
 - **Nearly black glass that mirrors sky and clouds sharply**, in panes about 3 m wide (a) between thin black bars, one strip a floor. *Game*: smooth pale grey sheets with a few upright lines; no floors to be seen, no reflection.
 - **A pool sticks out of the middle tower's (16997) side** at floor 19, about 50 m up, with a glass floor (w: [Gothia Towers](https://gothiatowers.com/upper-house-exclusive-tour/), [Out There](https://www.outthere.travel/upper-house-gothenburg-sweden/), [Routes North](https://www.routesnorth.com/sweden/gothenburg/gothenburg-hotels/upper-house-gothenburg/)):
-  a glass box about 10 to 12 m long, its water 1.5 to 2 m deep (a), **lit blue-green**, glass rail, golden figures on its deck. *Game*: none.
+  a glass box about 10 to 12 m long, its water 1.5 to 2 m deep (a), **lit blue-green**, glass rail, golden figures on its deck. *Game*: built (T23), without the figures.
 - The western tower is clearly lower than the middle one, with a steel frame on its roof. *Game*: 77 and 82 m, built by hand (`src/features/landmarks/korsvagen.js`).
 
 ## The director's villa from its garden, 528,111: right
