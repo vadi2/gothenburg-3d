@@ -99,7 +99,7 @@ Photo saluhallen, December 2019; game 128,462 facing yaw 318.
 - **The barrel roof is white to pale grey sheet**, `#f1f0ec`, not blue-green glass, with a long lantern along the top. In each gable a **half-round window as wide as the barrel**, with dark iron bars like a fan. A cross barrel in the middle.
 - Below it a dark gallery of iron and glass, then a low outer row in brick **striped in brown and cream**, with arches.
 - **Beige awnings** `#dcc6b9` over nearly every opening, large parasols, brown paving `#675044`.
-- In the game: low yellow arcade, glass barrel, no awnings.
+- In the game: **right since #852** (looked at on 3fb5b058): white barrels, half-round windows, striped brick, awnings.
 
 ## Kronhuset and its yard
 Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
@@ -107,7 +107,7 @@ Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
 - Arched stone portal with a carved shell; double doors.
 - The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete. Round it low yellow plaster houses with red tile roofs.
 
-From the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57):
+From the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57). **On c5f136f0 the brick, the buttresses, the shutters and the dark windows are right**; the roof, the ground, the lamp, the van and the pale pink low house are as described:
 - The brick runs from orange-brown `#9b6f5b` to nearly black, in rough courses. **Flat buttresses up to the eaves** divide the wall into bays of one window; in the game a flat even red wall.
 - **Shutters of weathered copper-green sheet**, `#5e7670` with dark streaks, as tall as the window, one on each side, standing open. Windows dark with small panes, **no white frames**, each under a round relieving arch of brick.
 - The portal is grey stone, 4 to 5 m high, set in a projecting stone frame; the door is dark, not green.
@@ -132,6 +132,9 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
+
+**Built** (T08 round 42, `src/landmarks/harbour-pool.js`; plan and floors in `src/bridges/harbour-pool.js`): pontoons of pale boards close above the water, the ring with its raised walkway on pale green posts, dark railing and pennants, a stair down, seating steps in grey sheet, a truss bridge to land at each end, jumping boards, the swimming pool among the pontoons, a concrete dolphin with a lattice lamp mast. A bike rides on both levels.
+The outlines are the map's, except the stair: on the map it begins in the middle of the walkway, here it runs beside it from a landing, so that it can be reached. Assumed: heights (boards 0.7 m, walkway 2.9 m above those; ±0.3 m), the dolphin's place (±2 m), the mast's height (28 m), where people sit. Left out: a pier the map draws east of the long pool, because the photo shows a single arm there. Still to do: the changing houses in grey sheet.
 
 ## The maritime museum and its tower, -2068,893 and -2037,856
 Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
@@ -193,7 +196,7 @@ Photo [klippan-boats], July 2025. The red boarded house at the water and the whi
 ## Röda Sten's art hall, house 29, from -3908,1968 facing yaw 140
 Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
 - The brick is **yellow-brown to orange-brown**, in the game deep red.
-- **Life in front**: a terrace on a low deck behind a black rail along the right half, full of guests, plants in tubs, a row of parked bicycles, two or three cars at the left end. In the game empty.
+- **Two or three cars** stand at the left end; in the game none. (The terrace, its guests and the bicycles are there now.)
 - The ground is **plain grey-brown asphalt**, in the game pale setts.
 - The annex's plaster has fallen off in large pale patches; it is taller than half the hall and stands right at its corner.
 - The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.

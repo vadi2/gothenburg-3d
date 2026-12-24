@@ -1,6 +1,6 @@
 # Gustaf Adolfs torg's north side, the city library and theatre, Kuggen, Gothia Towers, the museum quay
 
-Set beside the game in Standard on c1d45422 (the Götaplatsen, Gothia, Kuggen, torg and quay views) on 24 December 2026; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated.
+Set beside the game in Standard on c1d45422 (the Götaplatsen, Gothia, Kuggen, torg and quay views) on 24 December 2026. In Cinematic (87391084: Götaplatsen, Kuggen, the torg) the same shapes and colours; the light is warmer, Kuggen's glass shows rooms, people have faces. **Seen** = in the photo, (a) = assumed or estimated.
 Photo names: [photos.md](photos.md). Shop names and logos in the photos are not for the game.
 
 ## Gustaf Adolfs torg, north side, from 8,43 facing yaw 345

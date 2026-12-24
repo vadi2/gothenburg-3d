@@ -710,19 +710,41 @@ function makeEdge(p, a, b, enters, leaves) {
   };
 }
 
+const SWITCH = 25; // m from a switch where the tracks that meet there still lie close together
+const nodes = new WeakMap(); // grid -> every place where tracks begin or end -> these tracks
+/** The tracks that can be reached from this end of e within SWITCH metres, each with the distance to it. */
+function meeting(node, e, grid) {
+  let at = nodes.get(grid);
+  if (!at) {
+    nodes.set(grid, at = new Map());
+    for (const f of new Set([...grid.map.values()].flat().map((v) => v[4]))) for (const n of [f.a, f.b]) { if (!at.has(n)) at.set(n, []); at.get(n).push(f); }
+  }
+  const out = new Map(), todo = [[node, 0]];
+  while (todo.length) {
+    const [n, d] = todo.pop();
+    for (const f of at.get(n) ?? []) {
+      if (f === e || (out.get(f) ?? Infinity) <= d) continue;
+      out.set(f, d);
+      if (d + f.len < SWITCH) todo.push([f.a === n ? f.b : f.a, d + f.len]);
+    }
+  }
+  return out;
+}
+
 /**
  * Opposite tracks are mapped as little as 1 m apart in places. Returns how far (m, every SHIFT_STEP)
  * trams on edge e must move to the right so that two of them can pass there.
  */
 export function keepRight(e, grid) {
-  const out = new Float32Array(Math.max(2, Math.ceil(e.len / SHIFT_STEP) + 1));
+  const out = new Float32Array(Math.max(2, Math.ceil(e.len / SHIFT_STEP) + 1)), atStart = meeting(e.a, e, grid), atEnd = meeting(e.b, e, grid);
   for (let n = 0, k = 1; n < out.length; n++) {
     const s = Math.min(e.len, n * SHIFT_STEP);
     while (k < e.cum.length - 1 && e.cum[k] < s) k++;
     const px = e.pts[2 * k - 2], pz = e.pts[2 * k - 1], l = e.cum[k] - e.cum[k - 1];
     const dx = (e.pts[2 * k] - px) / l, dz = (e.pts[2 * k + 1] - pz) / l;
     const x = px + dx * (s - e.cum[k - 1]), z = pz + dz * (s - e.cum[k - 1]);
-    for (const [ax, az, bx, bz] of grid.near(x, z, TRACK_GAP)) {
+    for (const [ax, az, bx, bz, o] of grid.near(x, z, TRACK_GAP)) {
+      if (Math.min(s + (atStart.get(o) ?? Infinity), e.len - s + (atEnd.get(o) ?? Infinity)) < SWITCH) continue; // joins ours at a switch
       const ox = bx - ax, oz = bz - az, ol = Math.hypot(ox, oz);
       if (ox * dx + oz * dz > -0.9 * ol) continue; // only tracks running the other way
       const t = ((x - ax) * ox + (z - az) * oz) / (ol * ol);
