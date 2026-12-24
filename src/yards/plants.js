@@ -134,7 +134,7 @@ export function blooms(THREE, body, many) {
     out.fromBufferAttribute(n, i).add(v.set(rand() - 0.5, 0.35 + 0.3 * rand(), rand() - 0.5)).normalize();
     side.set(out.z, 0, -out.x).normalize();
     up.crossVectors(out, side);
-    at.addScaledVector(side, (rand() - 0.5) * 0.08).addScaledVector(out, 0.04);
+    at.addScaledVector(side, (rand() - 0.5) * 0.08).addScaledVector(out, 0.08 + 0.06 * rand()); // at the tips of the shoots
     const r = 0.04 + 0.016 * rand(), turn = rand() * 6.283, light = 0.8 + 0.3 * rand();
     for (let q = 0; q < 6; q++) for (const [a, w] of [[0, 0], [q, 1], [q + 1, 1]]) {
       const t = turn + (a / 6) * 2 * Math.PI, rim = w * r * (a % 2 ? 0.9 : 1.05);
