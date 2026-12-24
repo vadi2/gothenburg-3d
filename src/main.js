@@ -11,6 +11,9 @@ import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
 import { readQuality } from './core/quality.js';
 import { createHud } from './ui/hud.js';
+import { createLoadingScreen } from './ui/loading-screen.js';
+
+const cover = createLoadingScreen();
 
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
@@ -28,11 +31,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-const bar = document.getElementById('loading-bar'), msg = document.getElementById('loading-msg');
-const ctx = createContext({
-  renderer, scene, camera,
-  onProgress(m, f) { msg.textContent = m; if (f != null) bar.style.width = `${Math.round(f * 100)}%`; },
-});
+const ctx = createContext({ renderer, scene, camera, onProgress: cover.show }), { loading } = ctx;
 const params = new URLSearchParams(location.search);
 window.__game = { ctx, errors: [], ready: false };
 
@@ -115,48 +114,81 @@ function compileNew() {
   warm.flush();
 }
 
+// How far the bar is when the features are built, and when the city is finished; and how much work those last steps are, compared with
+// building the features (measured: the bar moves evenly if this is about right, and never stops or goes back if it is not).
+const BUILT = 0.3, FINISHED = 0.94, REST = 2.6;
+const BASICS = ['meta', 'buildings', 'roads']; // without these there is no city
+
 async function boot() {
   ctx.mark('bootStart');
-  let i = 0;
+  let lost = null;
+  for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
+  const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); };
+  let i = 0, built = 0;
   for (const f of features) {
-    ctx.progress(`Building ${f.name}`, 0.1 + 0.85 * (i++ / features.length));
+    ctx.progress(f.name, BUILT * (i++ / features.length));
+    // Yield so the loading bar repaints between heavy features.
+    await loading.breath();
     const t = performance.now();
+    ctx._building(f.name);
     try {
-      // Yield so the loading bar repaints between heavy features.
-      await new Promise((r) => setTimeout(r, 0));
-      await f.init(ctx);
+      await loading.limited(f.name, f.init(ctx) ?? Promise.resolve());
+      if (lost) break;
       // Submit this feature's shaders now, so they link in parallel while the next feature builds.
       // Not before there is a sun: shaders depend on the lights.
       prepareScene(ctx);
       if (ctx.sun) compileNew();
-    } catch (err) {
-      // One broken feature must not take the whole city down.
-      console.error(`[feature ${f.name}]`, err);
-      window.__game.errors.push(`${f.name}: ${err.message}`);
-    }
+    } catch (err) { report(f.name, err); } // One broken feature must not take the whole city down.
+    if (lost) break;
     ctx.timings[`feature:${f.name}`] = Math.round(performance.now() - t);
+    built += performance.now() - t;
   }
+  ctx._building('');
+  if (lost) { console.error('[loading]', lost); cover.fail(); return; }
   const tb = performance.now();
-  for (const [name, work] of ctx._background) {
-    try { await work; } catch (err) {
-      console.error(`[feature ${name}]`, err);
-      window.__game.errors.push(`${name}: ${err.message}`);
-    }
-  }
+  for (const [name, work] of ctx._background.splice(0)) await loading.limited(name, work).catch((err) => report(name, err));
   ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
   optimiseScene(ctx, warm);
   ctx.timings.perf = Math.round(performance.now() - tp);
-  ctx.mode = 'fly';
-  const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
-  if (params.has('ride')) land(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz, true);
+  const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z')), start = () => {
+    if (params.has('ride')) land(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz, true); else { ctx.mode = 'fly'; placeFly(); }
+  };
+  start();
   compileNew();
+  ctx.mark('built');
+  await finishCity(built);
+  // Two frames nobody sees: whatever still happens at first sight happens here.
+  start(); // the game ran for a while, and a tram may have pushed the bike
+  await warm.ready();
+  for (let k = 0; k < 2; k++) {
+    ctx._update(0.001);
+    drawFrame();
+    renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
+    ctx.progress('', FINISHED + (1 - FINISHED) * (k + 1) / 2);
+    await loading.breath();
+  }
+  loading.active = false;
+  updateHud(0);
+  clock.getDelta();
   ctx.mark('ready');
   window.__game.ready = true;
-  document.getElementById('loading').classList.add('done');
   document.getElementById('hud').hidden = false;
-  ctx._startLater();
+  cover.lift();
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
+}
+
+/** Builds and downloads all the rest behind the loading screen, in the place where the player begins. `built`: ms the features took. */
+async function finishCity(built) {
+  ctx._startLater();
+  const before = loading.work, all = Math.max(500, built * REST);
+  await loading.settle((dt) => ctx._update(dt), {
+    onRound() {
+      const done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower
+      ctx.progress(loading.doing, BUILT + (FINISHED - BUILT) * (done < 0.75 ? done : 1 - 0.25 * Math.exp((0.75 - done) / 0.25)));
+    },
+  });
+  ctx.timings.finishing = Math.round(loading.work - before);
 }
 
 window.__game.land = (x, z) => land(x, z, true);
@@ -164,7 +196,7 @@ window.__game.player = player;
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
-  if (ctx.mode !== 'loading') {
+  if (!loading.active) {
     updateFly(dt);
     ctx._update(dt);
     updateHud(dt);
@@ -173,4 +205,4 @@ renderer.setAnimationLoop(() => {
   }
 });
 
-boot();
+boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); cover.fail(err.message); });

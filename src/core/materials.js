@@ -168,9 +168,9 @@ export function createMaterials(ctx) {
     return y - ctx.heightAt(x, z) < SEEN_FROM && places.get(name).some((fn) => fn(x, z));
   }
 
-  async function fill(names, colour, relief, pause) {
+  async function fill(names, colour, relief, { pause, frame }) {
     const { unpack, end } = unpacker();
-    const frame = () => new Promise((r) => requestAnimationFrame(r)), at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
+    const at = new THREE.Vector3(), base = new URL(import.meta.env.BASE_URL, location.href);
     try {
       for (const name of names) {
         const layer = layers.get(name);
@@ -185,12 +185,12 @@ export function createMaterials(ctx) {
     } finally { end(); }
   }
 
-  async function load({ pause }) {
+  async function load(tools) {
     started = true;
     const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));
     const ready = new Set(), arrived = (names) => { for (const name of names) if (late.includes(name)) ready.add(late.indexOf(name)); };
     const first = [...layers.keys()].filter((name) => !waiting.has(name));
-    try { await fill(first, colour, relief, pause); } catch (err) {
+    try { await fill(first, colour, relief, tools); } catch (err) {
       colour.dispose(); relief.dispose(); // the drawn surfaces stay
       throw err;
     }
@@ -211,7 +211,7 @@ export function createMaterials(ctx) {
       for (const name of waiting) {
         if (!needed(name)) continue;
         waiting.delete(name);
-        ctx.later(`material ${name}`, async ({ pause }) => { await fill([name], colour, relief, pause); arrived([name]); }, { standard: true, first: true });
+        ctx.later(`material ${name}`, async (tools) => { await fill([name], colour, relief, tools); arrived([name]); }, { standard: true, first: true });
       }
     });
   }

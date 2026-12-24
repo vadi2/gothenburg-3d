@@ -9,18 +9,20 @@ import { readQuality } from './quality.js';
 import { createLater } from './later.js';
 import { createSpareTime } from './spare-time.js';
 import { createMaterials } from './materials.js';
+import { createLoading } from './loading.js';
 
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
 const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'roofs'];
 
 export function createContext({ renderer, scene, camera, onProgress }) {
-  const t0 = performance.now();
+  const t0 = performance.now(), loading = createLoading(); // first: it counts the downloads
   const fetches = {};
   // Start every download immediately; features await the ones they need.
   for (const name of LAYERS) fetches[name] = fetchLayer(name);
 
-  const updaters = [], time = createSpareTime();
+  const updaters = [], owners = [], time = createSpareTime(() => loading.active);
+  let building = '', busy = ''; // the feature that is being built, and the one whose turn it is in this frame
   const colliders = new Grid(40);
   const roads = createRoadIndex();
   const passFns = [];
@@ -46,8 +48,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
 
     /**
-     * Cinematic only: run job({ texture, model, add, pause }) after the game is playable, for heavy textures, models
-     * and geometry. Does nothing in Standard. See later.js.
+     * Cinematic only: run job({ texture, model, add, pause, frame }) once the features are built, for heavy textures, models
+     * and geometry. The loading screen waits for it. Does nothing in Standard. See later.js.
      */
     later(name, job, options) { extras.later(name, job, options); },
     _startLater() { extras.start(); },
@@ -72,8 +74,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
 
     /** Register a per-frame callback fn(dt, ctx). */
-    onUpdate(fn) { updaters.push(fn); },
-    _update(dt) { time.frame(); for (const fn of updaters) fn(dt, ctx); },
+    onUpdate(fn) { updaters.push(fn); owners.push(building || busy); },
+    _update(dt) {
+      time.frame();
+      for (let i = 0; i < updaters.length; i++) { busy = owners[i]; updaters[i](dt, ctx); }
+      busy = '';
+    },
+    _building(name) { building = name; },
 
     /**
      * For work that goes on while the player rides; call it once per frame from onUpdate. Runs step() until it returns
@@ -82,7 +89,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
      */
     spare(step, weight = 1) {
       ctx.placing = true;
-      try { return time.spare(step, weight); } finally { ctx.placing = false; }
+      try {
+        if (!loading.active) return time.spare(step, weight);
+        const t = performance.now(), finished = time.spare(step, weight);
+        loading.did(busy, performance.now() - t, finished);
+        return finished;
+      } finally { ctx.placing = false; }
     },
     /** True inside spare(): blockedAt leaves out trams and cars then, or a lamp would step aside for a tram that passes. */
     placing: false,
@@ -131,12 +143,20 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     prepare(what, hold = false) { ctx._prepare.push([what, hold]); },
     _prepare: [],
 
-    /** Work that goes on (in a worker) while later features build. Boot waits for it before the first frame. */
+    /**
+     * Work of your own (a worker, a promise) that goes on while later features build. Boot waits for it before it goes on, and the
+     * loading screen for what comes later. Downloads, spare() and later() are waited for by themselves: see loading.js.
+     */
     background(name, promise) {
+      loading.wait(name, promise);
       promise.catch(() => {}); // reported by boot
       ctx._background.push([name, promise]);
     },
     _background: [],
+    /** The loading screen stays while busy() is true: for work that has no promise. */
+    waitFor(name, busy) { loading.watch(name, busy); },
+    /** What is still to come: see loading.js. */
+    loading,
 
     /** Shared mutable state for the player; owned by src/bike/bike.js. */
     player: null,
