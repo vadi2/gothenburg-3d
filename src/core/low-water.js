@@ -11,7 +11,7 @@ const CELL = 16;          // m
 export const isLow = (w) => !!w.r && LOW.has(w.c);
 /** Height of low water where the ground of the map is at h: level in the harbour, and rising along the small rivers. */
 export const lowWater = (h) => Math.max(0, h - 1.1) * 1.5 + 0.05 - DROP;
-/** Where a pile ends, 0.4 m into the bed. Ponds are no low water: on a hill `lowWater` lies far above theirs. */
+/** Where a pile ends: 0.4 m under the surface of the water. Ponds are not lowered: theirs is the ground of the map, and on a hill `lowWater` lies far above it. */
 export const pileFoot = (h) => Math.min(h, lowWater(h)) - 0.4;
 
 /** Outlines [x, z, ...] of the low water, one list of rings per area. Islands that are really moored ships are left out. */

@@ -16,7 +16,7 @@ import {
 import { LOOKS } from './suburbs.js';
 import { nested, chance, classify, isLow, isMeasured, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
-import { wingsOf, wingsAt, wingCuts, wingRing } from './wings.js';
+import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
   rowOfLights, dormer, stackTop, cornerTower, gabledBay,
@@ -457,6 +457,7 @@ export const extruder = {
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
             const ox = q === 0 ? o[i] : px + nx, oy = q === 0 ? o[i + 1] : py + ny;
             const wx = q === last - 1 ? o[k] : qx + nx, wy = q === last - 1 ? o[k + 1] : qy + ny;
+            if (roof.wings && !coversAt(roof.wings, (px + qx) / 2 + nx, (py + qy) / 2 + ny, ov)) continue;
             t.vert(px, yE - 0.18 + upAt(px, py, 0), -py, L * s0, 4, L, 5);
             t.vert(qx, yE - 0.18 + upAt(qx, qy, 0), -qy, L * s1, 4, L, 5);
             t.vert(wx, yE + upAt(wx, wy, ov), -wy, L * s1, 4.5, L, 5);
