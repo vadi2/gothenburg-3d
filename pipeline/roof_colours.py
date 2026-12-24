@@ -1,7 +1,7 @@
 """Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to buildings.json as `rc`.
 
 Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow and numpy)
-Run after split_blocks.py. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
+Run after split_blocks.py and set_heights.py: tall houses lean in the photo, so their heights matter. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
 A roof too small or too shaded to read keeps the colour the map gives it, if any. Running it twice changes nothing.
 """
 import json, math, pathlib, sys, time, urllib.request
@@ -16,8 +16,8 @@ WMS = "https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&vers
 TILE, PX = 1000, 2000  # m, pixels
 M_PER_DEG = 111_320.0  # as in build_city.py
 # The plane flew east and west, and from its path the houses lean outwards: north of it to the north. Found by fitting the outlines of
-# all houses over 8 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
-LINE, LINES, FLIGHT = 420, 1060, 2400  # m
+# the 4,262 houses with measured eaves over 8.5 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
+LINE, LINES, FLIGHT = 520, 1060, 1450  # m
 
 
 def fetch(folder, meta):
@@ -69,7 +69,7 @@ class Photo:
 def leans(north):
     """How far roofs may be moved north in the photo, in metres per metre of height; two answers where two strips of photos meet."""
     off = (north - LINE + LINES / 2) % LINES - LINES / 2
-    return [off / FLIGHT] + ([(off - math.copysign(LINES, off)) / FLIGHT] if abs(off) > LINES / 2 - 250 else [])
+    return [off / FLIGHT] + ([(off - math.copysign(LINES, off)) / FLIGHT] if abs(off) > LINES / 2 - 120 else [])
 
 
 def edges(px, ring):
@@ -92,7 +92,7 @@ def middle(b):
 def roof_pixels(b, photo, choose=None):
     """The roof's pixels with the house moved by leans()[choose]; without `choose`, how well each of the leans fits."""
     k, r, tall = PX / TILE, b["r"][0], b["h"] / 10
-    top = tall * 0.35 + 1
+    top = tall * 0.46 + 1
     px, a, c = photo.crop(min(r[::2]) / 10 - 1, min(r[1::2]) / 10 - top, max(r[::2]) / 10 + 1, max(r[1::2]) / 10 + top)
     rings = lambda lean: [[((q[i] / 10 - photo.west * TILE) * k - a, (photo.north * TILE - q[i + 1] / 10 - lean * tall) * k - c) for i in range(0, len(q), 2)] for q in b["r"]]
     if choose is None:

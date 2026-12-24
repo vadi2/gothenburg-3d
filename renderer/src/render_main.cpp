@@ -67,14 +67,18 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
   // The picture before `from` is made as well, so that films made in pieces join without a jump.
   // The exposure comes from the very first picture of the shot, also for a piece from its middle: else the brightness would jump between pieces.
   std::vector<int> list; if (exposure <= 0 && from > 2) list.push_back(0); for (int f = std::max(0, from - 2); f <= to; f++) list.push_back(f);
+  // The lights in the trees remember some five pictures; a piece from the middle of a shot has to know the ones before it.
+  std::vector<float> shows; const float keep = expf(-1 / (o.num("remember", 5) * float(spp)));
+  auto recall = [&](int first, int last) { for (int f = std::max(0, first); f < last; f++) for (uint32_t i = 0; i < 2; i++) { const float ti = float(f) / fps + (float(i) + .5f) / 2 * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); r.time = 3 + ti; if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); } addSparks(r, s.sparks, nullptr, 0, &shows, powf(keep, float(spp) / 2)); } };
   for (int f : list) {
     const float t = float(f) / fps; double t0 = now(); Options q = at(t); const bool warm = f < from, gauge = warm && f == 0 && exposure <= 0 && from > 2;
     if (sky != q.str("env")) { sky = q.str("env"); e = Env{}; if (!loadEnv(sky, e, q.str("tint"))) return false; e.takeSun(r.look.sunCos); r.setEnv(e); }
+    if (f == std::max(0, from - 2)) { shows.clear(); recall(f - 20, f); }
     r.salt = uint32_t(f) * spp; r.bounces = uint32_t(q.num("bounces", 4)); r.clampAt = q.num("clamp", 20); Globals mid{};
     for (uint32_t i = 0; i < spp; i++) { const float ti = t + (float(i) + .5f) / float(spp) * shutter / fps; Options qi = at(ti); applyCamera(qi, r.cam); applyLook(qi, e, r.look); r.time = 3 + ti; r.frame = i;
       if (!s.actors.empty()) { s.move(ti, was); r.refresh(s, cores); if (i == 0) r.relight(s); }
       if (i == spp / 2) mid = r.globals();
-      if (!i) points.assign(n * 3, 0.f); if (!warm || gauge) addSparks(r, s.sparks, points, 1 / float(spp));
+      if (!i) points.assign(n * 3, 0.f); addSparks(r, s.sparks, &points, 1 / float(spp), &shows, keep);
       for (uint32_t y = 0; y < h; y += tile) for (uint32_t x = 0; x < w; x += tile) { r.trace(x, y, std::min(tile, w - x), std::min(tile, h - y), 1); g.wait(); } }
     auto raw = g.read(r.film, uint64_t(n) * 64); const float* p = (const float*)raw.data(); const float k = 1 / float(spp);
     for (size_t i = 0; i < n; i++) { for (size_t c = 0; c < 3; c++) { col[i * 3 + c] = p[i * 16 + c] * k; alb[i * 3 + c] = p[i * 16 + 4 + c] * k; nrm[i * 3 + c] = p[i * 16 + 8 + c] * k; } dist[i] = p[i * 16 + 7]; }
@@ -85,8 +89,9 @@ static bool shoot(Gpu& g, Renderer& r, Scene& s, Options& o, int cores) {
         const float z = V(v, before.fwd); if (z <= .01f) continue; const float tx = V(v, before.right) / (z * before.tanX), ty = V(v, before.up) / (z * before.tanY); float sx = tx, sy = ty; for (int c = 0; c < 4; c++) { bend(sx, sy, before.lens[2], b); sx = std::fabs(b[0]) < 1e-6f ? tx : tx * sx / b[0]; sy = std::fabs(b[1]) < 1e-6f ? ty : ty * sy / b[1]; }
         const float fx = (sx * .5f + .5f) * float(w) - .5f, fy = (.5f - sy * .5f) * float(h) - .5f; if (fx < 0 || fy < 0 || fx >= float(w - 1) || fy >= float(h - 1)) continue; const size_t j = size_t(fy) * w + size_t(fx); const float u = fx - floorf(fx), vv = fy - floorf(fy);
         const float away = sqrtf(V(v, v)); if (std::fabs(std::min(oldDist[j], 4000.f) - away) > .08f * away + .2f) continue;
+        auto curve = [](float t, float* k) { k[0] = t * (-.5f + t * (1 - .5f * t)); k[1] = 1 + t * t * (-2.5f + 1.5f * t); k[2] = t * (.5f + t * (2 - 1.5f * t)); k[3] = t * t * (-.5f + .5f * t); }; float wx[4], wy[4]; curve(u, wx); curve(vv, wy); // Catmull-Rom: anything softer blurs more with every picture
         for (size_t c = 0; c < 3; c++) { float lo = 1e30f, hi = 0; for (int yy = std::max(0, int(y) - 1); yy <= std::min(int(h) - 1, int(y) + 1); yy++) for (int xx = std::max(0, int(x) - 1); xx <= std::min(int(w) - 1, int(x) + 1); xx++) { float q1 = now_[(size_t(yy) * w + size_t(xx)) * 3 + c]; lo = std::min(lo, q1); hi = std::max(hi, q1); }
-          const float o1 = (old[j * 3 + c] * (1 - u) + old[(j + 1) * 3 + c] * u) * (1 - vv) + (old[(j + w) * 3 + c] * (1 - u) + old[(j + w + 1) * 3 + c] * u) * vv; col[i * 3 + c] = now_[i * 3 + c] * (1 - lean) + std::clamp(o1, lo * .92f, hi * 1.08f) * lean; } } }
+          float o1 = 0; for (int yy = 0; yy < 4; yy++) for (int xx = 0; xx < 4; xx++) o1 += old[(size_t(std::clamp(int(fy) + yy - 1, 0, int(h) - 1)) * w + size_t(std::clamp(int(fx) + xx - 1, 0, int(w) - 1))) * 3 + c] * wx[xx] * wy[yy]; col[i * 3 + c] = now_[i * 3 + c] * (1 - lean) + std::clamp(o1, lo * .92f, hi * 1.08f) * lean; } } }
     old = col; oldDist = dist; before = mid; if (warm && !gauge) continue;
     for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) px[i * 4 + c] = col[i * 3 + c] + points[i * 3 + c];
     applyFilm(q, film.look); if (exposure <= 0) { exposure = meter(px.data(), n) * powf(2, q.num("ev", 0)); printf("exposure %.3f, kept for the whole film\n", exposure); }
@@ -120,7 +125,7 @@ static bool still(Gpu& g, Renderer& r, Scene& s, Options& o, std::string& sky, E
   for (size_t i = 0; i < n; i++) { rays += f[i * 16 + 11]; float q = 1 / std::max(1.f, f[i * 16 + 3]); for (int c = 0; c < 3; c++) { col[i * 3 + size_t(c)] = f[i * 16 + size_t(c)] * q; alb[i * 3 + size_t(c)] = f[i * 16 + 4 + size_t(c)] * q; nrm[i * 3 + size_t(c)] = f[i * 16 + 8 + size_t(c)] * q; } }
   printf("%.1f s, %.2f M rays, %.2f M rays/s\n", el, rays / 1e6, rays / 1e6 / el);
   if (!o.count("raw")) { t = now(); denoise(col, alb, nrm, w, h); printf("denoise %.1f s\n", now() - t); }
-  addSparks(r, s.sparks, col, 1);
+  addSparks(r, s.sparks, &col, 1);
   for (size_t i = 0; i < n; i++) for (size_t c = 0; c < 3; c++) light[i * 4 + c] = col[i * 3 + c];
   if (!keep(o, light, w, h)) return false;
   develop(g, light, w, h, o); return true;
