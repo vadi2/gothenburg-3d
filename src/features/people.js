@@ -280,6 +280,8 @@ export default {
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
     const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
+    /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
+    const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
     const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
@@ -555,7 +557,7 @@ export default {
     /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
     function tight(g, x, z, dx, dz) {
       const d = Math.hypot(dx, dz) || 1, body = (g.members.length > 1 ? 0.7 : 0.3) / d;
-      return !!(solidAt(x + dx, z + dz) || solidAt(x + dx * (1 + body), z + dz * (1 + body)));
+      return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
     }
 
     // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
@@ -711,7 +713,7 @@ export default {
         const lat = g.lane * g.e.hw - g.over; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
-          g.squeeze = !!(solidAt(cx + ux - uz * wide, cz + uz + ux * wide) || solidAt(cx + ux - uz * left, cz + uz + ux * left));
+          g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
         }
@@ -1010,7 +1012,8 @@ export default {
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
           if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
           if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
-          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
+          const step = g.run ? 1 : 1 - 0.24 * ((p.seed * 27.1) % 1); // some take shorter steps, and more of them
+          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / (p.size * step) + p.seed, g.run ? Math.max(0, g.v / 2.1) : step * Math.min(1, g.v / 1.2),
             p.pose >= POSE_KNEES ? p.pose + 0.99 * g.up : (p.pram ? POSE_PUSH + p.pram.hands / 4 : p.luggage ? POSE_PULL + 0.06 * p.luggage.stand : p.pose) || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
