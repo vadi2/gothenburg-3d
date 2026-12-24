@@ -13,6 +13,7 @@ import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, ben
 import { inInnerCity, onTorget } from '../core/street-stone.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
+import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
 import { elbowRoom, doorways, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
@@ -357,7 +358,7 @@ function* createTiles(ctx, group, items) {
   function build(t) {
     t.meshes = t.kinds.map((its, kind) => {
       if (!its.length) return null;
-      const m = new THREE.InstancedMesh(geos[kind], mat, its.length);
+      const m = overLamplight(new THREE.InstancedMesh(geos[kind], mat, its.length));
       its.forEach((it, i) => {
         it.mesh = m; it.index = i;
         show(it, true);
@@ -405,7 +406,7 @@ function* createNear(ctx, group, items) {
   for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => globeFine(THREE), () => domeFine(THREE), () => highLampFine(THREE, ...HEAD[HIGH], [1]), () => highLampFine(THREE, ...HEAD[DOUBLE], [1, -1]),
     () => lanternFine(THREE, SQUARE_LAMP), () => lanternFine(THREE, STATUE_LAMP), () => mastFine(THREE, ...HEAD[FOUR])]) { shapes.push(make()); yield; }
   const meshes = shapes.map((geo) => {
-    const m = new THREE.InstancedMesh(geo, mat, MOST);
+    const m = overLamplight(new THREE.InstancedMesh(geo, mat, MOST));
     m.setColorAt(0, WHITE);
     m.castShadow = true;
     m.frustumCulled = false; // always around the camera
@@ -419,7 +420,7 @@ function* createNear(ctx, group, items) {
   const cad = cadParts(ctx), wood = cad.cover(clearLens(cinematic ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
   if (cinematic) ctx.sky?.reflect?.(wood);
   ctx.later('bench', async ({ model, add }) => {
-    const m = new THREE.InstancedMesh(cad.read(await model('models/bench.glb'), cinematic ? 0 : 1).solid, wood, MOST), old = meshes[BENCH];
+    const m = overLamplight(new THREE.InstancedMesh(cad.read(await model('models/bench.glb'), cinematic ? 0 : 1).solid, wood, MOST)), old = meshes[BENCH];
     m.setColorAt(0, WHITE);
     m.castShadow = true;
     m.receiveShadow = old.receiveShadow;

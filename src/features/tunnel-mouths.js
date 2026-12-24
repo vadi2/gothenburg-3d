@@ -7,13 +7,15 @@ import { linesOf } from '../core/road-width.js';
 import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { ROAD_Y } from './roads.js';
+import { tunnelLook, SKIN } from '../core/tunnel-look.js';
 
 const WALL = 0.35, PARAPET = 0.95;   // m: thickness of the walls, and how high they stand above the ground
 const CEILING = 4.75, OVER_TRACK = 5.9; // m above the road; above a track, with room for its wire
 const STOP = 8;                      // m before the drawn end of a tunnel, where the bike has to turn round
 const LAMP = 8;                      // m between the lamps
-const PANELS = 3.1;                  // m, height of the pale panels on the walls of a tunnel
+const PLINTH = 0.85, PANELS = 3.1;   // m, where the pale panels on the walls of a tunnel begin and end
 const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', rail: '#8d8a86' };
+const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rail: SKIN.paint };
 /** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
 const high = (run) => (run.rail ? OVER_TRACK : CEILING);
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
@@ -79,7 +81,8 @@ export default {
         inner.strip(a, b, n, o, -n, -o, ROAD_Y, run.rail ? IN.bed : IN.road);
         if (run.rail) for (const r of [-0.72, 0.72]) inner.strip(a, b, r + 0.06, r + 0.06, r - 0.06, r - 0.06, ROAD_Y + 0.13, IN.rail);
         for (const { off, w, dash, gap } of linesOf(s)) if (!gap || Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) inner.strip(a, b, off + w / 2, off + w / 2, off - w / 2, off - w / 2, ROAD_Y + 0.02, IN.line);
-        if (Math.floor(a.d / LAMP) !== Math.floor(b.d / LAMP) && light(a.d) > 0.02) for (const side of [-0.45, 0.45]) lamps.push([a, b, side * n, light(a.d), top]);
+        const under = Math.max(Math.floor(a.d / LAMP), Math.floor(b.d / LAMP)) * LAMP; // tunnel-look.js lights the walls at the same places
+        if (Math.floor(a.d / LAMP) !== Math.floor(b.d / LAMP) && light(under) > 0.02) for (const side of [-0.45, 0.45]) lamps.push([a, b, (under - a.d) / (b.d - a.d), side, light(under), top]);
         m += l;
       }
       roads.push(run);
@@ -107,8 +110,9 @@ export default {
         const top = high(run);
         if (next && Math.abs(next.y - y) < 1) return;
         const l = light(a.d), m = light(b.d), o = a.hw * side, q = b.hw * side; // pale panels to above a car's roof, bare concrete higher up
-        inner.quad(at(a, o, a.y), at(b, q, b.y), at(b, q, b.y + PANELS), at(a, o, a.y + PANELS), l, m, run.rail ? IN.concrete : IN.panel);
-        inner.quad(at(a, o, a.y + PANELS), at(b, q, b.y + PANELS), at(b, q, b.y + top), at(a, o, a.y + top), l, m, IN.concrete);
+        const face = (y0, y1, colour) => inner.quad(at(a, o, a.y + y0), at(b, q, b.y + y0), at(b, q, b.y + y1), at(a, o, a.y + y1), l, m, colour, [a.d, o, y0], [b.d, q, y0], [b.d, q, y1], [a.d, o, y1]);
+        if (run.rail) face(0, top, IN.concrete);
+        else { face(0, PLINTH, IN.concrete); face(PLINTH, PANELS, IN.panel); face(PANELS, top, IN.concrete); }
         walls.push([a, b, side, false]);
         return;
       }
@@ -147,7 +151,7 @@ export default {
     const mesh = (name, geometry, material) => { const m = new THREE.Mesh(geometry, material); m.name = name; m.receiveShadow = true; m.userData.maxDist = 1500; group.add(m); return m; };
     mesh('tunnel-walls', soup.geometry(), stone).castShadow = true;
     if (rails.n) mesh('sunk-rails', rails.geometry(), stone);
-    mesh('tunnel-inside', inner.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })).castShadow = true; // lamps burn day and night
+    mesh('tunnel-inside', inner.geometry(), tunnelLook(ctx, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), LAMP)).castShadow = true; // lamps burn day and night
 
     // The road is made like the streets, so that it goes on without a seam, at the height of the run it belongs to.
     const ribbons = (items) => {
@@ -197,8 +201,9 @@ export default {
     ctx.onUpdate(() => { if (waiting) { waiting = false; const m = ctx.scene.getObjectByName('roads'); if (m) road.material = m.material; } });
 
     const glow = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.08, 1.5), new THREE.MeshBasicMaterial({ color: '#ffe9c4' }), lamps.length), m4 = new THREE.Matrix4(), c = new THREE.Color();
-    lamps.forEach(([a, b, o, bright, top], i) => {
-      m4.makeRotationY(Math.atan2(b.x - a.x, b.z - a.z)).setPosition(a.x + a.nx * o, a.y + top - 0.06, a.z + a.nz * o);
+    lamps.forEach(([a, b, t, side, bright, top], i) => {
+      const at = (key) => a[key] + (b[key] - a[key]) * t, o = side * at('hw');
+      m4.makeRotationY(Math.atan2(b.x - a.x, b.z - a.z)).setPosition(at('x') + at('nx') * o, at('y') + top - 0.06, at('z') + at('nz') * o);
       glow.setMatrixAt(i, m4); glow.setColorAt(i, c.setScalar(bright));
     });
     glow.name = 'tunnel-lamps'; glow.userData.maxDist = 400; group.add(glow);
@@ -266,23 +271,25 @@ function clearOut(list, T, move) {
 
 /** Faces that carry their own light. */
 function baked(THREE) {
-  const pos = [], col = [], c = {};
-  for (const k in IN) c[IN[k]] = new THREE.Color(IN[k]);
-  const put = (p, l, { r, g, b }) => { pos.push(...p); col.push(r * l, g * l, b * l); };
-  const quad = (p, q, r, s, l, m, colour) => { // l: light at p and s, m: at q and r
-    const k = c[colour];
-    put(p, l, k); put(q, m, k); put(r, m, k); put(p, l, k); put(r, m, k); put(s, l, k);
+  const pos = [], col = [], skin = [], c = {}, kind = {}, NONE = [0, 0, 0];
+  for (const k in IN) { c[IN[k]] = new THREE.Color(IN[k]); kind[IN[k]] = SKINS[k]; }
+  const put = (p, l, { r, g, b }, on, what) => { pos.push(...p); col.push(r * l, g * l, b * l); skin.push(...(on ?? NONE), on ? what : 0); };
+  // l: light at p and s, m: at q and r. P to S: where the corners lie in the tunnel, see tunnel-look.js
+  const quad = (p, q, r, s, l, m, colour, P, Q, R, S) => {
+    const k = c[colour], w = kind[colour];
+    put(p, l, k, P, w); put(q, m, k, Q, w); put(r, m, k, R, w); put(p, l, k, P, w); put(r, m, k, R, w); put(s, l, k, S, w);
   };
   return {
     quad,
     strip(a, b, la, lb, ra, rb, y, colour) {
       const at = (p, o) => [p.x + p.nx * o, p.y + y, p.z + p.nz * o];
-      quad(at(a, la), at(b, lb), at(b, rb), at(a, ra), light(a.d), light(b.d), colour);
+      quad(at(a, la), at(b, lb), at(b, rb), at(a, ra), light(a.d), light(b.d), colour, [a.d, la, y], [b.d, lb, y], [b.d, rb, y], [a.d, ra, y]);
     },
     geometry() {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      g.setAttribute('skin', new THREE.Float32BufferAttribute(skin, 4));
       return g;
     },
   };

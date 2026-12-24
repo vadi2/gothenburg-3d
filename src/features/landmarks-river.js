@@ -19,7 +19,8 @@ import { DROP } from '../core/low-water.js';
 import { buildShip } from '../landmarks/ships.js';
 import { karlatornet, kuggen } from '../landmarks/lindholmen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
-import { YARD_CRANES, tipLamps, yardCrane } from '../landmarks/shipyard-cranes.js';
+import { redLamps } from '../core/red-lamps.js';
+import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten, sjomanstornet } from '../landmarks/klippan.js';
 import { sjomagasinet } from '../landmarks/sjomagasinet.js';
 import { KLIPPAN_QUAY } from '../landmarks/klippan-quay.js';
@@ -161,7 +162,7 @@ export default {
       if (!clear.empty) place(`${m.name} glass`, clear, base, clearMat);
     }
 
-    group.add(tipLamps(ctx, tips));
+    group.add(redLamps(ctx, tips, 'Shipyard crane lamps'));
 
     // Open shelters at the riverfront stops and jetties, which are extruded as closed sheds otherwise.
     const s = sculptor(THREE), screens = sculptor(THREE);
