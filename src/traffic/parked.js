@@ -14,14 +14,16 @@ import { alongKungstorget, onKungstorget } from './kungstorget.js';
 import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 import { carParks, GROUND_LIFT } from './car-park-ground.js';
+import { carParkFill, fillKey } from './car-park-fill.js';
+import { createParkedFar, farReach, HAND_OVER } from './parked-far.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
 const LIFT = 0.08, TILE = 400;           // m: asphalt of the bays above the ground (the aisles lie a little higher); drawn in tiles
-const REACH = 420, PAINT_REACH = 130;   // m from the camera
+const PAINT_REACH = 130;                // m from the camera
 const ROOM = 260, ROOM_NEAR = 16, ROOM_PAINT = 1400; // at a time: cars of a type, those with an interior, painted lines
 const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic: 120 };
-const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 900; // from here on all are drawn with one shape of some 60 triangles, without a shadow
+const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 1500; // from here on all are drawn with one shape of some 60 triangles, without a shadow, and from HAND_OVER on by parked-far.js
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
 const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
@@ -32,10 +34,10 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']), PATH_HALF = 1.3;
 
-/** Generator: finds the bays. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks, fade }], lines: [{ x, y, z, rot, pitch }], rows: [four corners], strips: [four corners, no cars] }. */
-function* plan(ctx, segments, landuse, pick) {
+/** Generator: finds the bays. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners], strips: [four corners, no cars] }. */
+function* plan(ctx, segments, landuse, pick, filled) {
   const streets = yield* streetIndex(ctx, segments);
-  const aisles = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv).map((s) => flatToXZArray(s.p));
+  const mapped = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv), aisles = mapped.map((s) => flatToXZArray(s.p));
   const cells = new Grid(20), paths = new Grid(20), taken = new Grid(20), trees = new Grid(20), lawns = new Grid(20);
   for (const xz of aisles) for (let i = 0; i + 3 < xz.length; i += 2) {
     cells.insert(1, Math.min(xz[i], xz[i + 2]) - 12, Math.min(xz[i + 1], xz[i + 3]) - 12, Math.max(xz[i], xz[i + 2]) + 12, Math.max(xz[i + 1], xz[i + 3]) + 12);
@@ -108,8 +110,8 @@ function* plan(ctx, segments, landuse, pick) {
 
   const cars = [], lines = [], rows = [];
   for (let k = 0; k < aisles.length; k++) {
-    const xz = aisles[k], random = rng(9001 + k * 77);
-    const busy = 0.35 + 0.5 * random(); // some car parks are nearly full
+    const xz = aisles[k], random = rng(9001 + k * 77), key = fillKey(mapped[k].p);
+    const busy = filled(key) ?? 0.35 + 0.5 * random(); // some car parks are nearly full
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const len = Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]), bays = Math.floor(len / BAY);
       if (!bays) continue;
@@ -120,7 +122,7 @@ function* plan(ctx, segments, landuse, pick) {
         for (let b = 0; b <= bays; b++) {
           const at = rest + (b + 0.5) * BAY, x = xz[i] + ux * at + nx * FRONT, z = xz[i + 1] + uz * at + nz * FRONT;
           if (b < bays && free(x, z, nx, nz)) { row.push([x, z]); continue; }
-          if (row.length > 1) fill(row, nx, nz, ux, uz, busy, random); // a lone bay is a gap between things, not a car park
+          if (row.length > 1) fill(row, nx, nz, ux, uz, busy, random, key); // a lone bay is a gap between things, not a car park
           row = [];
         }
         yield;
@@ -161,7 +163,7 @@ function* plan(ctx, segments, landuse, pick) {
     return strips;
   }
 
-  function fill(row, nx, nz, ux, uz, busy, random) {
+  function fill(row, nx, nz, ux, uz, busy, random, key) {
     const out = Math.atan2(nx, nz);
     const line = (x, z) => {
       const y0 = ground(x, z), y1 = ground(x + nx * DEEP, z + nz * DEEP);
@@ -169,7 +171,8 @@ function* plan(ctx, segments, landuse, pick) {
     };
     line(row[0][0] - ux * BAY / 2, row[0][1] - uz * BAY / 2);
     const end = BAY / 2 + 0.15, near = 1.5 - FRONT, far = DEEP + 0.15, [a, b] = [row[0], row[row.length - 1]]; // from under the aisle to just behind the bays
-    rows.push([[a, -end, near], [b, end, near], [b, end, far], [a, -end, far]].flatMap(([[x, z], along, deep]) => [x + ux * along + nx * deep, z + uz * along + nz * deep]));
+    const quad = [[a, -end, near], [b, end, near], [b, end, far], [a, -end, far]].flatMap(([[x, z], along, deep]) => [x + ux * along + nx * deep, z + uz * along + nz * deep]);
+    rows.push(Object.assign(quad, { key, bays: row.length })); // for pipeline/car_park_bays.mjs
     for (const [x, z] of row) {
       line(x + ux * BAY / 2, z + uz * BAY / 2);
       const bay = { x: x + nx * DEEP / 2, z: z + nz * DEEP / 2, nx, nz };
@@ -180,7 +183,7 @@ function* plan(ctx, segments, landuse, pick) {
       const rot = out + (nose ? 0 : Math.PI) + (random() - 0.5) * 0.05, cx = x + nx * deep + ux * aside, cz = z + nz * deep + uz * aside;
       const s = Math.sin(rot), c = Math.cos(rot), half = type.wheelbase / 2, front = ground(cx + s * half, cz + c * half), back = ground(cx - s * half, cz - c * half);
       const left = ground(cx + c * 0.8, cz - s * 0.8), right = ground(cx - c * 0.8, cz + s * 0.8);
-      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.7 + 0.3 * random() });
+      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks: random() });
     }
   }
 }
@@ -273,7 +276,7 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
       if (!clear) continue;
       const rot = Math.atan2(ux, uz) + (random() - 0.5) * 0.03, f = type.wheelbase / 2, front = ground(x + ux * f, z + uz * f), back = ground(x - ux * f, z - uz * f);
       const left = ground(x + uz * 0.8, z - ux * 0.8), right = ground(x - uz * 0.8, z + ux * 0.8);
-      cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.45 + 0.2 * random(), kerb: true });
+      cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), kerb: true });
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }
@@ -301,11 +304,12 @@ function joined(arrays) {
 export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
   const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
-  let blocks = null, recorded, outlined;
+  let blocks = null, recorded, outlined, filled;
   kerbParking().then((at) => { recorded = at; }, (e) => { recorded = null; console.warn(e.message); });
   carParks().then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
+  carParkFill().then((of) => { filled = of; }, (e) => { filled = () => undefined; console.warn(e.message); });
   const paved = [], moved = [];
-  let work = build(), lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
+  let work = build(), far = null, lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
   const looking = new THREE.Vector3();
 
@@ -380,8 +384,9 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
-    while (ctx.baysComing || recorded === undefined || outlined === undefined) yield 'wait'; // parking-bays.js
-    const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
+    while (ctx.baysComing || recorded === undefined || outlined === undefined || !filled) yield 'wait'; // parking-bays.js
+    const found = yield* plan(ctx, segments, landuse, pick, filled), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
+    found.filled = filled;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
     for (const more of ctx.parking) yield* more(found.cars, pick, found); // see car-meets.js and parking-bays.js
@@ -400,6 +405,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       if (++n % 200 === 0) yield;
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
+    far = yield* createParkedFar(ctx, found.cars, (type) => sets.get(type).size);
     const asphalt = [...found.rows, ...found.strips];
     yield* lay(asphalt, outlined?.areas ?? []);
     const bays = new Grid(20);
@@ -453,8 +459,10 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       seen = key;
       if (last.distanceToSquared(eye) > 100) {
         last.copy(eye);
-        for (const m of paved) { const { center, radius } = m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + 700; }
-        around = grid.near(eye.x, eye.z, REACH + 12);
+        const reach = farReach(eye.y - ctx.heightAt(eye.x, eye.z));
+        for (const m of paved) { const { center, radius } = m.geometry.boundingSphere; m.visible = Math.hypot(center.x - eye.x, center.z - eye.z) < radius + reach; }
+        far.show(eye, reach);
+        around = grid.near(eye.x, eye.z, HAND_OVER + 12);
         lines.fill(paintGrid.near(eye.x, eye.z, PAINT_REACH + 12), eye, PAINT_REACH + 12);
       }
       for (const s of sets.values()) for (const level of [s.near, s.far, s.plain]) for (const m of level) m.count = 0;
@@ -462,7 +470,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       const flat = Math.hypot(looking.x, looking.z) || 1, lx = looking.x / flat, lz = looking.z / flat, half = flat > 0.75 ? 0.35 : -2; // looking down: all around
       for (const c of around) {
         const dx = c.x - eye.x, dz = c.z - eye.z, away = Math.hypot(dx, dz, c.y - eye.y);
-        if (away > REACH * c.fade || (away > 45 && dx * lx + dz * lz < half * away)) continue; // behind the camera only shadows matter
+        if (away >= HAND_OVER || (away > 45 && dx * lx + dz * lz < half * away)) continue; // behind the camera only shadows matter
         const s = sets.get(c.type);
         if (away > tiny) {
           if (blocks.count === ROOM_TINY) continue;

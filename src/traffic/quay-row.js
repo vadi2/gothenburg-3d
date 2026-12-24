@@ -81,7 +81,7 @@ export function fillQuay(ctx, cars, pick, found, random) {
     if (Math.hypot(x - me.x, z - me.z) < 6) return true; // not on top of the rider
     const f = type.wheelbase / 2;
     const front = ground(x + ax * f, z + az * f), back = ground(x - ax * f, z - az * f), left = ground(x + az * 0.8, z - ax * 0.8), right = ground(x - az * 0.8, z + ax * 0.8);
-    cars.push({ x, z, y: (front + back) / 2, rot: Math.atan2(ax, az), pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), fade: 0.8 + 0.2 * random(), quay: true });
+    cars.push({ x, z, y: (front + back) / 2, rot: Math.atan2(ax, az), pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), quay: true });
     return true;
   };
   const line = (x, z, ax, az, long) => {
