@@ -1,5 +1,5 @@
-// Bare rock faces that the height grid (one point every 16 m) cannot hold: the crag under Skansen Lejonet and the scarp
-// above the tracks beside it. Each is one strip along a line at its foot: a broken wall, a ledge or two, and a top worn
+// Bare rock faces that the height grid (one point every 16 m) cannot hold: the crag under Skansen Lejonet with the scarp
+// above the tracks, and the cliffs in the wood around Skansen Kronan. Each is one strip along a line at its foot: a broken wall, a ledge or two, and a top worn
 // round by the ice that runs back until it meets the ground. Where they are comes from the map's bare rock and from photos;
 // every block of them is invented.
 
@@ -12,6 +12,9 @@ const CRAGS = [
   { name: 'under the tower', hill: [1348, -789], back: 7, over: 1.3, foot: [[1319, -781], [1314.5, -789], [1317, -800], [1326, -810], [1340, -817]] },
   { name: 'by the footpath', hill: [1320, -789], back: 6, over: 1.7, foot: [[1314, -768], [1305, -772], [1296, -779], [1286.5, -785], [1288, -794], [1293, -801], [1297, -810]] },
   { name: 'above the tracks', hill: [1410, -805], back: 7, over: 1.5, foot: [[1398, -778], [1408, -774], [1419, -772], [1432, -778.5], [1441, -788], [1451, -800], [1459, -814], [1468, -834]] },
+  { name: 'Skansen Kronan, east', hill: [-680, 1235], back: 8, over: 3, foot: [[-631, 1202], [-632, 1212], [-635, 1224], [-639, 1236], [-646, 1246], [-654, 1252]] },
+  { name: 'Skansen Kronan, west', hill: [-700, 1245], back: 7, over: 1.8, foot: [[-757, 1220], [-750, 1238], [-750.5, 1250], [-746, 1260], [-740, 1264], [-736, 1279]] },
+  { name: 'Leijonsparres väg', hill: [-740, 1215], back: 6, over: 1.6, foot: [[-760, 1196], [-766, 1204], [-771, 1222], [-776, 1236]] },
 ];
 
 export default {
