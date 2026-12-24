@@ -21,6 +21,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
 | [suburbs.md](suburbs.md) | 1950s to 1970s: flat roofs, bands of windows, dark brick and hedges; Högsbo lies in closed forest |
+| [grimmered.md](grimmered.md) | The villas are white and cream, few are red; the rows with sheet dormers; Dalaskolan; the mosque in yellow brick with domes and a minaret |
 | [jattesten.md](jattesten.md) | Grey slabs of about 1955 with blue, green or lemon stairwells, balconies on the sunny side; the shops with the tall chimney |
 | [tolered.md](tolered.md) | The 200 m row at Gamla Björlandavägen with red and green garages; two rows of yellow brick with green balconies |
 | [kung-sverre.md](kung-sverre.md) | Row houses of about 1970 in a valley: red brick, dark boards, steep dark roofs with pairs of zinc dormers |

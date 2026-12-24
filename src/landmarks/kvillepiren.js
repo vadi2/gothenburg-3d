@@ -229,5 +229,5 @@ export const KVILLEPIREN = [
   block('Kvillepiren, orange', [
     [-795, 755, { ...amerika, front: E, floors: 7, lift: true }], [-845, 748, { ...amerika, front: E, floors: 5, lift: true }], [-826, 731, { ...amerika, front: So, floors: 4 }], [-830, 775, { ...amerika, front: So, floors: 6, lift: true }],
   ]),
-  block('Kvillepiren, small houses', [[-772, 1064, { h: 3.2, wall: PINE }], [-773, 1024, HUT], [-739, 973, KIOSK], [-723, 995, HUT], [-694, 965, KIOSK], [-757, 736, HUT], [-770, 720, HUT]]),
+  block('Kvillepiren, small houses', [[-772, 1064, { h: 3.2, wall: PINE }], [-773, 1024, HUT], [-739, 973, KIOSK], [-723, 995, HUT], [-694, 965, KIOSK], [-757, 736, HUT], [-770, 720, HUT], [-807, 773, HUT]]),
 ];

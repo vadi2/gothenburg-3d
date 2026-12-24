@@ -581,6 +581,7 @@ export const extruder = {
       if (look?.boxes && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, homesIn = Math.max(1, Math.round((hl * 2) / look.boxes.every)), step = (hl * 2) / homesIn, zinc = cap.set(look.boxes.col).clone();
         for (const e of [-1, 1]) for (let q = 0; q < homesIn * 2; q++) {
+          if (look.boxes.to && (ay * look.boxes.to[0] - ax * look.boxes.to[1]) * e < 0) continue; // only on the slope that faces there
           const u = ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05), at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
           dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed);
