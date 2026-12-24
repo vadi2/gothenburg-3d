@@ -7,12 +7,12 @@ import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
 import { GUSTAF, GUSTAF_LAMPS, KING, buildGustaf } from './landmarks-city/gustaf.js';
 import { inflate } from '../core/unpack.js';
 import { ringBounds } from '../core/geo.js';
-import { BASIN, FIGURES, buildFountain } from './landmarks-city/fountain.js';
+import { BASIN, FIGURES, buildFountain, fountainWater } from './landmarks-city/fountain.js';
 import { Drops, hash, shot, thrown, waterMesh } from '../landmarks/falling-water.js';
-import { BRONZES, JOHANNA, buildJets, buildJohanna } from './landmarks-city/johanna.js';
+import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
-import { PARK, bowlAt, buildPark, buildParkJets, buildReliefs, parkRows, parkSolids, wrestlersAt } from './landmarks-city/baltespannarna.js';
-import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows } from './landmarks-city/park-fountains.js';
+import { PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
 import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { TREES, bronzes as terraceBronzes, buildSquareDetails } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
@@ -63,18 +63,18 @@ function poseidonWater() {
   const drops = new Drops(), { water } = FOUNTAIN, { k, y } = POSEIDON, polar = (a, r, h) => [Math.cos(a) * r, h, Math.sin(a) * r];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2, c = CREATURES[i], hit = 5.3 + 0.7 * hash(i, 3);
-    drops.jet(shot(polar(a, 4.7, water), polar(a, 0.55, hit), 0.5), 150, 0.016, 0.012);
-    for (let j = 0; j < 130; j++) { // thrown back and to the sides
+    drops.jet(shot(polar(a, 4.7, water), polar(a, 0.55, hit), 0.5), 150, 0.018, 0.008);
+    for (let j = 0; j < 260; j++) { // thrown back and to the sides
       const b = a + (hash(i, j) - 0.5) * 2.2, out = 0.2 + 2 * hash(j, i + 7) ** 1.5;
-      drops.drop(polar(b, 0.6, hit + 0.3 * (hash(j, 5) - 0.5)), [Math.cos(b) * out, 2.2 * hash(j, i) - 0.4, Math.sin(b) * out], water, 0.005 + 0.008 * hash(i + j, 4) ** 2);
+      drops.drop(polar(b, 0.6, hit + 0.3 * (hash(j, 5) - 0.5)), [Math.cos(b) * out, 2.2 * hash(j, i) - 0.4, Math.sin(b) * out], water, 0.007 + 0.011 * hash(i + j, 4) ** 2);
     }
     const s = Math.sin(c.yaw), o = Math.cos(c.yaw), [mx, my, mz] = c.mouth.map((v) => v * c.k);
     drops.jet(thrown([c.x + mx * o + mz * s, c.y + my, c.z - mx * s + mz * o], polar(a + Math.PI / 6, 2.3, water), 0.35), 90, 0.016, 0.03);
   }
   drops.jet(thrown([-0.385 * k, 1.9 * k + y, 0.13 * k], [-0.1 * k, water, 0.42 * k], 0.5), 260, 0.024, 0.045);
-  for (let j = 0; j < 420; j++) {
+  for (let j = 0; j < 620; j++) {
     const a = hash(j, 8) * Math.PI * 2, r = 0.16 * k * (0.35 + 0.65 * Math.sqrt(hash(j, 9)));
-    drops.drop([0.6 * k + Math.cos(a) * r, 1.86 * k + y, 0.1 * k + Math.sin(a) * r], [0.35 * Math.cos(a) * hash(j, 3), 0, 0.35 * Math.sin(a) * hash(j, 3)], water, 0.005 + 0.009 * hash(j, 4) ** 2);
+    drops.drop([0.6 * k + Math.cos(a) * r, 1.86 * k + y, 0.1 * k + Math.sin(a) * r], [0.35 * Math.cos(a) * hash(j, 3), 0, 0.35 * Math.sin(a) * hash(j, 3)], water, 0.007 + 0.012 * hash(j, 4) ** 2);
   }
   return drops;
 }
@@ -100,18 +100,21 @@ export default {
 
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
-    group.add(waterMesh(ctx, poseidonWater(), poseidon));
+    const water = (site, drops) => group.add(waterMesh(ctx, drops, site));
+    water(poseidon, poseidonWater());
     const square = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]].flatMap(([a, b]) => { const c = Math.cos(GUSTAF.rot), n = Math.sin(GUSTAF.rot); return [GUSTAF.x + a * c + b * n, GUSTAF.z - a * n + b * c]; });
     ctx.addCollider(Float64Array.from(square(GUSTAF.ring)), 'landmark'); // the chain round him
     const gustaf = site('Gustaf II Adolf', GUSTAF.x, GUSTAF.z, GUSTAF.rot, square(GUSTAF.slab), (p, drop) => buildGustaf(THREE, p, drop, letters), (mean, max) => max); // centred between its four lamps, facing the canal
     lights.push(...GUSTAF_LAMPS.map((l) => ['Gustaf II Adolf', ...l]));
     const brunnen = site('Järntorgsbrunnen', BASIN.x, BASIN.z, BASIN.rot, solid(BASIN.x, BASIN.z, BASIN.solid, 20), (p, drop) => buildFountain(THREE, p, drop), (mean, max) => max);
+    water(brunnen, fountainWater());
     const pool = solid(JOHANNA.x, JOHANNA.z, JOHANNA.solid, 20), high = (mean, max) => max;
     const johanna = site('Johanna', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p, drop) => buildJohanna(THREE, p, drop), high);
-    site('Johanna, jets', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p) => buildJets(THREE, p), high).castShadow = false;
+    water(johanna, johannaWater());
     const karl = site('Karl IX', KARL.x, KARL.z, KARL.rot, solid(KARL.x, KARL.z, KARL.solid, 12), (p, drop) => buildKarl(THREE, p, drop), (mean, max) => max);
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
+      water(basin, parkFountainWater(f));
       if (!f.hedge) continue;
       const core = hedgeCore(THREE, f);
       core.position.copy(basin.position);
@@ -121,7 +124,7 @@ export default {
     const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
     const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
     reliefs.castShadow = reliefs.userData.depthFirst = false;
-    site('Bältespännarparken, jets', PARK.x, PARK.z, PARK.rot, jets, (p) => buildParkJets(THREE, p), middle).castShadow = false;
+    water(park, parkWater());
     for (const ring of parkSolids()) ctx.addCollider(ring, 'landmark');
     ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
       if (raise.done) return;

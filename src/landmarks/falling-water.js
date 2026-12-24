@@ -6,6 +6,9 @@ const FAR = 320; // m from the camera where the thinnest drop has long faded awa
 
 export const hash = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
 
+/** A point `r` m from the middle at height `y`, in the direction `a`. */
+export const around = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r];
+
 /** Speed and time of water thrown from `a` that comes down at `b`, its top `rise` m above the higher of the two. */
 export function thrown(a, b, rise) {
   const top = Math.max(a[1], b[1]) + rise, up = Math.sqrt(2 * G * (top - a[1])), life = up / G + Math.sqrt((2 * (top - b[1])) / G);
@@ -14,7 +17,8 @@ export function thrown(a, b, rise) {
 /** The same for water that hits `b` on its way after `life` s. */
 export const shot = (a, b, life) => ({ from: a, speed: [(b[0] - a[0]) / life, (b[1] - a[1]) / life + (G * life) / 2, (b[2] - a[2]) / life], life });
 
-/** A list of drops: `jet` adds a stream that frays on its way, `drop` one that falls until it is at height `floor`. */
+/** Drops in the air: a stream that frays on its way (`jet`), one that falls until it is at height `floor` (`drop`), one thrown from a to b (`toss`),
+ * or a crown of little ones where a stream hits the water (`splash`). */
 export class Drops {
   list = [];
   add(from, speed, life, wide) { this.list.push(...from, hash(this.list.length, 1), ...speed, life, wide, hash(this.list.length, 2)); }
@@ -24,6 +28,13 @@ export class Drops {
     for (let i = 0; i < n; i++) {
       const at = this.list.length, off = (k) => (hash(at, k) + hash(at, k + 9) - 1) * fast * fray;
       this.add(from, [speed[0] + off(3), speed[1] + off(4), speed[2] + off(5)], life, wide * (0.6 + 0.8 * hash(at, 6)));
+    }
+  }
+  toss(a, b, rise, wide) { const { from, speed, life } = thrown(a, b, rise); this.add(from, speed, life, wide); }
+  splash([x, y, z], n, reach, high) {
+    for (let i = 0; i < n; i++) {
+      const at = this.list.length, a = 6.2832 * hash(at, 3), r = reach * (0.2 + 0.8 * hash(at, 4));
+      this.toss([x + 0.1 * Math.sin(a), y, z + 0.1 * Math.cos(a)], [x + r * Math.sin(a), y, z + r * Math.cos(a)], high * (0.15 + 0.85 * hash(at, 5)), 0.005 + 0.008 * hash(at, 6));
     }
   }
   drop(from, speed, floor, wide) {
@@ -47,7 +58,7 @@ export function waterMesh(ctx, drops, site) {
     uniforms: { time, night, horizon, high: { value: 1 } }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: /* glsl */`
       attribute vec4 aFrom, aGo; attribute vec2 aLook;
-      uniform float time, high; varying vec3 vC;
+      uniform float time, high; varying vec4 vC;
       void main() {
         float t = fract(time / aGo.w + aFrom.w) * aGo.w, back = max(t - ${SHUTTER}, 0.0);
         vec4 head = modelViewMatrix * vec4(aFrom.xyz + aGo.xyz * t - vec3(0.0, ${G / 2} * t * t, 0.0), 1.0);
@@ -57,13 +68,13 @@ export function waterMesh(ctx, drops, site) {
         vec4 p = mix(tail, head, position.y);
         float pixel = -2.0 * p.z / (projectionMatrix[1][1] * high), wide = max(aLook.x, pixel); // never thinner than a pixel, fainter instead
         p.xy += 0.5 * wide * (vec2(-along.y, along.x) * position.x + along * (position.y * 2.0 - 1.0));
-        vC = vec3(position.x, aLook.x / wide * smoothstep(${FAR}.0, ${FAR / 2}.0, -p.z), aLook.y);
+        vC = vec4(position.x, aLook.x / wide * smoothstep(${FAR}.0, ${FAR / 2}.0, -p.z), aLook.y, position.y * 2.0 - 1.0);
         gl_Position = projectionMatrix * p;
       }`,
     fragmentShader: /* glsl */`
-      uniform float night; uniform vec3 horizon; varying vec3 vC;
+      uniform float night; uniform vec3 horizon; varying vec4 vC;
       void main() {
-        float round = 1.0 - vC.x * vC.x, glint = 0.55 + 0.75 * vC.z * vC.z;
+        float round = 1.0 - vC.x * vC.x - pow(vC.w, 4.0), glint = 0.55 + 0.75 * vC.z * vC.z;
         vec3 day = 0.4 + 0.6 * horizon;
         gl_FragColor = vec4(mix(day, vec3(0.45, 0.6, 0.52), night) * glint, vC.y * sqrt(max(round, 0.0)) * 0.85);
       }`,
