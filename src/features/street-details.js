@@ -523,17 +523,17 @@ function zebra(ctx, { x, z, p }, wear, flat) {
   }
 }
 
-function laneLine(ctx, streets, crossings, p, { off, w, dash, gap }, wear, flat) {
+function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }, wear, flat) { // to: its offset at the end of the piece
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const t0 = Math.max(0, k * step - p.from), t1 = Math.min(p.len, k * step + dash - p.from);
     if (t1 - t0 < 0.3) continue;
-    const tm = (t0 + t1) / 2, x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
+    const offAt = (t) => o0 + ((to - o0) * t) / p.len, tm = (t0 + t1) / 2, off = offAt(tm), x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
     const no = streets.unpainted(p, x, z, gap === 0);
     if (no && !(no === MERGE && k % 2)) continue;
-    const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (off + d), pz = p.az + p.uz * t + rz * (off + d); return [px, ctx.heightAt(px, pz) + y, pz]; };
+    const pt = (t, d) => { const px = p.ax + p.ux * t + rx * (offAt(t) + d), pz = p.az + p.uz * t + rz * (offAt(t) + d); return [px, ctx.heightAt(px, pz) + y, pz]; };
     wear.paint(flat, pt(t0, -w / 2), pt(t1, -w / 2), pt(t1, w / 2), pt(t0, w / 2), t1 - t0, gap ? hash01(p.id + k) : 0);
   }
 }

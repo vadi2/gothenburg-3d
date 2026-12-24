@@ -15,9 +15,8 @@ const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands b
 const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
-  // New on 24 December: the test used to stop before gardens, graves and doorsteps were there. 525 on that day (276 of them graves in
-  // hedges, 111 letterboxes in hedges), and a little room for the pull requests that were open then.
-  'garden thing inside another': 550, 'planting inside a building': 4,
+  // Of 525 on 24 December, most were graves and trees in cemetery hedges and letterboxes in garden hedges.
+  'garden thing inside another': 6, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
@@ -106,7 +105,7 @@ try {
     }
     const isStreet = (s) => streets.has(s.cls) && !s.bridge;
     const withCars = (s) => isStreet(s) && s.no !== 1; // what closes a street to cars stands on it, but never on one that has cars
-    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < q.seg.width / 2 - inset; };
+    const onStreet = (x, z, inset, which = isStreet) => { const q = ctx.nearestRoad(x, z, 8, which); return !!q && q.dist < (q.seg.halfAt?.(x, z) ?? q.seg.width / 2) - inset; };
     /** What a point is well inside of: not merely touching a wall. */
     const inside = (x, z, r, own = null) => { // own: the shop whose own terrace may be there
       let hit = null;

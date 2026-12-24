@@ -2,7 +2,7 @@
 // Close to the camera every kind of stone has its own shape, with writing, flowers and lanterns; further off all of them are one plain box.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { placeGraves } from '../yards/graves.js';
+import { placeGraves, stoneParts, hedgeParts } from '../yards/graves.js';
 import { STONES, writing, bed, flowers, lantern } from '../yards/grave-models.js';
 
 // m: to where stones are boxes, are drawn at all (as one flat face), have their own shape, have small things on them; stones at once
@@ -55,8 +55,8 @@ export default {
       grid = new Grid(48);
       for (const it of graves) grid.insert(it, it.x, it.z, it.x, it.z);
       for (const it of hedges) { it.hedge = true; grid.insert(it, it.x, it.z, it.x, it.z); }
-      ctx.posts.push({ kind: 'grave', items: graves, shade: [], parts: ({ kind, big }) => { const [w, , d] = STONES[kind].size, r = Math.min(0.12, d / 2), a = Math.max(0, (w * big) / 2 - r); return [[-a, 0, a, 0, r]]; } });
-      if (ctx.hedgeLook) ctx.posts.push({ kind: 'planting', items: hedges, shade: [], parts: ({ len }) => [[0, 0.2 - len / 2, 0, len / 2 - 0.2, 0.2]] });
+      ctx.posts.push({ kind: 'grave', items: graves, shade: [], parts: stoneParts });
+      if (ctx.hedgeLook) ctx.posts.push({ kind: 'planting', items: hedges, shade: [], parts: hedgeParts });
       ctx.stats.graves = { graves: graves.length, hedges: hedges.length };
     }
 

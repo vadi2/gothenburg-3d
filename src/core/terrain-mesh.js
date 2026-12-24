@@ -43,6 +43,26 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   return { ...field, pavedAt, openAt };
 }
 
+/** Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist: how fine cell i is split (n x n), and how far its corners sink. */
+function cellFit(h, cols, i) {
+  const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4, n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
+  return { n, down: 0.1 + miss / (n * n) };
+}
+
+/** Returns (x, z): how far below heightAt() the bare ground is drawn there, m. */
+export function groundSink({ cols, rows, cell, x0, z0, h }) {
+  const corner = (r, c) => {
+    let down = 0.1;
+    for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < rows - 1 && b < cols - 1) down = Math.max(down, cellFit(h, cols, a * cols + b).down);
+    return down;
+  };
+  return (x, z) => {
+    const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
+    const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r;
+    return (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
+  };
+}
+
 /**
  * Vertex arrays and index of every tile. low, high: colours [r, g, b] of the lowlands and the hills.
  * water: outlines of the water that lies lower than the ground (low-water.js), where the ground is left out.
@@ -56,10 +76,8 @@ export function terrainTiles(T, low, high, water = []) {
   const sink = new Float32Array(h.length).fill(0.1);
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
     const i = r * cols + c;
-    const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4;
-    const n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
+    const { n, down: e } = cellFit(h, cols, i);
     split[i] = n;
-    const e = 0.1 + miss / (n * n);
     if (e > sink[i]) sink[i] = e;
     if (e > sink[i + 1]) sink[i + 1] = e;
     if (e > sink[i + cols]) sink[i + cols] = e;
