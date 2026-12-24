@@ -210,6 +210,14 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | mariagatan-corner | goteborg.com guides (`Hasselssons-Majorna_Emma-Backman_2409-11`) | Emma Backman, © | Sep 2024 (a) | Corner of a landshövdingehus with a café | by -2984,2522 (a) |
 | haga-cafe | goteborg.com guides (`Cafeva_Ellinore-Wagnervik_260709-5`) | Ellinore Wagnervik, © | Jul 2026 (a) | A grey boarded shop front | not placed |
 | skeppet | goteborg.com guides (`Skeppet_Peter-Kvarnstrom_2305-5`) | Peter Kvarnström, © | May 2023 (a) | Sjömanskyrkan's front and the street beside it | near -1928,874 |
+| klippan-street | goteborg.com guides (`Klippan_Anders-Wester_1711`) | Anders Wester, © | Nov 2017 (a) | Street down to the river, bridge tower behind | -3637,2036 / 322 |
+| karl-johan-corners | goteborg.com guides (`Hangmattan_Peter-Kvarnstrom_2305-12`) | Peter Kvarnström, © | May 2023 (a) | Two wooden corner houses, tram track | -2178,1034 / 246 |
+| lindholmen-hotel | goteborg.com guides (`riverside-43`) | not named, © | before Oct 2020 (a) | Hotel, dock and shore from across the water | -1421,-14 / 295 |
+| oceanen | goteborg.com guides (`Oceanen_Beskuren_-Foto-Veronica-Odetunde`) | Veronica Odetunde, © | before Nov 2021 (a) | House and painted square in the evening | near -1984,948 / 165 (a) |
+| haga-east | goteborg.com guides (`Haga_House-of-Vision_2309_03`) | House of Vision, © | Sep 2023 (a) | Haga Nygata from its east end, sunset | near -348,988 / 266 |
+| feske-low-sun | goteborg.com guides (`Feskekorka_House-of-Vision_2408_09`) | House of Vision, © | Aug 2024 (a) | Feskekörka and the canal from the air, low sun | -447,742, 37 m up / 289 |
+| sjomagasinet | goteborg.com guides (`Sjomagasinet_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | The restaurant by the water, boats | beyond -3470,1740 / 82 (a) |
+| magasin-yard-2 | goteborg.com guides (`Magasinsgatan_Peter-Kvarnstrom_2304_03`) | Peter Kvarnström, © | Apr 2023 (a) | Yard behind Magasinsgatan | near -247,479 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
