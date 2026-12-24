@@ -281,8 +281,15 @@ function shareDepth(runs, joints, flat) {
     depth = Math.min(depth, deep.get(q) ?? q.depth);
     if (depth > q.depth + 0.01 && !held.has(q)) { q.depth = depth; todo.push(q); }
   };
+  const spread = () => { while (todo.length) { const p = todo.pop(); for (const [q, l] of links.get(p) ?? []) sink(q, p.depth - HARD * l); } };
   todo.push(...deep.keys());
-  while (todo.length) { const p = todo.pop(); for (const [q, l] of links.get(p) ?? []) sink(q, p.depth - HARD * l); }
+  spread();
+  // And a road that went down with the one beside it doesn't come up again before it goes on down to its own mouth.
+  for (const { pts } of open) {
+    for (let i = 1; i < pts.length; i++) if (pts[i].d < pts[i - 1].d) sink(pts[i], pts[i - 1].depth);
+    for (let i = pts.length - 2; i >= 0; i--) if (pts[i].d < pts[i + 1].d) sink(pts[i], pts[i + 1].depth);
+  }
+  spread();
   for (const p of deep.keys()) p.y = p.base - p.depth;
 }
 
