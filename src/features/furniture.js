@@ -280,7 +280,7 @@ export function* racksOffPaths(ctx, streets, racks) {
 }
 
 function* placeBenches(ctx, flat, streets, room) {
-  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#6d523a'); // the last: in Seminarieparken
+  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#5d4b38'); // the last: in Seminarieparken
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
