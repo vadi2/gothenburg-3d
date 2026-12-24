@@ -33,15 +33,15 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
 page.on('pageerror', (e) => console.error('page:', String(e)));
 const t0 = Date.now();
-await page.goto(`http://localhost:${port}/?ride&quality=cinematic&perf=off&x=${x}&z=${z}`);
+await page.goto(`http://localhost:${port}/?ride&quality=cinematic&perf=off&t=19.25&x=${x}&z=${z}`);
 await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
 // Trees, people, shop interiors and close-up models arrive in the seconds of play after that. Play them without drawing.
 await page.evaluate(async (steps) => {
   const { ctx, player } = window.__game; ctx.renderer.setAnimationLoop(null);
   const step = async (i) => { ctx._update(0.05); await new Promise((r) => setTimeout(r, i % 10 ? 0 : 30)); };
   const there = (re) => { let hit = false; ctx.scene.traverse((o) => { hit ||= re.test(o.name); }); return hit; };
-  const from = performance.now(); let i = 0; while (performance.now() - from < 90_000 && ![/^shops/, /^trees-near/, /lamps/].every(there)) await step(i++); // a busy computer needs longer
-  if (![/^trees-near/, /lamps/].every(there)) throw new Error('trees or lamps did not arrive');
+  const from = performance.now(); let i = 0; while (performance.now() - from < 240_000 && ![/^shops/, /^trees-near/, /lamps/].every(there)) await step(i++); // a busy computer needs longer
+  if (![/^trees-near/, /lamps/].every(there)) throw new Error(`trees or lamps did not arrive in ${i} steps, ${Math.round((performance.now() - from) / 1000)} s`);
   for (i = 0; i < steps; i++) await step(i);
   player.model.visible = false; // the rider stays at home
 }, +(arg.steps ?? 300));

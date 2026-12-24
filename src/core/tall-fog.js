@@ -4,6 +4,10 @@
 // block of fifteen floors would be a lone roof floating in the haze), and keeps it in view up to SIGHT times
 // the reach of the fog. It works in every material with three's own fog: a mesh without the attribute reads 0 there
 // (or 1, where a ShaderMaterial left three's default colour behind), which means no change.
+//
+// Hills: a wooded ridge in the haze is a little darker and bluer than the sky, not paler. So the haze itself takes that
+// colour with height above the sea, on ground, houses and trees alike: what stands on a hill melts into the hill.
+// The ground beyond the reach of the fog comes from sky-ridges.js.
 import { BufferAttribute, ShaderChunk } from 'three';
 
 export const SIGHT = 3.2;     // times fog.far; there even a tower is lost
@@ -15,15 +19,20 @@ const patch = (chunk, from, to) => {
   if (!ShaderChunk[chunk].includes(from)) throw new Error(`tall-fog: ${chunk} has changed`);
   ShaderChunk[chunk] = ShaderChunk[chunk].replace(from, to);
 };
-patch('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\nattribute float aTall;\nvarying float vTall;');
-patch('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\nvTall = aTall;');
-patch('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\nvarying float vTall;');
+patch('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\nattribute float aTall;\nvarying float vTall;\nvarying float vSeaHeight;');
+patch('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\nvTall = aTall;\nvSeaHeight = cameraPosition.y + dot( viewMatrix[ 1 ].xyz, mvPosition.xyz );');
+patch('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\nvarying float vTall;\nvarying float vSeaHeight;');
+patch('fog_pars_fragment', 'uniform float fogFar;', `uniform float fogFar;
+vec3 hillShade() {
+  float share = smoothstep( 22.0, 75.0, vSeaHeight ) * smoothstep( 0.6, 1.0, fogFar / 1600.0 ) * mix( 1.0, 0.45, smoothstep( 1.0, 3.2, vFogDepth / fogFar ) );
+  return 1.0 - vec3( 0.2, 0.15, 0.1 ) * share;
+}`);
 patch('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
   float tallShare = smoothstep( 14.0, 74.0, vTall );
   float tallMost = mix( 1.0, min( 1.0, 0.62 + 0.12 * vFogDepth / fogFar + 0.3 * max( 0.0, 1.0 - fogFar / 1600.0 ) ), tallShare );
   // Air in front of something dark is not as bright as the whole sky behind it.
   float tallShade = 1.0 - 0.2 * smoothstep( tallMost, 1.0, fogFactor ) * tallShare * smoothstep( 1.0, 0.8, tallMost );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * tallShade, min( fogFactor, tallMost ) );`);
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * min( vec3( tallShade ), hillShade() ), min( fogFactor, tallMost ) );`);
 
 const made = new WeakMap(); // position -> aTall; tiles of one mesh share their corners
 
