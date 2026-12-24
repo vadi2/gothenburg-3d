@@ -1,6 +1,7 @@
 """Streets as wide as they are between their kerbs (T45).
 
-Usage: python3 -I pipeline/street_widths.py data-raw public/data/roads.json    sets them in place, then run pack.py
+Usage: python3 -I pipeline/street_widths.py data-raw public/data/roads.json    sets them in place
+Then, because what stands beside and under a street follows its width: clear_streets.mjs, level_streets.py and pack.py.
 data-raw holds osm_ways.json and kerbs.json of extract_layout.py.
 
 src/core/road-width.js has one width for every class of street. This looks to both sides of the middle, every few metres, for the edge of the
