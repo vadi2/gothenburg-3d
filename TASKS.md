@@ -75,12 +75,12 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   An entry in `PITS` of `pipeline/real_ground.py` is missing, about [-300, -1146, -250, -1088] (east, north), pit below 8 m. `fill_pits` leaves a pit alone where the land beside it is above `LOWLAND + 3`, 9 m, as here: raise that limit for this one.
 - **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
   the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
-- **T13** A person more than 0.6 m off the ground at 2457,3558, in one of two runs of `city-sense` on the same houses (24 December, T41): it comes and goes with where people happen to walk.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
+- **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
 - **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
   rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
   shows how to plant them (it does so for the parks only).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
-- **T07** `roof_colours.py`: in a corner of Skår (2490 to 2590, 2080 to 2120, and 2750, 2113) the aerial photo leans north, the script expects south, and black and brown roofs got the near-white of the walls below them. Set by hand in `districts/skar.js`; look for the same along other seams between strips: a colour far from that at the middle of the outline gives them away.
+- **T07** `roof_colours.py`: five roofs are still read off the wrong strip of the aerial photo: (950,1049), (-218,1101), (2095,1008), (2102,1024) and (2461,1036). Each stands on the far side of a seam that suits its neighbours. The outline of (175,1062) takes in a white wall, so its grey roof is near-white. At (1072,2898) neither strip fits: look at the outline there.

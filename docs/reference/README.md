@@ -31,6 +31,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kerbs-and-markings.md](kerbs-and-markings.md) | Always granite, and in Haga there is none |
 | [street-layout.md](street-layout.md) | Widths, lanes and cycle paths: what the open data says, and how far the game follows it |
 | [trees-and-planting.md](trees-and-planting.md) | Dark inside, bright outside, holes you see the sky through |
+| [cemetery-walls.md](cemetery-walls.md) | Nearly every cemetery has a wall, and each its own (a few have only a fence): yellow brick, rough granite, mortared stone; the portal TÄNK PÅ DÖDEN |
 | [street-furniture-and-lamps.md](street-furniture-and-lamps.md) | Tram poles are pale grey; bikes and railings are everywhere |
 | [bike-paths.md](bike-paths.md) | Asphalt, 3 to 4.5 m, walkers beside a white line; Hisingsbron measured; which source to believe |
 | [trams-and-tracks.md](trams-and-tracks.md) | Rails lie in asphalt or slabs, not in a bed of setts |
@@ -139,10 +140,10 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Dicksonska palatset | 413,456 | No porch, glass verandas or iron fence towards Nya Allén | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Orange-pink over granite for cream with a painted frieze | sveahuset |
 | The auction house, Klippan | -3692,2018 | A rust-red office for a red brick works of around 1900 | sveahuset |
-| The street at Klippan | -3637,2036 | Old wooden house for new brick flats; yellow brick for a dark red sugar works | klippan-karl |
-| Karl Johansgatan at Kaptensgatan (a) | -2178,1034 | Left corner right since #1091; the right one white plaster for beige boards with balconies | klippan-karl |
+| The street at Klippan | -3637,2036 | Yellow brick for a dark red sugar works; the flats still lack their portals and zinc bays | klippan-karl |
+| Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |
 | The hotel at Lindholmen's river front | -1421,-14 | Grey bands for a patchwork of squares | klippan-karl |
-| Oceanen | -1984,948 | Clean white with shops for stained plaster and a painted square | klippan-karl |
+| Oceanen | -1984,948 | The painted square in front of it | klippan-karl |
 | The hotel by the moat, Grönsakstorget | -42,578 | One yellow front and an empty square for a row of houses and a full car park | wall-paintings |
 | Stora Teatern | 290,462 | Right on 084afdcd: seven bays, flat top, lyre, canopy | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |

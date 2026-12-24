@@ -20,6 +20,7 @@ Photo [frihamnen-water], 4 July 2024 by its file name (a), grey sky. The sauna, 
 - The harbour's lamp mast is a **smooth pole** with a ring of floodlights; in the game a lattice mast. The truss bridge is pale **green** `#4f5045` in shade; in the game white-grey.
 
 ## Café row on Haga Nygata, from -551,977 facing yaw 290 (a)
+**Built since** as `src/features/landmarks/haga-kaptenen.js` (T47): the walls, bands, awnings and ground floors of these two houses. Tables, stalls and guests are not.
 Photo [haga-cafe], summer, midday, strongly overexposed. Which houses these are is read off the bend in the street, the open place with a tree on the left and a map entry for the café (a): 15545, whose east corner is at about -567,965, and 15546 west of it.
 - **The corner house is orange-red brick** with a few level bands of dark blue brick, **dark grey windows without any surround**, brick sills. *Game*: yellow brick with white window frames and little gables.
 - **The next house is pale yellow brick with red brick over each window**, narrow windows in close rows; then a tall narrow gable in red with a bay.
