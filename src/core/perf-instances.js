@@ -86,6 +86,8 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
     copied.set(out, { col, pairs });
     return pairs;
   }
+  // Now, not when first filled: the program that is prepared for a copy depends on whether it has colours.
+  for (const m of [inView, ...casters]) pairsOf(m);
   const sent = (a, n) => {
     const r = a.updateRanges;
     if (r.length === 1) { r[0].start = 0; r[0].count = n * a.itemSize; } else { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); }

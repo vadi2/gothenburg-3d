@@ -3,7 +3,7 @@
 // facades like in the real inner city, or from a generated mast when there is no facade nearby.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { MAST } from './elbow-room.js';
+import { behindKerb, MAST } from './elbow-room.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
 import { alsoWalked, ROAD_WIDTH } from '../core/road-width.js';
@@ -225,6 +225,7 @@ function* build(ctx) {
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
     if (!clearOfLanes(m)) { dropped++; continue; }
+    Object.assign(m, behindKerb(ctx, m.x, m.z, (x, z) => !nearestTrack(x, z, MAST_CLEAR) && !afloat(x, z) && !onBikeWay(ctx, x, z)));
     if (mastGrid.near(m.x, m.z, 2).some((o) => Math.hypot(o.x - m.x, o.z - m.z) < 2)) { dropped++; continue; } // one of them is enough: some were moved to the same kerb
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);

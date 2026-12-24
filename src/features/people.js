@@ -894,7 +894,7 @@ export default {
       near = crowd(1, 'people-near'); yield;
       far = crowd(0, 'people-far');
       crowds = [close, near, far]; yield;
-      tableware = createTableware(ctx); yield;
+      tableware = createTableware(ctx, uniforms.uTime); yield;
       prams = createPrams(ctx, uniforms.uNight); yield;
       luggage = createLuggage(ctx, uniforms.uNight); yield;
       // Compile in the background, then show: no hitch when the first person appears.
