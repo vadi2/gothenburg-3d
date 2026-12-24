@@ -78,7 +78,7 @@ export default {
             if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
           }
         }
-        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
+        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w]); // no wedge on the ground below a deck
         if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
