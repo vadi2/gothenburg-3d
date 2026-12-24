@@ -36,3 +36,6 @@ along them, mended rectangles and puddles, weeds along the fence. At the stop th
 More on Avenyn [bf A2, A5]: tracks flush in asphalt that is browner between the rails (`#999089`), long dark cracks beside the rails and
 rectangular patches. The older tram in sun: blue `#7bcefd`, cream-white `#fffbef`, yellow step edges, black window surrounds with round corners, rivets and
 hatches in the skirt, slight dirt low down.
+
+**Curves and switches**: a branch leaves its main track in the same direction and bends away at about 25 m radius in streets; the map draws a corner there. `pipeline/smooth_tracks.py` lays
+such curves in the data (T10 round 39), and `street-wear.js` bends the rails between the points. Not drawn: the tongues, the frog and the point heating box of a real switch.
