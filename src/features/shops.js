@@ -2,7 +2,7 @@
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { classify, isMeasured } from '../buildings/classify.js';
+import { chance, classify, isMeasured } from '../buildings/classify.js';
 import { LAMELLA } from '../buildings/styles.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -45,7 +45,7 @@ const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary',
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
-varying float vGlow; varying float vLit; varying float vRoom; varying vec3 vRay;
+varying float vGlow; varying float vLit; flat varying float vRoom; varying vec3 vRay;
 #ifdef SHOP_REFLECT
   uniform samplerCube shopEnv; varying vec3 vMirror;
 #endif
@@ -309,7 +309,7 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
       sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nflat varying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
@@ -609,7 +609,7 @@ function facadeSlots(ctx, { b }, runs) {
  * Mirrors the balcony part of buildings.js, which draws them only near the camera and does not list them.
  */
 function balconiesOf(b) {
-  const h = b.h / 10, f = b.r[0], j = hash01(Math.abs(f[0] * 31 + f[1] * 17 + f.length) % 1000003);
+  const h = b.h / 10, f = b.r[0], j = chance(b);
   if (h < 8 || h > 41 || (j * 977) % 1 >= 0.72 || WITHOUT_BALCONIES.has(b.c)) return null;
   let area = 0, best = 0, ccw = true;
   for (const r of b.r) {
@@ -683,7 +683,7 @@ function streetSide(ctx, s, e) {
   const calm = r.seg.cls === 'pedestrian', lane = calm ? 0.5 : (r.seg.width || 4) / 2; // without cars things may stand further out, as long as the middle stays free
   const cars = ctx.nearestRoad(s.x + s.nx * 0.3, s.z + s.nz * 0.3, 8, (g) => DRIVEN.has(g.cls) && !g.bridge);
   const tight = !!cars && cars.dist < cars.seg.width / 2 - 0.3; // no pavement: whoever leaves the shop stands in the traffic
-  return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 20 : 0), room: r.dist + 2 - lane };
+  return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 40 : 0), room: r.dist + 2 - lane };
 }
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */

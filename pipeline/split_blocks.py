@@ -363,11 +363,13 @@ def main(data):
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
     for corner, corners, houses in blocks():
+        if any(tuple(ring[:2]) == corner and len(ring) == corners * 2 for _, ring, *_ in houses):
+            sys.exit(f"a piece of the block at {corner} looks like the block and would be cut again: begin its ring at another corner")
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
-        if at is None or blds[at]["r"] == list(houses[0][1:]):  # or its first piece has as many corners as the whole
+        if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
-        parts = [{**blds[at], "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
+        parts = [{**{k: v for k, v in blds[at].items() if k not in ("ro", "rx")}, "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
         blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
     pack.write_layer(path, layer)
 

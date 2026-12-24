@@ -28,9 +28,9 @@ KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-
         (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (958, 10728), (13502, -7040),
         (10285, 21879), (12213, 23044), (12229, 23178), (12711, 23305), (12788, 21809)}
 
-# First corners of houses that a map still has, but that stand in the city's photo of 2023 and no longer in the one of 2025 (T48).
-TORN = {(-30510, 7597), (-37416, 14197)}  # a kindergarten on Fyrväpplingsgatan, a house near Sunnerviksgatan
-
+# Not on that list, because the city's base map still has them, but gone in its photo of 2025.
+GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
+        (-30510, 7597), (-37416, 14197)}  # a kindergarten on Fyrväpplingsgatan, a house near Sunnerviksgatan (both still there in 2023)
 
 def find(data, raw):
     houses = json.loads((data / "buildings.json").read_text())["buildings"]
@@ -75,7 +75,7 @@ def find(data, raw):
 def main(data, raw=None):
     if raw:
         find(data, raw)
-    path, ghosts = data / "buildings.json", TORN | {tuple(p) for p in json.loads(LIST.read_text())}
+    path, ghosts = data / "buildings.json", {tuple(p) for p in json.loads(LIST.read_text())} | GONE
     layer = json.loads(path.read_text())
     left = [b for b in layer["buildings"] if tuple(b["r"][0][:2]) not in ghosts or b.get("n")]
     print(f"{len(layer['buildings']) - len(left)} of {len(layer['buildings'])} buildings taken away")
