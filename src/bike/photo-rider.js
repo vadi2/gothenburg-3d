@@ -3,13 +3,13 @@
 // rider.js moves anyway, each with its own rest place, so it pedals, leans, looks round and blinks the same way.
 // The backpack and the helmet are scanned ones (scripts/build-backpack.mjs, scripts/build-helmet.mjs). The bike, straps and shoes stay the built ones.
 import * as THREE from 'three';
-import { FRONT, GRIP } from './city-bike.js';
+import { GRIP, STEER, alongGrip } from './electric-bike.js';
 import { WAIST, helmetStraps, packStraps, trainer } from './rider-body.js';
 import { outdoors } from './materials.js';
 import { overLamplight } from '../core/over-lamplight.js';
 
 const SOAK = { backpack: 0.25, 'rider-clothes': 0.34, 'rider-head': 0, 'rider-hair': 0.3 };
-// Left hand on the grip, which runs front to back: out of the palm, and how far the fingers point forwards along the bar.
+// Left hand on a grip that runs front to back (alongGrip turns it into place): out of the palm, and how far the fingers point forwards along the bar.
 const PALM = new THREE.Vector3(-0.62, -0.78, 0).normalize(), SKEW = 0.45;
 const OVER = 0.031, ALONG = 0.074;       // m from the middle of the bar to the bones of the hand, and from there back to the wrist
 const HELMET = { at: [0, 0.147, 0.018], scale: 0.93, tilt: -0.06 }, CHIN = [0, -0.052, 0.018]; // the scanned one: its front edge; the straps under the chin
@@ -22,7 +22,7 @@ function onGrip(s) {
   const x = out.clone().multiplyScalar(Math.cos(SKEW)).addScaledVector(ahead, Math.sin(SKEW)), wrist = new THREE.Vector3(...GRIP).addScaledVector(PALM, -OVER).addScaledVector(x, -ALONG);
   for (const v of [x, wrist]) v.x *= s;
   const y = ahead.addScaledVector(x, -ahead.dot(x)).normalize();
-  return new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)).setPosition(wrist);
+  return alongGrip(s).multiply(new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)).setPosition(wrist));
 }
 
 /** The straps of the backpack: along the jacket of this person, and into the pack at both ends. */
@@ -46,7 +46,7 @@ export async function photoRider({ model, add }, quality, { lean, fork, rake, bo
   const [{ scene }, { scene: bag }, { scene: helmet }] = await Promise.all(['rider', 'backpack', 'helmet'].map((name) => model(`${dir}/${name}.glb`)));
   const found = []; let size;
   scene.traverse((o) => { if (o.isSkinnedMesh) found.push(o); if (o.userData.shoulder) size = { ...o.userData }; });
-  const toFork = new THREE.Matrix4().makeRotationX(rake).multiply(new THREE.Matrix4().makeTranslation(...FRONT.map((v) => -v)));
+  const toFork = new THREE.Matrix4().makeRotationX(rake).multiply(new THREE.Matrix4().makeTranslation(...STEER.map((v) => -v)));
   size.wrists = {};
   for (const [s, S] of [[1, 'L'], [-1, 'R']]) {
     const hand = bones[`hand${S}`] = new THREE.Bone();

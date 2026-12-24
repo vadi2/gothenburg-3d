@@ -4,7 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
-import { STREET_BELOW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
+import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
@@ -1591,7 +1591,7 @@ export function vehicleShader(material, night, glass) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
     if (!glass) { sh.uniforms.uSigns = { value: plateSigns() }; sh.uniforms.uLiveries = { value: liveries() }; }
-    sh.uniforms.uSurroundings = { value: surroundings() };
+    sh.uniforms.uSurroundings = surroundings();
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1600,6 +1600,7 @@ export function vehicleShader(material, night, glass) {
         attribute vec4 motion; // brake lights 0..1 (-1: parked, all lamps off), wheel angle, indicator -1/0/1, steering angle
         attribute float looks; // random number per vehicle: who drives it
         varying float vGloss;
+        varying float vFlakes; // metal in the paint
         varying vec3 vLamp;
         ${PLATE_VERTEX_PARS}
         varying vec3 vSurface; // roughness, metalness, clear coat
@@ -1622,6 +1623,7 @@ export function vehicleShader(material, night, glass) {
           vColor.rgb = mix(vColor.rgb, vec3(0.1, 0.095, 0.088), dirt);
           vGloss *= 1.0 - dirt;
         }
+        vFlakes = P == P_PAINTED && fract(looks * 17.0) < 0.7 ? vGloss * (1.0 - smoothstep(0.5, 0.7, vColor.g)) : 0.0; // white is plain paint
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
         vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
           : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
@@ -1659,7 +1661,7 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS + LIVERY_PARS}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
@@ -1676,9 +1678,10 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
           radiance = mix(vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), radiance, 0.45);
           #ifdef USE_CLEARCOAT
             clearcoatRadiance = mix(vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), clearcoatRadiance, 0.45);
-            { // the map of the sky has plain walls and an empty street: windows, and the cars across the road
-              vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix), seen = houseRow(uSurroundings, to);
-              clearcoatRadiance *= to.y > 0.0 ? mix(0.35 + 1.1 * seen.g, 1.0, seen.r) : mix(0.35 + 1.1 * seen.g, streetBelow(to.y), smoothstep(0.0, 0.05, -to.y));
+            { // the map of the sky has plain walls and an empty street
+              vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
+              vec4 seen = houseRow(to, 0.0);
+              clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
           #endif`)
         // Glass: what it mirrors hides what is behind it.
@@ -1690,7 +1693,7 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${HOUSE_ROW}\nvarying float vGloss;\nvarying float vFlakes;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS + LIVERY_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR + LIVERY_COLOUR}`)
@@ -1702,22 +1705,28 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           vec3 eye = normalize(vViewPosition), away = reflect(-eye, normal);
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
-          // A row of houses all round and clouds, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix), seen = houseRow(uSurroundings, to);
+          // A street all round, see surroundings(): edges that slide over the body as it passes.
+          vec3 to = inverseTransformDirection(away, viewMatrix); vec4 seen = houseRow(to, 0.0);
           vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
           #ifdef SUN_DIRECTION
             street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
             wall += SUN_COLOR * 0.3 * saturate(-dot(away, SUN_DIRECTION)); // the side of the street that has the sun
           #endif
-          vec3 mirrored = mix(street * streetBelow(up), wall * seen.g, smoothstep(-0.05, 0.01, up));
-          mirrored = mix(mirrored, sky * (1.0 - 0.3 * up) * (0.95 + 0.6 * seen.b), seen.r);
-          float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
+          #define MIRRORED(seen) mix(mix(street * 1.2, wall * 1.7, smoothstep(-0.05, 0.01, up)) * seen.rgb, sky * (1.0 - 0.3 * up) * (1.3 + 1.1 * seen.g), seen.a)
+          vec3 mirrored = MIRRORED(seen);
+          float fresnel = 0.07 + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
+          ${glass ? '' : `if (vFlakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
+            vec4 wide = houseRow(to, 5.0);
+            outgoingLight *= 1.0 - 0.6 * vFlakes;
+            shine += 0.85 * vFlakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
+          }`}
           #ifdef SUN_DIRECTION
             float facing = saturate(dot(normal, SUN_DIRECTION));
             float full = dot(SUN_COLOR * diffuseColor.rgb, vec3(RECIPROCAL_PI)) * facing;
             float sunlit = saturate(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(full, 1e-4));
             shine += vGloss * sunlit * SUN_COLOR * 0.5 * pow(saturate(dot(away, SUN_DIRECTION)), 350.0);
+            ${glass ? '' : 'shine += vFlakes * sunlit * SUN_COLOR * diffuseColor.rgb * 0.8 * pow(saturate(dot(away, SUN_DIRECTION)), 10.0);'}
           #endif
           ${glass ? '' : `float soft = length(fwidth(vInside));
           if (vCabin.y > 0.5) outgoingLight += (1.0 - fresnel) * 0.5 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
@@ -1733,8 +1742,9 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
 function createFleet(ctx) {
   const { THREE } = ctx;
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
+  surroundings(ctx.later);
   const paint = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle', vertexColors: true }), night, false);
-  const pane = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle-glass', vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }), night, true);
+  const pane = vehicleShader(new THREE.MeshLambertMaterial({ name: 'vehicle-glass', vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false }), night, true);
   pane.customProgramCacheKey = () => 'vehicle-glass';
   let paintNear = paint, paneNear = pane;
   if (ctx.quality === 'cinematic' && ctx.sky?.reflect) { // lacquer, glass, rubber and alloy that mirror the real sky, up close only
