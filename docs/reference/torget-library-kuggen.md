@@ -1,0 +1,78 @@
+# Gustaf Adolfs torg's north side, the city library and theatre, Kuggen, Gothia Towers, the museum quay
+
+Set beside the game in Standard on c1d45422 (the Götaplatsen, Gothia, Kuggen, torg and quay views) on 24 December 2026; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated.
+Photo names: [photos.md](photos.md). Shop names and logos in the photos are not for the game.
+
+## Gustaf Adolfs torg, north side, from 8,43 facing yaw 345
+Photo [torget-north], midday sun, year not known. **This is where the ride starts for most players, and two of the three houses are the wrong shape.** All three stand wall to wall, and the first two share one black roof line.
+
+| House | Real | In the game |
+|---|---|---|
+| **Stadshuset**, between the other two | **Four storeys**: a white ground floor with arched windows, a low one, a tall one, and an attic row of small windows under the eaves. Pale yellow plaster (about `#f6e2bd` (a)) only as **fields between broad white pilasters**; a white band over the third storey. The top edge is **straight**, a little raised in the middle. No gable is seen, though the statue covers the very centre. Its eaves reach about three quarters of the exchange's height | Two storeys, all yellow, eaves lower than two thirds of the exchange, with a **large gable** and a shield in it. It looks like the guard house before it was raised |
+| **Wenngrenska huset**, left | **White** `#e3e3e3`, three storeys of dark windows, alternate windows on the middle floor with a small gable over them; a low **black** roof `#2d323e` without dormers, two square brick chimneys; dark red door under a curved hood with steps on both sides | Sand-orange plaster, white corner blocks, a high **red tiled roof** with dormers, a balcony over the door |
+| Börsen, right | White; right in the game | Right. Statues or busts stand on the brackets along the top edge; the flag is up |
+
+**The statue**
+- **Stands on a stepped base**: four to five steps of pale pink-grey granite `#aea59a`, together about half as high as the figure and nearly twice its height in width. In the game one low step.
+- **Pedestal: pale, green-stained** `#ced9d0`, narrow waist, wide foot and cap, green runs from the bronze. In the game a dark brown block with a black plate.
+- The figure `#395758` stands with one arm out, **pointing down at the ground**, in a wide hat with a plume; it is stouter than the game's.
+- **Four lamp posts, two tall and two shorter as seen here** (the nearer pair may only look taller), thick, richly shaped, dark green, each on its **own block of pale granite** `#c0beba` about a metre high (a). In the game thin posts straight from the ground.
+- Round it a **ring of short black iron posts with a hanging chain**. Missing in the game.
+- Setts `#8e7d79` with grey bands `#8c8885`: right in kind; the game is paler and pinker.
+
+## The city library, house 16811, from 752,1136 facing yaw 32, left in the picture
+Photos [gotaplatsen-theatre] and [library-front]. **In the game yellow brick with rows of ordinary windows. Real: no wall at all, only upright fins and glass.**
+
+| What | Real |
+|---|---|
+| **Fins** | Close-set upright fins, pale pink-beige stone or concrete, about `#ad9c8f` in sun (a), the full height of each storey band, about 1.2 m apart (a), with dark glass between. From the side they close up into a pale wall |
+| **Bands** | Two: a lower one of one storey and an upper one of two, with a thin pale edge between them; the upper is a little denser. A thin pale rim, flat roof, a few white pipes on top |
+| **Ground floor** | **Set back and dark**, all glass, in the shadow of the floor above |
+| **Entrance** | A wide flight of about ten grey steps with thin steel rails, a long balcony with a rail and chairs over the door, a glass front two storeys high, in panes about 2 m wide between thin pale yellow uprights; round lamps hang inside. Which side it is on is not seen (a: towards the square) |
+
+## Stadsteatern, house 16902, same picture
+Shape right. Left:
+- **Brick olive to yellow-green** `#9d9170`, small and lively; in the game orange-beige with brown runs.
+- **Nine** window bays on the upper floor, the game has eight; in front of each a dark round **column** `#373838` with a pale carved head, orange-brown window frames, white curtains.
+- **Ground floor**: to the left **pale grey marble with dark veins** `#b6b2ad` and a low row of ticket windows; to the right nearly black `#15141a`, with doors in a raised black pattern and two carved stone figures as posts. In the game the same plaster all the way.
+- A long thin balcony edge runs past the left corner; the lower canopy has a white edge with running red letters.
+- A **thin green copper edge** along the roof (right in the game).
+- In front: big black bowls with heather and small shrubs, and low pale stone blocks in a line. The game has a wooden box.
+- **Poseidon's bowl** is streaked black, brown and green `#6b7260`; in the game one even pale green. The round steps are reddish grey granite `#968b83`, the game's are cream.
+
+## Kuggen, Lindholmen, from -1688,15 facing yaw 141
+Photo [kuggen]. Height, overhang and place are right, but the pattern is not: **the game has rows of equal triangles between dark red rings; in the photo there are no rings and nothing is symmetrical.**
+
+- **One bay**, about 2.2 m wide (from the photo: 32 round the top as in the game): first a **flat upright panel** about 0.75 m wide the whole storey high, standing out like the tooth of a saw; then a window with a level top and an upright right side, whose **left side slants from the top left corner down to the foot of the right side**; the triangle under the slant is a panel too. **Every bay leans the same way.**
+- Each storey is shifted by part of a bay against the one below and steps out a little; the edge between two storeys is only a shadow, zigzag from below.
+- **Colours**, each panel one colour, mixed as if by chance, in shade: crimson `#8a263e`, bright red in the sun, wine `#673135`, brown `#3e1c1b`, plum `#402a3e`, orange `#bb6649`, salmon `#c89186`, pink `#b8899d`, dark green `#3a5b58`, light green `#528b58`. Counted roughly by eye, about half are reds, a fifth orange, one in eight green. Glossy, with level joints about every 0.35 m.
+- **Ground floor**: dark glass and upright panels in the same colours, no triangles; doors behind a wide flight of low dark steps, and a grey concrete wall about 1.3 m high (a) beside them.
+- Two thin **curved steel rails** on brackets run round the top floor and the one below, for the moving sunscreen.
+- **A closed footbridge** at first-floor height leads from the left side to the house next door, about 4 m high, clad in small level strips of red, pink, orange, green, black and mirror glass. Missing in the game.
+- The house at the other end of the bridge (part of 14829) is long and pale, with a glass band under a flat roof and dark glass at street level; in the game grey slabs.
+- **Behind to the right, house 14832: red-brown brick** `#673026` in even, modern walls. In the game a sand-coloured palace with arches and shops.
+- **Ground**: dark grey-brown slabs `#666a75` in shade with **pairs of thin white lines** that sweep across the square and bend round the building. In the game pale setts.
+
+## Gothia Towers from the south-west, from 1208,1295, 70 m up, facing yaw 24, field of view 39
+Photo [gothia-dusk], after sunset, year not known; the position was worked out from the three towers' heights and widths, and the game's towers fall on the photo's. Left:
+- **Flat tops with a round, set-back cap** on each; in the game a blue roof that slopes down to the front with a cream band under it. Also noted in [sky and light](sky-and-light.md).
+- **Glass nearly black**, with few lit windows, about one in ten, in short rows; whole floors lit near the top. In the game strong navy blue with about a third lit.
+- The edges are lit in **blue** here, in green in the older photo: the light changes, so either is right. The narrow side walls are pale and take the colour.
+- **Two glazed bridges** between the first and second tower and one between the second and third, about two thirds up.
+- **At the foot on the left, a white office of six floors** with rows of windows, a dark sloped top floor and a tall white pillar with a screen. In the game the whole block is one low hall with three floors of windows.
+- A row of about ten white flagpoles in front.
+
+## The museum ships' quay, Packhuskajen
+Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not matched (a: near -390,-175, looking south-west). The game was looked at from the air only, from -330,-60 and straight down over -440,-120.
+- **The ships do not lie along the quay.** They lie outside a row of **floating decks** with red huts, awnings, railings and gangways, and 10 to 15 m (a) of open water lies between quay and decks, with small boats and a black and red tug in it. In the game a cargo ship and the submarines lie right against the quay wall.
+- **The quay is reddish-brown setts** `#977e72`, large, worn round, with moss in the joints, up to one row of long granite blocks at the edge. No kerb, no rail. In the game pale smooth slabs.
+- **Benches**: two heavy grey timber beams side by side on two timber blocks, no back, along the edge.
+- Against the sun the ships are one grey `#596174` with fine masts and radar dishes against a pale sky.
+
+## Andra Långgatan by the pubs, near -888,860
+Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
+
+## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
+Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
+
+**Order by effect:** Stadshuset, Wenngrenska huset and the statue's base; the library; Kuggen with its bridge and brick neighbour; the corner house on Magasinsgatan; the quay and its floating decks; Gothia's tops.
