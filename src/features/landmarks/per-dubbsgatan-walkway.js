@@ -9,7 +9,7 @@ import { onWall } from './on-wall.js';
 const flat = (hex) => paint(hex, 0);
 const SHEET = flat('#87919a'), SEAM = flat('#6d767e'), ROOF = paint('#9ba1a6', 'roofing'), EDGE = flat('#6a7278'), BELLY = flat('#757c81'), STEEL = flat('#a3a9ad'), FOOT = flat('#8c8a85');
 const FROM = -0.8, TO = 55.5, HALF = 1.5;        // it ends inside the houses on both sides
-const FLOOR = 7.2, TOP = 10.3;                   // m above the street: its underside and the edge of its roof
+const FLOOR = 7.2, TOP = 10.3;                   // m above the street: its underside and the edge of its roof. Not measured: trams and wires pass below
 const LEGS = [[10.4, 1.4], [26.3, 1.9], [36.3, 1.9]]; // how far along, and how far the feet stand from the middle
 const BOX = rect(FROM, TO, -HALF, HALF);
 
