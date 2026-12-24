@@ -34,7 +34,10 @@ Photo [lindholmen-hotel], summer.
 ## Oceanen by Stigbergstorget, house 14906, from -1984,948 facing yaw 165
 Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the colours.
 - **Rough beige plaster, stained and scribbled on up to 3 m**, three rows of windows far apart, a basement with low windows, a thin sloping roof edge. Letters painted down the wall near the corner. **In the game since 24 December, without the letters.**
-- **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars.
+- The ground in front was **painted pink with large blue leaves** in that photo, with stepped timber planters, pots and a bench along the wall. **Not any more**: the city's aerial
+  photo of spring 2025 shows bare asphalt, some fifteen parked cars in two rows and two flat kiosks, as in the game. So the car park stays.
+- East of it (-1944,935), same aerial photo: pale slabs with a **grid of darker, reddish squares** of about 2.2 m, 3.75 m from one to the next, turned with the tram stop; a bed of trees
+  about 8 m wide in its east half. In the game since T16's round 35, with the paving round the kiosks.
 
 ## Haga Nygata's east entrance, from -348,988, 4 m up, facing yaw 266
 Photo [haga-east], September, sunset. **The right corner house with its bay and turret stands in the game now.** Left to do:
