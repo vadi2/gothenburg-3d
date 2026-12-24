@@ -52,7 +52,7 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, doorsteps, canopies, entrances, stats }) => {
+    }).then(({ tiles, stacks, glazed, doorsteps, canopies, entrances, ramps, stats }) => {
       group.clear();
       tiles.forEach(add);
       if (stacks.length) group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
@@ -75,6 +75,7 @@ export default {
           roofs.userData.drop((x, z) => taken.has(key(x, z)));
         });
       }
+      for (const ring of ramps) ctx.addCollider(Float64Array.from(ring), 'ramp');
       ctx.buildings.entrances = entrances;
       Object.assign(ctx.stats, stats);
     });
