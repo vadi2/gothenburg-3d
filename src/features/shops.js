@@ -263,7 +263,7 @@ vGlow = glow < 0.0 ? (shopNight ? 0.9 * shopStays : -glow * shopClosed) : glow;`
       Object.assign(sh.uniforms, granite.uniforms);
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\nvarying vec2 vFace;\n' + AWAY_PARS + '\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind > 99.5 ? kind * 0.01 - 1.0 : kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + granite.glsl + SURFACE)
         .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= vLit;
@@ -279,6 +279,7 @@ if (photoOn > 0.0 && vKind > 4.5 && shopPx < 0.03) normal = photoBend(normal, -v
         .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * vGlow * shopGlow;
+if (vKind > 0.01 && vKind < 0.5) totalEmissiveRadiance += diffuseColor.rgb * vGlow * vKind * 6.0 * clamp((shopGlow - 0.4) / 0.75, 0.0, 1.0); // a sign with a light of its own
 #ifndef STANDARD
 if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a slant
   float slant = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
@@ -503,14 +504,14 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   for (const seg of segments.concat(SHOPPING_SQUARES)) {
     const street = seg.t === 'road' && !seg.tu && !seg.br && SHOPPING_STREETS[seg.n];
     if (!street) continue;
-    const [share, mix] = street, l = flatToXZArray(seg.p);
+    const [share, mix, south = Infinity] = street, l = flatToXZArray(seg.p);
     for (let i = 0; i < l.length - 2; i += 2) {
       const len = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]), steps = Math.max(1, Math.ceil(len / 10));
       for (let k = 0; k < steps; k++) {
         yield;
         const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
         for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)))) {
-          if (s.taken || s.asked) continue;
+          if (s.taken || s.asked || s.z > south) continue;
           const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
           s.asked = true; // one roll of the dice per facade, however many street points see it
@@ -798,7 +799,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
-    if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, h, Math.max(2.9, top - 0.3));
+    if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(t, s, atlas, T, shuts, h);
     return;
@@ -924,7 +925,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
     t.t = 0;
   }
 
-  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.8)) hangingSign(t, s, atlas, T, late, h, 3.55);
+  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.8)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(t, s, atlas, T, shuts, h);
 }
@@ -932,13 +933,20 @@ function buildShop(t, panes, s, atlas, clear, inside) {
 const picker = (h) => (list, k) => list[Math.floor(h(k) * list.length) % list.length];
 
 /** Hanging sign, square to the wall so it reads while riding along the street. */
-function hangingSign(t, s, atlas, T, late, h, y0) {
+function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const left = s.house ? s.house.door >= s.house.n / 2 : h('bs') < 0.5; // in an old house away from the door, whose sign it would cover
   const u = (left ? -1 : 1) * (s.w / 2 - 0.1), size = s.house ? 0.55 : 0.7, y1 = y0 + size, d0 = 0.25, d1 = d0 + size, ic = atlas.icons[T.icon];
   if (s.head <= y1 + 0.15) return;
-  t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323'); t.k = 0;
-  t.quad([[u + 0.03, y0, d1], [u + 0.03, y0, d0], [u + 0.03, y1, d0], [u + 0.03, y1, d1]], '#ffffff', ic, 0.8 * late);
-  t.quad([[u - 0.03, y0, d0], [u - 0.03, y0, d1], [u - 0.03, y1, d1], [u - 0.03, y1, d0]], '#ffffff', ic, 0.8 * late);
+  // After dark: a box lit from inside, or on old houses a painted board with a lamp above it, brightest at the top.
+  const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
+  t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
+  if (box) t.box(u - 0.055, u + 0.055, y0 - 0.02, y1 + 0.02, d0 - 0.02, d1 + 0.02, '#2b2c2d', true);
+  else for (const a of [-1, 1]) t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+  for (const a of [1, -1]) {
+    const first = t.kind.length, d = a > 0 ? [d1, d0] : [d0, d1];
+    t.k = 0; t.quad([[u + a * e, y0, d[0]], [u + a * e, y0, d[1]], [u + a * e, y1, d[1]], [u + a * e, y1, d[0]]], '#ffffff', ic, glow);
+    for (let i = 0; i < 4; i++) t.kind[first + i] = box ? 130 : i < 2 ? 110 : 145; // from 100: how brightly it is lit, in the shader 0 to 0.5
+  }
 }
 
 /** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
