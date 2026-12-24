@@ -1,15 +1,16 @@
 // What the brick blocks of 1944 to 1948 carry on their fronts, after the text and photos in the city museum's book (Smaragdödlan,
 // Iskällareliden): a small window above every stairwell in a frame of brick, round with `sides` 12 or eight-sided with 8, stone in the colour `stone`
-// round the doors, and a ledge of brick with teeth under the eaves (`teeth`). A look asks for them with `stairwell`. The size of all of
+// round the doors, a ledge of brick with teeth under the eaves (`teeth`), varnished doors with
+// crossed bars over the glass (`cross`), a bay window up the wall that faces one way (`oriel`) and garage doors beside its foot (`garages`). A look asks for them with `stairwell`. The size of all of
 // it is read off the photos, by eye. It is all flat pieces in the mesh of the walls, so it costs no draw calls.
-import { PLAIN, F_RAISED } from '../styles.js';
+import { PLAIN, LAMELLA, F_RAISED, F_BRICK } from '../styles.js';
 
 /** Shorter walls have no stairwell, as in the shader, and with this look no door either. */
 export const STAIRS_FROM = 14; // m
-const GLASS = '#26343a', FRAME = '#e6e3da';
+const GLASS = '#26343a', FRAME = '#e6e3da', VARNISH = '#8f6236', SHEET = '#5a5650', GARAGE = '#4d5348', GLAZED = 2.5; // m, the shortest wall of this kind that has a window
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `doors`: the middles of its entrances, as parts of L; `level`: whether the eaves run along it. */
-export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, doors, level, seed, col, cap }) {
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `doors`: the middles of its entrances, as parts of L; `ground`: how high it lies at a part of L, over `base`; `level`: whether the eaves run along it. */
+export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, doors, ground, level, seed, col, cap }) {
   const nx = uy, nz = ux, fh = eaves / floors;
   const at = (u, y, out) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, 1, 1, 2, 9);
   const flat = (u0, u1, y0, y1, out) => { at(u0, y0, out); at(u1, y0, out); at(u1, y1, out); at(u0, y1, out); t.quad(); };
@@ -31,6 +32,44 @@ export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, 
     if (d.stone) {
       const w = 0.72, h = 2.36, side = w + 0.17; // the shader's door of a post-war house, and the lamp beside it stays free
       paint(d.stone); flat(u - side, u - w, 0, h + 0.24, 0.05); flat(u + w, u + side, 0, h + 0.24, 0.05); flat(u - w, u + w, h, h + 0.24, 0.05);
+      if (d.cross) {
+        const g = 0.44, y0 = 0.45, y1 = 2.2, rows = 4, step = (y1 - y0) / rows, thin = 0.022;
+        paint(VARNISH); flat(u - w, u + w, 0.02, h, 0.03);
+        paint(GLASS); flat(u - g, u + g, y0, y1, 0.035);
+        paint(VARNISH);
+        for (let i = 0; i < rows; i++) for (const e of [-1, 1]) {
+          const a = y0 + i * step, [l, r] = e < 0 ? [a, a + step] : [a + step, a];
+          at(u - g, l - thin, 0.04); at(u + g, r - thin, 0.04); at(u + g, r + thin, 0.04); at(u - g, l + thin, 0.04); t.quad();
+        }
+      }
+    }
+  }
+  // Bay windows begin over the cellar and reach up to the eaves: { to: [east, north] the wall faces, at: its middle as a part of the wall, w, deep, cut: [along, out] of its corners }.
+  const o = d.oriel;
+  if (o && nx * o.to[0] - nz * o.to[1] > 0.9) {
+    const m = o.at * L, h = o.w / 2, [ca, co] = o.cut ?? [0, 0], y0 = 0, y1 = eaves - 0.05;
+    const plan = [[m - h, 0], [m - h, o.deep - co], [m - h + ca, o.deep], [m + h - ca, o.deep], [m + h, o.deep - co], [m + h, 0]].filter((p, i, all) => !i || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 0.01);
+    const corner = ([u, out], y, ...uv) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, ...uv);
+    const face = (a, b, lo, hi) => { // a narrow one shows the middle of a wall of GLAZED metres: glass from corner to corner
+      const w = Math.hypot(b[0] - a[0], b[1] - a[1]), l = Math.max(w, GLAZED), u0 = (l - w) / 2, u1 = u0 + w;
+      corner(a, lo, u0, lo, l, eaves); corner(b, lo, u1, lo, l, eaves); corner(b, hi, u1, hi, l, eaves); corner(a, hi, u0, hi, l, eaves); t.quad();
+    };
+    for (let i = 0; i + 1 < plan.length; i++) {
+      const a = plan[i], b = plan[i + 1], w = Math.hypot(b[0] - a[0], b[1] - a[1]), along = (a[1] - b[1]) / w, out = (b[0] - a[0]) / w;
+      t.setNormal(ux * along + nx * out, 0, -uy * along + nz * out);
+      t.setColor(cap.set(wall)); t.setFac(i && i + 2 < plan.length ? LAMELLA : LAMELLA | (15 << 4), seed, floors, F_RAISED | F_BRICK); face(a, b, y0, y1 - 0.18); // no windows in its cheeks
+      paint(SHEET); face(a, b, y1 - 0.18, y1);
+    }
+    for (const [up, y, hex] of [[1, y1, SHEET], [-1, y0, '#b8b2a4']]) {
+      paint(hex); t.setNormal(0, up, 0);
+      const start = t.nv; for (const p of plan) corner(p, y, 1, 1, 2, 9);
+      t.faces(start, Array.from({ length: plan.length - 2 }, (_, i) => [0, i + 1, i + 2]), up < 0);
+    }
+    t.setNormal(nx, 0, nz);
+    for (const g of o.garages ?? []) {
+      const u = g * L, y = ground(g);
+      paint('#d8d2c2'); flat(u - 1.2, u + 1.2, y - 0.3, y + 2.1, 0.02); paint(GARAGE); flat(u - 1.1, u + 1.1, y - 0.3, y + 2, 0.03);
+      paint(GARAGE, 0.6); flat(u - 0.015, u + 0.015, y - 0.3, y + 2, 0.035);
     }
   }
   if (d.teeth && level && L > 5) {

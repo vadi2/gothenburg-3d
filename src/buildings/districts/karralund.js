@@ -10,6 +10,8 @@ const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, ro
 const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
 /** The same in brick, with doors framed in stone. */
 const brick = (wall, more) => slab(wall, { brick: 1, stairwell: { stone: '#a39e93' }, ...more });
+/** Iskällareliden: under a tent roof, with crossed bars over the glass of the doors; `oriel`: its bay window. */
+const tent = (oriel) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped' });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
 const greyRidge = (more) => fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#565d63', ...more });
@@ -59,7 +61,9 @@ export const LOOKS = {
   kaRedAngle: brick('#8f5a47', { roof: undefined }), // two wings: not a gabled roof but slopes all round
   kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
   // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
-  kaTent: brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93' }, roof: 'hipped' }),
+  kaTent: tent(),
+  kaTentWest: tent({ to: [-1, 0], at: 0.27, w: 2.1, deep: 1.5, cut: [0.5, 0.4], garages: [0.12, 0.33, 0.62] }), // the bays of these two: size and place from the base map
+  kaTentSouth: tent({ to: [0, -1], at: 0.5, w: 3.6, deep: 1.2 }),
   kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
   // Birkagatan, Göketorpsgatan, Lillatorpsgatan: light render today.
   kaYellowRender: slab('#d9c07e'),
@@ -173,7 +177,13 @@ const HOUSES = {
     [2870, 423], [2850, 457], [2847, 540], [2898, 620],
   ],
   kaTent: [
-    [3221, 700], [3242, 742], [3269, 682], [3264, 784], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3401, 911], [3428, 944], [3399, 979],
+    [3221, 700], [3242, 742], [3269, 682], [3264, 784], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3399, 979],
+  ],
+  kaTentWest: [
+    [3401, 911],
+  ],
+  kaTentSouth: [
+    [3428, 944],
   ],
   kaTentShops: [
     [3301, 715],
