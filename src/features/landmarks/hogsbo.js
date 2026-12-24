@@ -21,13 +21,13 @@ const WINGS = [[[-1759.3, 3911], [-1731.9, 3922.6], [0.39, -0.921], true], [[-17
 const MIDDLE = [[[-3357.7, 3858.2], [-3342.6, 3860.9]], [[-3339.9, 3861.4], [-3321.4, 3864.7]], [[-3318.6, 3865.2], [-3286.1, 3870.9]]]; // the railing between the stairs
 const HUTS = [[[-3343.3, 3865.2], [-3342, 3858.2], [-3339.5, 3858.7], [-3340.7, 3865.7]], [[-3322.1, 3868.9], [-3320.7, 3860.6], [-3318.1, 3861], [-3319.5, 3869.4]], [[-3286.9, 3875.2], [-3285.3, 3866.8], [-3282.8, 3867.3], [-3284.3, 3875.7]]];
 const WAY_IN = 5, railed = (e, i) => i !== WAY_IN; // the sides of the deck: the way in is in the north-east, from the car park beside it
-const behind = ([[x0, z0], [x1, z1], [nx, nz]]) => [[x0, z0], [x1, z1], [x1 - nx * 0.35, z1 - nz * 0.35], [x0 - nx * 0.35, z0 - nz * 0.35]];
+const behind = ([[x0, z0], [x1, z1], [nx, nz]], front = 0) => [[x0 + nx * front, z0 + nz * front], [x1 + nx * front, z1 + nz * front], [x1 - nx * 0.35, z1 - nz * 0.35], [x0 - nx * 0.35, z0 - nz * 0.35]];
 
 export default [
   { name: 'Högsbo church', at: CHURCH, also: [[-2165, 4007], [-2163, 4029]], origin: CHURCH, heading: 0, door: [18.5, 6], build: church,
     solids: [rect(TOWER[0] - BELL[0], TOWER[0] - BELL[3], TOWER[1] - BELL[1], TOWER[1] + BELL[1]), rect(TOWER[0] + BELL[3], TOWER[0] + BELL[0], TOWER[1] - BELL[1], TOWER[1] + BELL[1])] },
   { name: 'Heating plant', at: PLANT, origin: PLANT, heading: 0, door: [4, -4], build: plant,
-    solids: [rect(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...TEETH, ...from2(PLANT, WINGS).map(behind)] },
+    solids: [rect(STACK[0] - 1.7, STACK[0] + 1.7, STACK[1] - 1.7, STACK[1] + 1.7), ...TEETH, ...from2(PLANT, WINGS).map((w) => behind(w, 0.2))] }, // 0.2: the same walls are in the survey, and surveyed.js is to leave them to us
   { name: 'Parking deck', at: DECK, origin: DECK, heading: 0, door: [38.2, -12.5], build: deck, open: true, deck: { ring: PARK, y: FLOOR },
     solids: [...[...edges(PARK).filter(railed), ...MIDDLE.map((m) => edges(from(DECK, m))[0])].map((e) => behind([e.a, e.b, e.n])), ...HUTS.map((h) => from(DECK, h))] },
 ];
@@ -76,7 +76,7 @@ function church(p, f, drop) {
     for (const [z0, z1] of [[-D, -D + T], [D - T, D]]) slab(...x(S, W - T), z0, z1, down, H);
   }
   slab(-W, W, -D, D, H - 0.35, H + 0.05, PALE);
-  for (const [y, r] of [[B + 3.2, 0.75], [B + 1.2, 0.55]]) { p.box(S * 2 + 0.3, 0.14, 0.14, IRON, tx, y + r * 0.7, tz); p.cyl(r * 0.45, r, r * 1.25, 14, BRONZE, tx, y, tz); }
+  for (const [y, r] of [[B + 3.2, 0.75], [B + 1.2, 0.55]]) { p.box((W - T) * 2 + 0.1, 0.14, 0.14, IRON, tx, y + r * 0.7, tz); p.cyl(r * 0.45, r, r * 1.25, 14, BRONZE, tx, y, tz); }
 }
 
 /**
@@ -95,10 +95,12 @@ function plant(p, f, drop) {
     f.quad(FELT, V(a, RIM - 0.25), V(b, low[0] - 0.25), V(c, low[1] - 0.25), V(d, EAVE - 0.25), [0, -1, 0]);
     // The high edge: a broad board of copper with a narrow top, over the roof of the tooth before.
     const deep = i ? [CUT[0], CUT[1]] : [0.75, 0.75], A = [a[0] + n[0] * 0.12, a[1] + n[2] * 0.12], D = [d[0] + n[0] * 0.12, d[1] + n[2] * 0.12], B = [a[0] - n[0] * 0.2, a[1] - n[2] * 0.2], C = [d[0] - n[0] * 0.2, d[1] - n[2] * 0.2];
-    f.quad(COPPER, V(A, RIM - deep[0]), V(D, EAVE - deep[1]), V(D, EAVE + 0.12), V(A, RIM + 0.12), n);
+    for (const side of [n, n.map((v) => -v)]) f.quad(COPPER, V(A, RIM - deep[0]), V(D, EAVE - deep[1]), V(D, EAVE + 0.12), V(A, RIM + 0.12), side);
     f.quad(COPPER, V(A, RIM + 0.12), V(D, EAVE + 0.12), V(C, EAVE + 0.12), V(B, RIM + 0.12), [0, 1, 0]);
     // Copper along the rim and the eave as well.
-    for (const [P, Q, hp, hq] of [[a, b, RIM, low[0]], [d, c, EAVE, low[1]]]) f.quad(COPPER, V(P, hp - 0.4), V(Q, hq - 0.4), V(Q, hq + 0.1), V(P, hp + 0.1), P === a ? [a[0] - d[0], 0, a[1] - d[1]] : [d[0] - a[0], 0, d[1] - a[1]]);
+    const boards = [[a, b, RIM, low[0], out(a, d, 1)], [d, c, EAVE, low[1], out(d, a, 1)]]; // from, to, their heights, a point outside
+    if (i === N - 1) boards.push([b, c, low[0], low[1], [b[0], b[1] - 1]]);
+    for (const [P, Q, hp, hq, [x, z]] of boards) for (const side of [1, -1]) f.quad(COPPER, V(P, hp - 0.4), V(Q, hq - 0.4), V(Q, hq + 0.1), V(P, hp + 0.1), [(x - P[0]) * side, 0, (z - P[1]) * side]);
     const away = [OUTER[i][0] - INNER[i][0], OUTER[i][1] - INNER[i][1]];
     f.quad(YELLOW, V(OUTER[i], foot), V(OUTER[i + 1], foot), V(OUTER[i + 1], low[0] - 0.2), V(OUTER[i], RIM - 0.2), [away[0], 0, away[1]]);
     f.quad(YELLOW, V(INNER[i], foot), V(INNER[i + 1], foot), V(INNER[i + 1], low[1]), V(INNER[i], EAVE - 0.05), [-away[0], 0, -away[1]]);
@@ -134,7 +136,7 @@ function plant(p, f, drop) {
       const m = P((i + 0.5) / many), y = p.ground(m[0] + face[0], m[1] + face[1]);
       if (windows && i < many * 0.6 && ha - y > 2.3) f.window(...m, ...face, y + 1.1, 1.2, 0.8, { frame: WHITE, fw: 0.07, out: 0.02, bars: [1, 0], bar: WHITE, lit: 0.3 });
     }
-    f.quad(YELLOW, V([x1, z1], foot), V([x1 - face[0] * 0.35, z1 - face[1] * 0.35], foot), V([x1 - face[0] * 0.35, z1 - face[1] * 0.35], h(1)), V([x1, z1], h(1)), [x1 - x0, 0, z1 - z0]);
+    for (const [x, z, t] of [[x0, z0, 0], [x1, z1, 1]]) { const back = [x - face[0] * 0.35, z - face[1] * 0.35], to = t ? 1 : -1; f.quad(YELLOW, V([x, z], foot), V(back, foot), V(back, h(t)), V([x, z], h(t)), [(x1 - x0) * to, 0, (z1 - z0) * to]); }
   }
   // The chimney: 3.5 m across at the foot and 39 m high, surveyed.
   const [cx, cz] = STACK, g = p.ground(cx, cz), H = g + 39;
@@ -147,9 +149,10 @@ function plant(p, f, drop) {
 function deck(p, f, drop) {
   const Y = FLOOR, foot = -drop - 0.5, walls = edges(PARK);
   for (const e of walls) wall(f, e, foot, Y, SLAB);
+  p.bare(PARK[0], PARK[1], PARK[3], PARK[4]); // no grass through the floor
   lid(f, PARK, [0, 0], Y, ASPHALT);
   const { a, b, n } = walls[WAY_IN], slope = ([x, z]) => [x + n[0] * 3, p.ground(x + n[0] * 3, z + n[1] * 3) + 0.02, z + n[1] * 3];
-  f.quad(ASPHALT, [a[0], Y, a[1]], [b[0], Y, b[1]], slope(b), slope(a), [0, 1, 0]);
+  f.quad(ASPHALT, [a[0], Y, a[1]], [b[0], Y, b[1]], slope(b), slope(a), [0, 1, 0]); // features/hogsbo-ramp.js raises the ground under it
   // A kerb and a railing round it, and a railing along the middle between the stairs (all surveyed; what they look like is a guess).
   /** A bar between a and b, `off` metres to the side of them, seen from both sides. */
   const bar = (e, off, y0, y1, d, hex) => {
