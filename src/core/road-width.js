@@ -15,6 +15,17 @@ const HIGHWAY = new Set(['motorway', 'trunk']);
 
 /** Width in m of street s, a segment of the roads layer. */
 export const roadWidth = (s) => (s.w ? s.w / 10 : (s.br ? WIDE_BRIDGE[s.n] : gardenPath(s)) ?? ROAD_WIDTH[s.c] ?? 4);
+/** Is there room to walk on this cycle path? See pipeline/cycle_paths.py: most of them are for both. */
+export const alsoWalked = (s) => s.c === 'cycleway' && !!s.f;
+/**
+ * A cycle path that a white line divides: { walk, ride }, each as { off, w }: its middle, in metres to the right of the drawn line, and its width.
+ * Null for those that everybody shares and those for bikes only. The city builds 2 m to walk on and at least 2.4 m to ride.
+ */
+export function dividedPath(s) {
+  if (s.c !== 'cycleway' || !(s.f > 1)) return null;
+  const w = roadWidth(s), walk = Math.min(2, w * 0.43), side = s.f === 2 ? -1 : 1;
+  return { walk: { off: (side * (w - walk)) / 2, w: walk }, ride: { off: (-side * walk) / 2, w: w - walk } };
+}
 export const isRamp = (s) => s.sc === 'link';
 /** A carriageway of a motorway or trunk road, all of it in one direction. */
 export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);
@@ -29,10 +40,16 @@ const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
 // Trafikverket 2012:179, tables 7.2-1 and 7.2-2: how wide the lines of a highway are. A ramp has the edge lines of its highway.
 const EDGE = { motorway: 0.3, trunk: 0.2 }, LANE = 0.15;
 export const MERGE_LINE = 0.3; // m wide, the dashes between a highway and a lane that joins or leaves it
+/** After the city's technical handbook: dashes of 1 m every 4 m between the two directions, and an unbroken line towards those who walk. */
+function cycleLines(s) {
+  const middle = { w: 0.1, dash: 1, gap: 3 }, parts = dividedPath(s);
+  if (parts) return [{ ...middle, off: parts.ride.off }, { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
+  return s.f || s.ow || roadWidth(s) < 2 ? [] : [{ ...middle, off: 0 }];
+}
 /** Painted lines along a street: offset from the middle, width, dash and gap in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
   const edges = (off, w) => [-off, off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
-  if (s.c === 'cycleway') return [{ off: 0, w: 0.1, dash: 1, gap: 2 }];
+  if (s.c === 'cycleway') return cycleLines(s);
   if (isRamp(s)) return HIGHWAY.has(s.c) ? edges(roadWidth(s) / 2 - 0.6, EDGE[s.c]) : [];
   if (HIGHWAY.has(s.c)) {
     const { lanes, lane } = highwayLanes(s);

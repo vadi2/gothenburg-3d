@@ -28,7 +28,7 @@ export default {
     const asphalt = new THREE.Color('#4b4e53'),
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
-    const bridges = [], ends = [], later = []; // footpaths, once all streets are known
+    const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns);
 
@@ -64,6 +64,7 @@ export default {
           else roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
         }
         if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
+        if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines };
@@ -82,6 +83,7 @@ export default {
 
     for (const add of later) add();
     for (const b of bends(ends)) roads.push({ ...b, y: ROAD_Y - 0.004, color: asphalt }); // just under the streets that meet there
+    for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {

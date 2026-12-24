@@ -18,6 +18,7 @@ import { createLuggage, chooseCase, POSE_PULL } from './people/luggage.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
+import { alsoWalked, dividedPath, roadWidth } from '../core/road-width.js';
 import { Grid } from '../core/spatial.js';
 
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
@@ -96,7 +97,7 @@ export default {
     }
 
     // ---------- Path graph. Segments are split where they share a vertex with another one.
-    const isWalk = (s) => s.t === 'road' && WALK[s.c] && !s.tu && !(s.lv < 0);
+    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && !s.tu && !(s.lv < 0);
     const uses = new Map();
     const vkey = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
     function countUses(s) {
@@ -109,7 +110,7 @@ export default {
     const nodes = new Map();
     const nodeAt = (k) => { let n = nodes.get(k); if (!n) nodes.set(k, (n = [])); return n; };
     function addPath(s) {
-      const p = s.p, [mult, hw] = WALK[s.c];
+      const p = s.p, part = dividedPath(s)?.walk, [mult, hw] = WALK[s.c] ?? [WALK.path[0], part ? part.w / 2 - 0.35 : roadWidth(s) / 2 - 0.7];
       let from = 0, run = 0;
       for (let i = 2; i < p.length; i += 2) {
         run += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10;
@@ -121,7 +122,7 @@ export default {
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
           const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br ? 0.35 : 0.1,
-            cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
+            off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
           e.a.push(e); e.b.push(e);
           const c = cellAt(mx, mz);
           c.items.push(e); c.pop += e.pop;
@@ -722,7 +723,7 @@ export default {
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         g.passing -= dt;
         g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
-        const lat = g.lane * g.e.hw - g.over; // keep to the right, like (most) people do
+        const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
           g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
