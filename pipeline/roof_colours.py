@@ -19,6 +19,7 @@ M_PER_DEG = 111_320.0  # as in build_city.py
 # The plane flew east and west, and from its path the houses lean outwards: north of it to the north. Found by fitting the outlines of
 # the 4,262 houses with measured eaves over 8.5 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
 LINE, LINES, FLIGHT = 520, 1060, 1450  # m
+XS, OFFS = np.arange(-4000, 4001, 25), np.arange(-300, 301, 10)  # m: where the seams between the strips are looked for, see strips()
 
 
 def fetch(folder, meta):
@@ -68,9 +69,9 @@ class Photo:
 
 
 def leans(north):
-    """How far roofs may be moved north in the photo, in metres per metre of height; two answers where two strips of photos meet."""
-    off = (north - LINE + LINES / 2) % LINES - LINES / 2
-    return [off / FLIGHT] + ([(off - math.copysign(LINES, off)) / FLIGHT] if abs(off) > LINES / 2 - 120 else [])
+    """How far roofs may be moved north in the photo, in metres per metre of height: from the line of flight south of the nearest seam, and from the one north of it."""
+    off = (north - LINE) % LINES
+    return [off / FLIGHT, (off - LINES) / FLIGHT]
 
 
 def edges(px, ring):
@@ -135,21 +136,39 @@ def dominant(px):
     return use[np.abs(tone - keys[int(np.argmax(near))]).max(1) <= 1].mean(0)
 
 
+def seam_line(x, off, votes):
+    """Where a seam runs: metres north of the middle between two lines of flight, for each of XS. votes > 0: the house at x, off is from the northern photo."""
+    pull = np.exp(-(((XS[:, None] - x) / 35) ** 2) / 2)
+    pull[pull < 0.05] = 0
+    gain = pull @ (np.where(OFFS[:, None] <= off, 1, -1) * votes).T  # [place along the seam, offset]: how many votes it would meet there
+    turn = 0.1 * np.abs(OFFS[:, None] - OFFS)  # what a jump from one offset to another costs
+    best, back = gain[0], []
+    for g in gain[1:]:
+        sums = best - turn
+        back.append(sums.argmax(1))
+        best = sums.max(1) + g
+    path = [int(best.argmax())]
+    for b in back[::-1]:
+        path.append(int(b[path[-1]]))
+    return OFFS[path[::-1]]
+
+
 def strips(buildings, photo):
-    """Which of the leans each house near a seam has. One house can be mistaken, so the tall houses within 70 m decide together."""
-    mid = [middle(b) for b in buildings]
-    seam = [(i, m) for i, m in enumerate(mid) if len(leans(m[1])) > 1]
-    votes = {}
-    for i, m in seam:
-        b = buildings[i]
-        if b["h"] > 80:
-            fit = roof_pixels(b, photo)
-            votes.setdefault((int(m[0] // 70), int(m[1] // 70)), []).append((*m, (fit[1] - fit[0]) * min(b["h"], 300)))
-    other = {}
-    for i, (x, y) in seam:
-        cells = [(int(x // 70) + u, int(y // 70) + v) for u in (-1, 0, 1) for v in (-1, 0, 1)]
-        other[i] = int(sum(w for c in cells for X, Y, w in votes.get(c, []) if math.hypot(X - x, Y - y) < 70) > 0)
-    return other
+    """Which of the leans each house has. The photos meet along lines that wander up to about 300 m from the middle between two lines of flight. One house can be
+    mistaken about its lean, so each seam is laid as one line across the city that suits as many houses as possible, those of 10 m and more above all."""
+    mid = np.array([middle(b) for b in buildings])
+    seam = np.floor((mid[:, 1] - LINE) / LINES).astype(int)
+    off = (mid[:, 1] - LINE) % LINES - LINES / 2
+    votes = np.zeros(len(mid))
+    for i, b in enumerate(buildings):
+        if abs(off[i]) < OFFS[-1] and b["h"] >= 35:
+            south, north = roof_pixels(b, photo)
+            votes[i] = np.clip(north - south, -15, 15) * min(b["h"], 100) / 100
+    out = np.zeros(len(mid), int)
+    for s in np.unique(seam):
+        here, use = seam == s, (seam == s) & (votes != 0)
+        out[here] = off[here] >= np.interp(mid[here, 0], XS, seam_line(mid[use, 0], off[use], votes[use]))
+    return out
 
 
 def main(raw, data):
@@ -158,7 +177,7 @@ def main(raw, data):
     strip = strips(obj["buildings"], photo)
     roofs = {}
     for i, b in enumerate(obj["buildings"]):
-        col = dominant(roof_pixels(b, photo, strip.get(i, 0)))
+        col = dominant(roof_pixels(b, photo, strip[i]))
         if col is None:
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
@@ -172,4 +191,7 @@ def main(raw, data):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"))
+    data = pathlib.Path(a[1] if len(a) > 1 else "public/data")
+    main(pathlib.Path(a[0] if a else "data-raw"), data)
+    import toltorp_roofs  # south of the city's border, where this one's photo is blank
+    toltorp_roofs.main(data)

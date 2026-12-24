@@ -76,8 +76,9 @@ export default {
 
     // ---------- Hook into the world.
     ctx.groundAt = ground;
+    const deckUnder = (x, z, y) => { const on = deckAt(x, z, y); return on && !(on.past && !inWater(x, z)) ? on : null; }; // not the level floor past its end, where there is ground
     ctx.heightAt = (x, z, y) => {
-      const on = deckAt(x, z, y);
+      const on = deckUnder(x, z, y);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
       const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? ground(x, z);
       return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
@@ -211,7 +212,7 @@ export default {
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
       quaysFrom,
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, deckUnder, heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
       /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing. */
       moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
       berths: pontoons.berths,
@@ -1163,7 +1164,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || (e.p.quay && e.g <= 4));
+  const walled = (e) => e.side !== 'bank' && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
