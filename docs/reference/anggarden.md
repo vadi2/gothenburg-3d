@@ -20,6 +20,18 @@ Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern 
 **Botanhuset**, -976,2828, was one block of 6.4 m. Now nine pieces of 2.1 to 10.8 m (`pipeline/blocks/anggarden.py`): the long house climbs the hill in three steps. The heights are the map's; where the steps
 lie is read from the corners of its roof edge and from the photo. The grandstand of Slottsskogsvallen, -1623,3379, and the hall behind it are two houses of 4.8 and 2.7 m under dark blue-grey roofs. **Guess:** its walls.
 
+## Naturhistoriska museet
+
+On its hill at (-1033, 1928), `src/features/landmarks/natural-history-museum.js`. Before, the model was a guess: one long roof with no court.
+
+- **Sources.** The city museum's *Kulturhistoriskt värdefull bebyggelse*, volume 1, part 2, pages 260 and 261 (text, and the architect's drawing of the east front of 1916); the base map (outline, the eaves' heights);
+  the aerial photo of 2025 (roofs, colours, chimneys, the court). The drawing at 22 pixels to the metre meets the base map within 0.3 m at the hall's eaves, the wings' eaves and the tower's cornice, so windows, gable, bay window, portal, tower and dome are read off it.
+- **What it is.** Ernst Torulf, opened in 1923: brick on a foot of rough grey stone, tiled roofs. The exhibition hall has eaves 49.4 m above the sea and a raised middle with a wooden front of windows. A steep gable with a bay window faces the road.
+  The wings (eaves 47.8 m) stand round a closed court, with an octagonal hall under a copper dome at its west side and the tower at its south (cornice 59.0 m, tip of the spire about 80 m, from the drawing).
+  The cube to the south is of 1977 (45.8 m, B Cederlöf) and holds the entrance; the old portal with its carved door stays shut in the game.
+- **The court.** The basin stands in the middle of the round path on the map; four lawns and the reddish paving from the aerial photo, the floor's height (38.5 m in the game) from the portal's threshold in the drawing.
+- **Guesses.** The windows towards the court, the north and the west (repeated from the east front), the colour of the frames, the glass of the new entrance, the basin's shape, that the cube has no windows.
+
 ## Medicinareberget
 - **Hälsovetarbacken**, the children's hospital of 1907 to 1909 (written: brownish yellow brick, hipped tiles). One outline on our map; photo and base map show three old houses, a white flat-roofed
   slab, a hall of glass, a flat grey part, a passage under red sheet and a lift tower. Cut so in `pipeline/blocks/anggarden.py`. **Guess:** the walls of the newer parts.
