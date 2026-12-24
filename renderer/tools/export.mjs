@@ -34,7 +34,7 @@ const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
 page.on('pageerror', (e) => console.error('page:', String(e)));
 const t0 = Date.now();
 await page.goto(`http://localhost:${port}/?ride&quality=cinematic&perf=off&t=19.25&x=${x}&z=${z}`);
-await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
+await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 }); // GitHub's machines sometimes need more than two minutes
 // Trees, people, shop interiors and close-up models arrive in the seconds of play after that. Play them without drawing.
 await page.evaluate(async (steps) => {
   const { ctx, player } = window.__game; ctx.renderer.setAnimationLoop(null);
