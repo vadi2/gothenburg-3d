@@ -5,7 +5,7 @@ const BINS = 64, SPANS = 96, NEAREST = 4;  // slices per bridge, bridges, and ho
 const LOW = -2, TALL = 14;                 // m; heights from LOW to LOW + TALL fit into a byte
 const REACH = 260;                         // m from the camera
 const OVER = 6;                            // m that a block goes on beyond the water at the middle of the bridge
-const BEAM = 0.4;                          // m of edge beam beside the deck
+const BEAM = 0.4, TRACK = 0.83;            // m of edge beam beside the deck; and of asphalt between a tram's rail and that
 const SIDE = 9;                            // m between the lines of two decks of one bridge
 
 /** Uniforms for SPANS_GLSL: uSpans (rows of heights and of colours), and of the bridges close by where they lie and how wide they are. */
@@ -82,7 +82,10 @@ async function measure(ctx, px, pause) {
         const us = [0, 3, 6, 9].map((k, m) => ((p[i + k] - s.x) * s.ux + (p[i + k + 2] - s.z) * s.uz - s.skew * vs[m]) / s.l), ys = [1, 4, 7, 10].map((k) => p[i + k]);
         if (Math.min(...ys) > s.top + 1.4) continue; // masts
         const upright = Math.abs(n[q * 16 + 1]) < 40, area = Math.max(...ys) - Math.min(...ys);
-        if (name === 'bridge-surface' && u > 0.15 * s.l && u < 0.85 * s.l && Math.max(...ys) > s.top - 0.5) { s.n0 = Math.min(s.n0, ...vs); s.n1 = Math.max(s.n1, ...vs); } // the deck: the noses of piers are in the other mesh
+        if (name === 'bridge-surface' && u > 0.15 * s.l && u < 0.85 * s.l && Math.max(...ys) > s.top - 0.5) {
+          const v0 = Math.min(...vs), v1 = Math.max(...vs), more = v1 - v0 < 0.25 ? TRACK : 0; // so narrow: a rail
+          s.n0 = Math.min(s.n0, v0 - more); s.n1 = Math.max(s.n1, v1 + more);
+        } // the deck: the noses of piers are in the other mesh
         for (let k = 0; k < 4; k++) {
           const u0 = us[k] * BINS, u1 = us[(k + 1) % 4] * BINS, y0 = ys[k], y1 = ys[(k + 1) % 4], c0 = Math.max(0, Math.floor(Math.min(u0, u1))), c1 = Math.min(BINS - 1, Math.floor(Math.max(u0, u1)));
           for (let c = c0; c <= c1; c++) {
@@ -157,8 +160,8 @@ export const SPANS_GLSL = /* glsl */`
       float edge = (0.3 + 0.012 * t0) / len, ends = smoothstep(-edge, edge, u.x) * (1.0 - smoothstep(1.0 - edge, 1.0 + edge, u.x)), sun = smoothstep(-0.2, 0.7, dot(side * -sign(dv), normalize(uSunDir.xz)));
       // Its side, unless p lies below the bridge; and the dark underside, for rays that pass below the edge and rise into it.
       float face = t0 > 0.0 ? ends * smoothstep(e.x - soft, e.x + soft, y) * (1.0 - smoothstep(e.y - soft, e.y + soft, y)) : 0.0;
-      float far = 0.15 + 0.05 * s1; // ripples blur the far edge most
-      float under = spanAt(clamp(u.y, 0.0, 1.0), row).x, over = spanAt(clamp(u.z, 0.0, 1.0), row).x;
+      float far = 0.15 + 0.05 * max(s1, 0.0); // ripples blur the far edge most
+      float under = spanAt(u.y, row).x, over = spanAt(u.z, row).x;
       float below = (1.0 - face) * step(s0, s1) * (1.0 - smoothstep(under - soft, under + soft, p.y + up * s0)) * smoothstep(-far, far, p.y + up * s1 - over);
       float k = face + below;
       if (k < 0.02) continue;
