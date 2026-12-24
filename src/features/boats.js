@@ -6,6 +6,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Bundled rather than fetched: a separate 17 KB request queues behind the city layers and delayed the boot by 0.4-1 s.
 import data from './boats.data.json';
+import { CLEAR } from '../core/tall-fog.js';
 import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
 
@@ -99,8 +100,8 @@ export default {
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     }
-    function inView(b, r) {
-      const p = ctx.camera.position;
+    function inView(b, see) {
+      const p = ctx.camera.position, r = see * CLEAR / 1600; // a longer view: further out, still where the haze has almost closed
       if ((b.x - p.x) ** 2 + (b.z - p.z) ** 2 + p.y ** 2 > r * r) return false;
       ball.center.set(b.x, level + 3, b.z);
       ball.radius = 30; // boat plus wake, and some slack as the camera may still move this frame

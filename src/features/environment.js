@@ -29,7 +29,8 @@ import './sky-bounce.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
 const DAY = 15;             // minutes that a whole day takes
-const FOG_NEAR = 600, RAIN_NEAR = 150, RAIN_FAR = 960; // m, for CLEAR see tall-fog.js; on a clear day roofs a kilometre away are as sharp as those in front
+// Metres. On a clear day the fog ends at CLEAR (tall-fog.js), and roofs a kilometre away are as sharp as those in front.
+const FOG_NEAR = 600, RAIN_NEAR = 150, RAIN_FAR = 960;
 
 export default {
   name: 'environment',
