@@ -23,6 +23,10 @@ check('edge lines meet those of the next road where the width changes', tapers.f
   const { lines } = tapered(s, flatToXZArray(s.p), ends), solid = (l) => l.filter((q) => !q.gap);
   return ends.some((o, end) => o && !edges(o).every((e, i) => near(e, end ? solid(lines.at(-1))[i].to : solid(lines[0])[i].off)));
 }).map(([s]) => at(s)), tapers.length);
+// Where one highway ends and exactly one other begins, a ramp beside it or not. Between two tunnels nobody sees it.
+const from = Map.groupBy(highways, (s) => `${s.p.slice(0, 2)}`), into = Map.groupBy(highways, (s) => `${s.p.slice(-2)}`), sloped = new Map(tapers);
+const goesOn = [...into].filter(([k, a]) => a.length === 1 && from.get(k)?.length === 1).map(([k, [a]]) => [a, from.get(k)[0]]).filter(([a, b]) => Math.abs(roadWidth(a) - roadWidth(b)) >= 0.3 && !(a.tu && b.tu));
+check('no square step where a highway goes on in another width', goesOn.filter(([a, b]) => sloped.get(a)?.[1] !== b && sloped.get(b)?.[0] !== a).map(([, b]) => at(b)), goesOn.length);
 const pieces = tapers.flatMap(([s, ends]) => { const t = tapered(s, flatToXZArray(s.p), ends); return t.lines.map((lines, i) => ({ s, lines, half: (t.halves[i] + t.halves[i + 1]) / 2 })); });
 check('nor where those lines slide to a new width', pieces.filter(({ lines, half }) => {
   const [left, right] = lines.filter((l) => !l.gap);
