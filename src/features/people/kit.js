@@ -3,9 +3,9 @@
 // folded into one point by the vertex shader. Straps are laid over each body in its rest pose, taut like a real strap
 // (a convex outline of the slice they lie in), and move with the skin below them.
 //
-// aKit: x = which thing (0: the body itself), y = what it is made of (8, 9: straps, 10, 11: a backpack and its pocket).
+// aKit: x = which thing (0: the body itself), y = what it is made of (8, 9: straps, 10, 11: a backpack and its pocket, 12, 13: a shoulder bag and its flap).
 export const PHONE = 1, PACK = 2, BAG = 3, TOTE = 4, UMBRELLA = 5;
-const CLOTH = 1, LEATHER = 2, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7, STRAP = 8, TAIL = 9, SACK = 10, POCKET = 11; // strap: padded; tail: the webbing below its buckle
+const CLOTH = 1, LEATHER = 2, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7, STRAP = 8, TAIL = 9, SACK = 10, POCKET = 11, SATCHEL = 12, FLAP = 13; // strap: padded; tail: the webbing below its buckle
 /** With a backpack, shoulder bag or tote bag: it stands on the ground beside the feet of someone who sits. */
 export const DOWN = 32;
 
@@ -246,13 +246,22 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
       const a = (i / turn) * 2 * Math.PI, dt = Math.cos(a), dz = Math.sin(a), r = reach(loop, c, dt, dz) + 0.006;
       pts.push([top.clone().addScaledVector(down, c[0] + dt * r).add(V(0, 0, dz * r)), down.clone().multiplyScalar(dt).add(V(0, 0, dz))]);
     }
-    strap(drape(pts, 0.004, true).map(([p, o]) => [p, o, 0.032 * k]), 0.004, BAG, STRAP);
     const a = -0.35, r = reach(loop, c, Math.cos(a), Math.sin(a)), spot = top.clone().addScaledVector(down, c[0] + Math.cos(a) * r).add(V(0, -0.085 * k, Math.sin(a) * r)), face = V(Math.cos(a), 0, Math.sin(a) * 1.3).normalize();
     spot.addScaledVector(face, 0.045 * k);
     hung = spot;
-    box(spot, face, V(0, 1, 0), [0.25 * k, 0.19 * k, 0.075 * k], BAG, LEATHER, rigid('Bip01_Spine'), 0.3);
-    if (detail) box(spot.clone().addScaledVector(face, 0.012).add(V(0, 0.042 * k, 0)), face, V(0, 1, 0), [0.257 * k, 0.12 * k, 0.07 * k], BAG, LEATHER, rigid('Bip01_Spine'), 0.24);
-    if (detail === 2) box(spot.clone().addScaledVector(face, 0.05 * k).add(V(0, -0.012 * k, 0)), face, V(0, 1, 0), [0.028, 0.02, 0.008], BAG, METAL, rigid('Bip01_Spine'), 0.3);
+    // The strap comes down to a ring at each upper corner of the bag; pts goes up the front and down the back.
+    const ahead = V(-face.z, 0, face.x), ring = (s) => spot.clone().addScaledVector(ahead, s * 0.118 * k).add(V(0, 0.088 * k, 0)), above = pts.slice(2, -2).filter(([p]) => p.y > spot.y + 0.15 * k);
+    const worn = drape(above, 0.002, true), whole = [[ring(1), face], ...worn.slice(2, -2), [ring(-1), face]].map(([p, o]) => [p, o.clone()]);
+    strap(soften(whole).map(([p, o]) => [p, o, 0.036 * k]), 0.003, BAG, STRAP);
+    if (detail === 2) for (const e of [1, -1]) box(ring(e).add(V(0, 0.004 * k, 0)), face, V(0, 1, 0), [0.044 * k, 0.014 * k, 0.012 * k], BAG, METAL, rigid('Bip01_Spine'), 0.5);
+    /** Filled canvas: it sags at the foot and bulges in front. Its uv unrolls it: metres from the middle of its front. */
+    const satchel = (m, [w, h, d], made) => grid([3, 6, 9][detail], [8, 20, 28][detail], (r, q) => {
+      const pow = (x, e) => Math.sign(x) * Math.abs(x) ** e, a = r * Math.PI, b = (q + 0.25) * 2 * Math.PI, hoop = Math.max(0, Math.sin(a)) ** 0.3, y = pow(Math.cos(a), 0.4), x = hoop * pow(Math.cos(b), 0.35), z = hoop * pow(Math.sin(b), 0.5);
+      const low = (1 - y) / 2, px = x * (w / 2) * (1 - 0.05 * low), py = y * (h / 2) - 0.012 * k * low * (1 - x * x), pz = z * (d / 2) * (0.72 + 0.4 * low * (1 - 0.4 * x * x));
+      return [m.clone().addScaledVector(ahead, px).addScaledVector(face, pz).add(V(0, py, 0)), 0.5 + 0.5 * (px / k + Math.sign(px) * (1 - Math.max(-1, z)) * 0.03 * (Math.abs(x) > 0.5 ? 1 : 0)), 0.5 + (0.25 * y * h) / k];
+    }, false, rigid('Bip01_Spine'), BAG, made);
+    satchel(spot, [0.27 * k, 0.2 * k, 0.085 * k], SATCHEL);
+    if (detail) satchel(spot.clone().addScaledVector(face, 0.006 * k).add(V(0, 0.032 * k, 0)), [0.278 * k, 0.142 * k, 0.092 * k], FLAP);
   }
 
   // ---------- Hanging from a hand or standing in it: measured from the grip, always upright (see kitPlace).
@@ -319,7 +328,30 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
   float made = vKit.y > 9.5 ? 1.0 : vKit.y > 7.5 ? (vKit.x < 2.5 ? 3.0 : 2.0) : vKit.y; // a strap: webbing or leather
   float across = 0.0, fine = 0.0;
   if (vKit.y > 7.5 && vKit.y < 9.5) { across = (uv.x - 1.0) * 10.0; fine = 1.0 - smoothstep(0.0008, 0.003, abs(px.y) + abs(py.y)); uv.x = 1.0 + across * 0.028; px.x *= 0.28; py.x *= 0.28; }
-  if (vKit.y > 9.5) {
+  if (vKit.y > 11.5) { // a satchel of canvas, some of leather; tabs of leather hold the flap
+    bool flap = vKit.y > 12.5;
+    vec2 at = uv - 1.0; float w = max(length(px) + length(py), 0.0006), seed = fract(vBag.r * 91.0 + vBag.b * 57.0), near = 1.0 - smoothstep(0.0008, 0.0025, w);
+    Photo p = denimLoose(uv * 1.7, px * 1.7, py * 1.7);
+    colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.5 * photoOn); tilt = p.tilt * photoOn * 0.5; rough = 0.8;
+    colour *= 1.0 + near * 0.16 * sin(at.x * 3900.0) * sin(at.y * 3900.0); // the weave
+    vec2 f1 = vec2(13.0 * sign(at.x), 52.0); // folds hang between the corners
+    float a1 = dot(at, f1) + 1.6 * sin(at.x * 24.0 + seed * 6.0), deep_ = 0.5 + 0.5 * sin(at.y * 23.0 + at.x * 9.0 + seed * 9.0);
+    colour *= 1.0 + 0.2 * deep_ * sin(a1) + 0.08 * sin(at.x * 47.0 + 2.0 * sin(at.y * 31.0)); tilt += 0.009 * deep_ * cos(a1) * f1;
+    vec2 half_ = flap ? vec2(0.136, 0.069) : vec2(0.131, 0.098), q = abs(at) - half_ + 0.022;
+    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.022; // from the edge of its front
+    vec3 hide = mix(vec3(0.13, 0.062, 0.03), vec3(0.022, 0.02, 0.019), step(0.45, seed));
+    colour = mix(colour, colour * 0.6, smoothstep(-0.009 - w, -0.009, sd)); // bound edges, with a seam
+    colour += (vBag * 0.5 + 0.04) * near * step(0.45, fract((abs(q.x) > abs(q.y) ? at.y : at.x) * 160.0)) * (1.0 - smoothstep(0.0005, 0.0012, abs(sd + 0.0125)));
+    if (!flap) colour *= 1.0 - 0.6 * smoothstep(-0.085, -0.036, at.y); // in the shade of the flap
+    vec2 tab = abs(vec2(abs(at.x) - 0.068, at.y + (flap ? 0.03 : -0.02))) - vec2(0.0105, flap ? 0.04 : 0.075);
+    float strip = max(tab.x, tab.y);
+    colour = mix(colour, colour * 0.5, 0.8 * (1.0 - smoothstep(0.0, 0.004 + w, strip)));
+    colour = mix(colour, hide * (0.85 + 0.3 * near * step(0.45, fract(at.y * 200.0)) * (1.0 - smoothstep(0.0004, 0.001, abs(tab.x + 0.0025)))), 1.0 - smoothstep(0.0, w, strip));
+    if (flap) { // its buckle
+      vec2 b = abs(vec2(abs(at.x) - 0.068, at.y + 0.048)) - vec2(0.0125, 0.009); float frame = abs(max(b.x, b.y)) - 0.0016, on = 1.0 - smoothstep(0.0, w, frame);
+      colour = mix(colour, vec3(0.42, 0.39, 0.33), on); rough = mix(rough, 0.35, on);
+    }
+  } else if (vKit.y > 9.5) {
     Photo p = denimLoose(uv * 1.7, px * 1.7, py * 1.7);
     vec2 at = uv - 1.0; float w = max(length(px) + length(py), 0.0006), seed = vBag.r * 91.0 + vBag.b * 57.0;
     colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.5 * photoOn); tilt = p.tilt * photoOn * 0.5; rough = 0.7;
@@ -365,10 +397,11 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
     rough = 0.52;
     Photo p = leather(uv, px, py);
     colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.8 * photoOn); tilt = p.tilt * photoOn * 0.8;
-    if (vKit.y > 7.5) { // a crease beside each seam, worn and darker at the edges
-      float edge = abs(across);
-      colour *= 1.0 - 0.5 * smoothstep(0.86, 1.0, edge) - 0.3 * (1.0 - smoothstep(0.0, 0.09, abs(edge - 0.74)));
-      colour += 0.35 * vBag * fine * step(0.4, fract(uv.y * 120.0)) * (1.0 - smoothstep(0.03, 0.06, abs(edge - 0.74)));
+    if (vKit.y > 7.5) { // broad webbing, woven in ribs, with a darker stripe along each edge
+      float edge = abs(across), rib = 0.5 + 0.5 * sin(uv.y * 2600.0 + 3.0 * edge);
+      colour = mix(vBag * 0.55, vec3(0.04, 0.038, 0.036), 0.55); rough = 0.85;
+      colour *= 0.86 + 0.28 * fine * rib + 0.1 * sin(uv.y * 23.0);
+      colour *= 1.0 - 0.3 * (1.0 - smoothstep(0.05, 0.1, abs(edge - 0.62))) - 0.55 * smoothstep(0.84, 1.0, edge);
     }
   } else if (made < 4.5) { colour = vec3(0.5, 0.48, 0.44); rough = 0.35; }
   else if (made < 5.5) { colour = vec3(0.012); rough = 0.25; }
