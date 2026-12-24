@@ -1,0 +1,104 @@
+// Follows the city's main cycle routes, as they run in reality, and counts what would stop or annoy a daily cyclist in the game:
+// no path where there is one, paths too narrow to meet on, steps in height, and things standing on the path.
+// The routes are lines from OpenStreetMap (pipeline/bike_routes.py → tests/fixtures/bike-routes.json), so the game is compared
+// with the city and not with its own data. Build first (npm run build).
+// Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cityPage } from './lib/city-page.mjs';
+
+// Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
+const LIMITS = { missing: 1030, narrow: 28500, step: 312, wall: 13, post: 42 };
+const IN_METRES = new Set(['missing', 'narrow']);
+const SAYS = {
+  missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
+  wall: 'a wall, house or water on the path', post: 'a tree, lamp or other thing on the path',
+};
+const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'test-results';
+const { routes } = JSON.parse(readFileSync(new URL('./fixtures/bike-routes.json', import.meta.url), 'utf8'));
+
+const city = await cityPage({ x: -130, z: -640, t: 14 });
+// How far the drawn surface lies above ctx.heightAt: the function by which the bike stands on it, as text, with what it needs.
+const source = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').replace(/^(import .*|export .* from .*)$/gm, '').replace(/^export /gm, '');
+const results = await city.page.evaluate(({ routes, ground }) => {
+  const drawn = new Function(`${ground}\nreturn surface;`)();
+  const { ctx } = window.__game, floor = ctx.floor;
+  // Pavements are only laid near the camera: ask for them where they will be.
+  ctx.floor = { slab: (x, z) => ctx.heightAt(x, z) + ctx.streetDetails.pavedAt(x, z) };
+  const me = ctx.player.position, kept = me.clone();
+  const EVERY = 2, REACH = 5, NARROW = 2, STEP = 0.06, CLOSE = 0.25; // m
+  const WAYS = new Set(['cycleway', 'path', 'track', 'footway', 'pedestrian', 'living_street']);
+  const OWN = new Set(['cycleway', 'path']);
+  const surface = (seg, x, z) => ctx.heightAt(x, z, ctx.bridges.heightOn(seg.way, x, z) ?? ctx.groundAt(x, z));
+
+  /** Puts samples in a row into places: [{ x, z, m, what }], m metres long. */
+  const places = (found) => {
+    const list = [];
+    for (const f of found) {
+      const last = list.at(-1);
+      if (last && f.at - last.to <= 3 * EVERY && last.what === f.what) { last.to = f.at; last.m = last.to - last.from + EVERY; } else list.push({ x: Math.round(f.x), z: Math.round(f.z), what: f.what, from: f.at, to: f.at, m: EVERY });
+    }
+    return list.map(({ x, z, what, m }) => ({ x, z, what, m: Math.round(m) }));
+  };
+
+  const all = routes.map(({ n, p, k }) => {
+    const found = { missing: [], narrow: [], step: [], wall: [], post: [] };
+    let at = 0, metres = 0, carry = 0;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const ax = p[i] / 10, az = -p[i + 1] / 10, bx = p[i + 2] / 10, bz = -p[i + 3] / 10, len = Math.hypot(bx - ax, bz - az);
+      const own = k[i / 2] === '0';
+      if (own) metres += len;
+      let d = carry;
+      for (; d < len; d += EVERY) {
+        if (!own) continue; // in the street itself, or pushed across: not a path
+        const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len, s = at + d;
+        const hit = ctx.nearestRoad(x, z, REACH, (r) => OWN.has(r.cls));
+        if (!hit) {
+          const other = ctx.nearestRoad(x, z, REACH, (r) => WAYS.has(r.cls));
+          found.missing.push({ x, z, at: s, what: other ? other.seg.cls : 'nothing' });
+          continue;
+        }
+        const w = hit.seg.halfAt ? 2 * hit.seg.halfAt(hit.x, hit.z) : hit.seg.width;
+        if (w < NARROW) found.narrow.push({ x: hit.x, z: hit.z, at: s, what: hit.seg.cls });
+        const dx = Math.sin(hit.dir), dz = Math.cos(hit.dir), y = surface(hit.seg, hit.x, hit.z);
+        me.set(hit.x, y, hit.z); // what is a wall depends on where the bike is: on a bridge or under it
+        let before = 0;
+        for (let e = 0; e < EVERY; e += CLOSE) {
+          const h = (t) => { const px = hit.x + dx * t, pz = hit.z + dz * t; return ctx.heightAt(px, pz, y) + drawn(ctx, px, y, pz); };
+          const next = h(e + CLOSE), rise = Math.abs(next - (e ? before : h(e)));
+          before = next;
+          if (rise > STEP + CLOSE * 0.1) { found.step.push({ x: hit.x, z: hit.z, at: s, what: `${Math.round(rise * 100)} cm`.replace(/^\d{3,} cm/, 'over a metre') }); break; }
+        }
+        const sides = [0, Math.max(0, Math.min(0.8, w / 2 - 0.35))].flatMap((o) => (o ? [o, -o] : [0]));
+        if (sides.some((o) => ctx.blockedAt(hit.x + dz * o, hit.z - dx * o))) found.wall.push({ x: hit.x, z: hit.z, at: s, what: 'solid' });
+        for (const o of sides) {
+          const post = [1, -1].map((q) => ctx.postAt(hit.x + dz * o, hit.z - dx * o, 0.35, dx * q, dz * q, y)).find(Boolean);
+          if (post) { found.post.push({ x: hit.x, z: hit.z, at: s, what: post.kind }); break; }
+        }
+      }
+      carry = d - len;
+      at += len;
+    }
+    return { n, metres: Math.round(metres), ...Object.fromEntries(Object.entries(found).map(([c, f]) => [c, places(f)])) };
+  });
+  me.copy(kept);
+  ctx.floor = floor;
+  return all;
+}, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
+
+const errors = await city.errors();
+await city.close();
+mkdirSync(out, { recursive: true });
+writeFileSync(`${out}/bike-routes.json`, JSON.stringify(results));
+
+const list = process.argv.includes('--list'), sum = (c, f) => results.reduce((n, r) => n + f(r[c]), 0), metres = (l) => l.reduce((n, p) => n + p.m, 0);
+console.log(`${'route'.padEnd(34)}  length ${Object.keys(LIMITS).map((c) => c.padStart(16)).join('')}`);
+for (const r of results) console.log(`${r.n.padEnd(34)} ${String(r.metres).padStart(5)} m ${Object.keys(LIMITS).map((c) => `${r[c].length} (${metres(r[c])} m)`.padStart(16)).join('')}`);
+let bad = errors.length;
+for (const e of errors.slice(0, 5)) console.log('FAIL page error:', e);
+for (const [c, limit] of Object.entries(LIMITS)) {
+  const places = sum(c, (l) => l.length), m = sum(c, metres), ok = (IN_METRES.has(c) ? m : places) <= limit;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${SAYS[c]}: ${places} places, ${m} m (at most ${limit} ${IN_METRES.has(c) ? 'm' : 'places'})`);
+  if (!ok || list) for (const r of results) for (const p of r[c].slice(0, list ? 99 : 3)) console.log(`       ${p.x},${p.z}  ${p.m} m  ${p.what}  (${r.n})`);
+}
+process.exit(bad ? 1 : 0);
