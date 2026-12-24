@@ -27,6 +27,7 @@ SLANT = 15       # m along the street for each metre that it moves to the side, 
 ON_TRACK = 0.5    # m
 BEND = 0.08        # how much further one place may move than the next, for each metre between them
 PINNED = {"motorway", "trunk"}
+RIGHT = {"Basargatan"}   # runs over Kungstorget without kerbs, in the middle between the cars that src/traffic/kungstorget.js has from the aerial photo
 INSIDE = 1.0      # m of a path that may come to lie in a house as its street moves
 ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals", "bus_stop")   # the points of furniture.json that lie on the middle of a street
 
@@ -105,7 +106,7 @@ def fix(segs, kerbs, solid=(), bays=()):
     for k in roads:
         for p in points(segs[k]):
             users[p].add(k)
-    pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br")
+    pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("n") in RIGHT or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br")
                                               or segs[k]["c"] in USUAL and "w" in segs[k] for k in ks)}
     tracks = [line_of(s["p"], 0.1) for s in segs if s["t"] == "rail"]
     rails = STRtree(tracks)
