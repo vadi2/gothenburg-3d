@@ -85,7 +85,7 @@ function startWorker() {
     worker.onerror = failed;
   } catch (err) { failed(err); }
   const here = (err) => {
-    console.warn(`landmarks worker: ${err.message || 'did not start'}; building on the main thread`);
+    if (err) console.warn(`landmarks worker: ${err.message || 'did not start'}; building on the main thread`);
     worker?.terminate(); worker = null;
     return import('../landmarks/houses.js');
   };
@@ -94,7 +94,7 @@ function startWorker() {
   const model = async (job, each) => {
     const have = new Set();
     try {
-      if (!worker) throw new Error('did not start');
+      if (!worker) throw null; // here() has already said why
       await new Promise((resolve, reject) => {
         worker.onmessage = ({ data }) => { if (data.done) resolve(); else { have.add(data.i); each(data); } };
         worker.onerror = reject;
