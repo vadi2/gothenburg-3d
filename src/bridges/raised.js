@@ -702,16 +702,18 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       for (const p of group) groups.set(p, group);
     }
   }
-  /** Whether `group` runs along its line. Asked when the lowest of it has its turn: the bridges below are as high as they get by then. */
+  const waiting = new Set(plans.map((p) => p.path)); // bridges that haven't had their turn: how high they get isn't known yet
+  /** Whether `group` runs along its line. Asked when the first of it has its turn; not if one of them crosses a bridge that is still waiting. */
   const settle = (group) => {
     for (const p of group) { groups.delete(p); p.path.span = true; }
-    const kept = (p) => { measure(p); return !p.blocked && !p.beside && choose(p)?.length === p.found.filter((c) => !c.free).length; };
+    const kept = (p) => { measure(p); return !p.blocked && !p.beside && !p.found.some((c) => waiting.has(c.e.path)) && choose(p)?.length === p.found.filter((c) => !c.free).length; };
     if ([...group].every(kept)) return true;
     for (const p of group) p.path.span = false;
     return false;
   };
   for (const plan of plans) {
     if (groups.has(plan) && settle(groups.get(plan))) any = true;
+    waiting.delete(plan.path);
     const { path, found, beside, along, blocked } = plan, { at } = path;
     if (along) {
       // The pavement of a raised road: level with it all along, ramps beyond both ends.

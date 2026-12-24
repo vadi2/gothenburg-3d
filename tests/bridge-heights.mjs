@@ -36,13 +36,15 @@ check('raised where the line from bank to bank is too low over a road', over.len
   const cycles = line('road', 'cycleway', [150, -100, 150, 100], { br: 1, lv: 1 }), y = valley([[0, 0, 100, 0], [100, 0, 200, 0]], 0, [cycles], [cycles]).filter((p) => p.x > 110 && p.x < 190).map((p) => p.y);
   check('not from bank to bank over a bridge whose height is not known', y.every((v) => v < 9), y.length ? `${Math.max(...y).toFixed(1)} m` : 'no deck');
 }
-{ // The lower of two bridges climbs over a street of its own. Tram tracks hold the ends of the upper one down, so that it can't climb as well.
+// The lower of two bridges climbs over a street of its own. Tram tracks hold the ends of the upper one down, so that it can't climb as well.
+// uppers: the level of its two pieces. A piece on level 1 has its turn before the lower bridge is up.
+for (const uppers of [[2, 2], [1, 2]]) {
   const tram = (x) => line('rail', 'tram', [x, -100, x, 100]);
-  const upper = road([0, 0, 30, 0], { br: 1, lv: 2, id: 'upper' }), lower = line('road', 'secondary', [15, -30, 15, 40], { br: 1, lv: 1, id: 'lower' });
-  const decks = decksOf([road([-200, 0, -6, 0, 0, 0]), upper, road([30, 0, 36, 0, 230, 0]), road([15, -200, 15, -30]), lower, road([15, 40, 15, 200]), road([5, 15, 25, 15]), tram(-6), tram(36)],
+  const upper = uppers.map((lv, i) => road([[0, 0, 8, 0], [8, 0, 30, 0]][i], { br: 1, lv, id: 'upper' })), lower = line('road', 'secondary', [15, -30, 15, 40], { br: 1, lv: 1, id: 'lower' });
+  const decks = decksOf([road([-200, 0, -6, 0, 0, 0]), ...upper, road([30, 0, 36, 0, 230, 0]), road([15, -200, 15, -30]), lower, road([15, 40, 15, 200]), road([5, 15, 25, 15]), tram(-6), tram(36)],
     (x) => (x <= 0 || x >= 30 ? 6 : 0));
   const at = (id) => decks.filter((d) => d.s.id === id).flatMap((d) => d.pts).reduce((a, p) => (Math.hypot(p.x - 15, p.z) < Math.hypot((a?.x ?? 99) - 15, a?.z ?? 99) ? p : a), null)?.y;
-  check('no upper bridge without room over the lower one', at('lower') > 4 && (at('upper') === undefined || at('upper') - at('lower') > 4.4), `lower ${at('lower')?.toFixed(1)} m, upper ${at('upper')?.toFixed(1) ?? 'none'}`);
+  check(`no upper bridge without room over the lower one, pieces on levels ${uppers.join(' and ')}`, at('lower') > 4 && (at('upper') === undefined || at('upper') - at('lower') > 4.4), `lower ${at('lower')?.toFixed(1)} m, upper ${at('upper')?.toFixed(1) ?? 'none'}`);
 }
 
 // ---------- The city.
