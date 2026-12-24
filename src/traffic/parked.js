@@ -43,7 +43,7 @@ function* plan(ctx, segments, landuse, pick) {
   let n = 0;
   for (const s of segments) { // footpaths, where there are car parks
     if (++n % 3000 === 0) yield;
-    if (s.t !== 'road' || s.tu || !PATHS.has(s.c)) continue;
+    if (s.t !== 'road' || s.tu || !(PATHS.has(s.c) || s.c === 'cycleway')) continue;
     for (let i = 0; i + 3 < s.p.length; i += 2) {
       const [ax, az, bx, bz] = [s.p[i] / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10];
       if (cells.at(ax, az).length || cells.at(bx, bz).length || cells.at((ax + bx) / 2, (az + bz) / 2).length) {
