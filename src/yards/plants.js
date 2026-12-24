@@ -165,6 +165,53 @@ export function* paintFoliage(image, px) {
   return canvas;
 }
 
+/** A wild bush of the woods, 1 m wide and 1 m high: `many` leafy twigs of `size` m on stems that fan out from one foot, open enough to look into. */
+export function wildBush(THREE, many, size, stems) {
+  const rand = rng(31), pos = [], nor = [], uv = [], col = [], V = () => new THREE.Vector3(), at = V(), way = V(), side = V(), out = V();
+  const quad = (a, b, lit) => { // a, b: half widths at the foot and the tip; b also tells twig (leaves) from stem
+    for (const [i, j] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) {
+      const w = j ? b : a;
+      pos.push(at.x + side.x * i * w + way.x * j, at.y + side.y * i * w + way.y * j, at.z + side.z * i * w + way.z * j);
+      nor.push(out.x, out.y, out.z);
+      uv.push(stems ? 0.1667 + i * 0.0015 : (0.5 + i * 0.49) / 3, stems ? 0.01 + 0.06 * j : 0.01 + 0.98 * j); // the linden: broad leaves
+      col.push(lit, lit, lit);
+    }
+  };
+  const fans = Array.from({ length: 9 }, (_, i) => { const a = i * 2.4 + rand(), t = i ? 0.35 + 0.75 * rand() : 0.1; return [Math.sin(t) * Math.cos(a) * 0.52, Math.cos(t), Math.sin(t) * Math.sin(a) * 0.52].map((v) => v * (0.75 + 0.3 * rand())); });
+  for (const [x, y, z] of stems ? fans : []) {
+    at.set(x * 0.1, -0.12, z * 0.1); way.set(x * 0.8, y * 0.8 + 0.12, z * 0.8); out.set(x, 0.3, z).normalize();
+    for (const a of [0, 1]) { side.set(a ? 1 : 0, 0, a ? 0 : 1); quad(0.016, 0.005, 0.3); }
+  }
+  for (let k = 0; k < (stems ? 0 : many); k++) {
+    // Along a stem, more of them further out; every fourth hangs low, so that the bush closes towards the ground.
+    const [x, y, z] = fans[k % fans.length], low = k % 4 === 3, t = low ? 0.12 + 0.2 * rand() : 0.3 + 0.7 * Math.sqrt(rand()), a = rand() * 6.283;
+    at.set(x * t + 0.1 * (rand() - 0.5), y * t, z * t + 0.1 * (rand() - 0.5));
+    way.set(Math.cos(a), low ? 0.05 + 0.3 * rand() : 0.1 + 0.9 * rand(), Math.sin(a)).normalize().addScaledVector(out.set(x, 0, z), 0.9).normalize();
+    side.set(rand() - 0.5, rand() - 0.5, rand() - 0.5).addScaledVector(way, -side.dot(way)).normalize();
+    const s = size * (0.75 + 0.5 * rand());
+    way.multiplyScalar(s);
+    out.copy(at).addScaledVector(way, 0.6).setY(at.y * 0.7 + 0.25).normalize(); // lit as one round bush, not as cards
+    quad(s * 0.5, s * 0.5, 0.45 + 0.55 * Math.min(1, Math.hypot(at.x + way.x * 0.5, (at.y + way.y * 0.5) * 0.55, at.z + way.z * 0.5) / 0.5));
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+  return g;
+}
+
+export function wildMaterial(THREE, reach, map) {
+  const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true });
+  m.name = 'yard-wild';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      ${PLACE}
+      ${sink(reach)}
+      #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+  };
+  return m;
+}
+
 const PLACE = `
   vec4 plantAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);`;
 const sink = (reach) => `transformed.y *= 1.0 - smoothstep(${(reach * 0.86).toFixed(1)}, ${reach.toFixed(1)}, distance(plantAt.xz, cameraPosition.xz));`;

@@ -221,7 +221,8 @@ function* plant(mask, mapped, ctx, segments) {
   const grid = rng(1621); // three numbers for each square, whatever comes of it
   let rand = grid; // of the tree at hand
   const trees = [];
-  // Trees by the 4 m bucket they stand in, chained by `next` where there are more.
+  // Trees by the 4 m bucket they stand in, chained by `next` where there are more. It stays on them: deleting it from 200,000 trees
+  // takes 75 ms, and leaves objects that everything after this reads more slowly.
   const B = 4, bw = Math.ceil((mask.maxx - mask.minx) / B) + 2, taken = new Map();
   const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
   function crowded(x, z, d) {
@@ -248,7 +249,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 }; // spruces stay slim: their branches reach down to the rider
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) return;
@@ -288,7 +289,7 @@ function* plant(mask, mapped, ctx, segments) {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
   };
-  const survey = count(SURVEY), dense = count(32);
+  const survey = count(SURVEY), dense = count(32), noFirs = count(64); // the last: where a photo shows no conifers
 
   let n = 0;
   const { young = [], ...grown } = mapped;
@@ -297,11 +298,12 @@ function* plant(mask, mapped, ctx, segments) {
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     rand = from(p[i], p[i + 1]);
     survey.add(mx, mz); dense.add(mx, mz);
+    if (kind === 'leafy') noFirs.add(mx, mz);
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
     // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
     const size = wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
     add(x, z, sp, size);
@@ -327,7 +329,7 @@ function* plant(mask, mapped, ctx, segments) {
       if (roll > (perHa * grove - there) * share || (!leafy && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
       rand = from(Math.round(px * 10), Math.round(pz * 10));
       const k = patch(px, pz, 0.6);
-      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
+      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : noFirs.at(px, pz) ? LINDEN : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
   }
   const before = trees.length;
@@ -341,7 +343,7 @@ function* plant(mask, mapped, ctx, segments) {
   const lot = rng(2012);
   for (let i = 0; i < young.length; i += 2) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
-    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
+    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1, next: undefined });
   }
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
@@ -360,7 +362,6 @@ function* plant(mask, mapped, ctx, segments) {
       if (Math.hypot(t.x - m.x, t.z - m.z) < Math.max(0.6, STEM[t.sp] * t.s + 0.35)) gone.add(t);
     }
   }
-  for (const t of trees) delete t.next;
   return gone.size ? trees.filter((t) => !gone.has(t)) : trees;
 }
 
