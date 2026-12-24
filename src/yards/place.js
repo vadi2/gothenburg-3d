@@ -129,7 +129,7 @@ export function* placeRows(ctx) {
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: (x, z) => others(x, z) && !villaSurveyed(x, z), far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true) });
-  yield* placeSurveyed(ctx, data['plot-lines'], plots.villas, trees, add);
+  yield* placeSurveyed(ctx, data['plot-lines'], plots.villas, { trees, crowded, add });
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z),
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),

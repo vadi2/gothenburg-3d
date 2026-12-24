@@ -17,6 +17,7 @@ DISTRICTS = ("Landala", "Landala Egnahem", "Johanneberg")
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0   # m
 TWICE = 0.8      # m: the survey draws both sides of a wall, the second within this of the first is the same one
+HEDGE = 0.6      # m: a hedge this close to a wall is left out, a fence this close to a hedge is hidden in it
 OFF_RAILS = 7    # m: fences between tracks belong to the tram
 OFF_WALL = 0.35  # m: the edge of a roof or a terrace of the house itself is no garden wall
 
@@ -53,12 +54,14 @@ def main(raw="data-raw", out="public/data"):
         found[kind] = [g.simplify(0.15) for g in shapely.get_parts(lines) if g.geom_type == "LineString"]
     walls = once(found["wall"])
     beside = shapely.union_all(found["fence"]).buffer(TWICE)
+    hedges = [p for g in once(found["hedge"], elsewhere) for p in shapely.get_parts(g.difference(shapely.union_all(walls).buffer(HEDGE))) if p.geom_type == "LineString" and p.length >= SHORTEST]
+    grown = shapely.union_all(hedges).buffer(HEDGE)
     kept = {"wall": [], "topped": []}
     for g in walls:
         for kind, part in (("topped", g.intersection(beside)), ("wall", g.difference(beside))):
             kept[kind] += [p for p in shapely.get_parts(part) if p.geom_type == "LineString" and p.length >= SHORTEST]
-    kept["fence"] = once(found["fence"], walls)
-    kept["hedge"] = once(found["hedge"], elsewhere)
+    kept["fence"] = [p for g in once(found["fence"], walls) for p in shapely.get_parts(g.difference(grown)) if p.geom_type == "LineString" and p.length >= SHORTEST]
+    kept["hedge"] = hedges
     data = {k: sorted([int(v) for v in np.round(np.array(g.coords)[:, :2] * 10).ravel()] for g in v) for k, v in kept.items()}
     path = out / "plot-lines.json"
     path.write_text("{" + ",\n".join(f'"{k}":[\n' + ",\n".join(json.dumps(l, separators=(",", ":")) for l in v) + "]" for k, v in data.items()) + "}\n")

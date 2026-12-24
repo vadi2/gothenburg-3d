@@ -28,9 +28,7 @@ Meijerbergsgatan have tiles with a hip at each end of the row.
 **Assumed.** The colours of houses that no photo shows (Stuartsgatan, Palmstedtsgatan, Gibraltargatan 64 and 66, the far ends of some rows), and seven floors
 on Stuartsgatan and Palmstedtsgatan.
 
-**Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing. Eklandagatan 23 to 25 is pale render
-of 1934, nos. 33, 44 and 46 red-brown brick of six floors; Volrat Tham's three low slabs are dark enamelled sheet with white bands; Engdahlsgatan's
-rows are clad in sheet.
+**Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing.
 
 **From the aerial photo of 2025.** The slabs at 883,2263 and 918,2249 have a dormer 15 m wide under bright red sheet on the western slope; its height is a guess.
 

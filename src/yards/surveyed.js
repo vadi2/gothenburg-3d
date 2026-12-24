@@ -4,6 +4,8 @@ import { Grid } from '../core/spatial.js';
 const VILLAGE = [190, 2160, 570, 2480]; // Landala Egnahem's villas, [x0, z0, x1, z1]: everything round their plots is surveyed
 const SMOOTH = [[-259, 1440, 300, 1840], [420, 1500, 760, 2360]]; // Landala of the 1970s and the campus: walls of smooth blocks, not of rough stones
 const LONGEST = 9, SHORTEST = 0.8, STEP = 0.4; // m
+const DOORWAY = 1.6;   // m round a door
+const CARS = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
 const TRUNK = 0.45, POST = 0.3; // m from the middle of a line to the middle of a trunk; to a lamp, a sign or a bench: there it stays open
 const GATE = 0.62, TO_GATE = 3.5; // m to each side of the middle of a gate; m from where it was thought to be to the surveyed line
 const ON_WALL = 0.42;  // m above the ground: the foot of a fence on a wall
@@ -16,9 +18,9 @@ export const villaSurveyed = (x, z) => within(VILLAGE, x, z);
 
 /**
  * Generator: pauses often. lines: plot-lines.json; villas: from placePlots(). Moves the gates of surveyed villas onto the line that is really there, and drops those that
- * would stand in none. add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there. trees: a Grid of them. Rows stay open at gates, doors, paths, streets, trunks and posts.
+ * would stand in none. add(x, z, dx, dz, len, kind, sort, luck, h): puts a row there. trees: a Grid of them; crowded(x, z, r): does a row stand there already? Rows stay open at gates, doors, paths, streets, trunks and posts.
  */
-export function* placeSurveyed(ctx, lines, villas, trees, add) {
+export function* placeSurveyed(ctx, lines, villas, { trees, crowded, add }) {
   const parts = [], doors = new Grid(8), gates = new Grid(8);
   for (const sort in lines) for (const l of lines[sort]) for (let i = 0; i + 3 < l.length; i += 2) {
     const ax = l[i] / 10, az = -l[i + 1] / 10, bx = l[i + 2] / 10, bz = -l[i + 3] / 10, L = Math.hypot(bx - ax, bz - az);
@@ -47,11 +49,12 @@ export function* placeSurveyed(ctx, lines, villas, trees, add) {
   }
 
   const clear = (x, z, tall) => {
-    if (ctx.blockedAt(x, z) || doors.near(x, z, 1).some((d) => Math.hypot(d[0] - x, d[1] - z) < 1) || gates.near(x, z, GATE).some((d) => Math.hypot(d[0] - x, d[1] - z) < GATE)) return false;
-    if (trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < TRUNK) || ctx.postAt?.(x, z, POST)) return false;
-    const road = ctx.nearestRoad(x, z, 6);
-    return !road || road.dist > (road.seg.width || 2) / 2 + tall;
+    if (ctx.blockedAt(x, z) || doors.near(x, z, DOORWAY).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOORWAY) || gates.near(x, z, GATE).some((d) => Math.hypot(d[0] - x, d[1] - z) < GATE)) return false;
+    if (crowded(x, z, 0.7) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < TRUNK) || ctx.postAt?.(x, z, POST)) return false;
+    // The nearest line may be a footpath beside a wide street: both must be far enough.
+    return [ctx.nearestRoad(x, z, 6), ctx.nearestRoad(x, z, 14, (s) => CARS.has(s.cls))].every((road) => !road || road.dist > (road.seg.halfAt?.(x, z) ?? (road.seg.width || 2) / 2) + tall);
   };
+  const rows = []; // put there at the end: they may touch each other
   let n = 0;
   for (const { sort, ax, az, dx, dz, L } of parts) {
     if (!(++n % 40)) yield;
@@ -69,10 +72,11 @@ export function* placeSurveyed(ctx, lines, villas, trees, add) {
       if (from !== null && (!on || end || (m - from >= LONGEST && L - m >= SHORTEST))) { // no cut just before the end: the rest would be too short
         const to = on ? m : m - STEP;
         // Round a bend a line has many short pieces: those count too, stretched a little so that no gap shows.
-        if (to - from >= Math.min(SHORTEST, L - 0.01)) put(from, to + (end && L < 2 ? 0.05 : 0));
+        if (to - from >= Math.min(SHORTEST, L - 0.01)) rows.push([put, from, to + (end && L < 2 ? 0.05 : 0)]);
         from = on ? m : null;
       }
       if (end) break;
     }
   }
+  for (const [put, from, to] of rows) { put(from, to); if (!(++n % 100)) yield; }
 }
