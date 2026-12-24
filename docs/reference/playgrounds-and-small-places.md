@@ -20,7 +20,7 @@ ground with its wall (the game's slopes 7 %). The table's last column is how it 
 | Trees | Old ash and maple (a) with trunks up to 0.8 m thick **inside and in front of the playground**, branches from 3 m | A few middle-sized ones |
 
 ## Plaskis, the paddling pool at Älvsborgsplan, -2784,2415
-Photo [plaskis], spring 2026, just rebuilt. **The pool is missing in the game**: lawn and swings.
+Photo [plaskis], spring 2026, just rebuilt. **Built since #864** (looked at on 3fb5b058): water, pale rim, low yellow rail are right. Left: the row of limes, the house behind, the framed new trees.
 - Just over **1,000 m²**, from the 1930s, the only one of the city's historic paddling pools still in use; filled three months each summer (written: the city's environment committee, papers of 2023).
 - **Water pale turquoise** `#c0e1d9`, flat and shallow over a pale floor, straight edges, a pale stone rim level with the ground, a black handrail at the steps. White loungers or benches along the far side.
 - Outside the rim pale gravel, then a strip of lawn, a low rail, and a **row of six or more large limes (a)** about 12 m high, 8 to 10 m apart.
@@ -32,7 +32,7 @@ Photos [seminarie-house], [seminarie-path], April 2023; [seminarie-arch], August
 
 | What | Real | In the game |
 |---|---|---|
-| **The seminary, house 4956** | **Pale yellow plaster**, `#e0c6a4` in sun, with white bands and corners. A **tower at each end**, one step forward, with a white gable and a steep tiled hood cut off at the top. Between them a roof in two slopes of red tile, lower part steep and dark, upper part `#cc9986`; in the middle a **round gable with a clock**. Windows tall, white, with many small panes, singly | A flat-roofed block of sand-coloured brick on a grey concrete foot, small square windows |
+| **The seminary, house 4956**, built since #865 and right (c5f136f0) | **Pale yellow plaster**, `#e0c6a4` in sun, with white bands and corners. A **tower at each end**, one step forward, with a white gable and a steep tiled hood cut off at the top. Between them a roof in two slopes of red tile, lower part steep and dark, upper part `#cc9986`; in the middle a **round gable with a clock**. Windows tall, white, with many small panes, singly | Before #865 a flat-roofed block of brick |
 | Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Tall park trees with crowns from 4 m |
 | Main path | 4 m wide, straight, pale grey fine gravel with an edge of small setts | Several narrow winding paths over lawn |
 | Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Lawn, green and red park benches |

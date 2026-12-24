@@ -58,7 +58,7 @@ export default {
       return h && !h.seg.bridge && beside > MOWN - more && beside < DEEP + more && (more || terrain.pavedAt(x, z) < 0.35) ? 0.55 : 0;
     };
     const parked = (x, z) => ctx.baysAt && [-0.4, 0.4].some((d) => ctx.baysAt(x + d, z + d) || ctx.baysAt(x + d, z - d)); // car parks, traffic/parked.js
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !parked(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);

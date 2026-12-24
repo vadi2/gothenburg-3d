@@ -1,4 +1,4 @@
-// Lorensbergsteatern, Sjöfartsmuseet and Örgryte gamla kyrka.
+// Lorensbergsteatern and Örgryte gamla kyrka.
 // Plans follow the map outlines. The map data has no colours or roof shapes for them: walls, roofs, heights, windows, doors
 // and all details are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
@@ -6,13 +6,11 @@ import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const STAGE = plaster('#e8dcc0'), STAGE_TRIM = plaster('#f5efdf'), STAGE_LOW = stone('#cbbfa6'), GREEN_TIN = metal('#7da392'), LEAD = metal('#5a6164');
-const HULL = brick('#8a6a5a'), HULL_DARK = brick('#6f5549'), LIMESTONE = stone('#c9c1ae'), COPPER = metal('#86b09e');
 const CHALK = plaster('#edeae0'), CHALK_TRIM = plaster('#dcd6c6'), SHINGLE = paint('#46423d', 'slate'), TAR = paint('#3a3029', 'wood');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), LOUVRE = paint('#2c2a27', 'wood');
 
 export default [
   { name: 'Lorensbergsteatern', at: [788.7, 1001.2], origin: [788.7, 1001.2], heading: -44.1, door: [35, 0], build: theatre },
-  { name: 'Sjöfartsmuseet', at: [-2068.2, 893.5], origin: [-2068.2, 893.5], heading: 29.6, door: [4, 18.5], build: maritime },
   { name: 'Örgryte gamla kyrka', at: [1789.8, 963.6], origin: [1789.8, 963.6], heading: -1.3, door: [-16.5, -1.5], hall: true, build: orgryte },
 ];
 
@@ -53,35 +51,6 @@ function theatre(p, f, drop) {
   for (let i = 1; i <= 8; i++) { const [x, z] = line[i]; p.cyl(0.33, 0.39, 3.5, 12, STAGE_TRIM, x, 6.45, z); p.box(0.95, 0.22, 0.95, STAGE_TRIM, x, 8.3, z); p.box(0.95, 0.24, 0.95, STAGE_TRIM, x, 4.6, z); }
   for (let i = 1; i < 8; i++) f.balustrade(rail[i], rail[i + 1], LOW, STAGE_TRIM);
   for (let i = 0; i < 9; i++) f.tri(GREEN_TIN, [bow[i][0], LOW, bow[i][1]], [bow[i + 1][0], LOW, bow[i + 1][1]], [25.4, EAVE - 0.6, 0], [0, 1, 0]);
-}
-
-/** Sjöfartsmuseet, 1933: a severe brick block on the edge of the hill, its front to the park and a high back to the river. */
-function maritime(p, f, drop) {
-  const main = rect(-26, 34.4, -13.7, 16.5), link = rect(-32, -25.8, -1.1, 5.3), west = rect(-39.8, -31.6, -6.9, 10.7), EAVE = 11.6, X = 4.2;
-  const w = { frame: LIMESTONE, fw: 0.14, bars: [1, 2], sill: 0.16, lit: 0.45 };
-  const dress = (r, eave) => { f.band(r, -drop, -3.6, 0.18, C.granite); f.walls(r, -3.6, eave, HULL); f.band(r, 0.4, 0.8, 0.14, LIMESTONE); f.band(r, eave - 0.9, eave - 0.72, 0.08, HULL_DARK); f.band(r, eave - 0.35, eave, 0.4, LIMESTONE); };
-  const [north, east, south, side] = edges(main);
-  dress(main, EAVE); f.hip(-26, 34.4, -13.7, 16.5, EAVE, 15.2, COPPER, { over: 0.6, end: 13 });
-  // Drainpipes at the corners and between the windows.
-  for (const [e, ts] of [[north, [0.5, north.len / 3, (north.len * 2) / 3, north.len - 0.5]], [south, [0.4, south.len - 0.4]], [east, [0.5, east.len - 0.5]]]) for (const t of ts) { const [x, z] = at(e, t); p.cyl(0.07, 0.07, e === south ? 11.6 : 15.2, 6, LEAD, x + e.n[0] * 0.2, e === south ? 5.4 : 3.6, z + e.n[1] * 0.2); }
-  // Front: seven windows on either side of a stone doorway two storeys high.
-  for (const e of [span(south, 0.6, 25.4), span(south, south.len - 25.4 - 0.6, south.len - 0.6)]) { f.row(e, 7, 1.7, 1.3, 2.2, w); f.row(e, 7, 5.7, 1.5, 3.8, { ...w, bars: [1, 4] }); }
-  const D = rect(X - 4.2, X + 4.2, 12, 17.1), z = 17.1;
-  f.walls(D, -drop, EAVE + 0.8, LIMESTONE); f.band(D, EAVE + 0.4, EAVE + 0.9, 0.25, LIMESTONE); f.quad(COPPER, ...D.map(([a, b]) => [a, EAVE + 0.85, b]), [0, 1, 0]);
-  f.window(X, z, 0, 1, 0.75, 2.6, 3.7, { glass: OAK, frame: LIMESTONE, fw: 0.34, out: 0.2, bars: [3, 3], bar: OAK_BAR, hood: 0.7 }); p.steps(X, z + 0.2, 0, 1, 5, 0.75, 1);
-  for (const o of [-2.4, 0, 2.4]) f.window(X + o, z, 0, 1, 6, 1.4, 4.4, { ...w, bars: [1, 5], lit: 1 });
-  // Back and ends: the hill drops, so two more storeys come out of the ground.
-  for (const [e, n] of [[north, 15], [east, 7]]) {
-    f.row(e, n, 1.7, 1.3, 2.2, w); f.row(e, n, 5.7, 1.5, 3.8, { ...w, bars: [1, 4] });
-    const low = (i) => e === east && i > 2; // the park side of the end wall stays in the hill
-    f.row(e, n, -2.6, 1.3, 1.9, { ...w, bars: [1, 1], skip: low }); f.row(e, n, -5.6, 1.1, 1.3, { ...w, bars: [1, 0], proud: 0.18, lit: 0.2, skip: (i) => e === east || i % 5 === 2 });
-  }
-  f.row(side, 7, 5.7, 1.5, 3.8, { ...w, bars: [1, 4] });
-  // Link and west pavilion.
-  dress(link, 7.4); f.quad(COPPER, ...p.grow(link, 0.4).map(([a, b]) => [a, 7.4, b]), [0, 1, 0]); for (const i of [0, 2]) f.row(edges(link)[i], 2, 1.7, 1.2, 3.6, { ...w, bars: [1, 3], margin: 0.3 });
-  dress(west, 9); f.hip(-39.8, -31.6, -6.9, 10.7, 9, 11.4, COPPER, { over: 0.5, end: 3.6 });
-  { const [n, , s, o] = edges(west); f.row(o, 5, 5, 1.3, 2.6, w); f.row(o, 5, 1.7, 1.3, 1.9, { ...w, bars: [1, 1] }); f.row(o, 5, -2.2, 1.2, 1.5, { ...w, bars: [1, 1] }); for (const e of [n, s]) { f.row(e, 2, 5, 1.3, 2.6, w); f.row(e, 2, 1.7, 1.3, 1.9, { ...w, bars: [1, 1] }); } }
-  for (const [x, zc] of [[-14, 6], [22, -6]]) f.chimney(x, zc, 12, 17.2, 1.8, 1.1, HULL_DARK);
 }
 
 /** Örgryte gamla kyrka: a small whitewashed country church, thick walls and small windows, now inside the city. */
