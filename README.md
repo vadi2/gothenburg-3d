@@ -20,7 +20,8 @@ node tests/city-sense.mjs         # houses on streets, lamps in walls and other 
 ## CI and deploy
 `.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
 `tests/*.mjs` files join by themselves), one half of them on each of two machines. Screenshots and reports are attached to the
-run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. `main` is tested the same way, then published to
+run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. A pull request that only
+changes `docs/` or the `*.md` files next to it skips all that and passes. `main` is tested the same way, then published to
 GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
@@ -36,6 +37,7 @@ python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond 
 python3 -I pipeline/yard_piers.py public/data                 # the two piers under the shipyard cranes
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
+python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries, from the city's survey
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines

@@ -3,6 +3,7 @@
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 const STEP = 2.2;       // m between points along the shore
@@ -24,7 +25,7 @@ export default {
     for (const w of water) {
       // Stora dammen is plain "water" on the map; the small ones of that kind are fountains.
       if (!w.r || poolWater(w) || !(NATURAL.has(w.c) || BUILT.has(w.c) || w.c === 'water' && size(w.r[0]) > 1000)) continue;
-      if (w.n === PLASKIS) continue; // has a rim of its own
+      if (w.n === PLASKIS || gardenPool(w)) continue; // have a rim of their own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (BUILT.has(w.c)) rim(ctx, shore, stone);
