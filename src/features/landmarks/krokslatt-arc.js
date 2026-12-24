@@ -1,6 +1,6 @@
 // The curved block at Krokslätt: seven sections under low brown roofs, a ground floor with a red roof of its own that stands out towards the
-// tracks. Outline, eaves and ground floor off the city's base map, roofs off its aerial photo of 2025, walls off a photo from the hill across the
-// valley; docs/reference/krokslatt.md says what is a guess.
+// tracks. Outline, eaves and ground floor off the city's base map, roofs off its aerial photo of 2025, the walls to the street off a photo from the hill across
+// the valley; docs/reference/krokslatt.md says what is a guess.
 import { paint } from '../../core/landmark-kit.js';
 import { edges } from './facade.js';
 import { balconies, floors } from './buras-steps.js';
@@ -38,7 +38,7 @@ function build(p, f, drop) {
     if (i === 6) { floors(f, yard, 1, all, 1.4, 1.35, pane); continue; }
     const m = Math.round(yard.len / 3.1); floors(f, yard, m, all, 1.55, 1.35, pane); balconies(p, yard, yard.len * 0.42, 7.6, slabs, WHITE);
     piece(p, yard, yard.len - 4.4, yard.len - 2.8, 2.4, 4.7, 0, 0.08, DOOR); piece(p, yard, yard.len - 4.8, yard.len - 2.4, 4.8, 5, 0, 1.3, GREY);
-    // A room for lift and laundry on the street side of every roof, and flues along the ridge.
+    // A room for lift and laundry on the street side of every roof but the last, and flues along the ridge.
     const box = [P(0.62, 0.06), P(0.84, 0.06), P(0.84, 0.44), P(0.62, 0.44)], B = edges(box); p.prism(box, E, TOP + 0.55, CLAY, GREY); p.prism(p.grow(box, 0.2), TOP + 0.5, TOP + 0.68, GREY, CLAY);
     if (B[0].len > 3) f.row(B[0], 2, E + 1.4, 1.3, 1, pane);
     for (const t of [0.3, 0.7]) { const [x, z] = P(t, 0.56); p.box(1.3, 1.4, 0.9, CLAY, x, TOP + 0.2, z); }

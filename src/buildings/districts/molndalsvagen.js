@@ -10,7 +10,6 @@ const modern = (wall, felt, more) => ({ style: LAMELLA, fresh: 1, walls: [wall],
 const rail = (colour, every, to) => ({ cols: [colour], every, to, min: 6 });
 
 export const LOOKS = {
-  // North of Sankt Sigfridsgatan: pale brick over a dark ground floor of shops, windows in dark upright recesses.
   // The block round a yard: pale panels, the street towards the hill with balconies of glass.
   milePanels: modern('#cfcfc7', TAR, { plain: 1, foot: [3.4, '#8a8c8b'] }),
   milePanelsWest: modern('#b9bcba', TAR, { foot: [3.4, '#6f7473'], balcony: rail('#c4cdcf', 2, WEST) }),
@@ -19,7 +18,7 @@ export const LOOKS = {
   mileTiles: { style: LAMELLA, walls: ['#96573f'], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b4574a', dormers: 1, foot: [4, '#8b513c', 1] },
   mileCopper: { style: LAMELLA, walls: ['#74493b'], brick: 1, tight: 1, plain: 1, roof: 'hipped', pitch: 0.12, sheet: '#7fb3a2' },
   mileDark: { style: LAMELLA, walls: ['#45403d'], brick: 1, fresh: 1, tight: 1, plain: 1, roof: 'flat', felt: '#7a6348', cap: '#2d2c2c', board: 0.5 },
-  // Offices like three combs: bands of grey sheet and glass, the ends clad in black.
+  // Three offices like a comb: bands of grey sheet and glass, the ends clad in black.
   mileBlack: { style: MODERN, seed: 80, walls: ['#8f9496'], roof: 'flat', felt: TAR, cap: '#2b2d2f', board: 0.6, gable: '#505458', foot: [2.4, '#505458'], bands: { col: '#c4c6c5', from: 0, to: 0.36, fronts: 1 } },
   // Between them and the street two low floors of white sheet, shops, with a car park on the roof.
   mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#5b5d5e', cap: '#e6e7e4', board: 0.7 },
@@ -33,7 +32,7 @@ export const LOOKS = {
   mileBrickTan: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b58c68', dormers: 1, foot: [4, '#6a4034', 1] },
   // White uprights with green panels under every window.
   mileGreen: { style: MODERN, seed: 80, walls: ['#d9dcd9'], roof: 'flat', felt: TAR, cap: '#dfe0dc', board: 0.5, bands: { col: '#48605c', from: 0, to: 0.36 } },
-  // Flats in four slabs beside the river: white, balconies edged in blue.
+  // Flats in four slabs beside the river: white, the southern one with balconies edged in blue.
   mileRiver: modern('#e3e3dd', SLATE, { balcony: rail('#d8e0e3', 2, WEST) }),
   mileRiverSouth: modern('#e3e3dd', SLATE, { balcony: { ...rail('#3f7392', 2, SOUTH), cols: ['#dfe3e2', '#3f7392'] } }),
   // The office tower: bands of blue glass and white sheet; the one beside it glass, with white ends and small square windows.

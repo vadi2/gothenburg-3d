@@ -1,4 +1,4 @@
-// Burås in Krokslätt: the school, the terraces and stepped blocks behind it, the slabs from Fridkullagatan to Fredriksdalsgatan, and villas that krokslattSlope.js leaves out.
+// Burås in Krokslätt: the school, the terraces behind it, the slabs from Fridkullagatan to Fredriksdalsgatan, and villas that krokslattSlope.js leaves out.
 // Colours, floors and roofs after air photos of 2013 and 2025, the school and Kvarteret Rusken after the city museum's book; see docs/reference/buras.md, also for what is a guess.
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';

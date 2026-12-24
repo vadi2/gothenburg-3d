@@ -1,7 +1,8 @@
 // Two modern buildings: the round timber hall south of the amusement park and Guldhedskyrkan.
 // From published descriptions: the hall is 110 m across and almost 30 m high, has a slightly tilted planted roof with an
 // upper floor in three lobes, 51 glulam columns along its edge and a roof that reaches 10 m past the glass. The church (1966, Helge Zimdal) has dark brick, large
-// plain walls, flat roofs and a glazed passage to the parish hall. Plans follow the map; all other details are guesses.
+// plain walls, flat roofs and a glazed passage to the parish hall. Plans follow the map, the hall's roof, paving and
+// paths the city's aerial photo of 2025; all other details are guesses.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { hills } from './roof-garden.js';

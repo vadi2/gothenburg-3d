@@ -13,8 +13,8 @@ the City of Gothenburg's aerial photo of 2025 and base map (CC0). x east, z sout
 - World of Volvo (1830,1963): roof of red-brown sedum with a white rim 2.4 m wide; the upper floor has three lobes under dark grey sheet; pale paving reaches 4 m past the eaves, then beds, then sedum again; a winding pale path south-east of it. All traced from the aerial photo.
 - (1906,2498) the new block, built by hand (`src/features/landmarks/milpale-block.js`): pale beige brick, dark bays, a dark ground floor. The base map gives two houses with a gap of 5 m between them at both ends; roofs at 16.3, 19.3, 21.7 and 24.6 m above the sea: olive sedum in the north, east and south, rust-coloured sedum round a terrace with plant boxes in the west, dark sheet on the highest part. A paved court with round beds, a small lawn, a sandpit and a pyramid of glass.
 - (1777,3057): bent row, white walls, orange tiles, dormers.
-- The two old blocks on Eklandagatan nearest the city, (1181,1437) and (1303,1448): roofs change from house to house, 18 and 22 houses, orange, brown, pink; one long dark roof in the south, at (1188,1513).
-- The two blocks south of them, (1318,1830) and (1399,1813): 15 houses each, red, orange, brown and grey side by side, rows of dormers on ten of them. Lawn and trees in the courts, paving only along the walls (`pipeline/krokslatt_courts.py`).
+- The two old blocks on Eklandagatan nearest the city, (1181,1437) and (1303,1448): roofs change from house to house, 18 and 22 houses, orange, brown, pink; one long dark roof in the south, at (1188,1513). A lawn in the western court.
+- The two blocks south of them, (1318,1830) and (1399,1813): 15 houses each, red, orange, brown and grey side by side, rows of dormers on ten of them. Lawn in the courts, paving only along the walls (`pipeline/krokslatt_courts.py`).
 
 ## The houses that were missing
 `pipeline/krokslatt-sheds.json` has 76, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298), the upper car park at (1509,2889). Outlines from the base map, checked one by one against the aerial photo.
@@ -22,10 +22,10 @@ Heights: the base map's roof lines above the city's height model. The white shop
 Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the street is mapped on top of them; a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 
 ## Guesses
-- (1906,2498): which bays are dark, the balconies and all of the walls to the court; the steps from the street up to the court.
+- (1906,2498): which bays are dark, the balconies and all of the walls to the court; the steps from the street up to the court, and that it lies on a garage.
 - The walls at Eklandagatan (1181,1437) and (1303,1448): no open street photo there. The look of the yards and the backs of the works.
 - One colour for each roof; in truth the side to the street and the side to the yard often differ.
-- The heights at Eklandagatan (1181,1437) and (1303,1448): all houses of a block have the one height of the old outline.
+- The heights at Eklandagatan (1318,1830) and (1399,1813): all houses of a block have the one height of the old outline. North of them, at (1181,1437) and (1303,1448), each house has the level measured there.
 
 ## Still wrong
 - (1357,1890), the south corner of a block, has a flat roof; the real one turns the corner under tiles.

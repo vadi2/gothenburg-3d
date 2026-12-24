@@ -14,10 +14,10 @@ Sources: the city museum's book on Gothenburg's buildings worth keeping (vol. 1 
   yellow chimneys, balconies of corrugated sheet.
 - **Örgryte's hospital for epidemics** (1674,2622), 1902: boards, two floors under a broken roof, a stair tower with a small dome at each end; red roof in 2025.
 - **Terraces** (1538,2404), (1559,2437), (1590,2402): yellow-brown brick, black roofs, white balconies. The ground falls ten metres under the last one: three floors downhill.
-- **Three stepped blocks** (1441,2474), (1469,2444), (1501,2461): red-brown brick, four floors, flat pale brown roofs with white rims. The base map gives the parts: 57.7 m above the sea in the middle, 55.1 on the wings. The second has the plan of the first, the third stands the other way round.
+- **Three stepped blocks** (1441,2474), (1469,2444), (1501,2461): red-brown brick, four floors, flat pale brown roofs with white rims. The base map gives the parts: 57.6 and 58.3 m above the sea in the middle, 55.1 on the wings. The second has the plan of the first, the third stands the other way round.
 - **Lilla Glasmästaregatan** (1475,2627): yellow-brown brick, a comb of two wings at an angle. One slope rises from the outer eaves (55.8 m) to ridges of about 59.3; narrow slopes fall towards the court, with an upright strip between them (57.0 to 58.5). In front a car park on a deck, 2.5 m above the grass. (1440,2618): a tower of six floors (61.6), one lower on its sides (58.8), on a base of one floor.
 - **The terrace** (1298,3005): four sections that step down the street, eaves 52.4, 51.5, 50.5 and 50.4 m above the sea, four homes in each. Dark red tiles towards the street (brown on the lowest section), orange ones towards the gardens, there a dormer five metres wide of green copper on every home.
-  Both are built by hand: `src/features/landmarks/buras-steps.js` and `fridkulla-terrace.js`.
+  These three are built by hand: `src/features/landmarks/buras-steps.js` and `fridkulla-terrace.js`.
 - **Glasmästareplatsen**: an angled block (1310,2659) and slabs (1281,2683), (1400,2668) with weathered tiles and slopes all round; south of the street orange
   tiles, with a dormer or a skylight at every bay.
 - **Fridkullagatan** (1202 to 1237, 2660 to 2704): pale render, three floors, brown tiles. (1244,2647): red-brown brick, two floors.

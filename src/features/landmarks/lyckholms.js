@@ -48,7 +48,7 @@ export function slopes(f, p, x0, x1, z0, z1, y0, y1, along, hex, over = 0.4) {
   }
 }
 
-/** 1891: seven floors of red brick over a foot of rough blocks, small arched windows, a stepped gable in zinc where the kiln stood, the gateway with its clock. */
+/** 1891: a foot of rough blocks, red brick with five rows of windows, small arched windows, a stepped gable in zinc where the kiln stood, the gateway with its clock. */
 function malthouse(p, f, drop) {
   const EAVE = 16, RIDGE = 21.6, GATE = 7.5, ring = [[0, 0], [20.6, 0], [20.6, 23.9], [21.6, 29.6], [27.5, 30.7], [24.4, 43.2], [0, 37.4]], E = edges(ring);
   f.walls(ring, -drop, 3.1, FOOT); f.walls(ring, 3.1, EAVE, RED); f.band(ring, 3, 3.3, 0.14, PALE);

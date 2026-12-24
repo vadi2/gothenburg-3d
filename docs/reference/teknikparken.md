@@ -8,8 +8,8 @@ Built by hand in `src/features/landmarks/teknikparken.js`; 230 m from (631,2427)
 - **A joint** 4 m wide with a low glass roof.
 - **South, 163 m long:** 11.7 m high along the street, the back 2.4 m higher from the middle on. The first 61 m are 22 m deep, the rest 11 m.
 - **On the roof:** pale green sheet, three dark plant rooms (27, 22 and 24 m long), rows of solar panels, blocks of cooling fans on the deep part.
-- **Along the street:** a strip 2.2 m deep and 8.3 m high under a sloping blue roof, taken for glass, and three round stair towers in it that reach a little over the eaves, at (671,2508), (694,2557) and (718,2606).
+- **Along the street:** a strip 2.2 m deep and 8.3 m high under a sloping blue roof, and three round stair towers in it that reach a little over the eaves, at (671,2508), (694,2557) and (718,2606).
 
 ## Guesses
-- All walls: pale panels with bands of windows, as the picture from the air in [chalmers-and-guldheden.md](chalmers-and-guldheden.md) hints. The two glazed floors of the strip along the street. No open photo from the ground was found.
+- All walls: pale panels with bands of windows, as the picture from the air in [chalmers-and-guldheden.md](chalmers-and-guldheden.md) hints. The two glazed floors of the strip along the street, and that its blue roof is glass. No open photo from the ground was found.
 - The height of the plant rooms, 3.4 m, from their shadows.

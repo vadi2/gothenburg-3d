@@ -112,7 +112,7 @@ function comb(p, f, drop) {
   for (let x = 9.5; x < 53; x += 2.5) p.box(0.1, 0.012, 5, WHITE, x, 0.306, 5.8);
 }
 
-/** Six floors in two blocks that are shifted against each other, a floor lower on three sides, on a base of one floor. */
+/** Six floors in two blocks that are shifted against each other, lower parts on all four sides, on a base of one floor. */
 function tower(p, f, drop) {
   const zero = 41.9, TOP = 61.6 - zero, LOW = 58.8 - zero, west = rect(4.1, 14.4, -56.6, -43.7), east = rect(9.6, 17.3, -52.2, -39.9), sides = [rect(0.4, 4.2, -56, -46), rect(17.2, 21.1, -52.2, -41.6)], south = rect(5.8, 15.5, -43.8, -36.2), north = rect(4.5, 14.2, -64.2, -56.5);
   flat(p, f, west, -drop, TOP, YELLOW); flat(p, f, east, -drop, TOP + 0.4, YELLOW); for (const r of [...sides, south, north]) flat(p, f, r, -drop, LOW, YELLOW);

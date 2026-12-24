@@ -87,7 +87,7 @@ function finishing(p, f, drop) {
   for (const [x, z] of [[4, 23], [4.6, 25.4], [18.6, 36]]) p.box(1.1, 0.9, 1.1, IRON, x, H + 0.5, z);
 }
 
-/** The oldest part, 1870 to 1890: a hall whose northern gable is clad in black, a white-roofed one across it, and a long low row with roof terraces. */
+/** The oldest part, 1870 to 1890: a hall whose northern gable is clad in dark grey, a white-roofed one across it, and a long low row with roof terraces. */
 function dyeing(p, f, drop) {
   const hall = rect(0, 13.6, 0, 23), mid = rect(13.6, 19.4, 0, 23), cross = rect(0, 17.6, 23, 42.2), lane = rect(19.4, 26, 5.5, 55), foot = rect(13.6, 19.4, 42.2, 50), H = edges(hall), X = edges(cross), N = edges(lane), S = 5.6;
   f.walls(hall, -drop, S, TAN); f.hip(0, 13.6, 0, 23, S, 9.4, MOSS, { over: 0.35, end: 0, wall: TAN });

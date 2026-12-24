@@ -14,4 +14,4 @@ the repository. Outlines and roofs: the City of Gothenburg's base map and aerial
 - Heights but for the chimney: counted floors. The walls of the dye house to the river and its windows to the lane. What the boxes on its roof look like close up.
 
 ## Still wrong
-- The southern gables of the store and of the long house beside it (1911,2233) are clad in dark sheet; in the game they are brick.
+- The southern gables of the store and of the long house beside it (1911,2233) are gables clad in dark sheet; in the game the roof slopes down there.

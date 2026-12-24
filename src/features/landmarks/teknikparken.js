@@ -1,4 +1,4 @@
-// The long house of Teknikparken at Chalmers: a hall under pale green sheet, and behind a joint of glass a row of laboratories in steps, with
+// The long house of Teknikparken at Chalmers: a hall under pale green sheet, and behind a joint of glass a long row in steps, with
 // dark plant rooms, fans and solar panels on the roof and three round stair towers towards the sports ground. Outline and heights off the city's
 // base map, roofs off its aerial photo of 2025; docs/reference/teknikparken.md says what is a guess, first of all the walls.
 import { paint } from '../../core/landmark-kit.js';
@@ -33,7 +33,7 @@ function build(p, f, drop) {
   flat(p, f, rect(7.6, 32.1, 23.1, 29), -drop, 5.1, WALL, FELT, STEEL); floors(f, H[0], 15, rows, 3.2, 1.7, broad); floors(f, H[2], 15, [6.2, 9.4], 3.2, 1.5, broad); floors(f, H[3], 5, rows, 3, 1.7, broad);
   // The joint.
   const joint = rect(59.5, 63.7, 0.2, 11.5), J = edges(joint); flat(p, f, joint, -drop, 4.6, WALL, GLASS, STEEL, 0.1); f.row(J[0], 1, 0.1, 3.2, 3.6, { ...pane, bars: [2, 1], lit: 1 });
-  // The laboratories: a lower strip along the street and a taller one behind it.
+  // The southern part: a lower strip along the street and a taller one behind it.
   const wide = rect(63.7, 124.4, 1.3, 23.3), long = rect(124.2, 226.3, 1.3, 12.6), tall = rect(124.4, 207.6, 5.4, 12.5);
   for (const r of [wide, long]) flat(p, f, r, -drop, FRONT, WALL, MINT, MINT, 0.35);
   flat(p, f, tall, FRONT - 0.3, BACK, WALL, MINT, MINT, 0.25);

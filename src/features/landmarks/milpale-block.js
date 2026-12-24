@@ -12,7 +12,7 @@ export default [{ name: 'Milpålegatan, new block', at: [1883, 2490], origin: [1
 const pane = { frame: IRON, bar: IRON, fw: 0.06, out: 0.02, depth: 0.2, bars: [1, 0], lit: 0.35 };
 
 function build(p, f, drop, ground) {
-  // Heights above the lane in the west: the roofs in the map, 16.3, 19.3, 21.7 and 24.6 m above the sea, are three metres apart.
+  // Heights above the lane in the west: the roofs in the map, 16.3, 19.3, 21.7 and 24.6 m above the sea, are a floor apart.
   const box = (x0, x1, z0, z1, top, roof) => { const r = rect(x0, x1, z0, z1); flat(p, f, r, -drop, top, BRICK, roof, DARK, 0.45); return edges(r); };
   const level = (top) => { const ys = []; for (let y = top - 2.1; y > 3.7; y -= 3.05) ys.push(y); return ys; };
   /** A front: a dark ground floor with wide panes, windows above it, and dark bays with balconies in some places. */
