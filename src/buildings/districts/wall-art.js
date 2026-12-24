@@ -1,16 +1,19 @@
 // What single walls carry that no other house has: paintings, an outside stair, a hotel's balconies and awnings, black slabs, bars before glass. A look asks for
-// it with `art`, a list of { kind, to: only walls that face this way, [east, north], near: only the wall within 4 m of this point, [east, north] }.
+// it with `art`, a list of { kind, to: only walls that face this way, [east, north], near: only the wall within 4 m of this point, [east, north],
+// long: only walls of this many metres, [from, to] }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { MODERN, PLAIN, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
+import { front } from './tower-fronts.js';
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top]. */
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
+ * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {
     if (a.to && nx * a.to[0] + ny * a.to[1] < 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
-    if (L < 4) continue;
+    if (L < (a.long?.[0] ?? 4) || L > (a.long?.[1] ?? Infinity)) continue;
     t.setDepth(0);
     KINDS[a.kind](tools(t, w), a, w);
   }
@@ -41,6 +44,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
+  front,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);

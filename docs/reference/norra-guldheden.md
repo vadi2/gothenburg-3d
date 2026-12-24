@@ -14,11 +14,15 @@ fronts in shade between z 1580 and 2110, and south fronts further down. So a wal
 At -211,1732 · -145,1734 · -85,1737 · -6,1722 · 52,1768 · 111,1817 · 139,1887. Written: 7 floors on a T-shaped plan, red brick, steep tiled roofs with a ridge,
 no eaves; balconies half let into the wall, with sides of corrugated sheet; a low brick house with a tiled ridge of its own in the middle of the roof; entrance
 between heavy brick piers. Written: some have been washed over. Photo 2021: five are pale pink, those at -85,1737 and -6,1722 redder.
-**In the game:** plan, roofs, box on the roof, colours. **Missing:** piers at the entrance, bays on the north front.
-Floors follow from the eaves on the map, so the white towers below get 5 instead of 7 until the city has its own numbers of floors.
+Photos 2021 and 2023, the same on all seven: on the south front of the stem (12 m) a stack of balconies at each corner, windows between them; on the short south wall of each
+arm (8 to 9 m) one stack next to the stem, the outer half closed; two bays up the north front.
+**In the game:** plan with the bays, roofs, box on the roof, colours, balconies and windows of the south fronts. **Missing:** piers at the entrance (which side it is on is not known).
+**Guess:** how deep the balconies are (0.45 m before the wall), the door beside the window.
 
 ## Towers inside the bend
 At -51,1776 · -119,1784 · -197,1781 · 0,1775 · 56,1824: white in 2021, hipped orange tiles with eaves, a reddish box on the roof, balconies along the south front.
+Five floors: 15.3 to 16.2 m to the eaves, and five rows of balconies in the photo. Two kinds: those at -119,1784 and 0,1775 have a stack at each end of an 18.7 m front, two rows of
+windows between, and a stack each on the short south walls beside it; the other three have two narrower stacks on a front of 17 m that is otherwise closed. **Guess:** the depth, 0.9 m.
 At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves, tall stair windows.
 
 ## Slabs
@@ -26,10 +30,12 @@ At -48,1945: yellow brick. Written: yellow brick, a moulded band under the eaves
 |---|---|---|---|
 | Dalheimers gata, Dan Broströms väg and round about | 3 | yellow brick with a patterned cornice | hipped orange tiles |
 | Lövskogsgatan, Ängemarken, Fricksgatan | 3 | red brick | hipped brown tiles, solar panels on eight of them (2025); new orange tiles at -202,2136 · -196,2094 · -211,2175 · -209,2231 |
-| Lövskogsgatan, four towers at -351,1919 · -296,1911 · -268,1958 · -317,1971 | 6 | pale yellow brick | hipped, **green copper** |
-| Four towers round -254,2050 | 6 | clad in pale sheet | hipped, brown-red tiles |
+| Lövskogsgatan, four towers at -351,1919 · -296,1911 · -268,1958 · -317,1971 | 6 | pale yellow brick | hipped, **green copper**. Balconies: two stacks to the south, one near the north end of the west side, one on the east side (2021) |
+| Four towers round -254,2050 | 6 | clad in pale sheet | hipped, brown-red tiles in 2021, new orange ones in 2025. Red balconies near the north end of the west and the east side, none to the south |
 
-**Missing:** solar panels. The house at -161,2028 has the wrong height on the map by about 4 m.
+The map has one house in the bend at -161,2028. The aerial photo and the heights on the base map show two: a slab of three floors at -173,2022 (edge of the roof 66.9 m above the sea, ground
+56.0 to 56.2, so 10.7 m, balconies to the west), and across its end a low house at -159,2045 (60.3 m, ground 55.8 to 57.0, so 3.9 m) with orange tiles and three broad dormers to the north.
+**Missing:** solar panels, and the row of screens along the south side of the low house.
 
 ## Guldhedstorget
 - **The square** (photo): 39 × 40 m of nine pale stone fields, 9 m each, with bands of reddish slabs between. It was a lawn with holes in the game, because the map
