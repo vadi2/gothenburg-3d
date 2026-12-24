@@ -16,7 +16,7 @@ under `$PACKS` (system assets, skins01, skins02, hair01, shirts02, pants02, shoe
 **Another figure** (other tool, other body) needs only a `mesh.json` and `mesh.bin` as `export.py` writes them, and the same places in the picture:
 `SPOT` in `export.py`. `mesh.bin` has, per part: places (3 floats a point), bones (4 integers), weights (4 floats), the face (8 floats, see `features` in
 `export.py`; 0 where nothing moves), then triangles (3 integers) and their places in the picture (6 floats). `src/features/people/face.js` moves the face. The shader in `src/features/people/scanned.js` (`FINE`) tells skin, eyes, hair, shoes and cloth apart by those places.
-A new name also needs a line in `CAST` there and its licences in `public/credits.html`.
+A new name also needs a line in `CAST` there and its licences in `credits/t13.html` (`CLAUDE.md`, rule 5).
 
 What went wrong on the way, so that nobody repeats it:
 - Garments of separate pieces fall apart as cloth: use one-piece ones. Trousers with modelled folds look better left alone.

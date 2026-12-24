@@ -1,5 +1,5 @@
 # person.py <who> <out prefix>: builds a test person with MPFB, saves a .blend and renders face, bust and whole.
-# PACKS=<folder with the unzipped asset packs>; the licence of every asset used is in public/credits.html.
+# PACKS=<folder with the unzipped asset packs>; the licence of every asset used is in public/credits.html or credits/.
 import bpy,sys,os,glob,math,time
 from mathutils import Vector
 who,out=sys.argv[1:3];X=os.environ['PACKS']+'/'
