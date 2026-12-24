@@ -40,7 +40,7 @@ Three floors under hipped tiled roofs round a green: **yellow brick in the west,
 ## Named buildings
 | Place | What it is |
 |---|---|
-| 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick, low brown roofs edged in green copper; bell tower 3307,-1308, parish hall 3342,-1304 |
+| 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick. Modelled by hand from the published plan (`landmarks/harlanda-terminal.js`). Roofs in the photos of 2017 and 2025: grey-brown on the nave and the parish hall (3342,-1304), redder on the aisle and the sacristy, all edged in green copper; a low copper pyramid on the bell tower (3307,-1308) |
 | 3425,-1407 | Kålltorpshemmet, 1954, Ralph Erskine: two floors, red brick to the street, roughcast to the yard, orange tiles |
 | 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass, sedum roofs |
 | 3544,-1308 | Munkebäckstorget: a low centre and a slab under orange tiles |
@@ -52,4 +52,4 @@ Three floors under hipped tiled roofs round a green: **yellow brick in the west,
 ## Still missing
 - Heights and floors: they wait for the count of floors of the whole city.
 - The front gardens with low walls along Björcksgatan, sheds in its yards, the porches of the villas.
-- The church's low roofs in several levels, the glass on the balconies of Nya Munkebäck, the two paintings (T09).
+- The glass on the balconies of Nya Munkebäck, the two paintings (T09).
