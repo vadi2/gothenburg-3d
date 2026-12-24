@@ -39,9 +39,14 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 10 km of fences near villas and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/place.js`). Left out:
 pieces under 1 m, what touches a house, fences on top of walls and what would stand on a carriageway. **Guessed:** their height, what a wall is built of (rough granite in the game) and the paint of a fence.
 
+## Garages, sheds and heights
+83 garages, sheds and parts of houses that the map lacks are in `pipeline/missing_houses.json` for the two districts: outline and roof edge measured (base map), each one looked up on the photo of 2025; those under trees that do not show were left out. Their walls hardly show: colours guessed, and that low ones are at least 2 m
+and garages at most 3.2 m high. Most of them stand in the gardens of the white quarter in Kärralund. Three plots that are empty in 2025 (2228,182; 2346,27; 2945,609) no longer have a house.
+**Heights** of the 1,109 houses with one clear outline in the base map: the game's eaves differ from the measured ones by 0.1 m in the middle case. Where they differ by more than 1.5 m, mostly on Prospect Hill's west slope, it is the ground of the game that lies too low (5 m at 1740,860 and 1820,620), not the house.
+
 ## The ground (`pipeline/yards_east.py`, asphalt in `pipeline/asphalt_yards.py`)
 Seen: between the rows at Daltorpsgatan, and nearly everywhere else, a small garden to every house; paving only in the lanes and at the garages of the patio houses (2380 to 2745, 230 to 390), whose lanes are pale gravel or setts. Böskolan has a grey asphalt yard round
 all three houses with a planted island, climbing frames on gravel and a pitch of green turf; the school at Bögatan (2330,735) asphalt behind it and playgrounds on gravel. The outlines are read off the photo, to a metre or so.
 
 ## Not done
-The columns at the doors of Överåsgatan, the lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the roof terraces of Brödragatan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). Plots without a house in 2025 that have one in the game: 2228,182; 2346,27; in 2025 being built: 2059,722; 2167,762; 2351,326. Heights are the map's until #1126 is in.
+The columns at the doors of Överåsgatan, the lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the roof terraces of Brödragatan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). In 2025 being built: 2059,722; 2167,762; 2351,326.
