@@ -23,9 +23,10 @@ const STEPS = { z0: -12.75, z1: -20.5, x0: -29.3, x1: 30.1, dx: 6.3, top: 4.06, 
 const ARCH = { axis: 0.55, bay: 7.19, w: 3.8, top: 17, front: -19.6, back: -26 };
 const MUSEUM = { x0: -39.4, x1: 40.3, z0: -39.5, eave: 23.3, top: 26.5 };
 const STAIR = { x: 10, y: -4.85, slope: 0.2803, z1: 5.1, wall: 5.75, half: 0.62, west: 24.3, landing: -0.79, east: -27.3 }; // along the wall, rising outwards
-const COURT = { x: 13.4, y: -5.75, z0: 14, z1: 14.8, z2: 28.6, z3: 30.8, y3: -6.86, end: 39.5, yEnd: -7.5, side: [14.2, 15.3], bay: [16, 27.5] };
+const COURT = { x: 13.4, y: -5.75, z0: 14, z1: 14.8, z2: 28.6, z3: 30.8, y3: -6.86, end: 39.5, yEnd: -7.17, side: [14.2, 15.3], bay: [16, 27.5] };
 const CURVE = [[13.3, 32.2], [15, 32.6], [16.5, 33.4], [17.8, 34.6], [18.8, 35.9], [19.3, 37.3], [19.6, 39.5]]; // the low walls that open towards the square
 const ROMDAHL = { x0: 37, x1: 42.4, z0: -10.3, z1: -7.7 }; // the steps in from the park on the west side
+const EAST = { x0: -51, x1: -52.5, z0: 6.6, z1: 12.6 }; // steps up from the street in the east, where the map's path comes in
 const RETAIN = [[40.4, -19.6], [43, -13], [41.4, -7.1]];
 const line = (q, q0, y0, q1, y1) => y0 + (y1 - y0) * Math.min(1, Math.max(0, (q - q0) / (q1 - q0)));
 const plaza = (z) => -5 - 0.0085 * z;
@@ -33,17 +34,18 @@ const curveAt = (z) => { for (let i = 1; i < CURVE.length; i++) if (z < CURVE[i]
 
 /** Where the stone lies below our smooth ground, the ground is taken out: convex quads for terrain-trenches.js. */
 export const HOLES = [
-  [-50.6, -71.2, -39.6, -71.2, -39.6, -19.6, -50.6, -19.6], [-50.6, -19.7, 30.8, -19.7, 30.8, 12, -50.6, 12], [-50.9, 12, 30.8, 12, 30.8, 33, -50.9, 33], [-43.1, 33, 30.8, 33, 30.8, 39.3, -43.1, 39.3],
+  [-50.6, -71.2, -38.5, -71.2, -38.5, -39.6, -50.6, -39.6], [-50.6, -39.6, -39.5, -39.6, -39.5, -19.6, -50.6, -19.6], [-50.6, -19.7, 30.8, -19.7, 30.8, 12, -50.6, 12], [-50.9, 12, 30.8, 12, 30.8, 33, -50.9, 33], [-43.1, 33, 30.8, 33, 30.8, 39.3, -43.1, 39.3],
   [30.8, -19.7, 40.4, -19.7, 43, -13, 30.8, -13], [30.8, -13, 43, -13, 41.4, -7.1, 30.8, -7.1],
 ].map((q) => [0, 2, 4, 6].flatMap((i) => gotaWorld(q[i], q[i + 1])));
 
-/** Height of the stone at a point, steps taken as slopes; undefined beside it. The bike and the people go by this. `park` = height at the top of the steps in from the park. */
-function stoneAt(x, z, park) {
+/** Height of the stone at a point, steps taken as slopes; undefined beside it. The bike and the people go by this. `park`, `street` = heights at the far ends of the steps in from the park and from the street in the east. */
+function stoneAt(x, z, park, street) {
   const ax = Math.abs(x);
+  if (x < EAST.x0 && x > EAST.x1 && z > EAST.z0 && z < EAST.z1) return line(x, EAST.x1, street, EAST.x0, plaza(z));
   if (z < -71.3 || z > COURT.end || x < -51) return undefined;
   if (z <= 0) {
     if (x < -50.5) return undefined;
-    if (x < MUSEUM.x0) return 0;
+    if (x < (z < MUSEUM.z0 ? -38.4 : MUSEUM.x0)) return 0;
     if (z < ARCH.back || x > line(z, -19.6, 40.4, -13, 43) || (z > -13 && x > line(z, -13, 43, -7.1, 41.4)) || (z > -7 && x > 33) || (z > -3.7 && x > 29.4)) return undefined;
     if (x > STAIR.west && z > -1.7) return line(z, -1.7, 0, -0.2, STAIR.landing);
     if (x > ROMDAHL.x0 && z > ROMDAHL.z0 && z < ROMDAHL.z1) return line(x, ROMDAHL.x0, 0, ROMDAHL.x1, park);
@@ -68,6 +70,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
   const V = (...a) => new THREE.Vector3(...a), M = () => new THREE.Matrix4(), fine = ctx.quality === 'cinematic';
   const terrain = ctx.terrain?.heightAt ?? (() => 0), ground = (lx, lz) => terrain(...gotaWorld(lx, lz)) - level;
   const park = ground(ROMDAHL.x1 + 1, (ROMDAHL.z0 + ROMDAHL.z1) / 2) + 0.04;
+  const street = ground(EAST.x1 - 0.3, (EAST.z0 + EAST.z1) / 2);
   const fence = (ring, kind = 'landmark') => ctx.addCollider(Float64Array.from(ring.flatMap(([u, v]) => gotaWorld(u, v))), kind);
   const box = (x0, x1, z0, z1, kind) => fence([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], kind);
 
@@ -151,7 +154,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
 
   function terraces() {
     const s = STAIR;
-    floor([[-50.5, -71.3], [-39.4, -71.3], [-39.4, -19.5], [40.4, -19.5], ...RETAIN.slice(1), [33, -7.1], [33, -3.6], [29.5, -3.6], [29.5, -1.7], [s.west, -1.7], [s.west, 0], [s.east, 0], [s.east, 6.2], [-50.5, 6.2]], () => 0);
+    floor([[-50.5, -71.3], [-38.3, -71.3], [-38.3, -39.4], [-39.3, -39.4], [-39.3, -19.5], [40.4, -19.5], ...RETAIN.slice(1), [33, -7.1], [33, -3.6], [29.5, -3.6], [29.5, -1.7], [s.west, -1.7], [s.west, 0], [s.east, 0], [s.east, 6.2], [-50.5, 6.2]], () => 0);
     // The broad steps, one block on the other.
     const t = STEPS, rise = t.top / t.n;
     for (let i = 0; i < t.n; i++) { const k = i / t.n; p.block(t.x0 + k * t.dx, t.x1 - k * t.dx, rise * i, rise * (i + 1), t.z1, t.z0 + k * (t.z1 - t.z0), i % 2 ? C.granite : C.step); }
@@ -159,7 +162,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     for (const x of [-13.8, -2.9, 4, 14.9]) { const z = -16.6, k = (t.z0 - z) / (t.z0 - t.z1); p.block(x - 0.45, x + 0.45, 1.5, k * t.top + 0.42, z - 0.3, z + 0.3, C.granite); } // low stone blocks half way up
     // The edge of the terrace: a coping, bollards and flagpoles.
     p.block(s.east, s.west, -0.22, 0.05, -0.55, 0.12, KERB);
-    chain([[-22.6, -0.25, 0.05], [22.6, -0.25, 0.05]], 4.1); box(-26.6, -22.6, -0.35, -0.15); box(22.6, s.west, -0.35, -0.15);
+    chain([[-22.6, -0.25, 0.05], [22.6, -0.25, 0.05]], 4.1, { solid: false }); box(-26.6, s.west, -0.35, 0.12);
     rail([[-26.6, 0.05, -0.25], [-23, 0.05, -0.25]]);
     for (const x of [-16.9, -8.45, 0, 8.45, 16.9]) {
       p.cyl(0.045, 0.085, 12, 10, C.white, x, 6, -1.25); p.cyl(0.13, 0.13, 0.09, 10, C.gold, x, 12.05, -1.25); p.cyl(0.24, 0.28, 0.14, 10, C.graniteDark, x, 0.07, -1.25);
@@ -190,8 +193,8 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     wall([[41.4, -7.1, over(41.4, -7.1)], [33.4, -7.1, 0.5]], -1);
 
     // The deck along the street in the east: a long wall with the museum's lower windows in it.
-    p.block(-50.5, -50, FOOT, 0, -71.3, 6.2, WALL); p.block(-50.5, -39.4, FOOT, 0, -71.3, -70.8, WALL);
-    wall([[-50.25, -71.2, 0.55], [-50.25, 6.1, 0.55]], -0.2); wall([[-50.4, -71.05, 0.55], [-39.4, -71.05, 0.55]], -0.2);
+    p.block(-50.5, -50, FOOT, 0, -71.3, 6.2, WALL); p.block(-50.5, -38.4, FOOT, 0, -71.3, -70.8, WALL);
+    wall([[-50.25, -71.2, 0.55], [-50.25, 6.1, 0.55]], -0.2); wall([[-50.4, -71.05, 0.55], [-38.4, -71.05, 0.55]], -0.2);
     for (let z = -26; z < 3; z += 4.4) p.window(-50.5, z, -1, 0, ground(-51.5, z) + 0.9, 3.2, 2.1, false, PANE, 0.05, ZINC, 1);
   }
 
@@ -220,7 +223,6 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     sign('GÖTEBORGS KONSTMUSEUM', (x0 + x1) / 2, head + 0.5, 0, 0, 1, 0.6, 1.18);
     sign('KONSTHALLEN', 11.4, head - 0.35, 0, 0, 1, 0.36, 1.18);
     glow([x0 - 9, 0, -0.26], [s.west, 0, -0.26], 0, 1, 1.6); glow([s.east + 1, 0, -0.26], [x0 - 9, 0, -0.26], 0, 1, 0.9);
-    box(x0 - 3, x1 + 2, -0.55, -0.4); // the glass front
     /** Bronze bars both ways across a frame, with small plates in some of the diamonds. */
     function lattice(a, b, c, d, pitch, w, z, plates) {
       const W = b - a, H = d - c, q = pitch * Math.SQRT2, seg = (x0, y0, x1, y1) => { const l = Math.hypot(x1 - x0, y1 - y0); if (l > 0.12) p.add(new THREE.BoxGeometry(l, w, 0.05), plates ? PATINA : BARS, M().makeRotationZ(Math.atan2(y1 - y0, x1 - x0)).setPosition(a + (x0 + x1) / 2, c + (y0 + y1) / 2, z)); };
@@ -277,6 +279,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     const slope = (z) => line(z, z3, y3, end, yEnd);
     floor([[-half, z3 - 0.02], ...curve(-1).map(([a, b]) => [a, b === 39.4 ? end : b]), ...curve(1).reverse().map(([a, b]) => [a, b === 39.4 ? end : b]), [half, z3 - 0.02]], (_, z) => slope(z));
     p.block(-19.6, 19.6, FOOT, yEnd - 0.01, end - 0.3, end, C.granite);
+    for (let i = 0; i < 4; i++) p.block(EAST.x1 + 0.5 * i, -50.8, FOOT, street + ((plaza(9.6) - street) * (i + 1)) / 4, EAST.z0, EAST.z1, i % 2 ? C.step : C.granite); // in from the street
     wall([[-51, 13, plaza(33) + 0.45], [-51, 33, plaza(33) + 0.45], [-43.2, 33, plaza(33) + 0.45], [-43.2, 39.5, plaza(33) + 0.45]], FOOT, { half: 0.28, cap: 0.2, over: 0.1 });
     wall([[42, 39.5, plaza(36) + 0.45], [42, 37, plaza(36) + 0.45], [30, 37.25, plaza(36) + 0.45]], FOOT, { half: 0.25 });
   }
@@ -428,11 +431,11 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     ctx.onUpdate(function raise() {
       if (raise.done) return;
       raise.done = true;
-      const { at, reach, edge, top, slope } = poseidon, corners = [[-51, -71.3], [43.4, -71.3], [43.4, 39.6], [-51, 39.6]].flatMap((v) => gotaWorld(...v));
+      const { at, reach, edge, top, slope } = poseidon, corners = [[-53, -71.3], [43.4, -71.3], [43.4, 39.6], [-53, 39.6]].flatMap((v) => gotaWorld(...v));
       ctx.raiseGround((wx, wz, h) => {
         const round = Math.hypot(wx - at.x, wz - at.z) - edge;
         if (round < reach) return Math.max(h, at.y + top - Math.max(0, round) * slope);
-        const s = stoneAt(...gotaLocal(wx, wz), park);
+        const s = stoneAt(...gotaLocal(wx, wz), park, street);
         return s === undefined ? h : level + s;
       }, ringBounds([...corners, at.x - edge - reach, at.z - edge - reach, at.x + edge + reach, at.z + edge + reach]));
     });
