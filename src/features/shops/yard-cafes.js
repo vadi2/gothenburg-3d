@@ -16,6 +16,16 @@ const YARDS = [
     small: [[18.6, 2.3], [20.8, 2.6], [23, 2.2], [25.1, 2.7], [6.2, 6.1], [8.5, 6.4], [10.7, 6], [13, 6.3], [15.3, 6], [25, 6.2], [6.4, 22.6], [8.7, 22.8], [11, 22.7], [13.9, 19.4], [16.2, 19.6]],
     planters: [[5.6, 8.7], [9, 8.7], [12.4, 8.7], [15.8, 8.7], [19.2, 8.7], [22.6, 8.7], [5, 17.9], [8.6, 17.9], [12.2, 17.9], [15.8, 17.9]],
   },
+  { // before Eriksbergshallen: tables behind a low hedge, on both sides of the doors
+    at: [-3080.7, 706.9], along: 0.2577, size: [32, 8.5],
+    long: [], small: [[6.2, 1.9], [8.8, 2.1], [11.4, 1.9], [7.4, 4.4], [10.2, 4.5], [22.2, 1.9], [24.8, 2.1], [23.4, 4.4]],
+    planters: [[4.4, 3.6], [5.8, 6.5], [7.5, 6.5], [9.2, 6.5], [10.9, 6.5], [21.8, 6.5], [23.5, 6.5], [25.2, 6.5]],
+  },
+  { // before the hotel in the old machine hall
+    at: [-3133.4, 720.7], along: 0.2458, size: [30, 7.5],
+    long: [], small: [[2.6, 2], [5.2, 2.1], [3.9, 4.7], [24.6, 2], [27.2, 2.1], [25.9, 4.6]],
+    planters: [[2.2, 6.6], [4, 6.6], [25, 6.6], [26.8, 6.6]],
+  },
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -41,9 +51,9 @@ export function yardMaterial({ THREE, quality, materials }) {
 
 /** Puts out what fits, adds the tables to ctx.cafeTables and draws it all as one mesh. Call once ctx.cafeTables is there. */
 export function furnishYards(ctx, mat) {
-  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE), deck = builder(THREE);
+  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], deck = builder(THREE);
   for (const [n, yard] of YARDS.entries()) {
-    const sin = Math.sin(yard.along), cos = Math.cos(yard.along);
+    const sin = Math.sin(yard.along), cos = Math.cos(yard.along), shape = builder(THREE), before = solid.length;
     const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
     for (const [i, [sort, u, v, parasol]] of list.entries()) {
       const r = (k) => hash01(`yard${n},${i}${k}`), loose = sort === 'planter' ? 0 : 1;
@@ -62,11 +72,9 @@ export function furnishYards(ctx, mat) {
       if (sort === 'long') longTable(shape, r, parasol); else smallTable(shape, r);
       serve(ctx, it, sort === 'long');
     }
+    if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
   }
-  if (solid.length) {
-    ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
-    show(ctx, shape, mat, 'yard-cafes');
-  }
+  if (solid.length) ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
   // The restaurant on the water by Feskekörka: the level of the water is counted from its quay.
   if (!ctx.scene.getObjectByName('Feskekôrka, floating terrace')) return;
   for (const [i, { e, n, y, turn, long }] of TERRACE_TABLES.entries()) {

@@ -32,6 +32,9 @@ check('no ramp is steeper than 14 %', steepest < 0.14, `${(100 * steepest).toFix
 check('lorries fit below the ground', deepest > 5.5, `${deepest.toFixed(1)} m`);
 check('one piece of road ends as high as the next begins', step < 0.05, `${step.toFixed(3)} m`);
 check('no walls fold over in a bend', turn < 1, `${turn.toFixed(2)} rad`);
+let widest = 0; // how much half the width changes per metre
+for (const { pts } of T.runs) for (let i = 1; i < pts.length; i++) widest = Math.max(widest, Math.abs(pts[i].hw - pts[i - 1].hw) / Math.max(3, Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)));
+check('a cutting changes width along a slope, not in one step', widest < 0.2, `${widest.toFixed(2)} m per m`);
 check('every sample is a place with a direction', odd === 0, `${odd} odd`);
 
 // Where the road comes up to the ground, the cutting ends level with it.
