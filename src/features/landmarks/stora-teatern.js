@@ -6,11 +6,14 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const WALL = paint('#d9d8d3', 'ochre'), LOW = paint('#d1cfc8', 'ochre'), JOINT = paint('#a5a29a', 'ochre'), SHADE = paint('#c3c1ba', 'ochre'), TRIM = paint('#e2e0da', 'ochre');
+const WALL = paint('#d9d8d3', 'ochre'), LOW = paint('#cbc9c2', 'ochre'), JOINT = paint('#85827a', 'ochre'), SHADE = paint('#b3b1a9', 'ochre'), PLINTH = paint('#b4b1a9', 'ochre'), TRIM = paint('#e2e0da', 'ochre');
 const SASH = paint('#4a2a24', 0), DOOR = paint('#47261d', 'wood'), SHEET = paint('#6f7674', 'copper'), FLAT = paint('#6b6d6c', 'roofing'), GLASS = paint('#46565c', 'pane');
-const WHITE = paint('#eceae5', 0), INK = paint('#2b2c30', 0), POSTER = [paint('#2f6f6b', 0), paint('#7a3d63', 0), paint('#31456b', 0), paint('#8a4b2d', 0)], FIGURE = paint('#cfccc3', 'step');
+const WHITE = paint('#eceae5', 0), INK = paint('#2b2c30', 0), POSTER = [paint('#4d6f69', 0), paint('#5d4652', 0), paint('#3d4650', 0), paint('#8b8272', 0)], FIGURE = paint('#cfccc3', 'step');
 
-export default [{ name: 'Stora Teatern', at: [228.9, 519.1], origin: [228.9, 519.1], heading: 39.8, door: [31.5, 0], build: theatre }];
+// Pale posts with a blue band along the street, in the photo of May 2025; how many and where is read off roughly.
+const BOLLARDS = Array.from({ length: 9 }, (_, i) => [44.4 - i * 0.12, -12 + i * 3]), POST = paint('#c9c8c2', 'step'), BLUE = paint('#4f7f9c', 0);
+
+export default [{ name: 'Stora Teatern', at: [228.9, 519.1], origin: [228.9, 519.1], heading: 39.8, door: [31.5, 0], solids: [...BOLLARDS.map(([x, z]) => rect(x - 0.15, x + 0.15, z - 0.15, z + 0.15))], build: theatre }];
 
 const EAVE = 14.1, ATTIC = 15.1, FOOT = 15.3, DECK = 18.05, TOP = 19.3;
 // The body; what stands forward at the front and at the back; the storey above; the low annex of 1944 round the back.
@@ -57,8 +60,8 @@ function theatre(p, f, drop) {
 
   /** Ground floor of dressed plaster: pale courses with dark joints between them, on a plinth. */
   const ground = (r) => {
-    f.band(r, -drop, 0.6, 0.12, C.granite); f.walls(r, 0.6, 4.5, JOINT);
-    for (let i = 0; i < 9; i++) f.band(r, 0.63 + i * 0.43, 1.03 + i * 0.43, 0.045, LOW);
+    f.band(r, -drop, 0.6, 0.12, PLINTH); f.walls(r, 0.6, 4.5, JOINT);
+    for (let i = 0; i < 9; i++) f.band(r, 0.63 + i * 0.43, 1.02 + i * 0.43, 0.05, LOW);
     f.band(r, 4.5, 4.72, 0.12, TRIM); f.walls(r, 4.72, 5.15, LOW); f.band(r, 5.15, 5.4, 0.24, TRIM);
   };
   /** Cornice on brackets, all round. */
@@ -70,8 +73,8 @@ function theatre(p, f, drop) {
   const storeys = (r, skip) => { ground(r); f.walls(r, 5.4, EAVE, WALL); f.band(r, 13.05, 13.2, 0.1, TRIM); f.band(r, 13.72, 13.92, 0.45, TRIM); f.band(r, 13.92, EAVE, 0.6, TRIM); cornice(r, skip); };
 
   const LAMP = { bar: SASH, frame: TRIM };
-  const lowWindow = (w) => { f.window(...w, 0.85, 1.4, 2.8, { ...LAMP, arch: true, fw: 0.12, out: 0.07, bars: [1, 2] }); arch(w, 2.95, 0.86, 1.4, 0.09, LOW, 9, 0.035); };
-  const doorway = (w) => { f.window(...w, 0.02, 1.7, 3.75, { arch: true, glass: DOOR, panes: true, fan: true, frame: TRIM, fw: 0.12, out: 0.07, bars: [1, 1] }); arch(w, 2.92, 1, 1.5, 0.09, LOW, 9, 0.035); };
+  const lowWindow = (w) => { f.window(...w, 0.85, 1.4, 2.8, { ...LAMP, arch: true, fw: 0.12, out: 0.07, bars: [1, 2] }); arch(w, 2.95, 0.86, 1.38, 0.06, JOINT, 9); arch(w, 2.95, 0.86, 1.4, 0.1, LOW, 9, 0.04); };
+  const doorway = (w) => { f.window(...w, 0.02, 1.7, 3.75, { arch: true, glass: DOOR, panes: true, fan: true, frame: TRIM, fw: 0.12, out: 0.07, bars: [1, 1] }); arch(w, 2.92, 1, 1.4, 0.06, JOINT, 9); arch(w, 2.92, 1, 1.42, 0.1, LOW, 9, 0.04); };
   /** Tall window of the main floor, between flat strips under a straight ledge, and the smaller one with a drip moulding over it. */
   const midWindow = (w) => {
     const [x, z, nx, nz] = w;
@@ -83,7 +86,7 @@ function theatre(p, f, drop) {
     const [x, z, nx, nz] = w;
     f.window(...w, 10.3, 1.12, 2, { ...LAMP, arch: true, fw: 0.12, out: 0.07, bars: [1, 2], lit: 0.45 });
     f.block(x, z, nx, nz, 1.62, 10.02, 10.16, 0.24, TRIM); for (const s of [-1, 1]) f.block(x + nz * s * 0.5, z - nx * s * 0.5, nx, nz, 0.16, 9.82, 10.02, 0.15, TRIM);
-    arch(w, 11.66, 1.08, 1.2, 0.1, TRIM, 10, 0, 0.12);
+    arch(w, 11.66, 1.04, 1.24, 0.15, TRIM, 10, 0, 0.12);
   };
   /** Corner strip with two sunk panels and a ring between them. */
   const strip = (e, t) => {
@@ -108,7 +111,7 @@ function theatre(p, f, drop) {
     const z = e.a[1];
     SIDE.forEach((x, i) => { const w = [x, z, ...e.n]; (i === 4 || i === 5 ? doorway : lowWindow)(w); midWindow(w); topWindow(w); });
     strip(e, 0.5); strip(e, e.len - 0.5);
-    for (const x of [14.7, -2.5]) f.drain(e, Math.abs(x - e.a[0]), -drop, 13.72, { out: 0.26 });
+    for (const x of [14.7, -2.5]) f.drain(e, Math.abs(x - e.a[0]), -drop, 13.72, { out: 0.26, hex: TRIM });
   }
   for (const e of [fn, fs, bn, bs]) field(e);
   // The narrow bays beside the front, and beside the back above the annex.
@@ -124,6 +127,7 @@ function theatre(p, f, drop) {
   for (const [i, z] of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].entries()) { // show-cases between the doors, without writing
     f.block(30, MID + z * BAY, 1, 0, 0.78, 1, 2.35, 0.2, INK); f.block(30.2, MID + z * BAY, 1, 0, 0.64, 1.08, 2.27, 0.012, POSTER[(i * 3) % 4]); f.block(30.21, MID + z * BAY, 1, 0, 0.36, 1.5 + (i % 3) * 0.2, 1.75 + (i % 3) * 0.2, 0.01, WHITE);
   }
+  for (const [x, z] of BOLLARDS) { const y = p.ground(x, z); p.cyl(0.13, 0.14, 1.2, 10, POST, x, y + 0.45, z); p.cyl(0.134, 0.134, 0.09, 10, BLUE, x, y + 0.88, z); p.cyl(0.05, 0.13, 0.05, 10, POST, x, y + 1.07, z); }
   // White canopy hanging over the doors, rising a little outwards.
   const lip = [30, 33.7], half = 7.3, rise = (x) => (x - 30) * 0.05, Q = (x, y, z) => [x, y + rise(x), MID + z];
   f.quad(FLAT, Q(30, 5, -half), Q(lip[1], 5, -half), Q(lip[1], 5, half), Q(30, 5, half), [0, 1, 0]); f.quad(SHADE, Q(30, 4.35, -half), Q(lip[1], 4.35, -half), Q(lip[1], 4.35, half), Q(30, 4.35, half), [0, -1, 0]);
