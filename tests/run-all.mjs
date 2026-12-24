@@ -208,8 +208,8 @@ if (full) {
       for (const r of results) took[r.test] = (took[r.test] ?? 0) + r.seconds;
       try { writeFileSync(passesFile, JSON.stringify([...passes, { commit, at: Date.now(), seconds: took }].slice(-20))); } catch (e) { console.error(`Could not note this pass, so the next run is a full one too: ${e.message}`); }
     }
-    repo('fetch', '-q', 'origin', 'main');
-    console.log(`\nNext: ${next(repo, commit, 'origin/main')}`);
+    const fetched = repo('fetch', '-q', 'origin', 'main').ok;
+    console.log(`\nNext: ${fetched ? next(repo, commit, 'origin/main') : 'Could not fetch main. Fetch it, and look whether it conflicts (git merge-tree --write-tree HEAD origin/main) before you push this commit.'}`);
   }
 }
 process.exit(failed.length ? 1 : 0);
