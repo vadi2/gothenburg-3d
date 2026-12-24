@@ -1,19 +1,19 @@
-"""Build the terrain height grid from Copernicus DEM GLO-30.
+"""Build the terrain height grid from the city's laser-scanned height model, and Copernicus DEM GLO-30 where that ends (Mölndal).
 
-Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Needs: pip install numpy scipy shapely rasterio. Run after build_city.py (reads its JSON layers).
+Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights]   (defaults: data-raw public/data)
+--heights: only the heights; the map of paved ground stays as it is.
+Needs: pip install numpy scipy shapely rasterio pyproj tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
 
 GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, so:
   1. resample the DSM to a CELL-metre grid around the origin,
   2. fit a smooth surface that hugs the low side of the data and mostly ignores cells
      covered by buildings (iterated asymmetric weighted Gaussian smoothing),
+     Inside the city the real ground takes its place (real_ground.py), also at the height of each street,
   3. shift by QUAY so the quays and the river are y = 0 in the game, and clamp there,
   4. make every pond flat, and ramp the land down to 0 along the river and canals,
-  5. ease the ground under streets that would be steeper than MAX_GRADE: 30 m data cannot tell a
-     street from the cliff beside it,
-  6. lift the HILLS that all this has worn down too far,
-  7. level roads and railways from side to side (level_roads.py, which can also be run alone).
-  8. finer beds for the streets that still tilt (level_streets.py, which writes terrain-fine.bin; run it again after any change to the heights or the streets).
+  5. lift the HILLS that all this has worn down too far,
+  6. level roads and railways from side to side (level_roads.py, which can also be run alone).
+  7. finer beds for the streets that still tilt (level_streets.py, which writes terrain-fine.bin; run it again after any change to the heights or the streets).
 
 Output: terrain.bin  gzip of the heights, int16, row-major, first row = northernmost, packed by pack_heights(); then
                      one uint8 for every PAVED_STEP-th row and column: high 4 bits how paved the ground is,
@@ -28,13 +28,14 @@ import shapely
 from rasterio.features import rasterize
 from rasterio.merge import merge
 from rasterio.transform import Affine
-from scipy import ndimage as ndi, sparse
+from scipy import ndimage as ndi
 from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import highway_verges
 import level_roads
 import level_streets
+import real_ground
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
@@ -46,7 +47,6 @@ FINE_TOL = 8.0   # m above the fitted surface that is still likely to be ground 
 NOISE = 1.5      # m of difference from the wide filter that is ignored
 OPEN = 0.1       # building cover within ~100 m below which ground starts to count as open; one lone fort is fine
 QUAY = 2.0       # m above the sea that becomes y = 0
-MAX_GRADE = 0.14 # steepest street in the game: clearly a hill, still rideable
 SCALE = 0.02     # m per int16 step
 PAVED_STEP = 2   # the paved layer is this much coarser than the heights
 PAVED_FROM, PAVED_TO = 0.17, 0.28  # building cover within ~100 m: villas and lawns below, city blocks above
@@ -55,45 +55,27 @@ TOWN_FROM, TOWN_TO = 0.18, 0.28  # ... unless this much of the land within ~300 
 QUAY_WIDE, QUAY_HIGH = 130.0, 3.0  # m: land this close to the river and this low is quay, unless it is planted
 GREEN_LAND = {"park", "grass", "garden", "allotments", "village_green", "recreation_ground", "nature_reserve", "golf_course", "cemetery", "green", "meadow", "beach", "camp_site"}
 PAVED_LAND = {"industrial", "commercial", "retail", "railway", "construction", "brownfield"}
-# Level quay land where the radar still saw things that are gone: [outline in metres east/north, highest ground above
-# the quays]. Lilla Bommen: the old Göta älv bridge landed here until it was taken down in 2021-22, among buildings
-# tall enough to fill the pixels between them, which left a 10 m hill on the riverbank.
-# Nordstaden south and east of Kvarnberget: blocks so dense that the radar sees roofs only, which made an 11 m hill of it.
-# Nearly all entrances of Nordstan lie less than 2.8 m above the sea (the city's plan for Nordstan and Hotel Eggers), and in
-# the few pixels that show Östra Hamngatan between the roofs it is 1.0 to 1.5 m up. Kvarnberget itself is a real hill.
-# Gullbergsvass: the block between Kämpegatan and Torsgatan stands on filled reed land by the river, flat in every photo of its streets
-# and courts, but the roofs of Pagoden and its neighbours made a hump of 2.5 m in the middle of it.
-LEVEL = [
-    ([(-60, 610), (-20, 500), (110, 540), (330, 690), (480, 800), (420, 900), (150, 800), (40, 730)], 1.0),
-    ([(-330, -125), (80, -14), (290, 50), (300, 250), (200, 345), (-60, 330), (-105, 262), (-146, 250), (-146, 115), (-203, 85), (-330, 45)], 1.0),
-    ([(365, 925), (450, 985), (560, 905), (575, 780), (480, 725), (400, 790)], 0.2),
-]
 
-
-# Hills that the 30 m height map and the filter for roofs wear down: they come out too low, with sides that are too flat.
-# crest: the outline of the top (x east, y north, m); top: m above the quays; falls: how much lower it is per metre east
-# of the first corner; side: how steep the ground may drop outside. Estimated from the unfiltered height map, which
-# has 13 to 19 m here with the tower and the trees on it, and from photos of the crag under the tower.
+# Hills whose tops a grid of 16 m wears down. crest: the outline of the top (x east, y north, m); top: m above the quays, read off the laser-scanned
+# heights; falls: how much lower it is per metre east of the first corner; side: how steep the ground may drop outside.
 # level: ground that stands higher than the top is lowered to it, too.
 HILLS = [
-    {"name": "Skansen Lejonet", "top": 15.0, "falls": 0.03, "side": 0.52,
-     "crest": [(1328, 800), (1333, 783), (1348, 771), (1385, 778), (1408, 788), (1410, 803), (1385, 816), (1345, 812)]},
+    {"name": "Skansen Lejonet", "top": 20.3, "falls": 0, "side": 0.6,
+     "crest": [(1336, 796), (1336, 779), (1352, 777), (1364, 785), (1362, 803), (1348, 803)]},
     # Liseberg's harbour: a level quay all round the basin (spot heights 2.1 to 2.7 m over the sea in the city's base map, the street by the
     # moat is 2.5). The height map has it rise 3 m from north to south. 1.1 m keeps the water in the basin level with the river outside.
     {"name": "Liseberg's harbour", "top": 1.1, "falls": 0, "side": 0.2, "level": True,
      "crest": [(1690, -1344), (1741, -1344), (1746, -1392), (1716, -1402), (1690, -1402)]},
     # The maritime museum stands on a level terrace: behind it a granite wall drops to the road (features/landmarks/maritime-museum.js).
     # The crest ends well before that wall, so that the ground at its foot stays low.
-    {"name": "Stigbergsterrassen", "top": 11.6, "falls": 0, "side": 2,
+    {"name": "Stigbergsterrassen", "top": 11.3, "falls": 0, "side": 2,
      "crest": [(-2095, -904), (-2037, -871), (-2034, -864), (-2017, -863), (-2007, -888), (-2080, -929)]},
-    # The tower and the walk round it stand on level ground, in the photos about 18 m of wall show at every corner. The height
-    # map has the hill fall 7 m from one side of the tower to the other.
-    {"name": "Skansen Kronan", "top": 45.0, "falls": 0, "side": 0.48, "level": True,
+    # The tower and the walk round it stand on level ground, in the photos about 18 m of wall show at every corner.
+    {"name": "Skansen Kronan", "top": 51.0, "falls": 0, "side": 0.48, "level": True,
      "crest": [(-698, -1229), (-664, -1229), (-664, -1254), (-674, -1264), (-698, -1264)]},
-    # The old hospital by Grönsakstorget stands on what is left of the bastion Carolus Dux: a level yard, 3 m above the street in the east
-    # (spot heights in the city's base map). The height map has the ground fall 4 m from one end
-    # of the house to the other, and a hole down to 0 in the lawn below it.
-    {"name": "Carolus Dux", "top": 5.9, "falls": 0, "side": 0.2, "level": True,
+    # The old hospital by Grönsakstorget stands on what is left of the bastion Carolus Dux: a level yard, 3 m above the street in the east.
+    # The scan has it within 30 cm of this height from one end to the other.
+    {"name": "Carolus Dux", "top": 4.3, "falls": 0, "side": 0.5, "level": True,
      "crest": [(-113, -574), (-110, -586), (-111, -598), (-116, -609), (-124, -618), (-134, -624), (-146, -627), (-157, -626), (-168, -621),
                (-177, -613), (-183, -603), (-195, -571), (-190, -550), (-179, -537), (-161, -527), (-143, -527), (-127, -543)]},
 ]
@@ -157,35 +139,6 @@ def street_points(data):
     return pairs[np.hypot(*(pairs[:, 1] - pairs[:, 0]).T) > 3]
 
 
-def ease_streets(h, pairs, x0, ytop, fixed):
-    """Move the grid as little as needed so no street pair exceeds MAX_GRADE. `fixed` cells stay."""
-    shape, n = h.shape, h.size
-    def weights(p):
-        u, v = (p[:, 0] - x0) / CELL, (ytop - p[:, 1]) / CELL
-        c, r = u.astype(int), v.astype(int)
-        fu, fv, i = u - c, v - r, r * shape[1] + c
-        rows_ = np.arange(len(p))
-        return sparse.csr_matrix((np.concatenate([(1 - fu) * (1 - fv), fu * (1 - fv), (1 - fu) * fv, fu * fv]),
-                                  (np.tile(rows_, 4), np.concatenate([i, i + 1, i + shape[1], i + shape[1] + 1]))), (len(p), n))
-    D = weights(pairs[:, 1]) - weights(pairs[:, 0])
-    limit = MAX_GRADE * np.hypot(*(pairs[:, 1] - pairs[:, 0]).T)
-    free = (~fixed).astype(float)
-    out = h.copy()
-    for i in range(400):
-        d = D @ out.ravel()
-        over = np.sign(d) * np.maximum(np.abs(d) - limit, 0)
-        if np.abs(over).max() < 0.05:
-            break
-        hit = np.abs(over) > 0
-        A = D[hit]
-        norm = np.asarray(A.multiply(A).sum(axis=1)).ravel() + 1e-6
-        # Average what the pairs ask of each cell, then spread it so the hillside bends with the street.
-        ask = (A.T @ (over[hit] / norm)) / np.maximum(np.asarray(abs(A).sum(axis=0)).ravel(), 1)
-        step = -ask.reshape(shape)
-        out = np.maximum(out + (0.5 * step + ndi.gaussian_filter(step, 1)) * free, 0)
-    return out
-
-
 def ring(flat):
     return np.asarray(flat, float).reshape(-1, 2) / 10
 
@@ -219,7 +172,7 @@ def bare_ground(z, cover):
     return g + np.sign(d) * np.maximum(np.abs(d) - NOISE, 0)
 
 
-def main(raw, data):
+def main(raw, data, heights_only=False):
     meta = json.loads((data / "meta.json").read_text())
     lon0, lat0 = meta["origin"]
     minx, miny, maxx, maxy = meta["extent_m"]
@@ -250,13 +203,12 @@ def main(raw, data):
                                   lon0 + xs[-1] / k_lon + pad, lat0 + ys[0] / k_lat + pad))
     c, r = ~tr * (lon0 + X / k_lon, lat0 + Y / k_lat)
     z = ndi.map_coordinates(dsm[0].astype(float), [r - 0.5, c - 0.5], order=1, mode="nearest")
-    for outline, top in LEVEL:
-        z = np.where(raster([Polygon(outline)], touched=True) > 0, np.minimum(z, QUAY + top), z)
 
     # ---- 2. ground under the roofs
     blds = json.loads((data / "buildings.json").read_text())["buildings"]
     cover = raster([poly(b["r"]) for b in blds], sub=4)
-    g = bare_ground(z, cover)
+    real = real_ground.Ground(raw, meta["origin"])
+    g = real.over(bare_ground(z, cover), X, Y, CELL)
 
     # ---- 3 + 4. sea level, river banks, flat ponds
     h = np.maximum(g - QUAY, 0)
@@ -272,23 +224,21 @@ def main(raw, data):
         elif wat["c"] != "stream":
             ponds.append((p, max(lo - QUAY, 0)))
     dist = ndi.distance_transform_edt(raster(sea, touched=True) == 0) * CELL
-    # Flat for one cell beyond the bank, then at most a 1:2 slope.
-    h = np.minimum(h, np.maximum(dist - 1.5 * CELL, 0) * 0.5)
-    fixed = dist <= 1.5 * CELL
+    # Flat for one cell beyond the bank, then as steep as Slottsberget, which rises from the water.
+    h = np.minimum(h, np.maximum(dist - CELL, 0) * 0.7)
+    fixed = dist <= CELL
     for p, level in ponds:
-        # Every grid point whose cells touch the pond must be level; then blend out over 3 cells.
+        # Every grid point whose cells touch the pond must be level; then blend out over 1.7 cells.
         flat = raster([p.buffer(CELL * 0.75)], touched=True) > 0
         d = ndi.distance_transform_edt(~flat)
-        t = np.clip(d / 3, 0, 1)
+        t = np.clip(d / 1.7, 0, 1)
         t = t * t * (3 - 2 * t)
         h = level * (1 - t) + h * t
         fixed |= flat
 
     # ---- 5. streets
     pairs = street_points(data)
-    before = h
-    h = ease_streets(h, pairs, x0, ytop, fixed)
-    print(f"streets: moved {(np.abs(h - before) > 0.5).sum()} cells by more than 0.5 m, at most {np.abs(h - before).max():.1f} m")
+    h = real.streets(h, x0, ytop, CELL, json.loads((data / "roads.json").read_text())["segments"], QUAY, fixed)
 
     h = raise_hills(h, x0, ytop)
 
@@ -313,16 +263,20 @@ def main(raw, data):
     coarse = lambda a: np.round(ndi.gaussian_filter(a, 0.7)[::PAVED_STEP, ::PAVED_STEP] * 15).astype(np.uint8)
     paved = coarse(paved) * 16 + coarse(away)
 
+    if heights_only:
+        paved = np.frombuffer(gzip.decompress((data / "terrain.bin").read_bytes())[-paved.size:], np.uint8).reshape(paved.shape)
     q = np.round(h / SCALE).astype("<i2")
     (data / "terrain.bin").write_bytes(gzip.compress(pack_heights(q) + paved.tobytes(), 9, mtime=0))
     (data / "terrain.json").write_text(json.dumps({
         "cols": cols, "rows": rows, "cell": CELL, "x0": float(x0), "z0": float(-ytop), "scale": SCALE,
         "paved": {"step": PAVED_STEP, "cols": paved.shape[1], "rows": paved.shape[0]},
-        "source": "Copernicus DEM GLO-30, filtered to ground level"}, separators=(",", ":")))
+        "source": "Göteborgs Stad, Höjdmodell 2022; Copernicus DEM GLO-30 outside the city"}, separators=(",", ":"), ensure_ascii=False))
 
-    level_roads.add(data)
-    level_streets.main(data)
-    highway_verges.add(data)
+    level_roads.add(data, land=False)
+    level_streets.main(data, raw)
+    if not heights_only:
+        highway_verges.add(data)
+    (data / "terrain.bin").write_bytes(level_streets.pack(gzip.decompress((data / "terrain.bin").read_bytes())))
 
     # ---- report
     h = q * SCALE
@@ -340,5 +294,5 @@ def main(raw, data):
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
-    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"))
+    a = [v for v in sys.argv[1:] if not v.startswith("--")]
+    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"), "--heights" in sys.argv)
