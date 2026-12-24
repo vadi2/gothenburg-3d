@@ -1,0 +1,26 @@
+# Olskroken: Redbergsparken, Ånäsvägen and the margarine works
+
+The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/split_blocks.py`. Until T41's round 3 kvarteret Dromedaren was one white house under mint sheet, with its upper end buried so deep that a single floor showed on Ånäsvägen.
+
+| Source | What it gives |
+|---|---|
+| City museum, cultural environment report for kvarteret Hästen, 2023 (goteborg.se, plan at Ejdergatan), pp. 27–36, colour photos | Svangatan, Ejdergatan, Ånäsvägen and the works, house by house |
+| City museum, conservation programme part II, areas 43:A and 43:B | Years, floors, materials of the schools, the slabs and the old houses |
+| City of Gothenburg's base map and ground model (CC0) | Roof edges with heights: where one house ends and the next begins, and how high each is |
+
+**Seen in photos**
+- **Dromedaren** (2243,-1339): towards Svangatan yellow boards with white bays on red brick, 1910–30; next to it two houses of 1980–81, yellow brick in two shades. Red tiles.
+- **Killingen** (2141,-1405): six floors of orange-red brick, 1943–45, pale green balconies.
+- **Pellerin's margarine works** (2227,-1449): red brick, two floors and an attic; four gables side by side in the west, a wing of 1987 in the east, a low yard house under black sheet.
+- **Ejdergatan, south side of kvarteret Sebran:** light blue, red, ochre and olive boards in a row, some under black sheet with dormers. Ånäsvägen 48–50 of 1905 is ochre and richly carved.
+
+**Read, not seen**
+- Övre Olskroksgatan: 4 to 6 floors of dark red or yellow brick, hipped tiles, 1928–44. Which is which follows the colours in OpenStreetMap; 2081,-1320 and 2090,-1216 have none and follow their neighbours.
+- Ånässkolan 1902, four tall floors of yellow brick, a clock tower with a spire. Redbergsskolan 1879, 3 to 4 floors of red brick with yellow courses.
+- Olskroksgatan 28 of 1899: four floors of red brick with yellow patterns on a foot of rough stone.
+- The police house Falken, 1932: yellow brick, flat roof.
+- Kvarteret Renen, 1890–1925: every house another, Ånäsvägen 12 of 1947 plastered.
+
+**Guessed:** the colours of Renen, of Dromedaren away from Svangatan and of the caretaker's house; the flat roof of Falken; where long rows without a step in the roof are cut.
+
+**Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers and bays on the wooden houses.

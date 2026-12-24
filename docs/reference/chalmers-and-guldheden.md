@@ -126,6 +126,13 @@ The table in `src/buildings/districts/guldheden.js` follows it:
   the eleven rectangles it is made of. Each roof stands at a height of its own, stepping down the hill: seen in air photos in the two city documents below.
 - *Doktor Bex gata* (396,2779): 200 m round five half-closed courts, three to five floors, hipped tile roofs; **the outer ends of the wings are higher and stand out as volumes of their own**, five floors against four in the photo
   (PDF page 179), pale balcony fronts, chimneys. In the game three floors and four. The brick is a grey, olive yellow (`#8f8368` to `#958a72` in an air photo), the tiles orange-red, with many small chimneys along the ridges.
+- *Doktor Westrings gata 21, "Borgen"* (498,3257), 1952: a **closed hexagon of yellow brick**, 125 flats, four floors, salmon-red tiles on a ridge all the way round, a wooded rock and a playground inside. New outer
+  brick in 2016 ([the housing company's paper](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=22570)). Round it, from the south fronts in the city's aerial photo of 2025: **red brick** on Syster Emmas gata (492,3153 under tiles;
+  422,3245 under brown ones, with a pale sheet at each bend), the long row on the east side (603,3220) and the four short houses beside it.
+- *Doktor Wengbergs gata* (344,3182 and three rows south of it): a horseshoe, red brick ends, a low roof of **pale grey-white sheet**, stacks of pale balconies.
+- *Doktor Weltzins gata* (668,3029; 616,3092; 634,3070): **white render** under orange tiles with many small red chimneys, a wood in the middle; one row of red brick (653,3049).
+- *By the roundabout* (271,3259): white, six small gables with stacks of white balconies towards the south-east, tiles with blue-grey boxes of sheet. In the game one tiled roof without the gables.
+- *Doktor Westrings gata, point houses* (400,2985 and three more): **crossing ridges with a small lantern in the middle**, dark red brick, three floors and one under the roof (written, PDF page 180). In the game one ridge.
 - *Doktor Allards gata*, from air photos in the city plan "Detaljplan för äldreboende med mera vid Doktor Allards Gata" (planbeskrivning, pages 9 to 11 and 19) and its
   "Kulturmiljöutredning" (page 37):
   - **Neuberghska, the care home** (605,2538), 1993: render in a flamed, pale red (page 14), three to four floors; the wings under ridged roofs of red-brown tiles, between them and round the court lower parts under blue-grey sheet;
@@ -133,6 +140,16 @@ The table in `src/buildings/districts/guldheden.js` follows it:
   - **The students' wedge** (560,2584): five floors of grey-green panels with small windows, the south-east end lilac-white, one nearly flat white roof with a field of solar panels (not in the game).
   - **Teknikparken** (670,2532): 220 m long, pale, strips of glass, a green roof, dark boxes on it.
   - **Mossen's slabs** (735,2730): grey, a pale band and a dark strip of windows on every floor, dark roofs.
+
+### Johanneberg Science Park, Sven Hultins gata
+
+White Arkitekter, listed as 2015: two houses with rounded corners, joined by a bridge, with bands of windows all the way round.
+From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
+with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
+In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
+on the upper steps, and the closed walls of the top boxes, which have windows here. A Working Lab (2019) is another house, not built yet.
+Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
+across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
