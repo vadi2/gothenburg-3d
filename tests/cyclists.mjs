@@ -49,6 +49,37 @@ function beside(r) {
   if (list) console.log(Object.entries(at).sort((a, b) => b[1] - a[1]).slice(0, 15).map((w) => w.join(': ')).join(', '));
 }
 
+{ // On a straight path of 3 m, without the city: past somebody on foot with a post behind them, and past slower ones on bikes.
+  const straight = (from, len, to) => ({ xz: Float32Array.from([0, from, 0, from + len]), cum: Float32Array.from([0, len]), len, own: true, mid: 0, half: 1.5, base: 0.75, to });
+  const end = straight(400, 9000, []), path = straight(0, 400, [end]);
+  end.to.push(end);
+  const ride = (riders, people, posts, each) => {
+    const stands = (x, z) => posts.some((p) => Math.hypot(p.x - x, p.z - z) < 0.38);
+    for (let f = 0; f < 1200; f++) {
+      const all = [...people, ...riders.map((r) => ({ x: r.x, z: r.z, vx: Math.sin(r.h) * r.v, vz: Math.cos(r.h) * r.v, room: 0.36, who: r }))];
+      for (const r of riders) { if ((f + r.seed) % 6 === 0) think(r, all.filter((m) => m.who !== r), [], stands); move(r, 1 / 60, r.pace, () => 0.5); }
+      each();
+    }
+  };
+  const rider = (s, pace, seed) => Object.assign(newRider(path, s, () => 0.5), { pace, seed, v: pace, height: 0 });
+  let hits = 0, tries = 0, touched = 0;
+  for (let gap = 1; gap <= 8; gap++) for (let s = 20; s < 22; s += 0.25) { // the person stands on the right, the post where bikes go round them
+    const r = rider(s, 5, 1), post = { x: 0.3, z: 60 + gap };
+    let near = 9;
+    ride([r], [{ x: -0.75, z: 60, vx: 0, vz: 0, room: 0.55 }], [post], () => { near = Math.min(near, Math.hypot(r.x - post.x, r.z - post.z)); });
+    tries++;
+    if (near < 0.23 || r.z < 70) hits++;
+  }
+  check('past somebody on foot, and not through the post behind them', !hits, `${hits} of ${tries}`);
+  for (let gap = 6; gap < 20; gap += 0.5) { // slow, faster, fastest: each passes the one in front
+    const [a, b, c] = [rider(60, 3.8, 50), rider(40, 5, 1), rider(40 - gap, 6.5, 90)];
+    let hit = false;
+    ride([a, b, c], [], [], () => { for (const [p, q] of [[a, b], [a, c], [b, c]]) if (Math.abs(p.x - q.x) < 0.4 && Math.abs(p.z - q.z) < 1.2) hit = true; });
+    if (hit) touched++;
+  }
+  check('nobody who passes somebody comes back into them', !touched, `${touched} of 28`);
+}
+
 let city;
 try {
   city = await cityPage();
