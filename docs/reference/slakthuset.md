@@ -5,19 +5,19 @@ Sources: the owner's [conservation plan, 2015 (PDF, Swedish)](https://www.higab.
 **(w)** = written in the plan, **seen** = in a photo, (a) = assumed. Game: Standard on 0dc9c4e, 1985,-2440 facing yaw 110. Not in Cinematic.
 
 ## House by house
-The number is the house's place in `public/data/buildings.json`; matched by comparing the plan's outline drawing with the map. **All heights in the data are guessed.** Heights below are mine (a), from floors, unless marked (w).
+Matched by comparing the plan's outline drawing with the map. **All heights in the data are guessed.** Heights below are mine (a), from floors, unless marked (w).
 
-| No. | Place x,z | What it is | Shape |
-|---|---|---|---|
-| 20000 | 2085,-2507 | **Exchange**, the main house | Two floors and an attic (w), about 12 m to the ridge; hipped roof, wide middle gable with an arched top on both long sides; stone portal, round-arched, with carved pillars (w: limestone) and steps. Data 13.7 m |
-| 20001 | 2124,-2514 | Homes or offices, twin of the third house | **Three floors and an attic** (w), about 15 m; a gable at one end of the long side, straight eaves beside it. Data 10.5 m, too low |
-| 19999 | north of 2081,-2536 | The plan has the twin about here, 28 x 22 m; the map only an outline of 14 x 6 m | As 20001. Look at the map before building |
-| 20013 | 2011,-2503 | Cattle market hall, 86 x 69 m box | **One floor, 4 m inside** (w), a flat gabled roof with three long lanterns once (removed 1959); two floors with hipped roof only at the south-east end. Data 16 m, **more than twice too high** |
-| 20008 | 2006,-2450 | Market hall for small animals | The same: one floor, two at the south-east end. Data 14.2 m |
-| 20007, 20006 | 2066,-2471; 2038,-2424 | Two stables | One floor and a hay loft (w), gabled roof, about 8 m. Data 10.1 and 17.3 m |
-| 20002, 20005 | 2100,-2458; 2083,-2414 | Slaughter halls | One floor, with a two-floor cross wing in the middle, hipped roof; many later sheds on the sides |
-| 20283 | 2076,-2377 | Calf hall, 1912 | As the slaughter halls, one floor. Data 17.1 m |
-| 20293, 20285 | 2170,-2390 (a); 2128,-2355 | Cold store, engine and boiler house | One to three floors (w). **Tower and chimney stand here** |
+| Place x,z | What it is | Shape |
+|---|---|---|
+| 2085,-2507 | **Exchange**, the main house | Two floors and an attic (w), about 12 m to the ridge; hipped roof, wide middle gable with an arched top on both long sides; stone portal, round-arched, with carved pillars (w: limestone) and steps. Data 13.7 m |
+| 2124,-2514 | Homes or offices, twin of the third house | **Three floors and an attic** (w), about 15 m; a gable at one end of the long side, straight eaves beside it. Data 10.5 m, too low |
+| north of 2081,-2536 | The plan has the twin about here, 28 x 22 m; the map an outline of 18 x 16 m across its edge | As the house at 2124,-2514. Built as a mirror of it |
+| 2011,-2503 | Cattle market hall, 86 x 69 m box | **One floor, 4 m inside** (w), a flat gabled roof with three long lanterns once (removed 1959); two floors with hipped roof only at the south-east end. Data 16 m, **more than twice too high** |
+| 2006,-2450 | Market hall for small animals | The same: one floor, two at the south-east end. Data 14.2 m |
+| 2066,-2471; 2038,-2424 | Two stables | One floor and a hay loft (w), gabled roof, about 8 m. Data 10.1 and 17.3 m |
+| 2100,-2458; 2083,-2414 | Slaughter halls | One floor, with a two-floor cross wing in the middle, hipped roof; many later sheds on the sides |
+| 2076,-2377 | Calf hall, 1912 | As the slaughter halls, one floor. Data 17.1 m |
+| 2170,-2390 (a); 2128,-2355 | Cold store, engine and boiler house | One to three floors (w). **Tower and chimney stand here** |
 
 ## Water tower and chimney
 - **Tower, 23 m** (w), about 8 m wide (a), in the south-east front, about 28 m from its south-west end, so near **2145,-2368** (a, from the elevation of 1902). Brick shaft with one big arched window high up; above it a band of white plaster under small arches; tall white plaster stripes in steps on the gable, a twin arched window between them.
