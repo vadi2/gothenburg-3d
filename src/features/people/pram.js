@@ -150,14 +150,7 @@ function material(rich, night, name) {
 /** Which pram, if any, goes with parent p: sort and colour hang on who it is. */
 export function choosePram(p) {
   const r = (k) => (p.seed * k) % 1;
-  return { sort: r(17.9) < 0.45 ? COT : SEAT, dye: new THREE.Color(CLOTHS[(r(29.3) * CLOTHS.length) | 0]), tilt: null, x: 0, z: 0, shift: 0, hands: 0 };
-}
-
-/** Is it more than a step away from where it was drawn last? Then the height of its wheels from back then means nothing. */
-export function moved(it, x, z) {
-  const far = Math.abs(x - it.x) + Math.abs(z - it.z) > 1;
-  it.x = x; it.z = z;
-  return far;
+  return { sort: r(17.9) < 0.45 ? COT : SEAT, dye: new THREE.Color(CLOTHS[(r(29.3) * CLOTHS.length) | 0]), tilt: null, shift: 0, hands: 0 };
 }
 
 /** Draws things on wheels in one go. put(sort, turn of the wheels, share dissolved, height of the handle, dye, lamp x, z) after
@@ -204,9 +197,8 @@ export function createPrams(ctx, night) {
       const n = all.n();
       if (d > REACH || n === MOST) return;
       const { sort, dye: c, shift } = p.pram, sin = Math.sin(h), cos = Math.cos(h), rear = REAR.z + shift, front = FRONT.z + shift, high = GRIP.y * p.size, y0 = ground(x + sin * rear, z + cos * rear), y1 = ground(x + sin * front, z + cos * front);
-      // Rolls up and down kerbs instead of jumping; but whoever was out of sight and is somewhere else now starts afresh.
-      if (!p.pram.tilt || moved(p.pram, x, z)) p.pram.tilt = [y0, y1];
-      const t = p.pram.tilt, k = Math.min(1, dt * 10);
+      // Rolls up and down kerbs instead of jumping.
+      const t = (p.pram.tilt ??= [y0, y1]), k = Math.min(1, dt * 10);
       t[0] += (y0 - t[0]) * k; t[1] += (y1 - t[1]) * k;
       const slope = Math.max(-0.35, Math.min(0.35, (t[1] - t[0]) / (front - rear))), l = 1 / Math.hypot(1, slope), base = t[0] - slope * REAR.z, o = n * 16;
       // On a slope it tilts: the handle stays as far ahead as the arms like it, and the hands follow it up and down.

@@ -49,22 +49,12 @@ export function createFloor(ctx, isWalk) {
   }
 
   let px = 0, pz = 0, street = 0;
-  /** Paths are drawn with square ends (streets are filled up where they bend, see `bends` in roads.js). */
-  function beyondEnd(p, i) {
-    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], t = (px - p[i]) * dx + (pz - p[i + 1]) * dz;
-    return (i === 0 && t < 0) || (i === p.length - 4 && t > dx * dx + dz * dz);
-  }
-
   function covers(s) { // looks at every street near the point and never picks one
     if (s.level < 0) return false;
     const y = s.top + (isWalk(s) || s.cls === 'cycleway' ? 0 : CROSSING);
     if (y <= street) return false;
     const r = (s.width / 2) ** 2;
-    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) {
-      if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) >= r || (isWalk(s) && beyondEnd(p, i))) continue;
-      street = y;
-      return false;
-    }
+    for (const p of s.drawn) for (let i = 0; i < p.length - 2; i += 2) if (distSqToSegment(px, pz, p[i], p[i + 1], p[i + 2], p[i + 3]) < r) { street = y; return false; }
     return false;
   }
 
