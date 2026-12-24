@@ -23,15 +23,18 @@ const SECONDS = {
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
-const running = new Set();
+// Tests and shared cities that are running, and the folders they use. They are process groups of their own, so they would go on if this program were stopped.
+const running = new Set(), folders = new Set();
+const remove = (dir) => { folders.delete(dir); try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) { console.error(`Could not remove ${dir}: ${e.message}`); } };
 const kill = (child) => { running.delete(child); try { process.kill(-child.pid, 'SIGKILL'); } catch { /* nothing left: a test that crashed leaves its server behind */ } };
-process.on('exit', () => running.forEach(kill));
+process.on('exit', () => { running.forEach(kill); folders.forEach(remove); });
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
-const jobs = Number(option('jobs')) || 3; // more would slow down software rendering until tests time out
+const jobs = Number(option('jobs') ?? 3); // more would slow down software rendering until tests time out
+if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs is a whole number from 1'); process.exit(1); }
 const only = option('only')?.split(','), half = option('half');
 if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
@@ -43,15 +46,19 @@ if (full) {
   await new Promise((r) => createServer().once('error', () => { console.error('Another full run is busy on this machine (port 6999 is taken).'); process.exit(1); }).listen(6999, 'localhost', r).unref());
   commit = git('rev-parse', '--short=12', 'HEAD');
   try { main = git('rev-parse', '--short=12', git('merge-base', 'HEAD', 'origin/main')); } catch { main = 'unknown'; }
-  const root = process.cwd(), dir = join(mkdtempSync(join(tmpdir(), 'test-commit-')), 'game');
-  process.on('exit', () => { process.chdir(root); execFileSync('git', ['worktree', 'remove', '--force', dir]); rmSync(join(dir, '..'), { recursive: true, force: true }); });
+  // CI installs what the lock file says, so a pass with other packages would say nothing about this commit.
+  const packages = (file) => JSON.parse(readFileSync(file, 'utf8')).packages, wanted = packages('package-lock.json'), installed = packages('node_modules/.package-lock.json');
+  const other = Object.keys(wanted).filter((k) => k && (installed[k] ? installed[k].version !== wanted[k].version : !wanted[k].optional));
+  if (other.length) { console.error(`Run npm ci first: ${other.join(', ')} not as in package-lock.json`); process.exit(1); }
+  const root = process.cwd(), dir = mkdtempSync(join(tmpdir(), 'test-commit-'));
+  process.on('exit', () => { remove(dir); try { execFileSync('git', ['worktree', 'prune'], { cwd: root }); } catch { /* git has said why */ } });
   git('worktree', 'add', '--detach', dir, commit);
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   process.chdir(dir);
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
 // Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
-// machine ran out of memory.
+// machine ran out of memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
 const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
@@ -71,16 +78,17 @@ async function nextPort() {
 /** A folder of its own for a test: Vite allows one preview server per project folder. */
 function copy(name) {
   const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
+  folders.add(dir);
   for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   return dir;
 }
-/** How many programs Linux has killed since it started because the memory was full. */
+/** How many programs Linux has killed since the machine started because the memory was full. 0 where that is not known. */
 const memoryKills = () => { try { return Number(/^oom_kill (\d+)/m.exec(readFileSync('/proc/vmstat', 'utf8'))?.[1] ?? 0); } catch { return 0; } };
 
 /** Loads the city for the tests that share it. Without one (it failed) each of them loads its own, and says what is wrong. */
 async function openCity() {
-  const t0 = Date.now(), dir = copy('city-page');
+  const t0 = Date.now(), kills = memoryKills(), dir = copy('city-page');
   const child = spawn(process.execPath, ['tests/lib/city-page.mjs', String(await nextPort())], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
   running.add(child);
   const city = await new Promise((r) => {
@@ -90,33 +98,38 @@ async function openCity() {
     child.on('exit', () => { clearTimeout(timer); r(null); });
   });
   console.log(`\n===== ${city ? 'loaded' : 'FAILED to load'} the city for the tests that share it in ${Math.round((Date.now() - t0) / 1000)} s`);
-  return { page: city, close() { kill(child); if (city) rmSync(join(JSON.parse(city).log, '..'), { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); } };
+  const profile = city && join(JSON.parse(city).log, '..');
+  if (city) folders.add(profile);
+  return { page: city, kills, close() { kill(child); if (city) remove(profile); remove(dir); } };
 }
 
 async function run({ test, part, parts }, city) {
   const name = parts > 1 ? `${test}-${part}` : test;
   const dir = copy(name);
   mkdirSync(join(out, name), { recursive: true });
-  const t0 = Date.now(), killed = memoryKills();
-  let log = '';
+  const t0 = Date.now(), kills = city?.kills ?? memoryKills(); // the page of a shared city may have been killed before this test began
+  let log = '', late = false;
   const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, PIPELINE: resolve('pipeline'), TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   running.add(child);
   // Every line gets the second it came in, to see in CI what a slow test spends its time on.
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
-  const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);
+  const timer = setTimeout(() => { late = true; log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);
   const code = await new Promise((r) => child.on('close', r));
   clearTimeout(timer);
   kill(child);
-  rmSync(dir, { recursive: true, force: true });
-  const result = { test, part, parts, name, ok: code === 0, memory: code !== 0 && memoryKills() > killed, seconds: Math.round((Date.now() - t0) / 1000) };
+  remove(dir);
+  const result = { test, part, parts, name, ok: code === 0 && !late, seconds: Math.round((Date.now() - t0) / 1000) };
+  if (full && !result.ok) result.memory = memoryKills() > kills; // CI stays strict: there the memory is part of the test
+  if (city) city.kills = memoryKills();
   console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s${result.memory ? ', and Linux killed a program meanwhile because the memory was full' : ''}\n${log.trimEnd()}`);
-  if (!result.ok && !result.memory && process.env.GITHUB_ACTIONS) console.log(`::error title=Test ${name} failed::See the end of its section in this log.`);
+  if (!result.ok && process.env.GITHUB_ACTIONS) console.log(`::error title=Test ${name} failed::See the end of its section in this log.`);
   return result;
 }
 
 const results = [], again = [];
-async function runAll(tests, pages) {
-  const queue = tests.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
+/** Runs these tests, `jobs` at a time, with at most `pages` shared cities open. */
+async function runAll(names, pages) {
+  const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (result.memory ? again : results).push(result);
@@ -135,22 +148,28 @@ async function runAll(tests, pages) {
 }
 
 const t0 = Date.now();
-let least = Infinity; // GB of memory that were free
+let least = Infinity; // the least memory that was free at any moment, in GB
 const watch = setInterval(() => { try { least = Math.min(least, Number(/^MemAvailable: +(\d+)/m.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 2 ** 20); } catch { /* not Linux */ } }, 1000);
-if (full) { await runAll(tests.filter(inFirst), 2); await runAll(tests.filter((t) => !inFirst(t)), 1); } else await runAll(tests, half === '2' ? 1 : 2);
-// A test that failed while the memory was full says nothing about the game: once more, with the machine to itself, and that counts.
-for (const next of again) { const result = await run(next); results.push({ ...result, memory: false, again: true }); }
+// One shared page is enough for the second half: only bike-share-docks uses it there.
+if (full) {
+  await runAll(tests.filter(inFirst), 2);
+  await runAll(tests.filter((t) => !inFirst(t)), 1);
+} else await runAll(tests, half === '2' ? 1 : 2);
+// If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
+for (const next of again) results.push({ ...await run(next), again: true });
 clearInterval(watch);
 results.sort((a, b) => a.ok - b.ok || b.seconds - a.seconds);
 console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.seconds} s${r.again ? ', alone after the memory ran out' : ''})`).join('\n')}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Tests\n\n| Test | Result | Seconds |\n|---|---|--:|\n${results.map((r) => `| ${r.name} | ${r.ok ? 'passed' : '**failed**'} | ${r.seconds} |`).join('\n')}\n\n`);
 }
+// A test without a result, or with one for only some of its parts, has not passed.
+const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${tests.filter((t) => results.every((r) => r.test !== t || r.ok)).join(' ')}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${passed.join(' ')}\n`);
 if (least < Infinity) console.log(`Least memory free: ${least.toFixed(1)} GB`);
 if (full) {
-  const failed = tests.filter((t) => results.some((r) => r.test === t && !r.ok)), repeated = results.filter((r) => r.again).map((r) => r.name);
+  const repeated = results.filter((r) => r.again).map((r) => r.name);
   console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again alone after the memory ran out: ${repeated.join(', ')}` : ''}`);
 }
-process.exit(results.every((r) => r.ok) ? 0 : 1);
+process.exit(failed.length ? 1 : 0);
