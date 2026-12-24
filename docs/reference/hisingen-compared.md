@@ -27,6 +27,8 @@ Photos [lindholmen-painted] and [lindholmen-air]; game -985,-375 facing yaw 216.
 - [lindholmen-mural] shows a second painting on sheet with the same grey band: orange crane, white gull, yellow and blue circles. Which wall is not clear; probably the same hall's other end (a).
 Paint something of the same kind, not a copy: the pictures have their artists.
 
+**Built** (T08 round 41, `src/landmarks/painted-hall.js`): the fields with a pattern of our own, the grey band, one low roof 10.5 m high with three strips of light, a lower black part with two gates, a stepped gable in orange-red plaster towards the engine works. Assumed: that the fields go on along the whole long side, the size and place of the gable, the south side.
+
 ## The theatre in the shipyard, about -1843,118
 Photo [backa-teater]. An entrance squeezed in between halls: a **black box one floor high**, in the middle cut open as a **bright yellow funnel** of planks down to a glass door. Above it a black field with large letters (invent the name), above that brown brick, low roof edge in black sheet.
 To the right a black wall of ribbed sheet, to the left orange-red plaster. Setts in front, large painted letters on the ground. Not compared: which side it faces is not known.
@@ -39,6 +41,8 @@ Photo [frihamnen-sauna], autumn, evening; game -556,-1118 facing yaw 212. **Real
 - A **steel stair with wooden steps** climbs through the passage and round the right side to a door on the upper floor. One small square window in a white frame.
 - The bridge to land is a narrow steel truss with a railing, dark. On shore a thicket of birch and willow close to the water; in the game mown lawn.
 The photo is from the north-east (a): behind it Götaverken's cranes and the houses on Masthugget's hill.
+
+**Built** (T08 round 41, `src/landmarks/frihamnen-sauna.js`) after this photo and more of goteborg.com's from the west and the east, which show it better: **three legs and a stair core** stand at the corners of a square concrete slab on slanting piles; the stair goes up in three flights from under the belly, along the wall with the window and back to a door in the north-west corner, 5 m up; a cylinder of black rubber hangs on the harbour side. Height 9.4 m, measured against the map's outline.
 
 ## The market hall at Kvillebäcken, house 9298, -1322,-1541
 **In the game since #846** (seen in Standard on 87391084): both houses in pale brick, the terrace and the set-back floor. Left: the square's paving, stalls and parasols. The text below compares with the time before.

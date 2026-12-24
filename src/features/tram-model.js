@@ -18,6 +18,7 @@ const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
+const NOSE_JOINT = 4.21; // newer type: where the nose begins, before `taper`
 const NOSE_LEAN = -0.2; // the lamps tip up with the front they sit in
 const EDGE_Y = 1.42; // where the blue ends on the older type
 const FOLD_X = 0.75, FOLD_BACK = 0.3, OLD_FACE = 4.83; // older type: a flat middle this far out, corners slanting back to the sides, and z of the front
@@ -277,13 +278,13 @@ export function tramModel(THREE, old = false) {
   const LINE = (x) => 1.039 + 0.225 * rise(0.6, 0.86, x) + 0.02 * rise(0.86, 1.2, x), UNDER = (x) => 1.005 + 0.145 * rise(0.66, 1.25, x);
   const nose = (lamp) => [
     slab([[CAB_Z, 0.3], [4.8, 0.3], [4.9, FLOOR_Y], [CAB_Z, FLOOR_Y]], 2.64, BLUE, ROUND), ...roof(CAB_Z, 4.1, 1),
-    slab([[4.3, FLOOR_Y], [4.9, FLOOR_Y], [4.955, 0.93], [4.98, 1.07], [4.968, 1.18], [4.93, 1.26], [4.87, 1.32], [4.3, 1.32]], 2.64, BLUE, ROUND),
+    slab([[NOSE_JOINT, FLOOR_Y], [4.9, FLOOR_Y], [4.955, 0.93], [4.98, 1.07], [4.968, 1.18], [4.93, 1.26], [4.87, 1.32], [NOSE_JOINT, 1.32]], 2.64, BLUE, ROUND),
     slab([[4.3, 1.32], [4.87, 1.32], [4.81, 1.45], [4.3, 1.45]], 2.34, PANEL, ROUND),
-    // Cab sides, from the first door pillar to the windscreen.
+    // Cab sides, from the first door pillar to the windscreen. No white behind the blue and the dark band: its edges would shine through as dashes.
     ...[-1, 1].flatMap((s) => [
-      cabWall([[3.46, 1.32], [4.87, 1.32], [4.75, 1.45], [4.2, 2.76], [3.46, 2.76]], 0.15, WHITE, cabWindow(0.03)).translate(s * 1.225, 0, 0),
-      slab([[3.5, FLOOR_Y], [4.4, FLOOR_Y], [4.4, 1.32], [3.5, 1.32]], 0.15, BLUE).translate(s * 1.245, 0, 0),
-      slab([[3.5, 1.32], [4.872, 1.32], [4.753, 1.45], [4.733, SILL_Y], [3.5, SILL_Y]], 0.15, BLUE).translate(s * 1.2455, 0, 0),
+      cabWall([[4.576, SILL_Y], [4.733, SILL_Y], [4.2, 2.76], [3.46, 2.76], [3.46, HEAD_Y - 0.004], [4.216, HEAD_Y - 0.004]], 0.15, WHITE, null).translate(s * 1.225, 0, 0),
+      slab([[3.5, FLOOR_Y], [NOSE_JOINT, FLOOR_Y], [NOSE_JOINT, 1.32], [4.872, 1.32], [4.753, 1.45], [4.733, SILL_Y], [3.5, SILL_Y]], 0.15, BLUE).translate(s * 1.248, 0, 0), // level with the wall behind it
+      ...fine([box(0.01, SILL_Y - 0.31, 0.011, s * 1.324, (SILL_Y + 0.31) / 2, NOSE_JOINT, RUBBER)]), // where the nose is bolted on
       cabWall([[3.24, 1.3], [4.7, 1.3], [4.68, 1.46], [4.13, 2.74], [3.24, 2.74]], 0.02, DARK).translate(s * 1.135, 0, 0), // lining, seen through the windscreen
       cabWall([[3.5, SILL_Y], [4.58, SILL_Y], [4.22, HEAD_Y], [3.5, HEAD_Y]], 0.15, PANEL).translate(s * 1.232, 0, 0), // band round the cab's side window
     ]),

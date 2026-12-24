@@ -36,12 +36,15 @@ try {
       seen.push([at.x, at.z]);
       land(at.x + at.rx * 5, at.z + at.rz * 5);
       const { crowd } = ctx, { add, remove, part } = crowd, wrong = new Set(), parted = [], ways = new Map(), stays = new Map();
-      let on = 0, off = 0, pairs = 0, stops = 0, longest = 0;
+      let on = 0, off = 0, pairs = 0, stops = 0, longest = 0, over = false;
       crowd.add = (g) => { off++; return add(g); };
       crowd.remove = (g) => { on++; remove(g); };
-      crowd.part = (g) => { const two = part.call(crowd, g); parted.push(two); return two; };
+      crowd.part = (g) => { const two = part.call(crowd, g); if (!over) parted.push(two); return two; };
       const visits = new Set();
-      for (let i = 0; i < SECONDS * 20; i++) {
+      // A pair that set off is watched until both are inside or have turned back, also when the time at this stop is over.
+      const walking = () => parted.some((two) => two.some((g) => g.mode === 'led' && crowd.groups.includes(g)));
+      for (let i = 0; i < SECONDS * 20 || (i < (SECONDS + LOST) * 20 && walking()); i++) {
+        over = i >= SECONDS * 20;
         ctx._update(0.05);
         if (i % 20 === 0) await rest();
         for (const t of ctx.trams.list) {

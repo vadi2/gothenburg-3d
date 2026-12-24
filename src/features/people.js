@@ -128,10 +128,11 @@ export default {
         from = i; run = 0;
       }
     }
-    // Paths that run through buildings (arcades, indoor malls) are closed. Checked on first use.
+    // Paths that run through buildings (arcades, indoor malls) are closed. Checked on first use,
+    // and again once the restaurants have put their terraces out: some fill the footway.
     function isOpen(e) {
-      if (e.open !== null) return e.open;
-      e.open = true;
+      if (e.open !== null && e.seen === ctx.seating?.placed) return e.open;
+      e.open = true; e.seen = ctx.seating?.placed;
       const p = e.xz;
       for (let i = 0; i < p.length - 2 && e.open; i += 2) {
         const n = Math.max(1, Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 3));
@@ -715,6 +716,7 @@ export default {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
           g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
           if (g.fresh && g.squeeze) g.shrink = 0;
+          if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
@@ -1012,7 +1014,8 @@ export default {
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
           if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
           if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
-          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
+          const step = g.run ? 1 : 1 - 0.24 * ((p.seed * 27.1) % 1); // some take shorter steps, and more of them
+          draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / (p.size * step) + p.seed, g.run ? Math.max(0, g.v / 2.1) : step * Math.min(1, g.v / 1.2),
             p.pose >= POSE_KNEES ? p.pose + 0.99 * g.up : (p.pram ? POSE_PUSH + p.pram.hands / 4 : p.luggage ? POSE_PULL + 0.06 * p.luggage.stand : p.pose) || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
