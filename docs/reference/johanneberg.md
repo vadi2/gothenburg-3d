@@ -90,6 +90,7 @@ Two houses the map lacks, from the base map and the photo (`pipeline/missing_hou
 
 **Ground and outbuildings, all three districts (24 December).** The game had paved nearly everything between the houses. In the aerial photo of 2025 more than half of the open ground is green (Landala Egnahem 67 %,
 Landala 54 %, Johanneberg 53 %), so `pipeline/garden_ground.py` makes lawn there, about 34 ha. It works in squares of 32 m: a small yard of asphalt between lawns can turn green.
+Twelve yards and squares that did are traced off the photo in `pipeline/asphalt_yards.py`: Johannebergsskolan's two yards, the plaza by Kårhuset, car parks and forecourts. Setts and gravel there show as asphalt.
 The base map has roofs of 9 m2 and up that the game lacked. 27 of them are in the photo too (`pipeline/missing_houses.json`; the one at 624,1731 takes the place of an outline 3 m off): copper and grey-blue pavilions in the yards east of Gibraltargatan,
 sheds with red tiles in Sångsvanen, stores for bicycles with planted roofs. **Measured:** outline and place. **Read off the photo:** the colour of the roof. **Worked out:** the height, the roof edge in the base map less the
 game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4 m, pavilions to 5.4 m. **Guessed:** every wall. Left out: canopies, balcony roofs, and outlines where the photo shows nothing or only shade, such as
