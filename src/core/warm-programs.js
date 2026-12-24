@@ -13,6 +13,14 @@ export function likeMesh(material, colour = 3) {
   return new THREE.Mesh(g, material);
 }
 
+/**
+ * three.js draws a transparent two-sided thing twice, first its backs and then its fronts, and looks up its program anew each time.
+ * What leaves no depth behind (nets, wires, panes) shows all of both anyway: once will do.
+ */
+export function onePass(material) {
+  for (const m of list(material)) if (m.transparent && !m.depthWrite && m.side === THREE.DoubleSide) m.forceSinglePass = true;
+}
+
 const list = (m) => (Array.isArray(m) ? m : [m]);
 
 export function warmPrograms(ctx) {
@@ -68,6 +76,7 @@ export function warmPrograms(ctx) {
       if (typeof what === 'function') queue.push(what);
       const keys = [];
       if (!what.geometry || !what.material) return keys;
+      onePass(what.material);
       for (const m of list(what.material)) {
         if (!compiled) keys.push(want(what, m));
         if (!what.castShadow || !ctx.sun?.castShadow) continue;
