@@ -81,7 +81,10 @@ export default {
         inner.strip(a, b, n, o, -n, -o, top, IN.ceiling);
         inner.strip(a, b, n, o, -n, -o, ROAD_Y, run.rail ? IN.bed : IN.road);
         if (run.rail) railStrips((r, half, up, c) => inner.strip(a, b, r + half, r + half, r - half, r - half, ROAD_Y + 0.13 + up, IN[c]));
-        for (const { off, w, dash, gap } of linesOf(s)) if (!gap || Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) inner.strip(a, b, off + w / 2, off + w / 2, off - w / 2, off - w / 2, ROAD_Y + 0.02, IN.line);
+        for (const { off, w, dash, gap } of linesOf(s)) if (!gap || Math.floor((m + l / 2) / (dash + gap)) !== Math.floor((m - l / 2) / (dash + gap))) {
+          const side = gap ? 0 : Math.sign(off), p = off + side * (a.hw - run.hw), q = off + side * (b.hw - run.hw);
+          inner.strip(a, b, p + w / 2, q + w / 2, p - w / 2, q - w / 2, ROAD_Y + 0.02, IN.line);
+        }
         const under = Math.max(Math.floor(a.d / LAMP), Math.floor(b.d / LAMP)) * LAMP; // tunnel-look.js lights the walls at the same places
         if (Math.floor(a.d / LAMP) !== Math.floor(b.d / LAMP) && light(under) > 0.02) for (const side of [-0.45, 0.45]) lamps.push([a, b, (under - a.d) / (b.d - a.d), side, light(under), top]);
         m += l;
@@ -106,7 +109,7 @@ export default {
 
     function wall(run, a, b, side, inside) {
       const p = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, nx: (a.nx + b.nx) / 2, nz: (a.nz + b.nz) / 2, hw: (a.hw + b.hw) / 2 };
-      const x = p.x + p.nx * (p.hw + 0.05) * side, z = p.z + p.nz * (p.hw + 0.05) * side, y = (a.y + b.y) / 2, next = T.at(x, z, inside, run);
+      const x = p.x + p.nx * (p.hw + 0.05) * side, z = p.z + p.nz * (p.hw + 0.05) * side, y = (a.y + b.y) / 2, next = T.at(x, z, inside, run, 0, false);
       if (inside) {
         const top = high(run);
         if (next && Math.abs(next.y - y) < 1) return;
@@ -156,10 +159,10 @@ export default {
 
     // The road is made like the streets, so that it goes on without a seam, at the height of the run it belongs to.
     const ribbons = (items) => {
-      const parts = items.filter(({ run }) => !run.tube).map(({ run, off = 0, w, y, color, from = 0, to = run.pts.length - 1 }) => {
+      const parts = items.filter(({ run }) => !run.tube).map(({ run, off = 0, w, y, color, from = 0, to = run.pts.length - 1, room, side = 0 }) => { // room: from its edge to the wall, instead of w. side: which edge it follows where the road grows wider
         const pts = run.pts.slice(from, to + 1), xz = new Float64Array(pts.length * 2);
-        pts.forEach((p, i) => { xz[2 * i] = p.x + p.nx * off; xz[2 * i + 1] = p.z + p.nz * off; });
-        const g = buildRibbons([{ xz, width: w, y: 0, color }]), pos = g.attributes.position.array;
+        pts.forEach((p, i) => { const o = off + side * (p.hw - run.hw); xz[2 * i] = p.x + p.nx * o; xz[2 * i + 1] = p.z + p.nz * o; });
+        const g = buildRibbons([{ xz, width: w ?? 2 * (run.hw - room), halves: w ? undefined : pts.map((p) => p.hw - room), y: 0, color }]), pos = g.attributes.position.array;
         // Corners come as (left a, left b, right a), (right a, left b, right b) per piece.
         for (let i = 0; i < pos.length / 18; i++) [0, 1, 0, 0, 1, 1].forEach((k, j) => {
           pos[18 * i + 3 * j + 1] = pts[i + k].y + y;
@@ -176,9 +179,9 @@ export default {
       return all;
     };
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const road = mesh('sunk-roads', ribbons(roads.flatMap((run) => [{ run, w: 2 * (run.hw + WALL), y: ROAD_Y - 0.03, color: asphalt }, { run, w: 2 * run.hw - 1.2, y: ROAD_Y, color: asphalt }])), plain);
+    const road = mesh('sunk-roads', ribbons(roads.flatMap((run) => [{ run, room: -WALL, y: ROAD_Y - 0.03, color: asphalt }, { run, room: 0.6, y: ROAD_Y, color: asphalt }])), plain);
     for (const run of roads) if (!run.tube) for (const { off, w, dash, gap } of linesOf(run.s)) {
-      if (!gap) { lines.push(...open(run, off).map(([from, to]) => ({ run, off, w, y: ROAD_Y + 0.02, color: paint, from, to }))); continue; }
+      if (!gap) { const side = Math.sign(off); lines.push(...open(run, off, side).map(([from, to]) => ({ run, off, side, w, y: ROAD_Y + 0.02, color: paint, from, to }))); continue; }
       let m = 0;
       for (let i = 0; i + 1 < run.pts.length; i++) { // samples are about as far apart as a dash is long
         const a = run.pts[i], b = run.pts[i + 1], l = Math.hypot(b.x - a.x, b.z - a.z);
@@ -187,11 +190,11 @@ export default {
       }
     }
     /** The stretches where an edge line doesn't run across a road that joins. */
-    function open(run, off) {
+    function open(run, at, side) {
       const out = [];
       let from = -1;
       for (let i = 0; i + 1 < run.pts.length; i++) {
-        const a = run.pts[i], b = run.pts[i + 1], q = T.at((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, run.tube, run, -1.3);
+        const a = run.pts[i], b = run.pts[i + 1], off = at + side * ((a.hw + b.hw) / 2 - run.hw), q = T.at((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, run.tube, run, -1.3);
         if (q || (a.depth < 0.3 && T.level((a.x + b.x) / 2 + a.nx * off, (a.z + b.z) / 2 + a.nz * off, -0.7))) { if (from >= 0) out.push([from, i]); from = -1; } else if (from < 0) from = i;
       }
       if (from >= 0) out.push([from, run.pts.length - 1]);
