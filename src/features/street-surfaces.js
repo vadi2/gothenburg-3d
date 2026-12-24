@@ -294,6 +294,17 @@ const COMMON = (deep) => /* glsl */`
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
+    if (kind > 4.5) { // Seminarieparken: pale crushed stone between flat granite edging, which is the ribbon below
+      if (kind < 5.5 && edge < 0.3) {
+        float cell = floor(y / 1.1), pick = fract(sin(mod(cell, 289.0) * 12.99 + step(0.0, x) * 78.23) * 437.58), gap = min(fract(y / 1.1), 1.0 - fract(y / 1.1)) * 1.1;
+        float joint = mix(min(0.9, 0.4 + 8.0 * soft), 1.0, smoothstep(0.003, 0.01 + soft, gap)) * mix(0.75, 1.0, smoothstep(0.0, 0.02 + soft, edge));
+        rough = 0.8;
+        return vec3(0.4, 0.385, 0.36) * joint * (0.84 + 0.24 * pick) * (0.7 + 0.5 * texture2D(pattern, vStreet * 0.71).r) * (0.85 + 0.3 * fine.x);
+      }
+      vec3 grain = asphalt(0.0, 2);
+      float walked = smoothstep(0.1, 1.0, edge - 0.6 * blotch.x + 0.5 * (fine.y - 0.5)); // paler where people walk, damp and leaf-stained at the sides
+      return mix(vec3(0.29, 0.255, 0.21), vec3(0.435, 0.392, 0.332), walked) * (0.2 + 0.88 * grain) * (0.76 + 0.32 * blotch.z + 0.2 * tufts.z);
+    }
     if (kind > 3.5) { // Trädgårdsföreningen: fine crushed stone, pink-grey, rolled flat; the lawn is cut sharp and stands a little higher
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.03 * tufts.y - 0.02 * fine.x;
       if (rim < 0.0) discard;
