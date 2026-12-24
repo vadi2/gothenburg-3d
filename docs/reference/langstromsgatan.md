@@ -20,4 +20,4 @@ Code: `src/buildings/districts/langstromsgatan.js`.
 
 **Not used:** pictures on the owner's site show Granit, a house that is to be ready in 2027; it is not in the game.
 
-**Left as they were:** the day nursery (-3939, -1813) and the preschool (-3958, -1995). The slab across the western edge of the map data (-3972, -1826) is whole since houses there are no longer cut (`in_city` in `pipeline/build_city.py`).
+**Left as they were:** the day nursery (-3939, -1813) and the preschool (-3958, -1995). The slab across the western edge of the map data (middle about -3980, -1841) lies mostly outside, so it is only a plain box of the outskirts (`in_city` in `pipeline/build_city.py`), without the new fronts.

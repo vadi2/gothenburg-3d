@@ -260,11 +260,12 @@ def roads(raw, blds):
     street_room.fix(segs, blds)  # after the widths: a street is measured against the houses beside it
     return segs
 
-MODELLED = shapely.MultiPoint([(2080.9, 2536)])  # across the edge, and built by hand: Slakthuset's northern gatehouse (landmarks/slakthuset.js)
+MODELLED = Point(2080.9, 2536)  # across the edge, and built by hand: Slakthuset's northern gatehouse (landmarks/slakthuset.js)
 
 def in_city(p):
-    """Is this house across the edge of the map kept, and whole? If less than a quarter of it is inside, build_outskirts.py draws it."""
-    return CLIP.contains(p) or p.intersection(CLIP).area > p.area / 4 or p.intersects(MODELLED)
+    """Does this house belong to the city? Then it is kept whole, even across the edge of the map: more than a quarter of it is inside, or it is
+    MODELLED. The others are left to build_outskirts.py."""
+    return p.intersection(CLIP).area > p.area / 4 or p.intersects(MODELLED)
 
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
