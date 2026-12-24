@@ -62,7 +62,7 @@ export const TYPES = {
     names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret' },
   musik: { front: 'music', icon: 'note', bg: '#33222b', fg: '#f2c46d', awning: 0.1, board: ['Strängar|& stråkar'], tables: 0,
     names: 'Musikhandel Plektrumet|Pianomagasinet Tangenten' },
-  tryck: { front: 'screens', icon: 'book', bg: '#e0e0e0', fg: '#c0282d', awning: 0, board: ['Kopior|2:-'], tables: 0,
+  tryck: { front: 'office', icon: 'book', bg: '#e0e0e0', fg: '#c0282d', awning: 0, board: ['Kopior|2:-'], tables: 0,
     names: 'Tryckeriet Svärtan|Kopieringsboden Pappret' },
 };
 for (const t of Object.values(TYPES)) t.names = t.names.split('|');
@@ -108,11 +108,12 @@ export const SHOPPING_STREETS = {
   'Kungsgatan': [0.75, CITY], 'Vallgatan': [0.6, CITY], 'Korsgatan': [0.7, CITY], 'Magasinsgatan': [0.6, CITY], 'Fredsgatan': [0.7, CITY],
   'Södra Larmgatan': [0.5, CITY], 'Kungsportsavenyen': [0.6, ['restaurang', 'restaurang', 'kafe', 'bar', 'mode', 'hotell']],
   'Vasagatan': [0.35, LOCAL], 'Karl Johansgatan': [0.35, LOCAL],
-  'Doktor Fries torg': [1, SQUARE], 'Chapmans Torg': [1, SQUARE],
+  'Doktor Fries torg': [1, SQUARE], 'Chapmans Torg': [1, SQUARE], 'Guldhedstorget': [1, SQUARE],
   'Kyrkbytorget, inside': [1, SQUARE], // the street of that name also runs behind the houses, where there are none
 };
 /** Squares with shops all round, as lines down their middle: a street in the data has its name, a paved square has none. */
 export const SHOPPING_SQUARES = [
+  { t: 'road', n: 'Guldhedstorget', p: [353, -19677, -123, -20498] }, // the rows south-east of it
   { t: 'road', n: 'Doktor Fries torg', p: [2790, -26190, 3240, -25660] },
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35300, 5490, -35570, 4610] }, // the west side
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35195, 4470, -35085, 4985, -34900, 5225, -34700, 5170] }, // the east side and the corner north of it
