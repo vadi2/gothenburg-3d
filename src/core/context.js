@@ -54,6 +54,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
     heightAt: (x, z) => heightFn(x, z),
     setHeightFn(fn) { heightFn = fn; },
+    /** Something to stand on above the ground, a stair or terrace: fn(x, z, below) gives the height there, `below` being what it was. */
+    raiseGround(fn) { const under = heightFn; heightFn = (x, z) => fn(x, z, under(x, z)); },
 
     /** Register a per-frame callback fn(dt, ctx). */
     onUpdate(fn) { updaters.push(fn); },

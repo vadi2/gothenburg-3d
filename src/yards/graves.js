@@ -81,7 +81,7 @@ export function* placeGraves(ctx) {
       }
     }
   }
-  // No hedge through the stones of another path, through a trunk, a lamp or a bench.
+  // No hedge through the stones of another path, through a trunk, a lamp or a bench, into a chapel or across its door.
   const clear = [];
   n = 0;
   for (const h of hedges) {
@@ -89,7 +89,8 @@ export function* placeGraves(ctx) {
     const [bar] = barsOf(h, hedgeParts), at = (t) => [bar[0] + (bar[2] - bar[0]) * t, bar[1] + (bar[3] - bar[1]) * t];
     if (taken.near(h.x, h.z, 2).some((g) => between(bar, barsOf(g, stoneParts)[0]) < 0)) continue;
     if (trees.near(h.x, h.z, 2).some((t) => between(bar, [t.x, t.z, t.x, t.z, 0.4]) < 0)) continue;
-    if ([0, 0.25, 0.5, 0.75, 1].some((t) => { const [x, z] = at(t); return ctx.postAt?.(x, z, 0.35, 1, 0.01) || ctx.postAt?.(x, z, 0.35, -1, -0.01); })) continue;
+    if (inDoorway(bar)) continue;
+    if ([0, 0.25, 0.5, 0.75, 1].some((t) => { const [x, z] = at(t); return ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.35, 1, 0.01) || ctx.postAt?.(x, z, 0.35, -1, -0.01); })) continue;
     clear.push(h);
   }
   return { graves, hedges: clear };
