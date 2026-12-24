@@ -295,7 +295,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     m.setColorAt(0, new THREE.Color(1, 1, 1));
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0; m.visible = false; m.frustumCulled = false; // instances surround the camera
-    m.castShadow = mesh.castShadow; m.receiveShadow = true;
+    m.castShadow = mesh.castShadow; m.receiveShadow = true; m.renderOrder = mesh.renderOrder ?? 0;
     ctx.scene.add(m);
     return m;
   }
@@ -379,7 +379,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       s.size = [type.width / 1.8, (max.y - min.y) / 1.5, type.length / 4.6];
       yield;
     }
-    blocks = empty({ name: 'traffic-blocks', geometry: block(THREE), material: models([...types][0]).plain[0].material, castShadow: false }, ROOM_TINY);
+    blocks = empty({ name: 'traffic-blocks', geometry: block(THREE), material: models([...types][0]).plain[0].material, castShadow: false, renderOrder: models([...types][0]).plain[0].renderOrder }, ROOM_TINY);
   }
 
   return {
