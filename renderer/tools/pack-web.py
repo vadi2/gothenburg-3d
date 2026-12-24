@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Puts the web page together: pack-web.py <folder with gbg-web.js> <out>, after places.sh"""
+"""Puts the web page together: pack-web.py <folder with gbg-web.js> <out>, after places.sh
+pack-web.py --check: are its pictures there?"""
 import json, shutil, sys
 from pathlib import Path
+here = Path(__file__).resolve().parent.parent
+PICTURES = {'harbour': 'web/harbour', 'avenyn': 'gallery/fog', 'haga': 'gallery/umbrella', 'valand': 'gallery/tram', 'canal': 'web/canal', 'roofs': 'gallery/roofs', 'gota': 'gallery/gota', 'ship': 'gallery/ship'}  # what the start page shows behind each
+if sys.argv[1:] == ['--check']: sys.exit('missing: ' + ', '.join(m) if (m := [f for f in PICTURES.values() if not (here / f'{f}.webp').exists()]) else 0)
 import numpy as np
 from PIL import Image
-here = Path(__file__).resolve().parent.parent
 build, out = map(Path, sys.argv[1:3])
 SKIES = ['clouds', 'evening', 'bluehour']; PLACES = {'harbour': 'clouds', 'avenyn': 'bluehour', 'haga': 'bluehour', 'valand': 'bluehour', 'canal': 'bluehour', 'roofs': 'bluehour', 'gota': 'bluehour', 'ship': 'bluehour'}  # and the sky each starts with
 
@@ -49,7 +52,7 @@ out.mkdir(parents=True, exist_ok=True)
 for f in ['index.html', 'film.js']: shutil.copy(here / 'web' / f, out / f)
 for f in ['gbg-web.js', 'gbg-web.wasm']: shutil.copy(build / f, out / f)
 used = {}; (out / 'places').mkdir(exist_ok=True)
-for p, picture in {'harbour': 'web/harbour', 'avenyn': 'gallery/fog', 'haga': 'gallery/umbrella', 'valand': 'gallery/fog', 'canal': 'gallery/canal', 'roofs': 'gallery/roofs', 'gota': 'gallery/gota', 'ship': 'gallery/ship'}.items():
+for p, picture in PICTURES.items():
     im = Image.open(here / f'{picture}.webp'); im.thumbnail((1280, 1280)); im.save(out / f'{p}.webp', quality=78)
     shutil.copy(here / f'scenes/{p}-web.gscn', out / f'places/{p}.gscn'); used[p] = (here / f'scenes/{p}-web.layers').read_text().split()
     for f in ['shots', 'flight']: shutil.copy(here / f'scenes/{p}-{f}.txt', out / f'places/{p}-{f}.txt')

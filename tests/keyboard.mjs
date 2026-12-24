@@ -19,7 +19,7 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
-  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&only=roads,audio,minimap`);
+  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=19.25&only=roads,audio,minimap`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 60_000 });
   // Sends a key to whatever has focus; true if the game kept it from the browser.
   const taken = (code, key, mods = {}) => page.evaluate(([c, k, m]) => {
