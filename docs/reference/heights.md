@@ -6,7 +6,8 @@ Where the height of a house in `public/data/buildings.json` comes from, how good
 1. A value set by hand from a photo (`src/buildings/`: `look`, the named houses, the district tables).
 2. `e: 1`: **measured** height of the eaves above the ground, from the city's base map. The roof comes on top of it.
 3. A height or number of floors that the map (Overture, OpenStreetMap) gives.
-4. `g: 1` without `e`: a **guess** from the kind and size of the house and its neighbours.
+4. `g: 1` without `e`: a **guess**: the middle height of the 25 measured houses most like it in class, size, width and surroundings
+   (`pipeline/guess_heights.py`, called by `set_heights.py`).
 
 `g` stays on a measured house, so that hand-set tables that only touch guesses still work. Code that makes up a height must leave
 houses with `e` alone (`isMeasured(b)` in `src/buildings/classify.js`).
@@ -27,8 +28,11 @@ low base therefore gets the height of its larger part. For 71 houses the map's o
 | Buildings on a guess, of 23,736 | 19,601 (83%) | 4,851 (20%) |
 | Share of the wall area on a guess | 67% | 8% |
 
+The guesses that are left were tried blind on 14,644 measured houses, each square kilometre guessed from the others: 2.7 m off along the
+walls where the old rule was 4.3 m off; 0.7 m off for the middle house (was 2.0). Worst are offices (5.3 m) and industry (3.6 m).
+
 What is left is mostly in Mölndal, outside the city's map: Toltorp (all), Toltorpsdalen (90%), a quarter of Krokslätt and Kallebäck.
-The guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt and Annedal; in Vasastaden 1 m too low.
+The old guesses were mostly too high, by 2.5 to 3 m in Tolered, Majorna, Bjurslätt and Annedal; in Vasastaden 1 m too low.
 
 ## Checked against sources that were not used to make them
 | | houses | before | after |
