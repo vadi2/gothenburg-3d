@@ -16,14 +16,14 @@ export function createLights(ctx, model, { front, frontAt, rear, rearAt }) {
         vP = position.xy;
         vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         vA = smoothstep(-0.35, 0.3, dot(normalize(mat3(modelViewMatrix) * vec3(0.0, 0.0, facing)), normalize(-mv.xyz))); // a lamp shines one way
-        mv.xy += position.xy * size;
-        mv.z += 0.06; // in front of its own lamp
+        mv.xy += position.xy * size * mix(0.45, 1.0, smoothstep(0.8, 4.0, -mv.z)); // close up you see the lamp, not its glare
+        mv.xyz *= 1.0 - 0.06 / length(mv.xyz); // in front of its own lamp, seen from anywhere
         gl_Position = projectionMatrix * mv;
       }`, /* glsl */`
       uniform float night; uniform vec3 color; varying vec2 vP; varying float vA;
       void main() {
         float r = length(vP), halo = max(0.0, 1.0 - r);
-        gl_FragColor = vec4(mix(color, vec3(1.0), 0.7 * smoothstep(0.22, 0.05, r)), (halo * halo * 0.6 + smoothstep(0.24, 0.12, r)) * vA * night);
+        gl_FragColor = vec4(mix(color, vec3(1.0), 0.7 * exp(-90.0 * r * r)), (halo * halo * halo * 0.65 + exp(-34.0 * r * r)) * vA * night);
       }`));
     m.position.set(...at);
     parent.add(m);
