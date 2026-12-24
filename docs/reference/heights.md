@@ -59,8 +59,8 @@ A house for flats with floors under 2.9 m is therefore drawn as a block of after
 | 1,629 counted houses from 7 m up, each estimated without its own count | right | right, by wall area | more than one off |
 |---|---|---|---|
 | 3.1 m a floor | 55% | 46% | 6% |
-| like the counted houses round about | 73% | 65% | 4% |
-| the same, with nothing known within its square of 250 m | 65% | 57% | 7% |
+| like the counted houses round about | 74% | 66% | 4% |
+| the same, with nothing known within its square of 250 m | 65% | 58% | 7% |
 
 `python3 -I pipeline/set_floors.py public/data check` prints this table. Against 13 houses whose floors were counted in photographs: 5 right before, 8 now.
 A wrong number is best corrected in OpenStreetMap, or by a line in `floors.json`.
