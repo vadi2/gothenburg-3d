@@ -45,3 +45,16 @@ boards on the garages; the pavilions (`pipeline/school_pavilions.py`): two floor
 **Still different:** the slabs' windows stand in long rows with copper between them, ours are single; on the longer side of the eight-floor slab the piers run over some windows, because it has 34 bays and the other side 32; the atrium houses' roofs slope and have two levels; the yard on its parking deck is a lawn; the test houses had plain
 windows and one has an open ground floor;
 two of them (2834,94 and 2802,129) get slopes on all sides instead of a gable.
+
+## On the hill round Ulfsparregatan
+In `src/buildings/districts/lundenHill.js`; the blocks on Danska Vägen are cut in `pipeline/blocks/danska_vagen.py`. Before, these houses had red or yellow brick or white boards by chance.
+
+| Source | What it says |
+|---|---|
+| City plan for homes at Överstegatan, SBF-2023-00064, planning description for adoption, pp. 11–13, colour photos | **Ulfsparregatan**: slabs of the 1940s in plaster, one front painted in another colour for every stairwell (yellow, cream, orange, yellow) over a grey foot, orange tiles; further south a yellow one with a dark roof on the west side and a pink one on the east side. **Hogenskildsgatan and the inner end of Överstegatan**: 1960s, dark red brick, two white plastered floors put on top in the 2010s, balconies with grey glass, the end wall bare concrete. **Lilliegatan**: 1960s, dark red brick, bare concrete at the ends, concrete balconies, flat. **2018**: towers of nine floors, black, white balconies |
+| City of Gothenburg, aerial photo 2025 (CC0) | Which roofs are dark and which orange; pale flat roofs on the two houses that were built higher. On Danska Vägen and Sankt Pauligatan pale walls, yellowish at Nobelplatsen, with pale balconies on both sides |
+| City of Gothenburg, base map | Roof edges: the block at Nobelplatsen 37.8 m above the sea and the flat house at its north-west end 27.5; the long house on Sankt Pauligatan 44.3, 47.1 and 50 m |
+
+**Guesses:** that 2805,-462 and 2882,-486 are painted by stairwell like 2824,-513 (the plan does not say which house its photo shows; the first two have the same red boxes on the roof); the colours of 2744,-403, 2748,-306, 2720,-333 and 2740,-602;
+how high the brick goes on the two raised houses (two floors of 2.8 m below the roof); the colour of the low house at Nobelplatsen; all balcony places.
+**Still different:** the red boxes on the roofs of Ulfsparregatan and the dormers on Danska Vägen (2372,-590) are missing; one side of each black tower is white in truth; Lilliegatan's windows stand in white bands.
