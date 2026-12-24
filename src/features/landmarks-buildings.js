@@ -2,6 +2,7 @@
 // The models live in src/features/landmarks/*.js, each file exporting a list of
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it,
+//     fences: rings that stop the bike but are lower than the crowns of trees,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
 //     deck: { ring, y } = a terrace at local height y that bikes and people use, where the ground is lower,
@@ -51,6 +52,7 @@ export default {
         ctx.addCollider(Float64Array.from(xz), 'landmark');
         if (b.open) (ctx.treeWalls ??= []).push({ r: [xz.map((v, k) => (k % 2 ? -v : v) * 10)], h: taken.get(ring).h }); // trees.js: no crown grows through them
       }
+      for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       if (b.deck) decks.push({ ring: b.deck.ring.flatMap((v) => world(...v)), y: level + b.deck.y });
