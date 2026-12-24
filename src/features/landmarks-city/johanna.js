@@ -13,9 +13,13 @@ const SWAN = 0.74, ring = (n, r, k, y, turn = 0) => Array.from({ length: n }, (_
 /** Where the bronzes stand: [name in statues.bin, places]. */
 export const BRONZES = [['johanna', [{ k: 0.98, y: 5.5 }]], ['swan', ring(4, 0.2, SWAN, 2.5)], ['lion', ring(8, 0.53, 0.155, 4.97)]];
 
+const tools = (THREE) => ({
+  M: () => new THREE.Matrix4(), hash: (a, b) => Math.abs(Math.sin(a * 12.99 + b * 78.23) * 437.58) % 1,
+  at: (a, r, y) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r),
+});
+
 export function buildJohanna(THREE, p, drop) {
-  const M = () => new THREE.Matrix4(), foot = -drop - 0.5, hash = (a, b) => Math.abs(Math.sin(a * 12.99 + b * 78.23) * 437.58) % 1;
-  const at = (a, r, y) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r), turned = (a, x, y, z) => M().makeRotationY(a).multiply(M().makeTranslation(x, y, z));
+  const { M, hash, at } = tools(THREE), foot = -drop - 0.5, turned = (a, x, y, z) => M().makeRotationY(a).multiply(M().makeTranslation(x, y, z));
   const bead = (r, hex, x, y, z) => p.add(new THREE.SphereGeometry(r, 5, r < 0.02 ? 2 : 4), hex, M().makeTranslation(x, y, z));
   // Stone: a round plinth with four flights of two steps, the basin on it
   p.lathe([[EDGE, foot], [EDGE, FLOOR - 0.05], [EDGE - 0.02, FLOOR - 0.012], [EDGE - 0.06, FLOOR], [BASIN - 0.1, FLOOR]], 72, PLINTH, 0, 0, 0);
@@ -73,7 +77,12 @@ export function buildJohanna(THREE, p, drop) {
   for (let i = 0; i < 30; i++) bead(0.014, BRONZE, ...at((i / 30) * TAU, 0.243, 5.3).toArray());
   p.add(new THREE.BoxGeometry(0.2, 0.09, 0.015), DARK, M().makeTranslation(0, 4.86, 0.49)); // plaque
 
-  // Water: foaming jets in the basin, the swans', and the drip from the lip of the bowl
+}
+
+/** Foaming jets in the basin, the swans', and the drip from the lip of the bowl. A mesh of its own: jets have holes, and a mesh
+ * with holes can't be drawn depth first (landmark-kit.js), which for stone and bronze saves most of their cost. */
+export function buildJets(THREE, p) {
+  const { M, hash, at } = tools(THREE);
   const arc = (a, b, lift, wide, hex, n = 12, sides = 4) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, sides), hex);
   for (let i = 0; i < 8; i++) { // a thick column of foam: a lumpy core in two running shells of drops, and some that fall outside
     const a = ((i + 0.5) / 8) * TAU, c = at(a, 2.45, 0), high = 0.52 + 0.1 * hash(i, 1), sides = 14;
