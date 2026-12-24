@@ -1,6 +1,7 @@
 // Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { doorways } from '../features/elbow-room.js';
 import { SORTS, PAINTS } from './play-models.js';
 import { isPlikta, plikta } from './plikta.js';
 
@@ -17,7 +18,7 @@ const TRIES = 60;
 
 /** Generator: pauses often. Returns [{ x, z, r, things: [{ sort, x, y, z, rot, luck, paint }], edge }], r being how far they reach. */
 export function* placePlay(ctx, landuse) {
-  const places = [], taken = new Grid(8);
+  const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));
   for (const a of areas) {
@@ -33,7 +34,7 @@ export function* placePlay(ctx, landuse) {
       for (let t = 0; t < TRIES; t++) {
         if (t % 12 === 11) yield;
         const x = minx + (maxx - minx) * hash(seed[0] + t, seed[1], 10 + i), z = minz + (maxz - minz) * hash(seed[0], seed[1] + t, 40 + i);
-        if (!inside(x, z) || taken.near(x, z, room + 3).some((o) => Math.hypot(o.x - x, o.z - z) < 0.88 * (o.room + room))) continue;
+        if (!inside(x, z) || inDoorway([x, z, x, z, body]) || taken.near(x, z, room + 3).some((o) => Math.hypot(o.x - x, o.z - z) < 0.88 * (o.room + room))) continue;
         const y = standsOn(ctx, x, z, body, uneven, inside);
         if (y === null) continue;
         const it = { sort, x, y, z, rot: turn + Math.floor(hash(x, z, 3) * 4) * (Math.PI / 2) + 0.24 * (hash(x, z, 4) - 0.5), luck: hash(x, z, 5), paint, room };
