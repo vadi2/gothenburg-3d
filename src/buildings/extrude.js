@@ -858,7 +858,7 @@ export const extruder = {
         if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }
         const shape = b.rx && (!rs || rs === 'hipped') ? 'gabled' : rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
-        const rise = LOOKS[b.look]?.boxes ? box.hw * own : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
+        const rise = LOOKS[b.look]?.boxes ? box.hw * own : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, look?.steep ? Infinity : h * 0.8);
         return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;

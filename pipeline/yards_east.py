@@ -1,10 +1,10 @@
 """What the ground between the houses of Överås and Kärralund is made of: gardens where the game paves, school yards where it has lawn.
 
 Usage: python3 -I pipeline/yards_east.py [DATA_DIR]   (default: public/data)
-Needs: pip install numpy shapely. Run it after build_terrain.py, estate_lawns.mjs, garden_ground.py, car_park_ground.py and pitches.py; running it again changes nothing.
+Needs: pip install numpy shapely. Run it after build_terrain.py, estate_lawns.mjs, garden_ground.py, asphalt_yards.py and pitches.py; running it again changes nothing.
 build_terrain.py paves wherever houses stand close together. Here they are rows with a garden to each house, and only the patio houses,
-the tennis halls and a few courts stand on paving. The outlines of the school yards are read off the city's aerial photo of 2025
-(docs/reference/overas.md, karralund.md), to a metre or so: asphalt goes to car-parks.json, whose ground is asphalt without any bays, gravel to landuse.json.
+the tennis halls and a few courts stand on paving. The outlines of the gravel are read off the city's aerial photo of 2025
+(docs/reference/overas.md, karralund.md), to a metre or so. The school yards of asphalt are in asphalt_yards.py.
 """
 import gzip, json, pathlib, sys
 import numpy as np
@@ -24,19 +24,6 @@ PAVED = [  # stays paved in the middle of the gardens
     box(2490, -146, 2790, 105),       # the schools in the north
     box(2140, 770, 2630, 885),        # along the tramway: not a yard
 ]
-ASPHALT = [
-    # Böskolan: round the three houses, less the planted middle
-    [[(2146, 397), (2154, 396), (2181, 363), (2218, 363), (2227, 361), (2253, 354), (2272, 364), (2267, 373), (2256, 380), (2246, 390), (2236, 407), (2226, 418), (2214, 438),
-      (2224, 443), (2212, 460), (2205, 463), (2188, 465), (2182, 450), (2174, 429), (2172, 411)],
-     [(2206, 392), (2218, 386), (2224, 393), (2215, 401), (2209, 404), (2217, 418), (2212, 426), (2208, 420), (2205, 404)]],
-    # the school at Bögatan: the yard behind it
-    [[(2321, 704), (2331, 712), (2350, 711), (2349, 735), (2354, 739), (2353, 762), (2338, 766), (2318, 720)]],
-    # Kärralundsskolan: the yard, with two planted beds; the ground behind it
-    [[(3229, 446), (3238, 440), (3283, 409), (3305, 427), (3305, 433), (3296, 440), (3289, 451), (3280, 460), (3268, 466), (3249, 468), (3245, 457), (3238, 446)],
-     [(3269, 421), (3280, 414), (3289, 421), (3275, 430)], [(3247, 440), (3257, 433), (3267, 435), (3254, 444)]],
-    [[(3225, 411), (3272, 381), (3266, 371), (3324, 378), (3326, 390), (3314, 383), (3296, 398), (3285, 389), (3270, 390), (3226, 426)]],
-    [[(3240, 191), (3247, 192), (3261, 251), (3286, 249), (3314, 241), (3316, 249), (3262, 255), (3253, 255)]],  # Broströmsgården: west and south of it
-]
 GRAVEL = [
     [(2226, 419), (2234, 426), (2217, 445), (2212, 440), (2215, 437)],                       # Böskolan, under the climbing frames
     [(2306, 777), (2322, 776), (2320, 789), (2304, 788)],                                   # Bögatan: two playgrounds
@@ -51,7 +38,6 @@ PATH = 1.3                        # m from the middle of a path
 LEAST = 40.0                      # m2
 WALKS = {"footway", "path", "cycleway", "pedestrian", "steps", "track"}
 WIDTH = {"primary": 11, "secondary": 9, "tertiary": 7.5}  # m; others 6
-DRIVEN = {"primary", "secondary", "tertiary", "residential", "living_street", "unclassified"}
 LAWN = "recreation_ground"        # not "garden": people.js seats picnics on those, and these are private
 
 
@@ -106,14 +92,7 @@ def gardens(data, land, segments, asphalt):
 
 def main(data):
     segments = json.loads((data / "roads.json").read_text())["segments"]
-    streets = shapely.union_all([beside(s) for s in segments if s["t"] == "road" and s.get("c") in DRIVEN and len(s["p"]) >= 4 and AREA.intersects(line(s))])
-    path = data / "car-parks.json"
-    yards = [Polygon(outer, holes) for outer, *holes in ASPHALT]
-    # The map's own car parks do not touch these yards: what does is from an earlier run.
-    parks = [a for a in json.loads(path.read_text())["areas"] if not any(y.buffer(-3).intersects(shape(a)) for y in yards)]
-    ours = [corners(max(shapely.get_parts(y.difference(streets)), key=lambda g: g.area)) for y in yards]
-    parks = sorted(parks + ours)
-    path.write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in parks) + "\n]}\n")
+    asphalt = [shape(a) for a in json.loads((data / "car-parks.json").read_text())["areas"]]
 
     # The courts for padel between the tennis halls: red in the photo, the map says nothing.
     path = data / "pitches.json"
@@ -129,7 +108,7 @@ def main(data):
     old = [o for o in layer["landuse"] if o["c"] in (LAWN, "gravel") and AREA.contains(shape(o["r"]))]
     layer["landuse"] = [o for o in layer["landuse"] if o not in old]
     gravel = [{"r": [flat(r)], "c": "gravel"} for r in GRAVEL]
-    lawns = gardens(data, layer["landuse"], segments, [shape(a) for a in ours])
+    lawns = gardens(data, layer["landuse"], segments, [g for g in asphalt if g.intersects(AREA)])
     layer["landuse"] += gravel + [{"r": corners(g), "c": LAWN} for g in lawns]
     new = shapely.union_all([shape(o["r"]) for o in layer["landuse"][-len(gravel) - len(lawns):]])
     for o in old:
@@ -137,7 +116,7 @@ def main(data):
         if g.intersection(new).area < g.area / 2:
             print(f"Taken away, did somebody else put it there? {o['c']}, {g.area:.0f} m2 at {g.centroid.x:.0f}, {g.centroid.y:.0f}")
     pack.write_layer(path, layer)
-    print(f"{len(lawns)} gardens, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(ours)} asphalt yards, {len(gravel)} of gravel")
+    print(f"{len(lawns)} gardens, {sum(g.area for g in lawns) / 1e4:.1f} ha; {len(gravel)} yards of gravel")
 
 
 if __name__ == "__main__":

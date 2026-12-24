@@ -13,18 +13,18 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
 - **Iskällareliden** (3221 to 3428, 682 to 979), HSB, 1946 to 1948. Written: three floors of yellow brick, **hipped tiled roofs**, eight-sided windows, bays, balconies with corrugated sheet; a row of shops in the north (3301,715).
   The base map has four of them with gables.
 - **Kärralundsskolan** (3256,417; 3295,409), 1949. Written: red brick, a tiled roof that hangs far out, an entrance framed in granite under a brick relief. The assembly hall in the east (3315,403) has a round front and a bright copper-green, nearly flat roof (seen), 6.9 m over the uphill ground (measured), and a low entrance in the south;
-  that its walls have no windows is (a). The yard: pale asphalt with two planted beds, climbing frames and a pitch on gravel (seen).
+  that its walls have no windows is (a). The long wing has three rows of windows in the game: two to three floors seen, 12 m up to the eaves on the map. The yard: pale asphalt with two planted beds, climbing frames and a pitch on gravel (seen).
 - **Broströmsgården** (3281,218), 1972. Written: one floor round a yard, white brick that was rendered in a light colour after 2000, bands of windows with **red frames** under green boards, a low saddle roof of black felt. Asphalt in the west and south, lawn beyond (seen).
 - **Stora Torp** (3122,904), 1873, A. Kumlien. Written and seen in the book: stone, smooth pale walls, two high floors, hipped slate, a **round tower under a steep hollow cone** and a square one under a steep pyramid; a flat white house of 1987 in the east.
   The south porch is one high floor with a terrace on it, the square tower has three floors of windows (seen).
   **Measured** (eaves, base map): porch 5.2 m and portico 4.7 m below the main eaves, square tower 2.9 m above; the main eaves 10.4 m over the uphill ground, the new house 5. How high the cones are is read off the photo.
   Its farm: red boards, tiles, round a yard of gravel (3253,1018; 3206,987). The gardener's house (3195,918), one floor of white boards (seen). The oldest building is a storehouse of rough grey stone "in the south of the farm": taken to be 3225,1044 (a); the game has no wall of fieldstone, so it is laid in courses.
 - **Lilla Torp and round about**: a farm round its yard (3528,846; 3576,835) under orange tiles, a riding hall (3482,871), red under pale sheet; in the park at Töpelsgatan houses under orange tiles (3546 to 3571, 559 to 611). Seen; their walls are (a).
-- **The new quarter** (2779 to 3111, 702 to 948), after 2010. Seen: terraces of two and three floors like **white boxes** in steps, roof terraces, pale roofs; blocks between them with dark roofs, two with pale and three with green planted ones. The walls of the blocks
+- **The new quarter** (2779 to 3111, 702 to 948), after 2010. Seen: terraces of two and three floors like **white boxes** in steps, roof terraces, pale roofs; blocks between them with dark roofs, two with pale and three with green planted ones. The two lines at 3014,732 to 3080,730 lie under dark grey sheet with a low ridge, two and one small terraces cut into the south side of each western house; those at 3062,784 and 3111,764 under blue-grey sheet, also with white terraces. The walls of the blocks
   hardly show: their colours are guessed.
 - **The tennis halls** (3492,767). Seen: a grey hall in the west under one low gable, two with ridges side by side in the east, a white flat one in the north, solar panels, low grey houses between; in the middle a clay court for tennis and three for padel, red with green between them.
   **Measured:** their eaves lie at the same level, about 7 m over the floor of the courts; the ground rises to the east, so the game's heights are 3.5 to 5.8 m. Their walls are not known: pale sheet (a).
 
 Gardens and the ground: see [overas.md](overas.md).
 
-**Not done:** the relief at the door of the school, the solar panels on the tennis halls, bay windows at Iskällareliden. A plot without a house in 2025: 2945,609.
+**Not done:** the relief at the door of the school, the solar panels on the tennis halls, bay windows at Iskällareliden, the terraces cut into the roofs of the new quarter. A plot without a house in 2025: 2945,609.

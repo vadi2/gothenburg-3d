@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T54).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T54, T55).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -24,6 +24,14 @@ YARDS = {
         [(2396, 1870), (2399, 1867), (2402, 1867.5), (2405.5, 1874), (2404, 1876.5), (2401, 1877), (2398, 1874)], [(2407.5, 1884), (2409, 1881), (2412, 1880.5), (2414.5, 1888), (2412, 1889), (2409, 1887)]],
     "Skårsskolan, by the road": [[(2376, 1919), (2386, 1910), (2407, 1937), (2404, 1943), (2398, 1948), (2390, 1940)]],
     "in front of Skårs kyrka": [[(2334, 1829), (2347, 1827), (2350.5, 1838), (2344, 1842.5), (2338, 1843)]],
+    # T55. Round the three houses, less the planted middle
+    "Böskolan": [[(2146, 397), (2154, 396), (2181, 363), (2218, 363), (2227, 361), (2253, 354), (2272, 364), (2267, 373), (2256, 380), (2246, 390), (2236, 407), (2226, 418), (2214, 438),
+        (2224, 443), (2212, 460), (2205, 463), (2188, 465), (2182, 450), (2174, 429), (2172, 411)], [(2206, 392), (2218, 386), (2224, 393), (2215, 401), (2209, 404), (2217, 418), (2212, 426), (2208, 420), (2205, 404)]],
+    "behind the school at Bögatan": [[(2321, 704), (2331, 712), (2350, 711), (2349, 735), (2354, 739), (2353, 762), (2338, 766), (2318, 720)]],
+    "yard of Kärralundsskolan": [[(3229, 446), (3238, 440), (3283, 409), (3305, 427), (3305, 433), (3296, 440), (3289, 451), (3280, 460), (3268, 466), (3249, 468), (3245, 457), (3238, 446)],
+        [(3269, 421), (3280, 414), (3289, 421), (3275, 430)], [(3247, 440), (3257, 433), (3267, 435), (3254, 444)]],
+    "behind Kärralundsskolan": [[(3225, 411), (3272, 381), (3266, 371), (3324, 378), (3326, 390), (3314, 383), (3296, 398), (3285, 389), (3270, 390), (3226, 426)]],
+    "west and south of Broströmsgården": [[(3240, 191), (3247, 192), (3261, 251), (3286, 249), (3314, 241), (3316, 249), (3262, 255), (3253, 255)]],
 }
 
 

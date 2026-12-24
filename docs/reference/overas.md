@@ -11,6 +11,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
   carved on the west gable; most of the rest of 1920 to 1931. Seen: light walls, tiles, some with tent roofs, four or five with red sheet.
 - **Överåsgatan** (1791 to 1930, 680 to 903), 1925 to 1931, Nils Olsson and others. Written: mostly wood, **one floor and rooms under a very steep tiled roof**, smooth boards or boards with cover strips, a few rendered; entrances with columns; low parts
   and fences join the houses; a square at the south end. Four **brick villas of 1973** on the west side, in the garden of Wilhelmsberg.
+  Seen: white fences close the gaps between 1791,870 and 1823,820 (`src/features/toltorp-fences.js`); in the game 1.9 m of upright boards (a).
 - **Valåsgatan, Lunnatorpsgatan, Barrskogsgatan** (1930 to 2220, 60 to 480). Seen: white, two floors, gabled tiled roofs or tent roofs, a few cream (2092,102; 2105,145; 2108,168). Written: 1930s, some classicist, some functionalist; not what the walls are of: smooth render (a). Villa Lange,
   Barrskogsgränd 13, 1938: smooth boards, a roof of one slope.
 - **Bö villastad** (2177 to 2560, 377 to 800), north and east of the church, from the 1890s. Written: large timber villas; Humlegårdsgatan 3 is a rendered "Italian" one of 1932. Bögatan 9 to 13 (2301 to 2356, 630): terraces of 1925 to 1938.
@@ -20,7 +21,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Överås Parkväg** (2034 to 2092, 490 to 580), 1977: a tile-roofed row with dormers in the north, two rows with roofs hipped at their ends.
 - **Daltorpsgatan, Bökersgatan, Jakobigatan, Silvandersgatan** (2542 to 2761, 365 to 560), 1934 to 1948. Written: two floors, plain render, saddle roofs, balconies.
   Seen: five houses in the west (2542 to 2546, 391 to 417) have one low slope and a terrace, some others a flat strip along the middle of the roof.
-- **Brödragatan** (2547 to 2653, 462 to 505), 1934 to 1945, Ingrid Wallberg. Written: functionalist, two or three floors, light smooth render, large windows; **roofs of one low slope, with a terrace along the whole top floor**. Seen: grey sheet.
+- **Brödragatan** (2547 to 2653, 462 to 505), 1934 to 1945, Ingrid Wallberg. Written: functionalist, two or three floors, light smooth render, large windows; **roofs of one low slope, with a terrace along the whole top floor**. Seen: dark grey, the terraces on the west side; the long house north of them (2605,437) also has a low dark grey roof.
 - **East of Brödragatan** (2719 to 2768, 515 to 576): seen: white, brown concrete tiles; of the 1980s (a).
 - **Smaragdödlan** (2563 to 2845, 610 to 746), 1945 to 1948. Written and seen in the book: three floors of **yellow brick**, tiled roofs **that end at the wall**, patterned brick under the eaves, round windows over the stairwells, varnished
   glazed doors framed in stone, balconies with fronts of corrugated sheet. The size of windows, frames and brick teeth in the game is read off the book's photo, by eye. Bö affärscentrum (2880,658): one floor of shops.
@@ -38,9 +39,9 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 10 km of fences near villas and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/place.js`). Left out:
 pieces under 1 m, what touches a house, fences on top of walls and what would stand on a carriageway. **Guessed:** their height, what a wall is built of (rough granite in the game) and the paint of a fence.
 
-## The ground (`pipeline/yards_east.py`)
+## The ground (`pipeline/yards_east.py`, asphalt in `pipeline/asphalt_yards.py`)
 Seen: between the rows at Daltorpsgatan, and nearly everywhere else, a small garden to every house; paving only in the lanes and at the garages of the patio houses (2380 to 2745, 230 to 390), whose lanes are pale gravel or setts. Böskolan has a grey asphalt yard round
 all three houses with a planted island, climbing frames on gravel and a pitch of green turf; the school at Bögatan (2330,735) asphalt behind it and playgrounds on gravel. The outlines are read off the photo, to a metre or so.
 
 ## Not done
-The lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the roof terraces of Brödragatan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). Plots without a house in 2025 that have one in the game: 2228,182; 2346,27; in 2025 being built: 2059,722; 2167,762; 2351,326. Heights are the map's until #1126 is in.
+The columns at the doors of Överåsgatan, the lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the roof terraces of Brödragatan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). Plots without a house in 2025 that have one in the game: 2228,182; 2346,27; in 2025 being built: 2059,722; 2167,762; 2351,326. Heights are the map's until #1126 is in.

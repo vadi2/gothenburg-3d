@@ -26,7 +26,7 @@ export const LOOKS = {
   ovBoardsRedSheet: boards({ pitch: 0.4, sheet: RED }),
   ovBoardsCopper: boards({ roof: 'hipped', pitch: 0.4, sheet: COPPER }),
   // Överåsgatan, 1925 to 1931: one floor under a very steep tiled roof with rooms in it.
-  ovSteep: boards({ pitch: 1 }),
+  ovSteep: boards({ pitch: 1.1, steep: 1 }),
   // Valåsgatan to Barrskogsgatan, 1930s: smooth light render (a guess: the book gives the style, not the wall).
   ovRender: render(),
   ovRenderHipped: render({ roof: 'hipped', pitch: 0.5 }),
@@ -69,7 +69,7 @@ export const LOOKS = {
   ovRowDormers: row('#e0dccf', { dormers: 1 }),
   ovRowSlope: row('#e4e1d7', { roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
   // Brödragatan by Ingrid Wallberg: a low roof of one slope, a terrace along the whole top floor to the west.
-  ovRowTerrace: row('#e6e4dc', { roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: GREY[1] }),
+  ovRowTerrace: row('#e6e4dc', { roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: '#545b60' }),
   ovRowSquare: row('#e2dccb', { ridge: [0.68, -0.73], dormers: 1 }),
   ovRowBogatan: row('#e0d9c6', { ridge: [0.98, 0.21] }), // 1925 to 1938
   // East of Brödragatan, 1980s: white, brown concrete tiles.
@@ -79,6 +79,7 @@ export const LOOKS = {
   ovYellowSlab: slab('#b8a57c', { stairwell: { sides: 12, stone: '#a39e93', teeth: 1 }, brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } }),
   ovShops: row('#b8a57c', { brick: 1, pitch: 0.3 }), // Bö affärscentrum, and a low house by Smaragdödlan
   ovPaleSlab: slab('#ddd7c8', { pitch: 0.4 }),
+  ovGreySlab: slab('#ddd7c8', { tiles: undefined, sheet: '#585f64', pitch: 0.12 }), // north of Brödragatan, under felt
   ovWhiteSlab: slab('#e4e2da', { pitch: 0.4 }),
 };
 
@@ -251,7 +252,10 @@ const HOUSES = {
     [2558, 746], [2880, 658],
   ],
   ovPaleSlab: [
-    [2605, 437], [2696, 424],
+    [2696, 424],
+  ],
+  ovGreySlab: [
+    [2605, 437],
   ],
   ovWhiteSlab: [
     [2577, 788], [2644, 789],

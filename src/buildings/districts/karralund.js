@@ -18,7 +18,9 @@ export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, pale or planted roofs.
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
-  kaBlockPale: fresh(['#e0dcd1'], '#b9bcbd'),
+  // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey.
+  kaGreyRidge: fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#565d63' }),
+  kaBlueRidge: fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8fa6b5' }),
   kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#6f7a4e' }),
   kaVilla: render(LIGHT),
   // Terraces of 1945 to 1948: two floors, plain light render.
@@ -41,8 +43,9 @@ export const LOOKS = {
   kaPaleCream: slab('#e0d8c2'),
   // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
   kaSchool: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1 }),
-  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, shut: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#8fc4ab', skirt: [1.6, 0.7, '#8fc4ab'] },
-  kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#8fc4ab' },
+  kaSchoolWing: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1, hall: 3 }), // the long one
+  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, shut: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#7cc0a2', skirt: [1.6, 0.7, '#7cc0a2'] },
+  kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#7cc0a2' },
   // The farm of Stora Torp.
   kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },
   kaGardener: { style: WOOD, walls: ['#e6e3d8'], tiles: 1, roof: 'gabled', pitch: 0.6 }, // the gardener's house in white boards
@@ -80,9 +83,12 @@ const HOUSES = {
     [2935, 796], [2909, 799], [2938, 802], [2912, 805], [2915, 811],
   ],
   kaBlockDark: [
-    [3014, 732], [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930], [3052, 702], [3080, 730], [3037, 754],
+    [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930],
   ],
-  kaBlockPale: [
+  kaGreyRidge: [
+    [3014, 732], [3052, 702], [3080, 730], [3037, 754],
+  ],
+  kaBlueRidge: [
     [3111, 764], [3062, 784],
   ],
   kaSedum: [
@@ -140,7 +146,10 @@ const HOUSES = {
     [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3405, 634], [3530, 228], [3523, 289],
   ],
   kaSchool: [
-    [3256, 417], [3233, 436], [3295, 409],
+    [3233, 436], [3295, 409],
+  ],
+  kaSchoolWing: [
+    [3256, 417],
   ],
   kaSchoolHall: [
     [3314, 403],
