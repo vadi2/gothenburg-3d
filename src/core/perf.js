@@ -9,6 +9,7 @@
 //  6. Large and high-DPI screens get fewer pixels while the frame rate is poor (sharpness.js).
 //  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
+//  9. What is tall stays in view beyond the fog (tall-fog.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -23,6 +24,7 @@ import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarsen } from './far-models.js';
+import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
@@ -50,6 +52,7 @@ export function optimiseScene(ctx, warm) {
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask, minDist}
   const fine = [];   // meshes with userData.farVersion that wait for their far version
+  const unmeasured = []; // of `culled`, those that may be tall
   const compacted = [];
   const hidden = skipHidden();
   const walls = depthFirst();
@@ -74,7 +77,9 @@ export function optimiseScene(ctx, warm) {
         mirror(t.object, mesh);
         mesh.add(t.object);
         seen.add(t.object);
-        culled.push({ ...t, mask: entry.mask });
+        const c = { ...t, mask: entry.mask };
+        culled.push(c);
+        if (!t.object.isInstancedMesh) unmeasured.push(c);
       }
       tiled.push(entry);
       stats.tiledMeshes++; stats.tiles += entry.tiles.length;
@@ -87,19 +92,28 @@ export function optimiseScene(ctx, warm) {
       const sphere = owner.boundingSphere;
       let maxDist = mesh.userData.maxDist ?? Infinity;
       if (still) maxDist = Math.min(maxDist, (apparentSize(mesh.geometry) * maxScale(mesh) * PX) / minPixels);
-      if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || mesh.userData.farVersion)) culled.push({ object: mesh, sphere, maxDist, mask: mesh.layers.mask });
+      if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || mesh.userData.farVersion)) {
+        const c = { object: mesh, sphere, maxDist, mask: mesh.layers.mask };
+        culled.push(c);
+        if (!still && !mesh.userData.farVersion && maxDist === Infinity) unmeasured.push(c);
+      }
     }
   }
   /** Makes the far versions, a little per frame. */
   function* farVersions() {
     while (fine.length) {
-      const mesh = fine.shift();
+      // The largest first: until then a tower beyond the fog is a pale patch in the sky.
+      const size = (o) => o.geometry.boundingSphere?.radius ?? 0;
+      const mesh = fine.splice(fine.reduce((best, o, i) => (size(o) > size(fine[best]) ? i : best), 0), 1)[0];
       if (!mesh.parent || mesh.parent.userData.farVersion) continue; // window frames go together with their house
       const family = [mesh, ...mesh.children.filter((o) => o.userData.farVersion)];
       for (const { geometry: g } of family) if (!g.boundingSphere) g.computeBoundingSphere();
       const made = yield* coarsen(family.map((o) => o.geometry));
+      const tall = new Set();
+      for (const [i, o] of family.entries()) if (yield* markTall(made[i] ?? o.geometry, o.matrixWorld, ctx.heightAt)) tall.add(o);
       family.forEach((o, i) => {
         const entry = culled.find((c) => c.object === o);
+        if (entry && !made[i]) entry.tall = tall.has(o);
         if (!made[i] || !entry) return; // no entry: cut into tiles, or without fog
         const far = new THREE.Mesh(made[i], o.material), reach = FAR[ctx.quality];
         far.name = 'far version';
@@ -108,8 +122,9 @@ export function optimiseScene(ctx, warm) {
         o.add(far);
         far.matrixWorld.copy(o.matrixWorld); // the distance is measured before the next picture sets it
         seen.add(far);
-        culled.push({ object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach });
+        culled.push({ object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach, tall: tall.has(o) });
         entry.maxDist = Math.min(entry.maxDist, reach);
+        entry.early = tall.has(o);
         far.layers.mask = 0;
         stats.farModels++;
       });
@@ -117,7 +132,15 @@ export function optimiseScene(ctx, warm) {
       yield;
     }
   }
-  let making = null;
+  /** Looks for the tall ones among the rest, a little per frame. */
+  function* tallOnes() {
+    while (unmeasured.length) {
+      const c = unmeasured.pop();
+      if (c.object.parent && (yield* markTall(c.object.geometry, c.object.matrixWorld, ctx.heightAt))) { c.tall = true; lastFog = -1; }
+      yield;
+    }
+  }
+  let making = null, measuring = null, even = false;
   let starting = true; // main.js compiles these itself
   /** Look under `roots` for meshes that have not been handled yet. */
   function scan(roots) {
@@ -144,16 +167,18 @@ export function optimiseScene(ctx, warm) {
     const fog = fogLimit(scene.fog);
     if (fog === lastFog && camera.position.distanceToSquared(last) < 25) return;
     last.copy(camera.position); lastFog = fog;
+    const soon = fog * HANDOVER;
     let changed = false;
     for (let i = culled.length; i-- > 0;) {
-      const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity } = culled[i];
+      const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = culled[i];
       if (!object.parent) { culled.splice(i, 1); continue; }
       const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
       const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
       const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
       // 10 m margin: this only re-runs after the camera has moved 5 m.
       const away = Math.sqrt(dx * dx + dy * dy + dz * dz) - radius * scale - 10;
-      const now = away >= minDist && away < Math.min(maxDist, fog) ? mask : 0;
+      // Tall ones change to the far version while the fog is still the same on both (tall-fog.js).
+      const now = away >= (tall ? Math.min(minDist, soon) : minDist) && away < Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog) ? mask : 0;
       if (object.layers.mask !== now) { object.layers.mask = now; changed = true; }
     }
     stats.depthFirst = walls.update(last);
@@ -182,7 +207,10 @@ export function optimiseScene(ctx, warm) {
     if (scan(look)) lastFog = -1;
     warm.step();
     if (fine.length) making ??= farVersions();
-    if (making && ctx.spare(() => making.next().done)) making = null;
+    if (unmeasured.length) measuring ??= tallOnes();
+    even = !even && stats.farModels > 3; // the largest, then turn and turn about
+    if (measuring && (even || !making)) { if (ctx.spare(() => measuring.next().done)) measuring = null; }
+    else if (making && ctx.spare(() => making.next().done)) making = null;
     nearPlane(ctx);
     cull();
     adapt?.();
