@@ -23,7 +23,8 @@ function middle({ r: [p] }) {
 }
 
 // Raised steps and decks that a landmark brings with it, as [x, y, reach] in map units (dm): without this they stood there twice, once as a bridge.
-const MODELLED = [[-23580, -40504, 90]]; // the stair to Axelhuset, landmarks/axel-dahlstrom.js
+const MODELLED = [[-23580, -40504, 90], // the stair to Axelhuset, landmarks/axel-dahlstrom.js
+  [-4010, 2320, 440]]; // the gangways of the ship museum, landmarks/museum-ships.js
 const modelled = ({ p, br }) => !!br && MODELLED.some(([x, y, r]) => { for (let i = 0; i < p.length; i += 2) if (Math.hypot(p[i] - x, p[i + 1] - y) > r) return false; return true; });
 
 /** Takes ships and houseboats, the islands they lie on and the ways on board out of the layers. Returns the vessels, last one first. */

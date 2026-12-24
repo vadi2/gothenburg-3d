@@ -170,6 +170,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | kuggen | goteborg.com guides (`Lindholmen_Klara-Hammerth_2502-06`) | Klara Hammerth, © | Feb 2025 (a) | Kuggen, its bridge and neighbours | -1688,15 / 141 |
 | gothia-dusk | goteborg.com guides (`gothia-towers-ny-43-1e`) | name not given, © | year not known | The three towers after sunset | 1208,1295, 70 m up / 24 |
 | maritiman-quay | goteborg.com guides (`Maritiman_Peter-Kvarnstrom_2305-1`) | Peter Kvarnström, © | May 2023 (a) | Quay, floating decks, ships | near -390,-175 (a) |
+| maritiman-air | maritiman.se (the museum's own picture) | not named, © | date unknown, low sun | Ships and floating decks straight down | above -400,-235 (a) |
 | andra-pubs | goteborg.com guides (`Andra-Langgatan_Peter-Kvarnstrom_2409-6`) | Peter Kvarnström, © | Sep 2024 (a) | Serving on both sides of the street | near -888,860 / 260 |
 | klippan-garden | goteborg.com guides (`Klippan_Houseofvision_2025_06_01`) | House of Vision, © | Jun 2025 (a), evening | The old stone house, the row and the garden from the air | -3300,1700, 38 m up / 186 |
 | klippan-boats | goteborg.com guides (`Klippan_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | Work boats, old sailing ships, the bridge | about -3352,1690 / 246 (a) |
