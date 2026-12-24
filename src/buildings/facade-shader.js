@@ -142,7 +142,7 @@ void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, floa
 }
 
 // A photographed room behind the pane of a dwelling, called as fRoom() below: the photo counts as taken from the middle of the pane, and one
-// looks at the spot of the walls that the line of sight meets: so it is never one that lies outside the picture, however slanting. Four rooms, some the other way round, each with its own light.
+// looks at the spot of the walls that the line of sight meets: so everything one can see is in the picture. Four rooms, some the other way round, each with its own light.
 vec3 fPhotoRoom(vec2 p, vec2 into, vec4 box, float id, float px) {
   #ifdef SKY_IN_GLASS
   vec2 far = vec2(into.x < 0.0 ? -box.x : box.x, into.y < 0.0 ? box.y : box.z);
@@ -150,11 +150,10 @@ vec3 fPhotoRoom(vec2 p, vec2 into, vec4 box, float id, float px) {
   float z = max(min(min(t.x, t.y), box.w), 0.0), which = floor(fract(id * 43.0) * 3.999);
   vec3 h = vec3(p + into * z, z) - vec3(0.0, mix(box.y, box.z, 0.55), 0.0);
   if (fract(id * 17.0) < 0.5) h.x = -h.x;
-  vec2 at = vec2(atan(h.x, h.z) / 3.8397 + 0.5, (atan(h.y, length(h.xz)) + 1.1345) / 1.9199);
-  float lod = clamp(log2(px * (1.0 + z) * 200.0 / max(length(h), 0.5)), 0.0, 5.0);
-  // The floor right under the camera is not in the picture: let its edge run out softly instead of in streaks.
-  lod = max(lod, 5.0 * (1.0 - smoothstep(0.0, 0.1, at.y)));
-  float edge = 0.5 * exp2(lod) / 384.0;
+  float reach = max(length(h), 0.1);
+  vec2 at = vec2(atan(h.x, h.z) / 3.3161 + 0.5, h.y / reach * 0.5 + 0.5);
+  // Straight up and down the picture is drawn out sideways: softer there.
+  float lod = clamp(log2(px * (1.0 + z) * 200.0 / sqrt(reach * max(length(h.xz), 0.1))), 0.0, 5.0), edge = (1.5 + 0.5 * exp2(lod)) / 384.0;
   at = clamp(at, edge, 1.0 - edge);
   vec3 c = textureLod(uAcross, (at + vec2(mod(which, 2.0), floor(which * 0.5))) * vec2(0.5, 384.0 / 1584.0), lod).rgb;
   return c * mix(vec3(1.05, 1.0, 0.9), vec3(0.94, 1.0, 1.1), fract(id * 71.0));
