@@ -5,7 +5,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { farPicketFence, farStoneWall, picketFence, plainWall, stoneWall, PAINT } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 
-const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 900, cinematic: 3000 }; // m; pieces of each kind at once, twice as many of the simple ones
+const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once, twice as many of the simple ones. Round Överåsgatan (1800, 800), where most walls stand, that is as far as 100 m in Standard
 const STEP = 6, MAX_ABOVE = 60; // m
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
