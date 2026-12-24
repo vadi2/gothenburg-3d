@@ -1,0 +1,55 @@
+"""The clipped hedges of the cemeteries, from the City of Gothenburg's survey (T46). src/yards/graves.js sets the rows of graves along them.
+
+Usage: python3 -I pipeline/cemetery_hedges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely)
+Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the type "Häck".
+Writes cemetery-hedges.json: {hedges: [[x, y, x, y, ...]]} in decimetres, those on the land of a cemetery only.
+"""
+import json, pathlib, sys, zipfile
+
+import numpy as np
+import shapefile, shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
+
+LAND = {"cemetery", "grave_yard"}
+SHORTEST = 1.5  # m
+
+
+def surveyed(raw):
+    """Every line of the survey's details of the ground that is a hedge, in metres on the map."""
+    folder, names = raw / "city", [f"markdetaljer.{e}" for e in ("shx", "dbf", "shp")]
+    folder.mkdir(parents=True, exist_ok=True)
+    if not all((folder / n).exists() for n in names):
+        with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
+            for n in names:
+                (folder / n).write_bytes(z.read(n))
+    r = shapefile.Reader(str(folder / "markdetaljer.shp"), encoding="utf-8")
+    for i, rec in enumerate(r.iterRecords(fields=["typ"])):
+        if rec["typ"] != "Häck":
+            continue
+        s = r.shape(i)
+        lon, lat = TO_MAP.transform(*np.array(s.points)[:, :2].T)
+        at = np.c_[(lon - ORIGIN[0]) * M_LON, (lat - ORIGIN[1]) * M_LAT]
+        yield from (shapely.LineString(part) for part in np.split(at, list(s.parts)[1:]) if len(part) > 1)
+
+
+def main(raw="data-raw", out="public/data"):
+    out = pathlib.Path(out)
+    land = shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in LAND])
+    lines = np.array(list(surveyed(pathlib.Path(raw))))
+    lines = shapely.get_parts(shapely.intersection(lines[shapely.intersects(lines, land)], land))
+    lines = [g.simplify(0.25) for g in lines if g.geom_type == "LineString" and g.length >= SHORTEST]
+    # The survey draws some hedges twice, once for each side: the second within 1 m of the first is the same hedge
+    kept = []
+    for g in sorted(lines, key=lambda g: -g.length):
+        rest = g.difference(shapely.union_all([k for k in kept if k.dwithin(g, 1)]).buffer(1)) if kept else g
+        kept += [p for p in shapely.get_parts(rest) if p.geom_type == "LineString" and p.length >= SHORTEST]
+    kept.sort(key=lambda g: g.coords[0])
+    flat = [[int(v) for v in np.round(np.array(g.coords) * 10).ravel()] for g in kept]
+    (out / "cemetery-hedges.json").write_text(json.dumps({"hedges": flat}, separators=(",", ":")))
+    print(f"{len(kept)} hedges, {sum(g.length for g in kept) / 1000:.1f} km (as drawn: {sum(g.length for g in lines) / 1000:.1f} km), {(out / 'cemetery-hedges.json').stat().st_size / 1e3:.0f} kB")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

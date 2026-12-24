@@ -56,13 +56,16 @@ export default {
     });
 
     for (const d of decks) d.box = ringBounds(d.ring);
-    const deckOn = (x, z) => decks.find(({ ring, box }) => x > box.minx && x < box.maxx && z > box.minz && z < box.maxz && pointInRing(x, z, ring));
+    const deckOn = (x, z) => {
+      for (const d of decks) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
+      return null;
+    };
     ctx.terraceAt = (x, z) => !!deckOn(x, z); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
       raise.done = true;
-      ctx.raiseGround((x, z, h) => Math.max(h, deckOn(x, z)?.y ?? h));
+      for (const d of decks) ctx.raiseGround((x, z, h) => (deckOn(x, z) === d ? Math.max(h, d.y) : h), d.box);
     });
 
     let triangles = 0;
