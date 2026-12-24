@@ -7,7 +7,7 @@ const PANE = paint('#35414b', 'paneLit'), FOYER = paint('#3a4148', 'paneRoom'), 
 const ROOF = paint('#565447', 'copper'), EDGE = paint('#6f8a7c', 'copper'), SHEET = paint('#3f4540', 'copper');
 const LIT = paint('#efeee8', KIND.rim + 32), CASE = paint('#2c3036', KIND.rim + 32), SOFFIT = paint('#c9a45c', KIND.brick + 32); // The pillars' stone is lit from its foot after dark; light lines, poster cases (dark glass by day) and the gilded ceiling over the doors
 const PALE = paint('#b4b0a8', KIND.granite + 64), GREYER = paint('#96928c', KIND.granite + 64); // veins in the marble
-const FIGURE = paint('#a59a84', 'ochre'), STEEL = paint('#a9adae', KIND.gold + 32), HANDLE = '#a8281e', JOINT = '#4a4642', BRASS = paint('#8a6a34', KIND.brick + 32);
+const FIGURE = paint('#a59a84', 'ochre'), STEEL = paint('#a9adae', KIND.gold + 32), HANDLE = '#a8281e', JOINT = '#4a4642', BRASS = paint('#8a6a34', KIND.brick + 32), SPRUCE = '#2f4a30', TWIG = '#3f5f3a';
 
 const FRONT = -31.35, Z0 = 49.5, Z1 = 88.45, BACK = -48.8, FOOT = 5.1, HEAD = 9.8, TOP = 15.1, REST = 14, BAY = 4, BAYS = 9, FIRST = 51.2;
 const PORCH = { x0: -44.6, x1: -32.4, z: 92.8 }; // the balcony's floor widens round the corner into the roof of a porch
@@ -174,6 +174,14 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   cyl(0.04, 0.05, 0.4, 8, C.dark, FRONT + 4, 3.85, 52.4); p.add(new THREE.SphereGeometry(0.27, 14, 10), LIT, new THREE.Matrix4().makeTranslation(FRONT + 4, 4.3, 52.4)); // a white globe at the far end
   for (const z of [70.4, 64.4]) for (const e of [-0.55, 0.55]) { // handrails down the steps, in pairs
     const a = [FRONT + 3.2, 0.9, z + e], b = [FRONT + 4.75, 0.3, z + e]; p.limb(a, b, 0.025, 0.025, C.dark, 7); for (const [x, y] of [a, b]) cyl(0.022, 0.022, 0.95, 7, C.dark, x, y - 0.47, z + e);
+  }
+  for (const [i, z] of [52.6, 58.2, 61.6, 73.4].entries()) { // dark tubs with small spruces beside the doors: whorls of drooping twigs round a stem
+    const x = FRONT + 0.52, high = 1.25 + 0.2 * seed(i + 7); cyl(0.29, 0.23, 0.52, 14, C.dark, x, 0.26, z); cyl(0.31, 0.31, 0.05, 14, C.dark, x, 0.51, z); cyl(0.02, 0.035, high, 5, C.wood, x, 0.5 + high / 2, z);
+    for (let k = 0; k < 9; k++) for (let j = 0, n = 11 - k; j < n; j++) {
+      const t = k / 9, a = (j / n) * PI * 2 + k * 1.3 + 0.4 * seed(i * 31 + k * 7 + j), l = (0.4 - 0.34 * t) * (0.8 + 0.4 * seed(i + k * 13 + j * 3)), y = 0.68 + (high - 0.2) * t;
+      p.limb([x, y + 0.08, z], [x + l * Math.cos(a), y - 0.05 * (1 - t), z + l * Math.sin(a)], 0.075 - 0.04 * t, 0.012, (j + k) % 3 ? SPRUCE : TWIG, 4);
+    }
+    p.limb([x, 0.4 + high, z], [x, 0.66 + high, z], 0.035, 0.008, TWIG, 4);
   }
   // Two carved women in long folds carry it.
   for (const z of [60.4, 51.7]) {
