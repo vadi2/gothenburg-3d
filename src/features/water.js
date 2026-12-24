@@ -243,9 +243,7 @@ ${mirror ? `
           vec3 low = reflect(-eye, wn);
           low.y = abs(low.y) + 0.004;
           float until;
-          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), span.a > 0.96 ? until : 1e4);
-          bank = vec4(mix(bank.rgb * bank.a, span.rgb, span.a), 1.0 - (1.0 - bank.a) * (1.0 - span.a)); // a bridge hides what stands behind it
-          bank.rgb /= max(bank.a, 0.01);
+          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), span, until);
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);
