@@ -93,6 +93,7 @@ export default {
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         placed = {};
+        ctx.undergrowthComing = false; // at once: whatever goes wrong below, the cars still come
         terrain.boulders = step.value.boulder;
         ctx.materials.near('rock', (x, z) => { for (const t of placed.boulder.near(x, z, level.reach)) if (Math.hypot(t.x - x, t.z - z) < level.reach) return true; return false; });
         for (const [kind, items] of Object.entries(step.value)) {
@@ -107,7 +108,6 @@ export default {
         const [[x, z], [bx, bz], [cx, cz]] = RODA_STEN.line.slice(1), [px, pz] = RODA_STEN.pier, l = Math.hypot(bx - x, bz - z);
         const gx = (bx - x) / l * 2.6, gz = (bz - z) / l * 2.6, bars = [[x, z, px - gx, pz - gz], [px + gx, pz + gz, bx, bz], [bx, bz, cx, cz]]; // open where the pier begins
         ctx.posts.push({ kind: 'shore-stones', items: [{ x, z, rot: 0 }], parts: bars.map(([a, b, c, d]) => [a - x, b - z + 0.8, c - x, d - z + 0.8, 0.7]), shade: [] });
-        ctx.undergrowthComing = false;
       }
       const { x, y, z } = camera.position, low = y - ctx.heightAt(x, z) < MAX_ABOVE;
       if (!low) { for (const k in meshes) meshes[k].visible = false; ferns.visible = false; at.x = Infinity; return; }

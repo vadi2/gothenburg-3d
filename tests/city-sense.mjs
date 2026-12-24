@@ -5,13 +5,16 @@
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
-import { distSqToSegment } from '../src/core/geo.js';
+import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
 import { Grid } from '../src/core/spatial.js';
+import { tunnelIn } from '../src/core/tram-tunnels.js';
 import { between } from '../src/features/elbow-room.js';
 import { cityPage } from './lib/city-page.mjs';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands between the houses
+const HOLES = {}; // the start of a tram track -> from where to where it runs through a tunnel, in metres along it
+for (const s of readLayer('roads').segments) if (s.c === 'tram') { const hole = tunnelIn(flatToXZArray(s.p)); if (hole) HOLES[s.p.slice(0, 2)] = hole; }
 const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
@@ -27,7 +30,7 @@ const LIMITS = {
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
-  'track without rails': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
+  'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
@@ -96,7 +99,7 @@ let game, exit = 0;
 try {
   game = await cityPage();
   const { page } = game, errors = [];
-  const r = JSON.parse(await page.evaluate(async (names) => { // as text: Playwright takes half a minute for this many small arrays
+  const r = JSON.parse(await page.evaluate(async ([names, holes]) => { // as text: Playwright takes half a minute for this many small arrays
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
     // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
@@ -272,16 +275,18 @@ try {
     for (const s of segments) {
       if (s.tu || (s.t !== 'road' && s.t !== 'rail')) continue;
       const side = s.t === 'rail' ? 0.72 : 0; // a rail, not the middle of the track
-      let left = 2;
+      const hole = s.c === 'tram' && holes[s.p.slice(0, 2)]; // from where to where a tram tunnel runs, along the track
+      let left = 2, along = 0;
       for (let i = 0, p = s.p; i + 3 < p.length; i += 2) {
         const dx = (p[i + 2] - p[i]) / 10, dz = -(p[i + 3] - p[i + 1]) / 10, l = Math.hypot(dx, dz);
         for (; left < l; left += 5) {
           const x = p[i] / 10 + (dx * left - dz * side) / l, z = -p[i + 1] / 10 + (dz * left + dx * side) / l, k = id(Math.floor(x / CELL), Math.floor(z / CELL));
-          const at = { s, x, z, top: s.sunk ? ctx.bridges.heightOn(s, x, z) : ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
+          if (hole && Math.min(Math.abs(along + left - hole[0]), Math.abs(along + left - hole[1])) < 2) continue; // right at the mouth
+          const at = { s, x, z, inside: hole && along + left > hole[0] && along + left < hole[1], top: s.sunk ? ctx.bridges.heightOn(s, x, z) : ctx.heightAt(x, z, Infinity), ground: -Infinity, drawn: false };
           lookAt.push(at);
           if (cells.has(k)) cells.get(k).push(at); else cells.set(k, [at]);
         }
-        left -= l;
+        left -= l; along += l;
       }
     }
     /** Calls fn(place, y) for every place under a triangle of the mesh, or at most `near` metres beside one. */
@@ -321,7 +326,8 @@ try {
       const room = p.top - ctx.groundAt(p.x, p.z);
       if (streets.has(p.s.c) && !p.s.br && room > 1.6 && room < 3.4 && !low.some(([, x, z]) => Math.hypot(x - p.x, z - p.z) < 30)) low.push(['low bridge over a street', p.x, p.z, `${what}, ${room.toFixed(1)} m`]);
       if (p.s.t === 'road' && !p.drawn && p.ground - p.top <= 0.3) list.push(['street without a surface', p.x, p.z, what]);
-      if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
+      if (p.s.t === 'rail' && !p.drawn && !p.inside) list.push(['track without rails', p.x, p.z, what]);
+      if (p.inside && p.drawn) list.push(['rails on the hill above a tunnel', p.x, p.z, what]);
     }
     list.push(...low);
     // The steepest streets of Gothenburg climb some 20 m in 100. Driveways and garage ramps may be steeper; bridges and their ramps are not
@@ -406,7 +412,7 @@ try {
       const [along, across] = from(c, p);
       return along < c.type.length / 2 && across < c.type.width / 2 && Math.abs(p.y - c.y) < 2.5;
     };
-    // Every car: their number differs from one load to the next, so with every so many you look at others each time.
+    // Every car: with every so many, one car more or less in the city and you look at others.
     const rows = new Map(), row = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`, eye = new ctx.THREE.Vector3(), aim = new ctx.THREE.Vector3();
     for (const c of cars) { const k = row(c.x, c.z); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(c); }
     const carsBy = ({ x, z }) => [-10, 10].flatMap((i) => [-10, 10].flatMap((j) => rows.get(row(x + i, z + j)) ?? [])); // within 10 m at least
@@ -565,7 +571,7 @@ try {
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
     return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
-  }, [...STREETS]));
+  }, [[...STREETS], HOLES]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
     const lost = /no building at (-?[\d.]+),(-?[\d.]+)/.exec(text);

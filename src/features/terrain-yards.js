@@ -103,6 +103,7 @@ export default {
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         placed = {};
+        ctx.yardsComing = false; // at once: whatever goes wrong below, the cars still come
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
         for (const kind in KINDS) {
@@ -113,7 +114,6 @@ export default {
           const long = Math.max(0, hz - hx), shade = kind === 'heap' ? [] : ground.map((t) => ({ x: t.x, z: t.z, w: hx - (wall ? 0.05 : 0.25), l: hz - (wall ? 0.05 : 0.3), turn: t.rot, dark: 0.7 }));
           ctx.posts.push({ kind, items: wall ? [] : ground, parts: [[0, -long, 0, long, Math.min(hx, hz) * (kind === 'heap' ? 0.85 : 1)]], shade });
         }
-        ctx.yardsComing = false;
       }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const k in meshes) meshes[k].visible = false; at.x = Infinity; due = []; return; }

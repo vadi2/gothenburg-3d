@@ -205,7 +205,7 @@ function mapWoods(ctx) {
         ctx.terrain.normalAt(x, z, n, 0);
         return (1 - n[1]) * 11 - (ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0) > 0.76;
       };
-    });
+    }).catch((e) => { ctx.undergrowthComing = false; throw e; }); // no woods, so no boulders: the cars need not wait for them
   });
 }
 
