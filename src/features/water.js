@@ -4,6 +4,7 @@ import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { gardenPool } from '../yards/pools.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
 import { SHORE_GLSL, shoreLights } from '../core/shore-lights.js';
 import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
@@ -26,7 +27,7 @@ export default {
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
-      if (pool === 'river') continue;
+      if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
         while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) || pool ? 1 : 0);
@@ -202,7 +203,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         if (far < 260.0) sl += slope(mat2(0.78, 0.62, -0.62, 0.78) * wp / 4.9 + sl * 0.08 + uTime * vec2(-0.043, 0.056)) * 0.8 * (1.0 - smoothstep(60.0, 260.0, far));
         // The larger waves bend the small ripples, which hides the straight rows of the tile.
         if (near > 0.0) sl += near * (0.6 + 0.7 * wind) * slope(mat2(0.34, 0.94, -0.94, 0.34) * wp / 3.1 + sl * 0.085 + uTime * vec2(0.075, -0.05));
-        sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain) * (1.0 - 0.8 * still); // trees and houses shelter a pond
+        sl *= 0.14 * (0.4 + 1.2 * wind) * (1.0 + 0.6 * uRain) * (1.0 - 0.8 * still) * (1.0 - 1.8 * still * (1.0 - still)); // trees shelter a pond, houses a canal
         vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
       // The body of the river: clay in slow clouds, darker where the wind roughens it.

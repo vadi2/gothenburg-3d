@@ -22,6 +22,15 @@ OpenStreetMap gives a measured width for only about 20 km. For the rest, measure
 - Crossings: rows of white squares, often beside a zebra crossing. Some 290 points on crossings are mapped with a coloured surface as well, which on Hisingsbron and around it is red asphalt.
 - Signed routes: Sverigeleden 28 and 29, a national route 1, one along the harbour, one for tourists. In the game: generic signs without a logo.
 
+### Lanes painted in the street
+4.2 km of street: 3.5 km of lanes of their own (each side counted) and 1.2 km with only bikes painted among the cars (Redbergsvägen, Västra and Östra Hamngatan,
+Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/core/bike-lanes.js` paints them.
+- In the aerial photo a lane is 1.4 to 1.7 m wide, from the kerb to an **unbroken** line; clearest at Viktor Rydbergsgatan (728, 1318), on both sides. Much of
+  the paint is worn, and at some places nothing can be made out. The game has 1.5 m everywhere.
+- On Carl Skottsbergs Gata (-1149, 2869) the lane is on the left and runs against the cars.
+- At Viktor Rydbergsgatan cars park in bays outside the lane. The game has no room for both yet: no cars park beside a lane.
+- Not in the game yet: the lanes across bridges (Vasabron, Viktoriabron, Residensbron), which draw their own lines.
+
 ## Hisingsbron
 Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. From the railing inwards to the road:
 
@@ -49,6 +58,16 @@ Measured in the aerial photo of 2025, the same as the widths in OpenStreetMap. F
 - East path: (-58, -1062), (-135, -1176), (-251, -1445), across the street at (-226, -1487).
 - To Frihamnen: (-183, -1189) to (-323, -1045). Underpass at (-508, -1535).
 - Along Ringön a pair of one-way paths, (-201, -1500) to (1250, -2116).
+
+## Where paths cross streets
+OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`). Compared with the aerial photo of 2025 at 72 places on
+24 December 2026: right about zebras, bare crossings and red asphalt; `dots`, `dashes` and `yes` are all white squares for bikes.
+`pipeline/crossing_marks.py` puts it into the furniture layer.
+
+- Squares of 0.5 m, one every 1.1 m, along **both** edges of the path. With a zebra beside it: **one** line, on the side away from the zebra.
+- Red asphalt, faded to pink, fills the path across the street at about every third crossing for bikes.
+- Of 3,519 crossings 1,696 have a zebra and 975 squares, 466 of them both; 1,232 have no paint. The game painted a zebra at all of them.
+- Where bikes and walkers cross side by side, bikes are mostly on the side of the junction. The game does so everywhere until the paths say it themselves.
 
 ## The main routes in the game
 `tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair:

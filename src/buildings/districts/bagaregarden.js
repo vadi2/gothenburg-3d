@@ -3,7 +3,7 @@
 import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-// `seed`: under 153 a ground floor of brick, above that of stone; these are the well-kept ones, with white window frames.
+// `seed`: under 153 a ground floor of brick, under 190 of stone, above that of plaster; these are the well-kept ones, with white window frames.
 // `felt` is the colour of the tiles here, as on the map: extrude.js tones it down.
 const boards = (walls, seed, felt) => ({ style: LANDSHOVDING, walls, seed, roof: 'gabled', tiles: 1, felt });
 const RED = '#b8694c', WORN = '#a35c47';

@@ -13,6 +13,9 @@ import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { paintLaneBikes } from '../core/bike-lanes.js';
+import { crossingPoints } from '../core/crossings.js';
+import { paintCrossing } from '../core/crossing-paint.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath } from './furniture.js';
 import { onBikeWay } from '../core/bike-ways.js';
@@ -45,31 +48,36 @@ export default {
     group.name = 'street-details';
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
-    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs']);
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs', 'asphalt-new']);
     const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 
     let tiles = null, props = null;
-    const state = (ctx.streetDetails = { done: false }); // tram-platforms.js waits for this
+    const state = (ctx.streetDetails = { done: false, laid: 0 }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
-      const crossings = yield* findCrossings(points.crossing, streets, points.traffic_signals);
-      ctx.stats.zebraCrossings = crossings.list.length;
+      /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */
+      state.paintAt = (x, z) => { const p = streets.nearest(x, z, 12, M_MAJOR); return p && { half: p.hw, lines: p.lines, bikes: p.bikes ?? [] }; };
+      const crossings = yield* findCrossings(crossingPoints(points), streets, points.traffic_signals);
+      ctx.stats.zebraCrossings = crossings.list.filter((c) => c.zebra).length;
+      state.crossings = crossings.list; // for tests
       /** For tests: where the kerbs on one side of p begin and end, along their middle. */
       state.kerbs = (p, side) => {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
-      /** For tests: how high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it. */
+      state.pavementAt = pavements(streets);
+      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. */
       state.pavedAt = (x, z) => {
         let top = 0;
-        for (const p of streets.around(x, z)) {
-          if (!p.kerb) continue;
+        for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_W + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
           const d = Math.hypot(x - cx, z - cz) - p.hw;
-          if (d < 0 || d > KERB_W + PAVE_W) continue;
-          const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), low = (st & 3) === DROPPED;
-          if (st !== NONE && (st !== KERB_ONLY || d < KERB_W)) top = Math.max(top, low ? DROP_Y : d < KERB_W ? KERB_Y : PAVE_Y);
+          if (d < 0 || d > KERB_W + PAVE_W + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
+          const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
+          if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
+          const { ky, width, top: paving } = profile(p, st);
+          if (d < KERB_W + width) top = Math.max(top, d < KERB_W ? ky : paving(d - KERB_W));
         }
         return top;
       };
@@ -118,27 +126,30 @@ export default {
   },
 };
 
-function* findCrossings(flat = [], streets, signals = []) {
+function* findCrossings(places, streets, signals = []) {
   const list = [], grid = new Grid(20), lights = new Grid(20);
   for (let i = 0; i < signals.length; i += 2) { const o = { x: signals[i] / 10, z: -signals[i + 1] / 10 }; lights.insert(o, o.x, o.z, o.x, o.z); }
-  for (let i = 0; i < flat.length; i += 2) {
-    if (i % 200 === 198) yield;
-    const px = flat[i] / 10, pz = -flat[i + 1] / 10;
+  let count = 0;
+  for (const { x: px, z: pz, ...marks } of places) {
+    if (++count % 100 === 0) yield;
     const p = streets.nearest(px, pz, 2, CARS); // skips crossings over tram tracks and cycleways only
     if (!p) continue;
     const t = along(p, px, pz), x = p.ax + p.ux * t, z = p.az + p.uz * t;
     let dup = false;
-    for (const o of grid.near(x, z, 4)) if (Math.hypot(o.x - x, o.z - z) < 4 && Math.abs(o.p.ux * p.ux + o.p.uz * p.uz) > 0.7) { dup = true; break; }
+    for (const o of grid.near(x, z, 4)) if (Math.hypot(o.x - x, o.z - z) < 4 && Math.abs(o.p.ux * p.ux + o.p.uz * p.uz) > 0.7) {
+      if (marks.plain || (o.zebra && marks.zebra) || ((o.bikes || o.red) && (marks.bikes || marks.red))) { dup = true; break; } // else stripes and squares side by side, each a crossing of its own
+    }
     if (dup) continue;
-    const c = { x, z, p, signal: false };
+    const c = { x, z, p, ...marks, signal: false };
     for (const o of lights.near(x, z, 6)) if (Math.hypot(o.x - x, o.z - z) < 6) c.signal = true;
     list.push(c);
     grid.insert(c, x, z, x, z);
   }
   return {
     list,
-    near(x, z, r) {
-      for (const c of grid.near(x, z, r)) if ((c.x - x) ** 2 + (c.z - z) ** 2 < r * r) return c;
+    /** painted: not those that are only a lowered kerb. */
+    near(x, z, r, painted = false) {
+      for (const c of grid.near(x, z, r)) if (!(painted && c.plain) && (c.x - x) ** 2 + (c.z - z) ** 2 < r * r) return c;
       return null;
     },
   };
@@ -197,10 +208,11 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     for (const p of src.lines) {
       if (++n % 8 === 0) yield;
       for (const line of p.lines) laneLine(ctx, streets, crossings, p, line, wear, flat);
+      if (p.bikes) paintLaneBikes(ctx, streets, crossings, p, wear, flat, ROAD_Y + LIFT);
     }
     for (const c of src.zebras) {
-      zebra(ctx, c, wear, flat);
-      if (c.signal) stopLines(ctx, streets, c, wear, flat);
+      paintCrossing(ctx, streets, c, wear, flat, ROAD_Y + LIFT);
+      if (c.signal && !c.plain) stopLines(ctx, streets, c, wear, flat);
     }
     const made = new THREE.Group();
     made.userData.beforeTrees = !ctx.trees || ctx.baysComing;
@@ -248,6 +260,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
           if (!done) return false;
           drop(built.get(job.k));
           built.set(job.k, value);
+          ctx.streetDetails.laid++;
           job = null;
           return false;
         });
@@ -354,6 +367,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   }
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
+  if (ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // a car park right behind the kerb, open where its lanes come out
   if (state === KERB_ONLY) return state;
   // A wide footway runs on to the houses, past trees and terraces, or as far as nothing else is paved.
   if (p.wide) {
@@ -382,6 +396,32 @@ function framesOf(p, side) {
   const e0 = miter(p.xz, p.i / 2), e1 = miter(p.xz, p.i / 2 + 1);
   const lerp = (a, b, t) => a + (b - a) * t;
   return (t) => [lerp(p.ax, p.bx, t), lerp(p.az, p.bz, t), side * lerp(e0[0], e1[0], t), side * lerp(e0[1], e1[1], t)];
+}
+
+/**
+ * Returns fn(x, z): the raised pavement laid there, or null. { y: m above ctx.heightAt, d: m from the kerbstones, width,
+ * ux, uz: along the street, nx, nz: away from it }. For what stands on it, like the beds of trees. It knows the tiles laid so
+ * far: ask again when ctx.streetDetails.laid has changed.
+ */
+function pavements(streets) {
+  return (x, z) => {
+    const seen = new Set();
+    let best = null;
+    for (const [a, b] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]]) for (const p of streets.around(x + a, z + b)) { // a street's cells end at its kerb
+      if (!p.walks || seen.has(p)) continue;
+      seen.add(p);
+      const along = (x - p.ax) * p.ux + (z - p.az) * p.uz, off = (z - p.az) * p.ux - (x - p.ax) * p.uz, side = off > 0 ? 1 : -1, far = Math.abs(off);
+      if (far < p.hw || far > p.hw + 20 || along < -far || along > p.len + far || !p.walks[side]?.length) continue;
+      const frame = framesOf(p, side), [, , ex, ez] = frame(0), [, , fx, fz] = frame(1); // the ends are cut askew where the street bends
+      const m = far * (ex * p.ux + ez * p.uz), t = (along - m) / (p.len + far * (fx * p.ux + fz * p.uz) - m);
+      for (const w of p.walks[side]) {
+        const d = far - w.back;
+        if (t < w.t0 || t > w.t1 || d < -KERB_W || d > w.width || (best && best.y >= w.top(d))) continue;
+        best = { y: w.top(d), d, width: w.width, ux: p.ux, uz: p.uz, nx: -p.uz * side, nz: p.ux * side };
+      }
+    }
+    return best;
+  };
 }
 
 /** Stretches [t0, t1, state] of one side of p. The very ends count too: that is where the side streets are. */
@@ -429,8 +469,24 @@ function onwards(ctx, streets, crossings, p, side, end, most) {
   }
 }
 
+/** Does the street go on, roughly straight, beyond the start or the end of piece p? Then its paving goes round the bend at full width. */
+function goesOn(streets, p, end) {
+  if (end ? p.i + 5 < p.xz.length : p.i > 0) return true;
+  const out = end ? 1 : -1;
+  return streets.armsAt(end ? p.bx : p.ax, end ? p.bz : p.az).some((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.5);
+}
+
+/** Cross-section of kerb and pavement beside p in state st: top(d) is the height above the ground d metres behind the kerb. */
+function profile(p, st) {
+  const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
+  const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y, width = PAVE_W + (st >> 3) * STEP_W;
+  // The paving falls towards the back where no wall ends it, so that it does not stand there like a step.
+  const from = p.wide ? 0 : 0.4, fall = p.wide ? Math.min(width, 4.2) : width - from, end = p.wide ? BACK_Y : st & OPEN && !p.setts ? OPEN_Y : py;
+  return { ky, py, width, from, fall, top: (d) => py + (Math.min(py, end) - py) * Math.min(1, Math.max(0, (d - from) / fall)) };
+}
+
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
-  const frame = framesOf(p, side);
+  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []);
   for (const r of kerbRuns(ctx, streets, crossings, p, side)) run(...r);
 
   function run(t0, t1, st) {
@@ -453,12 +509,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
 
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
-    const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
-    const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y;
-    const hw = p.hw, back = hw + KERB_W, width = PAVE_W + (st >> 3) * STEP_W, edge = back + width;
-    // The paving falls towards the back where no wall ends it, so that it does not stand there like a step.
-    const from = p.wide ? 0 : 0.4, fall = p.wide ? Math.min(width, 4.2) : width - from, end = p.wide ? BACK_Y : st & OPEN && !p.setts ? OPEN_Y : py;
-    const top = (d) => py + (Math.min(py, end) - py) * Math.min(1, Math.max(0, (d - from) / fall));
+    const { ky, py, width, from, fall, top } = profile(p, st), hw = p.hw, back = hw + KERB_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
@@ -468,6 +519,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     if (p.setts) strip(hw, ky, back, ky, UP, stone, l0, l0 + KERB_W); // three straight rows of setts as a gutter
     else strip(hw, ky, back, ky, UP, stone, k0, k1);               // kerbstones, 1 m each
     if (st === KERB_ONLY) { strip(back, ky, back, 0, [nx, 0, nz], GRANITE, k0, k1); return; }
+    walks.push({ t0, t1, back, width, top });
     // Strips of stone side by side, d metres from the kerb.
     const lay = (kind, from, to, tint = p.setts ? SIDES[p.setts] : PAVING) => {
       const [u0, u1] = PAVE[kind], w = u1 - u0;
@@ -557,15 +609,6 @@ function bend(ctx, streets, crossings, p, x, z, out) {
 }
 
 /** Swedish zebra: 0.5 m bars, 0.5 m gaps, 3 m long in the direction of travel. */
-function zebra(ctx, { x, z, p }, wear, flat) {
-  const n = Math.max(2, Math.floor(p.hw * 2)), rx = -p.uz, rz = p.ux;
-  const pt = (a, b) => { const px = x + rx * a + p.ux * b, pz = z + rz * a + p.uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
-  for (let i = 0; i < n; i++) {
-    const a = i - (n - 1) / 2;
-    wear.paint(flat, pt(a - 0.25, -1.5), pt(a - 0.25, 1.5), pt(a + 0.25, 1.5), pt(a + 0.25, -1.5), 3, hash01(x + i));
-  }
-}
-
 function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }, wear, flat) { // to: its offset at the end of the piece
   const rx = -p.uz, rz = p.ux, step = dash + gap, y = (p.kind === CYCLE ? CYCLE_Y : ROAD_Y) + LIFT;
   // An edge line meets that of the next piece in a bend: across, it goes the way that the corner does.
@@ -575,7 +618,7 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
     if (t1 - t0 < (gap ? 0.3 : 0.01)) continue;
     const offAt = (t) => o0 + ((to - o0) * t) / p.len, tm = (t0 + t1) / 2, off = offAt(tm), x = p.ax + p.ux * tm + rx * off, z = p.az + p.uz * tm + rz * off;
     // No paint at junctions, on tram tracks or running into a zebra crossing.
-    if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5)) continue;
+    if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5, true)) continue;
     const no = streets.unpainted(p, x, z, gap === 0);
     if (no && !(no === MERGE && k % 2)) continue;
     const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
@@ -713,7 +756,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
-  const walked = (s) => s.cls !== 'steps' && s.level === 0 && s.width < 6;
+  const walked = (s) => s.cls !== 'steps' && s.level === 0 && (s.width < 6 || s.cls === 'cycleway');
   function kerbside(x, z, p, dir, from) {
     const ux = p.ux * dir, uz = p.uz * dir;
     let first = null;
@@ -732,7 +775,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   let count = 0;
   for (const c of crossings.list) {
     if (++count % 50 === 0) yield;
-    if (c.p.kind !== MAJOR) continue;
+    if (c.p.kind !== MAJOR || !c.zebra) continue;
     for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { signs.push(q); room.add(q, post(0.05)); } }
   }
   kind(crossingSignGeo(THREE), lambert, signs, { near: fine.crossingSignFine });

@@ -193,21 +193,30 @@ export function interiorMaterial(THREE, night, fine, photo) {
 export function floorMaterial(THREE, night) {
   return new THREE.ShaderMaterial({
     name: 'passage-floor',
-    uniforms: { uNight: night },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uNight: night }, fog: true,
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, toneMapped: false,
     // picture = colour + picture * alpha
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `${VERTEX}
-      void main() { vAt = aAt; vRun = aRun; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      varying float vFar;
+      void main() { vAt = aAt; vRun = aRun; vec4 mv = modelViewMatrix * vec4(position, 1.0); vFar = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `${COMMON}
+      varying float vFar;
+      #ifdef USE_FOG
+        uniform float fogNear, fogFar;
+      #endif
       void main() {
         vec3 run = vRun.xyz * 0.01;
         float day = daylight(run), corner = smoothstep(0.0, 0.7, run.z - abs(vAt.y));
         float inside = smoothstep(0.0, 1.0, min(has(8.0) ? vAt.x : 1.0, has(16.0) ? run.x - vAt.x : 1.0)); // no line at the gateway
         float keep = mix(1.0, mix(0.35, 1.0, sqrt(day)) * (0.6 + 0.4 * corner), inside);
         float lit = lamplight(run, vec3(vAt, 0.0), vec3(0.0, 0.0, 1.0)) * burning(run.x) * (0.6 + 0.4 * corner);
-        gl_FragColor = vec4(LAMP * lit * 1.6 * inside, keep);
+        float clear = 1.0;
+        #ifdef USE_FOG
+          clear -= smoothstep(fogNear, fogFar, vFar); // or it darkens the haze itself: a dark speck kilometres away
+        #endif
+        gl_FragColor = vec4(LAMP * lit * 1.6 * inside * clear, mix(1.0, keep, clear));
       }`,
   });
 }
