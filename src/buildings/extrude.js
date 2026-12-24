@@ -17,7 +17,7 @@ import { LOOKS } from './suburbs.js';
 import { nested, chance, classify, isLow, isMeasured, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import {
-  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight,
+  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid,
   rowOfLights, dormer, stackTop, cornerTower, gabledBay,
   roofPlanes,
 } from './roofs.js';
@@ -125,7 +125,7 @@ export const extruder = {
       const roof = steeple ? { kind: 'flat', eaves: h } : planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7));
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
-      const roofStyle = roof.kind === 'flat' && !steeple ? ROOF_FLAT
+      const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
         : (roof.kind === 'inset' && !look?.tiles) || look?.sheet || style === CHURCH || style === MODERN || style === INDUSTRY || b.hut || (seen && !seen.tiles) || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc)))) ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
@@ -537,6 +537,7 @@ export const extruder = {
       }
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
+      if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, yE - PARAPET, o.rise); }
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone();
@@ -813,7 +814,7 @@ export const extruder = {
 
       const own = LOOKS[b.look]?.pitch; // a low roof over a stepped plan too
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
-      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (style === INDUSTRY ? 22 : 13)) {
+      if (box && area / (4 * box.hl * box.hw) > (own ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (look?.span ?? (style === INDUSTRY ? 22 : 13))) {
         const way = b.way ?? LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
         // `rx`: houses in a row have their ridge along the street, though they are deeper than they are wide (pipeline/set_roofs.py).
         if (way ? Math.abs(box.ax * way[0] + box.ay * way[1]) < 0.7 : b.rx) { [box.ax, box.ay, box.hl, box.hw] = [-box.ay, box.ax, box.hw, box.hl]; }

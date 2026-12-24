@@ -138,6 +138,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     addRoad(seg) { roads.add(seg); },
     /** Nearest road segment within r metres: {seg, dist, x, z, dir} or null. filter(seg) optional. */
     nearestRoad(x, z, r = 50, filter = null) { return roads.nearest(x, z, r, filter); },
+    /** The same for thousands of spots in rows, one close to the next (for scattered ones it is slower): const ask = ctx.roadsNearby(filter), then ask(x, z, r) => { seg, dist } or null. Read it at once: the next answer overwrites it. */
+    roadsNearby(filter = null) { return roads.nearby(filter); },
 
     /**
      * Compile the shaders of a mesh that will only be made when the player comes near, before that: see
