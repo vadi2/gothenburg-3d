@@ -145,7 +145,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | liseberg-gate | goteborg.com guides (`Lisebergsommar2018_Peter-Kvarnstrom_1901-2`) | Peter Kvarnström, © | summer 2018 | The main entrance from the street | 1446,1112 / 196 (a) |
 | liseberg-inside | goteborg.com guides (`Lisebergsteatern_Peter-Kvarnstrom_1807-01`) | Peter Kvarnström, © | Jul 2018 (a) | The round hall, the hotel towers and the gate from inside | 1440,1205 / 353 (a) |
 | liseberg-street | goteborg.com guides (`Liseberg_storgatan_bod_jpl2025`) | not named, © | winter 2025 (a), dusk | The street of small houses | not placed |
-| putsegarden | goteborg.com guides (`Putsegarden-Ulf-Celander`) | Ulf Celander, © | after 2016 | The crooked tower between two houses of the 1950s | near -3319,-291, direction not known |
+| putsegarden | goteborg.com guides (`Putsegarden-Ulf-Celander`) | Ulf Celander, © | after 2016 | The crooked tower between two houses of the 1950s | the park south-west of -3198,-665 (a) |
 | plikta-whale | goteborg.com guides (`Plikta_Klara-Hammerth_2509-2`) | Klara Hammerth, © | Sep 2025 (a) | The whale from the east | -1196,1964 / 276 (a) |
 | plikta-wide | goteborg.com guides (`Plikta_Klara-Hammerth_2509`) | Klara Hammerth, © | Sep 2025 (a) | Playground, old trees, slope behind | further east, same direction (a) |
 | plaskis | goteborg.com guides (`Nyrenoverade-Plaskis-Alvsborgsdammen-2026`) | Göteborgs Stad, © | spring 2026 (a) | The rebuilt paddling pool | near -2790,2405, direction not certain |
@@ -153,6 +153,12 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | seminarie-path | goteborg.com guides (`Seminarieparken_Peter-Kvarnstrom_2304_01`) | Peter Kvarnström, © | Apr 2023 (a) | Main path under cherries | not placed |
 | seminarie-arch | goteborg.com guides (`Seminarieparken_Camilla-Sundberg_2308_05`) | Camilla Sundberg, © | Aug 2023 (a) | Arbour with glass drops | not placed |
 | rohsska | goteborg.com guides (`Fasad_Rohsska_Sommar2020_Carl-Ander`) | Carl Ander, © | summer 2020 | Front on Vasagatan | 366,772 / 143 (a) |
+| feske-water | goteborg.com guides (`Fiskekyrkan_Peter-Kvarnstrom_2409-42`) | Peter Kvarnström, © | Sep 2024 (a) | Feskekörka across the canal | -583,720 / 60 |
+| palm-air | goteborg.com guides (`Palmhuset_Happy-Visuals_2210_05`) | Happy Visuals, © | Oct 2022 (a) | The Palm House from the air | 598,191, 19 m up / 278 |
+| eriksberg-hall | goteborg.com (`facade_exterior_eriksbergshallen_drone_view_qualityhotel11_gothenburg`) | not named, © | not known | Eriksbergshallen from the water | -3076,851, 45 m up / 351 |
+| matteo-yard | goteborg.com guides (`Magasinsgatan_Peter-Kvarnstrom_2304_03`) | Peter Kvarnström, © | Apr 2023 (a) | The yard behind Magasinsgatan | -247,479 / 300 |
+| grandpa-yard | goteborg.com (`grandpa-43_0000_Grandpa-vallgatan`) | not named, © | not known, spring | The same yard, farther in | -256,470 / 285 |
+| liseberg-harbour | goteborg.com (`Jul_pa_Liseberg_Hamnkrogen_fasad_20191216_1`) | not named, © | 16 Dec 2019 (a) | Liseberg's harbour, evening | 1712,1377 / 65 (a) |
 | landshovding-garden | goteborg.com guides (`Landshovdingshus_Peter-Kvarnstrom_2409-3`) | Peter Kvarnström, © | Sep 2024 (a) | Dark boards over brick, garden bed | not placed |
 | majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
 | jarntorget-cherry | goteborg.com guides (`Jarntorget_Peter-Kvarnstrom_2304_10`) | Peter Kvarnström, © | Apr 2023 (a) | Older tram, cherries, banded brick house | Järntorget, not matched |
@@ -187,6 +193,43 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | book-hotel | goteborg.com guides (`The-book-Fasad-4`) | not named, © | 2026 (a), summer | The Book: old printing house and tower | about 1665,1775 / 70 (a) |
 | gathenhielm | goteborg.com guides (`gathenhielmska-reservatet-43-2`) | Hans Wretling, © | spring (a) | Gathenhielmska huset from the lane | not certain, by -1947,957 |
 | sugar-hall | goteborg.com guides (`Sockerbruket_Klara-Hammerth_2507-2`) | Klara Hammerth, © | Jul 2025 (a) | The sugar works at Klippan | not placed |
+| museum-play | goteborg.com guides (`varldskulturmuseets-lekplats_0000_907187`) | not named, © | summer 2025 (a) | The museum's north-west wall and the playground | 1306,1319 / 147 |
+| theatre-door | goteborg.com guides (`Stadsteatern_Peter-Kvarnstrom_2403-3`) | Peter Kvarnström, © | Mar 2024 (a) | The theatre's doors under the canopy | 776,1099 / 110 (a) |
+| farjenas-cafe | goteborg.com guides (`farjenas-43-1`) | not named, © | summer, year not known | The brick and wood house with the café | -3900,1303 / 238 (a) |
+| moat-wide | goteborg.com guides (`Vallgraven_Per-Pixel-Petersson_1801-2605`) | Per Pixel Petersson, © | autumn 2017 (a) | Kungsportsplatsen, the moat, Stora Teatern, Vasastan | 160,-138, 317 m up / 174 |
+| draken-air | goteborg.com guides (`Hotell-Draken_Happy-Visuals_2210_04`) | Happy Visuals, © | Oct 2022 (a), low sun | Draken and Linnégatan | -800,540, 71 m up / 185 (a) |
+| painted-long | goteborg.com guides (`Street-Art_Klara-Hammerth_2504-2`, `-3`) | Klara Hammerth, © | Apr 2025 (a) | The painted hall's long side, from the ground and from above | house 19374, not matched |
+| gothia-south | goteborg.com guides (`gothia-towers-43-3`) | not named, © | summer, year not known | The towers and Universeum's slope | near 1208,1295, 70 m up / 24 (a) |
+| sveahuset | goteborg.com guides (`eliteplazahotel`) | not named, © | spring, before Oct 2020 | The hotel's front on Västra Hamngatan | -203,221 / 253 (a) |
+| dickson-front | goteborg.com guides (`Umarell_Elvira-Sandell_2508-11`) | Elvira Sandell, © | Aug 2025 (a) | Dicksonska palatset, porch and verandas | 413,456 / 140 (a) |
+| victoriapassagen | goteborg.com guides (`Victoriapassagen_Emma-Backman_2510_2`) | Emma Backman, © | Oct 2025 (a) | The passage and the black house beside it | -76,382 / 164 (a) |
+| auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, direction not known |
+| moat-steps | goteborg.com guides (`Storan_Sommarkampanj_Happy-Visuals_2109-1`) | Happy Visuals, © | Sep 2021 (a) | The moat's stone wall and landing | not placed |
+| moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | not placed |
+| storan-tram | goteborg.com guides (`Stora-Teatern_Klara-Hammerth_2505`) | Klara Hammerth, © | May 2025 (a) | Stora Teatern across the tram tracks | near 290,462 / 226 (a) |
+| mariagatan-corner | goteborg.com guides (`Hasselssons-Majorna_Emma-Backman_2409-11`) | Emma Backman, © | Sep 2024 (a) | Corner of a landshövdingehus with a café | by -2984,2522 (a) |
+| haga-cafe | goteborg.com guides (`Cafeva_Ellinore-Wagnervik_260709-5`) | Ellinore Wagnervik, © | Jul 2026 (a) | A grey boarded shop front | not placed |
+| skeppet | goteborg.com guides (`Skeppet_Peter-Kvarnstrom_2305-5`) | Peter Kvarnström, © | May 2023 (a) | Sjömanskyrkan's front and the street beside it | near -1928,874 |
+| klippan-street | goteborg.com guides (`Klippan_Anders-Wester_1711`) | Anders Wester, © | Nov 2017 (a) | Street down to the river, bridge tower behind | -3637,2036 / 322 |
+| karl-johan-corners | goteborg.com guides (`Hangmattan_Peter-Kvarnstrom_2305-12`) | Peter Kvarnström, © | May 2023 (a) | Two wooden corner houses, tram track | -2178,1034 / 246 |
+| lindholmen-hotel | goteborg.com guides (`riverside-43`) | not named, © | before Oct 2020 (a) | Hotel, dock and shore from across the water | -1421,-14 / 295 |
+| oceanen | goteborg.com guides (`Oceanen_Beskuren_-Foto-Veronica-Odetunde`) | Veronica Odetunde, © | before Nov 2021 (a) | House and painted square in the evening | near -1984,948 / 165 (a) |
+| haga-east | goteborg.com guides (`Haga_House-of-Vision_2309_03`) | House of Vision, © | Sep 2023 (a) | Haga Nygata from its east end, sunset | near -348,988 / 266 |
+| feske-low-sun | goteborg.com guides (`Feskekorka_House-of-Vision_2408_09`) | House of Vision, © | Aug 2024 (a) | Feskekörka and the canal from the air, low sun | -447,742, 37 m up / 289 |
+| sjomagasinet | goteborg.com guides (`Sjomagasinet_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | The restaurant by the water, boats | beyond -3470,1740 / 82 (a) |
+| magasin-yard-2 | goteborg.com guides (`Magasinsgatan_Peter-Kvarnstrom_2304_03`) | Peter Kvarnström, © | Apr 2023 (a) | Yard behind Magasinsgatan | near -247,479 (a) |
+| mural-bruksgatan | goteborg.com guides (`Artscape-ollio-43-1`) | not named, © | 2016 or later (a) | Painted gable | by -3453,2235 (a) |
+| mural-sunnervik | goteborg.com guides (`Artscape-Disk-43-1`) | not named, © | 2016 (a) | Painted gable | by -3676,-1455 (a) |
+| mural-kaken | goteborg.com guides (`Artscape-Henrietta-Kozica-43-2`) | not named, © | 2016 (a) | Painted hall wall | by 2864,-1042 (a) |
+| mural-kalltorp | goteborg.com guides (`Artscape-AnaMaria-43-1`) | not named, © | 2016 or later (a) | Painted gable by the pitch | by 2985,-1040 (a) |
+| mural-hamngatan | goteborg.com guides (`Artscape-KoralieSupakitch-43-1`) | not named, © | 2016 or later (a) | Painting high on an end wall, roofs opposite | by 161,269 (a) |
+| mural-valhalla | goteborg.com guides (`Valhalla-IP-Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Long painted wall by a car park | by 1399,638 (a) |
+| mural-norrvik | goteborg.com guides (`Sceb_Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Painted low end wall | by -3784,-1369 (a) |
+| moat-hotel | goteborg.com guides (`Hotel-Flora-8421`) | not named, © | before Feb 2021 (a) | Hotel front and car park across the moat, dusk | -42,578 / 334 |
+| gothia-pool | goteborg.com guides (`0004_37598158272_ec5e2f11df_o`) | not named, © | before Oct 2020 (a) | Pool on the front of a tower, low sun | not placed |
+| klippan-autumn | goteborg.com guides (`ocean-bus-ny`) | not named, © | before Oct 2020 (a) | Klippan and the bridge from the water, sunset | not placed |
+| brick-shops | goteborg.com guides (`Bengans_Peter-Kvarnstrom_2303-5`) | Peter Kvarnström, © | Mar 2023 (a) | Shop fronts in a brick house | not placed |
+| workshop-winery | goteborg.com guides (`Wine-mechanics_Peter-Kvarnstrom_2605-4`) | Peter Kvarnström, © | May 2026 (a) | Glazed gable of an old workshop | not placed |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

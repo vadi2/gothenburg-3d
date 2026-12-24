@@ -198,7 +198,7 @@ export function createBike(ctx) {
     model.position.copy(p);
     model.rotation.set(0, player.heading, 0);
     model.children[0].rotation.z = -lean;
-    for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / 0.34;
+    for (const w of model.userData.wheels) w.rotation.x += (player.speed * dt) / model.userData.wheelRadius;
 
     player.look.step(dt, player.speed);
     chase.update(dt, lean, BOOST_SPEED);

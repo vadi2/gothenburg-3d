@@ -18,6 +18,7 @@ import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
+import { MOAT_BOAT } from '../landmarks/moat-boat.js';
 import { DROP } from '../core/low-water.js';
 import { DECKS, buildShip } from '../landmarks/ships.js';
 import { museumDecks } from '../landmarks/museum-ships.js';
@@ -78,6 +79,7 @@ export default {
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       ROSENLUND_CANAL,
+      MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
@@ -203,7 +205,10 @@ export default {
     for (const r of museumDecks(museum)) solid(ccw(r));
     place('Ship museum', museum, -DROP);
     for (const l of museum.lamps) { l.at[1] -= DROP; lamps.push(l); }
-    for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
+    for (const [key, f] of fleet) {
+      place(`Ships ${key}`, f, -DROP);
+      if (f.railings.pos.length) group.add(barsMesh(THREE, f.railings, -DROP));
+    }
     ctx.materials.near('rock', (x, z) => Math.hypot(x + 4005, z - 2052) < 160); // the shore by the red stone at Röda Sten
     ctx.scene.add(group);
   },
@@ -1218,7 +1223,7 @@ function viking(s) {
 function feskekorka(s, ring, ground) {
   const { E, N, A, L, W, EAVE, RIDGE, BAYS, GABLE } = FISH;
   s.at(E, N, A);
-  const BRICK = '#bbae91', HOOD = '#a99b7c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
+  const BRICK = '#9e9783', HOOD = '#89806c', METAL = '#adaeab', SEAM = '#bdbebb', JOINT = '#83868a', FRAME = '#42291b', PANEL = '#4d3122', IRON = '#2a2c2d', STONE = '#8b8474', PAVING = '#988978';
   s.photo([BRICK, HOOD], 'brick-yellow'); s.photo([STONE], 'granite-blocks'); s.photo([PAVING], 'setts'); s.finish([METAL, SEAM, JOINT], 0.5); s.finish([FRAME, PANEL, IRON], 0.55);
   const world = ([u, v]) => [E + u * Math.cos(A) - v * Math.sin(A), N + u * Math.sin(A) + v * Math.cos(A)];
   // Stone setts between the walls and the streets around, draped over the ground.

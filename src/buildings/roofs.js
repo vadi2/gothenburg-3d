@@ -15,8 +15,8 @@ export const ARCADES = { Nordstan: [[92, 47, 214, 87], [95, 228, 136, 240], [153
 // Tower heights are from the parishes' own pages, except Tyska kyrkan's (an estimate: old sources only say it is
 // taller than Haga's). Positions are read off the outlines; wall heights and most colours are by eye.
 export const STEEPLES = {
-  'Oscar Fredriks kyrka': { eaves: 15, wall: '#7b564b', brick: 1, roof: '#4b5056', cap: '#7f9f92', top: 'spire', turrets: 9,
-    tower: [-1189.7, -1184.9, 4.6, 40, 71], naves: [[-1168.5, -1180.8, 11, 26, 9.5], [-1150.5, -1177.3, 101, 18, 5.5]] },
+  'Oscar Fredriks kyrka': { eaves: 15, wall: '#7b564b', brick: 1, roof: '#4b5056', cap: '#495356', top: 'spire', turrets: 9,
+    tower: [-1154.1, -1162.5, 3.4, 34, 70], naves: [[-1168.5, -1180.8, 11, 26, 9.5], [-1150.5, -1177.3, 101, 18, 5.5]] },
   Hagakyrkan: { eaves: 11, wall: '#a99873', brick: 1, roof: '#4b5056', cap: '#a89a80', top: 'spire', turrets: 6,
     tower: [-293.7, -907.7, 3.6, 28, 49], naves: [[-274.5, -909.4, 176, 17.5, 7.5], [-270.5, -910.5, 86, 14, 4.5]] },
   'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#4b5056', cap: '#7f9f92', top: 'spire', turrets: 5,
@@ -278,10 +278,11 @@ export function stackTop(t, x, y, ax, ay, hu, hv, z) { chimney(t, x, y, ax, ay, 
 
 /**
  * A flat bay with a pointed gable over it, on the wall nearest to a point: [x, y, width, metres from its top floor to the tip, floors left out at the
- * foot]. It stands half a metre out and ends one floor above the eaves, so its windows line up with those beside it.
+ * foot, metres it ends above the eaves]. It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
+ * line up with those beside it.
  */
-export function gabledBay(t, [cx, cy, w, tip, skip = 1], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const n = ring.length, OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, H = yE - y0 + fh, foot = y0 + fh * skip, yS = y0 + H, yT = yS + tip;
+export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
+  const n = ring.length, OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
   let near = Infinity, ux = 1, uy = 0, mx = cx, my = cy;
   for (let i = 0; i < n; i += 2) {
     const k = (i + 2) % n, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy);
@@ -293,15 +294,15 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1], ring, y0, yE, floors, s
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));
   const h = w / 2, sl = Math.hypot(h, tip);
-  t.setColor(wall); t.setFac(style, seed, floors + 1, flags | F_RAISED);
+  t.setColor(wall); t.setFac(style, seed, rows, flags | F_RAISED);
   face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
   // The cheeks and the gable itself have no windows.
-  t.setFac(style | (15 << 4), seed, floors + 1, flags | F_RAISED);
+  t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
   const G = H + 20; // the moulding under the eaves stays off the gable
   face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();
   face(1, 0, 0); v(h, OUT, foot, 0, foot - y0, DEEP + OUT, G); v(h, -DEEP, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(h, -DEEP, yS, DEEP + OUT, H, DEEP + OUT, G); v(h, OUT, yS, 0, H, DEEP + OUT, G); t.quad();
   face(0, 0, 1); const a = t.nv; v(-h, OUT, yS, 0, H, w, G); v(h, OUT, yS, w, H, w, G); v(0, OUT, yT, h, H + tip, w, G); t.tri(a, a + 1, a + 2);
-  face(0, 0, -1); v(h, -DEEP, yE, 0, H - fh, w, G); v(-h, -DEEP, yE, w, H - fh, w, G); v(-h, -DEEP, yS, w, H, w, G); v(h, -DEEP, yS, 0, H, w, G); t.quad();
+  face(0, 0, -1); v(h, -DEEP, yE, 0, H - up, w, G); v(-h, -DEEP, yE, w, H - up, w, G); v(-h, -DEEP, yS, w, H, w, G); v(h, -DEEP, yS, 0, H, w, G); t.quad();
   const b = t.nv; v(h, -DEEP, yS, 0, H, w, G); v(-h, -DEEP, yS, w, H, w, G); v(0, -DEEP, yT, h, H + tip, w, G); t.tri(b, b + 1, b + 2);
   // Underside, and a coping along both slopes that stands a little proud.
   t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);

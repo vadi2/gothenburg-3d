@@ -1,4 +1,4 @@
-// Hills. Loads the Copernicus height grid (pipeline/build_terrain.py), makes ctx.heightAt follow it
+// Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
@@ -6,10 +6,11 @@ import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
-const bin = fetch(`${import.meta.env.BASE_URL}data/terrain.bin`).then((r) => {
-  if (!r.ok) throw new Error(`data/terrain.bin: ${r.status}`);
+const load = (name) => fetch(`${import.meta.env.BASE_URL}data/${name}.bin`).then((r) => {
+  if (!r.ok) throw new Error(`data/${name}.bin: ${r.status}`);
   return r.arrayBuffer();
 }).then(inflate);
+const bin = Promise.all([load('terrain'), load('terrain-fine')]);
 bin.catch(() => {}); // reported by init
 
 export default {
@@ -17,16 +18,16 @@ export default {
   order: 5,
   async init(ctx) {
     const { THREE, scene } = ctx;
-    const [head, buf, { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
+    const [head, [buf, fine], { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
     const t0 = performance.now();
-    const T = terrainField(head, buf);
+    const T = terrainField(head, buf, fine);
     // T.beyond: the heights outside this grid, once outskirts.js has brought them
     const x1 = T.x0 + (T.cols - 1) * T.cell, z1 = T.z0 + (T.rows - 1) * T.cell;
     ctx.setHeightFn((x, z) => (T.beyond && (x < T.x0 || z < T.z0 || x > x1 || z > z1) ? T.beyond : T.heightAt)(x, z));
     ctx.terrain = T;
     T.water = lowRings(water, buildings); // where the ground is cut open
 
-    scene.add(buildMesh(ctx, T, head, buf));
+    scene.add(buildMesh(ctx, T, head, buf, fine));
     mapWoods(ctx);
     ctx.materials.near('forest-floor', (x, z) => around(x, z, (a, b) => ctx.terrain.woodAt?.(a, b) > 0.4));
     ctx.materials.near('rock', (x, z) => around(x, z, (a, b) => { // steep enough for bare rock
@@ -53,12 +54,13 @@ export default {
       pitch += (Math.atan(slope) - pitch) * Math.min(1, dt * 10);
       p.model.rotation.order = 'YXZ';
       p.model.rotation.x = -pitch;
+      p.model.userData.slope = pitch; // the rider leans into it
     });
   },
 };
 
 /** The ground, its tiles still empty. A worker makes their contents, in place before the scene is cut into tiles. */
-function buildMesh(ctx, T, head, buf) {
+function buildMesh(ctx, T, head, buf, fine) {
   const { THREE } = ctx;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
   groundSurface(ctx, mat, true);
@@ -78,7 +80,7 @@ function buildMesh(ctx, T, head, buf) {
     group.add(m);
     return m;
   });
-  ctx.background('terrain', makeInWorker({ head, buf, low, high, water: T.water }).catch((err) => {
+  ctx.background('terrain', makeInWorker({ head, buf, fine, low, high, water: T.water }).catch((err) => {
     console.warn(`terrain worker: ${err.message || 'did not start'}; building on the main thread`);
     return { tiles: terrainTiles(T, low, high, T.water), noise: noisePixels() };
   }).then(({ tiles, noise }) => {
@@ -430,7 +432,7 @@ const LAWN = ['#6a7744', '#717946'];
  * Costs two lookups in one small texture and one in the map of the woods, without costly filtering (one more on rock, five in Cinematic). wild: everything is natural ground; otherwise only what is
  * coloured green is, and the rest (plazas, playgrounds) gets the grain alone.
  * Bare rock has a relief that catches the light: exact in Cinematic, a cheap likeness in Standard.
- * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved; y 0 = yard among houses, 1 = open land.
+ * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved, -1 = grass on a filled bank; y 0 = yard among houses, 1 = open land.
  */
 export function groundSurface(ctx, material, wild) {
   const { THREE } = ctx, photo = ctx.materials.use(PHOTOS, { pick: 'ground' });
@@ -486,7 +488,7 @@ export function groundSurface(ctx, material, wild) {
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
-        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - wood * ${SOIL_HOLDS};
+        float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - wood * ${SOIL_HOLDS}${wild ? ' - clamp(-vGround.w, 0.0, 1.0) * 0.8' : ''};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
         // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
         float side = smoothstep(0.05, 0.09, slope);

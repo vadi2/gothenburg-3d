@@ -11,13 +11,16 @@
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
 import { createFloor } from './people-floor.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
+import { MARKET_FOLK } from './landmarks/kville-square.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
+import { createPavements } from './people/pavement.js';
 import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
 import { createLuggage, chooseCase, POSE_PULL } from './people/luggage.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
-import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
+import { flatToXZArray, pooled, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
+import { alsoWalked, dividedPath, roadWidth } from '../core/road-width.js';
 import { Grid } from '../core/spatial.js';
 
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
@@ -96,7 +99,7 @@ export default {
     }
 
     // ---------- Path graph. Segments are split where they share a vertex with another one.
-    const isWalk = (s) => s.t === 'road' && WALK[s.c] && !s.tu && !(s.lv < 0);
+    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && !s.tu && !(s.lv < 0);
     const uses = new Map();
     const vkey = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
     function countUses(s) {
@@ -108,21 +111,24 @@ export default {
     }
     const nodes = new Map();
     const nodeAt = (k) => { let n = nodes.get(k); if (!n) nodes.set(k, (n = [])); return n; };
+    const pavements = createPavements(ctx, vkey), apart = (s) => !!(s.br || s.lv || s.sc === 'crosswalk' || s.c === 'living_street');
+    const paths = ctx.walkways = []; // for tests/city-sense.mjs
     function addPath(s) {
-      const p = s.p, [mult, hw] = WALK[s.c];
+      const p = s.p, part = dividedPath(s)?.walk, [mult, hw] = WALK[s.c] ?? [WALK.path[0], part ? part.w / 2 - 0.35 : roadWidth(s) / 2 - 0.7];
       let from = 0, run = 0;
       for (let i = 2; i < p.length; i += 2) {
         run += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10;
         if (i < p.length - 2 && uses.get(vkey(p, i)) < 2 && run < CELL) continue;
         if (run > 0.3) {
-          const xz = flatToXZArray(p.slice(from, i + 2)), n = xz.length / 2;
+          const line = pavements.line(p, from, i, apart(s)), n = line.length / 2, xz = pooled(2 * n);
+          xz.set(line);
           const cum = new Float32Array(n);
           for (let j = 1; j < n; j++) cum[j] = cum[j - 1] + Math.hypot(xz[2 * j] - xz[2 * j - 2], xz[2 * j + 1] - xz[2 * j - 1]);
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
           const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br ? 0.35 : 0.1,
-            cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
-          e.a.push(e); e.b.push(e);
+            off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
+          e.a.push(e); e.b.push(e); paths.push(e);
           const c = cellAt(mx, mz);
           c.items.push(e); c.pop += e.pop;
         }
@@ -268,8 +274,10 @@ export default {
       for (let i = 0; i < stops.length; i += 2) addStop(i);
       for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') addPlaza(l);
       for (const p of SUN_SPOTS) { const c = cellAt(p.x, p.z), pop = 0.85; c.items.push({ ...p, kind: 'boards', pop }); c.pop += pop; }
+      for (const p of MARKET_FOLK) { const c = cellAt(p.x, p.z); c.items.push({ ...p, kind: 'stall' }); c.pop += p.pop; }
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
+      for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
     }
     let indexing = null, indexed = false;
@@ -456,6 +464,10 @@ export default {
         const members = seats.slice(0, n).map(([side, back, turn = Math.atan2(side, back)]) => person(side, back, turn + between(-0.12, 0.12), POSE_CHAIR)); // faces the table
         for (const p of members) p.flags &= ~F_UMBRELLA; // the bag stands beside the feet
         addGroup({ mode: 'sit', table, x: it.x, z: it.z, hx: it.x, hz: it.z, h: table.rot, y: 0, deck: table.y, up: 0, rug: null, room: 1.15, members });
+      } else if (it.kind === 'stall') { // behind a market stall, or before it
+        const p = person(0, 0, between(-0.15, 0.15), rand() < 0.4 ? POSE_TALK : POSE_NONE);
+        if (it.sells) p.flags &= ~(F_PACK | F_BAG | F_TOTE | F_UMBRELLA);
+        addGroup({ mode: 'stand', x: it.x, z: it.z, y: 0.05, h: it.h, rank: it.sells ? 0.1 : rand(), members: [p] });
       } else if (it.kind === 'boards') { // at the harbour pool, on a towel or on the steps
         const members = it.h === undefined ? picnic().slice(0, 2) : [person(0, 0, between(-0.3, 0.3), POSE_KNEES)], rug = it.h === undefined ? person(0, 0, 0) : null;
         if (rug) Object.assign(rug, { flags: F_RUG, shirt: packed(pick(RUGS), 0.15), size: 1, girth: 1 });
@@ -722,7 +734,7 @@ export default {
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         g.passing -= dt;
         g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
-        const lat = g.lane * g.e.hw - g.over; // keep to the right, like (most) people do
+        const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
           g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
@@ -882,7 +894,7 @@ export default {
       near = crowd(1, 'people-near'); yield;
       far = crowd(0, 'people-far');
       crowds = [close, near, far]; yield;
-      tableware = createTableware(ctx); yield;
+      tableware = createTableware(ctx, uniforms.uTime); yield;
       prams = createPrams(ctx, uniforms.uNight); yield;
       luggage = createLuggage(ctx, uniforms.uNight); yield;
       // Compile in the background, then show: no hitch when the first person appears.
@@ -1002,7 +1014,7 @@ export default {
           const row = Math.min(g.shrink, g.file), side = p.side * row, back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
           let x = g.x - cos * side - sin * back, z = g.z + sin * side - cos * back;
           // The way is free for the middle of the group. A companion with a wall in their place comes closer, and moves out again after it.
-          if (side || back) {
+          if ((side || back) && !g.table) { // chairs were free when they were put out, and a terrace or a parasol is solid as a whole
             const blocked = (k) => solidAt(g.x + (x - g.x) * k, g.z + (z - g.z) * k);
             if (p.near < 1) { const k = Math.min(1, p.near + dt * 0.7); if (!blocked(k)) p.near = k; }
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
@@ -1013,7 +1025,7 @@ export default {
           if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
           if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
-          const ground = g.deck ?? g.bench?.y ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
+          const ground = g.deck ?? (g.bench ? g.bench.y - g.bench.roll * side : null) ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
           if (!feet) p.lift = null;
           else if (p.lift == null) p.lift = p.step = floor.above(x, z, ground);
           else {

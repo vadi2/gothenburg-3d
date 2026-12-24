@@ -1,0 +1,25 @@
+# Kyrkbyn: the homes round Kyrkbytorget (1951 to 1956)
+
+One estate after a town plan of 1952 by Tage William-Olsson. Code: `src/buildings/districts/kyrkbyn.js`.
+
+| What | Seen in |
+| --- | --- |
+| Three floors, yellow-brown weathered brick on a grey concrete base, orange tiles, cream balconies, some bay windows | Photo of Eketrägatan 5 to 9 / Äringsgatan 4 in a renovation paper of the owner, Bostadsbolaget, 2019 (file 17720 on goteborg.se); photos of 2010 in the research report SBUF 12211, figures 3.3.1 and 3.3.2 |
+| 14 slabs of three floors and 4 high blocks belong to Bostadsbolaget; built 1951 to 1956 | the same paper, and bostadsbolaget.se |
+| West side of the square: dark red brick in a frame of grey concrete, orange tiles, shops, French balconies | Wikimedia Commons, Kyrkbytorget i Göteborg 02 |
+| Library: two floors, a concrete frame with large windows and some red brick, flat roof | the same picture |
+| East side, Eketrägatan 11 / Byalagsgatan 14: clear yellow brick, shops, white French balconies | Kyrkbytorget i Göteborg 01 |
+| Byalagsgatan 13: grey-green plaster, pale green balconies, shops towards the square, brown tiles | the same picture, in the background |
+| Roof colours; pale south walls with white balconies at Eketrägatan 14 to 20; point houses salmon, white or pale green | the city's aerial photos of 2023 and 2025 (CC0). The one of 2023 leans north, so south walls show |
+
+**Not seen, only assumed:** that every house with orange tiles south of the square is of the same brick as the ones in the photos (same owner, plan
+and roof; the research report says that both brick and plaster are typical here, and one house of 19 flats was plastered in 2010: which one is not
+known). The pale colour of Byalagsgatan 9 and 11, Inägogatan 10 and 23 to 33 is read off a narrow strip of wall only.
+
+**Shops.** That there are shops on both sides of the square is seen in the pictures; their names, trades and number in the game are invented. The back
+of the western row, towards the street that is also called Kyrkbytorget, has none in the game: what is there was not seen.
+
+**Heights.** The four high blocks have about 20 m in the city's base map, and their shadows are as long as those of the point houses with seven
+floors. OpenStreetMap says five floors; the game keeps the measured height. The library is 72 dm by eye, from the picture of the square.
+
+**Left as they were, no source found:** Eketrägatan 12, Inägogatan 1 to 6, 17 to 21, Äringsgatan 2 and its neighbour with the yellow roof.

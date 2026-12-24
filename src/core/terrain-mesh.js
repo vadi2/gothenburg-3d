@@ -1,7 +1,7 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
 import { distSqToSegment } from './geo.js';
-import { heightField } from './height-field.js';
+import { fineHeights, heightField } from './height-field.js';
 import { Cutter } from './low-water.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
@@ -17,8 +17,9 @@ export const tileCount = ({ cols, rows }) => Math.ceil((rows + 1) / TILE) * Math
 /**
  * Height grid with bilinear sampling. Heights outside the grid repeat its edge. `buf` = terrain.bin, inflated: each height as
  * its difference from (left + up - up left), zigzag, all low bytes before all high bytes, then the map of the paving.
+ * fine = terrain-fine.bin, inflated: the beds of streets on hillsides.
  */
-export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
+export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fine) {
   const bytes = cols * rows * 2 + paved.cols * paved.rows;
   if (buf.byteLength !== bytes) throw new Error(`terrain.bin: ${buf.byteLength} bytes, expected ${bytes}`);
   const n = cols * rows, low = new Uint8Array(buf, 0, n), high = new Uint8Array(buf, n, n), pave = new Uint8Array(buf, 2 * n);
@@ -31,7 +32,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   }
 
   stoneQuays(pave, paved, cell, x0, z0);
-  const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() } });
+  const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() }, fine: fine && fineHeights(fine, cols, rows) });
   // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
   const between = (get) => (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
@@ -65,25 +66,43 @@ function stoneQuays(pave, { step, cols, rows }, cell, x0, z0) {
 }
 
 /** Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist: how fine cell i is split (n x n), and how far its corners sink. */
-function cellFit(h, cols, i) {
+function cellFit(T, i) {
+  const { h, cols, fine } = T;
+  if (fine && fine.at[i]) return fineFit(T, i);
   const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4, n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
   return { n, down: 0.1 + miss / (n * n) };
 }
 
+/** The same for a cell with corrections: along their steps, or twice as fine. */
+function fineFit({ h, cols, fine }, i) {
+  const { N, at, d } = fine, fits = fine.fits ??= [];
+  const p = at[i] - 1;
+  if (fits[p]) return fits[p];
+  const whole = (h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / (N * N);
+  let miss = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const k = (p * (N + 1) + r) * (N + 1) + c;
+    miss = Math.max(miss, Math.abs(whole + d[k] + d[k + N + 2] - d[k + 1] - d[k + N + 1]) / 4);
+  }
+  const twice = miss > MAX_MISS ? 2 : 1;
+  return fits[p] = { n: N * twice, down: 0.1 + miss / (twice * twice) };
+}
+
 /** Returns (x, z): how far below heightAt() the bare ground is drawn there, m. */
-export function groundSink({ cols, rows, cell, x0, z0, h }) {
+export function groundSink(T) {
+  const { cols, rows, cell, x0, z0, heightAt } = T;
   const corner = (r, c) => {
     let down = 0.1;
-    for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < rows - 1 && b < cols - 1) down = Math.max(down, cellFit(h, cols, a * cols + b).down);
+    for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < rows - 1 && b < cols - 1) down = Math.max(down, cellFit(T, a * cols + b).down);
     return down;
   };
-  const high = (r, c, fu, fv) => { const i = r * cols + c, a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu; return a + (b - a) * fv; };
+  const high = (r, c, fu, fv) => heightAt(x0 + (c + fu) * cell, z0 + (r + fv) * cell);
   return (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r;
     const down = (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
     // The triangle it lies in, cut as in terrainTiles().
-    const { n } = cellFit(h, cols, r * cols + c), a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
+    const { n } = cellFit(T, r * cols + c), a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
     const flat = p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
@@ -103,7 +122,7 @@ export function terrainTiles(T, low, high, water = []) {
   const sink = new Float32Array(h.length).fill(0.1);
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
     const i = r * cols + c;
-    const { n, down: e } = cellFit(h, cols, i);
+    const { n, down: e } = cellFit(T, i);
     split[i] = n;
     if (e > sink[i]) sink[i] = e;
     if (e > sink[i + 1]) sink[i + 1] = e;
@@ -125,12 +144,17 @@ export function terrainTiles(T, low, high, water = []) {
     shores[spot(r, c)] = pieces;
   }
 
+  /** How often such a piece is split each way, for steps as short as those of a whole cell. */
+  const parts = (p, r, c) => {
+    const n = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1 ? split[r * cols + c] : 1;
+    return n < 2 ? 1 : Math.max(1, Math.ceil(n * Math.max(Math.abs(p[2] - p[0]), Math.abs(p[4] - p[6]), Math.abs(p[7] - p[1]), Math.abs(p[5] - p[3]), Math.abs(p[4] - p[2]), Math.abs(p[6] - p[0])) / cell - 0.1));
+  };
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
   for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
     const w = c1 - c0 + 1;
     let verts = w * (r1 - r0 + 1), quads = (w - 1) * (r1 - r0);
-    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const n = shores[spot(r, c)]?.length ?? 0; verts += 4 * n; quads += n; }
+    for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { for (const p of shores[spot(r, c)] ?? []) { const n = parts(p, r, c); verts += (n + 1) ** 2; quads += n * n; } }
     for (let r = Math.max(r0, 0); r < Math.min(r1, rows - 1); r++) for (let c = Math.max(c0, 0); c < Math.min(c1, cols - 1); c++) {
       const n = split[r * cols + c];
       if (n > 1) { verts += (n + 1) ** 2; quads += n * n - 1; }
@@ -144,7 +168,9 @@ export function terrainTiles(T, low, high, water = []) {
       // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
       const hill = Math.min(Math.max(y / HILL, 0), 1);
       for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
-      pav[k / 3 * 2] = T.pavedAt(x, z);
+      // Below 0: a steep bank of earth that was filled up for a street, where grass grows instead of rock.
+      const fill = T.filledAt(x, z);
+      pav[k / 3 * 2] = T.pavedAt(x, z) - (fill > 0 ? Math.min(fill / 0.4, 1) * Math.min(Math.max((Math.sqrt(1 - nor[k + 1] ** 2) / nor[k + 1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1) : 0);
       pav[k / 3 * 2 + 1] = T.openAt(x, z);
       k += 3;
     };
@@ -160,12 +186,14 @@ export function terrainTiles(T, low, high, water = []) {
       const pieces = shores[spot(r, c)];
       if (pieces) {
         for (const p of pieces) {
-          const first = k / 3;
-          for (const i of [0, 2, 6, 4]) { // sunk as much as the whole cells next to it
-            const u = (p[i] - px(c)) / (px(c + 1) - px(c)), v = (p[i + 1] - pz(r)) / (pz(r + 1) - pz(r)), at = (a, b) => sink[clamp(b, rows) * cols + clamp(a, cols)];
-            vertex(p[i], p[i + 1], T.heightAt(p[i], p[i + 1]), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
+          const first = k / 3, n = parts(p, r, c);
+          for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
+            const s = a / n, t = b / n, mix = (j) => (p[j] * (1 - s) + p[2 + j] * s) * (1 - t) + (p[6 + j] * (1 - s) + p[4 + j] * s) * t, x = mix(0), z = mix(1);
+            // sunk as much as the whole cells next to it
+            const u = (x - px(c)) / (px(c + 1) - px(c)), v = (z - pz(r)) / (pz(r + 1) - pz(r)), at = (e, f) => sink[clamp(f, rows) * cols + clamp(e, cols)];
+            vertex(x, z, T.heightAt(x, z), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
+            if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
           }
-          quad(first, 2);
         }
         continue;
       }
