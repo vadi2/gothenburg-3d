@@ -39,8 +39,8 @@ export function inner(E, d) {
     return [(a * e.n[1] - b * q.n[1]) / c, (q.n[0] * b - e.n[0] * a) / c];
   });
 }
-/** Walls and a roof in steps [inset, height above the eaves]; walls numbered in `party` stand against a neighbour and go straight up. */
-export function shell(p, f, plan, y0, eave, steps, { wall, side = wall, foot, footTop = y0, roof, party = [], over = 0.45, yard = [] }) {
+/** Walls and a roof in steps [inset, height above the eaves], `top` = colour of its flat top; walls numbered in `party` stand against a neighbour and go straight up. */
+export function shell(p, f, plan, y0, eave, steps, { wall, side = wall, foot, footTop = y0, roof, top: cover = roof, party = [], over = 0.45, yard = [] }) {
   const E = round(plan), V = ([x, z], y) => [x, y, z], own = (d) => E.map((_, i) => (party.includes(i) ? 0 : d));
   E.forEach((e, i) => { const h = yard.includes(i) || party.includes(i) ? side : wall, n = [e.n[0], 0, e.n[1]], q = (hex, a, b) => f.quad(hex, V(e.a, a), V(e.b, a), V(e.b, b), V(e.a, b), n); if (foot) q(foot, y0, footTop); q(h, foot ? footTop : y0, eave); });
   let low = inner(E, own(-over)), h = 0;
@@ -49,7 +49,7 @@ export function shell(p, f, plan, y0, eave, steps, { wall, side = wall, foot, fo
     E.forEach((e, i) => { const j = (i + 1) % E.length, gone = party.includes(i); f.quad(gone ? side : roof, V(low[i], eave + h), V(low[j], eave + h), V(top[j], eave + up), V(top[i], eave + up), [e.n[0], gone ? 0 : 0.7, e.n[1]]); });
     low = top; h = up;
   }
-  p.prism(low, eave + h - 0.05, eave + h, roof); f.band(inner(E, own(0)), eave - 0.12, eave, over, roof);
+  p.prism(low, eave + h - 0.05, eave + h, roof, cover); f.band(inner(E, own(0)), eave - 0.12, eave, over, roof);
   return E;
 }
 /** Rows of plain windows on yard walls. */
