@@ -8,6 +8,7 @@ import { settleHouses } from './settle.js';
 
 const WALLS = ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c', '#e9e6de', '#8e9393', '#8c5a50', '#7a8468'];
 const KABYSSEN = { style: LANDSHOVDING, walls: WALLS, seed: 205, tiles: 1 };
+const KLAREBORG = { style: LANDSHOVDING, walls: WALLS, tiles: 1, felt: '#887868' };
 const GABLE = { bays: 2, gable: [[1, 0], [0, 2.1]], deep: 3.2, sheet: '#775c54' };
 
 export const LOOKS = {
@@ -40,6 +41,13 @@ export const LOOKS = {
   kabyssen: KABYSSEN,
   kabyssenYard: { ...KABYSSEN, felt: '#a08078', frontons: [{ ...GABLE, at: [-2530.3, -1541.1], pilasters: { at: [0, 2], foot: 3.6, wide: 0.45, col: '#ece6d6' } }] },
   kabyssenLong: { ...KABYSSEN, frontons: [{ ...GABLE, at: [-2526.9, -1586] }, { ...GABLE, at: [-2507.4, -1587.1], bays: 3, gable: [[1, 0], [0, 3]], deep: 4.5 }, { ...GABLE, at: [-2488.6, -1588.2] }, { ...GABLE, at: [-2541.2, -1577.3] }] },
+  // Kvarteret Klareborg, whose south-east corner G Engström drew in 1929 (page 282, with a photo): dark brick below, upright boards above, tiles.
+  // The photo shows that house and its neighbour. Not known: the ground floors of the others, and the colours of the walls. `felt`: the brown
+  // tiles as read where both slopes get the same light, the orange ones between their sunny and their shaded side.
+  klareborg: KLAREBORG,
+  klareborgBrick: { ...KLAREBORG, walls: ['#cdb99c', '#d6d5cc'], seed: 100 },
+  klareborgOrange: { ...KLAREBORG, felt: '#b47e60' },
+  klareborgOrangeBrick: { ...KLAREBORG, walls: ['#d6d5cc'], seed: 100, felt: '#b47e60' },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
@@ -47,16 +55,21 @@ export const LOOKS = {
 const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
 // Middle of each block on the map (x east, z south, metres).
 const TILE = [
-  [-2575, 1470], [-2521, 1459], [-2402, 1588], [-2434, 1596], [-2326, 1589],
+  [-2575, 1470], [-2521, 1459], [-2402, 1588], [-2434, 1596],
   [-2182, 1578], [-2201, 1472], [-2237, 1684], [-2201, 1762], [-2137, 1722], [-2113, 1780], [-2068, 1849], [-2174, 1858], [-2252, 1794], [-2169, 1889], [-2160, 1664], [-2249, 1870],
   [-2218, 1915], [-2232, 1988], [-2245, 2061], [-2255, 2135], [-2260, 2206], [-2172, 2199], [-2097, 1317], [-1980, 1356], [-2018, 1288],
 ];
 const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
 const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2024.95, 1397.65], [-2033.85, 1408.05], [-2047.75, 1407.55], [-2052.05, 1392.9], [-2056.1, 1379.9]];
 const KABYSSEN_REST = [[-2424, 1527], [-2501, 1531], [-2463, 1568], [-2470, 1523]];
+const KLAREBORG_BROWN = [
+  [-2363.1, 1570.5], [-2367.9, 1552.2], [-2371.1, 1535.5], [-2360.3, 1529.8], [-2344.8, 1527.5], [-2322.4, 1521.2], [-2312.6, 1537], [-2307.8, 1554.1], [-2306.7, 1573.8],
+  [-2298, 1594], [-2293.1, 1611], [-2312.7, 1650], [-2328.6, 1579], [-2335.1, 1561.9], [-2339.8, 1544.3],
+];
+const KLAREBORG_ORANGE = [[-2351.3, 1591.8], [-2324.2, 1628.3], [-2335.5, 1611.5]];
 const SHEET = [[-2153, 1214]]; // Kolumbus
 
 export function settle(buildings) {
   const all = (list, look) => list.map(([x, z]) => [x, z, look, THREE_FLOORS, 1]);
-  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(KABYSSEN_REST, 'kabyssen'), ...all([[-2537, 1542]], 'kabyssenYard'), ...all([[-2513, 1575]], 'kabyssenLong'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
+  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(KABYSSEN_REST, 'kabyssen'), ...all([[-2537, 1542]], 'kabyssenYard'), ...all([[-2513, 1575]], 'kabyssenLong'), ...all(KLAREBORG_BROWN, 'klareborg'), ...all(KLAREBORG_ORANGE, 'klareborgOrange'), ...all([[-2287.1, 1648.5]], 'klareborgBrick'), ...all([[-2288.2, 1628.5]], 'klareborgOrangeBrick'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
 }
