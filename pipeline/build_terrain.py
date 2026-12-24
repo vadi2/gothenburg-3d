@@ -13,6 +13,7 @@ GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, 
      street from the cliff beside it,
   6. lift the HILLS that all this has worn down too far,
   7. level roads and railways from side to side (level_roads.py, which can also be run alone).
+  8. finer beds for the streets that still tilt (level_streets.py, which writes terrain-fine.bin; run it again after any change to the heights or the streets).
 
 Output: terrain.bin  gzip of the heights, int16, row-major, first row = northernmost, packed by pack_heights(); then
                      one uint8 for every PAVED_STEP-th row and column: high 4 bits how paved the ground is,
@@ -33,6 +34,7 @@ from shapely.geometry import LineString, Point, Polygon
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import highway_verges
 import level_roads
+import level_streets
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
@@ -309,6 +311,7 @@ def main(raw, data):
         "source": "Copernicus DEM GLO-30, filtered to ground level"}, separators=(",", ":")))
 
     level_roads.add(data)
+    level_streets.main(data)
     highway_verges.add(data)
 
     # ---- report
