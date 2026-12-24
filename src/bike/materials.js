@@ -105,6 +105,9 @@ export function outdoors(material, soak, relief = null, photo = null) {
         #ifdef TIGHT
           skirt = 0.0;
         #endif
+        #ifdef HANDS // which two bones are the hands: skin does not flap, and fingers that swell and shrink look odd
+          sleeve *= 1.0 - dot(vec4(equal(skinIndex, vec4(HANDS.x))) + vec4(equal(skinIndex, vec4(HANDS.y))), skinWeight);
+        #endif
         transformed += objectNormal * wind * flap * (0.005 * skirt * (1.0 - smoothstep(-0.08, 0.0, position.z)) + 0.0022 * sleeve + 0.002 * calf);
         // Behind the rider the skirt lifts and streams back.
         float behind = skirt * (1.0 - smoothstep(-0.14, -0.04, position.z)) * wind;
