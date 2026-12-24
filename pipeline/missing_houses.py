@@ -13,26 +13,36 @@ import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack
 
+SAME = 40  # dm: a house with its middle this near is the same one, moved or corrected
+
+
+def middle(r):
+    return [(min(v) + max(v)) / 2 for v in (r[::2], r[1::2])]
+
 
 def main(data):
     path = pathlib.Path(data) / "buildings.json"
     layer, todo = json.loads(path.read_text()), json.loads(pathlib.Path(__file__).with_suffix(".json").read_text())
     houses = layer["buildings"]
     first = lambda b: tuple(b["r"][0][:2])
-    outlines = {tuple(b["r"][0]) for b in houses}
-    new = [h for h in todo["houses"] if tuple(h["r"]) not in outlines]
-    take, drop, behind = {}, {tuple(p) for p in todo["gone"]}, {}
-    here = {first(b) for b in houses}
-    for h in new:
-        b = {"r": [h["r"]], "h": h["h"], "c": h["c"], "g": 1, "e": 1, "ro": h["ro"]}
-        old = [tuple(p) for p in h.get("for", [])]
-        if set(old) - here:
-            sys.exit(f"{old} should make room for the house at {h['r'][:2]}, but the map has changed there: look again")
+    there, corners = {tuple(b["r"][0]): b for b in houses}, {first(b) for b in houses}
+    middles = [(middle(b["r"][0]), first(b)) for b in houses]
+    take, drop, behind, added = {}, {tuple(p) for p in todo["gone"]}, {}, 0
+    for h in todo["houses"]:
+        facts = {"h": h["h"], "c": h["c"], "g": 1, "e": 1, "ro": h["ro"]}
+        if tuple(h["r"]) in there:
+            there[tuple(h["r"])].update(facts)  # set_roofs.py knows nothing of these houses and takes their roof form away
+            continue
+        old, (x, y) = [tuple(p) for p in h.get("for", [])], middle(h["r"])
+        same = [c for (u, v), c in middles if abs(u - x) + abs(v - y) < SAME and c not in old and c not in drop]
+        if same or set(old) - corners:
+            sys.exit(f"the house at {h['r'][:2]}: {same or old} is not as it was when the list was made. Start from the data without these houses, or look again")
+        b, added = {"r": [h["r"]], **facts}, added + 1
         if old:
             take[old[0]] = b
             drop.update(old[1:])
         else:  # behind its neighbour in the file: "new" gives it a number after all the others, see pack.py
-            near = min((abs(x - h["r"][0]) + abs(y - h["r"][1]), i) for i, (x, y) in enumerate(map(first, houses)))[1]
+            near = min((abs(u - h["r"][0]) + abs(v - h["r"][1]), i) for i, (u, v) in enumerate(map(first, houses)))[1]
             behind.setdefault(near, []).append({**b, "new": 1})
     out = []
     for i, b in enumerate(houses):
@@ -41,7 +51,7 @@ def main(data):
         out += behind.get(i, [])
     layer["buildings"] = out
     pack.write_layer(path, layer)
-    print(f"{len(new)} houses added, {len(take)} of them in the place of a wrong outline; {len(houses)} -> {len(out)}")
+    print(f"{added} houses added, {len(take)} of them in the place of a wrong outline; {len(houses)} -> {len(out)}")
 
 
 if __name__ == "__main__":

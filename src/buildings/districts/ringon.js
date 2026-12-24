@@ -62,7 +62,7 @@ const HOUSES = [
   [-121, 1571, 'ringFlat'], [590, 1556, 'ringRidge'], [803, 1538, 'ringRidge'], [58, 1529, 'ringFlat'], [135, 1527, 'ringRidge'],
   [683, 1510, 'ringRidge'], [636, 1508, 'ringRidge'], [72, 1506, 'ringFlat'], [686, 1493, 'ringRidge'], [198, 1490, 'ringFlat'],
   [-123, 1489, 'ringRidge'], [641, 1470, 'ringFlat'], [-233, 1466, 'ringRidge'], [664, 1462, 'ringRidge'], [53, 1456, 'ringFlat'],
-  [402, 1455, 'ringRidge'], [371, 1447, 'ringFlat'], [485, 1441, 'ringRidge'], [48, 1428, 'ringRidge'], [13, 1418, 'ringRidge'],
+  [402, 1455, 'ringFlat'], [371, 1447, 'ringFlat'], [485, 1441, 'ringRidge'], [48, 1428, 'ringRidge'], [13, 1418, 'ringRidge'],
   [-145, 1415, 'ringFlat'], [-206, 1407, 'ringRidge'], [-37, 1406, 'ringRidge'], [415, 1401, 'ringFlat'], [76, 1394, 'ringFlat'],
   [495, 1356, 'ringRidge'], [433, 1354, 'ringFlat'], [226, 1346, 'ringFlat'], [-16, 1331, 'ringFlat'], [304, 1294, 'ringFlat'],
   [245, 1282, 'ringRidge'], [5, 1277, 'ringFlat'], [86, 1273, 'ringFlat'], [3, 1271, 'ringRidge'], [311, 1268, 'ringFlat'],
