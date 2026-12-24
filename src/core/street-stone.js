@@ -5,7 +5,6 @@ import { KUGGEN_MIDDLE } from './kuggen-paving.js';
 import { PIER_MIDDLE } from './pier-paving.js';
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
-import { STIGBERG_MIDDLE } from './stigberg-paving.js';
 
 const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan']);
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
@@ -64,5 +63,5 @@ export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(300.5, 461) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(...STIGBERG_MIDDLE) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
+  return at(21, 14) ? STONE_RED.torg : at(300.5, 461) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
 }

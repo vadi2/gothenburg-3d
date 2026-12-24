@@ -1,7 +1,7 @@
 """Stigbergstorget: paves the ground round its two kiosks, where the map has nothing and the game grew grass, and opens the bed of trees in the square.
 Both read off the city's aerial photo of 2025 (Göteborgs Stad, CC0), good to about a metre. src/core/street-stone.js picks the stone.
 
-Usage: python3 -I pipeline/stigberg_kiosks.py [DATA_DIR]   (default: public/data)
+Usage: python3 -I pipeline/stigberg_square.py [DATA_DIR]   (default: public/data)
 Run after build_city.py. Running it twice changes nothing.
 """
 import json, pathlib, sys

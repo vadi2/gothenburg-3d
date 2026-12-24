@@ -260,7 +260,7 @@ const COMMON = (deep) => /* glsl */`
       colour = mix(colour, vec3(0.17, 0.185, 0.075), smoothstep(0.85, 0.45, tone.g) * smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.031, 0.0).y));
       return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
     }
-    // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
+    // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. They cut the wandering rows as they come.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
     float wide = 0.3;

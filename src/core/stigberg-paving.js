@@ -2,14 +2,13 @@
 // reddish squares. Used by street-surfaces.js after pier-paving.js, whose pierDice() it needs. In world metres, z = -north.
 const f = (v) => v.toFixed(4), vec = (v) => `vec2(${v.map(f)})`;
 // Read off thirteen squares in the photo. The size of one slab cannot be seen there: six to a dark square and four to the gap is a guess.
-export const STIGBERG_MIDDLE = [-1944.4, 935.4];
 const DARK_ONE = [-1958.42, 929.02], ALONG = [0.9272, -0.3746]; // the middle of one dark square; along the tram stop
 const PITCH = 3.75, SLAB = 0.375, HALF = 3; // from square to square; one slab; half a dark square in slabs
 
 export const STIGBERG_PAVING = /* glsl */`
   vec3 stigbergSlabs(inout vec3 colour, vec4 blotch) {
     const vec2 along = ${vec(ALONG)};
-    const mat2 m = mat2(along.x, -along.y, along.y, along.x), back = mat2(along.x, along.y, -along.y, along.x);
+    const mat2 m = mat2(along.x, -along.y, along.y, along.x);
     vec2 at = m * (vStreet - ${vec(DARK_ONE)}) / ${f(SLAB)}, wide = (abs(m * px_) + abs(m * py_)) / ${f(SLAB)};
     vec2 cell = floor(at), in_ = at - cell; // in slabs
     // How far inside the nearest dark square, in slabs; far away only the mean is left.
@@ -25,7 +24,7 @@ export const STIGBERG_PAVING = /* glsl */`
     if (on > 0.0) { // each slab is cut from another one of the picture, which are 60 cm square
       vec2 cut = 0.6 * floor(3.0 * vec2(pierDice(cell + 5.0), pierDice(cell + 11.0))) + 0.12 + in_ * ${f(SLAB)};
       Photo p = photoPick(6, cut, m * px_, m * py_);
-      tone = mix(tone, p.tint, on); slope = -(back * p.tilt) * on; rough = mix(rough, p.roughness, on);
+      tone = mix(tone, p.tint, on); slope = -(p.tilt * m) * on; rough = mix(rough, p.roughness, on);
     }
     return tone * joint * (0.88 + 0.24 * pick) * (0.76 + 0.24 * blotch.x + 0.24 * blotch.y);
   }`;
