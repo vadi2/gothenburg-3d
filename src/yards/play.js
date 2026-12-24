@@ -109,7 +109,7 @@ function standsOn(ctx, x, z, body, uneven, inside) {
     for (let i = 0; i < n; i++) {
       const px = x + r * Math.cos((i / n) * 6.283), pz = z + r * Math.sin((i / n) * 6.283), y = ctx.heightAt(px, pz);
       low = Math.min(low, y); high = Math.max(high, y);
-      if (high - low > 1.4 * uneven || !inside(px, pz) || ctx.blockedAt(px, pz) || ctx.postAt?.(px, pz, 0.45, 1, 0.01) || ctx.postAt?.(px, pz, 0.45, -1, -0.01)) return null;
+      if (high - low > 1.4 * uneven || !inside(px, pz) || ctx.blockedAt(px, pz) || ctx.postAt?.(px, pz, 0.45)) return null;
       const road = ctx.nearestRoad(px, pz, 4);
       if (road && road.dist < (road.seg.width || 2) / 2 + 0.3) return null;
     }
