@@ -9,6 +9,7 @@ export const COLORS = {
   meadow: '#8aa264', cemetery: '#71895a', allotments: '#86995f', playground: '#a39a72', pitch: '#6e8f55',
   golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#8e7f5a',
   plaza: '#b3aa98', pedestrian: '#b3aa98', bunker: '#d8cba0',
+  gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75
 };
 
 /** landuse layer items -> { position, color, normal } Float32Arrays, three vertices per triangle. */
@@ -21,7 +22,7 @@ export function landuseMesh(landuse) {
     c.set(hex);
     const before = pos.length, square = l.c === 'plaza' || l.c === 'pedestrian';
     if (square) { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = squareRed(ring, c.r); }
-    triangulateRings(l.r, square ? 0.035 : 0.025, pos);
+    triangulateRings(l.r, square || l.c === 'gravel' ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);
   }
   const position = new Float32Array(pos);

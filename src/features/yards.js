@@ -103,8 +103,9 @@ export default {
 
     // ---------- From rows to single plants, worked out when first seen: 16 numbers for its place and 3 for its colour
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), n = [0, 1, 0];
+    const sunk = (x, z) => ctx.sunkAt?.(x, z) ?? 0, FLAT = 0.03; // m a flat thing stays above bare ground, which has creases
     function plantsOf(r) {
-      const list = [], dx = Math.sin(r.rot), dz = Math.cos(r.rot), h = (x, z) => ctx.heightAt(x, z);
+      const list = [], dx = Math.sin(r.rot), dz = Math.cos(r.rot), h = (x, z) => ctx.heightAt(x, z) - sunk(x, z);
       if (r.kind === 'hedge') {
         const sort = SORTS[Math.floor(r.luck * 0.999 * 3)], many = Math.max(1, Math.round(r.len)), l = r.len / many, wide = r.wide ?? 0.7 + 0.25 * hash(r.rot, r.h, 21);
         for (let i = 0; i < many; i++) {
@@ -134,7 +135,7 @@ export default {
     function bedOf(x, z, r, rot) {
       terrain.normalAt(x, z, n, 0);
       const s = Math.sin(rot), c = Math.cos(rot), slope = (a, b) => -(n[0] * a + n[2] * b) / n[1];
-      m.makeBasis(X.set(c * r, slope(c, -s) * r, -s * r), Y.set(...n), Z.set(s * r, slope(s, c) * r, c * r)).setPosition(x, ctx.heightAt(x, z) + 0.016, z);
+      m.makeBasis(X.set(c * r, slope(c, -s) * r, -s * r), Y.set(...n), Z.set(s * r, slope(s, c) * r, c * r)).setPosition(x, ctx.heightAt(x, z) - Math.max(sunk(x, z) - FLAT, 0) + 0.016, z);
       return Float32Array.from(m.elements);
     }
 
