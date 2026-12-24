@@ -18,7 +18,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Örgryte Trädgårdsstad, the north** (1947 to 2170, 720 to 890: Orangerigatan, Spaljégången, Santessonsgatan), 1920 to 1930. Written: mostly wood, one or two floors, tiled saddle roofs.
 
 - **The colour of sheet roofs**, measured on the photo of 2025 and compared with the game from the same place at 13:00: dark (109,127,139) at 1970,888 and 2465,689; middle (130 to 155) at 1782,903, 1777,416, 1888,531, 2071,306, 2368,375 and 2459,575; pale at 2204,744, 2517,620 and 2159,317;
-  deeper green copper (150,200,190) at 2653,574, 2193,39, 2217,280, 1872,578 and on Överås than on the other copper roofs. Two villas under dark grey sheet (2306,288; 2266,241) were pale in the game.
+  deeper green copper (150,200,190) at 2653,574, 2193,39, 2217,280, 1872,578 and on Överås than on the other copper roofs. Two villas under dark grey sheet (2306,288; 2266,241) were pale in the game. After the change most of them, and the grey roofs of Kärralund, are within 15 of 255 steps of what the photo asks for.
 
 ## Terraces and slabs
 - **Överås Parkväg** (2034 to 2092, 490 to 580), 1977: a tile-roofed row with dormers in the north, two rows with roofs hipped at their ends.
