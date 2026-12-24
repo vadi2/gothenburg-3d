@@ -153,7 +153,7 @@ function* place(ctx) {
     if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
     for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < 1.5) return false;
-    return !ctx.postAt?.(x, z, 0.5, 1, 0.01) && !ctx.postAt?.(x, z, 0.5, -1, -0.01);
+    return !ctx.postAt?.(x, z, 0.5);
   };
   const n = [0, 1, 0];
   /** Level ground, room for all of it, and room to stand beside it. */

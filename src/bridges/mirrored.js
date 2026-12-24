@@ -1,10 +1,11 @@
 // How the bridges over canals look from the side, for the water in Standard: its map of the banks (core/water-banks.js) knows only
 // what stands on the ground. Each bridge is a straight block; along it, from bank to bank, a row of how low and how high it reaches
 // there and in what colour, measured on the bridge as it was built: arches and piers come out by themselves.
-const BINS = 64, SPANS = 64, NEAREST = 4;  // slices per bridge, bridges, and how many of them the water looks at in one picture
+const BINS = 64, SPANS = 96, NEAREST = 4;  // slices per bridge, bridges, and how many of them the water looks at in one picture
 const LOW = -2, TALL = 14;                 // m; heights from LOW to LOW + TALL fit into a byte
 const REACH = 260;                         // m from the camera
 const OVER = 6;                            // m that a block goes on beyond the water at the middle of the bridge
+const BEAM = 0.4, TRACK = 0.83;            // m of edge beam beside the deck; and of asphalt between a tram's rail and that
 const SIDE = 9;                            // m between the lines of two decks of one bridge
 
 /** Uniforms for SPANS_GLSL: uSpans (rows of heights and of colours), and of the bridges close by where they lie and how wide they are. */
@@ -53,7 +54,6 @@ async function measure(ctx, px, pause) {
     same.ends.push(a, b);
     same.v0 = Math.min(same.v0, ...v); same.v1 = Math.max(same.v1, ...v); same.top = Math.max(same.top, top);
   }
-  spans.length = Math.min(spans.length, SPANS);
   for (const s of spans) {
     // Many a bridge crosses at a slant: each metre to the side its decks begin and end `skew` metres further along.
     const uv = s.ends.map((p) => [(p.x - s.x) * s.ux + (p.z - s.z) * s.uz, (p.x - s.x) * -s.uz + (p.z - s.z) * s.ux]), mid = [];
@@ -71,7 +71,8 @@ async function measure(ctx, px, pause) {
   for (const name of ['bridge-surface', 'bridge-structure']) {
     const g = group?.getObjectByName(name)?.geometry, p = g?.attributes.position.array, tint = g?.attributes.color.array, n = g?.attributes.normal.array;
     if (!p) continue;
-    for (let q = 0; q < p.length / 12; q++) { // four corners each
+    const end = name === 'bridge-structure' ? ctx.bridges.quaysFrom : p.length / 12; // quays are in the map of the banks
+    for (let q = 0; q < end; q++) { // four corners each
       if (q % 6000 === 5999) await pause();
       const i = q * 12, cx = (p[i] + p[i + 6]) / 2, cz = (p[i + 2] + p[i + 8]) / 2;
       for (const s of spans) {
@@ -81,7 +82,10 @@ async function measure(ctx, px, pause) {
         const us = [0, 3, 6, 9].map((k, m) => ((p[i + k] - s.x) * s.ux + (p[i + k + 2] - s.z) * s.uz - s.skew * vs[m]) / s.l), ys = [1, 4, 7, 10].map((k) => p[i + k]);
         if (Math.min(...ys) > s.top + 1.4) continue; // masts
         const upright = Math.abs(n[q * 16 + 1]) < 40, area = Math.max(...ys) - Math.min(...ys);
-        if (u > 0.15 * s.l && u < 0.85 * s.l && Math.max(...ys) > s.top - 0.5) { s.n0 = Math.min(s.n0, ...vs); s.n1 = Math.max(s.n1, ...vs); } // the deck, not the noses of its piers
+        if (name === 'bridge-surface' && u > 0.15 * s.l && u < 0.85 * s.l && Math.max(...ys) > s.top - 0.5) {
+          const v0 = Math.min(...vs), v1 = Math.max(...vs), more = v1 - v0 < 0.25 ? TRACK : 0; // so narrow: a rail
+          s.n0 = Math.min(s.n0, v0 - more); s.n1 = Math.max(s.n1, v1 + more);
+        } // the deck: the noses of piers are in the other mesh
         for (let k = 0; k < 4; k++) {
           const u0 = us[k] * BINS, u1 = us[(k + 1) % 4] * BINS, y0 = ys[k], y1 = ys[(k + 1) % 4], c0 = Math.max(0, Math.floor(Math.min(u0, u1))), c1 = Math.min(BINS - 1, Math.floor(Math.max(u0, u1)));
           for (let c = c0; c <= c1; c++) {
@@ -94,7 +98,7 @@ async function measure(ctx, px, pause) {
     }
     await pause();
   }
-  for (const s of spans) if (s.n1 > s.n0) { s.v0 = s.n0; s.v1 = s.n1; }
+  for (const s of spans) if (s.n1 > s.n0) { s.v0 = s.n0 - BEAM; s.v1 = s.n1 + BEAM; }
   // Decks far apart that turned out to belong to one bridge: the block that holds the middle of the other stands for both.
   for (let i = spans.length - 1; i > 0; i--) {
     const o = spans[i], w = (o.v0 + o.v1) / 2, h = o.l / 2 + o.skew * w, x = o.x + o.ux * h - o.uz * w, z = o.z + o.uz * h + o.ux * w;
@@ -112,6 +116,7 @@ async function measure(ctx, px, pause) {
       s.low[c] = s.low[o]; s.high[c] = s.high[o]; s.rgb.copyWithin(c * 4, o * 4, o * 4 + 4);
     }
   }
+  spans.length = Math.min(spans.length, SPANS);
   const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
   spans.forEach((s, row) => {
     s.row = row; s.dx = s.ux * s.l; s.dz = s.uz * s.l;
@@ -126,8 +131,8 @@ async function measure(ctx, px, pause) {
 }
 
 /**
- * GLSL: vec4 spans(vec3 p, vec3 dir, out float t). The bridge that water at p mirrors in direction dir: its side in rgb, or the dark
- * below it; a: how much of it is not beyond an edge; t: how far away it is, level.
+ * GLSL: vec4 spans(vec3 p, vec3 dir, out float t). The nearest bridge that water at p mirrors in direction dir. rgb: its side or its dark
+ * underside; a: how much it covers, 0 when the ray passes every bridge; t: how far away it is, level, m: 0 when p lies below it, 1e4 for none.
  */
 export const SPANS_GLSL = /* glsl */`
   uniform sampler2D uSpans; uniform vec4 uSpanAt[${NEAREST}]; uniform vec4 uSpanWide[${NEAREST}];
@@ -144,21 +149,25 @@ export const SPANS_GLSL = /* glsl */`
       dv = abs(dv) < 1e-3 ? 1e-3 : dv;
       float a = (v0 - v) / dv, b = (v1 - v) / dv, t0 = max(min(a, b), 0.0), t1 = max(a, b);
       if (t1 <= 0.0 || t0 > t) continue;
-      vec2 hit = vec2(t0, t1), u = (vec2(dot(to, along)) / len + dot(way, along) / len * hit - uSpanWide[i].w * (v + dv * hit)) / len;
+      float from = (dot(to, along) / len - uSpanWide[i].w * v) / len, du = (dot(way, along) / len - uSpanWide[i].w * dv) / len;
+      du = abs(du) < 1e-5 ? 1e-5 : du;
+      // Below it a ray may also come in past an end, where the bank runs aslant.
+      float s0 = max(t0, min(-from / du, (1.0 - from) / du)), s1 = min(min(t1, 60.0), max(-from / du, (1.0 - from) / du));
+      vec3 u = from + du * vec3(t0, s0, s1);
       float soft = 0.06 + 0.02 * t0, y = p.y + up * t0, day = min(1.0, 1.5 * dot(uHorizon, vec3(0.3, 0.55, 0.15)));
       vec2 e = spanAt(u.x, row);
       vec3 stone = textureLod(uSpans, vec2(u.x, row + ${(1 / (2 * SPANS)).toFixed(6)}), 0.0).rgb;
       float edge = (0.3 + 0.012 * t0) / len, ends = smoothstep(-edge, edge, u.x) * (1.0 - smoothstep(1.0 - edge, 1.0 + edge, u.x)), sun = smoothstep(-0.2, 0.7, dot(side * -sign(dv), normalize(uSunDir.xz)));
       // Its side, unless p lies below the bridge; and the dark underside, for rays that pass below the edge and rise into it.
       float face = t0 > 0.0 ? ends * smoothstep(e.x - soft, e.x + soft, y) * (1.0 - smoothstep(e.y - soft, e.y + soft, y)) : 0.0;
-      vec2 f = spanAt(clamp(u.y, 0.0, 1.0), row);
-      float far = 0.15 + 0.05 * min(t1, 60.0); // ripples blur the far edge most
-      float below = (1.0 - face) * step(-0.02, u.x) * step(u.x, 1.02) * (1.0 - smoothstep(e.x - soft, e.x + soft, y)) * smoothstep(-far, far, p.y + up * min(t1, 60.0) - f.x);
+      float far = 0.15 + 0.05 * max(s1, 0.0); // ripples blur the far edge most
+      float under = spanAt(u.y, row).x, over = spanAt(u.z, row).x;
+      float below = (1.0 - face) * step(s0, s1) * (1.0 - smoothstep(under - soft, under + soft, p.y + up * s0)) * smoothstep(-far, far, p.y + up * s1 - over);
       float k = face + below;
       if (k < 0.02) continue;
       vec3 lit = stone * day * mix(0.62, 1.05, sun) + uNight * stone * vec3(0.3, 0.19, 0.09), dark = stone * (day * 0.42 + uNight * 0.04);
       best = vec4((lit * face + dark * below) / k, k);
-      t = t0 > 0.0 ? t0 : 0.0;
+      t = face > below ? t0 : s0;
     }
     return best;
   }`;
