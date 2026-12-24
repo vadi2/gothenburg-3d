@@ -16,8 +16,8 @@ LAND = {"cemetery", "grave_yard"}
 SHORTEST = 1.5  # m
 
 
-def surveyed(raw):
-    """Every line of the survey's details of the ground that is a hedge, in metres on the map."""
+def surveyed(raw, kind="Häck"):
+    """Every line of the survey's details of the ground that is of this kind ("Häck" is a hedge), in metres on the map."""
     folder, names = raw / "city", [f"markdetaljer.{e}" for e in ("shx", "dbf", "shp")]
     folder.mkdir(parents=True, exist_ok=True)
     if not all((folder / n).exists() for n in names):
@@ -26,7 +26,7 @@ def surveyed(raw):
                 (folder / n).write_bytes(z.read(n))
     r = shapefile.Reader(str(folder / "markdetaljer.shp"), encoding="utf-8")
     for i, rec in enumerate(r.iterRecords(fields=["typ"])):
-        if rec["typ"] != "Häck":
+        if rec["typ"] != kind:
             continue
         s = r.shape(i)
         lon, lat = TO_MAP.transform(*np.array(s.points)[:, :2].T)
