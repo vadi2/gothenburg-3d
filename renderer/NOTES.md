@@ -107,6 +107,7 @@
 
 - `--moving` (films) lets people walk straight on without looking where: check the shot for walls in their way, as at Götaplatsen, where the cut starts later for that reason.
   `--living` (viewer) looks for free ways first.
+- `height()` in `compile.cpp` gives the finished surface once the world is built (`trod`), so whatever stands on the ground is placed after that. The hills' own height is up to 13 cm off beside the streets.
 
 ## Next
-Weak: riding boots on one person, leaves of the plant boxes are too shiny and angular.
+Weak: leaves of the plant boxes are too shiny and angular.
