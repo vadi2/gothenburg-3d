@@ -46,10 +46,10 @@ const HOUSES = [
   [395, 1561, 'ringRedRoof'], [-174, 1560, 'ringYellow'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [519, 1437, 'ringGreen'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
   [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'],
-  [453, 1868, 'ringTent'], [450, 1845, 'ringPale'], [1250, 1859, 'ringTent'],
+  [453, 1868, 'ringTent'], [450, 1845, 'ringConcrete'], [1250, 1859, 'ringTent'],
   [66, 1246, 'ringGarage', 2.9, 1], [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
   // Walls guessed.
-  [469, 1875, 'ringFlat'], [736, 1715, 'ringFlat'], [830, 1716, 'ringFlat'], [328, 1822, 'ringPale'], [390, 1375, 'ringFlat'],
+  [469, 1875, 'ringFlat'], [736, 1715, 'ringFlat'], [830, 1716, 'ringFlat'], [328, 1822, 'ringConcrete'], [390, 1375, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],
   [487, 1975, 'ringRidge'], [784, 1941, 'ringFlat'], [693, 1926, 'ringRidge'], [509, 1911, 'ringRidge'], [588, 1888, 'ringFlat'],
   [624, 1859, 'ringRidge'], [715, 1850, 'ringRidge'], [700, 1826, 'ringFlat'], [548, 1819, 'ringFlat'], [466, 1803, 'ringFlat'],
