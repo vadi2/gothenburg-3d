@@ -6,7 +6,8 @@ import { roadWidth } from '../core/road-width.js';
 const FAR = 60;      // m from the junction up to which two streets still share a surface
 const HIGHER = 0.3;  // m that it goes up at most where a footpath lies beside a slip road
 const EASE = 0.04;   // slope that a street gets on top of its own on the way back to its own height, if there is room,
-const MOST = 0.09;   // and at most: where that is not enough, a part of the step stays
+const MOST = 0.09;   // and at most,
+const STEEP = 0.14;  // its own slope included: where that is not enough, a part of the step stays
 const DEEPER = 0.3;  // m that a street comes down at most where something passes below
 
 /** drawn: [{ s, at, pts }], at being its vertices, and the samples in pts with `keep` the same in that order. below(p, r, ux, uz):
@@ -95,6 +96,10 @@ export function levelJoints(drawn, ground, below, pathAt) {
     if (by > HIGHER && way.some((p, k) => k && p.d.s.sc === 'link' && p.run < run + ease && rises(p, k) > HIGHER && pathAt(p.x, p.z, half + 3))) part = HIGHER / by;
     const long = Math.min(room, Math.max(10, Math.abs(by) / EASE));
     part = Math.min(part, (MOST * long) / (Math.abs(by) || 1));
+    for (let k = i, p = { run, y: ya + (yb - ya) * t }; k < way.length && p.run < run + long; p = { run: way[k].run, y: way[k].at[0].y }, k++) {
+      const own = (way[k].at[0].y - p.y) / (way[k].run - p.run || 1), more = -by / long;
+      if (own * more > 0 && way[k].run - p.run > 0.5) part = Math.min(part, Math.max(0, STEEP - Math.abs(own)) / Math.abs(more));
+    }
     if (part < 1 && (!last || part < 0.1)) return;
     way.forEach((p, k) => {
       if (k && p.run < run + long) for (const q of p.at) q.y = Math.max(q.base, q.y + part * (k < i ? to[k] - q.y : by * (1 - (p.run - run) / long)));
