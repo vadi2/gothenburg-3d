@@ -274,6 +274,13 @@ export function steering() {
   return k;
 }
 
+/** The brake lever, and how it turns: about `pivot` along `axis`, by `pull` radians to where two fingers hold it (LEVER in scripts/build-rider.mjs). */
+export function brakeLever() {
+  const turn = alongGrip(1), on = (x, y, z) => new THREE.Vector3(GRIP[0] + x, GRIP[1] + y, GRIP[2] + z).applyMatrix4(turn);
+  const kit = new Kit().add('anodised', sweep([on(0.024, -0.008, 0.083), on(0.043, -0.012, 0.065), on(0.051, -0.018, 0.02), on(0.049, -0.022, -0.03), on(0.054, -0.024, -0.052)], new THREE.Vector3(0, 1, 0), (u) => 0.0072 - 0.001 * u, (u) => 0.0042 + (u > 0.95 ? 0.0016 : 0), 3, 10, 22), SATIN);
+  return { kit, pivot: on(0.024, -0.008, 0.083), axis: new THREE.Vector3(0, 1, 0).transformDirection(turn), pull: 0.1 };
+}
+
 function bars(k) {
   const g = GRIP;
   for (const s of [1, -1]) {
@@ -291,10 +298,9 @@ function bars(k) {
       const b = [-0.148, 1.17, 0.407];
       k.add('anodised', slab(0.018, 0.024, 0.02, [b[0], b[1] - 0.024, b[2]]), BLACK).add('lacquer', new THREE.LatheGeometry([[0.0235, -0.012], [0.0232, -0.004], [0.021, 0.008], [0.015, 0.0155], [0.0075, 0.0182], [0, 0.0188]].map((p) => new THREE.Vector2(...p)), 24).translate(...b), PAINT);
       k.add('rubber', pipe([on(0.012, -0.012, 0.1), on(0.012, -0.012, 0.14), [-0.16, 1.105, 0.478], [-0.1, 1.05, 0.487], [-0.03, 0.96, 0.425], [-0.016, 0.88, 0.405], [-0.02, 0.8, 0.366]], 0.0025, 5, 34), BLACK);
-    } else { // hydraulic brake lever, thumb buttons, display
+    } else { // hydraulic brake (brakeLever() is what moves), thumb buttons, display
       put('anodised', round(0.068, 0.082, 0.0165), BLACK);
       k.add('anodised', pipe([on(0.012, -0.004, 0.075), on(0.024, -0.008, 0.088), on(0.02, -0.01, 0.125)], (t) => 0.0098 - 0.002 * t, 12, 12), BLACK);
-      k.add('anodised', sweep([on(0.024, -0.008, 0.083), on(0.043, -0.012, 0.065), on(0.051, -0.018, 0.02), on(0.049, -0.022, -0.03), on(0.054, -0.024, -0.052)], new THREE.Vector3(0, 1, 0), (u) => 0.0072 - 0.001 * u, (u) => 0.0042 + (u > 0.95 ? 0.0016 : 0), 3, 10, 22), SATIN);
       put('anodised', pillow(0.0115, 0.0075, 0.0155, [-0.022, 0.006, 0.066], 5, 14), BLACK);
       for (const z of [0.0585, 0.0665, 0.0745]) put('reflex', pillow(0.0055, 0.0018, 0.0028, [-0.022, 0.0135, z], 3, 8), '#8d9092');
       const { size, place } = DISPLAY, at = new THREE.Vector3().setFromMatrixPosition(place).toArray();

@@ -1,7 +1,7 @@
 // Geese, ducks, hens and penguins on the ground or the water, and seals. Metres, front towards +z. Afloat the water is at y = 0.
-import { blade, both, join, tube } from './shapes.js';
+import { blade, join, tube } from './shapes.js';
 
-const BIRDS = { // high: top of the back; long, wide, deep: of the body; neck: height of the head above the back; leg: length of what shows
+const BIRDS = { // long, wide, deep: of the body; neck: height of the head above the back; leg: length of what shows
   goose: { long: 0.6, wide: 0.27, deep: 0.27, leg: 0.16, neck: 0.36, thick: 0.042, head: 0.062, bill: 0.075, colour: '#e9e6dd', back: '#8b8781', necks: '#8b8781', beak: '#d9793a' },
   duck: { long: 0.38, wide: 0.19, deep: 0.16, leg: 0.07, neck: 0.15, thick: 0.034, head: 0.048, bill: 0.06, colour: '#d9ad66', back: '#c9994f', necks: '#cf9f58', beak: '#8b8f74' },
   hen: { long: 0.3, wide: 0.17, deep: 0.17, leg: 0.13, neck: 0.15, thick: 0.045, head: 0.034, bill: 0.028, colour: '#7a4a2a', back: '#5a3520', necks: '#a86a34', beak: '#c8a25a', comb: '#b3261e' },
