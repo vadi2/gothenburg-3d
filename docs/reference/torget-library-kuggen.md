@@ -4,7 +4,7 @@ Set beside the game in Standard on c1d45422 (the Götaplatsen, Gothia, Kuggen, t
 Photo names: [photos.md](photos.md). Shop names and logos in the photos are not for the game.
 
 ## Gustaf Adolfs torg, north side, from 8,43 facing yaw 345
-Photo [torget-north], midday sun, year not known. **This is where the ride starts for most players. The three houses are right since #883** (0f80d1c6); the table describes the game before that, the statue's points are still open. All three stand wall to wall, and the first two share one black roof line.
+Photo [torget-north], midday sun, year not known. **This is where the ride starts for most players. The three houses are right since #883** (0f80d1c6); the table describes the game before that, the statue is right since #1058. All three stand wall to wall, and the first two share one black roof line.
 
 | House | Real | In the game |
 |---|---|---|

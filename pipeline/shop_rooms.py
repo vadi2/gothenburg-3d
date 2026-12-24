@@ -3,7 +3,7 @@
 Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each room's cell is the half of a panorama
 that lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
 middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
-The last three cells are what stands in front of the rooms, from pipeline/shop_stands.mjs.
+The last cells (STANDS) are what stands in front of the rooms, from pipeline/shop_stands.mjs.
 Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
 """
 import pathlib
@@ -25,7 +25,7 @@ ROOMS = [
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
-STANDS = ['bikes', 'clothes', 'chairs']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.

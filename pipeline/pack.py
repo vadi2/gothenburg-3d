@@ -40,7 +40,7 @@ except ImportError:
 # layer -> [(key, kind, [(field, type[, points])])]. kind: "objects" | "rows" (arrays) | "dict" ({k: p}).
 SPEC = {
     "buildings": [("buildings", "objects", [("r", "rings", "box"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"), ("e", "int"),
-                                            ("n", "str"), ("rs", "str"), ("ro", "str"), ("rx", "int"), ("fc", "str"), ("rc", "str"), ("f", "int")])],
+                                            ("n", "str"), ("rs", "str"), ("ro", "str"), ("rx", "int"), ("fc", "str"), ("rc", "str"), ("s", "int"), ("wa", "int"), ("wh", "int"), ("f", "int")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
                                        ("no", "int"), ("ow", "int"), ("s", "int"), ("f", "int")])],
@@ -54,6 +54,9 @@ SPEC = {
 }
 IN_GIT = {"roads", "furniture", "trees"}  # still in one line, with the .bin beside it, until the open PRs that change them are in
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded
+STOREYS = pathlib.Path(__file__).with_name("storeys.json")  # [x, y, floors] by set_floors.py: they go into the .bin only, as "f"
+NEAR = 10  # dm between the middle of an outline and the point that belongs to it
+FLOOR = 25, 60  # dm: the least and the most a floor can be
 MISSING = object()
 
 
@@ -83,8 +86,42 @@ def in_order(items):
     return [i for i in items if "new" not in i] + [{k: v for k, v in i.items() if k != "new"} for i in items if "new" in i]
 
 
+def middle(b):
+    r = b["r"][0]
+    return [(min(v) + max(v)) // 2 for v in (r[::2], r[1::2])]
+
+
+def by_place(rows):
+    """For rows of [x, y, value]: a function from a house to the value within NEAR of its middle, or None."""
+    cells = {}
+    for x, y, v in rows:
+        cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, v))
+
+    def find(b):
+        x, y = middle(b)
+        near = [(abs(p - x) + abs(q - y), v) for i in (-1, 0, 1) for k in (-1, 0, 1) for p, q, v in cells.get((x // NEAR + i, y // NEAR + k), ())]
+        return min(near)[1] if near and min(near)[0] <= NEAR else None
+    return find
+
+
+def with_storeys(buildings):
+    """The houses with their number of floors, unless their middle or their height has changed so much since set_floors.py ran that it no longer fits."""
+    try:
+        find = by_place(json.loads(STOREYS.read_text()))
+    except ValueError:  # two sides of a merge; tests/packed-layers.mjs fails if it stays so
+        print(f"{STOREYS.name} is no JSON, so no house has its floors: take either side and run pipeline/set_floors.py", file=sys.stderr)
+        return buildings
+    out = []
+    for b in buildings:
+        n = find(b)
+        out.append({**b, "f": n} if n and b.get("e") and not b.get("mh") and FLOOR[0] <= b["h"] / abs(n) <= FLOOR[1] else b)
+    return out
+
+
 def pack(layer, obj):
     tables = SPEC[layer]
+    if layer == "buildings":
+        obj = {**obj, "buildings": with_storeys(obj["buildings"])}
     if set(obj) != {key for key, _, _ in tables}:
         raise ValueError(f"{layer}: top-level keys {sorted(obj)} are not the ones in pack.py SPEC")
     items = {key: in_order(items_of(obj[key], kind)) if kind == "objects" else items_of(obj[key], kind) for key, kind, _ in tables}
@@ -172,8 +209,8 @@ def in_lines(obj):
 
 
 def stamp(src):
-    """The date of a .bin that belongs to this JSON and this script."""
-    return max(src.stat().st_mtime_ns, pathlib.Path(__file__).stat().st_mtime_ns)
+    """The date of a .bin that belongs to this JSON, this script and these floors."""
+    return max(f.stat().st_mtime_ns for f in (src, pathlib.Path(__file__), STOREYS))
 
 
 def write_bin_file(dst, raw, date):

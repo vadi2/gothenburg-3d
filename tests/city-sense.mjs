@@ -23,11 +23,11 @@ const LIMITS = {
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree crown in a house': 18, // 8 on 24 December, of 615
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree crown in a house': 18, // 8 on 24 December, of 615
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
-  'track without rails': 0, 'street under the ground': 0,
+  'track without rails': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
   'cars drive through a house': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
@@ -172,6 +172,7 @@ try {
             if (inset < 0.7 || inset > 1.35) { list.push(['parked car away from the kerb', x, z, `${inset.toFixed(1)} m`]); break; }
           }
         } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
+        else if (kind === 'tree' && onStreet(x, z, 0, (s) => !s.bridge && !streets.has(s.cls))) list.push(['tree on a path', x, z]); // a stem is solid: nobody rides through it
       }
     }
     // Kerbs end where the carriageway of a side street or a track begins.
@@ -323,6 +324,32 @@ try {
       if (p.s.t === 'rail' && !p.drawn) list.push(['track without rails', p.x, p.z, what]);
     }
     list.push(...low);
+    // The steepest streets of Gothenburg climb some 20 m in 100. Driveways and garage ramps may be steeper; bridges and their ramps are not
+    // looked at here. Measured over 6 m on what you ride on, a shorter street (from 3 m) over its own length. One find for each hill.
+    const hills = [], RUN = 6, ridden = (x, z) => ctx.heightAt(x, z, ctx.groundAt(x, z));
+    let climbed = 0;
+    for (const s of segments) {
+      if (s.t !== 'road' || s.tu || s.br || s.lv || s.sunk || !streets.has(s.c)) continue;
+      const line = [], p = s.p;
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i] / 10, az = -p[i + 1] / 10, dx = p[i + 2] / 10 - ax, dz = -p[i + 3] / 10 - az, n = Math.round(Math.hypot(dx, dz) / 2) || 1;
+        for (let k = 0; k < n; k++) line.push([ax + dx * k / n, az + dz * k / n]);
+      }
+      line.push([p.at(-2) / 10, -p.at(-1) / 10]);
+      const far = (i, k) => Math.hypot(line[k][0] - line[i][0], line[k][1] - line[i][1]);
+      const run = Math.min(RUN, Math.max(3, ...line.map((_, k) => far(0, k))));
+      for (let i = 0, k = 0; i < line.length; i++) {
+        while (k < line.length && far(i, k) < run) k++;
+        if (k === line.length) break;
+        const [x, z] = line[i], slope = Math.abs(ridden(...line[k]) - ridden(x, z)) / far(i, k);
+        climbed += 2;
+        if (slope < 0.3) continue;
+        const place = { x, z, slope, what: s.n ?? s.c }, hill = hills.find((h) => Math.hypot(h.x - x, h.z - z) < 60);
+        if (!hill) hills.push(place); else if (slope > hill.slope) Object.assign(hill, place);
+      }
+    }
+    if (climbed < 500000) errors.push(`measured the slope of only ${Math.round(climbed / 1000)} km of streets`);
+    for (const h of hills.sort((a, b) => b.slope - a.slope)) list.push(['street too steep', h.x, h.z, `${h.what}, ${Math.round(h.slope * 100)} %`]);
     let landed = 0;
     if (!lookAt.some((p) => p.ground > -Infinity)) errors.push('found no ground to compare the streets with');
     // Ramps, bridges and what runs beneath them: you land on the street you picked, not under or above it.

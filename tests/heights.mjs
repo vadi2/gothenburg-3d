@@ -1,10 +1,11 @@
 // Counts houses with an impossible height, as the game settles them: without a browser, in a second.
-// Usage: node tests/heights.mjs        The limits are what is left today and some room; a fix lowers them.
+// Usage: npm run build && node tests/heights.mjs        The limits are what is left today and some room; a fix lowers them.
 import { readFileSync } from 'node:fs';
 import { settleHeights, storeys } from '../src/buildings/classify.js';
+import { unpackLayer } from '../src/core/unpack.js';
 import { LOOKS } from '../src/buildings/suburbs.js';
 
-const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
+const { buildings } = await unpackLayer(Uint8Array.from(readFileSync('dist/data/buildings.bin')).buffer); // with the floors, which are not in the JSON
 settleHeights({ stats: {} }, buildings);
 
 const OUTBUILDING = new Set(['garage', 'garages', 'shed', 'carport', 'hut', 'allotment_house']);
