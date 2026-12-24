@@ -36,9 +36,12 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    Don't regress `ctx.timings.ready` (load time, until all of the city is there) by more than ~10% without saying why in the PR.
 3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
    every later push to it, in this order:
-   a. Finish the review below, and its repairs. Merge `origin/main`. Commit.
+   a. Finish the review below, and its repairs. Merge `origin/main` once, now, as the last thing before the tests. Commit.
    b. `node tests/run-all.mjs`: all tests on your last commit, about 10 minutes. Until you have pushed, commit further work on another branch.
    c. Paste the line it prints at the end, `Tests: all 55 passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
+   **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
+   tests it merged into today's `main`). With one, merge and commit nothing else: after a conflict in lists, houses, data or documents the next run is a short one of a few minutes, if all tests passed here in the
+   last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
    GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
    A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
@@ -47,7 +50,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    Look at the screenshots
    in `test-results/` yourself and include a description of what you saw in the PR body.
    For anything visible, add one to three before/after pairs of your main change: take the "before" with the same camera before you start, then run
-   `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15"` and paste what it prints into the PR body. It stores
+   `node scripts/pr-photos.mjs before.png after.png "Avenyn, Cinematic, 19:15" --at=545,800` and paste what it prints into the PR body, unchanged.
+   `--at` is x,z of the place in the picture: a pin on the city, seen from above, shows visitors your change there. Leave it out only if the change has no place of its own. It stores
    them on the branch `pr-photos`, never in the game's own history. Use pictures you have already taken and looked at; don't open the
    pair again. Only pictures of the game, no reference photos. If it can't store them, open the PR without.
    **Review your own change first, every time** (owner, 24 December: mandatory for every session, and for every agent a session starts). Use the skill

@@ -4,6 +4,7 @@
 import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillKey } from '../traffic/car-park-fill.js';
+import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
 import { fillKungstorget, onKungstorget } from '../traffic/kungstorget.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
@@ -12,6 +13,7 @@ const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const BESIDE = 2.7, NEAR = 4;    // m from the carriageway to the bays: up to this they lie right at it, along streets with a pavement and along others
 const OUT = 1.6;                 // m: as far as a row moves back where the street of the game is wider than the real one
+const NOSE = 0.2; // m that a row moved off the street stays behind its edge: a long car sticks out of its bay a little
 const TRACK = 1.7;               // m from the middle of a track: a tram is 2.65 m wide
 const LINE = 5;                  // m, the painted lines of parked.js
 const LIFT = 0.08;               // m, as parked.js
@@ -69,6 +71,7 @@ function* arrange(ctx, data, tracks) {
       bays.push({ x, z, gap: at });
     }
     if (into > OUT) continue; // the street of the game covers them
+    if (into > 0) into += NOSE;
     for (const b of bays) { b.x += nx * into; b.z += nz * into; if (b.gap !== null) b.gap += into; }
     for (const b of bays) b.free = clear(ctx, tracks, b, lx, lz, long, wide);
     const row = { key: fillKey([x0, y0, x1, y1]), bays, dx, dz, nx, nz, lx, lz, long, wide, step, half, lined };
@@ -174,6 +177,7 @@ function* fill(ctx, cars, pick, found) {
   fillSkanstorget(ctx, cars, pick, found, rng(53));
   yield;
   fillKungstorget(ctx, cars, pick, found, rng(59));
+  fillHogsboDeck(ctx, cars, pick, found, rng(61));
   ctx.stats.bays = stats;
 }
 
