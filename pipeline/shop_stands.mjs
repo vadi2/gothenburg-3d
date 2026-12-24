@@ -2,6 +2,7 @@
 // light on a transparent background. pipeline/shop_rooms.py puts them on the sheet with the rooms.
 //   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
 //   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
+//   tables.png   two places of 1.95 m: laid tables with chairs, see shop_goods.js
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
 //   fruit, bread, books, flowers, toys, screens, pharmacy, glasses, tools, music and pets.png   three places of 1.3 m each, see shop_goods.js
 // Usage: node pipeline/shop_stands.mjs [name ...]   (all of them without a name; writes to data-raw/rooms/, downloads go to data-raw/models/)
@@ -151,18 +152,18 @@ try {
     };
 
     const middles = (n) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * WIDE);
-    const goods = (kind) => async () => {
+    const goods = (kind, many = 3) => async () => {
       const models = Object.fromEntries(await Promise.all(MODELS.map(async (m) => [m, (await loader.loadAsync(`/models/${m}/model.gltf`)).scene])));
       const timber = await new THREE.TextureLoader().loadAsync('/materials/timber-colour.webp');
       timber.colorSpace = THREE.SRGBColorSpace; timber.wrapS = timber.wrapT = THREE.RepeatWrapping;
-      return picture(createGoods(THREE, models, timber)[kind](), middles(3), 0.6, true);
+      return picture(createGoods(THREE, models, timber)[kind](), middles(many), 1.8 / many, true);
     };
     const makers = {
       bikes: () => picture(bikes(), middles(3), 0.58),
       clothes: async () => picture(await clothes(), middles(6), 0.3),
       chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },
       fruit: goods('fruit'), bread: goods('bread'), books: goods('books'), flowers: goods('flowers'),
-      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'),
+      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), tables: goods('tables', 2),
     };
     const made = {};
     for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();
