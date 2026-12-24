@@ -958,7 +958,7 @@ export const extruder = {
       // `tiles`: one slope from the eaves to the ridge, as far as the outline allows it.
       if (LOOKS[b.look]?.tiles) for (const part of [0.47, 0.42, 0.37]) {
         const d = width * part, steep = whole(d, (q) => insetRing(q, d)) ?? (LOOKS[b.look].tiles === 2 ? whole(d, (q) => insetPlain(q, d, 2) ?? insetRing(q, d)) : null); // 2: without its small jogs if need be
-          if (steep) return ridged(d * slope, steep, slope);
+        if (steep) return ridged(d * slope, steep, slope);
       }
       let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
       // Outlines with bays, notches and short corners: leave the small ones out, then try a narrower and steeper roof, before giving up.
