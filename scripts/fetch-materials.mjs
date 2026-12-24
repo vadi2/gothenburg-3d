@@ -90,7 +90,10 @@ async function make(name) {
     // Soft pictures such as plaster lose what little they have at the usual quality, and are small at a high one.
     const save = async (picture, q, file) => { await picture(q).toFile(file); if (statSync(file).size < px * px / 8) await picture(92).toFile(file); };
     await save((q) => sharp(even, { raw: { width: px, height: px, channels: 3 } }).webp({ quality: q, effort: 6, smartSubsample: true }), quality.colour, path('colour'));
-    await save((q) => sharp(relief, { raw: { width: px, height: px * planes.length, channels: 1 } }).webp({ quality: q, effort: 6 }), quality.relief, path('relief'));
+    const packed = (q) => sharp(relief, { raw: { width: px, height: px * planes.length, channels: 1 } }).webp({ quality: q, effort: 6 });
+    await save(packed, quality.relief, path('relief'));
+    // Gravel, leaves and bark are so busy that a lower quality does not show, and Standard may fetch 8 MB in all.
+    if (level === 'standard' && statSync(path('relief')).size > px * px * 0.8) await packed(quality.relief - 22).toFile(path('relief'));
     sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
   }
   console.log(name, own ?? id, JSON.stringify(sizes));
