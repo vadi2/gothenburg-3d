@@ -25,10 +25,13 @@ CORRECTED = {
 }
 
 
+ROUND = 4.0  # m: so far from the one in OpenStreetMap the ring of a roundabout may lie
+
+
 def from_osm(segs, ways):
     """Adds what Overture leaves out and extract_layout.py reads from OpenStreetMap: which way round a roundabout goes, one-way streets, and
     streets for buses only. It takes nothing away: Overture also knows of streets that are one-way for motor traffic alone. Run it before
-    anything moves the streets."""
+    street_middles.py moves the streets."""
     from cycle_paths import STRtree, line_of
     ways = [w for w in ways if w["t"].get("highway", "").removesuffix("_link") in STREETS]
     shapes = [line_of(w["g"]) for w in ways]
@@ -40,10 +43,13 @@ def from_osm(segs, ways):
         for f in (0.1, 0.3, 0.5, 0.7, 0.9):
             m = line.interpolate(f, normalized=True)
             i = tree.nearest(m)
-            if shapes[i].distance(m) > 1.2:
+            t, far = ways[i]["t"], shapes[i].distance(m)
+            if far > (ROUND if t.get("junction") == "roundabout" else 1.2):
                 continue
-            t, (ax, ay), (bx, by) = ways[i]["t"], heading(line, m), heading(shapes[i], m)
+            (ax, ay), (bx, by) = heading(line, m), heading(shapes[i], m)
             on = ax * bx + ay * by
+            if far > 1.2 and abs(on) < 0.9:  # a street beside the roundabout, not a part of it
+                continue
             way = 1 if t.get("oneway") in ("yes", "1") or t.get("junction") == "roundabout" else -1 if t.get("oneway") == "-1" else 0
             votes[(1 if way * on > 0 else 2) if way and on else None, t.get("access") == "no" and t.get("psv") == "designated"] += 1
         if not votes:

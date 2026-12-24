@@ -1,19 +1,19 @@
 """Streets in the middle between their kerbs (T45).
 
 Usage: python3 -I pipeline/street_middles.py data-raw public/data    moves them in place, and the crossings and signals on them
-It sets "ln", the lanes, before it moves anything. Run it before street_widths.py, which sets "w": a street that already has a width stays where street_room.py put it.
+It sets "ln", the lanes, before it moves anything. Run it before street_widths.py, which sets "w": a street that already has a width stays where street_room.py put it, corners and all.
 data-raw holds kerbs.json of extract_layout.py.
 
 A street on the map is a line that somebody has drawn by eye, often along the lane or the tram track. This measures how far the kerbs are on
 either side, as street_widths.py does, and moves the line to the middle where it is off by the same distance along most of its length. The
-corners it shares with other streets and paths move with it, so that everything that was joined stays joined. Highways, ramps, bridges and
+corners it shares with other streets and paths move with it, so that everything that was joined stays joined, but no path is pushed into a house. Highways, ramps, bridges and
 tunnels stay where they are, and a street that ends at one runs back to it.
 build_city.py calls fix() if data-raw has the files.
 """
 import collections, heapq, json, math, pathlib, sys
 
 from shapely import STRtree
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 from cycle_paths import Lines, line_of, marks, read
 from street_widths import FREE, USUAL, WIDEST, Edges, kerb, lanes, ordinary, rings
@@ -27,7 +27,8 @@ SLANT = 15       # m along the street for each metre that it moves to the side, 
 ON_TRACK = 0.5    # m
 BEND = 0.08        # how much further one place may move than the next, for each metre between them
 PINNED = {"motorway", "trunk"}
-ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals")   # the points of furniture.json that lie on the middle of a street
+INSIDE = 1.0      # m of a path that may come to lie in a house as its street moves
+ON_STREETS = ("crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals", "bus_stop")   # the points of furniture.json that lie on the middle of a street
 
 
 def points(s):
@@ -104,7 +105,8 @@ def fix(segs, kerbs, solid=(), bays=()):
     for k in roads:
         for p in points(segs[k]):
             users[p].add(k)
-    pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br") for k in ks)}
+    pinned = {p for p, ks in users.items() if any(segs[k]["c"] in PINNED or segs[k].get("sc") == "link" or segs[k].get("tu") or segs[k].get("br")
+                                              or segs[k]["c"] in USUAL and "w" in segs[k] for k in ks)}
     tracks = [line_of(s["p"], 0.1) for s in segs if s["t"] == "rail"]
     rails = STRtree(tracks)
     for k in roads:  # a road that a tram drives on goes on as a track
@@ -112,6 +114,46 @@ def fix(segs, kerbs, solid=(), bays=()):
             ps = points(segs[k])
             if any(len(rails.query(Point(p[0] / 10, p[1] / 10), predicate="dwithin", distance=ON_TRACK)) for p in (ps[0], ps[-1])):
                 pinned.update(ps)
+    houses = [Polygon([r[i:i + 2] for i in range(0, len(r), 2)]).buffer(0) for r in solid if len(r) >= 6]
+    inside = STRtree(houses)
+
+    def driven_in(k, p):
+        """Does a path get into a house, or out of a courtyard into one, on its new line p?"""
+        was, now = line_of(segs[k]["p"]), line_of(p)
+        return any(abs(houses[i].intersection(now).length - houses[i].intersection(was).length) > INSIDE * 10 for i in inside.query(now, predicate="intersects"))
+
+    for whole in (False, False, True, True, True):  # what would run into a house holds its place: first between its corners with streets, then those too
+        done, moved, new = lay(segs, roads, off, users, pinned)
+        bad = [k for k, p in new.items() if not ordinary(segs[k]) and driven_in(k, p)]
+        if not bad:
+            break
+        pinned |= {p for k in bad for p in points(segs[k]) if whole or not any(ordinary(segs[j]) for j in users[p])}
+    else:
+        print("still in a house:", len(bad), "paths")
+    old = [line_of(segs[k]["p"]) for k in roads]
+    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if ordinary(segs[k])}
+    for k, p in new.items():
+        segs[k]["p"] = p
+
+    def take_along(pts):
+        for i in range(0, len(pts), 2):
+            p = (pts[i], pts[i + 1])
+            v = moved.get(p)
+            if v is None:
+                there = [roads[j] for j in tree.query_nearest(Point(p), max_distance=15) if roads[j] in streets]
+                if not there:
+                    continue
+                was, now = streets[there[0]]
+                a = was.interpolate(was.project(Point(p)))
+                b = now.interpolate(now.project(a))
+                v = (b.x - a.x, b.y - a.y)
+            pts[i], pts[i + 1] = round(p[0] + v[0]), round(p[1] + v[1])
+
+    return done, take_along
+
+
+def lay(segs, roads, off, users, pinned):
+    """Where everything goes if `pinned` stays: (km moved by class, {place: how far it goes}, {index of a segment: its new line})."""
     wishes = collections.defaultdict(list)
     for k in roads:
         s = segs[k]
@@ -126,7 +168,6 @@ def fix(segs, kerbs, solid=(), bays=()):
     shift = {p: v for p, v in shift.items() if math.hypot(*v) >= 1}
     spread(shift, pinned | set(wishes), [points(segs[k]) for k in roads if not ordinary(segs[k])])
 
-    old = [line_of(segs[k]["p"]) for k in roads]
     done, moved, places = collections.Counter(), {}, {}  # moved: how far each place goes; places: along each street, [its key in moved, where it was]
     for k in roads:
         s, ps = segs[k], points(segs[k])
@@ -167,25 +208,7 @@ def fix(segs, kerbs, solid=(), bays=()):
     for k, at in places.items():
         out = thin([(p[0] + moved[key][0], p[1] + moved[key][1]) for key, p in at], [p for _, p in at], users)
         new[k] = [round(v) for p in out for v in p]
-    tree, streets = STRtree(old), {k: (line_of(segs[k]["p"]), line_of(new[k])) for k in new if ordinary(segs[k])}
-    for k, p in new.items():
-        segs[k]["p"] = p
-
-    def take_along(pts):
-        for i in range(0, len(pts), 2):
-            p = (pts[i], pts[i + 1])
-            v = moved.get(p)
-            if v is None:
-                there = [roads[j] for j in tree.query_nearest(Point(p), max_distance=15) if roads[j] in streets]
-                if not there:
-                    continue
-                was, now = streets[there[0]]
-                a = was.interpolate(was.project(Point(p)))
-                b = now.interpolate(now.project(a))
-                v = (b.x - a.x, b.y - a.y)
-            pts[i], pts[i + 1] = round(p[0] + v[0]), round(p[1] + v[1])
-
-    return done, take_along
+    return done, moved, new
 
 
 def spread(shift, stay, ways):
@@ -238,6 +261,8 @@ def main(raw, folder):
     def load(name):
         return json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
     roads, furniture = load("roads"), load("furniture")
+    if any("ln" in s for s in roads["segments"]):
+        sys.exit(f"the streets in {folder} have moved already: start from a roads.json without street_widths.py and this")
     pts = furniture["points"]
     ways, kerbs = read(raw)
     lanes(roads["segments"], ways)
