@@ -15,6 +15,7 @@ import * as haga from './haga.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
@@ -54,6 +55,7 @@ const DISTRICTS = [
   karlJohanstorget,
   johanneberg,
   krokslatt,
+  kyrkbyn,
   newTown,
   lindholmen,
   sannegard,

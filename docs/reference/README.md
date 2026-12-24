@@ -69,6 +69,7 @@ same photo are more reliable than any single value.
 | [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
+| [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
