@@ -2,7 +2,7 @@
 
 Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. Since #713 the bath, the training halls and the ice rink are right in the game; the football ground and the car park are not.**
 
-**State on e7b0a16 (Standard):** built: yellow brick, glass front with its balcony, boiler house, rusty chimney, halls under pale sheet, rink. **Left:** the west stand is a closed grey hall, the east stand a red town house of three floors, the changing rooms a white palace; no lines on the pitch, no masts; lawn where the car park and the gravel should be. Where the text below says "in the game" about the bath and the halls, it is the older state.
+**State on e7b0a16 (Standard):** built: yellow brick, glass front with its balcony, boiler house, rusty chimney, halls under pale sheet, rink. **Left:** the west stand is a closed grey hall, the east stand a red town house of three floors, the changing rooms a white palace; no masts. The lines and goals of the pitch, the car park's asphalt and the gravel are in since T16's round 24. Where the text below says "in the game" about the bath and the halls, it is the older state.
 **Seen** = in a photo, (w) = written in the source, (p) = measured on the report's plan or elevations against the map's outlines, (a) = assumed. Photo names: [photos.md](photos.md): [valhalla], [event], [scandinavium-2024].
 Compared in Standard on 2125e0c, in Cinematic on 36d4005 from 1492,905 only: the same red block, with sharper brick, a few shrubs and clearer reflections.
 
@@ -58,7 +58,7 @@ Pitch in the middle, about x 1370 to 1430, z 590 to 693 (p). Artificial turf, ev
 
 - Round it a low white board wall and a mesh fence.
 - **North of the pitch**, to Ullevi: not lawn but pinkish gravel `#dfc8bc` in the sun, heaps and parked things, and the remains of an oval running track in worn red, `#dd8075` (seen in 2010). More and more parking and storage (w, 2023).
-- **South of the pitch**, x 1335 to 1460, z 710 to 765: one **open car park for about 250 cars**, pale asphalt `#a9a9a9`, straight rows, no trees inside, a line of trees along Valhallagatan. In the game lawn with narrow lanes.
+- **South of the pitch**, x 1335 to 1460, z 710 to 765: one **open car park for about 250 cars**, pale asphalt `#a9a9a9`, straight rows, no trees inside, a line of trees along Valhallagatan. In the game since T16's round 24.
 - **The day nursery** at 1307,728: an L of one floor, white walls, **orange tile roof**, deep in trees. In the game 10 m and three floors.
 - The hill to the west, Burgårdsparken, is closed wood to the edge of the stand, with a bare rock face. Right in the game.
 

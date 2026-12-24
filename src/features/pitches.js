@@ -4,10 +4,12 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drape } from '../core/drape.js';
 import { flatToXZArray, triangulateRings } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
+const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
 const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BEACH = 5, HOCKEY = 6, MULTI = 7, PADEL = 8, PLAIN_FOOTBALL = 9;
@@ -51,7 +53,7 @@ export default {
     const { THREE, scene } = ctx;
     const waiting = fetch(`${import.meta.env.BASE_URL}data/pitches.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))));
     let pitches = null;
-    waiting.then((d) => { pitches = d.pitches; }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
+    waiting.then((d) => { pitches = d.pitches; ctx.pitchAt = finder(pitches); }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
     const material = groundMaterial(ctx), ground = new THREE.Group();
     ground.name = 'pitches';
     ground.renderOrder = 2.5; // after the parks, before the blades of grass: terrain-drape.js
@@ -64,10 +66,21 @@ export default {
     ctx.onUpdate(() => {
       if (!pitches || !ctx.terrain) return;
       work ??= lay(ctx, pitches, material, ground, bare);
-      if (ctx.spare(() => work.next().done)) pitches = null;
+      ctx.spare(() => { const step = work.next(); if (step.done) pitches = null; return step.done || step.value; });
     });
   },
 };
+
+/** (x, z) => whether that is on a pitch: for what is planted or set out by chance. */
+function finder(pitches) {
+  const grid = new Grid(40);
+  for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
+    if (outline) continue; // round a shape of its own the field is not known, only its ground
+    const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10 + 1, hw = hw10 / 10 + 1, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), r = Math.hypot(hl, hw);
+    grid.insert({ x, z, hl, hw, c, s }, x - r, z - r, x + r, z + r);
+  }
+  return (px, pz) => grid.at(px, pz).some(({ x, z, hl, hw, c, s }) => { const dx = px - x, dz = pz - z; return Math.abs(dx * c - dz * s) < hl && Math.abs(dx * s + dz * c) < hw; });
+}
 
 function* lay(ctx, pitches, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
@@ -133,8 +146,31 @@ function* lay(ctx, pitches, material, group, bare) {
   }
   bare.geometry = mergeGeometries(all);
   yield;
+  while (ctx.treesComing) yield true;
+  yield* clear(ctx, things);
   yield* furnish(ctx, things);
   ctx.stats.pitches = { ...kinds, things: Object.fromEntries(Object.entries(things).map(([k, v]) => [k, v.length])) };
+}
+
+/** Drops the goals, baskets and nets that would stand round a tree or partly in a house: the map draws some pitches a little too large. */
+function* clear(ctx, things) {
+  const trunks = new Grid(20);
+  let count = 0;
+  for (const t of ctx.trees?.list || []) { trunks.insert(t, t.x, t.z, t.x, t.z); if (++count % 4000 === 0) yield; }
+  for (const [kind, items] of Object.entries(things)) {
+    if (!items.length) continue;
+    const { solid } = MODELS[kind](ctx.THREE), xs = solid.flatMap((p) => [p[0], p[2]]), zs = solid.flatMap((p) => [p[1], p[3]]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), reach = Math.hypot(Math.max(-x0, x1), Math.max(-z0, z1)) + ROOM;
+    things[kind] = items.filter((it) => {
+      const cos = Math.cos(it.rot), sin = Math.sin(it.rot);
+      for (const t of trunks.near(it.x, it.z, reach)) {
+        const dx = t.x - it.x, dz = t.z - it.z, u = dx * cos - dz * sin, v = dx * sin + dz * cos;
+        if (u > x0 - ROOM && u < x1 + ROOM && v > z0 - ROOM && v < z1 + ROOM) return false;
+      }
+      return ![[x0, z0], [x1, z0], [x0, z1], [x1, z1]].some(([u, v]) => ctx.blockedAt(it.x + u * cos + v * sin, it.z - u * sin + v * cos));
+    });
+    yield;
+  }
 }
 
 function* furnish(ctx, things) {
