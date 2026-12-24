@@ -19,7 +19,8 @@ import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { DROP } from '../core/low-water.js';
-import { buildShip } from '../landmarks/ships.js';
+import { DECKS, buildShip } from '../landmarks/ships.js';
+import { museumDecks } from '../landmarks/museum-ships.js';
 import { karlatornet } from '../landmarks/lindholmen.js';
 import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
@@ -192,11 +193,15 @@ export default {
     const fleet = new Map();
     for (const b of clearShips({ buildings, water, segments })) {
       const ring = ccw(toPoints(b.r[0]));
+      if (DECKS.has(b.n)) continue; // to ride on: museumDecks
       solid(ring, b);
       const key = ring[0].map((c) => Math.round(c / 600)).join();
       if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
       buildShip(fleet.get(key), b, ring, { cabin: GLASS });
     }
+    const museum = sculptor(THREE);
+    for (const r of museumDecks(museum)) solid(ccw(r));
+    place('Ship museum', museum, -DROP);
     for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
     ctx.materials.near('rock', (x, z) => Math.hypot(x + 4005, z - 2052) < 160); // the shore by the red stone at Röda Sten
     ctx.scene.add(group);

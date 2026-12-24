@@ -27,7 +27,7 @@ import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
-import { floorAt, inPool, poolStreet, shutAt } from '../bridges/harbour-pool.js';
+import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
