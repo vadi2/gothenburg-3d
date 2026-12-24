@@ -112,7 +112,7 @@ const edges = await city.page.evaluate(async () => {
       for (; carry < len; carry += EVERY) {
         const x = ax + dx * carry / len, z = az + dz * carry / len;
         me.set(x, ctx.groundAt(x, z), z);
-        if (!ctx.blockedAt(x, z) && [half, -half].some((o) => ctx.blockedAt(x - dz / len * o, z + dx / len * o))) list.push([Math.round(x), Math.round(z)]);
+        if ([0, half, -half].some((o) => ctx.blockedAt(x - dz / len * o, z + dx / len * o))) list.push([Math.round(x), Math.round(z)]);
       }
       carry -= len;
     }
