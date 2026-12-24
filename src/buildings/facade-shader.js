@@ -141,6 +141,27 @@ void fMould(inout vec3 c, float v, float lo, float hi, float d, vec3 paint, floa
   fTilt *= 1.0 - 0.9 * dressed; fNook = mix(fNook, 1.0, dressed);   // however rough the wall behind it
 }
 
+// A photographed room behind the pane of a home, as fRoom() below: the photo was taken from the middle of the room, so from the pane
+// one looks at the spot of its walls that the line of sight meets. Four rooms, some the other way round, each with its own light.
+vec3 fPhotoRoom(vec2 p, vec2 into, vec4 box, float id, float px) {
+  #ifdef SKY_IN_GLASS
+  vec2 far = vec2(into.x < 0.0 ? -box.x : box.x, into.y < 0.0 ? box.y : box.z);
+  vec2 t = (far - p) / (into + (step(0.0, into) * 2.0 - 1.0) * 1e-4);
+  float z = max(min(min(t.x, t.y), box.w), 0.0), which = floor(fract(id * 43.0) * 3.999);
+  vec3 h = vec3(p + into * z, z) - vec3(0.0, mix(box.y, box.z, 0.55), box.w * 0.45);
+  if (fract(id * 17.0) < 0.5) h.x = -h.x;
+  vec2 at = vec2(atan(h.x, h.z) / 3.8397 + 0.5, (atan(h.y, length(h.xz)) + 1.1345) / 1.9199);
+  float lod = clamp(log2(px * (1.0 + z) * 200.0 / max(length(h), 0.5)), 0.0, 5.0);
+  // The floor right under the camera is not in the picture: let its edge run out softly instead of in streaks.
+  lod = max(lod, 5.0 * smoothstep(0.1, 0.0, at.y));
+  at = clamp(at, 0.5 * exp2(lod) / 384.0, 1.0 - 0.5 * exp2(lod) / 384.0);
+  vec3 c = textureLod(uAcross, (at + vec2(mod(which, 2.0), floor(which * 0.5))) * vec2(0.5, 384.0 / 1584.0), lod).rgb;
+  return c * mix(vec3(1.05, 1.0, 0.9), vec3(0.94, 1.0, 1.1), fract(id * 71.0));
+  #else
+  return vec3(0.35);
+  #endif
+}
+
 // A furnished room behind the pane: walls, floor and ceiling of a box, lit by a pendant lamp or, in offices, by strips.
 // \`p\` on the pane, \`into\` the line of sight per metre inwards, \`box\` half width, floor, ceiling, depth. Adds lamps to \`lamp\`.
 vec3 fRoom(vec2 p, vec2 into, vec4 box, float id, bool office, float px, out float lamp) {
@@ -192,7 +213,7 @@ vec4 fAcross(vec2 hit, float seed, float px) {
   float at = hit.x / 19.0, k = floor(at), own = fHash(vec2(k, seed * 71.0)), x = at - k, lod = max(log2(px * 27.0), 0.0), edge = 0.5 * exp2(min(lod, 6.0)) / 512.0;
   if (fract(own * 7.0) < 0.5) x = 1.0 - x;
   float y = hit.y / (9.5 + 5.5 * fract(own * 13.0));
-  vec4 c = textureLod(uAcross, vec2((floor(own * 2.999) + clamp(x, edge, 1.0 - edge)) / 3.0, mix(384.0 / 816.0 + edge, 1.0, clamp(y, 0.0, 1.0))), lod);
+  vec4 c = textureLod(uAcross, vec2((floor(own * 2.999) + clamp(x, edge, 1.0 - edge)) / 3.0, mix(1152.0 / 1584.0 + edge, 1.0, clamp(y, 0.0, 1.0))), lod);
   vec3 paint = mix(vec3(1.08, 1.0, 0.84), vec3(1.0, 0.94, 0.92), fract(own * 29.0)) * (0.8 + 0.4 * fract(own * 41.0));
   return vec4(c.rgb * paint, max(clamp(c.a * 2.0 - 1.0, 0.0, 1.0) * step(y, 1.0), step(hit.y, 0.0)));
 }
@@ -271,7 +292,7 @@ vec4 fSill(vec2 s, float wide, float id, float px, out float bulb) {
     float which = floor(fract(other * 7.0 + nth * 0.37) * 5.999), lod = clamp(log2(px * 640.0), 0.0, 4.0), edge = 0.5 * exp2(lod) / 256.0;
     vec2 at = vec2(fract(other * 31.0) < 0.5 ? s.x : -s.x, s.y) / vec2(0.4, 0.6) + vec2(0.5, 0.0);
     if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 0.98) return vec4(0.0);
-    vec4 c = textureLod(uAcross, vec2((which + clamp(at.x, edge, 1.0 - edge)) / 6.0, at.y * 384.0 / 816.0), lod);
+    vec4 c = textureLod(uAcross, vec2((which + clamp(at.x, edge, 1.0 - edge)) / 6.0, (768.0 + max(at.y, edge) * 384.0) / 1584.0), lod);
     return vec4(c.rgb, smoothstep(0.25, 0.75, c.a));
   #else
     return vec4(0.0);
@@ -999,9 +1020,10 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // By day a room is almost lost behind the reflection: Standard furnishes it only close up, or once lamps are lit.
       float day = uNight > ROOMS_FROM ? 1.0 : 1.0 - smoothstep(0.003, 0.006, px1);
       bool seen = near > 0.0 && day > 0.0;
-      if (seen && style != 6 && style != 7 && !home) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      if (seen && (style == 5 || landing) && !home) indoors = fRoom(q, into, vec4(style == 5 ? 6.0 : half_.x + 0.8, landing ? -mid - 1.2 : -mid, cellH - mid - 0.2, style == 5 ? 6.0 : 3.4), id, style == 5, px1, bulbs);
+      else if (seen && style != 6 && style != 7 && !home) indoors = fPhotoRoom(q, into, vec4(half_.x + 1.2, -mid, cellH - mid - 0.2, 4.2), id, px1);
       // The panes are drawn narrower than their bays: across, the room is as wide as they are in the wall.
-      if (home && seen) indoors = fRoom(vec2((u - L * 0.5) * 0.444, q.y), into, vec4(L * 0.222 + 0.8, -half_.y - 0.85, half_.y + 0.35, 3.4), id, false, px1, bulbs);
+      if (home && seen) indoors = fPhotoRoom(vec2((u - L * 0.5) * 0.444, q.y), into, vec4(L * 0.222 + 1.2, -half_.y - 0.85, half_.y + 0.35, 4.2), id, px1);
       if (seen && day < 1.0) indoors = mix(vec3(0.35), indoors, day);
       vec3 room = mix(mix(vec3(0.025, 0.032, 0.04), vec3(0.07, 0.06, 0.045), id), indoors * 0.11, near);
       // Daylight reaches the curtains, not much more.
@@ -1066,6 +1088,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         if (style >= 5 && !home) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
         if (oldHall) { shape *= 0.6 * (1.0 - 0.9 * bars * (1.0 - far)); lamp = vec3(0.75, 0.55, 0.3); }
         vec3 lit = vec3(shape);
+        // The photographed rooms are warm already: less colour in the lamp once they can be seen.
+        if (style < 5 || home) lamp = mix(lamp, vec3(0.92, 0.7, 0.47), 0.75 * near);
         if (near > 0.0 && style != 6) lit = mix(lit, mix(indoors * 1.5 + bulbs, cloth * 1.1, curtain) * (1.0 - bars), near);
         lit = mix(lit, vec3(0.42) * (1.0 - bars), onBoard);
         lit = mix(lit, sillThing.rgb * 0.6 * (1.0 - bars), sillThing.a); // against the lit room
