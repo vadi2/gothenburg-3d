@@ -347,10 +347,14 @@ function* plant(mask, mapped, ctx, segments) {
   const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
   for (let i = 0; i < PATIENCE && 'feature:catenary' in ctx.timings && !masts(); i++) yield true;
   const gone = new Set();
+  for (const t of trees) {
+    if (++n % 5000 === 0) yield;
+    if (!('next' in t)) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
+  }
   for (const m of masts() ?? []) {
     if (++n % 500 === 0) yield;
     for (let k = bucket(m.x, m.z), j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) for (let t = taken.get(k + i + j); t; t = t.next) {
-      if (Math.hypot(t.x - m.x, t.z - m.z) < 0.6) gone.add(t);
+      if (Math.hypot(t.x - m.x, t.z - m.z) < Math.max(0.6, STEM[t.sp] * t.s + 0.35)) gone.add(t);
     }
   }
   for (const t of trees) delete t.next;

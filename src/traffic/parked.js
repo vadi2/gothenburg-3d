@@ -2,11 +2,12 @@
 // Car parks: the map has the aisles, not the bays. Rows of bays, 2.5 x 5 m, are laid along both sides
 // of every aisle where nothing is in the way, painted, and partly filled. Planned once in slices when the game runs;
 // after that a frame only copies the cars in view. Solid for the bike through ctx.posts.
-import { flatToXZArray, distSqToSegment, pointInRing, ringBounds, rng } from '../core/geo.js';
+import { flatToXZArray, distSqToSegment, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { drape } from '../core/drape.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
+import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
@@ -21,9 +22,12 @@ const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the 
 const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
 const ROAD_Y = 0.14, LANE = 1.05;       // m: top of the asphalt, see roads.js; from the middle of what is left of the street to the middle of a lane
 const LAWNS = new Set(['grass', 'playground', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
+const STRIP_MOST = 5;                    // m: no wider than this, what lies between two rows back to back is paved as well
+// Car parks that are asphalt from edge to edge, where the map has lawn between the lanes. World metres.
+const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']), PATH_HALF = 1.3;
 
-/** Generator: finds the bays. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks, fade }], lines: [{ x, y, z, rot, pitch }], rows: [four corners] }. */
+/** Generator: finds the bays. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks, fade }], lines: [{ x, y, z, rot, pitch }], rows: [four corners], strips: [four corners, no cars] }. */
 function* plan(ctx, segments, landuse, pick) {
   const streets = yield* streetIndex(ctx, segments);
   const aisles = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv).map((s) => flatToXZArray(s.p));
@@ -118,7 +122,39 @@ function* plan(ctx, segments, landuse, pick) {
       }
     }
   }
-  return { cars, lines, rows };
+  return { cars, lines, rows, strips: yield* between() };
+
+  /** What is left between the back of a row and the next row or lane, where nothing grows: four corners each. */
+  function* between() {
+    const strips = [], bays = new Grid(20), lanes = new Grid(20), reach = STRIP_MOST + 1;
+    for (const q of rows) { const xs = [q[0], q[2], q[4], q[6]], zs = [q[1], q[3], q[5], q[7]]; bays.insert(q, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+    for (const xz of aisles) for (let i = 0; i + 3 < xz.length; i += 2) lanes.insert([xz[i], xz[i + 1], xz[i + 2], xz[i + 3]], Math.min(xz[i], xz[i + 2]) - 2, Math.min(xz[i + 1], xz[i + 3]) - 2, Math.max(xz[i], xz[i + 2]) + 2, Math.max(xz[i + 1], xz[i + 3]) + 2);
+    const paved = (x, z) => bays.at(x, z).some((q) => pointInRing(x, z, q)) || lanes.at(x, z).some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < 2.2);
+    for (const q of rows) {
+      const [ax, az, bx, bz, cx, cz, dx, dz] = q, len = Math.hypot(bx - ax, bz - az), deep = Math.hypot(dx - ax, dz - az), nx = (dx - ax) / deep, nz = (dz - az) / deep;
+      const n = Math.max(1, Math.round(len / BAY));
+      let from = -1, most = 0;
+      for (let k = 0; k <= n; k++) {
+        let gap = 0; // m to the asphalt behind this bay
+        if (k < n) {
+          const t = (k + 0.5) / n, x = dx + (cx - dx) * t, z = dz + (cz - dz) * t;
+          for (let d = 0.2; d < reach && !gap; d += 0.4) {
+            const px = x + nx * d, pz = z + nz * d;
+            if (paved(px, pz)) gap = d + 0.3;
+            else if (ctx.blockedAt(px, pz) || trees.at(px, pz).length || paths.at(px, pz).some((p) => distSqToSegment(px, pz, ...p) < PATH_HALF ** 2)) break;
+          }
+        }
+        if (gap > 0.6) { if (from < 0) from = k; most = Math.max(most, gap); continue; } // up to 0.6 m: they touch already
+        if (from >= 0) {
+          const at = (i, d) => [dx + ((cx - dx) * i) / n + nx * d, dz + ((cz - dz) * i) / n + nz * d];
+          strips.push([...at(from, -0.1), ...at(k, -0.1), ...at(k, most), ...at(from, most)]);
+        }
+        from = -1; most = 0;
+      }
+      yield;
+    }
+    return strips;
+  }
 
   function fill(row, nx, nz, ux, uz, busy, random) {
     const out = Math.atan2(nx, nz);
@@ -270,6 +306,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       const flip = (q[2] - q[0]) * (q[5] - q[1]) - (q[3] - q[1]) * (q[4] - q[0]) > 0; // seen from above, always the same way round
       for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) tiles.get(key).push(q[2 * i], 0, q[2 * i + 1]);
     }
+    for (const ring of OPEN) tiles.set(ring, triangulateRings([ring.flatMap(([x, z]) => [x * 10, -z * 10])], 0));
     for (const flat of tiles.values()) {
       const made = drape({ position: flat, color: null, lift: LIFT, tol: 0.04 }, ctx.terrain), geo = new THREE.BufferGeometry();
       const color = new Float32Array(made.position.length);
@@ -284,11 +321,16 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
   }
 
+  /** The footprint of a car, as ctx.posts wants it. */
+  const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
+
   function* build() {
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
     for (const more of ctx.parking) yield* more(found.cars, pick); // see car-meets.js
+    const inDoorway = yield* doorways(ctx); // nobody parks in front of a door
+    found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway));
     let n = 0;
     for (const c of found.cars) {
       c.matrix = matrixOf(c, LIFT);
@@ -302,15 +344,16 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       if (++n % 200 === 0) yield;
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
-    yield* lay(found.rows);
+    const asphalt = [...found.rows, ...found.strips];
+    yield* lay(asphalt);
     const bays = new Grid(20);
-    for (const q of found.rows) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
+    for (const q of asphalt) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
     /** How far the asphalt under the bays lies above ctx.heightAt; 0: none here. */
     ctx.baysAt = (x, z) => (bays.at(x, z).some((q) => pointInRing(x, z, q)) ? LIFT : 0);
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js
-    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars, parts: ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]] });
+    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars, parts: barOf });
     ctx.stats.parked = found.cars.length;
     ctx.mark('parked');
     last.x = Infinity;

@@ -38,12 +38,16 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
 
 /** Fetches the photos once the game is playable and hands them to the shader. */
 export function loadPhotos(ctx, uniforms) {
-  const cinematic = ctx.quality === 'cinematic';
-  ctx.later('shop rooms', async ({ texture }) => {
-    const t = await texture(cinematic ? 'cinematic/shops/rooms.webp' : 'shops/rooms.webp', { srgb: true, anisotropy: cinematic ? 8 : 2 });
+  const show = (file, anisotropy, sharp) => async ({ texture }) => {
+    const t = await texture(file, { srgb: true, anisotropy });
+    if (uniforms.photos.value && !sharp) { t.dispose(); return; } // the sharp ones were quicker
     ctx.renderer.initTexture(t);
+    uniforms.photos.value?.dispose();
     uniforms.photos.value = t;
     uniforms.on.value = 1;
-    ctx.mark('shopPhotos');
-  }, { standard: true });
+    ctx.mark(sharp ? 'shopPhotosSharp' : 'shopPhotos');
+  };
+  // Cinematic has a queue of some 25 MB before its sharp photos: until then it shows those of Standard, instead of drawn rooms.
+  ctx.later('shop rooms', show('shops/rooms.webp', 2, false), { standard: true, first: true });
+  ctx.later('sharp shop rooms', show('cinematic/shops/rooms.webp', 8, true));
 }
