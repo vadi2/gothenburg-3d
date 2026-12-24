@@ -695,7 +695,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (abs(below) < 0.02) below = 0.0;
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
   float lift = 0.0;                            // how far it stands above the door's floor there
-  bool under = false;
+  bool under = false, plinth = false;
   if (v < 0.0 ? below > 0.0 : below < bw * 0.5 && below != 0.0 && v < 9.0 && style >= 1 && style <= 5) {
     float slope = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
@@ -715,13 +715,17 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float v0 = v; v -= lift;                   // uphill the plinth climbs in steps, one for each bay
     // Dressed granite that sticks out a little: from a bike its top edge shows as a pale line.
     float ledge = 0.42 + clamp(fInto.y, -3.0, 0.0) * 0.07, wall = fRelief;
-    vec3 granite = vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0));
+    // What a house stands on goes with what it is built of: rough blocks or grey render under wood, render under post-war plaster,
+    // cast concrete under halls; sawn slabs only in town, under new flats, and where the wall above is rough blocks itself.
+    float own = fract(seed * 97.3);
+    int foot = fresh || hewn || lower == 3 ? 7 : style == 5 || style == 6 ? 6 : style == 2 ? (own < 0.55 ? 5 : 7) : style == 3 || style == 7 ? (own < 0.85 ? 3 : 7) : own < (floors < 1.5 ? 0.2 : 0.6) ? 5 : 3;
+    vec3 granite = (foot == 3 ? vec3(0.215, 0.205, 0.185) * (0.7 + 0.6 * fract(seed * 29.0)) : vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0)));
     fRelief = 1.0;
-    vec3 stone = v < 0.42 && photoOn < 1.0 && !fresh ? fBricks(granite, vec2(u, v - 0.42), vec2(1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
+    vec3 stone = v < 0.42 && photoOn < 1.0 && !fresh && (foot == 5 || foot == 7) ? fBricks(granite, vec2(u, v - 0.42), vec2(foot == 5 ? 0.75 : 1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
     if (photoOn > 0.0) { stone = mix(stone, granite, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
     if (near > 0.0) stone *= 1.0 + near * (0.3 * (fNoise(vec2(u * 2.3, v * 0.7) + seed * 60.0) - 0.5) - 0.22 * (1.0 - smoothstep(0.0, 0.28, abs(v0 + below))));
     float top = fresh ? 0.0 : near * fCov(max(ledge - v, v - 0.42), px.y);
-    stone = mix(stone, granite * 1.55, top);
+    stone = mix(stone, granite * (foot == 3 ? 1.25 : 1.55), top);
     float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
     fRelief = wall;
     // The threshold cuts through the plinth.
@@ -729,7 +733,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     sillCut = max(sillCut, drive);
     float base_ = fCov(fresh ? v0 + below - 0.5 : v - 0.42, px.y) * (1.0 - sillCut); // new flats: half a metre above the street, and the wall goes down to it
     c = mix(c, stone, base_);
-    if (base_ > 0.5) { kind = 7; shown = photoOn; p.y = v - 0.42; }
+    if (base_ > 0.5) { kind = foot; plinth = true; shown = photoOn; p.y = v - 0.42; }
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     v = v0;
     if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.175) {
@@ -802,7 +806,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     // Render lets go just above the plinth, where the damp sits: first the coat of paint and lime down to a grey undercoat,
     // then that too, down to the bricks. On a few houses, in ragged patches wider than they are high.
     float neglect = raised || brick || hewn || (style != 2 && lower != 4) ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
-    if (neglect > 0.6 && kind != 7 && v < 2.4 && px1 < 0.12) {
+    if (neglect > 0.6 && !plinth && v < 2.4 && px1 < 0.12) {
       vec2 q = p + seed * 83.0;
       float loose = 0.62 * fNoise(q * vec2(0.5, 0.8)) + 0.45 * neglect - 0.2 * (v - 0.42) - 0.665;
       if (loose > -0.18) {
@@ -1148,7 +1152,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
-    if (v > H - 1.6) {
+    if (v > H - 1.6 && !fresh) { // no cornice on houses drawn as new ones
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }
@@ -1235,7 +1239,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
   }
   fSun *= mix(fRelief, 1.0, opening);
-  if (kind == 3 && rustic) fTilt += fCut;
+  if (kind == 3 && rustic && !plinth) fTilt += fCut;
   fTilt *= 1.0 - opening; fNook = mix(fNook, 1.0, opening);
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v + below));
