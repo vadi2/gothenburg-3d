@@ -261,3 +261,8 @@ Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://te
 
 How the game was photographed: free camera at the position above, after all trees were planted. Without a graphics card that takes a
 while: a picture taken as soon as `__game.ready` is true has no trees, few people and no cars, so don't judge from one.
+
+**Trees, people and haze in T29's game pictures before 24 December, 22:00 UTC, are not to be trusted.** The free camera was moved only after the game had chosen, for the bike's camera, which trees and people to draw, so many that are in the
+game were not in the picture. A note such as "*Game*: few trees, open lawn, no people" from before then may be wrong: **look at the place yourself, or count in `trees.json`, before you plant anything.** Houses, ground and
+what the notes say about the real photos do not depend on this. Looked at again with the camera held for the whole frame, on 43847963: Heden, Trädgårdsföreningen, Korsvägen and Skånegatan, the moat from the air, the park at Lorensberg, the
+mirror pool, Östra Hamngatan. If you take such pictures: set the camera **before** the game's updates in each frame (fix its position, direction and field of view), not in `ctx.onUpdate`.

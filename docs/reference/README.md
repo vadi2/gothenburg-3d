@@ -7,6 +7,8 @@ The twenty largest differences, with the area each belongs to: **[worst-first.md
 `[bf A2]` is entry A2 in [browser-finds.md](browser-finds.md), photos looked up in a browser by the owner's helper, with the best close views of paving and walls.
 Photo names such as `[haga-street]` are explained in [photos.md](photos.md): link, author, licence, date, direction and the game position.
 
+**About trees, people and haze "in the game".** Notes from before 24 December, 22:00 UTC, may say that trees or people are missing where the game has them: [why](photos.md). Look first.
+
 **About the colours.** Hex values are what a pixel in the photo shows: material *and* light *and* the photographer's editing.
 Compare them with a screenshot at a similar hour, not with a colour constant in the code. Differences between two things in the
 same photo are more reliable than any single value.
@@ -143,7 +145,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Eriksberg | -2912,150, 62 m up; -2950,330; -3060,900, 70 m up | Houses right since #756, on bare lawn; the shipyard's halls since #847; on Pier 4 the ship is missing and the white sheds are flats | eriksberg, botanic-pool-ship-hotel |
 | Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; no lines, lawn for a car park | valhalla |
-| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815, the Palm House since #1087; small single trees | tradgardsforeningen |
+| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815, the Palm House since #1087; groups and belts of trees are there, thinner than real | tradgardsforeningen |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761 | landmarks-compared |
 | Vasaplatsen | 165,860 | Round-topped dormers since #1157; shop fronts and pale stone on the east side for reddish arches | landmarks-compared |
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
@@ -180,7 +182,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Right since #634; the orange stepped gable is missing | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Right since #601: flat grey and planted roofs, white and grey fronts | suburbs |
 | Korsvägen, Liseberg | 1210,1195; 1455,1098 | Fair building and arena right; the corner house's gables, the hotel towers' glass and flat tops, the covered footbridge, Eklandagatan's brick are not | korsvagen |
-| Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Low houses right since #634; no gatehouses; the mirror pool has no rim, steps or statue | korsvagen, parks-and-liseberg, botanic-pool-ship-hotel |
+| Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Low houses right since #634; no gatehouses; the mirror pool has no rim, statue or planted bank | korsvagen, parks-and-liseberg, botanic-pool-ship-hotel |
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
 | New Central Station, Park Central | 385,-530; 560,-560 | Right since #612 | building sites |
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
@@ -222,7 +224,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Avenyn 18 and 20 | 496,785 | Plain white flats for two palaces full of ornament | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen 25 to 29 | 530,745 to 701,821 | Nearly every house in the wrong material or height | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre stands back to front | lorensbergsgatan |
-| Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | Plaster for brick, lawn for a playground, no groves, a dark tower for a pale one | heden |
+| Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | Plaster for brick, lawn for a playground, the grove stands on asphalt, a dark tower for a pale one | heden |
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks, no low walls, asphalt for setts | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | Onion domes; one pale grey for five brick and ochre houses | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | No pollarded limes, no clock tower at Brunnsparken; the houses are right since #1157 | stora-nygatan-ostra-hamngatan |

@@ -30,10 +30,12 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - **A mixed border** along the lawn, knee to waist-high: dark red and pink flowers, some yellow, dark leaves.
 - **The gate** [tradgard-gate]: brick piers about 2 m high with **thick grey stone caps**, black iron gates with scrolls and gold-coloured details, over them an **arch of large pale grey single letters on two dark curved posts**, about 5 m up. To the left the gatehouse: ochre-brown planks laid lengthwise, orange tile roof. A white globe lamp on the low pier. Weeping trees right behind the gate, clipped round bushes in tubs.
 
+**Looked at again in Standard on 43847963**, from 655,335 at 45 m: a belt of trees along Nya Allén, another along the moat, dense groups on the lawns, the middle open, as in the photo. Left: the belts are one or two trees deep with ground showing between them, real 30 to 50 m and closed; east of the Palm House a web of thin paths with small single trees.
+
 ## What holds everywhere in the park
 - **Paths: fine crushed stone, pink-grey** `#c3a297` in sun, hard and even; in the game pale beige. The **grass edge is cut sharp** and stands a few cm higher (5 cm in old days, w).
 - **Lawns even, short and deep green**, no bald patches or flowers in them; the game's has brown patches.
-- **Trees in dense groups** with dark trunks and closed crowns down to about 3 m, the lawn between them open: dark walls round bright rooms. In the game the trees stand spread out evenly, one by one.
+- **Trees in dense groups** with dark trunks and closed crowns down to about 3 m, the lawn between them open: dark walls round bright rooms. In the game now in groups as well, but looser.
 - **Shrubs**: rhododendron, lilac and roses in front of the tree groups. None in the game.
 - **Lamps, only here**: a cast iron post, thinner towards the top, with **one white globe carried by iron leaves**; painted dark red with green leaves (w, 1932). The game has old-town lanterns.
 - **Benches**: most are slatted with a softly curved seat, white in the photos; some old ones have iron ends like knotty branches (w). Often in pairs about 1 m apart (w).
@@ -56,7 +58,7 @@ shows in the garden, over 6% of its open ground (before: 49% and 11%).
 - The porch has a pointed roof, not a barrel.
 - **Ground: one wide yard of red-brown gravel**, `#966a53` to `#ca8963` in evening sun, 6 to 10 m wide right up to the walls, with oval lawns and three round beds of bare earth in each. **Built since** (`pipeline/garden_yard.py`): one yard from the greenhouse round the Palm House and the fountain to both gates, outlined on the city's aerial photo of 2025. There, at midday, it is pink-grey, about `#af9e96`; the red-brown is the evening sun. The tone in the game lies between the two.
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
-- Behind it a closed belt of tall trees, as in row 14.
+- Behind it a closed belt of tall trees.
 
 **Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the arch at the gate.
 
