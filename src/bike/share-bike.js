@@ -1,12 +1,22 @@
 // Close-up models for the bike-share stations (src/features/bike-share.js). Sizes and places match the simple
 // shapes used further away, so nothing jumps when they are swapped. Front wheel towards +z, ground at y = 0.
 import * as THREE from 'three';
-import { R, mudguard } from './city-bike.js';
 import { Kit, ball, hull, loft, pillow, pipe, slab } from './shapes.js';
 
 const WHITE = '#e4e6e1', GREEN = '#2f7d5b', DEEP = '#1f5c43', BLACK = '#1c1d20', PLASTIC = '#3f4347', STEEL = '#d3d6d9', LAMP = '#f6efd8', RED = '#c4261d';
+const R = 0.34; // wheel radius
 const REAR = [0, R, -0.52], FRONT = [0, R, 0.52], CRANK = [0, 0.29, -0.07];
 const TAU = Math.PI * 2;
+
+/** Curved sheet over a wheel: arc from a to b (0 = forward, a quarter turn = up). */
+function mudguard(at, a, b, n = 26, sides = 12) {
+  const rings = [], r = R + 0.022;
+  for (let i = 0; i <= n; i++) {
+    const t = a + ((b - a) * i) / n, u = new THREE.Vector3(0, Math.sin(t), Math.cos(t));
+    rings.push({ c: new THREE.Vector3(...at).addScaledVector(u, r - 0.004), u, v: new THREE.Vector3(1, 0, 0), ru: 0.011, rv: 0.027, n: 2.4 });
+  }
+  return loft(rings, sides);
+}
 
 // How the last people left them: bars turned (radians), saddle up or down (m), what still lies in the basket. The first
 // is as straight as the simple shape further away; Standard makes do with the first two.
