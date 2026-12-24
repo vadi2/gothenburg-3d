@@ -297,7 +297,7 @@ export default {
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
-    const byPost = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0) || ctx.postAt?.(x, z, r, -1, 0) || ctx.postAt?.(x, z, r, 0, 1) || ctx.postAt?.(x, z, r, 0, -1);
+    const byPost = (x, z, r) => ctx.postAt?.(x, z, r);
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
@@ -723,6 +723,7 @@ export default {
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
+      g.mx = null; // the middle of the path beside them, for those on one
       const check = g.fresh || (frame + g.id) % 12 === 0;
       if (g.mode === 'path') {
         g.s += g.dir * g.v * dt;
@@ -1009,9 +1010,10 @@ export default {
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view
         // The corner of a house may jut out between two looks ahead (see step): along the wall then, not through it.
-        if (g.mode === 'path' && solidAt(g.x, g.z)) {
-          const ox = g.x - g.mx, oz = g.z - g.mz, off = Math.hypot(ox, oz);
-          for (let r = off - 0.1; r > 0; r -= 0.1) if (!solidAt(g.mx + (ox * r) / off, g.mz + (oz * r) / off)) { g.x = g.mx + (ox * r) / off; g.z = g.mz + (oz * r) / off; break; }
+        if (g.mx !== null && solidAt(g.x, g.z) && !solidAt(g.mx, g.mz)) {
+          let free = 0, wall = 1; // found to a centimetre: with coarser steps they shake
+          for (let k = 0; k < 7; k++) { const u = (free + wall) / 2; if (solidAt(g.mx + (g.x - g.mx) * u, g.mz + (g.z - g.mz) * u)) wall = u; else free = u; }
+          g.x = g.mx + (g.x - g.mx) * free; g.z = g.mz + (g.z - g.mz) * free;
         }
         const c = d < CLOSE ? close : d < NEAR ? near : far;
         if (g.rug) drawRug(c, g);
