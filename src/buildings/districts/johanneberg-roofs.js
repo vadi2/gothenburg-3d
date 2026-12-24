@@ -12,7 +12,7 @@ export const LOOKS = {
   jrSheet: flat('#a9b2b8', '#8f9aa6', { cap: '#c3cace' }),
   jrMossy: flat('#d5cfbf', '#7d6c3a'),
   jrBridge: flat('#8f9a9e', '#a7afb4'),
-  jrNursery: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4 },
+  jrNursery: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4, wings: 1 },
   jrNurseryFlat: flat('#b9ad95', '#6c6b63', { cap: '#d8d8d2' }),
   jrPavilion: { style: MODERN, walls: ['#d9d3c2'], seed: 60, roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
   jrLab: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.12, sheet: '#5d605f' },

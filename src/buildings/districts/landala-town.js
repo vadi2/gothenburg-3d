@@ -59,7 +59,7 @@ const HOUSES = [
   [102.5, 1362.4, 'ltBrick'], [151.7, 1334.3, 'ltBrick'], [164.8, 1382.7, 'ltBrick'], [198.7, 1452.5, 'ltBrick'], [180.2, 1480.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryEast'],
   [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingBrown'],
-  [216, 1271, 'ltErikRed'], [228, 1291, 'ltErikRed'], [240.3, 1311.5, 'ltErikRed'], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
+  [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
   [208, 1258, 'ltSheetRed'], [218, 1247, 'ltSheetRed'], [232, 1231, 'ltSheetPink'], [238, 1222, 'ltSheetPink'], [247, 1244, 'ltSheetGrey'], [256, 1262, 'ltSheetBrown'],
   [264, 1280, 'ltSheetRed'], [272, 1298, 'ltSheetPink'], [279, 1314, 'ltSheetPink'], [278, 1333, 'ltSheetRed'],
   [235.3, 1481, 'ltHovdingPale'],

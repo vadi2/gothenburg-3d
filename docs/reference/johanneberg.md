@@ -61,7 +61,7 @@ living lab (reference only).
 | House | Seen or written | Assumed |
 |---|---|---|
 | 471,1550, the workhouse of 1888 (A C Peterson), later Vasa hospital | three long houses under green copper with hips, the yard between two of them under a glazed roof, a link to the third | pale render, the slope of the roofs |
-| 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing, about 4 floors lower than the tower |
+| 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing: eight floors |
 | 627,1709, Gibraltargatan 1 C | yellow-brown brick, a floor of copper set back on top | |
 | 649,1738, Gibraltargatan 3, the old electricity station | three floors of light grey render, small square windows in grey frames, a dark roof with hips | |
 | 760,1957, guest house of the university | black, windows in rows; the end towards Gibraltargatan is all glass in a net of white diagonals (without the net in the game) | |

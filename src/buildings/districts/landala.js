@@ -53,7 +53,10 @@ export function settle(buildings, chance) {
     const [ax, ay] = middle(a.r[0]), [bx, by] = middle(b.r[0]), L = Math.hypot(bx - ax, by - ay) || 1;
     a.way ??= [(bx - ax) / L, (by - ay) / L];
     b.rc = a.rc;
-    if (Math.abs(a.h - b.h) < 8) a.h = b.h = Math.round((a.h + b.h) / 2);
+    if (Math.abs(a.h - b.h) < 8) {
+      const h = Math.round((a.h + b.h) / 2);
+      for (const half of [a, b]) { half.h = h; if (half.e) half.e = h; } // `e` as well: it still counts as measured
+    }
   }
   return homes.length;
 }
