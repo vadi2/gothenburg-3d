@@ -1,47 +1,17 @@
-// Along the moat and in Vasaparken: Stora Saluhallen, Palmhuset and the university's main building.
+// By the moat and in Vasaparken: Palmhuset and the university's main building.
 // Plans follow the map outlines. Heights, colours, window counts and ornaments are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
-const VERDIGRIS = metal('#86b3a0'), ZINC = metal('#8d9698'), DOOR = paint('#4a3324', 'wood'), STONE = stone('#c5baa3');
-const YELLOW = brick('#b99f6c'), YELLOW_DARK = brick('#8f6f4c');
+const VERDIGRIS = metal('#86b3a0'), DOOR = paint('#4a3324', 'wood'), STONE = stone('#c5baa3');
 const BROWN = brick('#8d6b52'), BROWN_DARK = brick('#73543f');
-const PANE = paint('#9db9b4', 'pane'), PANE_GREEN = paint('#5d7d61', 'pane'), PANE_LIT = paint('#8ea9a3', 'paneLit'), IRON = paint('#eef1ec', 0), GREEN_IRON = paint('#3f5c4e', 0);
+const PANE = paint('#9db9b4', 'pane'), PANE_GREEN = paint('#5d7d61', 'pane'), IRON = paint('#eef1ec', 0);
 
 export default [
-  { name: 'Stora Saluhallen', at: [64.6, 408.5], origin: [64.6, 408.5], heading: 29.2, door: [0, 20.5], hall: true, build: marketHall },
   { name: 'Palmhuset', at: [533.8, 181.6], origin: [533.8, 181.6], heading: 35.5, door: [0, 17], hall: true, build: palmHouse },
   { name: 'Göteborgs universitet', at: [277, 968], origin: [277, 968], heading: 220, door: [2.9, 23], build: university },
 ];
-
-/** Stora Saluhallen, 1889: low yellow-brick walls with arched windows, and an iron and glass vault high over the middle aisle. */
-function marketHall(p, f, drop) {
-  const c = 4, X = 33, Z = 19.8, ring = [[-X + c, -Z], [X - c, -Z], [X, -Z + c], [X, Z - c], [X - c, Z], [-X + c, Z], [-X, Z - c], [-X, -Z + c]], EAVE = 6.4;
-  f.band(ring, -drop, 0.8, 0.14, C.granite); f.walls(ring, 0.8, EAVE, YELLOW); f.band(ring, 1.7, 1.95, 0.07, YELLOW_DARK); f.band(ring, 4.95, 5.15, 0.07, YELLOW_DARK);
-  f.band(ring, EAVE - 0.5, EAVE, 0.25, YELLOW_DARK); f.band(ring, EAVE, EAVE + 0.2, 0.5, C.trim);
-  const e = edges(ring), win = { arch: 0.7, frame: YELLOW_DARK, fw: 0.24, bars: [2, 2], bar: C.trim, lit: 0.8 };
-  const door = (x, z, nx, nz, w) => { // gabled entrance pavilion
-    const half = w / 2 + 1.1, at = [x + nx * 0.7, z + nz * 0.7];
-    f.block(x, z, nx, nz, half * 2, -drop, 8.6, 0.7, YELLOW); f.block(x - nx * 5, z - nz * 5, nx, nz, half * 2, EAVE - 0.4, 8.75, 5.1, YELLOW); f.back(x - nx * 5, z - nz * 5, nx, nz, half * 2, EAVE, 8.75, YELLOW);
-    f.pediment(...at, nx, nz, half * 2, 8.8, 2.1, 5.7, YELLOW, C.trim, ZINC, 0.35);
-    f.tri(YELLOW, [x - nx * 5 + nz * half, 8.75, z - nz * 5 - nx * half], [x - nx * 5 - nz * half, 8.75, z - nz * 5 + nx * half], [x - nx * 5, 11, z - nz * 5], [-nx, 0, -nz]); // back of the gable
-    f.window(...at, nx, nz, 0.15, w, 5.8, { arch: true, frame: STONE, fw: 0.4, out: 0.14, bars: [3, 2], bar: GREEN_IRON, lit: 1 });
-    f.window(...at, nx, nz, 0.12, w * 0.62, 2.6, { frame: GREEN_IRON, fw: 0.12, glass: DOOR, panes: true, bars: [1, 0], out: 0.16, proud: 0.05 });
-  };
-  for (const i of [0, 4]) f.row(e[i], 15, 2.2, 2.2, 2.6, { ...win, skip: (k) => k === 7 || k === 2 || k === 12 });
-  for (const i of [2, 6]) f.row(e[i], 7, 2.2, 2.2, 2.6, { ...win, skip: (k) => k === 3 });
-  for (const i of [1, 3, 5, 7]) f.row(e[i], 1, 1.1, 2, 3.7, { ...win, arch: true, glass: DOOR, bars: [1, 1] });
-  for (const s of [-1, 1]) { door(0, s * Z, 0, s, 3.6); for (const x of [-19.3, 19.3]) door(x, s * Z, 0, s, 2.4); door(s * X, 0, s, 0, 3.6); }
-  // Sheet-metal lean-to roofs over the side aisles, a band of upright glazing, then the vault with a ventilator along its crown.
-  const inner = rect(-25, 25, -7.6, 7.6), g = p.grow(ring, 0.5), corner = [[-25, -7.6], [25, -7.6], [25, -7.6], [25, 7.6], [25, 7.6], [-25, 7.6], [-25, 7.6], [-25, -7.6]];
-  g.forEach((a, i) => { const j = (i + 1) % 8; f.quad(ZINC, [a[0], EAVE + 0.2, a[1]], [g[j][0], EAVE + 0.2, g[j][1]], [corner[j][0], 9, corner[j][1]], [corner[i][0], 9, corner[i][1]], [0, 1, 0]); });
-  f.walls(inner, 8.6, 10.8, PANE_LIT); for (const s of edges(inner)) f.grid(s, 9, 10.8, 1.5, 1, GREEN_IRON);
-  f.barrel(-25, 25, -7.6, 7.6, 10.8, 6, PANE_LIT, 'x', { ribs: GREEN_IRON, pitch: 2.1, purlins: 5, end: PANE_LIT, n: 12 });
-  for (const s of [-1, 1]) for (let i = -3; i <= 3; i++) { const z = i * 1.9, y = 10.8 + 6 * Math.sqrt(1 - (z / 7.6) ** 2); f.block(s * 25, z, s, 0, 0.12, 10.8, y, 0.07, GREEN_IRON); }
-  f.barrel(-21, 21, -1.4, 1.4, 17.2, 0.8, ZINC, 'x', { n: 6, over: 0.25 }); f.walls(rect(-21, 21, -1.2, 1.2), 16.4, 17.3, GREEN_IRON);
-  for (const s of [-1, 1]) p.limb([s * 25, 16.8, 0], [s * 25, 20.6, 0], 0.09, 0.03, C.trim, 6);
-}
 
 /** Palmhuset, 1878: a white cast-iron glasshouse, tall centre, lower wings and end pavilions, all vaulted. */
 function palmHouse(p, f, drop) {
