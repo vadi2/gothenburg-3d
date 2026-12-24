@@ -43,7 +43,7 @@ try {
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
 
-    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. shade: they throw shadows on each other. */
+    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. shade: they throw shadows on each other, under a stronger main light and dimmer surroundings. */
     const picture = (things, feet, r, shade = false) => {
       const scene = new THREE.Scene();
       scene.environment = env; scene.environmentIntensity = 0.5;

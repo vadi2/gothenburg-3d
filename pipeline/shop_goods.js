@@ -14,7 +14,7 @@ export function createGoods(THREE, models, timber) {
 
   function board(w, h, d, material, x, y, z) {
     const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, off = random();
-    for (let i = 0; i < uv.count; i++) { // metres, the grain along the longest side
+    for (let i = 0; i < uv.count; i++) { // metres; the grain runs up on boards higher than wide and on their ends, else along the width
       const face = i >> 2, u = uv.getX(i) * (face < 2 ? d : w), v = uv.getY(i) * (face === 2 || face === 3 ? d : h);
       uv.setXY(i, ...(face < 2 ? [u + off, v] : h > w ? [u + off, v] : [v + off, u]));
     }
@@ -97,7 +97,7 @@ export function createGoods(THREE, models, timber) {
       const cloth = covers.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })), paper = new THREE.MeshStandardMaterial({ color: '#efe6d3', roughness: 0.9 });
       const pick = (list) => list[Math.floor(random() * list.length)];
       const label = (material) => pick(cloth.filter((c) => c !== material));
-      /** Its back to the front, or (open) its cover: a block of paper between two boards, with bands of colour for title and picture. */
+      /** A block of paper between two boards. Its back to the front, with one band of colour; with `face`: its cover, with bands for title and picture. */
       const book = (h, t, d, face) => {
         const m = pick(cloth), g = group(at(new THREE.Mesh(new THREE.BoxGeometry(t - 0.004, h - 0.006, d - 0.004), paper), 0, h / 2, -0.002)), l = label(m);
         for (const s of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.002, h, d), m), s * (t / 2 - 0.001), h / 2, 0));
