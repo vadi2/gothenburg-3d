@@ -11,7 +11,6 @@ export const LOOKS = {
   // Syster Estrids gata: point houses with white balconies under low orange tiles, by turns yellow and red.
   estridYellow: { style: LAMELLA, walls: ['#d3b183'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
   estridRed: { style: LAMELLA, walls: ['#8b5d50'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
-  studios: { style: MODERN, walls: ['#6e7172'], seed: 130, roof: 'flat', cap: '#5b3c3b', board: 0.8 },
   // Doktor Forselius backe: two long bent houses of grey panels, balconies in blue and green towards the yard. See slabs.js.
   forselius: { style: LAMELLA, walls: ['#aba8a2'], seed: 100, roof: 'flat', cap: '#7f968a', board: 0.4, plain: 1,
     slab: { foot: '#6f766d', ledge: '#c9c5bc', dark: '#85807c', frame: '#5d646b', white: '#e2e1db', pipe: '#56685f', fronts: ['#4f8590', '#7ba062', '#5b8f98', '#4a7f8b', '#729860'] } },
@@ -24,8 +23,8 @@ export const LOOKS = {
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
   heyman: { style: LAMELLA, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', sheet: '#8e9394', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
   heymanGreen: { style: LAMELLA, walls: ['#b9c9a8'], roof: 'hipped', sheet: '#8e9394', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
-  // Doktor Fries torg: two rows of shops with homes above, orange-red under dark sheet, and the low grey houses beside them.
-  friesRow: { style: LAMELLA, walls: ['#98695a'], roof: 'gabled', sheet: '#4b5157', balcony: { cols: ['#dad6cb'], every: 3, long: 1 } },
+  // Doktor Fries torg: two rows of shops with homes above, dark red-brown under low sheet roofs (see rows.js), and the low grey houses beside them.
+  friesRow: { style: LAMELLA, walls: ['#6b5750'], roof: 'gabled', pitch: 0.2, sheet: '#4b5157', trim: 1, plain: 1, row: { white: '#e3e1da', inside: '#cfccc3', rail: '#d9d8d2', door: '#5b4636' } },
   friesLow: { style: MODERN, walls: ['#a9aca8'], seed: 60, roof: 'flat', cap: '#59616a' },
   forum: { style: MODERN, walls: ['#c9c3b6'], seed: 140, roof: 'flat', cap: '#59616a' },
   // Syster Ainas and Doktor Liborius gata: two thin volumes pushed past each other, highest where they meet; pale render, no
@@ -41,7 +40,7 @@ export const LOOKS = {
 const HOUSES = [
   [-3, 2814, 'linds'], [51, 2827, 'linds'], [-19, 2877, 'linds'], [28, 2915, 'linds'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
-  [246, 2981, 'studios', 100], [273, 3028, 'studios', 100],
+  // The studio houses on the same street are models of their own: src/features/landmarks/estrid-studios.js.
   [827, 3196, 'forselius'], [745, 3236, 'forselius'],
   [41, 2450, 'belfrage', 220],
   [78, 2340, 'salen', 227], [37, 2314, 'salen', 227], [114, 2397, 'salen', 227], [127, 2450, 'salen', 227], [120, 2501, 'salen', 227], [143, 2548, 'salen', 227], [177, 2581, 'salen', 227],

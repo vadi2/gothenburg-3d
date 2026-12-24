@@ -78,6 +78,7 @@
 - Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
 - Snow: `snow 0..1` lies (`settle` in `pathtrace.wgsl`: whatever is level and has open sky above it), `flakes 80` falls, `trod x,z,dx,dz,half width` is where
   people have walked. Those work with every scene. `gbg-compile --snow <m>` also builds ridges on sills, ledges and garlands (`drift` in `geo.h`).
+- A list of viewpoints (`shots/<place>.txt`) needs all settings on every line; only camera paths know `all`. Without them the viewer opens at 0,0.
 - Footprints (`tracks` in `pathtrace.wgsl`) cross every surface marked `F_GROUND` under untrodden snow; they fade out where a pixel is wider than 5 cm.
 - Lamps for a floodlit statue belong inside its basin, for a wall 12 m before it and close to the ground: from further off they shine into the picture.
 - Bronze has no photographed layer with streaks: with `rust` on it Poseidon looked carved from driftwood.
@@ -94,5 +95,11 @@
 - Smoke: `gbg-compile` finds the chimneys as small level tops of the houses' walls and puts a box on one in sixteen; `smoke()` in `pathtrace.wgsl` steps through it.
   `smoke x z  height length` in a file of extras adds one, for the heat plant. Rays stop at it only when `smoky` is set: seen directly or in a mirror.
 
+- The ship at night: `lights` and `floodat` in a file of extras take absolute heights. A bulb is drawn after tracing (`sparks`), hidden when anything stands more than 6 cm
+  before its centre: a bulb with a larger radius than that hides itself. Stains and dents on a hull (`M_PAINT` with `F_WET`) run along one of eight fixed directions, or they jump from plate to plate.
+- Live picture: `gbg-render --live 24 --step 0` shows what the viewer makes of 24 frames (`--step 0.1`: the camera slides, people and cars move in both). Compare it with a still of 48 rays.
+  History is trusted fully only while camera and things stand still (`still` in `resolve`); trusting it more in motion leaves trails behind lamp posts. In mirrors, rays that are far
+  brighter than their surroundings are shared with 7 x 7 pixels (`variance`), or every lamp in the water becomes loose sparks.
+
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: ship hulls are too clean, faces close up, leaves of the plant boxes are too shiny and angular.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: faces close up, leaves of the plant boxes are too shiny and angular.

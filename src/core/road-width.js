@@ -7,10 +7,12 @@ export const ROAD_WIDTH = {
   unclassified: 6, living_street: 5, service: 4, pedestrian: 5, footway: 2.4, path: 1.8,
   cycleway: 2.6, steps: 2, track: 3, bridleway: 2, unknown: 4,
 };
+/** Bridges known to be wider than their class, m (docs/reference/water-and-quays.md). */
+const WIDE_BRIDGE = { 'Tyska Bron': 9 };
 const HIGHWAY = new Set(['motorway', 'trunk']);
 
 /** Width in m of street s, a segment of the roads layer. */
-export const roadWidth = (s) => (s.w ? s.w / 10 : ROAD_WIDTH[s.c] ?? 4);
+export const roadWidth = (s) => (s.w ? s.w / 10 : (s.br ? WIDE_BRIDGE[s.n] : null) ?? ROAD_WIDTH[s.c] ?? 4);
 export const isRamp = (s) => s.sc === 'link';
 /** A carriageway of a motorway or trunk road, all of it in one direction. */
 export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);

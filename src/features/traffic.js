@@ -4,7 +4,7 @@
 // Only the area around the player / fly-over target is simulated: vehicles appear at the edge of
 // that circle and vanish when they leave it, so the cost doesn't depend on the size of the city.
 // The bike is stopped by vehicles through a wrapped ctx.blockedAt, and vehicles brake for the bike.
-import { surroundings } from './cars/surroundings.js';
+import { STREET_BELOW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
@@ -14,7 +14,6 @@ import { createParked } from '../traffic/parked.js';
 import { clearOfWalls } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
-import { THROUGH_WINDOW } from './cars/surroundings.js';
 import { buildCar } from './cars/body.js';
 import { CARS, PAINTS } from './cars/specs.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
@@ -64,7 +63,7 @@ export default {
     let net = null;
     const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building');
     const fleet = createFleet(ctx);
-    let details = fleet.details(), parking = null;
+    let details = fleet.details(), parking = null, placed = 0;
     const vehicles = [];
     let time = 0, lampTime = 0, frame = 0;
 
@@ -673,10 +672,15 @@ export default {
     function place(v, dt) {
       const half = v.type.length * 0.3;
       pathPoint(v, v.s + half, A); pathPoint(v, v.s - half, B);
-      // On a deck its surface, else the ground. A vehicle's own last height tells which of two streets above each other it is on.
+      // The height of its own street where that is raised or sunk, whatever lies above, below or beside it. Elsewhere (a junction, a verge)
+      // the deck there, else the ground: a vehicle's own last height tells which of two streets above each other it is on.
       const flat = ROAD_Y + (v.lane.bridge && !ctx.bridges?.owns(v.lane.seg) ? 0.25 : 0), near = v.heading !== null ? v.y : v.lane.bridge ? ctx.bridges?.heightOn(v.lane.seg, A.x, A.z) : undefined;
-      const floor = (x, z) => ctx.bridges?.deckAt(x, z, near)?.y ?? (ctx.groundAt ?? ctx.heightAt)(x, z) + flat;
-      const ya = floor(A.x, A.z), yb = floor(B.x, B.z);
+      const own = (x, z, s) => {
+        const lane = s > v.lane.length ? v.route[0] : s < 0 ? v.prev : v.lane, y = lane?.seg && ctx.bridges?.owns(lane.seg) ? ctx.bridges.heightOn(lane.seg, x, z, 1) : NaN;
+        return y > -99 ? y : null;
+      };
+      const floor = (x, z, s) => own(x, z, s) ?? ctx.bridges?.deckAt(x, z, near)?.y ?? (ctx.groundAt ?? ctx.heightAt)(x, z) + flat;
+      const ya = floor(A.x, A.z, v.s + half), yb = floor(B.x, B.z, v.s - half);
       const dx = A.x - B.x, dz = A.z - B.z, l = Math.hypot(dx, dz);
       v.x = (A.x + B.x) / 2; v.z = (A.z + B.z) / 2; v.y = (ya + yb) / 2;
       if (l > 0.2) {
@@ -696,7 +700,7 @@ export default {
       v.x -= cos * v.dodge; v.z += sin * v.dodge;
       // Lean with streets that slope sideways, so that no wheel sinks into the asphalt or hangs over it.
       const w = v.type.width * 0.42;
-      const yl = floor(v.x + cos * w, v.z - sin * w), yr = floor(v.x - cos * w, v.z + sin * w);
+      const yl = floor(v.x + cos * w, v.z - sin * w, v.s), yr = floor(v.x - cos * w, v.z + sin * w, v.s);
       if (Math.abs(yl - yr) > 0.8) { v.tilt = 0; return; } // one side is past the edge of a deck
       v.tilt = Math.atan2(yl - yr, 2 * w);
       v.y = Math.max(ya + yb, yl + yr) / 2;
@@ -765,7 +769,9 @@ export default {
       fleet.draw(vehicles);
       // The car parks last: trees, lamps and other things have found their places by then.
       const lamps = !ctx.stats.lamps || ctx.stats.postsMs?.lamp !== undefined; // furniture.js, if it is there
-      if (!parking && !details && ctx.stats.streetProps && ctx.trees && lamps) {
+      // And posts.js must know them all, bike racks above all. It sees new things one frame later, hence three frames in a row.
+      placed = ctx.stats.streetProps && ctx.trees && lamps && ctx.postsIndexed !== false ? placed + 1 : 0;
+      if (!parking && !details && placed > 2) {
         parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd, name) => {
           let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
           if (!name && type.name === 'van' && rnd() < 0.6) type = TYPES[0]; // most of them are out working by day
@@ -1430,7 +1436,7 @@ export function vehicleShader(material, night, glass) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night; lensUniforms(sh);
     if (!glass) sh.uniforms.uSigns = { value: plateSigns() };
-    if (!real) sh.uniforms.uSurroundings = { value: surroundings() };
+    sh.uniforms.uSurroundings = { value: surroundings() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         ${define}
@@ -1456,8 +1462,8 @@ export function vehicleShader(material, night, glass) {
         P = int(part + 0.5);
         vGloss = P == P_PAINTED ? 1.0 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
         if (P == P_PAINTED) { // road dirt low on the sides, more on some than on others
-          float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.12 + 0.45 * fract(looks * 7.0));
-          vColor.rgb = mix(vColor.rgb, vec3(0.13, 0.115, 0.095), dirt);
+          float dirt = (1.0 - smoothstep(0.15, 0.8, position.y)) * (0.08 + 0.34 * fract(looks * 7.0));
+          vColor.rgb = mix(vColor.rgb, vec3(0.1, 0.095, 0.088), dirt);
           vGloss *= 1.0 - dirt;
         }
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
@@ -1496,7 +1502,7 @@ export function vehicleShader(material, night, glass) {
     // light gives the colours, so it is right at night and in rain. The sun's glint fades where the surface is in shadow.
     if (real) {
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}varying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS}`)
+        .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying vec3 vSurface;\nvarying vec3 vLamp;\n${glass ? '' : PLATE_PARS}`)
         .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR}`)
@@ -1504,12 +1510,19 @@ ${glass ? '' : PLATE_COLOUR}`)
 ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;\n#endif')
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z;
+// Under the lacquer the paint has no surface of its own that mirrors: only its metal flakes do. Without this black turns milky.
+material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlended -= 0.04 * (1.0 - metalnessFactor) * material.clearcoat; material.specularF90 = mix(1.0, metalnessFactor, material.clearcoat);
+#endif`)
         // The clear blue overhead would tint paint and alloy; streets send back a mix with the pale horizon and the walls.
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           radiance = mix(vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), radiance, 0.45);
           #ifdef USE_CLEARCOAT
             clearcoatRadiance = mix(vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), clearcoatRadiance, 0.45);
+            { // the map of the sky has plain walls and an empty street: windows, and the cars across the road
+              vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix), seen = houseRow(uSurroundings, to);
+              clearcoatRadiance *= to.y > 0.0 ? mix(0.35 + 1.1 * seen.g, 1.0, seen.r) : mix(0.35 + 1.1 * seen.g, streetBelow(to.y), smoothstep(0.0, 0.05, -to.y));
+            }
           #endif`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `outgoingLight += vLamp${glass ? '' : ' * glow'};
@@ -1520,7 +1533,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughness
       return;
     }
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}uniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS}`)
+      .replace('#include <common>', `#include <common>\n${LENS_FADE_PARS}${STREET_BELOW}\nuniform sampler2D uSurroundings;\nvarying float vGloss;\nvarying vec3 vLamp;\n${glass ? '' : THROUGH_WINDOW + PLATE_PARS}`)
       .replace('#include <color_fragment>', `${LENS_FADE}
 #include <color_fragment>
 ${glass ? '' : PLATE_COLOUR}`)
@@ -1533,8 +1546,13 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
           // A row of houses all round and clouds, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix), seen = texture2D(uSurroundings, 0.5 + 0.4 * to.xz / (1.0 + max(to.y, -0.1))).rgb;
-          vec3 mirrored = mix(ground * 0.35, mix(ground, sky, 0.35) * seen.g, smoothstep(-0.12, 0.02, up));
+          vec3 to = inverseTransformDirection(away, viewMatrix), seen = houseRow(uSurroundings, to);
+          vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
+          #ifdef SUN_DIRECTION
+            street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
+            wall += SUN_COLOR * 0.3 * saturate(-dot(away, SUN_DIRECTION)); // the side of the street that has the sun
+          #endif
+          vec3 mirrored = mix(street * streetBelow(up), wall * seen.g, smoothstep(-0.05, 0.01, up));
           mirrored = mix(mirrored, sky * (1.0 - 0.3 * up) * (0.95 + 0.6 * seen.b), seen.r);
           float fresnel = 0.09 + 0.75 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
           vec3 shine = vGloss * fresnel * RECIPROCAL_PI * mirrored;
@@ -1546,8 +1564,9 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           #endif
           ${glass ? '' : `float soft = length(fwidth(vInside));
           if (vCabin.y > 0.5) outgoingLight += (1.0 - fresnel) * 0.5 * RECIPROCAL_PI * mix(ground, sky, 0.35) * 0.45 * throughWindow(vInside, normalize(vInto), vCabin, soft);`}
-          outgoingLight += shine;
-          ${glass ? 'diffuseColor.a = saturate(diffuseColor.a + 3.0 * max(shine.g, vLamp.g * 0.02));' : ''}
+          ${glass ? `float clear = diffuseColor.a, mirror = saturate(vGloss * fresnel); // what the glass mirrors hides what is behind it
+          diffuseColor.a = saturate(clear + (1.0 - clear) * mirror + 0.06 * vLamp.g);
+          outgoingLight = (outgoingLight * clear + shine) / diffuseColor.a;` : 'outgoingLight += shine;'}
         #endif
         #include <opaque_fragment>`);
   };

@@ -46,11 +46,18 @@ Seen [garda], Åvägen: a slow narrow river, near black with small ripples, whol
 Game at 1507,850 facing north: light blue water `#6e8387`, a low plain kerb where the parapet should be, footway on the house side only, and a barge with
 containers on a river that real boats of that size cannot be expected on (assumed).
 
+## Piers and marina pontoons
+Not from photos: the map (OpenStreetMap by way of Overture) has 163 piers as outlines or lines, and 155 of them stand in water:
+`src/bridges/piers.js` draws 125 as piers on piles, `src/bridges/pontoons.js` the 30 floating ones of Sannegårdshamnen.
+Known from the map: where they are and their shape. **Assumed**: timber up to 6.5 m wide and concrete above that, 0.2 m over the quay, 2.4 m wide where the
+map has only a line, a pile every 4 m. Some are floating pontoons in reality, or have a railing. The boats beside them are made up (`pipeline/build_boats.py`).
+
 ## The old bridges in town
 Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not described there.
 - **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. In the game since T17's
   round 23. Number and form of the lamps' arms are assumed; one stands where the map has each of the six.
 - **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look.
-- **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. The game's is a 3 m footbridge.
+- **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. In the game since T17's
+  round 24; the pattern of the railing and the colours are assumed.
 - **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments.
 - **Rosenlundsbron**, 1999: the riveted lattice girders of the swing bridge from 1921 are its railings; a pier of natural stone in the middle.

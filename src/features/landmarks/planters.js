@@ -18,7 +18,7 @@ function tuft(f, i, [x, y, z], r, hex) {
 }
 
 /** Leaves on the skin of a round body: radius `at(h)` at the height h (0 to 1) of `tall` metres. */
-function leaves(f, n, [x, y, z], tall, at, size, hexes, seed) {
+export function leaves(f, n, [x, y, z], tall, at, size, hexes, seed) {
   for (let i = 0; i < n; i++) {
     const h = hash01(seed + i * 3.1), q = hash01(seed + i * 7.7) * 6.283, r = at(h) * (0.75 + 0.35 * hash01(seed + i * 1.9)), c = Math.cos(q), s = Math.sin(q), t = hash01(seed + i * 5.3) * 6.283, w = size * (0.6 + 0.8 * hash01(seed + i * 2.3));
     const o = [x + c * r, y + h * tall, z + s * r], e = [-s * Math.cos(t), Math.sin(t), c * Math.cos(t)], u = [-c * 0.35, 1, -s * 0.35], p = (a, b) => o.map((v, k) => v + e[k] * a * w + (u[k] * Math.cos(t) - (k === 1 ? 0 : e[k])) * b * w);
@@ -27,9 +27,15 @@ function leaves(f, n, [x, y, z], tall, at, size, hexes, seed) {
 }
 
 /** The dark inside of a round plant, so that one does not see through it. */
-function body(f, [x, y, z], tall, at, rows, hex) {
+export function body(f, [x, y, z], tall, at, rows, hex) {
   const ring = (h) => Array.from({ length: 6 }, (_, k) => [x + Math.cos(k * 1.0472) * at(h) * 0.85, y + h * tall * 0.95, z + Math.sin(k * 1.0472) * at(h) * 0.85]);
   for (let i = 0; i + 1 < rows.length; i++) { const a = ring(rows[i]), b = ring(rows[i + 1]); for (let k = 0; k < 6; k++) { const j = (k + 1) % 6, m = (k + 0.5) * 1.0472; f.fine.quad(hex, a[k], a[j], b[j], b[k], [Math.cos(m), 0.6, Math.sin(m)]); } }
+}
+
+/** One round garden shrub, `w` its radius, `kind` 0 to 3 its colour. */
+export function shrub(f, o, tall, w, kind, seed) {
+  const at = (h) => w * Math.sqrt(Math.max(0, 1 - (h * 1.25 - 0.25) ** 2));
+  body(f, o, tall, at, [0, 0.35, 0.7, 0.97], SHRUBS[kind][0]); leaves(f, Math.round(260 * w * (w + tall)), o, tall, at, 0.12, SHRUBS[kind], seed);
 }
 
 /** Planter over `ring` [a, b, c, d] = left and right at the back, right and left in front; h0 and h1 = its height at the left and right end.

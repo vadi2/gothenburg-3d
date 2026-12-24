@@ -13,6 +13,7 @@ import { createFloor } from './people-floor.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
 import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
+import { createLuggage, chooseCase, POSE_PULL } from './people/luggage.js';
 import { clearLens } from '../core/lens-fade.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -44,6 +45,7 @@ const PARKS = new Set(['park', 'garden', 'village_green']);
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
+const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
@@ -336,12 +338,18 @@ export default {
       for (const g of groups) embody(g);
     });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
       const [p] = g.members, x = g.e ? g.e.xz[0] : g.x, z = g.e ? g.e.xz[1] : g.z;
       if ((g.mode !== 'path' && g.mode !== 'roam') || g.run || g.e?.steps || p.child) return;
+      if (Math.hypot(x - STATION[0], z - STATION[1]) < STATION[2] && (p.seed * 53.3) % 1 < STATION[3]) {
+        const last = g.members.at(-1), pulls = last.back > 0.5 ? [last] : g.members.filter((q) => !q.child && (q === p || (q.seed * 7.7) % 1 < 0.7)); // nobody walks where a suitcase rolls
+        for (const q of pulls) { q.luggage = chooseCase(q); q.pose = POSE_PULL; q.flags &= ~(F_TOTE | F_UMBRELLA); }
+        g.cases = true; g.room = g.members.length < 2 ? 0.55 : 0.8;
+        return;
+      }
       if ((p.seed * 41.7) % 1 > (PRAM_PLACES.find(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)?.[3] ?? PRAMS)) return;
       p.pram = choosePram(p); p.pose = POSE_PUSH; p.flags &= ~(F_TOTE | F_UMBRELLA);
       g.pram = p; g.speed = Math.min(g.speed, 1.3); g.room = g.members.length < 2 ? 0.7 : 0.85;
@@ -526,7 +534,7 @@ export default {
       const e = g.e, node = g.dir > 0 ? e.b : e.a;
       let sum = 0, choice = null;
       for (const o of node) {
-        if (o === e || !isOpen(o) || (g.pram && o.steps)) continue;
+        if (o === e || !isOpen(o) || ((g.pram || g.cases) && o.steps)) continue;
         sum += o.w;
         if (rand() * sum < o.w) choice = o;
       }
@@ -812,6 +820,18 @@ export default {
     ctx.crowd = {
       get groups() { return groups; }, stops: quays, add: addGroup, platformSpot, wayFree, pathsNear, badSpot, isOut,
       remove(g) { const i = groups.indexOf(g); if (i >= 0) { groups.splice(i, 1); count -= g.members.length; } },
+      /** Where each of a group stands: [x, z]. */
+      placesOf(g) {
+        const cos = Math.cos(g.h), sin = Math.sin(g.h);
+        return g.members.map(({ side, back, near }) => [g.x - (cos * side + sin * back) * near, g.z + (sin * side - cos * back) * near]);
+      },
+      /** Companions who stand together, each as a group of their own from here on, in the same places. */
+      part(g) {
+        const at = this.placesOf(g), all = g.members.map((p, k) => ({ ...g, x: at[k][0], z: at[k][1], h: g.h + p.yaw, px: 0, pz: 0, members: [Object.assign(p, { side: 0, back: 0, yaw: 0, near: 1 })], room: 0.4 }));
+        for (const one of all.slice(1)) Object.assign(one, { id: nextId++, it: null, place: null });
+        groups.splice(groups.indexOf(g), 1, ...all);
+        return all;
+      },
       leavePlace(g) { const l = g.it?.taken, i = l ? l.indexOf(g.place) : -1; if (i >= 0) l.splice(i, 1); g.place = null; },
     };
 
@@ -840,19 +860,19 @@ export default {
       return c;
     }
     // Made once the index is done, so neither geometry nor shaders add to the loading time.
-    let close, near, far, crowds, tableware, prams, warm = false;
+    let close, near, far, crowds, tableware, prams, luggage, warm = false;
     function createCrowds() {
       close = crowd(2, 'people-close');
       near = crowd(1, 'people-near');
       far = crowd(0, 'people-far');
       crowds = [close, near, far];
-      tableware = createTableware(ctx); prams = createPrams(ctx, uniforms.uNight);
+      tableware = createTableware(ctx); prams = createPrams(ctx, uniforms.uNight); luggage = createLuggage(ctx, uniforms.uNight);
       // Compile in the background, then show: no hitch when the first person appears.
       const show = () => { warm = true; };
       const probe = new THREE.Group();
-      probe.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh);
-      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh));
-      for (const m of [...crowds.map((c) => c.mesh), prams.mesh]) ctx.prepare(m); // their shadows
+      probe.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh);
+      ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => ctx.scene.add(...crowds.map((c) => c.mesh), tableware.mesh, prams.mesh, luggage.mesh));
+      for (const m of [...crowds.map((c) => c.mesh), prams.mesh, luggage.mesh]) ctx.prepare(m); // their shadows
     }
 
     function draw(c, g, p, x, y, z, h, phase, amp, pose) {
@@ -937,15 +957,15 @@ export default {
       floor.update(cp.x, cp.z);
       if (frame % 6 === 0) keepApart();
       close.n = near.n = far.n = 0;
-      tableware.begin(); prams.begin();
+      tableware.begin(); prams.begin(); luggage.begin();
       scanned?.begin(dt);
-      let out = 0, small = 0;
+      let out = 0, small = 0, travel = 0;
       const ride = ctx.mode === 'ride';
       cam.getWorldDirection(look);
       for (const g of groups) {
         // People dissolve into view and out of it, over about half a second.
         const here = isOut(g);
-        if (here) { out += g.members.length; if (g.pram) small++; }
+        if (here) { out += g.members.length; if (g.pram) small++; if (g.cases) travel++; }
         g.shown = here ? Math.min(1, g.shown + dt * 2) : Math.max(0, g.shown - dt * 2);
         if (!g.shown) continue;
         if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g);
@@ -984,10 +1004,10 @@ export default {
           if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
           let y = ground + (p.lift ?? g.y);
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
-          if (p.pram) prams.add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
+          if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
           if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
           draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / p.size + p.seed, g.run ? Math.max(0, g.v / 2.1) : Math.min(1, g.v / 1.2),
-            p.pose >= POSE_KNEES ? p.pose + 0.99 * g.up : (p.pram ? POSE_PUSH + p.pram.hands / 4 : p.pose) || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
+            p.pose >= POSE_KNEES ? p.pose + 0.99 * g.up : (p.pram ? POSE_PUSH + p.pram.hands / 4 : p.luggage ? POSE_PULL + 0.06 * p.luggage.stand : p.pose) || (g.pause > 1 && g.members.length === 1 ? POSE_PHONE : POSE_NONE));
         }
       }
       for (const c of crowds) {
@@ -996,8 +1016,8 @@ export default {
           a.clearUpdateRanges(); a.addUpdateRange(0, c.n * size); a.needsUpdate = c.n > 0;
         }
       }
-      tableware.end(); prams.end();
-      ctx.stats.people = out; ctx.stats.prams = small;
+      tableware.end(); prams.end(); luggage.end();
+      ctx.stats.people = out; ctx.stats.prams = small; ctx.stats.travellers = travel;
       ctx.stats.peopleScanned = scanned?.end() ?? 0;
       ctx.stats.peopleDrawn = close.n + near.n + far.n + ctx.stats.peopleScanned; // rugs included
     });
