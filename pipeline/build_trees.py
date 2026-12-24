@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple" (by hand: HORNBEAMS, MAPLES) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple" (by hand: HORNBEAMS, MAPLES) | "pollard", "low" (ROWS) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -75,6 +75,10 @@ PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -34
 # above the steps two Japanese maples, a tall one and a low one before it, where the city's aerial photo of 2025 shows round crowns in the line of sight
 HORNBEAMS = [(-958.0, -2713.2), (-947.2, -2721.6), (-937.2, -2729.6), (-968.8, -2727.2), (-957.2, -2734.0)]
 MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
+# Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
+# trees before the ground floors on both sides of the stops at Kungsportsplatsen
+ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
+        ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)]))]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
 # Plikta, the playground in Slottsskogen (docs/reference/playgrounds-and-small-places.md): the closed wood on the slope behind it, south and north of
 # the steps, the same outlines as in src/yards/thicket.js, and the old ash and maple between the things to play on
@@ -238,6 +242,7 @@ def main(raw, out):
     street = shapely.union_all([proj_geom(shapely.from_wkb(r["geometry"])).intersection(where) for r in pq.read_table(pathlib.Path(raw) / "segments.parquet", columns=["geometry", "names", "subtype"]).to_pylist()
                                 if r["subtype"] == "road" and (r["names"] or {}).get("primary") == name])
     kinds = ["clipped" if k == "broad" and where.contains(q := shapely.Point(p)) and street.dwithin(q, reach) else k for p, k in zip(pts, kinds)]
+    kinds = [next((sort for sort, g in ROWS if k in ("broad", "birch") and g.contains(shapely.Point(p))), k) for p, k in zip(pts, kinds)]
 
     # A jittered grid over the groups of the park and those woods, always the same.
     before = len(pts)

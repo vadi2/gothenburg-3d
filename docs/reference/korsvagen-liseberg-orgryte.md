@@ -62,7 +62,7 @@ From the gate, close up, and from inside the park: [parks-and-liseberg.md](parks
   star on top of each. Under them a gate about 20 m wide with a pale green roof and white columns. In front a paved square, flagpoles in pairs, a crowd. Leave the park's name and logo out.
   *Game* from 1455,1098, 7 m up, facing yaw 208: right since #603 (5c85652): towers, gate, booths, flags and the pink hall.
 - **Beside it** a long two-floor hall, pink `#6d656f` under cloud, with two rows of green eaves `#7d8d81`.
-- **The hill behind** is a closed, dark wood of tall old trees. *Game*: lawn with single spruces.
+- **The hill behind** is a closed, dark wood of tall old trees. *Game* (again on 43847963): a wood of broad-leaved trees, right in kind, but lighter and more open: lawn shows between the trunks.
 - From the air: roofs in pale green and grey, a round white restaurant, a glass dome.
 - Suggested (a): inside x 1380 to 1780, z 1100 to 1640, white and dusty pink walls, green sheet eaves, no red boards.
 
@@ -85,7 +85,7 @@ In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m o
 
 ## Botanical garden and Änggården
 - **Entrance** (-994,2687 and -1004,2701, a): **two equal gatehouses of red brick**, one floor, with high hipped tile roofs, on each side of an iron gate between brick posts; strict symmetry, and behind it a long pool between stone paths.
-  *Game* from -1035,2712 facing yaw 112: a red brick cube, a grey-blue wooden house and lawn; no gate.
+  *Game* from -1035,2712 facing yaw 112: a red brick cube with a flat roof, a long house in pale grey boards behind a wire fence, and a car park with trees; no gate (again on 43847963).
 - **Office** beside it, 1925: two floors of red brick, pilasters between small-paned windows, a high hipped tile roof, flower beds up to the door.
 - **Old manor**, 1813: one floor with a broken roof and a gable in the middle of the front.
 - **Store house "Stolpboden"** (-739,2848): red-painted boards, tile roof, a small bell tower on one gable, an open gallery.
@@ -94,7 +94,7 @@ In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m o
 
 ## Örgryte
 Mostly right: small houses with red tile roofs among trees. Missing or wrong:
-- **Every garden has an edge**: a low wooden or iron fence, hedges, bushes against the wall. *Game*: one lawn from house to house (2100,1000 from 120 m up facing yaw 20).
+- **Every garden has an edge**: a low wooden or iron fence, hedges, bushes against the wall. *Game*: one lawn from house to house (2100,1000 from 120 m up facing yaw 20, again on 43847963). The trees are there, in belts along the roads and as small ones in the gardens; the edges are what is missing.
 - **Row houses along Sankt Sigfridsgatan**, 1922 to 1928: two floors of upright boards in pale colours, a flat pilaster between neighbours, windows in six panes, **one dormer in the middle of each house with a pointed or round top**, paired chimneys,
   a decorated door up five or six steps, a small front garden with a fence.
 - **Örgryte gamla kyrka** (1790,963): whitewashed, tile roof, and at the west end a **thick, square white tower as high as the ridge and half again, with a rounded copper hood**. Round it a churchyard with a stone wall and tall trees. *Game*: a small dark

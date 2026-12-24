@@ -69,9 +69,6 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 
 - **T01** Three streets are still steeper than 30 % (`street too steep`), each where the ground may not move: Solhusgatan (3454,3423) 53 %, right before its tunnel, where the hill above the mouth is on the grid;
   Björkedalsgatan (-3665,3696) 41 %, beside a swimming pool; Oscarsleden (-2887,1393) 32 %, below the bridges of Taubegatan, one of which is still on the scan.
-- **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
-  has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
-  (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
 - **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
 - **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
   rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
