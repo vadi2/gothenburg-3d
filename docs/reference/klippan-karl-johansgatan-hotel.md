@@ -12,7 +12,7 @@ Photo [klippan-street], dusk. Bridge tower, houses and road fall in the same pla
 | **Right, west block of 127, the old sugar works** | **Dark red wall** `#472218`, almost closed: three rows of **small, nearly square windows** far apart. On top **a steep green copper roof** `#3f6461` with a big square lantern in two steps under a curved pointed hood, smaller curved gables at the ends. An open iron **spiral stair** up the wall to the roof | Yellow-brown brick with rows of round-arched green windows, pale mint, low domes |
 | **In front of it** | A low brick shed, long roof in red-brown sheet, a dark red gate, one lamp over it | Not there |
 | **Road** | Smooth dark asphalt `#4e5255` that swings to the left, a raised pale granite kerb on both sides, manhole covers in brown iron; no parking, no markings | Close |
-| **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A wide pavement of pale slabs |
+| **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A track with white dashes since, but pale grey (a8e7f1d1) |
 | **The bridge** | Truss **green** `#224f4a`, towers grey | Right |
 
 ## Karl Johansgatan at Kommendörsgatan (a), from -2178,1034 facing yaw 246, field of view 53
