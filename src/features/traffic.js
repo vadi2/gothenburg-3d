@@ -842,7 +842,7 @@ export default {
       }
       if (parking && !parking.planning && !parking.told) { // after the lanes above have heard of their rows
         parking.told = true;
-        for (const l of net.lanes) l.narrow = l.busClosed || !!l.beside;
+        for (const l of net.lanes) l.narrow = l.busClosed || (!!l.beside && !roomForBuses(l));
         closeTraps(net.lanes, 'narrow');
         for (const l of net.lanes) l.narrowEnd = !l.narrow && !l.to.out.some((o) => o !== l.reverse && !o.narrow);
       }
@@ -1242,6 +1242,9 @@ function pickType(random) {
 
 /** Is it a one-way street with parked cars on both sides? */
 const squeezed = (lane) => !!lane.beside && !lane.reverse && !lane.shift;
+
+/** Main streets with a row of cars at one kerb only: 8 m less those leaves nearly 3 m each way, 6 m nearly 4 m one way. */
+const roomForBuses = (lane) => lane.seg.c !== 'residential' && !squeezed(lane) && lane.half >= (lane.reverse ? 3.9 : 3);
 
 /** Metres right of the middle of the street, s along the lane: `shift` more beside the rows of parked cars (`beside`: from, to in metres). */
 function offsetAt(lane, s) {
