@@ -50,7 +50,8 @@ row of windows right under a flat copper edge**, ground floor recessed behind up
 - *Game*: orange-red corrugated sheet with window bands, upright walls and a flat top.
 
 **Library**, on Chalmers tvärgata: office wing in yellow brick `#5d5944` in shade (about `#8c8053` in even light, assumed) with climbing plants, white square frames nearly touching; beside it a white-framed reading room with
-black upright boards, thin roof hanging out. Asphalt path with a low kerb on each side, large clipped bushes, a tall lamp with an upturned cone. The game's height is close.
+black upright boards, thin roof hanging out. Asphalt path with a low kerb on each side, large clipped bushes, a tall lamp with an upturned cone. **Written**: three parts, a one-floor glazed hall with the reading room, behind it a closed book tower
+with a storey set back under a roof that falls inwards, and a plain wing of offices; an extension in the north came later. **Measured** from the photo (camera solved from the plan, 2 px off): hall 3.4 m, reading room 7.4 m, wing 7.6 m, brick of the tower 11 m, its roof about 15 m. Modelled in `src/features/landmarks/chalmers-library.js`; still missing: the climbing plants, the bushes and the kerbs.
 
 **Chemistry houses along Gibraltargatan** (written): red brick with **square windows at every three metres**, stepping down towards the homes opposite; the terrace walls are copper.
 
@@ -99,7 +100,8 @@ Next to them the point houses of Syster Estrids gata (217,2875 and the row) have
 - *Game*: a mirror-glass office front bent in an arc, from the ground up, for the reason given at the top.
 
 **Studio houses for the art school** on Syster Estrids gata: three floors, built into the foot of the rock under the water tower. Dark grey plaster `#6e7172` over brown-pink `#64534a`, dark red sheet `#5b3c3b` under a band of windows,
-a glazed skylight raised in the lopsided roof, grey-green garage doors.
+a glazed skylight raised in the lopsided roof, grey-green garage doors. Measured in the photo: the closed floor is about 3.2 m high, the red band 3.5 m with windows of 1.95 m, the roof jumps up 3 m some 5.6 m in from the street.
+Towards the rock (written, not seen): terraced homes on two floors with simple timber fronts and gardens. The model is `src/features/landmarks/estrid-studios.js`; the step in the long southern row is a guess.
 
 **Block by block** (written, city museum's conservation programme, volume 2 part 1, PDF pages 175 to 183, https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf; built 1949 to 1953).
 The table in `src/buildings/districts/guldheden.js` follows it:

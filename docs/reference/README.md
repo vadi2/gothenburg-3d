@@ -47,12 +47,13 @@ same photo are more reliable than any single value.
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the tables and brick on Tredje Långgatan |
-| [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters in a dense wood; the red roofs behind it |
+| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays and no gable; Sjömanskyrkan; dark church spires |
+| [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
-| [valhalla.md](valhalla.md) | Yellow brick bath with its real length, boiler house and chimney; training halls; a football ground with stands, masts and car park |
-| [tradgardsforeningen.md](tradgardsforeningen.md) | Ochre villa, white greenhouse, shrubs, round flower beds, pink-grey paths, globe lamps with iron leaves |
+| [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |
+| [tradgardsforeningen.md](tradgardsforeningen.md) | Closed belts of trees, shrubs, beds, wide pink-grey paths, globe lamps; a low restaurant, not a house of six floors |
 
 ## By place
 | Place | Position (x, z) | What is most wrong | Read |
@@ -63,11 +64,15 @@ same photo are more reliable than any single value.
 | Järntorget | about -830,870 | Fountain and domed house are there since #464 and #502; Ny Tid since #600, Draken since #598 | towers, walls, post-war, trams |
 | Långgatorna | -1085,808; -1024,975; -966,951 | Offices, fire station and workshop right since #674 and #675; no tables on Tredje Långgatan | langgatorna |
 | Linnégatan | -880,1378; -900,1008; -872,1352 | Plain blocks, many white; no tower, gable or spire | linnegatan |
-| Skansen Kronan | -650,1262; -583,1095, 58 m up | Dark roof and smooth beige walls on a bare hill | skansen-kronan |
+| Skansen Kronan | -650,1262; -583,1095, 58 m up | Dark roof and smooth beige walls; no wood towards Haga | skansen-kronan |
 | Eriksberg | -2912,150, 62 m up; -2950,330 | White blocks on lawn; cream towers | eriksberg |
 | Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
-| Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | One red brick block, a lawn, a town house for a stand | valhalla |
-| Trädgårdsföreningen | 520,150; 470,290 | Bare lawn; the villa is a brick town house | tradgardsforeningen |
+| Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Bath and halls right since #713; a town house for a stand, lawn for a car park | valhalla |
+| Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719; small single trees, a pink house of six floors | tradgardsforeningen |
+| Gamla Ullevi | 690,95; 560,130, 80 m up | A closed white drum | landmarks-compared |
+| Vasaplatsen | 165,860 | White plaster instead of brick | landmarks-compared |
+| Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
+| Stigbergstorget, Sjömanskyrkan | -1928,874 | An office with glass bands | landmarks-compared |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607; the houses beside them are plaster palaces | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards and lanterns are there; statue base and its chain | streets, walls, furniture |

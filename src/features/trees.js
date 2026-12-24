@@ -14,7 +14,7 @@ import { roadWidth } from '../core/road-width.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { TRUNK as STEM } from './posts.js';
-import { bakeCards, cardGeometry, CARD_VERTEX, CARD_FRAGMENT, ROWS } from './trees/cards.js';
+import { cardGeometry, CARD_VERTEX, CARD_FRAGMENT, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 const FORKED = 0.25; // iKind.x of a linden drawn as the second shape near the rider; rounds to LINDEN for all else
@@ -26,7 +26,7 @@ const DETAIL = {
   // close:  distance (m) over which the close-up model dissolves into the near one
   // shadows: whether the close-up model casts its own; otherwise the near one does it for both
   // photo:  the leaves, how many pixels wide the picture of one species is, and its anisotropy
-  // cards:  from less than UPRIGHT above the ground, trees in tiles closer than this (m) are pictures of the close-up model, see trees/cards.js
+  // cards:  from less than UPRIGHT above the ground, trees in tiles closer than this (m) are pictures of a tree with single leaves, see trees/cards.js
   // near:   tiles closer than this (m) use the detailed model, which also casts the shadows
   // room:   at most this many detailed trees
   // leaves: where the drawn leaves start to show and where they are complete, m
@@ -36,7 +36,7 @@ const DETAIL = {
 };
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const UPRIGHT = 20;      // cards only below this height: seen from above, an upright picture looks squashed
-const HIDDEN = 0.6;      // share of the trees further than 50 m away that is left out in the middle of a wood
+const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = 1600;        // matches the fog: nothing is visible beyond
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
@@ -55,14 +55,15 @@ const ZONES = [
   { of: ['cemetery', 'grave_yard'], perHa: 60, mix: [0.5, 0.35], size: 1.05 },
   { of: ['grass'], perHa: 38, mix: [0.6, 0.35], size: 0.9 },
   { of: ['allotments'], perHa: 22, mix: [0.8, 0.2], size: 0.5 },
-  { of: ['wood'], perHa: 95, mix: [0.42, 0.26], size: 1.05 },
+  { of: ['wood'], perHa: 135, mix: [0.42, 0.26], size: 1.1 },
 ];
 const WOOD = ZONES.length; // its raster value
 const YARD = { perHa: 0, mix: [0.45, 0.4], size: 0.85 }; // ground without any mapped use: trees only where the cover says so
 const COVER = 64;        // raster flag: satellites see mostly tree crowns here
-const LEAFY = 45;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
+const LEAFY = 65;        // so at least this many trees per hectare there, or LEAFIER times as many as elsewhere in that zone
 const LEAFIER = 1.5;
-const CROWDED = 1.32;    // in a wood crowns grow into each other: this much wider than on a tree by itself
+const CROWDED = 1.6;     // in a wood crowns grow into each other: this much wider than on a tree by itself
+const TOUCHING = 1.25;   // and this much where satellites see crowns outside woods
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
 const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
@@ -75,7 +76,8 @@ export default {
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
-    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; });
+    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees'].map((n) => ctx.load(n))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped] = data;
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: mapped.woods, cover: mapped.cover, buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
@@ -95,13 +97,14 @@ export default {
       ctx.trees = { list: trees };
       ctx.mark('treesPlanted');
     })();
-    let done = false;
+    let done = false, spent = 0; // ms
     ctx.onUpdate(() => {
       if (!asked) { asked = true; load(); } // the map of trees must not compete with the downloads that the start waits for
       if (done || !data) return;
       const t = performance.now();
       ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
-      ctx.stats.treesMs = Math.round((ctx.stats.treesMs || 0) + performance.now() - t);
+      if (done) ctx.treesComing = false;
+      ctx.stats.treesMs = Math.round(spent += performance.now() - t);
     });
   },
 };
@@ -183,14 +186,14 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, cover = [], buil
   for (const l of cover) { fill(l.r, COVER); yield; }
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
-  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + 1.8, BLOCKED); yield; }
+  for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + (/^(motorway|trunk)/.test(s.c) ? 2.8 : 1.8), BLOCKED); yield; } // highways have a guard rail
   for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
     yield;
   }
   const dot = (flat, r) => { for (let i = 0; i < (flat?.length || 0); i += 2) stroke([flat[i], flat[i + 1], flat[i], flat[i + 1]], r, FIRM); };
-  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8);
+  dot(points.street_lamp, 1.5); dot(points.catenary_mast, 1.5); dot(points.bench, 1.8); dot(points.waste_basket, 1.5);
   dot(points.bus_stop, 3); dot(points.bicycle_rental, 9);
 
   return {
@@ -244,7 +247,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: wood ? CROWDED : 1 };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) return;
@@ -415,12 +418,12 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
-  const cardMap = { value: null }, facingMap = { value: null }, outline = { value: new Array(SPECIES.length * ROWS.length).fill(0) }, flat = { value: 0 }; // flat 0..1: near the ground the cards take over from the near model
+  const cardMap = { value: null }, cardSun = { value: null }, outline = { value: OUTLINE }, flat = { value: 0 }; // flat 0..1: near the ground the cards take over from the near model
 
   // Pick the species, vary the leaf colour, and sway a little in the wind. model: 'close' | 'near' | 'far' | 'card'.
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far', card = model === 'card';
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uFlat: flat, uCards: cardMap, uFacing: facingMap, uOutline: outline });
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uFlat: flat, uCards: cardMap, uCardSun: cardSun, uOutline: outline });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -538,17 +541,16 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         }`);
     if (card) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${LEAVES}
-        uniform sampler2D uCards, uFacing;
+        uniform sampler2D uCards, uCardSun;
         uniform float uFlat;
         varying vec2 vCard;
         varying vec3 vViews, vTurn;
         varying float vKind;`)
       .replace('#include <color_fragment>', `
         if (uFlat < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= uFlat * 2.0 || part < vClose) discard; }
-        vec3 cardNormal; float cardLeaf;
         ${CARD_FRAGMENT}`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
-      .replace('#include <lights_fragment_end>', sunThrough('0.2', 'cardLeaf * (vKind > 1.5 ? 0.6 : 1.0)', true));
+      .replace('#include <lights_fragment_end>', CARD_SUN);
     if ((near || close) && !shadow) {
       Object.assign(shader.uniforms, photo.uniforms);
       shader.fragmentShader = shader.fragmentShader
@@ -621,12 +623,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     return l;
   });
 
-  // Trees fill more of the picture than anything else that comes late, so neither waits in the queue.
-  let grown; // settled once the limes have their wood, or have to do without
-  const wood = new Promise((r) => { grown = r; });
-  if (CLOSE) ctx.later('lime-wood', async ({ model }) => {
-    try { growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')); } finally { grown(); }
-  }, { standard: true, first: true });
+  // Trees fill more of the picture than anything else that comes late, so none of their jobs waits in the queue.
+  if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2));
 
@@ -661,7 +659,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
       if (d > FAR) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(t.box)) continue;
-      if (d < NEAR) near.push(t);
+      if (d < NEAR) near.push(t, d > 50 ? behind : 1);
       if (d < reach) for (let i = 0; i < t.n; i++) {
         const m = i * 16;
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
@@ -685,20 +683,18 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     ctx.stats.treesFar = far.mesh.count;
     ctx.stats.treesClose = close.reduce((n, c) => n + c.mesh.count, 0);
   }
-  if (CLOSE) ctx.later('tree-leaves', async ({ texture, pause }) => {
+  // Small, and first: until they are here, simple models with drawn leaves stand in.
+  ctx.later('tree-pictures', async ({ texture }) => {
+    const maps = await Promise.all(PICTURES.map((file) => texture(file, { anisotropy: 1 })));
+    for (const t of maps) { t.minFilter = THREE.LinearMipmapNearestFilter; ctx.renderer.initTexture(t); }
+    [cardMap.value, cardSun.value] = maps;
+    lastPos.x = Infinity; // select again
+  }, { standard: true, first: true });
+  if (CLOSE) ctx.later('tree-leaves', async ({ texture }) => {
     const t = await texture(leafFile, { srgb: true, anisotropy });
     t.minFilter = THREE.LinearMipmapNearestFilter; // half the reads; leaves hide the steps between levels
     ctx.renderer.initTexture(t);
     leafMap.value = t;
-    const bake = async () => {
-      const baked = await bakeCards(ctx, close.map((c) => c.mesh.geometry), t, { pause, leaf: LEAF, bark: BARK, covered: COVERED(leafWidth, anisotropy) });
-      cardMap.value = baked.colour; facingMap.value = baked.facing; outline.value = baked.outline;
-      lastPos.x = Infinity; // select again
-    };
-    await wood; // the cards are pictures of it
-    await bake();
-    // Pictures drawn on the graphics card are gone when it is reset.
-    ctx.renderer.domElement.addEventListener('webglcontextrestored', () => { cardMap.value = null; flat.value = 0; lastPos.x = Infinity; bake(); });
   }, { standard: true, first: true });
   ctx.onUpdate((dt) => {
     time.value += dt;
