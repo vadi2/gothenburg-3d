@@ -2,6 +2,7 @@
 // ground is split until it fits. Every corner keeps its own height above the ground.
 // No three.js or ctx here: worker-drape.js runs this too.
 import { Cutter } from './low-water.js';
+import { patchesIn } from './height-field.js';
 import { ribbonMesh } from './ribbons.js';
 
 class Floats {
@@ -20,7 +21,9 @@ class Floats {
 export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut }, T) {
   if (ribbons) ({ position: a, color: C } = ribbonMesh(ribbons));
   if (cut) ({ position: a, color: C } = new Cutter(cut).trim(a, C));
-  const { cols, rows, cell, x0, z0, h, heightAt, normalAt } = T;
+  const { cols, rows, cell, x0, z0, h, fine, heightAt, normalAt } = T;
+  // m between the places where the ground may bend in a box: less where a street has its own bed
+  const steps = (ax, az, bx, bz) => (fine && patchesIn(T, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)) ? cell / fine.N : cell);
   const size = Math.ceil(a.length * 1.6);
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
   let cr = 0, cg = 0, cb = 0;
@@ -43,7 +46,7 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
     const len = Math.sqrt((bx - ax) ** 2 + (bz - az) ** 2);
     if (len < 2) return true;
     if (Math.abs(heightAt((ax + bx) / 2, (az + bz) / 2) - (ha + hb) / 2) > tol) return false;
-    const n = Math.ceil(len / cell);
+    const n = Math.ceil(len / steps(ax, az, bx, bz));
     if (n < 2) return true;
     if (ax > bx || (ax === bx && az > bz)) { let t = ax; ax = bx; bx = t; t = az; az = bz; bz = t; t = ha; ha = hb; hb = t; }
     for (let i = 1; i < n; i++) {
@@ -53,18 +56,20 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
     return true;
   };
   // The same for the inside of a triangle whose edges all fit: its middle and every grid point in it.
+  const big = cell;
   const insideFits = (ax, az, ha, bx, bz, hb, cx, cz, hc) => {
     if (Math.abs(heightAt((ax + bx + cx) / 3, (az + bz + cz) / 3) - (ha + hb + hc) / 3) > tol) return false;
     const minx = Math.min(ax, bx, cx), maxx = Math.max(ax, bx, cx), minz = Math.min(az, bz, cz), maxz = Math.max(az, bz, cz);
+    const cell = steps(minx, minz, maxx, maxz);
     if (maxx - minx < cell * 1.5 && maxz - minz < cell * 1.5) return true;
     const ux = bx - ax, uz = bz - az, vx = cx - ax, vz = cz - az, det = ux * vz - uz * vx;
     if (Math.abs(det) < 1e-6) return true;
-    const c1 = Math.min(cols - 1, Math.floor((maxx - x0) / cell)), r1 = Math.min(rows - 1, Math.floor((maxz - z0) / cell));
+    const c1 = Math.min((cols - 1) * big / cell, Math.floor((maxx - x0) / cell)), r1 = Math.min((rows - 1) * big / cell, Math.floor((maxz - z0) / cell));
     for (let r = Math.max(0, Math.ceil((minz - z0) / cell)); r <= r1; r++) for (let c = Math.max(0, Math.ceil((minx - x0) / cell)); c <= c1; c++) {
       const px = x0 + c * cell - ax, pz = z0 + r * cell - az;
       const s = (px * vz - pz * vx) / det, t = (ux * pz - uz * px) / det;
       if (s < 0 || t < 0 || s + t > 1) continue;
-      if (Math.abs(h[r * cols + c] - (ha + (hb - ha) * s + (hc - ha) * t)) > tol) return false;
+      if (Math.abs((cell === big ? h[r * cols + c] : heightAt(x0 + c * cell, z0 + r * cell)) - (ha + (hb - ha) * s + (hc - ha) * t)) > tol) return false;
     }
     return true;
   };

@@ -1,0 +1,190 @@
+"""Streets on hillsides lie level from side to side, in finer steps than the height grid has: writes terrain-fine.bin.
+
+Usage: python3 -I pipeline/level_streets.py [DATA_DIR]   (default: public/data)
+Needs: pip install numpy scipy shapely. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
+level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
+street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
+above it and filled up below it. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+
+terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
+the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
+(left + up - up left), zigzag, all low bytes before all high bytes. Between them the correction is bilinear, and 0 round the outside.
+"""
+import gzip, json, pathlib, sys
+import numpy as np
+import shapely
+from scipy import sparse
+from scipy.sparse import linalg
+from scipy.spatial import cKDTree
+from shapely.geometry import LineString, Polygon
+
+N = 5             # steps per cell of 16 m
+STEP = 3.0        # m between the places looked at along a street
+SIDE = 4.0        # m from the middle to where the tilt is measured
+TILT = (0.10, 0.14)  # tilt that starts to count, and that counts in full
+SPREAD = 20.0     # m further along the street that is levelled too, fading out
+WALK = 2.6        # m of pavement beside the carriageway
+SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
+SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
+MOST = 4.0        # m that a bed may rise or sink, about
+BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
+FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
+KEEP = {"bridge": (5.0, 20.0), "tunnel": (12.0, 30.0), "water": (12.0, 32.0)}  # m round these: nothing moves within the first, all may beyond the second
+EDGE = 100.0      # m round the play area that is done too
+WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
+
+
+def smooth(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def heights(data):
+    head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
+    n = head["cols"] * head["rows"]
+    z = np.frombuffer(buf, np.uint8, n).astype(np.int32) | np.frombuffer(buf, np.uint8, n, n).astype(np.int32) << 8
+    h = np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(head["rows"], head["cols"]), axis=0), axis=1) * head["scale"]
+
+    def at(p):
+        u, v = np.clip((p[:, 0] - head["x0"]) / head["cell"], 0, head["cols"] - 1), np.clip((-p[:, 1] - head["z0"]) / head["cell"], 0, head["rows"] - 1)
+        c, r = np.minimum(u.astype(int), head["cols"] - 2), np.minimum(v.astype(int), head["rows"] - 2)
+        fu, fv = u - c, v - r
+        return (h[r, c] * (1 - fu) + h[r, c + 1] * fu) * (1 - fv) + (h[r + 1, c] * (1 - fu) + h[r + 1, c + 1] * fu) * fv
+    return head, at
+
+
+def streets(segments):
+    """Places every STEP m: where, which way, half the width, street number; and rows of three in a line, also over the joints between segments."""
+    P, D, W, K, triples, ends = [], [], [], [], [], {}
+    n = 0
+    for k, s in enumerate(segments):
+        if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH):
+            continue
+        line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
+        m = max(2, round(line.length / STEP))
+        p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
+        d = np.gradient(p, axis=0)
+        P.append(p); D.append(d / np.maximum(np.hypot(*d.T), 1e-6)[:, None])
+        W.append(np.full(m + 1, 1.6 if s["t"] == "rail" else (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2 + (0.8 if s["c"] in ("motorway", "trunk", "service") else WALK)))
+        K.append(np.full(m + 1, k))
+        i = np.arange(n, n + m + 1)
+        triples.append(np.stack([i[:-2], i[1:-1], i[2:]], axis=1))
+        for end, near in ((i[0], i[1]), (i[-1], i[-2])):
+            ends.setdefault(tuple(np.round(P[-1][end - n], 1)) + (s["t"],), []).append((end, near))
+        n += m + 1
+    P, D = np.concatenate(P), np.concatenate(D)
+    same = []
+    for at in ends.values():
+        for a, (e, near) in enumerate(at):
+            for f, far in at[a + 1:]:
+                same.append((e, f))
+                if ((P[near] - P[e]) * (P[far] - P[f])).sum() < 0:  # straight on
+                    triples.append(np.array([[near, e, far]]))
+    return P, D, np.concatenate(W), np.concatenate(K), np.concatenate(triples), np.array(same)
+
+
+def main(data):
+    head, ground = heights(data)
+    segments = json.loads((data / "roads.json").read_text())["segments"]
+    P, D, W, K, triples, same = streets(segments)
+    side = np.stack([-D[:, 1], D[:, 0]], axis=1) * SIDE
+    tilt = np.abs(ground(P + side) - ground(P - side)) / (2 * SIDE)
+
+    # Where nothing moves
+    keep = {"bridge": [], "tunnel": [], "water": []}
+    for s in segments:
+        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
+            keep["tunnel" if s.get("tu") else "bridge"].append(LineString(np.reshape(s["p"], (-1, 2)) / 10))
+    for w in json.loads((data / "water.json").read_text())["water"]:
+        if "r" in w:
+            keep["water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
+
+    def free(p):
+        out, points = np.ones(len(p)), shapely.points(p)
+        for k, (none, full) in KEEP.items():
+            i, far = shapely.STRtree(keep[k]).query_nearest(points, max_distance=full, return_distance=True, all_matches=False)
+            out[i[0]] = np.minimum(out[i[0]], smooth((far - none) / (full - none)))
+        return out
+
+    # How much each place asks to be levelled: its own tilt, or that of a place near it
+    own = np.clip((tilt - TILT[0]) / (TILT[1] - TILT[0]), 0, 1)
+    tree, bad = cKDTree(P), np.flatnonzero(own > 0)
+    ask, near = own.copy(), cKDTree(P[bad])
+    pairs = tree.sparse_distance_matrix(near, SPREAD, output_type="coo_matrix")
+    np.maximum.at(ask, pairs.row, own[bad][pairs.col] * smooth(1.4 * (1 - pairs.data / SPREAD)))
+    west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
+    ask *= free(P) * ((P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE))
+
+    # The height of the bed: that of the ground down the middle, ironed out, and the same for streets side by side
+    y0, n = ground(P), len(P)
+    rows = np.arange(len(triples))
+    bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
+    beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
+    beside = beside[K[beside[:, 0]] != K[beside[:, 1]]]
+    d = P[beside[:, 0]] - P[beside[:, 1]]
+    touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
+    across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
+    beside = beside[across]
+    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), 2 * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1)])
+    tie = np.concatenate([same, touch, beside])
+    rows = np.arange(len(tie))
+    link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
+    hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
+    A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
+    y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
+    y = y0 + MOST * np.tanh((y - y0) / MOST)
+    print(f"{len(P)} places, {3 * len(bad) / 1000:.1f} km ask; solver {info}; bed moved {np.abs(y - y0).max():.1f} m at most")
+
+    # The ground on the fine grid
+    cell, cols, fine = head["cell"], head["cols"], head["cell"] / N
+    reach = W.max() + FILL[1]
+    active = P[ask > 0.02]
+    lattice = set()
+    span = int(np.ceil(reach / fine))
+    base = np.round(np.stack([(active[:, 0] - head["x0"]) / fine, (-active[:, 1] - head["z0"]) / fine], axis=1)).astype(int)
+    for a in range(-span, span + 1):
+        for b in range(-span, span + 1):
+            if a * a + b * b <= (span + 1) ** 2:
+                lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
+    L = np.array(sorted(lattice))
+    Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
+    old, streets_, total, sum_, least, gap = ground(Q), cKDTree(P), np.zeros(len(Q)), np.zeros(len(Q)), np.full(len(Q), 1e9), np.zeros(len(Q))
+    for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
+        m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
+        q, j, far = part[m.row], m.col, m.data
+        edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
+        w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
+        np.add.at(total, q, w)
+        np.add.at(sum_, q, w * ask[j] * (y[j] - old[q]))
+        np.minimum.at(least, q, edge)
+    move = np.divide(sum_, total, out=np.zeros(len(Q)), where=total > 0)
+    wide = np.where(move > 0, np.clip(move * 4.5, *FILL), np.clip(-move * 2.2, *BANK))
+    move *= (1 - smooth(least / wide)) * free(Q)
+    cm = np.round(move * 100).astype(int)
+
+    # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.
+    field = {(c, r): v for (c, r), v in zip(map(tuple, L), cm) if abs(v) > 3}
+    cells = set()
+    for c, r in field:
+        for a in ({c // N, (c - 1) // N}):
+            for b in ({r // N, (r - 1) // N}):
+                cells.add((b, a))
+    cells = np.array(sorted(cells))
+    patch = np.array([[[field.get((a * N + i, b * N + j), 0) for i in range(N + 1)] for j in range(N + 1)] for b, a in cells])
+    worth = np.abs(patch).max(axis=(1, 2)) > 3
+    cells, patch = cells[worth], patch[worth]
+    at = cells[:, 0] * cols + cells[:, 1]
+    d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
+    z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
+    raw = np.array([len(at), N], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
+    try:
+        import zopfli.gzip
+        packed = zopfli.gzip.compress(raw, numiterations=15)
+    except ImportError:
+        packed = gzip.compress(raw, 9, mtime=0)
+    (data / "terrain-fine.bin").write_bytes(packed)
+    print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data"))

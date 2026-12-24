@@ -1,7 +1,7 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
 import { distSqToSegment } from './geo.js';
-import { heightField } from './height-field.js';
+import { fineHeights, heightField } from './height-field.js';
 import { Cutter } from './low-water.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
@@ -17,8 +17,9 @@ export const tileCount = ({ cols, rows }) => Math.ceil((rows + 1) / TILE) * Math
 /**
  * Height grid with bilinear sampling. Heights outside the grid repeat its edge. `buf` = terrain.bin, inflated: each height as
  * its difference from (left + up - up left), zigzag, all low bytes before all high bytes, then the map of the paving.
+ * fine = terrain-fine.bin, inflated: the beds of streets on hillsides.
  */
-export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
+export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fine) {
   const bytes = cols * rows * 2 + paved.cols * paved.rows;
   if (buf.byteLength !== bytes) throw new Error(`terrain.bin: ${buf.byteLength} bytes, expected ${bytes}`);
   const n = cols * rows, low = new Uint8Array(buf, 0, n), high = new Uint8Array(buf, n, n), pave = new Uint8Array(buf, 2 * n);
@@ -31,7 +32,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
   }
 
   stoneQuays(pave, paved, cell, x0, z0);
-  const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() } });
+  const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() }, fine: fine && fineHeights(fine, cols, rows) });
   // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
   const between = (get) => (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell / paved.step, 0), paved.cols - 1), v = Math.min(Math.max((z - z0) / cell / paved.step, 0), paved.rows - 1);
@@ -65,25 +66,43 @@ function stoneQuays(pave, { step, cols, rows }, cell, x0, z0) {
 }
 
 /** Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist: how fine cell i is split (n x n), and how far its corners sink. */
-function cellFit(h, cols, i) {
+function cellFit(T, i) {
+  const { h, cols, fine } = T;
+  if (fine && fine.at[i]) return fineFit(T, i);
   const miss = Math.abs(h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / 4, n = Math.min(Math.max(Math.ceil(Math.sqrt(miss / MAX_MISS)), 1), 6);
   return { n, down: 0.1 + miss / (n * n) };
 }
 
+/** The same for a cell with corrections: along their steps, or twice as fine. */
+function fineFit({ h, cols, fine }, i) {
+  const { N, at, d } = fine, fits = fine.fits ??= [];
+  const p = at[i] - 1;
+  if (fits[p]) return fits[p];
+  const whole = (h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / (N * N);
+  let miss = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const k = (p * (N + 1) + r) * (N + 1) + c;
+    miss = Math.max(miss, Math.abs(whole + d[k] + d[k + N + 2] - d[k + 1] - d[k + N + 1]) / 4);
+  }
+  const twice = miss > MAX_MISS ? 2 : 1;
+  return fits[p] = { n: N * twice, down: 0.1 + miss / (twice * twice) };
+}
+
 /** Returns (x, z): how far below heightAt() the bare ground is drawn there, m. */
-export function groundSink({ cols, rows, cell, x0, z0, h }) {
+export function groundSink(T) {
+  const { cols, rows, cell, x0, z0, heightAt } = T;
   const corner = (r, c) => {
     let down = 0.1;
-    for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < rows - 1 && b < cols - 1) down = Math.max(down, cellFit(h, cols, a * cols + b).down);
+    for (const a of [r - 1, r]) for (const b of [c - 1, c]) if (a >= 0 && b >= 0 && a < rows - 1 && b < cols - 1) down = Math.max(down, cellFit(T, a * cols + b).down);
     return down;
   };
-  const high = (r, c, fu, fv) => { const i = r * cols + c, a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu; return a + (b - a) * fv; };
+  const high = (r, c, fu, fv) => heightAt(x0 + (c + fu) * cell, z0 + (r + fv) * cell);
   return (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r;
     const down = (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
     // The triangle it lies in, cut as in terrainTiles().
-    const { n } = cellFit(h, cols, r * cols + c), a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
+    const { n } = cellFit(T, r * cols + c), a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
     const flat = p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
@@ -103,7 +122,7 @@ export function terrainTiles(T, low, high, water = []) {
   const sink = new Float32Array(h.length).fill(0.1);
   for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
     const i = r * cols + c;
-    const { n, down: e } = cellFit(h, cols, i);
+    const { n, down: e } = cellFit(T, i);
     split[i] = n;
     if (e > sink[i]) sink[i] = e;
     if (e > sink[i + 1]) sink[i + 1] = e;
@@ -144,7 +163,9 @@ export function terrainTiles(T, low, high, water = []) {
       // Lawn between the houses, drier grass on the hills. Paving and bare rock come from groundSurface.
       const hill = Math.min(Math.max(y / HILL, 0), 1);
       for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
-      pav[k / 3 * 2] = T.pavedAt(x, z);
+      // Below 0: a steep bank of earth that was filled up for a street, where grass grows instead of rock.
+      const fill = T.filledAt(x, z);
+      pav[k / 3 * 2] = T.pavedAt(x, z) - (fill > 0 ? Math.min(fill / 0.4, 1) * Math.min(Math.max((Math.sqrt(1 - nor[k + 1] ** 2) / nor[k + 1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1) : 0);
       pav[k / 3 * 2 + 1] = T.openAt(x, z);
       k += 3;
     };
