@@ -16,7 +16,6 @@ const ROLL = 0.3, AIR = 0.01, G = 9.81; // coasting: rolling resistance + air dr
 const CLIMB = 4;             // share of pace lost per unit of slope: a 10% hill costs 40%
 const TURN_RATE = 1.9;       // rad/s at low speed
 const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the wider the turn
-const ALONG = [3, 6, 9, 12, 15, -3, -6, -9, -12, -15, 20, 25, 30, -20, -25, -30]; // m along the street to look for a place with nothing behind it, in this order
 const RADIUS = 0.45;         // collision radius
 const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
@@ -89,27 +88,22 @@ export function createBike(ctx) {
           const back = keepRight(ctx, r, at.heading + Math.PI, free, parked);
           if (roomAhead(ctx, back, WAY_OUT) === WAY_OUT) at = back;
         }
-        // The camera comes down behind the bike. With a wall or a parked car there, start a little further along the street, or further back. By a link
-        // you start where it says, wall or not, but not with the camera in a car.
-        const put = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
-        const walled = (q) => {
-          if ([2, 4, 6].some((d) => {
-            const bx = q.x - Math.sin(q.heading) * d, bz = q.z - Math.cos(q.heading) * d;
-            return (outside && ctx.blockedAt(bx, bz)) || parked(bx, bz, 0.5);
-          })) return true;
-          put(q); // beside a wall the camera stands to one side: ask where
-          chase.view(eye, sight);
-          return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3);
+        // The camera comes down behind the bike. With a wall there, start a little further along the street.
+        const walled = (q) => outside && [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
+        const first = at, along = (d) => {
+          const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
+          if (!q || !fits(q) || Math.abs(surfaceOf(q.seg, q.x, q.z) - surfaceOf(first.seg, first.x, first.z)) > 3) return null; // the street beside a ramp, not on it
+          const next = keepRight(ctx, q, first.heading, free, parked);
+          return !walled(next) && Math.cos(next.heading - first.heading) > 0.9 ? next : null; // not round a corner
         };
-        if ((outside || facing === null) && walled(at)) {
-          const { heading, x: fx, z: fz } = at, room = roomAhead(ctx, at, DEAD_END);
-          search: for (const way of [heading, heading + Math.PI]) for (const d of ALONG) { // the other way round only if there is nothing this way
-            const q = ctx.nearestRoad(fx + Math.sin(heading) * d, fz + Math.cos(heading) * d, 6, rideable);
-            const next = q && fits(q) ? keepRight(ctx, q, way, free, parked) : null;
-            if (next && Math.cos(next.heading - way) > 0.9 && roomAhead(ctx, next, DEAD_END) >= room && !walled(next)) { at = next; break search; } // not round a corner, nor with less room ahead
-          }
+        for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
+        const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
+        // Nor over a parked car. It leans to the open side of the street, so ask where it is.
+        const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
+        if (overCar(at)) {
+          const better = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).find((q) => q && !overCar(q));
+          start(better ?? at);
         }
-        put(at);
       } else player.spawn(x, z, 0);
       return !!r;
     },
@@ -117,9 +111,8 @@ export function createBike(ctx) {
     chaseView(eye, target) { chase.view(eye, target); },
   };
   ctx.player = player;
-  const eye = new THREE.Vector3(), sight = new THREE.Vector3();
 
-  const chase = createChaseCamera(ctx, player);
+  const chase = createChaseCamera(ctx, player), eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let lean = 0;        // radians into the corner
 
   /** Height to stand at on street `seg` itself: up on its ramp or bridge, or under the one that crosses it. */
