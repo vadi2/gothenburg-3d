@@ -25,10 +25,6 @@ export const POSTWAR = {
   greenShades: { style: MODERN, walls: ['#4c5d53'], seed: 60, roof: 'flat', cap: '#7b7975' },
   lowPanels: { style: MODERN, walls: ['#7c5a4c'], seed: 140, roof: 'flat', cap: '#c9c8c2' },
   warmBrick: { style: MODERN, walls: ['#a5937f'], brick: 1, seed: 140, roof: 'flat', cap: '#8b8478' },
-  school: {
-    style: LAMELLA, plain: 1, walls: ['#6b4f47'], brick: 1, roof: 'flat', cap: '#8f918e',
-    tower: { ground: 1, ring: [-245.6, -1077.4, -260.6, -1076.6, -264.3, -1118.2, -249.3, -1119.6], h: 30, style: MODERN, seed: 130, wall: '#8b9a92', gable: '#c0b8af', cap: '#b9b4ac' },
-  },
   hospital: {
     style: LAMELLA, plain: 1, walls: ['#85595c'], roof: 'flat', cap: '#8ca2aa',
     tower: { ring: [-359.3, -2787.3, -309.8, -2824.6, -300.7, -2812.7, -350.2, -2775.4], h: 65, wall: '#bfa992', brick: 1, cap: '#8ca2aa' },
@@ -48,7 +44,6 @@ const HOUSES = [
   [-760, -836, 'glassBands'],             // Järntorget, south-east side: the map has its height
   [-6, 147, 'whiteStone'],                // Östra Hamngatan 7 and 9: the map has their heights
   [-12, 161, 'whiteStone'],
-  [-335, -1175, 'school', 8],             // school of business: wings of two floors, a tower of eight at the corner (its place is a guess)
   [-317, -2588, 'yellowFlat', 17],        // medical library
   [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
   [-1590, -1125, 'brownSheet'],           // Masthuggsterrassen at Klingners plats; which of the others is yellow and which white is a guess
