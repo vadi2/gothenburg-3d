@@ -1108,6 +1108,8 @@ function beamMesh(THREE, trams, lit) {
         vP = uv * 2.0 - 1.0;
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(position * ${ONLY_OWN}, 1.0);
         vC = (power < 0.0 ? -power * vec3(1.0, 0.74, 0.42) : tint * power * (position.y < 0.1 && tint.r < 0.9 ? 0.3 : 1.0)) * (1.0 - smoothstep(500.0, 1200.0, -mv.z));
+        // The halo of a lamp is a flat sheet: gone before it is seen as a line from the side.
+        if (power > 0.6) vC *= smoothstep(0.04, 0.4, abs(dot(normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal), normalize(mv.xyz))));
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
