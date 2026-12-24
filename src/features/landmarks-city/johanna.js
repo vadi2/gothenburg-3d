@@ -16,7 +16,7 @@ export const BRONZES = [['johanna', [{ k: 0.98, y: 5.5 }]], ['swan', ring(4, 0.2
 export function buildJohanna(THREE, p, drop) {
   const M = () => new THREE.Matrix4(), foot = -drop - 0.5, hash = (a, b) => Math.abs(Math.sin(a * 12.99 + b * 78.23) * 437.58) % 1;
   const at = (a, r, y) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r), turned = (a, x, y, z) => M().makeRotationY(a).multiply(M().makeTranslation(x, y, z));
-  const bead = (r, hex, x, y, z) => p.add(new THREE.SphereGeometry(r, 6, 4), hex, M().makeTranslation(x, y, z));
+  const bead = (r, hex, x, y, z) => p.add(new THREE.SphereGeometry(r, 5, r < 0.02 ? 2 : 4), hex, M().makeTranslation(x, y, z));
   // Stone: a round plinth with four flights of two steps, the basin on it
   p.lathe([[EDGE, foot], [EDGE, FLOOR - 0.05], [EDGE - 0.02, FLOOR - 0.012], [EDGE - 0.06, FLOOR], [BASIN - 0.1, FLOOR]], 72, PLINTH, 0, 0, 0);
   p.lathe([[BASIN, FLOOR - 0.02], [BASIN, FLOOR + 0.11], [BASIN - 0.05, FLOOR + 0.15], [BASIN - 0.05, RIM - 0.13], [BASIN - 0.03, RIM - 0.1], [BASIN, RIM - 0.07], [BASIN, RIM - 0.02], [BASIN - 0.03, RIM], [BASIN - 0.3, RIM - 0.01], [BASIN - 0.33, RIM - 0.04], [BASIN - 0.33, 0.4]], 72, GRANITE, 0, 0, 0);
@@ -47,7 +47,7 @@ export function buildJohanna(THREE, p, drop) {
     }
   }
   // The bowl: egg-shaped bosses round the belly, a wide green lip
-  const N = 144, bowl = new THREE.LatheGeometry([[0.5, 1.88], [0.86, 1.87], [1.18, 1.9], [1.36, 1.97], [1.43, 2.05], [1.4, 2.12], [1.3, 2.16], [1.36, 2.2], [1.52, 2.23], [BOWL, 2.27], [BOWL + 0.01, 2.3], [BOWL - 0.03, 2.315], [BOWL - 0.14, 2.3], [BOWL - 0.2, 2.24], [0.4, 2.2]].map((v) => new THREE.Vector2(...v)), N), pos = bowl.attributes.position;
+  const N = 108, bowl = new THREE.LatheGeometry([[0.5, 1.88], [0.86, 1.87], [1.18, 1.9], [1.36, 1.97], [1.43, 2.05], [1.4, 2.12], [1.3, 2.16], [1.36, 2.2], [1.52, 2.23], [BOWL, 2.27], [BOWL + 0.01, 2.3], [BOWL - 0.03, 2.315], [BOWL - 0.14, 2.3], [BOWL - 0.2, 2.24], [0.4, 2.2]].map((v) => new THREE.Vector2(...v)), N), pos = bowl.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i), r = Math.hypot(pos.getX(i), pos.getZ(i)); if (r < 1.1 || y > 2.14) continue;
     const k = 1 + 0.06 * (Math.abs(Math.sin(Math.atan2(pos.getX(i), pos.getZ(i)) * 18)) ** 0.6 - 0.7); pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * k);
@@ -78,14 +78,14 @@ export function buildJohanna(THREE, p, drop) {
   for (let i = 0; i < 8; i++) { // a thick column of foam: a lumpy core in two running shells of drops, and some that fall outside
     const a = ((i + 0.5) / 8) * TAU, c = at(a, 2.45, 0), high = 0.52 + 0.1 * hash(i, 1), sides = 14;
     const column = (wide, rough, tall, n, hex) => {
-      const jet = new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return new THREE.Vector2(wide * (1 - 0.32 * u) * Math.sqrt(1.0001 - u ** 5), u * high * tall); }), sides), q = jet.attributes.position;
+      const jet = new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, k) => { const u = k / n; return new THREE.Vector2(wide * (1 - 0.14 * u) * Math.sqrt(1.0001 - u ** 5), u * high * tall); }), sides), q = jet.attributes.position;
       for (let v = 0; v < q.count; v++) { const row = v % (n + 1), side = Math.floor(v / (n + 1)) % sides, k = 1 + rough * (hash(side + 3 * i, row + wide * 50) - 0.5); q.setXYZ(v, q.getX(v) * k, q.getY(v) + (row ? rough * 0.09 * (hash(row, side + i) - 0.5) : 0), q.getZ(v) * k); }
       jet.computeVertexNormals(); p.add(jet, hex, M().makeTranslation(c.x, WATER, c.z));
     };
-    column(0.125, 0.75, 0.94, 11, FOAM); column(0.15, 0.4, 0.98, 6, DOWN); column(0.175, 0.4, 1, 5, DOWN);
+    column(0.125, 0.7, 0.94, 10, FOAM); column(0.165, 0.4, 1, 6, DOWN);
     p.add(new THREE.CircleGeometry(0.3, 14).rotateX(-Math.PI / 2), DOWN, M().makeTranslation(c.x, WATER + 0.012, c.z));
-    for (let k = 0; k < 9; k++) { const b = (k / 9) * TAU + i, r = 0.2 + 0.1 * hash(k, i); arc(new THREE.Vector3(c.x + Math.sin(b) * 0.06, WATER + high * 0.9, c.z + Math.cos(b) * 0.06), new THREE.Vector3(c.x + Math.sin(b) * r, WATER, c.z + Math.cos(b) * r), 0.1, 0.01, DOWN, 6, 3); }
+    for (let k = 0; k < 9; k++) { const b = (k / 9) * TAU + i, r = 0.2 + 0.1 * hash(k, i); arc(new THREE.Vector3(c.x + Math.sin(b) * 0.06, WATER + high * 0.9, c.z + Math.cos(b) * 0.06), new THREE.Vector3(c.x + Math.sin(b) * r, WATER, c.z + Math.cos(b) * r), 0.1, 0.01, DOWN, 4, 3); }
   }
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU, from = at(a, 0.2 + 0.63 * SWAN, 2.5 + 0.87 * SWAN); for (let k = 0; k < 3; k++) arc(from, at(a + (k - 1) * 0.03, 1.38 + 0.05 * k, 2.29), 0.1, k === 1 ? 0.012 : 0.006, OUT); }
-  for (let i = 0; i < 64; i++) { const a = (Math.floor(i / 4) + 0.12 * (i % 4) + 0.5 * hash(Math.floor(i / 4), 3)) / 16 * TAU; arc(at(a, BOWL + 0.015, 2.27), at(a, BOWL + 0.05 + 0.05 * hash(i, 2), WATER), 0.01, 0.0035 + 0.003 * hash(i, 5), DOWN, 5, 3); }
+  for (let i = 0; i < 64; i++) { const a = (Math.floor(i / 4) + 0.12 * (i % 4) + 0.5 * hash(Math.floor(i / 4), 3)) / 16 * TAU; arc(at(a, BOWL + 0.015, 2.27), at(a, BOWL + 0.05 + 0.05 * hash(i, 2), WATER), 0.01, 0.0035 + 0.003 * hash(i, 5), DOWN, 3, 3); }
 }

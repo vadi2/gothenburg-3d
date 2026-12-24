@@ -95,7 +95,7 @@ export function johanna(THREE) {
     const v = [0.232, 1.045, 0.13]; s.limb(off(v, 0.012, 0.004, -0.05), off(v, 0.004, 0.012, 0.045), 0.026, 0.031, 0.015);
     for (let i = 0; i < 4; i++) s.chain([[v[0] - 0.024 + i * 0.019, 1.06, 0.185, 0.012], [v[0] - 0.022 + i * 0.02, 1.045, 0.225 - Math.abs(i - 1.5) * 0.006, 0.011], [v[0] - 0.018 + i * 0.019, 1.01, 0.236 - Math.abs(i - 1.5) * 0.007, 0.009]], 0.005);
   });
-  return Object.assign([[body, 0.38], [cloth, 0.4], [head, 0.22]], { lods: [13000, 1500] });
+  return Object.assign([[body, 0.38], [cloth, 0.4], [head, 0.22]], { lods: [8500, 1200] });
 }
 
 /** A swan standing upright against the column, one unit tall, its back at z = 0, wings laid back along the shaft; its beak, at
@@ -117,7 +117,7 @@ export function swan(THREE) {
     }
     for (let r = 0; r < 5; r++) for (let i = -2; i <= 2; i++) { const a = (i + (r % 2) / 2) * 0.42; s.ball([Math.sin(a) * 0.135, 0.52 - r * 0.07, 0.345 - r * 0.028 + Math.cos(a) * 0.115 - 0.01], [0.034, 0.045, 0.02], 0.006); } // breast feathers
   });
-  return Object.assign([[g, 1]], { lods: [3600, 400] });
+  return Object.assign([[g, 1]], { lods: [1900, 250] });
 }
 
 /** A lion's head, about one unit high, facing +z, with an open mouth. */
@@ -131,5 +131,5 @@ export function lion(THREE) {
     }
     s.limb([-0.06, -0.27, 0.22], [0.06, -0.27, 0.22], 0.06, 0.06, 0.03); s.cut([-0.07, -0.185, 0.36], [0.07, -0.185, 0.36], 0.05, 0.02);
   });
-  return Object.assign([[g, 1]], { lods: [700, 90] });
+  return Object.assign([[g, 1]], { lods: [380, 60] });
 }
