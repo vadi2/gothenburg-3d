@@ -147,3 +147,31 @@ export function clearOf(rings, x, y, radius) {
   }
   return inside;
 }
+
+/**
+ * insetRing() for a ring with bays and stair towers that would fold over themselves: the inset of its plain outline, jogs of up to `jog` metres left out.
+ * As many corners as the ring: those of a jog lie on the straight line behind it. Null if any of it ends up outside the walls.
+ */
+export function insetPlain(r, d, jog) {
+  const plain = withoutJogs(r, jog), s = plain.length < r.length ? insetRing(plain, d) : null;
+  if (!s) return null;
+  const n = r.length, m = plain.length, out = new Array(n), kept = [];
+  for (let i = 0, k = 0; i < n && k < m; i += 2) if (r[i] === plain[k] && r[i + 1] === plain[k + 1]) { kept.push(i); k += 2; }
+  if (kept.length * 2 !== m) return null;
+  kept.forEach((i, q) => {
+    const q1 = (q + 1) % kept.length, k = kept[q1], ax = s[2 * q], ay = s[2 * q + 1], bx = s[2 * q1], by = s[2 * q1 + 1];
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+    let t = 0;
+    out[i] = ax; out[i + 1] = ay;
+    for (let v = (i + 2) % n; v !== k; v = (v + 2) % n) {
+      t = Math.max(t, Math.min(1, ((r[v] - ax) * dx + (r[v + 1] - ay) * dy) / l2));
+      out[v] = ax + dx * t; out[v + 1] = ay + dy * t;
+    }
+  });
+  const hole = signedArea(r) < 0;
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n;
+    for (const t of [0, 0.5]) if (inside(r, out[i] + (out[k] - out[i]) * t, out[i + 1] + (out[k + 1] - out[i + 1]) * t) === hole) return null;
+  }
+  return out;
+}

@@ -158,13 +158,14 @@ export function* createWear(ctx, streets) {
         if (hash01(`t${p.id}:${p.i}:${side}:${s | 0}:${k}`) < 0.4) strip(out, p, t, Math.min(e, t + 5), side * 0.98 - 0.11, side * 0.98 + 0.11, 'seam');
       }
     }
-    // The rails are steel everywhere. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
+    // Tram rails have their groove everywhere, a railway's only where a street crosses it: the rest is roads.js's. On a bed of their own (track-beds.js) they lie clear of the plain ribbon that roads.js
     // draws, which bends with the ground a little differently.
     return () => {
       const rails = (s, e, y) => { if (e - s > 0.01) for (const o of [-0.72, 0.72]) strip(out, p, s, e, o - 0.125, o + 0.125, 'rail', { y }); };
       let from = 0;
-      for (const [s, e] of runs) { rails(from, s, RAIL_Y + 0.05); rails(s, e, RAIL_Y); from = e; }
-      rails(from, p.len, RAIL_Y + 0.05);
+      const own = p.cls === 'tram' ? rails : () => {};
+      for (const [s, e] of runs) { own(from, s, RAIL_Y + 0.05); rails(s, e, RAIL_Y); from = e; }
+      own(from, p.len, RAIL_Y + 0.05);
     };
   }
 

@@ -17,13 +17,18 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 These were made on a computer **without a graphics card** (4 processor cores emulating one), so the times say nothing about
 a real card. What a real card manages is not known yet: nobody has measured it.
 
+## The film
+
+[**gothenburg-short-film.mp4**](https://github.com/vadi2/gothenburg-3d/releases/download/renderer-latest/gothenburg-short-film.mp4), 1920 x 804, 24 pictures a second, 4 rays per pixel,
+denoised: from the harbour in evening mist over Avenyn and Haga to the ship strung with lights. No frame is touched up; the sound is made by code too.
+
 ## Try it
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
 switch `chrome://flags/#enable-unsafe-webgpu`. There are eight places to
 choose from: the sailing ship strung with lights (about 56 MB), Götaplatsen in the snow (about 83 MB), the roofs of Haga in snow (about 83 MB), the fish hall by the canal in the first snow (about 81 MB), Avenyn on a wet evening in December (about 94 MB), Haga in drizzle or snow (about 87 MB), a tram at Valand (about 83 MB) and the harbour in low sun (about 63 MB).
 
-**On Linux**, with a Vulkan driver, nothing to install:
+**On Linux** from 2022 or later (Ubuntu 22.04, Fedora 36, Debian 12 …), with a Vulkan driver and a processor with AVX2, nothing to install:
 
 ```sh
 curl -LO https://github.com/vadi2/gothenburg-3d/releases/download/renderer-latest/gothenburg-film-linux.tar.gz
@@ -90,7 +95,8 @@ build/gbg-render --scene scenes/avenyn-film.gscn --flight shots/film-1.txt --fps
 ffmpeg -framerate 24 -i frames/%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p film.mp4
 ```
 
-The whole film: the workflow `Film` renders every shot of `shots/film` (push to a branch `film/<name>`); unpack its artifacts into one folder and
-`python3 renderer/tools/film-join.py <folder> film.mp4` cuts them together and adds the sound, which `tools/film-sound.py` makes from scratch.
+The whole film: the workflow `Film` renders the shots that `shots/film/settings.json` lists (push to a branch `film/<name>`). `shots/film/cut.json` says which run
+holds which shot and which frames to use; push to a branch `cut/<name>`, and the workflow `Film cut` puts the film together (`tools/film-join.py`), with sound that
+`tools/film-sound.py` makes from scratch, and publishes it.
 
 How it works and what is next: [NOTES.md](NOTES.md).
