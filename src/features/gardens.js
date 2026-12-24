@@ -7,8 +7,10 @@ import { likeMesh } from '../core/warm-programs.js';
 import { slabs, tracks, gate, letterbox, table, trampoline, flagpole, toolShed, shedTrim, greenhouse, panes, collars, dryer } from '../yards/garden-models.js';
 import { leafMaterial, soil, greens, potatoes, beans, blooms, humps, AFAR, compost, barrel, border, roses, borderAfar } from '../yards/crop-models.js';
 import { CROPS } from '../yards/allotments.js';
+import { plotGround } from '../yards/plot-ground.js';
 import { PAINT } from '../yards/plot-models.js';
 
+const AREA = 120, SEEN = 900; // m: the ground of the allotments is one mesh for each square of this size, shown from this far
 const LEAVES = [...CROPS, 'border', 'roses']; // drawn with leaves of one face, and simpler from afar
 const STEP = 6, MAX_ABOVE = 160; // m
 const GATE = [[-0.62, 0, -0.62, 0, 0.06], [0.62, 0, 0.62, 0, 0.06]]; // its posts; the leaf gives way
@@ -52,14 +54,26 @@ export default {
     const ground = new THREE.Group();
     ground.renderOrder = 2.55; // after the parks, before the grass
     scene.add(ground);
-    for (const m of [material, glass, leaves]) ctx.prepare(likeMesh(m));
-    ctx.sky?.onChange?.((sky) => { for (const m of [material, leaves]) m.color.setScalar(sky.rain ? 0.72 : 1); });
+    const earth = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'soil'), areas = [];
+    for (const m of [material, glass, leaves, earth]) ctx.prepare(likeMesh(m));
+    ctx.sky?.onChange?.((sky) => { for (const m of [material, leaves, earth]) m.color.setScalar(sky.rain ? 0.72 : 1); });
 
     const groups = [], m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), nor = [0, 1, 0];
     function* prepare() {
       const { gate: gates } = ctx.gardenThings;
       Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar), trim: ctx.gardenThings.shed, panes: ctx.gardenThings.greenhouse, soil: [] });
       ctx.gardenThings.bedding = [...ctx.gardenThings.border, ...ctx.gardenThings.roses];
+      const squares = new Map();
+      for (const p of ctx.gardenThings.dug) { const k = `${Math.floor(p.x / AREA)},${Math.floor(p.z / AREA)}`; squares.get(k)?.push(p) ?? squares.set(k, [p]); }
+      for (const plots of squares.values()) {
+        const { x, z } = plots[0], y = ctx.heightAt(x, z), height = (a, b) => ctx.heightAt(a, b) - Math.max((ctx.sunkAt?.(a, b) ?? 0) - 0.03, 0);
+        const mesh = new THREE.Mesh(yield* plotGround(THREE, plots, height, x, y, z), earth);
+        mesh.position.set(x, y, z);
+        Object.assign(mesh, { name: 'tree-beds', receiveShadow: true, visible: false });
+        mesh.userData.noTile = true;
+        ground.add(mesh); areas.push(mesh);
+        yield;
+      }
       for (const k of CROPS) ctx.gardenThings.soil.push(...ctx.gardenThings[k]);
       for (const k of LEAVES) { ctx.gardenThings[`${k}Afar`] = ctx.gardenThings[k]; }
       for (const sort in SORTS) {
@@ -90,6 +104,7 @@ export default {
     ctx.onUpdate(() => {
       if (!ready) { if (ctx.gardenThings) { job ??= prepare(); ready = ctx.spare(() => job.next().done); } return; }
       const { x, y, z } = camera.position;
+      for (const a of areas) a.visible = Math.hypot(a.position.x - x, a.position.z - z) < SEEN;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const g of groups) g.mesh.visible = false; atX = Infinity; return; }
       if (Math.hypot(x - atX, z - atZ) < STEP) return;
       atX = x; atZ = z;

@@ -95,7 +95,7 @@ export const bollardStone = (T, h = 0.7, hex = '#787a7d') => {
 
 const BLUE = '#1f56a8', WHITE = '#f1f2ef';
 /** An adult holding a child's hand, as on sign E7, in front of z. */
-function walkers(T, y, z) {
+export function walkers(T, y, z) {
   const limb = (x, v, h, turn, w) => [new T.BoxGeometry(w, h, 0.003).rotateZ(turn).translate(x, y + v, z), WHITE];
   const person = (x, foot, s) => [
     [new T.CircleGeometry(0.036 * s, 14).translate(x, y + foot + 0.4 * s, z + 0.002), WHITE],
