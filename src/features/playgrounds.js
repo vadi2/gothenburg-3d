@@ -21,6 +21,13 @@ export default {
     if (fine) ctx.sky?.reflect?.(material);
     ctx.prepare(likeMesh(material));
 
+    const ground = new THREE.Group(); // ground of rubber lies over the parks, under the grass
+    ground.renderOrder = 2.55;
+    scene.add(ground);
+    let wet = false;
+    const floors = clearLens(boardLook(ctx, fine ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
+    ctx.sky?.onChange((sky) => { if (wet !== !!sky.rain) { wet = !!sky.rain; floors.color.setScalar(wet ? 0.68 : 1); } });
+
     /** Everything on one playground in a single geometry, around its middle. */
     function* meshOf(place) {
       const parts = [], o = new THREE.Object3D(), y = ctx.heightAt(place.x, place.z);
@@ -43,6 +50,13 @@ export default {
       mesh.position.set(place.x, y, place.z);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+      if (place.floor && !place.ground) {
+        yield;
+        const flat = place.ground = new THREE.Mesh(place.floor(THREE, ctx.heightAt, place.x, place.z), floors);
+        flat.name = 'tree-beds'; // tells terrain-grass.js that no grass grows there
+        flat.position.copy(mesh.position); flat.receiveShadow = true; flat.userData.noTile = true;
+        ground.add(flat);
+      }
       return mesh;
     }
 

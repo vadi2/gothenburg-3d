@@ -2,6 +2,7 @@
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { SORTS, PAINTS } from './play-models.js';
+import { isPlikta, plikta } from './plikta.js';
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 // From a small one between two blocks to a park's. m2, and what is wished for, most important first.
@@ -23,6 +24,7 @@ export function* placePlay(ctx, landuse) {
     yield;
     const rings = a.r.map((r) => flatToXZArray(r)), { minx, maxx, minz, maxz } = boundsOf(rings[0]), m2 = Math.abs(area(rings[0]));
     const inside = (x, z) => rings.reduce((on, r) => on !== pointInRing(x, z, r), false);
+    if (a.c === 'playground' && isPlikta(inside)) { places.push(plikta(ctx)); continue; }
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
     const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), things = [];
     for (const [i, sort] of kit.entries()) {
