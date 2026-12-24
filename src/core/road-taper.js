@@ -5,16 +5,14 @@ import { highwayLanes, isHighway, linesOf, roadWidth } from './road-width.js';
 
 const PER_METRE = 26, LEAST = 14, MOST = 46; // m along the road for each metre sideways
 const PIECE = 8; // m: guard rails follow in steps of this
-const DRIVEN = /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)$/;
 const cache = new WeakMap();
 
-/** The places where exactly two parts of a highway meet that differ in width: [{ wide, slim }], each { s, end: 0 first, 1 last }. */
+/** The places where a highway goes on in another width, with or without a ramp beside it: [{ wide, slim }], each { s, end: 0 first, 1 last }. */
 export function widthChanges(segments) {
   const nodes = new Map(), out = [];
-  for (const s of segments) if (s.t === 'road' && isHighway(s)) for (const end of [0, 1]) nodes.set(key(s, end), []);
-  for (const s of segments) if (s.t === 'road' && DRIVEN.test(s.c)) for (const end of [0, 1]) nodes.get(key(s, end))?.push({ s, end });
+  for (const s of segments) if (s.t === 'road' && isHighway(s)) for (const end of [0, 1]) { const k = key(s, end); if (nodes.has(k)) nodes.get(k).push({ s, end }); else nodes.set(k, [{ s, end }]); }
   for (const arms of nodes.values()) {
-    if (arms.length !== 2 || arms[0].s === arms[1].s || !arms.every(({ s }) => isHighway(s))) continue;
+    if (arms.length !== 2 || arms[0].s === arms[1].s || arms[0].end === arms[1].end) continue;
     const [wide, slim] = arms.sort((a, b) => roadWidth(b.s) - roadWidth(a.s));
     if (roadWidth(wide.s) - roadWidth(slim.s) >= 0.3) out.push({ wide, slim });
   }
