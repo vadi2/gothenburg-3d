@@ -8,6 +8,7 @@ import { cityPage } from './lib/city-page.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
 const LIMITS = { missing: 800, narrow: 500, step: 55, wall: 12, post: 16 };
+const IN_WALLS = 850; // m, see edges
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
@@ -99,6 +100,27 @@ const painted = await city.page.evaluate((places) => places.map(([x, z]) => {
   return near.length ? (has('zebra') ? 'z' : '') + (has('bikes') ? 'b' : '') + (has('red') ? 'r' : '') || '-' : 'no crossing';
 }), PAINT);
 
+// Every cycle path in the city, not only the main routes: how much of its edge lies in a house or behind a wall.
+const edges = await city.page.evaluate(async () => {
+  const { ctx } = window.__game, me = ctx.player.position, kept = me.clone(), EVERY = 4;
+  const list = [];
+  for (const s of (await ctx.load('roads')).segments) {
+    if (s.c !== 'cycleway' || s.br || s.tu || s.lv) continue;
+    const half = (s.w ?? 26) / 20 - 0.35;
+    for (let i = 0, carry = 0; i + 3 < s.p.length; i += 2) {
+      const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, dx = s.p[i + 2] / 10 - ax, dz = -s.p[i + 3] / 10 - az, len = Math.hypot(dx, dz);
+      for (; carry < len; carry += EVERY) {
+        const x = ax + dx * carry / len, z = az + dz * carry / len;
+        me.set(x, ctx.groundAt(x, z), z);
+        if ([0, half, -half].some((o) => ctx.blockedAt(x - dz / len * o, z + dx / len * o))) list.push([Math.round(x), Math.round(z)]);
+      }
+      carry -= len;
+    }
+  }
+  me.copy(kept);
+  return { m: list.length * EVERY, list };
+});
+
 const errors = await city.errors();
 await city.close();
 mkdirSync(out, { recursive: true });
@@ -115,6 +137,9 @@ for (const [c, limit] of Object.entries(LIMITS)) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${SAYS[c]}: ${places} places, ${m} m (at most ${limit} ${IN_METRES.has(c) ? 'm' : 'places'})`);
   if (!ok || list) for (const r of results) for (const p of r[c].slice(0, list ? 99 : 3)) console.log(`       ${p.x},${p.z}  ${p.m} m  ${p.what}  (${r.n})`);
 }
+console.log(`${edges.m <= IN_WALLS ? 'ok  ' : 'FAIL'} the edge of a cycle path lies in a house or behind a wall for ${edges.m} m in the whole city (at most ${IN_WALLS} m)`);
+if (edges.m > IN_WALLS) bad++;
+if (list) console.log(`       ${edges.list.map((p) => p.join()).join('  ')}`);
 LANES.forEach(([x, z, own, among], i) => {
   const ok = laned[i][0] === own && laned[i][1] === among;
   if (!ok) bad++;
