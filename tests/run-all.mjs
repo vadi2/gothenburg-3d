@@ -17,7 +17,7 @@ const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 m
 // the pages that are shared included. Beside them run the tests with a few features.
 const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
-const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2 };
+const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
