@@ -9,6 +9,7 @@
 import { GRIP } from './pram.js';
 import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
+import { DRINK_TALL } from './tableware.js';
 import { overLamplight } from '../../core/over-lamplight.js';
 
 const SETS = {
@@ -238,7 +239,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0 };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0 };
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
@@ -340,7 +341,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
-  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), FOOT = joint('R_Foot');
+  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FOOT = joint('R_Foot');
   const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK].map(ancestry), LEGS = [...new Set([KNEE[0], FOOT].flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
   /** Turns the upper body (i: 0) or the head (1) about an axis of the body; everything above goes along. */
   function bend(q, h, { offset }, i, axis, angle) {
@@ -377,6 +378,51 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       for (const i of [0, 1]) reach(q, h, e, i, (out) => goal.set(x + out * 0.07, y + 0.1, z + 0.02), 0.5);
     } else for (const i of [0, 1]) rest(q, h, e, i, 1, 0); // the hands stay where they were when the back moves
   }
+  // At a table: a forearm on it, a hand by the glass, and now and then a sip. Tableware.js notes in p.glass where the glass stands, in the world.
+  const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
+  function atTable(q, h, g, p, e, x, y, z, turn, step, alone) {
+    const s = p.scan, { glass } = p, sin = Math.sin(turn), cos = Math.cos(turn), dx = glass.x - x, dz = glass.z - z;
+    palms[0] = palms[1] = 0;
+    for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, e.offset); lap[i].copy(at[LIMB[i].list[2]]); }
+    if (chance(p, 29.3) < 0.15) return; // hands in the lap
+    bend(q, h, e, 0, X, 0.08 + 0.16 * chance(p, 9.1));
+    cup.set(dx * cos - dz * sin, glass.y - y, dx * sin + dz * cos).divideScalar(s.scale);
+    const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7);
+    if (s.sip > 0) { s.sip += step; if (s.sip > SIP) s.sip = 0; }
+    else if (s.say === 0 && !(alone && i) && speaker(g) !== p && (seconds.value + p.seed * 97) % every < 0.4) s.sip = 0.001;
+    const w = ease(Math.max(0, Math.min(1, s.sip / 1.1, (SIP - s.sip) / 1.1)));
+    if (w > 0) {
+      for (const j of SKULL) locate(j, q, h, e.offset);
+      lips.copy(at[HEAD]); lips.y += 0.005 - tall; lips.z += 0.155;
+      cup.lerp(lips, w);
+      const up = (glass.up ||= [0, 0, 0]); glass.when = seconds.value;
+      up[0] = x + (cup.x * cos + cup.z * sin) * s.scale; up[1] = y + cup.y * s.scale; up[2] = z + (cup.z * cos - cup.x * sin) * s.scale;
+    }
+    lap[i].set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w); palms[i] = 0.3; // raised, the hand points up from the wrist
+    lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
+    for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
+  }
+  /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
+  function pocket(q, h, e, i, share, k) {
+    const { s, list: [, elbow, hand] } = LIMB[i], thigh = HIP[i];
+    for (const j of LEGS) locate(j, q, h, e.offset);
+    lap[i].copy(at[thigh]); lap[i].x += (i ? -1 : 1) * 0.04 * k; lap[i].y += 0.015 * k; lap[i].z += 0.005 * k;
+    C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), 0);
+    for (const j of lineage[i]) locate(j, C, h, e.offset);
+    swing.setFromUnitVectors(from.subVectors(at[hand], at[elbow]).normalize(), to.set(i ? 0.12 : -0.12, -1, 0.05).normalize()); settle(hand, C);
+    take(q, C, ARM[s], share);
+  }
+  /** What the hands of somebody who just stands there do: folded arms, in the pockets, or nothing. */
+  function idling(q, h, p, e, share) {
+    const way = chance(p, 31.7), skirt = e.look[2] === 'SKIRT', k = e.tall / 1.75;
+    if (e.child || way > (skirt ? 0.4 : 0.66)) return;
+    if (way < 0.3 || skirt) {
+      lap[0].set(-0.03, 1.13, 0.2).multiplyScalar(k); lap[1].set(0.03, 1.17, 0.235).multiplyScalar(k);
+      for (const i of [0, 1]) rest(q, h, e, i, share, 0.9);
+    } else for (const i of way < 0.52 ? [0, 1] : [way < 0.59 ? 0 : 1]) {
+      pocket(q, h, e, i, share, k);
+    }
+  }
   const TALKING = [...ARM.L, ...ARM.R, ...FINGERS], speaker = (g) => g.members[Math.floor(seconds.value / 7 + g.id * 0.37) % g.members.length];
   function stance(g, p, sex) {
     const n = (k) => 1 + Math.floor(((p.seed * 1.37) % 1) * k);
@@ -410,7 +456,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (up < 1 && go < 1) {
           sample(clips[s.clip], t, A, ha, leg);
           if (s.mix < 1 && s.was) { sample(clips[s.was], t, B, hb, leg); blend(A, ha, B, hb, 1 - s.mix * s.mix * (3 - 2 * s.mix)); }
-          if (g.bench) sitting(A, ha, g, p, e);
+          if (g.bench) sitting(A, ha, g, p, e); else if (g.table && p.glass) atTable(A, ha, g, p, e, x, y, z, h, step, g.members.length < 2);
         } else sample(clips[`${e.sex}_idle1`], t, A, ha, leg);
         if (up > 0 && up < 1) { sample(clips[`${e.sex}_idle1`], t, B, hb, leg); blend(A, ha, B, hb, up); }
         if (go > 0.02 && (g.mode !== 'sit' || up > 0.5)) {
@@ -419,19 +465,23 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
         }
         // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
-        const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
+        const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p && !s.sip, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
         s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
         if (s.say > 0) {
           const k = s.say * s.say * (3 - 2 * s.say);
           sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * set.talks)}`], t, B, hb, leg);
           take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
-          if (g.bench) for (const i of [0, 1]) { // an arm that would hang down goes back to the lap
+          if (g.bench || p.glass) for (const i of [0, 1]) { // an arm that would hang down goes back to the lap or the table
             for (const j of lineage[i]) locate(j, A, ha, e.offset);
             const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - at[LIMB[i].list[2]].y) / 0.17));
-            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), 0);
+            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), g.table ? palms[i] : 0);
           }
         }
         if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }
+        // Whoever stands and listens or waits.
+        const idle = g.mode !== 'sit' && go < 0.3 && !p.pram && !p.luggage && s.bag !== TOTE && /_(idle|listen)/.test(s.clip);
+        s.idle = Math.max(0, Math.min(1, s.idle + step * (idle ? 1.1 : -1.8)));
+        if (s.idle > 0) idling(A, ha, p, e, ease(s.idle));
         const rain = wet.value > 0.5 && p.flags & 16 && g.mode !== 'sit';
         if (rain) hold(A, e.sex, 'R', 1);
         if (s.bag === TOTE && (g.mode !== 'sit' || up >= 0.5)) hold(A, e.sex, 'L', 0.6);

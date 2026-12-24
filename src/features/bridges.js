@@ -963,6 +963,7 @@ function edgeBand(g, structure, a, b, o, side) {
 function groupMajors(majors) {
   const groups = [];
   for (const d of [...majors].sort((a, b) => b.wet - a.wet)) {
+    if (!d.wet) { groups.find((g) => g.high)?.decks.push(d); continue; } // the way up to a high bridge, all on land: part of it
     const wet = d.pts.filter((p) => p.wet), a = wet[0], b = wet[wet.length - 1];
     const cx = (a.x + b.x) / 2, cz = (a.z + b.z) / 2;
     let g = groups.find((g) => Math.hypot(g.cx - cx, g.cz - cz) < 45);
@@ -984,7 +985,7 @@ function groupMajors(majors) {
     }
     g.deckY = (u) => {
       let best = null, bd = Infinity;
-      for (const p of g.decks[0].pts) { const e = Math.abs(g.uv(p)[0] - u); if (e < bd) { bd = e; best = p; } }
+      for (const d of g.decks) if (d === g.decks[0] || !d.wet) for (const p of d.pts) { const e = Math.abs(g.uv(p)[0] - u); if (e < bd) { bd = e; best = p; } }
       return best.y;
     };
   }

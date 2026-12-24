@@ -16,11 +16,14 @@ const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
 // Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
 // machine ran out of memory.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
+// Tests that load the whole city by themselves. `ready` means that all of it is there, and that takes 3 to 4 GB: no more than CITIES at once,
+// the pages that are shared included. Beside them run the tests with a few features.
+const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading', 'audio-ride'], CITIES = 2;
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
   smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, 'wet-streets': 88, queues: 75,
-  loading: 110, later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, keyboard: 15, audio: 14, heights: 1,
+  loading: 110, later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, heights: 1,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
@@ -92,8 +95,19 @@ async function run({ test, part, parts }, city) {
 const queue = tests.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 }))), results = [];
 queue.sort((a, b) => seconds(b.test) - seconds(a.test));
 const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
+let cities = Math.min(pages, jobs, shared.length); // open now, or about to be
+/** The next test that fits beside what is running, or null when none is left. */
+async function take() {
+  for (;;) {
+    if (!others.length) return null;
+    const i = others.findIndex(({ test }) => !WHOLE.includes(test) || cities < CITIES);
+    if (i >= 0) return others.splice(i, 1)[0];
+    await new Promise((r) => { setTimeout(r, 500); });
+  }
+}
 await Promise.all(Array.from({ length: jobs }, async (_, job) => {
   let city = null;
+  const sharing = job < cities;
   while (job < pages && shared.length) {
     const next = shared.shift();
     if (!city && (shared.length || job > 0)) city = await openCity();
@@ -102,7 +116,13 @@ await Promise.all(Array.from({ length: jobs }, async (_, job) => {
     if (!result.ok) { city?.close(); city = null; } // whatever went wrong may still be in the page
   }
   city?.close();
-  while (others.length) results.push(await run(others.shift()));
+  if (sharing) cities--;
+  for (let next = await take(); next; next = await take()) {
+    const whole = WHOLE.includes(next.test) ? 1 : 0;
+    cities += whole;
+    results.push(await run(next));
+    cities -= whole;
+  }
 }));
 results.sort((a, b) => a.ok - b.ok || b.seconds - a.seconds);
 console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.seconds} s)`).join('\n')}`);

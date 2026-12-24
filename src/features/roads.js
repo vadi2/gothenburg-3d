@@ -2,7 +2,7 @@
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { packRibbons } from '../core/ribbons.js';
 import { COLORS } from '../core/landuse-mesh.js';
-import { ROAD_WIDTH, roadWidth } from '../core/road-width.js';
+import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
@@ -29,7 +29,7 @@ export default {
     const asphalt = new THREE.Color('#4b4e53'),
       cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
-    const bridges = [], ends = [], later = []; // footpaths, once all streets are known
+    const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns);
 
@@ -64,9 +64,13 @@ export default {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           }
-          else roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
+          else {
+            roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
+            if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
+          }
         }
         if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
+        if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines.filter((l) => !l.bare) };
@@ -85,6 +89,7 @@ export default {
 
     for (const add of later) add();
     for (const b of bends(ends)) roads.push({ ...b, y: ROAD_Y - 0.004, color: asphalt }); // just under the streets that meet there
+    for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
@@ -172,6 +177,29 @@ function bed({ xz, width, y }) {
   for (let i = 0; i + 3 < xz.length; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], wide, 5));
   return { xz, width: wide, y: y - 0.012, colors };
 }
+
+/**
+ * Between the asphalt of a highway and the grass lies a strip of gravel, as far as the guard rail: on either side a ribbon of it
+ * that begins under the edge of the road, where the ground beside is not paved. halves: half the width of the road at every point.
+ */
+function verge(ctx, line, width, halves, paths) {
+  if (!ctx.terrain) return;
+  const n = line.length / 2;
+  for (const side of [-1, 1]) {
+    const xz = offset(line, (k) => side * ((halves?.[k] ?? width / 2) + VERGE - VERGE_W / 2)), out = side * (VERGE_W / 2 + 0.4);
+    const grass = (k) => {
+      const x = xz[2 * k], z = xz[2 * k + 1], dx = xz[2 * k + 2] - x, dz = xz[2 * k + 3] - z, l = Math.hypot(dx, dz) || 1;
+      return ctx.terrain.pavedAt(x + dx / 2 - (dz / l) * out, z + dz / 2 + (dx / l) * out) < 0.5;
+    };
+    for (let k = 0; k + 1 < n; k++) {
+      if (!grass(k)) continue;
+      const from = k, colors = [];
+      do colors.push(footpathColor(xz[2 * k], xz[2 * k + 1], xz[2 * k + 2], xz[2 * k + 3], VERGE_W, 7)); while (++k + 1 < n && grass(k));
+      paths.push({ xz: xz.subarray(2 * from, 2 * k + 2), width: VERGE_W, y: VERGE_Y, colors });
+    }
+  }
+}
+const VERGE = 0.8, VERGE_W = 1.5, VERGE_Y = 0.07; // m beyond the asphalt, m in all, m up: lower than cycleways and paths
 
 /** A drive that stops just short of a house goes on to its wall. ends: the loose ones, 1 the first, 2 the last, 3 both. */
 function toTheDoor(ctx, p, ends) {
@@ -313,9 +341,9 @@ function offset(xz, d) {
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
     const dx = xz[2 * b] - xz[2 * a], dz = xz[2 * b + 1] - xz[2 * a + 1];
-    const l = Math.hypot(dx, dz) || 1;
-    out[2 * i] = xz[2 * i] - (dz / l) * d;
-    out[2 * i + 1] = xz[2 * i + 1] + (dx / l) * d;
+    const l = Math.hypot(dx, dz) || 1, m = typeof d === 'number' ? d : d(i);
+    out[2 * i] = xz[2 * i] - (dz / l) * m;
+    out[2 * i + 1] = xz[2 * i + 1] + (dx / l) * m;
   }
   return out;
 }
