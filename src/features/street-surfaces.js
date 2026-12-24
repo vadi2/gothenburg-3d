@@ -202,7 +202,7 @@ const COMMON = (deep) => /* glsl */`
     if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
     if (colour.r > 0.59) { // in front of Scandinavium: long narrow grey ones
       vec3 tone = slabRows(colour, at * 2.4, dir, trodden, vec2(1.05, 0.3));
-      colour = vec3(0.4, 0.39, 0.38);
+      colour = vec3(0.34, 0.333, 0.325);
       return tone;
     }
     bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
