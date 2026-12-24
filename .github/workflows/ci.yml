@@ -209,20 +209,35 @@ jobs:
       - run: echo "::error::touch-controls did not pass, see the log of the two halves"; exit 1
 
   # Shown on the run's summary page. Warns when loading got slower, but does not fail for it, and nothing waits for it.
-  # A PR checkout is the PR merged into its base, so the first parent is exactly that base.
+  # A PR checkout is the PR merged into its base, so the first parent is exactly that base. On main: everything since it was last green.
   load:
     name: Load time
-    if: github.event_name == 'pull_request'
+    if: >-
+      !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
+      - name: Find what to compare with
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(git rev-parse HEAD^1)
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+            if [ -n "$green" ] && git fetch -q --depth=1 origin "$green"; then base=$green; fi
+          fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
       - name: See whether the game itself changed
         id: scope
         run: |
-          if git diff --quiet HEAD^1 HEAD -- src public index.html package.json package-lock.json vite.config.js; then
+          if git diff --quiet "$BASE" HEAD -- src public index.html package.json package-lock.json vite.config.js; then
             echo "same=true" >> "$GITHUB_OUTPUT"
             echo "The game itself did not change, so its load time was not compared." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -238,15 +253,15 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
-      - name: Compare load time with the base branch
+      - name: Compare load time with the base
         if: steps.scope.outputs.same != 'true'
         continue-on-error: true
         timeout-minutes: 8
         run: |
-          git worktree add base HEAD^1
+          git worktree add base "$BASE"
           # A base that does not build must not block the pull request that repairs it.
           if ! (cd base && npm ci && npm run build); then
-            echo '::warning::The base branch does not build, so there is nothing to compare load time with.'
+            echo '::warning::The base does not build, so there is nothing to compare load time with.'
             exit 0
           fi
           node tests/load-compare.mjs base/dist dist
