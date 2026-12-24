@@ -1,6 +1,6 @@
 """Mark the aisles of car parks that the map calls plain service roads (T24), and take away car parks that are not there (T14).
 
-Usage: python3 -I pipeline/car_parks.py RAW_DIR public/data/roads.json     then run pack.py
+Usage: python3 -I pipeline/car_parks.py RAW_DIR public/data/roads.json     then run road_ends.py and pack.py
 
 RAW_DIR holds infrastructure.parquet from extract_overture.py, with every parking bay as an area of its own. A service road with
 bays along at least half its length on one side gets "sc": "parking_aisle", as most aisles have already. The game then paves and
