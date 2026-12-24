@@ -103,6 +103,12 @@ export const LOOKS = {
   // The houses in the park at Töpelsgatan, under orange tiles.
   kaPark: render(['#e2dccb'], { dormers: 1 }),
   kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
+  // Lilla Torp's gardener's house, after 1800: boards with white trim over a white cellar, on the book's photo; dark there, red is a guess.
+  kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
+  kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', plain: 1 }, // Skillnadsgatan, between two gables
+  kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#8b9298', pitch: 0.2 }), // the long house at Töpelsgatan; its walls are a guess
+  // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
+  kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
   // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
@@ -130,7 +136,7 @@ const HOUSES = {
   ],
   kaShedGrey: [
     [2794, 838], [2797, 844], [2818, 846], [2803, 854], [2824, 858], [2794, 859], [2809, 866], [2800, 871], [2842, 810], [2832, 815], [2845, 816], [2865, 819], [2835, 821], [2850, 827],
-    [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369],
+    [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369], [3375, 832],
   ],
   kaGreyRidge: [
     [3052, 702], [3080, 730],
@@ -153,7 +159,7 @@ const HOUSES = {
   kaVilla: [
     [2869, 248], [2896, 255], [2848, 268], [2883, 276], [2848, 292], [2878, 298], [2847, 316], [2873, 322], [2899, 326], [2855, 343], [2876, 348], [2900, 352], [2924, 260], [2950, 265],
     [2975, 265], [3003, 272], [2907, 281], [2937, 285], [2962, 290], [2990, 295], [3016, 302], [2903, 303], [2933, 309], [2957, 313], [2986, 318], [3011, 323], [2928, 330], [2953, 336],
-    [2981, 342], [3008, 346], [2971, 366], [2989, 369], [3034, 273],
+    [2981, 342], [3008, 346], [2971, 366], [2989, 369], [3034, 273], [2893, 350], [2849, 346], [3253, 477],
   ],
   kaRow: [
     [2869, 373], [2870, 380], [2871, 388], [2871, 395], [2907, 381], [2908, 388], [2945, 388], [2982, 395], [2946, 395], [2908, 395], [2946, 402], [2983, 402], [2909, 402], [2947, 409],
@@ -271,13 +277,26 @@ const HOUSES = {
     [3451, 734], [3482, 740], [3480, 819],
   ],
   kaTennisLink: [
-    [3498, 763],
+    [3498, 763], [3462, 852],
   ],
   kaPark: [
     [3571, 559], [3559, 587], [3546, 611],
   ],
   kaParkHome: [
     [3513, 559],
+  ],
+  kaTorpGardener: [
+    [3446, 856],
+  ],
+  kaFlatPale: [
+    [2851, 429],
+  ],
+  kaGreySheet: [
+    [3388, 804],
+  ],
+  kaCabin: [
+    [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
+    [3674, 252], [3674, 247], [3686, 248], [3686, 253],
   ],
   kaCorner: [
     [2971, 450],
