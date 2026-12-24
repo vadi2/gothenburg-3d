@@ -81,10 +81,11 @@ def features(spot, P):
     if spot == 'eyes':
         for side in (P[:, 0] > 0, P[:, 0] <= 0): F[side, :3] = P[side] - (P[side].min(0) + P[side].max(0)) / 2 * (1, 0, 1) - (0, P[side][:, 1].min() + np.ptp(P[side][:, 0]) / 2, 0); F[side, 3] = 3
     elif spot in ('face', 'mouth', 'neck', 'lashes'):
+        near, count = (NEAR['lashes'], 3) if spot == 'lashes' else (NEAR['face'], 1)
         for i, p in enumerate(P):
-            l = NEAR['lashes' if spot == 'lashes' else 'face'].find_n(p, 3 if spot == 'lashes' else 1); w = np.array([1 / (d + 1e-5) for _, _, d in l]); w /= w.sum(); k = [j for _, j, _ in l]
-            shut, smile = w @ SHUT[k], w @ SMILE[k]; lid = np.abs(shut).max() > 2e-4
-            F[i, :3], F[i, 3], F[i, 4:7] = (shut, 1, w @ OPEN[k]) if lid else (smile, 2, w @ OPEN[k])
+            _, k, d = zip(*near.find_n(p, count)); k = list(k); w = 1 / (np.array(d) + 1e-5); w /= w.sum()
+            shut = w @ SHUT[k]; way, kind = (shut, 1) if np.abs(shut).max() > 2e-4 else (w @ SMILE[k], 2)
+            F[i, :3], F[i, 3], F[i, 4:7] = way, kind, w @ OPEN[k]
     return F
 
 posed = {} # where the parts are while standing, for the shade
@@ -203,7 +204,7 @@ shade = bpy.data.images.new('shade', W // 2, H // 2, float_buffer=True); shade.g
 flat = colour.transpose(Image.FLIP_TOP_BOTTOM); clear = bpy.data.images.new('clear', W, H, alpha=True); clear.pixels.foreach_set((np.asarray(flat).astype(np.float32) / 255).ravel())
 all_ = []
 for spot, _, _, T, V, _ in parts:
-    if spot in ('sockets', 'strands'): continue
+    if spot == 'sockets': continue
     me = bpy.data.meshes.new(spot); me.from_pydata(posed[spot].tolist(), [], T.tolist()); me.uv_layers.new(name='a').data.foreach_set('uv', np.stack([V[..., 0], 1 - V[..., 1]], -1).astype(np.float32).ravel()); o = bpy.data.objects.new(spot, me); s.collection.objects.link(o); all_.append(o)
     m = bpy.data.materials.new(spot); m.use_nodes = True; t = m.node_tree; me.materials.append(m); im = t.nodes.new('ShaderNodeTexImage'); im.image = shade
     if spot in ('hair', 'lashes', 'brows'):

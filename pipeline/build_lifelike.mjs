@@ -9,11 +9,11 @@ import sharp from 'sharp';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP } from '@gltf-transform/extensions';
 import { reorder, quantize } from '@gltf-transform/functions';
+import { REACH } from '../src/features/people/face.js';
 
 const [DIR, name, sex] = process.argv.slice(2), OUT = 'public/cinematic/people', LIKE = sex === 'f' ? 'female_01' : 'male_08';
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
 const LEVELS = [1, 0.3, 0.075];
-const REACH = 0.02; // m: the furthest any point of a face moves, as in src/features/people/face.js
 
 // ---------- What Blender wrote. Its z is up and people look along -y.
 const info = JSON.parse(fs.readFileSync(`${DIR}/mesh.json`)), bin = fs.readFileSync(`${DIR}/mesh.bin`), raw = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length);
@@ -63,7 +63,7 @@ for (const { spot, vertices: n, triangles: m } of info.parts) {
     let v = seen.get(key);
     if (v === undefined) {
       seen.set(key, (v = pos.length / 3)); pos.push(...p(i)); nor.push(...V(...N.subarray(i * 3, i * 3 + 3)).normalize()); uv.push(U[k * 2], U[k * 2 + 1]); where.push(spot);
-      for (const [to, q] of [[ways, 0], [jaw, 4]]) to.push(...turn(M.subarray(i * 8 + q, i * 8 + q + 3)).toArray().map((x) => Math.max(-127, Math.min(127, Math.round((x / REACH) * 127)))), M[i * 8 + q + 3]);
+      for (const [list, q] of [[ways, 0], [jaw, 4]]) list.push(...turn(M.subarray(i * 8 + q, i * 8 + q + 3)).toArray().map((x) => Math.max(-127, Math.min(127, Math.round((x / REACH) * 127)))), M[i * 8 + q + 3]);
       const sum = new Map(); for (let q = 0; q < 4; q++) if (W[i * 4 + q] > 0.004) { const j = boneOf[J[i * 4 + q]]; sum.set(j, (sum.get(j) ?? 0) + W[i * 4 + q]); }
       const l = [...sum], all = l.reduce((s, x) => s + x[1], 0); for (let q = 0; q < 4; q++) { ji.push(l[q]?.[0] ?? 0); jw.push((l[q]?.[1] ?? 0) / all); }
     }

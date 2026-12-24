@@ -239,13 +239,13 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   geo.setAttribute('aJoint', join(body.joint, out.joint, Uint8Array, 4, false));
   geo.setAttribute('aWeight', join(body.weight, out.weight, Uint8Array, 4, true));
   geo.setAttribute('aKit', join(new THREE.BufferAttribute(new Uint8Array(first * 2), 2), out.kit, Uint8Array, 2, false));
-  for (const [name, a] of [['aWays', body._ways], ['aJaw', body._jaw]]) if (a) geo.setAttribute(name, join(a, new Array(out.position.length / 3 * 4).fill(0), Int8Array, 4, true)); // see face.js
+  for (const [name, a] of [['aWays', body._ways], ['aJaw', body._jaw]]) if (a) geo.setAttribute(name, join(a, new Int8Array((out.position.length / 3) * 4), Int8Array, 4, true)); // see face.js
   geo.setIndex([...body.index.array, ...out.index]);
   geo.userData.foot = foot;
   return geo;
 }
 
-/** For the vertex shader. Needs scanBone, aDye.z (bits: what this person carries) and position. */
+/** For the vertex shader. Needs scanBone, aDye.z (bits: what this person carries) and position. kitPlace and kitNormal get the point and the normal before the pose, which face.js may have moved. */
 export const KIT_VERTEX = /* glsl */`
 attribute vec2 aKit;
 uniform vec3 uGripL, uGripR, uFoot[3];

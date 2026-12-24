@@ -4,13 +4,13 @@
 //  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
 //  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
-//  * What they carry is in kit.js.
+//  * What they carry is in kit.js, lids, eyes and mouths of the people built in Blender in face.js. Everybody's head may turn to the rider.
 //  * A step is as long as the recorded one, so feet do not slide.
 import { GRIP } from './pram.js';
 import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 import { DRINK_TALL } from './tableware.js';
-import { FACE_TEXELS, FACE_VERTEX, createFace, moveFace } from './face.js';
+import { FACE_TEXELS, FACE_VERTEX, createFace, faceAt, lookFrom, moveFace } from './face.js';
 import { overLamplight } from '../../core/over-lamplight.js';
 
 const SETS = {
@@ -100,7 +100,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   const mat = rich ? new THREE.MeshStandardMaterial({ ...look, normalMap: texture.normalMap, roughness: 0.86, alphaToCoverage: true }) : new THREE.MeshLambertMaterial(look);
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${fine ? FACE_VERTEX(joints * 3) : ''}
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${fine ? FACE_VERTEX(joints) : ''}
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
@@ -167,8 +167,10 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = kitAway() ? vec3(0.0) : kitPlace(scanPose(), position);');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}\nvarying float vThing;`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = kitAway() ? vec3(0.0) : kitPlace(scanPose(), position); vThing = aKit.x;');
+    // Hair is cut out of the shadow by the picture (three does that with alphaToCoverage); an umbrella is not in it.
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vThing;').replace('#include <alphatest_fragment>', 'if (vThing < 0.5) {\n#include <alphatest_fragment>\n}');
   };
   depth.customProgramCacheKey = () => 'scanned-depth';
   return { mat, depth };
@@ -456,8 +458,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     return `${sex}_idle${n(set.idles)}`;
   }
 
-  // Whoever sees the rider come closer may look up for a moment: the eyes first, then the head.
-  const NOTICE = 14, eye = V(), glance = [0, 0];
+  // Whoever has the rider in front of them, within NOTICE metres, may look for a moment, and again after a while: the eyes first, then the head.
+  const NOTICE = 14, glance = [0, 0];
   /** Where the rider is for somebody at x, z who faces h: to the left (radians), or null when there is nothing to see. */
   function riderSeen(x, z, h) {
     const { position } = ctx.player, dx = position.x - x, dz = position.z - z;
@@ -465,6 +467,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const yaw = Math.atan2(dx * Math.cos(h) - dz * Math.sin(h), dx * Math.sin(h) + dz * Math.cos(h));
     return Math.abs(yaw) < 1.35 ? yaw : null;
   }
+  /** s.heeds: seconds they go on looking; s.bored: seconds until they may look again; s.turn: how far the head is turned (radians). */
   function heed(s, step, yaw) {
     s.heeds -= step; s.bored -= step;
     if (yaw === null) s.heeds = 0;
@@ -473,18 +476,15 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
   /** The face, once the bones of this row are written: the eyes find the rider from where the head now is. */
   function express(s, g, p, x, y, z, h, step, phone) {
-    const { e } = s, m = s.row * WIDE * 4 + HEAD * 12, talks = s.say > 0.5 || s.clip.includes('_talk');
+    const { e } = s, talks = s.say > 0.5 || s.clip.includes('_talk');
     let look = null;
     if (phone) { glance[0] = 0; glance[1] = 0.32; look = glance; }
     else if (s.heeds > 0) {
-      const { position } = ctx.player, dx = (position.x - x) / s.scale, dz = (position.z - z) / s.scale, sin = Math.sin(h), cos = Math.cos(h), ey = e.tall * 0.935, ez = 0.07;
-      eye.set(dx * cos - dz * sin, (position.y + 1.6 - y) / s.scale, dx * sin + dz * cos);
-      for (let r = 0; r < 3; r++) to.setComponent(r, eye.getComponent(r) - data[m + r * 4 + 1] * ey - data[m + r * 4 + 2] * ez - data[m + r * 4 + 3]);
-      eye.set(data[m] * to.x + data[m + 4] * to.y + data[m + 8] * to.z, data[m + 1] * to.x + data[m + 5] * to.y + data[m + 9] * to.z, data[m + 2] * to.x + data[m + 6] * to.y + data[m + 10] * to.z);
-      glance[0] = Math.atan2(eye.x, eye.z); glance[1] = Math.atan2(-eye.y, Math.hypot(eye.x, eye.z)); look = glance;
+      const { position } = ctx.player, dx = (position.x - x) / s.scale, dz = (position.z - z) / s.scale, sin = Math.sin(h), cos = Math.cos(h);
+      look = lookFrom(data, s.row * WIDE * 4 + HEAD * 12, e.tall, dx * cos - dz * sin, (position.y + 1.6 - y) / s.scale, dx * sin + dz * cos, glance);
     }
     const friendly = 0.05 + 0.25 * chance(p, 19.9) + (g.members.length > 1 && !phone ? 0.2 : 0) + (s.heeds > 0 ? 0.35 * chance(p, 7.7) : 0);
-    moveFace((s.face ??= createFace()), step, look, talks ? 1 : 0, friendly, data, (s.row * WIDE + J * 3) * 4);
+    moveFace((s.face ??= createFace()), step, look, talks ? 1 : 0, friendly, data, faceAt(s.row, J));
   }
 
   let frame = 0, dt = 0, moved = false;
