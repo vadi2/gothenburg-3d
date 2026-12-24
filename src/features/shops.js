@@ -210,6 +210,7 @@ export default {
       while (ctx.furniture && !ctx.furniture.done) yield true;
       while (ctx.treesComing) yield true;
       yield* publishTables(ctx, shops, atlas);
+      yield;
       furnishYards(ctx, yardWood);
       return shops;
     })();
@@ -973,17 +974,23 @@ function* publishTables(ctx, shops, atlas) {
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   for (const s of shops) s.level = (u, d) => ctx.heightAt(s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d) - s.y; // the pavement often falls away from the wall
-  for (const s of shops) s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter((table) => {
-    const { u, d, third } = table, under = [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]].map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
-    if (slope > 0.16) return false; // nobody puts a table there
-    table.y = low + 0.35 * slope;
-    const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
-    const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-    if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
-    room?.add(t, parts);
-    return items.push(t);
-  });
+  let turn = 0;
+  for (const s of shops) {
+    if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
+    s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter((table) => {
+      const { u, d, third } = table, under = [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]].map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
+      if (slope > 0.16) return false; // nobody puts a table there
+      table.y = low + 0.35 * slope;
+      const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
+      const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
+      if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      room?.add(t, parts);
+      return items.push(t);
+    });
+  }
+  yield;
   for (const s of shops) placeBoard(s, atlas, room);
+  yield;
   const closing = (t) => (t.group > 3 ? 0 : shutAt(HOURS[t.group], ctx.sky?.time ?? 12)), away = (t) => t.shuts > 0 && closing(t) > t.shuts;
   // On the terraces, for the guests only: the terrace as a whole is solid. seats: [across, towards the wall] from the table.
   const inside = shops.flatMap((s) => (s.terrace ? terraceTables(s, doorOf(s)).map(({ u, d, seats }) => ({ x: s.x + s.nz * u + s.nx * d, y: s.y + s.terrace.floor, z: s.z - s.nx * u + s.nz * d,

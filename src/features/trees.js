@@ -220,7 +220,8 @@ function* plant(mask, mapped, ctx, segments) {
   const grid = rng(1621); // three numbers for each square, whatever comes of it
   let rand = grid; // of the tree at hand
   const trees = [];
-  // Trees by the 4 m bucket they stand in, chained by `next` where there are more.
+  // Trees by the 4 m bucket they stand in, chained by `next` where there are more. It stays on them: deleting it from 200,000 trees
+  // takes 75 ms, and leaves objects that everything after this reads more slowly.
   const B = 4, bw = Math.ceil((mask.maxx - mask.minx) / B) + 2, taken = new Map();
   const bucket = (x, z) => (Math.floor((z - mask.minz) / B) + 1) * bw + Math.floor((x - mask.minx) / B) + 1;
   function crowded(x, z, d) {
@@ -247,7 +248,7 @@ function* plant(mask, mapped, ctx, segments) {
     const hit = ctx.blockedAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1 }; // spruces stay slim: their branches reach down to the rider
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) return;
@@ -340,7 +341,7 @@ function* plant(mask, mapped, ctx, segments) {
   const lot = rng(2012);
   for (let i = 0; i < young.length; i += 2) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
-    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
+    if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1, next: undefined });
   }
 
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
@@ -353,7 +354,6 @@ function* plant(mask, mapped, ctx, segments) {
       if (Math.hypot(t.x - m.x, t.z - m.z) < 0.6) gone.add(t);
     }
   }
-  for (const t of trees) delete t.next;
   return gone.size ? trees.filter((t) => !gone.has(t)) : trees;
 }
 
