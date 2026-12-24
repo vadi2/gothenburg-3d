@@ -1,0 +1,55 @@
+# Kålltorp: white villas, landshövdingehus round yards, and two rings of flats
+
+Looks and colours: `src/buildings/districts/kalltorp.js`. How the blocks are cut: `pipeline/blocks/bjorcksgatan.py`. Grass instead of paving: `pipeline/garden_ground.py`.
+
+| Source | What it gives |
+|---|---|
+| Ortofoto 2025, 2021 and 2017, Göteborgs Stad (CC0) | Colour of roofs, and of the walls that lean into view: to the south in 2021 for z above -600, in 2017 for z below -1450, in 2025 for z -1000 to -650 and above -100 |
+| Base map, Göteborgs Stad (CC0) | Outlines of the roofs |
+| Conservation programme of the city museum, Moderna Göteborg, areas 46 and 47 | What was built when, floors, materials |
+| Panoramax, street photos of 3 July 2026 (CC BY-SA), looked at only | Björcksgatan, Munkebäcksgatan, Nya Munkebäck |
+
+## Björcksgatan, 1929 to 1936 (area 46:A)
+Eight blocks round a yard, restrained classicism under red tiles. Each block is **five or six houses**: four corners with a house between them on the north and south side. The game drew each block as one house in one colour.
+**Measured:** where one house ends and the next begins, from the change of wall colour and roof line in the photos of 2017 and 2025; about a metre either way. **Read by eye:** the colours.
+
+| Block, x,z | Colours, from the north-west clockwise |
+|---|---|
+| 3680,-1148 | yellow; white; white over red-brown brick; grey-green over pale render; yellow over red brick |
+| 3607,-1151 | white; white; grey-blue over brick; orange-pink; white (a guess) |
+| 3536,-1152 | white all round, the southern middle house cream |
+| 3534,-1085 | strong yellow; ochre yellow; white; cream; cream; cream |
+| 3529,-1017 | white; white; white; pale lemon along the south |
+| 3605,-1015 | cream; cream; lemon; cream; white; lemon |
+| 3606,-1084 | white; white; pale lilac over red brick; the same; cream; cream |
+| 3677,-1013 | apricot; grey-beige with a gateway; cream; white; yellow; white |
+
+Three more blocks stand on the edge of the map: 3740,-1146 cream and ochre over yellow-brown brick, 3741,-1080 grey-green and grey-beige over red-brown brick, 3740,-1011 cream-yellow. They have one colour each until they are whole on the map.
+
+## Villas and flats east of Munkebäcksgatan, z -960 to -440
+Gables under low tiled roofs in small gardens. **Nearly every wall is white**, about one in seven cream or pale yellow, five beige. Six houses stand out: dark green 3679,-815; blue 3530,-894; brown 3594,-747; red 3501,-479; grey 3698,-922; peach 3601,-502.
+Flats of two floors stand round the square at Lagmansgatan and along Sanatoriegatan: white render under tiles, balconies to the south on those along z -450 and -543.
+**A guess:** which villas are boarded and which rendered (half and half); nothing shows it from above.
+
+## Slabs in the south, z -410 to 90
+Three floors. White or pale render, five of yellow brick (3494,-197; 3502,-240; 3512,-289; 3463,-337; 3430,-224), a low shop of yellow brick at 3428,-409.
+
+## Västra Torpa, 1946 to 1948 (area 47:A, Eriksson and Ragndal)
+Three floors under hipped tiled roofs round a green: **yellow brick in the west, pale roughcast in the east**, balconies of corrugated sheet, chimneys of yellow brick. Which house is which: read off the photo of 2017.
+
+## Named buildings
+| Place | What it is |
+|---|---|
+| 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick, low brown roofs edged in green copper; bell tower 3307,-1308, parish hall 3342,-1304 |
+| 3425,-1407 | Kålltorpshemmet, 1954, Ralph Erskine: two floors, red brick to the street, roughcast to the yard, orange tiles |
+| 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass, sedum roofs |
+| 3544,-1308 | Munkebäckstorget: a low centre and a slab under orange tiles |
+| 3711,-1220 | Terraces of the 1960s, pale, flat roofs |
+
+## The ground
+61% of the ground between the houses is green in the photo of 2025. The game had paved it, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 154 hedges and 73 fences here that are not used yet.
+
+## Still missing
+- Heights and floors: they wait for the count of floors of the whole city.
+- The front gardens with low walls along Björcksgatan, sheds in its yards, the porches of the villas.
+- The church's low roofs in several levels, the glass on the balconies of Nya Munkebäck, the two paintings (T09).

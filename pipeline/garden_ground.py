@@ -1,0 +1,96 @@
+"""Grass where the city's aerial photo shows it, instead of paving, in districts of villas and small blocks of flats (T56).
+
+Usage: python3 -I pipeline/garden_ground.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow)
+Run after build_terrain.py and estate_lawns.mjs. Running it twice changes nothing.
+
+build_terrain.py paves wherever houses stand close together. That is right for the old town and wrong for streets of villas, whose houses stand in gardens.
+Only the "how paved" half of the map in terrain.bin changes, and it only ever gets greener: see build_terrain.py for the format.
+Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out. Streets, houses and what the map knows as car parks do not count.
+Does terrain.bin conflict in a merge? Take the one from main and run this again.
+"""
+import gzip, json, math, pathlib, sys, urllib.request
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from roof_colours import M_PER_DEG, WMS
+
+# Outlines in metres east and north, corner by corner, one for each district
+AREAS = {
+    "Kålltorp": [3130, 1870, 3240, 1690, 3380, 1560, 3390, 1480, 3235, 1270, 3400, 1120, 3480, 1050, 3375, 430, 3420, -125, 3800, -125, 3800, 1890, 3420, 1850],
+}
+PX = 2000                    # pixels of a tile of 1 km
+WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "footway": 2, "path": 2, "cycleway": 3, "service": 4}  # m, others 7
+GREEN = 0.03                 # (green - the mean of red and blue) / brightness, from where it is grass, moss or a hedge
+NEAR = 14                    # m around a point of the map that count for it
+PAVED, LAWN = 0.15, 0.55     # share of green ground: up to the first it stays as paved as it was, from the second on it is all lawn
+
+
+def photo(raw, meta, i, j):
+    path = raw / "orto" / f"orto2025_{i}_{j}.png"  # as in roof_colours.py
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lon, lat = meta["origin"]
+        kx = M_PER_DEG * math.cos(math.radians(lat))
+        box = (lon + i * 1000 / kx, lat + j * 1000 / M_PER_DEG, lon + (i + 1) * 1000 / kx, lat + (j + 1) * 1000 / M_PER_DEG)
+        data = urllib.request.urlopen(f"{WMS}&width={PX}&height={PX}&bbox={','.join(f'{v:.8f}' for v in box)}", timeout=180).read()
+        if data[:4] != b"\x89PNG":
+            sys.exit(f"no picture for tile {i},{j}: {data[:300]}")
+        path.write_bytes(data)
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255
+
+
+def main(raw, data):
+    load = lambda name: json.loads((data / f"{name}.json").read_text())
+    meta, head = load("meta"), load("terrain")
+    houses, roads, land = load("buildings")["buildings"], load("roads")["segments"], load("landuse")["landuse"]
+    terrain = bytearray(gzip.decompress((data / "terrain.bin").read_bytes()))
+    paved, start = head["paved"], head["cols"] * head["rows"] * 2
+    side = head["cell"] * paved["step"]
+    for place, outline in AREAS.items():
+        xs, ys = outline[::2], outline[1::2]
+        i0, j0, i1, j1 = min(xs) // 1000, min(ys) // 1000, max(xs) // 1000 + 1, max(ys) // 1000 + 1
+        k, west, north = PX / 1000, i0 * 1000, j1 * 1000
+        at = lambda flat, unit=1: [((flat[n] / unit - west) * k, (north - flat[n + 1] / unit) * k) for n in range(0, len(flat), 2)]
+        size = ((i1 - i0) * PX, (j1 - j0) * PX)
+        mask = Image.new("1", size, 1)
+        d = ImageDraw.Draw(mask)
+        for r in [b["r"][0] for b in houses] + [o["r"][0] for o in land if o["c"] == "parking"]:
+            if min(r[::2]) < i1 * 10000 and max(r[::2]) > i0 * 10000 and min(r[1::2]) < j1 * 10000 and max(r[1::2]) > j0 * 10000:
+                d.polygon(at(r, 10), fill=0)
+        for s in roads:
+            if len(s["p"]) >= 4 and s["t"] != "water":
+                d.line(at(s["p"], 10), fill=0, width=round((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) * k) + 2, joint="curve")
+        ground = np.array(mask, dtype=np.float32)
+        lawn = np.zeros_like(ground)
+        for i in range(i0, i1):
+            for j in range(j0, j1):
+                a = ndimage.gaussian_filter(photo(raw, meta, i, j), (1.5, 1.5, 0))
+                r, c = (j1 - 1 - j) * PX, (i - i0) * PX
+                lawn[r:r + PX, c:c + PX] = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (a.mean(2) + 0.02) > GREEN
+        lawn *= ground
+        blur = lambda m: ndimage.gaussian_filter(m, NEAR * k)
+        share = blur(lawn) / np.maximum(blur(ground), 0.02)
+        ring = Image.new("1", size)
+        ImageDraw.Draw(ring).polygon(at(outline), fill=1)
+        ring = np.array(ring)
+        cells = green = 0
+        for row in range(paved["rows"]):
+            for col in range(paved["cols"]):
+                c, r = int((head["x0"] + col * side - west) * k), int((head["z0"] + row * side + north) * k)
+                if not (0 <= c < size[0] and 0 <= r < size[1] and ring[r, c]):
+                    continue
+                n = start + row * paved["cols"] + col
+                was, most = terrain[n] >> 4, round(15 * (1 - min(1, max(0, (share[r, c] - PAVED) / (LAWN - PAVED)))))
+                cells += 1
+                if was > most:
+                    terrain[n] = most * 16 + (terrain[n] & 15)
+                    green += (was - most) / 15
+        print(f"{place}: {cells} squares of {side} m, {np.average(share[ring]):.0%} of the ground green, {green * side * side / 1e4:.0f} ha less paving")
+    (data / "terrain.bin").write_bytes(gzip.compress(bytes(terrain), 9, mtime=0))
+
+
+if __name__ == "__main__":
+    main(*(pathlib.Path(v) for v in (sys.argv[1:] + ["data-raw", "public/data"][len(sys.argv) - 1:])))

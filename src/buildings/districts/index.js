@@ -21,6 +21,7 @@ import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
@@ -52,6 +53,7 @@ import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
+import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
@@ -75,6 +77,7 @@ const DISTRICTS = [
   guldheden,
   hogsbo,
   hogsbohojd,
+  kalltorp,
   karlJohanstorget,
   jattesten,
   johanneberg,
@@ -105,6 +108,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
+  torpa,
   valhalla,
   parks,
   wieselgren,
