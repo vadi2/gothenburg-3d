@@ -179,7 +179,7 @@ function highwayLamp(ctx, x, z) {
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
-const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
+const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && s.cls !== 'cycleway' && !s.bridge; // the city's divided cycle paths are up to 6 m wide
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
   if (ctx.blockedAt(x, z)?.kind === 'building') return true;
@@ -199,13 +199,13 @@ export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a 
   return null;
 }
 
-const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && s.width < 6;
+const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || s.cls === 'cycleway');
 /**
  * Something in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible.
  * Where walls stand at both edges, as in front of a gateway, a few metres along the path.
  */
 export function offPath(ctx, streets, x, z) {
-  const r = ctx.nearestRoad(x, z, 3, onFoot);
+  const r = ctx.nearestRoad(x, z, 3.7, onFoot);
   if (!r || r.dist > r.seg.width / 2 + 0.15) return null;
   const sin = Math.sin(r.dir), cos = Math.cos(r.dir);
   const side = (x - r.x) * cos - (z - r.z) * sin < 0 ? -1 : 1, edge = r.seg.width / 2 + 0.3;
