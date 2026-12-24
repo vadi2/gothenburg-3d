@@ -71,6 +71,8 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all, two are under T24). Celsiusgatan (-3012,201), 61 %, and
   Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
   Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %; Oscarsleden (-2887,1393) 31 %, below the bridges of Taubegatan.
+- **T01** The pit of the railway tunnel at Haga station is still in the ground: 2.3 m above the sea at -272, 1120, streets round it at 9 to 12. It is under the new school of business and open in the yard behind it.
+  An entry in `PITS` of `pipeline/real_ground.py` is missing, about [-300, -1146, -250, -1088] (east, north), pit below 8 m. `fill_pits` leaves a pit alone where the land beside it is above `LOWLAND + 3`, 9 m, as here: raise that limit for this one.
 - **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
   the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
 - **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
@@ -85,4 +87,4 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T40** Backaplan: in the city's aerial photo of 2025 the house at (-1130,-2297) covers only a corner of a hall, and the houses at (-1047,-2288) and (-1030,-2205) are missing.
 - **T40** Ringön: three more houses that are gone in the city's aerial photo of 2025 and that #972 leaves standing: (843,-1565), (109,-1376), (473,-1867).
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
-- **T23** Skårs kyrka (2371, 1819) is a low barn with a hipped roof. Really a brick gable under a steep dark roof that comes down almost to the ground, a flat wing to the west and an open bell tower: a box of sheet on four white posts. See `docs/reference/skar.md`.
+- **T07** `roof_colours.py`: two tall roofs are still read off the wrong strip of the aerial photo, (950,1049) and (-218,1101): each stands on the far side of a seam that suits its neighbours. At (1072,2898) neither strip fits the outline: look at the outline there.

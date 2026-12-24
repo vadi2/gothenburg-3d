@@ -154,8 +154,8 @@ def seam_line(x, off, votes):
 
 
 def strips(buildings, photo):
-    """Which of the leans each house has. The photos meet along lines that wander up to 250 m from the middle between two lines of flight. One house can be
-    mistaken about its lean, so each seam is laid as one line across the city that suits as many houses as possible, tall ones above all."""
+    """Which of the leans each house has. The photos meet along lines that wander up to about 300 m from the middle between two lines of flight. One house can be
+    mistaken about its lean, so each seam is laid as one line across the city that suits as many houses as possible, those of 10 m and more above all."""
     mid = np.array([middle(b) for b in buildings])
     seam = np.floor((mid[:, 1] - LINE) / LINES).astype(int)
     off = (mid[:, 1] - LINE) % LINES - LINES / 2
@@ -163,7 +163,7 @@ def strips(buildings, photo):
     for i, b in enumerate(buildings):
         if abs(off[i]) < OFFS[-1] and b["h"] >= 35:
             south, north = roof_pixels(b, photo)
-            votes[i] = np.clip(north - south, -15, 15) * min(b["h"], 200) / 100
+            votes[i] = np.clip(north - south, -15, 15) * min(b["h"], 100) / 100
     out = np.zeros(len(mid), int)
     for s in np.unique(seam):
         here, use = seam == s, (seam == s) & (votes != 0)
