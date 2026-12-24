@@ -3,6 +3,7 @@
 // The guests come from people.js, by way of ctx.cafeTables.
 import { hash01 } from '../../core/geo.js';
 import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
+import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
@@ -39,7 +40,7 @@ export function yardMaterial({ THREE, quality, materials }) {
 
 /** Puts out what fits, adds the tables to ctx.cafeTables and draws it all as one mesh. Call once ctx.cafeTables is there. */
 export function furnishYards(ctx, mat) {
-  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE);
+  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], shape = builder(THREE), deck = builder(THREE);
   for (const [n, yard] of YARDS.entries()) {
     const sin = Math.sin(yard.along), cos = Math.cos(yard.along);
     const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
@@ -58,13 +59,30 @@ export function furnishYards(ctx, mat) {
       shape.at(it, ground);
       if (sort === 'planter') { planter(shape, r); continue; }
       if (sort === 'long') longTable(shape, r, parasol); else smallTable(shape, r);
-      ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long: sort === 'long', seats: sort === 'long' ? SIX : [[0.66, 0], [-0.66, 0]] }));
+      serve(ctx, it, sort === 'long');
     }
   }
-  if (!solid.length) return;
-  ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
-  const mesh = new THREE.Mesh(shape.done(), mat);
-  mesh.name = 'yard-cafes'; mesh.castShadow = mesh.receiveShadow = true;
+  if (solid.length) {
+    ctx.posts.push({ kind: 'yard-seat', items: solid, parts: (it) => it.parts });
+    show(ctx, shape, mat, 'yard-cafes');
+  }
+  // The restaurant on the water by Feskekörka: the level of the water is counted from its quay.
+  if (!ctx.scene.getObjectByName('Feskekôrka, floating terrace')) return;
+  for (const [i, { e, n, y, turn, long }] of TERRACE_TABLES.entries()) {
+    const it = { x: e, z: -n, y: y + ctx.heightAt(TERRACE_QUAY.e, -TERRACE_QUAY.n), rot: turn }, r = (k) => hash01(`terrace${i}${k}`);
+    deck.at(it, () => it.y);
+    if (long) longTable(deck, r); else smallTable(deck, r);
+    serve(ctx, it, long);
+  }
+  show(ctx, deck, mat, 'terrace-tables');
+}
+
+/** Guests may sit down at this table. */
+const serve = (ctx, it, long) => ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, long, seats: long ? SIX : [[0.66, 0], [-0.66, 0]] }));
+
+function show(ctx, shape, mat, name) {
+  const mesh = new ctx.THREE.Mesh(shape.done(), mat);
+  mesh.name = name; mesh.castShadow = mesh.receiveShadow = true;
   ctx.scene.add(mesh);
   const { center, radius } = mesh.geometry.boundingSphere;
   ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(center) < FAR + radius; });
