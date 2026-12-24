@@ -203,7 +203,10 @@ export default {
     for (const r of museumDecks(museum)) solid(ccw(r));
     place('Ship museum', museum, -DROP);
     for (const l of museum.lamps) { l.at[1] -= DROP; lamps.push(l); }
-    for (const [key, f] of fleet) place(`Ships ${key}`, f, -DROP);
+    for (const [key, f] of fleet) {
+      place(`Ships ${key}`, f, -DROP);
+      if (f.railings.pos.length) group.add(barsMesh(THREE, f.railings, -DROP));
+    }
     ctx.materials.near('rock', (x, z) => Math.hypot(x + 4005, z - 2052) < 160); // the shore by the red stone at Röda Sten
     ctx.scene.add(group);
   },
