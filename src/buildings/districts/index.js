@@ -27,7 +27,9 @@ import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
+import * as kungSverre from './kung-sverre.js';
 import * as langgatorna from './langgatorna.js';
+import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
@@ -74,6 +76,7 @@ const DISTRICTS = [
   johanneberg,
   krokslattSlope,
   krokslatt,
+  kungSverre,
   kyrkbyn,
   newTown,
   lindholmen,
@@ -81,6 +84,7 @@ const DISTRICTS = [
   landala,
   langangen,
   langgatorna,
+  pustervik,
   langstromsgatan,
   majorna,
   linnegatan,
