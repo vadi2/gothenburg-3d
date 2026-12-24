@@ -1,7 +1,7 @@
 """Schools, preschools and a care home on western Hisingen, docs/reference/schools-west.md: houses of several parts that the map draws as one outline.
 Heights: edge of the roof in the city's base map less the ground beside it in its terrain model, each read off in metres above the sea."""
 BLOCKS = [
-    # Sannegårdsskolan steps down its hill; the grey half of the eastern hall is missing on the map
+    # Bräckeskolan steps down its hill; the grey half of the eastern hall is missing on the map
     ((-35851, -2264), 26, [
         (12.2, [-35825,-2326,-36093,-2782,-36079,-2791,-36221,-3027,-36319,-2970,-36210,-2786,-36224,-2778,-35902,-2239,-35851,-2264]),  # the long wing by the upper yard
         (13.5, [-35851,-2264,-35804,-2156,-35724,-2166,-35583,-2224,-35654,-2397,-35825,-2326]),  # the tall middle
@@ -9,14 +9,14 @@ BLOCKS = [
         (6, [-35691,-1968,-35655,-1880,-35365,-2002,-35443,-2086,-35654,-1999]),  # the low wing, brown roof
         (5.8, [-35365,-2002,-35209,-2314,-35264,-2342,-35321,-2332,-35443,-2086]),  # and grey roof
         (4.4, [-35264,-2342,-35115,-2646,-35287,-2729,-35451,-2398,-35321,-2332]),  # the hall below, orange half
-        (4.4, [-35451,-2398,-35287,-2729,-35381,-2768,-35545,-2437]),  # and grey half
+        (2.8, [-35451,-2398,-35287,-2729,-35381,-2768,-35545,-2437]),  # and grey half: 0.9 m above the other, or the ground of the game would come through its roof
     ]),
-    # Nya Sannegårdsskolan: the sports hall and the low part round it
+    # Taubeskolan in Eriksberg: the sports hall and the low part round it
     ((-38972, -9308), 9, [
         (9.4, [-39234,-9475,-39259,-9484,-39327,-9294,-39043,-9187,-38994,-9316,-38970,-9380]),  # hall
         (4.5, [-38970,-9380,-38994,-9316,-38972,-9308,-38936,-9407,-39038,-9495,-39209,-9555,-39234,-9475]),  # low part
     ]),
-    # The care home by Bräckevägen
+    # The care home by Fyrväpplingsgatan
     ((-31772, 8172), 18, [
         (9.5, [-31843,8116,-31821,8101,-32076,7749,-32189,7830,-32019,8066,-32260,8240,-32175,8357,-32013,8240]),  # the white V
         (9.3, [-31920,8275,-31871,8344,-31513,8086,-31653,7891,-31762,7969,-31669,8098,-31772,8172]),  # the brick wing
@@ -28,7 +28,7 @@ BLOCKS = [
         (9, [-32667,-4596,-32767,-4617,-32841,-4632,-32947,-4100,-32984,-3922,-32812,-3885]),  # high
         (3.9, [-32767,-4617,-32748,-4698,-32930,-4737,-33030,-4236,-33027,-4119,-32947,-4100,-32841,-4632]),  # low
     ]),
-    # Homes of one floor round small yards, and the taller house at their end
+    # Martha Sennegårds väg: homes of one floor round small yards, and the taller house at their end
     ((-39626, 1981), 26, [
         (3.1, [-39648,2006,-39696,2289,-39397,2341,-39347,2056,-39378,2052]),  # big
         (6.4, [-39299,2030,-39167,2051,-39113,1743,-39242,1721,-39290,1990]),  # grey
