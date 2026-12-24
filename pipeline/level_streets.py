@@ -38,8 +38,10 @@ UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as
 LOW = 0.4         # m that the grid has to be too high for that
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
-ROUND = (0.8, 1.6)  # m that the big grid is off there, likewise
+ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
+COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
+FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 CLIMB = 6.0       # m that a rock face may differ from the big grid
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
@@ -133,6 +135,8 @@ def crags(head, ground, data, raw):
     off = z - ground(np.stack([X.ravel(), Y.ravel()], axis=1)).reshape(X.shape)
     slope = np.hypot(*np.gradient(ndi.gaussian_filter(z, 4 / fine), fine))
     much = np.where(known, smooth((slope - CRAG[0]) / (CRAG[1] - CRAG[0])) * smooth((np.abs(off) - ROUND[0]) / (ROUND[1] - ROUND[0])), 0)
+    part, _ = ndi.label(much > 0.3)
+    much *= (np.bincount(part.ravel()) * fine * fine >= FACE)[part] * (part > 0)
     # The whole face, from below its foot to behind its edge, not only the spots that are off
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0)
     return c0, r0, np.where(much > 0.02, much, 0), np.clip(off, -CLIMB, CLIMB)
@@ -238,7 +242,7 @@ def main(data, raw):
     rock = much[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0])) * free(Q)
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces")
-    cm = np.round(move * 100).astype(int)
+    cm = np.where((rock > 0.02) & (least > BESIDE[0] + fine), np.round(move * 100 / COARSE) * COARSE, np.round(move * 100)).astype(int)
 
     # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.
     field = {(c, r): v for (c, r), v in zip(map(tuple, L), cm) if abs(v) > 3}
