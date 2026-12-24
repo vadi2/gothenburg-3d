@@ -508,7 +508,10 @@ int main(int argc, char** argv) {
   // People, where the game has them, and those a file of extras puts before the camera: "person x z heading pose" (pose 0-2 walk, 3 stands).
   People folk; if (opt.count("people") && folk.open(opt["people"])) {
     std::map<int, std::vector<Instance>> in; std::vector<V3> taken; const float CROWD = opt.count("crowd") ? strtof(opt["crowd"].c_str(), nullptr) : 170;
-    auto add = [&](int who, int pose, V3 p, float h, float size) { Instance x{}; float c = cosf(h) * size, q = sinf(h) * size; float m[12] = {c, 0, q, p.x, 0, size, 0, p.y, -q, 0, c, p.z}; memcpy(x.m, m, sizeof m); x.tint = 0xffffffff; x.seed = uint32_t(taken.size()); in[who * 8 + pose].push_back(x); taken.push_back(p); };
+    auto add = [&](int who, int pose, V3 p, float h, float size) { Instance x{}; float c = cosf(h) * size, q = sinf(h) * size; float m[12] = {c, 0, q, p.x, 0, size, 0, p.y, -q, 0, c, p.z}; memcpy(x.m, m, sizeof m); x.seed = uint32_t(taken.size());
+      // What people wear in December: much black, grey and navy, and now and then a colour.
+      static const V3 coats[] = {{.022f, .022f, .024f}, {.10f, .10f, .105f}, {.03f, .04f, .075f}, {.36f, .24f, .13f}, {.05f, .05f, .052f}, {.075f, .09f, .05f}, {.22f, .035f, .03f}, {.025f, .025f, .028f}, {.33f, .30f, .25f}, {.035f, .055f, .10f}, {.16f, .15f, .14f}, {.03f, .085f, .085f}, {.10f, .03f, .045f}, {.04f, .04f, .045f}, {.30f, .17f, .035f}, {.06f, .062f, .07f}};
+      x.tint = pack8(coats[(uint32_t(who) * 7 + x.seed * 5 + (x.seed >> 4)) % 16]) & 0xffffff; in[who * 8 + pose].push_back(x); taken.push_back(p); };
     for (auto& r : riders) { add(r.who, r.inside ? r.sits ? 7 : 5 + int(taken.size()) % 2 : r.sits ? 4 : 3, r.at, r.turn, 1); if (MOVING > 0 && r.speed > 0) { in[r.who * 8 + (r.sits ? 4 : 3)].back().pad = actor(r.at.x, r.at.z, r.way, 1, r.speed); s.actors.back().start = r.turn - r.way; for (float& y : s.actors.back().y) y += .76f; } }
     for (auto& e : extras) if (e.what.empty()) add(e.who % folk.count(), std::clamp(e.pose, 0, 3), {e.x, height(e.x, e.z), e.z}, e.turn, 1);
     for (auto& m : d.j["meshes"]) { std::string path = m["path"]; if (path.compare(0, 7, "people-") || !m.contains("instanced") || !m["instanced"].contains("aAnim")) continue; const float *M = d.raw(m["matrices"]), *A = d.raw(m["instanced"]["aAnim"]["at"]);
