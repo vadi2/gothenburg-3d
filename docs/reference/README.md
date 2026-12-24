@@ -179,7 +179,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Right since #623, #628 and #642 | gamlestaden |
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Right since #634; the orange stepped gable is missing | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Right since #601: flat grey and planted roofs, white and grey fronts | suburbs |
-| Korsvägen, Liseberg | 1210,1195; 1455,1098 | Brown brick with a green dome since #674, entrance towers since #603 | korsvagen |
+| Korsvägen, Liseberg | 1210,1195; 1455,1098 | Square right; the hotel towers' glass and flat tops, the covered footbridge, Eklandagatan's brick are not | korsvagen |
 | Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Low houses right since #634; no gatehouses; the mirror pool has no rim, steps or statue | korsvagen, parks-and-liseberg, botanic-pool-ship-hotel |
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
 | New Central Station, Park Central | 385,-530; 560,-560 | Right since #612 | building sites |
