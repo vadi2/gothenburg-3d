@@ -11,14 +11,18 @@ const SPACES = {
   clothes: [4, 3.2, 1.5, 1.9], shoes: [4, 4, 1.5, 1.9], salon: [4.5, 4, 1.5, 1.9],
 };
 const names = Object.keys(SPACES);
-// These have no photo of their own but borrow one, behind what stands in the window: from which room, and whether the other way round.
-const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false] };
+// These borrow a photo, behind what stands in the window: from which room, and whether the other way round. (The photo `home` is only lent: to books and toys.)
+const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false],
+  toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true],
+  home: ['bikes', true], music: ['shoes', false], pets: ['clothes', false] };
 const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
-// at least how many metres from one to the next (they spread out over the window), metres behind the glass, and how many to go on in the picture from one to the next.
+// about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
-  grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1] };
-const STAGED = ['bikes', 'clothes', 'shoes', 'grocery', 'bread', 'books', 'flowers']; // with a low stage behind the glass
+  grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
+  toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1],
+  home: [11, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1] };
+const STAGED = Object.keys(STANDS).filter((n) => n !== 'salon' && n !== 'barber'); // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + 1 + Math.max(...Object.values(STANDS).map((s) => s[0]))) / COLUMNS);
 const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
@@ -45,22 +49,27 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   c = textureGrad(shopPhotos, (vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})) + at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdx(at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdy(at) / vec2(${f(COLUMNS)}, ${f(ROWS)})).rgb;
   return true;
 }
-/** The low stage behind the glass on which that stands: c, or its colour where the ray lands on it. */
-vec3 shopStage(int room, vec3 o, vec3 d, vec3 c) {
+/** The low stage behind the glass on which that stands: c, or its colour where the ray lands on it. There is none in the doorway (door: from, to). */
+vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   float z = d.y < 0.0 ? (0.4375 - o.y) / d.y * d.z : -1.0;
-  if ((${bits(STAGED)} >> room & 1) == 0 || z < 0.0 || z > 1.1) return c;
+  float x = o.x + d.x * z / d.z;
+  if ((${bits(STAGED)} >> room & 1) == 0 || z < 0.0 || z > 1.1 || (x > door.x && x < door.y)) return c;
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
-/** What stands in front of a photographed room: as many as there is room for, none of them stretched. gx, gy: how o changes from one pixel to the next. */
-vec4 shopStand(int room, vec3 o, vec3 d, float w, vec2 gx, vec2 gy) {
+/** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. gx, gy: how o changes from one pixel to the next. */
+vec4 shopStand(int room, vec3 o, vec3 d, float w, vec2 door, vec2 gx, vec2 gy) {
   const vec2 SIZE = vec2(3.9, 2.4375);
   vec4 s; float skip;
 ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (room == ${FRONTS.indexOf(n)}) { s = vec4(${names.length + cell}, ${many}, ${f(every)}, ${f(back)}); skip = ${f(next)}; } else`).join('\n')}
   return vec4(0.0);
   vec2 at = (o + d * (s.w / d.z)).xy;
-  if (at.x < 0.0 || at.x > w || at.y < 0.4375 || at.y > 2.85) return vec4(0.0);
-  float each = w / max(1.0, floor(w / s.z)), n = floor(at.x / each), x = (at.x - (n + 0.5) * each) / SIZE.x * s.y;
+  if (at.x < 0.0 || at.x > w || at.y < 0.4375 || at.y > 2.85 || (at.x > door.x && at.x < door.y)) return vec4(0.0);
+  bool past = at.x >= door.y;
+  float from = past ? door.y : 0.0, side = past ? w - door.y : min(door.x, w), many = floor(side / s.z + 0.12); // a little closer together rather than one less
+  if (many < 1.0) return vec4(0.0);
+  float each = side / many, n = floor((at.x - from) / each), x = (at.x - from - (n + 0.5) * each) / SIZE.x * s.y;
   if (abs(x) > 0.49) return vec4(0.0);
+  if (past) n += 2.0;
   vec2 q = vec2((mod(n * skip + floor(w * 7.0), s.y) + 0.5 + x) / s.y, clamp((at.y - 0.4375) / SIZE.y, 0.004, 0.99)), k = 1.0 / (SIZE * vec2(${f(COLUMNS)}, ${f(ROWS)}));
   return textureGrad(shopPhotos, (vec2(mod(s.x, ${f(COLUMNS)}), ${f(ROWS - 1)} - floor(s.x / ${f(COLUMNS)})) + q) / vec2(${f(COLUMNS)}, ${f(ROWS)}), gx * k, gy * k);
 }

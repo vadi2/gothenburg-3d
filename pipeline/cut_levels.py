@@ -22,7 +22,7 @@ import pack
 TABLE = HERE / "cut_levels.json"
 AREA = (-600, -1600, 1400, 100)  # m east and north: inside the moat, Vasastaden, Heden and Avenyn
 # Areas in the box that others look after: Haga and Linnégatan, Valhalla and Liseberg.
-OTHERS = [(-600, -1600, -357, -770), (1290, -1600, 1400, -400), (940, -620, 990, -580)]  # the last is Öster om Heden: terraces, no cut fits
+OTHERS = [(-600, -1600, -357, -770), (1290, -1600, 1400, -400), (940, -620, 990, -580)]  # the last is Öster om Heden, cut by hand in blocks/oster_om_heden.py
 SKIP = {"church", "cathedral", "chapel", "synagogue", "stadium", "roof", "greenhouse", "sports_hall"}
 NORDSTAN = (145, 135)  # the shopping centre, a model of its own
 MOAT = -6200  # dm north: blocks inside it are many houses, each in its own colours; further out, and where it has a name, an outline is one
