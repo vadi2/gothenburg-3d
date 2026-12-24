@@ -715,10 +715,11 @@ export const extruder = {
     /** Decide the roof: 'flat', 'planes' (height = min of planes above the eaves) or 'inset' (mansard skirt). */
     function planRoof(b, style, outer, rings, h, area, perim, r, hut) {
       const flat = { kind: 'flat', eaves: h };
-      const rs = b.rs ?? LOOKS[b.look]?.roof;
+      // `ro`: flat or pitched, read off an aerial photo by a program (pipeline/set_roofs.py). What a person tagged or set by hand goes first.
+      const known = b.rs ?? LOOKS[b.look]?.roof, rs = known ?? (b.ro === 'flat' ? 'flat' : undefined), pitched = !known && b.ro === 'pitched';
       if (rs === 'flat' || h < 2) return flat;
       const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH || hut;
-      if (!rs && (!homely || h > 27 || area > 6000)) return flat;
+      if (!rs && !pitched && (!homely || h > 27 || area > 6000)) return flat;
       // A tagged total height includes the roof; heights derived from floor counts stop at the eaves.
       const fromFloors = b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02;
       const eavesFor = (rise) => (isMeasured(b) ? h : fromFloors ? h - Math.min(rise * 0.3, 0.9) : Math.max(h - rise, h * 0.5));
