@@ -18,6 +18,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `sheet`: a pitched roof of metal in this colour, or one of these; `felt`: a flat one;
  * `balcony`: { cols, every, from, min, long, court }, see lookSides(); `strip`: windows up the `gable`, { from, to, col, seed };
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west;
+ * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height; flat roofs only.
  */
 export const LOOKS = {
