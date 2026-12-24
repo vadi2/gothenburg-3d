@@ -2,10 +2,10 @@
 // relief panels and five crouching bronze women on posts, and a tall dark bowl in the middle. Place, height and the places of
 // the women come from the map data (OpenStreetMap); measures and figures are interpretations after a photo, not a survey.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
+import { Drops, around, hash, thrown } from '../../landmarks/falling-water.js';
 
 const RIM = paint('#7d7b78', KIND.granite + 64), STEP = paint('#77756f', 'paving'), POST = paint('#857e75', KIND.granite + 64), STAIN = paint('#988a6c', KIND.granite + 64);
 const PANEL = paint('#5a4f45', 0), SCROLL = paint('#7c6e5e', 0), IRON = paint('#24232a', 0), WATER = paint('#4a5d55', 'water');
-const RISING = paint('#dfeaef', KIND.spray), FALLING = paint('#dfeaec', KIND.spray + 64);
 const SIDES = 10, OUT = 5.5, IN = 3.5, POST_TOP = 1.78;
 
 export const BASIN = { x: -818.4, z: 832.1, rot: 0.808, solid: OUT + 0.3 }; // turned so that a corner with a post points along +z
@@ -48,14 +48,9 @@ export function buildFountain(THREE, p, drop) {
     const post = (w, w1, y0, y1, hex) => p.add(new THREE.CylinderGeometry(w1 * 0.7071, w * 0.7071, y1 - y0, 4, 1).rotateY(Math.PI / 4), hex, turn.clone().multiply(M().makeTranslation(0, (y0 + y1) / 2, 0)), true);
     post(1.06, 1.02, 0, 0.8, STAIN); post(0.86, 0.76, 0.8, POST_TOP - 0.07, POST); post(0.82, 0.82, POST_TOP - 0.07, POST_TOP, POST);
   }
-  const hash = (a, b) => Math.abs(Math.sin(a * 12.99 + b * 78.23) * 437.58) % 1, arc = (a, b, lift, wide, hex, n = 12, sides = 5) => p.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, a.clone().add(b).multiplyScalar(0.5).setY(Math.max(a.y, b.y) + lift), b), n, wide, sides), hex);
-  const at = (i, r, y) => { const [x, z] = corner(i, r); return new THREE.Vector3(x, y, z); };
-  for (let i = 1; i < SIDES; i += 2) { // spouting heads between them: one jet out, and a fan of spray rising over the panels
+  for (let i = 1; i < SIDES; i += 2) { // spouting heads between them
     const [x, z] = corner(i, IN + 0.08);
     p.add(new THREE.SphereGeometry(0.2, 12, 8), PANEL, M().makeScale(1, 1.1, 1).setPosition(x, 1.28, z)); p.limb([x, 1.27, z], corner(i, IN + 0.34).toSpliced(1, 0, 1.22), 0.12, 0.075, PANEL, 10);
-    arc(at(i, IN + 0.34, 1.22), at(i, IN + 1.2, 0.37), 0.02, 0.035, FALLING);
-    for (let k = 0; k < 7; k++) arc(at(i + (k - 3) * 0.012, IN + 0.34, 1.24 - 0.02 * (k % 3)), at(i + (k - 3) * 0.035, IN + 0.95 + 0.09 * (k * 3 % 5), 0.37), 0.02, 0.012, FALLING, 8); // it frays on its way down
-    for (let k = 0; k < 34; k++) { const side = hash(i, k) * 2 - 1, far = hash(k, i + 9); arc(at(i, IN + 0.06, 1.42), at(i + side * 0.62, IN + (far - 0.45) * 1.7, far > 0.42 ? 0.37 : 1.36), 1.5 - 0.7 * Math.abs(side) - 0.5 * hash(k, i + 4), 0.0055, RISING, 8, 3); }
   }
   // The bowl: cast in one piece, ribbed and scalloped towards the edge.
   const bowl = new THREE.LatheGeometry([[0.98, 1.2], [0.98, 1.42], [0.86, 1.5], [0.7, 1.55], [0.62, 1.72], [0.78, 1.8], [0.8, 1.86], [0.7, 1.93], [0.78, 2.15], [0.86, 2.2], [0.86, 2.26], [0.82, 2.3], [0.96, 2.68], [1.04, 2.72], [1.04, 2.8], [1, 2.84],
@@ -67,5 +62,19 @@ export function buildFountain(THREE, p, drop) {
   bowl.computeVertexNormals(); p.add(bowl, IRON);
   p.cyl(1.36, 1.36, 0.03, 30, WATER, 0, 3.51, 0);
   p.add(new THREE.CylinderGeometry(0.2, 0.34, 0.3, 12), C.bronze, M().makeTranslation(0, 3.62, 0));
-  for (let i = 0; i < 75; i++) { const a = (Math.floor(i / 5) + 0.09 * (i % 5 - 2)) / 1.5, h = hash(i, 2); arc(at(a, 1.72, 3.5), at(a, 1.86 + 0.16 * h, 1.35), 0.02, 0.004 + 0.004 * h, FALLING, 5, 3); } // dripping over the edge
+}
+
+/** One jet out of every head, a fan of spray that rises over the panels, and the drip from the leaves of the bowl. */
+export function fountainWater() {
+  const drops = new Drops(), side = (i) => (i / SIDES) * Math.PI * 2;
+  for (let i = 1; i < SIDES; i += 2) {
+    drops.jet(thrown(around(side(i), IN + 0.34, 1.22), around(side(i), IN + 1.2, 0.37), 0.02), 90, 0.022, 0.05);
+    drops.splash(around(side(i), IN + 1.2, 0.37), 24, 0.35, 0.16);
+    for (let k = 0; k < 190; k++) {
+      const turn = hash(i, k) * 2 - 1, far = hash(k, i + 9);
+      drops.toss(around(side(i), IN + 0.06, 1.42), around(side(i + turn * 0.62), IN + (far - 0.45) * 1.7, far > 0.42 ? 0.37 : 1.36), 0.75 - 0.35 * Math.abs(turn) - 0.25 * hash(k, i + 4), 0.009 + 0.011 * hash(k, i));
+    }
+  }
+  for (let i = 0; i < 300; i++) { const a = (i % 15 + 0.2 * (hash(i, 3) - 0.5)) / 15 * Math.PI * 2; drops.drop(around(a, 1.72, 3.48), around(a, 0.25 * hash(i, 2), 0), 1.35, 0.008 + 0.008 * hash(i, 5)); }
+  return drops;
 }
