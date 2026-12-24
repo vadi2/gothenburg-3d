@@ -17,6 +17,7 @@ import { crossingPoints } from '../core/crossings.js';
 import { paintCrossing } from '../core/crossing-paint.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath } from './furniture.js';
+import { onBikeWay } from '../core/bike-ways.js';
 import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
@@ -713,12 +714,12 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   function kerbside(x, z, p, dir, from) {
     const ux = p.ux * dir, uz = p.uz * dir;
     let first = null;
-    for (const off of [p.hw + 0.55, p.hw + 1.5]) for (let b = from; b <= from + 12; b += 1.5) {
+    for (const off of [p.hw + 0.55, p.hw + 1.5, p.hw + 2.6, p.hw + 3.8]) for (let b = from; b <= from + 12; b += 1.5) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
       if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
-      if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
+      if (!ctx.nearestRoad(qx, qz, 0.6, walked) && !onBikeWay(ctx, qx, qz)) return q;
       first ??= q;
     }
     return first;
