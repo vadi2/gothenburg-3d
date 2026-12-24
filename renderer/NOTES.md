@@ -105,5 +105,9 @@
 - Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
   coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 
+- `--moving` (films) lets people walk straight on without looking where: check the shot for walls in their way, as at Götaplatsen, where the cut starts later for that reason.
+  `--living` (viewer) looks for free ways first.
+- `height()` in `compile.cpp` gives the finished surface once the world is built (`trod`), so whatever stands on the ground is placed after that. The hills' own height is up to 13 cm off beside the streets.
+
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: faces close up, riding boots on one person, leaves of the plant boxes are too shiny and angular.
+Weak: leaves of the plant boxes are too shiny and angular.

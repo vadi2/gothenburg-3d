@@ -288,7 +288,7 @@ function* plant(mask, mapped, ctx, segments) {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
   };
-  const survey = count(SURVEY), dense = count(32);
+  const survey = count(SURVEY), dense = count(32), noFirs = count(64); // the last: where a photo shows no conifers
 
   let n = 0;
   const { young = [], ...grown } = mapped;
@@ -297,11 +297,12 @@ function* plant(mask, mapped, ctx, segments) {
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
     rand = from(p[i], p[i + 1]);
     survey.add(mx, mz); dense.add(mx, mz);
+    if (kind === 'leafy') noFirs.add(mx, mz);
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
-    const sp = kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
+    const sp = kind === 'leafy' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'needle' ? SPRUCE : kind === 'birch' ? BIRCH : wood && kind === 'any' && pick > 0.67 ? SPRUCE : pick > birch ? BIRCH : LINDEN;
     // Trees against a wall or in a narrow yard stay small; along a street they are of one age.
     const size = wood ? 0.8 + rand() * 0.5 : kind === 'broad' ? 0.85 + rand() * 0.25 : m === BLOCKED ? 0.6 + rand() * 0.25 : 0.65 + rand() * 0.45;
     add(x, z, sp, size);
@@ -327,7 +328,7 @@ function* plant(mask, mapped, ctx, segments) {
       if (roll > (perHa * grove - there) * share || (!leafy && !unmapped(px, pz)) || crowded(px, pz, 3.2)) continue;
       rand = from(Math.round(px * 10), Math.round(pz * 10));
       const k = patch(px, pz, 0.6);
-      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : SPRUCE, zone.size * (0.7 + rand() * 0.55));
+      add(px, pz, k < zone.mix[0] ? LINDEN : k < zone.mix[0] + zone.mix[1] ? BIRCH : noFirs.at(px, pz) ? LINDEN : SPRUCE, zone.size * (0.7 + rand() * 0.55));
     }
   }
   const before = trees.length;
