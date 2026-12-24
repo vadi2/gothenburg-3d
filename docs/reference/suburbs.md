@@ -49,6 +49,7 @@ Högsbo; for Högsbo see below).
   The rock, on pp. 154 (Rosendal) and 169 (Björkekärr) of [ostra]: low humps, knee to chest high (a), of grey gneiss in tilted layers, smooth on one side and broken off in ledges on the
   other, with flat scraps of the same rock level with the ground beside them, yellow-green moss on top and thin dry grass or needles around. In the game since the T28 round on yard rocks: where the
   Geological Survey's soil map has bedrock at the surface (27 % of the map), at invented spots.
+- Lawn reaches the shrubs along the walls. In the game `pipeline/estate_lawns.mjs` sees to that wherever post-war homes stand more than 1500 m from the centre; round shops the ground stays paved.
 - Paths are asphalt with a strip of **red-brown gravel or slabs** along one side, a low granite edge, and patches and cracks everywhere.
 - Lamps: grey steel posts, 3–5 m, with a white globe or a flat dome.
 
