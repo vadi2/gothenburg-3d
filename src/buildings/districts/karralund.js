@@ -1,7 +1,7 @@
 // Kärralund: the villas and terraces round Aroseniusgatan and Anders Zornsgatan, the slabs of 1944 to 1948 down to Birkagatan and Iskällareliden, the
 // school, Broströmsgården, the farm of Stora Torp, and the new white quarter south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
-import { LAMELLA, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
@@ -10,6 +10,8 @@ const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, ro
 const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
 const brick = (wall, more) => slab(wall, { brick: 1, ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
+
+const TORP = '#e0dac9', hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
 export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, pale or planted roofs.
@@ -37,13 +39,25 @@ export const LOOKS = {
   kaRoseRender: slab('#e3d5ca'),
   kaPaleCream: slab('#e0d8c2'),
   // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
-  kaSchool: render(['#8a5443'], { brick: 1, eaves: 1 }),
-  kaSchoolHall: render(['#8a5443'], { brick: 1, tiles: undefined, sheet: '#9dc0ae', pitch: 0.3 }),
+  kaSchool: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1 }),
+  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#8fc4ab', skirt: [1.6, 0.7, '#8fc4ab'] },
+  kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#8fc4ab' },
   // The farm of Stora Torp.
   kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },
   // Lilla Torp, round its yard; the riding hall beside it, red under pale sheet.
   kaTorp: render(['#ddd3bd']),
   kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
+  // Stora Torp, 1873: a house of stone in smooth pale plaster, slate, a round tower and a square one under steep caps; a white house of 1987 beside it.
+  kaTorpCastle: { style: STONE, walls: [TORP], tiles: 1, roof: 'hipped', pitch: 0.9, sheet: '#59606a', cap: '#66736f', towers: [[3099.9, -899.9, 3.5, 'hood', 4.6, 0]] },
+  kaTorpTower: { style: STONE, walls: [TORP], roof: 'pyramidal', pitch: 2.4, sheet: '#59606a' },
+  kaTorpLow: { style: STONE, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
+  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { deck: ['#8b8a86'] }),
+  // The tennis halls: sheet all over, the large one with two ridges.
+  kaTennisHall: hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#66717b', ridge: [0.96, 0.28] }),
+  kaTennisWest: hall('#7b868d', { roof: 'gabled', pitch: 0.06, sheet: '#75838c' }),
+  kaTennisWhite: hall('#dfe3e1', { roof: 'flat', cap: '#e4e8e6', deck: ['#d5dedb'] }),
+  kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#7f8a90'] }),
+  kaTennisLink: hall('#c9cdcb', { roof: 'flat', cap: '#6b747a', deck: ['#5d666d'] }),
   // The houses in the park at Töpelsgatan, under orange tiles.
   kaPark: render(['#e2dccb'], { dormers: 1 }),
   kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
@@ -125,7 +139,10 @@ const HOUSES = {
     [3256, 417], [3233, 436], [3295, 409],
   ],
   kaSchoolHall: [
-    [3315, 406],
+    [3314, 403],
+  ],
+  kaSchoolDoor: [
+    [3316, 415],
   ],
   kaFarm: [
     [3195, 918], [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
@@ -135,6 +152,33 @@ const HOUSES = {
   ],
   kaRiding: [
     [3482, 871],
+  ],
+  kaTorpCastle: [
+    [3113, 904],
+  ],
+  kaTorpTower: [
+    [3125, 911],
+  ],
+  kaTorpLow: [
+    [3111, 896], [3113, 915],
+  ],
+  kaTorpNew: [
+    [3135, 904],
+  ],
+  kaTennisHall: [
+    [3527, 753], [3538, 790],
+  ],
+  kaTennisWest: [
+    [3445, 780],
+  ],
+  kaTennisWhite: [
+    [3514, 717],
+  ],
+  kaTennisLow: [
+    [3451, 734], [3482, 740], [3480, 819],
+  ],
+  kaTennisLink: [
+    [3498, 763],
   ],
   kaPark: [
     [3571, 559], [3559, 587], [3546, 611],
