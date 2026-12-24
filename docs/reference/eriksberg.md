@@ -14,7 +14,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | -2785,392 and north | **Curved block along the road**: white glazed balconies in six rows between slim white uprights, brick at the ends | White houses, no curve of balconies |
 | -2776,471 | Long house in **dark red brick**, seven floors, white balconies stacked in many columns, glass top floor | White |
 | towards the river, -2736,549 and west | Brick and cream houses under **orange-red hipped roofs** `#b18a8b` in haze | White and grey, some red roofs |
-| **-2828,242** hall | Old workshop in orange-red brick `#b27f5f`, saw-tooth or glass strips in the roof, a car park in front | Brick, right (only its edge seen) |
+| **-2828,242** hall | Old workshop in orange-red brick `#b27f5f`, saw-tooth or glass strips in the roof, a car park in front | Built (T48), see [the park](#by-sannegardens-park-from-the-air-t48) |
 | **-2956,415** tower, 72 m | Brf Celsius, finished 2024: **23 floors in light grey brick** (w, [brochure](https://peabbostad.se/siteassets/projektbilder/celsius/broschyr-brf-celsius.pdf)) with metal details that age, a glass cube on top, shared terraces on floors 7, 22 and 23. Still a building pit in the photo | Cream plaster, balconies like a block of the 1950s |
 | -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding; finished: see below | |
 
@@ -25,6 +25,29 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 - A dry stone or concrete wall by the open field to the west.
 
 **Order by effect:** the thicket on the ridge; dark red brick on the office and the long house; brick foot and grey top floor on the white houses; light grey brick on the tower.
+
+## The quay and the courts behind it, from the air (T48)
+Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 and 2021 lean so that north walls show, 2015 and 2023 show south and west walls. Not seen from the street.
+- **East of the villa** (-2926,594; -2937,617; -2965,627; -2996,602; -3000,645): **orange-red brick** under low hipped roofs of grey sheet, white balconies in stacks. The game had white and cream, one under a red roof.
+- **The office Sjöporten** (-3045,649): orange-brown brick, one very low grey roof with a hip at each end (in the game a skirt round a flat top, as the house is so wide), a shaft at the north-west corner that rises above it. No balcony is seen on it, though one drone photo was read so before.
+- **-3073,598**: duller brown brick, even rows of windows, a flat dark roof.
+- **-2866,580**: pale walls to the north and east, red roofs. **-2736,549**: brick in the middle of the north front, all white round the yard. **-2688,551**: brick at the north end, red roof.
+- **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
+- **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
+- **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.
+- Heights of all these are the measured ones since this round (Eriksbergsgården, -2930,443, keeps 14 m from the photos: the measured 9 m is its low hall, the office half stands higher); -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
+
+Assumed: brick on all sides where only the north and east sides are seen; the hue under haze; where balconies hang, except to the west of -3000,645; the shaft's height (23 m).
+Missing: dark recesses between the brick fields on the street fronts, the brick strip up the north side of the five point houses, solar panels, pyramids at the south ends, the orange parts of the roofs, the cross gable of -3098,537, the second shaft and the roof plant of Sjöporten.
+
+## By Sannegården's park, from the air (T48)
+Source: the city's aerial photos of 2015, 2017, 2021, 2023 and 2025 (open data). Not seen from the street.
+- **The workshop hall** (-2828,242; 65 x 92 m): three bays of **eleven curved north lights** in pale sheet between walls of orange-red brick that stand as high as the ridges; then 4 m of blue glass, 4 m of red roof and 11 m of grey sheet at the south end. In the game a flat roof. Built in `src/features/landmarks/eriksberg-workshop.js`; top of the walls 8.1 m as measured. Assumed: teeth 2.3 m high, every window and gate, which way each part of the south roof falls.
+- **Four rows of homes** (-2750,177; -2751,242; -2751,307; -2779,313): grey sheet at a very low pitch, **red brick at the south ends**, small yards with sheds. Light long walls and brick at the north ends too are assumed. The sources disagree on the height: the city's base map gives the first three 5.8 m to the eaves and the fourth 8.3 m, but the shadows of the three give 8 to 10 m. They stand at 8 m here.
+- **The tower** (-2789,142), 41 m: white, balconies from end to end to the south. **The long house** (-2709,111): white, balconies from end to end to the south, its east end round.
+- **The two shop halls** (-2823,-160 and -2729,-239): low roofs of grey sheet with an oval lantern on the western one, and before the middle of both fronts **wide white roofs**, 10 to 13 m deep, which the map lacks (they are as wide in photos that lean differently, so they are not walls). In the game: shop windows all round and no white roofs. Built in `src/features/landmarks/eriksberg-shops.js`. Assumed: closed pale walls to the streets (but for the one shop the map has on the eastern hall's north side), glass to the car park, the posts, the height of the white roofs.
+
+Missing: the terraces cut into the roofs of the rows, solar panels, the tower's yellow recess.
 
 # The harbour, west of the crane
 Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on fdd8836. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
@@ -37,7 +60,7 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 | **14024**, -3129,512 Kronjuvelen, 84.7 m | Finished. **Red-brown brick** `#54454c` in shade, an even grid of equal windows with pale frames, the top floors in bluish glass, set back | Grey with bands |
 | Blocks behind | Red-brown and dark red brick, white balconies in unbroken bands, some white houses, flat roofs | White blocks |
 
-**The hall once more**, photo [eriksberg-hall] (a drone photo, year not known) from -3076,851, 45 m up, yaw 351, field of view 23° (seven corners within 2 pixels, the roof's top within 10): on a42af9c9 the hall, its lettering, roof lights and ventilators, the two sails and the villa all fit. Left: low hedges in long boxes round the tables in front of the gable, dense round trees, and the grey block to the right of the villa (known).
+**The hall once more**, photo [eriksberg-hall] (a drone photo, year not known) from -3076,851, 45 m up, yaw 351, field of view 23° (seven corners within 2 pixels, the roof's top within 10): on a42af9c9 the hall, its lettering, roof lights and ventilators, the two sails and the villa all fit. Left: low hedges in long boxes round the tables in front of the gable, and dense round trees.
 
 **Built** (T08, round 40, `src/landmarks/eriksberg-halls.js`), after two sharper drone photos on the city's visitor site (goteborg.com, "Quality Hotel 11" and "Eriksbergshallen"). Measured in them against the width of each front, about 1 m either way; the map's heights are far too low:
 - *Eriksbergshallen*: 34 x 111 m; eaves 11.8 m; two aisles rise to 13.4 m, then glass up to the nave's flat arch at 17 to 17.9 m; five bays, steel windows of 8 x 6 small panes in two rows; five white round ventilators on the ridge, low roof lights in rows; pale plinth; black block letters. Before it black tables between rusty steel boxes with grass.
@@ -48,4 +71,4 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 - **Left of the tower a wooded rocky hill** rises to about a third of its height (a); in the game lawn.
 - **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
 
-**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. Left: red-brown brick with balconies on the grey block right of the villa; the hill as one closed wood; the car park and the white ferry at the stop.
+**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. The brick block right of the villa is built (T48). Left: the hill as one closed wood; the car park and the white ferry at the stop.
