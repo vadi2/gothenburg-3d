@@ -29,7 +29,7 @@ Photo [slottsskogen-path], October. Pale fine gravel, 4 to 5 m wide, **no edge a
 *Game* from -1330,2380 facing yaw 20: a grey path on an even lawn, silver lamp posts with a flat hat, birches with trunks in the same pure white far into the wood.
 
 ## The Botanical garden
-Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-herbs]. *Game* from -900,2760, 90 m up, facing yaw 150: an even sprinkle of round trees over lawn, a web of paths, no beds, no pond.
+Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-herbs]. *Game* from -900,2760, 90 m up, facing yaw 150 (again on 43847963): closed wood on the hills all round, groups and single trees on the lawns between, a group of dark spruces at the left, pale paths laid out like the outlines of beds. Inside those outlines is lawn with some patches of bare sandy ground or paving: no flowers, no shrubs. No pond in sight. The trees I called an even sprinkle were a fault of my camera.
 - **The big lawn in spring**: a meadow of tulips and narcissus, white, cream and red, knee-high, unbroken for 50 m or more (a), with lawn behind it.
 - **Trees by kind, not mixed**: tall dark spruces and firs in a group on a rise, in front of them single low trees wider than they are high, white and pink in flower; bare grey trunks behind.
 - **Rhododendron** three to four metres high on both sides of a winding path 1.5 m wide, leaves and moss on the ground, no lawn.
@@ -37,7 +37,7 @@ Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-h
 - **The herb garden**: gravel, beds of waist-high flowers, a pergola with dark red posts and vines, a small grey-green pavilion with arched white windows and a black hipped roof.
 
 ## Liseberg from the street, 1446,1112 facing yaw 196
-Photo [liseberg-gate], July 2018 (a). The towers, gate and booths are right in shape. Left:
+Photo [liseberg-gate], July 2018 (a). **Built since (#876, #1010), looked at again on 43847963 from 1455,1098**: patterned towers with gold lanterns under red stars, white booths with flat roofs, two round halls with green and white striped domes. Two small pink pavilions with mint domes stand left of the gate. Still different: the wheel, small and left of the towers. What follows about the game describes it as it was before:
 - **The towers' pattern**: thin white zigzag bands from top to bottom between plain edges, on pink that is greyer than the game's: `#a49bad` in shade. On top an **open lantern in gold** under the red star. The game has bare pink with a few dark holes and a green cap.
 - **Columns white and round, about 5 m high, in pairs**; in the game short, square and half hidden in the wall.
 - The gate is **see-through**: behind it trees, lawn and flower beds. People, barriers, two large flower tubs in front.
@@ -48,9 +48,9 @@ Photo [liseberg-gate], July 2018 (a). The towers, gate and booths are right in s
 ## Inside the park, by the round hall, 1440,1205 facing yaw 353
 Photo [liseberg-inside], July 2018 (a).
 - **Dome** in broad stripes, one green, one white, with thin seams, a dark green gutter `#2a4238` round it and a gold crown on top. Right since #876 (8149bf89), with the crown, the climbers and the green canopy; the wall under it is still more wall than glass.
-- **Walls: arched glass from knee height to the eaves** in thin brass-brown frames, you see straight through; climbing plants on one side. In the game white pillars and square black windows.
+- **Walls: arched glass from knee height to the eaves** in thin brass-brown frames, you see straight through; climbing plants on one side. In the game white pillars with tall round-arched dark openings between them (43847963), hard to see through.
 - Ground: dark setts in the shade, a curved raised bed with a stone edge, clipped round box, a green litter bin, a flagpole. In the game a grey path through rough lawn.
-- Broad-leaved trees whose branches hang into the view, and one conifer. **In the game a huge spruce stands right in front of the towers.**
+- Broad-leaved trees whose branches hang into the view, and one conifer. In the game broad-leaved trees too, and the gate towers show between them (43847963; the huge spruce that stood there is gone).
 - The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft; the game's are grey with a green stripe.
 
 ## Liseberg's harbour, houses 17099 and 17098, from 1712,1377 facing yaw 65
