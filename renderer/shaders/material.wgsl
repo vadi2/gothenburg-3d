@@ -145,6 +145,12 @@ fn creases(uv: vec2f) -> f32 {
   return (sqrt(sqrt(a * a + 0.011)) - 0.32) * 0.95 + sqrt(b * b + 0.03) * 0.25;
 }
 
+/// Height (m) of a quilted jacket: `y` above the ground in its own frame. The thread draws small puckers into the cloth.
+fn quilt(uv: vec2f, y: f32) -> f32 {
+  let row = y / 0.08 + 0.12 * noise(uv * 4.0, 71u); let f = abs(fract(row) - 0.5) * 2.0;            // 1 at the seam
+  return 0.013 * sqrt(max(1.0 - f * f, 0.0) + 0.004) + 0.0035 * f * (noise(vec2f(uv.x * 38.0, floor(row + 0.5) * 7.3), 73u) - 0.5) + 0.004 * noise(uv * vec2f(11.0, 8.0), 74u);
+}
+
 fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
   var s: Surf;
   let t = &tris[h.tri]; let a = &attrs[h.tri]; let inst = &instances[h.inst];
@@ -209,6 +215,10 @@ fn surface(h: Hit, o: vec3f, d: vec3f) -> Surf {
       let e = 0.012; let h0 = creases(uv); let slope = vec2f(creases(uv + vec2f(e, 0.0)) - h0, creases(uv + vec2f(0.0, e)) - h0) / e * 0.032;
       s.n = normalize(s.n - T * slope.x + B * slope.y); s.albedo *= mix(0.62, 1.08, smoothstep(0.0, 0.45, h0));
     }
+  } else if ((m.flags & F_DYE) != 0u && coneWidth < 0.03) { // a padded jacket: sewn across every 8 cm, puffed up in between
+    let y = dot((*inst).inv[1], vec4f(s.p, 1.0)); let e = 0.004; let h0 = quilt(uv, y); let round = normalize(cross(up, s.n) + vec3f(1e-5, 0.0, 0.0));
+    let slope = vec2f(quilt(uv + vec2f(e, 0.0), y) - h0, quilt(uv, y + e) - h0) / e;
+    s.n = normalize(s.n - round * slope.x * 0.6 - up * slope.y * (1.0 - s.n.y * s.n.y)); s.albedo *= mix(0.5, 1.05, smoothstep(0.0, 0.011, h0));
   }
   if (s.kind == M_OPAQUE) {
     // Grime: large soft stains, so that nothing is one even colour.
