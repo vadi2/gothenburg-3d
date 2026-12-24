@@ -1,6 +1,9 @@
-"""Give the houses in buildings.json their number of floors: as counted on the map, or as in the counted houses round about (T44).
+"""The number of floors of the houses in buildings.json: as counted on the map, or as in the counted houses round about (T44).
 
-Usage: python3 -I pipeline/set_floors.py public/data   (after set_heights.py; needs no download; twice changes nothing)
+Usage: python3 -I pipeline/set_floors.py public/data   (after set_heights.py; needs no download)
+
+Writes storeys.json: [x, y, floors], one house a line, and leaves buildings.json alone. pack.py puts them into the buildings.bin that the game loads, as
+"f", so work on the houses themselves never meets these numbers. After changes to many houses run it again.
 
 floors.json: [x, y, floors] from read_floors.py. A house with a measured height gets "f": that number, unless a floor would be under 2.5 or
 over 6 m. Then the attic, the cellar or another house was counted. The others from 7 m up have as many as fit when their floors are as high
@@ -13,9 +16,10 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack
-from set_heights import NEAR, middle
+from pack import NEAR, middle
 
-LOW, HIGH, TALL = 25, 60, 70  # dm: the least and the most a floor can be, and the house that can have more than two of them
+LOW, HIGH = pack.FLOOR
+TALL = 70  # dm: the house that can have more than two floors
 # One room, however high, or no room at all.
 HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadium", "grandstand", "hangar", "roof", "carport", "shelter", "greenhouse", "storage_tank",
          "garage", "garages", "shed", "hut", "kiosk", "service", "toilets", "boathouse"}
@@ -32,17 +36,13 @@ def ring_area(r):
 
 
 def counted(buildings):
-    cells = {}
     rows = json.loads(pathlib.Path(__file__).with_name("floors.json").read_text())
     rows = [r for r in rows if all(abs(r[0] - x) + abs(r[1] - y) > NEAR for x, y, _ in BY_HAND)] + [r for r in BY_HAND if r[2]]
-    for x, y, n in rows:
-        cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, n))
-    out = {}
+    find, out = pack.by_place(rows), {}
     for i, b in enumerate(buildings):
-        x, y = middle(b)
-        near = [(abs(p - x) + abs(q - y), n) for j in (-1, 0, 1) for k in (-1, 0, 1) for p, q, n in cells.get((x // NEAR + j, y // NEAR + k), [])]
-        if b.get("e") and not b.get("mh") and near and min(near)[0] <= NEAR and LOW <= b["h"] / min(near)[1] <= HIGH:
-            out[i] = min(near)[1]
+        n = find(b)
+        if n and b.get("e") and not b.get("mh") and LOW <= b["h"] / n <= HIGH:
+            out[i] = n
     return out
 
 
@@ -63,21 +63,14 @@ def tall(b):
 
 
 def main(data):
-    path = pathlib.Path(data) / "buildings.json"
-    layer = json.loads(path.read_text())
-    buildings = layer["buildings"]
+    buildings = json.loads((pathlib.Path(data) / "buildings.json").read_text())["buildings"]
     known = counted(buildings)
     teach = np.array([i for i in known if tall(buildings[i])])
     ask = np.array([i for i, b in enumerate(buildings) if i not in known and tall(b)])
     at, heights = place(buildings), np.array([b["h"] for b in buildings], float)
     found = by_neighbours(at, heights, teach, np.array([known[i] for i in teach]), ask)
     floors = {**known, **{i: -int(n) for i, n in zip(ask, found)}}
-    for i, b in enumerate(buildings):
-        if i in floors:
-            b["f"] = floors[i]
-        else:
-            b.pop("f", None)
-    pack.write_layer(path, layer)
+    pack.STOREYS.write_text("[\n" + ",\n".join(f"[{x},{y},{n}]" for x, y, n in sorted((*middle(buildings[i]), n) for i, n in floors.items())) + "\n]\n")
     print(f"{len(known)} houses have their floors counted on the map, {len(ask)} as in the counted ones round about")
 
 

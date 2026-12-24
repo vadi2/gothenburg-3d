@@ -46,10 +46,12 @@ A floor is not a height, so 1 to 1.5 m of what remains is the ruler's own error.
 Median eaves by number of floors: 1: 3.9 m, 2: 6.5, 3: 10.1, 4: 12.2, 5: 15.8, 6: 18.9, 7: 19.9, 8: 21.9, 10: 29.4, 12: 32.
 
 ## How many floors
-`pipeline/set_floors.py` gives a house with a measured height its number of floors, `f`, and needs no download:
-- **Counted** (2,754 houses, `f` above 0): `building:levels` in OpenStreetMap, read by `pipeline/read_floors.py` into `pipeline/floors.json`. Left out where a floor
+`pipeline/set_floors.py` gives a house with a measured height its number of floors, and needs no download. It writes `pipeline/storeys.json` (x, y, floors), which the
+build puts into the `buildings.bin` that the game loads, as `f`; `buildings.json` does not have them. A house whose middle has moved by more than 1 m since, or whose height no longer fits,
+has no number until the script runs again, and gets 3.1 m a floor:
+- **Counted** (2,746 houses, `f` above 0): `building:levels` in OpenStreetMap, read by `pipeline/read_floors.py` into `pipeline/floors.json`. Left out where a floor
   would be under 2.5 or over 6 m (475 houses): there somebody counted the attic or the cellar too, or the map's outline is another one.
-- **Estimated** (4,074 houses from 7 m up, `f` below 0: `-4`): as many as fit when their floors are as high as in the four counted houses nearest to them,
+- **Estimated** (4,161 houses from 7 m up, `f` below 0: `-4`): as many as fit when their floors are as high as in the four counted houses nearest to them,
   where alike in height, use and size also counts as near. Houses that a table in `src/buildings` draws after a photograph ignore an estimate.
 - The others have 3.1 m a floor, as all had before.
 

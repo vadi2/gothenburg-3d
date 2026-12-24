@@ -11,14 +11,9 @@ import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import guess_heights, pack
+from pack import NEAR, middle
 
-NEAR = 10  # dm
 CHURCHES = {"church", "cathedral", "chapel"}  # the map gives the height of the tower
-
-
-def middle(b):
-    r = b["r"][0]
-    return [(min(v) + max(v)) // 2 for v in (r[::2], r[1::2])]
 
 
 def main(data):
