@@ -223,6 +223,7 @@ function* kerbs(ctx, segments, lanes, pick) {
       if (both && car.type.width > SLIM) continue;
       const { type, paint } = car, out = half - (both ? 0.03 : 0.09) - type.width / 2 - random() * (both ? 0.02 : 0.09);
       const mx = xz[2 * i] + ux * (s - cum[i]), mz = xz[2 * i + 1] + uz * (s - cum[i]), x = mx + nx * out, z = mz + nz * out;
+      if ([-3, 0, 3].some((e) => ctx.bays?.mouth(mx + ux * e + nx * (half + 0.3), mz + uz * e + nz * (half + 0.3)))) continue; // bays there
       const wall = houses(mx, mz, nx, nz);
       if (random() > mood * (both && wall <= 8 ? 1 : wall <= 5 ? 0.9 : wall ? 0.4 : 0.12)) continue; // full where the houses stand at the pavement, few among villas
       let clear = !ctx.roofAt?.(x, z) && !ctx.nearestRoad(x, z, 2.6, isPath);
@@ -266,10 +267,10 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   let blocks = null;
   const paved = [], moved = [];
   let work = build(), lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '';
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
   const looking = new THREE.Vector3();
 
-  const matrixOf = (o, y) => M.compose(P.set(o.x, o.y + y, o.z), Q.setFromEuler(R.set(o.pitch, o.rot, o.roll || 0)), ONE).toArray(new Float32Array(16));
+  const matrixOf = (o, y) => M.compose(P.set(o.x, o.y + y, o.z), Q.setFromEuler(R.set(o.pitch, o.rot, o.roll || 0)), S.set(1, 1, o.long ?? 1)).toArray(new Float32Array(16));
 
   /** The same shape as a moving car, with nobody in it. */
   function empty(mesh, room) {
@@ -325,10 +326,11 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
+    while (ctx.baysComing) yield 'wait'; // parking-bays.js
     const found = yield* plan(ctx, segments, landuse, pick), along = yield* kerbs(ctx, segments, lanes, pick), me = ctx.player.position;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
-    for (const more of ctx.parking) yield* more(found.cars, pick); // see car-meets.js
+    for (const more of ctx.parking) yield* more(found.cars, pick, found); // see car-meets.js and parking-bays.js
     const inDoorway = yield* doorways(ctx); // nobody parks in front of a door
     found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway));
     let n = 0;

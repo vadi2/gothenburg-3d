@@ -1,10 +1,12 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
+import { distSqToSegment } from './geo.js';
 import { heightField } from './height-field.js';
 import { Cutter } from './low-water.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
+const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 export const NOISE_SIZE = 256; // pixels, both ways
@@ -28,6 +30,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
     h[i] = (above[c] = left) * scale;
   }
 
+  stoneQuays(pave, paved, cell, x0, z0);
   const field = heightField({ cols, rows, cell, x0, z0, h, pavedMap: { ...paved, map: pave.slice() } });
   // Each byte holds two maps: how paved (high 4 bits), and how far from any building (low 4 bits).
   const between = (get) => (x, z) => {
@@ -36,11 +39,29 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf) {
     const a = get(i) + (get(i + 1) - get(i)) * fu, b = get(i + paved.cols) + (get(i + paved.cols + 1) - get(i + paved.cols)) * fu;
     return (a + (b - a) * fv) / 15;
   };
-  /** How paved the ground is at x, z: 0 = grass, 1 = paved. */
-  const pavedAt = between((i) => pave[i] >> 4);
+  const mapped = between((i) => pave[i] >> 4), up = [0, 1, 0];
+  /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: between the slopes STEEP it turns to grass (and from 0.4 to rock, terrain.js). */
+  const pavedAt = (x, z) => {
+    const v = mapped(x, z);
+    if (!v) return 0;
+    field.normalAt(x, z, up, 0);
+    const t = Math.min(Math.max((Math.hypot(up[0], up[2]) / up[1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1);
+    return v * (1 - t * t * (3 - 2 * t));
+  };
   /** 0 = a yard among buildings, 1 = wide open. */
   const openAt = between((i) => pave[i] & 15);
   return { ...field, pavedAt, openAt };
+}
+
+// The canal at Rosenlund, down its middle. The map of paved ground has cells of 32 m and takes the water for half a lawn, which
+// spread over the quays; they are stone and asphalt on both sides (docs/reference/rosenlund-canal.md).
+const STONE = [-780, 597, -715, 625, -645, 690, -600, 708, -490, 725], REACH = 38; // m
+function stoneQuays(pave, { step, cols, rows }, cell, x0, z0) {
+  const side = cell * step;
+  for (let r = Math.max(0, Math.floor((500 - z0) / side)); r <= Math.min(rows - 1, (800 - z0) / side); r++) for (let c = Math.max(0, Math.floor((-850 - x0) / side)); c <= Math.min(cols - 1, (-420 - x0) / side); c++) {
+    const x = x0 + c * side, z = z0 + r * side;
+    for (let i = 0; i + 3 < STONE.length; i += 2) if (distSqToSegment(x, z, ...STONE.slice(i, i + 4)) < REACH * REACH) { pave[r * cols + c] |= 0xf0; break; }
+  }
 }
 
 /** Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist: how fine cell i is split (n x n), and how far its corners sink. */
