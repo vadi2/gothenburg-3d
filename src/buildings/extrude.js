@@ -26,7 +26,7 @@ import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { ramp } from './districts/ramps.js';
-import { dressPenny, yardWalls, entrancesOf, headOf } from './districts/penny.js';
+import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
 import { houseDoors, shedDoors, blankBays, doorBay, freeBay, openStairs, gateSurround } from './openings.js';
@@ -200,7 +200,7 @@ export const extruder = {
           if (back) { stands(t, r, back, base + (bowls.some((o) => o.b === b) ? LOWER_TIER + 0.6 : 1.2), base, yE - 2.2, yE, col, soffitCol, SEAT[Math.floor(j * SEAT.length)], seed); t.setColor(col); continue; }
         }
         const court = look?.yard && !ri ? lookSides(outer, { min: 3, court: 1 }).sides : null;
-        const backs = look?.penny && !ri ? yardWalls(r) : null;
+        const backs = look?.penny && !ri ? yardWalls(r, look.penny.steps) : null;
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n;
           const ax = r[i], ay = r[i + 1], dx = r[k] - ax, dy = r[k + 1] - ay;
@@ -212,7 +212,7 @@ export const extruder = {
           let gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
           for (const o of gates) o.push(Math.max(bottom, Math.min(yE, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
           const blanks = gates.length && bays ? blankBays(gates, bays, L, base, eaves, floors, style) : NO_GATES;
-          const fire = !ri && !look?.blind && !look?.penny && L >= end && next?.[i] > 0; // against the house next door
+          const fire = !ri && !look?.blind && !(look?.penny && L > END) && L >= end && next?.[i] > 0; // against the house next door
           let door = fire || !bays || (fronts && (ri || !fronts.includes(i))) || (office && bays < span + 2) ? 0 : doorBay(bays, g[i / 2] - base, g[k / 2] - base, (j * 131 + L * 0.37) % 1) + 1;
           if (door && !ri && sunny.backs && sunny.sides.includes(i)) door = 0; // the entrances are on the other side
           if (look?.slab) door = 0; // dressSlab() sets its own, on the ground
@@ -326,7 +326,7 @@ export const extruder = {
           }
           t.setCorners(false, false);
           if (parts) t.setColor(col);
-          if (look?.penny) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, yard, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          if (look?.penny && !fire) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, yard, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.pairs && !ri) {
             const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
             dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
@@ -445,7 +445,7 @@ export const extruder = {
               t.quad();
             }
           }
-          if (style === STONE && !mh && h > 8 && (j * 389) % 1 < 0.65) addDormers(outer, yE, roof.rise / roof.inset, seed);
+          if (style === STONE && !mh && h > 8 && (look?.dormers || (j * 389) % 1 < 0.65)) addDormers(outer, yE, roof.rise / roof.inset, seed);
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area) : [];
           if (area > PLANT_AREA) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set ? 0 : planted, 0);
@@ -721,19 +721,30 @@ export const extruder = {
       const width = (2 * area) / perim;
       const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
       if (inset < 0.8) return flat;
-      const rise = inset * (style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8);
-      const top = rings.map((q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
-      if (top.some((q) => !q)) return flat;
-      // If the skirt folded over itself the triangles no longer add up to the ring area.
-      const tris = triangulate(top);
-      let want = 0, got = 0;
-      for (const q of top) want += signedArea(q);
-      const all = top.flat();
-      for (const [i, k, l] of tris) {
-        got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
+      const slope = style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
+      const whole = (d, move) => {
+        const top = rings.map(move);
+        if (top.some((q) => !q)) return null;
+        // If the skirt folded over itself the triangles no longer add up to the ring area.
+        const tris = triangulate(top), all = top.flat();
+        let want = 0, got = 0;
+        for (const q of top) want += signedArea(q);
+        for (const [i, k, l] of tris) {
+          got += Math.abs((all[2 * k] - all[2 * i]) * (all[2 * l + 1] - all[2 * i + 1]) - (all[2 * l] - all[2 * i]) * (all[2 * k + 1] - all[2 * i + 1])) / 2;
+        }
+        return want > 0 && Math.abs(got - want) <= want * 0.02 ? { top, tris, inset: d } : null;
+      };
+      let found = whole(inset, (q) => insetRing(q, inset) ?? (style === STONE ? insetPlain(q, inset, 1) ?? insetPlain(q, inset, 2) ?? insetPlain(q, inset, 3.5) : null));
+      // Outlines with bays, notches and short corners: leave the small ones out, then try a narrower and steeper roof, before giving up.
+      if (!found && (style === STONE || style === LANDSHOVDING)) {
+        for (const part of [1, 0.7, 0.45]) for (const jog of [0, 1, 2, 3.5, 6]) {
+          const d = inset * part;
+          if (!found && d >= 0.7) found = whole(d, (q) => (jog ? insetPlain(q, d, jog) : null) ?? insetRing(q, d));
+        }
       }
-      if (want <= 0 || Math.abs(got - want) > want * 0.02) return flat;
-      return { kind: 'inset', eaves: eavesFor(rise), rise, inset, top, tris };
+      if (!found) return flat;
+      const rise = Math.min(inset * slope, found.inset * (style === STONE ? 2.2 : 1.3));
+      return { kind: 'inset', eaves: eavesFor(rise), rise, ...found };
     }
   },
 };

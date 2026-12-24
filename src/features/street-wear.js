@@ -12,6 +12,7 @@ import { likeMesh } from '../core/warm-programs.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
+const LINES = 900;           // about how many rows of pixels a window has
 const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips repeat every M metres along the street
 
 // Where things are in the texture, px: [left, right] for strips, [left, top, right, bottom] for single items.
@@ -79,17 +80,25 @@ export function* createWear(ctx, streets) {
   const photo = ctx.materials.use(['setts']);
   // Rails are bare steel, manhole covers and drains worn iron; of the rest, what is light is also worn smooth.
   // Paint is worn here and not in the texture: its strip is stretched to any width, and chips have to be as long as wide.
+  // Its normals don't point up but out of the line, so that a line can be drawn about a pixel wide however far away it is:
+  // from above, thinner ones broke up into crumbs.
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vStreet;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStreet = (modelMatrix * vec4(position, 1.0)).xz;');
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (normal.y < 0.5) { // paint: out of the line, as long as half its width
+        float pixel = 2.0 * -(modelViewMatrix * vec4(position, 1.0)).z / (projectionMatrix[1][1] * ${LINES}.0), half0 = length(normal.xz);
+        transformed.xz += normal.xz * max(0.0, 0.55 * pixel / half0 - 1.0);
+      }
+      vStreet = (modelMatrix * vec4(position, 1.0)).xz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}\n${photo.glsl}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       if (vMapUv.x > ${((STRIP.paint[0] - 6) / SIZE).toFixed(5)} && vMapUv.x < ${((STRIP.paint[1] + 6) / SIZE).toFixed(5)}) {
         float soft = fwidth(vStreet.x) + fwidth(vStreet.y), old = 0.65 * soften(vStreet * 1.7) + 0.35 * soften(vStreet * 9.0);
         float gone = 0.06 + 0.85 * smoothstep(0.42, 0.78, old); // how much of the paint is gone around here
         float chip = 0.6 * soften(vStreet * 85.0) + 0.4 * soften(vStreet * 33.0);
-        diffuseColor.a *= mix(smoothstep(gone - 0.1, gone + 0.1, 0.12 + chip), 1.0 - 0.8 * gone, smoothstep(0.012, 0.05, soft));
+        diffuseColor.a *= mix(smoothstep(gone - 0.1, gone + 0.1, 0.12 + chip), 1.0 - 0.45 * gone, smoothstep(0.012, 0.05, soft));
         diffuseColor.rgb *= 0.78 + 0.22 * soften(vStreet * 4.0 + 7.0); // tyre dirt
       }
       // The setts between the rails, photographed. The strip begins again every ${M} m: three pictures of 1.4 m, pressed a little.
@@ -116,7 +125,7 @@ export function* createWear(ctx, streets) {
       .replace('#include <lights_fragment_maps>', 'if (metalnessFactor > 0.01) {\n#include <lights_fragment_maps>\n}');
   };
   ctx.sky?.reflect(mat);
-  const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [] });
+  const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [], out: [] });
   for (const m of [mat, tint]) ctx.prepare(likeMesh(m, 4));
   const newOut = () => ({ solid: layer(), tint: layer() });
 
@@ -124,11 +133,13 @@ export function* createWear(ctx, streets) {
   function put(out, a, b, c, d, uv, col, a0 = 1, a1 = a0) {
     out = out[TINT.has(uv[0]) ? 'tint' : 'solid'];
     const v = [a, b, c, d], up = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0;
-    for (const k of up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) {
+    const order = up ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+    for (const k of order) {
       out.pos.push(v[k][0], v[k][1], v[k][2]);
       out.col.push(col[0], col[1], col[2], k === 0 || k === 3 ? a0 : a1);
       out.uv.push(uv[2 * k] / SIZE, 1 - uv[2 * k + 1] / SIZE);
     }
+    return order;
   }
 
   /** Runs along piece p from t0 to t1 (metres), between the offsets d0 and d1, cut to follow the ground. */
@@ -340,6 +351,7 @@ export function* createWear(ctx, streets) {
     if (!out.pos.length) return null;
     const g = new THREE.BufferGeometry(), n = out.pos.length / 3, nor = new Float32Array(n * 3);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+    for (const [at, ...sides] of out.out) nor.set(sides, at);
     g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 4));
@@ -353,7 +365,8 @@ export function* createWear(ctx, streets) {
   /** Paint: a quad between offsets d0 and d1, worn like the rest. `v` picks which part of the strip is used. */
   function paint(out, a, b, c, d, len, v = 0) {
     const [u0, u1] = STRIP.paint, v0 = v * SIZE, v1 = v0 + (len / M) * SIZE;
-    put(out, a, b, c, d, [u0, v0, u0, v1, u1, v1, u1, v0], WHITE);
+    const at = out.solid.pos.length, order = put(out, a, b, c, d, [u0, v0, u0, v1, u1, v1, u1, v0], WHITE), x = (d[0] - a[0]) / 2, z = (d[2] - a[2]) / 2;
+    out.solid.out.push([at, ...order.flatMap((k) => (k < 2 ? [-x, 0, -z] : [x, 0, z]))]);
   }
 
   const fade = (amount) => { mat.opacity = amount; tint.uniforms.shown.value = amount; };
