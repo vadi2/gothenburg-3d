@@ -9,7 +9,7 @@ export const LOOKS = {
   steelBands: { style: MODERN, walls: ['#a3a7ab'], seed: 45, foot: [3.7, '#4b5155'], roof: 'flat', cap: '#8f9498' }, // bright steel between dark bands of windows
   beigeBands: { style: MODERN, walls: ['#b3a68f'], seed: 62, foot: [3.7, '#5d564c'], roof: 'flat', cap: '#8d8a84' },
   // Offices of about 1990 by Lilla Bommens torg, beside the ones modelled in src/features/landmarks/lilla-bommen.js, in the colours of those.
-  harbourOffice: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#b8b4ac', '#cdc9c4'], foot: [4.2, '#9f978e'], roof: 'flat', cap: '#bfc4c5', deck: GREY },
+  quayOffice: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#b8b4ac', '#cdc9c4'], foot: [4.2, '#9f978e'], roof: 'flat', cap: '#bfc4c5', deck: GREY },
   // Kvillebäcken, 2010 to 2015 (docs/reference/suburbs.md): flat roofs, some planted, pale fronts with a dark one between, tops set back.
   // `set`: [height, metres in from the edge, wall] of the top floor; `deck`: colours of the roof; `rail`: the balconies.
   kvilleWhite: { style: LAMELLA, fresh: 1, walls: ['#dfe0dc', '#d3d6d5'], roof: 'flat', cap: '#6f777b', deck: GREY, rail: '#e6e9e8', glazed: 1, set: [3, 1.9, '#5b646a'] },
@@ -31,10 +31,10 @@ const PLACES = [
 const HOUSES = [
   [264, 818, 'steelBands', 20], // five floors
   [330, 740, 'beigeBands'],
-  [12, 490, 'harbourOffice'],
-  [20, 512, 'harbourOffice'],
-  [3, 587, 'harbourOffice'],
-  [-8, 544, 'harbourOffice'],
+  [12, 490, 'quayOffice'],
+  [20, 512, 'quayOffice'],
+  [3, 587, 'quayOffice'],
+  [-8, 544, 'quayOffice'],
   [-1186, 1533, 'glasshouse'],
   [-1085, 1532, 'kvilleGrey'],
   [-1104, 1606, 'kvilleWhiteFlat'],

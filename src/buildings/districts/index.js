@@ -1,5 +1,7 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
+import { POSTWAR } from '../postwar.js';
 import * as chalmers from './chalmers.js';
+import * as eriksberg from './eriksberg.js';
 import * as garda from './garda.js';
 import * as guldheden from './guldheden.js';
 import * as hogsbo from './hogsbo.js';
@@ -17,6 +19,7 @@ import * as works from './works.js';
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
   chalmers,
+  eriksberg,
   garda,
   guldheden,
   hogsbo,
@@ -31,6 +34,10 @@ const DISTRICTS = [
   parks,
   works,
 ];
+
+// Two looks of one name: the later one would silently dress the houses of both.
+const names = [POSTWAR, ...DISTRICTS.map((d) => d.LOOKS)].flatMap(Object.keys), twice = names.filter((n, i) => names.indexOf(n) < i);
+if (twice.length) console.error(`Looks with the same name: ${twice.join(', ')}`);
 
 export const DISTRICT_LOOKS = Object.assign({}, ...DISTRICTS.map((d) => d.LOOKS));
 export const settleDistricts = (buildings, chance) => DISTRICTS.reduce((n, d) => n + d.settle(buildings, chance), 0);

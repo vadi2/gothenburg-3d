@@ -279,8 +279,8 @@ export const extruder = {
             }
             if (blanks.length && !fire) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             if (look?.foot && !blind) {
-              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, over a gateway at the top of its opening.
-              const low = gates.length ? gates[0][3] : base + look.foot[0], f = low - base;
+              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
+              const own = base + look.foot[0], low = gates.length && Math.abs(gates[0][3] - own) < 1.2 ? gates[0][3] : own, f = low - base;
               if (y0 < low) {
                 t.setColor(cap.set(look.foot[1])); t.setFac(kind, seed, count, look.foot[2] ? bits | F_BRICK : bits & ~F_BRICK);
                 deep(s0); t.vert(px, y0, -py, L * s0, v0, L, eaves); deep(s1); t.vert(qx, y0, -qy, L * s1, v0, L, eaves);

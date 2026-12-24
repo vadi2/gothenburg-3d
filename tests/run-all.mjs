@@ -2,7 +2,7 @@
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. Build first (npm run build).
 // Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city]
 import { spawn } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -12,6 +12,12 @@ const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. Not faster with a page for every job: loading costs
+// as much as most of these tests.
+const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
+const PAGES = 2;
+// Seconds the long ones take on a slow machine, to start with the longest. A guess is good enough, and none is needed for a short test.
+const SECONDS = { 'audio-ride': 105, cinematic: 100, 'ride-feel': 130, 'touch-controls': 120, smoke: 100, 'bike-share-docks': 130, 'city-sense': 100, 'closed-streets': 90, queues: 80, city: 70, 'tram-boarding': 60 };
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
@@ -31,21 +37,42 @@ async function nextPort() {
   for (;;) { const p = port++; if (await free(p)) return p; }
 }
 
-async function run({ test, part, parts }) {
-  const name = parts > 1 ? `${test}-${part}` : test;
-  // Vite allows one preview server per project folder, so each test gets its own.
+/** A folder of its own for a test: Vite allows one preview server per project folder. */
+function copy(name) {
   const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
   for (const f of ['dist', 'src', 'tests', 'public', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
+  return dir;
+}
+const kill = (child) => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* nothing left: a test that crashed leaves its server behind */ } };
+
+/** Loads the city for the tests that share it. Without one (it failed) each of them loads its own, and says what is wrong. */
+async function openCity() {
+  const t0 = Date.now(), dir = copy('city-page');
+  const child = spawn(process.execPath, ['tests/lib/city-page.mjs', String(await nextPort())], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+  const city = await new Promise((r) => {
+    let said = '';
+    const timer = setTimeout(() => kill(child), LIMIT);
+    child.stdout.on('data', (d) => { said += d; const page = /^CITY_PAGE=(.*)$/m.exec(said)?.[1]; if (page) { clearTimeout(timer); r(page); } });
+    child.on('exit', () => { clearTimeout(timer); r(null); });
+  });
+  console.log(`\n===== ${city ? 'loaded' : 'FAILED to load'} the city for the tests that share it in ${Math.round((Date.now() - t0) / 1000)} s`);
+  return { page: city, close() { kill(child); if (city) rmSync(join(JSON.parse(city).log, '..'), { recursive: true, force: true }); rmSync(dir, { recursive: true, force: true }); } };
+}
+
+async function run({ test, part, parts }, city) {
+  const name = parts > 1 ? `${test}-${part}` : test;
+  const dir = copy(name);
   mkdirSync(join(out, name), { recursive: true });
   const t0 = Date.now();
   let log = '';
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
-  for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += d; });
-  const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; process.kill(-child.pid, 'SIGKILL'); }, LIMIT);
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  // Every line gets the second it came in, to see in CI what a slow test spends its time on.
+  for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
+  const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);
   const code = await new Promise((r) => child.on('close', r));
   clearTimeout(timer);
-  try { process.kill(-child.pid, 'SIGKILL'); } catch { /* nothing left: a test that crashed leaves its server behind */ }
+  kill(child);
   rmSync(dir, { recursive: true, force: true });
   const result = { test, name, ok: code === 0, seconds: Math.round((Date.now() - t0) / 1000) };
   console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s\n${log.trimEnd()}`);
@@ -54,7 +81,20 @@ async function run({ test, part, parts }) {
 }
 
 const queue = tests.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 }))), results = [];
-await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) results.push(await run(queue.shift())); }));
+queue.sort((a, b) => (SECONDS[b.test] ?? 0) - (SECONDS[a.test] ?? 0));
+const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
+await Promise.all(Array.from({ length: jobs }, async (_, job) => {
+  let city = null;
+  while (job < PAGES && shared.length) {
+    const next = shared.shift();
+    if (!city && (shared.length || job > 0)) city = await openCity();
+    const result = await run(next, city);
+    results.push(result);
+    if (!result.ok) { city?.close(); city = null; } // whatever went wrong may still be in the page
+  }
+  city?.close();
+  while (others.length) results.push(await run(others.shift()));
+}));
 results.sort((a, b) => a.ok - b.ok || b.seconds - a.seconds);
 console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.seconds} s)`).join('\n')}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
