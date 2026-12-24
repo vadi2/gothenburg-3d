@@ -75,12 +75,15 @@ Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not 
 - The map draws the two decks as buildings called Ada I and Ada II; they were built as cargo ships. They are now flat dark decks a bike can ride on, each down a gangway from the quay: the north-eastern one with a red hut, white awnings and a café, the other nearly empty with a boat under a sheet. The other gangways, to the ferry, the destroyer, the monitor, the submarine and the lightship, are drawn but closed.
 - The destroyer has J19 on its sides, white-topped gun houses, rocket launchers on the foredeck, a ball on the bridge and one stout mast with strings of lamps; the lightship is red with FLADEN on it, the ferry lies across with a green deck, and two of the small warships wear brown camouflage.
 - Read off the photos, not measured: heights (decks 1.1 m above the water, about 0.3 m either way), the ships' upper works. Made up: where the café's tables stand, the lamps over them, the pattern of the camouflage, what the far sides look like.
-- **Still open:** the quay itself (setts, heavy timber benches, the old crane and the boats that stand on it).
+- **The quay** (round 44): one field of large reddish-brown setts with moss in the joints, no bands of slabs, also on the square behind it. The map's benches on this stretch are of timber beams and stand in one row along the edge; in the map they are scattered up to 14 m from it. That the row is unbroken but for the gangways is made up.
+- **Still open:** the boats and other exhibits that stand on the quay. The old crane in [maritiman-air] stays away: number 89 went in 2021 (shipyard-cranes.md).
 
 ## Andra Långgatan by the pubs, near -888,860
 Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
 
 ## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
+**Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings. What was wrong before:
+
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 
 **Order by effect:** Stadshuset, Wenngrenska huset and the statue's base; the library; Kuggen with its bridge and brick neighbour; the corner house on Magasinsgatan; the quay and its floating decks; Gothia's tops.
