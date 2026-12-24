@@ -5,7 +5,7 @@ import { check, finish, open, page } from './lib/quality-page.mjs';
 
 await page.setViewportSize({ width: 960, height: 540 });
 await startUndrawn(page); // the loop's own frames are not looked at
-await open('?t=13&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river');
+await open('?t=13&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges');
 await page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
 await drawing(page, true);
 
@@ -54,8 +54,28 @@ const seen = await page.evaluate(async () => {
   const beyond = far.flatMap((o) => [o, o.parent]).filter((o) => o.layers.mask && o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld).distanceTo(camera.position) - o.geometry.boundingSphere.radius > scene.fog.far + 20);
   out.fogged = beyond.filter((o) => !o.geometry.attributes.aTall).length;
   out.towers = beyond.filter((o) => o.geometry.attributes.aTall).map((o) => o.parent.name);
+  // From the river in the centre the hills in the south stand beyond the fog, a little darker than the haze before them.
+  Object.assign(ctx.fly, { dist: 200, yaw: 0, pitch: 0.2, still: true });
+  land(0, 300);
+  settle();
+  const ridges = scene.getObjectByName('sky-ridges');
+  camera.position.set(0, 120, 300);
+  camera.lookAt(400, 100, 2600);
+  camera.updateMatrixWorld();
+  if (ridges) {
+    const hills = picture();
+    ridges.visible = false;
+    const none = picture();
+    let darker = 0, lighter = 0;
+    for (let i = 0; i < hills.length; i += 4) {
+      const d = hills[i] + hills[i + 1] + hills[i + 2] - none[i] - none[i + 1] - none[i + 2];
+      if (d < -12) darker++; else if (d > 12) lighter++;
+    }
+    out.hills = [darker, lighter].map((v) => v / (hills.length / 4));
+  }
   return out;
 });
+check('hills beyond the fog stand darker against the sky', seen.hills?.[0] > 0.002 && seen.hills[1] < seen.hills[0] / 10, seen.hills ? seen.hills.map((v) => `${(v * 100).toFixed(2)}%`).join(' darker, ') + ' lighter' : 'no hills');
 check('houses far away have a coarse version', seen.made > 100 && seen.shown > 30, `${seen.made} made, ${seen.shown} in use`);
 check('it has a third of the triangles at most', seen.coarse < seen.full / 3, `${Math.round(seen.coarse)} instead of ${Math.round(seen.full)}`);
 check('no house is drawn twice', seen.both === 0, `${seen.both} are`);
