@@ -49,7 +49,7 @@ export function storeys(b, style, eaves) {
 }
 
 /** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
-export function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
+export function chance({ r: [at], s }) { return hash01(s ?? Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 export function settleHeights(ctx, buildings) {

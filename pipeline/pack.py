@@ -33,7 +33,8 @@ except ImportError:
 # layer -> [(key, kind, [(field, type[, points])])]. kind: "objects" | "rows" (arrays) | "dict" ({k: p}).
 SPEC = {
     "buildings": [("buildings", "objects", [("r", "rings", "box"), ("h", "int"), ("c", "str"), ("mh", "int"), ("g", "int"),
-                                            ("n", "str"), ("rs", "str"), ("fc", "str"), ("rc", "str"), ("m", "int"), ("f", "int")])],
+                                            ("n", "str"), ("rs", "str"), ("fc", "str"), ("rc", "str"), ("m", "int"), ("f", "int"),
+                                            ("s", "int")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
                                        ("no", "int"), ("ow", "int"), ("s", "int")])],
