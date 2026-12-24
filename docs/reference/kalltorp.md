@@ -28,6 +28,7 @@ Three more blocks stand on the edge of the map: 3740,-1146 cream and ochre over 
 
 ## Villas and flats east of Munkebäcksgatan, z -960 to -440
 Gables under low tiled roofs in small gardens. **Nearly every wall is white**, about one in seven cream or pale yellow, five beige. Six houses stand out: dark green 3679,-815; blue 3530,-894; brown 3594,-747; red 3501,-479; grey 3698,-922; peach 3601,-502.
+Fences, hedges and garden walls stand where the city's survey has them (`pipeline/plot_edges.py`); how tall they are and what they are made of is a guess.
 Flats of two floors stand round the square at Lagmansgatan and along Sanatoriegatan: white render under tiles, balconies to the south on those along z -450 and -543.
 **A guess:** which villas are boarded and which rendered (half and half); nothing shows it from above.
 
