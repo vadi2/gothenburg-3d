@@ -3,6 +3,7 @@
 // A worker makes the geometry while the next features build (core/worker-buildings.js runs buildings/extrude.js).
 // All facade detail is drawn in the fragment shader (buildings/facade-shader.js), so a wall is still just one quad.
 // The rest is in src/buildings/: what a house is (classify.js), its colours, roofs, openings and what is fixed to its walls.
+import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { loadPassages } from './passages.js';
@@ -29,7 +30,7 @@ export default {
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();
     ctx.sky?.reflect?.(mirror);
-    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.lamps ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS));
+    const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.lamps ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS), housesAcross(ctx.later));
     const group = new THREE.Group();
     group.name = 'buildings';
     const add = (arrays) => {
@@ -45,7 +46,7 @@ export default {
     ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
     ctx.scene.add(group);
 
-    const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
+    const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
     const runs = new Map(); // building index -> the streets through it
     buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
     const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls

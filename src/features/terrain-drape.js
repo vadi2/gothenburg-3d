@@ -86,8 +86,8 @@ function aboveLow({ position: p, color: c }, water) {
 }
 
 /** Shares the layers out over a few workers. What a worker does not deliver is made here instead. */
-async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h, pavedMap }, finish) {
-  const grid = { cols, rows, cell, x0, z0, h, pavedMap };
+async function drapeInWorkers(layers, { cols, rows, cell, x0, z0, h, pavedMap, fine }, finish) {
+  const grid = { cols, rows, cell, x0, z0, h, pavedMap, fine };
   const share = Array.from({ length: Math.min(WORKERS, layers.length) }, () => ({ size: 0, jobs: [] }));
   const order = layers.map(({ job }, id) => ({ id, job })).sort((a, b) => triangles(b.job) - triangles(a.job));
   for (const entry of order) {
