@@ -25,7 +25,7 @@ Sources: the city museum's book on Gothenburg's buildings worth keeping (vol. 1 
 - New tiles since 2013: (1128,2609), (1148,2570) and (1622,2511) are orange or red now, (1624,2438) is black. The game follows 2025.
 
 ## Guessed
-- The heights of the school's two outer wings (10.8 m, three floors), of the link in front of the southern one and of the hospital's stair towers.
+- The heights of the school's two outer wings (10.8 m in the north, 9 m in the south, where the ground is higher; three floors), of the link in front of the southern one and of the hospital's stair towers.
 - Stepped blocks and terrace: the rows of windows, the doors and which walls have balconies (the base map shows where canopies are, the aerial photo some balconies); pale render on the terrace; the slope of the comb, worked out from the heights at its corners.
 - **Light render on the slabs** round Glasmästareplatsen, Cosselsgatan and Stuxbergsgatan (looks `burasWeathered`, `burasDormers`, `burasSlab…`, `burasModern`): no photo at hand
   shows their walls. The book only says "stone houses on three floors, 1930 to 1950". Five of them stood in the game as houses of boards.

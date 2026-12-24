@@ -7,7 +7,7 @@ import { hash01, pointInRing } from '../../core/geo.js';
 import { at, edges, ROOM, wall } from './facade.js';
 import { leaves } from './planters.js';
 
-const LAWN = ['#5d7038', '#64773d', '#586b35'].map((c) => paint(c, 'step')), SOIL = paint('#6d5f49', 'step'), SLABS = paint('#b3aea1', 'paving'), LOOP = paint('#bdb9ae', 0), SLATE = paint('#6f6f70', 'paving'), BRICK = paint('#8b7a72', 'paving');
+const LAWN = paint('#64773d', 'step'), SOIL = paint('#6d5f49', 'step'), SLABS = paint('#b3aea1', 'paving'), LOOP = paint('#bdb9ae', 0), SLATE = paint('#6f6f70', 'paving'), BRICK = paint('#8b7a72', 'paving');
 const RUBBER = paint('#4b6d86', 0), SHEET = paint('#e4e4e0', 0), POST = paint('#55585a', 0), RUST = paint('#7a5136', 'step'), CLAD = paint('#5b4a3c', 'wood'), TREADS = paint('#a5938c', 'step');
 const GREEN = ['#4f5c3c', '#5e6b3f', '#6f7344', '#7c6f4e'].map((c) => paint(c, 'step'));
 
@@ -34,12 +34,13 @@ const WAYS = [ // [colour, metres wide, its middle line]
   [SLABS, 2.6, [[1856, 2028], [1864.6, 2028.6]]],
   [SLABS, 1.2, [[1842.5, 2034.6], [1843.2, 2043]]],
 ];
+const KIOSKS = [[1864.8, 2020.4, 2, 2.2, 2.5], [1857, 2022.6, 3.4, 1.8, 2.3]]; // middle, size, height
 const STAIRS = [[1840, 2043.4], [1850, 2039.7], [1852, 2044.6], [1845.5, 2047.1], [1841.4, 2046.2]];
 /** The stair house, from the terrace down to the street: its end stands two metres out of the deck. */
 const HOUSE = [[1848.9, 2034], [1852.8, 2032.5], [1857.3, 2045.7], [1853.5, 2047.2]], HOUSE_HIGH = 4.6;
 
 /** Through every point of a ring, on a curve; n points for each. */
-const smooth = (ring, n) => ring.flatMap((B, i) => {
+export const smooth = (ring, n) => ring.flatMap((B, i) => {
   const [A, C, D] = [-1, 1, 2].map((k) => ring[(i + k + ring.length) % ring.length]);
   return Array.from({ length: n }, (_, k) => { const t = k / n; return [0, 1].map((c) => B[c] + 0.5 * t * (C[c] - A[c] + t * (2 * A[c] - 5 * B[c] + 4 * C[c] - D[c] + t * (3 * (B[c] - C[c]) + D[c] - A[c])))); });
 });
@@ -49,12 +50,12 @@ export const houseOutline = (local) => HOUSE.map(local);
 
 /** Draws it. land(x): height of the deck. Returns taken(x, z), local: no bush of the slope may stand there. */
 export function garden(p, f, land, drop, local) {
-  const flat = [], sheet = (ring, up, hex, holes = []) => {
+  const sheet = (ring, up, hex, holes = []) => {
     const all = [ring, ...holes].flat(), P = (i) => [all[i][0], land(all[i][0]) + up, all[i][1]];
     for (const [a, b, c] of ShapeUtils.triangulateShape(ring.map((v) => new Vector2(...v)), holes.map((h) => h.map((v) => new Vector2(...v))))) f.tri(hex, P(a), P(b), P(c), [0, 1, 0]);
   };
-  const lay = (ring, up, hex, holes) => { flat.push(ring.flat()); sheet(ring, up, hex, holes); };
-  lay(MOWN.map(local), 0.06, LAWN[1]);
+  const lawn = MOWN.map(local), lawnLine = lawn.flat();
+  sheet(lawn, 0.06, LAWN);
   const beds = BEDS.map((b) => smooth(b, 3).map(local)), loops = ISLANDS.map((r) => smooth(r, 4).map(local));
   for (const bed of beds) sheet(bed, 0.12, SOIL);
   sheet(TERRACE.map(local), 0.16, SLABS);
@@ -68,12 +69,18 @@ export function garden(p, f, land, drop, local) {
   sheet(smooth(round(1898.5, 2024.9, 3), 2).map(local), 0.24, RUBBER);
   sheet(STAIRS.map(local), 0.18, TREADS);
 
+  // Nothing grows on the slate path and where the kiosks stand.
+  const slate = WAYS[1][2], kept = [...slate.slice(1).map((b, i) => [slate[i], b]), ...KIOSKS.map(([x, z, w, d]) => [[x - w / 2, z], [x + w / 2, z], d])].map(([a, b, d = 2.2]) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l, h = d / 2 + 0.6;
+    return [[a[0] - u * 0.6 - v * h, a[1] - v * 0.6 + u * h], [b[0] + u * 0.6 - v * h, b[1] + v * 0.6 + u * h], [b[0] + u * 0.6 + v * h, b[1] + v * 0.6 - u * h], [a[0] - u * 0.6 + v * h, a[1] - v * 0.6 - u * h]].flatMap(local);
+  });
   // Low planting, thick in the beds and thinner in the islands.
   [...beds, ...loops].forEach((ring, k) => {
     const xs = ring.map((v) => v[0]), zs = ring.map((v) => v[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0, d = Math.max(...zs) - z0, line = ring.flat();
     for (let i = 0; i < w * d * 0.55; i++) {
       const seed = i * 3.1 + k * 517, x = x0 + w * hash01(seed), z = z0 + d * hash01(seed + 1.3), s = 0.35 + 0.5 * hash01(seed + 2.1);
       if ([[s, 0], [-s, 0], [0, s], [0, -s]].some(([u, v]) => !pointInRing(x + u, z + v, line))) continue;
+      if (kept.some((r) => pointInRing(x, z, r))) continue;
       const y = land(x) + 0.12, tone = Math.floor(hash01(seed + 2.7) * GREEN.length);
       p.cyl(s, s * 0.75, s * 0.5, 6, GREEN[tone], x, y + s * 0.25, z); p.cyl(s * 0.4, s, s * 0.45, 6, GREEN[tone], x, y + s * 0.72, z);
       leaves(f, 36, [x, y, z], s, (h) => s * 1.05 * Math.sqrt(1 - Math.max(0, h * 1.4 - 0.5) ** 2), 0.16, [GREEN[tone], GREEN[(tone + 1) % GREEN.length]], seed);
@@ -81,8 +88,8 @@ export function garden(p, f, land, drop, local) {
   });
   // The stair house with its planted roof, the white awning on the terrace, two kiosks.
   const house = houseOutline(local), foot = land(house[0][0]), top = foot + HOUSE_HIGH;
-  const [door, , street] = edges(house);
-  for (const e of edges(house)) wall(f, e, -drop, top, CLAD);
+  const sides = edges(house), [door, , street] = sides;
+  for (const e of sides) wall(f, e, -drop, top, CLAD);
   for (const [e, y0] of [[door, foot + 0.1], [street, 0.1]]) { // glass at both ends: a door to the terrace, and the stairs behind panes towards the street
     const pane = { ...e, a: at(e, 0.6, 0.04), b: at(e, e.len - 0.6, 0.04), len: e.len - 1.2 };
     wall(f, pane, y0, top - 0.6, ROOM); f.grid(pane, y0, top - 0.6, 1.3, Math.round((top - y0) / 2.4), POST, 0.08, 0.03);
@@ -91,6 +98,6 @@ export function garden(p, f, land, drop, local) {
   const box = ([x, z], w, d, y0, y1, hex) => { const ring = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => local([x + u / 2, z + v / 2])), g = land(ring[0][0]); p.prism(ring, g + y0, g + y1, hex, hex); };
   box([1828.6, 2022.4], 4.4, 5, 2.7, 2.85, SHEET);
   for (const [u, v] of [[-2, -2.2], [2, -2.2], [2, 2.2], [-2, 2.2]]) box([1828.6 + u, 2022.4 + v], 0.09, 0.09, 0, 2.7, POST);
-  box([1864.8, 2020.4], 2, 2.2, 0, 2.5, SHEET); box([1857, 2022.6], 3.4, 1.8, 0, 2.3, SHEET);
-  return (x, z) => flat.some((ring) => pointInRing(x, z, ring));
+  for (const [x, z, w, d, high] of KIOSKS) box([x, z], w, d, 0, high, SHEET);
+  return (x, z) => pointInRing(x, z, lawnLine);
 }

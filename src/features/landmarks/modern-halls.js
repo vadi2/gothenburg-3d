@@ -8,7 +8,7 @@ import { hash01 } from '../../core/geo.js';
 import { hills } from './roof-garden.js';
 import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
 import { revolvingDoor, slidingDoors } from './glass-doors.js';
-import { garden, houseOutline } from './hall-garden.js';
+import { garden, houseOutline, smooth } from './hall-garden.js';
 
 const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
 const HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
@@ -71,11 +71,8 @@ function hall(p, f, drop) {
   }
 
   // The upper floor in its three lobes with a strip of gravel round it, sedum over the rest of the roof, and a white rim.
-  const PH = 28.2, smooth = LOBES.flatMap((B, i) => { // three points for every one, on a curve through them all
-    const [A, C, D] = [-1, 1, 2].map((k) => LOBES[(i + k + LOBES.length) % LOBES.length]);
-    return [0, 1 / 3, 2 / 3].map((t) => [0, 1].map((q) => 0.5 * (2 * B[q] + (C[q] - A[q]) * t + (2 * A[q] - 5 * B[q] + 4 * C[q] - D[q]) * t * t + (3 * B[q] - A[q] - 3 * C[q] + D[q]) * t ** 3)));
-  });
-  const [room, strip] = [p.grow(smooth, -2.4), p.grow(smooth, 0.5)], on = ([x, z], y) => [x, typeof y === 'function' ? y(x) : y, z];
+  const PH = 28.2, lobes = smooth(LOBES, 3); // on a curve through them all
+  const [room, strip] = [p.grow(lobes, -2.4), p.grow(lobes, 0.5)], on = ([x, z], y) => [x, typeof y === 'function' ? y(x) : y, z];
   const BANDS = 20, RIM = EAVES - 2.4, core = Math.min(...room.map((q) => Math.hypot(...q))) - 1, ring = (k) => core + ((RIM - core) * k) / BANDS;
   for (let i = 0; i < N; i++) for (let k = 0; k < BANDS; k++) {
     const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2, [r0, r1] = [ring(k), ring(k + 1)];
@@ -87,9 +84,9 @@ function hall(p, f, drop) {
     f.quad(PATH, on(e.a, bump), on(e.b, bump), on(strip[j], bump), on(strip[i], bump), [0, 1, 0]);
     wall(f, e, top, PH - 0.6, hash01(i * 1.3) < 0.7 ? LIT : UNLIT);
     f.block(...e.a, ...e.n, 0.09, top(e.a[0]), PH - 0.6, 0.12, SPRUCE);
-    f.quad(SOFFIT, on(e.a, PH - 0.6), on(e.b, PH - 0.6), on(smooth[j], PH - 0.5), on(smooth[i], PH - 0.5), [0, -1, 0]);
+    f.quad(SOFFIT, on(e.a, PH - 0.6), on(e.b, PH - 0.6), on(lobes[j], PH - 0.5), on(lobes[i], PH - 0.5), [0, -1, 0]);
   });
-  p.prism(smooth, PH - 0.5, PH, LOBE, LOBE);
+  p.prism(lobes, PH - 0.5, PH, LOBE, LOBE);
 
   // Entrance on the square.
   slidingDoors(f, p, GLASS + 0.1, 0, 1, 0, { sets: 2, h: 2.9, metal: MULLION, canopy: 3.2, landing: 0 });
