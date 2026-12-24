@@ -8,7 +8,7 @@ import { LETTERS as MORE } from './eriksberg-crane.js';
 
 const APRICOT = '#936c5f', PLINTH = '#b9b29c', INK = '#26262a', SHEET = '#62676c', SEAM = '#53585d', STEEL = '#9ba3a6', WHITE = '#dfe0da', CURB = '#454a50', RUST = '#7d5138';
 const BRICK = '#8c6757', DARK = '#2d2f32', DECK = '#3e4043', ROOF = '#3f4144', RED = '#8a3b40', CANOPY = '#3d4c63', CANVAS = '#e4e4df';
-const BOARD = '#7d8d92', BATTEN = '#718187', TILE = '#a5664c', RIDGE = '#9a4a30', TRIM = '#e4e4de', COPPER = '#b9966c', CHIMNEY = '#c9a273';
+const BOARD = '#7b8683', BATTEN = '#6f7a77', TILE = '#a5664c', RIDGE = '#9a4a30', TRIM = '#e4e4de', COPPER = '#b9966c', CHIMNEY = '#c9a273';
 const PANE = { hex: '#3f4b52', g: 0.9, lit: 0.45 }, SKYLIGHT = { hex: '#66777a', g: 0.8, lit: 0.12 }, ROOM = { hex: '#2b3640', g: 1, lit: 0.4 }, FOYER = { hex: '#38434a', g: 0.9, lit: 1.01 }, HOME = { hex: '#46535a', g: 0.9, lit: 0.4 };
 const FOOT = -1.2; // walls start below the lowest ground
 
@@ -127,7 +127,7 @@ function machineHall(s, ring, ground, extra) {
   for (const t of [2.2, 5.5, 8.8]) { s.beam(front.at(t, 12.2, 0), front.at(t, 12, 0.9), 0.05, 0.05, WHITE, 5); s.beam(front.at(t, 12, 0.9), front.at(t, 10.2, 1), 0.04, 0.04, RED, 5); s.beam(front.at(t, 10.3, 1), front.at(t, 9.9, 1), 0.12, 0.34, WHITE, 10, true); }
   for (const t of [4, 7.6, 21.8, 25.4]) { front.face(t - 0.95, t + 0.95, 0.9, 3.1, DARK, 0.05); front.face(t - 0.85, t + 0.85, 1, 3, FOYER, 0.08); s.box(t - 1.1, t + 1.1, -0.55, 0, 3.2, 3.45, WHITE); }
   front.face(9.8, 19.6, 0, 4.2, DARK, 0.06);
-  for (let i = 0; i < 6; i++) front.face(9.95 + i * 1.6, 11.45 + i * 1.6, i === 2 || i === 3 ? 0.1 : 0.5, 3.9, FOYER, 0.09);
+  for (let i = 0; i < 6; i++) front.face(9.95 + i * 1.6, 11.45 + i * 1.6, i === 2 || i === 3 ? 0.45 : 0.75, 3.9, FOYER, 0.09);
   // The bow of glass above and the canopy below follow the same curve
   const bow = (deep, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const x = (i / n) * 2 - 1; return [15.2 + x * 7.8, -deep * (1 - x * x) - 0.3]; });
   const canopy = [...bow(3.2), [23, 0], [7.4, 0]];
@@ -136,12 +136,13 @@ function machineHall(s, ring, ground, extra) {
 
   // Long sides. East, along the lane between the halls: white steel posts before glass, then brick with four rows of windows.
   east.face(3, 45, 0.3, 14.9, DARK, 0.06);
-  for (let i = 0; i < 28; i++) for (const [y0, y1] of [[0.5, 3.9], [4.2, 7.5], [7.8, 11], [11.3, 14.6]]) east.face(3.1 + i * 1.5, 4.5 + i * 1.5, y0, y1, ROOM, 0.09);
   for (let i = 0; i <= 8; i++) s.box(L + 0.5, L + 0.8, 2.85 + i * 5.25, 3.15 + i * 5.25, FOOT, U, WHITE);
   s.box(L + 0.5, L + 0.8, 2.85, 45.15, 13.2, 13.45, WHITE);
   for (let v = 4.2; v < 45; v += 1.05) s.box(L + 0.55, L + 0.75, v - 0.12, v + 0.12, 13.4, U, WHITE);
   const rows = [1.2, 4.9, 8.6, 12.2], house = (x, t0, t1, step = 3.3) => { for (let n = Math.round((t1 - t0) / step), i = 0; i < n; i++) for (const y of rows) { const t = t0 + ((i + 0.5) * (t1 - t0)) / n; if (soil(x.at(t, 0)) > y - 0.5) continue; x.face(t - 0.95, t + 0.95, y, y + 1.9, DARK, 0.04); x.face(t - 0.87, t - 0.04, y + 0.08, y + 1.82, ROOM, 0.07); x.face(t + 0.04, t + 0.87, y + 0.08, y + 1.82, ROOM, 0.07); } };
-  const recess = (x, t0, t1) => { x.face(t0, t1, 0, U, DARK, 0.05); for (let y = 0.4; y < U - 3; y += 3.7) for (let t = t0 + 0.15; t < t1 - 1; t += 1.55) x.face(t, t + 1.4, y, y + 3.3, ROOM, 0.08); };
+  const pane = (x, t, y0, y1) => { const low = Math.max(y0, soil(x.at(t + 0.7, 0)) + 0.3); if (y1 - low > 0.6) x.face(t, t + 1.4, low, y1, ROOM, 0.08); }; // from the ground up, where it climbs
+  const recess = (x, t0, t1) => { x.face(t0, t1, 0, U, DARK, 0.05); for (let y = 0.4; y < U - 3; y += 3.7) for (let t = t0 + 0.15; t < t1 - 1; t += 1.55) pane(x, t, y, y + 3.3); };
+  for (let i = 0; i < 28; i++) for (const [y0, y1] of [[0.5, 3.9], [4.2, 7.5], [7.8, 11], [11.3, 14.6]]) pane(east, 3.1 + i * 1.5, y0, y1);
   house(east, 46, 78); recess(east, 79, 84); house(east, 85, 140);
   house(west, 1, 60); recess(west, 61, 66); house(west, 67, 82); house(west, 110, 140); // between them stands the neighbour
   house(back, 2, 28);
@@ -223,7 +224,7 @@ function machineHall(s, ring, ground, extra) {
     const n = faces(s, 0, 4.9, 0, 26.2);
     for (const x of n) x.face(0, x.l, FOOT, 22, BRICK);
     for (let i = 0; i < 6; i++) for (const y of [...rows, 15.9, 19]) { const t = 2.6 + i * 3.6 + (i > 2 ? 2.4 : 0); if (near(n[3].at(t, 0)) < y - 0.5) { n[3].face(t - 0.95, t + 0.95, y, y + 1.9, DARK, 0.04); n[3].face(t - 0.87, t - 0.04, y + 0.08, y + 1.82, ROOM, 0.07); n[3].face(t + 0.04, t + 0.87, y + 0.08, y + 1.82, ROOM, 0.07); } }
-    for (const y of rows) n[0].face(1.6, 3.3, y, y + 1.9, ROOM, 0.05);
+    for (const y of rows) if (near(n[0].at(2.4, 0)) < y - 0.5) n[0].face(1.6, 3.3, y, y + 1.9, ROOM, 0.05);
     s.box(-0.2, 5.1, -0.2, 26.4, 21.8, 22.2, DECK, ROOF);
   }
   return solids;
