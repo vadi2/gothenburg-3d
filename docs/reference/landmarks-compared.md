@@ -137,7 +137,7 @@ Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mo
 The outlines are the map's, except the stair: on the map it begins in the middle of the walkway, here it runs beside it from a landing, so that it can be reached. Assumed: heights (boards 0.7 m, walkway 2.9 m above those; ±0.3 m), the dolphin's place (±2 m), the mast's height (28 m), where people sit. Left out: a pier the map draws east of the long pool, because the photo shows a single arm there. Still to do: the changing houses in grey sheet.
 
 ## The maritime museum and its tower, -2068,893 and -2037,856
-Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
+Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Built since #888 and right (0f80d1c6); the table describes the game before. Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
 
 | Part | Real | In the game |
 |---|---|---|
@@ -176,6 +176,8 @@ Ground: a large mown lawn with one young tree; **clipped hedge and a brown woode
 The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game a bare green hill.
 
 ## Klippan's garden and its old stone house, -3300,1700, 38 m up, facing yaw 186
+**Built since** (#899, looked at in Standard on 58c79d28): the low fieldstone smithy with its arched doors and roof windows, the board fence, the brick rows on Klippgatan. Left: the garden and the big trees; two plain grey sheds stand on the lawn.
+
 Photo [klippan-garden], June 2025, evening; the game's view from there matches it house by house (Standard, e1453a3, 18:00). In the game: a mown lawn with a **brick block of five floors** in the middle and a long cream house with a brown mansard roof.
 
 | House | Real | In the game |
