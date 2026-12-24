@@ -27,12 +27,12 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - **Five towers** (2295, 3903 to 2468, 3851): grey roof with a raised strip 13 by 5.6 m; panels on the strip and a field south of it on all but the easternmost. **Slabs and blocks** round them are hipped, not flat.
 - **The black hall** (2615, 3873) is a parking deck, a flat hall, three saw-teeth of 6.4 m with glass to the north, a larger flat hall and a lower one. **South of it** (2646, 4050) a grey house with
   rooflights along its ridge, a red gabled one with a strip on its east side, a low one of sheet.
-- **The school in the wood**: hipped, dark, with dormers; the orange house beside it 54 m long, the map had half of it. The nursery school 2340, 3968 is three hipped houses joined.
+- **The school in the wood**: hipped and dark (its dormers are not built: the outline steps in where they would stand); the orange house beside it 54 m long, the map had half of it. The nursery school 2340, 3968 is three hipped houses joined.
 - **Halls round 2750, 3700 and 2860, 4030**: neutral grey, one pale green; panels on 2757, 3811. The colours read by the program had the sky's violet in them.
 - **Asphalt**: the car park by the motorway (2680, 3660), the school's yard and its ball court, in `pipeline/asphalt_yards.py`.
 
 ## Guessed
-- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 6.3, the strips on the towers 1.2. Walls of the churches and the school. How many dormers.
+- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 6.3, the strips on the towers 1.2. Walls of the churches and the school.
 - Height of the chimney (42 m, give or take 6), of the mill tower (28 m to the eaves, 34 to the top) and the stair tower (16 and 20 m), by comparing with the floors beside them in two photos.
 - Light render on the villas that no photo shows: nearly all whose wall shows beside the roof are white or pale. Backs of all halls. Which wall has doors.
 - That villas the map gives no kind are villas; they get hedges, fences and drives like the others.

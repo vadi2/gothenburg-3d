@@ -25,12 +25,12 @@ export const LOOKS = {
   // Two houses end to end: a grey one with rooflights along its ridge, a red one with a strip along its east side, and a low one of sheet.
   edgeDyerGrey: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.14, ridge: ALONG, sheet: '#a3abb0', hood: [8, 3.6, 0.12, '#8b9296', 0, '#66757a'] }),
   edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#b5594a' }),
-  edgeDyerStrip: mill(['#7c4236'], { hall: 1, roof: 'skillion', pitch: 0.2, sheet: '#8c4238', falls: [3000, 4030] }),
+  edgeDyerStrip: mill(['#7c4236'], { hall: 1, roof: 'skillion', pitch: 0.2, sheet: '#8c4238', falls: [3000, -4030] }),
   edgeDyerShed: hall(['#c9cbc8'], { hall: 1, roof: 'gabled', pitch: 0.16, sheet: '#a9adab' }),
 
   // Shops, workshops and stores.
   edgeHallPale: hall(['#d3d4d1', '#c9cbca'], { felt: '#c0c0bd' }),
-  edgeHallSolar: hall(['#d3d4d1'], { felt: '#c9cac8', cap: '#c9cac8', solar: { at: [[2742.7, 3789.6, 2747.7, 3806.1, 5], [2755.4, 3785.9, 2758.7, 3796.5, 8.3], [2760.9, 3801.9, 2764.9, 3816.3, 8],
+  edgeHallSolar: hall(['#d3d4d1'], { noPlant: 1, felt: '#c9cac8', cap: '#c9cac8', solar: { at: [[2742.7, 3789.6, 2747.7, 3806.1, 5], [2755.4, 3785.9, 2758.7, 3796.5, 8.3], [2760.9, 3801.9, 2764.9, 3816.3, 8],
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
   edgeHallGreen: hall(['#d3d4d1'], { felt: '#b7cdc4', cap: '#c6d6cf' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
@@ -40,7 +40,7 @@ export const LOOKS = {
   edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#74716d' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#5b5855', noPlant: 1 }),
-  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#5f6265', falls: [2600, 5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
+  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#5f6265', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
   edgeRedShed: hall(['#8d4537']),
   edgeCanopy: flat(['#e2e2de'], { cap: '#e2e2de', hall: 1 }),
@@ -49,7 +49,7 @@ export const LOOKS = {
   edgeChapel: villa(LIGHT, { felt: '#a5694b' }),
   edgeChurchHipped: villa(LIGHT, { roof: 'hipped', felt: '#cd8672' }),
   edgeChurchWing: villa(LIGHT, { felt: '#cd8672' }),
-  edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60', dormers: 4 }),
+  edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60' }),
   edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
   edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
   edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#6f7376' }),
@@ -85,16 +85,16 @@ const HOUSES = {
     [2646, 3990],
   ],
   edgeDyerGrey: [
-    [2643.4, 4020.3, 81],
+    [2643.4, 4020.3],
   ],
   edgeDyerRed: [
-    [2647.2, 4049.1, 81],
+    [2647.2, 4049.1],
   ],
   edgeDyerStrip: [
-    [2657.7, 4041.7, 62],
+    [2657.7, 4041.7],
   ],
   edgeDyerShed: [
-    [2647.8, 4079.5, 45],
+    [2647.8, 4079.5],
   ],
   edgeHallPale: [
     [2821, 3790], [2354, 3205], [3714, 3662],
@@ -115,16 +115,16 @@ const HOUSES = {
     [2718, 3674, 90],
   ],
   edgeBlack: [
-    [2610.2, 3834.5, 63], [2618.8, 3888.9, 68],
+    [2610.2, 3834.5], [2618.8, 3888.9],
   ],
   edgeBlackDeck: [
-    [2596.4, 3808.8, 63],
+    [2596.4, 3808.8],
   ],
   edgeBlackTooth: [
-    [2614, 3848, 63], [2615, 3854.4, 63], [2615.6, 3860.8, 63],
+    [2614, 3848], [2615, 3854.4], [2615.6, 3860.8],
   ],
   edgeBlackLow: [
-    [2644.5, 3934.6, 52],
+    [2644.5, 3934.6],
   ],
   edgeGlassy: [
     [2801, 4018, 69], [2857, 4005, 77], [2867, 4106, 94], [2922, 4003, 84],
@@ -136,22 +136,22 @@ const HOUSES = {
     [2538, 3946],
   ],
   edgeChapel: [
-    [2232.8, 3792.4, 48], [2236.8, 3785.8, 44],
+    [2232.8, 3792.4], [2236.8, 3785.8],
   ],
   edgeChurchHipped: [
-    [2280, 3604.2, 54],
+    [2280, 3604.2],
   ],
   edgeChurchWing: [
-    [2284, 3589.9, 54],
+    [2284, 3589.9],
   ],
   edgeSchool: [
-    [2133.2, 4016.5, 75],
+    [2133.2, 4016.5],
   ],
   edgeSchoolBay: [
-    [2125.4, 4015.4, 45],
+    [2125.4, 4015.4],
   ],
   edgeSchoolLong: [
-    [2076.9, 4007.4, 44],
+    [2076.9, 4007.4],
   ],
   edgeSchoolGrey: [
     [2108.3, 3987.5],
