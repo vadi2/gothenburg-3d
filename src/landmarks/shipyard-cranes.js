@@ -17,7 +17,7 @@ const PANE = glass('#3f5a68'), STEEL = '#55504b', WHEEL = '#4a3a32', ROOF = '#77
 const worn = (hex) => [[0, 0], ['#3a2a24', 0.22], ['#e0c0ae', 0.14], ['#7a4a30', 0.4]].map(([to, t]) => (to ? blend(hex, to, t) : hex));
 const blend = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-const rect = (u, v, du, dv) => [[u - du, v - dv], [u + du, v - dv], [u + du, v + dv], [u - du, v + dv]];
+export const rect = (u, v, du, dv) => [[u - du, v - dv], [u + du, v - dv], [u + du, v + dv], [u - du, v + dv]];
 
 /** Builder for one crane of the list above; `tips` collects where the red lamps go, in world metres above its base. */
 export const yardCrane = (c, tips) => (s, _ring, ground) => {
@@ -36,7 +36,8 @@ export const yardCrane = (c, tips) => (s, _ring, ground) => {
   return solids.map((r) => r.map(world));
 };
 
-function parts(s, c, h) {
+/** What cranes are made of; ringon-cranes.js builds with it too. `h(u, v)` = height of the ground. */
+export function parts(s, c, h) {
   const { jib: JIB, legs: LEGS } = c, tips = [], shades = new Map([[JIB, worn(JIB)], [LEGS, worn(LEGS)]]);
   for (const k of shades.values()) s.finish(k, 0.66);
   let count = 0;
@@ -127,7 +128,7 @@ function parts(s, c, h) {
   const at = ([u, y], v) => [u, v, y];
 
   return {
-    tips,
+    tips, bar, hull, across, girder, lattice, ladder, bogie, turn, disc, house, cab, hook, flyJib,
     /** Maschinefabriek Hensen, Rotterdam 1962; the jibs renewed in 1974. Gauge 15 m, 90 tons at 20 m, 25 tons at 57 m. */
     hensen() {
       const X = 6.4, Y = 7.5, TOP = 10.4, RING = 20;
