@@ -7,22 +7,38 @@ import { flatToXZArray, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
+import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
-const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BEACH = 5, HOCKEY = 6, MULTI = 7, PADEL = 8, PLAIN_FOOTBALL = 9;
+const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BEACH = 5, HOCKEY = 6, MULTI = 7, PADEL = 8, PLAIN_FOOTBALL = 9, TRACK = 10; // TRACK + the number of lanes
 // Colour, photo, colour of the lines and how much is left of them.
 const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35],
+  teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0],
+  red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
 // What the map does not say.
-const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'sand', padel: 'turf' };
-// Ground beside a pitch that the map has as lawn, seen on photos (docs/reference/valhalla.md): the gravel between Valhalla IP and Ullevi. World metres.
-const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]]];
-const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines
+const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
+// Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
+const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+  // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
+  ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
+  ['lime', [[2634.3, 2554.8], [2636.6, 2554.7], [2635.9, 2559.1], [2633.7, 2559.1]]],
+  ['blue', [[2633.7, 2559.1], [2635.9, 2559.1], [2633.0, 2576.9], [2630.7, 2576.7], [2632.2, 2564.4]]],
+  ['teal', [[2638.6, 2544.9], [2644.9, 2546.0], [2643.6, 2551.1], [2646.2, 2555.1], [2637.0, 2554.7]]],
+  ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
+  ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
+  ['teal', [[2646.2, 2555.1], [2649.8, 2556.0], [2648.7, 2569.8], [2646.2, 2566.2], [2647.1, 2558.2]]],
+  ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
+  ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
+  ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
+  ...TRACKS,
+];
+const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
 /** Courts of a pitch: { x, z, hl, hw, sport } around its middle, x along its long side. */
 function courtsOf(sport, hl, hw, surface) {
@@ -79,18 +95,25 @@ function finder(pitches) {
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10 + 1, hw = hw10 / 10 + 1, a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), r = Math.hypot(hl, hw);
     grid.insert({ x, z, hl, hw, c, s }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => grid.at(px, pz).some(({ x, z, hl, hw, c, s }) => { const dx = px - x, dz = pz - z; return Math.abs(dx * c - dz * s) < hl && Math.abs(dx * s + dz * c) < hw; });
+  for (const { x, z, turn, straight, radius, lanes } of OVALS) {
+    const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
+    grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
+  }
+  return (px, pz) => grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+    const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
+    return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
+  });
 }
 
 function* lay(ctx, pitches, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
-  const beside = BESIDE.map(([surface, ring]) => [ring[0][0] * 10, -ring[0][1] * 10, 1, 1, 0, '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10])]);
-  for (const [x10, y10, hl10, hw10, deg, sport, given, outline] of [...beside, ...pitches]) {
+  const beside = BESIDE.map(([surface, ring, oval]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), oval]);
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, oval] of [...beside, ...pitches]) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
-    const courts = outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
-    const more = !outline && courts[0].sport === FOOTBALL && UNDER.includes(surface) ? 2.5 : 0;
+    const courts = oval ? [{ x: 0, z: 0, hl: oval.straight, hw: oval.radius, sport: TRACK + oval.lanes }] : outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
+    const more = !outline && courts[0].sport === FOOTBALL && UNDER.includes(surface) && !OVALS.some((o) => Math.hypot(o.x - x, o.z - z) < o.radius) ? 2.5 : 0;
     const flat = [];
     if (outline) triangulateRings([outline], 0, flat);
     else {
@@ -336,6 +359,11 @@ float boxed(vec2 q, float deep, float side, float w, vec2 px) {
 }
 float courtLines(vec2 p, vec2 half_, int sport, vec2 px, vec2 sx, vec2 sy) {
   if (sport == ${NONE} || sport == ${PLAIN_FOOTBALL}) return 0.0;
+  if (sport >= ${TRACK}) { // half_: half the straight, radius of the inner edge
+    vec2 q = vec2(sign(p.x) * max(abs(p.x) - half_.x, 0.0), p.y);
+    float lane = clamp(floor((length(q) - half_.y) / ${LANE} + 0.5), 0.0, float(sport - ${TRACK}));
+    return round_(q, half_.y + lane * ${LANE}, 0.05, sx, sy);
+  }
   float w = sport == ${FOOTBALL} ? 0.12 : sport == ${HOCKEY} ? 0.075 : 0.05, both = max(px.x, px.y);
   if (sport == ${SMALL_FOOTBALL}) w = 0.08;
   vec2 a = abs(p), edge = half_ - w * 0.5, in_ = vec2(half_.x - a.x, a.y); // in_: from the end line inwards, and from the long axis
