@@ -6,18 +6,20 @@ The photo comes in squares of 300 m, which stay in the second folder. Needs nump
 
 {"rows": [[x, y, x, y, share], ...]}: first and last point of an aisle in roads.json or of a row in bays.json (dm, x east, y north), and the percentage
 of its bays with a car. Only rows with at least LEAST bays. A bay counts as taken when the picture of it is uneven: asphalt is one grey, a car has windows,
-edges and a shadow. By eye, on five car parks: right for about nineteen bays in twenty; dark cars in deep shade are sometimes missed.
+edges and a shadow. The painted lines, a pixel or two wide, are filtered out first: they look uneven as well. Checked by eye on 120 bays with a score
+between 12 and 30: about four in five are right, and the mistakes (dark cars in deep shade; the edge of a shadow) go both ways. Beyond that few are wrong.
+The city has blurred some sites on the photo, such as the one at 3268, -3584; the count says little there.
 """
 import json, math, pathlib, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 LAT, LON = 57.7072, 11.9668               # Gustaf Adolfs torg, as in build_city.py
 PER_LAT = 111320; PER_LON = PER_LAT * math.cos(math.radians(LAT))
 TILE, EDGE, PPM = 300, 10, 8              # m, m more on every side, pixels per metre
-TAKEN = 24                                # the score from which on there is a car: bare bays lie around 8, cars around 36
+TAKEN = 20                                # the score from which on there is a car: bare bays lie around 8, cars around 27
 LEAST = 3
 PHOTO = ("https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025"
          "&styles=&crs=CRS:84&format=image/jpeg&width={0}&height={0}&bbox={1},{2},{3},{4}")
@@ -42,7 +44,9 @@ def score(picture, tile, bay):
     u, w = np.meshgrid(np.linspace(-0.4 * long, 0.4 * long, 32), np.linspace(-0.31 * wide, 0.31 * wide, 13), indexing="ij")
     col = ((x + lx * u - lz * w - tile[0] * TILE + EDGE) * PPM).round().astype(int)
     row = ((z + lz * u + lx * w - tile[1] * TILE + EDGE) * PPM).round().astype(int)
-    p = picture[row, col].astype(float)
+    left, top = int(col.min()) - 3, int(row.min()) - 3
+    around = picture.crop((left, top, int(col.max()) + 4, int(row.max()) + 4)).filter(ImageFilter.MedianFilter(5))
+    p = np.asarray(around)[row - top, col - left].astype(float)
     if p.min() > 253 or p.max() < 2:
         return None
     grey = p @ np.array([0.3, 0.59, 0.11])
@@ -62,7 +66,7 @@ def main(bays_file, photos, data):
     seen, taken = [0] * len(rows), [0] * len(rows)
     with ThreadPoolExecutor(3) as pool:
         for tile, file in zip(tiles, pool.map(lambda t: fetch(t, photos), tiles)):
-            picture = np.asarray(Image.open(file).convert("RGB"))
+            picture = Image.open(file).convert("RGB")
             for k, bay in tiles[tile]:
                 s = score(picture, tile, bay)
                 if s is not None:
