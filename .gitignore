@@ -10,3 +10,13 @@ __pycache__/
 renderer/build*/
 renderer/assets/
 renderer/scenes/
+
+# made by the build from the .json beside them (pipeline/pack.py)
+public/data/buildings.bin
+public/data/roads.bin
+public/data/water.bin
+public/data/landuse.bin
+public/data/furniture.bin
+public/data/trees.bin
+public/data/places.bin
+*.bin.new

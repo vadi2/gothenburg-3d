@@ -82,6 +82,11 @@ These replace messages to each session. Merging `main` at the start of a round b
   T49 all cycle paths (place, width, surface, lines, signs, crossings).
   T46 parks, cemeteries and woods: what is where in them; T02 keeps how trees look. Before you build one, search `src/` and the
   open PRs for its name and its place.
+- **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
+  longer in git: the build makes them. Two PRs that change different houses no longer conflict. End a script that changes a layer with
+  `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
+  **If your open PR conflicts in this data:** merge `origin/main`, take main's side of every file in `public/data` (`git checkout --theirs`,
+  and `git rm` the `.bin` of buildings, roads, water, landuse, furniture, trees and places), run your own script again, then `npm run build && node tests/packed-layers.mjs`.
 - Keep your working state in a file in your scratchpad, and re-read it after a compaction.
 
 ## The target: could pass for a photo

@@ -1,5 +1,5 @@
-import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, execSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -53,6 +53,13 @@ let outDir, root;
 export default defineConfig({
   base,
   plugins: [{
+    // The small binary files the game loads instead of the JSON layers. They are not in git: made here, when a layer is newer than its file.
+    name: 'packed-layers',
+    configResolved: (config) => { root = config.root; },
+    buildStart() {
+      if (existsSync(resolve(root, 'pipeline/pack.py'))) execFileSync('python3', ['-I', 'pipeline/pack.py', 'public/data', '--bins'], { cwd: root, stdio: 'inherit' });
+    },
+  }, {
     name: 'bare-shaders',
     apply: 'build',
     transform(code, id) {
@@ -72,7 +79,7 @@ export default defineConfig({
     // credits.html is a plain file in public/, so Vite copies it as is; fill in the version afterwards.
     name: 'credits-version',
     apply: 'build',
-    configResolved: (config) => { root = config.root; outDir = resolve(config.root, config.build.outDir); },
+    configResolved: (config) => { outDir = resolve(config.root, config.build.outDir); },
     closeBundle(error) {
       if (error) return; // also called after a failed build: do not hide what went wrong
       const file = resolve(outDir, 'credits.html'), html = readFileSync(file, 'utf8');
@@ -88,8 +95,12 @@ export default defineConfig({
       const load = (file) => import(pathToFileURL(resolve(root, 'src', file)).href); // `vite preview` may run without src/
       const read = (name) => JSON.parse(readFileSync(resolve(outDir, `data/${name}.json`), 'utf8'));
       const write = (name, bytes) => writeFileSync(resolve(outDir, `data/${name}.bin`), gzipSync(bytes, { level: 9, memLevel: 6 })); // smaller blocks suit these better
-      const { segments } = read('roads');
-      const { buildings } = read('buildings'), { water } = read('water');
+      const { segments } = read('roads'), layer = read('buildings');
+      if (layer.buildings.some((b) => b.new)) { // the order in which the game numbers them, as in buildings.bin: see pipeline/pack.py
+        layer.buildings = [...layer.buildings.filter((b) => !b.new), ...layer.buildings.filter((b) => b.new).map(({ new: _, ...b }) => b)];
+        writeFileSync(resolve(outDir, 'data/buildings.json'), JSON.stringify(layer));
+      }
+      const { buildings } = layer, { water } = read('water');
       write('passages', (await load('core/passage-search.js')).packPassages(buildings, segments));
       (await load('landmarks/afloat.js')).clearShips({ buildings, water, segments }); // as landmarks-river.js does before
       const { heightAt } = (await load('core/terrain-mesh.js')).terrainField(read('terrain'), ...['terrain', 'terrain-fine'].map((name) => Uint8Array.from(gunzipSync(readFileSync(resolve(outDir, `data/${name}.bin`)))).buffer));

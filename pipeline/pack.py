@@ -1,13 +1,18 @@
-"""Pack the JSON layers in public/data into small binary files the client loads instead (T05).
+"""The JSON layers in public/data: how they are written, and the small binary files the client loads instead (T05).
 
-Usage: python3 -I pipeline/pack.py public/data           write <layer>.bin next to each <layer>.json
-       python3 -I pipeline/pack.py public/data --check   exit 1 if a .bin does not match its .json
+Usage: python3 -I pipeline/pack.py public/data           write every <layer>.json with one item a line
+       python3 -I pipeline/pack.py public/data --bins    write <layer>.bin where it is missing or older than <layer>.json
        python3 -I pipeline/pack.py public/data --squeeze compress every .bin there again, terrain and statues too
 
-With `pip install zopfli` the files come out about 5% smaller, in the same format. Without it everything works as well.
+The JSON is what git keeps. One item a line, so that two pull requests which change different houses or streets merge by themselves.
+The .bin files are not in git: `npm run build` and `npm run dev` make them (vite.config.js). src/core/unpack.js turns them back into
+exactly the same objects. With `pip install zopfli` the files come out about 5% smaller, in the same format.
 
-build_city.py calls this for every layer it writes. If you change a layer's JSON any other way, re-run it.
-The JSON stays the readable reference; src/core/unpack.js turns the .bin back into exactly the same objects.
+If a script changes a layer, end with write_layer(path, layer), or run this file afterwards.
+
+Items are numbered by their place in the file, and colours and other choices hang on that number. So a new item in the middle gets
+"new": 1 (split_blocks.py does so for the pieces of a block, right behind the first): the build moves it to the end and drops the mark.
+Without that all later ones would change; at the end of the file any two pull requests would meet in the same line.
 
 Format: gzip of
   "G3D2" | u32le header length | header JSON | varint streams
@@ -69,11 +74,16 @@ def items_of(value, kind):
     return value
 
 
+def in_order(items):
+    """The items as the game numbers them: those marked "new" go last."""
+    return [i for i in items if "new" not in i] + [{k: v for k, v in i.items() if k != "new"} for i in items if "new" in i]
+
+
 def pack(layer, obj):
     tables = SPEC[layer]
     if set(obj) != {key for key, _, _ in tables}:
         raise ValueError(f"{layer}: top-level keys {sorted(obj)} are not the ones in pack.py SPEC")
-    items = {key: items_of(obj[key], kind) for key, kind, _ in tables}
+    items = {key: in_order(items_of(obj[key], kind)) if kind == "objects" else items_of(obj[key], kind) for key, kind, _ in tables}
 
     freq = collections.Counter()
     for key, _, fields in tables:
@@ -145,30 +155,42 @@ def squeeze(folder):
             print(f"{path.name}: {len(old)} -> {len(new)}")
 
 
-def write_bin(json_path, obj):
-    path = pathlib.Path(json_path).with_suffix(".bin")
-    path.write_bytes(compress(pack(path.stem, obj)))
-    print(f"{path.name}: {path.stat().st_size/1e6:.2f} MB")
+def in_lines(obj):
+    """JSON with a line for every item of a list, and for every point of the flat lists of points."""
+    js = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)
+    def points(p):
+        return "[\n" + ",\n".join(f"{p[i]},{p[i + 1]}" for i in range(0, len(p), 2)) + "\n]" if p else "[]"
+    def table(v):
+        if isinstance(v, dict):
+            return "{\n" + ",\n".join(f"{js(k)}:{points(p)}" for k, p in v.items()) + "\n}"
+        return "[\n" + ",\n".join(map(js, v)) + "\n]" if v else "[]"
+    return "{" + ",\n".join(f"{js(k)}:{table(v)}" for k, v in obj.items()) + "}\n"
 
 
-def main(folder, check):
-    stale = []
+def write_layer(json_path, obj):
+    path = pathlib.Path(json_path)
+    pack(path.stem, obj)  # says what is wrong now, instead of in the next build
+    path.write_text(in_lines(obj), encoding="utf-8")
+
+
+write_bin = write_layer  # the older scripts call it so
+
+
+def main(folder, bins=False):
     for layer in SPEC:
         src = pathlib.Path(folder) / f"{layer}.json"
-        obj = json.loads(src.read_text())
-        if not check:
-            write_bin(src, obj)
-            continue
-        # Compare unzipped: other zlib versions may compress the same content differently.
         dst = src.with_suffix(".bin")
-        if not dst.exists() or gzip.decompress(dst.read_bytes()) != pack(layer, obj):
-            stale.append(dst.name)
-    if stale:
-        sys.exit(f"out of date: {', '.join(stale)} - run python3 -I pipeline/pack.py {folder}")
+        if not bins:
+            write_layer(src, json.loads(src.read_text()))
+        elif not dst.exists() or dst.stat().st_mtime <= max(src.stat().st_mtime, pathlib.Path(__file__).stat().st_mtime):
+            half = dst.with_suffix(".bin.new")  # so that nobody reads half a file
+            half.write_bytes(compress(pack(layer, json.loads(src.read_text()))))
+            half.replace(dst)
+            print(f"{dst.name}: {dst.stat().st_size/1e6:.2f} MB")
 
 
 if __name__ == "__main__":
     if "--squeeze" in sys.argv[2:]:
         squeeze(sys.argv[1])
     else:
-        main(sys.argv[1], "--check" in sys.argv[2:])
+        main(sys.argv[1], "--bins" in sys.argv[2:])

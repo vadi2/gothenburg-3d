@@ -73,6 +73,14 @@ jobs:
 
       # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
       # "No artifacts named github-pages were found".
+      - name: Make the map layers 5% smaller
+        if: github.ref == 'refs/heads/main' && matrix.half == 1
+        continue-on-error: true # the build makes what is missing, a little larger
+        timeout-minutes: 3
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zopfli" && "$RUNNER_TEMP/zopfli/bin/pip" -q install zopfli
+          touch pipeline/pack.py # so that it makes all of them again
+          "$RUNNER_TEMP/zopfli/bin/python" -I pipeline/pack.py public/data --bins
       - name: Build the site for its Pages URL
         if: github.ref == 'refs/heads/main' && matrix.half == 1
         run: npm run build -- --outDir site
