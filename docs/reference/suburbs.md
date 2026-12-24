@@ -85,6 +85,10 @@ From one air photo of 2015 [kvillebacken], taken from the west over x -1310 to -
 - *In the data*: 42 houses in that square, **25 with a guessed height**, so none of those is above 17.5 m. The highest known is 32 m (-1073,-1585).
 - Suggested (a): inside this square flat roofs for everything of class `apartments`, sedum on a third, white and pale grey walls.
 
+## Garden pools
+The map has 51 unnamed pools under 60 m². The round ones are 2.8 to 6.6 m across, the usual sizes of steel pools that stand on the lawn; the others are rectangles of about 7 x 4 m and a few
+with bends. The game draws them in `src/yards/pools.js` (T28). Decks, loungers, ladders and covers are made up. Six are left out: on a roof, under a house or without room beside a street.
+
 ## Sävenäs waste plant
 A **tall, slim, pale chimney** with a pale block of boxes at its foot and three short dark pipes beside it, seen over trees from kilometres away. Its place in the game's
 data was not found, and it may lie outside the map.
