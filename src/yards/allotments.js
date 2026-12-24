@@ -3,6 +3,7 @@
 // over whole or into beds on worn ground, a tool shed on every fourth. The map knows the areas, their lanes and the cottages; the rest is invented, always in the same places.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
+import { openPoints } from './plot-ground.js';
 
 const COTTAGE = 14, SMALLEST = 300; // m²: smaller buildings are sheds; smaller areas are single patches in a park
 const DEPTH = 24;                   // m from a lane to a cottage that has its gate there
@@ -158,10 +159,10 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
     }
     return high - low > uneven ? null : (high - low) / 2;
   };
-  const put = (sort, x, z, rot, a, b, up) => {
+  const put = (sort, x, z, rot, a, b, up, turn = 0) => { // turn: how the thing itself is turned within its rectangle
     const c = Math.cos(rot), s = Math.sin(rot);
     for (let u = -a; u <= a + 0.01; u += Math.max(0.5, a / 2)) for (const w of [-b, 0, b]) occupy(x + c * u + s * w, z - s * u + c * w);
-    things[sort].push({ x, z, rot, luck: hash(x, z, 104), up });
+    things[sort].push({ x, z, rot: rot + turn, luck: hash(x, z, 104), up });
   };
   // sort, share, half its length and width, m the ground may differ
   const WISHES = [['greenhouse', 0.34, 1.05, 1.35, 0.2], ['table', 0.5, 1.1, 1.2, 0.3], ['blooms', 0.95, ...BED, 0.6], ['greens', 0.75, ...BED, 0.6], ['potatoes', 0.6, ...BED, 0.6], ['collars', 0.3, 1.65, 0.75, 0.2], ['blooms', 0.7, ...BED, 0.6], ['beans', 0.45, ...BED, 0.6], ['compost', 0.5, 0.6, 0.6, 0.3], ['flagpole', 0.3, 0.3, 0.3, 0.5], ['blooms', 0.4, ...BED, 0.6]];
@@ -205,9 +206,9 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
       for (const [k, [sort, share, u, w, a, b, uneven, turn]] of EXTRAS.entries()) {
         if (hash(mx, mz, 113 + k) > share * (idle && k < 4 ? 1.6 : 1)) continue;
         const [x, z] = at(u, w), up = room(x, z, rot, a, b, uneven, inside, 0.4);
-        if (up !== null) { put(sort, x, z, rot, a, b, up); things[sort].at(-1).rot += turn; some = true; }
+        if (up !== null) { put(sort, x, z, rot, a, b, up, turn); some = true; }
       }
-      // Up to three beds beside each other, two deep.
+      // Up to four beds beside each other, two deep.
       for (let k = 0; k < 8; k++) {
         const [x, z] = dug ? at(1.75 + (k & 1) * 3.02, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
         if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
@@ -216,8 +217,12 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
         put(sort, x, z, rot, ...BED, up);
         some = true;
       }
-      if (some) things.dug.push({ x: mx, z: mz, rot, a: PLOT[0] / 2, b: PLOT[1] / 2, luck: hash(mx, mz, 110), dug });
-      if (some) count.plots++;
+      if (some) {
+        const plot = { x: mx, z: mz, rot, a: PLOT[0] / 2, b: PLOT[1] / 2, luck: hash(mx, mz, 110), dug };
+        plot.open = openPoints(plot, (x, z) => inside(x, z) && lawn(x, z) && free(x, z, 0.35));
+        things.dug.push(plot);
+        count.plots++;
+      }
       yield;
     }
   }

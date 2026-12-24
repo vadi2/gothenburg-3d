@@ -66,7 +66,8 @@ export default {
       const squares = new Map();
       for (const p of ctx.gardenThings.dug) { const k = `${Math.floor(p.x / AREA)},${Math.floor(p.z / AREA)}`; squares.get(k)?.push(p) ?? squares.set(k, [p]); }
       for (const plots of squares.values()) {
-        const { x, z } = plots[0], y = ctx.heightAt(x, z), mesh = new THREE.Mesh(plotGround(THREE, plots, (a, b) => ctx.heightAt(a, b) - Math.max((ctx.sunkAt?.(a, b) ?? 0) - 0.03, 0), x, y, z), earth);
+        const { x, z } = plots[0], y = ctx.heightAt(x, z), height = (a, b) => ctx.heightAt(a, b) - Math.max((ctx.sunkAt?.(a, b) ?? 0) - 0.03, 0);
+        const mesh = new THREE.Mesh(yield* plotGround(THREE, plots, height, x, y, z), earth);
         mesh.position.set(x, y, z);
         Object.assign(mesh, { name: 'tree-beds', receiveShadow: true, visible: false });
         mesh.userData.noTile = true;
