@@ -55,7 +55,9 @@ export function* placeRows(ctx) {
   yield;
 
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
-  const post = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
+  // postAt knows discs of up to half a metre: a larger one is put together from five.
+  const touch = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
+  const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. */
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     if (SQUARES.some(([a, c, b, d]) => x > a && x < b && z > c && z < d)) return false;
