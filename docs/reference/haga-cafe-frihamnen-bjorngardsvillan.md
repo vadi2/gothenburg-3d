@@ -4,13 +4,13 @@ Set beside the game in Standard on d5613b34, 24 December 2026; not compared in C
 Photo names: [photos.md](photos.md). Colours are what the pixel shows. House numbers as on 62f6bc7f.
 
 ## Björngårdsvillan in Slottsskogen, house 4800, -1360,2385
-Photo [slottsskogen-walpurgis], from the air at dusk, a spring evening; game -1125,2440 from 85 m up facing yaw 284 (a). The villa ends a straight line; in the game it stands somewhere among trees.
+Photo [slottsskogen-walpurgis], from the air at dusk, a spring evening; game -1125,2440 from 85 m up facing yaw 284 (a). The villa ends a straight line; in the game no walk leads up to it. Trees, lawn and paths below were looked at again on 43847963, with the camera held (see [photos.md](photos.md)).
 - **The whole front to the east, 31 m, is an open white veranda in two storeys**: slim white posts, a glazed upper floor with a balcony along it, a lit hall behind the lower one. Low dark roof. *Game*: a closed white box with a few small windows and a grey foot.
-- **A straight paved walk, about 5 m wide (a), runs from the road up to the middle of the front**, with a cross path half way, lamps in pairs and clipped lawn on both sides. *Game*: thin crooked paths and trees on that line.
+- **A straight paved walk, about 5 m wide (a), runs from the road up to the middle of the front**, with a cross path half way, lamps in pairs and clipped lawn on both sides. *Game*: thin paths that come in at a slant and end beside the house, and single trees on the lawn in front.
 - **Three tall, very narrow dark trees** stand along the road, two left of the walk and one right of it, about 12 m high (a).
 - The road in front widens to a yard of pale gravel or asphalt; the meadow below it is **one open lawn without a path across**. *Game*: two thin paths cross it.
 - Beside the house to the north a roof like a pale blue sail over an open-air stage (a). *Game*: a red wooden house.
-- **The wood behind is closed**: crowns touch, different greens, no ground to be seen. *Game*: single round trees on brown ground (T36, T46).
+- **The wood behind is closed**: crowns touch, different greens, no ground to be seen. *Game*: right from the air; what I wrote here before, single trees on brown ground, was a fault of my camera.
 
 ## Frihamnen across the basin, from -537,-1092 facing yaw 241
 Photo [frihamnen-water], 4 July 2024 by its file name (a), grey sky. The sauna, the floating pool with its truss bridge, the houses and Karlatornet all stand where they should. Left:

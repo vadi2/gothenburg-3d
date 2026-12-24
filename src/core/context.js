@@ -90,7 +90,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
 
     /**
      * For work that goes on while the player rides; call it once per frame from onUpdate. Runs step() until it returns
-     * true (finished) or this feature's part of the frame is used up, and returns whether it finished. See spare-time.js.
+     * true (finished), says that it waits for others (waiting() in spare-time.js) or this feature's part of the frame is used up. Returns whether it finished.
      * weight: more than 1 for what the player misses most.
      */
     spare(step, weight = 1) {
