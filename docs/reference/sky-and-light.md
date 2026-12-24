@@ -36,13 +36,18 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | What | How |
 |---|---|
 | Konstmuseet, Götaplatsen | Seven high arches glow orange from inside (`#a54a0f` to `#cc7213`), a lit line under the cornice, the wall between dark; low granite walls in front washed with light. In the game since #395: arches lit yellow, wall too |
-| Poseidon | Green light on the bronze |
+| Götaplatsen | Thin lines of light along the flights of stairs and under the coping of the low granite walls. In the game since T18's round 34 |
+| Poseidon | Green light on the bronze. In the game |
 | Älvsborgsbron | Main cables as bright white lines, towers and road lit. Compared at -4350,2000: dark |
 | Järntorget's fountain | White light in the bowl; the brick corner house behind it washed pink |
 | Centralstationen | Slate roof with a diamond pattern washed blue (`#0b438b` to `#0e5fa6`), brighter by the lamps; warm light under the eaves, running down the brick; the name in white letters on a glowing blue board over the canopy. In the game since T18's round 32, except the light on the brick. The house itself differs: the photo shows **brown-yellow brick**, a hipped roof with a small clock tower in the middle and no gable, pale round awnings over the windows |
 | Feskekörka | Orange light under each gable, mirrored in still water. The light is in the game since T18's round 28 |
 | Gothia Towers and the wheel | The lift shaft in the middle of each front outlined in thin green tubes, a broad green strip on either side; blue-white wheel. In the game since T18's round 29. The photo also shows **flat** roofs with a lower, set-back cap; the game's slope down to the front |
 | Kungsgatan | One corner house of several: a small lamp at the foot of each pier, on the moulding above the shops, throws a fan of warm light up; a light line under the eaves; the houses beside it are dark. In the game since T18's round 32 (`sky-facades.js`), on some of the old houses: which one the photo shows is not known |
+
+**Far away** (row 17 of worst-first.md): by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33
+(`src/core/tall-fog.js`): what is taller than 48 m keeps up to a third of its colour in the haze, more the higher up, and its foot goes under with the
+houses round it. In rain only the tallest show. The hills beyond the fog are not drawn yet.
 
 ## Winter
 Seen [haga-snow, haga-winter]. The game has no winter; these are for whoever builds one.

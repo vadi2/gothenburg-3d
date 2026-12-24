@@ -24,7 +24,7 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
-    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn']);
+    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil']);
     ctx.onUpdate(() => {
       if (done) return;
       try {
@@ -278,11 +278,14 @@ ${fade.begin}
   float u = abs(vBed.x), rail = 1.0 - smoothstep(0.05, 0.3, abs(u - 0.72));
   vec3 c;
   // Photographed stones; sleepers, rust and the shade under the rails stay drawn. Railway ballast is coarser than the gravel of the photo.
-  bool stones = vBed.z < 0.5 || vBed.z > 1.5;
-  float laid = stones ? photoOn : 0.0, scale = vBed.z < 0.5 ? 0.55 : 1.0;
+  float laid = photoOn, scale = vBed.z < 0.5 ? 0.55 : 1.0;
   beddingX = dFdx(vBed.xy) * scale; beddingY = dFdy(vBed.xy) * scale;
-  if (laid > 0.0) { // a bed is too narrow for the repeat of the ballast to show, so one read is enough
+  // Grass is worn down to the earth along both sides of a rail, here more and there less (docs/reference/browser-finds.md, D16).
+  bool lawn = vBed.z > 0.5 && vBed.z < 1.5;
+  float earth = lawn && abs(u - 0.72) < 0.33 ? smoothstep(-0.05, 0.05, 0.02 + 0.2 * bedNoise(at * 0.9) + 0.1 * (bedNoise(at * 7.0) - 0.5) - abs(u - 0.72)) : 0.0;
+  if (laid > 0.0) { // a bed is too narrow for the repeat of ballast or grass to show, so one read is enough
     if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
+    else if (lawn) bedding = photoFixed(earth > 0.5 ? 4 : 3, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 2.5) bedding = photoPick(1, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 4.5) bedding = photoPick(2, vBed.xy, beddingX, beddingY);
   }
@@ -296,9 +299,20 @@ ${fade.begin}
     float sleeper = mix(0.38, 1.0 - smoothstep(0.115, 0.135, v), mid) * (1.0 - smoothstep(1.22, 1.26, u));
     c = mix(c, vec3(0.40, 0.385, 0.36), sleeper * 0.8);
   } else if (vBed.z < 1.5) {
-    float blade = mix(0.5, bedNoise(at * 14.0), fine);
-    c = mix(vec3(0.135, 0.215, 0.07), vec3(0.27, 0.35, 0.13), blade * 0.55 + broad * 0.45);
-    c = mix(c, vec3(0.19, 0.16, 0.10), rail * 0.6);
+    // The colours of the lawns beside it (LAWN in terrain.js), with clover in patches and straw where it is dry.
+    float blade = fine > 0.0 ? mix(0.5, bedNoise(at * 14.0), fine) : 0.5;
+    c = mix(vec3(0.125, 0.165, 0.052), vec3(0.168, 0.2, 0.066), broad) * (0.8 + 0.4 * blade);
+    c = mix(c, vec3(0.225, 0.2, 0.095), 0.45 * (1.0 - smoothstep(0.15, 0.4, broad)));
+    float clover = smoothstep(0.5, 0.65, bedNoise(at * 0.8));
+    c *= mix(vec3(1.0), vec3(0.75, 0.9, 0.85), 0.6 * clover);
+    if (clover > 0.0 && px < 0.028) {
+      vec2 cell = floor(at / 0.1), head = at - (cell + 0.25 + 0.5 * vec2(bedHash(cell), bedHash(cell + 71.0))) * 0.1;
+      c = mix(c, vec3(0.62, 0.6, 0.52), 0.8 * clover * step(0.7, bedHash(cell + 19.0)) * clamp(1.4 - px / 0.02, 0.0, 1.0) * (1.0 - smoothstep(0.006, 0.011 + px, length(head))));
+    }
+    // A steel tie holds the rails apart every few metres; the grass hides most of them.
+    float tie = (1.0 - smoothstep(0.03, 0.035 + px, abs(fract(vBed.y / 2.6) - 0.5) * 2.6)) * step(u, 0.72) * mid;
+    if (tie > 0.0) tie *= smoothstep(0.45, 0.6, bedNoise(at * 2.7));
+    c = mix(mix(c, vec3(0.2, 0.178, 0.15) * (0.8 + 0.4 * broad), earth), vec3(0.13, 0.1, 0.08), 0.8 * tie) * mix(vec3(1.0), bedding.tint, laid);
   } else if (vBed.z > 4.5) {
     c = vec3(0.4, 0.395, 0.385) * (0.85 + 0.3 * broad);
   } else if (vBed.z > 2.5) {
@@ -327,7 +341,7 @@ ${fade.begin}
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;') // where edges cross in a bend a piece lies upside down: lit like the rest
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(bedding.tilt, bedding.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, beddingX, beddingY, bedding.tilt * photoOn);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, bedding.occlusion, photoOn);')
-      .replace('#include <opaque_fragment>', `${fade.end}\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `${fade.end}\nif (vBed.z > 0.5 && vBed.z < 1.5) diffuseColor.g += 0.1; // sky-wet.js: grass soaks up the rain\n#include <opaque_fragment>`);
   };
   return { material: m, fading: fade.fading };
 }

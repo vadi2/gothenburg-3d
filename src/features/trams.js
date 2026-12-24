@@ -975,7 +975,7 @@ function bothTypes(THREE, trams, forNew, forOld, forOldRear) {
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
 
 /** Colour of each line's number box, colour of its digits, and where the line goes: every other tram the one way and the other. */
-const LINE_SIGNS = [
+export const LINE_SIGNS = [
   ['#e9e9e4', '#15181b', 'Tynnered', 'Östra Sjukhuset'], ['#f2cf3a', '#15181b', 'Högsbotorp', 'Mölndal'],
   ['#1d62b5', '#fff', 'Marklandsgatan', 'Kålltorp'], ['#1c8a4b', '#fff', 'Mölndal', 'Angered'],
   ['#c8262c', '#fff', 'Torp', 'Länsmansgården'], ['#e8792b', '#15181b', 'Kortedala', 'Länsmansgården'],
