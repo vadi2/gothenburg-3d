@@ -1,7 +1,7 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. Build first (npm run build).
 // Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1]
-// --half=1 runs the tests that share a loaded city, --half=2 all others: CI does both at once, on two machines. They take about as long.
+// --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines.
 import { spawn } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -13,7 +13,8 @@ const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
-// Tests that use lib/city-page.mjs: one after another on the same loaded page.
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
+// machine ran out of memory.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough, and none is
 // needed for a short test. A long one that is missing here starts last, and the machine then waits for it alone.
@@ -28,9 +29,11 @@ const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
 const jobs = Number(option('jobs')) || 3; // more would slow down software rendering until tests time out
 const only = option('only')?.split(','), half = option('half');
 if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
-const pages = half === '1' ? jobs : 2; // with other tests to do meanwhile a third loaded city does not pay: loading costs as much as most of these tests
+// So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
+const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'far-models'].includes(t));
+const pages = half === '2' ? 1 : 2;
 const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
-  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === SHARE.includes(t)));
+  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)));
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
 
 // Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
