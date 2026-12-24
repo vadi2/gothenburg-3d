@@ -19,7 +19,7 @@ The map data mixes finished houses with houses that are only planned or half bui
 | Tramway Frihamnen to Lindholmen | -230,-1250 along Lundbyleden to -1930,-50 | **In use since 12 December 2025**, lines 10 and 12, three stops; last ground work spring 2026 ([the city](https://goteborg.se/wps/portal/start/goteborg-vaxer/hitta-projekt/stadsomrade-hisingen/brunnsbo/brunnsbo---linne-via-lindholmen/Frihamnen---lindholmen)) | The tracks are there |
 | Lindholmshamnen | round -1370,-100 | Finished: four blocks with 640 homes, 3 to 16 floors, two parks. On the deck in the dock a house with a restaurant and offices was to be built in 2026 ([the city](https://goteborg.se/wps/portal/start/goteborg-vaxer/hitta-projekt/stadsomrade-hisingen/norra-alvstranden/lindholmen/lindholmshamnen)); state not known | Compared: [Lindholmshamnen](lindholmshamnen.md) |
 | Backaplan, block Alpha | not placed | Finished: 423 homes since spring 2025, shops below since November 2025 ([Nya Projekt](https://www.nyaprojekt.se/2026/01/21/nasta-steg-for-nya-backaplan-nu-har-forsta-butikerna-oppnat/)). The rest of the old shopping area stands; the next plan was only on show for comments. The tower of 36 floors is a plan | Shops there; Alpha not looked for |
-| Kvillepiren | -780,-860 | **Temporary homes in stacked modules**, two and three floors in three blocks, later some of six; may stand until about 2040 ([Älvstranden](https://alvstranden.se/kvillepiren-vaxer-pa-hojden/), older) | About 25 houses of 4 to 20 m; look not compared |
+| Kvillepiren | -780,-860 | **Temporary homes in stacked modules**, two and three floors in three blocks, later some of six; may stand until about 2040 ([Älvstranden](https://alvstranden.se/kvillepiren-vaxer-pa-hojden/), older) | Built from photos, see [kvillepiren.md](kvillepiren.md) |
 | Rest of Frihamnen | -450,-900 | First new blocks early in the 2030s: today sheds, open quays and the Jubilee Park, built in stages | Not compared |
 
 ## Göteborg Grand Central (seen, [station-new])
@@ -47,4 +47,4 @@ Suggested (a): no houses at -934,453 and -986,499; instead bare concrete and gra
 **Pictures of the finished quarter are illustrations**, on every page I found: don't copy them as if they were photos.
 
 ## Still open
-The state of Global Business Gate at the end of 2026, Första Långgatan's new paving, whether anything is being built in Gårda (its finished towers are in [towers.md](towers.md)), how Kvillepiren and Alpha look. No free photo from the autumn found yet.
+The state of Global Business Gate at the end of 2026, Första Långgatan's new paving, whether anything is being built in Gårda (its finished towers are in [towers.md](towers.md)), how Alpha looks. No free photo from the autumn found yet.
