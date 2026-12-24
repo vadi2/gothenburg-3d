@@ -1,7 +1,7 @@
 // Houses that stand in the water get a timber platform on piles to stand on, wide enough to ride round them, and a
 // gangway to the nearest jetty or quay if no jetty touches it. Boats look after themselves (landmarks/ships.js).
 import { flatToXZArray, pointInRing } from '../core/geo.js';
-import { lowWater } from '../core/low-water.js';
+import { pileFoot } from '../core/low-water.js';
 import { Grid } from '../core/spatial.js';
 import { inPool } from './harbour-pool.js';
 
@@ -45,7 +45,7 @@ export function planPlatforms(buildings, shore, deckAt, ground, piers = []) {
     let level = -Infinity; // the small rivers lie higher than the harbour, and fall a little on their way
     for (let i = 0; i < edge.length; i += 2) if (shore.inWater(edge[i], edge[i + 1])) level = Math.max(level, ground(edge[i], edge[i + 1]));
     for (let i = 0; i < ring.length; i += 2) level = Math.max(level, ground(ring[i], ring[i + 1]));
-    const y = level + ABOVE, foot = lowWater(level) - 0.4;
+    const y = level + ABOVE, foot = pileFoot(level);
     list.push({ edge, y, foot, gangway: gangway(edge, y, shore, deckAt), box: null });
   }
   const grid = new Grid(40); // every ctx.heightAt asks here
