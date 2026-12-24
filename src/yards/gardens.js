@@ -132,6 +132,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       if (doors.near(x, z, r + 3).some(([p, q]) => Math.hypot(p - x, q - z) < r + 3) || !free(x, z, r + 0.3) || crowded(x, z, r + 0.4)) continue;
       if (![0, 1, 2, 3, 4, 5].every((q) => { const px = x + (r + 0.35) * Math.cos(q * 1.047), pz = z + (r + 0.35) * Math.sin(q * 1.047); return !ctx.blockedAt(px, pz) && lawn(px, pz); })) continue;
       Object.assign(add(x, z, 1, 0, 1.2, 'bush', 'bush', (kin + 0.31 * b) % 1, wide * (0.9 + 0.35 * h(135))), { wide, rot: 6.283 * h(136) });
+      for (let q = 0; q < 6; q++) occupy(x + r * 0.9 * Math.cos(q * 1.047), z + r * 0.9 * Math.sin(q * 1.047)); // its whole width: the next garden puts things out too
       break;
     }
   }
