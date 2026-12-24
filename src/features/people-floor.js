@@ -2,6 +2,7 @@
 import { distSqToSegment } from '../core/geo.js';
 
 const LAWN_Y = -0.02;    // squares and lawns, as terrain-drape.js lays them
+const OPEN_Y = -0.1;     // the ground where nothing is laid on it, as in bike/ground.js
 const CROSSING = 0.03;   // on a road: halfway up the paint of the zebra stripes
 const CELL = 4, REACH = 70; // m: grid over the slabs, how near a tile must be to count
 
@@ -84,11 +85,12 @@ export function createFloor(ctx, isWalk) {
       if (ctx.groundAt && h > ctx.groundAt(x, z) + 0.01) return 0; // on the deck of a bridge
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
-      px = x; pz = z; street = LAWN_Y;
+      px = x; pz = z; street = OPEN_Y;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || 0); // track-beds.js
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || OPEN_Y); // track-beds.js
       const slab = slabAt(x, z) - h;
-      return slab > street && slab < 0.6 ? slab : street;
+      if (slab > street && slab < 0.6) return slab;
+      return street > OPEN_Y || !ctx.lawnAt?.(x, z) ? street : LAWN_Y;
     },
   };
 }

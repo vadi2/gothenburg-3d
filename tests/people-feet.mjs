@@ -35,7 +35,7 @@ try {
       const ground = [], ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), cam = ctx.camera.position;
       ctx.scene.updateMatrixWorld(true);
       // Not the light from shop windows, which lies over the street and is hidden by day.
-      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky/.test(o.name)) ground.push(o); });
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.material.transparent && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
       ray.far = 1.5;
       let people = 0, slabs = 0, prams = 0, travellers = 0, near = 0;
       const wrong = [], floating = [];

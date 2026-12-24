@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { part, tube, wheeled, GRIP } from './pram.js';
+import { part, tube, wheeled, moved, GRIP } from './pram.js';
 
 // Suitcases on wheels, around the Central Station and the bus terminal. Pulled along behind, tipped over their wheels; whoever
 // stops stands theirs upright beside them. The handle is always exactly in the hand: the tilt follows from how high that is.
@@ -31,7 +31,7 @@ function suitcase() {
 }
 
 export function chooseCase(p) {
-  return { dye: new THREE.Color(SHELLS[(((p.seed * 31.1) % 1) * SHELLS.length) | 0]), stand: 0, ground: null };
+  return { dye: new THREE.Color(SHELLS[(((p.seed * 31.1) % 1) * SHELLS.length) | 0]), stand: 0, ground: null, x: 0, z: 0 };
 }
 
 export function createLuggage(ctx, night) {
@@ -48,7 +48,7 @@ export function createLuggage(ctx, night) {
       const at = (ahead) => [x + cos * side + sin * ahead, z - sin * side + cos * ahead];
       let a = c.tilt ?? 0.6;
       const high = ground(...at(hand - long * Math.sin(a)));
-      c.ground = c.ground === null ? high : c.ground + (high - c.ground) * Math.min(1, dt * 12); // bumps over the kerb
+      c.ground = moved(c, x, z) || c.ground === null ? high : c.ground + (high - c.ground) * Math.min(1, dt * 12); // bumps over the kerb
       a = c.tilt = Math.acos(Math.max(0.5, Math.min(1, (y + mix(0) - c.ground) / long)));
       const s = Math.sin(a), k = Math.cos(a), [px, pz] = at(hand - long * s + 0.03 * k), o = n * 16; // the handle is 3 cm behind the wheels
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0;
