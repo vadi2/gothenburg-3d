@@ -1,8 +1,10 @@
-# Eriksberg, east of the crane
+# Eriksberg: east of the crane, and the old harbour
+
+The harbour itself, with the halls and Kronjuvelen, is [further down](#the-harbour-west-of-the-crane).
 
 Homes and offices from the 1990s on, in and round the old shipyard. **Real: dark red and brown brick next to white, grey set-back top floors, a wooded ridge in the middle and car parks. In the game: plain white blocks on open lawn, and two towers in cream.** Roads and outlines are right.
 Sources in [photos.md](photos.md): [eriksberg-air], a drone photo in a city brochure of 2022, spring, bare trees, sun from the front; brick from [browser-finds](browser-finds.md) S3. **Seen** = in the photo, (w) = written, (a) = assumed. Hazy and against the light: colours are a direction.
-Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and from -2950,330 at eye level, yaw 190. Not in Cinematic. The match of houses to positions is by their order in the picture (a).
+Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and from -2950,330 at eye level, yaw 190. Not in Cinematic. **The houses and the tower are built since #756** (seen on fdd8836); the ground is still lawn. The match of houses to positions is by their order in the picture (a).
 
 | Place x,z | Real | In the game |
 |---|---|---|
@@ -14,7 +16,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | towards the river, -2736,549 and west | Brick and cream houses under **orange-red hipped roofs** `#b18a8b` in haze | White and grey, some red roofs |
 | **-2828,242** hall | Old workshop in orange-red brick `#b27f5f`, saw-tooth or glass strips in the roof, a car park in front | Brick, right (only its edge seen) |
 | **-2956,415** tower, 72 m | Brf Celsius, finished 2024: **23 floors in light grey brick** (w, [brochure](https://peabbostad.se/siteassets/projektbilder/celsius/broschyr-brf-celsius.pdf)) with metal details that age, a glass cube on top, shared terraces on floors 7, 22 and 23. Still a building pit in the photo | Cream plaster, balconies like a block of the 1950s |
-| -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding | Not compared |
+| -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding; finished: see below | |
 
 ## Ground
 - **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This is the largest difference from the air.
@@ -23,3 +25,19 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 - A dry stone or concrete wall by the open field to the west.
 
 **Order by effect:** the thicket on the ridge and the car parks; dark red brick on the office and the long house; brick foot and grey top floor on the white houses; light grey brick on the tower.
+
+# The harbour, west of the crane
+Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on fdd8836. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
+
+| No., place x,z | Real | In the game |
+|---|---|---|
+| **13714**, -3157,692 (64 x 144 m) the long hall to the left | Dark: a long sheet roof `#293b51`, an upper storey with open steel frames, red-brown brick below, a front of dark glass towards the water with a terrace before it | A white palace |
+| **14000**, -3111,657 (61 x 116 m) Eriksbergshallen | One broad gable towards the water in **apricot to red-brown plaster**, `#634945` in evening shade, with a **window grid nearly as wide as the gable** and large letters above (leave out or invent). Shallow gabled roof in grey-blue sheet `#617186`, long side lanterns, a row of round vents | A cream palace with a green roof |
+| **14004**, -3071,669 the villa hotel | Two floors in **grey-blue boards** `#5e707b`, white corners and window frames, hipped and gabled **orange tile roof** (`#7c3e27` in shade) | Pale turquoise; shape nearly right |
+| **14024**, -3129,512 Kronjuvelen, 84.7 m | Finished. **Red-brown brick** `#54454c` in shade, an even grid of equal windows with pale frames, the top floors in bluish glass, set back | Grey with bands |
+| Blocks behind | Red-brown and dark red brick, white balconies in unbroken bands, some white houses, flat roofs | White blocks |
+
+- **Left of the tower a wooded rocky hill** rises to about a third of its height (a); in the game lawn.
+- **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
+
+**Order by effect:** the two halls' colour and roofs; brick on Kronjuvelen; brick on the blocks behind; the hill's trees.

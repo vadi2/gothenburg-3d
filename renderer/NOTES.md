@@ -100,6 +100,8 @@
 - Live picture: `gbg-render --live 24 --step 0` shows what the viewer makes of 24 frames (`--step 0.1`: the camera slides, people and cars move in both). Compare it with a still of 48 rays.
   History is trusted fully only while camera and things stand still (`still` in `resolve`); trusting it more in motion leaves trails behind lamp posts. In mirrors, rays that are far
   brighter than their surroundings are shared with 7 x 7 pixels (`variance`), or every lamp in the water becomes loose sparks.
+- Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
+  coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: faces close up, leaves of the plant boxes are too shiny and angular.
+Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: faces close up, riding boots on one person, leaves of the plant boxes are too shiny and angular.

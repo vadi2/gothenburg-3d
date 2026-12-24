@@ -1,20 +1,34 @@
 // What lies and stands in the gardens of villas: a path from the street to the door, a letterbox at the street, shrubs along the
-// walls, a table with chairs, now and then a trampoline, a flagpole, a tool shed, a greenhouse, beds of vegetables or a clothes dryer. The map knows none of it; it is invented, always the same.
+// walls, a table with chairs, now and then a trampoline, a flagpole, a tool shed, a greenhouse, beds of vegetables or a clothes dryer;
+// flowers along walls, fences and paths, a barrel for the rain. The map knows none of it; it is invented, always the same.
 import { STREETS, BEHIND } from './plots.js';
 
 const LONGEST = 24, SLAB = 0.8; // m, of a path; of one piece of it
-const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16, true], ['collars', 0.2, 1.9, 0.2, true], ['dryer', 0.17, 1.6, 0.6, true]];
+const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16, true], ['collars', 0.2, 1.9, 0.2, true], ['dryer', 0.17, 1.6, 0.6, true], ['compost', 0.18, 0.8, 0.3, true]];
 const BESIDE = 0.98;            // m from the middle of a path to the letterbox
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
  * Generator: pauses often. villas, doors: from placePlots. tools as there, and occupy(x, z): keeps later rows away.
- * Returns { path, drive, gate, letterbox, table, trampoline, flagpole, shed, greenhouse, collars, dryer }: lists of { x, z, rot, luck }.
+ * Returns { path, drive, gate, letterbox, table, trampoline, flagpole, shed, greenhouse, collars, dryer, border, roses, barrel, compost }: lists of { x, z, rot, luck }.
  */
-export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occupy, along, add }) {
-  const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [], shed: [], greenhouse: [], collars: [], dryer: [] }, houses = new Set();
+export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occupy, along, add, rows }) {
+  const things = { path: [], drive: [], gate: [], letterbox: [], table: [], trampoline: [], flagpole: [], shed: [], greenhouse: [], collars: [], dryer: [], border: [], roses: [], barrel: [], compost: [] }, houses = new Set();
   for (const list of villas.map.values()) for (const v of list) houses.add(v);
+  const PIECE = 1.5; // m, of a flower border
+  /** Flowers from a to b metres along a line wherever there is room, their front towards nx, nz. */
+  const plant = (ax, az, dx, dz, a, b, nx, nz, taste) => {
+    const many = Math.floor((b - a) / PIECE), from = a + (b - a - many * PIECE) / 2, done = [];
+    for (let i = 0; i < many; i++) {
+      const m = from + (i + 0.5) * PIECE, x = ax + dx * m, z = az + dz * m;
+      if ([-0.7, 0, 0.7].every((u) => lawn(x + dx * u, z + dz * u) && free(x + dx * u, z + dz * u, 0.6) && !crowded(x + dx * u, z + dz * u, 0.62))) done.push([x, z]);
+    }
+    for (const [x, z] of done) {
+      things[taste < 0.6 ? 'border' : 'roses'].push({ x, z, rot: Math.atan2(nx, nz) + (taste < 0.6 && hash(x, z, 120) < 0.5 ? 0.06 : -0.04), luck: hash(x, z, 121) });
+      for (const u of [-0.5, 0, 0.5]) occupy(x + dx * u, z + dz * u);
+    }
+  };
   let n = 0;
   for (const v of houses) {
     if (!(++n % 4)) yield;
@@ -33,6 +47,8 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       }
       if (!open) continue;
       const rot = Math.atan2(ux, uz), count = Math.round((end - 0.9) / SLAB), step = (end - 0.9) / count, side = luck < 0.5 ? 1 : -1;
+      const flowers = hash(v.x, v.z, 124) < 0.3; // on both sides of the path
+      if (flowers) for (const o of [-1, 1]) plant(x - uz * 0.9 * o, z + ux * 0.9 * o, ux, uz, 1.6, end - 1.6, -uz * o, ux * o, hash(v.x, v.z, 123));
       for (let i = 0; i < count; i++) {
         const m = 0.9 + (i + 0.5) * step, px = x + ux * m, pz = z + uz * m;
         occupy(px, pz);
@@ -66,9 +82,18 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
     const p = v.ring;
     for (let i = 0; i < p.length; i += 2) {
       const k = (i + 2) % p.length, L = Math.hypot(p[k] - p[i], p[k + 1] - p[i + 1]);
-      if (L < 4 || hash(p[i], p[i + 1], 42) < 0.45) continue;
+      if (L < 3) continue;
       const dx = (p[k] - p[i]) / L, dz = (p[k + 1] - p[i + 1]) / L, out = ctx.blockedAt((p[i] + p[k]) / 2 - dz * 0.3, (p[i + 1] + p[k + 1]) / 2 + dx * 0.3) ? -1 : 1, nx = -dz * out, nz = dx * out;
+      if (L < 4 || hash(p[i], p[i + 1], 42) < 0.45) { if (hash(p[i + 1], p[i], 122) < 0.7) plant(p[i] + nx * 0.55, p[i + 1] + nz * 0.55, dx, dz, 0.4, L - 0.4, nx, nz, hash(v.x, v.z, 123)); continue; }
       along(p[i] + nx * 0.95, p[i + 1] + nz * 0.95, dx, dz, 0.6, L - 0.6, (x, z) => lawn(x, z) && free(x, z) && !crowded(x, z, 1), (x, z, len) => add(x, z, dx, dz, len, 'shrubs', 'villa', hash(x, z, 43), 0.6 + 0.35 * hash(v.x, v.z, 44)));
+    }
+
+    // A barrel for the rain at a corner.
+    for (let i = 0; i < p.length && hash(v.z, v.x, 125) < 0.3; i += 2) {
+      const dx = p[i] - v.x, dz = p[i + 1] - v.z, l = Math.hypot(dx, dz), x = p[i] + (dx / l) * 0.5, z = p[i + 1] + (dz / l) * 0.5;
+      if (ctx.blockedAt(x, z) || !lawn(x, z) || !free(x, z) || crowded(x, z, 0.8)) continue;
+      things.barrel.push({ x, z, rot: Math.atan2(dx, dz), luck: v.luck }); occupy(x, z);
+      break;
     }
 
     // One thing each on the lawn, mostly behind the house.
@@ -100,6 +125,15 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       const towards = Math.atan2(v.x - it.x, v.z - it.z);
       things[sort].push({ ...it, rot: sort === 'dryer' ? 6.283 * it.luck : turn + Math.round((towards - turn) / (Math.PI / 2)) * (Math.PI / 2), up: (high - low) / 2 });
     }
+  }
+  // Along the inside of fences and walls.
+  for (const r of [...rows]) {
+    if ((r.kind !== 'fence' && r.kind !== 'wall') || hash(r.x, r.z, 126) > 0.4) continue;
+    if (!(++n % 20)) yield;
+    const v = villas.near(r.x, r.z, 20).sort((a, b) => Math.hypot(a.x - r.x, a.z - r.z) - Math.hypot(b.x - r.x, b.z - r.z))[0];
+    if (!v) continue;
+    const dx = Math.sin(r.rot), dz = Math.cos(r.rot), side = (v.x - r.x) * dz - (v.z - r.z) * dx > 0 ? 1 : -1, nx = dz * side, nz = -dx * side;
+    plant(r.x + nx * 0.72, r.z + nz * 0.72, dx, dz, -r.len / 2, r.len / 2, nx, nz, hash(v.x, v.z, 123));
   }
   return things;
 }
