@@ -29,6 +29,7 @@ const FRONTAGE = 20;       // how far from its centre line a shopping street get
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge']);
+const OWN_FRONT = new Set(['shops', 'arches', 'portal']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -438,7 +439,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   let n = 0;
   for (const b of buildings) {
     if (++n % 2000 === 0) yield;
-    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look)) continue;
+    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look) || ownFront(b)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const r = b.r[0];
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
