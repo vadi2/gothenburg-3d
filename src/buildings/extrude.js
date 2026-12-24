@@ -737,7 +737,8 @@ export const extruder = {
     function planRoof(b, style, outer, rings, h, area, perim, r, hut) {
       const flat = { kind: 'flat', eaves: h };
       // `ro`: flat or pitched, read off an aerial photo by a program (pipeline/set_roofs.py). What a person tagged or set by hand goes first.
-      const known = b.rs ?? LOOKS[b.look]?.roof, rs = known ?? (b.ro === 'flat' ? 'flat' : undefined), pitched = !known && b.ro === 'pitched';
+      const look = LOOKS[b.look], known = b.rs ?? look?.roof, sloped = look && (look.tiles || look.dormers || look.pitch || look.ridge);
+      const rs = known ?? (b.ro === 'flat' && !sloped ? 'flat' : undefined), pitched = !known && b.ro === 'pitched';
       if (rs === 'flat' || h < 2) return flat;
       const homely = style === LANDSHOVDING || style === STONE || style === LAMELLA || style === WOOD || style === CHURCH || hut;
       if (!rs && !pitched && (!homely || h > 27 || area > 6000)) return flat;
