@@ -25,6 +25,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js;
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to }, parts of a floor's height.
  */

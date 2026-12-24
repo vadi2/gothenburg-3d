@@ -10,7 +10,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import pack
 
 # The first corner of the outline and its number of corners, to be sure it is the one that was cut; then height in metres and outline
-# in decimetres of each house.
+# in decimetres of each house, with its courtyards after it.
 BLOCKS = [
     # Between Nordhemsgatan and Prinsgatan, docs/reference/linnegatan.md
     ((-10199, -12349), 57, [
@@ -348,6 +348,18 @@ BLOCKS = [
         (14.3, [18563,-23374,18468,-23444,18383,-23303,18357,-23310,18308,-23206,18438,-23173]),  # 1844,2331 324 m2
         (14.3, [18308,-23206,18357,-23310,18208,-23348,18043,-23273]),  # 1820,2328 241 m2
     ]),
+    # Sveahuset's block on Västra Hamngatan and the one at Grönsakstorget, docs/reference/sveahuset-dickson-auction-house.md and wall-paintings.md.
+    # The city's base map has a small step in the edge of the roof where one house ends; from there the cuts go straight through the block.
+    ((-3093, -2070), 7, [
+        (19.4, [-2329,-2175,-2264,-2391,-2284,-2428,-2526,-2496,-2592,-2254]),  # the palace, Västra Hamngatan 3
+        (19.4, [-2674,-1942,-2443,-1871,-2413,-1893,-2329,-2175,-2592,-2254]),  # the house north of it
+        (14.6, [-2674,-1942,-2592,-2254,-2526,-2496,-2907,-2604,-2942,-2587,-3093,-2070], [-2900,-2132,-2860,-2259,-2893,-2270,-2888,-2286,-2804,-2259,-2850,-2116]),  # the rest of the block
+    ]),
+    ((-1240, -4784), 7, [
+        (17.5, [-658,-4744,-591,-4881,-824,-4998,-952,-4739,-896,-4735,-822,-4888,-800,-4876,-808,-4859,-802,-4840,-783,-4831,-767,-4840,-739,-4826,-756,-4792]),  # the hotel towards the moat
+        (17.5, [-1240,-4784,-992,-4658,-985,-4672,-952,-4739,-824,-4998,-1013,-5093,-1148,-4938], [-998,-4904,-1018,-4922,-1001,-4944,-919,-4903,-975,-4788,-1048,-4824,-1038,-4848]),  # its neighbour to the west
+        (12.7, [-985,-4672,-753,-4552,-658,-4744,-756,-4792,-804,-4692,-896,-4735,-952,-4739]),  # the lower house to the north
+    ]),
 ]
 
 
@@ -360,7 +372,7 @@ def main(data):
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
-        parts = [{**blds[at], "r": [ring], "h": round(h * 10)} for h, ring in houses]
+        parts = [{**blds[at], "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
         blds[at] = parts[0]  # the others go last, so that no house gets another number
         blds += parts[1:]
     path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
