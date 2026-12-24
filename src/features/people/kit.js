@@ -137,6 +137,15 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
       for (let i = 0; i < rings.length - 1; i++) { const a = start + i * 2; out.index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
   };
+  /** How far the body sticks out through a point, in the direction n. */
+  const sunk = ([p, n]) => {
+    let most = 0;
+    for (const i of about(p)) {
+      const ax = felt[i] - p.x, ay = felt[i + 1] - p.y, az = felt[i + 2] - p.z, up = ax * n.x + ay * n.y + az * n.z;
+      if (up > most && up < 0.05 && ax * ax + ay * ay + az * az - up * up < 0.0009) most = up;
+    }
+    return most;
+  };
   /** Lies on the body as it slopes, lift metres above it; twice as many points on a smooth curve. taut: pulled tight, it spans the hollows. */
   const drape = (pts, lift, taut = false) => {
     const N = shape.normal, spare = V(), laid = pts.map(([p, o]) => {
@@ -147,14 +156,7 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
       }
       return [p, n.normalize()];
     }), even = taut ? soften(soften(laid)) : soften(laid), out = even.map(([, n]) => n), last = even.length - 1;
-    const over = even.map(([p, n]) => { // how far the body still sticks out through it
-      let most = 0;
-      for (const i of about(p)) {
-        const ax = felt[i] - p.x, ay = felt[i + 1] - p.y, az = felt[i + 2] - p.z, up = ax * n.x + ay * n.y + az * n.z;
-        if (up > most && up < 0.05 && ax * ax + ay * ay + az * az - up * up < 0.0009) most = up;
-      }
-      return most;
-    }), high = over.map((h, i) => Math.max(h, over[Math.max(0, i - 1)], over[Math.min(last, i + 1)])), rise = high.map((h, i) => (2 * h + high[Math.max(0, i - 1)] + high[Math.min(last, i + 1)]) / 4);
+    const over = even.map(sunk), high = over.map((h, i) => Math.max(h, over[Math.max(0, i - 1)], over[Math.min(last, i + 1)])), rise = high.map((h, i) => (2 * h + high[Math.max(0, i - 1)] + high[Math.min(last, i + 1)]) / 4);
     const lies = even.map(([p], i) => p.clone().addScaledVector(out[i], lift + rise[i]));
     if (taut) for (let n = 0; n < 24; n++) for (let i = 1; i < last; i++) {
       const pull = V().addVectors(lies[i - 1], lies[i + 1]).multiplyScalar(0.5).sub(lies[i]), outward = pull.dot(out[i]);
@@ -254,7 +256,11 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     hung = spot;
     // The strap comes down to a ring at each upper corner of the bag; pts goes up the front and down the back.
     const ahead = V(-face.z, 0, face.x), ring = (s) => spot.clone().addScaledVector(ahead, s * 0.118 * k).add(V(0, 0.088 * k, 0)), above = pts.slice(2, -2).filter(([p]) => p.y > spot.y + 0.15 * k);
-    const worn = drape(above, 0.002, true), whole = [[ring(1), face], ...worn.slice(2, -2), [ring(-1), face]];
+    // From a ring to the body it hangs free, turns gradually from the bag's side to the body's, and goes round a belly.
+    const worn = drape(above, 0.002, true).slice(2, -2), free = (s, [to, o]) => Array.from({ length: 12 }, (_, i) => {
+      const t = i / 12, p = ring(s).lerp(to, t), n = face.clone().lerp(o, t).normalize(), deep = i ? sunk([p, n]) : 0;
+      return [p.addScaledVector(n, deep && deep + 0.003), n];
+    }), whole = [...free(1, worn[0]), ...worn, ...free(-1, worn[worn.length - 1]).reverse()];
     strap(soften(whole).map(([p, o]) => [p, o, 0.036 * k]), 0.003, BAG, STRAP, 'Bip01_Spine');
     if (detail === 2) for (const e of [1, -1]) box(ring(e).add(V(0, 0.004 * k, 0)), face, V(0, 1, 0), [0.044 * k, 0.014 * k, 0.012 * k], BAG, METAL, rigid('Bip01_Spine'), 0.5);
     /** Filled canvas: it sags at the foot and bulges in front. Its uv unrolls it: metres from the middle of its front. */
