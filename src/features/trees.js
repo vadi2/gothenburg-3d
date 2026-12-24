@@ -11,6 +11,7 @@
 //    are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { GIVEN } from '../yards/given-beds.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { TRUNK as STEM } from './posts.js';
@@ -342,6 +343,8 @@ function* plant(mask, mapped, ctx, segments) {
     const x = young[i] / 10, z = -young[i + 1] / 10, s = 0.42 + lot() * 0.3, a = lot() * Math.PI * 2, tint = lot();
     if (free(x, z, []) && !crowded(x, z, 3.2)) trees.push({ x, z, sp: noise(x / 40, z / 40) > 0.5 ? BIRCH : LINDEN, s, sunk: 0, a, tint, wide: 1 });
   }
+
+  for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
 
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
   const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
