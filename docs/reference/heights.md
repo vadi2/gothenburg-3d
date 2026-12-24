@@ -93,8 +93,16 @@ together 8% of the length of all walls.
 | of these, the flat ones that the game drew with a slope | before 19 of 39, after 11 |
 
 What is still wrong is mostly among the roofs it was not sure of: low slopes in felt or sheet metal, and houses in the shadow of a higher one.
-It knows no angle, and does not tell a gable from a hip. On 167 houses the outline is too crooked for the
-roofs the game can build, so they stay flat although the photo shows a slope.
+It knows no angle, and does not tell a gable from a hip. Of the houses with a slope
+on the photo and no tag, 59 are still drawn flat, most with an outline too crooked for the roofs the game can build, and about 50 have a slope round a flat middle.
+
+**Hipped roofs over bent houses.** A corner house or a closed block is no box, so for a long time it got a slope round its edge and a flat deck in the middle:
+about 2,000 houses, with the deck over more than half of the roof on average. `src/buildings/hip-roof.js` closes it: all walls move inwards at the same speed,
+and where they meet runs a ridge or a valley (the "straight skeleton" of the outline). Stone houses keep their steep foot, with a low upper roof of at most 2.6 m
+on it; the others have one slope from the eaves to the ridge, less steep where it would rise more than 5 m. A deck stays where the ridge would be more than
+13 m from a wall (80 houses), and on about a dozen crooked outlines. `tests/hip-roofs.mjs` counts both.
+For a house whose total height is known (tagged, or in a table in `src/buildings`), the roof now takes its real share of it, so its eaves lie lower.
+Where the height comes from a number of floors or is a guess, the eaves stay where they were, within about 0.3 m.
 
 ## Which way the ridge runs
 The game lays the ridge along the longer side of a house. In a row of houses deeper than they are wide that is wrong: the ridge runs along the street,
