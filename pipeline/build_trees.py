@@ -81,7 +81,7 @@ CHERRIES = [(-727.5, -1753), (-722.2, -1755.6), (-717.2, -1758.8), (-710.5, -176
 TRAINED = shapely.LineString([(-723.4, -1740.4), (-707, -1750), (-687.9, -1760.7)]).buffer(3.2)
 YARD = [(-83, -271), (-70, -270.5), (-59, -266), (-49, -272), (-49, -284)]  # the cathedral's weeping birches, as high as the eaves round them
 # Stora dammen in Slottsskogen: alders stand at the very edge of the water, close together, their crowns out over it (the city's aerial photo of
-# 2025). Few are mapped, and those on the line itself. BANK: how far apart they stand, m; where the photo shows none: x0, y0, x1, y1, north up
+# 2025). Only about a third as many are mapped. BANK: roughly how far apart they stand, m; where the photo shows none: x0, y0, x1, y1, north up
 POND, BANK = "Stora dammen", 5.6
 OPEN_BANK = [(-1280, -2608, -1262, -2594), (-1245, -2582, -1230, -2572), (-1222, -2580, -1196, -2566), (-1169, -2619, -1155, -2608),
              (-1226, -2655, -1211, -2633), (-1270, -2689, -1262, -2682), (-1293, -2800, -1262, -2777),
@@ -148,7 +148,8 @@ def alders(out):
     """Along the bank of the pond and of its island, a step ashore."""
     water = next(w for w in json.loads((pathlib.Path(out) / "water.json").read_text())["water"] if w.get("n") == POND)
     rand, found = np.random.default_rng(1874), []  # the year the park opened
-    pond = shapely.Polygon(np.reshape(water["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in water["r"][1:]])
+    outer, *islands = (np.reshape(r, (-1, 2)) / 10 for r in water["r"])
+    pond = shapely.Polygon(outer, islands)
     for line in (r for g in polys(pond.buffer(-0.01)) for r in (g.exterior, *g.interiors)):
         m = 0.0
         while m < line.length - BANK * 0.6:
