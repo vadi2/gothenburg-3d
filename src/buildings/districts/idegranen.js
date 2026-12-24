@@ -4,7 +4,7 @@
 import { LAMELLA, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-/** Eleven floors and one of studios on top, a low roof without eaves. Balconies on every wall of at least `min` metres. */
+/** Eleven floors and one of studios on top, a low roof without eaves. Balconies on walls of at least `min` metres, where the stairwell leaves room. */
 const tower = (wall, rail, sheet, more, min = 7) => ({
   style: LAMELLA, walls: [wall], hall: 12, roof: 'hipped', pitch: 0.12, eaves: 0, sheet,
   balcony: { cols: [rail], every: 3, min }, ...more,

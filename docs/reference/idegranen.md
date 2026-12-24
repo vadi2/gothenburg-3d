@@ -17,7 +17,7 @@ south-west), volume 1, area 17 (pages 230 and 231: text, photos in black and whi
 | Nursery school -238,1361 | Red brick, dark roof with red edges | the edge of the photo, aerial |
 
 **Assumed.** The walls of the fifth tower; the cream paint of the villa and the plaster of Västergatan 2 and Jugendhuset (no colour photo was seen); that the towers have
-balconies on nearly every wall, the north too (not -188,1366) (seen: west, south and east), and that the white panels go all the way round -188,1366. Twelve floors in 32 m give 2.7 m a floor, usual for the time.
+balconies on nearly every wall, the north too (not -188,1366 and -219,1329) (seen: west, south and east), and that the white panels go all the way round -188,1366. Twelve floors in 32 m give 2.7 m a floor, usual for the time.
 **Not built.** The studios' terraces and window band, the painted entrances, the terrace in front of Västergatan 2, Jugendhuset's towers and portal, the villa's ornament,
 the arched windows and red edges of the nursery school.
 **Not known.** The four stepped houses of kv Ollonet (-320,1453 to -283,1445): grey flat roofs in the aerial, no source for their walls.
