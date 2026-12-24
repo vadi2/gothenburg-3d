@@ -219,6 +219,7 @@ export default {
       // Tables go between the lamps, benches and trees: see elbow-room.js. However long a slow machine takes for them.
       while (ctx.furniture && !ctx.furniture.done) yield true;
       while (ctx.treesComing) yield true;
+      while (ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done) yield true; // knows how high the pavements are
       yield* publishTables(ctx, shops, atlas);
       yield;
       yield* furnishYards(ctx, yardWood);
@@ -672,7 +673,7 @@ function streetSide(ctx, s, e) {
   const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
-  for (const [k, d] of [[0, 2.2], [1, 0.7], [-1, 0.7]])
+  for (const [k, d] of [[0, 2.2], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
@@ -1001,7 +1002,9 @@ function* publishTables(ctx, shops, atlas) {
   }
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
-  for (const s of shops) s.level = (u, d) => ctx.heightAt(s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d) - s.y; // the pavement often falls away from the wall
+  // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
+  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
+  for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   let turn = 0;
   for (const s of shops) {
     if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
