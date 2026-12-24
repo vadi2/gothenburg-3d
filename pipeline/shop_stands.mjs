@@ -162,7 +162,7 @@ try {
       clothes: async () => picture(await clothes(), middles(6), 0.3),
       chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },
       fruit: goods('fruit'), bread: goods('bread'), books: goods('books'), flowers: goods('flowers'),
-      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'),
+      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'),
     };
     const made = {};
     for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();

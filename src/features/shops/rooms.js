@@ -13,13 +13,15 @@ const SPACES = {
 const names = Object.keys(SPACES);
 // These have no photo of their own but borrow one, behind what stands in the window: from which room, and whether the other way round.
 const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false],
-  toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true] };
+  toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true],
+  home: ['bikes', true], music: ['shoes', false], pets: ['clothes', false] };
 const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
   grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
-  toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1] };
+  toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1],
+  home: [11, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1] };
 const STAGED = Object.keys(STANDS).filter((n) => n !== 'salon' && n !== 'barber'); // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + 1 + Math.max(...Object.values(STANDS).map((s) => s[0]))) / COLUMNS);
 const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
