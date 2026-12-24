@@ -880,6 +880,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         vec3 lamp = style >= 5 && !home ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
         float shape = mix((1.0 - 0.8 * bars) * (0.65 + 0.45 * grad) * (1.0 - 0.45 * curtain), 0.8, far);
         if (style >= 5 && !home) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
+        if (oldHall) { shape *= 0.6 * (1.0 - 0.9 * bars * (1.0 - far)); lamp = vec3(0.75, 0.55, 0.3); }
         vec3 lit = vec3(shape);
         if (near > 0.0 && style != 6) lit = mix(lit, mix(indoors * 1.5 + bulbs, cloth * 1.1, curtain) * (1.0 - bars), near);
         lit *= mix(vec3(1.0), sillThing.rgb * 1.3, sillThing.a);     // against the lit room
