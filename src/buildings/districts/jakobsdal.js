@@ -22,12 +22,10 @@ const HOUSES = [
   [1889, 1408, RED, '#586164', 0, CREAM], [1906, 1400, RED, '#8b4e4b', 0, CREAM], [1926, 1395, RED, '#cfd0ca', 0, CREAM], [1937, 1417, RED, '#606a6d', 0], [1893, 1430, RED, '#5a6368', 0],
 ];
 
-const ENDS = new Set([1803, 1832, 1937, 1893]); // x of the houses that end a row: their roofs slope on that side too
-
 export const LOOKS = {};
 const listed = HOUSES.map(([x, z, wall, roof, tiled, court]) => {
   const look = `jakobsdal${x}x${z}`;
-  LOOKS[look] = { style: LAMELLA, walls: [wall], brick: wall === CREAM ? 0 : 1, foot: [1.1, '#8b857c'], roof: ENDS.has(x) ? 'hipped' : 'gabled', pitch: 0.55, tiles: 1, joined: [7, 0.55], rail: IRON, balcony: { cols: [IRON], every: 6, min: 14, from: 1 }, ...(tiled ? { felt: roof } : { sheet: roof }), ...(court && { yard: court }) };
+  LOOKS[look] = { style: LAMELLA, walls: [wall], brick: wall === CREAM ? 0 : 1, foot: [1.1, '#8b857c'], roof: 'gabled', pitch: 0.55, tiles: 1, joined: [7, 0.55], rail: IRON, balcony: { cols: [IRON], every: 6, min: 14, from: 1 }, ...(tiled ? { felt: roof } : { sheet: roof }), ...(court && { yard: court }) };
   return [x, z, look];
 });
 

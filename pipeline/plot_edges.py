@@ -18,7 +18,10 @@ DISTRICTS = ["Överås", "Kärralund", "Skår", "Kallebäck"]
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
-LEFT_OUT = shapely.box(2090, -2030, 2270, -1830)  # by Kallebäcksmotet, where the city blurs its aerial photo: nothing is added there (docs/reference/skar.md)
+LEFT_OUT = shapely.union_all([
+    shapely.box(2090, -2030, 2270, -1830),  # by Kallebäcksmotet, where the city blurs its aerial photo: nothing is added there (docs/reference/skar.md)
+    shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
+])
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
 
 

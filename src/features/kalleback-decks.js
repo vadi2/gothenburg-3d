@@ -6,8 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const HALF = [14, 12.5], TILT = (3.4 * Math.PI) / 180; // m; as the slabs lie, counter-clockwise from east
 const GARDENS = [[2502, 2547], [2519.3, 2594]], HUT = 9; // m from the middle to the small roof, to the east
-// Corners of the parking deck, clockwise from the northwest, and which part of its east side is open.
-const PARKING = [[2602.3, 2492.4], [2631.3, 2497.4], [2625.8, 2531.9], [2596.6, 2527]], EAST = 1, WAY_IN = [0.15, 0.4];
+// Corners of the parking deck, clockwise from the northwest, and which two parts of its east side are open.
+const PARKING = [[2602.3, 2492.4], [2631.3, 2497.4], [2625.8, 2531.9], [2596.6, 2527]], EAST = 1, WAYS_IN = [[0.13, 0.31], [0.64, 0.8]];
 const CONCRETE = '#a9a59b', SOIL = '#6a5a4b', SLAB = '#b9b4a8', SHEET = '#5f9684', POST = '#4a4d4c', LEAVES = ['#55703c', '#647f45'];
 
 export default {
@@ -45,10 +45,10 @@ export default {
     }
 
     PARKING.forEach(([ax, az], i) => {
-      const [bx, bz] = PARKING[(i + 1) % 4], n = 10, rot = -Math.atan2(bz - az, bx - ax), long = Math.hypot(bx - ax, bz - az) / n;
+      const [bx, bz] = PARKING[(i + 1) % 4], n = 16, rot = -Math.atan2(bz - az, bx - ax), long = Math.hypot(bx - ax, bz - az) / n;
       for (let k = 0; k < n; k++) { // short pieces that follow the ground
         const t = (k + 0.5) / n;
-        if (i === EAST && t > WAY_IN[0] && t < WAY_IN[1]) continue;
+        if (i === EAST && WAYS_IN.some(([from, to]) => t > from && t < to)) continue;
         const x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ctx.heightAt(x, z), dx = Math.cos(rot) * long / 2, dz = -Math.sin(rot) * long / 2, nx = 0.13 * Math.sin(rot), nz = 0.13 * Math.cos(rot);
         add(new BoxGeometry(long + 0.02, 1.7, 0.26), CONCRETE, x, y + 0.05, z, rot);
         ctx.addCollider(Float64Array.of(x - dx - nx, z - dz - nz, x + dx - nx, z + dz - nz, x + dx + nx, z + dz + nz, x - dx + nx, z - dz + nz), 'landmark');

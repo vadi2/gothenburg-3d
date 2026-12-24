@@ -60,7 +60,7 @@ function orgryte(p, f, drop) {
   const dress = (r, eave) => { f.band(r, -drop, 0.5, 0.14, C.granite); f.walls(r, 0.5, eave, CHALK); f.band(r, eave - 0.3, eave, 0.22, CHALK_TRIM); };
   dress(nave, E); f.hip(-8.5, 8, -6.2, 4, E, 11.4, PANTILE, { over: 0.35, end: 0, wall: CHALK });
   // The arm to the south ends in a gable, the one to the north in a slope.
-  dress(cross, E); f.hip(-2, 7, MID, 11.1, E, 11.2, PANTILE, { over: 0.35, end: 0, wall: CHALK }); f.hip(-2, 7, -11.2, 7, E, 11.2, PANTILE, { over: 0.35, end: 5 });
+  dress(cross, E); f.hip(-2, 7, 2, 11.1, E, 11.2, PANTILE, { over: 0.35, end: 0, wall: CHALK }); f.hip(-2, 7, -11.2, 7, E, 11.2, PANTILE, { over: 0.35, end: 5 });
   const [n, , s] = edges(nave); f.row(span(n, 0.6, 6), 1, 2.2, 1.5, 2.9, w); f.row(span(s, s.len - 6, s.len - 0.6), 1, 2.2, 1.5, 2.9, w);
   for (const [e, sg] of [[edges(cross)[0], -1], [edges(cross)[2], 1]]) {
     const zc = sg < 0 ? -11.2 : 11.1;

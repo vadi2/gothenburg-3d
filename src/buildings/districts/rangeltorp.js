@@ -5,14 +5,14 @@ import { settleHouses } from './settle.js';
 
 // The walls that show on the photo are white, pale grey and, twice, pale red.
 const PALE = ['#e2e0d8', '#dcd8cb', '#d9d1ba', '#cfd1cd'], PINK = ['#d9b9ad'];
-const row = (walls, dormers = 'one') => ({ style: WOOD, walls, roof: 'gabled', pitch: 0.62, tiles: 1, dormers });
+const row = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', pitch: 0.62, tiles: 1, dormers: 1, ...more });
 const pair = (walls, more) => ({ style: WOOD, walls, roof: 'gambrel', pitch: 0.85, tiles: 1, dormers: 'gables', ...more });
 
 export const LOOKS = {
-  rangelRow: row(PALE),
-  rangelWhite: row(['#e2e0d8']),
-  rangelTwo: row(PALE, 1),
-  rangelTwoWhite: row(['#e2e0d8'], 1),
+  rangelRow: row(PALE, { single: 1 }),
+  rangelWhite: row(['#e2e0d8'], { single: 1 }),
+  rangelTwo: row(PALE),
+  rangelTwoWhite: row(['#e2e0d8']),
   rangelPair: pair(PALE),
   rangelPink: pair(PINK),
   rangelGreen: pair(PALE, { felt: '#5d7a68' }),
@@ -31,7 +31,7 @@ const HOUSES = [
   ...all('rangelRow', [[2360, 1186], [2364, 1191], [2369, 1196], [2373, 1201], [2377, 1206], [2381, 1211], [2385, 1216]]),
   ...all('rangelTwo', [[2435, 1368], [2435, 1376], [2435, 1383], [2434, 1390], [2434, 1398]]), [2434, 1406, 'rangelTwoWhite'],
   // East of the street.
-  ...all('rangelPair', [[2399, 1228], [2375, 1250], [2384, 1293], [2385, 1300], [2388, 1317], [2391, 1336], [2391, 1342], [2393, 1358], [2394, 1363], [2398, 1377], [2399, 1383], [2417, 1443]]),
+  ...all('rangelPair', [[2375, 1250], [2384, 1293], [2385, 1300], [2388, 1317], [2391, 1336], [2391, 1342], [2393, 1358], [2394, 1363], [2398, 1377], [2399, 1383], [2417, 1443]]),
   ...all('rangelPink', [[2403, 1397], [2405, 1403], [2409, 1417], [2411, 1422]]), [2379, 1275, 'rangelGreen'],
 ];
 
