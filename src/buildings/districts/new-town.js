@@ -11,14 +11,14 @@ export const LOOKS = {
   // Offices of about 1990 by Lilla Bommens torg, beside the ones modelled in src/features/landmarks/lilla-bommen.js, in the colours of those.
   quayOffice: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#b8b4ac', '#cdc9c4'], foot: [4.2, '#9f978e'], roof: 'flat', cap: '#bfc4c5', deck: GREY },
   // Kvillebäcken, 2010 to 2015 (docs/reference/suburbs.md): flat roofs, some planted, pale fronts with a dark one between, tops set back.
-  // `set`: [height, metres in from the edge, wall] of the top floor; `deck`: colours of the roof; `rail`: the balconies.
+  // `set`: [height, metres in from the edge, wall] of the top floor; `deck`: colours of the roof; `planted`: with sedum; `rail`: the balconies.
   kvilleWhite: { style: LAMELLA, fresh: 1, walls: ['#dfe0dc', '#d3d6d5'], roof: 'flat', cap: '#6f777b', deck: GREY, rail: '#e6e9e8', glazed: 1, set: [3, 1.9, '#5b646a'] },
-  kvilleWhiteFlat: { style: LAMELLA, fresh: 1, walls: ['#d9dad5', '#e2e0d8'], roof: 'flat', cap: '#8b9194', deck: SEDUM, rail: '#e6e9e8', glazed: 1 },
-  kvilleGrey: { style: LAMELLA, fresh: 1, walls: ['#a3a9ab', '#8f969a', '#b6b9b7'], roof: 'flat', cap: '#d5d7d4', deck: SEDUM, rail: '#e6e9e8', glazed: 1, set: [3, 1.9, '#d9dad6'] },
+  kvilleWhiteFlat: { style: LAMELLA, fresh: 1, walls: ['#d9dad5', '#e2e0d8'], roof: 'flat', cap: '#8b9194', deck: SEDUM, planted: 1, rail: '#e6e9e8', glazed: 1 },
+  kvilleGrey: { style: LAMELLA, fresh: 1, walls: ['#a3a9ab', '#8f969a', '#b6b9b7'], roof: 'flat', cap: '#d5d7d4', deck: SEDUM, planted: 1, rail: '#e6e9e8', glazed: 1, set: [3, 1.9, '#d9dad6'] },
   kvilleBrick: { style: LAMELLA, fresh: 1, walls: ['#75675b', '#6a5e55'], brick: 1, roof: 'flat', cap: '#44494c', deck: GREY, rail: '#e6e9e8', glazed: 1 }, // grey-brown brick, white balconies
   kvilleDark: { style: LAMELLA, fresh: 1, walls: ['#7a4238', '#6b7174'], roof: 'flat', cap: '#34383a', deck: GREY, rail: '#e6e9e8', glazed: 1 },
   kvilleTower: { style: LAMELLA, fresh: 1, walls: ['#dadbd7', '#c9cdce'], roof: 'flat', cap: '#7a8286', deck: GREY, rail: '#e6e9e8', glazed: 1 },
-  glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM }, // a long glass office along the railway
+  glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway
 };
 
 // Whole blocks: [west, south, east, north] in metres, the kinds of building, and the looks they take turns with.
