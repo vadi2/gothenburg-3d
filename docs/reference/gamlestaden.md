@@ -72,9 +72,9 @@ Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0
 | M-verkstad 1913, R-fabrik 1929 to 1932, Härden | 2873,-2391; 2937,-2410; 2989,-2425 | One and two floors of red brick. M: long halls under orange tiles; R: a **saw-tooth roof** in grey (seen) |
 | South of the river | 2847,-2111; 2680,-2212; 2662,-2122; 2868,-2207 | D-fabriken 1944 to 1953, red brick; health centre 1949, red brick under green sheet; two dark brown offices (seen) |
 
-Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate grey, the block at 2603,-2465 has brown tiles, the others orange.
+Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate to pale grey, 2603,-2465 and 2606,-2517 have brown tiles, the other homes orange.
 
-Still missing: the clock tower and the round corner, K-fabriken's red stripes, the saw-tooth roof and M-verkstaden's tiles, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
+Still missing: sloping roofs on 2474,-2515 and the office of 1913 (no roof fits their outlines, so they are flat), the clock tower and the round corner, K-fabriken's red stripes, the saw-tooth roof and M-verkstaden's tiles, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
 
 ## Order of work
 1. The tower, its wing and the library: seen from the motorway, the railway and all of the river's east side. One model.
