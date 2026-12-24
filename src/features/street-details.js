@@ -329,7 +329,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
   if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
-  let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;
+  let state = walk || crossings.near(x, z, 2) || streets.rideAcross(qx(near), qz(near), p) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
     const minor = streets.covering(qx(d), qz(d), M_MINOR);
