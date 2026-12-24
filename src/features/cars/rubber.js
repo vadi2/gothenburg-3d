@@ -56,7 +56,7 @@ if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark step
   diffuseColor.rgb = vec3(0.023, 0.024, 0.026) * (0.75 + 0.5 * grain) * (0.9 + 0.5 * vWorn);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.094, 0.082), low * (0.06 + 0.4 * vWorn) * (0.3 + 0.7 * dust));
   sheen = 0.07;
-} else if (vBare.z < -0.5) {
+} else if (vBare.z < -0.5 && vInside.y < 0.75) {
   vec2 at = vec2(vInside.z + vInside.x * 0.4, vInside.y);
   float px = length(fwidth(at)), low = 1.0 - smoothstep(0.16, 0.62, at.y), wheel = 0.0;
   if (vBare.x > 0.0) for (int k = 0; k < 2; k++) { // what a wheel throws up lands behind it, higher the closer
@@ -64,7 +64,7 @@ if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark step
     wheel = max(wheel, smoothstep(0.0, 0.08, behind) * (1.0 - smoothstep(0.1, 0.8, behind)) * (1.0 - smoothstep(0.2, 0.72 - 0.35 * behind, at.y)));
   }
   float cloud = bareNoise(at * vec2(2.6, 6.0) + vWorn * 50.0), run = bareNoise(vec2(at.x * 38.0, at.y * 2.2) + vWorn * 9.0), fine = px < 0.012 ? mix(bareNoise(at * 190.0), 0.5, smoothstep(0.003, 0.012, px)) : 0.5;
-  film = (0.35 + 0.65 * vWorn) * (0.7 * low * low + 0.85 * wheel) * (0.45 + 0.5 * cloud + 0.35 * run) * (0.7 + 0.6 * fine) + 0.03 * vWorn;
+  film = (0.35 + 0.65 * vWorn) * (0.7 * low * low + 0.85 * wheel) * (0.45 + 0.5 * cloud + 0.35 * run) * (0.7 + 0.6 * fine);
   film = min(film, 0.8);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.104, 0.09), film);
   diffuseColor.rgb *= 1.0 - 0.35 * (1.0 - smoothstep(0.1, 0.45, at.y)); // little light comes in under a car
