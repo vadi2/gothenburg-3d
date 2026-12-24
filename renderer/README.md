@@ -28,7 +28,7 @@ denoised: from the harbour in evening mist over Avenyn and Haga to the ship stru
 switch `chrome://flags/#enable-unsafe-webgpu`. There are eight places to
 choose from: the sailing ship strung with lights (about 56 MB), Götaplatsen in the snow (about 83 MB), the roofs of Haga in snow (about 83 MB), the fish hall by the canal in the first snow (about 81 MB), Avenyn on a wet evening in December (about 94 MB), Haga in drizzle or snow (about 87 MB), a tram at Valand (about 83 MB) and the harbour in low sun (about 63 MB).
 
-**On Linux**, with a Vulkan driver, nothing to install:
+**On Linux** from 2022 or later (Ubuntu 22.04, Fedora 36, Debian 12 …), with a Vulkan driver and a processor with AVX2, nothing to install:
 
 ```sh
 curl -LO https://github.com/vadi2/gothenburg-3d/releases/download/renderer-latest/gothenburg-film-linux.tar.gz

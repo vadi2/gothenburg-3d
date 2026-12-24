@@ -28,9 +28,10 @@ function cableOf(g, u0, u1) {
   };
 }
 
-/** Älvsborgsbron between and above its towers at g.towers. Returns the lines that are lit at night, as x, y, z, x, y, z, ... */
+/** Älvsborgsbron between and above its towers at g.towers. Returns what is lit at night: the lines, as x, y, z, x, y, z, ..., and
+ * the red lamps on the towers, as [x, y, z]. */
 export function suspension(g, structure) {
-  const [u0, u1] = g.towers, edges = [g.v0 - OUT, g.v1 + OUT], lit = [];
+  const [u0, u1] = g.towers, edges = [g.v0 - OUT, g.v1 + OUT], lit = [], red = [];
   const beam = (ua, va, ya, ub, vb, yb, w, colour) => {
     const [ax, az] = g.at(ua, va), [bx, bz] = g.at(ub, vb);
     structure.beam([ax, ya, az], [bx, yb, bz], w, w, colour);
@@ -41,6 +42,7 @@ export function suspension(g, structure) {
       shaft(g, structure, u, v, -DROP - 1, 3.2, 3.6, 2.2, 3.2, 3.6, 'pylon');
       shaft(g, structure, u, v, 2.2, 2.05, 2.6, TOWER, 1.7, 2, 'pylon');
       shaft(g, structure, u, v, TOWER, 1.1, 1.5, TOWER + 0.9, 0.9, 1.2, 'girder'); // the saddle the cable lies in
+      const [x, z] = g.at(u, v); red.push([x, TOWER + 1.3, z]);
     }
     // The beam at the top, whose underside runs into the legs in a curve; and one that carries the deck.
     for (const [top, deep, curve] of [[TOWER - 1.2, 4.4, 5], [y - TRUSS - 0.4, 3, 2]]) {
@@ -60,6 +62,7 @@ export function suspension(g, structure) {
     }
     // A thin lattice mast in the middle of the beam.
     const mid = (va + vb) / 2, foot = TOWER - 1.2, r = 0.45;
+    { const [x, z] = g.at(u, mid); red.push([x, foot + 9.3, z]); }
     for (const [p, q] of [[-r, -r], [r, -r], [r, r], [-r, r]]) {
       beam(u + p, mid + q, foot, u + p, mid + q, foot + 9, 0.05, 'girder');
       for (let h = 0; h < 9; h += 1.5) beam(u + p, mid + q, foot + h, u - q, mid + p, foot + h + 1.5, 0.03, 'girder');
@@ -99,7 +102,7 @@ export function suspension(g, structure) {
     beam(m, left, y - TRUSS, m, (left + right) / 2, y - 0.6, 0.14, 'truss'); beam(m, right, y - TRUSS, m, (left + right) / 2, y - 0.6, 0.14, 'truss');
     beam(u0 + i * step, left, y - 0.2, u0 + i * step, right, y - 0.2, 0.3, 'truss');
   }
-  return lit;
+  return { lit, red };
 }
 
 /** Hisingsbron: four wedges, upright towards the span that goes up, leaning on the other side, with a hood over the span. */

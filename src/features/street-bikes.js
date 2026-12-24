@@ -5,6 +5,7 @@
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { hoopFits, racksOffPaths } from './furniture.js';
+import { doorways } from './elbow-room.js';
 
 const STEP = 0.7;      // m between hoops
 const LENGTH = 1.9;    // m between two rows, end to end: a bike and how far it may stand askew
@@ -19,6 +20,7 @@ const RADIUS = { bench: 0.9, dock: 3.4, tree: 0.35, shelter: 2.2, table: 0.9 }; 
  */
 export function* placeHoops(ctx, streets, mapped) {
   const racks = yield* racksOffPaths(ctx, streets, mapped);
+  const inDoorway = yield* doorways(ctx);
   const things = new Grid(8), wanted = new Set(), cell = (x, z) => things.key(Math.floor(x / 8), Math.floor(z / 8));
   for (const r of racks) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(cell(r.x + i, r.z + j));
   let n = 0;
@@ -37,6 +39,7 @@ export function* placeHoops(ctx, streets, mapped) {
   const add = (r, i) => {
     const sin = Math.sin(r.rot), cos = Math.cos(r.rot), x = r.x + cos * i * STEP, z = r.z - sin * i * STEP;
     if ([-0.5, 0, 0.5].some((v) => ctx.blockedAt(x + sin * v, z + cos * v))) return; // the rack ends at a wall
+    if (inDoorway([x - 0.75 * sin, z - 0.75 * cos, x + 0.75 * sin, z + 0.75 * cos, 0.1])) return; // a parked bike is longer than its hoop
     if (!clear(x, z, sin, cos) || (Math.abs(i) > 2 && !hoopFits(ctx, streets, x, z, r.rot))) return;
     const h = { x, z, rot: r.rot, id: `${r.id}:${i}`, fill: r.fill };
     hoops.push(h); own.insert(h, x, z, x, z);

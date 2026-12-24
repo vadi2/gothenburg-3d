@@ -44,7 +44,7 @@ export default {
     const kerb = new THREE.BufferGeometry();
     kerb.setAttribute('position', new THREE.Float32BufferAttribute(stone, 3));
     kerb.computeVertexNormals();
-    add(ctx, new THREE.Mesh(kerb, new THREE.MeshLambertMaterial({ name: 'stone rim', color: '#a39d92' })), 'pool-rim');
+    add(ctx, new THREE.Mesh(kerb, ctx.materials.cover(new THREE.MeshLambertMaterial({ name: 'stone rim', color: '#a39d92' }), 'granite-slabs')), 'pool-rim');
 
     const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), scale = new THREE.Vector3(), place = new THREE.Vector3(), tint = new THREE.Color();
     PLANTS.forEach((p, k) => {
