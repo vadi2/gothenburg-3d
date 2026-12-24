@@ -2,7 +2,7 @@
 
 Gamla Ullevi, Vasaplatsen, Stora Teatern, Sjömanskyrkan, Oscar Fredrik's church; then, added on 24 December: the cathedral, Masthuggskyrkan close up, Saluhallen, Kronhuset, Slottsskogen's water tower, the hotel on Avenyn, Bältespännarparken, Jubileumsbadet.
 
-Each was set beside a photo from about the same spot, in Standard: the first five on e7b0a16, the others on 0dc9c4e. CINE
+Each was set beside a photo from about the same spot, in Standard: the first five on e7b0a16, the others on 0dc9c4e. In Cinematic only Gamla Ullevi has been looked at (0dc9c4e, from the air): the same closed drum.
 **Seen** = in the photo, (a) = assumed or estimated. Colours are sampled from the photo in its own light. Photo names: [photos.md](photos.md).
 
 ## Gamla Ullevi, 793,104, and the glass office beside it
@@ -111,7 +111,7 @@ Photo vattentornet; game -1475,2425 facing yaw 325. Built 1899, architects A. C.
 
 ## The park hotel on Avenyn, 686,960
 Photo hotel-avenyn; game 610,1000 from 45 m up facing yaw 45 (houses 16837 and 16838).
-**Two bodies**: towards Avenyn three to four floors in pale yellow-brown brick with a dark restaurant front and **round dark green awnings** `#568e82`; above and behind it a **white slab of about ten floors** `#f5f1ed` with a pale green copper top floor `#c2cbb7`. Large limes in front. In the game one long white curved block of seven floors with a windowless dark red box on top.
+**Two bodies**: towards Avenyn three to four floors in pale yellow-brown brick with a dark restaurant front and **round dark green awnings** `#568e82`; above and behind it a **white slab of about ten floors** `#f5f1ed` with a pale green copper top floor `#c2cbb7`. Large limes in front. In the game one long white curved block of seven floors with a windowless dark red box on top. That box is probably (a) the slab's narrow end, which the rule for fire walls (`src/buildings/party.js`) takes for a wall against a neighbour. In the photo that kind of wall has windows: the two sides seen both have them, on the wider one wide windows with railings, four or five floors above the brick part, and a band of windows right under the copper.
 
 ## Bältespännarparken
 Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved place with a fountain of jets** in the middle of the park, straight lawns round it, dense belts of trees towards the moat and the allé, small clipped trees along Avenyn. In the game lawn, thin paths and small single trees.
