@@ -77,8 +77,7 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
   (13 trees, `tree crown in a house` in `city-sense`). They need another place on the pavement, or crowns half as deep.
 - **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
-- **T28** The city's base map (Baskarta, CC0) has about 200 km of surveyed hedges on this map; cemeteries and parks use 23 km of them. Most of the
-  rest stand between houses, where the game places its own. `surveyed()` in `pipeline/cemetery_hedges.py` reads them all; `park-hedges.js`
-  shows how to plant them (it does so for the parks only).
+- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 15 districts. Everywhere else the game still places its own:
+  Lindholmen, Rambergsstaden, Majorna, Olskroken, Gamlestaden and the rest. To add one, put its name in `MEASURED` and run the script again.
 - **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
 - **T07** `roof_colours.py`: five roofs are still read off the wrong strip of the aerial photo: (950,1049), (-218,1101), (2095,1008), (2102,1024) and (2461,1036). Each stands on the far side of a seam that suits its neighbours. The outline of (175,1062) takes in a white wall, so its grey roof is near-white. At (1072,2898) neither strip fits: look at the outline there.
