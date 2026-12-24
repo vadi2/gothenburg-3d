@@ -1,5 +1,5 @@
 // Palmhuset in Trädgårdsföreningen: where it stands and where its upright glass is. Read by the model (landmarks/palm-house.js, in the worker)
-// and by the clear panes in front of the plants (palm-house-glass.js). Local metres: x along the house, z towards the lawn, y = 0 at the porch.
+// and by the clear panes in front of the plants (features/see-through-glass.js). Local metres: x along the house, z towards the lawn, y = 0 at the porch.
 export const PALM_HOUSE = { x: 533.8, z: 181.6, heading: 35.5, door: [0, 17] };
 
 // Half lengths and heights, plan after the map, heights scaled from photographs by the plan.

@@ -29,6 +29,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js;
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
  * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }, `stairLine`: a dark line of windows up the middle, see clad.js; `streetFoot`: 1 for a `foot` only on the outside, not round the yard;
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js;
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts }, parts of a floor's height, `fronts`: not on closed ends.
  */
@@ -36,7 +37,7 @@ export const LOOKS = {
   ...POSTWAR, ...DISTRICT_LOOKS,
   // Chalmers: red-brown brick, a green copper edge, no balconies. Its larger houses are in districts/chalmers.js.
   campus: { style: LAMELLA, walls: ['#6f5144', '#684a3e', '#79594a', '#64473b'], brick: 1, roof: 'flat', cap: '#75897f', board: 0.8, plain: 1, h: [122, 46] },
-  // Terraces of the 1970s, as on Pauli backe: dark brown brick, white boards along a flat roof.
+  // Terraces of the 1970s (Pauli backe has a look of its own, `pauliBacke`): dark brown brick, white boards along a flat roof.
   brownBrick: { style: LAMELLA, walls: ['#4e3a34', '#553e36'], brick: 1, roof: 'flat', cap: '#d3d2ce', board: 0.62, stack: 1 },
   redBrick: { style: LAMELLA, walls: ['#8c5b4b', '#7d5144'], brick: 1, roof: 'flat', cap: '#4a4845', stack: 1 },
   yellowBrick: { style: LAMELLA, walls: ['#b59c74', '#a98f6c'], brick: 1, roof: 'flat', cap: '#d6d3cb', board: 0.55, stack: 1 },
@@ -47,8 +48,8 @@ export const LOOKS = {
 // Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
 const PLACES = [
   { area: [400, -2360, 880, -1610], kinds: ['university'], look: 'campus', under: 200 },
-  { area: [2380, -370, 2700, -230], kinds: ['house'], look: 'atrium' },
-  { area: [2380, -370, 2700, -230], kinds: ['garages'], look: 'atriumGarages' },
+  { area: [2380, -387, 2702, -230], kinds: ['house'], look: 'atrium', under: 55 },
+  { area: [2380, -387, 2702, -230], kinds: ['garages'], look: 'atriumGarages' },
   { area: [1945, 205, 2065, 340], kinds: ['semidetached_house', null], look: 'pauliBacke', most: 290 },
 ];
 

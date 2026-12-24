@@ -3,7 +3,7 @@
 What the 1950s to 1980s look like outside the centre. The photos are from [ostra] (see [photos.md](photos.md)); most were taken in March or on dull days, so
 greenery is under-reported and colours are flat. Hex values are photo pixels. **Seen** unless marked assumed.
 
-**Fixed in #483, checked on 1a51b93:** Pauli backe, the atrium houses and Prästgårdsängen now have dark brick, white edges, flat roofs and window bands. The slabs' copper and
+**Fixed in #483, checked on 1a51b93:** Pauli backe, the atrium houses and Prästgårdsängen got dark brick, white edges, flat roofs and window bands. The slabs' copper and
 piers, and the houses that fell outside the areas, came later, see [lunden.md](lunden.md). Still open there: the yards are open lawn with old-town lanterns instead of beds, hedges and globe lamps. What follows is how it was before.
 
 **Wrong in the game:** every one of these places is drawn with old-town parts. Terrace houses, slabs and offices all get a stone base, small upright windows
