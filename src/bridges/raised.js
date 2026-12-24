@@ -7,6 +7,7 @@
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { levelJoints } from './joints.js';
+import { levelTracks } from './tram-decks.js';
 
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
@@ -710,6 +711,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   const out = [], drawn = [];
   for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
   const pathAt = (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r);
+  if (rails) levelTracks(drawn);
   if (on === DRIVE) levelMerges(drawn, pathAt);
   if (on === DRIVE) {
     const pts = new Map(drawn.map((d) => [d.s, d.pts]));

@@ -15,6 +15,12 @@ To do: count colours and body types at Linnégatan, Allén and Lundbyleden.
 Stigberget [stigberget]: about ten parked cars in view, **eight of them black**, one white, one grey; estates and hatchbacks, parked with
 two wheels near the kerb. On Lundbyleden cars are mostly pale or dark grey, one red, one blue lorry [lundbyleden].
 
+## The ground of car parks
+OpenStreetMap outlines 984 car parks on the ground inside our map, 83 ha in all (`public/data/car-parks.json`, `pipeline/car_park_ground.py`).
+The asphalt runs over all of each: between the rows, round their ends, up to the kerb. Left out: what the map calls gravel, sand or stone,
+and garages. Houses, lawns, water, rails and streets with a pavement are cut out.
+Where the map says nothing about the surface, asphalt is a guess.
+
 ## Skanstorget, the car park below Skansen Kronan
 From the city's parking study of 2024 (Koucky & Partners, "Mobilitets- och parkeringsutredning", with a plan of every bay) and the city's
 photos of 2022 and 2024. Built in `src/traffic/skanstorget.js`, on its plan laid over the map (within about 1 m).
