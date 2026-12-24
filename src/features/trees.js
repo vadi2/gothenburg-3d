@@ -538,7 +538,8 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
         ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? 'varying vec2 vLevels;\nvarying float vPart;' : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
-        ${close && shadow ? 'varying vec3 vRay;' : ''}`)
+        ${close && shadow ? 'varying vec3 vRay;' : ''}
+        ${(near || close) && !shadow ? 'varying float vTree;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};
         // No two crowns alike; the offset gives each its own leaf masses.
@@ -557,6 +558,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
         ${far || card ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
         vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
         transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
+        ${(near || close) && !shadow ? 'vTree = iKind.y;' : ''}
         ${near ? `if (abs(aSpecies - iKind.x) > 0.5 || vClose >= 1.0) transformed = vec3(0.0);
         vLeaf = vec4(position, aCrown);` : ''}
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
@@ -851,12 +853,6 @@ float clump(vec3 p) {
   return smoothstep(0.55, 0.2, d) * (0.6 + 0.8 * h.x) - 0.6;
 }
 varying float vClose;
-/** Bark as a factor on its colour: ridges, or on birch dark dashes around a white stem that is cracked at the foot. */
-vec3 drawnBark(vec3 p, bool birch) {
-  if (!birch) return vec3(0.98 + 0.5 * clump(p * vec3(17.0, 3.2, 17.0)));
-  float dash = smoothstep(0.1, 0.4, clump(p * vec3(4.0, 13.0, 4.0))), foot = smoothstep(1.3, 0.2, p.y + clump(p * vec3(9.0, 4.0, 9.0)));
-  return mix(vec3(1.0), vec3(0.08, 0.07, 0.066), max(0.8 * foot, 0.75 * dash));
-}
 /** 0..1 per leaf-sized piece of the tree; the close-up and near models show complementary pieces while they swap. */
 float piece(vec3 p) {
   vec3 h = fract(floor(p * 5.0 + 2.0 * clump(p * 3.0)) * vec3(0.1031, 0.1030, 0.0973));
@@ -873,9 +869,43 @@ const COVERED = (width, anisotropy) => `float covered(float g) {
 /** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs outwards. */
 const BARK_STEPS = 'vec3 alongX = dFdx(vLeaf.xyz), alongY = dFdy(vLeaf.xyz); vec2 barkTilt = vec2(0.0); float barkOpen = 1.0;';
 const TRUNK = `
+varying float vTree; // another number for every tree
+vec4 dice(vec2 c) {
+  vec4 h = fract(c.xyxy * vec4(0.1031, 0.1030, 0.0973, 0.1099));
+  h += dot(h, h.wzxy + 33.33);
+  return fract((h.xxyz + h.yzzw) * h.zywx);
+}
+/**
+ * How black a birch is, 0..1. The bark is white with thin lines across it, some in rows, and black lozenges where it has burst: few and
+ * small high up, large and close together below, until they are one cracked crust at the foot. px: metres per pixel.
+ */
+float birchBlack(vec3 p, float px) {
+  float turn = atan(p.z, p.x) / 6.2831853 + 0.5, black = 0.0;
+  float rag = 0.012 * sin(p.y * 61.0 + 9.0 * sin(turn * 18.8495559)) + 0.008 * sin(p.y * 173.0 + turn * 43.9822972); // m: torn edges
+  for (int k = 0; k < 2; k++) { // two layers of lozenges, or they would stand in columns. Each fits in its cell, torn edge and all
+    float n = k == 0 ? 2.0 : 3.0, high = k == 0 ? 0.52 : 0.4, most = k == 0 ? 1.1 : 0.85;
+    vec2 at = vec2(turn * n, p.y / high + 7.0 * vTree + (k == 0 ? 0.0 : 0.4)), c = floor(at);
+    at.x += 0.37 * c.y; c.x = floor(at.x);
+    vec4 h = dice(vec2(mod(c.x, n), c.y) + float(k) * 17.0 + 3.0 + floor(vTree * 97.0));
+    float low = smoothstep(4.5, 0.3, p.y), size = most * (0.35 + 0.65 * h.y) * (0.4 + 0.6 * low);
+    vec2 d = abs(at - c - vec2(0.4 + 0.2 * h.z, 0.42 + 0.16 * h.w)) * vec2(1.0 / n, high); // metres: the stem is one round
+    float inside = 1.0 - (d.x + rag) / (0.13 * size) - (d.y + rag) / (0.16 * size);
+    black = max(black, step(h.x, 0.25 + 0.65 * low) * smoothstep(-0.1 - 12.0 * px, 0.12 + 12.0 * px, inside));
+  }
+  vec2 at = vec2(turn * 7.0 + 0.5 * sin(floor(p.y * 26.0) * 2.4), p.y * 26.0), c = floor(at); // the thin lines
+  vec4 h = dice(vec2(mod(c.x, 7.0), c.y) + 91.0 + floor(vTree * 97.0));
+  float rows = 0.5 + 0.5 * sin(p.y * 5.3 + 2.0 * sin(p.y * 2.1)), thick = 0.0015 + 0.003 * h.w; // m, to either side
+  float along = smoothstep(0.02, -0.01, abs(at.x - c.x - 0.5) / 7.0 - 0.055 * h.y), across = smoothstep(thick + px, thick - px, abs(at.y - c.y - 0.3 - 0.4 * h.z) / 26.0) * min(1.0, 2.0 * thick / px);
+  black = max(black, step(h.x, 0.1 + 0.4 * rows) * 0.7 * along * across);
+  float tongues = 0.17 * sin(turn * 31.4159265 + 40.0 * vTree + 1.7 * sin(p.y * 6.0)) + 0.1 * sin(turn * 69.1150384 + 70.0 * vTree + 2.3 * sin(p.y * 11.0 + 1.0)); // m: the crust runs up between them
+  return max(black, smoothstep(0.03 + px, -0.03 - px, p.y - 0.42 + tongues + 2.0 * rag));
+}
 #define trunk(p, px, py, birch, limb) trunkAt(p, px, py, birch, limb, barkTilt, barkOpen)
 vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, inout float open) {
-  vec3 drawn = limb ? vec3(1.0) : drawnBark(p, birch);
+  float black = birch ? birchBlack(p, max(length(px), length(py))) : 0.0;
+  vec3 drawn = limb ? vec3(1.0) // a factor on the colour
+    : birch ? mix(vec3(1.0 + 0.1 * clump(p * vec3(2.0, 9.0, 2.0))), vec3(0.09, 0.08, 0.074), 0.92 * black)
+    : vec3(0.98 + 0.5 * clump(p * vec3(17.0, 3.2, 17.0)));
   if (photoOn <= 0.0) return drawn;
   const float turn = 1.6 / 6.2831853; // metres of photo per radian
   float r = max(length(p.xz), 0.03);
@@ -883,11 +913,15 @@ vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, i
   vec2 at = limb ? vec2(p.y, r) : vec2(atan(p.z, p.x) * turn, p.y);
   vec2 ax = limb ? vec2(px.y, dot(outward, px.xz)) : vec2(dot(around, px.xz), px.y);
   vec2 ay = limb ? vec2(py.y, dot(outward, py.xz)) : vec2(dot(around, py.xz), py.y);
-  Photo b = bark(at, ax, ay);
-  float rough = birch ? 0.3 : 1.0; // birch bark is smooth
-  if (!limb) tilt = b.tilt * rough * photoOn;
-  open = mix(1.0, b.occlusion, rough * photoOn);
-  return mix(drawn, (birch ? drawn : vec3(1.0)) * mix(vec3(1.0), b.tint, rough), photoOn);
+  Photo b;
+  if (birch && black < 0.5) { // smooth, with lines across: the same photo a quarter turned, and faint. The black is cracked like any old bark
+    b = bark(at.yx, ax.yx, ay.yx);
+    b.tilt = 0.3 * b.tilt.yx; b.occlusion = mix(1.0, b.occlusion, 0.4);
+    b.tint = mix(vec3(1.0), vec3(dot(b.tint, vec3(0.333))), 0.4);
+  } else b = bark(at, ax, ay);
+  if (!limb) tilt = b.tilt * photoOn;
+  open = mix(1.0, b.occlusion, photoOn);
+  return mix(drawn, birch ? drawn * b.tint : b.tint, photoOn);
 }`;
 
 /** Detailed models of all three species in one geometry (metres), tagged by aSpecies; aCrown is 1 on foliage, -1 on birch bark, 0 on other bark. */

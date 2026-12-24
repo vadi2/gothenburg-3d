@@ -28,12 +28,15 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle];
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres;
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js;
+ * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js;
+ * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round;
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js;
  * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a skirt instead, with `tiles` up to the ridge;
  * `sober`: 1 for no moulding under the eaves and no windows in the roof;
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour];
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`;
- * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `dormers`: a dormer over every bay or every other one, on a roof with slopes all round; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance; `dress`: what a front carries on top of its wall, see districts/dressing.js;
+ * `shut`: no doors, for a part of a house that is entered through another;
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js;
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }, `stairLine`: a dark line of windows up the middle, see clad.js; `streetFoot`: 1 for a `foot` only on the outside, not round the yard;
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js;
@@ -43,11 +46,7 @@ export const LOOKS = {
   ...POSTWAR, ...DISTRICT_LOOKS,
   // Chalmers: red-brown brick, a green copper edge, no balconies. Its larger houses are in districts/chalmers.js.
   campus: { style: LAMELLA, walls: ['#6f5144', '#684a3e', '#79594a', '#64473b'], brick: 1, roof: 'flat', cap: '#75897f', board: 0.8, plain: 1, h: [122, 46] },
-  // Prästgårdsängen, 1965: strips of copper between rows of windows, gables of brown pebble-faced panels.
-  copperSlab: { style: MODERN, walls: ['#6c7672'], seed: 80, roof: 'flat', cap: '#849690', gable: '#6d635f', h: [262, 0] },
-  // Prästgårdsgatan, 1960s: one floor of red brick around a courtyard, with a black edge to the roof.
-  atrium: { style: LAMELLA, walls: ['#58342c', '#5f3a30'], brick: 1, roof: 'flat', cap: '#2f2d2b', h: [31, 3] },
-  // Terraces of the 1970s, as on Pauli backe: dark brown brick, white boards along a flat roof.
+  // Terraces of the 1970s (Pauli backe has a look of its own, `pauliBacke`): dark brown brick, white boards along a flat roof.
   brownBrick: { style: LAMELLA, walls: ['#4e3a34', '#553e36'], brick: 1, roof: 'flat', cap: '#d3d2ce', board: 0.62, stack: 1 },
   redBrick: { style: LAMELLA, walls: ['#8c5b4b', '#7d5144'], brick: 1, roof: 'flat', cap: '#4a4845', stack: 1 },
   yellowBrick: { style: LAMELLA, walls: ['#b59c74', '#a98f6c'], brick: 1, roof: 'flat', cap: '#d6d3cb', board: 0.55, stack: 1 },
@@ -58,9 +57,9 @@ export const LOOKS = {
 // Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
 const PLACES = [
   { area: [400, -2360, 880, -1610], kinds: ['university'], look: 'campus', under: 200 },
-  { area: [2385, -225, 2475, 40], kinds: ['apartments'], look: 'copperSlab' },
-  { area: [2385, -358, 2665, -276], kinds: ['house'], look: 'atrium' },
-  { area: [1945, 205, 2062, 335], kinds: ['semidetached_house', 'terrace', null], look: 'brownBrick', most: 200 },
+  { area: [2380, -387, 2702, -230], kinds: ['house'], look: 'atrium', under: 55 },
+  { area: [2380, -387, 2702, -230], kinds: ['garages'], look: 'atriumGarages' },
+  { area: [1945, 205, 2065, 340], kinds: ['semidetached_house', null], look: 'pauliBacke', most: 290 },
 ];
 
 // Where the three-storey houses really are landshövdingehus outside the centre, roughly. Elsewhere such a house is a plain post-war block.
@@ -89,7 +88,8 @@ export function settleSuburbs(buildings, chance) {
     const [x, y] = b.r[0], place = PLACES.find((p) => within(p.area, x / 10, y / 10) && p.kinds.includes(b.c ?? null) && (!p.most || big(b.r[0]) < p.most) && !(b.h > p.under) && (b.c || big(b.r[0]) > 40));
     if (place) {
       b.look = place.look; named++;
-      const { h } = LOOKS[b.look];
+      const { h, felt } = LOOKS[b.look];
+      if (felt) b.rc = felt;
       if (h && b.g && !b.e) b.h = Math.round(h[0] + h[1] * chance(b));
     } else if (ROW.has(b.c) && !b.fc && Math.hypot(x, y) > CENTRE) { rows.push(b); grid.insert(b, x, y, x, y); }
   }
