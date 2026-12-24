@@ -44,5 +44,5 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.25,'expression/units/caucasian/eyebrows-right-inner-up':.3,'torso/torso-scale-horiz-decr':.35,'torso/torso-vshape-decr':.5,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'torso/measure-shoulder-dist-decr':.35,'head/head-oval':.4,'mouth/mouth-angles-up':.4,'cheek/l-cheek-bones-incr':.3,'cheek/r-cheek-bones-incr':.35,'chin/chin-prominent-incr':.15},
   skin='mindfront_skin_male_african_middleage',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('mindfront_knitted_sweater_02','Clothes'),('mindfront_male_trousers_1','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'mindfront_knitted_sweater_02':dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35,hem=.7),'mindfront_male_trousers_1':None},
-  export=dict(eyes='brown',skin='#6b4632',hair='#2a2320',brows='#15110f',curls=1,top='#6d2f2c',legs='#2c3340',plain=1)),
+  export=dict(eyes='brown',skin='#6b4632',hair='#2a2320',brows='#2b201a',curls=1,top='#6d2f2c',legs='#2c3340',plain=1)),
 }

@@ -291,7 +291,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   /** Gives p a body. Returns the size, colours and look of the built figure that stands in for it in the distance. */
   function cast(p, running) {
     const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
-    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * 7) % list.length]; // no list is a multiple of 7 long
+    const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * (list.length % 7 ? 7 : 5)) % list.length]; // steps that reach everybody
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,

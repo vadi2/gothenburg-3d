@@ -126,8 +126,8 @@ def cloth(o, spot):
 def curls(img):
     """Tight curls: small bright rings on dark, whatever the picture was."""
     rng = np.random.default_rng(2); w, h = img.size; c = np.array([int(more['hair'][i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-    n = sum(np.asarray(Image.fromarray(np.uint8(rng.random((h // k, w // k)) * 255)).resize((w, h), Image.BICUBIC)).astype(np.float32) * s for k, s in ((w // 180, .7), (w // 90, .3))) / 255
-    return Image.fromarray(np.uint8(np.clip(c * (.45 + 1.5 * np.exp(-((n - .5) / .07) ** 2))[..., None], 0, 255))).convert('RGBA')
+    n = sum(np.asarray(Image.fromarray(np.uint8(rng.random((h // k, w // k)) * 255)).resize((w, h), Image.BICUBIC)).astype(np.float32) * s for k, s in ((w // 400, .7), (w // 200, .3))) / 255
+    return Image.fromarray(np.uint8(np.clip(c * (.7 + .7 * np.exp(-((n - .5) / .07) ** 2))[..., None], 0, 255))).convert('RGBA')
 def pale(img, share):
     a = np.asarray(img).astype(np.float32).copy(); g = a[..., :3].mean(2, keepdims=True); a[..., :3] = g + (a[..., :3] - g) * share; return Image.fromarray(np.uint8(a))
 def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
