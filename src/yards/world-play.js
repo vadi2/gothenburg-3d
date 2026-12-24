@@ -237,13 +237,13 @@ export function rubber(T, h, x0, y0, z0) {
   return g;
 }
 
-/** The rock face behind it: blasted gneiss, steep towards the yard, running into the hill at the top. */
+/** The rock face behind it: blasted gneiss, steep towards the yard, running into the hill at the top. It hides the corner of the museum's terrace, at s 37.7, d 20.9. */
 function* cliff(T, ground, at) {
   const out = { p: [], n: [], c: [] }, S = [34.5, 53], D = [1.9, 25.2], NS = 64, ND = 66, V = (i, j, w) => Math.sin(i * 12.9898 + j * 78.233 + w * 37.7) * 43758.5453, lot = (i, j, w) => { const v = V(i, j, w); return v - Math.floor(v); };
   const soft = (x, z, w) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (lot(i, j, w) * (1 - a) + lot(i + 1, j, w) * a) * (1 - b) + (lot(i, j + 1, w) * (1 - a) + lot(i + 1, j + 1, w) * a) * b; };
   const rows = [];
   for (let j = 0; j <= ND; j++) {
-    const row = [], d = D[0] + ((D[1] - D[0]) * j) / ND, face = 36.1 + 1.5 * soft(d / 3.1, 1, 1) + 0.7 * soft(d / 0.9, 4, 2) + (d > 17.5 ? 0.35 * (d - 17.5) : 0), top = YARD + 4.6 + 1.1 * soft(d / 4, 2, 3) - Math.max(0, 5 - d) * 0.75;
+    const row = [], d = D[0] + ((D[1] - D[0]) * j) / ND, face = Math.min(36.1 + 1.5 * soft(d / 3.1, 1, 1) + 0.7 * soft(d / 0.9, 4, 2) + (d > 17.5 ? 0.35 * (d - 17.5) : 0), 36.2 + 0.25 * soft(d / 0.9, 4, 2) + Math.abs(d - 20.9)), top = YARD + 4.6 + 1.1 * soft(d / 4, 2, 3) - Math.max(0, 5 - d) * 0.75;
     for (let i = 0; i <= NS; i++) {
       const s = S[0] + (S[1] - S[0]) * (i / NS) ** 1.7, g = ground(s, d), in_ = s - face, ledge = 0.75;
       let y = g - 0.5;
