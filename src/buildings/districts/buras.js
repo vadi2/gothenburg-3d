@@ -1,4 +1,4 @@
-// Burås in Krokslätt: the school, the terraces and stepped blocks behind it, the slabs from Fridkullagatan to Fredriksdalsgatan, and villas that krokslattSlope.js leaves out.
+// Burås in Krokslätt: the school, the terraces behind it, the slabs from Fridkullagatan to Fredriksdalsgatan, and villas that krokslattSlope.js leaves out.
 // Colours, floors and roofs after air photos of 2013 and 2025, the school and Kvarteret Rusken after the city museum's book; see docs/reference/buras.md, also for what is a guess.
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -15,8 +15,7 @@ export const LOOKS = {
   // Terraces of yellow-brown brick under black roofs, white balconies towards the slope; flat garages between them.
   burasTerrace: block('#a3956f', '#4a4d56', { brick: 1, plain: undefined, balcony: { cols: ['#e3e2dc'], every: 2, min: 5 } }),
   burasGarage: { style: LAMELLA, walls: ['#d5d4cd'], roof: 'flat', felt: '#85868a', cap: '#d5d4cd', plain: 1 },
-  // Three blocks of red-brown brick on four floors, white balconies.
-  burasSteps: { style: LAMELLA, walls: ['#8a6253'], brick: 1, roof: 'flat', felt: '#75665f', cap: '#5b4a43', balcony: { cols: ['#e3e2dc'], every: 2, min: 5 } },
+  // The low links between the stepped houses, which src/features/landmarks/buras-steps.js builds.
   burasStepsLow: { style: LAMELLA, walls: ['#8a6253'], brick: 1, roof: 'flat', felt: '#6f6a68', cap: '#5b4a43', plain: 1 },
   // One long floor below Framnäsgatan.
   burasLong: block('#c9c4b8', BROWN),
@@ -34,8 +33,6 @@ export const LOOKS = {
   burasPaleGabled: block('#e0dbca', '#b0705c', RENDER),
   burasPaleHipped: block('#e2d8b8', '#b8694f', { roof: 'hipped', ...RENDER }),
   burasRedBrick: block('#83594b', '#a05c4c', { brick: 1 }),
-  // Homes around two yards at Lilla Glasmästaregatan: four and five floors of yellow-brown brick under flat brown roofs with a white edge.
-  burasSheltered: { style: LAMELLA, walls: ['#a58f6c'], brick: 1, roof: 'flat', felt: '#7a675d', cap: '#dcdad4', board: 0.4, balcony: { cols: ['#d9d7d0'], every: 3, min: 7 } },
   // Örgryte's hospital for epidemics, 1902: boards on two floors under a broken roof, now with red tiles.
   burasHospital: villa('#dcd3b4', RED, 'gambrel'),
   // 2013 a brown roof, 2025 a black one.
@@ -90,11 +87,9 @@ const HOUSES = [
   [1244, 2647, 'burasRedBrick'],
   [1479, 2969, 'burasPaleGabled'], [1321, 2974, 'burasPaleGabled'], [1383, 3010, 'burasPaleGabled'], [1425, 3001, 'burasPaleGabled'], [1667, 3048, 'burasPaleGabled'],
   [1525, 2993, 'burasPaleHipped'], [1561, 3017, 'burasPaleHipped'], [1599, 3037, 'burasPaleHipped'], [1804, 2986, 'burasPaleHipped'],
-  [1475, 2627, 'burasSheltered'], [1440, 2618, 'burasSheltered'],
   [1405, 2614, 'burasModern'],
   [1570, 2567, 'burasSchool'],
   [1559, 2437, 'burasTerrace'], [1590, 2402, 'burasTerrace', 120], [1538, 2404, 'burasTerrace'],
-  [1441, 2474, 'burasSteps', 135], [1501, 2461, 'burasSteps', 135], [1469, 2444, 'burasSteps', 135],
   [1461, 2462, 'burasStepsLow'],
   [1542, 2425, 'burasGarage'], [1577, 2422, 'burasGarage'],
 ];

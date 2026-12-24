@@ -107,16 +107,17 @@ def roofs(raw, data):
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
     mine = [b for b in layer["buildings"] if beyond(b)]
     strip = roof_colours.strips(mine, photo)
-    known = {tuple(r["p"]): r["k"] for r in colours["roofs"] if r["p"][0] <= CLIP.bounds[2]}
+    city, new = [r for r in colours["roofs"] if r["p"][0] <= CLIP.bounds[2]], []
     for i, b in enumerate(mine):
-        col = roof_colours.dominant(roof_colours.roof_pixels(b, photo, strip.get(i, 0)))
+        col = roof_colours.dominant(roof_colours.roof_pixels(b, photo, strip[i]))
         if col is None:
             continue
-        known[roof_colours.middle_m(b)] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
+        new.append({"p": list(roof_colours.middle_m(b)), "k": "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col), "new": 1})  # see pack.py
         if "rs" not in b:
             b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * TILED else "flat"
     pack.write_layer(data / "buildings.json", layer)
-    pack.write_layer(data / "roofs.json", {"roofs": [{"p": list(p), "k": k} for p, k in sorted(known.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
+    at = max(i for i, r in enumerate(city) if r["p"][0] > WEST) + 1
+    pack.write_layer(data / "roofs.json", {"roofs": city[:at] + new + city[at:]})
     print(f"{len(mine)} roofs")
 
 

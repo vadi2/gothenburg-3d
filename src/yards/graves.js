@@ -6,6 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { barsOf, between } from '../features/elbow-room.js';
 import { STONES } from './grave-models.js';
 import { distSqToSegment, flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
+import { layersOf } from '../core/spare-time.js';
 
 const LAND = new Set(['cemetery', 'grave_yard']);
 const PAIRS = 5, PERIOD = 6.2;   // pairs of rows beside a path; m from one pair to the next, with the aisle between them
@@ -27,8 +28,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses often. Returns { graves: [{ x, z, rot, kind, luck, big }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
 export function* placeGraves(ctx) {
-  const data = {};
-  for (const layer of ['landuse', 'roads', 'cemetery-hedges']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] } });
   const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [];
   for (const l of data.landuse.landuse) {
     if (!LAND.has(l.c)) continue;
