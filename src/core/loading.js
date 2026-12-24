@@ -16,7 +16,7 @@ const CALM = 20;         // rounds in a row in which nothing happened
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 
 function createLoading() {
-  const downloads = new Map(), pending = new Map(), watched = [];
+  const downloads = new Map(), pending = new Map(), watched = [], told = new Set();
   const state = { work: 0, doing: '', active: true };
   let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0;
   const stir = () => { moved = performance.now(); };
@@ -106,7 +106,9 @@ function createLoading() {
       if (now - moved > STILL || now > until) {
         const names = left.length ? left : [state.doing || 'something'];
         if (!quietly) {
-          console.warn(`[loading] started without waiting any longer for: ${names.join(', ')}`);
+          const news = names.filter((n) => !told.has(n));
+          if (news.length) console.warn(`[loading] started without waiting any longer for: ${news.join(', ')}`);
+          news.forEach((n) => told.add(n));
           pending.clear();
           for (const w of watched) w.lost ||= w.busy();
         }

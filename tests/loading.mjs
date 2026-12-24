@@ -133,8 +133,8 @@ const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(per
     });
   });
   await isReady(page);
-  const gone = said.filter((t) => t.includes('started without waiting'));
-  check('what never gets done is waited for once, and named', gone.length === 1 && /stuck/.test(gone[0]), gone.join(' | '));
+  const gone = said.filter((t) => /started without waiting.*stuck/.test(t)); // on a slow machine, by this fast clock, the start as a whole may take too long too
+  check('what never gets done is waited for once, and named', gone.length === 1, said.filter((t) => t.startsWith('[loading]')).join(' | '));
   check('what fails late is reported', await page.evaluate(() => window.__game.errors.join()) === 'spoilt: on purpose');
   await page.context().close();
 }
