@@ -32,3 +32,14 @@ export function byArbour(x, z) {
   for (let m = 0; m <= 41; m += 1) { const p = along(ARBOUR.line, m); if ((p.x - x) ** 2 + (p.z - z) ** 2 < 16) return true; }
   return false;
 }
+
+/** Does this row of a hedge or shrubs, len m long with the way rot, stand in one of the beds or right beside it? */
+export function inBeds({ x, z, rot = 0, len = 0 }) {
+  if (x < -745 || x > -675 || z < 1730 || z > 1785) return false;
+  const dx = Math.sin(rot), dz = Math.cos(rot), n = Math.ceil(len);
+  for (const { line, side, m, off } of BEDS) for (let k = m[0]; k <= m[1]; k += 0.5) {
+    const p = along(line, k), mid = (side * (off[0] + off[1])) / 2, near = (off[1] - off[0]) / 2 + 0.6, bx = p.x - p.dz * mid, bz = p.z + p.dx * mid;
+    for (let i = 0; i <= n; i++) { const a = n ? (i / n - 0.5) * len : 0; if ((x + dx * a - bx) ** 2 + (z + dz * a - bz) ** 2 < near * near) return true; }
+  }
+  return false;
+}
