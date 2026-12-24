@@ -53,6 +53,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle].
  * `sober`: 1 for no moulding under the eaves and no windows in the roof.
+ * `solar`: fields of solar cells on the roof, see districts/solar.js.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
  * `stack`: one brick chimney on the flat roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.

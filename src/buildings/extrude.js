@@ -29,6 +29,7 @@ import { fronton } from './districts/fronton.js';
 import { wallArt } from './districts/wall-art.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
+import { solarCells } from './districts/solar.js';
 import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressShop } from './districts/shopfront.js';
@@ -670,6 +671,7 @@ export const extruder = {
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, yE - PARAPET, o.rise); }
+      if (look?.solar) solarCells(t, look.solar, roof.planes, roof.planes ? yE : yE - PARAPET, seed, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone();

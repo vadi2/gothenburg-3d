@@ -32,4 +32,4 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
 
 Gardens and the ground: see [overas.md](overas.md).
 
-**Not done:** the relief at the door of the school, the solar panels on the tennis halls, the windows of the new quarter.
+**Not done:** the relief at the door of the school, the windows of the new quarter.

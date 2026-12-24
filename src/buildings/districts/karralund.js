@@ -10,6 +10,8 @@ const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, ro
 const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
 /** The same in brick, with doors framed in stone. */
 const brick = (wall, more) => slab(wall, { brick: 1, stairwell: { stone: '#a39e93' }, ...more });
+/** One of the tennis halls, `at` and `rows` as in districts/solar.js. */
+const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#4f5962', ridge: [0.96, 0.28], solar: [{ at, rows, cols: 4, fill: [0.6, 0.97] }] });
 /** Iskällareliden: under a tent roof, with crossed bars over the glass of the doors; `oriel`: its bay window. */
 const tent = (oriel) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped' });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
@@ -95,10 +97,13 @@ export const LOOKS = {
   kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
   kaTorpNew: fresh('#e3e1d8', '#f0eee6', { deck: ['#8b8a86'] }),
   // The tennis halls: sheet all over, the large one with two ridges.
-  kaTennisHall: hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#66717b', ridge: [0.96, 0.28] }),
-  kaTennisWest: hall('#7b868d', { roof: 'gabled', pitch: 0.06, sheet: '#75838c' }),
+  // The two halls under one gable each, dark, with solar cells on both southern slopes; those and the darker roofs around: seen.
+  kaTennisHall: tennis([[3507.3, 776.4], [3553.9, 762.2], [3551, 749.9], [3503, 764.4]], 9),
+  kaTennisHallSouth: tennis([[3517.4, 805.6], [3562.5, 792.2], [3560.4, 786.2], [3515.5, 799.6]], 5),
+  kaTennisWest: hall('#7b868d', { roof: 'gabled', pitch: 0.06, sheet: '#4e5a62' }),
   kaTennisWhite: hall('#dfe3e1', { roof: 'flat', cap: '#e4e8e6', deck: ['#d5dedb'] }),
-  kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#7f8a90'] }),
+  kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#566066'] }),
+  kaTennisCells: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#5d666d'], solar: [{ at: [[3480.5, 749.4], [3488, 747.2], [3483.9, 731.6], [3476, 733.8]], rows: 9, cols: 2, fill: [0.94, 0.95] }] }),
   kaTennisLink: hall('#c9cdcb', { roof: 'flat', cap: '#6b747a', deck: ['#5d666d'] }),
   kaPassage: { style: PLAIN, roof: 'flat', walls: ['#c9cdcb'], deck: ['#5d666d'] }, // the covered passage by Lilla Torp's gardener's house; its walls are a guess
   // The houses in the park at Töpelsgatan, under orange tiles.
@@ -267,7 +272,10 @@ const HOUSES = {
     [3135, 904],
   ],
   kaTennisHall: [
-    [3527, 753], [3538, 790],
+    [3527, 753],
+  ],
+  kaTennisHallSouth: [
+    [3538, 790],
   ],
   kaTennisWest: [
     [3445, 780],
@@ -276,7 +284,10 @@ const HOUSES = {
     [3514, 717],
   ],
   kaTennisLow: [
-    [3451, 734], [3482, 740], [3480, 819],
+    [3451, 734], [3480, 819],
+  ],
+  kaTennisCells: [
+    [3482, 740],
   ],
   kaTennisLink: [
     [3498, 763],
