@@ -40,7 +40,8 @@ UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as
 LOW = 0.4         # m that the grid has to be too high for that
 WRONG = (2.0, 3.5)  # m that the grid is off, either way, where a street starts to get its measured height, and where it gets it in full
 STEEPEST = 0.22   # of a street
-EASE = 40.0      # m along which that begins and ends, also towards where nothing moves
+EASE = 40.0      # m along which that begins and ends
+ENDS = (24.0, 12.0, 90.0)  # and towards where nothing moves: m at least, m for every metre it is off, m at most
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
@@ -115,8 +116,9 @@ def streets(segments):
     return P, D, np.concatenate(W), np.concatenate(K), np.concatenate(triples), np.array(same)
 
 
-def below(P, K, segments, y0, keep, data, raw):
-    """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; and how much higher than the grid that is."""
+def below(P, K, segments, y0, ends, data, raw):
+    """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; and how much higher than the grid its bed
+    comes to lie. ends: shapes near which only what is right below a bridge moves."""
     from real_ground import Ground
     decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
     roads = {k: LineString(np.reshape(segments[k]["p"], (-1, 2)) / 10) for k in np.unique(K)}
@@ -129,7 +131,8 @@ def below(P, K, segments, y0, keep, data, raw):
             under[i] = smooth((UNDER[1] - far) / (UNDER[1] - UNDER[0]))
     origin = json.loads((data / "meta.json").read_text())["origin"]
     z, known = Ground(raw, origin).at(P[:, 0], P[:, 1], soft=False)
-    z = np.where(known, np.maximum(z - QUAY, 0), 1e6)
+    scan = np.where(known, np.maximum(z - QUAY, 0), 1e6)
+    z = scan.copy()
     # What is left of a bridge on the scan, or a wall at the end of a street, is no hill to ride over.
     for k in roads:
         i = np.flatnonzero(K == k)
@@ -140,9 +143,11 @@ def below(P, K, segments, y0, keep, data, raw):
     # Beside a cliff or a dock the grid is far off, also without a bridge.
     tram = np.array([s["c"] == "tram" and s.get("lv", 0) >= 0 for s in segments])[K]
     street = tram | np.array([s["t"] == "road" for s in segments])[K]
-    wrong = eased(cKDTree(P), P, street * smooth((np.abs(off) - WRONG[0]) / (WRONG[1] - WRONG[0])), EASE)
-    i, far = shapely.STRtree(keep["bridge"] + keep["tunnel"] + keep["pool"]).query_nearest(shapely.points(P), max_distance=EASE + 5, return_distance=True, all_matches=False)
-    wrong[i[0]] *= smooth((far - 5) / EASE)
+    # But a drop at one end does not cut a street down where both the scan and the grid lie higher.
+    bed = np.where(known, np.maximum(z, np.minimum(scan, y0)) - y0, 0)
+    wrong = eased(cKDTree(P), P, street * smooth((np.abs(bed) - WRONG[0]) / (WRONG[1] - WRONG[0])), EASE)
+    i, far = shapely.STRtree(ends).query_nearest(shapely.points(P), max_distance=ENDS[2] + 5, return_distance=True, all_matches=False)
+    wrong[i[0]] *= smooth((far - 5) / np.clip(ENDS[1] * np.abs(bed[i[0]]), ENDS[0], ENDS[2]))
     # Two tracks side by side lie at about one height; where the scan has metres between them, something else was measured (Olskroken).
     i, j = cKDTree(P[tram]).query_pairs(SIDEWAYS, output_type="ndarray").T
     i, j = np.flatnonzero(tram)[i], np.flatnonzero(tram)[j]
@@ -151,7 +156,16 @@ def below(P, K, segments, y0, keep, data, raw):
     apart[i[odd]] = apart[j[odd]] = 1
     wrong *= 1 - tram * eased(cKDTree(P), P, apart, EASE)
     wrong = np.maximum(wrong, eased(cKDTree(P), P, courts(*P.T) * known, SPREAD))
-    return np.maximum(under, street * wrong), off
+    wrong = np.maximum(under, street * wrong)
+    return wrong, under * off + (wrong - under) * bed
+
+
+def mouths(tunnels):
+    """The ends of these tunnels, but for one that ends below a court: that is deep there."""
+    out = []
+    for line in shapely.get_parts(shapely.line_merge(shapely.MultiLineString(tunnels))):
+        out += [line] if line.length < 2 * MOUTH else [substring(line, 0, MOUTH), substring(line, -MOUTH, line.length)]
+    return [e for e in out if not courts(*shapely.get_coordinates(e).T).any()]
 
 
 def eased(tree, P, much, reach):
@@ -213,9 +227,7 @@ def main(data, raw):
                         decks.append(LineString([tip, tip + (tip - back) / np.hypot(*(tip - back)) * 1.5 * EDGE]).buffer(half))
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
                     keep["bridge"].append(end.buffer(half, cap_style="flat"))
-    for line in shapely.get_parts(shapely.line_merge(shapely.MultiLineString(tunnels))):
-        ends = [line] if line.length < 2 * MOUTH else [substring(line, 0, MOUTH), substring(line, -MOUTH, line.length)]
-        keep["tunnel"] += [e for e in ends if not courts(*shapely.get_coordinates(e).T).any()]  # one that ends below a court is deep there
+    keep["tunnel"] = mouths(tunnels)
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
@@ -242,9 +254,9 @@ def main(data, raw):
     ask *= free(P) * inside
 
     y0, n = ground(P), len(P)
-    under, lower = below(P, K, segments, y0, keep, data, raw)
+    under, higher = below(P, K, segments, y0, keep["bridge"] + keep["tunnel"] + keep["pool"], data, raw)
     under *= inside
-    y0 += under * lower
+    y0 += higher * inside
     ask = np.maximum(ask, under * free(P))
 
     # The height of the bed: that of the ground down the middle, ironed out, and the same for streets side by side
