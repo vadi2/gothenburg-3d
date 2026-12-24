@@ -822,7 +822,12 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
 
   /** More of the same shelters, for the tram platforms (tram-platforms.js), which are laid later. rot: their open side faces +z turned by it. */
-  if (farShelter) ctx.streetDetails.addShelters = (list) => { shelters.push(...list); ctx.posts.push({ kind: 'shelter', items: list, parts: GLASS }); lx = Infinity; };
+  if (farShelter) ctx.streetDetails.addShelters = (list) => {
+    const more = [...shelters, ...list]; // `shelters` itself is in ctx.posts already
+    for (const k of kinds) if (k.items === shelters) k.items = more;
+    ctx.posts.push({ kind: 'shelter', items: list, parts: GLASS });
+    lx = Infinity;
+  };
 
   function refill(x, z) {
     for (const k of kinds) {

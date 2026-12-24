@@ -187,9 +187,10 @@ function* build(ctx, photo) {
     tris += mesh.geometry.index.count / 3;
     yield;
   }
+  if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
+  for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
   yield* furnish(ctx, group, laid, H, clear, platformAt);
   ctx.scene.add(group);
-  if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
   ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
   ctx.platforms = platforms;
@@ -231,12 +232,12 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
     }
     if (w < 2.5 || !ctx.streetDetails?.addShelters) continue;
     for (const off of SHELTER_OFF) {
-      const q = from(off), ends = [from(off - 2), from(off + 2)];
-      if (!q || ends.some((e) => !e)) continue;
+      const q = from(off), along = [-2, -1, 0, 1, 2].map((d) => from(off + d)), ends = [along[0], along[4]];
+      if (!q || along.some((e) => !e)) continue;
       const p = at(q, w - 0.84); // its back stands along the back edge
       if (roofed(p, ROOFED)) break;
       if (signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 3) || ends.some((e) => Math.abs(e.rx * q.rx + e.rz * q.rz) < 0.997)) continue; // not in a bend
-      if (![0.95, w / 2 + 0.4, w].every((d) => [ends[0], q, ends[1]].every((e) => { const c = at(e, d); return clear(c.x, c.z, 0, 0); }))) continue;
+      if (![0.95, 1.5, 2, w].every((d) => along.every((e) => { const c = at(e, d); return clear(c.x, c.z, 0, 0); }))) continue;
       roofs.push([p.x, p.z]);
       shelters.push({ ...p, rot: Math.atan2(-q.rx, -q.rz) });
       break;
