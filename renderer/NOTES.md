@@ -75,6 +75,8 @@
 - Windows in December: candle arches and paper stars are drawn by `advent()` in `pathtrace.wgsl`, 11 cm behind the pane, when `night` is above 0.3. They cost no triangles.
 - `pack-web.py` takes the start page's backgrounds from `gallery/`: when a picture there is replaced, change the list.
 - Hair and skull above a hat's rim are left out when compiling (`people.h`): they poked through the wool.
+- Knitted hats start two fingers above the brow bones, not a fixed length below the top of the head: hair is high on some. A scarf may not reach further out than the
+  collar over it (`inside` in `winter.mjs`). The photographed knit has 130 stitches per repeat: 1.4 repeats per metre gives stitches of 5 mm.
 - Room photos can show real names. `shopPhoto` darkens the one that was found; look at a photo at full size before adding it.
 - Snow: `snow 0..1` lies (`settle` in `pathtrace.wgsl`: whatever is level and has open sky above it), `flakes 80` falls, `trod x,z,dx,dz,half width` is where
   people have walked. Those work with every scene. `gbg-compile --snow <m>` also builds ridges on sills, ledges and garlands (`drift` in `geo.h`).
@@ -103,5 +105,9 @@
 - Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
   coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 
+- `--moving` (films) lets people walk straight on without looking where: check the shot for walls in their way, as at Götaplatsen, where the cut starts later for that reason.
+  `--living` (viewer) looks for free ways first.
+- `height()` in `compile.cpp` gives the finished surface once the world is built (`trod`), so whatever stands on the ground is placed after that. The hills' own height is up to 13 cm off beside the streets.
+
 ## Next
-Join the film's shots (`shots/film`, workflow Film) into one file and link it. Weak: faces close up, riding boots on one person, leaves of the plant boxes are too shiny and angular.
+Weak: leaves of the plant boxes are too shiny and angular.
