@@ -20,10 +20,13 @@ seventeen houses in the photo, which all fall within 11 pixels of 2,300, so whic
 | 2300, 3695 | A long office of four floors, grey-yellow, narrow white windows, flat roof |
 | 2292 to 2468, 3809 to 3904 | An estate: three slabs of four floors with unbroken white balconies; five towers of seven floors, white with two upright pink fields, end walls of yellow-brown brick |
 | 2277 to 2335, 4023 to 4098 | Yellow-brown brick, four floors, dark hipped roofs, dark balconies |
+| 2320 to 1750, 3420 to 3700 | Sixty-one villas, house by house in `parkgatan.js`: two thirds white, cream or pale grey, a few yellow, three red-brown; tiles brown more often than red, some dark; a dozen with a gambrel roof |
+| 1550 to 1650, 3570 to 3630 | Long rows of three floors, olive-beige, brown-red tiles |
 
 **Assumed.** Where one house ends in a block (cut where the colour changes in the photo, square through the wing); all walls that face west or into a yard;
-the parking deck (2432, 3974) and the nursery (2340, 3968), which are hidden: only that they are lower than what stands in front. There are no measured heights here,
+the parking deck (2432, 3974) and the nursery (2340, 3968), which are hidden: only that they are lower than what stands in front;
+that a villa is boarded. There are no measured heights here,
 this is Mölndal: they follow from the floors counted, for offices and halls from the size in the photo.
 
-**Still wrong in the game.** The turret at 2391, 3481. The villas up the slope: mostly white, cream or pale grey in the photo, too many are red.
+**Still wrong in the game.** The turret at 2391, 3481. The villas hidden behind trees keep the game's own colours, and which villas are boarded and which rendered is not known.
 The red-brick mill south of Berghemsgatan was not looked at.

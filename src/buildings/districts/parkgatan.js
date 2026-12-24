@@ -1,12 +1,13 @@
 // The south end of Krokslätt: the blocks at Krokslätts Parkgata, the works along the river, and the estate at Marielundsgatan down to the old mill.
 // Colours, floors and roofs after a photo of 2017 from the hill across the valley; see docs/reference/krokslatts-parkgata.md, also for what is a guess.
-import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', GREY = '#a9aaa8', BLACK = '#3c3e42'; // roofs, before the game darkens them
+const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', GREY = '#a9aaa8', BLACK = '#3c3e42', DARK = '#5a5c61'; // roofs, before the game darkens them
 
 const block = (wall, felt, more) => ({ style: LAMELLA, felt, walls: [wall], roof: 'gabled', tiles: 1, plain: 1, ...more });
 const flat = (style, wall, felt, more) => ({ style, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.4, plain: 1, ...more });
+const villa = (wall, felt, gambrel) => ({ style: WOOD, felt, walls: [wall], roof: gambrel ? 'gambrel' : 'gabled' });
 
 export const LOOKS = {
   parkWhite: flat(LAMELLA, '#e2e3e0', GREY, { cap: '#cfd0cd' }),
@@ -56,6 +57,30 @@ export const LOOKS = {
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
   parkSheet: { style: INDUSTRY, hall: 1, walls: ['#a5adb8'], roof: 'gabled', sheet: '#c3ae84' },
   parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5d4f50', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
+  // Villas: boards or render, the photo does not tell; boards here.
+  parkVillaWhiteBrown: villa('#e4e4df', BROWN),
+  parkVillaWhiteOrange: villa('#e4e4df', ORANGE),
+  parkVillaWhiteRed: villa('#e4e4df', RED),
+  parkVillaWhiteDark: villa('#e4e4df', DARK),
+  parkVillaWhiteDarkGambrel: villa('#e4e4df', DARK, 1),
+  parkVillaWhiteOrangeGambrel: villa('#e4e4df', ORANGE, 1),
+  parkVillaWhiteBrownGambrel: villa('#e4e4df', BROWN, 1),
+  parkVillaCreamBrown: villa('#e4dcc4', BROWN),
+  parkVillaCreamBrownGambrel: villa('#e4dcc4', BROWN, 1),
+  parkVillaCreamRed: villa('#e4dcc4', RED),
+  parkVillaCreamOrange: villa('#e4dcc4', ORANGE),
+  parkVillaYellowBrown: villa('#d9c491', BROWN),
+  parkVillaYellowDark: villa('#d9c491', DARK),
+  parkVillaGreyRed: villa('#cdd0ce', RED),
+  parkVillaGreyBrown: villa('#cdd0ce', BROWN),
+  parkVillaGreyBrownGambrel: villa('#cdd0ce', BROWN, 1),
+  parkVillaGreyDark: villa('#cdd0ce', DARK),
+  parkVillaGreyOrange: villa('#cdd0ce', ORANGE),
+  parkVillaSlateDark: villa('#7d8791', DARK),
+  parkVillaSlateDarkGambrel: villa('#7d8791', DARK, 1),
+  parkVillaRustBrown: villa('#7b4d40', BROWN),
+  parkVillaRustBrownGambrel: villa('#7b4d40', BROWN, 1),
+  parkRowOlive: block('#b3a27e', BROWN),
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it (1: is wrong on the map).
@@ -85,6 +110,22 @@ const HOUSES = [
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
   [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2321, 4035, 'parkForest', 143], [2335, 4098, 'parkForest', 143], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
+  // The villas up the slope, those that show in the photo.
+  [2216, 3628, 'parkVillaWhiteBrown'], [2198, 3637, 'parkVillaWhiteBrown'], [2094, 3664, 'parkVillaWhiteBrown'], [2145, 3583, 'parkVillaWhiteBrown'], [2250, 3508, 'parkVillaWhiteBrown'],
+  [2280, 3500, 'parkVillaWhiteBrown'], [2011, 3449, 'parkVillaWhiteOrange'], [2044, 3449, 'parkVillaWhiteBrown'], [1945, 3511, 'parkVillaWhiteRed'], [1980, 3422, 'parkVillaWhiteBrown'],
+  [2059, 3557, 'parkVillaWhiteOrange'], [2025, 3571, 'parkVillaWhiteOrange'], [2040, 3563, 'parkVillaWhiteOrange'], [1841, 3540, 'parkVillaWhiteBrown'], [2262, 3546, 'parkVillaWhiteDark'],
+  [2140, 3664, 'parkVillaWhiteDark'], [2145, 3628, 'parkVillaWhiteDark'], [2058, 3673, 'parkVillaWhiteDark'], [1994, 3585, 'parkVillaWhiteDark'], [2263, 3606, 'parkVillaWhiteDark'],
+  [2167, 3577, 'parkVillaWhiteDarkGambrel'], [2165, 3617, 'parkVillaWhiteDarkGambrel'], [2202, 3520, 'parkVillaWhiteDark'], [1760, 3617, 'parkVillaWhiteDark'], [2203, 3597, 'parkVillaWhiteOrangeGambrel'],
+  [2225, 3514, 'parkVillaWhiteBrownGambrel'], [1824, 3572, 'parkVillaWhiteBrownGambrel'], [2125, 3591, 'parkVillaCreamBrown'], [2084, 3516, 'parkVillaCreamBrownGambrel'], [2034, 3617, 'parkVillaCreamRed'],
+  [1963, 3493, 'parkVillaCreamBrownGambrel'], [1940, 3484, 'parkVillaCreamBrownGambrel'], [2066, 3442, 'parkVillaCreamOrange', 72], [2180, 3646, 'parkVillaYellowBrown'], [2124, 3679, 'parkVillaYellowBrown'],
+  [2237, 3555, 'parkVillaYellowBrown'], [2228, 3586, 'parkVillaYellowBrown'], [2176, 3528, 'parkVillaYellowBrown'], [1964, 3454, 'parkVillaYellowBrown'], [2159, 3659, 'parkVillaYellowDark'],
+  [2156, 3534, 'parkVillaYellowDark'], [2049, 3491, 'parkVillaYellowDark'], [2078, 3615, 'parkVillaGreyRed'], [2055, 3624, 'parkVillaGreyRed'], [2025, 3493, 'parkVillaGreyBrown', 86],
+  [1990, 3451, 'parkVillaGreyBrown', 66, 1], [2056, 3525, 'parkVillaGreyBrownGambrel'], [1912, 3501, 'parkVillaGreyBrown'], [2304, 3502, 'parkVillaGreyDark'], [2217, 3561, 'parkVillaGreyDark'],
+  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown'], [2118, 3624, 'parkVillaGreyBrown'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange'],
+  [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1], [2074, 3479, 'parkVillaSlateDark'], [2087, 3699, 'parkVillaRustBrown'], [1946, 3438, 'parkVillaRustBrown', 66, 1],
+  [1886, 3537, 'parkVillaRustBrownGambrel'],
+  // The long rows at the top of the slope.
+  [1647, 3630, 'parkRowOlive', 118], [1653, 3595, 'parkRowOlive', 118], [1562, 3607, 'parkRowOlive', 118], [1550, 3570, 'parkRowOlive', 118],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
