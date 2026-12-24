@@ -31,7 +31,7 @@ STANDS = ['bikes', 'clothes', 'chairs']  # from pipeline/shop_stands.mjs: what s
 CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35, 'bikes': 0.8}
 # Then how much colour and brightness to keep, and a curve that darkens the shadows, for the ones with a cast that differs from lamp to lamp; they get one warm light instead, or a part of it.
 TONE = {'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
-        'clothes': (0.9, 1.45, 1.1, 0.4), 'shoes': (0.9, 1.35, 1, 0.4), 'salon': (0.75, 1.15, 1, 0.4)}
+        'clothes': (1, 1.0, 1.5, 0.7), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4)}
 WARM = (1.07, 1.0, 0.84)
 # Signs and badges to make unreadable: left, top, right, bottom as parts of the cell.
 BLUR = {
