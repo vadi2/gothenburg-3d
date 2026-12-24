@@ -41,12 +41,13 @@ same photo are more reliable than any single value.
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |
+| [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the tables and brick on Tredje Långgatan |
-| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays and no gable; Sjömanskyrkan; dark church spires |
+| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
@@ -64,7 +65,7 @@ same photo are more reliable than any single value.
 | Långgatorna | -1085,808; -1024,975; -966,951 | Offices, fire station and workshop right since #674 and #675; no tables on Tredje Långgatan | langgatorna |
 | Linnégatan | -880,1378; -900,1008; -872,1352 | Plain blocks, many white; no tower, gable or spire | linnegatan |
 | Skansen Kronan | -650,1262; -583,1095, 58 m up | Dark roof and smooth beige walls; no wood towards Haga | skansen-kronan |
-| Eriksberg | -2912,150, 62 m up; -2950,330 | White blocks on lawn; cream towers | eriksberg |
+| Eriksberg | -2912,150, 62 m up; -2950,330; -3060,900, 70 m up | White blocks on lawn; the shipyard's halls are white palaces | eriksberg |
 | Ullevi | 1060,215; 900,330 | Right since #696 | ullevi |
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Bath and halls right since #713; a town house for a stand, lawn for a car park | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719; small single trees, a pink house of six floors | tradgardsforeningen |
@@ -72,6 +73,11 @@ same photo are more reliable than any single value.
 | Vasaplatsen | 165,860 | White plaster instead of brick | landmarks-compared |
 | Stora Teatern | 290,462 | Cream with a gable | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | An office with glass bands | landmarks-compared |
+| The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
+| Saluhallen, Kronhuset | 128,462; -150,-15 | A glass barrel and no awnings; no green shutters | landmarks-compared |
+| The water tower in Slottsskogen | -1475,2425 | A block of flats | landmarks-compared |
+| The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | One white block; no fountain | landmarks-compared |
+| Slakthuset | 1985,-2440 | Sheds of corrugated sheet, no tower | slakthuset |
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607; the houses beside them are plaster palaces | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards and lanterns are there; statue base and its chain | streets, walls, furniture |
