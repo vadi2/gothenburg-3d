@@ -13,6 +13,7 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { TUNNELS } from '../core/tram-tunnels.js';
 import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
@@ -1149,9 +1150,6 @@ function beamMesh(THREE, trams, lit) {
 }
 
 // ---------- Data (decimetres, x = east, y = north; Overture Maps 2026-12-16.0 / OpenStreetMap)
-
-/** Tunnels long enough to vanish into, as [x, y, x, y] mouths: Chalmers-Korsvägen, one per track. */
-const TUNNELS = [[4439,-18892,13870,-16322],[13809,-16223,4427,-18810]];
 
 /** Tram stop positions [x, y, x, y, ...]: `railway=tram_stop` points in the infrastructure theme. */
 const STOPS = [

@@ -10,6 +10,7 @@ import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../c
 import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
+import { outsideTunnel } from '../core/tram-tunnels.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 
@@ -89,7 +90,7 @@ export default {
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
         for (const line of lines) {
-          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: s.lv < 0 ? lowRail : tramRail }); // below the street nothing finer is laid
+          if (s.c === 'tram') for (const part of s.lv < 0 ? outsideTunnel(line) : [line]) for (const off of [-0.72, 0.72]) rails.push({ xz: offset(part, off), width: 0.12, y: 0.18 + y, color: s.lv < 0 ? lowRail : tramRail }); // below the street nothing finer is laid
           else railStrips((off, half, up, colour) => rails.push({ xz: offset(line, off), width: 2 * half, y: 0.18 + y + up, color: iron[colour] }), s.c === 'unknown');
         }
         if (s.br) bridges.push({ xz, width: 4 });
