@@ -7,7 +7,7 @@ the game shows the same picture, so each house can be paired with its outline.
 
 | Place (x, z) | Seen |
 |---|---|
-| The curve (1690, 2171) | eight floors of yellow brick, upright strips and a band under the eaves in orange-pink render, a red ledge over the ground floor, a low roof of light brown tiles. Two smaller houses of the same kind behind it |
+| The curve (1690, 2171) | eight floors of yellow brick, upright strips and a band under the eaves in orange-pink render, a red ledge over the ground floor (the city's base map has it: a ground floor 5.5 m high that stands out about 2 m, with a red roof of its own), a low roof of light brown tiles. Seven sections, 22 m high from the garden, all with one height of the eaves; on the aerial photo of 2025 pale strips lie over the roof between them, and a flat-topped room stands on the street side of each. Two smaller houses of the same kind behind it |
 | Shops at Mölndalsvägen (1630, 2011) | one floor with a white edge along the tracks; behind it two slabs of yellow brick with dark balconies and dark roofs, seven floors |
 | Slabs further north (1567, 1896 to 1463, 1707) | yellow-grey brick with white balconies under red tiles; two of orange-brown brick under brown-red roofs; a grey-brown one |
 | The office across the street (1731, 2020) | six floors of yellow brick, a dark flat roof with white boxes on it |
@@ -21,11 +21,11 @@ the game shows the same picture, so each house can be paired with its outline.
 | Olofshöjd (1560, 2205) | red-orange brick, three floors, on a floor or two of grey concrete with bands of windows; roofs orange-red with one long slope behind a thin high edge |
 
 **Heights** are the measured ones ([heights.md](heights.md)), the eleven cut pieces included. They corrected the count from the photo: the blocks south of
-Thorburnsgatan have three floors over a basement with windows, not four. The curve is drawn with eight rows of windows, as counted.
+Thorburnsgatan have three floors over a basement with windows, not four. The curve is built by hand (`src/features/landmarks/krokslatt-arc.js`): two rows of windows in the ground floor's 5.5 m, seven above.
 
 **Assumed.** Where one house ends in the two blocks that the map draws as one outline (cut in `pipeline/split_blocks.py`); all sides that face away from the camera; that nothing
-has been painted since 2013.
+has been painted since 2013. The curve's walls towards the garden: windows, doors and balconies are counted off the shadows on the aerial photo, not seen from the ground.
 
-**Still wrong in the game.** The curve has no small raised parts over its stairs. At most houses of Olofshöjd the concrete floor below the brick is a
+**Still wrong in the game.** At most houses of Olofshöjd the concrete floor below the brick is a
 bare wall without windows. The dark red corner house gets five and four floors from its height; the photo shows about six. The villas west of Olofshöjd are mostly white, cream or pale yellow under red tiles, fewer are red than the game shows. The blocks
 further south, at Fredriksdalsgatan and Varbergsgatan, are not done.

@@ -106,7 +106,7 @@ export default {
     const focus = new THREE.Vector3(), view = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
     let extent = 0, fittedY = 0, lightDist = 0, texelX = 1, texelY = 1;
     ctx.onUpdate((dt) => {
-      if (sky.running) { sky.time = (sky.time + (dt * 24) / (DAY * 60)) % 24; apply(); }
+      if (sky.running && !ctx.loading.active) { sky.time = (sky.time + (dt * 24) / (DAY * 60)) % 24; apply(); }
       dome.visible = true;
       uniforms.time.value += dt;
       camera.getWorldDirection(view);

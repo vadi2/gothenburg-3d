@@ -164,8 +164,8 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
     const blob = await new Promise((ok) => o.material.map.image.toBlob(ok, 'image/png'));
     await fetch(`http://localhost:${sinkPort}/${name}.png`, { method: 'POST', body: blob }); atlases.push(name);
   }
-  { // photographs of rooms like these (src/features/shops/rooms.js)
-    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0);
+  { // photographs of rooms like these (src/features/shops/rooms.js): the first 7 rows, below which are only goods; with the 7 rows of drawings that stays under 8192 pixels, the most some graphics cards take
+    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), c = new OffscreenCanvas(im.width, Math.min(im.height, im.width * 0.15625 * 7)); c.getContext('2d').drawImage(im, 0, 0);
     await fetch(`http://localhost:${sinkPort}/shop-photos.jpg`, { method: 'POST', body: await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) });
   }
   const groundAt = await send(ground);
