@@ -11,7 +11,7 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 | ![](gallery/gota.webp) | Poseidon at Götaplatsen, looking down Avenyn in the first snow | 1920 x 804 | still, 48 rays per pixel, denoised | 9 min |
 | ![](gallery/roofs.webp) | Skansen Kronan above the snowy roofs of Haga | 1920 x 804 | still, 48 rays per pixel, denoised | 7 min |
 | ![](gallery/canal.webp) | The fish hall by the canal, first snow | 1920 x 804 | still, 48 rays per pixel, denoised | 8 min |
-| ![](gallery/snow.webp) | Haga Nygata in snowfall | 1920 x 804 | still, 48 rays per pixel, denoised | 14 min |
+| ![](gallery/umbrella.webp) | Haga Nygata in drizzle, a December evening | 1920 x 804 | still, 40 rays per pixel, denoised | 8 min |
 | ![](gallery/fog.webp) | Avenyn in fog: every lamp lights the air around it | 1920 x 804 | still, 64 rays per pixel, denoised | 34 min |
 
 These were made on a computer **without a graphics card** (4 processor cores emulating one), so the times say nothing about
@@ -21,7 +21,7 @@ a real card. What a real card manages is not known yet: nobody has measured it.
 
 **In the browser:** <https://vadi2.github.io/gothenburg-3d/film/>. It needs WebGPU: Chrome or Edge. Chrome on Linux may need the
 switch `chrome://flags/#enable-unsafe-webgpu`. There are eight places to
-choose from: the sailing ship strung with lights (about 56 MB), Götaplatsen in the snow (about 83 MB), the roofs of Haga in snow (about 83 MB), the fish hall by the canal in the first snow (about 81 MB), Avenyn on a wet evening in December (about 93 MB), Haga in drizzle or snow (about 86 MB), a tram at Valand (about 83 MB) and the harbour in low sun (about 63 MB).
+choose from: the sailing ship strung with lights (about 56 MB), Götaplatsen in the snow (about 83 MB), the roofs of Haga in snow (about 83 MB), the fish hall by the canal in the first snow (about 81 MB), Avenyn on a wet evening in December (about 94 MB), Haga in drizzle or snow (about 87 MB), a tram at Valand (about 83 MB) and the harbour in low sun (about 63 MB).
 
 **On Linux**, with a Vulkan driver, nothing to install:
 

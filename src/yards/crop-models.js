@@ -24,11 +24,11 @@ function bush(T, parts, x, y, z, r, high, many, size, luck, colours, narrow = 0.
   }
 }
 
-/** The dug earth of a bed: three low ridges with a ragged edge. */
-export function soil(T) {
-  const g = new T.PlaneGeometry(3, 1.3, 20, 12).rotateX(-Math.PI / 2), p = g.attributes.position, tone = new T.Color(), colours = [];
+/** The dug earth of a bed: low ridges with a ragged edge. */
+export function soil(T, long = 3, wide = 1.3) {
+  const g = new T.PlaneGeometry(long, wide, Math.round(long * 6.7), Math.round(wide * 9.2)).rotateX(-Math.PI / 2), p = g.attributes.position, tone = new T.Color(), colours = [];
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), l = luckOf(i, 1), edge = Math.abs(x) > 1.45 || Math.abs(z) > 0.63;
+    const x = p.getX(i), z = p.getZ(i), l = luckOf(i, 1), edge = Math.abs(x) > long / 2 - 0.05 || Math.abs(z) > wide / 2 - 0.02;
     p.setXYZ(i, x + (edge ? 0.1 : 0.05) * (l - 0.5), edge ? 0 : 0.035 + 0.03 * Math.cos(z * 14.5) + 0.02 * l, z + (edge ? 0.1 : 0.03) * (luckOf(i, 2) - 0.5));
     tone.set('#4b3727').multiplyScalar(0.75 + 0.45 * luckOf(i, 3) + (edge ? 0.1 : 0));
     colours.push(tone.r, tone.g, tone.b);
@@ -97,6 +97,48 @@ export function blooms(T) {
       parts.push([head, petal], [new T.OctahedronGeometry(wide * 0.32, 0).translate(x + r * Math.cos(a), y + 0.1 * wide, z + r * Math.sin(a)), heart]);
     }
   }
+  return model(T, parts);
+}
+
+/** A flower head: petals in a shallow cup round a heart, turned a way and tilted. */
+function head(T, parts, x, y, z, wide, tilt, turn, petal, heart) {
+  const g = new T.ConeGeometry(wide, 0.35 * wide, 7, 1, true).rotateX(Math.PI).rotateX(tilt).rotateY(turn).translate(x, y, z), up = g.attributes.normal;
+  for (let q = 0; q < up.count; q++) up.setXYZ(q, 0, 1, 0);
+  parts.push([g, petal], [new T.OctahedronGeometry(wide * 0.35, 0).translate(x, y + 0.1 * wide, z), heart]);
+}
+
+/** A piece of flower border, 1.5 m long and 0.6 m wide: high perennials at the back (-z), low ones in front. */
+export function border(T) {
+  const parts = [], BACK = [['#6a57a8', '#483a80', 0.85], ['#b65a9c', '#8c3c78', 0.8], ['#e3bd2e', '#7a4a14', 0.78]], FRONT = [['#e8e4da', '#d9a520', 0.36], ['#c2264a', '#7d1230', 0.3], ['#7f8fc8', '#5a68a4', 0.34], ['#e08a1c', '#a8500e', 0.28]];
+  for (let i = 0; i < 4; i++) for (const j of [0, 1]) {
+    const l = luckOf(i, j + 61), [petal, heart, tall] = j ? FRONT[i] : BACK[(i * 2 + 1) % 3], high = tall * (0.85 + 0.3 * l), x = -0.57 + i * 0.38 + 0.08 * (l - 0.5), z = j ? 0.15 : -0.13;
+    bush(T, parts, x, 0.02, z, j ? 0.2 : 0.19, 0.92 * high, j ? 34 : 52, j ? 0.14 : 0.21, i + 5 * j, [['#4d7434', '#588040', '#41662c'], ['#5c7f4a', '#688c55', '#4f7040']][(i + j) & 1], j ? 0.3 : 0.24);
+    for (let k = 0; k < 6; k++) { const m = luckOf(i * 6 + k, j + 71), a = 1.05 * k + m, out = 0.05 + 0.13 * luckOf(k, i + 72); head(T, parts, x + out * Math.cos(a), high * (1.08 - 2.2 * out * m), z + out * Math.sin(a), 0.045 * (0.8 + 0.5 * m), 0.5 * m, a, petal, heart); }
+  }
+  return model(T, parts);
+}
+
+/** The same length of rose bushes with lavender in front. */
+export function roses(T) {
+  const parts = [];
+  for (let i = 0; i < 2; i++) {
+    const x = -0.38 + i * 0.76, petal = ['#c8375a', '#ecd9d2'][i], heart = ['#9a1f3e', '#e2b8ae'][i], high = 0.8 + 0.15 * i;
+    bush(T, parts, x, 0.12, -0.08, 0.32, high - 0.12, 95, 0.14, i + 81, ['#3d5f2b', '#476a30', '#355425'], 0.42);
+    for (let k = 0; k < 9; k++) { const m = luckOf(i * 9 + k, 91), a = 2.4 * k, out = 0.3 * Math.sqrt((k + 0.5) / 9); head(T, parts, x + out * Math.cos(a), high * (1.05 - 1.6 * out * out - 0.06 * m), -0.08 + out * Math.sin(a), 0.055 * (0.8 + 0.4 * m), 2 * out, 1.57 - a, petal, heart); }
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = -0.6 + i * 0.3;
+    bush(T, parts, x, 0.02, 0.2, 0.12, 0.26, 20, 0.13, i + 85, ['#7b8a72', '#87967c'], 0.12);
+    for (let k = 0; k < 4; k++) { const m = luckOf(i * 4 + k, 95), a = 1.57 * k + m; parts.push([new T.ConeGeometry(0.016, 0.15, 3).rotateX(0.35 * Math.sin(a)).rotateZ(-0.35 * Math.cos(a)).translate(x + 0.07 * Math.cos(a), 0.34 + 0.05 * m, 0.2 + 0.06 * Math.sin(a)), '#7463ad']); }
+  }
+  return model(T, parts);
+}
+
+/** Both from afar. */
+export function borderAfar(T, rose) {
+  const parts = [], petals = rose ? ['#c8375a', '#ecd9d2', '#7463ad'] : ['#6a57a8', '#e3bd2e', '#e8e4da', '#c2264a', '#b65a9c'], high = rose ? 0.85 : 0.75;
+  for (let i = 0; i < 4; i++) bush(T, parts, -0.57 + i * 0.38, 0.02, 0, 0.24, high * (0.75 + 0.3 * luckOf(i, 101)), 14, 0.32, i + 87, ['#456b2f', '#507839', '#3d6029'], 0.4);
+  for (let i = 0; i < 14; i++) parts.push([new T.PlaneGeometry(0.11, 0.11).rotateX(-1.1).rotateY(6.283 * luckOf(i, 103)).translate(-0.68 + i * 0.105, high * (0.45 + 0.6 * luckOf(i, 104)), 0.3 * (luckOf(i, 105) - 0.5)), petals[i % petals.length]]);
   return model(T, parts);
 }
 
