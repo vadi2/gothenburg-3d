@@ -331,6 +331,7 @@ function finishDeck(d) {
   dress(d);
 }
 
+const CREST = 26; // m that it stays nearly level, clear of the street just beyond the end
 /** Where a raised railway on land runs into the track of a bridge over water, that track comes down from there gently. */
 function carryOn(decks, end) {
   for (const d of decks) {
@@ -340,12 +341,13 @@ function carryOn(decks, end) {
     if (at < 0) continue;
     d.raised = true;
     for (const step of [-1, 1]) {
-      let y = end.y + lift;
+      let y = end.y + lift, m = 0;
       for (let i = at; pts[i]; i += step) {
         const p = pts[i], q = pts[i + step];
         if (p.y >= y && i !== at) break;
         p.h += Math.max(0, y - p.y); p.y = Math.max(p.y, y); p.up = p.h > 0.05 || p.wet;
-        if (q) y -= 0.05 * Math.hypot(q.x - p.x, q.z - p.z);
+        const l = q ? Math.hypot(q.x - p.x, q.z - p.z) : 0;
+        y -= (m < CREST ? 0.02 : 0.055) * l; m += l;
         if (y <= p.base + lift && !p.wet) break;
       }
     }

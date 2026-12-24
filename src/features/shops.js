@@ -670,7 +670,7 @@ function streetSide(ctx, s, e) {
   const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
-  for (const [k, d] of [[0, 2.2], [1, 0.7], [-1, 0.7]])
+  for (const [k, d] of [[0, 2.2], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
