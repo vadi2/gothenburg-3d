@@ -1,7 +1,7 @@
 // Överås: the villas on Prospect Hill, Överåsgatan, Valåsgatan and in Bö, the terraces round Daltorpsgatan and Brödragatan, Smaragdödlan, and the
 // large houses of the 19th century among them. After the city museum's book and the city's aerial photo of 2025, where a strip of wall shows
 // beside most roofs; see docs/reference/overas.md, also for what is a guess.
-import { LAMELLA, STONE, WOOD } from '../styles.js';
+import { LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 // Not one dark red house shows on the photo; white and light walls everywhere. Colours of roofs are read off the photo elsewhere, but for sheet.
@@ -36,8 +36,8 @@ export const LOOKS = {
   ovRenderCopper: sheeted(COPPER, { roof: 'hipped', pitch: 0.35 }),
   ovSemi: render(), // in pairs
   // Garages and sheds from the survey: their walls hardly show, but none is red.
-  ovShed: { walls: ['#dedbd0', '#a8a49a', '#c9c6bc', '#8c8579'] },
-  ovShedPale: { walls: ['#dedbd0'], cap: '#c9cdca', deck: ['#c3cbc8'] }, // between two houses, under pale sheet
+  ovShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc', '#8c8579'] },
+  ovShedPale: { style: PLAIN, walls: ['#dedbd0'], sheet: '#c3cbc8', cap: '#c9cdca', deck: ['#c3cbc8'] }, // between two houses, under pale sheet
   ovFlat: flat(LIGHT, '#d6d4cd'),
   // The garden of Wilhelmsberg, 1973.
   ovBrickVilla: render({ walls: ['#8a5a48', '#7f5243'], brick: 1 }),

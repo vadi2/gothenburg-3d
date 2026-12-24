@@ -1,7 +1,7 @@
 // Kärralund: the villas and terraces round Aroseniusgatan and Anders Zornsgatan, the slabs of 1944 to 1948 down to Birkagatan and Iskällareliden, the
 // school, Broströmsgården, the farm of Stora Torp, and the new white quarter south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
-import { INDUSTRY, LAMELLA, STONE, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
@@ -19,9 +19,9 @@ export const LOOKS = {
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
   // The sheds between their gardens. Their walls hardly show: a guess.
-  kaShed: { walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
-  kaShedWhite: { walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
-  kaShedGrey: { walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
+  kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
+  kaShedWhite: { style: PLAIN, walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
+  kaShedGrey: { style: PLAIN, walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey.
   kaGreyRidge: fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#565d63' }),
   kaBlueRidge: fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8fa6b5' }),
