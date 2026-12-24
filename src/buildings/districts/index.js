@@ -59,6 +59,7 @@ import * as skar from './skar.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
+import * as skarNorth from './skar-north.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -122,6 +123,7 @@ const DISTRICTS = [
   sandarna,
   jakobsdal,
   rangeltorp,
+  skarNorth, // before skar: it takes the school from it
   skarSouth, // before skar: it takes the gabled terraces and the house with shops from it
   skar,
   slakthuset,
