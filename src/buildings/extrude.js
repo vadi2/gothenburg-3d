@@ -22,6 +22,7 @@ import {
   rowOfLights, dormer, stackTop, cornerTower, gabledBay,
   roofPlanes,
 } from './roofs.js';
+import { roofWorks } from './roof-works.js';
 import { dress } from './districts/dressing.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
@@ -531,7 +532,7 @@ export const extruder = {
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
             if (look?.stack) addStacks(top, yT, area);
           } else bare++;
-          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set && !look?.noPlant) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
+          if (area > PLANT_AREA && b.c !== 'stadium' && !seen?.steps && !look?.set && !look?.noPlant && !look?.works) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         t.setNormal(0, 1, 0);
@@ -541,6 +542,7 @@ export const extruder = {
       }
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
+      if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, yE - PARAPET, o.rise); }
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {

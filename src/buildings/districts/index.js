@@ -82,6 +82,7 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  torpa, // before Gamlestaden, which also has a look for two of its houses
   gamlestaden,
   garda,
   graberget,
@@ -123,7 +124,6 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
-  torpa,
   valhalla,
   parks,
   wieselgren,

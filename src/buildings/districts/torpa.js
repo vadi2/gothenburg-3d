@@ -1,14 +1,34 @@
-// Torpa: Sävenäs farm by the river, and the red-roofed store of the factory east of it. What is seen and what is a guess: docs/reference/torpa.md.
-import { INDUSTRY, WOOD } from '../styles.js';
+// Torpa: the ball-bearing works south of the river with what stands on its roofs, the railway's depot and roundhouse, and Sävenäs farm.
+// What is seen and what is a guess: docs/reference/torpa.md.
+import { INDUSTRY, MODERN, WOOD } from '../styles.js';
+import { LOOKS as WORKS } from './gamlestaden.js';
 import { settleHouses } from './settle.js';
+import * as roofs from './torpa-roofs.js';
+
+const GREY = '#525c63', flat = (look, felt, works) => ({ ...look, roof: 'flat', felt, ...(works && { works }) });
 
 export const LOOKS = {
   torpaFarm: { style: WOOD, walls: ['#e4d3a2'], roof: 'hipped', tiles: 1 },
   torpaWing: { style: WOOD, walls: ['#e4d3a2'], roof: 'gabled' },
   torpaStore: { style: INDUSTRY, walls: ['#8f4a3c'], roof: 'gabled', sheet: '#a3563f' },
+  torpaWorks: flat(WORKS.skfD, GREY, roofs.WORKS_ROOF),
+  torpaHead: flat({ ...WORKS.skfDark, cap: '#dfe0dc' }, GREY, roofs.HEAD_ROOF),
+  torpaWhiteHall: flat({ style: MODERN, walls: ['#cfcdc4'], cap: '#c3c7c8' }, '#dfe1dd', roofs.SOLUTION_ROOF),
+  torpaOffices: flat({ style: MODERN, walls: ['#c2a567'] }, GREY, roofs.OFFICE_ROOF),
+  torpaEast: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, '#606c75', roofs.EAST_ROOF),
+  torpaEdge: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, GREY, roofs.EDGE_ROOF),
+  torpaDepot: flat({ style: INDUSTRY, walls: ['#b35c3b'] }, GREY, roofs.DEPOT_ROOF),
+  torpaRoundhouse: flat({ style: INDUSTRY, walls: ['#8b5a48'], brick: 1 }, '#6d6461', roofs.ROUNDHOUSE_ROOF),
+  torpaCrescent: flat({ style: MODERN, walls: ['#cbb98f'] }, GREY, roofs.CRESCENT_ROOF),
+  torpaDark: flat({ style: MODERN, walls: ['#d3d0c6'] }, GREY),
+  torpaTank: { style: INDUSTRY, walls: ['#cfcfc8'], roof: 'flat', felt: '#dfe3df' },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
-const HOUSES = [[3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore']];
+const HOUSES = [
+  [3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore'],
+  [2847, -2111, 'torpaWorks'], [2868, -2207, 'torpaHead'], [3173, -2163, 'torpaWhiteHall'], [2513, -2052, 'torpaOffices'], [3625, -2343, 'torpaEast'], [3725, -2392, 'torpaEdge'],
+  [3522, -2061, 'torpaDepot'], [3088, -2005, 'torpaRoundhouse'], [2979, -2088, 'torpaCrescent'], [3270, -2292, 'torpaDark'], [3274, -2260, 'torpaTank'],
+];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
