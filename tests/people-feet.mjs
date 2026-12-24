@@ -21,9 +21,25 @@ let city, exit = 0;
 try {
   city = await cityPage();
   const { page } = city, places = [];
+  // Everybody who is drawn, as [x, y, z, how they sit (0: not)]: the built figures, and near the camera the photographed people.
+  await page.evaluate(() => {
+    window.__everybody = () => {
+      const { ctx } = window.__game, all = [], seats = ctx.crowd.groups.filter((g) => g.mode === 'sit' && g.up < 0.5);
+      for (const layer of ['people-close', 'people-near', 'people-far', 'people-scanned']) {
+        const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry?.attributes.aAnim.array;
+        for (let i = 0; i < m.count; i++) {
+          const [x, y, z] = a.slice(i * 16 + 12, i * 16 + 15);
+          // The photographed ones do not tell: whoever is in the place of a group that sits.
+          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : seats.some((g) => Math.hypot((g.bench?.x ?? g.x) - x, (g.bench?.z ?? g.z) - z) < (g.bench ? 0.8 : 1.6)) ? 5 : 0;
+          all.push([x, y, z, sits]);
+        }
+      }
+      return all;
+    };
+  });
   for (const [name, x, z] of PLACES) {
     places.push({ name, ...await page.evaluate(async ({ x, z, OFF }) => {
-      const { ctx, land } = window.__game, { THREE } = ctx, layers = ['people-close', 'people-near', 'people-far'];
+      const { ctx, land } = window.__game, { THREE } = ctx;
       land(x, z);
       // The slabs are built and looked up a slice per frame. Carry on until people are there and the slabs have settled.
       const triangles = () => { let n = 0; ctx.scene.getObjectByName('street-details')?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) n += o.geometry.attributes.position.count; }); return n; };
@@ -101,18 +117,14 @@ try {
           if (hit) near++;
           if (hit && Math.abs(hit.point.y - p.y) > OFF * 2 && !onEdge(p, hit)) floating.push([Math.round(p.x), Math.round(p.z), +(hit.point.y - p.y).toFixed(2)]); // it may be halfway over a kerb
         }
-        for (const layer of layers) {
-          const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
-          for (let i = 0; i < m.count; i++) {
-            const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15);
-            if (pose[i * 4 + 2] > 2.9 || Math.hypot(px - cam.x, py - cam.y, pz - cam.z) > 35) continue; // sitting, or too far to see
-            const hit = drawn(px, py, pz);
-            if (!hit) continue;
-            people++;
-            if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
-            const off = hit.point.y - py;
-            if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
-          }
+        for (const [px, py, pz, sits] of window.__everybody()) {
+          if (sits || Math.hypot(px - cam.x, py - cam.y, pz - cam.z) > 35) continue; // or too far to see
+          const hit = drawn(px, py, pz);
+          if (!hit) continue;
+          people++;
+          if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
+          const off = hit.point.y - py;
+          if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
         }
       }
       return { people, slabs, wrong, prams, travellers, near, floating, grid };
@@ -125,10 +137,7 @@ try {
     ctx.mode = 'shot'; // the camera stays where it is put: people further away are only drawn when they are in view
     ctx.camera.position.set(x, 5, z);
     ctx._update(1 / 30);
-    for (const layer of ['people-close', 'people-near', 'people-far']) {
-      const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array;
-      for (let i = 0; i < m.count; i++) { const k = `${Math.round(a[i * 16 + 12])}, ${Math.round(a[i * 16 + 14])}`; squares.set(k, (squares.get(k) || 0) + 1); }
-    }
+    for (const [px, , pz] of window.__everybody()) { const k = `${Math.round(px)}, ${Math.round(pz)}`; squares.set(k, (squares.get(k) || 0) + 1); }
     return [...squares].sort((p, q) => q[1] - p[1])[0] || ['', 0];
   }, ORIGIN);
   // Benches stand on the ground, also where a path, a street or (near the camera) the slabs of a pavement cover it, and whoever sits on one is level with it.
@@ -146,14 +155,11 @@ try {
       return [Math.round(q.x), Math.round(q.z), +(ctx.heightAt(q.x + ax, q.z + az) - ctx.heightAt(q.x - ax, q.z - az) - 1.4 * (q.roll || 0)).toFixed(2)];
     }).filter((q) => Math.abs(q[2]) > 0.2);
     const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
-    for (const layer of ['people-close', 'people-near', 'people-far']) {
-      const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
-      for (let i = 0; i < m.count; i++) {
-        const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15), g = pose[i * 4 + 2] > 4.9 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
-        if (!g) continue;
-        const b = g.bench, seat = b.y + (b.roll || 0) * ((px - b.x) * Math.cos(b.rot) - (pz - b.z) * Math.sin(b.rot)); // a bench on a slope leans with it
-        if (Math.abs(py - seat) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
-      }
+    for (const [px, py, pz, sits] of window.__everybody()) {
+      const g = sits > 4.9 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
+      if (!g) continue;
+      const b = g.bench, seat = b.y + (b.roll || 0) * ((px - b.x) * Math.cos(b.rot) - (pz - b.z) * Math.sin(b.rot)); // a bench on a slope leans with it
+      if (Math.abs(py - seat) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
     }
     return { all: all.length, sitting: sitting.length, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);

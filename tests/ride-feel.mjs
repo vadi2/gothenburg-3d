@@ -329,7 +329,7 @@ try {
       });
     });
     // Landings all over the city: over the roofs, not through them, and never whipping round.
-    const shots = await street.evaluate(() => {
+    const shots = await street.evaluate(async () => {
       const { ctx, player } = window.__game, { camera: c, fly: f } = ctx, q = c.quaternion.clone();
       ctx.renderer.setAnimationLoop(null);
       let seed = 5, n = 0, through = 0, whip = 0, away = 0;
@@ -340,7 +340,7 @@ try {
         f.place(); ctx.mode = 'fly';
         document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
         document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', bubbles: true }));
-        if (ctx.mode !== 'landing') continue;
+        while (ctx.mode !== 'landing') await new Promise((r) => { setTimeout(r); }); // first the place itself is built
         n++;
         let hit = false;
         q.copy(c.quaternion);
