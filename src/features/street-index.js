@@ -86,10 +86,10 @@ function* indexStreets(segments, bridges) {
     around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },
     /** Every piece with a kerb or paving of its own whose bounds come within about r metres of x,z. */
     kerbedNear: (x, z, r) => new Set([...grid.near(x, z, r), ...walkGrid.near(x, z, r)].filter((p) => p.kerb || p.kind === undefined)),
-    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. */
-    covering(x, z, mask, inset = 0) {
+    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. `but`: a street that doesn't count. */
+    covering(x, z, mask, inset = 0, but = null) {
       for (const p of grid.at(x, z)) {
-        if (!(mask & (1 << p.kind))) continue;
+        if (!(mask & (1 << p.kind)) || (but && p.xz === but.xz)) continue;
         const r = p.hw - inset;
         if (distSq(p, x, z) < r * r) return p;
       }
@@ -115,7 +115,7 @@ function* indexStreets(segments, bridges) {
       for (const o of grid.at(x, z)) {
         if (o.xz === p.xz || (o.kind === CYCLE && p.kind !== CYCLE)) continue;
         const r = o.hw + (o.kind === MAJOR && p.kind === MAJOR ? 1 : 0), d = distSq(o, x, z);
-        if (d >= r * r || (isEdge && o.kind !== RAIL && d >= insideOf(o) ** 2)) continue; // outside its edge line: the two lines run on until they meet
+        if (d >= r * r || (isEdge && o.kind !== RAIL && d >= insideOf(o, x, z) ** 2)) continue; // outside its edge line: the two lines run on until they meet
         if (o.kind === RAIL || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.8) return true;
         const t = along(o, x, z);
         if (t <= 0 || t >= o.len || d >= o.hw * o.hw) continue; // merely the next part of the same street
@@ -146,8 +146,11 @@ function* indexStreets(segments, bridges) {
     },
   };
 }
-/** How far from the middle of a street its edge line ends those of others: just inside it. */
-const insideOf = (o) => (o.inside ??= (o.lines.findLast((l) => !l.gap)?.off ?? Infinity) - 0.1);
+/** How far from the drawn line of a street its edge line on the side of x,z ends those of others: just inside it. */
+function insideOf(o, x, z) {
+  o.inside ??= [o.lines.find((l) => !l.gap), o.lines.findLast((l) => !l.gap)].map((l) => Math.abs(l?.off ?? Infinity) - 0.1);
+  return o.inside[(z - o.az) * o.ux - (x - o.ax) * o.uz > 0 ? 1 : 0];
+}
 export function along(p, x, z) {
   return Math.max(0, Math.min(p.len, (x - p.ax) * p.ux + (z - p.az) * p.uz));
 }
