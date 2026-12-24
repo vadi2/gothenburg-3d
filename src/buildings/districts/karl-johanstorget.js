@@ -9,6 +9,8 @@ import { settleHouses } from './settle.js';
 const WALLS = ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c', '#e9e6de', '#8e9393', '#8c5a50', '#7a8468'];
 export const LOOKS = {
   majornaTile: { style: LANDSHOVDING, walls: WALLS, roof: 'gabled', tiles: 1 },
+  // Tiles towards the streets, red sheet towards the yards: the measured colour is the sheet's, this is the tiles'.
+  redYard: { style: LANDSHOVDING, walls: WALLS, roof: 'gabled', tiles: 1, felt: '#b08a7a' },
   // Dicksonska stiftelsen's younger house in Vagnborgen, 1931: the boards go all the way down over the ground floor.
   vagnborgen: { style: WOOD, walls: ['#dfd3bf'], roof: 'hipped', tiles: 1 },
   // Kaptensgatan, 1897 to 1900.
@@ -17,24 +19,27 @@ export const LOOKS = {
   // (Eskulapius) and a broad one under a lantern (Jordklotet, drawn round as well). Ground floors in Jordklotet mostly of brick, in Eskulapius of all kinds.
   eskulapius: { style: LANDSHOVDING, walls: ['#ddd0b4'], seed: 205, dormers: 1, sheet: '#9c5f56', cap: '#9c5f56', towers: [[-2447.2, -1284, 2.1, 'swept', 0.4]] },
   jordklotet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 100, dormers: 1, sheet: '#9c5f56', cap: '#9c5f56', towers: [[-2465.6, -1287.5, 2.5, 'dome', 0.4]] },
+  // Kvarteret Pluto on its slope. South: B S Hanson's four houses of 1906 to 1908, smooth brick below, panels under the windows (not drawn). North: three
+  // of 1929 that got thicker walls in 1985 to 1987. Not known: the colour of the boards; from the air those that face south look pale.
+  plutoSouth: { style: LANDSHOVDING, walls: ['#ddd3bd', '#d6d5cc'], seed: 120, sheet: '#8c4a40', cap: '#8c4a40' },
+  plutoNorth: { style: LANDSHOVDING, walls: ['#d9cdb0'], seed: 205, tiles: 1 },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
 
 const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
-const RED_TILES = ['#bd8a74', '#b07f6c', '#a87767', '#b8917f']; // as on a sunlit photo: the roofs are drawn darker
 // Middle of each block on the map (x east, z south, metres).
 const TILE = [
   [-2575, 1470], [-2521, 1459], [-2424, 1527], [-2537, 1542], [-2501, 1531], [-2513, 1575], [-2463, 1568], [-2470, 1523], [-2402, 1588], [-2434, 1596], [-2326, 1589], [-2314, 1478],
   [-2182, 1578], [-2201, 1472], [-2237, 1684], [-2201, 1762], [-2137, 1722], [-2113, 1780], [-2068, 1849], [-2174, 1858], [-2252, 1794], [-2169, 1889], [-2160, 1664], [-2249, 1870],
-  [-2218, 1915], [-2232, 1988], [-2245, 2061], [-2255, 2135], [-2260, 2206], [-2172, 2199], [-2097, 1317], [-2030, 1405], [-1980, 1356], [-1948, 1403], [-2018, 1288],
+  [-2218, 1915], [-2232, 1988], [-2245, 2061], [-2255, 2135], [-2260, 2206], [-2172, 2199], [-2097, 1317], [-1980, 1356], [-2018, 1288],
   [-2433, 1440], // Vagnborgen's older house, 1916, along the square
 ];
+const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
+const PLUTO_NORTH = [[-2049.5, 1368.45], [-2032.8, 1383.95], [-2035.65, 1402.45], [-2052.05, 1392.9], [-2056.1, 1379.9]];
 const SHEET = [[-2153, 1214]]; // Kolumbus
 
-export function settle(buildings, chance) {
+export function settle(buildings) {
   const all = (list, look) => list.map(([x, z]) => [x, z, look, THREE_FLOORS, 1]);
-  const found = settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-2468, 1449]], 'vagnborgen'), ...all(SHEET, 'majornaSheet'), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
-  for (const b of buildings) if (b.look === 'majornaTile' || b.look === 'vagnborgen') b.rc = RED_TILES[Math.floor(((chance(b) * 577) % 1) * RED_TILES.length)];
-  return found;
+  return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all([[-1948, 1403]], 'redYard'), ...all([[-2468, 1449]], 'vagnborgen'), ...all(SHEET, 'majornaSheet'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), ...all([[-2486, 1340]], 'jordklotet'), ...all([[-2401.5, 1327]], 'eskulapius'), [-2386.5, 1299.5, 'bakery']], LOOKS);
 }

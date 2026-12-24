@@ -12,8 +12,6 @@ export const LOOKS = {
 };
 
 const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
-const RED_TILES = ['#bd8a74', '#b07f6c', '#a87767', '#b8917f']; // as on a sunlit photo: the roofs are drawn darker
-const SLATE = '#6b7a7f';
 // Middle of each block on the map (x east, z south, metres).
 const BLOCKS = [
   [-3098, 1840], [-3139, 1863], [-3035, 1858], [-3060, 1887], [-3122, 1887], [-3087, 1916], [-3031, 1920], [-2996, 1927], [-2978, 1946], [-2971, 1980],
@@ -24,9 +22,6 @@ const BLOCKS = [
   [-2396, 2484], [-2306, 2531], [-2360, 2576], [-2338, 2537],
 ];
 
-export function settle(buildings, chance) {
-  const found = settleHouses(buildings, [...BLOCKS.map(([x, z]) => [x, z, 'kungsladugard', THREE_FLOORS, 1]), [-2450, 2568, 'brostrom', THREE_FLOORS, 1]], LOOKS);
-  // The map's roof colours come from aerial photos and are greyer than the tiles are.
-  for (const b of buildings) if (b.look === 'kungsladugard') b.rc = RED_TILES[Math.floor(((chance(b) * 577) % 1) * RED_TILES.length)]; else if (b.look === 'brostrom') b.rc = SLATE;
-  return found;
+export function settle(buildings) {
+  return settleHouses(buildings, [...BLOCKS.map(([x, z]) => [x, z, 'kungsladugard', THREE_FLOORS, 1]), [-2450, 2568, 'brostrom', THREE_FLOORS, 1]], LOOKS);
 }
