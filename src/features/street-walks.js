@@ -160,7 +160,7 @@ export const tubGeo = (T) => weathered(model(T, [
 /** What grows in it: a low mound, and ivy hanging over its sides. Made of the leaves of crownGeo. */
 export const ivyGeo = (T) => {
   const mound = crownGeo(T).translate(0, -2.05, 0).scale(0.72, 0.3, 0.72).translate(0, 0.92, 0);
-  const ivy = crownGeo(T).translate(0, -2.05, 0).rotateY(1).scale(0.8, 0.42, 0.8).translate(0, 0.62, 0), dark = ivy.attributes.color;
+  const ivy = crownGeo(T).translate(0, -2.05, 0).rotateY(1).scale(1.02, 0.42, 1.02).translate(0, 0.62, 0), dark = ivy.attributes.color;
   for (let i = 0; i < dark.array.length; i++) dark.array[i] *= 0.7;
   return mergeGeometries([mound, ivy]);
 };

@@ -55,10 +55,10 @@ export const QUARTERS = [
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
 export const SEEN = [
   // Round Kronhuset's yard: low, ochre plaster under red tiles. One is seen in a photo; that the other three look the same is a guess
-  { at: [-213, 45], style: 4, wall: '#c79a55', roof: '#8a4a36', tiles: 1 },
-  { at: [-178, 40], style: 4, wall: '#c79a55', roof: '#8a4a36', tiles: 1 },
-  { at: [-157, 44.5], style: 4, wall: '#c9a062', roof: '#8a4a36', tiles: 1 },
-  { at: [-147, 70], style: 4, wall: '#c9a062', roof: '#8a4a36', tiles: 1 },
+  { at: [-213, 45], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
+  { at: [-178, 40], style: 2, wall: '#cba266', roof: '#6e4236', tiles: 1 },
+  { at: [-157, 44.5], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
+  { at: [-147, 70], style: 2, wall: '#cba872', roof: '#6e4236', tiles: 1 },
   { at: [405, -563], style: 2, wall: '#c9cccc', roof: '#8d9496' },   // Parkgatan's east corner: grey-white palace, pale sheet roof
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },

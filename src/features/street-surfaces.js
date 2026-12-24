@@ -202,7 +202,7 @@ const COMMON = (deep) => /* glsl */`
     float strip = min(min(4.0 - at.y, 24.0 - abs(at.x)), abs(at.x) - 1.7);
     float line = 0.2 - min(abs(fract(at.x / 4.7 + 0.5) - 0.5) * 4.7, abs(at.y - 12.6));
     bool cobbled = max(strip, line) + 0.3 * (texture2D(noise, vStreet * 0.13).x - 0.5) > 0.0;
-    colour = cobbled ? mix(vec3(0.235, 0.215, 0.2), vec3(0.285, 0.215, 0.18), mixed.x) : mix(vec3(0.235, 0.226, 0.218), vec3(0.275, 0.235, 0.213), smoothstep(0.3, 0.7, mixed.x));
+    colour = cobbled ? mix(vec3(0.195, 0.18, 0.167), vec3(0.235, 0.18, 0.152), mixed.x) : mix(vec3(0.235, 0.226, 0.218), vec3(0.275, 0.235, 0.213), smoothstep(0.3, 0.7, mixed.x));
     slope = (texture2D(bumps, vStreet * 0.4167).ba - 0.5) * 0.8;
     float stone = texture2D(pattern, vStreet * 0.4167).b;
     rough = 0.95 - 0.5 * stone;
