@@ -15,6 +15,8 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 | Top | Green copper neck, `#244240` in shade, then the **gilded crown** with a cross; neck and crown together about 7 m high, crown 3 to 4 m wide (a) | Crown is there |
 | Height | From foot to the tip of the cross about **1.3 times the game's** against the same width; walls 15 to 18 m, roof about 12 m (a, measured in the picture against the map's width of 30 m). The winter photo, taken level with the eaves, gives walls 17 to 20 m, roof about 10 m, neck and crown 7 m: **take 17, 10 and 7** | Walls 11 m, roof 7.4 m, too squat |
 
+**Built since #742** (seen on 49aa3a0). One thing is still wrong, and it is the ground, not the tower: walls of 16.7 m stand on a slope that falls about 10 m across the tower, so towards Haga the lower part of the wall is bare and **28 m high, 0.95 of the tower's width; in the photo it is about 18 m, 0.6 of the width**, at the corner where the foot can be seen. The ground under and just round the tower must be level.
+
 ## The hill
 **Two different sides.** The game's open side is close to right; what is missing is the wood towards Haga.
 - **Towards Haga, north-east and east, wood**: broad-leaved trees with closed crowns `#181d0c` in shade to `#52582c` in sun, bushes down to the ground. Trees reach half the tower's wall. **One** bare cliff shows, dark grey `#282828`, about 10 m high, left of the tower from here.
