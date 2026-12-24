@@ -2,6 +2,7 @@
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow } from '../core/low-water.js';
+import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { gardenPool } from '../yards/pools.js';
@@ -41,7 +42,7 @@ export default {
     g.setAttribute('color', new THREE.Float32BufferAttribute(kinds, 3));
     g.computeVertexNormals();
     const lamps = mirroredLamps(ctx, water);
-    const banks = ctx.quality === 'cinematic' ? null : mirrorBanks(ctx, water);
+    const banks = ctx.quality === 'cinematic' ? null : { ...mirrorSpans(ctx), ...mirrorBanks(ctx, water) };
     const shore = shoreLights(ctx, water.filter((w) => w.r && !STILL.has(w.c) && !narrow(w)), () => lamps.quay); // in both levels: in the mirror image distant lamps get lost
     const mat = waterMaterial(ctx, deep, lamps, mouths(THREE, water), { ...banks, ...shore });
     const mesh = new THREE.Mesh(g, mat);
@@ -176,7 +177,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         uniform float uTime, uGlowI, uRain, uNight;
         uniform vec4 uLamps[${LAMPS}], uMouths[${MOUTHS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
-        ${mirror ? MIRROR_GLSL : BANKS_GLSL}${SHORE_GLSL}`)
+        ${mirror ? MIRROR_GLSL : BANKS_GLSL + SPANS_GLSL}${SHORE_GLSL}`)
       // Ponds are brown and dark, a pool shows its painted floor.
       .replace('#include <color_fragment>', `
         float still = vColor.r;
@@ -241,7 +242,8 @@ ${mirror ? `
         if (calm > 0.0 && vColor.g < 0.5) {
           vec3 low = reflect(-eye, wn);
           low.y = abs(low.y) + 0.004;
-          vec4 bank = banks(vWater, low, step(0.9, still));
+          float until;
+          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), span, until);
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);
