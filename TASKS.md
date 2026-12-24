@@ -44,6 +44,12 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T32 | **Hisingen & Lindholmen pass**, **Majorna & Masthugget pass**, **Haga & Linné pass**, **Inom Vallgraven pass**: one agent per district comparing street-level views with its knowledge of the area and fixing what's off. |
 | T33 | **Landshövdingehus classifier**: better height/style guesses from footprint shape, age and district. |
 
+## Districts (since 24 December)
+
+T39 to T43, T47 and T48 each make one part of the city **correct**: every ordinary house in it with the right height, storeys, roof, material and colour, checked
+against photos. Who has which part: "Who builds which house" in `CLAUDE.md`.
+T44 (heights and roofs from open data), T45 (street layout) and T46 (parks) do the same for one subject in the whole city.
+
 ## Ideas for the downloadable version
 
 Not for the browser version. Nobody works on these yet.
