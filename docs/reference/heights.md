@@ -91,8 +91,8 @@ together 8% of the length of all walls.
 | of these, the flat ones that the game drew with a slope | before 19 of 39, after 11 |
 
 What is still wrong is mostly among the roofs it was not sure of: low slopes in felt or sheet metal, and houses in the shadow of a higher one.
-It knows no angle, and does not tell a gable from a hip. On 167 houses the outline is too crooked for the
-roofs the game can build, so they stay flat although the photo shows a slope.
+It knows no angle, and does not tell a gable from a hip. Of the houses with a slope
+on the photo and no tag, 41 are still drawn flat, most with an outline too crooked for the roofs the game can build, and 60 have a slope round a flat middle.
 
 **Hipped roofs over bent houses.** A corner house or a closed block is no box, so for a long time it got a slope round its edge and a flat deck in the middle:
 about 2,000 houses, with the deck over more than half of the roof on average. `src/buildings/hip-roof.js` closes it: all walls move inwards at the same speed,
