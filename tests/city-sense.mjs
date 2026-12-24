@@ -16,7 +16,7 @@ const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
   // Of 525 on 24 December, most were graves and trees in cemetery hedges and letterboxes in garden hedges.
-  'garden thing inside another': 6, 'planting inside a building': 4,
+  'garden thing inside another': 4, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
@@ -190,6 +190,9 @@ try {
         const line = (u, d) => [s.x + s.nz * u + s.nx * d, s.z - s.nx * u + s.nz * d];
         const edge = [-0.5, -0.25, 0, 0.25, 0.5].map((u) => line(u * s.w, s.terrace.depth));
         if (edge.some(([x, z]) => onStreet(x, z, 0) || ctx.nearestRoad(x, z, 1.2, (g) => g.level >= 0))) list.push(['terrace in the way', s.x, s.z, s.type]);
+        // A deck over the footway along the houses is fine where people can walk past in front of it.
+        const covers = [0.5, 1.2, 1.9, 2.6].some((d) => d < s.terrace.depth && ctx.nearestRoad(...line(0, d), 0.4, (g) => g.level >= 0));
+        if (covers && !ctx.nearestRoad(...line(0, s.terrace.depth + 3), 2.9, (g) => g.level >= 0 && ['footway', 'path', 'pedestrian'].includes(g.cls))) list.push(['terrace in the way', s.x, s.z, `${s.type}, no way past`]);
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);

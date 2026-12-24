@@ -21,15 +21,22 @@ export default {
     if (fine) ctx.sky?.reflect?.(material);
     ctx.prepare(likeMesh(material));
 
+    const ground = new THREE.Group(); // ground of rubber lies over the parks, under the grass
+    ground.renderOrder = 2.55;
+    scene.add(ground);
+    let wet = false;
+    const floors = clearLens(boardLook(ctx, fine ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) : new THREE.MeshLambertMaterial({ vertexColors: true })));
+    ctx.sky?.onChange((sky) => { if (wet !== !!sky.rain) { wet = !!sky.rain; floors.color.setScalar(wet ? 0.68 : 1); } });
+
     /** Everything on one playground in a single geometry, around its middle. */
     function* meshOf(place) {
-      const parts = [], o = new THREE.Object3D(), y = ctx.heightAt(place.x, place.z);
+      const parts = [], o = new THREE.Object3D(), y = ctx.heightAt(place.x, place.z), sunk = (x, z) => ctx.sunkAt?.(x, z) ?? 0, h = (x, z) => ctx.heightAt(x, z) - sunk(x, z); // the grass is drawn lower than heightAt
       for (const t of place.things) {
-        o.position.set(t.x - place.x, t.y - y, t.z - place.z); o.rotation.y = t.rot; o.updateMatrix();
+        o.position.set(t.x - place.x, t.y - sunk(t.x, t.z) - y, t.z - place.z); o.rotation.y = t.rot; o.updateMatrix();
         parts.push(build(THREE, t.sort, t.paint, t.luck).applyMatrix4(o.matrix));
         yield;
       }
-      if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, ctx.heightAt(x0, z0) - y, z0 - place.z], [x1 - place.x, ctx.heightAt(x1, z1) - y, z1 - place.z]])));
+      if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]])));
       yield;
       const geometry = new THREE.BufferGeometry();
       for (const name of ['position', 'normal', 'color', 'grain']) {
@@ -43,6 +50,13 @@ export default {
       mesh.position.set(place.x, y, place.z);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+      if (place.floor && !place.ground) {
+        yield;
+        const flat = place.ground = new THREE.Mesh(place.floor(THREE, (x, z) => ctx.heightAt(x, z) - Math.max(sunk(x, z) - 0.03, 0), place.x, place.z, y), floors);
+        flat.name = 'tree-beds'; // tells terrain-grass.js that no grass grows there
+        flat.position.copy(mesh.position); flat.receiveShadow = true; flat.userData.noTile = true;
+        ground.add(flat);
+      }
       return mesh;
     }
 

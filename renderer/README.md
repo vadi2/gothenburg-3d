@@ -10,7 +10,7 @@ stock simulated behind it. No game engine and no three.js. The browser game in `
 | ![](gallery/ship.webp) | The sailing ship at the quay, strung with lights in December | 1920 x 804 | still, 48 rays per pixel, denoised | 4 min |
 | ![](gallery/gota.webp) | Poseidon at Götaplatsen, looking down Avenyn in the first snow | 1920 x 804 | still, 48 rays per pixel, denoised | 9 min |
 | ![](gallery/roofs.webp) | Skansen Kronan above the snowy roofs of Haga | 1920 x 804 | still, 48 rays per pixel, denoised | 7 min |
-| ![](gallery/canal.webp) | The fish hall by the canal, first snow | 1920 x 804 | still, 48 rays per pixel, denoised | 8 min |
+| ![](gallery/tram.webp) | A tram at Valand on a wet December evening | 1920 x 804 | still, 48 rays per pixel, denoised | 14 min |
 | ![](gallery/umbrella.webp) | Haga Nygata in drizzle, a December evening | 1920 x 804 | still, 40 rays per pixel, denoised | 8 min |
 | ![](gallery/fog.webp) | Avenyn in fog: every lamp lights the air around it | 1920 x 804 | still, 64 rays per pixel, denoised | 34 min |
 
