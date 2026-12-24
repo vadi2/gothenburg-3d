@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (large, in a closed belt: BELTS) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
   cover: [{r: rings}]               where satellites see mostly trees, and round bare rock, woods or not: yards, parks and cemeteries are leafy there
@@ -31,7 +31,7 @@ LEAFY = [
     shapely.Polygon([(-1938, 12), (-1918, -2), (-1917, -62), (-1904, -72), (-1904, -112), (-1914, -138), (-1934, -166), (-1940, -150),
                      (-1922, -108), (-1938, -84), (-1950, -62), (-1974, -76), (-1962, -40), (-1943, -2)]),
 ]
-# Trädgårdsföreningen: dense groups round open lawns, the same outlines as GROUPS in src/yards/park.js. Trees are added where there is room
+# Trädgårdsföreningen: dense groups round open lawns, GROUPS in src/yards/park.js as well. Trees are added where there is room
 PARK = [
     shapely.Polygon([(452, -137), (470, -131), (498, -121), (501, -128), (498, -140), (480, -145), (455, -146)]),
     shapely.Polygon([(495, -82), (508, -80), (512, -86), (505, -110), (480, -122), (455, -133), (425, -143), (445, -131), (470, -113), (485, -98)]),
@@ -39,17 +39,20 @@ PARK = [
     shapely.Polygon([(508, -223), (520, -221), (530, -235), (550, -250), (546, -257), (530, -250), (514, -238)]),
     shapely.Polygon([(482, -345), (492, -316), (498, -330), (482, -362)]),
 ]
-# Belts of old trees whose crowns close into one roof, traced from the city's aerial photo of 2025. The first two are GROUPS as well
+# Belts of old trees whose crowns close into one roof, traced from the city's aerial photo of 2025. The first two are
+# GROUPS as well. Where they reach over the water, main() cuts them off at the bank
 BELTS = [
     shapely.Polygon([(408, -146), (418, -157), (422, -176), (436, -193), (437, -238), (428, -258), (407, -268), (404, -312), (405, -345), (400, -374),
                      (384, -381), (377, -352), (374, -320), (367, -275), (373, -235), (367, -206), (383, -165)]),  # from the moat to the lawns
     shapely.Polygon([(632, -62), (641, -62), (643, -120), (640, -172), (631, -202), (615, -232), (602, -260), (577, -257), (578, -242), (590, -228), (598, -209),
                      (612, -204), (624, -188), (630, -165), (630, -120)]),  # along the fence to Nya Allén
     shapely.Polygon([(-32, -548), (-10, -541), (30, -546), (48, -556), (46, -566), (24, -560), (0, -560), (-14, -568), (-16, -590), (0, -602), (28, -604),
-                     (52, -598), (66, -640), (62, -672), (30, -652), (-10, -622), (-42, -600), (-36, -572)]),  # Kungsparken, north of Avenyn, round the open lawn
-    shapely.Polygon([(-50, -625), (-20, -645), (10, -665), (35, -690), (20, -700), (-30, -716), (-70, -735), (-88, -748), (-75, -718), (-62, -690), (-48, -660)]),  # south of it
+                     (52, -598), (66, -640), (62, -672), (30, -652), (-10, -622), (-42, -600), (-36, -572)]),  # Kungsparken, east of Raoul Wallenbergs Gata, round the open lawn
+    shapely.Polygon([(-50, -625), (-20, -645), (10, -665), (35, -690), (20, -700), (-30, -716), (-70, -735), (-88, -748), (-75, -718), (-62, -690), (-48, -660)]),  # west of it
     shapely.Polygon([(-62, -622), (-52, -628), (-62, -655), (-80, -680), (-110, -697), (-150, -708), (-150, -700), (-110, -688), (-85, -670), (-70, -645)]),  # by the water there
 ]
+# Gibraltargatan: the strip between the large car park and the street, dense in the same photo; only every other tree of it is mapped
+STRIP = shapely.LineString([(785, -1962), (799, -1988), (814, -2021), (831, -2053), (846, -2087), (862, -2120), (872, -2145)]).buffer(3.8, cap_style="flat")
 # Woods that a photo shows to be closed and without conifers: the outline as in src/yards/thicket.js, and the hill round it, where no trees are added
 HILLS = [
     (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-606, -1270), (-619, -1259), (-615, -1293),
@@ -95,6 +98,7 @@ CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cu
 THICK_ROOM = 2.9  # m between the trees of a thicket
 PARK_ROOM = 5.6   # m from the next tree
 BELT_ROOM = 7.0   # m, the trees are larger there
+BANK_ROOM = 1.8   # m from the water to a tree of a belt
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
 TILE = 640        # dm; trees are stored tile by tile, so that the steps between them stay small
 
@@ -144,7 +148,7 @@ def seen_from_space(raw, out, mapped):
             taken.append(g.buffer(room, 4))
     union = lambda shapes: shapely.union_all([shapely.make_valid(g) for g in shapes])
     opened = lambda g, r, least: [p for p in polys(g.buffer(-r, 4).buffer(r, 4)) if p.area > least]
-    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY + PARK + BELTS, lawns, houses))
+    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY + PARK + BELTS + [STRIP], lawns, houses))
     # No strips narrower than 12 m, or 8 m. Beside rock the wood comes right up to the walls.
     woods = cover.difference(houses.buffer(HOUSE, 4)).union(wild.difference(houses.buffer(4, 4))).difference(lawns).union(leafy.difference(houses.buffer(4, 4))).difference(taken)
     return opened(woods, 6, 700), opened(cover.union(wild).difference(union(bare)).union(leafy), 4, 400)  # in the photographed places trees grow between the rocks
@@ -224,7 +228,7 @@ def main(raw, out):
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
-    kinds = ["belt" if k in ("any", "broad") and any(g.contains(shapely.Point(p)) for g in BELTS) else k for p, k in zip(pts, kinds)]
+    kinds = ["belt" if k in ("any", "broad") and any(g.contains(shapely.Point(p)) for g in BELTS + [STRIP]) else k for p, k in zip(pts, kinds)]
 
     name, reach, where = CLIPPED
     street = shapely.union_all([proj_geom(shapely.from_wkb(r["geometry"])).intersection(where) for r in pq.read_table(pathlib.Path(raw) / "segments.parquet", columns=["geometry", "names", "subtype"]).to_pylist()
@@ -232,10 +236,11 @@ def main(raw, out):
     kinds = ["clipped" if k == "broad" and where.contains(q := shapely.Point(p)) and street.dwithin(q, reach) else k for p, k in zip(pts, kinds)]
 
     # A jittered grid over the groups of the park and those woods, always the same.
-    rand = np.random.default_rng(1842)
     before = len(pts)
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for g in BELTS] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
+        rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
             for y in np.arange(y0, y1, 2.0):
                 p = (x + rand.uniform(-0.9, 0.9), y + rand.uniform(-0.9, 0.9))

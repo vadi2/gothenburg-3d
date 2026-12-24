@@ -26,7 +26,7 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_city import polys, rings, write
-from build_trees import BELTS, GRID, HILLS, LEAFY, PARK, THICKETS
+from build_trees import BELT_ROOM, BELTS, GRID, HILLS, LEAFY, PARK, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -243,7 +243,7 @@ def main(raw="data-raw", out="public/data"):
     crowns = (ndimage.gaussian_filter(chance, 0.6) > 0.5) & ~houses & ~water & ~paint(l["r"] for l in land if l["c"] in BLANK)
     crowns &= ~(paint(l["r"] for l in layer("rocks")["rocks"]) & ~paint(w["r"] for w in data["woods"]))  # bare rock is as rough as bare crowns
     crowns = tidy(ndimage.binary_opening(crowns, np.ones((2, 2))))
-    by_hand = shapely.union_all([shapely.make_valid(g) for g in LEAFY + PARK + BELTS + THICKETS + [h for h, _ in HILLS]])
+    by_hand = shapely.union_all([shapely.make_valid(g) for g in LEAFY + PARK + BELTS + [STRIP] + THICKETS + [h for h, _ in HILLS]])
     shapes = polys(shapely.union_all(outlines(crowns)).difference(shapely.union_all(ROSES)).union(by_hand))
     data["cover"] = [{"r": rg} for p in shapes if (rg := rings(p.simplify(5)))]
     print(f"crowns on {sum(p.area for p in shapes) / 1e4:.0f} ha, {len(data['cover'])} shapes, {sum(len(r) // 2 for c in data['cover'] for r in c['r'])} corners")
@@ -251,6 +251,7 @@ def main(raw="data-raw", out="public/data"):
     new = cKDTree(known).query(city)[0] > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
+    new &= needle | ~shapely.contains_xy(shapely.union_all(BELTS + [STRIP]), city) | (cKDTree(known).query(city)[0] > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])

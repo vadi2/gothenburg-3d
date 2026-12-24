@@ -1,6 +1,7 @@
 // What grows in Trädgårdsföreningen besides trees: shrubs along the edge of every group of trees, roses beside the paths of the rose
 // gardens, and flower beds. Where the groups and beds lie: the plan of about 1907 in the county's care plan for the park (2006), laid over
-// today's map; the roses follow today's paths. How high, how dense and which colours: after its photos of 2005. The single plants are invented.
+// today's map; the two belts were traced from the city's aerial photo of 2025, and the roses follow today's paths. How high, how dense and
+// which colours: after its photos of 2005. The single plants are invented.
 // Shrubs and roses are rows for yards.js, placed by place.js; the beds are drawn by features/park-beds.js.
 import { flatToXZArray } from '../core/geo.js';
 
