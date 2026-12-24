@@ -12,9 +12,9 @@ x, z in metres. "Seen" means in a photo; the rest follows from the decade map an
 |---|---|---|
 | Canonhuset (Gårda Business Center), 1989 | 1551,143 | Dark red brick and dark glass, 17 floors, roof at 46 m [map]; low red brick wings. Seen from the air only |
 | Gårda Fabriker, Åvägen 6, 1910 and 1937 | 1430,157 and 1464,150 | **Yellow-grey brick**, flat, four and five floors, seen. An older note called it a red office of the 1980s |
-| Offices of the 1980s and 90s | 1459,217 to 1596,434 | Red brick, five to six floors, flat, seen; Drivhuset (1582,358) under a mint green roof, 1475,325 under a red one |
+| Offices of the 1980s and 90s | 1459,217 to 1596,434 | Red brick, three to seven floors, flat, seen; Drivhuset (1582,358) under a mint green roof, 1475,325 under a red one |
 | Homes on Vädursgatan, after 2000 | 1482,376 and 1474,395 | White render, black roofs, seen |
-| Hästskosömfabriken, about 1890 | 1481,419 | White boards, two floors at the street, orange tiles, seen |
+| Hästskosömfabriken, about 1890 | 1481,419 | White boards, two floors at the street under grey sheet, orange tiles behind, seen |
 | Remfabriken, Åvägen 14, 1901 to 1913 | 1474,466 | Red brick, three floors, red roof, seen; its store (1484,487) in falu red |
 | Kamgarnsspinneriet, 1896 to 1910s | 1563,576, 1529,628, 1501,564 | Light red brick with pale bands, three floors; roofs grey and, at Tomtegatan, red, seen |
 | Tomten, homes of the 1980s and the soap works of 1922 | round 1560,693 | Red brick, three to six floors, seen |
@@ -22,7 +22,7 @@ x, z in metres. "Seen" means in a photo; the rest follows from the decade map an
 | Car park | 1617,594 | Orange-red brick lattice between brick piers, seen |
 | Gårda school 1901, gymnasium 1922 | 1636,528 and 1591,536 | Yellow brick with red, red roof; pale panels, dark red roof, seen |
 | Apotekarnes, 1936 | 1576,788 | Yellow-grey brick, long bands of windows, two to four floors; two old houses in front under steep orange tiles, seen |
-| Tenements of the 1920s and 30s | 1571,864, 1637,771, 1654,854 | Boards: **yellow and peeling over brick east of Fabriksgatan**, pale beige west of it, seen looking north from Underåsgatan |
+| Tenements of the 1920s and 30s | 1571,864, 1637,771, 1654,854 | Boards over brick. East of Fabriksgatan **yellow and peeling** (1654,854) and beige (1637,771), pale beige west of it (1571,864), seen looking north from Underåsgatan |
 | Johan Willins gata | 1433,-140 to 1491,-251 | Nearly white offices, six floors, stepped towards the river, seen |
 | Ullevigatan's slab, 1960s | 1489,-83 | White bands, eight floors, seen |
 | Gårdahallen, 1930 | 1542,-360 | Red brick, tall windows between piers, stepped gables, seen |
@@ -35,10 +35,12 @@ copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at th
 the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
 
 ## Assumed
-The homes at 1563,-287 to 1596,-365 and 1582,-437 are white because the study calls the riverside there "white and red"; which is which was not
+The homes at 1563,-287 to 1627,-378 and at 1582,-437 and 1598,-463 are white because the study calls the riverside there "white and red"; which is which was not
 seen. The tram depot's walls are brown from the air; its roof is at about 6 m [map].
 
 ## Still missing
+- Sloping roofs on the mill's main building (1563,576) and on 1745,-461: the program finds none that fits their outlines, so both are flat. The green edge
+  of the roof at 1521,810.
 - Three towers: the spinning mill's in the yard (red sheet dome, about 1557,625), Tomten's clock tower with a green copper pagoda roof (by 1526,728),
   and Remfabriken's white gable with the firm's name.
 - The mill's pale bands, the car park's lattice, glazed balconies on Vestagatan, stepped gables on Gårdahallen.

@@ -1,5 +1,6 @@
 // Gårda, docs/reference/garda.md (roofs: shape and colour off the city's aerial photo of 2025): brick from every decade. Old factories along Åvägen, brick offices of the 1980s, the last tenements on both
-// sides of Fabriksgatan. Heights are in the map, measured. Kineum, Citygate, Gröna skrapan and Gårda Vesta are landmarks of their own.
+// sides of Fabriksgatan. Heights are in the map, measured, except the depot's. Kineum and Gårda Vesta are landmarks of their own.
+// `deck` shows only where the map has no roof colour of its own (public/data/roofs.json), as on newly cut houses; `felt` replaces that colour.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -8,41 +9,62 @@ const OLD = ['#a16c56', '#a6735b']; // the spinning mill's lighter red
 const YELLOW = ['#b3a27e', '#ab9a75'];
 const brick = (walls, more) => ({ style: LAMELLA, plain: 1, walls, brick: 1, roof: 'flat', ...more });
 const render = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', ...more });
+const homes = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', ...more }); // like render(), but the shared code may add balconies
+const bands = (wall, more) => ({ style: MODERN, walls: [wall], brick: 1, seed: 60, roof: 'flat', ...more }); // upright windows between piers of brick
+const boards = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', ...more });
 
 export const LOOKS = {
   // A ground floor of brick or render under two floors of upright boards, and nobody has painted them for a long time: the shader's wear
   // hangs on the seed, and these are its worst.
   wornYellow: { style: LANDSHOVDING, walls: ['#c9b07c'], seed: 140, roof: 'gabled', felt: '#5a4a45' },
   wornBeige: { style: LANDSHOVDING, walls: ['#bfae8c'], seed: 210, roof: 'gabled', sheet: '#7f4b47' },
-  neptun: { style: LANDSHOVDING, walls: ['#cdc1a2'], seed: 205, roof: 'hipped', tiles: 1, felt: '#b0593f' }, // 1931: beige boards, red tiles
-  gardaRed: brick(RED), gardaRedRoof: brick(RED, { cap: '#a3524a', deck: ['#875143'] }), gardaWhiteRoof: brick(RED, { deck: ['#a9afb2'] }), gardaMintRoof: brick(RED, { cap: '#9bbba6', deck: ['#889b89'] }),
+  neptun: { style: LANDSHOVDING, walls: ['#cdc1a2'], seed: 205, roof: 'hipped', tiles: 1, felt: '#b0593f' }, // 1931: beige boards, orange tiles
+  gardaRed: brick(RED),
+  gardaRedRoof: brick(RED, { cap: '#a3524a', deck: ['#875143'] }),
+  gardaWhiteRoof: brick(RED, { deck: ['#a9afb2'] }),
+  gardaMintRoof: brick(RED, { cap: '#9bbba6', deck: ['#889b89'] }),
   gardaSlateRoof: brick(RED, { deck: ['#7a868e'] }), // grey-blue sheet
-  gardaBands: { style: MODERN, walls: ['#7b5144'], brick: 1, seed: 60, roof: 'flat', deck: ['#5b6166'] }, // rows of windows from end to end
-  gardaSedum: { style: MODERN, walls: ['#7b5144'], brick: 1, seed: 60, roof: 'flat', deck: ['#5e5136'] }, // the same under stonecrop
-  gardaMint: { style: MODERN, walls: ['#7b5144'], brick: 1, seed: 60, roof: 'flat', cap: '#9bbba6', deck: ['#889b89'] }, // Drivhuset, its roof green sheet
-  canon: { style: MODERN, walls: ['#643a33'], brick: 1, seed: 130, roof: 'flat', cap: '#4a4644' }, // 1989, 17 floors
-  gardaDark: brick(['#5a3b34'], { deck: ['#5d646a'] }), gardaDarkRed: brick(['#5a3b34'], { roof: 'hipped', sheet: '#9c4a40' }), // after 2000
+  gardaBands: bands('#7b5144', { deck: ['#5b6166'] }),
+  gardaSedum: bands('#7b5144', { deck: ['#5e5136'] }), // the same under stonecrop
+  gardaMint: bands('#7b5144', { cap: '#9bbba6', deck: ['#889b89'] }), // Drivhuset, its roof green sheet
+  canon: bands('#643a33', { seed: 130, hall: 17, cap: '#4a4644' }), // 1989, 17 floors
+  gardaDark: brick(['#5a3b34'], { deck: ['#5d646a'] }), // after 2000
+  gardaDarkRed: brick(['#5a3b34'], { roof: 'hipped', sheet: '#9c4a40' }), // after 2000
   gardaDeck: brick(['#935a43'], { hall: 2 }), // a car park behind brick
-  tomten: brick(['#96573f'], { deck: ['#94593a'] }), tomtenCopper: brick(['#96573f'], { cap: '#8fbdaa', deck: ['#7f9f91'] }), // orange tiles; green copper on the corner by the river
-  spinning: brick(OLD, { roof: 'gabled', sheet: '#55585a', hall: 3 }), spinningFlat: brick(OLD, { deck: ['#5b6063'], hall: 3 }), spinningRed: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }),
-  spinningLow: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 1 }), spinningGrey: brick(OLD, { roof: 'hipped', sheet: '#66686a', hall: 1 }), spinningTwo: brick(OLD, { hall: 2 }),
-  belts: brick(['#8f4f3f'], { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }), beltsTwo: brick(['#8f4f3f'], { deck: ['#5d6266'], hall: 2 }), beltsLow: brick(['#8f4f3f'], { deck: ['#a9acab'], hall: 1 }), // Remfabriken
-  nails: { style: WOOD, walls: ['#dedbd0'], roof: 'gabled', tiles: 1, felt: '#c06a45' }, nailsGrey: { style: WOOD, walls: ['#dedbd0'], roof: 'gabled', sheet: '#5d6266' }, // Hästskosömfabriken: white boards
-  gardaFalu: { style: WOOD, walls: ['#7c3026'], roof: 'gabled', sheet: '#54565a' }, // the belt works' store
-  gardaLodge: { style: WOOD, walls: ['#5e3029'], roof: 'gabled', sheet: '#9a463f' }, // the spinning mill's gatekeeper
-  knitting: brick(YELLOW, { deck: ['#5d656b'] }), knittingMint: brick(YELLOW, { cap: '#9bbba6', deck: ['#869b88'] }), // Gårda Fabriker, 1910 and 1937
-  waterWorks: brick(['#a1926e'], { deck: ['#8b949a'] }), waterTwo: brick(['#a1926e'], { cap: '#a5c4b2', deck: ['#8fa99b'], hall: 2 }), // Apotekarnes, 1936
+  tomten: brick(['#96573f'], { deck: ['#94593a'] }), // drawn flat, in the orange of its tiles
+  tomtenCopper: brick(['#96573f'], { cap: '#8fbdaa', deck: ['#7f9f91'] }), // green copper on the corner by the river
+  spinning: brick(OLD, { roof: 'gabled', sheet: '#55585a', deck: ['#55585a'], hall: 3 }), // its outline is too ragged for a sloping roof: built flat
+  spinningFlat: brick(OLD, { deck: ['#5b6063'], hall: 3 }),
+  spinningRed: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }),
+  spinningLow: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 1 }),
+  spinningGrey: brick(OLD, { roof: 'hipped', sheet: '#66686a', hall: 1 }),
+  spinningTwo: brick(OLD, { hall: 2 }),
+  belts: brick(['#8f4f3f'], { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }), // Remfabriken
+  beltsTwo: brick(['#8f4f3f'], { deck: ['#5d6266'], hall: 2 }), // Remfabriken
+  beltsLow: brick(['#8f4f3f'], { deck: ['#a9acab'], hall: 1 }), // Remfabriken
+  nails: boards('#dedbd0', { tiles: 1, felt: '#c06a45' }), // Hästskosömfabriken: white boards
+  nailsGrey: boards('#dedbd0', { sheet: '#5d6266' }), // Hästskosömfabriken: white boards
+  gardaFalu: boards('#7c3026', { sheet: '#54565a' }), // the belt works' store
+  gardaLodge: boards('#5e3029', { sheet: '#9a463f' }), // the spinning mill's gatekeeper
+  knitting: brick(YELLOW, { deck: ['#5d656b'] }), // Gårda Fabriker, 1910 and 1937
+  knittingMint: brick(YELLOW, { cap: '#9bbba6', deck: ['#869b88'] }), // Gårda Fabriker, 1910 and 1937
+  waterWorks: brick(['#a1926e'], { deck: ['#8b949a'] }), // Apotekarnes, 1936
+  waterTwo: brick(['#a1926e'], { deck: ['#8fa99b'], hall: 2 }), // Apotekarnes, 1936
   waterOld: brick(['#a5977a'], { roof: 'gabled', tiles: 1, hall: 1, felt: '#c06a45' }), // steep roofs of orange tiles
-  carton: render('#8d8676', { roof: 'hipped', tiles: 1, hall: 3 }), cartonLow: render('#8d8676', { hall: 1 }), // Skarstedts: worn grey-brown render
+  carton: render('#8d8676', { roof: 'hipped', tiles: 1, hall: 3 }), // Skarstedts: worn grey-brown render
+  cartonLow: render('#8d8676', { hall: 1 }), // Skarstedts: worn grey-brown render
   gardaSchool: brick(['#b08a64'], { roof: 'hipped', sheet: '#93423a', hall: 3 }), // 1901: yellow brick with red, a red roof
   gardaGym: { style: LANDSHOVDING, walls: ['#bfc4c8'], seed: 70, roof: 'hipped', sheet: '#6d3a36' }, // 1922: pale panels over brick
-  gardaHomes: { style: LAMELLA, walls: ['#dcdbd6'], roof: 'flat', deck: ['#4d5358'] }, // Vädursgatan: white render, dark roofs that hardly slope
-  gardaWhite: { style: LAMELLA, walls: ['#d9d8d2'], roof: 'flat', deck: ['#7c7f7c'] }, gardaWhitePale: { style: LAMELLA, walls: ['#d9d8d2'], roof: 'flat', deck: ['#a6abab'] }, // homes after 2000, white render
-  gardaCrimson: { style: LAMELLA, walls: ['#96473b'], roof: 'flat', foot: [3.4, '#8a8c8c'] }, // red render over a grey ground floor
-  riverOffice: render('#d3d0c6', { roof: 'hipped', sheet: '#a2aaad' }), riverOfficeBlue: render('#d3d0c6', { roof: 'hipped', sheet: '#94a1ab' }), // pale sheet, sloping on all sides
+  gardaHomes: homes('#dcdbd6', { deck: ['#4d5358'] }), // Vädursgatan: white render, dark roofs that hardly slope
+  gardaWhite: homes('#d9d8d2', { deck: ['#7c7f7c'] }), // homes after 2000, white render
+  gardaWhiteShade: homes('#d9d8d2', { felt: '#909898' }), // the same; its roof lies in shade in the aerial photo
+  gardaWhitePale: homes('#d9d8d2', { deck: ['#a6abab'] }), // homes after 2000, white render
+  gardaCrimson: homes('#96473b', { foot: [3.4, '#8a8c8c'] }), // red render over a grey ground floor
+  riverOffice: render('#d3d0c6', { roof: 'hipped', sheet: '#a2aaad' }), // pale sheet, sloping on all sides
+  riverOfficeBlue: render('#d3d0c6', { roof: 'hipped', sheet: '#94a1ab' }), // pale sheet, sloping on all sides
   ullevigatan: { style: MODERN, walls: ['#d3d4ce'], seed: 60, roof: 'flat', deck: ['#565c60'] }, // white bands
   tramHall: brick(['#93503d'], { roof: 'gabled', sheet: '#55595d', hall: 1 }), // Gårdahallen, 1930
-  gardaDepot: { style: MODERN, walls: ['#6f5a50'], brick: 1, seed: 60, roof: 'flat' },
+  gardaDepot: bands('#6f5a50'),
 };
 
 // The middle of the box round each house (metres east and south) and its look.
@@ -64,7 +86,7 @@ const HOUSES = [
   [1462, -195, 'riverOffice'], [1449, -164, 'riverOffice'], [1433, -140, 'riverOffice'], [1413, -87, 'riverOfficeBlue'], [1491, -251, 'riverOffice'], // Johan Willins gata
   [1489, -83, 'ullevigatan'], [1478, -94, 'ullevigatan'], [1467, -99, 'ullevigatan'],
   [1656, -98, 'gardaDepot', 62, 1], [1542, -360, 'tramHall'], // the map has the depot's lowest eaves, 2.5 m
-  [1563, -287, 'gardaWhite'], [1567, -316, 'gardaWhite'], [1582, -341, 'gardaWhite'], [1596, -365, 'gardaWhite'], [1588, -276, 'gardaWhite'], [1602, -277, 'gardaWhite'], [1611, -297, 'gardaWhite'], [1615, -305, 'gardaWhite'],
+  [1563, -287, 'gardaWhite'], [1567, -316, 'gardaWhite'], [1582, -341, 'gardaWhite'], [1596, -365, 'gardaWhite'], [1588, -276, 'gardaWhiteShade'], [1602, -277, 'gardaWhite'], [1611, -297, 'gardaWhite'], [1615, -305, 'gardaWhite'],
   [1622, -316, 'gardaWhite'], [1626, -326, 'gardaWhite'], [1634, -337, 'gardaWhite'], [1640, -350, 'gardaWhite'], [1627, -378, 'gardaWhite'], // by the river, after 2000
   [1582, -437, 'gardaWhitePale'], [1598, -463, 'gardaWhite'], [1647, -445, 'gardaCrimson'],
   [1639, -540, 'gardaBands'], [1745, -461, 'gardaDarkRed'], [1727, -426, 'gardaDark'], [1753, -424, 'gardaDark'], // Vestagatan
