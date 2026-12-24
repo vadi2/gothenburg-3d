@@ -10,7 +10,7 @@ import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront } from './shops/house.js';
-import { onTrack } from './furniture.js';
+import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
@@ -1083,7 +1083,7 @@ function* publishTables(ctx, shops, atlas) {
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
       const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-      if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });
