@@ -257,7 +257,7 @@ function* plant(mask, mapped, ctx, segments) {
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: sp === SPRUCE ? 1 : wood ? CROWDED : mask.covered(x, z) ? TOUCHING : 1, next: undefined }; // spruces stay slim: their branches reach down to the rider
     if (inRack(x, z)) return;
     trees.push(t);
-    if (sunk !== undefined) return;
+    if (sunk !== undefined) { t.next = null; return; } // null: not in a bucket yet
     const k = bucket(x, z);
     t.next = taken.get(k);
     taken.set(k, t);
@@ -388,7 +388,7 @@ function* plant(mask, mapped, ctx, segments) {
   const gone = new Set();
   for (const t of trees) {
     if (++n % 5000 === 0) yield;
-    if (!('next' in t)) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
+    if (!('next' in t) || t.next === null) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
   }
   for (const m of masts() ?? []) {
     if (++n % 500 === 0) yield;

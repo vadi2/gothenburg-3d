@@ -176,6 +176,7 @@ def main(raw="data-raw", out="public/data"):
     new = cKDTree(known).query(city)[0] > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
+    new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     for name, sort in (("city", ~needle), ("cityneedle", needle)):
         q = np.unique(np.round(city[new & sort] * 10 / GRID).astype(int) * GRID, axis=0)
         q = q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
