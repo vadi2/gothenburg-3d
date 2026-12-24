@@ -111,6 +111,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       const it = spot(r, away, sort.length + 60);
       if (it) things[sort].push(it);
     }
+    const bushes = Math.floor(4.4 * hash(v.x, v.z, 130)); // planted below, when everything else has its place
     // These stand square to the house, front towards it, on nearly level ground. [sort, share, m round it, m the ground may differ, behind the house]
     let long = 0, turn = 0;
     for (let i = 0; i < p.length; i += 2) { const k = (i + 2) % p.length, dx = p[k] - p[i], dz = p[k + 1] - p[i + 1], L = Math.hypot(dx, dz); if (L > long) { long = L; turn = Math.atan2(dx, dz); } }
@@ -124,6 +125,14 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, occ
       for (let q = 0; q < 4; q++) occupy(it.x + r * 0.55 * Math.cos(q * 1.571), it.z + r * 0.55 * Math.sin(q * 1.571));
       const towards = Math.atan2(v.x - it.x, v.z - it.z);
       things[sort].push({ ...it, rot: sort === 'dryer' ? 6.283 * it.luck : turn + Math.round((towards - turn) / (Math.PI / 2)) * (Math.PI / 2), up: (high - low) / 2 });
+    }
+    // Large bushes, left to grow: lilac, hazel, mock orange. Not close to a door, and off the wall.
+    for (let b = 0, kin = hash(v.x, v.z, 131); b < bushes; b++) for (let t = 0; t < 7; t++) {
+      const h = (k) => hash(v.x + t * 1.3, v.z + b * 2.7, k), a = 6.283 * h(132), wide = 1.9 + 1.2 * h(133), r = wide * 0.45, d = v.half + r + 0.4 + 8 * h(134), x = v.x + Math.cos(a) * d, z = v.z + Math.sin(a) * d;
+      if (doors.near(x, z, r + 3).some(([p, q]) => Math.hypot(p - x, q - z) < r + 3) || !free(x, z, r + 0.3) || crowded(x, z, r + 0.4)) continue;
+      if (![0, 1, 2, 3, 4, 5].every((q) => { const px = x + (r + 0.35) * Math.cos(q * 1.047), pz = z + (r + 0.35) * Math.sin(q * 1.047); return !ctx.blockedAt(px, pz) && lawn(px, pz); })) continue;
+      Object.assign(add(x, z, 1, 0, 1.2, 'bush', 'bush', (kin + 0.31 * b) % 1, wide * (0.9 + 0.35 * h(135))), { wide, rot: 6.283 * h(136) });
+      break;
     }
   }
   // Along the inside of fences and walls.

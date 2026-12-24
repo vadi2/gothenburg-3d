@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
-import { hedge, shrub, sprays, blooms, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
+import { hedge, shrub, bush, sprays, blooms, blossoms, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 
 // reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
@@ -14,9 +14,16 @@ const LEVELS = {
 };
 const STEP = 5;        // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 70;  // m above the ground at which they are too small to matter
+const WILD = 2.4;      // times as far as on hedges are the loose sprays on tall bushes drawn: they make its outline
+const TALL = 1.75;     // times as far as the rest are the tall bushes drawn
 const APART = 0.72;    // m between shrubs in a row
 // Yew and box, privet, spiraea, cotoneaster, dogwood, barberry. Linear.
 const SORTS = [[0.14, 0.255, 0.085], [0.235, 0.36, 0.105], [0.31, 0.41, 0.115], [0.185, 0.29, 0.13], [0.26, 0.335, 0.165], [0.24, 0.115, 0.085]];
+
+// Lilac, hazel, mock orange, rhododendron, and now and then a hazel with dark red leaves.
+const BUSHES = [[0.25, 0.38, 0.13], [0.33, 0.45, 0.145], [0.28, 0.42, 0.145], [0.25, 0.39, 0.15], [0.16, 0.265, 0.11], [0.33, 0.45, 0.145], [0.19, 0.1, 0.085]];
+// In flower in July: mock orange and hydrangeas white, now and then pink, butterfly bush purple. Linear; null: not in flower.
+const FLOWERS = [null, null, [0.8, 0.79, 0.7], [0.27, 0.13, 0.42], null, [0.72, 0.36, 0.45], null];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -30,7 +37,7 @@ export default {
     const foliage = { value: null }, there = { value: 0 };
     foliage.value = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
     foliage.value.needsUpdate = true;
-    const body = bodyMaterial(ctx, level.reach, foliage, there), soil = soilMaterial(THREE, 60);
+    const body = bodyMaterial(ctx, level.reach, foliage, there), soil = soilMaterial(THREE, 60), tall = bodyMaterial(ctx, level.reach * TALL, foliage, there);
     const make = (name, geometry, material, room, shadow, parent = scene) => {
       const mesh = new THREE.InstancedMesh(geometry, material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
@@ -40,10 +47,11 @@ export default {
       parent.add(mesh);
       return mesh;
     };
-    const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)] };
+    const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)], bush: [bush(THREE, true), bush(THREE, false)] };
     ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
     const meshes = {};
-    for (const kind in shapes) meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], body, 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], body, level.room, true), loose: null };
+    let flowers = null; // on some of the bushes
+    for (const kind in shapes) { const big = kind === 'bush', material = big ? tall : body; meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], material, big ? 150 : 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], material, big ? level.room / 4 : level.room, true), loose: null }; }
     meshes.wild = { fine: null, far: null, loose: null }; // bushes in woods are nothing but leaves: they come with the picture
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
     ground.renderOrder = 2.55;
@@ -53,7 +61,8 @@ export default {
     ctx.prepare(likeMesh(roses.material));
     const like = likeMesh(body);
     ctx.prepare(like);
-    const wet = [body, soil];
+    ctx.prepare(likeMesh(tall));
+    const wet = [body, tall, soil];
     let rain = 1;
     ctx.sky?.onChange?.((sky) => { rain = sky.rain ? 0.7 : 1; for (const m of wet) m.color.setScalar(rain); });
 
@@ -68,11 +77,12 @@ export default {
       foliage.value = t;
       there.value = 1;
       const material = sprayMaterial(THREE, level.loose, map);
-      wet.push(material);
-      material.color.setScalar(rain);
+      const loose = sprayMaterial(THREE, level.loose * WILD, map);
+      wet.push(material, loose);
+      for (const one of [material, loose]) one.color.setScalar(rain);
       for (const kind in shapes) {
-        const many = kind === 'hedge' ? level.many : Math.round(level.many * 1.3);
-        meshes[kind].loose = make(`yard-${kind}-loose`, sprays(THREE, shapes[kind][0], many, 0.27, kind === 'hedge' ? 0.9 : 0.85), material, 260, false);
+        const [many, size, scale, room] = { hedge: [1, 0.27, 0.9, 260], shrubs: [1.3, 0.27, 0.85, 260], bush: [8.5, 0.5, 2.5, 80] }[kind], wild = kind === 'bush';
+        meshes[kind].loose = make(`yard-${kind}-loose`, sprays(THREE, shapes[kind][0], Math.round(level.many * many), size, scale, wild ? 1 : 0), wild ? loose : material, room, false);
       }
       const wild = wildMaterial(THREE, level.wildReach, map);
       wet.push(wild);
@@ -80,8 +90,14 @@ export default {
       meshes.wild.fine = make('yard-wild', mergeGeometries([wildBush(THREE, level.twigs, 0.47, false), wildBush(THREE, 0, 0, true)]), wild, 160, level.wildShadow);
       meshes.wild.far = make('yard-wild-far', wildBush(THREE, level.farTwigs, level.farTwig, false), wild, level.wild, false);
       ctx.prepare(meshes.wild.fine, true);
+      const petals = new THREE.MeshLambertMaterial({ name: 'yard-blossom' });
+      wet.push(petals);
+      petals.color.setScalar(rain);
+      flowers = make('yard-blossoms', blossoms(THREE, meshes.bush.loose.geometry, 0.052, 2.5), petals, 40, false);
+      ctx.prepare(flowers, true);
       ctx.prepare(meshes.hedge.loose, true);
       ctx.prepare(meshes.shrubs.loose, true);
+      ctx.prepare(meshes.bush.loose, true);
       at.x = Infinity;
     }, { standard: true });
 
@@ -96,6 +112,10 @@ export default {
           m.makeBasis(X.set(dz * wide, 0, -dx * wide), Y.set(0, r.h, 0), Z.set(dx * l, y1 - y0, dz * l)).setPosition(x, (y0 + y1) / 2 - 0.04, z);
           list.push({ x, z, place: Float32Array.from(m.elements), tint: sort, bed: bedOf(x, z, 0.85, r.rot) });
         }
+      } else if (r.kind === 'bush') {
+        const c = Math.cos(r.rot) * r.wide, s = Math.sin(r.rot) * r.wide, k = 0.88 + 0.24 * hash(r.x, r.z, 27), long = 0.85 + 0.3 * hash(r.z, r.x, 28), kin = Math.floor(r.luck * 0.999 * BUSHES.length), sort = BUSHES[kin];
+        m.makeBasis(X.set(c, 0, -s), Y.set(0, r.h, 0), Z.set(s * long, 0, c * long)).setPosition(r.x, h(r.x, r.z) - 0.08, r.z);
+        list.push({ x: r.x, z: r.z, place: Float32Array.from(m.elements), tint: sort.map((v) => v * k), bed: bedOf(r.x, r.z, r.wide * 0.48, r.rot), bloom: FLOWERS[kin] });
       } else {
         const broad = r.wide ?? 1, many = Math.max(2, Math.round(r.len / (APART * broad))), l = r.len / many;
         for (let i = 0; i < many; i++) {
@@ -126,8 +146,8 @@ export default {
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
     }
 
-    let job = null, grid = null;
-    const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses].filter(Boolean);
+    let job = null, grid = null, talls = null;
+    const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses, flowers].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds and what stands at the doors: they were there first.
       if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings) return;
@@ -137,9 +157,9 @@ export default {
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
-        grid = new Grid(32);
-        for (const r of [...rows, ...(ctx.hedges ?? [])]) grid.insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
-        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind }) => { const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
+        grid = new Grid(32); talls = new Grid(32);
+        for (const r of [...rows, ...(ctx.hedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
+        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
         ctx.posts.push({ kind: 'planter', items: planters, shade: [], parts: ({ len, wide }) => [-1, 1].map((o) => [(o * (wide - 0.5)) / 2, 0.25 - len / 2, (o * (wide - 0.5)) / 2, len / 2 - 0.25, 0.25]) });
@@ -151,22 +171,23 @@ export default {
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
       at.set(x, z);
-      const to = level.reach + STEP, near = { hedge: { fine: [], far: [], loose: [] }, shrubs: { fine: [], far: [], loose: [] }, wild: { fine: [], far: [], loose: [] } }, soils = [], open = [];
-      for (const r of grid.near(x, z, to + 6)) {
+      const near = Object.fromEntries(Object.keys(meshes).map((k) => [k, { fine: [], far: [], loose: [] }])), soils = [], open = [];
+      for (const [g, to] of [[grid, level.reach + STEP], [talls, level.reach * TALL + STEP]]) for (const r of g.near(x, z, to + 6)) {
         if (Math.hypot(r.x - x, r.z - z) > to + 6) continue;
         const lists = near[r.kind];
         for (const p of r.plants ??= plantsOf(r)) {
           p.d = Math.hypot(p.x - x, p.z - z);
           if (p.d > (r.kind === 'wild' ? level.wildReach + STEP : to)) continue;
           (p.d < level.fine ? lists.fine : lists.far).push(p);
-          if (p.d < level.loose + STEP) lists.loose.push(p);
-          if (p.bloom && p.d < level.bloom + STEP) open.push(p);
+          if (p.d < level.loose * (r.kind === 'bush' ? WILD : 1) + STEP) lists.loose.push(p);
+          if (r.kind !== 'bush' && p.bloom && p.d < level.bloom + STEP) open.push(p);
           if (p.d < 60 + STEP && r.top === undefined && r.kind !== 'wild') soils.push(p);
         }
       }
       for (const kind in near) for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);
       fill(beds, soils, true);
       fill(roses, open, false, true);
+      fill(flowers, near.bush.loose.filter((p) => p.bloom), false, true);
     });
   },
 };

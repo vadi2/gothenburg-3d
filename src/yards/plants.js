@@ -54,6 +54,27 @@ export function shrub(THREE, fine) {
   return g;
 }
 
+// Where the boughs of a tall bush carry their leaves: x, y, z of each lump and its radius across and upwards. Uneven, wider at the middle, down to the ground.
+const BOUGHS = [[0, 0.5, 0, 0.29, 0.42], [0.18, 0.66, 0.08, 0.22, 0.27], [-0.16, 0.7, -0.1, 0.2, 0.26], [0.03, 0.57, 0.24, 0.2, 0.27], [-0.25, 0.43, 0.13, 0.2, 0.3], [0.16, 0.3, -0.23, 0.23, 0.34], [0.26, 0.24, 0.13, 0.2, 0.3], [-0.08, 0.21, 0.22, 0.23, 0.3], [-0.19, 0.22, -0.17, 0.22, 0.29]];
+
+/** A lilac or a hazel as it grows when nobody cuts it, about 1 m wide and 1 m high: to be scaled to 2 to 4 m. */
+export function bush(THREE, fine) {
+  const around = fine ? 14 : 7, up = fine ? 8 : 4, pos = [], nor = [], index = [];
+  for (const [n, [X, Y, Z, w, t]] of BOUGHS.entries()) {
+    if (!fine && n === 0) continue; // the heart, hidden by the rest
+    const first = pos.length / 3;
+    for (let j = 0; j <= up; j++) for (let i = 0; i <= around; i++) {
+      const a = ((i % around) / around) * 2 * Math.PI + n, h = Math.PI * (j / up - 0.5), x = Math.cos(a) * Math.cos(h), y = Math.sin(h), z = Math.sin(a) * Math.cos(h);
+      const r = 1 + 0.13 * Math.sin(3 * a + 2.1 * n) * Math.cos(h) + 0.1 * Math.sin(5 * h + n + 2 * a) * Math.cos(h), px = X + x * w * r, py = Math.max(0.02, Y + y * t * r), pz = Z + z * w * r;
+      // Lit half as the lump that it is, half as part of the whole.
+      const o = [px, (py - 0.42) * 0.8, pz], l = Math.hypot(...o) || 1, m = [x, y, z].map((v, k) => v * 0.55 + (o[k] / l) * 0.45), q = Math.hypot(...m) || 1;
+      pos.push(px, py, pz); nor.push(...m.map((v) => v / q));
+      if (i < around && j < up) { const b = first + j * (around + 1) + i, c = b + around + 1; index.push(b, c, b + 1, c, c + 1, b + 1); }
+    }
+  }
+  return geometry(THREE, pos, nor, index);
+}
+
 /** out: which way the bumps push each corner. */
 function geometry(THREE, pos, nor, index, out = nor) {
   const g = new THREE.BufferGeometry();
@@ -64,8 +85,8 @@ function geometry(THREE, pos, nor, index, out = nor) {
   return g;
 }
 
-/** Sprays that stick out of a plant, `many` of them. `size`: of a spray, m; the plant is 1 x 1 x 1 and scaled by about `scale`. */
-export function sprays(THREE, body, many, size, scale) {
+/** Sprays that stick out of a plant, `many` of them. `size`: of a spray, m; the plant is 1 x 1 x 1 and scaled by about `scale`. `wild`: 0 clipped, 1 grown freely, shoots pointing out and up. */
+export function sprays(THREE, body, many, size, scale, wild = 0) {
   const rand = rng(11), { position: p, normal: n } = body.attributes, index = body.index.array, V = () => new THREE.Vector3();
   const pos = [], nor = [], uv = [], a = V(), b = V(), c = V(), at = V(), out = V(), way = V(), side = V();
   // Triangles by their area, so that the sprays are spread evenly.
@@ -82,13 +103,13 @@ export function sprays(THREE, body, many, size, scale) {
     if (u + v > 1) { u = 1 - u; v = 1 - v; }
     at.set(0, 0, 0); out.set(0, 0, 0);
     [1 - u - v, u, v].forEach((w, q) => { at.addScaledVector(a.fromBufferAttribute(p, index[t + q]), w); out.addScaledVector(a.fromBufferAttribute(n, index[t + q]), w); });
-    if (at.y < 0.16) { k--; continue; } // nothing grows down there
+    if (at.y < 0.16 - 0.1 * wild) { k--; continue; } // nothing grows down there
     out.normalize();
     // Almost along the surface, the tip a little further out and up.
-    way.set(rand() - 0.5, rand() - 0.2, rand() - 0.5).addScaledVector(out, -way.dot(out)).normalize().addScaledVector(out, 0.35 + 0.35 * rand()).normalize();
+    way.set(rand() - 0.5, rand() - 0.2 + 0.35 * wild, rand() - 0.5).addScaledVector(out, -way.dot(out)).normalize().addScaledVector(out, 0.35 + 0.35 * rand() + wild * (0.1 + 0.8 * rand())).normalize();
     side.crossVectors(way, out).normalize().addScaledVector(out, 0.5 * (rand() - 0.5)).normalize();
     const s = (size * (0.7 + 0.6 * rand())) / scale;
-    at.addScaledVector(way, -0.55 * s).addScaledVector(out, 0.02 / scale);
+    at.addScaledVector(way, (0.2 * wild - 0.55) * s).addScaledVector(out, 0.02 / scale);
     for (const [i, j] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 0], [0.5, 1], [-0.5, 1]]) {
       pos.push(at.x + side.x * i * s + way.x * j * s, at.y + side.y * i * s + way.y * j * s, at.z + side.z * i * s + way.z * j * s);
       nor.push(out.x, out.y, out.z);
@@ -138,6 +159,29 @@ export function bloomMaterial(THREE, reach) {
       #endif`);
   };
   return m;
+}
+
+/** Heads of flowers at the tips of the sprays: small domes. `scale`: about that of the plant, `size`: their radius in m. */
+export function blossoms(THREE, loose, size, scale) {
+  const p = loose.attributes.position, n = loose.attributes.normal, pos = [], nor = [], V = () => new THREE.Vector3(), rand = rng(5);
+  const tip = V(), out = V(), a = V(), b = V(), v = V();
+  for (let i = 0; i < p.count; i += 6) {
+    tip.fromBufferAttribute(p, i + 2).add(v.fromBufferAttribute(p, i + 5)).multiplyScalar(0.5);
+    if (tip.y < 0.3) continue;
+    out.fromBufferAttribute(n, i).add(v.set(0, 0.5, 0)).normalize();
+    a.set(out.z, 0, -out.x).normalize(); b.crossVectors(out, a);
+    const r = (size * (0.6 + 0.8 * rand())) / scale, turn = rand() * 6.283, edge = (k) => v.copy(tip).addScaledVector(a, r * Math.cos(turn + k * 1.2566)).addScaledVector(b, r * Math.sin(turn + k * 1.2566));
+    for (let k = 0; k < 5; k++) {
+      for (const at of [edge(k).clone(), edge(k + 1).clone(), tip.clone().addScaledVector(out, r * 0.8)]) {
+        pos.push(at.x, at.y, at.z);
+        v.copy(at).sub(tip).normalize().add(out).normalize(); nor.push(v.x, v.y, v.z);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
 }
 
 /** A square of foliage without gaps that repeats, painted from the sprays: dark twigs below, the outermost leaves on top. */
@@ -222,6 +266,7 @@ const BUMPS = `float bumps(vec3 p) { return 0.028 * sin(p.x * 2.1 + 1.7 * sin(p.
 export function bodyMaterial(ctx, reach, foliage, there) {
   const { THREE } = ctx, m = new THREE.MeshLambertMaterial();
   m.name = 'yard-plant';
+  m.customProgramCacheKey = () => `yard-plant|${reach}`; // the reach is written into the shader
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { foliage, foliageThere: there, groundNoise: { value: groundNoise(THREE) } });
     const varyings = 'varying vec3 vSpot; varying float vUp;';
@@ -257,6 +302,7 @@ export function bodyMaterial(ctx, reach, foliage, there) {
 export function sprayMaterial(THREE, reach, map) {
   const m = new THREE.MeshLambertMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide });
   m.name = 'yard-spray';
+  m.customProgramCacheKey = () => `yard-spray|${reach}`;
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying float vUp;\n${BUMPS}`)
