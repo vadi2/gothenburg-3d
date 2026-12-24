@@ -9,7 +9,7 @@ import { hash01 } from '../../core/geo.js';
 const SOME = { share: 0.5, glass: 0.12, most: 3.2 }, FEW = { share: 0.3, glass: 0, most: 2.9 };
 const STREETS = new Map([
   ['Kungsportsavenyen', { share: 0.85, glass: 0.55, most: 4.4 }],
-  ['Tredje Långgatan', { share: 0.9, glass: 0.4, most: 3.3, whole: true, dark: true }],
+  ['Tredje Långgatan', { share: 0.9, glass: 0.4, most: 3.8, whole: true, dark: true }],
   ...['Linnégatan', 'Vasagatan', 'Viktoriagatan', 'Södra Hamngatan', 'Norra Hamngatan', 'Magasinsgatan', 'Järntorget', 'Mariaplan'].map((n) => [n, SOME]),
   ...['Östra Hamngatan', 'Västra Hamngatan', 'Karl Johansgatan', 'Första Långgatan', 'Storgatan', 'Teatergatan', 'Rosenlundsgatan', 'Södra Vägen', 'Prinsgatan', 'Nordhemsgatan', 'Övre Husargatan', 'Nordenskiöldsgatan'].map((n) => [n, FEW]),
 ]);
@@ -65,12 +65,14 @@ function plan(ctx, s, street, whole, trees) {
     const [x, z] = at(u, d), r = ctx.nearestRoad(x, z, 16, (g) => g.level >= 0 && !(whole && !g.name && WALKED.has(g.cls)));
     return !r || r.dist > (WALKED.has(r.seg.cls) ? WALKWAY : (r.seg.width || 4) / 2 + 2);
   });
+  // The footway along the houses is taken whole or not at all, never half.
+  const clear = (d) => !whole || [-hw, -hw / 2, 0, hw / 2, hw].every((u) => !ctx.nearestRoad(...at(u, d), 1.4, (g) => g.level >= 0));
   let depth = 0, most = street.most;
   for (const [x, z] of trees) {
     const u = (x - s.x) * s.nz - (z - s.z) * s.nx, d = (x - s.x) * s.nx + (z - s.z) * s.nz;
     if (Math.abs(u) < hw + 0.6 && d > -1) most = Math.min(most, d - 0.8);
   }
-  for (let d = 0.6; d <= most; d += 0.4) { if (!free(d) || !roomy(d)) break; depth = d; }
+  for (let d = 0.6; d <= most; d += 0.4) { if (!free(d) || !roomy(d)) break; if (clear(d)) depth = d; }
   if (depth < LEAST) return;
   const ground = [];
   for (const u of [-hw, 0, hw]) for (const d of [0.4, depth / 2, depth]) ground.push(ctx.heightAt(...at(u, d)) - s.y);
