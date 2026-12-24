@@ -44,9 +44,10 @@ export class Mesher {
   /**
    * at(i, j) → point; look(i, j) → [colour, part] of that cell, or null for a hole. mirror: also the other side of the car.
    * The outside is where i × j points. seam: the first/last i lie on the centre line, so the shading must not crease there.
+   * place(i, j, u, v): for the corner u, v of cell i, j what goes into `hub`, instead of the centre.
    * normal(i, j): the direction of the true surface (either way out), where the mean of the cells round a point is too rough.
    */
-  grid(ni, nj, at, look, { mirror = false, seam = false, inside = false, normal = null } = {}) {
+  grid(ni, nj, at, look, { mirror = false, seam = false, inside = false, normal = null, place = null } = {}) {
     const pts = [], nrm = [], id = (i, j) => i * (nj + 1) + j;
     for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) { pts.push(at(i, j)); nrm.push([0, 0, 0]); }
     const face = (a, b, c) => {
@@ -65,15 +66,15 @@ export class Mesher {
       const l = (Math.hypot(...n) || 1) * (inside ? -1 : 1);
       n[0] /= l; n[1] /= l; n[2] /= l;
     });
-    let place = null; // on a lens: where in it, see cars/lamps.js
+    let onLens = null; // on a lens: where in it, see cars/lamps.js
     for (const s of mirror ? [1, -1] : [1]) for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {
       const l = typeof look === 'function' ? look(i, j, s) : look;
       if (!l) continue;
       const first = this.pos.length / 3, turn = (s < 0) !== inside;
-      const lens = l[1] === P.HEADLIGHT ? (place ??= lensPlace(pts, ni, nj)) : l[1] === P.SIGNED && ((u, v) => [s < 0 ? 1 - u / ni : u / ni, v / nj, l[2]]), was = this.centre;
+      const lens = l[1] === P.HEADLIGHT ? (onLens ??= lensPlace(pts, ni, nj)) : l[1] === P.SIGNED && ((u, v) => [s < 0 ? 1 - u / ni : u / ni, v / nj, l[2]]), was = this.centre;
       for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) {
         const k = id(u, v);
-        if (lens) this.centre = lens(u, v);
+        if (lens) this.centre = lens(u, v); else if (place) this.centre = place(i, j, u, v);
         this.vertex([s * pts[k][0], pts[k][1], pts[k][2]], [s * nrm[k][0], nrm[k][1], nrm[k][2]], l);
       }
       this.centre = was;

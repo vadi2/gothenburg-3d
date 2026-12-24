@@ -45,12 +45,13 @@ export const QUARTERS = [
   { ring: LANGGATORNA, bricks: 0.6, brick: LANG_BRICK, plaster: LANG_PLASTER, roofs: LANG_ROOFS },
   { ring: LINNE_HILL, bricks: 0.8, brick: HILL_BRICK, plaster: HILL_PLASTER, roofs: HILL_ROOFS },
   { ring: ASCHEBERG, bricks: 0.75, brick: ASCHE_BRICK, plaster: ASCHE_PLASTER, roofs: ASCHE_ROOFS, iron: 0.45 },
-  { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS, iron: 0.7, foot: VASA_FOOT, seeds: ARCHED },
+  { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS, iron: 0.7, foot: VASA_FOOT, seeds: ARCHED, round: 1 },
 ];
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
 // `bays`: flat bays under a pointed gable, see gabledBay there;
+// `round`: a close row of dormers with round tops, also on a quarter above;
 // `iron`: 1 for stacks of iron balconies;
 // `steps`: [height, metres in from the edge] of blocks set back above each other;
 // `seed` (0 to 255) picks the details the shader makes up: here arches of two colours and red-brown casements. docs/reference/houses-by-address.md has the sources.
@@ -59,7 +60,11 @@ export const SEEN = [
   { at: [333, -621], style: 2, wall: '#dbd4c2', roof: '#6a3a38' },   // its west corner: cream, wine-red mansard
   { at: [450, -600], style: 3, wall: '#d6d7d3', roof: '#8fa38c' },
   { at: [460, -642], style: 3, wall: '#d2d4d1' },
+  { at: [469, -664], style: 3, wall: '#d2d4d1' }, // the same house, cut by cut_levels.py
+  { at: [466, -626], style: 3, wall: '#d2d4d1' }, // the same house, cut by cut_levels.py
   { at: [353, -663], style: 2, wall: '#d9ceb3', roof: '#a1553f' },
+  // Kungsportsplatsen's long house: grey-beige plaster, black glazed tiles, red-brown casements (docs/reference/curiosa-artilleriet-old-library.md)
+  { at: [200, -330], style: 2, wall: '#a79e92', seed: 76, roof: '#34363a', tiles: 1, round: 1 },
   // Haga along the park, from the west
   { at: [-461, -853], style: 2, wall: '#a88b66', brick: 1, seed: 250, roof: '#8a5a4c' },
   { at: [-434, -855], style: 4, wall: '#dccfba', roof: '#80503f', tiles: 1 },  // the hussars' barracks
@@ -76,15 +81,16 @@ export const SEEN = [
   { at: [-915, -1118], style: 2, wall: '#8d674f', brick: 1, seed: 91, roof: '#8fae9f', cap: '#8fae9f', towers: [[-914.8, -1121.8, 2.7, 'dome', 1.8]] }, // Haga's corner at Linnégatan, 1906
   // Vasastaden, facing the park
   { at: [-188, -877], style: 3, wall: '#cfc0a8' },
+  { at: [-202, -874], style: 3, wall: '#cfc0a8' }, // the same house, cut by cut_levels.py
   { at: [-211, -933], style: 2, wall: '#d3d2cc', roof: '#3f4143' },
   { at: [-208, -960], style: 2, wall: '#d6c9b5', roof: '#5b4a45' },
   { at: [-216, -1004], style: 2, wall: '#d2cbc2', roof: '#6a3436' },
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496', towers: [[-228.5, -1046.2, 3.1, 'dome', 1.2, 0]] },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
   // Vasaplatsen, towards the green: which house has the bay is made up, that some do is seen
-  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, seed: 200, roof: '#8a4a40', bays: [[130.8, -856, 5.2, 3.4]] },
-  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, seed: 160, roof: '#8a4a40', bays: [[143.5, -899.5, 7.8, 4.8]] },
-  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, seed: 215, roof: '#8a4a40', bays: [[179, -833, 7.8, 4.6]] },
+  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, seed: 200, roof: '#8a4a40', round: 1, bays: [[130.8, -856, 5.2, 3.4]] },
+  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, seed: 160, roof: '#8a4a40', round: 1, bays: [[143.5, -899.5, 7.8, 4.8]] },
+  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, seed: 215, roof: '#8a4a40', round: 1, bays: [[179, -833, 7.8, 4.6]] },
   // The hill behind Linnégatan's bend: a pale green copper turret and a pointed red hood are seen from Järntorget, on which corners is a guess
   { at: [-988, -1230], style: 2, wall: '#85604f', brick: 1, roof: '#855c50', cap: '#8ca89f', towers: [[-978.5, -1229.5, 2.6, 'dome', 1.8]] },
   { at: [-988, -1198], style: 2, wall: '#966c58', brick: 1, roof: '#855c50', cap: '#8a4a40', towers: [[-986.5, -1202, 2.6, 'hood', 2.2]] },
@@ -111,6 +117,7 @@ export const SEEN = [
   { at: [1130, -1136], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1, cap: '#95b8ab', towers: [[1161.2, -1124.2, 2.5, 'dome', 2.4, 2]] },
   { at: [1152, -1090], style: 2, wall: '#8c6a55', brick: 1, roof: '#7a4a48', tiles: 1 },
   { at: [1098, -1168], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
+  { at: [1099, -1161], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 }, // the same house, cut by cut_levels.py
   { at: [1080, -1149], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
   { at: [1083, -1190], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
 ];
