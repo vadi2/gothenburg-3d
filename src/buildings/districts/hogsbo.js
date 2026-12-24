@@ -61,9 +61,9 @@ const HOUSES = [
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
   // Sterlinggatan, Dollargatan and Örtugsgatan, then Riksdalersgatan; in the parts that pipeline/blocks/hogsbotorp.py cuts them into.
-  [-2703, 3698, 'torpRed'], [-2651, 3798, 'torpRed'], [-2629, 4108, 'torpRed'], [-2620, 3739, 'torpRed'], [-2615, 3924, 'torpRed'], [-2612, 4058, 'torpRed'],
+  [-2703, 3698, 'torpRed'], [-2651, 3798, 'torpRed'], [-2622, 4172, 'torpRed'], [-2620, 3739, 'torpRed'], [-2615, 3924, 'torpRed'], [-2612, 4058, 'torpRed'],
   [-2610, 3673, 'torpRed'], [-2601, 3992, 'torpRed'], [-2599, 3859, 'torpRed'], [-2597, 3924, 'torpRed'], [-2582, 3783, 'torpRed'], [-2577, 3922, 'torpRed'],
-  [-2572, 4104, 'torpRed'], [-2552, 3644, 'torpRed'], [-2537, 3925, 'torpRed'], [-2554, 3980, 'torpRed'], [-2564, 4031, 'torpRed'], [-2512, 3654, 'torpRed'], [-2446, 3667, 'torpRed'],
+  [-2573, 4110, 'torpRed'], [-2552, 3644, 'torpRed'], [-2537, 3925, 'torpRed'], [-2554, 3980, 'torpRed'], [-2564, 4031, 'torpRed'], [-2512, 3654, 'torpRed'], [-2446, 3667, 'torpRed'],
   [-2715, 3646, 'torpOrange'], [-2659, 3666, 'torpOrange'], [-2419, 3611, 'torpOrange'], [-2373, 3614, 'torpOrange'], [-2328, 3616, 'torpOrange'], [-2301, 3636, 'torpOrange'], [-2351, 3683, 'torpOrange'], [-2384, 3702, 'torpOrange'],
   [-2379, 3780, 'torpPale'], [-2356, 3812, 'torpPale'], [-2336, 3837, 'torpPale'], [-2317, 3730, 'torpRed'],
   [-2291, 3931, 'torpBrown'], [-2207, 3890, 'torpBrown'], [-2208, 3929, 'torpBrown'], [-2229, 3959, 'torpBrown'], [-2273, 3865, 'torpBrown'],
