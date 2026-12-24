@@ -4,7 +4,7 @@ Set beside the game in Standard on 75996bf, 24 December 2026; not compared in Ci
 Photo names: [photos.md](photos.md). More on the cottages, the gatehouses and Liseberg's street side: [Korsvägen, Liseberg](korsvagen-liseberg-orgryte.md).
 
 ## The big pond and its restaurant, from -1235,2574 facing yaw 161
-Photo [pond-restaurant], late autumn, grey light. The same view in the game is **pale grey-green soup up to a mown edge, with a white school of three floors on the left**.
+Photo [pond-restaurant], late autumn, grey light. The same view in the game is **pale grey-green up to a mown edge** in Standard. The restaurant is right since #833, the far shore is mirrored since #850 (3fb5b058); the table describes the game before that.
 
 | What | Real | In the game |
 |---|---|---|
@@ -47,7 +47,7 @@ Photo [liseberg-gate], July 2018 (a). The towers, gate and booths are right in s
 
 ## Inside the park, by the round hall, 1440,1205 facing yaw 353
 Photo [liseberg-inside], July 2018 (a).
-- **Dome** in broad stripes, one green, one white, with thin seams, a dark green gutter `#2a4238` round it and a gold crown on top. In the game all mint with white ribs.
+- **Dome** in broad stripes, one green, one white, with thin seams, a dark green gutter `#2a4238` round it and a gold crown on top. Right since #876 (8149bf89), with the crown, the climbers and the green canopy; the wall under it is still more wall than glass.
 - **Walls: arched glass from knee height to the eaves** in thin brass-brown frames, you see straight through; climbing plants on one side. In the game white pillars and square black windows.
 - Ground: dark setts in the shade, a curved raised bed with a stone edge, clipped round box, a green litter bin, a flagpole. In the game a grey path through rough lawn.
 - Broad-leaved trees whose branches hang into the view, and one conifer. **In the game a huge spruce stands right in front of the towers.**

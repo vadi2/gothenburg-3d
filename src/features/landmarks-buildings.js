@@ -3,12 +3,13 @@
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
+//     deck: { ring, y } = a terrace at local height y that bikes and people use, where the ground is lower,
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { createSites } from '../core/landmark-kit.js';
-import { flatToXZArray } from '../core/geo.js';
+import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { gateBlocks, gatesOf } from '../landmarks/gateways.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
@@ -25,7 +26,7 @@ export default {
     const { replace, taken, place, group, noGrass } = await createSites(ctx, 'landmarks-buildings', { closed: true, flood: 0.3 });
     const { cols, rows, cell, x0, z0, h } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h } : null;
     const bare = ctx.heightAt; // the ground without the bridges, which come later
-    const houses = await modeller.list, jobs = [];
+    const houses = await modeller.list, jobs = [], decks = [];
     houses.forEach((b, i) => {
       const ring = replace(...b.at, { reach: 150, solid: !b.open, keep: b.keep });
       if (!ring) return; // the data changed: keep whatever stands there now
@@ -45,9 +46,20 @@ export default {
       const world = (a, c) => [x + a * Math.cos(rot) + c * Math.sin(rot), z - a * Math.sin(rot) + c * Math.cos(rot)];
       const level = bare(...world(lx, lz));
       for (const r of b.solids ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
+      if (b.deck) decks.push({ ring: b.deck.ring.flatMap((v) => world(...v)), y: level + b.deck.y });
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
       jobs.push({ i, x, z, rot, ring, level, blocks });
+    });
+
+    for (const d of decks) d.box = ringBounds(d.ring);
+    const deckOn = (x, z) => decks.find(({ ring, box }) => x > box.minx && x < box.maxx && z > box.minz && z < box.maxz && pointInRing(x, z, ring));
+    ctx.terraceAt = (x, z) => !!deckOn(x, z); // stone: nothing grows here
+    // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
+    ctx.onUpdate(function raise() {
+      if (raise.done) return;
+      raise.done = true;
+      ctx.raiseGround((x, z, h) => Math.max(h, deckOn(x, z)?.y ?? h));
     });
 
     let triangles = 0;
@@ -65,6 +77,7 @@ export default {
         const { name } = houses[i], { house, details, error } = made.get(i);
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         const m = place(name, x, z, rot, mesh(house));
+        if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
         if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
       }
       noGrass(bare);

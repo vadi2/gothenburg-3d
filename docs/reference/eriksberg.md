@@ -46,4 +46,4 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 - **Left of the tower a wooded rocky hill** rises to about a third of its height (a); in the game lawn.
 - **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
 
-**Order by effect:** the two halls' colour and roofs; brick on Kronjuvelen; brick on the blocks behind; the hill's trees.
+**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. Left: red-brown brick with balconies on the grey block right of the villa; the hill as one closed wood; the car park and the white ferry at the stop.

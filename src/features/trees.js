@@ -368,7 +368,7 @@ function* plant(mask, mapped, ctx, segments) {
   }
   const before = trees.length;
   yield* plantVerges({
-    segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5),
+    segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5) && !ctx.terraceAt?.(x, z),
     add: (x, z, birch, size, sunk) => add(x, z, birch ? BIRCH : LINDEN, size, sunk),
   });
   ctx.stats.vergePlants = trees.length - before;

@@ -441,8 +441,8 @@ export default {
         raise.done = true;
         // The terraces' trees, planted by trees.js with all the others: this runs before its own wait for the same file is over.
         ctx.load('trees').then(({ trees }) => { for (const [x, z] of TREES) { const [u, v] = gotaWorld(x, z); trees.broad.push(Math.round(u * 10), Math.round(-v * 10)); } }).catch(() => {});
-        ctx.setHeightFn((wx, wz) => {
-          const h = terrain(wx, wz), [lx, lz] = gotaLocal(wx, wz);
+        ctx.raiseGround((wx, wz, h) => {
+          const [lx, lz] = gotaLocal(wx, wz);
           const round = Math.hypot(wx - poseidon.position.x, wz - poseidon.position.z) - FOUNTAIN.edge;
           if (round < FOUNTAIN.steps * FOUNTAIN.tread) return Math.max(h, poseidon.position.y + FOUNTAIN.top - Math.max(0, round) * (FOUNTAIN.rise / FOUNTAIN.tread));
           const s = stone(lx, lz);

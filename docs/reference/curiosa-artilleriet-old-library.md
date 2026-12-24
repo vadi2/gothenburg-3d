@@ -1,0 +1,63 @@
+# Liseberg's hotel, Artilleriet's yard, the old city library, Kungsportsplatsen, Gamlestaden's gables
+
+Set beside the game in Standard on c5f136f0, 24 December 2026; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated.
+Photo names: [photos.md](photos.md). Colours are averages of a patch of wall. Signs in the photos carry real names: invent others.
+
+## Liseberg's hotel on Södra Vägen, house 6923, from 1566,1689 facing yaw 137
+Photo [curiosa-front], summer 2023. The outline is a star with five arms; the photo stands in the bay to the north-west, where the corner is cut off (a: from the outline, it fits the picture).
+**In the game a red office block with bands of glass; real: a castle-like brick hotel on a foot of rough granite.**
+
+| What | Real | In the game |
+|---|---|---|
+| Foot | One tall floor, 5 to 6 m (a), **rough grey granite blocks** in courses of about 0.4 m, `#c8c6ca` in sun, `#9aa0a2` in shade, a smooth ledge on top. **Round-arched openings** in black glass, about 3 m wide | The same red bands as above, a shop front, a garage door |
+| Wall | **Tan brick**, pinkish to straw, `#b6a188`, thin brick ledges between some floors, here and there bands of raised pattern | Red-brown panels |
+| Windows | **Single upright windows**, dark grey-green frames, pale surrounds. First floor above the foot: round arches. Higher up: straight, under a **small pale gable**. About 3 to 3.5 m apart | Unbroken rows of glass |
+| The cut corner | One bay with glass doors and a **small balcony with a thin grey railing on every floor** | As the rest |
+| Entrance | In the corner under it: gold letters on a frame of climbing plants, two stone tubs with yellow flowers, a flagpole on each side 8 to 9 m high (a) | Missing |
+| Forecourt | **Pale grey small slabs in bands**, a dark stripe across and a line of ribbed guide slabs; young trees, green benches, hydrangeas behind a low black fence | Large grey slabs with patches of grass, an asphalt loop up to the wall |
+
+At least four floors show above the foot; the top is outside the picture. The game's 20.5 m is guessed.
+
+## Artilleriet's yard off Magasinsgatan, house 15965, from -262,457 facing yaw 170
+Photo [artilleriet-yard], August 2024. The yard itself is right: tables, people, planters. **The long low hall along its south side is brown-yellow brick with square white windows; real: a yellow plaster stable.**
+- **Warm yellow plaster**, `#9b754b` where it lies in shade, on a grey-brown painted band about 2 m high.
+- On the upper floor a row of **small round-arched windows**, about 1.3 by 2 m, 3.5 m apart (a), grey frames with many panes, set in without surrounds. Hardly an opening below; serving hatches and vans stand in front.
+- **Roof in pale grey sheet with standing seams**, low slope, `#dfdee3` in sun, dark red-brown gutter and edge, **long low roof lights** and a dark red vent turret with a hat.
+- Black wall lanterns on arms, black down-pipes. Large plain letters painted straight on the wall.
+- Ground: **pale worn asphalt** without markings. Round concrete tubs 0.8 m wide with small trees, folding tables with **dark red slatted chairs**, closed dark parasols, a black board on the ground.
+- Left of the hall the brick back of the corner house 15963 with green copper dormers and its **dome**, see [Torget, library, Kuggen](torget-library-kuggen.md).
+
+## The old city library on Vasagatan, house 16510, from -301,1062 facing yaw 313, field of view 40
+Photo [library-vasagatan], October 2024. **In the game a pink plaster block of flats with a bakery; real: a heavy stone house of 1900 (a).**
+- The lower part up to about 8 m (a) in **rough-hewn sandstone** in long flat courses, warm brown, `#a47753` in low sun, smooth stone at the corner.
+- Above, **stone and orange brick in turn**: bands of brick `#bc5d2a` about 0.5 m high between bands of stone of the same height.
+- **One huge round-arched window**, about 4 m wide and 5 high (a), under an arch of stone wedges as broad as a door. Inside it a frame in **red-brown wood**: three small arched lights below, a fan of narrow ones above.
+- At street level small, deep-set, nearly square windows with the same red-brown frames.
+- No shop. In front a **clipped hedge about 1 m high**, red in October, and a small dark bronze figure among bushes. In the game lawn and a footpath to the corner.
+- Lamp post: grey-brown, 5 to 6 m, one wide shallow bowl on top.
+- Haga's white houses behind have **orange-red tile roofs**, right in the game.
+- **Karlatornet stands over the roofs, darker than the sky, every fold of it clear**, 1.8 km off. In the game a faint pale strip behind the trees.
+
+Only this corner is in the picture; the long sides are not known from it.
+
+## Kungsportsplatsen's long grey house, house 16143, from 141,321 facing yaw 104
+Photo [kungsport-house], May 2022.
+- **Grey-beige plaster**, `#857d7a` in shade, paler fluted strips `#9a9591` at the corners. In the game cream.
+- **Three storeys to the eaves**, the lowest with shops; the game has five.
+- Above them a **steep lower roof of glazed black tile, shining, with a close row of dormers with round tops**, about ten on the long side, then a flatter roof and broad dark chimneys. In the game a plain dark roof with a few small square dormers.
+- Windows red-brown, small panes, no surrounds, evenly spaced; in the game tall, dark, with white frames under small gables.
+- Trees along it: **low, broad and bushy**, 6 to 7 m (a), in front of the ground floor only; in the game tall birches in the middle of the pavement.
+- The roadway with the tracks is small grey setts, worn shiny by the rails; people cross anywhere.
+
+## Gamlestaden's old factories, about 2396,-2135
+Photo [gamlestaden-gables]. Built in kind by T07 (`src/buildings/districts`): red brick with yellow lines, tall windows. Which houses the photo shows is **not certain**; it carries the name of a shop the map puts at 2396,-2135. In it:
+- **Two gables side by side, one floor high, 8 to 9 m to the point (a), with white sheet along the edges** and three stepped lines of yellow brick under them. One has a tall arched window in three parts.
+- To the right a wing of two floors with a straight top and **green window frames and doors**, small panes. The game paints frames dark red and grey here; none is green.
+- **Ground of brown-red setts** up to the wall, asphalt only in the lane. Tables, barrels, tubs with olive trees and benches in the sunny corner. In the game empty pavement of grey slabs.
+
+## Liseberg's north gate, more
+Photo [liseberg-north], summer 2023; game 1446,1112 facing yaw 196. Newer than [liseberg-gate]:
+- Between the towers now hangs a **large dark screen**, with gold script above it (invent the name). In the game a pale board.
+- **Tall white lamp posts carrying a bunch of about 20 clear globes**, 6 to 7 m high (a), stand in front. Missing.
+- White round litter bins with a domed lid, clipped shrubs, small maples left of the gate.
+- The columns are in pairs with **black tops**; dark green iron gates between them.
