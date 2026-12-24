@@ -4,10 +4,11 @@
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { slabs, tracks, gate, letterbox, table, trampoline, flagpole, toolShed, shedTrim, greenhouse, panes, collars, dryer } from '../yards/garden-models.js';
-import { leafMaterial, soil, greens, potatoes, beans, blooms, humps, AFAR, compost, barrel } from '../yards/crop-models.js';
+import { leafMaterial, soil, greens, potatoes, beans, blooms, humps, AFAR, compost, barrel, border, roses, borderAfar } from '../yards/crop-models.js';
 import { CROPS } from '../yards/allotments.js';
 import { PAINT } from '../yards/plot-models.js';
 
+const LEAVES = [...CROPS, 'border', 'roses']; // drawn with leaves of one face, and simpler from afar
 const STEP = 6, MAX_ABOVE = 160; // m
 const GATE = [[-0.62, 0, -0.62, 0, 0.06], [0.62, 0, 0.62, 0, 0.06]]; // its posts; the leaf gives way
 const LUSH = [[1, 1, 1], [0.86, 0.9, 0.8], [1.08, 1.04, 0.9], [0.94, 1, 1]], CLOSE = 27; // m to which a bed has its single plants
@@ -31,6 +32,9 @@ const SORTS = {
   soil: [soil, 100, 360, [[1, 1, 1], [0.85, 0.85, 0.85], [1.15, 1.1, 1.05]]],
   greens: bed(greens, 0.4), potatoes: bed(potatoes, 0.4), beans: bed(beans, 0.45), blooms: bed(blooms, 0.4),
   greensAfar: afar('greens'), potatoesAfar: afar('potatoes'), beansAfar: afar('beans'), bloomsAfar: afar('blooms'),
+  bedding: [(T) => soil(T, 1.6, 0.64), 80, 160, [[1, 1, 1], [0.85, 0.85, 0.85]]],
+  border: [border, CLOSE, 45, LUSH], roses: [roses, CLOSE, 45, LUSH],
+  borderAfar: [(T) => borderAfar(T, false), 120, 150, LUSH, null, CLOSE], rosesAfar: [(T) => borderAfar(T, true), 120, 110, LUSH, null, CLOSE],
   compost: [compost, 110, 60, [[0.33, 0.27, 0.2], [0.22, 0.2, 0.17], [0.4, 0.29, 0.18]], [[-0.3, 0, 0.3, 0, 0.4]]],
   barrel: [barrel, 100, 60, [[0.03, 0.09, 0.05], [0.025, 0.028, 0.03], [0.03, 0.1, 0.3], [0.05, 0.13, 0.08]], [[0, 0, 0, 0, 0.3]]],
 };
@@ -54,11 +58,13 @@ export default {
     function* prepare() {
       const { gate: gates } = ctx.gardenThings;
       Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar), trim: ctx.gardenThings.shed, panes: ctx.gardenThings.greenhouse, soil: [] });
-      for (const k of CROPS) { ctx.gardenThings.soil.push(...ctx.gardenThings[k]); ctx.gardenThings[`${k}Afar`] = ctx.gardenThings[k]; }
+      ctx.gardenThings.bedding = [...ctx.gardenThings.border, ...ctx.gardenThings.roses];
+      for (const k of CROPS) ctx.gardenThings.soil.push(...ctx.gardenThings[k]);
+      for (const k of LEAVES) { ctx.gardenThings[`${k}Afar`] = ctx.gardenThings[k]; }
       for (const sort in SORTS) {
         const [shape, reach, most, paints, parts, from = 0] = SORTS[sort], items = ctx.gardenThings[sort];
         if (!items.length) continue;
-        const crop = CROPS.includes(sort.replace('Afar', '')), flat = sort === 'path' || sort === 'drive' || sort === 'soil'; // the name tells terrain-grass.js that no grass grows there
+        const crop = LEAVES.includes(sort.replace('Afar', '')), flat = sort === 'path' || sort === 'drive' || sort === 'soil' || sort === 'bedding'; // the name tells terrain-grass.js that no grass grows there
         const room = Math.min(items.length, Math.ceil(most * scale ** 2)), mesh = new THREE.InstancedMesh(shape(THREE), sort === 'panes' ? glass : crop ? leaves : material, room), grid = new Grid(32);
         mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
         for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
