@@ -199,8 +199,8 @@ export function blossoms(THREE, loose, size, scale, plume) {
   return g;
 }
 
-/** The picture of both kinds, in shades of white: left a cluster from above, right a plume with its tip at the top. */
-export function paintBlossoms() {
+/** Generator: pauses often. The picture of both kinds, in shades of white: left a cluster from above, right a plume with its tip at the top. */
+export function* paintBlossoms() {
   const S = 128, canvas = Object.assign(document.createElement('canvas'), { width: 2 * S, height: S }), g = canvas.getContext('2d'), rand = rng(31);
   const floret = (x, y, r, light, petals) => {
     const turn = rand() * 6.283, c = Math.round(255 * light);
@@ -213,8 +213,8 @@ export function paintBlossoms() {
     g.beginPath(); g.arc(x, y, r * 0.17, 0, 6.283); g.fill();
   };
   // The first lie deepest, in the shade of the others.
-  for (let i = 0; i < 95; i++) { const a = rand() * 6.283, d = Math.sqrt(rand()) * (0.36 + 0.09 * Math.sin(3 * a)) * S; floret(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, 8.5 + 2 * rand(), 0.5 + 0.5 * Math.min(1, i / 60) * (0.85 + 0.15 * rand()), 4); }
-  for (let i = 0; i < 420; i++) { const up = rand() ** 1.25, wide = 0.4 * (1 - up) ** 0.6 * Math.min(1, 0.55 + 5 * up); floret(S * 1.5 + (rand() * 2 - 1) * wide * S, S * (0.97 - 0.93 * up), 3.4 + 1.5 * rand() * (1 - up), 0.45 + 0.55 * Math.min(1, i / 260) * (0.75 + 0.25 * rand()), 4); }
+  for (let i = 0; i < 95; i++) { if (i % 24 === 23) yield; const a = rand() * 6.283, d = Math.sqrt(rand()) * (0.36 + 0.09 * Math.sin(3 * a)) * S; floret(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, 8.5 + 2 * rand(), 0.5 + 0.5 * Math.min(1, i / 60) * (0.85 + 0.15 * rand()), 4); }
+  for (let i = 0; i < 420; i++) { if (i % 24 === 23) yield; const up = rand() ** 1.25, wide = 0.4 * (1 - up) ** 0.6 * Math.min(1, 0.55 + 5 * up); floret(S * 1.5 + (rand() * 2 - 1) * wide * S, S * (0.97 - 0.93 * up), 3.4 + 1.5 * rand() * (1 - up), 0.45 + 0.55 * Math.min(1, i / 260) * (0.75 + 0.25 * rand()), 4); }
   return canvas;
 }
 
