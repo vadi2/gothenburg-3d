@@ -124,7 +124,7 @@ export default {
     taperDecks(segments, decks);
     const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'));
     const ends = trackEnds(segments);
-    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = bendRails(d.pts, d.s, ends);
+    for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
@@ -784,6 +784,23 @@ function inside({ a, b, d }, { x, z }) {
   return Math.abs(edges.at(right ? -1 : 0)?.off ?? d.hw - EDGE_IN) - 0.1;
 }
 
+/**
+ * Where the decks of two tracks overlap, the rails lie on the higher one, right up to its edge: up2 is how many metres the right and
+ * the left rail are above their own deck.
+ */
+function onTop(rails, d, deckAt) {
+  if (!d.land) return rails;
+  const more = rails.map((p) => [-0.72, 0.72].map((o) => {
+    const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && n.piece.d.land && n.piece.d.s.c === 'tram' ? n.y - p.y - o * (p.tilt || 0) : 0;
+    return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
+  }));
+  // A sample just past the edge, at either end, is lifted as much as the one next to it: the rails would go down through the edge otherwise.
+  return rails.map((p, i) => {
+    const up2 = more[i].map((up, k) => up || Math.max(more[i - 1]?.[k] ?? 0, more[i + 1]?.[k] ?? 0));
+    return up2[0] || up2[1] ? { ...p, up2 } : p;
+  });
+}
+
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y + o * p.tilt, z: p.z + p.nz * o });
 const SAME_FLOOR = 0.5; // m between a footway and the roadway beside it: how far their edges go down
 
@@ -858,7 +875,10 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     structure.quad(p.x + p.nx * w, p.y - 0.3, p.z + p.nz * w, p.x - p.nx * w, p.y - 0.3, p.z - p.nz * w, p.x - p.nx * w, p.y, p.z - p.nz * w, p.x + p.nx * w, p.y, p.z + p.nz * w, 'wood');
   }
   // The rails of a tram, seen from afar; near the camera track-beds.js lays better ones on them.
-  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const o of [-0.72, 0.72]) surface.strip(r[i], r[i + 1], o + 0.045, o - 0.045, 0.13, 'steel');
+  for (let i = 0, r = d.rails ?? []; i < r.length - 1; i++) if (r[i].piece) for (const [k, o] of [-0.72, 0.72].entries()) {
+    const at = (p) => (p.up2?.[k] ? { ...p, y: p.y + p.up2[k] } : p);
+    surface.strip(at(r[i]), at(r[i + 1]), o + 0.045, o - 0.045, 0.13, 'steel');
+  }
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
