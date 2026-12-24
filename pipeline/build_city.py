@@ -18,7 +18,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import car_parks, clear_doorsteps, cycle_paths, future_roads, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_room, yard_ways
+import car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_room, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -297,6 +297,7 @@ def main(raw, out):
         cycle_paths.fix(segs, *layout)
     else:
         print("no osm_ways.json and kerbs.json: cycle paths stay footpaths. Run extract_layout.py first")
+    new_cycle_paths.add(segs)
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     # ---------------- water + land use (parks, grass, plazas...)
@@ -352,18 +353,18 @@ def main(raw, out):
         places.append([round(g.x * 10), round(g.y * 10), r.get("basic_category") or "", (r.get("names") or {}).get("primary") or ""])
     write(out / "places.json", {"places": places})
 
-    meta["counts"] = {"buildings": len(blds), "segments": len(segs), "water": len(water),
-                      "landuse": len(landuse), "places": len(places),
-                      "points": {k: len(v) // 2 for k, v in pts.items()}}
+    counts = {"buildings": len(blds), "segments": len(segs), "water": len(water),
+              "landuse": len(landuse), "places": len(places),
+              "points": {k: len(v) // 2 for k, v in pts.items()}}
     meta["extent_m"] = [round(v) for v in CLIP.bounds]
     write(out / "meta.json", meta)
-    print(json.dumps(meta["counts"], indent=1))
+    print(json.dumps(counts, indent=1))
 
 def write(path, obj):
     path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False))
     print(f"{path.name}: {path.stat().st_size/1e6:.1f} MB")
     if path.stem in pack.SPEC:
-        pack.write_bin(path, obj)  # the file the client actually downloads
+        pack.write_layer(path, obj)  # one item a line
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])

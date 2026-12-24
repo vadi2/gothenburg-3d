@@ -4,7 +4,7 @@ import { flatToXZArray } from '../../core/geo.js';
 import { LOOK } from '../../core/canopy-look.js';
 
 const LONG = 20;                  // m; the round roofs of ordinary shelters are 5 to 10 m long
-const HALF = 1.2, RISE = 0.5;     // m from the middle to the eaves, and from there up to the crown
+const HALF = 1, RISE = 0.42;      // m from the middle to the eaves (two of them stand 2.1 m apart), and from there up to the crown
 const EAVES = 3.05, ROOM = 2.85;  // m above the ground at both ends, and at least everywhere: a platform takes 0.3 of it
 const RIBS = 1.2, POSTS = 6.5;    // m from one to the next
 const THICK = 0.03, ARC = 8;      // m of the sheet; straight pieces that make the curve
@@ -32,8 +32,8 @@ export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
   const on = (s, q, in_ = 0) => at(s, (r - in_) * q.sin, (r - in_) * q.cos - r + RISE);
   const out = (q, sign = 1) => [nx * q.sin * sign, q.cos * sign, nz * q.sin * sign];
 
-  /** A square bar from a to b, 2 w wide along (sx, sz) and h high. foot: m that a lies above the dirt of the ground. */
-  const bar = (a, c, w, h, sx = nx, sz = nz, foot = 1) => {
+  /** A square bar from a to b, 2 w wide along (sx, sz) and h high. foot: m that a lies above the dirt of the ground. caps: close both ends. */
+  const bar = (a, c, w, h, sx = nx, sz = nz, foot = 1, caps = false) => {
     const d = c.map((v, i) => v - a[i]), l = Math.hypot(...d), k = d.map((v) => v / l);
     const v = [k[1] * sz, k[2] * sx - k[0] * sz, -k[1] * sx], m = h / 2; // square to the bar and to (sx, sz)
     const c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [sx * w * i + v[0] * m * j, v[1] * m * j, sz * w * i + v[2] * m * j]);
@@ -41,6 +41,9 @@ export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
     for (let i = 0; i < 4; i++) {
       const e = c4[i], f = c4[(i + 1) % 4], n = [e[0] + f[0], e[1] + f[1], e[2] + f[2]], ln = Math.hypot(...n), half = i % 2 ? m : w;
       solid.quad(add(a, e), add(a, f), add(c, f), add(c, e), n.map((x) => x / ln), frame, [[-half, foot], [half, foot], [half, foot + l], [-half, foot + l]], LOOK.steel + luck);
+    }
+    if (caps) for (const [q, sign] of [[a, -1], [c, 1]]) {
+      solid.quad(...c4.map((e) => add(q, e)), k.map((x) => x * sign), frame, [[-w, foot], [w, foot], [w, foot + h], [-w, foot + h]], LOOK.steel + luck);
     }
   };
 
@@ -53,9 +56,14 @@ export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
   const ribs = Math.round(L / RIBS);
   for (let k = 0; k <= ribs; k++) {
     const end = k === 0 || k === ribs, s = (L * k) / ribs, deep = end ? 0.12 : 0.05, w = end ? 0.04 : 0.02;
-    for (let i = 0; i < ARC; i++) bar(on(s, bend[i], 0.06 + deep / 2), on(s, bend[i + 1], 0.06 + deep / 2), w, deep, ux, uz);
+    // The arches at both ends touch the sheet; the thin ones hang 3 cm lower, or they show through it from far above.
+    const in_ = (end ? THICK : 0.06) + deep / 2, more = (deep / 2) * Math.tan(wide / ARC) / (2 * (r - in_) * Math.sin(wide / ARC));
+    for (let i = 0; i < ARC; i++) {
+      const a = on(s, bend[i], in_), c = on(s, bend[i + 1], in_), d = c.map((v, j) => (v - a[j]) * more); // longer, so that no joint gapes
+      bar(a.map((v, j) => v - d[j]), c.map((v, j) => v + d[j]), w, deep, ux, uz);
+    }
   }
-  for (const o of [-HALF, HALF]) bar(at(-0.04, o, -0.06), at(L + 0.04, o, -0.06), 0.035, 0.18);
+  for (const o of [-HALF, HALF]) bar(at(-0.04, o, -0.06), at(L + 0.04, o, -0.06), 0.035, 0.18, nx, nz, 1, true);
   const n = Math.max(1, Math.round((L - 3) / POSTS));
   for (let k = 0; k <= n; k++) {
     const s = 1.5 + ((L - 3) * k) / n, top = at(s, 0, -0.3), foot = heightAt(top[0], top[2]);

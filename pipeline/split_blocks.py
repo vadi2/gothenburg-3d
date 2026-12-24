@@ -3,8 +3,9 @@
 Usage: python3 -I pipeline/split_blocks.py [DATA_DIR]   (default: public/data)
 Run after build_city.py. The pieces were cut along the courtyards and every 20 to 25 m along the street; where exactly one house ends,
 and how high each is, is a guess. Running it twice changes nothing.
+A new place gets a file of its own, pipeline/blocks/<place>.py, with a list BLOCKS like the one below.
 """
-import json, pathlib, sys
+import json, pathlib, runpy, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -348,54 +349,27 @@ BLOCKS = [
         (14.3, [18563,-23374,18468,-23444,18383,-23303,18357,-23310,18308,-23206,18438,-23173]),  # 1844,2331 324 m2
         (14.3, [18308,-23206,18357,-23310,18208,-23348,18043,-23273]),  # 1820,2328 241 m2
     ]),
-    # Sveahuset's block on Västra Hamngatan and the one at Grönsakstorget, docs/reference/sveahuset-dickson-auction-house.md and wall-paintings.md.
-    # The city's base map has a small step in the edge of the roof where one house ends; from there the cuts go straight through the block.
-    ((-3093, -2070), 7, [
-        (19.4, [-2329,-2175,-2264,-2391,-2284,-2428,-2526,-2496,-2592,-2254]),  # the palace, Västra Hamngatan 3
-        (19.4, [-2674,-1942,-2443,-1871,-2413,-1893,-2329,-2175,-2592,-2254]),  # the house north of it
-        (14.6, [-2674,-1942,-2592,-2254,-2526,-2496,-2907,-2604,-2942,-2587,-3093,-2070], [-2900,-2132,-2860,-2259,-2893,-2270,-2888,-2286,-2804,-2259,-2850,-2116]),  # the rest of the block
-    ]),
-    ((-1240, -4784), 7, [
-        (17.5, [-658,-4744,-591,-4881,-824,-4998,-952,-4739,-896,-4735,-822,-4888,-800,-4876,-808,-4859,-802,-4840,-783,-4831,-767,-4840,-739,-4826,-756,-4792]),  # the hotel towards the moat
-        (17.5, [-1240,-4784,-992,-4658,-985,-4672,-952,-4739,-824,-4998,-1013,-5093,-1148,-4938], [-998,-4904,-1018,-4922,-1001,-4944,-919,-4903,-975,-4788,-1048,-4824,-1038,-4848]),  # its neighbour to the west
-        (12.7, [-985,-4672,-753,-4552,-658,-4744,-756,-4792,-804,-4692,-896,-4735,-952,-4739]),  # the lower house to the north
-    ]),
-    # Along Östra Hamngatan: Arkaden's three buildings round their yard, NK's high front with the lower house behind it, and at Kungsgatan the
-    # corner house of 1910 with a small one north of it. Joints from the city's aerial photo of 2025, heights from its base map
-    ((993, -871), 4, [
-        (16.7, [993,-871,1587,-693,1621,-808,1672,-980,1750,-1241,1156,-1419]),  # towards Brunnsparken and Östra Hamngatan
-        (16.2, [1587,-693,1852,-613,1938,-901,1797,-943,1746,-770,1621,-808]),  # the north-east corner
-        (11.3, [1672,-980,1797,-943,1938,-901,2016,-1164,1750,-1241]),  # the south-east corner
-    ]),
-    ((1170, -1478), 4, [
-        (16.7, [1170,-1478,1372,-1421,1506,-1921,1304,-1978]),  # the front
-        (12.2, [1372,-1421,2035,-1233,2177,-1724,1506,-1921]),  # the rest
-    ]),
-    ((1672, -2202), 6, [
-        (14.6, [1445,-2406,1604,-2359,1642,-2496,1484,-2542]),  # the corner house
-        (8.2, [1422,-2324,1580,-2278,1604,-2359,1445,-2406]),  # the small one
-        (14, [1580,-2278,1685,-2247,1672,-2202,1816,-2161,1891,-2424,1642,-2496,1604,-2359]),  # along Kungsgatan
-    ]),
 ]
+
+
+def blocks():
+    """BLOCKS above, then those of pipeline/blocks/*.py: a file for each new place, so that two pull requests never meet in one list."""
+    folder = pathlib.Path(__file__).parent / "blocks"
+    return BLOCKS + [b for f in sorted(folder.glob("*.py")) for b in runpy.run_path(str(f))["BLOCKS"]]
 
 
 def main(data):
     path = data / "buildings.json"
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
-    for corner, corners, houses in BLOCKS:
+    for corner, corners, houses in blocks():
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
         parts = [{**blds[at], "r": list(rings), "h": round(h * 10)} for h, *rings in houses]
-        blds[at] = parts[0]  # the others go last, so that no house gets another number
-        blds += parts[1:]
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
-    meta = json.loads((data / "meta.json").read_text())
-    meta["counts"]["buildings"] = len(blds)
-    (data / "meta.json").write_text(json.dumps(meta, separators=(",", ":"), ensure_ascii=False))
+        blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
