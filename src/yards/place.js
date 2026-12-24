@@ -64,8 +64,9 @@ export function* placeRows(ctx) {
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
   const widest = data.roads.segments.reduce((w, s) => (s.t === 'road' ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest wide street, at least
   // postAt knows discs of up to half a metre: a larger one is put together from five.
-  const touch = (x, z, r) => ctx.postAt?.(x, z, r, 1, 0.01) || ctx.postAt?.(x, z, r, -1, -0.01);
+  const touch = (x, z, r) => ctx.postAt?.(x, z, r);
   const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
+  const anyRoad = ctx.roadsNearby();
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);
     // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
@@ -83,7 +84,7 @@ export function* placeRows(ctx) {
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
     for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;
     if (!wild && terrain.woodAt?.(x, z) > 0.4) return false;
-    const road = ctx.nearestRoad(x, z, 3 + room);
+    const road = anyRoad(x, z, 3 + room);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
     if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z)) return false;
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
