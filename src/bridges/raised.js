@@ -40,6 +40,7 @@ export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
+const SPAN = { clear: { drive: 4.5, walk: 2.6, rail: 5.9 }, from: 1.5 }; // m that what passes below needs under a bridge which runs straight from bank to bank, and how far above it that line has to be at all
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
 const VIADUCT = { length: 1000, high: 8, over: 5.5, slope: 0.065 }; // m of motorway bridges in a row that make one, how high it stays, and above higher ground (the bank it ends on), slope at its ends
@@ -314,6 +315,39 @@ function routeAlong(p, above, fixed) {
   return parts.length < 2 ? null : parts.map(({ from, to, along }) => ({ p: p.slice(from * 2, to * 2 + 2), up: AS_IS, along }));
 }
 
+/**
+ * Bridges run straight from bank to bank: the ground at both ends is as high as the bridge really is there. Height at every vertex
+ * of the bridges `list` ([{ at }]); where several meet in the air, each pulls the others by how near its own end is. base(n): the ground.
+ */
+function spans(list, base) {
+  const y = new Map(), edges = [], joins = new Map();
+  for (const { at } of list) for (let i = 1, from = 0, run = [0]; i < at.length; i++) {
+    run.push(run[run.length - 1] + Math.hypot(at[i].x - at[i - 1].x, at[i].z - at[i - 1].z));
+    if (i < at.length - 1 && at[i].links.length === 2) continue;
+    edges.push({ at: at.slice(from, i + 1), run });
+    from = i; run = [0];
+  }
+  for (const e of edges) {
+    const a = e.at[0], b = e.at[e.at.length - 1], w = 1 / Math.max(1, e.run[e.run.length - 1]);
+    for (const [n, m] of [[a, b], [b, a]]) { y.set(n, base(n)); const l = joins.get(n); if (l) l.push([m, w]); else joins.set(n, [[m, w]]); }
+  }
+  const loose = [...joins.keys()].filter((n) => n.links.length > 1 && n.y === undefined && n.links.every((q) => q[3]));
+  for (let turn = 0, most = 1; turn < 300 && most > 0.005; turn++) {
+    most = 0;
+    for (const n of loose) {
+      let sum = 0, all = 0;
+      for (const [m, w] of joins.get(n)) { sum += y.get(m) * w; all += w; }
+      most = Math.max(most, Math.abs(sum / all - y.get(n)));
+      y.set(n, sum / all);
+    }
+  }
+  for (const { at, run } of edges) {
+    const a = y.get(at[0]), b = y.get(at[at.length - 1]);
+    for (let i = 1; i < at.length - 1; i++) y.set(at[i], a + ((b - a) * run[i]) / (run[run.length - 1] || 1));
+  }
+  return y;
+}
+
 function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { segments, boxes, ground, owned, fixed, viaducts, riders }, above, water) {
   const walks = on === WALK, rails = on === RAILS, mine = (s) => s.t === (rails ? 'rail' : 'road') && on.has(s.c) && !s.tu;
 
@@ -493,7 +527,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   };
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
-  function height({ s, at, cost: flat, along }, i, f, x, z, y) {
+  function height({ s, at, cost: flat, along, span }, i, f, x, z, y) {
     const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
@@ -502,6 +536,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       const d = Math.min((c.dist.get(a) ?? Infinity) + (l * f) / cost, b ? (c.dist.get(b) ?? Infinity) + (l * (1 - f)) / cost : Infinity);
       y = Math.max(y, c.y - c.slope * Math.max(0, (c.s === s && c.i === i + 1 ? Math.min(d, (l * Math.abs(f - c.t)) / cost) : d) - c.half));
     };
+    if (span) y = Math.max(y, b ? line.get(a) + (line.get(b) - line.get(a)) * f : line.get(a));
     if (a.tops) for (const c of a.tops) reachFrom(c);
     if (b?.tops) for (const c of b.tops) if (!a.tops?.includes(c)) reachFrom(c);
     if (along) { const q = at[i + 1] ?? at[i - 1], h = above.at(x, z, undefined, (q.x - a.x) / (Math.hypot(q.x - a.x, q.z - a.z) || 1), (q.z - a.z) / (Math.hypot(q.x - a.x, q.z - a.z) || 1)); if (h !== null) y = Math.max(y, h); }
@@ -573,6 +608,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       if (ok) { list.forEach(accept); crossers.add(s); any = true; }
     }
   }
+  const line = on === DRIVE ? spans(start.filter((s) => !viaducts.has(s)).map((s) => paths.get(s)), base) : null;
   const plans = start.map((s) => {
     const path = paths.get(s), { at } = path, found = [];
     let beside = 0, along = 0, count = 0, blocked = false, meets = false, long = 0;
@@ -614,6 +650,19 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     }
     return { s, path, found, beside: beside > count * 0.3, along: ride ? along > 0 : along > count * 0.3, blocked: blocked || (meets && long > ROUTE) };
   });
+  if (line) {
+    let more = plans.filter(({ path: { at }, found }) => found.length && line.has(at[0]) && at.some((a, i) => {
+      const b = at[i + 1], n = b ? Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step) : 0;
+      for (let k = 0; k < n; k++) if (line.get(a) + ((line.get(b) - line.get(a)) * k) / n - ground(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n) > SPAN.from) return true;
+      return false;
+    }));
+    while (more.length) { // with all that they meet in the air
+      for (const { path } of more) path.span = true;
+      const up = new Set(more.flatMap(({ path }) => path.at.filter((n) => line.get(n) - base(n) > 0.05)));
+      more = plans.filter(({ path }) => !path.span && line.has(path.at[0]) && path.at.some((n) => up.has(n)));
+      any = true;
+    }
+  }
   for (const { s, path, found, beside, along, blocked } of plans) {
     const { at, cost } = path;
     if (along) {
@@ -634,17 +683,21 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       c.y = (e.path ? height(e.path, e.k - 1, c.u, x, z, low) : rails ? low : above.at(x, z, 1.5) ?? (viaducts.has(s) ? water.at(x, z, 1.5) : null) ?? low) + clear[under(e.s)];
       c.way = (tall) => spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]], tall);
       c.dist = c.way();
+      if (path.span) {
+        const low = c.y - clear[under(e.s)], top = line.get(a) + (line.get(b) - line.get(a)) * t;
+        if (top - low > SPAN.from) { c.near = true; c.y = Math.min(c.y, low + SPAN.clear[under(e.s)]); c.free = top >= c.y; }
+      }
     }
-    let over = found;
-    if (on === DRIVE && !found.every(fits)) {
-      const lower = (m) => { for (const c of found) if (under(c.e.s) === 'drive') c.y -= m; };
+    let over = found.filter((c) => !c.free);
+    if (on === DRIVE && !over.every(fits)) {
+      const lower = (m) => { for (const c of over) if (under(c.e.s) === 'drive' && !c.near) c.y -= m; };
       lower(clear.drive - TIGHT);
-      if (!found.every(fits)) lower(TIGHT - clear.drive);
+      if (!over.every(fits)) lower(TIGHT - clear.drive);
     }
     // A lane right at the end of a railway bridge is not worth keeping the whole bridge down.
     const small = ({ e, x, z }) => (e.s.c === 'service' || WALK.has(e.s.c)) && [at[0], at[at.length - 1]].some((n) => Math.hypot(n.x - x, n.z - z) < 10);
     if (!over.every(fits)) {
-      over = rails ? found.filter((c) => !small(c)) : s.c === 'service' ? [] : part(at, found);
+      over = rails ? found.filter((c) => !small(c)) : s.c === 'service' ? [] : part(at, over);
       if (!over.length || !over.every(fits)) continue;
     }
     for (const c of over) { if (walks) land(c, c.way); accept(c); }
@@ -708,7 +761,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
 
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];
-  for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
+  for (const path of paths.values()) if (path.along || path.span || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
   const pathAt = (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r);
   if (on === DRIVE) levelMerges(drawn, pathAt);
   if (on === DRIVE) {
