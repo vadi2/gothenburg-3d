@@ -7,7 +7,7 @@ One photo from the air, [feske-air], August 2024, low evening sun, and one from 
 ## The canal and its edges: what is missing
 In the game the water is empty but for a passing boat, and the quays are bare asphalt with patches of grass. In the photo:
 
-**Looked at again on bf81771a, after #829** (Standard): the floating restaurant, the small boats and the mooring posts are in. The barge has three groups of parasols, in the photo an even row of seven or eight. Steps, car park, the row of cars and the quays without grass are still open.
+**Looked at again on bf81771a, after #829** (Standard): the floating restaurant, the small boats and the mooring posts are in. The barge has three groups of parasols, in the photo an even row of seven or eight. Draken has its real width since #838 (87391084). Steps, car park, the row of cars and the quays without grass are still open.
 
 | What | Where (computed from the photo, about ±5 m) | Looks like |
 |---|---|---|
