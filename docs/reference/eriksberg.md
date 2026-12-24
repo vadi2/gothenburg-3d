@@ -19,7 +19,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding; finished: see below | |
 
 ## Ground
-- **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This is the largest difference from the air.
+- **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This was the largest difference from the air. **Since #840 (c1d45422) the thicket is there**; from above it is still separate round bushes on smooth lawn.
 - **Car parks** at about -2925,250 and -2990,290 (a): asphalt `#89867b`, white bays, 10 to 30 cars, a row of small trees on both sides. In the game lawn.
 - Östra Eriksbergsgatan: two carriageways with a grass strip and a row of thin trees between them, a second row at the footway. The game has the rows.
 - A dry stone or concrete wall by the open field to the west.
