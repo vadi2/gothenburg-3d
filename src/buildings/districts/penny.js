@@ -9,14 +9,18 @@ const LENGTH = 16.5; // m of the stretch the numbers below are given in
 // Middle and number of panes. A single pane has a closed hatch beside it.
 const ABOVE = [[1.6, 2], [4.5, 2], [6.8, 1], [9.95, 3], [13.1, 4], [15.2, 2]], BELOW = [[6.8, 4], [9.95, 3], [13.4, 6]], ALONE = [1.7, 3];
 const YARD_ABOVE = [[1.6, 2], [4.2, 2, 1], [6.1, 2, 1], [8.7, 3], [12, 5], [15.2, 2]], YARD_BELOW = [[4.9, 1], [6.6, 3], [9.9, 2], [13.6, 5]], GARDEN_DOOR = 1.8;
-const END = 13.5; // m; a wall shorter than this can be the end of a house
+export const END = 13.5; // m; a wall shorter than this can be the end of a house
 const PANE = 0.6, WAY = [0.35, 3.1], DEEP = 1.5, HEAD = 2.5; // m
 const [FROM, TO] = [0.27, 0.735]; // of a floor: the windows, as the band
 
-/** The walls of a long bent house that face its yard: of its two fronts, from one end wall to the other, the shorter one. */
-export function yardWalls(r) {
+/**
+ * The walls of a long bent house that face its yard: of its two fronts, from one end wall to the other, the shorter one. With `steps`,
+ * a part of a house that pipeline/split_blocks.py cut up: the front that begins at its first corner.
+ */
+export function yardWalls(r, steps) {
   const n = r.length / 2, len = Array.from({ length: n }, (_, i) => Math.hypot(r[(2 * i + 2) % (2 * n)] - r[2 * i], r[(2 * i + 3) % (2 * n)] - r[2 * i + 1]));
   const all = len.reduce((a, b) => a + b, 0), ends = len.flatMap((L, i) => (L < END ? [i] : []));
+  if (steps) return Array.from({ length: ends[0] ?? 0 }, (_, i) => 2 * i);
   let best = Infinity, out = [];
   for (const a of ends) {
     const walls = [];
