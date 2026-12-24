@@ -20,8 +20,8 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 ## Terraces and slabs
 - **Överås Parkväg** (2034 to 2092, 490 to 580), 1977: a tile-roofed row with dormers in the north, two rows with roofs hipped at their ends.
 - **Daltorpsgatan, Bökersgatan, Jakobigatan, Silvandersgatan** (2542 to 2761, 365 to 560), 1934 to 1948. Written: two floors, plain render, saddle roofs, balconies.
-  Seen: five houses in the west (2542 to 2546, 391 to 417) have one low slope and a terrace, some others a flat strip along the middle of the roof.
-- **Brödragatan** (2547 to 2653, 462 to 505), 1934 to 1945, Ingrid Wallberg. Written: functionalist, two or three floors, light smooth render, large windows; **roofs of one low slope, with a terrace along the whole top floor**. Seen: dark grey, the terraces on the west side; the long house north of them (2605,437) also has a low dark grey roof.
+  Seen: five houses in the west (2542 to 2546, 391 to 417) have one low slope and a terrace along their west side, some others a flat strip along the middle of the roof.
+- **Brödragatan** (2547 to 2653, 462 to 505), 1934 to 1945, Ingrid Wallberg. Written: functionalist, two or three floors, light smooth render, large windows; **roofs of one low slope, with a terrace along the whole top floor**. Seen: dark grey, the terraces on the west side. In the game they are 2.7 m deep (seen, to half a metre) and one storey below the roof (a); the long house north of them (2605,437) also has a low dark grey roof.
 - **East of Brödragatan** (2719 to 2768, 515 to 576): seen: white, brown concrete tiles; of the 1980s (a).
 - **Smaragdödlan** (2563 to 2845, 610 to 746), 1945 to 1948. Written and seen in the book: three floors of **yellow brick**, tiled roofs **that end at the wall**, patterned brick under the eaves, round windows over the stairwells, varnished
   glazed doors framed in stone, balconies with fronts of corrugated sheet. The size of windows, frames and brick teeth in the game is read off the book's photo, by eye. Bö affärscentrum (2880,658): one floor of shops.
@@ -36,12 +36,14 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548), seen: dark ridged roofs round a yard, a green one in the south-east, flat ones between them; each part 3.2 to 3.9 m high on the downhill side (measured), 2.9 to 3.2 above the uphill ground. Ekmanska (2495,722), 1910: dark roof; its walls are (a).
 
 ## Gardens
-Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 10 km of fences near villas and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:
-pieces under 1 m, what touches a house, fences on top of walls and what would stand on a carriageway. **Guessed:** their height, what a wall is built of (rough granite in the game) and the paint of a fence.
+Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 23 km of fences and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:
+pieces under 1 m, what touches a house, and what would stand on a carriageway. **Measured** too: how high the walls are, their top (base map) over the laser-scanned ground beside them: half of the 1,850 or so
+are only 0.3 m, an edge of a terrace; one in twelve is over a metre. **Guessed:** the height of fences and hedges, what a wall is built of (rough granite in the game) and the paint of a fence.
 
 ## Garages, sheds and heights
-81 garages, sheds and parts of houses that the map lacks are in `pipeline/missing_houses.json` for the two districts: outline and roof edge measured (base map), each one looked up on the photo of 2025; those under trees that do not show were left out. Their walls hardly show: colours guessed, and that low ones are at least 2 m
-and garages at most 3.2 m high. Most of them stand in the gardens of the white quarter in Kärralund. Three plots that are empty in 2025 (2228,182; 2346,27; 2945,609) no longer have a house.
+82 garages, sheds and parts of houses that the map lacks are in `pipeline/missing_houses.json` for the two districts: outline and roof edge measured (base map), each one looked up on the photo of 2025; those under trees that do not show were left out. Their walls hardly show: colours guessed, and that low ones are at least 2 m
+and garages at most 3.2 m high. Most of them stand in the gardens of the white quarter in Kärralund. 54 roofs over a patio, a door or cars (the map's "Skärmtak", 1.9 to 4.5 m over the scanned ground) stand on posts; what they are made of is a guess. The row at 3319,369, 145 m² and 2.9 m high,
+has a flat grey roof and parking places in front of its south side (seen): garages (a). Three plots that are empty in 2025 (2228,182; 2346,27; 2945,609) no longer have a house.
 **Heights** of the 1,109 houses with one clear outline in the base map: the game's eaves differ from the measured ones by 0.1 m in the middle case. Where they differ by more than 1.5 m, mostly on Prospect Hill's west slope, it is the ground of the game that lies too low (5 m at 1740,860 and 1820,620), not the house.
 
 ## The ground (`pipeline/yards_east.py`, asphalt in `pipeline/asphalt_yards.py`)
@@ -49,4 +51,4 @@ Seen: between the rows at Daltorpsgatan, and nearly everywhere else, a small gar
 all three houses with a planted island, climbing frames on gravel and a pitch of green turf; the school at Bögatan (2330,735) asphalt behind it and playgrounds on gravel. The outlines are read off the photo, to a metre or so.
 
 ## Not done
-The columns at the doors of Överåsgatan, the lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the roof terraces of Brödragatan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). In 2025 being built: 2059,722; 2167,762; 2351,326.
+The columns at the doors of Överåsgatan, the lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). In 2025 being built: 2059,722; 2167,762; 2351,326.
