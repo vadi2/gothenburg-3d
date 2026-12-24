@@ -22,6 +22,7 @@ import { addControls } from './sky-controls.js';
 import { addReflections } from './sky-env.js';
 import { addPhotoSky, photoUniforms, PHOTO_GLSL } from './sky-photo.js';
 import { nightExposure } from './sky-night.js';
+import { addCloudShade } from './sky-cloud-shade.js';
 import './sky-bounce.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
@@ -160,6 +161,7 @@ export default {
     apply();
     addReflections(ctx, dome, { hemi, sun });
     addPhotoSky(ctx, apply);
+    addCloudShade(ctx);
     const lamps = addLampGlow(ctx);
     addRain(ctx);
     const wet = addWetGround(ctx);

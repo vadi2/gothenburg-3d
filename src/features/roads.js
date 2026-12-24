@@ -41,7 +41,7 @@ export default {
         for (const line of lines) {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
             // Across a square, a footpath is paved like the square instead of drawing a stripe over it.
-            for (const run of splitRuns(line, squares)) {
+            for (const run of splitRuns(cutAtEdges(line, squares), squares)) {
               if (run.on?.r === STONE_RED.pier) continue; // its bands would break at the ribbon, which lies higher
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s); paths.push(p); seg.made = p.kind; });
@@ -228,6 +228,24 @@ function indexSquares(landuse, color) {
     grid.insert({ rings, color: c }, b.minx, b.minz, b.maxx, b.maxz);
   }
   return (x, z) => grid.at(x, z).find(({ rings }) => pointInRing(x, z, rings[0]) && !rings.slice(1).some((hole) => pointInRing(x, z, hole)))?.color ?? null;
+}
+
+/** Extra points in the long stretches of a line on which test(x, z) changes, so that splitRuns() cuts them within 1.5 m of the edge. */
+function cutAtEdges(xz, test) {
+  let out = null, on; // on: the answer at this corner, where the last stretch has asked for it
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const ax = xz[i], az = xz[i + 1], dx = xz[i + 2] - ax, dz = xz[i + 3] - az, len = Math.hypot(dx, dz);
+    if (len <= 6) { out?.push(ax, az); on = undefined; continue; }
+    if (on === undefined) on = test(ax, az);
+    const next = test(ax + dx, az + dz);
+    if (next !== on || test(ax + dx / 2, az + dz / 2) !== on) {
+      out ??= [...xz.subarray(0, i)];
+      const n = Math.ceil(len / 3);
+      for (let k = 0; k < n; k++) out.push(ax + (dx * k) / n, az + (dz * k) / n);
+    } else out?.push(ax, az);
+    on = next;
+  }
+  return out ? Float64Array.from([...out, xz[xz.length - 2], xz[xz.length - 1]]) : xz;
 }
 
 /** Cuts a polyline where test(x, z), taken at the middle of each piece, changes. */
