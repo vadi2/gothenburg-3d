@@ -85,7 +85,7 @@ function createLoading() {
 
   /**
    * Runs the game, unseen, until nothing is left to do. round(dt): one step of the game; onRound(calmness) is called after each:
-   * 0 while there is work, rising to 1 over the quiet rounds at the end.
+   * 0 while there is work, rising to 1 as nothing happens; back to 0 if something does.
    * Returns what it stopped waiting for: nothing, normally. That is said in the console, and nobody waits for it a second time;
    * quietly: neither of the two. All the settlings of a start share MOST.
    */

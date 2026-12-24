@@ -22,7 +22,7 @@
 // Files go in public/cinematic/. Textures: WebP or AVIF. Models: .glb, compressed with
 //   npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
 // What Standard loads too goes elsewhere (public/models/, public/materials/).
-// List where they come from in public/credits.html.
+// List where they come from in credits/t##.html (CLAUDE.md, rule 5).
 import { onePass } from './warm-programs.js';
 const url = (path) => import.meta.env.BASE_URL + path;
 

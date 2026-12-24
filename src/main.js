@@ -144,7 +144,7 @@ function compileNew() {
 }
 
 // How far the bar is when the features are built, and when the city is finished; and how much work those last steps are, compared with
-// building the features (measured: the bar moves evenly if this is about right, and never stops or goes back if it is not).
+// building the features (measured on a few machines, where it was 2 to 4: the bar moves evenly if this is about right, and never goes back or jumps if it is not).
 const BUILT = 0.3, FINISHED = 0.94, REST = 2.6;
 const BASICS = ['meta', 'buildings', 'roads']; // without these there is no city
 
@@ -227,7 +227,7 @@ async function finishCity(built) {
     onRound(calmness) {
       let done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower
       if (done >= 0.75) done = 1 - 0.25 * Math.exp((0.75 - done) / 0.25);
-      done += (1 - done) * calmness; // less work than expected: the quiet rounds at the end take the bar the rest of the way
+      done += (1 - done) * Math.max(0, 2 * calmness - 1); // less work than expected: the last quiet rounds take the bar the rest of the way. Not the first: short lulls are common
       cover.show(loading.doing, BUILT + (FINISHED - BUILT) * done);
     },
   });
