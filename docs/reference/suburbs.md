@@ -46,6 +46,7 @@ Högsbo; for Högsbo see below).
 
 **Between the houses**
 - Tall birches, oaks and pines, left standing in groups; bare rock with moss coming through the ground. Lawn is worn to earth under the trees.
+- Lawn reaches the shrubs along the walls. In the game `pipeline/estate_lawns.mjs` sees to that wherever post-war homes stand more than 1500 m from the centre; round shops the ground stays paved.
 - Paths are asphalt with a strip of **red-brown gravel or slabs** along one side, a low granite edge, and patches and cracks everywhere.
 - Lamps: grey steel posts, 3–5 m, with a white globe or a flat dome.
 
