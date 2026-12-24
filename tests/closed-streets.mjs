@@ -154,12 +154,12 @@ try {
     }
     // Seen from the air: every parked car within reach, but only once.
     const near = (x, z, m) => { let n = 0; for (const { kind, items, onDeck } of ctx.posts) if (kind === 'vehicle' && !onDeck) for (const c of items) if (Math.hypot(c.x - x, c.z - z) < m) n++; return n; };
-    ctx.mode = 'fly';
-    ctx.fly.target.set(800, ctx.heightAt(800, 2100), 2100); ctx.fly.dist = 650;
-    for (let i = 0; i < 3; i++) ctx._update(0.01);
+    ctx.mode = 'fly'; // main.js moves the camera then, and only when it draws
+    ctx.camera.position.set(800, 550, 2100);
+    ctx._update(0.01);
     let shown = 0, all = 0;
     ctx.scene.traverse((o) => { if (o.name === 'parked-far') { all += o.count; if (o.visible) shown += o.count; } });
-    const air = { shown, all, about: near(ctx.camera.position.x, ctx.camera.position.z, 2000), chalmers: near(800, 2110, 60) };
+    const air = { shown, all, about: near(800, 2100, 2000), chalmers: near(800, 2110, 60) };
     land(...places[0]);
     return { air, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
   }, { places, shut, open });
@@ -176,7 +176,7 @@ try {
   check('cars line the quay across from Feskekörka', r.quay >= 40, `${r.quay}, at least 40`); // quay-row.js, as on the photo
   check('cars stand along the main streets where the map records them', Object.values(r.lined).every((n) => n >= 10), Object.entries(r.lined).map((d) => d.join(' ')).join(', ')); // kerb-parking.js
   check('parked cars show from the air', r.air.about > 1000 && r.air.shown >= r.air.about && r.air.all >= r.cars * 0.9, `${r.air.shown} of ${r.air.all}, ${r.air.about} of them within 2 km`); // parked-far.js
-  check("Chalmers' car park is as full as on the aerial photo", r.air.chalmers >= 1, `${r.air.chalmers} cars`); // car-park-fill.json
+  check("Chalmers' car park is as full as on the aerial photo", r.air.chalmers >= 95, `${r.air.chalmers} cars, at least 95`); // car-park-fill.json
   const lost = new Set(r.vanished.filter(([, x, z]) => !mayLeave(x, z)).map((d) => d.join(' ')));
   check('nobody vanishes where a street ends', !lost.size, [...lost].join('; '));
   console.log(`Buses on bus streets: ${r.buses} sightings. Standing still for 25 s at the end: ${r.stuck.map((s) => s.join(': ')).join('; ') || 'nobody'}`);
