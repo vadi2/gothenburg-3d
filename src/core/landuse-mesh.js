@@ -21,10 +21,13 @@ export function landuseMesh(landuse) {
     const hex = COLORS[l.c];
     if (!hex) continue;
     c.set(hex);
-    const before = pos.length, square = l.c === 'plaza' || l.c === 'pedestrian';
-    if (square) { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = squareRed(ring, c.r); }
-    if (l.c === 'court') { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = l.yard === 2 ? 1 : 0.92; }
-    triangulateRings(l.r, square || l.c === 'gravel' || l.c === 'court' ? 0.035 : 0.025, pos);
+    const before = pos.length, court = l.c === 'court', laid = court || l.c === 'plaza' || l.c === 'pedestrian';
+    if (laid) {
+      const ring = flatToXZArray(l.r[0]);
+      c.b = squareBlue(ring);
+      if (court) c.r = l.yard === 2 ? 1 : 0.92; else c.r = squareRed(ring, c.r);
+    }
+    triangulateRings(l.r, laid || l.c === 'gravel' ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);
   }
   const position = new Float32Array(pos);

@@ -4,15 +4,16 @@
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 
 const WALL = 1.9;   // m from the edge of the gravel within which there is a house, if it runs along one
+const APART = 30;   // m between two sheds, and between two frames for carpets: one yard can be several areas
 const TRIES = 14;   // places tried for each thing
 
 /** Signed area of a ring [x, z, …] in m2: positive if its inside lies to the left of its edges, seen with z down. */
 const area = (r) => { let a = 0; for (let i = 0, k = r.length - 2; i < r.length; k = i, i += 2) a += r[k] * r[i + 1] - r[i] * r[k + 1]; return a / 2; };
 
-/** Generator. fits, add, park, crowded: those of doors.js; bikes: m, the width of a stand; hash(a, b, k): 0 to 1; blocked(x, z): is there a house? */
-export function* placeCourts(landuse, { fits, add, park, crowded, bikes, hash, blocked }) {
+/** Generator. fits, add, park, crowded: those of doors.js; bikes: m, the width of a stand; spread: where sheds and carpet frames stand; hash(a, b, k): 0 to 1; blocked(x, z): is there a house? */
+export function* placeCourts(landuse, { fits, add, park, crowded, bikes, spread, hash, blocked }) {
   for (const l of landuse) {
-    if (!l.yard || l.c !== 'court') continue;
+    if (l.c !== 'court') continue;
     yield;
     const ring = flatToXZArray(l.r[0]), signed = area(ring), size = Math.abs(signed), turn = Math.sign(signed), [x0, z0] = ring, luck = (q) => hash(x0, z0, q);
     if (size < 40) continue;
@@ -37,10 +38,14 @@ export function* placeCourts(landuse, { fits, add, park, crowded, bikes, hash, b
       }
       return null;
     }
+    const put = (sort, at, r) => {
+      const [x, z] = at;
+      if (!spread[sort].near(x, z, APART).some((o) => Math.hypot(o.x - x, o.z - z) < APART)) spread[sort].insert(add(sort, ...at, r), x, z, x, z);
+    };
     let at;
-    if (size > 150 && luck(1) < 0.8 && (at = yield* find(100, 1.3, 4.8, -1.7, 2.6, 0.45, 1))) add('shed', ...at, 2.6);
+    if (size > 150 && luck(1) < 0.8 && (at = yield* find(100, 1.3, 4.8, -1.7, 2.6, 0.45, 1))) put('shed', at, 2.6);
     for (let i = 0; i < Math.min(5, Math.round(size / 110 + luck(2))); i++) if ((at = yield* find(110 + i, -0.4, bikes, 0.1, 2, 0.3)) && !crowded(...at)) park(...at, 0.35 + 0.6 * luck(3));
-    if (size > 220 && luck(4) < 0.6 && (at = yield* find(120, 2.5, 3, -0.8, 0.8, 0.3, 0.6))) add('carpets', ...at, 1.5);
+    if (size > 220 && luck(4) < 0.6 && (at = yield* find(120, 2.5, 3, -0.8, 0.8, 0.3, 0.6))) put('carpets', at, 1.5);
     if (size > 260 && luck(5) < 0.55 && (at = yield* find(130, 3.4, 4.6, -1.4, 1.4, 0.3))) { add('picnic', ...at, 1.6, { wood: luck(6) }); if (luck(7) < 0.4) add('grill', at[0] + 1.9 * Math.cos(at[2]), at[1] - 1.9 * Math.sin(at[2]), at[2], 0.5); }
     for (let i = 0; i < 1 + (size > 300); i++) if (luck(8 + i) < 0.6 && (at = yield* find(140 + i, -0.3, 1.7, -0.15, 0.8, 0.12))) add('bench', ...at, 0.95);
     if (luck(10) < 0.5 && (at = yield* find(150, -0.35, 0.4, -0.2, 0.3, 0.2))) add('bin', ...at, 0.4);

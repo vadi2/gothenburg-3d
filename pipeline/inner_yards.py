@@ -31,8 +31,8 @@ SHUT = 0.74                        # of the directions end at a wall
 WALL = 0.9                         # m of paving that stays along the walls
 PAVEMENT = 2.6                     # m beside a street
 LEAST = {"yard": 80, "garden": 12, "gravel": 30}  # m2
-WALKS = {"footway", "path", "cycleway", "steps", "service", "track", "corridor"}
 ON_FOOT = {"footway", "path", "cycleway", "steps"}
+WALKS = ON_FOOT | {"service", "track", "corridor"}  # may run through a yard; a service road with a name is a street
 WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "residential": 7, "unclassified": 7, "living_street": 6, "pedestrian": 6}
 DARK = 0.13                        # brightness below which the photo tells nothing
 GREEN = 0.04                       # (green - the mean of red and blue) / brightness
@@ -76,10 +76,11 @@ pixel = lambda pts: [((x - BOX[0]) / CELL - 0.5, (BOX[3] - y) / CELL - 0.5) for 
 def drawn(shapes):
     im = Image.new("1", (COLS, ROWS))
     d = ImageDraw.Draw(im)
-    for g in shapes:
-        for p in shapely.get_parts(g):
-            if p.geom_type == "Polygon":
-                d.polygon(pixel(p.exterior.coords), fill=1)
+    parts = [p for p in shapely.get_parts(shapely.union_all(shapes)) if p.geom_type == "Polygon"]
+    for p in sorted(parts, key=lambda p: -shapely.Polygon(p.exterior).area):  # what lies in the hole of another comes after it
+        d.polygon(pixel(p.exterior.coords), fill=1)
+        for h in p.interiors:
+            d.polygon(pixel(h.coords), fill=0)
     return np.array(im)
 
 
@@ -87,9 +88,7 @@ def shut_in(walls, streets):
     """How many of the directions around each cell end at a wall before they come to a street. In cells of 1 m."""
     w, s = (v[::2, ::2] | v[1::2, ::2] | v[::2, 1::2] | v[1::2, 1::2] for v in (walls, streets))
     seen = np.zeros(w.shape, np.uint8)
-    far = SIGHT
-    pad = lambda v: np.pad(v, far)
-    W, Z = pad(w), pad(s)
+    W, Z = np.pad(w, SIGHT), np.pad(s, SIGHT)
     for k in range(RAYS):
         dx, dy = math.cos(2 * math.pi * k / RAYS), math.sin(2 * math.pi * k / RAYS)
         going, hit, last = ~w, np.zeros(w.shape, bool), None
@@ -98,7 +97,7 @@ def shut_in(walls, streets):
             if at == last:
                 continue
             last = at
-            cut = lambda v: v[far + at[0]:far + at[0] + w.shape[0], far + at[1]:far + at[1] + w.shape[1]]
+            cut = lambda v: v[SIGHT + at[0]:SIGHT + at[0] + w.shape[0], SIGHT + at[1]:SIGHT + at[1] + w.shape[1]]
             stop = going & cut(W)
             hit |= stop
             going &= ~stop & ~cut(Z)
@@ -132,18 +131,19 @@ def outlines(mask, least, rough=0.45):
         for p in shapely.get_parts(g):
             if p.area >= least:
                 out.append(shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 4]).buffer(0))
-    return [p for g in out for p in shapely.get_parts(g)]
+    return [p for g in out for p in shapely.get_parts(shapely.set_precision(g, 0.1))]  # as it will be written
 
 
-def main(raw, data, debug=None):
+def main(raw, data):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     land = load("landuse")
     kept = [o for o in land["landuse"] if not o.get("yard")]
     region = shapely.box(*BOX)
     houses = [g for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
-    segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and not s.get("t") == "rail"]
+    segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
     segments = [(s, g) for s, g in segments if g.intersects(region)]
-    streets = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 + PAVEMENT) for s, g in segments if s.get("c") not in WALKS])
+    walk = lambda s: s["t"] == "road" and s["c"] in WALKS and not (s["c"] == "service" and s.get("n"))
+    streets = drawn([g.buffer((s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2 + PAVEMENT) for s, g in segments if not walk(s)])
     # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
     blank = {"residential", "commercial", "retail", "religious", "education", "university"}
     taken = drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and shape(o).intersects(region)] + [shapely.box(*b) for b in NOT]
@@ -161,7 +161,7 @@ def main(raw, data, debug=None):
     light = a.mean(2)
     hue = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (light + 0.02)
     inner = yards & ~drawn([g.buffer(WALL) for g in houses])
-    paths = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 1.7) for s, g in segments if s.get("c") in WALKS])
+    paths = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 1.7) for s, g in segments if walk(s)])
     green = inner & ~paths & (hue > GREEN) & (light > DARK) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
     green = ndimage.binary_opening(ndimage.binary_closing(green, iterations=3), iterations=2) & inner & ~paths
     lawns = outlines(green, LEAST["garden"])
@@ -178,8 +178,6 @@ def main(raw, data, debug=None):
         (x, y), = pixel(g.representative_point().coords)
         return slope[int(y), int(x)] < LEVEL and zlib.crc32(str(dm(g.exterior)[:2]).encode()) / 2 ** 32 < SETTS
     new = [item(g, "garden", 1) for g in lawns] + [item(g, "court", 2 if setts(g) else 1) for g in gravel]
-    if debug:
-        return yards, green, inner, light, hue, new
     land["landuse"] = kept + new
     pack.write_layer(data / "landuse.json", land)
 

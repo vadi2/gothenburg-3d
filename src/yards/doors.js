@@ -215,6 +215,6 @@ export function* placeDoorThings(ctx) {
       break;
     }
   }
-  yield* placeCourts(data.landuse.landuse, { fits, add, park, crowded, bikes: PLACES * APART, hash, blocked: ctx.blockedAt });
+  yield* placeCourts(data.landuse.landuse, { fits, add, park, crowded, bikes: PLACES * APART, spread, hash, blocked: ctx.blockedAt });
   return out;
 }
