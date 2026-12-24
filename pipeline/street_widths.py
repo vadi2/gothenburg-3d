@@ -9,8 +9,8 @@ carriageway that the city has measured, and gives the street a "w" (dm) of its o
 gets the width that it has along most of its length, not those. Where the other direction runs beside it without a kerb between, only the
 outer kerb counts. A one-way street without such lines is as wide as its lanes need. Highways and ramps have theirs from road_widths.py; streets that street_room.py squeezed between two houses keep that.
 "ln" is the number of lanes of both directions together, where OpenStreetMap has it. In a street for both directions a 2 is left out: that is the usual.
-A bridge is not measured, for the kerbs of the street below would count: it is as wide as the street that it carries on,
-or as its lanes need where it has more or fewer of them.
+A bridge is not measured, for the kerbs of the street below would count: it is as wide as the street that it carries on.
+A one-way bridge with more or fewer lanes than that street is as wide as its own lanes need.
 build_city.py calls fix() if data-raw has the files.
 """
 import collections, json, math, pathlib, sys
@@ -168,7 +168,7 @@ def bridge(s):
 
 
 def carries_on(a, b):
-    """Is b a bridge as wide as a? Not where it has more or fewer lanes."""
+    """Is b a bridge as wide as a? Not where it is one-way and known to have more or fewer lanes."""
     return bridge(b) and not (b.get("ow") and "ln" in b and b["ln"] != a.get("ln"))
 
 

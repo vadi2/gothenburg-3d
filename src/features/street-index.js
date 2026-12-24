@@ -14,7 +14,7 @@ export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
 export const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
 export const MERGE = 2;
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 
 /** Generator returning the index. Features that ask at the same time share one build. */

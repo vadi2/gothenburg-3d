@@ -22,7 +22,8 @@ const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic:
 const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 900; // from here on all are drawn with one shape of some 60 triangles, without a shadow
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
-const ONE_WAY = 2.6, ABREAST = 4.7;            // m: half the width of the narrowest street with parked cars: one-way with one lane, and with two
+const ONE_WAY = 2.6;                    // m: half the width of the narrowest street with parked cars, one-way with one lane
+const BESIDE = 2.35;                    // m: from the middle of the outermost of several lanes to the kerb, at least, for parked cars there
 const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
 const ROAD_Y = 0.14, LANE = 1.05;       // m: top of the asphalt, see roads.js; from the middle of what is left of the street to the middle of a lane
 const LAWNS = new Set(['grass', 'playground', 'gravel', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
@@ -210,7 +211,7 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.no || half < ONE_WAY || (lane.wide && half < ABREAST) || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
+    if (seg.no || half < ONE_WAY || half - lane.laneGap < BESIDE || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
     const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
     if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue; // so narrow only where the map records them, at one kerb
     if (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)) continue;

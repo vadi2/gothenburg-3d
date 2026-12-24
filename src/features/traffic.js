@@ -1000,8 +1000,8 @@ function makeLane(g, xz, from, to) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
-  // Two lanes side by side; a wider highway has a third between them.
-  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
+  // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
     offset: g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt

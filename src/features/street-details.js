@@ -7,7 +7,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -632,10 +632,9 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
 }
 const SHORT = 0.8; // m
 
-const LIT = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 /** Stop lines before a crossing with lights: across the right-hand half on both approaches, or the whole of a one-way street on the one that it has. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {
-  if (p.hw < 3 && !LIT.has(p.cls)) return;
+  if (p.hw < 3 && !KERBED.has(p.cls)) return;
   const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
   for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
