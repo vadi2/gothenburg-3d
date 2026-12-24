@@ -81,7 +81,7 @@ const SOAK = { cloth: 0.32, denim: 0.42, wicker: 0.3, hair: 0.3, rubber: 0.15, l
 /** Adds wind (skinned meshes only), rain and, if asked, relief to a material. */
 export function outdoors(material, soak, relief = null, photo = null) {
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, weather, { soak: { value: soak } }); // not a constant: materials then share programs
+    Object.assign(shader.uniforms, weather, { soak: { value: soak }, town: { value: material.userData.town ?? 0 } }); // not a constant: materials then share programs
     shader.vertexShader = shader.vertexShader.replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
       attribute float grime; // from wear.js; 0 on meshes without it
@@ -110,10 +110,17 @@ export function outdoors(material, soak, relief = null, photo = null) {
         float behind = skirt * (1.0 - smoothstep(-0.14, -0.04, position.z)) * wind;
         transformed += vec3(0.012 * sin(windTime), 0.02, -0.035) * behind * (0.75 + 0.25 * sin(windTime + position.x * 14.0));
       #endif`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
+    // Between houses a bike mirrors walls and street, not only sky: `town` takes that much of the blue out, or black paint turns navy.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', /* glsl */`#include <lights_fragment_maps>
+      #ifdef RE_IndirectSpecular
+        radiance = mix(radiance, vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), town);
+        #ifdef USE_CLEARCOAT
+          clearcoatRadiance = mix(clearcoatRadiance, vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), town);
+        #endif
+      #endif`).replace('#include <common>', /* glsl */`#include <common>
       varying vec3 vRest;
       varying float vOwn, vGrime;
-      uniform float wet, soak; uniform vec3 wetSky;
+      uniform float wet, soak, town; uniform vec3 wetSky;
       float restHash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
       // Both patterns fade out where they get finer than the pixels, so they never shimmer.
       float bumps(vec3 p) {

@@ -139,15 +139,22 @@ try {
     for (let i = 0; i < 300; i++) ctx._update(1 / 30); // furniture.js puts them right a few per frame
     const all = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => Math.hypot(q.x - x0, q.z - z0) < 35); // the slabs are only there near the camera
     for (const { x, y, z } of all) { const h = ctx.heightAt(x, z), up = h + ctx.floor.above(x, z, h) - y; if (up > OFF) sunk.push([Math.round(x), Math.round(z), +up.toFixed(2)]); }
+    // On a slope neither end is in the ground or in the air, anywhere in the city: how much higher it is below one end than below the other.
+    const slanted = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => !ctx.platformAt(q.x, q.z)).map((q) => {
+      const ax = Math.cos(q.rot) * 0.7, az = -Math.sin(q.rot) * 0.7;
+      return [Math.round(q.x), Math.round(q.z), +(ctx.heightAt(q.x + ax, q.z + az) - ctx.heightAt(q.x - ax, q.z - az) - 1.4 * (q.roll || 0)).toFixed(2)];
+    }).filter((q) => Math.abs(q[2]) > 0.2);
     const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
     for (const layer of ['people-close', 'people-near', 'people-far']) {
       const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry.attributes.aAnim.array;
       for (let i = 0; i < m.count; i++) {
         const [px, py, pz] = a.slice(i * 16 + 12, i * 16 + 15), g = pose[i * 4 + 2] > 4.9 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
-        if (g && Math.abs(py - g.bench.y) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - g.bench.y).toFixed(2)]);
+        if (!g) continue;
+        const b = g.bench, seat = b.y + (b.roll || 0) * ((px - b.x) * Math.cos(b.rot) - (pz - b.z) * Math.sin(b.rot)); // a bench on a slope leans with it
+        if (Math.abs(py - seat) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
       }
     }
-    return { all: all.length, sitting: sitting.length, sunk, apart };
+    return { all: all.length, sitting: sitting.length, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
@@ -163,6 +170,7 @@ try {
   if (floating.length) failures.push(`prams or suitcases off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
   if (benches.all < 5 || !benches.sitting) failures.push(`only ${benches.all} benches to measure, ${benches.sitting} in use`);
   if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
+  if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
