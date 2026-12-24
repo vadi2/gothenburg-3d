@@ -42,6 +42,6 @@ In `src/buildings/districts/lundenPark.js` and `src/features/landmarks/lunden-wa
 
 **Guesses:** the colours of the test houses (the photos have none); which wall of the tower has the column of windows, and its heights between foot and top (read off a photo from below, to about a metre);
 boards on the garages; the pavilions (`pipeline/school_pavilions.py`): two floors and a link of one, from their shadows and how far the walls lean in the photo, to about a metre, and the colour and windows of their walls; the plaster of the hall's wings; brown concrete on the shop at 2406,282 (its neighbour in the photo) and on the low house beside it at 2455,281.
-**Still different:** the slabs' windows stand in long rows with copper between them, ours are single; the atrium houses' roofs slope and have two levels; the yard on its parking deck is a lawn; the test houses had plain
+**Still different:** the slabs' windows stand in long rows with copper between them, ours are single; on the longer side of the eight-floor slab the piers run over some windows, because it has 34 bays and the other side 32; the atrium houses' roofs slope and have two levels; the yard on its parking deck is a lawn; the test houses had plain
 windows and one has an open ground floor;
 two of them (2834,94 and 2802,129) get slopes on all sides instead of a gable.

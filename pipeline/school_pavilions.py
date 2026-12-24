@@ -23,7 +23,7 @@ def main(data):
     layer = json.loads(path.read_text())
     houses = [b for b in layer["buildings"] if not any(b["r"] == p["r"] for p in PAVILIONS)]
     at = next(i for i, b in enumerate(houses) if b["r"][0][:2] == HALL) + 1
-    houses[at:at] = [{**p, "ro": "flat", "new": 1} for p in PAVILIONS]  # "new": see pack.py
+    houses[at:at] = [{**p, "c": None, "new": 1, "ro": "flat"} for p in PAVILIONS]  # "new": see pack.py
     layer["buildings"] = houses
     pack.write_layer(path, layer)
 
