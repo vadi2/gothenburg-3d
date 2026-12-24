@@ -16,8 +16,10 @@ Read off the photos, house by house in `src/buildings/districts/ovre-eriksberg.j
 - Round the rock east of them: yellow slabs, two with red balconies to the south; two white ones with zinc dormers; three cream houses in a row under hipped grey sheet.
 - (-3543,-170) is white with grey balconies to its court, (-2979,-135) cream under a hipped tiled roof.
 - Five white houses, clearly later (the year is not known), on the slope north of the road, with roofs of sedum and a higher part with solar panels to the south.
+- Two houses at Biskopsgatan's southern bend (-3768,26 and -3733,48), built between 2017 and 2021: cream walls, low hipped roofs of grey sheet, balconies.
 
 Assumed: the pitch of the roofs, the grey plinth, the shade within white and cream, how many balconies there are, where the doors are, all storeys and heights
 (they stay as the map has them).
 Not made: the houses inside the closed blocks in their own colours (the northern yard wall of the western one is yellow), its dormers, the higher part and the
-stepped back of the white houses, the round tops of the zinc dormers. **Unsure, left alone:** the day nursery at (-3358,311), reddish walls with pale bands.
+stepped back of the white houses, the round tops of the zinc dormers. **Unsure, left alone:** the day nursery at (-3358,311), reddish walls with pale bands. The long house by the road at (-3143,176) stood in scaffolding in 2025, on the
+site of a shop pulled down before 2023: dark roof in the middle, lower flat ends, walls not seen.

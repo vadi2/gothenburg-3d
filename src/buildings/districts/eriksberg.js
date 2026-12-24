@@ -32,6 +32,10 @@ export const LOOKS = {
   hallsRed: { style: LAMELLA, fresh: 1, walls: ['#7b5a50', '#6a4c46'], brick: 1, roof: 'flat', cap: '#6d625c', deck: PALE, balcony: { cols: ['#e2e4e2'], every: 1, min: 14 } },
   // A brick house of the old yard: a steep dark roof, three white boxes on its north side.
   boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355', boxes: { col: '#dcddd9', sill: 0.7, at: [0.12, 0.32, 0.5], wide: 2, to: [0.26, 0.97] } },
+  // By Sannegården's park: a white tower and a long white house with balconies from end to end to the south, and four rows of homes with red gables under grey sheet.
+  parkTower: { style: LAMELLA, fresh: 1, walls: ['#e2e0d9'], roof: 'flat', cap: '#e6e4de', deck: PALE, balcony: { cols: ['#e8e6de'], every: 1, wide: 1, min: 20, to: [0.25, -0.97] } },
+  parkLong: { style: LAMELLA, fresh: 1, walls: ['#dedcd5'], roof: 'flat', cap: '#dedcd5', deck: PALE, balcony: { cols: ['#e4e2da'], every: 1, wide: 1, min: 20, to: [0.25, -0.97] } },
+  parkRow: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#cfd1ce'], gable: '#97503f', roof: 'gabled', pitch: 0.12, sheet: '#98a5ae', boxes: { at: [] } },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where none is measured (Eriksbergsgården's measured 9 is its low hall).
@@ -48,6 +52,7 @@ const HOUSES = [
   [-2707, -452, 'pointGrey'], [-2715, -490, 'pointGrey'], [-2746, -491, 'pointGrey'], [-2738, -451, 'pointGrey'],
   [-2739, -416, 'pointFoot'], [-2700, -416, 'pointFoot'], [-2671, -387, 'pointFoot'], [-2706, -370, 'pointFoot'], [-2743, -369, 'pointFoot'],
   [-3020, -511, 'hallsTower'], [-3032, -480, 'hallsRed'], [-3012, -463, 'hallsRed'],
+  [-2789, -142, 'parkTower'], [-2709, -111, 'parkLong'], [-2750, -177, 'parkRow', 8], [-2751, -242, 'parkRow', 8], [-2751, -307, 'parkRow', 8], [-2779, -313, 'parkRow'],
   [-3129, -512, 'crownTower'], [-3098, -537, 'boxedOffice'], [-3095, -453, 'hallsRed'], [-3060, -523, 'hallsRed'], [-3041, -545, 'hallsRed'],
 ];
 

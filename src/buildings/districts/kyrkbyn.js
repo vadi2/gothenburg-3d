@@ -31,11 +31,19 @@ export const LOOKS = {
   kyrkMint: plaster('#ccd6cb', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   // Later houses: a bent one of 2016 in red under red sheet, two long white slabs under flat roofs.
   kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 1, roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
+  // Two white towers on the rock by Biskopsgatan under pale yellow sheet; two houses finished after 2017 north of the library in brick under orange tiles.
+  kyrkTower: { style: LAMELLA, walls: ['#dedcd4'], sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 1, fresh: 1, plain: 1, trim: 1 },
+  kyrkOrange: { style: LAMELLA, walls: ['#a87a66'], brick: 1, felt: ORANGE, roof: 'gabled', pitch: 0.45, tiles: 1, fresh: 1, boxes: { at: [] }, balcony: { cols: ['#d3d8d8'], every: 4, long: 1 } },
+  // Byalagsgatan's east side: white slabs under low grey felt, and two under brown tiles.
+  kyrkFelt: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.2, sheet: '#8d877d', trim: 1, balcony: { cols: ['#d6d3ca'], every: 2, to: [-1, 0.2] } },
+  kyrkGallery: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.35, felt: '#8f7468', tiles: 1, trim: 1, boxes: { at: [] }, balcony: { cols: ['#d6d3ca'], every: 3, to: [-1, 0] } },
   kyrkNewWhite: { style: LAMELLA, walls: ['#dcdbd5'], roof: 'flat', cap: '#d0d0cb', felt: '#c4c5c2', fresh: 1, plain: 1 },
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, its height in decimetres, 1 to use it although the map has one.
 const HOUSES = [
+  [-3346, -269, 'kyrkTower'], [-3319, -290, 'kyrkTower'], [-3554, -593, 'kyrkOrange'], [-3521, -605, 'kyrkOrange'],
+  [-3268, -390, 'kyrkFelt'], [-3228, -396, 'kyrkFelt'], [-3223, -588, 'kyrkGallery'], [-3240, -515, 'kyrkGallery'],
   [-3203, -663, 'kyrkRed'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
   // Eketrägatan 2 to 10, Äringsgatan and Byalagsgatan 8 to 12.
   [-3593, -235, 'kyrkBrick'], [-3576, -289, 'kyrkBrick'], [-3569, -344, 'kyrkBrick'], [-3562, -402, 'kyrkBrick'],

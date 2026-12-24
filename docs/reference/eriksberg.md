@@ -14,7 +14,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | -2785,392 and north | **Curved block along the road**: white glazed balconies in six rows between slim white uprights, brick at the ends | White houses, no curve of balconies |
 | -2776,471 | Long house in **dark red brick**, seven floors, white balconies stacked in many columns, glass top floor | White |
 | towards the river, -2736,549 and west | Brick and cream houses under **orange-red hipped roofs** `#b18a8b` in haze | White and grey, some red roofs |
-| **-2828,242** hall | Old workshop in orange-red brick `#b27f5f`, saw-tooth or glass strips in the roof, a car park in front | Brick, right (only its edge seen) |
+| **-2828,242** hall | Old workshop in orange-red brick `#b27f5f`, saw-tooth or glass strips in the roof, a car park in front | Built (T48), see [the park](#by-sannegardens-park-from-the-air-t48) |
 | **-2956,415** tower, 72 m | Brf Celsius, finished 2024: **23 floors in light grey brick** (w, [brochure](https://peabbostad.se/siteassets/projektbilder/celsius/broschyr-brf-celsius.pdf)) with metal details that age, a glass cube on top, shared terraces on floors 7, 22 and 23. Still a building pit in the photo | Cream plaster, balconies like a block of the 1950s |
 | -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding; finished: see below | |
 
@@ -39,6 +39,14 @@ Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 
 
 Assumed: brick on all sides where only the north and east sides are seen; the hue under haze; where balconies hang, except to the west of -3000,645; the shaft's height (23 m).
 Missing: dark recesses between the brick fields on the street fronts, the brick strip up the north side of the five point houses, solar panels, pyramids at the south ends, the orange parts of the roofs, the cross gable of -3098,537, the second shaft and the roof plant of Sjöporten.
+
+## By Sannegården's park, from the air (T48)
+Source: the city's aerial photos of 2015, 2017, 2021, 2023 and 2025 (open data). Not seen from the street.
+- **The workshop hall** (-2828,242; 65 x 92 m): three bays of **eleven curved north lights** in pale sheet between walls of orange-red brick that stand as high as the ridges; then 4 m of blue glass, 4 m of red roof and 11 m of grey sheet at the south end. In the game a flat roof. Built in `src/features/landmarks/eriksberg-workshop.js`; top of the walls 8.1 m as measured. Assumed: teeth 2.3 m high, every window and gate, which way each part of the south roof falls.
+- **Four rows of homes** (-2750,177; -2751,242; -2751,307; -2779,313): grey sheet at a very low pitch, **red brick at the south ends**, small yards with sheds. Light long walls are assumed. 8 m high: the fourth was measured at 8.3 m and the shadows of the others give 8 to 10 m; the map had 5.8 m.
+- **The tower** (-2789,142), 41 m: white, balconies from end to end to the south. **The long house** (-2709,111): white, balconies from end to end to the south, its east end round.
+
+Missing: the terraces cut into the roofs of the rows, solar panels, the tower's yellow recess.
 
 # The harbour, west of the crane
 Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m up, yaw 355, pitch -12, in Standard on fdd8836. **Real: shipyard halls in brown plaster and dark sheet with a red-brown brick tower behind them. In the game: white and cream palaces with green and red roofs.** The number is the place in `buildings.json`. The light is warm and low, so colours are a direction.
