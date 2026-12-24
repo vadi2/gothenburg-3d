@@ -37,6 +37,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
@@ -101,6 +102,7 @@ const DISTRICTS = [
   olofshojd,
   olskroken,
   parkgatan,
+  molndal,
   ringon,
   sandarna,
   skar,
