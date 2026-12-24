@@ -26,7 +26,7 @@ export default {
     ctx.progress('Paving streets', 0.6);
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
-      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18);
+      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], later = []; // footpaths, once all streets are known
 
@@ -73,7 +73,7 @@ export default {
       } else if (s.t === 'rail') {
         // Two rails, standard gauge (Gothenburg trams are standard gauge too).
         for (const line of lines) {
-          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: tramRail });
+          if (s.c === 'tram') for (const off of [-0.72, 0.72]) rails.push({ xz: offset(line, off), width: 0.12, y: 0.18 + y, color: s.lv < 0 ? lowRail : tramRail }); // below the street nothing finer is laid
           else railStrips((off, half, up, colour) => rails.push({ xz: offset(line, off), width: 2 * half, y: 0.18 + y + up, color: iron[colour] }), s.c === 'unknown');
         }
         if (s.br) bridges.push({ xz, width: 4 });

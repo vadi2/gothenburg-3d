@@ -158,7 +158,10 @@ export default {
       const next = beyond(run, between(a, b, 0.5), side);
       // Out of the ground it grows with the depth, from a kerb to a parapet.
       const rise = (q) => PARAPET * Math.min(1, Math.max(0, (q.base - q.y - 0.25) / 0.5)), top = (q) => (next ? Math.max(q.y, next.y + 0.6) : q.base + 0.06 + rise(q));
-      const face = (o, y0, y1) => soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
+      const face = (o, y0, y1) => {
+        soup.quad(...at(a, o(a), y0(a)), ...at(b, o(b), y0(b)), ...at(b, o(b), y1(b)), ...at(a, o(a), y1(a)), 'concrete');
+        soup.below(y1(a) - y0(a), y1(b) - y0(b));
+      };
       const near = (q) => q.hw * side, outer = (q) => (q.hw + (next ? WALL : gap(run, q, side))) * side;
       face(near, (q) => q.y - 0.1, top);
       face(outer, (q) => (next ? next.y : q.base) - 0.8, top);
@@ -286,14 +289,15 @@ export default {
       holes.push([a.x + a.nx * (a.hw + w), a.z + a.nz * (a.hw + w), b.x + b.nx * (b.hw + w), b.z + b.nz * (b.hw + w), b.x - b.nx * (b.hw + w), b.z - b.nz * (b.hw + w), a.x - a.nx * (a.hw + w), a.z - a.nz * (a.hw + w)]);
     }
     ctx.trenches = { ...T, holes };
-    // terrain-grass.js looks from above where grass may grow. A sheet that only it can see keeps the blades off the walls.
-    const sheet = [], index = [], LEAN = 0.4;
+    // terrain-grass.js looks from above where grass may grow. A sheet that only it can see keeps the blades off the walls. Blue, as water is there, and far too bright, so that a trace in a pixel is enough: grey is a path, which tufts at the edge climb.
+    // Without depth: the picture also tells how high the ground lies, and the sheet is not ground.
+    const sheet = [], index = [], LEAN = 0.02;
     for (const { pts, tube } of T.runs) if (!tube) pts.forEach((p, i) => {
       for (const side of [1, -1]) sheet.push(p.x + p.nx * side * (p.hw + WALL + LEAN), p.base + 0.3, p.z + p.nz * side * (p.hw + WALL + LEAN));
       const n = sheet.length / 3 - 2;
       if (i) index.push(n - 2, n - 1, n, n, n - 1, n + 1);
     });
-    const over = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: asphalt, side: THREE.DoubleSide }));
+    const over = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
     over.geometry.setAttribute('position', new THREE.Float32BufferAttribute(sheet, 3)); over.geometry.setIndex(index);
     over.name = 'sunk-roads'; over.layers.set(2); over.renderOrder = 2.7; over.frustumCulled = false; over.userData.noTile = true;
     ctx.scene.add(over);

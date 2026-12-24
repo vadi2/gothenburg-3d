@@ -56,7 +56,13 @@ export default {
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
     surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
-    surface('rails', 'rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));');
+    // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
+    const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
+    surface('rails', `if (distance(vStreet, cameraPosition.xz) < railsLaid && all(lessThan(abs(vColor.rgb - vec3(0.2, 0.19, 0.18)), vec3(0.004)))) discard;
+      rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));`, (mat) => {
+      const before = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, renderer) => { before(sh, renderer); sh.uniforms.railsLaid = laid; sh.fragmentShader = `uniform float railsLaid;\n${sh.fragmentShader}`; };
+    });
   },
 };
 
