@@ -5,13 +5,13 @@ import { STEPS } from './styles.js';
 // Photographed walls (core/materials.js). `kind` in facade() below is the place in this list.
 export const WALL_PHOTOS = ['brick-red', 'brick-yellow', 'plaster-smooth', 'plaster-rough', 'wood-panel', 'granite-blocks', 'concrete', 'granite-slabs', 'roof-tiles', 'paint-peeling', 'brick-bare', 'sheet-metal'];
 
-export function facadeMaterial(THREE, night, sky, cinematic, photo) {
+export function facadeMaterial(THREE, night, sky, cinematic, photo, across) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.defines = { ROOMS_FROM: cinematic ? '-1.0' : '0.0' };
   if (sky) mat.defines.SKY_IN_GLASS = '';
   if (cinematic) mat.defines.CINEMATIC = '';
   mat.onBeforeCompile = (s) => {
-    if (sky) s.uniforms.uSky = { value: sky };
+    if (sky) { s.uniforms.uSky = { value: sky }; s.uniforms.uAcross = across; }
     Object.assign(s.uniforms, photo.uniforms);
     s.uniforms.uNight = night; // 0 by day, 1 when the lamps are on: windows light up one by one in between
     s.vertexShader = s.vertexShader

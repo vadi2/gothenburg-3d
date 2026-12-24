@@ -18,7 +18,8 @@ import { Grid } from '../core/spatial.js';
 import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
-const TICKS_PER_METRE = 18 / (2 * Math.PI * 0.34); // 18 freewheel clicks per wheel turn
+const HELP_TO = 25 / 3.6; // m/s
+const TICKS_PER_METRE = 18 / (2 * Math.PI * 0.349); // 18 freewheel clicks per wheel turn
 
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const GRAVEL = new Set(['path', 'bridleway', 'track']);
@@ -151,7 +152,7 @@ export default {
       synth.tramBell(at); played.bells++;
     }
 
-    const state = { surface: null, hum: 0, green: 0, water: 0, voices: 0, braking: false, coasting: false };
+    const state = { surface: null, hum: 0, green: 0, water: 0, voices: 0, braking: false, coasting: false, motor: 0 };
     ctx.audio = {
       toggle, setVolume, gull, played, state,
       tramBell(x, z) { externalBells = true; bell(x, z); },
@@ -173,7 +174,7 @@ export default {
       city.build();
       const riding = ctx.mode === 'ride';
       if (riding) ride(dt, now);
-      else if (last.riding) { synth.setTyres(state.surface ?? 'asphalt', 0); synth.setBrake(0, 0); brakeOn = false; }
+      else if (last.riding) { synth.setTyres(state.surface ?? 'asphalt', 0); synth.setBrake(0, 0); synth.setMotor(state.motor = 0, 0); brakeOn = false; }
       last.riding = riding;
 
       if ((fastIn -= dt) <= 0) {
@@ -217,6 +218,10 @@ export default {
       const braking = p.throttle < 0 && speed > 0.2;
       if (braking || brakeOn) synth.setBrake(braking ? Math.min(1, -p.throttle) : 0, v);
       state.braking = brakeOn = braking;
+
+      // The motor helps while the pedals turn, most when pulling away, and lets go at 25 km/h as the law asks.
+      state.motor = p.throttle > 0 && speed > 0 ? Math.min(1, p.throttle) * (1 - 0.45 * Math.min(1, speed / HELP_TO)) * clamp01((HELP_TO + 0.6 - speed) / 0.6) : 0;
+      synth.setMotor(state.motor, v);
 
       const coasting = state.coasting = p.throttle <= 0 && speed > 0.5; // nobody is pedalling
       if (coasting) {
