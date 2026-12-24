@@ -67,7 +67,8 @@ async function build(ctx, { add, pause: rest }) {
   const map = await groundMap(ctx, data, pause);
   await sowTrees(ctx, data, cellAt, out, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
-  const solid = await placeHouses(data, cellAt, out, pause);
+  for (const r of await placeHouses(data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
+  ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
 
   const group = new THREE.Group();
@@ -130,7 +131,6 @@ async function build(ctx, { add, pause: rest }) {
   beyondMap.value = map;
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
   ctx.onUpdate(choose);
-  for (const r of solid) ctx.addCollider(r, 'outskirts');
   ctx.stats.outskirts = { houses: data.houses, trees: drawn.reduce((n, d) => n + (d.far ? d.all : 0), 0), cells: cells.size };
 }
 
