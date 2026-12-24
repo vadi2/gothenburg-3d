@@ -65,7 +65,7 @@ export default {
 
     // Trams and cars join ctx.blockedAt as moving colliders. To people only what stays put is solid:
     // a passing car must not close a footpath for good. (Vehicles: see zoneAt.)
-    const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' && hit.kind !== 'vehicle' ? hit : null; };
+    const solidAt = (x, z) => { const hit = ctx.blockedAt(x, z); return hit && hit.kind !== 'tram' && hit.kind !== 'vehicle' ? hit : ctx.penAt?.(x, z) ?? null; };
 
     const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [0.7, -0.7], [-0.7, 0.7], [-0.7, -0.7]];
     /** Is there nothing solid within r metres either? */
