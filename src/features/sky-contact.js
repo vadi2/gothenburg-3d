@@ -35,7 +35,7 @@ export default {
     /** Height of what is under foot: people.js knows about kerbs and pavements. */
     const surface = (x, z, y) => { const h = ctx.heightAt(x, z, y); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
 
-    const CROWDS = ['people-close', 'people-near', ...(ctx.quality === 'cinematic' ? ['people-scanned'] : [])];
+    const CROWDS = ['people-close', 'people-near', 'people-scanned'];
     let crowds = [], seek = 0;
     ctx.onUpdate((dt) => {
       if (work || taken < ctx.posts.length) {
