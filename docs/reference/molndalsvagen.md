@@ -13,6 +13,7 @@ the City of Gothenburg's aerial photo of 2025 and base map (CC0). x east, z sout
 - World of Volvo (1830,1963): roof of red-brown sedum with a white rim 2.4 m wide; the upper floor has three lobes under dark grey sheet; pale paving reaches 4 m past the eaves, then beds, then sedum again; a winding pale path south-east of it. All traced from the aerial photo.
 - (1777,3057): bent row, white walls, orange tiles, dormers.
 - The two old blocks on Eklandagatan nearest the city, (1181,1437) and (1303,1448): roofs change from house to house, 18 and 22 houses, orange, brown, pink; one long dark roof in the south, at (1188,1513).
+- The two blocks south of them, (1318,1830) and (1399,1813): 15 houses each, red, orange, brown and grey side by side, rows of dormers on ten of them. Lawn and trees in the courts, paving only along the walls (`pipeline/krokslatt_courts.py`).
 
 ## The houses that were missing
 `pipeline/krokslatt-sheds.json` has 76, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298), the upper car park at (1509,2889). Outlines from the base map, checked one by one against the aerial photo.
@@ -25,6 +26,7 @@ Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the
 - The heights at Eklandagatan (1181,1437) and (1303,1448): all houses of a block have the one height of the old outline.
 
 ## Still wrong
+- (1357,1890), the south corner of a block, has a flat roof; the real one turns the corner under tiles.
 - The aisles of the car parks on the roofs of (2031,2843) and (1509,2889) are mapped on the ground: the game takes them for a way through the building.
 - No cars on the roofs of the white shop building and the upper car park.
 - (2164,3190) has five to six floors in front and a low back; the map has one low outline. Heights wait for the city-wide work on them.
