@@ -17,6 +17,7 @@ import { redLamps } from '../core/red-lamps.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
+import { taperDecks } from '../bridges/tapers.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -105,6 +106,7 @@ export default {
     const inStreet = streetsBeside(segments, owned, decks);
     const sides = [], ironSides = []; // the outer edges of Kungsportsbron and Tyska bron
     for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides;
+    taperDecks(segments, decks);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
@@ -616,11 +618,17 @@ function closeEnds(d, structure, bars, deckAt) {
 /** Is there really roadway? The rim of a ramp, and its round end, also touch the edges of the ramp that goes on from it. */
 const covers = (n) => Math.sqrt(n.off) < n.piece.d.hw + (n.cap ? -0.2 : 0.1);
 
+/** Is this only the round end of the deck that goes on from a to b, or came before? It has its own edges, in line with these. */
+function onwards({ cap, piece: { a: p, b: q } }, a, b) {
+  const x = b.x - a.x, z = b.z - a.z, u = q.x - p.x, v = q.z - p.z;
+  return cap && Math.abs(x * u + z * v) > 0.95 * Math.hypot(x, z) * Math.hypot(u, v);
+}
+
 /** True where the edge of a deck runs onto another one, so that no wall or railing belongs there. */
 function joined(a, b, o, d, deckAt) {
   for (const t of [0.15, 0.5, 0.85]) {
     const y = a.y + (b.y - a.y) * t, n = deckAt(a.x + (b.x - a.x) * t + a.nx * o, a.z + (b.z - a.z) * t + a.nz * o, y + 1, d);
-    if (n && covers(n) && Math.abs(n.y - y) < 0.6) return true;
+    if (n && covers(n) && Math.abs(n.y - y) < 0.6 && !onwards(n, a, b)) return true;
   }
   return false;
 }
@@ -650,7 +658,7 @@ function streetsBeside(segments, owned, decks) {
 
 /** Painted lines, as on the streets (street-details.js). */
 function drawLines(d, lines, deckAt) {
-  const UP = 0.025, { pts } = d;
+  const UP = 0.025, pts = d.drawn ?? d.pts;
   if (d.rail) return;
   for (const { off, w, dash, gap } of linesOf(d.s)) for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], l = b.s - a.s;
@@ -663,7 +671,7 @@ function drawLines(d, lines, deckAt) {
       const n = a.piece.shared ? Math.ceil(l) : 1; // looked at metre by metre
       for (let k = 0, from = 0; k < n; k++) {
         const c = at((k + 0.5) / n), o = n > 1 || a.piece.shared ? deckAt(c.x + c.nx * off, c.z + c.nz * off, c.y, d) : null;
-        const hidden = o && Math.abs(o.y - c.y) < 0.6 && Math.sqrt(o.off) < o.piece.d.hw - EDGE_IN;
+        const hidden = o && !onwards(o, a, b) && Math.abs(o.y - c.y) < 0.6 && Math.sqrt(o.off) < o.piece.d.hw - EDGE_IN;
         if (!hidden && k < n - 1) continue;
         const to = hidden ? k : n;
         if (to > from) lines.strip(at(from / n), at(to / n), off + w / 2, off - w / 2, UP, 'line');
@@ -680,7 +688,7 @@ function drawLines(d, lines, deckAt) {
 
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y, z: p.z + p.nz * o });
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet) {
-  const { pts, hw, s, major, rail } = d;
+  const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
   // A ramp ends square, the street it runs into rarely does: a little more asphalt under the joint fills the wedge between them.

@@ -141,7 +141,7 @@ function indexDecks(decks) {
       // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
-      const w = (ox * -dz + oz * dx > 0 ? q.l : q.r) + (skip ? 0 : EDGE);
+      const w = (ox * -dz + oz * dx > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) + (skip ? 0 : EDGE);
       const off = ox * ox + oz * oz;
       if (off > w * w) continue;
       const h = a.y + t * (b.y - a.y);
