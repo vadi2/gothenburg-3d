@@ -2,7 +2,7 @@
 // and young maples, in clumps. The outlines are read off the photos; the single bushes are invented. Rows for yards.js, placed by place.js.
 import { inside } from './park.js';
 
-// x, z pairs, m. The trees between them: HILLS and THICKETS in pipeline/build_trees.py, the same outlines.
+// x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines.
 const WOODS = [
   [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -606, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
   // Eriksberg: birch, willow and bushes between the roads (docs/reference/eriksberg.md)
@@ -12,6 +12,9 @@ const WOODS = [
   [-2840, 358, -2861, 342, -2876, 334, -2874, 341, -2858, 366, -2844, 388, -2833, 388],
   [-2961, 340, -2976, 331, -2979, 310, -2972, 310, -2965, 328],
   [-2970, 286, -2981, 286, -2981, 272, -2977, 258, -2969, 260, -2968, 276],
+  // Slottsskogen, the slope behind Plikta, on both sides of the steps
+  [-1283, 1926, -1272, 1980, -1290, 1979, -1310, 1969, -1316, 1958, -1303, 1950, -1297, 1938, -1290, 1926],
+  [-1271, 1993, -1290, 1987, -1277, 2001, -1266, 2020, -1253, 2008, -1262, 1998],
 ];
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
