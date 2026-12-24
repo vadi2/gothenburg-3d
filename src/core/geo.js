@@ -48,9 +48,10 @@ export function ringBounds(xz) {
 export function pointInRing(x, z, xz) {
   let inside = false;
   const n = xz.length;
-  for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
-    const xi = xz[i], zi = xz[i + 1], xj = xz[j], zj = xz[j + 1];
-    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  for (let i = 0, j = n - 2, zj = xz[n - 1]; i < n; j = i, i += 2) { // asked millions of times: most edges are told by their z alone
+    const zi = xz[i + 1];
+    if ((zi > z) !== (zj > z)) { const xi = xz[i]; if (x < ((xz[j] - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside; }
+    zj = zi;
   }
   return inside;
 }

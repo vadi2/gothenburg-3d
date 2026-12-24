@@ -30,10 +30,11 @@ export function* softGround(things, turn, free) {
     for (let k = 2; k <= CLOSE + 1; k++) if (has(i + di * k, j + dj * k)) { for (let m = 1; m < k; m++) { on.add(key(i + di * m, j + dj * m)); all.push([i + di * m, j + dj * m]); } break; }
   }
   yield;
-  const lies = [];
+  const lies = [], corners = new Map();
+  const corner = (i, j) => { const k = key(i, j); let is = corners.get(k); if (is === undefined) corners.set(k, (is = free(...world(i, j)))); return is; }; // four cells share it
   for (const [n, [i, j]] of all.entries()) {
     if (n % 60 === 59) yield;
-    if ([[0.5, 0.5], [0, 0], [1, 1], [0, 1], [1, 0]].every(([a, b]) => free(...world(i + a, j + b)))) lies.push([i, j]);
+    if (free(...world(i + 0.5, j + 0.5)) && corner(i, j) && corner(i + 1, j + 1) && corner(i, j + 1) && corner(i + 1, j)) lies.push([i, j]);
     else on.delete(key(i, j));
   }
   if (lies.length < 12) return null;

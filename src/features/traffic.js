@@ -12,7 +12,7 @@ import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { crossingPoints } from '../core/crossings.js';
 import { LENS_FADE, LENS_FADE_PARS, lensUniforms } from '../core/lens-fade.js';
-import { highwayLanes, isHighway, isRamp, roadWidth } from '../core/road-width.js';
+import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '../core/road-width.js';
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { createParked } from '../traffic/parked.js';
 import { clearOfWalls } from '../traffic/walls.js';
@@ -69,7 +69,11 @@ export default {
     const random = rng(1404);
     // Built in slices, once all features are there.
     let net = null;
-    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building');
+    const onGround = (s) => s.cls === 'cycleway' && s.level === 0 && !s.bridge, cyclePathAlong = (x, z, dx, dz) => {
+      const p = ctx.nearestRoad(x, z, 4, onGround);
+      return !!p && p.dist < p.seg.width / 2 && Math.abs(Math.sin(p.dir) * dx + Math.cos(p.dir) * dz) > 0.9; // one that crosses is no wall
+    };
+    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building', cyclePathAlong);
     const fleet = createFleet(ctx);
     let details = fleet.details(), parking = null, placed = 0;
     const vehicles = [];
@@ -457,7 +461,7 @@ export default {
       }
 
       // How far to the right, or to the left between two rows of parked cars, there is room.
-      const most = !v.lane.tight ? Infinity : v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2, least = squeezed(v.lane) ? -0.03 : -Infinity;
+      const most = !v.lane.tight ? roomBeside(v.lane, v.type.width) : v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2, least = squeezed(v.lane) ? -0.03 : -Infinity;
       if (!forBike) { v.bikeWait = 0; const d = Math.max(least, Math.min(most, v.squeeze)) - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
       if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
 
@@ -865,7 +869,7 @@ export default {
 // ====================================================================== lane network
 
 /** Generator: yields often so the caller can spread the work; returns the network. */
-function* buildNetwork(segments, points, free) {
+function* buildNetwork(segments, points, free, cyclePathAlong) {
   const nodes = new Map(), lanes = [], segs = [];
   const nodeAt = (p, i) => { // p: raw decimetre coordinates, exact at shared end points
     const k = p[i] * 1e6 + p[i + 1], x = p[i] / 10, z = -p[i + 1] / 10;
@@ -978,7 +982,7 @@ function* buildNetwork(segments, points, free) {
     }
   }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
-  for (const l of lanes) l.free = free;
+  for (const l of lanes) l.free = l.laneGap && !l.highway ? (x, z, dx, dz) => free(x, z) && !cyclePathAlong(x, z, dx, dz) : free; // the outer lane reaches further out than the only one did
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
   yield;
@@ -1003,12 +1007,12 @@ function makeLane(g, xz, from, to) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
-  // Two lanes side by side; a wider highway has a third between them.
-  const highway = isHighway(g.seg) && highwayLanes(g.seg), wide = !!highway || (g.oneway && width >= 10);
+  // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
+  const highway = isHighway(g.seg) && highwayLanes(g.seg), abreast = g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
-    offset: highway ? highway.off : g.oneway ? 0 : Math.max(1.4, width / 4), shift: 0, // shift: see offsetAt
-    laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width / 4 : 0, ramp: isRamp(g.seg), half: width / 2,
+    offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
+    laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0, ramp: isRamp(g.seg), half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
@@ -1088,9 +1092,20 @@ function bendsOf(lane) {
   return found;
 }
 
+const NARROW = 6; // m
+/** How far to the right somebody can move in a street, m: in a narrow one with two wheels just over the kerb at most. */
+function roomBeside(lane, width) {
+  return lane.half * 2 < NARROW ? Math.max(0.03, lane.half - lane.offset - width / 2 + 0.3) : Infinity;
+}
+/** How far from the corner between two lanes a vehicle begins to turn, m. In a bend of a narrow street later, so that it does not cut over the pavement: with a radius of 6 m. */
+function roundFrom(a, b) {
+  const most = Math.min(7, a.length * 0.45, b.length * 0.45);
+  if (a.half * 2 >= NARROW && b.half * 2 >= NARROW) return most;
+  return Math.min(most, Math.max(2.5, 6 * Math.tan(Math.min(1.5, Math.abs(wrap(b.startDir - a.endDir)) / 2))));
+}
 function turnSpeed(a, b) {
   const t = Math.abs(wrap(b.startDir - a.endDir));
-  return t > 2.4 ? 2.5 : t > 1 ? 4.5 : t > 0.5 ? 7 : Infinity;
+  return t > 2.4 ? 2.5 : t > 1 || (t > 0.5 && Math.min(a.half, b.half) * 2 < NARROW) ? 4.5 : t > 0.5 ? 7 : Infinity;
 }
 
 /** The way v takes over a crossing, from the stop line on `from` to the first metres of `to`: x, z every 1.5 m. */
@@ -1252,8 +1267,8 @@ function pickType(random) {
 /** Is it a one-way street with parked cars on both sides? */
 const squeezed = (lane) => !!lane.beside && !lane.reverse && !lane.shift;
 
-/** Main streets with a row of cars at one kerb only: 8 m less those leaves nearly 3 m each way, 6 m nearly 4 m one way. */
-const roomForBuses = (lane) => lane.seg.c !== 'residential' && !squeezed(lane) && lane.half >= (lane.reverse ? 3.9 : 3);
+/** Main streets with a row of cars at one kerb only: 8 m less those leaves nearly 3 m each way, 5.2 m more than 3 m one way. */
+const roomForBuses = (lane) => lane.seg.c !== 'residential' && !squeezed(lane) && lane.half >= (lane.reverse ? 3.9 : 2.6);
 
 /** Metres right of the middle of the street, s along the lane: `shift` more beside the rows of parked cars (`beside`: from, to in metres). */
 function offsetAt(lane, s) {
@@ -1387,7 +1402,7 @@ function pathPoint(v, s, out) {
   if (v.route[0] && s > v.lane.length / 2) { a = v.lane; b = v.route[0]; d = s - a.length; }
   else if (v.prev && s <= v.lane.length / 2) { a = v.prev; b = v.lane; d = s; }
   if (a) {
-    const r = Math.min(7, a.length * 0.45, b.length * 0.45);
+    const r = roundFrom(a, b);
     if (Math.abs(d) < r) {
       pointOnLane(a, a.length - r, offsetOn(v, a), P0); pointOnLane(b, r, offsetOn(v, b), P2);
       pointOnLane(a, a.length, offsetOn(v, a), P1); pointOnLane(b, 0, offsetOn(v, b), E);
@@ -1631,7 +1646,7 @@ export function vehicleShader(material, night, glass) {
       .replace('#include <color_vertex>', `#include <color_vertex>
         P = int(part + 0.5);
         bool lettered = P == P_SIGNED && hub.z > 1.5 && hub.z < 3.5; // on the paint of a van or a taxi
-        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? 1.3 : P == P_FIXED ? 0.25 : 0.0;
+        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT ? 1.3 : P == P_BRAKE_LIGHT ? 0.8 : P == P_FIXED ? 0.25 : 0.0;
         vFlakes = P == P_PAINTED && fract(looks * 17.0) < 0.7 ? vGloss * (1.0 - smoothstep(0.5, 0.7, vColor.g)) : 0.0; // white is plain paint
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
         vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
