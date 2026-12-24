@@ -3,6 +3,7 @@
 Most of what stands between Ånäsvägen, Härlandavägen and Landerigatan was built between 1914 and 1925: three floors, the lowest of brick, plaster or stone, two of upright boards, steep tiled roofs. The map has no height for most of these houses, and the guess was five floors (16 to 17 m). The looks are in `src/buildings/districts/bagaregarden.js`.
 
 Source, for all of it: the city museum's conservation programme, *Kulturhistoriskt värdefull bebyggelse i Göteborg, del II*, Bagaregården (area 42), text, block map and black-and-white photos: https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf
+Heights: eaves measured from air photos in the City of Gothenburg's base map (CC0, https://opengeodata.goteborg.se/downloads/baskarta/baskarta_shp_v2.zip): 9.5 to 11.2 m over the ground on the blocks, 6 to 7 m on the widows' and mothers' homes, 4.9 m on the school.
 (w) = written there, (p) = seen in its photos, (a) = assumed. **No colour photo was at hand: apart from "dark brown" and "red brick", every colour is (a)**, only light or dark is (p).
 
 | House | Place x,z | Real |
@@ -14,7 +15,7 @@ Source, for all of it: the city museum's conservation programme, *Kulturhistoris
 | Ålleberg, Mösseberg, Gerumsberget, Hunneberg | 2616,-1324; 2664,-1286; 2705,-1237; 2761,-1169 | About 1920–25, plain classicism, some with new cladding (w) |
 | Kynnefjäll and Kroppefjäll, the free-standing houses | 2324,-1266 to 2470,-1344 | 1915–24, landshövdingehus (w) |
 | Pensioners' home, Falkgatan and Uddevallagatan | 2413,-1256 | 1921: three floors of white plaster, hipped tiles, a small lantern on the corner (p) |
-| Widows' home; home for mothers and children | 2490,-1310; 2449,-1290 | 1915 and 1916: a ground floor of rough stone, boards above, tiles (p) |
+| Widows' home; home for mothers and children | 2490,-1310; 2449,-1290 | 1915 and 1916, two floors: a ground floor of rough stone, boards above, tiles (p) |
 | Former substation | 2414,-1401; 2435,-1402 | 1913: all masonry, roughcast, steep tiled gables; homes since 1995 (w) |
 | Bagaregårdens skola | 2585,-1210 | 1918: one floor, angled, wide brown boards on a rough grey foot, steep tiles, a clock turret (w) |
 | Former parish hall | 2535,-1249 | 1931: one floor of wood, tiles, a gable on columns (w) |

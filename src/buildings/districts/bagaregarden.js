@@ -24,21 +24,22 @@ export const LOOKS = {
   bakersManor: { style: WOOD, walls: ['#d9cc9f'], roof: 'gabled', tiles: 1, felt: RED },
 };
 
-// The middle of the box round each house (metres east and south), its look, its height in decimetres where the map has none.
+// The middle of the box round each house (metres east and south), its look, its height in decimetres where the map has none: the eaves as
+// measured in the city's base map, and 6 for the part of the roof that extrude.js counts in.
 const HOUSES = [
-  [2327, -1112, 'uddevallaplatsen', 104], [2345, -1197, 'uddevallaplatsen', 104], // Vättlefjäll, Aleklätt
-  [2597, -1135, 'kinnekulle', 104], [2671, -1162, 'halleberg', 104],
-  [2395, -1351, 'kungalvNorth', 104], [2408, -1311, 'kungalvSouth', 104],
-  [2616, -1324, 'bagarLight', 104], [2664, -1286, 'bagarBrick', 104], [2705, -1237, 'bagarLight', 104], [2761, -1169, 'bagarBrick', 104], // Ålleberg, Mösseberg, Gerumsberget, Hunneberg
-  [2324, -1266, 'bagarLight', 104], [2371, -1257, 'bagarLight', 104], [2330, -1303, 'bagarBrick', 104], [2470, -1344, 'bagarBrick', 104], // Kynnefjäll
-  [2329, -1348, 'bagarLight', 104], [2338, -1390, 'bagarBrick', 104], [2372, -1396, 'bagarLight', 104], [2455, -1372, 'bagarBrick', 104], // Kroppefjäll
-  [2373, -1450, 'bagarBrick', 104],          // the block between Svangatan and Ejdergatan
-  [2413, -1256, 'pensionersHome', 100],      // Falkgatan and Uddevallagatan, 1921
-  [2490, -1310, 'widowsHome', 90], [2449, -1290, 'widowsHome', 90], // for widows, 1915, and for mothers with children, 1916
-  [2414, -1401, 'substation', 95], [2435, -1402, 'substation', 65], // 1913, homes since 1995
-  [2585, -1210, 'boardSchool', 52],          // Bagaregårdens skola, 1918: one floor
-  [2535, -1249, 'parishHall', 50],           // 1931: one floor
-  [2540, -1139, 'bakersManor', 72],          // the manor on its hill: two floors
+  [2327, -1112, 'uddevallaplatsen', 110], [2345, -1197, 'uddevallaplatsen', 106], // Vättlefjäll, Aleklätt
+  [2597, -1135, 'kinnekulle', 102], [2671, -1162, 'halleberg', 114],
+  [2395, -1351, 'kungalvNorth', 106], [2408, -1311, 'kungalvSouth', 110],
+  [2616, -1324, 'bagarLight', 118], [2664, -1286, 'bagarBrick', 113], [2705, -1237, 'bagarLight', 110], [2761, -1169, 'bagarBrick', 92], // Ålleberg, Mösseberg, Gerumsberget, Hunneberg
+  [2324, -1266, 'bagarLight', 118], [2371, -1257, 'bagarLight', 108], [2330, -1303, 'bagarBrick', 109], [2470, -1344, 'bagarBrick', 111], // Kynnefjäll
+  [2329, -1348, 'bagarLight', 104], [2338, -1390, 'bagarBrick', 101], [2372, -1396, 'bagarLight', 107], [2455, -1372, 'bagarBrick', 105], // Kroppefjäll
+  [2373, -1450, 'bagarBrick', 108],          // the block between Svangatan and Ejdergatan
+  [2413, -1256, 'pensionersHome', 112],      // Falkgatan and Uddevallagatan, 1921
+  [2490, -1310, 'widowsHome', 67], [2449, -1290, 'widowsHome', 79], // for widows, 1915, and for mothers with children, 1916
+  [2414, -1401, 'substation', 95], [2435, -1402, 'substation', 56], // 1913, homes since 1995
+  [2585, -1210, 'boardSchool', 55],          // Bagaregårdens skola, 1918: one floor
+  [2535, -1249, 'parishHall', 64],           // 1931: one floor
+  [2540, -1139, 'bakersManor', 84],          // the manor on its hill: two floors
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
