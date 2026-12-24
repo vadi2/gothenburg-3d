@@ -2,12 +2,11 @@
 // whole city in Cinematic; apart, each has its own time limit. Build first (npm run build).
 // Usage: node tests/quality.mjs [outDir]
 import { readFileSync, readdirSync } from 'node:fs';
-import { drawing } from './lib/frames.mjs';
+import { startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, page, ready, state } from './lib/quality-page.mjs';
 
 const SWITCH = '#sky-ui label:has-text("Cinematic") input';
 const flip = async () => {
-  await drawing(page, false); // unfinished frames of the old page would hold up the new one
   await page.keyboard.press('t');
   await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
   await ready();
@@ -19,6 +18,7 @@ const lost = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.
 check('shaders read the sun from SUN_DIRECTION and SUN_COLOR (src/core/sun-shadow.js)', !lost.length, lost.join(', '));
 
 // Only what the switch needs: this part is about being put back, not about the picture.
+await startUndrawn(page); // nor after a switch: unfinished frames of the old page would hold up the new one
 await open('?ride&x=0&z=0&only=environment,roads,quality-control');
 check('starts in Standard', (await state()).quality === 'standard');
 await page.evaluate(() => {
@@ -36,7 +36,6 @@ check('comes back to the same place', b.mode === 'ride' && Math.hypot(a.x - b.x,
 check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);
 
 await page.evaluate(() => { const { ctx } = window.__game; ctx.mode = 'fly'; ctx.fly.dist = 420; ctx.fly.still = true; });
-await drawing(page, false);
 await Promise.all([page.waitForNavigation(), page.click('#quality-switch button:has-text("Standard")')]);
 await ready();
 const c = await state();

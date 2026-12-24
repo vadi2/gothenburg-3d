@@ -2,9 +2,8 @@
 // Those heights come from the features that draw them, so a change there can leave the bike hovering or sunk to its axles
 // without any error. Puts the bike down in each place and measures from the rear tyre to the ground that is drawn.
 // Build first (npm run build). Usage: node tests/bike-wheels.mjs [outDir]. Writes bike-wheels-report.json.
-import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { cityPage } from './lib/city-page.mjs';
 
 const PLACES = [
   ['street', 1470, 1100], ['worn street', 285, -36], ['pavement up to a wall', -990, -159], ['another wide pavement', -1178, -1132],
@@ -16,30 +15,12 @@ const STATIONS = [35, 66, 81, 94]; // bike-share stations beside streets without
 const RISE = 0.12;                // m at most between a slab and the highest ground under it
 const OFF = 0.08; // m that counts as wrong: bare ground is laid only roughly, and dirt lies 5 cm above the asphalt
 
-let pw;
-try { pw = await import('playwright'); } catch {
-  pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-}
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
-const PORT = Number(process.env.TEST_PORT) || 8100 + Math.floor(Math.random() * 900);
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' });
-let browser, exit = 0;
+let city, exit = 0;
 try {
-  await new Promise((r, j) => {
-    server.stdout.on('data', (d) => String(d).includes(String(PORT)) && r());
-    server.stderr.on('data', (d) => process.stderr.write(d));
-    server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
-  });
-  browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; }); // no frames are drawn
-  await page.goto(`http://localhost:${PORT}/?ride&x=${PLACES[0][1]}&z=${PLACES[0][2]}`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000, polling: 200 });
-  // The car parks are planned in slices of real time.
-  await page.evaluate(async () => { for (let i = 0; i < 6000 && !window.__game.ctx.baysAt; i++) { window.__game.ctx._update(0.05); await new Promise((r) => setTimeout(r, 0)); } });
+  city = await cityPage();
+  const { page } = city;
   const places = [];
   for (const [name, x, z] of PLACES) places.push({ name, ...await page.evaluate(({ x, z }) => {
     const { ctx, player } = window.__game, { THREE, scene } = ctx, v = new THREE.Vector3();
@@ -95,13 +76,13 @@ try {
     if (!ok) exit = 1;
     console.log(`${ok ? 'ok  ' : 'FAIL'} station ${s.id}: ${s.clear === null ? 'no ground found' : `slab ${(s.clear * 100).toFixed(1)} cm above the ground`}`);
   }
+  const errors = await city.errors();
   if (errors.length) { exit = 1; console.error(errors.join('\n')); }
   writeFileSync(`${out}/bike-wheels-report.json`, JSON.stringify({ places, slabs, errors }, null, 1));
 } catch (err) {
   console.error(err);
   exit = 1;
 } finally {
-  await browser?.close();
-  server.kill();
+  await city?.close();
 }
 process.exit(exit);
