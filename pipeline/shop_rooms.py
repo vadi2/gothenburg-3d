@@ -37,7 +37,7 @@ TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0
 WARM = (1.07, 1.0, 0.84)
 # Signs and badges to make unreadable: left, top, right, bottom as parts of the cell.
 BLUR = {
-    'booths': [(0.000, 0.164, 0.014, 0.289), (0.021, 0.334, 0.053, 0.459), (0.072, 0.328, 0.146, 0.463), (0.193, 0.328, 0.256, 0.463), (0.156, 0.134, 0.305, 0.194), (0.933, 0.303, 0.980, 0.464)],
+    'booths': [(0.000, 0.164, 0.014, 0.289), (0.021, 0.334, 0.053, 0.459), (0.156, 0.134, 0.305, 0.194), (0.933, 0.303, 0.980, 0.464)],
     'kitchen': [(0.625, 0.415, 0.670, 0.480)],
     'home': [(0.525, 0.450, 0.648, 0.541)],
     'office': [(0.443, 0.630, 0.463, 0.720), (0.664, 0.555, 0.700, 0.640)],
@@ -47,9 +47,10 @@ BLUR = {
 }
 
 
-# Things that don't belong in such a shop (balloons in the mirror of a yoga room, dark panes in a door), painted over in the mean colour
+# Things that don't belong in such a shop (balloons in the mirror of a yoga room, dark panes in a door, a sunlit window and a poster in a dark dining room), painted over in the mean colour
 # of a place beside them. Left, top, right, bottom of both, as parts of the cell.
 HIDE = {
+    'booths': [((0.066, 0.322, 0.152, 0.469), (0.155, 0.340, 0.185, 0.460)), ((0.187, 0.322, 0.250, 0.469), (0.155, 0.340, 0.185, 0.460))],
     'salon': [((0.372, 0.374, 0.648, 0.430), (0.385, 0.435, 0.445, 0.500)), ((0.445, 0.420, 0.585, 0.527), (0.385, 0.435, 0.445, 0.500))],
     'clothes': [((0.208, 0.510, 0.376, 0.625), (0.215, 0.465, 0.365, 0.495))],
 }
