@@ -17,6 +17,7 @@ import { redLamps } from '../core/red-lamps.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fromPlanes } from '../core/planes.js';
+import { taperDecks } from '../bridges/tapers.js';
 import { linesOf, roadWidth } from '../core/road-width.js';
 import { inflate } from '../core/unpack.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -31,7 +32,7 @@ import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
-import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan } from '../bridges/plan.js';
+import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan, onwards } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -105,6 +106,7 @@ export default {
     const inStreet = streetsBeside(segments, owned, decks);
     const sides = [], ironSides = []; // the outer edges of Kungsportsbron and Tyska bron
     for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides;
+    taperDecks(segments, decks);
     for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet);
     for (const d of decks) if (d.wet === 0 || d.major) drawLines(d, lines, deckAt);
     for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
@@ -620,7 +622,7 @@ const covers = (n) => Math.sqrt(n.off) < n.piece.d.hw + (n.cap ? -0.2 : 0.1);
 function joined(a, b, o, d, deckAt) {
   for (const t of [0.15, 0.5, 0.85]) {
     const y = a.y + (b.y - a.y) * t, n = deckAt(a.x + (b.x - a.x) * t + a.nx * o, a.z + (b.z - a.z) * t + a.nz * o, y + 1, d);
-    if (n && covers(n) && Math.abs(n.y - y) < 0.6) return true;
+    if (n && covers(n) && Math.abs(n.y - y) < 0.6 && !onwards(n, a, b)) return true;
   }
   return false;
 }
@@ -650,7 +652,7 @@ function streetsBeside(segments, owned, decks) {
 
 /** Painted lines, as on the streets (street-details.js). */
 function drawLines(d, lines, deckAt) {
-  const UP = 0.025, { pts } = d;
+  const UP = 0.025, pts = d.drawn ?? d.pts;
   if (d.rail) return;
   for (const { off, w, dash, gap } of linesOf(d.s)) for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], l = b.s - a.s;
@@ -663,7 +665,7 @@ function drawLines(d, lines, deckAt) {
       const n = a.piece.shared ? Math.ceil(l) : 1; // looked at metre by metre
       for (let k = 0, from = 0; k < n; k++) {
         const c = at((k + 0.5) / n), o = n > 1 || a.piece.shared ? deckAt(c.x + c.nx * off, c.z + c.nz * off, c.y, d) : null;
-        const hidden = o && Math.abs(o.y - c.y) < 0.6 && Math.sqrt(o.off) < o.piece.d.hw - EDGE_IN;
+        const hidden = o && !onwards(o, a, b) && Math.abs(o.y - c.y) < 0.6 && Math.sqrt(o.off) < o.piece.d.hw - EDGE_IN;
         if (!hidden && k < n - 1) continue;
         const to = hidden ? k : n;
         if (to > from) lines.strip(at(from / n), at(to / n), off + w / 2, off - w / 2, UP, 'line');
@@ -680,13 +682,19 @@ function drawLines(d, lines, deckAt) {
 
 const edgeOf = (p, o) => ({ x: p.x + p.nx * o, y: p.y, z: p.z + p.nz * o });
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet) {
-  const { pts, hw, s, major, rail } = d;
+  const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = d.profile === PIER;
   const colour = pier ? 'wood' : s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
   // A ramp ends square, the street it runs into rarely does: a little more asphalt under the joint fills the wedge between them.
   if (d.land && !rail && !PATHS.has(s.c)) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const l = Math.hypot(p.x - q.x, p.z - q.z), t = APRON / (l || 1), e = { ...p, x: p.x + (p.x - q.x) * t, z: p.z + (p.z - q.z) * t };
     if (p.h < LEVEL && l > 0.1 && inStreet(e.x, e.z)) structure.strip(last ? p : e, last ? e : p, hw, -hw, -0.06, colour);
+  }
+  // Where the next deck goes on at a slight angle, the filler beside the road reaches a little under it: no wedge stays open.
+  if (d.land && !rail && colour === 'asphalt') for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
+    const piece = last ? q.piece : p.piece, l = Math.hypot(p.x - q.x, p.z - q.z) || 1, e = { ...p, x: p.x + (p.x - q.x) / l, z: p.z + (p.z - q.z) / l };
+    if (!piece || (piece.gapL === null && piece.gapR === null) || p.h < LEVEL || !deckAt(e.x, e.z, p.y + 1, d)) continue;
+    structure.strip(last ? p : e, last ? e : p, piece.gapL === null ? hw : piece.l, piece.gapR === null ? -hw : -piece.r, -0.08, colour);
   }
   const slim = isFootbridge(d), thick = slim ? 0.6 : major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail;
   const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
