@@ -16,14 +16,17 @@ const brick = (more) => ({ style: LAMELLA, walls: ['#8b5f50'], brick: 1, roof: '
 /** Kallebäcks Terrasser: windows of today, a ground floor of its own, roofs of dark sheet. */
 const fresh = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], foot: [4, CONCRETE], balcony: { cols: ['#4a4c4c'], every: 4 }, ...more });
 const block = (cols, more) => fresh(cols[0], { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.55, hues: { cols, every: 17 }, ...more });
+const GOLDEN = { roof: 'flat', balcony: { cols: [GOLD], every: 3, wide: 1 } }; // Smörgatan's towers
 const ROSE = '#ab9288', SAGE = '#838d80', OCHRE = '#ada07f', TERRACOTTA = '#8b6158', CHARCOAL = '#514d4f';
 
 export const LOOKS = {
   kalBoards: { style: LANDSHOVDING, walls: ['#ddd2ac', '#dcd6c2'], roof: 'gabled', tiles: 1, pitch: 0.5 },
   kalPlaster: plaster(['#e2dac4', '#e0d3b4', '#e4e0d4']),
-  kalDormers: plaster(['#dfd2b6', '#e2dac8'], { roof: 'hipped', dormers: 1, balcony: { cols: [WHITE], every: 4, to: WEST } }),
+  kalDormers: plaster(['#dfd2b6', '#e2dac8'], { dormers: 1, balcony: { cols: [WHITE], every: 4, to: WEST } }),
   kalSlab: slab('#7f5243', WHITE),
+  kalSlabEven: slab('#7f5243', WHITE, { balcony: even(WHITE) }),
   kalGreenRoof: slab('#b09a78', WHITE, { felt: '#b5d3c0', balcony: even(WHITE) }),
+  kalGreenRoofJogs: slab('#b09a78', WHITE, { felt: '#b5d3c0' }),
   kalGreenRoofRed: slab('#b09a78', '#a8695c', { felt: '#b5d3c0', balcony: even('#a8695c') }),
   kalStudents: { style: LAMELLA, walls: ['#d6d2c6'], roof: 'flat', cap: '#c9cbc8', plain: 1 },
   kalRedTower: tower('#785047', { brick: 1, cap: '#8a4b42', balcony: { cols: [WHITE], every: 4, to: SOUTH, both: 1 } }),
@@ -40,9 +43,9 @@ export const LOOKS = {
   kalLab: { style: LAMELLA, walls: ['#9b6249'], brick: 1, plain: 1, roof: 'flat' },
   kalVilla: { style: WOOD, walls: ['#e4e2da', '#dedbd0'], tiles: 1, roof: 'gabled', pitch: 0.7 },
   // Smörgatan's three towers of 14 and 15 floors, each of its own colour, all with balconies and window frames of gold.
-  kalWhiteGold: fresh('#d9dce0', { roof: 'flat', balcony: { cols: [GOLD], every: 3, wide: 1 } }),
-  kalGreenGold: fresh('#505c55', { roof: 'flat', balcony: { cols: [GOLD], every: 3, wide: 1 } }),
-  kalDarkGold: fresh('#4b4a4d', { roof: 'flat', balcony: { cols: [GOLD], every: 3, wide: 1 } }),
+  kalWhiteGold: fresh('#d9dce0', GOLDEN),
+  kalGreenGold: fresh('#505c55', GOLDEN),
+  kalDarkGold: fresh('#4b4a4d', GOLDEN),
   // The four towers inside the quarter.
   kalWhiteGrid: fresh('#d5d8da', { roof: 'flat' }),
   kalBrownRibs: fresh('#5b5450', { roof: 'flat', cap: '#dcdcd8' }),
@@ -71,8 +74,10 @@ const HOUSES = {
   kalBoards: [[2359, 2543], [2389, 2542], [2420, 2540]],
   kalPlaster: [[2418, 2349], [2437, 2310], [2408, 2386], [2409, 2429], [2416, 2471], [2507, 2465], [2355, 2434], [2459, 2268]],
   kalDormers: [[2522, 2342], [2527, 2423], [2581, 2443], [2619, 2448], [2583, 2398]],
-  kalSlab: [[2503, 2522], [2521, 2568], [2538, 2615], [2557, 2661]],
-  kalGreenRoof: [[2620, 2827], [2639, 2875]],
+  kalSlab: [[2503, 2522], [2521, 2568], [2538, 2615]],
+  kalSlabEven: [[2557, 2661]],
+  kalGreenRoof: [[2620, 2827]],
+  kalGreenRoofJogs: [[2639, 2875]],
   kalGreenRoofRed: [[2602, 2780]],
   kalStudents: [[2544, 2716]],
   kalRedTower: [[2592, 2729], [2599, 2696]],
