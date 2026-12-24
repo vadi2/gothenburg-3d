@@ -22,6 +22,7 @@ import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
 import * as langgatorna from './langgatorna.js';
+import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as krokslattSlope from './krokslattSlope.js';
@@ -68,6 +69,7 @@ const DISTRICTS = [
   sannegard,
   landala,
   langgatorna,
+  langstromsgatan,
   majorna,
   linnegatan,
   lunden,

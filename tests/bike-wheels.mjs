@@ -21,6 +21,26 @@ let city, exit = 0;
 try {
   city = await cityPage();
   const { page } = city;
+  // Just landed, on bare ground 29 cm lower, where a pavement ends: it is still to be laid, so no wheel may stand on it yet.
+  const early = await page.evaluate(() => {
+    const { ctx, player } = window.__game, { THREE, scene } = ctx, v = new THREE.Vector3(), spare = ctx.spare;
+    player.autopilot = { throttle: 0, steer: 0 };
+    player.spawn(-122.15, 871.57, 3.06);
+    ctx.spare = () => false; // nothing gets laid meanwhile
+    try { for (let i = 0; i < 15; i++) ctx._update(0.05); } finally { ctx.spare = spare; }
+    const known = ctx.floor.slab(-122.15, 871.57) !== null, ground = []; // laid by a test before this one
+    player.model.updateMatrixWorld(true);
+    scene.traverseVisible((o) => { if (o.name === 'terrain') o.traverse((m) => m.isMesh && ground.push(m)); });
+    return { known, off: player.model.userData.wheels.map((wheel) => {
+      const hub = wheel.getWorldPosition(v).clone();
+      if (!wheel.geometry.boundingBox) wheel.geometry.computeBoundingBox();
+      const hit = new THREE.Raycaster(new THREE.Vector3(hub.x, hub.y + 0.3, hub.z), new THREE.Vector3(0, -1, 0), 0, 2).intersectObjects(ground, false)[0];
+      return hit ? +(hit.point.y - (hub.y + wheel.geometry.boundingBox.min.y)).toFixed(3) : null;
+    }) };
+  });
+  const level = early.known || early.off.every((o) => o !== null && Math.abs(o) <= OFF);
+  if (!level) exit = 1;
+  console.log(`${level ? 'ok  ' : 'FAIL'} before the pavement is laid: ${early.known ? 'laid already, not measured' : `wheels ${early.off.map((o) => (o === null ? 'over nothing' : `${(-o * 100).toFixed(1)} cm`)).join(' and ')} above the ground`}`);
   const places = [];
   for (const [name, x, z] of PLACES) places.push({ name, ...await page.evaluate(({ x, z }) => {
     const { ctx, player } = window.__game, { THREE, scene } = ctx, v = new THREE.Vector3();
@@ -78,7 +98,7 @@ try {
   }
   const errors = await city.errors();
   if (errors.length) { exit = 1; console.error(errors.join('\n')); }
-  writeFileSync(`${out}/bike-wheels-report.json`, JSON.stringify({ places, slabs, errors }, null, 1));
+  writeFileSync(`${out}/bike-wheels-report.json`, JSON.stringify({ early, places, slabs, errors }, null, 1));
 } catch (err) {
   console.error(err);
   exit = 1;
