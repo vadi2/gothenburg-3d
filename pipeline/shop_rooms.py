@@ -22,11 +22,13 @@ ROOMS = [
     ('kitchen', 'aft_lounge', 0.96), ('taps', 'warm_bar', 0.70), ('bottles', 'cowboy_town_saloon', 0.80), ('home', 'decor_shop', 0.42),
     ('gallery', 'sculpture_exhibition', 0.58), ('office', 'poly_haven_studio', 0.92),
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
+    ('bikes', 'workshop', 0.30),
 ]
+BIKES = RAW / 'bikes.png'  # from pipeline/shop_bikes.mjs: what stands in front of the last room, in the cell after it
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
-CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35}
+CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'kitchen': 0.35, 'bikes': 0.8}
 # Then how much colour and brightness to keep, and a curve that darkens the shadows, for the ones with a cast that differs from lamp to lamp; they get one warm light instead.
 TONE = {'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1)}
 WARM = (1.07, 1.0, 0.84)
@@ -84,12 +86,19 @@ def cell(room, name, middle, w, h):
 
 
 def pack(w, h, path, quality):
-    rows = -(-len(ROOMS) // COLUMNS)
-    sheet = Image.new('RGB', (w * COLUMNS, h * rows))
+    rows = -(-(len(ROOMS) + 1) // COLUMNS)
+    sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 255))
     for i, (room, name, middle) in enumerate(ROOMS):
         sheet.paste(cell(room, name, middle, w, h), (i % COLUMNS * w, i // COLUMNS * h))
+    bikes = Image.open(BIKES).convert('RGBa').resize((w, h), Image.LANCZOS)
+    soft = np.asarray(bikes.filter(ImageFilter.GaussianBlur(w / 80))).astype(float)
+    bleed = Image.fromarray(np.clip(soft[..., :3] / np.maximum(soft[..., 3:], 1) * 255, 0, 255).astype(np.uint8)).convert('RGBA')  # their colour goes on where they end: no dark edges when seen small
+    bikes = bikes.convert('RGBA')
+    bleed.putalpha(0)
+    bikes = Image.composite(bikes, bleed, bikes.getchannel('A').point(lambda a: 255 if a > 2 else 0))
+    sheet.paste(bikes, (len(ROOMS) % COLUMNS * w, len(ROOMS) // COLUMNS * h))
     path.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(path, quality=quality, method=6)
+    sheet.save(path, quality=quality, method=6, exact=True)
     print(path.relative_to(ROOT), sheet.size, path.stat().st_size // 1024, 'kB')
 
 
