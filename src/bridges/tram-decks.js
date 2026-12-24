@@ -1,7 +1,7 @@
 // Where two raised tram tracks run into or across each other they lie in one surface, so they are equally high. Each climbs by its
 // own way from the bridge, and that left steps of up to 0.9 m between their decks, with the rails of the lower one hidden. No three.js.
 
-const BESIDE = 3;    // m between the middles of two tracks whose decks overlap; wider apart they stay as they are
+const BESIDE = 3;    // m between the middles of two tracks that are made level; wider apart they stay as they are
 const APART = 1.2;   // m of height from which one passes over the other
 const TIE = 4;       // how much more it counts that two tracks are level than that a track keeps its own shape,
 const HOLD = 0.002;  // and how much that it stays where it was
@@ -26,7 +26,7 @@ export function levelTracks(drawn) {
     if (Math.abs(k - t) * Math.sqrt(l2) > 0.3) continue; // ahead of it or behind it: the next stretch of that track, if there is one
     if (Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < BESIDE && Math.abs(a.y + (b.y - a.y) * t - p.y) < APART) pairs.push({ p, a, b, t });
   }
-  // Each height changes by `by`: relaxed until neighbours agree. Where a track is on the ground, by stays 0.
+  // Each height changes by `by`: relaxed until neighbours agree, or nearly so after ROUNDS. Where a track is on the ground, by stays 0.
   const by = new Map(), get = (p) => by.get(p) ?? 0, links = new Map();
   const link = (p, l) => { const list = links.get(p); if (list) list.push(l); else links.set(p, [l]); };
   for (const { pts } of tracks) for (let i = 1; i < pts.length; i++) {
