@@ -52,10 +52,10 @@ shows in the garden, over 6% of its open ground (before: 49% and 11%).
 - **The main house is about 1 to 1.5 m higher up to its vault** than in the game, in two rows of tall windows with a belt between.
 - **A small glazed lantern with a flat pitched roof along the top of every wing and end house**, not only on the middle one. The wings' ends slope down like a hip, not a round cut.
 - The porch has a pointed roof, not a barrel.
-- **Ground: one wide yard of red-brown gravel**, `#966a53` to `#ca8963` in evening sun, 6 to 10 m wide right up to the walls, with oval lawns and three round beds of bare earth in each. In the game a pale path 3 m wide through lawn.
+- **Ground: one wide yard of red-brown gravel**, `#966a53` to `#ca8963` in evening sun, 6 to 10 m wide right up to the walls, with oval lawns and three round beds of bare earth in each. **Built since** (`pipeline/garden_yard.py`): one yard from the greenhouse round the Palm House and the fountain to both gates, outlined on the city's aerial photo of 2025. There, at midday, it is pink-grey, about `#af9e96`; the red-brown is the evening sun. The tone in the game lies between the two.
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
 - Behind it a closed belt of tall trees, as in row 14.
 
-**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the yards of gravel round the greenhouse, the arch at the gate.
+**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, tubs and benches along the Palm House's walls, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.

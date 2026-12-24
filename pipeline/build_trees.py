@@ -79,6 +79,12 @@ LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
 CHERRIES = [(-727.5, -1753), (-722.2, -1755.6), (-717.2, -1758.8), (-710.5, -1763.2), (-704.5, -1766.3), (-698.6, -1770.4), (-719.6, -1766.2), (-713.2, -1768.2), (-706.4, -1772.4)]
 TRAINED = shapely.LineString([(-723.4, -1740.4), (-707, -1750), (-687.9, -1760.7)]).buffer(3.2)
 YARD = [(-83, -271), (-70, -270.5), (-59, -266), (-49, -272), (-49, -284)]  # the cathedral's weeping birches, as high as the eaves round them
+# Stora dammen in Slottsskogen: alders stand at the very edge of the water, close together, their crowns out over it (the city's aerial photo of
+# 2025). Only about a third as many are mapped. BANK: roughly how far apart they stand, m; where the photo shows none: x0, y0, x1, y1, north up
+POND, BANK = "Stora dammen", 5.6
+OPEN_BANK = [(-1280, -2608, -1262, -2594), (-1245, -2582, -1230, -2572), (-1222, -2580, -1196, -2566), (-1169, -2619, -1155, -2608),
+             (-1226, -2655, -1211, -2633), (-1270, -2689, -1262, -2682), (-1293, -2800, -1262, -2777),
+             (-1206, -2632, -1183, -2622)]  # inlet, lawns, terrace, jetty, beach, reeds, the lawn before the restaurant
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
 PARK_ROOM = 5.6   # m from the next tree
@@ -136,6 +142,24 @@ def seen_from_space(raw, out, mapped):
     return [p for p in polys(woods.buffer(-6, 4).buffer(6, 4)) if p.area > 700]
 
 
+def alders(out):
+    """Along the bank of the pond and of its island, a step ashore."""
+    water = next(w for w in json.loads((pathlib.Path(out) / "water.json").read_text())["water"] if w.get("n") == POND)
+    rand, found = np.random.default_rng(1874), []  # the year the park opened
+    outer, *islands = (np.reshape(r, (-1, 2)) / 10 for r in water["r"])
+    pond = shapely.Polygon(outer, islands)
+    for line in (r for g in polys(pond.buffer(-0.01)) for r in (g.exterior, *g.interiors)):
+        m = 0.0
+        while m < line.length - BANK * 0.6:
+            a, b = (line.interpolate((m + d) % line.length) for d in (-0.5, 0.5))
+            q, off = line.interpolate(m), rand.uniform(0.5, 1.5) / max(1e-6, np.hypot(b.x - a.x, b.y - a.y))
+            side = next((p for p in ((q.x - (b.y - a.y) * k, q.y + (b.x - a.x) * k) for k in (off, -off)) if not pond.contains(shapely.Point(p))), None)
+            if side and not any(x0 < q.x < x1 and y0 < q.y < y1 for x0, y0, x1, y1 in OPEN_BANK):
+                found.append((round(side[0], 1), round(side[1], 1)))
+            m += BANK * rand.uniform(0.75, 1.35)
+    return found
+
+
 def near(pts, g):
     x0, y0, x1, y1 = g.buffer(PARK_ROOM).bounds
     return [q for q in pts if x0 < q[0] < x1 and y0 < q[1] < y1]
@@ -183,6 +207,11 @@ def main(raw, out):
     here = shapely.MultiPoint(CHERRIES).buffer(2.9).union(TRAINED)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.contains(shapely.Point(p))]))
     pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES)
+
+    bank = alders(out)  # in the place of what is mapped right beside them
+    here = shapely.MultiPoint(bank)
+    pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))
+    pts += bank; kinds += ["alder"] * len(bank)
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
