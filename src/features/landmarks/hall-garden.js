@@ -1,10 +1,11 @@
 // The garden on the deck south of the round timber hall (modern-halls.js): lawn, planted beds, a terrace of concrete, a pale path in loops for small
 // electric cars and bikes, a stair house down to the street. All outlines are traced off the city's aerial photo of 2025, in world metres (x, z);
-// the height of the stair house comes from its shadow there. What grows in the beds and the walls of the stair house are guesses.
+// the height of the stair house comes from its shadow there. What grows in the beds and the walls and glass of the stair house are guesses.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing } from '../../core/geo.js';
-import { edges, wall } from './facade.js';
+import { at, edges, ROOM, wall } from './facade.js';
+import { leaves } from './planters.js';
 
 const LAWN = ['#5d7038', '#64773d', '#586b35'].map((c) => paint(c, 'step')), SOIL = paint('#6d5f49', 'step'), SLABS = paint('#b3aea1', 'paving'), LOOP = paint('#bdb9ae', 0), SLATE = paint('#6f6f70', 'paving'), BRICK = paint('#8b7a72', 'paving');
 const RUBBER = paint('#4b6d86', 0), SHEET = paint('#e4e4e0', 0), POST = paint('#55585a', 0), RUST = paint('#7a5136', 'step'), CLAD = paint('#5b4a3c', 'wood'), TREADS = paint('#a5938c', 'step');
@@ -14,7 +15,7 @@ const MOWN = [[1798.6, 2010], [1811.8, 2047.5], [1814.9, 2053.4], [1836.2, 2045.
 const TERRACE = [[1819, 2012], [1819.1, 2019], [1820, 2023.8], [1826, 2024.7], [1831.5, 2025], [1833.8, 2028.1], [1840, 2031.9], [1841.1, 2035], [1845, 2034.7], [1848.8, 2032.5], [1848.8, 2025.6], [1852.8, 2023.4], [1852.2, 2018.8], [1855, 2013.8], [1863.8, 2011.2], [1868.8, 2003.1], [1866, 1999], [1850, 2010], [1835, 2014]];
 const BEDS = [
   [[1853, 2019], [1855, 2014.3], [1863.8, 2011.6], [1869, 2003.4], [1873, 1996], [1880, 1995.4], [1890, 2000], [1893, 2004], [1886, 2005.4], [1880, 2005.8], [1874.5, 2008.4], [1871, 2014], [1868, 2017.4], [1861.8, 2018], [1861, 2026], [1856, 2027], [1853.3, 2024]],
-  [[1866, 2035], [1869, 2032.6], [1877, 2034], [1882, 2035], [1881, 2037], [1876, 2039], [1870, 2041], [1866, 2039]],
+  [[1866, 2035], [1869, 2032.6], [1877, 2032.8], [1881.4, 2033.4], [1879.6, 2034.3], [1874.8, 2036.1], [1869, 2038.2], [1865.8, 2038.4]],
   [[1824.5, 2034], [1828, 2032], [1832, 2035], [1832.5, 2041], [1831, 2045], [1825, 2047], [1824, 2041]],
   [[1834, 2037], [1838, 2036], [1839.5, 2041], [1839, 2044.6], [1834.5, 2045], [1833.5, 2041]],
 ];
@@ -34,8 +35,8 @@ const WAYS = [ // [colour, metres wide, its middle line]
   [SLABS, 1.2, [[1842.5, 2034.6], [1843.2, 2043]]],
 ];
 const STAIRS = [[1840, 2043.4], [1850, 2039.7], [1852, 2044.6], [1845.5, 2047.1], [1841.4, 2046.2]];
-/** The stair house, from the terrace down to the street: half of it stands outside the deck. */
-const HOUSE = [[1848.9, 2034], [1852.8, 2032.5], [1857.8, 2046.9], [1854, 2048.4]], HOUSE_HIGH = 4.6;
+/** The stair house, from the terrace down to the street: its end stands two metres out of the deck. */
+const HOUSE = [[1848.9, 2034], [1852.8, 2032.5], [1857.3, 2045.7], [1853.5, 2047.2]], HOUSE_HIGH = 4.6;
 
 /** Through every point of a ring, on a curve; n points for each. */
 const smooth = (ring, n) => ring.flatMap((B, i) => {
@@ -71,14 +72,21 @@ export function garden(p, f, land, drop, local) {
   [...beds, ...loops].forEach((ring, k) => {
     const xs = ring.map((v) => v[0]), zs = ring.map((v) => v[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), w = Math.max(...xs) - x0, d = Math.max(...zs) - z0, line = ring.flat();
     for (let i = 0; i < w * d * 0.55; i++) {
-      const at = i * 3.1 + k * 517, x = x0 + w * hash01(at), z = z0 + d * hash01(at + 1.3), s = 0.35 + 0.5 * hash01(at + 2.1);
+      const seed = i * 3.1 + k * 517, x = x0 + w * hash01(seed), z = z0 + d * hash01(seed + 1.3), s = 0.35 + 0.5 * hash01(seed + 2.1);
       if ([[s, 0], [-s, 0], [0, s], [0, -s]].some(([u, v]) => !pointInRing(x + u, z + v, line))) continue;
-      p.cyl(s * 0.35, s, s * 1.1, 6, GREEN[Math.floor(hash01(at + 2.7) * GREEN.length)], x, land(x) + 0.2 + s * 0.5, z);
+      const y = land(x) + 0.12, tone = Math.floor(hash01(seed + 2.7) * GREEN.length);
+      p.cyl(s, s * 0.75, s * 0.5, 6, GREEN[tone], x, y + s * 0.25, z); p.cyl(s * 0.4, s, s * 0.45, 6, GREEN[tone], x, y + s * 0.72, z);
+      leaves(f, 36, [x, y, z], s, (h) => s * 1.05 * Math.sqrt(1 - Math.max(0, h * 1.4 - 0.5) ** 2), 0.16, [GREEN[tone], GREEN[(tone + 1) % GREEN.length]], seed);
     }
   });
   // The stair house with its planted roof, the white awning on the terrace, two kiosks.
   const house = houseOutline(local), foot = land(house[0][0]), top = foot + HOUSE_HIGH;
+  const [door, , street] = edges(house);
   for (const e of edges(house)) wall(f, e, -drop, top, CLAD);
+  for (const [e, y0] of [[door, foot + 0.1], [street, 0.1]]) { // glass at both ends: a door to the terrace, and the stairs behind panes towards the street
+    const pane = { ...e, a: at(e, 0.6, 0.04), b: at(e, e.len - 0.6, 0.04), len: e.len - 1.2 };
+    wall(f, pane, y0, top - 0.6, ROOM); f.grid(pane, y0, top - 0.6, 1.3, Math.round((top - y0) / 2.4), POST, 0.08, 0.03);
+  }
   p.prism(p.grow(house, 0.15), top, top + 0.3, POST, RUST);
   const box = ([x, z], w, d, y0, y1, hex) => { const ring = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => local([x + u / 2, z + v / 2])), g = land(ring[0][0]); p.prism(ring, g + y0, g + y1, hex, hex); };
   box([1828.6, 2022.4], 4.4, 5, 2.7, 2.85, SHEET);
