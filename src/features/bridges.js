@@ -700,10 +700,10 @@ const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ram
 const APRON = 1.6; // m of asphalt under the joint between a ramp and a street
 const LEVEL = 0.5; // m: a ramp lower than this is still part of the street beside it
 
-/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps. */
+/** Does the asphalt of a street on the ground cover (x, z)? Knows only the surroundings of low ramps and of the ends of river bridges. */
 function streetsBeside(segments, owned, decks) {
   const near = new Set(), grid = new Grid(20), cell = (x, z) => Math.floor(x / 20) * 10007 + Math.floor(z / 20);
-  for (const d of decks) if (d.land && !d.rail) for (const p of d.pts) if (p.h < LEVEL) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
+  for (const d of decks) if ((d.land || d.major) && !d.rail) for (const p of d.pts) if (p.h < LEVEL || (d.major && !p.wet && p.h < 3)) for (const u of [-15, 0, 15]) for (const v of [-15, 0, 15]) near.add(cell(p.x + u, p.z + v));
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br || s.lv < 0 || owned.has(s) || PATHS.has(s.c)) continue;
     const { p } = s;
@@ -899,6 +899,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       }
       if (!(a.wet || b.wet || h > 0.6)) continue;
+      // Nor between the path of a river bridge and the street beside it that is still on the ground, about as high.
+      const ex = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), ez = (a.z + b.z) / 2 + a.nz * (o + side * 0.3);
+      if (major && inStreet(ex, ez) && Math.abs(ground(ex, ez) - (a.y + b.y) / 2) < 0.6) continue;
       // No railing at the corner of a quay either, on the side where one steps off onto the street.
       if (!major && !pier && !d.land && !rail && h < 0.6 && [0.3, 1].every((g) => !inWater((a.x + b.x) / 2 + a.nx * (o + side * g), (a.z + b.z) / 2 + a.nz * (o + side * g)))) continue;
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
