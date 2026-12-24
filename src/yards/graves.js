@@ -17,8 +17,9 @@ const HEDGE = 0.8;               // m from the middle of a hedge to the stones o
 const OWN = 3.4;                 // m from a hedge where only its own graves stand
 const GAP = [7.8, 13];           // m between two hedges with a double row halfway
 const FRAMED = { first: 0.9, period: 0.7, gap: 12 }; // m more to the first row and from pair to pair where frames lie between them; m between hedges with a double row
-const FRAMES = [[2.3, 1.9], [2.3, 1.25], [1.6, 1.25]]; // m, long and wide: the first that has room
+const FRAMES = [[2.3, 2.15], [2.3, 1.3], [1.6, 1.3]]; // m, long and wide: the first that has room
 const SHARE = { f: 0.75, g: 0.93 };                    // of the graves have one: in a lawn, on gravel
+const NEXT = 2.6, BEHIND = 3.4;                         // m between framed graves side by side, and from row to row, where no path or hedge gives the rows
 const EDGE = 1.2;                // m from the fence of the cemetery
 export const KINDS = ['low', 'arch', 'slab', 'rough', 'tall', 'cross'];
 // How common each kind is, one after the other, in an old quarter, a newer one, and one with small stones only.
@@ -29,6 +30,7 @@ export const stoneParts = ({ kind, big }) => { const [w, , d] = STONES[kind].siz
 export const hedgeParts = ({ len }) => [[0, 0.2 - len / 2, 0, len / 2 - 0.2, 0.2]];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+const kindOf = (mix, x, z) => { const pick = hash(x, z, 93); return KINDS[mix.findIndex((v) => pick < v)] ?? 'low'; };
 
 /** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel, "." elsewhere. */
 export const quarterAt = ({ cell, yards }) => (x, z) => {
@@ -98,7 +100,7 @@ export function* placeGraves(ctx) {
         // Glades that were never used, and single places left open.
         const empty = beside && Math.sin(x * 0.043 + 2 * Math.sin(z * 0.021)) + Math.sin(z * 0.051 + x * 0.013) > 1.15;
         if (!yard || empty || hash(x, z, 92) < (beside ? 0.2 : 0.12) || hedgeWithin(x, z, beside ? OWN : 0.65) !== undefined || !free(x, z, beside ? o : 0, yard)) continue;
-        const pick = hash(x, z, 93), rot = Math.atan2(nx * face, nz * face), g = { x, z, rot: rot + 0.05 * (hash(z, x, 94) - 0.5), kind: KINDS[mix.findIndex((v) => pick < v)] ?? 'low', luck: hash(x, z, 95), big: 0.85 + 0.35 * hash(x, z, 96) };
+        const rot = Math.atan2(nx * face, nz * face), g = { x, z, rot: rot + 0.05 * (hash(z, x, 94) - 0.5), kind: kindOf(mix, x, z), luck: hash(x, z, 95), big: 0.85 + 0.35 * hash(x, z, 96) };
         graves.push(g);
         taken.insert(g, x, z, x, z);
       }
@@ -139,6 +141,20 @@ export function* placeGraves(ctx) {
       yield* row(p, side, (x, z, nx, nz) => (framed(x + nx * off, z + nz * off) ? off + FRAMED.first + pair * FRAMED.period : off), i & 1 ? 1 : -1, mix, true);
     }
   }
+  // Quarters with frames have no empty ground: from every grave there more rows to both sides, in front and behind, until all is full.
+  n = 0;
+  for (const g of graves) { // it grows meanwhile
+    if (!(++n % 60)) yield;
+    if (!framed(g.x, g.z)) continue;
+    const s = Math.sin(g.rot), c = Math.cos(g.rot);
+    for (const [a, b] of [[NEXT, 0], [-NEXT, 0], [0, BEHIND], [0, -BEHIND]]) {
+      const x = g.x + c * a + s * b, z = g.z - s * a + c * b, yard = framed(x, z) && yardAt(x, z);
+      if (!yard || hash(x, z, 97) < 0.15 || hedgeWithin(x, z, 0.65) !== undefined || taken.near(x, z, NEXT - 0.1).some((o) => Math.hypot(o.x - x, o.z - z) < NEXT - 0.1) || !free(x, z, 0, yard)) continue;
+      const more = { x, z, rot: g.rot, kind: kindOf(QUARTERS[0], x, z), luck: hash(x, z, 95), big: 0.85 + 0.35 * hash(x, z, 96) };
+      graves.push(more);
+      taken.insert(more, x, z, x, z);
+    }
+  }
   // The frames, once all stones stand: not over another grave, a path, a trunk, a lamp or out of the yard.
   const laid = new Grid(4), lyingOver = (x, z) => laid.near(x, z, 1.6).some((o) => {
     const dx = x - o.x, dz = z - o.z, s = Math.sin(o.rot), c = Math.cos(o.rot), v = dx * s + dz * c + o.back;
@@ -148,7 +164,7 @@ export function* placeGraves(ctx) {
   n = 0;
   for (const g of graves) {
     if (!(++n % 100)) yield;
-    const kind = quarterOf(g.x, g.z), s = Math.sin(g.rot), c = Math.cos(g.rot), first = (g.luck * 17) % 1 < 0.5 ? 0 : 1;
+    const kind = quarterOf(g.x, g.z), s = Math.sin(g.rot), c = Math.cos(g.rot), first = (g.luck * 17) % 1 < 0.65 ? 0 : 1;
     if ((g.luck * 41) % 1 >= (SHARE[kind] ?? 0)) continue;
     const yard = yardAt(g.x, g.z), back = STONES[g.kind].size[2] / 2 + 0.12;
     for (const [long, wide] of FRAMES.slice(first)) {

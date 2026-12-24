@@ -24,7 +24,7 @@ const LEVELS = {
 const STEP = 6;         // m the ground texture may move before it is drawn again
 const FINE = 1024;      // pixels a row in the texture of the streets' beds
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
-const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'stone-over-holes', 'sunk-roads'];
+const GROUND = ['terrain', 'landuse', 'water', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'stone-over-holes', 'sunk-roads', 'grave-frame', 'grave-frame-far'];
 
 export default {
   name: 'terrain-grass',
