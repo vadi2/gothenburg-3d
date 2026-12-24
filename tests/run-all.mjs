@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
-const LIMIT = 6 * 60_000; // per test
+const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
 // Tests that use lib/city-page.mjs: one after another on the same loaded page. Not faster with a page for every job: loading costs

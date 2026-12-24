@@ -29,9 +29,9 @@ function hull(r) {
   return [...half(p), ...half(p.reverse())].flat();
 }
 
-/** Returns { list, at(x, z) }: at gives the height of the platform there, or null. */
-export function planPlatforms(buildings, shore, deckAt, ground) {
-  const list = [];
+/** Returns { list, at(x, z) }: at gives the height of the platform or pier (piers.js) there, or null. */
+export function planPlatforms(buildings, shore, deckAt, ground, piers = []) {
+  const list = [...piers];
   for (const b of buildings) {
     const p = b.r[0];
     if (AFLOAT.has(b.c) || !shore.maybeWater(p[0] / 10, -p[1] / 10)) continue;
@@ -81,6 +81,7 @@ function gangway(edge, y, shore, deckAt) {
 /** Boards, fascia, piles and railing. "free" tells whether a point is open water, where a railing is needed. */
 export function drawPlatforms({ list, at }, structure, posts, free) {
   for (const p of list) {
+    if (p.pier) continue; // piers.js
     const { edge, gangway: g, y: Y } = p, n = edge.length;
     let cx = 0, cz = 0;
     for (let i = 0; i < n; i += 2) { cx += (2 * edge[i]) / n; cz += (2 * edge[i + 1]) / n; }

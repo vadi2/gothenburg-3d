@@ -101,7 +101,7 @@ export default {
       const mesh = new THREE.Mesh(s.geometry(), m);
       mesh.name = name;
       mesh.position.y = base;
-      mesh.castShadow = mesh.receiveShadow = !m.transparent;
+      mesh.castShadow = mesh.receiveShadow = mesh.userData.farVersion = !m.transparent; // farVersion: far-models.js
       group.add(mesh);
       if (s.ropes.length) {
         const g = new THREE.BufferGeometry();

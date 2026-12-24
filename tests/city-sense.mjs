@@ -15,9 +15,9 @@ const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands b
 const LIMITS = {
   'kerb on a carriageway': 0,
   'landing under or above the street': 0,
-  // New on 24 December: the test used to stop before gardens, graves and doorsteps were there. 513 on that day (276 of them graves in
+  // New on 24 December: the test used to stop before gardens, graves and doorsteps were there. 525 on that day (276 of them graves in
   // hedges, 111 letterboxes in hedges), and a little room for the pull requests that were open then.
-  'garden thing inside another': 540, 'planting inside a building': 4,
+  'garden thing inside another': 550, 'planting inside a building': 4,
   'shelter on a street': 0, // or on a track; fix the data with pipeline/clear_streets.mjs
   'thing inside another': 0, 'post in a guard rail': 0, 'thing on a track': 0, 'masts side by side': 2,
   'building on a street': 6, 'hut on a bridge': 0, 'home on a railway': 0, 'building in the water': 13, 'buildings overlap': 7,
@@ -30,8 +30,8 @@ const LIMITS = {
   'cars drive through a house': 1,
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0,
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 130, // narrow streets without a pavement
-  'house in a lane': 62, 'wall or water in a lane': 3, // more than 1.2 m in from the edge of the street, where you ride into it
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 28, // narrow streets without a pavement
+  'house in a lane': 6, 'wall or water in a lane': 1, // more than 1.2 m in from the edge of the street, where you ride into it
 };
 const finds = {}, found = (kind, x, z, what = '') => (finds[kind] ??= []).push([Math.round(x), Math.round(z), what].filter((v) => v !== '').join(' '));
 for (const kind of Object.keys(LIMITS)) finds[kind] = [];

@@ -69,14 +69,14 @@ export function flagpole(T) {
   return model(T, parts);
 }
 
-/** Leaves that stand out all round from (x, y, z), r long; rise: 0 flat, 1 upright. Lit from above on both sides, as leaves let light through. */
-function tuft(T, parts, x, y, z, r, many, rise, luck, colours) {
+/** Leaves that stand out all round from (x, y, z), r long; rise: 0 flat, 1 upright. Lit from above on both sides, as leaves let light through; single: one face each, for leafMaterial() of crop-models.js. */
+export function tuft(T, parts, x, y, z, r, many, rise, luck, colours, single = false) {
   for (let i = 0; i < many; i++) {
     const h = Math.abs(Math.sin((i + 1) * 12.9 + luck * 78.2) * 437.5) % 1, a = 6.283 * (i / many) + h, up = Math.min(1.5, (rise + 0.45 * (h - 0.4)) * 1.5), l = r * (0.7 + 0.5 * h), w = 0.27 * l;
     const c = Math.cos(a), s = Math.sin(a), flat = Math.cos(up), tall = Math.sin(up), at = (m, side) => [x + c * m * flat - s * side, y + m * tall - 0.25 * m * m / r, z + s * m * flat + c * side];
     const A = at(0, 0), B = at(0.5 * l, w), C = at(l, 0), D = at(0.5 * l, -w), g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute([A, B, C, A, C, D, A, C, B, A, D, C].flat(), 3));
-    g.setAttribute('normal', new T.Float32BufferAttribute(Array(12).fill([0.45 * c, 0.85, 0.45 * s]).flat(), 3));
+    g.setAttribute('position', new T.Float32BufferAttribute((single ? [A, B, C, A, C, D] : [A, B, C, A, C, D, A, C, B, A, D, C]).flat(), 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(Array(single ? 6 : 12).fill([0.45 * c, 0.85, 0.45 * s]).flat(), 3));
     parts.push([g, colours[i % colours.length]]);
   }
 }
