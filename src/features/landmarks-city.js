@@ -106,7 +106,7 @@ export default {
       raise.done = true;
       ctx.raiseGround((x, z, h) => h + bowlAt(x, z), { minx: PARK.x - PARK.bowl, maxx: PARK.x + PARK.bowl, minz: PARK.z - PARK.bowl, maxz: PARK.z + PARK.bowl });
     });
-    ctx.hedges = [...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)]; // yards.js plants them
+    (ctx.hedges ??= []).push(...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)); // yards.js plants them
     const { segments } = await ctx.load('roads'); // the map's path runs straight through the terrace wall: lead it down the stair beside the entrance
     const near = (s, k, x, z) => { const [a, b] = gotaLocal(s.p[k] / 10, -s.p[k + 1] / 10); return Math.hypot(a - x, b - z) < 1; };
     for (const s of segments) if (s.c === 'footway' && s.p.length > 3 && near(s, 0, 1.8, 27.2) && near(s, 2, 1.6, 16.4)) {
