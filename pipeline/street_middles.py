@@ -13,7 +13,7 @@ build_city.py calls fix() if data-raw has the files.
 import collections, heapq, json, math, pathlib, sys
 
 from shapely import STRtree
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from cycle_paths import Lines, line_of, marks, read
 from street_widths import FREE, USUAL, WIDEST, Edges, kerb, lanes, ordinary, rings
@@ -25,6 +25,7 @@ SHARE = 0.4       # of the places along it that must have a kerb on both sides
 FADE = 40.0       # m along which a street that has not been measured runs back to its own place
 SLANT = 15       # m along the street for each metre that it moves to the side, near what stays
 ON_TRACK = 0.5    # m
+TRAM = 1.6        # m from the middle of a track to the kerb: closer, and the game leaves the kerb out
 BEND = 0.08        # how much further one place may move than the next, for each metre between them
 PINNED = {"motorway", "trunk"}
 RIGHT = {"Basargatan"}   # runs over Kungstorget without kerbs, in the middle between the cars that src/traffic/kungstorget.js has from the aerial photo
@@ -41,6 +42,7 @@ def offsets(segs, kerbs, solid, bays):
     edges = Edges(kerbs, bays)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
+    rails = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "rail" and not s.get("tu")])
     near, out = STRtree(walls), {}
     for k, s in enumerate(segs):
         if not ordinary(s):
@@ -57,12 +59,26 @@ def offsets(segs, kerbs, solid, bays):
         off, half = found[len(found) // 2][0], sorted(f[1] for f in found)[len(found) // 2] / 2
         if found[int(len(found) * 0.8)][0] - found[int(len(found) * 0.2)][0] > STEADY or abs(off) > MOST:
             continue
+        off = room_for_trams(off, half, at, rails)
         if abs(off) >= LEAST and walls:  # not through a wall, nor closer to one, where the houses do not fit the kerbs
             free = lambda m, by: (lambda p: walls[near.nearest(p)].distance(p))(Point(m[0] + m[2] * by, m[1] + m[3] * by))
             if any(free(m, off) < min(half + FREE, free(m, 0)) for m in at):
                 continue
         out[k] = off if abs(off) >= LEAST else 0.0
     return out
+
+
+def room_for_trams(off, half, at, rails):
+    """Moves a street with a track on it less far, if the track would come too close to its kerb. The kerbs are measured, the tracks drawn by eye."""
+    fits = []  # how far it may move, at every place along it
+    for x, y, nx, ny in at:
+        across, may = LineString([(x - nx * half, y - ny * half), (x + nx * half, y + ny * half)]), off
+        for i in rails.tree.query(across, predicate="intersects"):
+            t, room = across.project(rails.lines[i].intersection(across).centroid) - half, half - TRAM  # t: how far the track lies to the left
+            if abs(t) <= room:  # it fits as it is
+                may = min(t + room, max(t - room, may))
+        fits.append(may)
+    return sorted(fits)[len(fits) // 2]
 
 
 def normals(p, i):
