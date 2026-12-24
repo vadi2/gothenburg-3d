@@ -24,9 +24,13 @@ ROW_STEP = 8.0    # m between the trees of a mapped row
 HOUSE = 14.0      # m; nearer to a house than this it is a garden, not a wood
 WILD = {"residential", "industrial", "nature_reserve", "strict_nature_reserve", "species_management_area"}  # land uses that can have woods in them
 KNOLL = 22        # m; nobody mows or builds right beside bare rock, so a belt of trees this wide stands round it (seen at Dr Linds gata)
-# Leafy places that satellites miss, read off air photos (docs/reference): at Näckrosen the crowns touch round the court, the library
-# and the pond, and only the lawn between them is open. Centre and radius, m, north up
-LEAFY = [(1025, -1236, 50), (1102, -1312, 55), (961, -1352, 50)]
+# Leafy places that satellites miss, read off air photos (docs/reference), m, north up. At Näckrosen the crowns touch round the court, the
+# library and the pond, and only the lawn between them is open. The slope of Skateberget is one belt of trees from the houses down to the street
+LEAFY = [
+    shapely.Point(1025, -1236).buffer(50), shapely.Point(1102, -1312).buffer(55), shapely.Point(961, -1352).buffer(50),
+    shapely.Polygon([(-1938, 12), (-1918, -2), (-1917, -62), (-1904, -72), (-1904, -112), (-1914, -138), (-1934, -166), (-1940, -150),
+                     (-1922, -108), (-1938, -84), (-1950, -62), (-1974, -76), (-1962, -40), (-1943, -2)]),
+]
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
 TILE = 640        # dm; trees are stored tile by tile, so that the steps between them stay small
 
@@ -64,7 +68,6 @@ def seen_from_space(raw, out, mapped):
     bare += [g for g, c in read("infrastructure", "class") if area(g) and c in ("parking", "bridge", "platform", "pier", "quay")]
     taken = mapped + bare + [paving(out)]
     wild = [shapely.union_all([g for g, c in read("land", "class") if area(g) and c == "bare_rock"]).buffer(KNOLL, 4)]
-    leafy = [shapely.Point(x, y).buffer(r) for x, y, r in LEAFY]
     # Lawns between houses are drawn as grass on the map; where a photo shows crowns touching, they don't count.
     lawns = [g for g, c in read("land_use", "class") if area(g) and c == "grass"]
     taken += [g for g, c in read("land_use", "class") if area(g) and c not in WILD and c != "grass"]
@@ -77,10 +80,10 @@ def seen_from_space(raw, out, mapped):
             taken.append(g.buffer(room, 4))
     union = lambda shapes: shapely.union_all([shapely.make_valid(g) for g in shapes])
     opened = lambda g, r, least: [p for p in polys(g.buffer(-r, 4).buffer(r, 4)) if p.area > least]
-    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, leafy, lawns, houses))
+    taken, cover, wild, leafy, lawns, houses = (union(g) for g in (taken, cover, wild, LEAFY, lawns, houses))
     # No strips narrower than 12 m, or 8 m. Beside rock the wood comes right up to the walls.
     woods = cover.difference(houses.buffer(HOUSE, 4)).union(wild.difference(houses.buffer(4, 4))).difference(lawns).union(leafy.difference(houses.buffer(4, 4))).difference(taken)
-    return opened(woods, 6, 700), opened(cover.union(wild).union(leafy).difference(union(bare)), 4, 400)
+    return opened(woods, 6, 700), opened(cover.union(wild).difference(union(bare)).union(leafy), 4, 400)  # in the photographed places trees grow between the rocks
 
 
 def main(raw, out):

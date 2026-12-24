@@ -52,8 +52,9 @@ export function houseOf(ctx, b) {
 }
 
 /**
- * The ground floor of a town house or office block that has no bays to fit its shops in: { color, kind, top, canopy }, the same
- * for every shop in the house. `top` is a level height, just above the windows drawn on the wall. Null: each shop has a front of its own.
+ * The ground floor of a town house or office block that has no bays to fit its shops in: { color, kind, top, canopy, cloth }, the same
+ * for every shop in the house. `top` is a level height, just above the windows drawn on the wall; `cloth`: its
+ * awnings, one of CANVAS or the stripes after them, or -1. Null: each shop has a front of its own.
  */
 export function claddingOf(ctx, b) {
   if (b.mh) return null;
@@ -63,9 +64,10 @@ export function claddingOf(ctx, b) {
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); hi = Math.max(hi, y); lo = Math.min(lo, y); }
   const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)); // as in extrude.js
   const roll = (chance(b) * 13.7) % 1, one = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
-  if (style !== STONE) return { color: one(PANELS, roll), kind: 'metal', top: base + 3.45, canopy: (roll * 17.3) % 1 < 0.45 };
-  return roll < CLAD ? { color: one(CLADDING, roll / CLAD), kind: 'stone', top: base + 3.75, canopy: false }
-    : { color: one(TIMBER, (roll - CLAD) / (1 - CLAD)), kind: 'timber', top: base + 3.75, canopy: false };
+  const cloth = (roll * 91.7) % 1 < (style === STONE ? 0.65 : 0.4) ? Math.floor(((roll * 37.1) % 1) * (CANVAS.length + 1)) : -1;
+  if (style !== STONE) return { color: one(PANELS, roll), kind: 'metal', top: base + 3.45, canopy: (roll * 17.3) % 1 < 0.45, cloth };
+  return roll < CLAD ? { color: one(CLADDING, roll / CLAD), kind: 'stone', top: base + 3.75, canopy: false, cloth }
+    : { color: one(TIMBER, (roll - CLAD) / (1 - CLAD)), kind: 'timber', top: base + 3.75, canopy: false, cloth };
 }
 
 /** How high above its floor such a front ends: at the house's own level, or below the windows of the floor above the shop where the street is far down. */
