@@ -63,14 +63,24 @@ export function* placeDoorThings(ctx) {
     return true;
   };
   const add = (sort, x, z, rot, r, more) => { const it = { x, z, rot, luck: hash(x, z, 1), ...more }; out[sort].push(it); if (r) taken.insert({ x, z, r }, x, z, x, z); return it; };
+  const offPath = (x, z) => { const near = ctx.nearestRoad(x, z, 12); return !ctx.blockedAt(x, z) && !(near && near.dist < (near.seg.width || 2) / 2 + 0.3); };
   /** Paving under it, i pieces wide and j deep from its back edge z0, where there is lawn. */
-  const pave = (x, z, rot, many, deep, z0) => {
+  const pave = (x, z, rot, many, deep, z0, room = () => true) => {
     const s = Math.sin(rot), c = Math.cos(rot);
     for (let i = 0; i < many; i++) for (let j = 0; j < deep; j++) {
       const u = (i + 0.5 - many / 2) * SLAB, v = z0 + (j + 0.5) * SLAB, px = x + c * u + s * v, pz = z - s * u + c * v;
-      if (onGreen(px, pz) || terrain.pavedAt(px, pz) < 0.55) out.slab.push({ x: px, z: pz, rot, luck: hash(px, pz, 2) });
+      if ((onGreen(px, pz) || terrain.pavedAt(px, pz) < 0.55) && room(px, pz)) out.slab.push({ x: px, z: pz, rot, luck: hash(px, pz, 2) });
     }
   };
+
+  // The bicycle racks of the map, where they stand on a lawn: a row of slabs under them, two deep.
+  const rows = new Map();
+  for (const h of ctx.posts.filter((p) => p.kind === 'rack').flatMap((p) => p.items)) { const k = h.id.slice(0, h.id.lastIndexOf(':')); if (rows.has(k)) rows.get(k).push(h); else rows.set(k, [h]); }
+  for (const [first, ...more] of rows.values()) {
+    if (!(++n % 20)) yield;
+    const { x, z, rot } = first, s = Math.sin(rot), c = Math.cos(rot), us = [0, ...more.map((h) => (h.x - x) * c - (h.z - z) * s)], a = Math.min(...us) - 0.3, b = Math.max(...us) + 0.3, mid = (a + b) / 2;
+    pave(x + c * mid, z - s * mid, rot, Math.ceil((b - a) / SLAB), 2, -SLAB, offPath);
+  }
 
   // At the doors. One landlord per house: stands beside every door or none.
   const houses = [];
