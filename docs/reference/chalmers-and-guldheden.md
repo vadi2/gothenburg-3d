@@ -118,7 +118,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
   (PDF page 179), pale balcony fronts, chimneys. In the game three floors and four. The brick is a grey, olive yellow (`#8f8368` to `#958a72` in an air photo), the tiles orange-red, with many small chimneys along the ridges.
 - *Doktor Allards gata*, from air photos in the city plan "Detaljplan för äldreboende med mera vid Doktor Allards Gata" (planbeskrivning, pages 9 to 11 and 19) and its
   "Kulturmiljöutredning" (page 37):
-  - **Neuberghska, the care home** (605,2538): red-brown brick, three to four floors; the wings under ridged roofs of red-brown tiles, between them and round the court lower parts under blue-grey sheet;
+  - **Neuberghska, the care home** (605,2538), 1993: render in a flamed, pale red (page 14), three to four floors; the wings under ridged roofs of red-brown tiles, between them and round the court lower parts under blue-grey sheet;
     a round tower with a sheet cone at the north-west corner (not in the game).
   - **The students' wedge** (560,2584): five floors of grey-green panels with small windows, the south-east end lilac-white, one nearly flat white roof with a field of solar panels (not in the game).
   - **Teknikparken** (670,2532): 220 m long, pale, strips of glass, a green roof, dark boxes on it.

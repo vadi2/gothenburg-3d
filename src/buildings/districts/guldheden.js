@@ -36,10 +36,10 @@ export const LOOKS = {
   yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
   // Doktor Bex gata: the same roofs over brick in a grey, olive yellow.
   oliveRow: { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
-  // Doktor Allards gata: the care home in red-brown with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
+  // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
-  careTile: { style: LAMELLA, walls: ['#8f665a'], brick: 1, roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
-  careSheet: { style: LAMELLA, walls: ['#8f665a'], brick: 1, roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1 },
+  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
+  careSheet: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1 },
   wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#e4e4df', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
   wedgeEnd: { style: LAMELLA, walls: ['#d9d8dc'], roof: 'flat', cap: '#e4e4df', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
   teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },
