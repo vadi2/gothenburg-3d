@@ -121,7 +121,7 @@ function middle(p, f, drop) {
   f.quad(L.boards, V(wall.a, y), V(wall.b, y), up(wall.b), up(wall.a), N3(wall.n)); f.quad(L.trim, up(wall.a), up(wall.b), up(q6), V(q5, y), [0, -1, 0]);
   under(f, L.trim, y, off(E[4].a, yard.n, 0.5), E[4].a, E[5].a, wall.a, q5);
   gable(f, L.boards, o1, s1, y, r1, H, E[0].n, [north.b, o1]);
-  f.tri(L.boards, V(o0, y), V(wall.b, y), V(r0, H), N3(E[7].n)); f.tri(L.boards, V(wall.b, y), up(q6), V(r0, H), N3(E[7].n));
+  f.quad(L.boards, V(north.a, y - 0.17), V(o0, y - 0.17), V(o0, y), V(north.a, y), N3(E[7].n)); f.tri(L.boards, V(o0, y), V(wall.b, y), V(r0, H), N3(E[7].n)); f.tri(L.boards, V(wall.b, y), up(q6), V(r0, H), N3(E[7].n));
   const w0 = place(-401.7, 1005), w1 = E[1].b, w2 = E[2].b, v2 = off(w2, E[3].n, 0.4), v3 = off(E[3].b, E[3].n, 0.4), k = place(-398, 1002.4), g = mid(w1, w2), h = y + 1.7;
   face(f, V(w0, y), V(w1, y), V(g, h), V(k, h)); face(f, V(v2, y), V(v3, y), V(k, h), V(g, h)); under(f, L.trim, y, v2, w2, E[3].b, v3); gable(f, L.boards, w1, v2, y, g, h, E[2].n);
   chimneys(f, [[-395.6, 999.4, H - 0.6, H + 1, 0.9, 0.7], [-387.7, 999.3, H - 0.6, H + 1, 0.9, 0.7]]);
@@ -142,7 +142,7 @@ function west(p, f, drop) {
   // Roof round the yard: along both streets, and a wing back along the neighbour.
   const c = place(-418.1, 996.6), e1 = place(-399.9, 997.1), b = mid(south.a, south.b), [[n0, c2], [, c1], [, w3]] = eaves(f, E, L.streets, y, d, L.trim).map((g) => g.map((q) => V(q, y)));
   face(f, n0, c2, V(c, H), V(e1, H)); face(f, c2, c1, V(c, H)); face(f, c1, w3, V(b, H), V(c, H));
-  const Y = L.trim, t0 = off(E[2].a, E[2].n, 0.4), t1 = meet(E[2], E[3], 0.4), t2 = meet(E[3], E[4], 0.4), t3 = off(place(-401, 1001.8), E[4].n, 0.4);
+  const Y = L.trim, t0 = at(south, south.len + 0.41), t1 = meet(E[2], E[3], 0.4), t2 = meet(E[3], E[4], 0.4), t3 = off(place(-401, 1001.8), E[4].n, 0.4);
   face(f, V(t0, y), V(t1, y), V(b, H)); face(f, V(t1, y), V(t2, y), V(c, H), V(b, H)); face(f, V(t2, y), V(t3, y), V(e1, H), V(c, H));
   under(f, Y, y, t0, E[2].a, E[3].a, t1); under(f, Y, y, t1, E[3].a, E[4].a, t2); under(f, Y, y, t2, E[4].a, E[5].a, off(E[5].a, E[4].n, 0.4));
   gable(f, L.boards, [w3[0], w3[2]], t0, y, b, H, south.n, [south.a, [w3[0], w3[2]]]); gable(f, L.boards, t3, [n0[0], n0[2]], y, e1, H, E[8].n, [north.a, [n0[0], n0[2]]]);
