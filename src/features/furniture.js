@@ -9,23 +9,25 @@
 import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
-import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, gardenFine, shining } from './furniture-fine.js';
-import { inInnerCity, onTorget } from '../core/street-stone.js';
+import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, beamBench, gardenFine, shining } from './furniture-fine.js';
+import { ARSENAL, inArsenalYard, inInnerCity, onTorget } from '../core/street-stone.js';
 import { inGarden, inSeminaryPark } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
-import { elbowRoom, doorways, MAST } from './elbow-room.js';
+import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
+import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
+const BEYOND = [4.4, 5.2, 6, 6.8, 7.6]; // m behind the kerb: the city's cycle paths are up to 6.6 m wide, and a lamp stands beyond them, not on the kerb
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
 const FINE = 45;                           // m; closer than this they have their detailed models
-const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, DOME = 5, HIGH = 6, DOUBLE = 7, SQUARE = 8, STATUE = 9, FOUR = 10, GARDEN = 11;
+const TALL = 0, SHORT = 1, LANTERN = 2, BENCH = 3, GLOBE = 4, DOME = 5, HIGH = 6, DOUBLE = 7, SQUARE = 8, FOUR = 9, GARDEN = 10, BEAMS = 11;
 const POLE = [[0, 0, 0, 0, 0.1]], FOOT = [[0, 0, 0, 0, 0.36]], SEAT = [[-0.75, -0.05, 0.75, -0.05, 0.25]]; // footprints, see posts.js
-const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.1], [1.7, 10.8], [1.7, 10.8], [0, 3.48], [0, 3.48], [0.95, 7.15], [0, 3.86]]; // arm length, height of the light
+const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.1], [1.7, 10.8], [1.7, 10.8], [0, 3.48], [0.95, 7.15], [0, 3.86]]; // arm length, height of the light
 // Chalmers, Guldheden, Högsbo: [west, north, east, south] in metres.
 const MODERN = [[400, 1540, 880, 2360], [355, 1925, 401, 2000], [-150, 2380, 900, 3350], [-3300, 3450, -1700, 4200]];
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
@@ -119,7 +121,8 @@ function* placeLamps(ctx, flat, streets, room) {
     }
     if (kind !== TALL && inGarden(x, z)) { kind = GARDEN; rot = 0; }
     if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : DOME;
-    if (onTorget(x, z)) kind = Math.hypot(x - 1, z - 9) < 9 ? STATUE : SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges
+    if (onTorget(x, z) && Math.hypot(x - 1, z - 9) < 9) continue; // the four round the king: landmarks-city/gustaf.js
+    if (onTorget(x, z)) kind = SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges
     // Järntorget: tall masts with four lamps. Of two mapped side by side the second is one of the white globes (a guess).
     if (kind === LANTERN && Math.hypot(x + 818, z - 828) < 34) kind = items.some((it) => it.kind === FOUR && Math.hypot(it.x - x, it.z - z) < 8) ? GLOBE : FOUR;
     const verge = offPath(ctx, streets, x, z);
@@ -131,8 +134,9 @@ function* placeLamps(ctx, flat, streets, room) {
       const q = p && beside(p, x, z);
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
-    const it = { x, z, rot };
-    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz), 6); // without room it stays: light matters more
+    const open = (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz);
+    const it = { x, z, rot, ...behindKerb(ctx, x, z, (px, pz) => open(px, pz) && !onTrack(streets, px, pz, 0.35), BEYOND) };
+    room.settle(it, kind === FOUR ? FOOT : POLE, open, 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
@@ -152,10 +156,10 @@ function* placeLamps(ctx, flat, streets, room) {
 }
 
 /**
- * Where paths and squares have cast iron lanterns: the inner city and Trädgårdsföreningen beside it. On the quays, on Hisingen
+ * Where paths and squares have cast iron lanterns: the inner city, Kronhuset's yard and Trädgårdsföreningen. On the quays, on Hisingen
  * and further out stand plain grey lamps (docs/reference/street-furniture-and-lamps.md).
  */
-const inOldTown = (x, z) => inInnerCity(x, z) || Math.hypot(x - 620, z - 260) < 280;
+const inOldTown = (x, z) => inInnerCity(x, z) || inArsenalYard(x, z) || Math.hypot(x - 620, z - 260) < 280;
 
 const highway = (s) => s.cls === 'motorway' || s.cls === 'trunk';
 /** The lamp for a place beside a highway, or null. A path nearer than the highway keeps a low lamp, but no old-town lantern. */
@@ -176,7 +180,7 @@ function highwayLamp(ctx, x, z) {
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
-const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && !s.bridge;
+const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && s.cls !== 'cycleway' && !s.bridge; // the city's divided cycle paths are up to 6 m wide
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
   if (ctx.blockedAt(x, z)?.kind === 'building') return true;
@@ -196,13 +200,13 @@ export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a 
   return null;
 }
 
-const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && s.width < 6;
+const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || s.cls === 'cycleway');
 /**
  * Something in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible.
  * Where walls stand at both edges, as in front of a gateway, a few metres along the path.
  */
 export function offPath(ctx, streets, x, z) {
-  const r = ctx.nearestRoad(x, z, 3, onFoot);
+  const r = ctx.nearestRoad(x, z, 3.7, onFoot);
   if (!r || r.dist > r.seg.width / 2 + 0.15) return null;
   const sin = Math.sin(r.dir), cos = Math.cos(r.dir);
   const side = (x - r.x) * cos - (z - r.z) * sin < 0 ? -1 : 1, edge = r.seg.width / 2 + 0.3;
@@ -281,11 +285,17 @@ export function* racksOffPaths(ctx, streets, racks) {
 }
 
 function* placeBenches(ctx, flat, streets, room) {
-  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#5d4b38'); // the last: in Seminarieparken
+  const items = [], row = [], paint = (c) => new ctx.THREE.Color(c), PAINTS = WOOD.map(paint), OILED = paint('#5d4b38'), GREEN = paint('#4d6a5c'); // the last two: in Seminarieparken and Kronhuset's yard
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
     let x = flat[i] / 10, z = -flat[i + 1] / 10;
+    const quay = quayBench(x, z, row);
+    if (quay) { // the timber ones by the museum ships
+      room.add(quay, SEAT);
+      items.push({ kind: BEAMS, ...quay, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
+      continue;
+    }
     let rot = hash01(i) * Math.PI * 2;
     const street = streets.covering(x, z, M_ALL);
     const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');
@@ -305,6 +315,8 @@ function* placeBenches(ctx, flat, streets, room) {
         if (free(ex, ez)) { x = ex; z = ez; }
       }
     }
+    const yard = inArsenalYard(x, z);
+    if (yard) rot = Math.atan2(-ARSENAL.uz, ARSENAL.ux); // with their backs to Kronhuset's wall
     if (misplaced(ctx, x, z) || onTrack(streets, x, z, 0.9) || ctx.blockedAt(x, z)?.kind === 'water') {
       const spot = freeSpot(ctx, streets, x, z, 0.8);
       if (!spot) continue;
@@ -318,16 +330,21 @@ function* placeBenches(ctx, flat, streets, room) {
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;
     }
-    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    const ax = Math.cos(rot) * 0.85, az = -Math.sin(rot) * 0.85, rise = ctx.heightAt(x + ax, z + az) - ctx.heightAt(x - ax, z - az); // from one end to the other
+    if (Math.abs(rise) > 0.3) continue; // one end would be in the ground
+    const roll = Math.max(-0.095, Math.min(0.095, Math.atan(rise / 1.7)));
+    const color = yard ? GREEN : inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)];
+    items.push({ kind: BENCH, roll, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color });
   }
   return items;
 }
 
 function* createTiles(ctx, group, items) {
   const { THREE } = ctx;
-  const mat = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  // One for what has a colour per instance, one for the rest: sharing it, three.js would look up the shader again at every change.
+  const [tinted, plain] = [0, 1].map(() => clearLens(new THREE.MeshLambertMaterial({ vertexColors: true })));
   const geos = [lampGeo(THREE, ...HEAD[TALL]), lampGeo(THREE, ...HEAD[SHORT]), lanternGeo(THREE), benchGeo(THREE), globeGeo(THREE), domeGeo(THREE), highGeo(THREE, ...HEAD[HIGH], [1]), highGeo(THREE, ...HEAD[DOUBLE], [1, -1]),
-    lanternGeo(THREE, SQUARE_LAMP), lanternGeo(THREE, STATUE_LAMP), mastGeo(THREE, ...HEAD[FOUR]), gardenGeo(THREE)];
+    lanternGeo(THREE, SQUARE_LAMP), mastGeo(THREE, ...HEAD[FOUR]), gardenGeo(THREE), beamBench(THREE)];
   yield;
   const near = yield* createNear(ctx, group, items);
   yield;
@@ -349,15 +366,15 @@ function* createTiles(ctx, group, items) {
       t.kinds[BENCH].forEach((it, i) => {
         const up = ctx.platformAt(it.x, it.z);
         if (!up) return;
-        it.y += up;
-        if (m) show(it, true);
+        it.y = ctx.heightAt(it.x, it.z) + up; it.roll = 0;
+        if (m && !it.near) show(it, true);
       });
     }
   }
 
-  /** Then, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
+  /** From the start, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
   let settled = 0;
-  const seats = list.flatMap((t) => t.kinds[BENCH]);
+  const seats = list.flatMap((t) => [...t.kinds[BENCH], ...t.kinds[BEAMS]]);
   function lift(it) {
     const h = ctx.heightAt(it.x, it.z), up = h + ctx.floor.above(it.x, it.z, h) - it.y;
     if (up < 0.03 || up > 0.5) return;
@@ -367,14 +384,14 @@ function* createTiles(ctx, group, items) {
   function settle() {
     for (const end = Math.min(seats.length, settled + 25); settled < end; settled++) lift(seats[settled]);
     // The slabs of a pavement are laid as the rider comes near: once more, when they are there.
-    const it = near.items().find((q) => q.kind === BENCH && !q.firm && ctx.floor.knows(q.x, q.z));
+    const it = near.items().find((q) => (q.kind === BENCH || q.kind === BEAMS) && !q.firm && ctx.floor.knows(q.x, q.z));
     if (it) { it.firm = true; lift(it); }
   }
 
   /** The simple model of an item: hidden (of no size) while the detailed one stands in its place. */
   function show(it, on) {
     if (!it.mesh) return;
-    o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.scale.setScalar(on ? 1 : 0);
+    o.position.set(it.x, it.y, it.z); o.rotation.set(0, it.rot, it.roll || 0); o.scale.setScalar(on ? 1 : 0);
     o.updateMatrix();
     it.mesh.setMatrixAt(it.index, o.matrix);
     it.mesh.instanceMatrix.needsUpdate = true;
@@ -383,7 +400,7 @@ function* createTiles(ctx, group, items) {
   function build(t) {
     t.meshes = t.kinds.map((its, kind) => {
       if (!its.length) return null;
-      const m = overLamplight(new THREE.InstancedMesh(geos[kind], mat, its.length));
+      const m = overLamplight(new THREE.InstancedMesh(geos[kind], its.some((it) => it.color) ? tinted : plain, its.length));
       its.forEach((it, i) => {
         it.mesh = m; it.index = i;
         show(it, true);
@@ -401,7 +418,7 @@ function* createTiles(ctx, group, items) {
   return {
     update({ x, y, z }) {
       if (!raised && ctx.platformAt) { raise(); near.reset(); }
-      if (raised && ctx.floor) settle();
+      if (ctx.floor) settle();
       near.update(x, y, z, show);
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
@@ -411,7 +428,7 @@ function* createTiles(ctx, group, items) {
           if (d > LAMP_VIEW || built++) continue; // one new tile per frame
           build(t);
         }
-        t.meshes.forEach((m, kind) => { if (m) m.visible = d < (kind === BENCH ? BENCH_VIEW : LAMP_VIEW); });
+        t.meshes.forEach((m, kind) => { if (m) m.visible = d < (kind === BENCH || kind === BEAMS ? BENCH_VIEW : LAMP_VIEW); });
       }
       if (built < 2) { lx = x; ly = y; lz = z; } // otherwise go on with the rest next frame
     },
@@ -430,7 +447,7 @@ function* createNear(ctx, group, items) {
   const o = new THREE.Object3D(), MOST = 256, WHITE = new THREE.Color(1, 1, 1);
   const shapes = [];
   for (const make of [() => lampFine(THREE, ...HEAD[TALL]), () => lampFine(THREE, ...HEAD[SHORT]), () => lanternFine(THREE), () => benchFine(THREE), () => globeFine(THREE), () => domeFine(THREE), () => highLampFine(THREE, ...HEAD[HIGH], [1]), () => highLampFine(THREE, ...HEAD[DOUBLE], [1, -1]),
-    () => lanternFine(THREE, SQUARE_LAMP), () => lanternFine(THREE, STATUE_LAMP), () => mastFine(THREE, ...HEAD[FOUR]), () => gardenFine(THREE)]) { shapes.push(make()); yield; }
+    () => lanternFine(THREE, SQUARE_LAMP), () => mastFine(THREE, ...HEAD[FOUR]), () => gardenFine(THREE), () => beamBench(THREE)]) { shapes.push(make()); yield; }
   const meshes = shapes.map((geo) => {
     const m = overLamplight(new THREE.InstancedMesh(geo, mat, MOST));
     m.setColorAt(0, WHITE);
@@ -470,7 +487,7 @@ function* createNear(ctx, group, items) {
       for (const dx of [-FINE, 0, FINE]) for (const dz of [-FINE, 0, FINE]) for (const it of cells.get(key(x + dx, z + dz)) || []) {
         const m = meshes[it.kind];
         if (m.count === MOST || (it.x - x) ** 2 + (it.y - y) ** 2 + (it.z - z) ** 2 > FINE * FINE) continue;
-        o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot;
+        o.position.set(it.x, it.y, it.z); o.rotation.set(0, it.rot, it.roll || 0);
         o.updateMatrix();
         m.setMatrixAt(m.count, o.matrix);
         m.setColorAt(m.count++, it.color || WHITE);
@@ -487,7 +504,7 @@ function* createNear(ctx, group, items) {
 // ---------- Models. Fronts face +z, origin on the ground.
 const STEEL = '#7b8287', HIGH_STEEL = '#8f969a', IRON = '#2c3431', LENS = '#f3ead2', GLASS = '#efeee8', WINE = '#4a1c1c', LEAF = '#2f4a33';
 // Gustaf Adolfs torg: lanterns 3.9 m tall under a green copper hood, those round the statue green from top to toe.
-const SQUARE_LAMP = { hood: '#6f9c86', size: 0.85 }, STATUE_LAMP = { iron: '#35564a', hood: '#6f9c86', size: 0.85 };
+const SQUARE_LAMP = { hood: '#6f9c86', size: 0.85 };
 const tube = (T, r0, r1, h, n, y) => new T.CylinderGeometry(r0, r1, h, n, 1, true).translate(0, y, 0);
 
 function lampGeo(T, arm, h) {

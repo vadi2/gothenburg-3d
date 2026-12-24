@@ -6,6 +6,7 @@
 // them (and from river bridges) where they join.
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { levelJoints } from './joints.js';
 
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
@@ -41,7 +42,7 @@ const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a s
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 const key = (p, i) => p[i] * 1e6 + p[i + 1];
 
-const VIADUCT = { length: 1000, high: 8, slope: 0.065 }; // m of motorway bridges in a row that make one, m it stays above the ground, slope at its ends
+const VIADUCT = { length: 1000, high: 8, over: 5.5, slope: 0.065 }; // m of motorway bridges in a row that make one, how high it stays, and above higher ground (the bank it ends on), slope at its ends
 
 /** Motorway bridges on upper levels that join up over a long way, like Partihallsbron: one deck that stays up from end to end, across water too. */
 export function findViaducts(segments) {
@@ -532,7 +533,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   // A viaduct is as high all along as the way down from its ends allows.
   if (on === DRIVE) for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) {
     const c = { s: null, i: -1, t: 0, half: 0, slope: VIADUCT.slope, dist: spread([[n, 0]]) };
-    c.y = base(n) + VIADUCT.high;
+    c.y = Math.max(VIADUCT.high, base(n) + VIADUCT.over);
     for (const [m, d] of c.dist) if (m.street || (d < reach && m.links.length < 2)) c.y = Math.min(c.y, base(m) + VIADUCT.slope * d);
     accept(c);
     any = true;
@@ -708,7 +709,21 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];
   for (const path of paths.values()) if (path.along || path.at.some((n) => n.tops)) drawn.push({ s: path.s, at: path.at, pts: sample(path) });
-  if (on === DRIVE) levelMerges(drawn, (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r));
+  const pathAt = (x, z, r) => streets(x, z).some((e) => WALK.has(e.s.c) && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < r * r);
+  if (on === DRIVE) levelMerges(drawn, pathAt);
+  if (on === DRIVE) {
+    const pts = new Map(drawn.map((d) => [d.s, d.pts]));
+    const vertex = new Set(drawn.flatMap((d) => d.at.map((n) => Math.round(n.x * 10) * 1e6 + Math.round(-n.z * 10))));
+    levelJoints(drawn, ground, (p, r, ux, uz) => p.y - p.base > LOW.to && streets(p.x, p.z).some((e) => {
+      if (e.s.br && !pts.has(e.s)) return false; // a pavement of the bridge itself, or tracks on it
+      const x = e.bx - e.ax, z = e.bz - e.az;
+      if (Math.abs(x * ux + z * uz) > 0.9 * Math.hypot(x, z) * Math.hypot(ux, uz)) return false; // beside it
+      if (vertex.has(Math.round(e.ax * 10) * 1e6 + Math.round(-e.az * 10)) || vertex.has(Math.round(e.bx * 10) * 1e6 + Math.round(-e.bz * 10))) return false; // joins it
+      if (distSqToSegment(p.x, p.z, e.ax, e.az, e.bx, e.bz) > (r + widthOf(e.s) / 2) ** 2) return false;
+      const near = pts.get(e.s)?.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a));
+      return !near || p.y - near.y > LOW.to;
+    }), pathAt);
+  }
   for (const { s, at, pts } of drawn) {
     if (on === DRIVE && !s.br && at.slice(1, -1).every((n) => !n.street && n.links.length === 2)) fillDip(pts);
     // Runs of raised samples, with one flat sample at either end.

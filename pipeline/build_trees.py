@@ -65,6 +65,20 @@ THICKETS = [
 ]
 PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
+# Plikta, the playground in Slottsskogen (docs/reference/playgrounds-and-small-places.md): the closed wood on the slope behind it, south and north of
+# the steps, the same outlines as in src/yards/thicket.js, and the old ash and maple between the things to play on
+SLOPE = [shapely.Polygon([(-1283, -1926), (-1272, -1980), (-1290, -1979), (-1310, -1969), (-1316, -1958), (-1303, -1950), (-1297, -1938), (-1290, -1926)]),
+         shapely.Polygon([(-1271, -1993), (-1290, -1987), (-1277, -2001), (-1266, -2020), (-1253, -2008), (-1262, -1998)])]
+SLOPE_ROOM = 4.4  # m
+SKIRT = [shapely.LineString(p).buffer(4.5, cap_style="flat") for p in ([(-1287, -1925), (-1276, -1979)], [(-1274, -1994), (-1257, -2009)])]  # low growth along the edge of that wood
+SKIRT_ROOM = 2.2  # m
+ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
+# Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
+LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
+# Seminarieparken: the Japanese cherries along the way in from the street (city's survey, photo of 2025; the last two only from the photo), and
+# the walk of trained trees, mapped as an avenue, which src/features/seminary-park.js draws
+CHERRIES = [(-727.5, -1753), (-722.2, -1755.6), (-717.2, -1758.8), (-710.5, -1763.2), (-704.5, -1766.3), (-698.6, -1770.4), (-719.6, -1766.2), (-713.2, -1768.2), (-706.4, -1772.4)]
+TRAINED = shapely.LineString([(-723.4, -1740.4), (-707, -1750), (-687.9, -1760.7)]).buffer(3.2)
 YARD = [(-83, -271), (-70, -270.5), (-59, -266), (-49, -272), (-49, -284)]  # the cathedral's weeping birches, as high as the eaves round them
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
@@ -167,7 +181,11 @@ def main(raw, out):
 
     # What the photo shows in a thicket takes the place of what is mapped there.
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not any(g.contains(shapely.Point(p)) for g in THICKETS)]))
-    pts += PINES + OLD + YARD; kinds += ["pine"] * len(PINES) + ["broad"] * len(OLD) + ["birch"] * len(YARD)
+    here = shapely.MultiPoint(LIMES + ANCIENT)
+    pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 4)]))
+    here = shapely.MultiPoint(CHERRIES).buffer(2.9).union(TRAINED)
+    pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.contains(shapely.Point(p))]))
+    pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES)
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
@@ -180,7 +198,7 @@ def main(raw, out):
     # A jittered grid over the groups of the park and those woods, always the same.
     rand = np.random.default_rng(1842)
     before = len(pts)
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS]:
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         for x in np.arange(x0, x1, 2.0):
             for y in np.arange(y0, y1, 2.0):

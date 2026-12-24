@@ -53,12 +53,23 @@ Photo [liseberg-inside], July 2018 (a).
 - Broad-leaved trees whose branches hang into the view, and one conifer. **In the game a huge spruce stands right in front of the towers.**
 - The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft; the game's are grey with a green stripe.
 
+## Liseberg's harbour, houses 17099 and 17098, from 1712,1377 facing yaw 65
+Photo [liseberg-harbour], December 2019, evening, lit in blue and violet: **shapes are seen, wall colours are not.** The place comes from the restaurant's point on the map (1741,1367). *Game* (Standard, a42af9c9): two yellow-brick blocks of flats of five storeys with a concrete foot,
+17 and 14 m high (guessed), pale setts with tufts of grass, and a lawn edge round the basin.
+- **A row of narrow house fronts, each different**, about 8 to 10 m wide (a). Left: **upright boards**, three storeys, windows in white surrounds with a small flat gable above each on the first floor; over the whole ground floor a **dark iron balcony** about 1 m deep.
+  Right: smooth boards, a **bay window with three sides** on the first floor under a stepped cornice, carried on brackets; a cornice along the house above the ground floor.
+- Farther left a house in grooved plaster or stone, without windows towards the water.
+- **Windows and doors dark red-brown**, tall, two panes wide. Red awning over one door, a brown square parasol, an old handcart as decoration.
+- **Quay**: a wall of long rough granite blocks about 1 m high, a thin black railing on it, setts behind. In front and lower a **jetty of grey planks** with round posts 1 m high and **rope** between them.
+- **Lanterns**: black posts with a four-sided glass lantern on top, about 4 m.
+- In December garlands of spruce with red bows on the railing and strings of small warm lights along every cornice, window and jetty edge.
+
 ## The park's street of small houses
 Photo [liseberg-street], winter 2025 (a), dusk. Not placed exactly; the shop street runs from about 1440,1138.
 **Not everything is pink**: cream boarded houses of two floors with white corner boards, a gable with a **half-round fan window** and a balcony with white railing, black chimney hats, striped awnings; opposite, open stalls with a cream roof edge cut in curves. Ground of **brown-red small setts in arcs**. Narrow upright trees down the middle. In winter strings of warm white lights along every edge of every roof.
 
-## Putsegården in Lundby, houses 12606 and 12605, -3319,-291
-Photo [putsegarden]; what! arkitektur, 2016 to 2017 (w). *Game* from -3400,-400 facing yaw 148: two yellow plaster houses of three and four floors with red roofs, 14.3 and 10.0 m, both guessed. Which of the two the tower is I cannot tell; the many-sided outlines and the address (Inägogatan 21) fit both (a).
+## Putsegården in Lundby, house 12503, -3198,-665
+Photo [putsegarden]; what! arkitektur, 2016 to 2017 (w). **Built since #978**, looked at in Standard on 084afdcd from -3245,-605 facing yaw 40: the leaning end, the slanting top, windows in uneven rows and the long low wing are there. This page first named the wrong houses (12606 and 12605); T23 found the right one. Left: in the photo the side in shade is dark violet-brown, in the game both sides are the same red-brown.
 - **A crooked tower, about nine floors, 27 to 30 m (a)**: the corner leans outwards on the way up, the top edge slopes in two directions, no roof to be seen.
 - **Skin of upright sheet or boards**: one side red-brown to orange `#8a5a3c` (a) in the sun, the other dark violet-brown `#525673` in shade. Lowest floors on the leaning side pale.
 - Windows square, white-framed, in **no even rows**; dark balconies with bars stick out here and there.

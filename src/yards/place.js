@@ -2,6 +2,7 @@
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
+import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
 import { roadWidth } from '../core/road-width.js';
 import { classify } from '../buildings/classify.js';
 import { LAMELLA, MODERN } from '../buildings/styles.js';
@@ -19,7 +20,7 @@ import { placeRocks } from './rocks.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
-const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -2758, 2438]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops; the pool Plaskis. [x0, z0, x1, z1]
+const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -2758, 2438], [-1968, 914, -1920, 957]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops; the pool Plaskis; Stigbergstorget. [x0, z0, x1, z1]
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
@@ -234,6 +235,6 @@ export function* placeRows(ctx) {
   }
 
   // Beds with a rim where a yard is paved.
-  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] });
+  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
   return { rows, count, gardens, planters, rocks };
 }

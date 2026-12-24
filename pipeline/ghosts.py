@@ -22,7 +22,8 @@ EDGE, ROOF = .4, .3  # share of the outline with an edge of the city's within 2 
 KEEP = {(-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
         (-9677, 1568), (-9239, 1891), (-8262, 1533), (-8237, 1313), (-8232, 1678), (-8134, 1603), (-7667, 7226),
         (-4855, 8899), (-3819, 8570), (-3315, 6292), (-2658, 8014), (-2046, 10442), (-1757, 9758), (-1713, 10418),
-        (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (13502, -7040)}
+        (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (13502, -7040),
+        (10285, 21879), (12213, 23044), (12229, 23178), (12711, 23305), (12788, 21809)}
 
 
 def find(data, raw):
@@ -68,8 +69,7 @@ def main(data, raw=None):
     left = [b for b in layer["buildings"] if tuple(b["r"][0][:2]) not in ghosts or b.get("n")]
     print(f"{len(layer['buildings']) - len(left)} of {len(layer['buildings'])} buildings taken away")
     layer["buildings"] = left
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":

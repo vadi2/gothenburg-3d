@@ -16,12 +16,13 @@ const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2 };
 // Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
 // machine ran out of memory.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
-// Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough, and none is
-// needed for a short test. A long one that is missing here starts last, and the machine then waits for it alone.
+// Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
+// missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
 const SECONDS = {
-  city: 155, smoke: 149, map: 141, 'bike-share-docks': 137, cinematic: 125, queues: 123, 'touch-controls': 122, 'city-sense': 108, 'audio-ride': 100, 'ride-feel': 99, 'depth-first': 92,
-  'far-models': 82, 'closed-streets': 82, 'wet-streets': 78, materials: 74, 'tram-boarding': 72, later: 70, 'people-feet': 44, quality: 38, gamepad: 37, reflections: 36, 'look-around': 35, 'bike-wheels': 30,
+  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 100, cinematic: 99, 'wet-streets': 88, queues: 75,
+  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, keyboard: 15, audio: 14, 'merge-layers': 3, heights: 1,
 };
+const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
@@ -30,7 +31,7 @@ const jobs = Number(option('jobs')) || 3; // more would slow down software rende
 const only = option('only')?.split(','), half = option('half');
 if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
-const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'far-models'].includes(t));
+const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
 const pages = half === '2' ? 1 : 2;
 const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)));
@@ -74,7 +75,7 @@ async function run({ test, part, parts }, city) {
   mkdirSync(join(out, name), { recursive: true });
   const t0 = Date.now();
   let log = '';
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, PIPELINE: resolve('pipeline'), TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   // Every line gets the second it came in, to see in CI what a slow test spends its time on.
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
   const timer = setTimeout(() => { log += `\nStopped after ${LIMIT / 60_000} minutes.\n`; kill(child); }, LIMIT);
@@ -89,7 +90,7 @@ async function run({ test, part, parts }, city) {
 }
 
 const queue = tests.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 }))), results = [];
-queue.sort((a, b) => (SECONDS[b.test] ?? 0) - (SECONDS[a.test] ?? 0));
+queue.sort((a, b) => seconds(b.test) - seconds(a.test));
 const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
 await Promise.all(Array.from({ length: jobs }, async (_, job) => {
   let city = null;

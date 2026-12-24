@@ -5,12 +5,22 @@ Photo names: [photos.md](photos.md). Leave out the names on the houses.
 
 ## The restaurant boat below Kungsportsbron, "house" 16251, from 186,476 facing yaw 352
 Photo [moat-boat], May 2023. **On the map a boat, in the game a block of flats of five storeys that stands in the water.** It is what one sees first from the bridge between Avenyn and the old town (235,420 facing yaw 275).
+**Since #933** (20b181ba) it is a long white shed of one floor under a red tiled roof: no longer a tower, still a house.
+
 The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - A **flat white houseboat with two decks**, 6 to 7 m high above the water (a). Lower deck white boards with small square windows, upper deck a long unbroken row of windows under a **flat dark roof** that sticks out a little.
 - White `#e6e7e6`, the hull a thin **rust-red band** `#aa5738` at the waterline. Thin white railings, white posts.
 - At the end away from the bridge an open white steel frame with a stair, and a gangway with yellow railings up to the quay.
 - **It lies along the town side of the moat**; between it and the bridge are a floating stage with low open sightseeing boats, flags and yellow poles. At the other end small motor boats and stacks of plastic boats.
 - Quay wall of dark, rough stone, parked cars right on top.
+
+**Built in T08's round 45** (`src/landmarks/moat-boat.js`). Read off the photo at full size, heights from the storeys (a):
+- Hull deck 0.95 m above the water, upper floor at 4.25, edge of the roof at 6.6, top about 7.5. The roof is a low black hip in two lengths with **a sloping band of roof lights** along both sides; the joint shows as two black drainpipes. Seven windows in the length by the stern, six in the other.
+- Only the stern is still red; the sides are white and streaked with rust. A white bulwark with a rounded shoulder runs along the lower deck. A **bright steel duct** climbs from the galley to the roof, three grey piles with yellow timber hold the boat.
+- Over the stern an open **terrace with a white parapet** on braced posts; beside it on the quay a **shed of grey slats** with a flat dark roof and the ramp down.
+- By the bridge a floating stage with white rails, two lifebuoys, a dark parasol, a mast with signal flags, an open boat with blue seats and a yellow stripe; at the other end boats with a green stripe.
+- Made up: the side towards the quay, the parasols on the terrace, the steps from the stage. The footbridge in the middle is the map's. The painted board shows a bowl; the name is left out.
+- **Still open:** the grass edge on the park side, the rough dark quay wall, the stairs with yellow rails.
 
 Around it, seen from the path on the park side:
 - **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall.
@@ -19,6 +29,8 @@ Around it, seen from the path on the park side:
 - The houses behind, left to right: grey-beige with awnings; white, three floors, orange tile; **yellow, two floors under a high black-brown curved roof** (at Kungsportsplatsen's west side); the gap with the green horseman; the grey house in [Kungsportsplatsen](curiosa-artilleriet-old-library.md). In the game they are all taller, with pale green roofs on the nearest.
 
 ## The Book, Lisebergsgatan 10, from 1665,1775 facing yaw 70
+**Built since** (#964, looked at in Standard on 5748da1c from both places): dark tower with a glass half and a ribbed half, brick house in front, planters. The ground south of it is still an empty car park. What was wrong before:
+
 Photo [book-hotel], summer 2026 (a). Opened in June 2026, **15 floors** (the tourist board and the owner's press release). **The map has no outline for the tower, so the game has an empty car park there**; the place marker lies at 1714,1762.
 - **The tower**: a plain upright box, about 50 to 55 m (a, 15 floors), square edges, flat top with a slightly denser top row. **Nearly black-brown sheet**, `#cbbebd` where the sun glints on it. On one side deep square windows in a tight grid from edge to edge; on the end a blank field of **upright ribs** two thirds as wide as the wall and one or two rows of windows beside it. A dark glass ground floor with white parasols along it.
 - **The old printing house in front**, 1956 as a firm's address (its look is older): two floors of **mixed red-brown brick** `#716662` in shade, large windows under flat arches, dark frames with small panes; above them a new **steep black sheet storey** `#3c4147` with tall windows breaking through the edge, and a red-brown sheet front at the end. Three windows wide, about eight long. Probably house 6927 (28 by 14 m), white with a red roof in the game (a: from size, neighbours and street).
@@ -27,6 +39,7 @@ Photo [book-hotel], summer 2026 (a). Opened in June 2026, **15 floors** (the tou
 The spot is seen from the motorway, from Liseberg and from Södra Vägen: a dark tower is missing from the skyline.
 
 ## Gathenhielmska huset, 14905, from -1935,985 facing yaw 325
+**Built since** (#994, looked at in Standard on 73adad6d): boards, pilasters, hipped roof, wall with iron rail and gate posts, lanterns. The list shows how it was before.
 Photo [gathenhielm], spring. Built in `src/features/landmarks/museum-school.js`; size, two floors, chimneys and rows of windows are right. Left:
 - **It is a wooden house and looks it**: narrow upright boards, `#cdc3b3`, with flat pilasters of the same boards between the windows, one per window. In the game painted stone joints.
 - **The roof is one plain steep hip** of orange tile `#a1562f` in shade, with **dark red sheet along the ridges**, no dormers on the two sides in the picture. In the game a broken roof with three dormers.
@@ -43,4 +56,4 @@ Photo [sugar-hall], July 2025. [Klippan](klippan.md) says how the block was buil
 - The rock under it is dark, sheer, with ivy hanging down; in the game a lawn.
 
 ## From 450 m up
-Photo [lindholmen-air] again; game -250,-1000 from 450 m up facing yaw 225. In the photo everything is clear to the islands, 15 km off. **In the game the city drowns in white fog** beyond about 1 km: whole districts are gone, and pieces that carry no fog (wires, tree dots, a crane) float in the white. Only worth the work if a player can get that high; from 60 to 70 m it does not happen.
+Photo [lindholmen-air] again; game -250,-1000 from 450 m up facing yaw 225. In the photo everything is clear to the islands, 15 km off. **In the game the city drowns in white fog** beyond about 1 km: whole districts are gone, and pieces that carry no fog (wires, tree dots, a crane) float in the white. From 60 to 70 m it does not happen. Since round 37 of the sky the land runs on to the horizon in bluer, darker haze, and hills and roofs beyond the fog are a small map; the haze is still thicker than in the photo.

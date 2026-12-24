@@ -4,11 +4,12 @@
 // metres by a small addition to their material. Overlapping pieces of street therefore match exactly.
 // What follows the street (wheel tracks, gutters, patches) is in street-wear.js.
 import { rng } from '../core/geo.js';
+import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
-import { settStreet } from '../core/street-stone.js';
+import { ARSENAL, fromArsenal, settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
-const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs']; // core/materials.js; the pattern is there until they arrive
+const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs', 'cobbles']; // core/materials.js; the pattern is there until they arrive
 
 export default {
   name: 'street-surfaces',
@@ -18,6 +19,7 @@ export default {
     const [look, slopes] = patternTextures(THREE, ctx.quality === 'cinematic' ? 16 : 2), pattern = { value: look }, bumps = { value: slopes }, noise = { value: noiseTexture(THREE) };
 
     const photo = ctx.materials.use(PHOTOS);
+    ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return Math.abs(along) < 120 && Math.abs(out - 10) < 110; });
     ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet({ n: s.name, t: 'road', c: s.cls, p: [s.xz[0] * 10, -s.xz[1] * 10] }))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
@@ -193,7 +195,25 @@ const COMMON = (deep) => /* glsl */`
     colour = mix(vec3(0.2, 0.189, 0.176), vec3(0.168, 0.165, 0.163), far.y);
     return tone * (0.62 + 0.42 * far.x + 0.34 * close.x);
   }
+  // Kronhuset's yard: fields of worn grey setts with lines of cobbles between them, and cobbles along the arsenal, left open at its door.
+  vec3 arsenalYard(inout vec3 colour, vec4 blotch) {
+    const vec2 dir = vec2(${ARSENAL.ux}, ${ARSENAL.uz}); // along the house
+    vec2 to = vStreet - vec2(${ARSENAL.x.toFixed(1)}, ${ARSENAL.z.toFixed(1)}), at = vec2(dot(to, dir), dot(to, vec2(-dir.y, dir.x)) - ${ARSENAL.half.toFixed(2)});
+    vec4 mixed = texture2D(noise, vStreet * 0.45);
+    float strip = min(min(4.0 - at.y, 24.0 - abs(at.x)), abs(at.x) - 1.7);
+    float line = 0.2 - min(abs(fract(at.x / 4.7 + 0.5) - 0.5) * 4.7, abs(at.y - 12.6));
+    bool cobbled = max(strip, line) + 0.3 * (texture2D(noise, vStreet * 0.13).x - 0.5) > 0.0;
+    colour = cobbled ? mix(vec3(0.195, 0.18, 0.167), vec3(0.235, 0.18, 0.152), mixed.x) : mix(vec3(0.235, 0.226, 0.218), vec3(0.275, 0.235, 0.213), smoothstep(0.3, 0.7, mixed.x));
+    slope = (texture2D(bumps, vStreet * 0.4167).ba - 0.5) * 0.8;
+    float stone = texture2D(pattern, vStreet * 0.4167).b;
+    rough = 0.95 - 0.5 * stone;
+    vec3 tone = vec3(0.4 + 0.85 * stone);
+    int laying = cobbled ? 7 : 3; float on = photoOn * photoReady(laying);
+    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, vec2(at.y, at.x), dir), on);
+    return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+  }
   ${PIER_PAVING}
+  ${KUGGEN_PAVING}
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -203,7 +223,9 @@ const COMMON = (deep) => /* glsl */`
     colour.b = 0.8 * colour.g;
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
+    if (colour.r > 0.643) return arsenalYard(colour, blotch);
     if (colour.r > 0.622) return pierSlabs(colour, blotch);
+    if (colour.r > 0.614) return kuggenSlabs(colour, blotch);
     float trodden = 0.7 + 0.3 * blotch.x + 0.3 * blotch.y;
     if (colour.r > 0.605) return slabRows(colour, at * 2.4, dir, trodden, vec2(1.2, 0.75));
     if (colour.r > 0.59) { // in front of Scandinavium: long narrow grey ones
@@ -211,22 +233,28 @@ const COMMON = (deep) => /* glsl */`
       colour = vec3(0.34, 0.333, 0.325);
       return tone;
     }
-    bool dark = false, broken = colour.r > 0.565; vec3 slabs = colour; // broken: Gustaf Adolfs torg
+    bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
+    float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {
       vec4 mixed = texture2D(noise, at * 1.1); // stones from different quarries, side by side
       dark = colour.r < 0.565;
       colour = colour.r < 0.535 ? mix(vec3(0.18, 0.175, 0.17), vec3(0.25, 0.23, 0.21), mixed.x)
         : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.25, 0.235, 0.22), vec3(0.275, 0.195, 0.16), smoothstep(0.25, 0.65, mixed.x));
+      if (quay) colour = mix(vec3(0.245, 0.18, 0.143), vec3(0.2, 0.17, 0.148), smoothstep(0.3, 0.7, texture2D(noise, at * 0.6).x));
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
     }
-    slope = (texture2D(bumps, at).ba - 0.5) * 0.8;
+    slope = (texture2D(bumps, at * size).ba - 0.5) * 0.8;
     int laying = dark ? 5 : 3; float on = photoOn * photoReady(laying);
-    float stone = on < 1.0 ? texture2D(pattern, at).b : 1.0;
+    float stone = on < 1.0 ? texture2D(pattern, at * size).b : 1.0;
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
     vec3 tone = vec3(0.4 + 0.85 * stone);
-    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, at * 2.4, dir), on);
+    if (on > 0.0) tone = mix(tone, SETTS * lay(laying, at * 2.4 * size, dir), on);
+    if (quay) { // one field without bands; moss in the joints, thick where few people walk
+      colour = mix(colour, vec3(0.17, 0.185, 0.075), smoothstep(0.85, 0.45, tone.g) * smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.031, 0.0).y));
+      return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+    }
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. All of it lines up with the setts, which are 10 cm.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
     float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
@@ -288,10 +316,12 @@ const COMMON = (deep) => /* glsl */`
     vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
-    if (kind < 0.5) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
+    bool crushed = kind > 6.5; // beside a highway: grey granite, dark with road dirt
+    if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
       vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
+      if (crushed) c = mix(vec3(0.17, 0.16, 0.144), vec3(0.258, 0.249, 0.236), smoothstep(0.2, 0.7, 0.5 * blotch.z + 0.5 * tufts.z)) * (0.2 + 0.95 * grain);
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
     if (kind > 4.5) { // Seminarieparken: pale crushed stone between flat granite edging, which is the ribbon below
