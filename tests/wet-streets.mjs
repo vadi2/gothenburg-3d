@@ -30,13 +30,20 @@ const mirrored = () => page.evaluate(() => new Promise((done) => {
 
 await hurry(page, true);
 // Pavements are built while you ride, long after the rain has begun: they must get wet all the same.
-const dry = await page.waitForFunction(() => {
-  const tiles = window.__game.ctx.scene.getObjectByName('street-details')?.children.filter((o) => o.isGroup) ?? [];
-  const stone = tiles.flatMap((t) => t.children.filter((o) => !o.isInstancedMesh).map((o) => o.material)).filter((m) => m.isMeshStandardMaterial);
-  return tiles.length > 2 && new Set(stone).size > 1 && stone.every((m) => m.customProgramCacheKey().startsWith('wet|'));
-}, null, { timeout: 120_000, polling: 500 }).then(() => false, () => true);
+// The game is stepped here, not by its own loop: without trees and masts (left out above) it waits 900 frames for them before it builds any.
+const wetStone = await page.evaluate(async () => {
+  const { ctx } = window.__game;
+  for (const start = Date.now(); Date.now() - start < 120_000;) {
+    for (let i = 0; i < 20; i++) ctx._update(0.05);
+    const tiles = ctx.scene.getObjectByName('street-details')?.children.filter((o) => o.isGroup) ?? [];
+    const stone = tiles.flatMap((t) => t.children.filter((o) => !o.isInstancedMesh).map((o) => o.material)).filter((m) => m.isMeshStandardMaterial);
+    if (tiles.length > 2 && new Set(stone).size > 1 && stone.every((m) => m.customProgramCacheKey().startsWith('wet|'))) return true;
+    await new Promise((r) => { setTimeout(r, 0); });
+  }
+  return false;
+});
 await hurry(page, false);
-check('pavements that are built during the rain are wet too', !dry);
+check('pavements that are built during the rain are wet too', wetStone);
 await drawing(page, true);
 const wet = await mirrored();
 await screenshot(page, { path: `${out}/wet-street.png`, timeout: 120_000 });

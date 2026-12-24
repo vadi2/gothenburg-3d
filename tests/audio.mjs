@@ -28,6 +28,8 @@ const CASES = [
   ]),
   ['tyres-change', 4, "s.setTyres('asphalt', 7); at(2, () => s.setTyres('sett', 7)); at(3, () => s.setTyres('deck', 7));", { from: 1, lufs: [-36, -24], events: [2, 3] }],
   ['brake', 2.5, 's.setBrake(1, 8.5); [1, 2, 3, 4].forEach((i) => at(i * 0.2, () => s.setBrake(1, 8.5 - 1.8 * i))); at(1, () => s.setBrake(0, 0));', { events: [1], peak: [-34, -14], silentEnd: true }],
+  ['motor-2', 4, 's.setMotor(0.9, 2); at(3, () => s.setMotor(0, 2));', { from: 1, to: 3, lufs: [-52, -36], silentEnd: true }],
+  ['motor-6', 4, 's.setMotor(0.6, 6); at(3, () => s.setMotor(0, 6));', { from: 1, to: 3, lufs: [-50, -34], silentEnd: true }],
   ['hum-street', 5, 's.setAmbience({ hum: 1 })', { from: 2, lufs: [-42, -30] }],
   ['hum-park', 5, 's.setAmbience({ hum: 0.15, leaves: 1 })', { from: 2, lufs: [-52, -36] }],
   ['water', 13, 's.setAmbience({ water: 1, waterPan: -0.5 })', { from: 2, lufs: [-40, -28] }],

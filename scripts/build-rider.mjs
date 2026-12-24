@@ -4,7 +4,7 @@
 //   npm i --no-save sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
 //   node scripts/build-rider.mjs <dir>
 // The shoes stay behind: nobody cycles in these heels. photo-rider.js puts trainers on.
-// Its 81 bones become the few that rider.js moves. The fingers are closed for good, as round a handlebar grip.
+// Its 81 bones become the few that rider.js moves. The fingers are closed for good, as round a handlebar grip; a second shape puts two on the brake.
 // Metres; forward +z, up +y, left +x, origin between the hips, as in rider-body.js.
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -20,6 +20,10 @@ const dir = `${process.argv[2]}/Assets/Avatars/Adults/${NAME}`;
 const LEAN = 0.14;                       // rad: this person stands with the shoulders behind the hips, a cyclist does not
 const WAIST = 0.2;                       // rider-body.js
 const CURL = [1.15, 1.35, 0.75];         // rad: bend of the three joints of each finger
+// The bar in the hand, as onGrip() in photo-rider.js lays it: m from its middle to the bones, and on to the wrist; rad across the palm. thumb: m from there to each joint.
+const GRIP = { over: 0.031, along: 0.074, skew: 0.45, thumb: [0.03, 0.028, 0.025] }, THUMB_TIP = 0.026;
+// The brake lever before that grip, as in electric-bike.js, in the space of the grip: [along the bar, out, up]. And how thick lever and finger are.
+const LEVER = [[0.065, 0.043, -0.012], [0.02, 0.051, -0.018], [-0.03, 0.049, -0.022]], PALM = [-0.62, -0.78], REACH = 0.0135;
 const JACKET = [158, 120, 62], HAIR = [1.75, 1.3, 1.05]; // our mustard; black hair a little browner
 
 // --- The person as delivered -----------------------------------------------------------------------------------
@@ -64,15 +68,29 @@ const turn = (b, axis, angle) => {
   const parent = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(), q = b.getWorldQuaternion(new THREE.Quaternion());
   b.quaternion.copy(parent.multiply(new THREE.Quaternion().setFromAxisAngle(axis, angle)).multiply(q)); b.updateMatrixWorld(true);
 };
+const open = Object.fromEntries(Object.entries(bone).map(([name, b]) => [name, b.quaternion.clone()])); // before the fingers close
 for (const [s, S] of [[1, 'L'], [-1, 'R']]) {
   const { y } = hand[S];
   for (const f of [1, 2, 3, 4]) CURL.forEach((a, i) => turn(bone[`${S}_Finger${f}${i || ''}`], y, -a * s));
-  // The thumb lies across, under the bar: each joint bends towards the fingertips.
-  const x = joint(`${S}_Finger2`).sub(joint(`${S}_Hand`)).normalize(), { palm } = hand[S];
-  [['Finger0', 0.25], ['Finger01', 0.55], ['Finger02', 0.6]].forEach(([f, a], i) => {
-    const next = bone[`${S}_${['Finger01', 'Finger02'][i] ?? f}`], from = i < 2 ? next.getWorldPosition(V()).sub(at(`${S}_${f}`)).normalize() : at(`${S}_${f}`).sub(at(`${S}_Finger01`)).normalize();
-    const to = palm.clone().multiplyScalar(0.75).addScaledVector(x, 0.65).normalize(), axis = V().crossVectors(from, to);
-    if (axis.length() > 0.01) turn(bone[`${S}_${f}`], axis.normalize(), Math.min(a, from.angleTo(to)));
+  // The thumb closes round the other side of the bar: each joint turns about it until the next one rests on it.
+  const w = joint(`${S}_Hand`), x = joint(`${S}_Finger2`).sub(w).normalize(), { palm } = hand[S];
+  const bar = x.clone().multiplyScalar(Math.sin(GRIP.skew)).addScaledVector(y, Math.cos(GRIP.skew)).normalize(), middle = w.clone().addScaledVector(x, GRIP.along).addScaledVector(palm, GRIP.over);
+  const off = (p) => { const d = p.clone().sub(middle); return d.addScaledVector(bar, -d.dot(bar)).length(); };
+  const round = (p) => { const d = p.clone().sub(middle); return Math.atan2(d.dot(palm), -d.dot(x)); }; // 0 towards the wrist, a quarter turn below the bar, half a turn towards the fingers
+  ['Finger0', 'Finger01', 'Finger02'].forEach((f, i, all) => {
+    const from = joint(`${S}_${f}`), tip = () => (i < 2 ? joint(`${S}_${all[i + 1]}`) : from.clone().sub(joint(`${S}_Finger01`)).setLength(THUMB_TIP).add(from)), end = V();
+    if (i === 1) { // straight across, clear of the shifter and the buttons beside the hand
+      const way = tip().sub(from).normalize(), across = way.clone().addScaledVector(bar, -0.1 - way.dot(bar)).normalize();
+      turn(bone[`${S}_${f}`], V().crossVectors(way, across).normalize(), way.angleTo(across));
+    }
+    const to = tip();
+    let best = 0, least = Infinity;
+    for (let a = -1.6; a <= 1.6; a += 0.01) {
+      end.copy(to).sub(from).applyAxisAngle(bar, a * s).add(from);
+      const miss = Math.abs(off(end) - GRIP.thumb[i]) + (round(end) > round(from) ? 0 : 1);
+      if (miss < least) { least = miss; best = a; }
+    }
+    turn(bone[`${S}_${f}`], bar, best * s);
   });
 }
 mesh.skeleton.update();
@@ -91,7 +109,7 @@ const maps = mesh.skeleton.bones.map((b) => follows(b.name.replace('Bip01_', '')
 const lid = mesh.skeleton.bones.map((b) => /EyeBlinkTop/.test(b.name));
 
 const g = mesh.geometry, n = g.attributes.position.count, p = V(), q = V();
-const position = new Float32Array(n * 3), normal = new Float32Array(n * 3), uv = new Float32Array(n * 2), blink = new Float32Array(n * 3), index = new Uint8Array(n * 4), weight = new Float32Array(n * 4);
+const position = new Float32Array(n * 3), brake = new Float32Array(n * 3), brakeNormal = new Float32Array(n * 3), normal = new Float32Array(n * 3), uv = new Float32Array(n * 2), blink = new Float32Array(n * 3), index = new Uint8Array(n * 4), weight = new Float32Array(n * 4);
 const posed = (v, i) => { mesh.applyBoneTransform(i, v); return v.applyMatrix4(mesh.matrixWorld).sub(hips); };
 const mostly = (i) => ORDER[index[i * 4]];
 for (let i = 0; i < n; i++) {
@@ -109,6 +127,42 @@ for (let i = 0; i < n; i++) {
   blink.set([0, -0.0105 * shut, 0.0012 * shut], i * 3);
   const best = Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 4), all = best.reduce((t, [, w]) => t + w, 0);
   best.forEach(([to, w], k) => { index[i * 4 + k] = ORDER.indexOf(to); weight[i * 4 + k] = w / all; });
+}
+
+// Braking: index and middle finger of the left hand let go of the grip and hook over the lever. The kept shape is how far each point moves.
+{
+  const { y, palm } = hand.L, w = joint('L_Hand'), x = joint('L_Finger2').sub(w).normalize(), bar = x.clone().multiplyScalar(Math.sin(GRIP.skew)).addScaledVector(y, Math.cos(GRIP.skew)).normalize();
+  const middle = w.clone().addScaledVector(x, GRIP.along).addScaledVector(palm, GRIP.over), out = x.clone().addScaledVector(bar, -x.dot(bar)).normalize(), k = Math.hypot(...PALM), px = PALM[0] / k, py = PALM[1] / k;
+  const right = out.clone().multiplyScalar(-py).addScaledVector(palm, px), up = out.clone().multiplyScalar(px).addScaledVector(palm, py);
+  const flat = (p) => { const d = p.clone().sub(middle); return [d.dot(bar), d.dot(right), d.dot(up)]; }; // in the space of the grip
+  const lever = (z) => { const i = z > LEVER[1][0] ? 0 : 1, [a, b] = [LEVER[i], LEVER[i + 1]], t = Math.min(1.2, Math.max(0, (z - a[0]) / (b[0] - a[0]))); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+  /** Distance of a point from the line a-b, across the bar. */
+  const gap = ([x0, y0], [ax, ay], [bx, by]) => { const t = Math.min(1, Math.max(0, ((x0 - ax) * (bx - ax) + (y0 - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2))); return Math.hypot(x0 - ax - t * (bx - ax), y0 - ay - t * (by - ay)); };
+  for (const f of ['1', '2']) {
+    const names = ['', '1', '2'].map((i) => `L_Finger${f}${i}`), set = (angles) => names.forEach((name, i) => { bone[name].quaternion.copy(open[name]); bone[name].updateMatrixWorld(true); turn(bone[name], y, -angles[i]); });
+    let best = null, least = Infinity;
+    for (let a = -0.55; a <= 1.2; a += 0.05) for (let b = 0; b <= 1.6; b += 0.05) {
+      const c = 0.6 * b; // the last joint follows the one before it
+      set([a, b, c]);
+      const p = names.map((name) => flat(joint(name))), at = lever(p[2][0]), last = p[2].slice(1);
+      const way = bone[names[2]].getWorldQuaternion(new THREE.Quaternion()); // the tip goes on along the last bone
+      const along = V(1, 0, 0).applyQuaternion(way), t = flat(joint(names[2]).addScaledVector(along, 0.021)), [, x1, y1] = t;
+      const pad = gap(at, last, [x1, y1]), before = Math.min(gap(at, p[1].slice(1), last), gap(at, p[0].slice(1), p[1].slice(1))), free = Math.min(...p.map((q) => Math.hypot(q[1], q[2])));
+      // The pad lies on the lever, the tip beyond and below it; nothing passes through lever or grip.
+      const miss = 3 * Math.abs(pad - REACH) + 6 * Math.max(0, REACH - before) + 6 * Math.max(0, 0.024 - free) + Math.max(0, y1 - at[1] + 0.004) + Math.max(0, at[0] + 0.006 - x1) + 0.0005 * (a + b);
+      if (miss < least) { least = miss; best = { p, angles: [a, b, c], pad, before, free, tip: t, lever: at }; }
+    }
+    set(best.angles);
+    console.log(`finger ${f} on the lever`, JSON.stringify(best, (_, v) => (typeof v === 'number' ? +v.toFixed(4) : v)));
+  }
+  mesh.skeleton.update();
+  for (let i = 0; i < n; i++) {
+    if (ORDER[index[i * 4]] !== 'handL') continue;
+    q.fromBufferAttribute(g.attributes.position, i).addScaledVector(V().fromBufferAttribute(g.attributes.normal, i), 0.01);
+    posed(p.fromBufferAttribute(g.attributes.position, i), i); posed(q, i); q.sub(p).normalize();
+    p.toArray(brake, i * 3); q.toArray(brakeNormal, i * 3);
+    for (let c = 0; c < 3; c++) { brake[i * 3 + c] -= position[i * 3 + c]; brakeNormal[i * 3 + c] -= normal[i * 3 + c]; }
+  }
 }
 
 // Hair and scalp keep inside the helmet: above its edge everything moves in towards the middle of the head.
@@ -213,13 +267,14 @@ const materials = {
   head: doc.createMaterial('rider-head').setBaseColorTexture(await picture('head', headColour, 1024, 86)).setNormalTexture(await picture('head-normal', tga('head_normal'), 1024, 85)).setMetallicRoughnessTexture(await picture('head-rough', rough('head_specular', 0.38, 0.8), 512)).setMetallicFactor(0),
   opacity: doc.createMaterial('rider-hair').setBaseColorTexture(await picture('hair', cards, 1024, 84)).setMetallicFactor(0).setRoughnessFactor(0.6).setAlphaMode('MASK').setAlphaCutoff(0.4).setDoubleSided(true),
 };
-const model = doc.createMesh('rider').setExtras({ targetNames: ['blink'] });
+const model = doc.createMesh('rider').setExtras({ targetNames: ['blink', 'brake'] });
 for (const [name, material] of Object.entries(materials)) {
   const tris = []; for (let t = 0; t < n; t += 3) if (groupOf(t) === name && !shoe(t)) tris.push(t);
   const pick = (src, k) => { const a = new src.constructor(tris.length * 3 * k); tris.forEach((t, i) => a.set(src.subarray(t * k, (t + 3) * k), i * 3 * k)); return a; };
   const acc = (type, src, k) => doc.createAccessor().setType(type).setArray(pick(src, k)).setBuffer(buffer);
   model.addPrimitive(doc.createPrimitive().setMaterial(material).setAttribute('POSITION', acc('VEC3', position, 3)).setAttribute('NORMAL', acc('VEC3', normal, 3)).setAttribute('TEXCOORD_0', acc('VEC2', uv, 2))
-    .setAttribute('JOINTS_0', acc('VEC4', index, 4)).setAttribute('WEIGHTS_0', acc('VEC4', weight, 4)).addTarget(doc.createPrimitiveTarget('blink').setAttribute('POSITION', acc('VEC3', blink, 3))));
+    .setAttribute('JOINTS_0', acc('VEC4', index, 4)).setAttribute('WEIGHTS_0', acc('VEC4', weight, 4)).addTarget(doc.createPrimitiveTarget('blink').setAttribute('POSITION', acc('VEC3', blink, 3)).setAttribute('NORMAL', acc('VEC3', new Float32Array(n * 3), 3)))
+    .addTarget(doc.createPrimitiveTarget('brake').setAttribute('POSITION', acc('VEC3', brake, 3)).setAttribute('NORMAL', acc('VEC3', brakeNormal, 3))));
 }
 const skin = doc.createSkin('rider'), inverse = new Float32Array(ORDER.length * 16);
 ORDER.forEach((name, i) => { joints[name].clone().invert().toArray(inverse, i * 16); const node = doc.createNode(name).setMatrix(joints[name].toArray()); out.addChild(node); skin.addJoint(node); });
