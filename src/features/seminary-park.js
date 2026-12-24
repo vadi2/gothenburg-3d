@@ -9,7 +9,8 @@ import { ARBOUR, BEDS, CLIPPED, along } from '../yards/seminary.js';
 import { flower, flowerMaterial, moundMaterial } from './park-beds.js';
 
 const MIDDLE = [-711, 1755], BUILD = 260;            // m
-const LEVELS = { standard: { small: 75, many: 300, dense: 5 }, cinematic: { small: 170, many: 800, dense: 9 } }; // small: m to which fence and flowers are drawn; many: sprays per piece; dense: plants per m2
+const LEVELS = { standard: { small: 75, many: 260, dense: 3.2 }, cinematic: { small: 170, many: 800, dense: 9 } }; // small: m to which fence and flowers are drawn; many: sprays per piece; dense: plants per m2
+const INSIDE = 34;                                   // m from the middle of the arbour to which its loose leaves and its glass are drawn in Standard; Cinematic: twice
 const PIECE = 2.4;                                   // m of arbour: two hoops and a pair of trees
 const IRON = [0.012, 0.012, 0.013], BARK = [0.075, 0.056, 0.04], LEAF = [0.24, 0.39, 0.12];
 const PETALS = [[0.72, 0.7, 0.62], [0.1, 0.17, 0.05], [0.12, 0.2, 0.06], [0.3, 0.16, 0.42], [0.72, 0.7, 0.62], [0.09, 0.15, 0.05]]; // white, lilac, and plants not in flower
@@ -40,7 +41,7 @@ export default {
       return new THREE.Matrix4().copy(m4.makeBasis(X.set(-dz * wide, 0, dx * wide), Y.set(0, high, 0), Z.set(dx, rise, dz)).setPosition(x, long ? (h(0.5) + h(-0.5)) / 2 : ctx.heightAt(x, z), z));
     };
     const small = [];
-    let built = false, leaves = null, bodies = [];
+    let built = false, leaves = null, bodies = [], glasses = null;
 
     function build() {
       built = true;
@@ -60,7 +61,7 @@ export default {
       // Glass drops, in threes at different heights.
       const drops = [];
       for (const { places, L } of runs) places.forEach((p, i) => { for (const [k, y] of [[-0.3, 2.5], [0.02, 2.72], [0.3, 2.36]]) if ((i + k * 10) % 3 !== 0) drops.push(p.clone().multiply(new THREE.Matrix4().makeTranslation((rand() - 0.5) * 0.3, y - 0.1 * rand(), k * L))); });
-      small.push(set(drop(THREE), glass(THREE), 'arbour-glass', drops, false));
+      glasses = set(drop(THREE), glass(THREE), 'arbour-glass', drops, false);
 
       // Beds: soil draped over the ground, plants, fence.
       const pos = [], index = [], plants = [], arches = [], fences = [];
@@ -74,7 +75,7 @@ export default {
             if (i && j) { const q = first + i * across.length + j, r = q - across.length; if (side > 0) index.push(q, q - 1, r, r, q - 1, r - 1); else index.push(q, r, q - 1, r, r - 1, q - 1); }
           });
         }
-        for (let i = Math.round((b - a) * (far - near) * level.dense * (ivy ? 2 : 1)); i > 0; i--) {
+        for (let i = Math.round((b - a) * (far - near) * level.dense * (ivy ? 1.6 : 1)); i > 0; i--) {
           const p = along(path, a + 0.3 + (b - a - 0.6) * rand()), room = ivy ? 0.12 : 0.3, d = side * (near + room + (far - near - 2 * room) * rand()), x = p.x - p.dz * d, z = p.z + p.dx * d, t = rand() * 6.283, k = 0.75 + 0.6 * rand();
           plants.push({ at: m4.makeRotationY(t).scale(X.setScalar(k)).setPosition(x, ctx.heightAt(x, z) + 0.03, z).clone(), sort: ivy ? 5 : Math.floor((Math.sin(x * 0.9) + Math.sin(z * 1.1 + 2) + 2 + rand()) / 5 * PETALS.length * 0.999) });
         }
@@ -108,7 +109,9 @@ export default {
       if (!leaves && ctx.hedgeLook?.spray && d < BUILD) leaves = bodies.map(({ body, places, many }, i) => set(sprays(THREE, body, many, 0.36, 1, 1), ctx.hedgeLook.spray, 'arbour-leaves', places, false, () => LEAF.map((v) => v * (0.95 + 0.2 * i))));
       const near = Math.hypot(d, Math.max(0, y - ctx.heightAt(...MIDDLE))) < level.small + 22;
       for (const m of small) m.visible = near;
-      for (const m of leaves ?? []) m.visible = near;
+      const inside = near && Math.hypot(x + 706, z - 1751) < INSIDE * (ctx.quality === 'cinematic' ? 2 : 1);
+      for (const m of leaves ?? []) m.visible = inside;
+      glasses.visible = inside;
     });
   },
 };
@@ -189,7 +192,7 @@ function foliage(THREE, closed, L) {
 /** A drop of glass on its wire, hanging from 0. */
 function drop(THREE) {
   const outline = [[0.0, 0], [0.004, 0.02], [0.03, 0.05], [0.07, 0.13], [0.1, 0.22], [0.1, 0.28], [0.07, 0.345], [0, 0.37]].map(([r, y]) => new THREE.Vector2(r, -y)).reverse();
-  const g = mergeGeometries([new THREE.LatheGeometry(outline, 14), new THREE.CylinderGeometry(0.003, 0.003, 0.5, 3).translate(0, 0.25, 0)]);
+  const g = mergeGeometries([new THREE.LatheGeometry(outline, 10), new THREE.CylinderGeometry(0.003, 0.003, 0.5, 3).translate(0, 0.25, 0)]);
   return g;
 }
 
