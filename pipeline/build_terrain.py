@@ -69,6 +69,11 @@ HILLS = [
     # The tower and the walk round it stand on level ground, in the photos about 18 m of wall show at every corner.
     {"name": "Skansen Kronan", "top": 51.0, "falls": 0, "side": 0.48, "level": True,
      "crest": [(-698, -1229), (-664, -1229), (-664, -1254), (-674, -1264), (-698, -1264)]},
+    # The old hospital by Grönsakstorget stands on what is left of the bastion Carolus Dux: a level yard, 3 m above the street in the east.
+    # The scan has it within 30 cm of this height from one end to the other.
+    {"name": "Carolus Dux", "top": 4.3, "falls": 0, "side": 0.5, "level": True,
+     "crest": [(-113, -574), (-110, -586), (-111, -598), (-116, -609), (-124, -618), (-134, -624), (-146, -627), (-157, -626), (-168, -621),
+               (-177, -613), (-183, -603), (-195, -571), (-190, -550), (-179, -537), (-161, -527), (-143, -527), (-127, -543)]},
 ]
 
 

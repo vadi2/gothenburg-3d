@@ -13,6 +13,7 @@ import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { paintLaneBikes } from '../core/bike-lanes.js';
 import { crossingPoints } from '../core/crossings.js';
 import { paintCrossing } from '../core/crossing-paint.js';
 import { MERGE_LINE } from '../core/road-width.js';
@@ -55,6 +56,8 @@ export default {
     const state = (ctx.streetDetails = { done: false }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
+      /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */
+      state.paintAt = (x, z) => { const p = streets.nearest(x, z, 12, M_MAJOR); return p && { half: p.hw, lines: p.lines, bikes: p.bikes ?? [] }; };
       const crossings = yield* findCrossings(crossingPoints(points), streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.filter((c) => c.zebra).length;
       state.crossings = crossings.list; // for tests
@@ -203,6 +206,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     for (const p of src.lines) {
       if (++n % 8 === 0) yield;
       for (const line of p.lines) laneLine(ctx, streets, crossings, p, line, wear, flat);
+      if (p.bikes) paintLaneBikes(ctx, streets, crossings, p, wear, flat, ROAD_Y + LIFT);
     }
     for (const c of src.zebras) {
       paintCrossing(ctx, streets, c, wear, flat, ROAD_Y + LIFT);
@@ -360,6 +364,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   }
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
+  if (ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // a car park right behind the kerb, open where its lanes come out
   if (state === KERB_ONLY) return state;
   // A wide footway runs on to the houses, past trees and terraces, or as far as nothing else is paved.
   if (p.wide) {
