@@ -34,8 +34,8 @@ export const LOOKS = {
 // Middle of each part (x east, z south, metres), by look.
 const HOUSES = {
   hillNorth: [[3137, 3295]], hillMiddle: [[3129, 3332]], hillSouth: [[3144, 3366]],
-  hillFlat: [[3130, 3289], [3100, 3332], [3151, 3318]], hillCourt: [[3141, 3346], [3131, 3315]], hillPorch: [[3149, 3383]],
-  hillLarge: [[3227, 3615]], hillTall: [[3149, 3509], [3166, 3505], [3284, 3674]], hillLargeLow: [[3322, 3643], [3303, 3699], [3281, 3635]],
+  hillFlat: [[3130, 3289], [3100, 3332], [3151, 3318]], hillCourt: [[3146, 3347], [3133, 3309]], hillPorch: [[3149, 3383]],
+  hillLarge: [[3227, 3607]], hillTall: [[3149, 3509], [3184, 3502], [3284, 3674]], hillLargeLow: [[3322, 3643], [3303, 3699], [3281, 3635]],
   hallTall: [[2443, 2714]], hallMain: [[2475, 2826]], hallLow: [[2412, 2723], [2499, 2795], [2481, 2907], [2422, 2834]],
 };
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
