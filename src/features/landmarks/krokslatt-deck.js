@@ -8,12 +8,15 @@ const WALL = paint('#8d8a82', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = 
 const AT = [1508.7, 2889.2], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 // The west side is cut at the way in, by the north-west corner.
 const RING = from([[1480.1, 2866.8], [1544.3, 2882.6], [1537.2, 2911.6], [1473, 2895.8], [1478.1, 2874.8]]), WAY_IN = 4, Y = 1.4, RAMP = 7; // Y: just clear of the game's hill, which is higher in the north than the real one; RAMP: as in deck-ramps.js, m
-const ROWS = [[[1510.2, 2882.5], [1505.6, 2901.8]], [[1525.6, 2886.5], [1521, 2905.6]]].map(from); // railings between two rows of cars
+const ROWS = [[[1509.3, 2882.3], [1504.7, 2901.6]], [[1524.7, 2886.3], [1520.1, 2905.4]]].map(from); // railings between two rows of cars
 const LAMPS = from([[1494.2, 2871.3], [1510.4, 2875.4], [1526.3, 2879.3], [1477, 2881.5], [1508.6, 2889], [1524, 2893]]);
 const thick = ({ a, b, n: [nx, nz] }) => [a, b, [b[0] - nx * 0.35, b[1] - nz * 0.35], [a[0] - nx * 0.35, a[1] - nz * 0.35]];
 const walls = edges(RING), sides = walls.filter((e, i) => i !== WAY_IN), rows = ROWS.map((r) => edges(r)[0]);
 
-export default [{ name: 'Krokslätt, parking deck', at: [1509, 2889], origin: AT, heading: 0, door: [-32, -21], open: true, deck: { ring: RING, y: Y }, solids: [...sides, ...rows].map(thick), build }];
+/** The railings between the rows, in the world. They stop a bike as posts, through deck-ramps.js: a wall there would push the cars out of their bays. */
+export const RAILS = rows.map((e) => [0, e.len].map((t) => { const [x, z] = at(e, t, -0.15); return [x + AT[0], z + AT[1]]; }));
+
+export default [{ name: 'Krokslätt, parking deck', at: [1509, 2889], origin: AT, heading: 0, door: [-32, -21], open: true, deck: { ring: RING, y: Y }, solids: sides.map(thick), build }];
 
 function build(p, f, drop) {
   const foot = -drop - 0.5;
