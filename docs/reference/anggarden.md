@@ -33,6 +33,12 @@ outlines of nothing (small ones over 4.5 m); and one shed that our street runs t
   The grey and blue strips in the photo of 2025 are the north front and the shaded slope of the roof, not steps in it.
 - **Guess:** the walls of the pavilions and what the new school hall holds. Its gable is pale salmon in the photo of 2025.
 
+## Houses that stand by themselves
+69 houses had a look of the game's own: villas by Slottsskogsvallen, club houses, garages, kiosks, Mossebergsskolan, sports halls. Each now has the shape and colour of roof of the photo of 2025,
+listed in `src/buildings/districts/guldheden-singles.js`. **The round tower** at -19,2312 (roof edge 116.3 m above the sea): white, with rows of small windows, and round its western half a lower
+shell of pale blue-grey sheet and glass at -26,2312 (110.3 m) (photos of 2021, 2025). **Guess:** nearly all walls; they hardly show from above. **Not seen:** -1342,3762 · -936,2886 · 358,2960, under trees.
+**Guldheden's water tower**, 187,2998: edge of the roof 117.9 m, room on top 122.6 m, ground 100.6 m on the city's base map; it stood 3.5 m too high. The arches are scaled with it.
+
 ## The school yards
 Traced on the photo of 2025, laid by `pipeline/guldheden_yards.py`; the map has lawn there. **Guldhedsskolan**: asphalt from the pavilions to the long house, a basketball court of 18 × 13.7 m, a play
 yard on sand, a round one on gravel, two beds, a green mat; west of the pitch asphalt and sand under the swings. The painted squares and the climbing frames are missing. **Mossebergsskolan**,

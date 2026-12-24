@@ -1,12 +1,13 @@
 // Guldheden's water tower of 1951, after photographs and the text in the city museum's book: a wide round tower of yellow brick, a tall
 // arcade with rows of concrete columns inside, a closed band round the tank above it, and a small glazed room with a balcony on top.
-// The plan is the map's; heights are measured off a photo against the known width.
+// The plan is the map's. The city's base map has the edge of the roof 17.3 m above the ground there and the roof of the room on top 22.0 m; the arches keep
+// their share of the height from a photo.
 import { paint } from '../../core/landmark-kit.js';
 import { LIT } from './facade.js';
 
 const BRICK = paint('#a59074', 'brick'), CONCRETE = paint('#b9b4a8', 'ochre'), FLOOR = paint('#8f8a7f', 'paving'), FELT = paint('#8494a0', 'roofing'), IRON = paint('#2c3032', 0), EDGE = paint('#d2cdc0', 'step');
 
-const R = 20, ARCHES = 24, HALF = 1.72, SPRING = 8.9, TOP = 20.6, DEEP = 1.1;
+const R = 20, ARCHES = 24, HALF = 1.72, SPRING = 7.1, TOP = 17.1, DEEP = 1.1;
 
 export default [
   { name: 'Guldheden water tower', at: [187, 2998], origin: [187, 2998], heading: 0, door: [0, 20], build: tower },
