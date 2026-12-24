@@ -11,8 +11,8 @@ Photo names such as `[haga-street]` are explained in [photos.md](photos.md): lin
 Compare them with a screenshot at a similar hour, not with a colour constant in the code. Differences between two things in the
 same photo are more reliable than any single value.
 
-**About the house numbers.** They are places in the list in `public/data/buildings.json` and shift when houses are added. #992 moved every number from 8405 up by 25 (7590 to 8404 by less):
-pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordinates decide.** `worst-first.md` has the new numbers.
+**About the house numbers.** They are places in the list in `public/data/buildings.json` and shift when houses are added or removed: #992 moved most of them up by 25, and #972 and others
+have moved nearly all of them down since, by up to 700. **The coordinates decide.** `worst-first.md` and the pages that say so have the numbers of one version, `git show 62f6bc7f:public/data/buildings.json`; older pages have older ones.
 
 ## By subject
 | File | The one thing to remember |
@@ -129,7 +129,7 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | Victoriapassagen, Vallgatan | -76,382 | Orange-pink over granite for cream with a painted frieze | sveahuset |
 | The auction house, Klippan | -3692,2018 | A rust-red office for a red brick works of around 1900 | sveahuset |
 | The street at Klippan | -3637,2036 | Old wooden house for new brick flats; yellow brick for a dark red sugar works | klippan-karl |
-| Karl Johansgatan at Kaptensgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |
+| Karl Johansgatan at Kaptensgatan (a) | -2178,1034 | Left corner right since #1091; the right one white plaster for beige boards with balconies | klippan-karl |
 | The hotel at Lindholmen's river front | -1421,-14 | Grey bands for a patchwork of squares | klippan-karl |
 | Oceanen | -1984,948 | Clean white with shops for stained plaster and a painted square | klippan-karl |
 | The hotel by the moat, Grönsakstorget | -42,578 | One yellow front and an empty square for a row of houses and a full car park | wall-paintings |
@@ -186,7 +186,7 @@ pages written before 24 December 2026, 15:30 UTC have the old ones. **The coordi
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right height since #933; yellow brick and white for pink-brown and cream, no paintings | curiosa-artilleriet-old-library |
 | Liseberg's harbour | 1712,1377 | Blocks of flats for painted wooden houses | parks-and-liseberg |
-| The Palm House from the air | 598,191 | Dark glass, no lanterns on the wings, thin paths for a gravel yard | tradgardsforeningen |
+| The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is left | tradgardsforeningen |
 | Magasinsgatan's corner house | -205,560 | Right since #915 | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | Right since #928; the forecourt is left | curiosa-artilleriet-old-library |
 | Artilleriet's yard | -262,457 | The yellow hall right since #915; pale setts for asphalt | curiosa-artilleriet-old-library |

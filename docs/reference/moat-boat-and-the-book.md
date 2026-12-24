@@ -23,7 +23,7 @@ The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - **Still open:** the stairs with yellow rails. The edge on the park side and the rough dark quay wall were built in #1063, see [the two sides of the moat](moat-sides.md); not compared yet.
 
 Around it, seen from the path on the park side:
-- **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall.
+- **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall until #1063.
 - Old limes and elms (a) hang over it, trunks more than a metre thick with moss; the shadow of the leaves covers the ground. Black lamp posts with a glass lantern, about 5 m.
 - The bridge is **brown-pink stone** `#947c6e` with a low flat arch and a closed stone parapet; in the game paler, with a light balustrade.
 - The houses behind, left to right: grey-beige with awnings; white, three floors, orange tile; **yellow, two floors under a high black-brown curved roof** (at Kungsportsplatsen's west side); the gap with the green horseman; the grey house in [Kungsportsplatsen](curiosa-artilleriet-old-library.md). In the game they are all taller, with pale green roofs on the nearest.
