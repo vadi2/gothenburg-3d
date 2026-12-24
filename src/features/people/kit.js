@@ -5,7 +5,7 @@
 //
 // aKit: x = which thing (0: the body itself), y = what it is made of (8, 9: straps, 10, 11: a backpack and its pocket, 12, 13: a shoulder bag and its flap).
 export const PHONE = 1, PACK = 2, BAG = 3, TOTE = 4, UMBRELLA = 5;
-const CLOTH = 1, LEATHER = 2, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7, STRAP = 8, TAIL = 9, SACK = 10, POCKET = 11, SATCHEL = 12, FLAP = 13; // strap: padded; tail: the webbing below its buckle
+const CLOTH = 1, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7, STRAP = 8, TAIL = 9, SACK = 10, POCKET = 11, SATCHEL = 12, FLAP = 13; // strap: padded; tail: the webbing below its buckle
 /** With a backpack, shoulder bag or tote bag: it stands on the ground beside the feet of someone who sits. */
 export const DOWN = 32;
 
@@ -105,7 +105,7 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
       const round = g(r, 0).distanceTo(g(r, cols)) < 1e-6; // closed: the seam looks both ways
       const across = V().subVectors(g(r, c === cols && round ? 1 : c + 1), g(r, c === 0 && round ? cols - 1 : c - 1)), along = V().subVectors(g(r + 1, c), g(r - 1, c));
-      const q = across.cross(along); if (turn) q.negate();
+      const q = along.cross(across); if (turn) q.negate();
       if (q.lengthSq() < 1e-12) q.set(0, r ? -1 : 1, 0);
       n.push(q.normalize());
     }
@@ -165,13 +165,16 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   };
   const soften = (pts) => { for (let n = 0; n < 2; n++) pts = pts.map(([p, o], i) => (i && i < pts.length - 1 ? [p.clone().multiplyScalar(2).add(pts[i - 1][0]).add(pts[i + 1][0]).divideScalar(4), o.clone().add(pts[i - 1][1]).add(pts[i + 1][1]).normalize()] : [p, o])); return pts; };
   /** A strap that is worn: rounded across, [position, the way out, width] a point. Its uv: 0.5 + across (-1..1) / 20, and half its length in metres. */
-  const strap = (points, thick, part, made) => {
+  const strap = (points, thick, part, made, held = null) => { // held: the joint that what hangs on its ends is fixed to
     const step = [6, 2, 1][detail], pts = points.filter((_, i) => i % step === 0 || i === points.length - 1);
     // What the skin below does, evened out along the strap: one spot moves with the shoulder, the next with the back.
     const near = pts.map(([p]) => skin(p)), eased = (i) => {
       const sum = new Map();
       for (let d = -2; d <= 2; d++) { const [j, w] = near[Math.max(0, Math.min(near.length - 1, i + d))]; j.forEach((b, n) => { if (w[n]) sum.set(b, (sum.get(b) ?? 0) + w[n] * (3 - Math.abs(d))); }); }
-      return four(sum);
+      if (!held) return four(sum);
+      const end = pts[i][0].distanceTo(pts[i < pts.length / 2 ? 0 : pts.length - 1][0]), firm = 1 - Math.min(1, end / 0.15), all = [...sum.values()].reduce((a, b) => a + b, 0), to = at(held)[0];
+      for (const [b, w] of sum) sum.set(b, w * (1 - firm));
+      return four(sum.set(to, (sum.get(to) ?? 0) + all * firm));
     };
     const profile = [[[-1, 0], [-0.86, 0.75], [-0.4, 1], [0.4, 1], [0.86, 0.75], [1, 0]], [[-1, 0], [-0.6, 1], [0.6, 1], [1, 0]], [[-1, 1], [1, 1]]][2 - detail], m = profile.length, start = first + out.kit.length / 2;
     let far = 0;
@@ -251,8 +254,8 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     hung = spot;
     // The strap comes down to a ring at each upper corner of the bag; pts goes up the front and down the back.
     const ahead = V(-face.z, 0, face.x), ring = (s) => spot.clone().addScaledVector(ahead, s * 0.118 * k).add(V(0, 0.088 * k, 0)), above = pts.slice(2, -2).filter(([p]) => p.y > spot.y + 0.15 * k);
-    const worn = drape(above, 0.002, true), whole = [[ring(1), face], ...worn.slice(2, -2), [ring(-1), face]].map(([p, o]) => [p, o.clone()]);
-    strap(soften(whole).map(([p, o]) => [p, o, 0.036 * k]), 0.003, BAG, STRAP);
+    const worn = drape(above, 0.002, true), whole = [[ring(1), face], ...worn.slice(2, -2), [ring(-1), face]];
+    strap(soften(whole).map(([p, o]) => [p, o, 0.036 * k]), 0.003, BAG, STRAP, 'Bip01_Spine');
     if (detail === 2) for (const e of [1, -1]) box(ring(e).add(V(0, 0.004 * k, 0)), face, V(0, 1, 0), [0.044 * k, 0.014 * k, 0.012 * k], BAG, METAL, rigid('Bip01_Spine'), 0.5);
     /** Filled canvas: it sags at the foot and bulges in front. Its uv unrolls it: metres from the middle of its front. */
     const satchel = (m, [w, h, d], made) => grid([3, 6, 9][detail], [8, 20, 28][detail], (r, q) => {
@@ -282,7 +285,7 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
 
   // ---------- Where the bags are to be moved from, for whoever puts them down: the middle of each, at its foot.
   const foot = { [PACK]: V(0, mid.y - tall / 2, mid.z), [BAG]: V(0, 0, 0), [TOTE]: V(0, -0.56, 0) };
-  if (hung) foot[BAG].copy(hung).add(V(0, -0.095 * k, 0));
+  if (hung) foot[BAG].copy(hung).add(V(0, -0.112 * k, 0));
 
   // ---------- Body and things in one geometry.
   const geo = new THREE.BufferGeometry(), join = (attribute, more, Type, size, normalized) => {
@@ -320,15 +323,15 @@ vec3 kitPlace(mat4 pose, vec3 at) { return kitDown() ? kitStand() : aKit.x < 3.5
 vec3 kitNormal(mat4 pose, vec3 n) { return kitDown() ? (aKit.x < 2.5 ? vec3(-n.z, n.y, n.x) : n) : aKit.x < 3.5 ? mat3(pose) * n : n; }
 `;
 const dark = 'vec3(0.022, 0.022, 0.025)';
-/** For the fragment shader: colour and roughness of the things. vKit: aKit, then the colour of the bag; vCarry: the seed. photo: denim and leather. */
+/** For the fragment shader: colour and roughness of the things. vKit: aKit, then the colour of the bag; vCarry: the seed. photo: denim. */
 export const KIT_FRAGMENT = /* glsl */`
 varying vec2 vKit; varying vec3 vBag; varying float vUmbrella;
 void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out vec2 tilt, out float glow) {
   colour = vBag + 0.016; rough = 0.9; tilt = vec2(0.0); glow = 0.0;
-  float made = vKit.y > 9.5 ? 1.0 : vKit.y > 7.5 ? (vKit.x < 2.5 ? 3.0 : 2.0) : vKit.y; // a strap: webbing or leather
+  float made = vKit.y > 9.5 ? 1.0 : vKit.y > 7.5 ? (vKit.x < 2.5 ? 3.0 : 2.0) : vKit.y; // 2: the strap of a shoulder bag
   float across = 0.0, fine = 0.0;
   if (vKit.y > 7.5 && vKit.y < 9.5) { across = (uv.x - 1.0) * 10.0; fine = 1.0 - smoothstep(0.0008, 0.003, abs(px.y) + abs(py.y)); uv.x = 1.0 + across * 0.028; px.x *= 0.28; py.x *= 0.28; }
-  if (vKit.y > 11.5) { // a satchel of canvas, some of leather; tabs of leather hold the flap
+  if (vKit.y > 11.5) { // a satchel of canvas; tabs of leather hold the flap
     bool flap = vKit.y > 12.5;
     vec2 at = uv - 1.0; float w = max(length(px) + length(py), 0.0006), seed = fract(vBag.r * 91.0 + vBag.b * 57.0), near = 1.0 - smoothstep(0.0008, 0.0025, w);
     Photo p = denimLoose(uv * 1.7, px * 1.7, py * 1.7);
@@ -348,8 +351,8 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
     colour = mix(colour, colour * 0.5, 0.8 * (1.0 - smoothstep(0.0, 0.004 + w, strip)));
     colour = mix(colour, hide * (0.85 + 0.3 * near * step(0.45, fract(at.y * 200.0)) * (1.0 - smoothstep(0.0004, 0.001, abs(tab.x + 0.0025)))), 1.0 - smoothstep(0.0, w, strip));
     if (flap) { // its buckle
-      vec2 b = abs(vec2(abs(at.x) - 0.068, at.y + 0.048)) - vec2(0.0125, 0.009); float frame = abs(max(b.x, b.y)) - 0.0016, on = 1.0 - smoothstep(0.0, w, frame);
-      colour = mix(colour, vec3(0.42, 0.39, 0.33), on); rough = mix(rough, 0.35, on);
+      vec2 b = abs(vec2(abs(at.x) - 0.068, at.y + 0.048)) - vec2(0.0125, 0.0075); float frame = abs(max(b.x, b.y)) - 0.0012, on = (1.0 - smoothstep(0.0, w, frame)) * min(1.0, 0.0035 / w);
+      colour = mix(colour, vec3(0.27, 0.235, 0.17), on); rough = mix(rough, 0.35, on);
     }
   } else if (vKit.y > 9.5) {
     Photo p = denimLoose(uv * 1.7, px * 1.7, py * 1.7);
@@ -394,15 +397,12 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
       } else { colour *= 0.85 + 0.3 * fine * (0.5 + 0.5 * sin(across * 14.0)); rough = 0.6; }
     }
   } else if (made < 2.5) {
-    rough = 0.52;
-    Photo p = leather(uv, px, py);
-    colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.8 * photoOn); tilt = p.tilt * photoOn * 0.8;
-    if (vKit.y > 7.5) { // broad webbing, woven in ribs, with a darker stripe along each edge
-      float edge = abs(across), rib = 0.5 + 0.5 * sin(uv.y * 2600.0 + 3.0 * edge);
-      colour = mix(vBag * 0.55, vec3(0.04, 0.038, 0.036), 0.55); rough = 0.85;
-      colour *= 0.86 + 0.28 * fine * rib + 0.1 * sin(uv.y * 23.0);
-      colour *= 1.0 - 0.3 * (1.0 - smoothstep(0.05, 0.1, abs(edge - 0.62))) - 0.55 * smoothstep(0.84, 1.0, edge);
-    }
+    // Broad webbing, woven in ribs, with a darker stripe along each edge.
+    Photo p = denimLoose(uv, px, py);
+    float edge = abs(across), rib = 0.5 + 0.5 * sin(uv.y * 2600.0 + 3.0 * edge);
+    colour = mix(vBag * 0.55, vec3(0.04, 0.038, 0.036), 0.55); tilt = p.tilt * photoOn * 0.8; rough = 0.85;
+    colour *= 0.86 + 0.28 * fine * rib + 0.1 * sin(uv.y * 23.0);
+    colour *= 1.0 - 0.3 * (1.0 - smoothstep(0.05, 0.1, abs(edge - 0.62))) - 0.55 * smoothstep(0.84, 1.0, edge);
   } else if (made < 4.5) { colour = vec3(0.5, 0.48, 0.44); rough = 0.35; }
   else if (made < 5.5) { colour = vec3(0.012); rough = 0.25; }
   else if (made < 6.5) { // a list of messages on a pale screen

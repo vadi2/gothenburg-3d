@@ -353,7 +353,7 @@ export default {
         Object.assign(p, colours, { style: HAIR[hair], top: TOP[top], legs: LEGS_IN[legs], flags: p.flags & (F_UMBRELLA | F_PACK | F_BAG | F_TOTE), girth: 1 });
       }
     }
-    const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim', 'leather']); // for bags; must be asked for early
+    const photo = ctx.quality === 'cinematic' && ctx.materials.use(['denim']); // for bags; must be asked for early
     ctx.later('people', async (tools) => {
       const { createScanned } = await import('./people/scanned.js'); // after the game is playable, so not in the main download
       const s = await createScanned(ctx, tools, { night: uniforms.uNight, seconds: uniforms.uTime, wet: uniforms.uWet, photo, clearLens });
