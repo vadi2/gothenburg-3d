@@ -17,7 +17,7 @@ import { placeAllotments } from './allotments.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
-const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops. [x0, z0, x1, z1]
+const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -2758, 2438]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops; the pool Plaskis. [x0, z0, x1, z1]
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
