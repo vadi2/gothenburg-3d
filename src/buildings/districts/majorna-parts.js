@@ -24,7 +24,9 @@ export const LOOKS = {
   hallGreen: hall('#8fa79b', '#a3b8ac'), hallMoss: hall('#5f6a5e', '#59655a'), hallPale: hall('#8a8f91', '#a8adb0'),
   // Karl Johansgatan 13 and 17, 1881 and 1882, and between and behind them what was built after 1985.
   oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], roof: 'gabled', sheet: '#5f6467' },
-  oktantenTiles: { style: LANDSHOVDING, walls: ['#dac591'], roof: 'gabled', tiles: 1, felt: '#c07b5f' },
+  // Number 13 on the corner of Kommendörsgatan: boards down to the ground, a wooden balcony on each upper floor of the cut corner, which alone faces
+  // `to` squarely enough (docs/reference/klippan-karl-johansgatan-hotel.md).
+  karlJohan13: { style: WOOD, walls: ['#a98c75'], foot: [3.4, '#94806f'], roof: 'gabled', tiles: 1, felt: '#c07b5f', cap: '#a3604f', balcony: { cols: ['#8f7460'], every: 2, from: 0, min: 2.5, to: [0.75, -0.1] } },
   oktantenNew: { style: LAMELLA, walls: PALE, roof: 'gabled', sheet: '#6b7073', cap: '#6b7073' },
   oktantenFlat: flat(PALE),
   // Bangatan: 10 of 1900, plaster with a little red brick; 16 of 1906, brick, a house on the street and one in the yard; 12 and 14 have
@@ -62,7 +64,7 @@ const HOUSES = [
   [-2217, 1381, 'asplund'], [-2201, 1337, 'asplundWing'], [-2165, 1346, 'school1875'],
   [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3131, 2446, 'sanna'],
   [-2391, 1133, 'kronan'], [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2493, 1172, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2435, 1158, 'hallPale'],
-  [-2266, 1059, 'oktantenSheet', THREE, 1], [-2228, 1038, 'oktantenTiles', THREE, 1], [-2244, 1053, 'oktantenNew'], [-2268, 1033, 'oktantenNew'], [-2242, 1031, 'oktantenFlat'],
+  [-2266, 1059, 'oktantenSheet', THREE, 1], [-2227, 1038, 'karlJohan13', THREE, 1], [-2244, 1053, 'oktantenNew'], [-2268, 1033, 'oktantenNew'], [-2242, 1031, 'oktantenFlat'],
   [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
   [-1889, 999, 'bangatan6'], [-1874, 997, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],
   [-2676, 2195, 'mariaplanSlab'], [-2677, 2204, 'mariaplanShops'],

@@ -15,11 +15,11 @@ Photo [klippan-street], dusk. Bridge tower, houses and road fall in the same pla
 | **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A wide pavement of pale slabs |
 | **The bridge** | Truss **green** `#224f4a`, towers grey | Right |
 
-## Karl Johansgatan at Kaptensgatan (a), from -2178,1034 facing yaw 246, field of view 53
+## Karl Johansgatan at Kommendörsgatan (a), from -2178,1034 facing yaw 246, field of view 53
 Photo [karl-johan-corners], May, early evening. The street between the houses matches: rails in asphalt, limes on the left, blue and white signs.
 - **Left corner** (block 13929, 13926): **orange-beige boards**, `#9f715a` in shade, lying, with moulded frames and small gables over the first-floor windows. **Ground floor in grey-brown plaster cut into blocks.**
-  On the cut corner a **closed bay two floors high**, round-topped window below, straight above, balustrades between. Over it **a steep, slightly curved red sheet turret** `#b15946` with an iron crest; red mansard `#944d4a` with round attic windows. *Game*: green boards over red brick, no bay and no turret.
-- **Right corner** (13930): beige-brown boards `#987158`, the ground floor boarded as well `#81695b`. In the cut corner **two wooden balconies one above the other** on carved brackets, a red-brown double door below, low half windows under the eaves, thin red roof edge. *Game*: white plaster, a shop, a green roof.
+  On the cut corner a **closed bay two floors high**, round-topped window below, straight above, balustrades between. Over it **a steep, slightly curved red sheet turret** `#b15946` with an iron crest; red mansard `#944d4a` with round attic windows.
+- **Right corner** (13930): beige-brown boards `#987158`, the ground floor boarded as well `#81695b`. In the cut corner **two wooden balconies one above the other** on carved brackets, a red-brown double door below, low half windows under the eaves, thin red roof edge.
 - Farther down on the right a blue-grey house with bays, then plaster houses, each its own colour.
 
 ## The hotel at Lindholmen's river front, house 14825, from -1421,-14, 3 m up, facing yaw 295, field of view 45
