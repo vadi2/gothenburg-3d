@@ -20,6 +20,19 @@ export function picketFence(THREE) {
   return pieces(THREE, model(THREE, parts), parts, (i) => -1 - i);
 }
 
+/** An iron railing: thin uprights between two rails, and a post at the start. */
+export function railing(THREE) {
+  const iron = '#1c1e1f', parts = [[box(THREE, 0.03, 0.035, 1, 0, 0.14, 0), iron], [box(THREE, 0.03, 0.035, 1, 0, 0.94, 0), iron], [box(THREE, 0.05, 1.1, 0.05, 0, 0.45, -0.475), iron]];
+  for (let i = 1; i < 8; i++) parts.push([without(box(THREE, 0.014, 0.8, 0.014, 0, 0.54, -0.475 + i / 8), ['y']), iron]);
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
+/** A low wall of smooth grey blocks, one a metre, under flat slabs that stand out a little. */
+export function smoothWall(THREE) {
+  const parts = [[without(box(THREE, 0.28, 0.58, 0.99, 0, 0.17, 0), ['y']), '#a3a19b'], [box(THREE, 0.36, 0.08, 0.994, 0, 0.5, 0), '#b4b2ac']];
+  return pieces(THREE, model(THREE, parts), parts, (i) => i + 1);
+}
+
 /** Three courses of rough stones, no two the same, with flat ones on top. */
 export function stoneWall(THREE) {
   const parts = [[without(box(THREE, 0.31, 0.56, 1, 0, 0.17, 0), ['y', 'z']), '#6d6a64']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98']; // first the mortar behind them

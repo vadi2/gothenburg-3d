@@ -2,6 +2,7 @@
 // knows none of it, so it is invented, always the same: every house has one kind, open where its door and its drive are.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray } from '../core/geo.js';
+import { villaSurveyed } from './surveyed.js';
 
 const VILLAS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']);
 const CARS = new Set(['garage', 'garages', 'carport']);
@@ -30,8 +31,8 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
     const x = (box[0] + box[2]) / 2, z = (box[1] + box[3]) / 2;
     if (Math.hypot(x, z) < far || skip(x, z)) continue;
     if (!villa) { drives.insert([x, z], x, z, x, z); continue; }
-    const t = hash(x, z, 31), kind = t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
-    villas.insert({ gates: [], way: null, box, ring, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
+    const known = villaSurveyed(x, z), t = known ? 0.6 : hash(x, z, 31), kind = t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
+    villas.insert({ known, gates: [], way: null, box, ring, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
   }
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; if (Math.hypot(e[i], e[i + 1]) > far) doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]); }
@@ -56,7 +57,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
       const now = m <= L ? what(ax + dx * m, az + dz * m) : null;
       if (now !== who || (who && m - from >= LONGEST)) {
         const to = now === who ? m : m - STEP, len = to - from;
-        if (who && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
+        if (who && !who.known && len >= SHORTEST) add(ax + (dx * (from + to)) / 2, az + (dz * (from + to)) / 2, dx * turn, dz * turn, len, who.kind, sort, who.luck, who.h);
         from = now === who ? to : m; who = now;
       }
       if (m > L) return;
@@ -83,8 +84,8 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
           last = v;
           if (!v?.kind || !free(x, z) || crowded(x, z, 0.9) || ctx.blockedAt(x + nx * 0.9, z + nz * 0.9)) return null;
           const beside = Math.abs(((x - v.x) * dx + (z - v.z) * dz) * v.drive - v.half - DRIVE);
-          if (beside < STEP && !(v.way?.off <= beside)) v.way = { x, z, nx, nz, off: beside }; // gardens.js lays a drive there
-          if (beside < DRIVE) return null;
+          if (!v.known && beside < STEP && !(v.way?.off <= beside)) v.way = { x, z, nx, nz, off: beside }; // gardens.js lays a drive there
+          if (!v.known && beside < DRIVE) return null;
           if (opening(doors, x, z, nx, nz, GATE)) {
             const last = v.gates.at(-1), m = (x - p[i]) * dx + (z - p[i + 1]) * dz;
             if (last?.i === i && last.side === side && m - last.to < 1.5 * STEP) last.to = m; else v.gates.push({ i, side, from: m, to: m, ax, az, dx, dz, nx, nz, kind: v.kind });

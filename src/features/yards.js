@@ -180,8 +180,8 @@ export default {
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
         ctx.posts.push({ kind: 'planter', items: planters, shade: [], parts: ({ len, wide }) => [-1, 1].map((o) => [(o * (wide - 0.5)) / 2, 0.25 - len / 2, (o * (wide - 0.5)) / 2, len / 2 - 0.25, 0.25]) });
-        const walls = edges.filter((r) => r.kind === 'wall'), line = (r) => ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; };
-        ctx.posts.push({ kind: 'fence', items: edges.filter((r) => r.kind !== 'wall'), parts: line(0.05) }, { kind: 'fence', items: walls, shade: [], parts: line(0.18) }); // no soft shade: see the planters
+        const solid = (r) => r.kind === 'wall' || r.kind === 'blocks', walls = edges.filter(solid), line = (r) => ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; };
+        ctx.posts.push({ kind: 'fence', items: edges.filter((r) => !solid(r)), parts: line(0.05) }, { kind: 'fence', items: walls, shade: [], parts: line(0.18) }); // no soft shade: see the planters
         ctx.stats.yards = { rows: rows.length, edges: edges.length, ...count };
       }
       const { x, y, z } = camera.position;

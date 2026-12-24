@@ -11,6 +11,7 @@ import { indexGreen } from '../features/terrain-tree-beds.js';
 import { OTHERS } from './estates.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
+import { placeSurveyed, villaSurveyed } from './surveyed.js';
 import { placeGardens } from './gardens.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
@@ -42,10 +43,10 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  */
 export function* placeRows(ctx) {
   const data = {};
-  for (const layer of ['landuse', 'roads', 'bedrock']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
+  for (const layer of ['landuse', 'roads', 'bedrock', 'plot-lines']) { let ready = false; ctx.load(layer).then((v) => { data[layer] = v; ready = true; }); while (!ready) yield; }
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, surveyed: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     if (Math.hypot(e[i], e[i + 1]) > TOWN - 100) doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -126,7 +127,8 @@ export function* placeRows(ctx) {
   yield* placeThickets({ crowded, add, free: (x, z, room) => free(x, z, room, 0, false, true) });
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
-  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: others, far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true) });
+  const plots = yield* placePlots(ctx, data.roads.segments, { crowded, add, skip: (x, z) => others(x, z) && !villaSurveyed(x, z), far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true) });
+  yield* placeSurveyed(ctx, data['plot-lines'], plots.villas, add);
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z),
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
