@@ -67,6 +67,25 @@ export function warmPrograms(ctx) {
   }
   const ready = (key) => known.get(key)?.isReady();
 
+  const age = new WeakMap(); // program -> frames since it was built; Infinity: asked
+  /**
+   * A linked program still makes the page wait for the driver the first time it is drawn with: three.js then asks for its
+   * messages, uniforms and attributes. Landing draws with some forty for the first time at once, so ask for one per frame before that.
+   * Not in its first second: not every browser can say whether a program is linked (isReady() is always true then), and asking waits for it.
+   */
+  function askOne() {
+    const end = performance.now() + 0.5;
+    let asking = true;
+    for (const p of renderer.info.programs) {
+      const frames = age.get(p) ?? 0;
+      if (frames === Infinity) continue;
+      if (!asking || frames < 60 || !p.isReady()) { age.set(p, frames + 1); continue; }
+      age.set(p, Infinity);
+      p.getUniforms(); // takes no time if it has been drawn with
+      asking = performance.now() < end;
+    }
+  }
+
   return {
     /**
      * `what` is a mesh that will be drawn some time (it need not be in the scene), or a function that compiles one
@@ -99,6 +118,7 @@ export function warmPrograms(ctx) {
       }
       const { programs } = renderer.info, before = programs.length, end = performance.now() + 2;
       while (queue.length && programs.length === before && performance.now() < end) queue.shift()(); // most turn out to exist
+      if (programs.length === before) askOne();
       for (let i = held.length; i-- > 0;) if (held[i].keys.every(ready)) { held[i].object.visible = true; held.splice(i, 1); }
     },
   };
