@@ -610,7 +610,7 @@ export const extruder = {
             );
           }
           const stacked = homes || style === LAMELLA ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
-          if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
+          if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
         if (roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap)) {
@@ -651,7 +651,7 @@ export const extruder = {
       }
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
-      if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, yE - PARAPET, o.rise); }
+      if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone();
@@ -808,11 +808,11 @@ export const extruder = {
 
       /** Dormers above the windows of the top floor, every bay or every other one. `arch`: how high their round tops are, if they have them. */
       function addDormers(r, y, slope, seed, arch, spread, fronts) {
-        const n = r.length, sill = 0.45, every = spread > 1 ? spread : rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
+        const n = r.length, sill = 0.45, own = look?.dormerBay, every = spread > 1 ? spread : own || rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
         cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
-          const bays = Math.floor(L / BAY[STONE] + 0.25);
+          const bays = own ? Math.round(L / own) : Math.floor(L / BAY[STONE] + 0.25);
           if (bays < 3 || next?.[i]) continue; // none against the wall of the house next door
           for (let b = 1; b < bays - 1; b += every) {
             const u = (b + 0.5) * L / bays, x = r[i] + dx * u, y0 = r[i + 1] + dy * u;
