@@ -7,10 +7,10 @@ import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
 import { hedge, shrub, sprays, blooms, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 
-// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, wild: how many of those, up to wildReach m; room: plants at once
+// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
-  standard: { reach: 130, fine: 26, loose: 20, many: 34, bloom: 45, blooms: 700, twigs: 54, farTwigs: 16, wild: 500, wildReach: 75, room: 2200, px: 512, file: 'materials/leaves.webp' },
-  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, bloom: 110, blooms: 2500, twigs: 110, farTwigs: 30, wild: 2500, wildReach: 200, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
+  standard: { reach: 130, fine: 26, loose: 20, many: 34, bloom: 45, blooms: 700, twigs: 42, farTwigs: 10, farTwig: 0.8, wildShadow: false, wild: 500, wildReach: 75, room: 2200, px: 512, file: 'materials/leaves.webp' },
+  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, bloom: 110, blooms: 2500, twigs: 110, farTwigs: 30, farTwig: 0.62, wildShadow: true, wild: 2500, wildReach: 200, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
 };
 const STEP = 5;        // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 70;  // m above the ground at which they are too small to matter
@@ -77,8 +77,8 @@ export default {
       const wild = wildMaterial(THREE, level.wildReach, map);
       wet.push(wild);
       wild.color.setScalar(rain);
-      meshes.wild.fine = make('yard-wild', mergeGeometries([wildBush(THREE, level.twigs, 0.44, false), wildBush(THREE, 0, 0, true)]), wild, 160, true);
-      meshes.wild.far = make('yard-wild-far', wildBush(THREE, level.farTwigs, 0.66, false), wild, level.wild, false);
+      meshes.wild.fine = make('yard-wild', mergeGeometries([wildBush(THREE, level.twigs, 0.47, false), wildBush(THREE, 0, 0, true)]), wild, 160, level.wildShadow);
+      meshes.wild.far = make('yard-wild-far', wildBush(THREE, level.farTwigs, level.farTwig, false), wild, level.wild, false);
       ctx.prepare(meshes.wild.fine, true);
       ctx.prepare(meshes.hedge.loose, true);
       ctx.prepare(meshes.shrubs.loose, true);
