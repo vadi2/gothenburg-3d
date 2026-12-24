@@ -254,6 +254,36 @@ vec3 fSash(int style, vec3 wall, float seed, vec3 white) {
 }
 
 // Half the width and height of a street door.
+// Painted sheet from the photo, cut from the metre between two of its seams: x 0..1 across the sheet, y in metres, id picks the piece, worn how much shows.
+// Scratches and dull patches, with little of the photo's own blue and rust.
+Photo fSheet(vec2 at, float id, float worn, vec2 dx, vec2 dy) {
+  Photo s = photoFixed(11, vec2(0.84 + 1.02 * at.x, at.y + 7.3 * id), dx, dy);
+  s.tint = mix(vec3(1.0), mix(vec3(dot(s.tint, vec3(0.333))), s.tint, 0.2), worn);
+  return s;
+}
+
+// The leaf of a garage or a hall: sections half a metre high that fold up under the ceiling. q: from the middle, and up from its foot.
+vec3 fLeaf(vec2 q, float wide, vec3 paint, float id, bool lights, vec2 dx, vec2 dy, vec2 px, float px1) {
+  float nth = floor(q.y * 2.0), s = fract(q.y * 2.0) * 0.5, close = 1.0 - smoothstep(0.01, 0.04, px1);
+  vec3 c = paint * (0.97 + 0.06 * fHash(vec2(nth, id * 31.0)));
+  if (photoOn > 0.0 && px1 < 0.4) {
+    float x = q.x + 40.0 + 0.37 * nth;
+    Photo sheet = fSheet(vec2(abs(mod(x, 2.0) - 1.0), q.y), fHash(vec2(nth, id * 17.0)), 0.75, dx, dy);
+    c *= mix(vec3(1.0), sheet.tint, photoOn);
+  }
+  c *= 1.0 - 0.55 * fLine(q.y, 0.5, 0.016, px.y);                                      // between two sections
+  c *= 1.0 + close * (0.16 * fCov(abs(s - 0.022) - 0.008, px.y) - 0.13 * fCov(abs(s - 0.25) - 0.007, px.y) + 0.1 * fCov(abs(s - 0.236) - 0.007, px.y)); // the lip under it that catches the light, and a rib pressed into the sheet
+  if (lights && nth > 2.5 && nth < 3.5) { // a row of small panes at eye level
+    float n = max(1.0, floor(wide / 0.45)), w = 2.0 * wide / n;
+    float d = fBox(vec2((fract((q.x + wide) / w) - 0.5) * w, s - 0.25), vec2(w * 0.5 - 0.1, 0.14));
+    c = mix(mix(c, vec3(0.03), fCov(d - 0.025, px1)), vec3(0.10, 0.12, 0.14) + 0.08 * (s - 0.25), fCov(d, px1));
+  }
+  // Splashes from the road, and rubber along the edges.
+  float splash = (1.0 - smoothstep(0.05, 0.75, q.y)) * (0.35 + 0.65 * fNoise(vec2(q.x * 5.0 + id * 40.0, q.y * 2.0)));
+  c = mix(c, vec3(0.17, 0.145, 0.115), 0.45 * splash);
+  return c * (1.0 - 0.6 * fCov(min(wide - abs(q.x), q.y) - 0.025, px1));
+}
+
 vec2 fDoorSize(int style) {
   return style == 6 ? vec2(1.6, 1.5) : style == 2 ? vec2(0.78, 1.45) : style == 3 ? vec2(0.72, 1.12) : style == 7 ? vec2(0.9, 1.5) : vec2(0.52, 1.15);
 }
@@ -452,7 +482,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
   bool hewn = rustic && fract(seed * 53.0) < 0.5;
   int kind = hewn ? 5 : rustic ? 3 : brick ? (base.g > 0.58 * base.r ? 1 : 0) : style == 1 && v <= g0 ? (seed < 0.6 ? 0 : 5) : style == 2 ? 2 : style == 3 || style == 7 ? 3
-    : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : -1;
+    : style == 4 || style == 1 || style == 0 ? 4 : style == 5 ? 6 : style == 6 ? 11 : -1;
   // Brick with arches of dark and light stones in turn over the windows, tied together by a dark band around the house.
   bool banded = style == 2 && brick && floors > 2.5 && fract(seed * 23.1) >= 0.35;
   bool whole = kind == 0 || kind == 1 || kind == 4 || kind == 5; // the photo has the bricks or boards in it
@@ -542,13 +572,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- garage doors side by side (floors = 2) or the one door of a shed (3)
+  float drive = 0.0;                           // cars go in here, so no plinth
   if (style == 0 && floors > 1.5 && v > -0.1) {
     bool cars = floors < 2.5;
     float n = cars ? max(1.0, floor(L / 2.8)) : 1.0, w = L / n, top = min(2.05, H - 0.12);
     float d = fBox(vec2((fract(u / w) - 0.5) * w, v - top * 0.5), vec2(min(cars ? 1.2 : 0.45, w * 0.44), top * 0.5));
     float own = fHash(vec2(floor(u / w), seed * 50.0));
     vec3 leaf = cars ? (own < 0.6 ? vec3(0.62, 0.61, 0.57) : own < 0.8 ? vec3(0.3, 0.32, 0.33) : vec3(0.22, 0.11, 0.06)) : base * 0.45;
-    leaf *= 1.0 - 0.3 * (cars ? fLine(v, 0.5, 0.03, px.y) : fLine(u, 0.15, 0.02, px.x));
+    if (cars && d < 0.1) leaf = fLeaf(vec2((fract(u / w) - 0.5) * w, max(v, 0.0)), min(1.2, w * 0.44), leaf, own, own > 0.45 && own < 0.6, dx, dy, px, px1);
+    else leaf *= 1.0 - 0.3 * fLine(u, 0.15, 0.02, px.x);
+    drive = cars ? fCov(d, px1) * step(0.0, v) : 0.0;
     c = mix(mix(c, trim, fCov(d - 0.07, px1)), leaf, fCov(d, px1));
     shown *= 1.0 - fCov(d - 0.07, px1);
   }
@@ -591,6 +624,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     fRelief = wall;
     // The threshold cuts through the plinth.
     float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - min(fDoorSize(style).x, bw * 0.46), px.x) * step(0.0, v);
+    sillCut = max(sillCut, drive);
     float base_ = fCov(fresh ? v0 + below - 0.5 : v - 0.42, px.y) * (1.0 - sillCut); // new flats: half a metre above the street, and the wall goes down to it
     c = mix(c, stone, base_);
     if (base_ > 0.5) { kind = 7; shown = photoOn; p.y = v - 0.42; }
@@ -607,7 +641,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   if (kind >= 0 && shown > 0.0 && px1 < 0.4) {
-    Photo photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
+    Photo photo;
+    if (kind == 11) photo = fSheet(vec2(fract(u / 1.02), v), fHash(vec2(floor(u / 1.02), seed * 63.0)), 0.3 + 0.35 * fract(seed * 31.0), dx, dy); // sheets side by side, each a piece of its own
+    else photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
     // The yellow bricks in the picture came from one batch; those of the 1890s did not.
     vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
     if (kind == 0) {
@@ -796,7 +832,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fSun *= 1.0 - 0.6 * (1.0 - bars) * (1.0 - side) * open * near;
       fGlow = foyer * vec3(1.0, 0.86, 0.66) * (0.1 + 0.8 * uNight) * (1.0 - bars) * (1.0 - 0.5 * fres) * open * (1.0 - side);
     } else if (door) {
-      if (style == 6) inside = vec3(0.2, 0.22, 0.23) * (1.0 - 0.45 * max(fLine(q.x, half_.x, 0.03, px.x), fLine(q.y, 0.75, 0.04, px.y)));
+      if (style == 6) {
+        float own = fract(seed * 13.7);
+        vec3 paint = own < 0.35 ? vec3(0.33, 0.34, 0.34) : own < 0.6 ? vec3(0.6, 0.6, 0.57) : own < 0.8 ? vec3(0.06, 0.125, 0.22) : vec3(0.2, 0.22, 0.23);
+        inside = fLeaf(vec2(q.x, q.y + half_.y), half_.x, paint, own, fract(seed * 7.9) < 0.6, dx, dy, px, px1);
+      }
       else {
         float pane = 0.0;
         inside = fDoor(q, half_, style, seed, px1, pane);
