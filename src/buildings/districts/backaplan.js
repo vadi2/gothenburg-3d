@@ -25,7 +25,7 @@ export const LOOKS = {
   square5: store('#8d5843', { to: [NE], every: 45, h: 2.9, canopy: '#6b4335', portal: '#d8d5cb' }, { cap: '#6b4335' }),
   // The large hall, with its sign tower; the gables along its car park, four long ridges and nine small ones south of them
   sawHall: folds({ to: [NW], min: 6, portal: null, h: 2.8 }, { sheet: '#4d565b' }), ridgeHall: folds({ to: [SW, NW], every: 60, portal: '#a3352f' }, { roof: 'hipped', pitch: 0.22, sheet: '#565d62' }),
-  yardHall: folds({ to: [] }, { sheet: ['#8d8f8c', '#8a6f60', '#72797b'] }), shopPavilion: store(WHITE, { to: [SW, SE], every: 60 }, { deck: ['#e3e4e1'] }), backYardHouse: { ...back([WHITE]), roof: 'gabled', pitch: 0.25, sheet: '#a07d74' },
+  yardHall: folds({ to: [] }, { sheet: ['#8d8f8c', '#8a6f60', '#72797b'] }), backPavilion: store(WHITE, { to: [SW, SE], every: 60 }, { deck: ['#e3e4e1'] }), backYardHouse: { ...back([WHITE]), roof: 'gabled', pitch: 0.25, sheet: '#a07d74' },
   bigHall: store(OFF, { to: [SW, NW], every: 42, portal: ['#2f5796', '#b9bcb9', '#a3352f', '#c9c5b8'] }, { tower: { style: CLOSED, ring: [-742.4, 1750, -734, 1758.4, -725.6, 1750, -734, 1741.6], h: 15, wall: '#3f4a46', cap: '#2a302e' } }),
   eastRow: store('#c9c1b3', { to: [NW, SW], every: 30, portal: ['#a8402f', '#c9c5b8'], row: small(4.6) }, { cap: '#9a4a38' }),
   blueHall: store('#d9d9d3', { to: [SW], every: 60, portal: '#e0b52e', canopy: '#2f7c93' }, { deck: [PALE_ROOF] }),
@@ -73,7 +73,7 @@ const HOUSES = [
   [-787, 1778, 'sawHall'], [-792, 1772, 'sawHall'], [-798, 1765, 'sawHall'], [-823, 1746, 'ridgeHall'], [-813, 1738, 'ridgeHall'],
   [-803, 1729, 'ridgeHall'], [-793, 1721, 'ridgeHall'], [-765, 1727, 'yardHall'], [-769, 1723, 'yardHall'], [-772, 1719, 'yardHall'],
   [-776, 1714, 'yardHall'], [-780, 1710, 'yardHall'], [-784, 1705, 'yardHall'], [-787, 1701, 'yardHall'], [-791, 1697, 'yardHall'],
-  [-795, 1692, 'yardHall'], [-826, 1705, 'shopPavilion'], [-679, 1834, 'backYardHouse'],
+  [-795, 1692, 'yardHall'], [-826, 1705, 'backPavilion'], [-679, 1834, 'backYardHouse'],
   // Works and stores that stood lumped together, or were not there: walls guessed
   [-959, 2247, 'backDark'], [-974, 2135, 'backDark'], [-948, 2051, 'backDark'], [-947, 2071, 'backDark'], [-942, 2158, 'backDark'],
   [-1018, 2121, 'backDark'], [-1123, 2285, 'backDark'], [-1054, 2289, 'backDark'], [-1041, 2288, 'backDark'], [-851, 2275, 'backDark'],
