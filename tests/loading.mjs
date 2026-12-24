@@ -1,6 +1,7 @@
 // The loading screen (src/core/loading.js, src/ui/loading-screen.js): it goes when all of the city is there, and not before; nothing
 // arrives afterwards. A file that never comes does not stop the game, and a missing city says so. Build first (npm run build).
-// Usage: node tests/loading.mjs [outDir]
+// Usage: node tests/loading.mjs [outDir] [--part=1/2]
+// --part=1/2 is the whole city and what happens after the screen has gone, --part=2/2 all that can go wrong; run-all.mjs runs both.
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -10,7 +11,8 @@ let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
-const out = process.argv[2] || 'test-results';
+const part = Number(process.argv.find((a) => a.startsWith('--part='))?.slice(7).split('/')[0] ?? 0); // 0: everything
+const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'test-results';
 mkdirSync(out, { recursive: true });
 const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
@@ -38,7 +40,7 @@ const isReady = (page) => page.waitForFunction(() => window.__game?.ready, null,
 const shown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('loading')).opacity !== '0' && !document.getElementById('loading').classList.contains('done'));
 
 // ---------- The whole city, with its clock running.
-{
+if (part !== 2) {
   const { page, errors, requests, said } = await open('', (p) => p.addInitScript(() => {
     window.__bar = [];
     addEventListener('DOMContentLoaded', () => {
@@ -96,94 +98,96 @@ const shown = (page) => page.evaluate(() => getComputedStyle(document.getElement
 }
 
 // ---------- What goes wrong. Few features, and a clock that runs ten times as fast: 30 s of silence take 3 s.
-const FEW = 'environment,terrain,roads,sky-ridges';
-const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(performance); performance.now = () => now() * 10; });
-{
-  const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
-  await isReady(page);
-  check('a file that never comes does not keep the game from starting', !(await shown(page)) && !errors.length, errors.join());
-  check('and houses without roof colours are still there', await page.evaluate(() => window.__game.ctx.buildings?.data.length > 1000));
-  check('and the console says which', said.some((t) => /roofs\.(bin|json)/.test(t)), said.filter((t) => /loading|roofs/.test(t)).join(' | '));
-  await page.context().close();
-}
-{
-  const { page, errors } = await open(`?t=13&only=${FEW}`, (p) => p.addInitScript(() => {
-    let game;
-    Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; g.ctx.onUpdate(() => { throw new Error('on purpose'); }); g.ctx.onUpdate(() => { window.__later = (window.__later ?? 0) + 1; }); } });
-  }));
-  await isReady(page);
-  check('a feature that fails in every frame does not keep the game from starting', !(await shown(page)));
-  const turns = () => page.evaluate(() => [window.__later, window.__game.ctx.renderer.info.render.frame]), was = await turns();
-  await page.waitForTimeout(2000);
-  const now = await turns();
-  check('nor stops the picture or the features after it', now.every((v, i) => v > was[i] + 1), `${was} -> ${now}`);
-  check('and is reported, once', errors.length === 1 && /on purpose/.test(errors[0]), errors.join());
-  await page.context().close();
-}
-{
-  const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
-    await fast(p);
-    await p.addInitScript(() => {
+if (part !== 1) {
+  const FEW = 'environment,terrain,roads,sky-ridges';
+  const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(performance); performance.now = () => now() * 10; });
+  {
+    const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
+    await isReady(page);
+    check('a file that never comes does not keep the game from starting', !(await shown(page)) && !errors.length, errors.join());
+    check('and houses without roof colours are still there', await page.evaluate(() => window.__game.ctx.buildings?.data.length > 1000));
+    check('and the console says which', said.some((t) => /roofs\.(bin|json)/.test(t)), said.filter((t) => /loading|roofs/.test(t)).join(' | '));
+    await page.context().close();
+  }
+  {
+    const { page, errors } = await open(`?t=13&only=${FEW}`, (p) => p.addInitScript(() => {
       let game;
-      Object.defineProperty(window, '__game', { get: () => game, set(g) {
-        game = g;
-        let late = true;
-        g.ctx.onUpdate(() => { if (!g.ctx.timings.built || !late) return; late = false; g.ctx.background('stuck', new Promise(() => {})); g.ctx.background('spoilt', Promise.reject(new Error('on purpose'))); });
-      } });
+      Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; g.ctx.onUpdate(() => { throw new Error('on purpose'); }); g.ctx.onUpdate(() => { window.__later = (window.__later ?? 0) + 1; }); } });
+    }));
+    await isReady(page);
+    check('a feature that fails in every frame does not keep the game from starting', !(await shown(page)));
+    const turns = () => page.evaluate(() => [window.__later, window.__game.ctx.renderer.info.render.frame]), was = await turns();
+    await page.waitForTimeout(2000);
+    const now = await turns();
+    check('nor stops the picture or the features after it', now.every((v, i) => v > was[i] + 1), `${was} -> ${now}`);
+    check('and is reported, once', errors.length === 1 && /on purpose/.test(errors[0]), errors.join());
+    await page.context().close();
+  }
+  {
+    const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
+      await fast(p);
+      await p.addInitScript(() => {
+        let game;
+        Object.defineProperty(window, '__game', { get: () => game, set(g) {
+          game = g;
+          let late = true;
+          g.ctx.onUpdate(() => { if (!g.ctx.timings.built || !late) return; late = false; g.ctx.background('stuck', new Promise(() => {})); g.ctx.background('spoilt', Promise.reject(new Error('on purpose'))); });
+        } });
+      });
     });
-  });
-  await isReady(page);
-  const gone = said.filter((t) => /started without waiting.*stuck/.test(t)); // on a slow machine, by this fast clock, the start as a whole may take too long too
-  check('what never gets done is waited for once, and named', gone.length === 1, said.filter((t) => t.startsWith('[loading]')).join(' | '));
-  check('what fails late is reported', await page.evaluate(() => window.__game.errors.join()) === 'spoilt: on purpose');
-  await page.context().close();
-}
-{
-  // Two workers that never answer, started before the features are built, and one that takes its time after them.
-  const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
-    await fast(p);
-    await p.addInitScript(() => {
-      let game;
-      Object.defineProperty(window, '__game', { get: () => game, set(g) {
-        game = g;
-        for (const n of ['one', 'two']) g.ctx.background(n, new Promise(() => {}));
-        g.ctx.background('slow', new Promise((r) => { setTimeout(r, 3000); }).then(() => { window.__slow = true; }));
-      } });
+    await isReady(page);
+    const gone = said.filter((t) => /started without waiting.*stuck/.test(t)); // on a slow machine, by this fast clock, the start as a whole may take too long too
+    check('what never gets done is waited for once, and named', gone.length === 1, said.filter((t) => t.startsWith('[loading]')).join(' | '));
+    check('what fails late is reported', await page.evaluate(() => window.__game.errors.join()) === 'spoilt: on purpose');
+    await page.context().close();
+  }
+  {
+    // Two workers that never answer, started before the features are built, and one that takes its time after them.
+    const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
+      await fast(p);
+      await p.addInitScript(() => {
+        let game;
+        Object.defineProperty(window, '__game', { get: () => game, set(g) {
+          game = g;
+          for (const n of ['one', 'two']) g.ctx.background(n, new Promise(() => {}));
+          g.ctx.background('slow', new Promise((r) => { setTimeout(r, 3000); }).then(() => { window.__slow = true; }));
+        } });
+      });
     });
-  });
-  await isReady(page);
-  const { errors, slow, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, background: window.__game.ctx.timings.background }));
-  check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && background < 110_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, background]));
-  await page.context().close();
-}
-{
-  const { page, said } = await open('?ride&x=1900&z=3400&t=13', (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
-  await isReady(page);
-  const { yards, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, errors: window.__game.errors }));
-  check('two small files are missing: the yards are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && !errors.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, errors]));
-  await page.context().close();
-}
-for (const [what, spoil] of [
-  ['the game\'s script does not arrive', (p) => p.route('**/assets/index-*.js', (r) => r.abort())],
-  ['something fails before the features are built', (p) => p.addInitScript(() => { let game; Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; Object.defineProperty(g.ctx, 'scene', { get() { throw new Error('on purpose'); } }); } }); })],
-]) {
-  const { page } = await open(`?t=13&only=${FEW}`, spoil);
-  const told = await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 60_000 }).then(() => true, () => false);
-  check(`${what}: a message and another try`, told);
-  await page.context().close();
-}
-{
-  let broken = true;
-  const { page } = await open(`?t=13&only=${FEW}`, (p) => p.route('**/data/roads.*', (r) => (broken ? r.abort() : r.continue())));
-  const again = page.getByRole('button', { name: 'Try again' });
-  await again.waitFor({ timeout: 60_000 });
-  check('without streets there is no game, but a message', await shown(page) && /could not be loaded/.test(await page.locator('#loading').innerText()));
-  await page.screenshot({ path: `${out}/failed.png` });
-  broken = false;
-  await again.click();
-  await isReady(page);
-  check('and trying again helps', !(await shown(page)));
-  await page.context().close();
+    await isReady(page);
+    const { errors, slow, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, background: window.__game.ctx.timings.background }));
+    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && background < 110_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, background]));
+    await page.context().close();
+  }
+  {
+    const { page, said } = await open('?ride&x=1900&z=3400&t=13', (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
+    await isReady(page);
+    const { yards, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, errors: window.__game.errors }));
+    check('two small files are missing: the yards are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && !errors.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, errors]));
+    await page.context().close();
+  }
+  for (const [what, spoil] of [
+    ['the game\'s script does not arrive', (p) => p.route('**/assets/index-*.js', (r) => r.abort())],
+    ['something fails before the features are built', (p) => p.addInitScript(() => { let game; Object.defineProperty(window, '__game', { get: () => game, set(g) { game = g; Object.defineProperty(g.ctx, 'scene', { get() { throw new Error('on purpose'); } }); } }); })],
+  ]) {
+    const { page } = await open(`?t=13&only=${FEW}`, spoil);
+    const told = await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 60_000 }).then(() => true, () => false);
+    check(`${what}: a message and another try`, told);
+    await page.context().close();
+  }
+  {
+    let broken = true;
+    const { page } = await open(`?t=13&only=${FEW}`, (p) => p.route('**/data/roads.*', (r) => (broken ? r.abort() : r.continue())));
+    const again = page.getByRole('button', { name: 'Try again' });
+    await again.waitFor({ timeout: 60_000 });
+    check('without streets there is no game, but a message', await shown(page) && /could not be loaded/.test(await page.locator('#loading').innerText()));
+    await page.screenshot({ path: `${out}/failed.png` });
+    broken = false;
+    await again.click();
+    await isReady(page);
+    check('and trying again helps', !(await shown(page)));
+    await page.context().close();
+  }
 }
 
 await browser.close();
