@@ -345,6 +345,10 @@ vec3 drawn(vec3 c) {
     c = mix(c, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
   }
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
+  if (k == 4 && vPane > 0.5) { // slates laid on the diagonal
+    vec2 q = vec2(p.x + p.y, p.x - p.y) * 0.7071; float w = max(px.x, px.y);
+    return c * (0.85 + 0.3 * sNoise(floor(q / 0.5) * 7.3)) * (1.0 + 0.9 * max(sLine(q.x, 1.0, 0.07, w), sLine(q.y, 1.0, 0.07, w)));
+  }
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5 && vPane > 0.5) { // ribbed sheet, one rib each 0.3 m: bright crests, dark troughs, streaks of dirt; from afar only the average
     float u = abs(fract(p.x / 0.3) - 0.5) * 2.0, far = smoothstep(0.16, 0.5, px.x / 0.3);
@@ -475,6 +479,8 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
+  if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a slate roof in blue light, brighter where a lamp stands
+  if (k == 10 && vPane > 3.5) return vPane > 4.5 ? vec3(-0.02, 0.07, 0.75) : vec3(0.6, 0.95, 1.5); // kinds 170 and 138: a glowing blue board, and the white letters on it
   if (k == 10 && vPane > 1.5) return vPane > 2.5 ? vec3(-0.25, 0.8, 0.25) : vec3(-0.15, 0.34, 0.07); // kinds 106 and 74: thin green tubes and broad green panels; the red below zero keeps the night grade from turning them olive
   if (k == 10 && vPane > 0.5) return vec3(1.0, 0.72, 0.4) * 1.7; // kind 42: small bulbs, white by day
   if (k == 10) {

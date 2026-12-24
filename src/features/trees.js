@@ -66,7 +66,7 @@ const LEAFIER = 1.5;
 const CROWDED = 1.6;     // in a wood crowns grow into each other: this much wider than on a tree by itself
 const TOUCHING = 1.25;   // and this much where satellites see crowns outside woods
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
-const NO_TREES = new Set(['pitch', 'playground', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
+const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
 
 export default {
