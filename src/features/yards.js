@@ -2,14 +2,15 @@
 // along the paths and on the lawns. Where: src/yards/place.js. What they look like: src/yards/plants.js.
 // Placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
 import { Grid } from '../core/spatial.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
-import { hedge, shrub, sprays, blooms, bloomMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
+import { hedge, shrub, sprays, blooms, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 
-// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; room: plants at once
+// reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
-  standard: { reach: 130, fine: 26, loose: 20, many: 34, bloom: 45, blooms: 700, room: 2200, px: 512, file: 'materials/leaves.webp' },
-  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, bloom: 110, blooms: 2500, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
+  standard: { reach: 130, fine: 26, loose: 20, many: 34, bloom: 45, blooms: 700, twigs: 42, farTwigs: 10, farTwig: 0.8, wildShadow: false, wild: 500, wildReach: 75, room: 2200, px: 512, file: 'materials/leaves.webp' },
+  cinematic: { reach: 280, fine: 60, loose: 48, many: 70, bloom: 110, blooms: 2500, twigs: 110, farTwigs: 30, farTwig: 0.62, wildShadow: true, wild: 2500, wildReach: 200, room: 7000, px: 1024, file: 'cinematic/leaves.webp' },
 };
 const STEP = 5;        // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 70;  // m above the ground at which they are too small to matter
@@ -43,6 +44,7 @@ export default {
     ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
     const meshes = {};
     for (const kind in shapes) meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], body, 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], body, level.room, true), loose: null };
+    meshes.wild = { fine: null, far: null, loose: null }; // bushes in woods are nothing but leaves: they come with the picture
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
     ground.renderOrder = 2.55;
     scene.add(ground);
@@ -72,6 +74,12 @@ export default {
         const many = kind === 'hedge' ? level.many : Math.round(level.many * 1.3);
         meshes[kind].loose = make(`yard-${kind}-loose`, sprays(THREE, shapes[kind][0], many, 0.27, kind === 'hedge' ? 0.9 : 0.85), material, 260, false);
       }
+      const wild = wildMaterial(THREE, level.wildReach, map);
+      wet.push(wild);
+      wild.color.setScalar(rain);
+      meshes.wild.fine = make('yard-wild', mergeGeometries([wildBush(THREE, level.twigs, 0.47, false), wildBush(THREE, 0, 0, true)]), wild, 160, level.wildShadow);
+      meshes.wild.far = make('yard-wild-far', wildBush(THREE, level.farTwigs, level.farTwig, false), wild, level.wild, false);
+      ctx.prepare(meshes.wild.fine, true);
       ctx.prepare(meshes.hedge.loose, true);
       ctx.prepare(meshes.shrubs.loose, true);
       at.x = Infinity;
@@ -92,10 +100,10 @@ export default {
         const broad = r.wide ?? 1, many = Math.max(2, Math.round(r.len / (APART * broad))), l = r.len / many;
         for (let i = 0; i < many; i++) {
           const a = (i + 0.5) * l - r.len / 2, luck = hash(r.x + i, r.z, 22), off = (luck - 0.5) * 0.3, x = r.x + dx * a + dz * off, z = r.z + dz * a - dx * off;
-          // A few metres of one sort, then the next.
-          const sort = r.tint ?? SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)];
-          const size = broad * (0.85 + 0.4 * hash(r.x, r.z + i, 24)), high = r.h * (0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
-          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, r.top ?? h(x, z) - 0.06, z);
+          // A few metres of one sort, then the next; loose planting is mixed, and never red.
+          const sort = r.tint ?? (r.loose ? SORTS[Math.floor(hash(r.z - i * 3, r.x, 27) * 4.999)] : SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)]);
+          const size = broad * (r.loose ? 0.6 + 0.6 * hash(r.x, r.z + i, 24) : 0.85 + 0.4 * hash(r.x, r.z + i, 24)), high = r.h * (r.loose ? 0.55 + 0.95 * hash(r.z + i, r.x, 25) ** 2 : 0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
+          m.makeBasis(X.set(c * size, 0, -s * size), Y.set(0, high, 0), Z.set(s * size, 0, c * size)).setPosition(x, r.top === undefined ? h(x, z) - 0.06 : r.top + (r.lean ?? 0) * a, z);
           list.push({ x, z, place: Float32Array.from(m.elements), tint: sort.map((v) => v * k), bed: bedOf(x, z, 0.85 * broad, turn), bloom: r.bloom });
         }
       }
@@ -143,17 +151,17 @@ export default {
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < STEP) return;
       at.set(x, z);
-      const to = level.reach + STEP, near = { hedge: { fine: [], far: [], loose: [] }, shrubs: { fine: [], far: [], loose: [] } }, soils = [], open = [];
+      const to = level.reach + STEP, near = { hedge: { fine: [], far: [], loose: [] }, shrubs: { fine: [], far: [], loose: [] }, wild: { fine: [], far: [], loose: [] } }, soils = [], open = [];
       for (const r of grid.near(x, z, to + 6)) {
         if (Math.hypot(r.x - x, r.z - z) > to + 6) continue;
         const lists = near[r.kind];
         for (const p of r.plants ??= plantsOf(r)) {
           p.d = Math.hypot(p.x - x, p.z - z);
-          if (p.d > to) continue;
+          if (p.d > (r.kind === 'wild' ? level.wildReach + STEP : to)) continue;
           (p.d < level.fine ? lists.fine : lists.far).push(p);
           if (p.d < level.loose + STEP) lists.loose.push(p);
           if (p.bloom && p.d < level.bloom + STEP) open.push(p);
-          if (p.d < 60 + STEP && r.top === undefined) soils.push(p);
+          if (p.d < 60 + STEP && r.top === undefined && r.kind !== 'wild') soils.push(p);
         }
       }
       for (const kind in near) for (const k in near[kind]) fill(meshes[kind][k], near[kind][k]);

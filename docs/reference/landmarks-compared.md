@@ -1,11 +1,13 @@
 # Places compared one by one
 
-Gamla Ullevi, Vasaplatsen, Stora Teatern, Sjömanskyrkan, Oscar Fredrik's church; then, added on 24 December: the cathedral, Masthuggskyrkan close up, Saluhallen, Kronhuset, Slottsskogen's water tower, the hotel on Avenyn, Bältespännarparken, Jubileumsbadet.
+Gamla Ullevi, Vasaplatsen, Stora Teatern, Sjömanskyrkan, Oscar Fredrik's church; then, added on 24 December: the cathedral, Masthuggskyrkan close up, Saluhallen, Kronhuset, Slottsskogen's water tower, the hotel on Avenyn, Bältespännarparken, Jubileumsbadet; and in the next round the maritime museum with its tower, Klippan's chapel and houses, the ferry stop at Klippan, the post hotel, the glass offices by Hisingsbron.
 
 Each was set beside a photo from about the same spot, in Standard: the first five on e7b0a16, the others on 0dc9c4e. In Cinematic only Gamla Ullevi has been looked at (0dc9c4e, from the air): the same closed drum.
 **Seen** = in the photo, (a) = assumed or estimated. Colours are sampled from the photo in its own light. Photo names: [photos.md](photos.md).
 
 ## Gamla Ullevi, 793,104, and the glass office beside it
+**Built since #761, right on ff10f30** except the seats, which are still one blue. The table shows how it was before.
+
 Photo [gamla-ullevi-air], from the west, about 560,130 from 80 m up, yaw 95. **Real: a light open ring held up by white claws. In the game: a closed white drum**, 17 m high (guessed), with one row of slits; from 690,95 facing yaw 85 a blank wall 120 m long.
 
 | Part | Real | In the game |
@@ -51,6 +53,8 @@ Photo [storan-front], May 2025, from the tram stop to the north-east; game 290,4
 So the game's gable is not wrong in itself: it belongs further back and higher up, over the hall, not on the front. The roofs are white to pale grey from the air.
 
 ## Sjömanskyrkan at Stigbergstorget, -1912,838
+**Built since #766, right on ff10f30.** Left: the dark green shed in front of the porch.
+
 Photo [sjomanskyrkan], May 2023; game -1928,874 facing yaw 8. Now used for music. **Real: a brick gable of 1940s look (a) with a copper ship. In the game an office block of four glass bands**, 16.5 m, guessed.
 - **Hall** (west part of the outline, x -1930 to -1915): gable towards the square, 15 m wide on the map, about 9 m to the eaves and 12 to the ridge (a). **Yellow-brown brick**, `#b78a61` in sun, `#6e5a47` in shade, lively. The roof edge is one band of **green copper** `#87a18f`, no overhang; the downpipe green too.
 - On the gable: to the left a **relief of a sailing ship in green copper**, about 3 m high (a); three tall narrow windows close together in the middle. Leave the letters out or invent them.
@@ -118,3 +122,62 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
+
+## The maritime museum and its tower, -2068,893 and -2037,856
+Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
+
+| Part | Real | In the game |
+|---|---|---|
+| Wall | **Yellow brick**, `#c79d6a` in sun, single bricks darker, so it looks speckled | Red-brown brick, a pale band near the ground |
+| Foot | **Rough grey stone, one floor high** (about 4 m, a), `#83786a` in low sun, with a **row of round arches**, glass or doors in them, one under each pair of windows or so | None |
+| Windows | Two rows above the foot: **tall ones below** (3 x 5 panes, a), **small ones on top** (3 x 3, a). Frames nearly black, `#27282a`, round them a flat grey stone edge | The other way round: tall on top; white frames |
+| Middle | **No portal.** The wall runs on past the photo's edge. Bronze-green letters (leave out or invent) and a banner hanging over two floors | White portal, tall windows, steps |
+| Edge of the roof | Thin dark cornice, brown; the roof cannot be seen from the street | White cornice, green roof |
+| Rain pipes | **Brown, from the roof to the foot**, one for every fourth window, with a bend at the top | At the corners |
+| In front | A low entrance box of **rust-brown pierced metal** by the left half; beds edged in rusty steel with tall dry grass; grey bollards with a lamp in them; asphalt paths | Lawn, straight pale path |
+
+**The tower** (Sjömanstornet). Shape and height are close; the material is not: a smooth round shaft in the **same yellow brick**, `#b99767`, no joints of pale stone, no slit windows on this side.
+Above it a **wide round gallery, about 1.4 times the shaft**, on a dark underside, with a **light green copper parapet** `#95a89b`; on it a copper drum in two or three steps, then the woman in green bronze. In the game a pale stone lantern with open pillars.
+
+## Klippan's chapel and the houses by the road
+[klippan-air], June 2025, from -3308,1735, 28 m up, yaw 255, pitch -7.5, field of view 59° (worked out from the bridge's two towers and two houses), and [klippan-chapel], July 2025. The brewery, the sugar works and Sjömagasinet are in [klippan.md](klippan.md). Game: the same camera, and -3362,1818 facing yaw 308 (fdd8836).
+
+**S:ta Birgittas kapell, house 151, -3398,1788. Real: a small red-brick church on a rock. In the game a white plaster hall with a red roof, on flat lawn.**
+- **Brick**, orange-red to brown, `#ae937b` in haze, darker in shade; pointed windows and door in **yellow-grey sandstone frames**, the door dark red. A porch with its own **stepped gable** on the south side.
+- **Roof in grey slate**, steep, about as high as the walls; **green copper** along every gable. A second stepped gable crosses the roof where the choir begins, a little higher (a).
+- On the west gable a **small eight-sided bell turret in yellow brick with a green pointed cap**, about 4 m (a).
+- It stands **3 to 4 m above the road** (a) on bare granite, `#9a8270`. From the road a stair of a dozen steps in two flights with black railings; grass and rock beside it; a low granite wall on top.
+- Left of the stair a **free-standing bell tower**: black-tarred wood, four legs leaning inwards, a shingled hood, about 7 m (a). Right of it a **lift shaft in rough pale pink-grey granite blocks** `#c4b3ab`, about 5 m, with a metal door.
+- At least four **black cast-iron lamps** with lanterns beside the stair. By the road an iron fence, clipped hedges, big trees whose branches hang over the road; the road itself in setts here, `#7c7677`.
+
+| House | Real | In the game |
+|---|---|---|
+| **164**, -3389,1760 | **White plaster**, two floors, seven windows on the long side (a), **hipped roof in red tiles**, two red chimneys. Cars parked along the end wall | Green boards over red brick, three floors, gabled roof |
+| **167**, north half, about -3358,1755 | **White-grey boarded house**, `#797e82` against the light, two floors on a grey stone foot, brown tiled gable roof, **two red chimneys**, a small balcony on posts with a stair. Eaves about 6 m (a) | Four floors in yellow brick with a flat grey roof, 14.4 m, guessed |
+| **167**, south half, about -3363,1790 | **Red-brown brick**, two floors, brown tiles, a small stair to each door | The same yellow block |
+| **152, 169**, -3374,1790 | **Dark red boards**, one floor and an attic, red tiles; a red fence between the houses | White boards |
+| Sjömagasinet | Roof dark red-brown against the light, `#3c3436`; [klippan.md](klippan.md) has the tiles as orange from another photo | Bright orange-red |
+
+Ground: a large mown lawn with one young tree; **clipped hedge and a brown wooden fence** round the boarded house's garden, vegetable beds inside; a gravel path along it with white globe lamps on low posts. **Between road and water a closed belt of bushes and trees**, 5 to 8 m high, 10 to 15 m deep; in the game single trees on bare ground.
+The road has a footway and **cycle path in reddish asphalt** on the inside, behind a white line. On the far shore, right of the bridge, oil tanks, a tall chimney and harbour cranes; in the game a bare green hill.
+
+## The ferry stop at Klippan, -3257,1633
+Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up facing yaw 25. In the game a deck of planks on thin posts, two shelters and a box; no light.
+- The boat lies at a **floating stage about 12 x 10 m** (a), a box of grey concrete or timber 1.5 m high with a plank deck, held by two **thick dark piles with pale caps**.
+- White steel railing on three sides; two **lamps on 4 m poles**; a **white gangway** about 15 m long with railings down from the quay; on the quay a bus shelter with a lit panel, a flagpole.
+- After sunset the stage is the brightest place on this shore: warm light on the planks, streaks in the water. Behind it Eriksberg's crane is a dark red shape, **not floodlit**, and the far shore a row of small lights.
+
+## The post hotel at Drottningtorget, 515,-99
+Photo [posthotel], December 2022 (a), dusk and thin snow; game 395,-62 facing yaw 78 (fdd8836). The house is right: roof, dormers, columns, clock, canopy. Left:
+- **The new tower behind is nearly black**: dark blue-grey panels with a few large pale windows. In the game it is light grey and beige. It should also stand higher over the roof: about as much as the slate roof itself is high, twice over; in the game once.
+- The wall is **brown-yellow brick with visible courses**, `#5d473a` at dusk. In the game a smooth ochre wall.
+- **Roof** dark slate, `#404650` with snow; in the game brown.
+- On the square: **tall grey lamp posts with four curved arms** and bell-shaped lamps; three thin white poles with a figure glowing white on top; rows of bicycles along a low fence; cars parked at the terrace's foot. In the game single modern lamps and coloured benches.
+- Winter: warm lights along the whole cornice and round the columns, fir trees with lights on the terrace. Christmas decorations are up from late November to early January (a).
+
+## The glass offices by Hisingsbron, from about 290,-690, 60 m up, facing yaw 245
+Photo [central-roofs], 2022 (a), dusk. The game (houses 19101 to 19105) has the right idea, stacked boxes. Left:
+- **Glass is clear and dark**, full height, with **thin pale upright fins about every 1.4 m** (a) and a pale sheet edge on every second floor. It mirrors the sky: one side gold, the other dark. In the game opaque grey fields, some of them beige.
+- **Roofs are used**: low planting (sedum and grass) on most of them; one is a **terrace in pale planks** behind a glass railing, with a box of trees, pink tables and chairs, a pergola of dark steel beams and a hut with planted roof. In the game grey roofing felt with a few hoods.
+- Outside stairs in steel climb from roof to roof; at night they are lit yellow.
+- Läppstiftet's lower wing is banded white and dark, with a **sloping red roof end**; in the game a flat grey roof over yellow bands.
