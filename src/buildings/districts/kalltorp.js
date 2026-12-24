@@ -101,7 +101,7 @@ const HOUSES = [
   // The centre at Munkebäckstorget.
   [3518, -1358, 'kallCentre'], [3544, -1308, 'kallCentre'],
   // Supermarket, shops in boxes of sheet, petrol station.
-  [3359, -1802, 'kallBox'], [3305, -1798, 'kallBox'], [3616, -1846, 'kallBox'], [3482, -1804, 'kallBox'], [3484, -1796, 'kallBox'], [3725, -1904, 'kallBox'], [3742, -1907, 'kallBox'],
+  [3359, -1802, 'kallBox'], [3305, -1798, 'kallBox'], [3616, -1846, 'kallBox'], [3482, -1804, 'kallBox'], [3484, -1796, 'kallBox'], [3725, -1904, 'kallBox'],
   // The rows of 1936 to 1938 beyond the edge of the map, cut by pipeline/blocks/bjorcksgatan_east.py: rendered below, boards above, white, cream or pale lemon as far as their long east walls show in 2025.
   [3815, -1048, 'kallRowWhite'], [3828, -1068, 'kallRowWhite'], [3841, -1088, 'kallRowWhite'], [3811, -988, 'kallRowWhite'], [3837, -1029, 'kallRowWhite'],
   [3877, -1090, 'kallRowWhite'], [3846, -987, 'kallRowWhite'], [3859, -1007, 'kallRowWhite'], [3885, -1047, 'kallRowWhite'], [3910, -1087, 'kallRowWhite'],
@@ -127,12 +127,12 @@ const HOUSES = [
   [3792, -1757, 'kallFlats'], [3926, -1573, 'kallFlats'], [3929, -1529, 'kallFlats'], [3885, -1390, 'kallFlats'],
   [3927, -1479, 'kallPeachFlats'], [3946, -1438, 'kallPeachFlats'],
   // An angle of flats in white render, four floors.
-  [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3784, -1469, 'kallFlats'],
+  [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
   [3842, -1417, 'kallTorpaCream'], [3813, -1445, 'kallTorpaCream'],
   // Two blocks under copper by the stream; four new houses and the long ones with flat roofs in the south.
   [3843, -1536, 'kallCopper'], [3799, -1534, 'kallCopper'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
-  [3769, -443, 'kallSheet'], [3789, -459, 'kallSheet'], [3763, -458, 'kallLong'],
+  [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
   [3988, -868, 'kallLong'], [3972, -824, 'kallLong'], [3862, -542, 'kallLong'],
 ];
 

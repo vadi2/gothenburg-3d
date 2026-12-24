@@ -21,7 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
  * `dormerBay`: metres from one dormer to the next, to match the windows of a `grid`.
- * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable.
+ * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable; 'gables': only those windows.
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
  * `dress`: what a front carries on top of its wall, see districts/dressing.js.
@@ -54,6 +54,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle].
  * `sober`: 1 for no moulding under the eaves and no windows in the roof.
+ * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
  * `stack`: one brick chimney on the flat roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.

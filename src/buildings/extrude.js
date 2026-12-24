@@ -700,7 +700,7 @@ export const extruder = {
 
       // ---- dormers along both sides of a ridged roof
       if (look?.dormers && roof.box && roof.box.hl > 2) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), lead = roofCol.clone().multiplyScalar(0.8), sill = 0.4, count = look.single ? 1 : look.dormers > 1 ? look.dormers : Math.max(1, Math.round(hl / 2.3));
+        const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), lead = roofCol.clone().multiplyScalar(0.8), sill = 0.4, count = look.dormers === 'gables' ? 0 : look.single ? 1 : look.dormers > 1 ? look.dormers : Math.max(1, Math.round(hl / 2.3));
         for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
           const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
@@ -716,6 +716,27 @@ export const extruder = {
           const id = Math.abs(Math.round((px * 7 + py * 13) * 10)) % 97 + 1;
           t.vert(px, foot, -py, 0, 0, 0, id); t.vert(qx, foot, -qy, W, 0, 0, id); t.vert(qx, foot + H, -qy, W, H, 0, id); t.vert(px, foot + H, -py, 0, H, 0, id);
           t.quad();
+        }
+      }
+
+      // ---- solar panels: fields lying on a flat roof, or on one side of a ridged one in fields of about 14 m
+      if (look?.solar?.at) {
+        t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(0, 1, 0);
+        for (const [x0, z0, x1, z1, wide, up = 0] of look.solar.at) {
+          const y = yE - PARAPET + 0.35 + up, long = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / long, uz = (z1 - z0) / long, half = wide / 2, rows = Math.max(1, Math.round(long / 2.1));
+          const put = (u, v) => t.vert(x0 + ux * u - uz * v, y, z0 + uz * u + ux * v, v + half, u, 0, 0);
+          for (let q = 0; q < rows; q++) { // with the roof showing between them
+            const a = ((q + 0.07) / rows) * long, b = ((q + 0.93) / rows) * long;
+            put(a, -half); put(a, half); put(b, half); put(b, -half); t.quad();
+          }
+        }
+      } else if (look?.solar && roof.box) {
+        const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;
+        t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(ay * e, 1, ax * e);
+        const put = (u, v) => { const x = cx + ax * u + ay * v * e, y = cy + ay * u - ax * v * e; t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v, 0, 0); };
+        for (let q = 0; q < fields; q++) {
+          const u0 = 0.6 - hl + q * long + 0.25, u1 = u0 + long - 0.5, a = e > 0 ? u1 : u0, b = e > 0 ? u0 : u1;
+          put(b, hw * 0.88); put(a, hw * 0.88); put(a, hw * 0.14); put(b, hw * 0.14); t.quad();
         }
       }
 
