@@ -1,6 +1,6 @@
 """Keep cycle paths out of the houses, streets and tracks beside them (T49).
 
-Usage: python3 -I pipeline/path_room.py public/data/buildings.json public/data/roads.json     move them in place. Running it again changes next to nothing.
+Usage: python3 -I pipeline/path_room.py public/data/buildings.json public/data/roads.json     move them in place, once: a second run moves some 20 of them again, by up to 1.2 m
 
 OpenStreetMap draws a path that a line divides as one line, often a metre from the wall, while the path is 4 to 5 m wide with its
 part to walk on. The line goes to where the whole path fits between the wall on one side and the kerb or track on the other: no further than
