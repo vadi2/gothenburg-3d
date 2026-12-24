@@ -394,6 +394,13 @@ void pplPose(inout vec3 p, inout vec3 n) {
       elbow = acos(clamp((l * l - 0.1517) / 0.1508, -1.0, 1.0)); // upper arm 0.26, forearm to the palm 0.29
       up = atan(to.x, to.y) - asin(clamp(0.29 * sin(elbow) / l, -1.0, 1.0));
     }
+    if (right && aAnim.z > 2.81 && aAnim.z < 2.89) { // pulling a suitcase, or one hand on it: people/luggage.js
+      float t = smoothstep(2.82, 2.88, aAnim.z);
+      vec2 to = mix(vec2(-0.19, 0.51), vec2(0.28, 0.41), t);
+      float l = min(length(to), 0.548);
+      elbow = acos(clamp((l * l - 0.1517) / 0.1508, -1.0, 1.0));
+      up = atan(to.x, to.y) - asin(clamp(0.29 * sin(elbow) / l, -1.0, 1.0));
+    }
     if (sit > 0.0) { // hands in the lap, leaning back on them, or arms around the knees; now and then a gesture
       float w = right ? smoothstep(0.55, 0.9, sin(idle * 0.5)) * (0.7 + 0.3 * sin(idle * 2.3)) : 0.0;
       up = mix(up, mix(bench ? 0.3 : lounge ? -0.62 : 0.75, 0.5, w), sit); elbow = mix(elbow, mix(bench ? 0.95 : lounge ? 0.05 : 0.45, 1.3, w), sit);

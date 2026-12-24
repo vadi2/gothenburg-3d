@@ -1,4 +1,4 @@
-// Landmarks B: hand-built low-poly models on the hills and squares — Skansen Kronan,
+// Landmarks B: hand-built low-poly models on the hills and squares —
 // Masthuggskyrkan, Göteborgs domkyrka, Götaplatsen (Poseidon, the stairs and the four halls around it),
 // the Gustaf II Adolf statue and a generic Ferris wheel.
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
@@ -32,7 +32,6 @@ const STROKES = {
 STROKES['Ö'] = [...STROKES.O.map((s) => s.map((v, i) => (i % 2 ? v * 0.88 : v))), [0.5, 4.3, 0.6, 4.3], [1.4, 4.3, 1.5, 4.3]];
 
 // Overture outlines, world metres [x, z].
-const SKANSEN = [[-695.5, 1251.3], [-681.9, 1261.3], [-674.8, 1259.7], [-666.5, 1246.3], [-667, 1240.1], [-680.8, 1230.6], [-687.5, 1232.2], [-696.3, 1246.6]];
 // Götaplatsen in its own frame: the origin is the middle of the museum's arcade, +z runs down the axis to Poseidon and
 // Avenyn, +x is west. In front of the arcade: steps over the full width down to a terrace that ends in a wall with the lower
 // entrance, a stair along that wall on either side, and a forecourt between two low terraces that slopes to the street.
@@ -71,8 +70,6 @@ export default {
     const gotaLocal = (wx, wz) => [(wx - GOTA.x) * gCos - (wz - GOTA.z) * gSin, (wx - GOTA.x) * gSin + (wz - GOTA.z) * gCos];
     const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
 
-    const skansen = SKANSEN.flat();
-    site('Skansen Kronan', -681, 1246, 0, replace(-681, 1246) ?? skansen, buildSkansen);
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
     site('Göteborgs domkyrka', -111.7, 299.1, 0.1155, replace(-90, 297) ?? circle(-90, 297, 15), buildDomkyrka, (mean) => mean - 1);
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
@@ -128,54 +125,6 @@ export default {
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
-
-    // ---------------------------------------------------------------- Skansen Kronan
-    function buildSkansen(p, drop) {
-      const ring = SKANSEN.map(([x, z]) => [x + 681, z - 1246]);
-      const scaled = (k) => ring.map(([x, z]) => [x * k, z * k]);
-      p.walls(scaled(1.05), -drop - 1, 0.9, C.rubbleDark, scaled(1.03));
-      p.roof(scaled(1.03), 0.9, 1.0, C.graniteDark, 0.9);
-      p.walls(scaled(1.0), 0.9, 10.5, C.rubble, scaled(0.95));
-      p.walls(scaled(0.955), 6.3, 6.7, C.graniteDark); // string course
-      p.walls(scaled(0.99), 10.5, 11.1, C.graniteDark);
-      p.roof(scaled(1.02), 11.1, 18.5, C.slate, 0.12);
-      ring.forEach((a, i) => {
-        const b = ring[(i + 1) % ring.length];
-        const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = len > 10 ? 3 : 1;
-        for (let k = 0; k < n; k++) {
-          const t = (k + 1) / (n + 1), x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
-          const nx = (b[1] - a[1]) / len, nz = -(b[0] - a[0]) / len, s = nx * x + nz * z > 0 ? 1 : -1;
-          const gate = i === 4 && k === 1; // the gate faces the path on the north-east side
-          p.window(x * 0.965, z * 0.965, nx * s, nz * s, 7.7, 1.1, 1.3, true, (i + k) % 3 ? PORT : PANE, 0.35, C.graniteDark, 2);
-          if (gate) { p.window(x, z, nx * s, nz * s, 0.95, 3, 3.6, true, C.wood, 0.2, C.graniteDark); p.terrace(x, z, nx * s, nz * s, 2.2, 2.7, 0.95, [1]);
-            for (const u of [-2.25, 2.25]) bracket(p, 'Skansen Kronan', x, z, nx * s, nz * s, u, 4.02);
-            // Two leaves of planks held by forged straps with bolts, and a ring to pull.
-            const f = face(p, x, z, nx * s, nz * s);
-            f.box(0, 2.6, 0.23, 0.05, 3.3, 0.03, C.dark);
-            for (const e of [-1, 1]) {
-              for (const y of [1.65, 2.75]) {
-                f.box(e * 0.78, y, 0.23, 1.36, 0.13, 0.04, C.dark); f.box(e * 0.24, y, 0.23, 0.16, 0.24, 0.04, C.dark);
-                for (const u of [0.24, 0.62, 1, 1.34]) f.box(e * u, y, 0.26, 0.06, 0.06, 0.04, C.graniteDark);
-              }
-              f.box(e * 0.25, 2.15, 0.24, 0.12, 0.2, 0.05, C.dark);
-              f.add(new THREE.TorusGeometry(0.1, 0.02, 5, 12), C.dark, new THREE.Matrix4().makeTranslation(e * 0.25, 2.06, 0.29));
-            }
-          }
-          else p.window(x * 0.985, z * 0.985, nx * s, nz * s, 3, 1.3, 1.5, true, PORT, 0.35, C.graniteDark, 2);
-        }
-      });
-      // Lantern and the gilded crown that names the fort.
-      p.cyl(1.5, 1.7, 1.6, 8, C.granite, 0, 18.3, 0);
-      p.cyl(0.3, 1.9, 0.9, 8, C.slate, 0, 19.5, 0);
-      p.cyl(1.25, 1.05, 0.55, 12, C.gold, 0, 20.5, 0);
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-        p.limb([c * 1.2, 20.7, s * 1.2], [c * 1.3, 21.7, s * 1.3], 0.13, 0.1, C.gold);
-        p.limb([c * 1.3, 21.7, s * 1.3], [c * 0.15, 22.5, s * 0.15], 0.1, 0.1, C.gold);
-      }
-      p.ball(0.35, C.gold, 0, 22.8, 0);
-      p.box(0.14, 0.9, 0.14, C.gold, 0, 23.5, 0); p.box(0.6, 0.14, 0.14, C.gold, 0, 23.6, 0);
-    }
 
     // ---------------------------------------------------------------- Masthuggskyrkan (tower 60 m)
     function face(...a) { return faceOf(THREE, ...a); }
