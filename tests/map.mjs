@@ -19,7 +19,7 @@ async function open(query, options = {}) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await startUndrawn(page); // drawing the city takes a third of the processor time, and this test only looks at the maps
-  await page.goto(`http://localhost:${PORT}/?only=roads,minimap,bike-share,touch-controls&${query}`);
+  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,minimap,bike-share,touch-controls&${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120_000 });
   await page.evaluate(() => { window.frames = 0; window.__game.ctx.onUpdate(() => { window.frames++; }); });
   return {

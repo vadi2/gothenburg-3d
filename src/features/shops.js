@@ -12,6 +12,7 @@ import { awning, CANVAS as PLAIN, claddingOf, crownOf, houseOf, houseFront } fro
 import { onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
+import { hangFlags } from './shops/street-flags.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -217,6 +218,8 @@ export default {
       yield* publishTables(ctx, shops, atlas);
       yield;
       furnishYards(ctx, yardWood);
+      yield;
+      hangFlags(ctx, segments);
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -470,11 +473,13 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, room: best.street.room, calm: best.street.calm, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
   };
+  // Shops along the streets inside a house, which no wall on the map knows of (nordstan-inside.js).
+  (ctx.indoorFronts ?? []).forEach((f, i) => open({ ...f, drop: 0, lean: 0, head: 9, house: null, clad: null, indoor: true, street: { room: 0, calm: true } }, f.type, 900000 + i));
   for (const p of wanted) {
     yield;
     const near = [], seen = new Set();
@@ -686,6 +691,7 @@ class Builder {
     let nu = y1 * d2 - d1 * y2, ny = d1 * u2 - u1 * d2, nd = u1 * y2 - y1 * u2;
     const l = Math.hypot(nu, ny, nd) || 1; nu /= l; ny /= l; nd /= l;
     c.set(color);
+    if (room && s.indoor) c.multiplyScalar(1.5); // no daylight on the glass: the rooms look brighter
     for (let i = 0; i < 4; i++) {
       const [u, y, d] = p[i];
       this.pos.push(s.x + rx * u + s.nx * d, s.y + y, s.z + rz * u + s.nz * d);
@@ -815,7 +821,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
     return;
   }
   const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
-  const style = metal ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  const style = metal || s.indoor ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   const crown = clad ? Math.max(3.46, crownOf(s)) : 3.46, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
   const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 

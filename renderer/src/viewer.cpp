@@ -38,11 +38,11 @@ struct Meter {
   Gpu& g; WGPUComputePipeline pipe = nullptr; WGPUBuffer u = nullptr, spots = nullptr, back = nullptr; bool busy = false; std::vector<float> v; bool fresh = false;
   static const uint64_t BYTES = 64 * 27 * 16;
   explicit Meter(Gpu& gpu) : g(gpu) {}
-  void look(WGPUBuffer light, WGPUBuffer guide, uint32_t w, uint32_t h) {
+  void look(WGPUBuffer light, WGPUBuffer guide, uint32_t w, uint32_t h, uint32_t tw, uint32_t th) {
     if (busy) return;
     if (!pipe) { pipe = g.compute("meter", g.shader("meter", shaderSource("meter.wgsl")), "main"); u = g.buffer("meter size", 16, WGPUBufferUsage_Uniform); spots = g.buffer("spots", BYTES, WGPUBufferUsage_Storage | WGPUBufferUsage_CopySrc);
       WGPUBufferDescriptor d = WGPU_BUFFER_DESCRIPTOR_INIT; d.size = BYTES; d.usage = WGPUBufferUsage_MapRead | WGPUBufferUsage_CopyDst; back = wgpuDeviceCreateBuffer(g.device, &d); }
-    uint32_t size[4] = {w, h, 0, 0}; g.write(u, size, 16); auto lay = wgpuComputePipelineGetBindGroupLayout(pipe, 0); auto b = bindGroup(g, lay, {{0, u}, {1, light}, {2, guide}, {3, spots}});
+    uint32_t size[4] = {w, h, tw, th}; g.write(u, size, 16); auto lay = wgpuComputePipelineGetBindGroupLayout(pipe, 0); auto b = bindGroup(g, lay, {{0, u}, {1, light}, {2, guide}, {3, spots}});
     auto e = wgpuDeviceCreateCommandEncoder(g.device, nullptr); auto p = wgpuCommandEncoderBeginComputePass(e, nullptr); wgpuComputePassEncoderSetPipeline(p, pipe); wgpuComputePassEncoderSetBindGroup(p, 0, b, 0, nullptr); wgpuComputePassEncoderDispatchWorkgroups(p, 8, 3, 1); wgpuComputePassEncoderEnd(p);
     wgpuCommandEncoderCopyBufferToBuffer(e, spots, 0, back, 0, BYTES); auto c = wgpuCommandEncoderFinish(e, nullptr); wgpuQueueSubmit(g.queue, 1, &c);
     wgpuCommandBufferRelease(c); wgpuComputePassEncoderRelease(p); wgpuCommandEncoderRelease(e); wgpuBindGroupRelease(b); wgpuBindGroupLayoutRelease(lay);
@@ -52,6 +52,8 @@ struct Meter {
   }
   /// Metres to what is at this spot of the picture (0..1).
   float distance(float x, float y) const { if (v.empty()) return 0; int i = std::clamp(int(x * 64), 0, 63), j = std::clamp(int(y * 27), 0, 26); return v[size_t(j * 64 + i) * 4 + 3]; }
+  /// Metres to most of what is in the middle: whoever walks through does not pull the focus along.
+  float middle() const { if (v.empty()) return 0; std::vector<float> d; for (size_t j = 9; j < 18; j++) for (size_t i = 24; i < 40; i++) d.push_back(v[(j * 64 + i) * 4 + 3]); std::nth_element(d.begin(), d.begin() + long(d.size() / 2), d.end()); return d[d.size() / 2]; }
 };
 
 struct Viewer {
@@ -60,10 +62,10 @@ struct Viewer {
   std::vector<Options> shots; Flight flight; Options shot; Env env; std::string sky, wantSky;
   Scene scene; int stage = 0; bool failed = false, bench = false;
   // where the camera is and how it moves
-  float eye[3] = {0, 2, 0}, yaw = 0, pitch = 0, vel[3] = {0, 0, 0}, vyaw = 0, vpitch = 0, focal = 35, focalWant = 35, focus = 0, focusWant = 0, exposure = 0, ev = 0; double mx = 0, my = 0; bool dragging = false, moved = true, frozen = false, autofocus = true; double pressed = 0;
+  float eye[3] = {0, 2, 0}, yaw = 0, pitch = 0, vel[3] = {0, 0, 0}, vyaw = 0, vpitch = 0, focal = 35, focalWant = 35, focus = 0, focusWant = 0, exposure = 0, ev = 0; double mx = 0, my = 0; bool dragging = false, moved = true, frozen = false, autofocus = true, placed = true; double pressed = 0;
   uint32_t lamps = 0; bool flying = false; float flightTime = 0; double last = 0;
   // time and size
-  float scale = .6f, target = 33; bool adapt = true; int inFlight = 0; std::vector<float> ms; float shown = 0; double said = 0, resized = 0; std::vector<float> all; int frames = 0; double benchStart = 0;
+  float scale = .6f, target = 40; bool adapt = true; int inFlight = 0; std::vector<float> ms; float shown = 0; double said = 0, resized = 0; std::vector<float> all; int frames = 0; double benchStart = 0;
 
   void say(const char* what, const std::string& text) {
 #ifdef __EMSCRIPTEN__
@@ -79,7 +81,7 @@ struct Viewer {
     return false; }
 
   void use(const Options& x, bool jump = true) {
-    shot = x; if (jump) { applyCamera(x, r.cam); memcpy(eye, r.cam.eye, 12); float d[3]; for (int k = 0; k < 3; k++) d[k] = r.cam.at[k] - eye[k]; yaw = atan2f(d[0], -d[2]); pitch = atan2f(d[1], hypotf(d[0], d[2])); focal = focalWant = r.cam.focal; focus = 0; autofocus = true; exposure = 0; live.reset(); for (float& v : vel) v = 0; }
+    shot = x; if (jump) { applyCamera(x, r.cam); memcpy(eye, r.cam.eye, 12); float d[3]; for (int k = 0; k < 3; k++) d[k] = r.cam.at[k] - eye[k]; yaw = atan2f(d[0], -d[2]); pitch = atan2f(d[1], hypotf(d[0], d[2])); focal = focalWant = r.cam.focal; focus = focusWant = x.num("focus", 0); placed = focus > 0; autofocus = true; exposure = 0; live.reset(); for (float& v : vel) v = 0; }
     wantSky = x.str("env"); ev = x.num("ev", 0); applyFilm(x, film.look); if (wantSky == sky) applyLook(x, env, r.look);
   }
   bool changeSky() { // true: the sky that is wanted is in place
@@ -98,9 +100,10 @@ struct Viewer {
     wgpuSurfaceConfigure(g.surface, &c);
   }
   void size() { // of the picture that is traced, 2.39 : 1
-    uint32_t w, h; if (o.count("size")) sscanf(o["size"].c_str(), "%ux%u", &w, &h); else { float full = std::min(float(ww), float(wh) * 2.39f); w = std::max(320u, uint32_t(full * scale) & ~15u); w = std::min(w, 2560u); h = uint32_t(float(w) / 2.39f + 4) & ~7u; }
+    uint32_t w, h, W = std::min(uint32_t(std::min(float(ww), float(wh) * 2.39f)) & ~15u, 2560u); if (frozen) W = std::max(320u, W);
+    if (o.count("size")) sscanf(o["size"].c_str(), "%ux%u", &w, &h); else { float full = std::min(float(ww), float(wh) * 2.39f); w = std::max(320u, uint32_t(std::min(full, 2560.f) * (frozen ? 1.f : scale)) & ~15u); h = uint32_t(float(w) / 2.39f + 4) & ~7u; }
     while (uint64_t(w) * h * 64 > g.limits.maxStorageBufferBindingSize) { w = w * 7 / 8 & ~15u; h = uint32_t(float(w) / 2.39f + 4) & ~7u; }
-    if (w != r.w || h != r.h) { r.resize(w, h); live.reset(); }
+    if (!bench) live.show(W, uint32_t(float(W) / 2.39f + 4) & ~7u); if (w != r.w || h != r.h) r.resize(w, h);   // the picture itself goes on: no new start
   }
 
   /// Loading, one step per frame, so that the page or window can say what is going on.
@@ -133,7 +136,7 @@ struct Viewer {
     float ty = vyaw * turn, tp = vpitch * turn; vyaw -= ty; vpitch -= tp; if (fabsf(ty) + fabsf(tp) > 1e-5f) { yaw += ty; pitch = std::clamp(pitch + tp, -1.45f, 1.45f); moved = true; }
     float was = focal; focal += (focalWant - focal) * (1 - expf(-dt * 5)); if (fabsf(focal - was) > .002f) moved = true;
     if (f != 0 || s != 0 || u != 0) { if (flying) flying = false; frozen = false; }
-    applyCamera(shot, r.cam); cp = cosf(pitch); memcpy(r.cam.eye, eye, 12); r.cam.at[0] = eye[0] + sinf(yaw) * cp * 50; r.cam.at[1] = eye[1] + sinf(pitch) * 50; r.cam.at[2] = eye[2] - cosf(yaw) * cp * 50; r.cam.focal = focal; r.cam.roll = 0;
+    applyCamera(shot, r.cam); cp = cosf(pitch); memcpy(r.cam.eye, eye, 12); r.cam.at[0] = eye[0] + sinf(yaw) * cp * 50; r.cam.at[1] = eye[1] + sinf(pitch) * 50; r.cam.at[2] = eye[2] - cosf(yaw) * cp * 50; r.cam.focal = focal; r.cam.roll = 0; r.cam.stop = std::max(r.cam.stop, 5.6f); if (moved) placed = false;   // whoever walks about wants to see where: the wide open lens is for the flight
   }
 
   void frame() {
@@ -150,11 +153,11 @@ struct Viewer {
     else steer(dt);
     if (moved) frozen = false; if (!frozen) { r.time += dt; moved = true; }    // the river never stands still, unless the picture is frozen
     // Focus and exposure follow slowly, as a camera assistant would.
-    if (!flying || r.cam.focus <= 0) { if (autofocus && meter.fresh) { float d = meter.distance(.5f, .5f); focusWant = std::clamp(d, .7f, 2000.f); } if (focus <= 0) focus = focusWant; if (focusWant > 0) focus = expf(logf(focus) + (logf(focusWant) - logf(focus)) * (1 - expf(-dt * 3))); if (!frozen && focus > 0) r.cam.focus = focus; }
+    if (!flying || r.cam.focus <= 0) { if (autofocus && !placed && meter.fresh) { float d = meter.middle(); focusWant = std::clamp(d, .7f, 2000.f); } if (focus <= 0) focus = focusWant; if (focusWant > 0) focus = expf(logf(focus) + (logf(focusWant) - logf(focus)) * (1 - expf(-dt * 3))); if (!frozen && focus > 0) r.cam.focus = focus; }
     if (frozen) r.cam.focus = focus;
     if (meter.fresh) { std::vector<float> p = meter.v; float e = ::meter(p.data(), p.size() / 4) * powf(2, ev); exposure = exposure <= 0 ? e : expf(logf(exposure) + (logf(e) - logf(exposure)) * (1 - expf(-dt * 1.5f))); meter.fresh = false; }
-    film.look.exposure = exposure > 0 ? exposure : .2f; film.look.seed = float(frames % 997);
-    if (!frozen) r.walk(scene, r.time); adjust(t); size(); if (lamps) live.beacons(beacons(r.globals(), scene.lights, r.w)); live.frame(moved, 1); film.develop(live.light, r.w, r.h); if (frames % 8 == 0 || exposure <= 0) meter.look(live.light, live.distances(), r.w, r.h); present();
+    film.look.exposure = exposure > 0 ? exposure : .2f; film.look.seed = float(int(r.time * 24) % 997);   // grain changes 24 times a second, as on film
+    if (!frozen) r.walk(scene, r.time); adjust(t); size(); if (lamps) live.beacons(beacons(r.globals(), scene.lights, r.w)); live.frame(moved, 1); film.develop(live.light, live.width(), live.height()); if (frames % 8 == 0 || exposure <= 0) meter.look(live.light, live.distances(), live.width(), live.height(), r.w, r.h); present();
     struct Mark { Viewer* v; double t; }; auto* m = new Mark{this, t}; inFlight++; WGPUQueueWorkDoneCallbackInfo cb = WGPU_QUEUE_WORK_DONE_CALLBACK_INFO_INIT; cb.mode = WGPUCallbackMode_AllowSpontaneous; cb.userdata1 = m;
     cb.callback = [](WGPUQueueWorkDoneStatus, auto... rest) { void* u = std::get<sizeof...(rest) - 2>(std::make_tuple(rest...)); auto* k = (Mark*)u; k->v->done(k->t); delete k; };
     wgpuQueueOnSubmittedWorkDone(g.queue, cb); frames++; if (exposure <= 0) live.reset();
@@ -163,8 +166,8 @@ struct Viewer {
   void done(double began) { inFlight--; double t = now(); float d = float(t - std::max(began, lastDone)) * 1000; lastDone = t; ms.push_back(d); all.push_back(d); }  // time the card spent on this frame alone
   void adjust(double t) {
     if (ms.size() < 6) return; std::vector<float> s = ms; std::sort(s.begin(), s.end()); shown = s[s.size() / 2];
-    if (t - said > .5) { said = t; char b[160]; snprintf(b, sizeof b, frozen ? "%.1f ms per frame, %u x %u, %u rays per pixel so far" : "%.1f ms per frame, %u x %u", shown, r.w, r.h, live.samples); say("time", b); }
-    if (adapt && !bench && !frozen && t - resized > 1.2) { float k = sqrtf(target / std::max(shown, .5f)); float want = std::clamp(scale * k, .25f, 1.f); if (k < .92f || k > 1.15f) if (fabsf(want - scale) > .04f) { scale = k < 1 ? want : std::min(want, scale * 1.2f); resized = t; ms.clear(); } }
+    if (t - said > .5) { said = t; char b[160]; snprintf(b, sizeof b, frozen ? "%.1f ms per frame, %u x %u of %u x %u, %u rays per pixel so far" : "%.1f ms per frame, %u x %u of %u x %u", shown, r.w, r.h, live.width(), live.height(), live.samples); say("time", b); }
+    if (adapt && !bench && !frozen && t - resized > 2) { float k = sqrtf(target / std::max(shown, .5f)); float want = std::clamp(scale * k, .33f, 1.f); if (k < .88f || k > 1.2f) if (fabsf(want - scale) > .04f) { scale = k < 1 ? want : std::min(want, scale * 1.2f); resized = t; ms.clear(); } }
     if (ms.size() > 40) ms.erase(ms.begin(), ms.begin() + 20);
   }
 
@@ -174,7 +177,7 @@ struct Viewer {
       WGPUShaderModule m = g.shader("show", shaderSource("show.wgsl")); WGPURenderPipelineDescriptor d = WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT; d.vertex.module = m; d.vertex.entryPoint = sv("corner"); WGPUColorTargetState c = WGPU_COLOR_TARGET_STATE_INIT; c.format = format; WGPUFragmentState f = WGPU_FRAGMENT_STATE_INIT; f.module = m; f.entryPoint = sv("shade"); f.targetCount = 1; f.targets = &c; d.fragment = &f; d.primitive.topology = WGPUPrimitiveTopology_TriangleList;
       show = wgpuDeviceCreateRenderPipeline(g.device, &d); uShow = g.buffer("show", 32, WGPUBufferUsage_Uniform);
     }
-    float k[8] = {float(ww), float(wh), float(r.w), float(r.h), 1, 1, 0, 0}; g.write(uShow, k, 32); auto lay = wgpuRenderPipelineGetBindGroupLayout(show, 0); auto b = bindGroup(g, lay, {{0, uShow}, {1, film.picture}}); WGPUTextureView v = wgpuTextureCreateView(st.texture, nullptr);
+    float k[8] = {float(ww), float(wh), float(live.width()), float(live.height()), 1, 1, 0, 0}; g.write(uShow, k, 32); auto lay = wgpuRenderPipelineGetBindGroupLayout(show, 0); auto b = bindGroup(g, lay, {{0, uShow}, {1, film.picture}}); WGPUTextureView v = wgpuTextureCreateView(st.texture, nullptr);
     WGPURenderPassColorAttachment a = WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT; a.view = v; a.loadOp = WGPULoadOp_Clear; a.storeOp = WGPUStoreOp_Store; WGPURenderPassDescriptor d = WGPU_RENDER_PASS_DESCRIPTOR_INIT; d.colorAttachmentCount = 1; d.colorAttachments = &a;
     auto e = wgpuDeviceCreateCommandEncoder(g.device, nullptr); auto p = wgpuCommandEncoderBeginRenderPass(e, &d); wgpuRenderPassEncoderSetPipeline(p, show); wgpuRenderPassEncoderSetBindGroup(p, 0, b, 0, nullptr); wgpuRenderPassEncoderDraw(p, 3, 1, 0, 0); wgpuRenderPassEncoderEnd(p); auto c = wgpuCommandEncoderFinish(e, nullptr); wgpuQueueSubmit(g.queue, 1, &c);
     wgpuCommandBufferRelease(c); wgpuRenderPassEncoderRelease(p); wgpuCommandEncoderRelease(e); wgpuTextureViewRelease(v); wgpuBindGroupRelease(b); wgpuBindGroupLayoutRelease(lay);
@@ -187,7 +190,7 @@ struct Viewer {
   void press(int k) {
     if (k >= GLFW_KEY_1 && k <= GLFW_KEY_9 && size_t(k - GLFW_KEY_1) < shots.size()) { flying = frozen = false; use(shots[size_t(k - GLFW_KEY_1)]); }
     if (k == GLFW_KEY_F && !flight.keys.empty()) { flying = !flying; flightTime = 0; frozen = false; live.reset(); }
-    if (k == GLFW_KEY_SPACE) { frozen = !frozen; flying = false; }
+    if (k == GLFW_KEY_SPACE) { frozen = !frozen; flying = false; ms.clear(); }
     if (k == GLFW_KEY_R) { if (adapt) { adapt = false; scale = 1; } else { adapt = true; } ms.clear(); }
     if (k == GLFW_KEY_X) autofocus = true;
     if (k == GLFW_KEY_EQUAL || k == GLFW_KEY_KP_ADD) ev += .25f; if (k == GLFW_KEY_MINUS || k == GLFW_KEY_KP_SUBTRACT) ev -= .25f;
@@ -200,7 +203,7 @@ struct Viewer {
 #endif
   }
 #ifndef __EMSCRIPTEN__
-  void save(const std::string& name = "") { auto px = g.read(film.picture, uint64_t(r.w) * r.h * 4); std::vector<uint8_t> rgb(size_t(r.w) * r.h * 3); for (size_t i = 0; i < size_t(r.w) * r.h; i++) for (size_t c = 0; c < 3; c++) rgb[i * 3 + c] = px[i * 4 + c]; std::string f = name.empty() ? "gothenburg-" + std::to_string(frames) + ".png" : name; writePng(f, int(r.w), int(r.h), rgb.data()); printf("saved %s\n", f.c_str()); }
+  void save(const std::string& name = "") { auto px = g.read(film.picture, uint64_t(live.width()) * live.height() * 4); std::vector<uint8_t> rgb(size_t(live.width()) * live.height() * 3); for (size_t i = 0; i < size_t(live.width()) * live.height(); i++) for (size_t c = 0; c < 3; c++) rgb[i * 3 + c] = px[i * 4 + c]; std::string f = name.empty() ? "gothenburg-" + std::to_string(frames) + ".png" : name; writePng(f, int(live.width()), int(live.height()), rgb.data()); printf("saved %s\n", f.c_str()); }
 #endif
 
   bool open() {
