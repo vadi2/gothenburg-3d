@@ -29,4 +29,5 @@ that a villa is boarded. There are no measured heights here,
 this is Mölndal: they follow from the floors counted, for offices and halls from the size in the photo.
 
 **Still wrong in the game.** The turret at 2391, 3481. The villas hidden behind trees keep the game's own colours, and which villas are boarded and which rendered is not known.
-The red-brick mill south of Berghemsgatan was not looked at.
+The red-brick mill south of Berghemsgatan, and most of those villas, are in [molndal-krokslatt.md](molndal-krokslatt.md), with thirteen roofs above that
+the city's photo from straight above shows otherwise.

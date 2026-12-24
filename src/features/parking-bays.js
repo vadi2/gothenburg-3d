@@ -124,7 +124,7 @@ function quadsOf({ bays, dx, dz, nx, nz, step, half }) {
 /** Generator: asphalt, lines and cars, into the lists of parked.js. */
 function* fill(ctx, cars, pick, found) {
   const ground = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, have = new Grid(20), inside = (g, x, z) => g.at(x, z).some((q) => pointInRing(x, z, q));
-  const solid = (x, z) => ctx.postAt?.(x, z, 0.5, 1, 0.01) || ctx.postAt?.(x, z, 0.5, -1, -0.01), stats = { bays: 0, cars: 0, atStreet: 0 };
+  const solid = (x, z) => ctx.postAt?.(x, z, 0.5), stats = { bays: 0, cars: 0, atStreet: 0 };
   for (const q of found.rows) have.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
   const docks = ctx.bikeShare?.stations ?? [], paths = (s) => NO_CARS.has(s.cls) && !s.bridge && !s.tunnel;
   const parked = new Grid(8), inBox = (o, x, z) => { const a = x - o.x, b = z - o.z; return Math.abs(a * o.c - b * o.s) < o.w && Math.abs(a * o.s + b * o.c) < o.l; };
