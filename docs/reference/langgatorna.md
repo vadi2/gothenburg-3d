@@ -51,7 +51,7 @@ street photos in [lang]; roofs also from the city's aerial photo of 2025. **(a)*
 | Block | Houses |
 |---|---|
 | Slupen, between Första and Andra | Första 12, 1857: two floors and an attic to the street, a white yard house of four floors behind (1918). Första 6 to 10, 1905: two floors of granite, yellow brick above. Andra 7, 1878: slate-grey roof with dormers. White plaster from Järntorget to there, yellow-brown brick west of it |
-| Kryssaren, offices | Four old houses on Andra Långgatan, all with dark or grey roofs: the corner (four floors, brick), **no. 25 of 1868 (three floors, white plaster)**, a cream one (four), a low brick one. The map gave all four the eight floors of the offices, 26 m. Metres of the last three are (a) |
+| Kryssaren, offices | Four old houses on Andra Långgatan, all with dark or grey roofs: the corner (four floors, brick), **no. 25 of 1868 (three floors, white plaster)**, a cream one (four), a low brick one. The map gave all four the eight floors of the offices, 26 m. Metres of the last three are (a), to the ridge |
 | Skutan, between Andra and Tredje | Yellow brick along Andra, one house of the 1990s; plum-coloured roof at Nordhemsgatan. The auction house of 1890 in red brick |
 | Smacken | Andra 16 is one floor, black; no. 20 has three floors in ochre plaster. Brick round the corner to Nordhemsgatan. Tredje 17 is brick with plaster, 19 to 29 are one long row of cream plaster, 1884 to 1886 |
 | Barken, west half | Corners of brick, 1904 and 1905; the telegraph works of 1919 in white brick under orange tiles; beside it yellow-brown brick over a ground floor of dark red brick. **The house of 1877 with the green roof is gone** in the photo of 2025; the ground is a building site |
