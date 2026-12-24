@@ -58,6 +58,8 @@ def main(data):
     for x, y, pitched in json.loads(pathlib.Path(__file__).with_name("roofs.json").read_text()):
         cells.setdefault((x // NEAR, y // NEAR), []).append((x, y, pitched))
     for b in layer["buildings"]:
+        if "s" in b:
+            continue  # a piece from cut_levels.py: it has the roof of the whole, whose middle is not its own
         x, y = middle(b)
         near = [(abs(p - x) + abs(q - y), v) for i in (-1, 0, 1) for k in (-1, 0, 1) for p, q, v in cells.get((x // NEAR + i, y // NEAR + k), [])]
         if near and min(near)[0] <= NEAR and not b.get("rs") and not b.get("mh"):
@@ -67,6 +69,9 @@ def main(data):
             b.pop("ro", None)
     rows = across(layer["buildings"])
     for i, b in enumerate(layer["buildings"]):
+        if "s" in b:
+            b.pop("rx", None)
+            continue
         # A hip in the middle of a row was tagged for the whole row; the last house may really have one.
         if i in rows and b.get("rs") != "flat" and b.get("ro") != "flat" and not (rows[i] == 2 and b.get("rs") == "hipped"):
             b["rx"] = 1

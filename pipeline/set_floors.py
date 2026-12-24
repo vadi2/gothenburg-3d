@@ -40,7 +40,7 @@ def counted(buildings):
     rows = [r for r in rows if all(abs(r[0] - x) + abs(r[1] - y) > NEAR for x, y, _ in BY_HAND)] + [r for r in BY_HAND if r[2]]
     find, out = pack.by_place(rows), {}
     for i, b in enumerate(buildings):
-        n = find(b)
+        n = None if "s" in b else find(b)  # "s": a piece from cut_levels.py; somebody counted the floors of the whole
         if n and b.get("e") and not b.get("mh") and LOW <= b["h"] / n <= HIGH:
             out[i] = n
     return out

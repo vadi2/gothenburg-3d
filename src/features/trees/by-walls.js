@@ -2,7 +2,7 @@
 // or cut back: flat towards the wall, broad along it, and smaller where even that is too much.
 import { Grid } from '../../core/spatial.js';
 
-const REACH = [3.7, 2.4, 2.4]; // m from the stem to the edge of the crown, for each species at size 1: linden, birch, spruce
+export const REACH = [3.7, 2.4, 2.4]; // m from the stem to the edge of the crown, for each species at size 1: linden, birch, spruce
 const TOUCH = 0.3;             // m that leaves may reach past the face of a wall: twigs that brush against it
 const FLATTEST = 0.55, SMALLEST = 0.68, SLIMMEST = 0.55; // the last: of a tree as wide as it grows by itself
 const THINNEST = 0.26;         // of its width, a row that is clipped

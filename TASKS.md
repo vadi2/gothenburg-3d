@@ -71,6 +71,8 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T01** Streets steeper than 30 % since the laser-scanned ground (`street too steep`; `out/city-sense.json` has them all, two are under T24). Celsiusgatan (-3012,201), 61 %, and
   Bratteråsgatan (-3138,302), 40 %, dip into the cutting of Hamnbanan, which is a tunnel on the map there. Slottsberget (-2153,312) 56 %; Solhusgatan (3454,3423) 53 %;
   Björkedalsgatan (-3665,3701) 38 %; Amerikagatan (-1937,831) 31 %; Oscarsleden (-2887,1393) 31 %, below the bridges of Taubegatan.
+- **T01** The pit of the railway tunnel at Haga station is still in the ground: 2.3 m above the sea at -272, 1120, streets round it at 9 to 12. It is under the new school of business and open in the yard behind it.
+  An entry in `PITS` of `pipeline/real_ground.py` is missing, about [-300, -1146, -250, -1088] (east, north), pit below 8 m. `fill_pits` leaves a pit alone where the land beside it is above `LOWLAND + 3`, 9 m, as here: raise that limit for this one.
 - **T24** A slip road of Kungsbackaleden, mapped as a bridge from (1882,1801) to (2029,2019), has a deck only from (1925,1904) on: `findRaised` in `src/bridges/raised.js` leaves its first 110 m on
   the ground, which falls from 9.3 to 1.5 m within 16 m (81 %). Högsboleden (-1644,4054): 35 % on the ground just after its deck ends.
 - **T18** Looking exactly north-east, south-west or north-west (45°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in

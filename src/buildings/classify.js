@@ -32,6 +32,7 @@ const FLATS = new Set([undefined, null, 'apartments', 'residential', 'dormitory'
 
 export function classify(b, h, area, dist) {
   const c = b.c;
+  if (b.wa) { h = b.wh / 10; area = b.wa; } // a part of one building (pipeline/cut_levels.py): all parts are of the same kind
   if (b.look) return LOOKS[b.look].style;
   if (CHURCHES.has(c)) return CHURCH;
   if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;
@@ -44,13 +45,13 @@ export function classify(b, h, area, dist) {
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
     if (h < 12.6 && area < 2500 && !inside(OLD_TOWN, b.r[0][0] / 10, -b.r[0][1] / 10) && (dist < 1700 || landshovdingTown(b.r[0][0] / 10, b.r[0][1] / 10))) return LANDSHOVDING;
     if (h < 10.5 && area < 260) return WOOD; // a villa on a slope or with a high attic
-    if (Math.abs(b.f) > 2 && isMeasured(b) && h < LOW_FLOOR * Math.abs(b.f)) return LAMELLA;
+    if (!b.wa && Math.abs(b.f) > 2 && isMeasured(b) && h < LOW_FLOOR * Math.abs(b.f)) return LAMELLA;
   }
   return dist < 1700 ? STONE : LAMELLA;
 }
 
 /** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
-export function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
+export function chance({ r: [at], s }) { return hash01(s ?? Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 export function settleHeights(ctx, buildings) {
