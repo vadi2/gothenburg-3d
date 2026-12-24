@@ -1,0 +1,143 @@
+// Pictures of what stands in shop windows, each 3.9 m wide and 2.4375 m high with the floor as its lower edge, in studio
+// light on a transparent background. pipeline/shop_rooms.py puts them on the sheet with the rooms.
+//   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
+//   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
+//   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
+// Usage: node pipeline/shop_stands.mjs   (writes to data-raw/rooms/)
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { createRequire } from 'node:module';
+import { createServer } from 'vite';
+
+const root = new URL('..', import.meta.url).pathname;
+const { chromium } = createRequire('/opt/')('playwright');
+const CHAIR = `${root}data-raw/barber/`, AGENT = { headers: { 'User-Agent': 'asset-fetch/1.0' } };
+if (!existsSync(`${CHAIR}chair.gltf`)) {
+  const { url, include } = (await (await fetch('https://api.polyhaven.com/files/BarberShopChair_01', AGENT)).json()).gltf['1k'].gltf;
+  for (const [file, from] of [...Object.entries(include).map(([f, v]) => [f, v.url]), ['chair.gltf', url]]) {
+    mkdirSync(dirname(CHAIR + file), { recursive: true });
+    writeFileSync(CHAIR + file, Buffer.from(await (await fetch(from, AGENT)).arrayBuffer()));
+  }
+}
+const server = await createServer({ root, server: { port: 0, hmr: false }, logLevel: 'error' });
+await server.listen();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try {
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => console.error(String(e)));
+  page.on('console', (m) => m.type() === 'error' && console.error(m.text()));
+  const { port } = server.httpServer.address(), base = `http://localhost:${port}`;
+  await page.route(`${base}/studio`, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>studio</title>' }));
+  await page.route(`${base}/chair/**`, (r) => r.fulfill({ body: readFileSync(CHAIR + new URL(r.request().url()).pathname.slice(7)) }));
+  await page.goto(`${base}/studio`);
+  const pictures = await page.evaluate(async () => {
+    const [THREE, { RoomEnvironment }, { GLTFLoader }, { MeshoptDecoder }, bike, { bikeMaterials }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/environments/RoomEnvironment.js', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/bike/electric-bike.js', '/src/bike/materials.js'].map((f) => import(f)));
+    const H = 2.4375, WIDE = 3.9, PX = 3072, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(PX, Math.round(PX * H / WIDE));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+    const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
+
+    /** The picture of `things`, a soft shadow of `r` metres under each of `n` places. */
+    const picture = (things, n, r) => {
+      const scene = new THREE.Scene();
+      scene.environment = env; scene.environmentIntensity = 0.5;
+      for (const [x, y, z, power] of [[2, 5, 4, 1.6], [-4, 3, 2, 0.5]]) { const l = new THREE.DirectionalLight('#fff3e2', power); l.position.set(x, y, z); scene.add(l); }
+      scene.add(...things);
+      const camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, H, 0, 0.1, 30), tip = 0.09; // from a little above, the floor in the middle on the lower edge
+      camera.position.set(0, 10 * Math.sin(tip) - 0.075, 10 * Math.cos(tip)); camera.rotation.x = -tip;
+      renderer.render(scene, camera);
+      const out = document.createElement('canvas'); out.width = renderer.domElement.width; out.height = renderer.domElement.height;
+      const c = out.getContext('2d'), m = PX / WIDE;
+      c.drawImage(renderer.domElement, 0, 0);
+      c.globalCompositeOperation = 'destination-over';
+      for (let i = 0; i < n; i++) {
+        c.save(); c.translate((i + 0.5) * WIDE / n * m, out.height - 0.075 * m); c.scale(1, 0.07 / r);
+        const f = c.createRadialGradient(0, 0, 0.17 * r * m, 0, 0, r * m); f.addColorStop(0, 'rgba(12,10,8,.6)'); f.addColorStop(1, 'rgba(12,10,8,0)');
+        c.fillStyle = f; c.beginPath(); c.arc(0, 0, r * m, 0, 7); c.fill(); c.restore();
+      }
+      return out.toDataURL('image/png');
+    };
+
+    const bikes = () => {
+      const PLACE = WIDE / 3, things = [];
+      const build = (colour) => {
+        const materials = bikeMaterials('cinematic'), g = new THREE.Group(), put = (kit, at = [0, 0, 0], turn = 0) => {
+          const mesh = new THREE.Mesh(...kit.build(materials)); mesh.position.set(...at); mesh.rotation.x = turn; g.add(mesh); return mesh; };
+        if (colour) Object.assign(materials.lacquer, { vertexColors: false, clearcoat: 1, specularIntensity: 1 }).color.set(colour);
+        return { g, put };
+      };
+      const slots = [['#6d120f', 0.98, 1], ['#16423d', -0.92, 0], ['#b9ad90', 0.95, 1]]; // colour, turned away from us, wheels hung above
+      slots.forEach(([colour, turn, hung], i) => {
+        const { g, put } = build(colour), x = (i - 1) * PLACE;
+        put(bike.frame()); put(bike.steering()); put(bike.wheel(false), bike.REAR); put(bike.wheel(true), bike.FRONT);
+        put(bike.crankset(), bike.CRANK); put(bike.chainRun().kit); put(bike.chainRound().kit, bike.REAR);
+        for (const s of [1, -1]) put(bike.pedal(s), [0, bike.CRANK[1], bike.CRANK[2] + s * bike.ARM]);
+        g.rotation.y = Math.PI / 2 - turn; g.position.x = x; things.push(g);
+        if (!hung) return;
+        for (const e of [-0.27, 0.3]) { const w = build().put(bike.wheel(false)); w.rotation.set(0, Math.PI / 2 + e, 0); w.position.set(x + e, 1.98 + 0.05 * e, -0.3); things.push(w); }
+      });
+      return things;
+    };
+
+    /** Mannequins: no head, a flat end to the neck, and white plastic wherever skin shows. */
+    const clothes = async () => {
+      const DIR = '/cinematic/people/', PLACE = WIDE / 6, things = [];
+      const [{ people }, moves] = await Promise.all([fetch(`${DIR}people.json`).then((r) => r.json()), loader.loadAsync(`${DIR}moves.glb`)]);
+      const plastic = new THREE.MeshStandardMaterial({ color: '#d6d2c8', roughness: 0.45 }), steel = new THREE.MeshStandardMaterial({ color: '#8b8d90', roughness: 0.3, metalness: 1 });
+      // who, pose, turned, where skin shows besides hands and neck, how far from the neck (m), how far its colour may be off
+      const slots = [['female_05', 1, 0.35, /Foot|Toe/, 0.1, 0.12], ['male_03', 2, -0.2, null, 0.1], ['female_11', 3, -0.3, /Thigh|Calf/, 0.28, 0.16], ['male_02', 1, 0.3, null, 0.13], ['female_14', 2, 0.15, null, 0.15, 0.04], ['male_07', 4, -0.35, null, 0.08]];
+      for (const [i, [name, pose, turn, bare, open, off = 0.07]] of slots.entries()) {
+        const who = people.find((p) => p.name === name), { scene: body } = await loader.loadAsync(`${DIR}${name}.glb`), mixer = new THREE.AnimationMixer(body);
+        mixer.clipAction(moves.animations.find((a) => a.name === `${who.sex}_idle${pose}`)).play(); mixer.update(0.5);
+        const x = (i - 2.5) * PLACE, mesh = body.getObjectByName('level0'), geo = mesh.geometry, { skinIndex, skinWeight } = geo.attributes, bones = mesh.skeleton.bones.map((b) => b.name);
+        for (const n of ['level1', 'level2']) body.getObjectByName(n).visible = false;
+        const part = (v, names) => [0, 1, 2, 3].reduce((sum, k) => sum + (names.test(bones[skinIndex.getComponent(v, k)]) ? skinWeight.getComponent(v, k) : 0), 0);
+        const all = geo.index.array, kept = [], cut = new Set();
+        for (let t = 0; t < all.length; t += 3) {
+          const tri = [all[t], all[t + 1], all[t + 2]], head = tri.map((v) => part(v, /Head/) > 0.5);
+          if (!head.some(Boolean)) kept.push(...tri); else tri.forEach((v, k) => head[k] || cut.add(v));
+        }
+        geo.setIndex(kept);
+        body.position.set(x, 0.02, 0); body.rotation.y = turn; body.updateMatrixWorld(true);
+        const at = (v) => mesh.localToWorld(mesh.getVertexPosition(v, new THREE.Vector3())), knuckles = ['L', 'R'].map((s) => body.getObjectByName(`Bip01_${s}_Finger2`).getWorldPosition(new THREE.Vector3()));
+        const rim = [...cut].map(at), mid = rim.reduce((a, v) => a.add(v), new THREE.Vector3()).divideScalar(rim.length);
+        // 2: skin for certain (cuffs belong to the hand too, but are further from the knuckles), 1: skin if it has the colour of skin.
+        const skin = new Float32Array(geo.attributes.position.count).map((_, v) => {
+          const p = at(v);
+          return part(v, /Finger/) > 0.1 || (part(v, /Hand/) > 0.5 && knuckles.some((k) => k.distanceTo(p) < 0.085)) ? 2 : part(v, /Hand/) > 0.2 || p.distanceTo(mid) < open || (bare && part(v, bare) > 0.3) ? 1 : 0;
+        });
+        geo.setAttribute('skin', new THREE.BufferAttribute(skin, 1));
+        mesh.frustumCulled = false; mesh.material.side = THREE.DoubleSide;
+        mesh.material.onBeforeCompile = (sh) => {
+          sh.uniforms.tone = { value: new THREE.Color().setStyle(who.skin, THREE.LinearSRGBColorSpace) };
+          sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float skin; varying float vSkin;\nvoid main() { vSkin = skin;');
+          sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 tone; varying float vSkin;\nvoid main() {').replace('#include <map_fragment>', `#include <map_fragment>
+            vec3 seen = pow(diffuseColor.rgb, vec3(1.0 / 2.2)); float light = dot(seen, vec3(0.34)), full = dot(tone, vec3(0.34));
+            float same = (1.0 - smoothstep(${(off * 0.7).toFixed(3)}, ${(off * 1.3).toFixed(3)}, distance(seen / (light * 3.0 + 0.01), tone / (full * 3.0)))) * smoothstep(0.4, 0.55, light / full);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.67, 0.645, 0.58) * mix(0.8, 1.0, clamp(light / full, 0.0, 1.0)), clamp(max(vSkin - 1.0, min(vSkin, 1.0) * same), 0.0, 1.0));`);
+        };
+        const lid = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), plastic), wide = rim.reduce((a, v) => a + Math.hypot(v.x - mid.x, v.z - mid.z), 0) / rim.length;
+        lid.position.copy(mid); lid.scale.set(wide, 0.03, wide);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.175, 0.012, 48), steel); foot.position.set(x, 0.006, 0);
+        things.push(body, lid, foot);
+      }
+      return things;
+    };
+
+    const chairs = async () => {
+      const { scene: chair } = await loader.loadAsync('/chair/chair.gltf');
+      return [0.6, -2.5, -0.75].map((turn, i) => { const c = chair.clone(); c.position.x = (i - 1) * WIDE / 3; c.rotation.y = turn; return c; });
+    };
+
+    return { bikes: picture(bikes(), 3, 0.58), clothes: picture(await clothes(), 6, 0.3), chairs: picture(await chairs(), 3, 0.5) };
+  });
+  mkdirSync(`${root}data-raw/rooms`, { recursive: true });
+  for (const [name, url] of Object.entries(pictures)) {
+    writeFileSync(`${root}data-raw/rooms/${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
+    console.log(`data-raw/rooms/${name}.png`);
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}
