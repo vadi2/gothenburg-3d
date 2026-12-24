@@ -11,7 +11,7 @@ import {
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import {
-  SEAT, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, QUARTERS, HAGA_NYGATA, HAGA_WALLS, PALETTE, FELT,
+  SEAT, footAt, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, QUARTERS, HAGA_NYGATA, HAGA_WALLS, PALETTE, FELT,
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
@@ -218,7 +218,7 @@ export const extruder = {
         : style;
       const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
-      const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, footed = street && quarter?.foot ? [street, quarter.foot[Math.floor(j2 * 7919) % quarter.foot.length], 0] : null;
+      const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, ownFoot = street && style === STONE && !look && !steeple ? footAt(x0, y0n) : null, footed = ownFoot ? [street, ownFoot[Math.floor(j2 * 7919) % ownFoot.length], 0] : null;
       const iron = street && !mh && (j * 631) % 1 < (seen?.iron ?? look?.iron ?? quarter?.iron ?? 0);
       const next = joined ?? (!mh && !low && (style === STONE || style === LAMELLA || style === LANDSHOVDING || style === MODERN) ? beside(bi, outer) : null); // the houses along each wall
       const isEnd = (r, i, L) => { // a wall of `gable`: a short one, or one that faces along `across`

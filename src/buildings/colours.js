@@ -1,5 +1,6 @@
 // What houses and roofs are painted, and the few set by hand after a photo.
 import { LANDSHOVDING, STONE, LAMELLA, WOOD, MODERN, INDUSTRY, CHURCH, PLAIN } from './styles.js';
+import { inside } from './shapes.js';
 
 export const PALETTE = {
   [LANDSHOVDING]: ['#e6e2d6', '#d6d5cc', '#e4d8b8', '#dac591', '#c8ccbe', '#bcc2c0', '#dfd3bf', '#e9e6de', '#cdb99c', '#9c5b4c', '#64745f'],
@@ -47,6 +48,8 @@ export const QUARTERS = [
   { ring: ASCHEBERG, bricks: 0.75, brick: ASCHE_BRICK, plaster: ASCHE_PLASTER, roofs: ASCHE_ROOFS, iron: 0.45 },
   { ring: VASAPLATSEN, bricks: 0.85, brick: VASA_BRICK, plaster: VASA_PLASTER, roofs: VASA_ROOFS, iron: 0.7, foot: VASA_FOOT, seeds: ARCHED, round: 1 },
 ];
+/** The ground floor's own stone in the quarter round (x, y), or undefined: extrude.js draws it, and shops keep to its arches. */
+export const footAt = (x, y) => QUARTERS.find((q) => q.foot && inside(q.ring, x, y))?.foot;
 // Houses set by hand after a photo: a point inside, then what stands there.
 // `brick`: laid in brick; `tiles`: a tiled roof, all others are sheet;
 // `towers`: round towers on corners, see cornerTower in roofs.js, `cap` their sheet;
@@ -88,9 +91,9 @@ export const SEEN = [
   { at: [-216, -1033], style: 2, wall: '#9c614f', brick: 1, roof: '#8d9496', towers: [[-228.5, -1046.2, 3.1, 'dome', 1.2, 0]] },
   { at: [-218, -1101], style: 2, wall: '#b8b5ae', roof: '#4a4d50' },
   // Vasaplatsen, towards the green: which house has the bay is made up, that some do is seen
-  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, seed: 200, roof: '#8a4a40', round: 1, bays: [[130.8, -856, 5.2, 3.4]] },
-  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, seed: 160, roof: '#8a4a40', round: 1, bays: [[143.5, -899.5, 7.8, 4.8]] },
-  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, seed: 215, roof: '#8a4a40', round: 1, bays: [[179, -833, 7.8, 4.6]] },
+  { at: [126, -861], style: 2, wall: '#a08c74', brick: 1, iron: 1, seed: 201, roof: '#8a4a40', round: 1, bays: [[130.8, -856, 5.2, 3.4]] },
+  { at: [139, -901], style: 2, wall: '#8c7b70', brick: 1, iron: 1, seed: 163, roof: '#8a4a40', round: 1, bays: [[143.5, -899.5, 7.8, 4.8]] },
+  { at: [182, -826], style: 2, wall: '#a89478', brick: 1, iron: 1, seed: 216, roof: '#8a4a40', round: 1, bays: [[179, -833, 7.8, 4.6]] },
   // The hill behind Linnégatan's bend: a pale green copper turret and a pointed red hood are seen from Järntorget, on which corners is a guess
   { at: [-988, -1230], style: 2, wall: '#85604f', brick: 1, roof: '#855c50', cap: '#8ca89f', towers: [[-978.5, -1229.5, 2.6, 'dome', 1.8]] },
   { at: [-988, -1198], style: 2, wall: '#966c58', brick: 1, roof: '#855c50', cap: '#8a4a40', towers: [[-986.5, -1202, 2.6, 'hood', 2.2]] },
