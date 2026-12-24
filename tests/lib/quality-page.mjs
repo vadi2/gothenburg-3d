@@ -8,7 +8,7 @@ let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
-export const out = process.argv[2] || 'test-results';
+export const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'test-results';
 mkdirSync(out, { recursive: true });
 const PORT = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
