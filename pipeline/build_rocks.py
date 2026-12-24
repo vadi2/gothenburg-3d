@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/extract_overture.py data-raw land
        python3 -I pipeline/build_rocks.py data-raw public/data
 
-Writes rocks.json: {rocks: [{r: rings}]}, decimetres like every layer; run crowns.py afterwards, which takes a wood out of one of them. terrain.js paints them into its map of the woods.
+Writes rocks.json: {rocks: [{r: rings}]}, decimetres like every layer; run crowns.py afterwards, which takes the woods on its OVERGROWN hills out of them. terrain.js paints them into its map of the woods.
 And cliffs.json: {cliffs: [[x, y, room, x, y, room, ...]]}, the foot of every mapped cliff with the hill on its left, for
 terrain-crags.js. room: how far back from the foot rock may go before it meets a street or a house. Run after
 build_terrain.py: a cliff is left out where the ground does not rise behind it, and where level_streets.py has already given it its measured shape.

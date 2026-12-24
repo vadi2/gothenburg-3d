@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: dat
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
 made of or where its gates are. All are drawn as mesh; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
 or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE),
-and the low fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
+and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py. Writes park-fences.json: fences [{h: height, p: [x, y, ...]}], all in decimetres.
 """
 import json, pathlib, sys
 
@@ -27,7 +27,7 @@ TWICE = 0.8                         # m: the survey has some fences twice
 TRAM = 2.2                          # m from the middle of a track
 INSIDE = 1.0                        # m inside the lines of a pitch: the game has one court where there may be two with a fence between
 GATE, NEAR = 2.0, 60                # m: how wide, and how far round a pitch is looked at
-BIKE = 0.5                          # m from a net to the middle of a bike that just gets past
+BIKE = 0.5                          # m from a net to the middle of a bike that gets past with ease; the game needs 0.33
 
 
 def level(g):
@@ -99,7 +99,7 @@ def main(raw="data-raw", out="public/data"):
     land = [(l["c"], outline(l["r"])) for l in layer("landuse")["landuse"]]
     of = lambda kinds, wide=0: shapely.union_all([g for c, g in land if c in kinds]).buffer(wide)
     line = lambda p: shapely.LineString(np.reshape(p, (-1, 2)) / 10)
-    drawn = [line(f["p"]) for f in layer("cemetery-walls")["fences"]]
+    drawn = [line(p) for p in [f["p"] for f in layer("cemetery-walls")["fences"]] + layer("plot-edges")["fence"] if len(p) > 3]
     houses = np.array([outline(b["r"]) for b in layer("buildings")["buildings"]])
     above = [g for g in layer("roads")["segments"] if not g.get("tu") and len(g["p"]) > 3]
     rails, ways = [shapely.union_all([line(g["p"]) for g in above if (g["t"] == "rail") == rail]) for rail in (True, False)]
@@ -127,8 +127,6 @@ def main(raw="data-raw", out="public/data"):
     if openings:
         gap = shapely.union_all(openings)
         fences = [(h, q) for h, g in fences for q in shapely.get_parts(g.difference(gap)) if q.length > 0.3]
-    survey = shapely.union_all([line(p) for p in layer("plot-edges")["fence"] if len(p) > 3]).buffer(TWICE)
-    fences = [(h, q) for h, g in fences for q in ([g] if h > LOW else shapely.get_parts(g.difference(survey))) if h > LOW or q.length >= SHORTEST]
     rows = [{"h": round(h * 10), "p": dm(thin(level(g))[:, :2])} for h, g in fences]
     path = out / "park-fences.json"
     path.write_text(json.dumps({"fences": sorted(rows, key=lambda f: f["p"])}, separators=(",", ":")))
