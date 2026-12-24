@@ -17,6 +17,7 @@ import * as kommendantsangen from './kommendantsangen.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslatt from './krokslatt.js';
@@ -28,7 +29,9 @@ import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
+import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
+import * as ringon from './ringon.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as slakthuset from './slakthuset.js';
@@ -60,6 +63,7 @@ const DISTRICTS = [
   johanneberg,
   krokslattSlope,
   krokslatt,
+  kyrkbyn,
   newTown,
   lindholmen,
   sannegard,
@@ -68,7 +72,9 @@ const DISTRICTS = [
   majorna,
   linnegatan,
   lunden,
+  olivedal,
   olofshojd,
+  ringon,
   sandarna,
   slakthuset,
   skanstorget,
