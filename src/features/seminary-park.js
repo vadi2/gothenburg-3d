@@ -97,7 +97,7 @@ export default {
       for (let i = plants.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plants[i], plants[j]] = [plants[j], plants[i]]; }
       small.push(set(flower(THREE), petals, 'park-flowers', plants.map((p) => p.at), false, (i) => PETALS[plants[i].sort].map((v) => v * (0.8 + 0.4 * rand()))));
       small.push(set(arch(THREE), iron, 'bed-fence', arches, false));
-      ctx.posts.push({ kind: 'bed-fence', items: fences, parts: (f) => [[0, 0, f.dx, f.dz, 0.04]] });
+      ctx.posts.push({ kind: 'fence', items: fences, parts: (f) => [[0, 0, f.dx, f.dz, 0.04]] });
       if (ctx.hedgeLook) set(shrub(THREE, true), ctx.hedgeLook.tall, 'arbour', CLIPPED.map(([x, z, s]) => stand(x, z, 0, 1, 0, s, s)), true, [0.12, 0.22, 0.075]);
       ctx.posts.push({ kind: 'planting', shade: [], items: CLIPPED.map(([x, z]) => ({ x, z, rot: 0 })), parts: [[0, 0, 0, 0, 0.55]] });
       ctx.stats.seminaryPark = { pieces: runs.map((r) => r.places.length), drops: drops.length, plants: plants.length, arches: arches.length };

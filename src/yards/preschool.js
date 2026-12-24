@@ -29,7 +29,7 @@ export function* fenceRound(ctx, ring, inDoorway) {
     return (near && near.dist < (near.seg.width || 2) / 2 + 0.45) || (big && big.dist < big.seg.width / 2 + PAVED);
   };
   /** Something that was there first, or the way to a door. */
-  const taken = (x, z) => ctx.postAt?.(x, z, 0.04 + AIR, 1, 0.01) || ctx.postAt?.(x, z, 0.04 + AIR, -1, -0.01) || inDoorway([x, z, x, z, 0.04]);
+  const taken = (x, z) => ctx.postAt?.(x, z, 0.04 + AIR) || inDoorway([x, z, x, z, 0.04]);
   // Each side, moved in as far as it takes.
   const sides = [];
   for (let i = 0; i < n; i++) {

@@ -1,5 +1,5 @@
 // Which agent has which subject, in plain words, for updates.html. From TASKS.md and "Who builds which house" in CLAUDE.md.
-// A number that is missing here is shown as "T51" alone.
+// A number that is missing here is shown as "T59" alone.
 export const AGENTS = {
   T01: 'hills and ground', T02: 'trees', T03: 'riding everywhere', T04: 'the rider and the bike', T05: 'faster loading',
   T06: 'smooth riding', T07: 'houses', T08: 'river and harbour', T09: 'monuments and squares', T10: 'trams',
@@ -11,6 +11,8 @@ export const AGENTS = {
   T36: 'Nordstan and Kvillebäcken', T37: 'trying out Blender', T38: 'close-ups', T39: 'Majorna and Masthugget', T40: 'the old town, Vasastaden and Avenyn',
   T41: 'Gårda, Olskroken and Gamlestaden', T42: 'Johanneberg, Krokslätt and Örgryte', T43: 'Lindholmen, Lundby and Ringön', T44: 'heights and roofs', T45: 'street layout',
   T46: 'parks and woods', T47: 'Haga, Linnéstaden and Annedal', T48: 'Eriksberg and western Hisingen', T49: 'bike paths', T50: 'this page',
+  T51: 'Johanneberg and Landala', T52: 'Guldheden and Änggården', T53: 'Krokslätt', T54: 'Skår and Kallebäck', T55: 'Överås and Kärralund',
+  T56: 'Kålltorp, Torpa and Björkekärr', T57: 'Högsbo and Grimmered', T58: 'comparing the southern districts with photos',
   coordinator: 'Coordinator', other: 'Another agent',
 };
 

@@ -2,6 +2,7 @@
 
 Usage: python3 -I pipeline/build_city.py RAW_DIR OUT_DIR   (OUT_DIR is normally public/data)
 Then: node pipeline/clear_streets.mjs OUT_DIR   (moves or drops buildings that stand on streets)
+And:  python3 -I pipeline/ghosts.py OUT_DIR   (takes away houses that are not there, from the small file ghosts.json)
 And:  python3 -I pipeline/set_heights.py OUT_DIR   (measured heights, from the small file heights.json; last of the steps that move or cut houses)
 And:  python3 -I pipeline/extend_water.py RAW_DIR OUT_DIR   (draws the river on past the edge of the map; build_terrain.py and build_outskirts.py come next)
 
@@ -18,7 +19,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import car_parks, clear_doorsteps, cycle_paths, future_roads, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_room, yard_ways
+import car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_room, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -297,6 +298,7 @@ def main(raw, out):
         cycle_paths.fix(segs, *layout)
     else:
         print("no osm_ways.json and kerbs.json: cycle paths stay footpaths. Run extract_layout.py first")
+    new_cycle_paths.add(segs)
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     # ---------------- water + land use (parks, grass, plazas...)

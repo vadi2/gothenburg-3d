@@ -45,7 +45,7 @@ const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary',
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
-varying float vGlow; varying float vLit; varying float vRoom; varying vec3 vRay;
+varying float vGlow; varying float vLit; flat varying float vRoom; varying vec3 vRay;
 #ifdef SHOP_REFLECT
   uniform samplerCube shopEnv; varying vec3 vMirror;
 #endif
@@ -81,7 +81,7 @@ ${PHOTO}vec3 shopRoom() {
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   bool photo = shopPhoto(room, o, d, w, real);
-  if (photo) { vec4 m = shopStand(room, (o + d * (SHOW / d.z)).xy, w, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, real), m.rgb, m.a); }
+  if (photo) { vec4 m = shopStand(room, o, d, w, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, real), m.rgb, m.a); }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.
@@ -309,7 +309,7 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
       sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nvarying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nflat varying float vRoom;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world

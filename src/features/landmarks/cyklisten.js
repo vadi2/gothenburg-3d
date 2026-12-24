@@ -6,33 +6,34 @@
 // Roofs and steps of both: the city's aerial photo of 2025.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { rect } from './facade.js';
+import { edges, rect } from './facade.js';
 import { FELT, LOUVRE, onWall } from './on-wall.js';
 import { body, leaves } from './planters.js';
+import { RIM, TREE } from './roof-garden.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const FRAME = flat('#dfdfda'), DARK = flat('#33373a'), SLAB = flat('#cfcfca'), CAP = flat('#c9cbc9'), POST = flat('#9aa0a1'), FROST = flat('#d6dddd'), PIPE = flat('#d9dad7');
 
-/** Wall from a to b, [x, z] each, that looks out to the right of the way from b to a: t runs from a. */
+/** Wall from a to b, [x, z] each, that faces the side `out` [x, z] points to; t runs from a. */
 function side(f, a, b, seed, out) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, -(b[0] - a[0]) / len], s = n[0] * out[0] + n[1] * out[1] < 0 ? -1 : 1;
   return onWall(f, { a, b, len, n: [n[0] * s, n[1] * s] }, 0, seed);
 }
+/** Flat surface at height y over a ring that is convex. */
+function fan(f, ring, y, hex) { for (let i = 1; i + 1 < ring.length; i++) f.tri(hex, ...[ring[0], ring[i], ring[i + 1]].map(([x, z]) => [x, y, z]), UP); }
 /** Flat roof at `top` with its rim, over a ring that is convex. */
 function roof(f, ring, top, hex, cap = CAP) {
-  for (let i = 1; i + 1 < ring.length; i++) f.tri(hex, ...[ring[0], ring[i], ring[i + 1]].map(([x, z]) => [x, top - 0.35, z]), UP);
-  const c = [0, 1].map((k) => ring.reduce((s, v) => s + v[k], 0) / ring.length);
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], s = n[0] * (a[0] - c[0]) + n[1] * (a[1] - c[1]) < 0 ? -1 : 1;
-    const P = (v, y, d) => [v[0] + n[0] * s * d, y, v[1] + n[1] * s * d], N = [n[0] * s, 0, n[1] * s];
+  fan(f, ring, top - 0.35, hex);
+  for (const { a, b, n } of edges(ring)) {
+    const P = (v, y, d) => [v[0] + n[0] * d, y, v[1] + n[1] * d], N = [n[0], 0, n[1]];
     f.quad(cap, P(a, top, 0.05), P(b, top, 0.05), P(b, top, -0.3), P(a, top, -0.3), UP);
     f.quad(cap, P(a, top - 0.12, 0.05), P(b, top - 0.12, 0.05), P(b, top, 0.05), P(a, top, 0.05), N);
     f.quad(cap, P(a, top - 0.35, -0.3), P(b, top - 0.35, -0.3), P(b, top, -0.3), P(a, top, -0.3), N.map((v) => -v));
-  });
+  }
 }
 /** Balcony with a front of frosted glass between posts. */
 function balcony(f, w, t0, t1, y, d = 1.4, depth = 0) {
-  const fine = f.fine ?? f, along = [w.P(1, 0, 0)[0] - w.P(0, 0, 0)[0], 0, w.P(1, 0, 0)[2] - w.P(0, 0, 0)[2]], back = w.N.map((v) => -v);
+  const fine = f.fine ?? f, back = w.N.map((v) => -v);
   w.box(SLAB, t0, t1, y - 0.18, y, depth, d);
   const run = (P, len, N) => { // glass seen from both sides, posts and rail in front of it
     for (const [M, o] of [[N, 0.012], [N.map((v) => -v), -0.012]]) f.quad(FROST, P(0, y + 0.08, o), P(len, y + 0.08, o), P(len, y + 1.02, o), P(0, y + 1.02, o), M);
@@ -42,14 +43,17 @@ function balcony(f, w, t0, t1, y, d = 1.4, depth = 0) {
     fine.quad(POST, P(0, y + 1.09, 0.035), P(len, y + 1.09, 0.035), P(len, y + 1.09, -0.035), P(0, y + 1.09, -0.035), UP);
   };
   run((s, h, o) => w.P(t0 + s, h, d - 0.04 + o), t1 - t0, w.N, back);
-  for (const [t, s] of [[t0 + 0.02, -1], [t1 - 0.02, 1]]) run((q, h, o) => w.P(t + o * s, h, depth + q), d - depth - 0.04, along.map((v) => v * s));
+  for (const [t, s] of [[t0 + 0.02, -1], [t1 - 0.02, 1]]) run((q, h, o) => w.P(t + o * s, h, depth + q), d - depth - 0.04, w.A.map((v) => v * s));
 }
 /** Window in a wall that has no hole: a frame on the plaster, the glass a little behind it. */
 const light = (w, t0, t1, y0, y1, { frame = FRAME, n = 1, rails = [], lit = 0.42, widths = null, blinds = 0.3 } = {}) => w.pane(t0, t1, y0, y1, { depth: 0.02, d: 0.07, n, rails, frame, bar: 0.08, lit, widths, blinds });
 
 /* ---- Cyklisten ---- */
 const PALE = paint('#cac5bb', 'ochre'), PANEL = flat('#99937f'), FOOT = paint('#a5a19a', 'step'), OCHRE = flat('#a87d44'), OLIVE = flat('#706c45'), PLUM = flat('#453539');
-const H = 2.9, S = 0.85; // storey, and sill above the floor
+const H = 2.9, S = 0.85, top = (n) => n * H + 0.5; // storey, sill above the floor, eaves over n floors
+
+/** Bare plaster of `n` floors on its foot. */
+function skin(w, n, low) { w.quad(PALE, 0, w.len, 0.35, top(n)); w.box(FOOT, 0, w.len, low, 0.35, 0, 0.03); }
 
 /** Coloured surround of one window or several above each other. */
 const surround = (w, hex, t0, t1, y0, y1, m = 0.32) => w.box(hex, t0 - m, t1 + m, y0 - m, y1 + m, 0, 0.03);
@@ -70,9 +74,9 @@ function yardColumns(w, n, pairs, wides) {
 
 /** A bay with the stairs: windows left and right on the floors, those of the stairs half a floor off between them.
  * `marks` = [colour, column 0 to 2, lowest and highest floor]; `door` = colour round the entrance. */
-function stairBay(f, w, n, marks, door, low) {
+function stairBay(w, n, marks, door, low) {
   const L = w.len, cols = [[0.6, 2.3], [L / 2 - 0.55, L / 2 + 0.55], [L - 2.7, L - 0.7]], sill = (c, k) => (c === 1 ? k * H - 0.75 : k * H + S);
-  w.quad(PALE, 0, L, 0.35, n * H + 0.5); w.box(FOOT, 0, L, low, 0.35, 0, 0.03);
+  skin(w, n, low);
   for (const [hex, c, a, b] of marks) surround(w, hex, ...cols[c], sill(c, a), sill(c, b) + (c === 1 ? 2.05 : 1.45), c === 1 ? 0.26 : 0.32);
   if (door) w.box(door, 0.35, L / 2 + 1.3, 0.1, 2.75, 0, 0.03);
   for (let k = 0; k < n; k++) {
@@ -85,20 +89,19 @@ function stairBay(f, w, n, marks, door, low) {
 
 function cyklisten(p, f, drop) {
   const low = -drop, back = -1.4, street = -12.5, parts = [[-0.5, 23.2, 8], [23.2, 45.8, 7], [45.8, 67.15, 6]];
-  const top = (n) => n * H + 0.5;
   // The yard front, z = -1.4, and the end that steps forward to z = 0
   const yard = (x0, x1, z, seed) => side(f, [x0, z], [x1, z], seed, [0, 1]);
-  const plain = (w, n) => { w.quad(PALE, 0, w.len, 0.35, top(n)); w.box(FOOT, 0, w.len, low, 0.35, 0, 0.03); };
+  const plain = (w, n) => skin(w, n, low);
   const e1 = yard(15.2, 23.2, back, 5), m = yard(23.2, 45.8, back, 6), v = yard(45.8, 67.15, back, 7);
   for (const [w, n] of [[e1, 8], [m, 7], [v, 6]]) plain(w, n);
   yardColumns(e1, 8, [[0.8, 1]], [5.2]); yardColumns(m, 7, [[4.9, -1], [15.2, 1]], [0.5, 19.6]); yardColumns(v, 6, [[5.9, -1], [15.6, 1]], [0.6, 18.9]);
   const end = yard(-0.5, 15.2, 0, 8), half = end.len / 2;
   const left = side(f, [-0.5, 0], [half - 0.5, 0], 9, [0, 1]), right = side(f, [half - 0.5, 0], [15.2, 0], 10, [0, 1]);
-  stairBay(f, left, 8, [[OCHRE, 0, 5, 6], [PLUM, 2, 3, 3], [OLIVE, 1, 2, 3]], null, low);
-  stairBay(f, right, 8, [[OLIVE, 2, 6, 7], [OCHRE, 2, 2, 3], [OLIVE, 0, 4, 4], [OCHRE, 0, 6, 6]], OLIVE, low);
+  stairBay(left, 8, [[OCHRE, 0, 5, 6], [PLUM, 2, 3, 3], [OLIVE, 1, 2, 3]], null, low);
+  stairBay(right, 8, [[OLIVE, 2, 6, 7], [OCHRE, 2, 2, 3], [OLIVE, 0, 4, 4], [OCHRE, 0, 6, 6]], OLIVE, low);
   const out = side(f, [15.2, 0], [15.2, back], 11, [1, 0]); plain(out, 8);
   for (const [x0, x1, marks, door, seed] of [[29.2, 37.6, [[OLIVE, 0, 3, 4], [OLIVE, 1, 2, 3], [OCHRE, 2, 4, 4], [PLUM, 2, 1, 1]], OCHRE, 12], [52.4, 60.8, [[OCHRE, 0, 1, 2], [PLUM, 1, 4, 4], [OLIVE, 2, 3, 3]], OLIVE, 13]]) {
-    stairBay(f, yard(x0, x1, back + 1.6, seed), 5, marks, door, low);
+    stairBay(yard(x0, x1, back + 1.6, seed), 5, marks, door, low);
     for (const [x, s] of [[x0, -1], [x1, 1]]) plain(side(f, [x, back], [x, back + 1.6], seed + 5, [s, 0]), 5);
     roof(f, rect(x0, x1, back - 0.2, back + 1.6), top(5), FELT, DARK);
     p.box(0.09, top(5), 0.09, PIPE, x0 - 0.12, top(5) / 2, back + 0.1);
@@ -138,17 +141,17 @@ const G = 3.4, K = 2.9, LOW = 5, eaves = (n) => G + (n - 1) * K, storey = (k) =>
 
 /** A front with holes for the loggias. `cols` = [t0, t1, 'l' loggia, 'w' window, 'd' door to a balcony, 's' shop, 'e' entrance]; floors k0 to k1. */
 function openFront(f, w, hex, k0, k1, top, cols, low, seed) {
-  const [a, b] = [k0 ? storey(k0) : 0.3, top], holes = cols.filter((c) => c[2] === 'l');
+  const holes = cols.filter((c) => c[2] === 'l');
   for (let k = k0; k < k1; k++) {
-    const y = storey(k), y0 = k === k0 ? a : y, y1 = k === k1 - 1 ? b : storey(k + 1), skin = k ? hex : STONE, h1 = storey(k + 1) - 0.42;
-    w.grid(skin, y0, y1, holes, [[y + 0.02, h1]], (t0, t1, lo, hi, c) => {
-      const d = -1.7, P = w.P, along = [P(1, 0, 0)[0] - P(0, 0, 0)[0], 0, P(1, 0, 0)[2] - P(0, 0, 0)[2]], mid = (t0 + t1) / 2, pick = (q) => WALLS[Math.floor(hash01(seed + k * 7.3 + c * 3.1 + q * 11.7) * 4)];
+    const y = storey(k), y1 = k === k1 - 1 ? top : storey(k + 1), wall = k ? hex : STONE, h1 = storey(k + 1) - 0.42;
+    w.grid(wall, y, y1, holes, [[y + 0.02, h1]], (t0, t1, lo, hi, c) => {
+      const d = -1.7, P = w.P, mid = (t0 + t1) / 2, pick = (q) => WALLS[Math.floor(hash01(seed + k * 7.3 + c * 3.1 + q * 11.7) * 4)];
       f.quad(SLAB, P(t0, lo, d), P(t1, lo, d), P(t1, lo, 0), P(t0, lo, 0), UP); f.quad(CEIL, P(t0, hi, d), P(t1, hi, d), P(t1, hi, 0), P(t0, hi, 0), DOWN);
       const halves = t1 - t0 > 5.5 ? [[t0, mid], [mid, t1]] : [[t0, t1]];
       for (const [q, [l, r]] of halves.entries()) {
-        const wall = pick(q);
-        f.quad(wall, P(l, lo, d), P(r, lo, d), P(r, hi, d), P(l, hi, d), w.N);
-        for (const [t, s] of [[l, 1], [r, -1]]) { const o = t + (halves.length > 1 && t === mid ? s * 0.05 : 0); f.quad(t === mid ? TEAL : wall, P(o, lo, d), P(o, lo, 0), P(o, hi, 0), P(o, hi, d), along.map((v) => v * s)); }
+        const back = pick(q);
+        f.quad(back, P(l, lo, d), P(r, lo, d), P(r, hi, d), P(l, hi, d), w.N);
+        for (const [t, s] of [[l, 1], [r, -1]]) { const o = t + (halves.length > 1 && t === mid ? s * 0.05 : 0); f.quad(t === mid ? TEAL : back, P(o, lo, d), P(o, lo, 0), P(o, hi, 0), P(o, hi, d), w.A.map((v) => v * s)); }
         w.pane(l + 0.4, l + 1.35, lo + 0.03, lo + 2.15, { depth: 0.02, d: d + 0.05, frame: DARK, bar: 0.08, lit: 0.5 }); w.pane(l + 1.6, r - 0.35, lo + 0.75, lo + 2.15, { depth: 0.02, d: d + 0.05, frame: DARK, bar: 0.08, lit: 0.5 });
       }
       if (halves.length > 1) f.quad(TEAL, P(mid - 0.05, lo, 0), P(mid + 0.05, lo, 0), P(mid + 0.05, hi, 0), P(mid - 0.05, hi, 0), w.N);
@@ -178,17 +181,17 @@ function garden(p, f, floor) {
     for (const [v, n] of [[v0, minus(D.v)], [v1, D.v]]) g.quad(hex, P(u0, v, y0), P(u1, v, y0), P(u1, v, y1), P(u0, v, y1), n);
     for (const [u, n] of [[u0, minus(D.u)], [u1, D.u]]) g.quad(hex, P(u, v0, y0), P(u, v1, y0), P(u, v1, y1), P(u, v0, y1), n);
   };
-  const EARTH = flat('#5a4c3e'), RIM = flat('#8b7a64'), PLANK = paint('#a89680', 'wood'), GREENS = ['#4f6335', '#62773f', '#718448'].map(flat), GLASS = flat('#a9bfc2'), LAWN = flat('#5f7a3a');
-  f.quad(PLANK, P(24, 2.2, 0.06), P(34, 2.2, 0.06), P(34, 9.4, 0.06), P(24, 9.4, 0.06), UP);
+  const EARTH = flat('#5a4c3e'), PLANK = paint('#a89680', 'wood'), GLASS = flat('#a9bfc2'), LAWN = flat('#5f7a3a');
+  f.quad(PLANK, P(24, 2.2, 0.06), P(33.4, 2.2, 0.06), P(33.4, 8.2, 0.06), P(24, 8.2, 0.06), UP);
   // Beds along the edges, full of shrubs that show over the rim from the street
-  const beds = [[1, 34, 0.45, 1.65], [16, 34, 10, 11.2], [0.9, 2.1, 2.2, 11.5]];
+  const beds = [[1, 34, 0.45, 1.65], [13.6, 32.6, 8.4, 9.6], [0.9, 2.1, 2.2, 11.5]];
   beds.forEach(([u0, u1, v0, v1], b) => {
     box(f, RIM, u0, u1, v0, v1, 0, 0.5, EARTH);
     const long = u1 - u0 > v1 - v0, len = long ? u1 - u0 : v1 - v0, n = Math.floor(len / 1.25);
     for (let i = 0; i < n; i++) {
       const h = hash01(b * 31 + i * 7.7), t = (len * (i + 0.5)) / n, o = P(long ? u0 + t : (u0 + u1) / 2, long ? (v0 + v1) / 2 : v0 + t, 0.45), r = 0.45 + 0.35 * h, tall = 0.9 + 1.5 * h * h, at = (k) => r * Math.sqrt(Math.max(0, 1 - (k * 1.7 - 0.8) ** 2));
       if (h < 0.12) continue;
-      body(f, o, tall, at, [0.03, 0.4, 0.75, 0.98], GREENS[i % 3]); leaves(f, 110, o, tall, at, 0.24, GREENS, b * 97 + i * 13);
+      body(f, o, tall, at, [0.03, 0.4, 0.75, 0.98], TREE[i % 3]); leaves(f, 110, o, tall, at, 0.24, TREE, b * 97 + i * 13);
     }
   });
   // The greenhouse: glass over a low wall, ribs of steel, a ridge
@@ -203,7 +206,7 @@ function garden(p, f, floor) {
   f.quad(DARK, P(8, 3.37, 0.05), P(11.4, 3.37, 0.05), P(11.4, 3.37, 2.4), P(8, 3.37, 2.4), minus(D.v));
   box(f, LAWN, 2.8, 6.4, 11, 13.6, 0, 0.12);
   for (let i = 0; i < 4; i++) {
-    const u = 25.4 + 2.2 * i, v = i % 2 ? 7.4 : 4.2;
+    const u = 25.4 + 2.2 * i, v = i % 2 ? 6.9 : 4.2;
     box(near, PLANK, u - 0.4, u + 0.4, v - 0.95, v + 0.95, 0.68, 0.74); box(near, DARK, u - 0.05, u + 0.05, v - 0.7, v + 0.7, 0.06, 0.68);
     for (const s of [-0.75, 0.75]) box(near, PLANK, u + s - 0.17, u + s + 0.17, v - 0.95, v + 0.95, 0.4, 0.46);
   }
@@ -230,24 +233,27 @@ function klattertradet(p, f, drop) {
     light(q, c + 6.9, c + 8.1, y + 0.8, y + 2.3, { frame: DARK, widths: [1, 0.35] }); balcony(f, q, c + 0.9, c + 5.9, y + 0.05, 1.5);
   }
   f.quad(CAP, [a, low5, -0.9], [b, low5, -0.9], [b, low5, 0], [a, low5, 0], UP);
+  f.quad(CAP, [a, eaves(LOW), -0.9], [a, eaves(LOW), 0], [a, low5, 0], [a, low5, -0.9], [-1, 0, 0]);
   // West front of the wing with its balconies, the north end, the yard
   const W = [[0, 0], [-9.42, -33.74], [2.63, -35.04], [2.43, -28.03], [6.8, -12]], west = side(f, W[0], W[1], 47, [-1, 0]), step = west.len / 4;
   const stacks = [0, 1, 2, 3].flatMap((i) => [[step * i + 2.2, step * i + 5.4, 'd'], [step * i + 6.8, step * i + 8.1, 'w']]);
   openFront(f, west, WHITE, 0, LOW, low5, stacks, low, 15);
   for (const i of [0, 1, 2, 3]) { const [x, , z] = west.P(step * i + 1.1, 0, 0.09); p.box(0.13, low5 - 0.6, 0.13, PIPE, x, (low5 - 0.6) / 2, z); }
   const plain = (w, k0, n, top, hex) => { // windows two and two
-    w.quad(hex, 0, w.len, k0 ? storey(k0) : 0.3, top); if (!k0) w.box(STONE, 0, w.len, low, 0.3, 0, 0.03);
+    w.quad(hex, 0, w.len, storey(k0), top); if (!k0) w.box(STONE, 0, w.len, low, 0.3, 0, 0.03);
     for (let m = Math.max(1, Math.round(w.len / 4.6)), i = 0; i < m; i++) for (let k = k0; k < n; k++) { const c = (w.len * (i + 0.5)) / m, wide = i % 2 ? 0.95 : 0.65; if (!k && w.len > 6 && i === m >> 1) light(w, c - 0.9, c + 0.9, 0.1, 2.5, { frame: DARK, widths: [1, 0.6], rails: [2.1], lit: 1, blinds: 0 }); else if (w.len > 3) light(w, c - wide, c + wide, storey(k) + 0.8, storey(k) + 2.3, { frame: DARK, n: i % 2 ? 2 : 1 }); }
   };
-  plain(side(f, W[1], W[2], 51, [0, -1]), 0, LOW, low5, WHITE); plain(side(f, W[2], W[3], 52, [1, 0]), 0, LOW, low5, WHITE); plain(side(f, W[3], W[4], 53, [1, 0]), 0, LOW, low5, WHITE);
-  plain(side(f, [6.8, -12], [a, -12], 54, [0, -1]), 0, LOW, low5, WHITE);
-  plain(side(f, [a, -12], [b, -12], 55, [0, -1]), 0, LOW, eaves(LOW), WHITE); plain(side(f, [a, -12], [b, -12], 56, [0, -1]), 5, 7, grey, GREY);
-  plain(side(f, [b, -12], [46.7, -12], 57, [0, -1]), 0, 8, high, WHITE); plain(side(f, [46.7, -12], [46.7, -14], 58, [-1, 0]), 0, 8, high, WHITE); plain(side(f, [46.7, -14], [end, -14], 59, [0, -1]), 0, 8, high, WHITE);
-  plain(side(f, [end, 0], [end, -14], 60, [1, 0]), 0, 8, high, WHITE);
+  [ // from, to, the side it faces, first floor, floors, top, colour
+    [W[1], W[2], [0, -1], 0, LOW, low5, WHITE], [W[2], W[3], [1, 0], 0, LOW, low5, WHITE], [W[3], W[4], [1, 0], 0, LOW, low5, WHITE],
+    [[6.8, -12], [a, -12], [0, -1], 0, LOW, low5, WHITE],
+    [[a, -12], [b, -12], [0, -1], 0, LOW, eaves(LOW), WHITE], [[a, -12], [b, -12], [0, -1], 5, 7, grey, GREY],
+    [[b, -12], [46.7, -12], [0, -1], 0, 8, high, WHITE], [[46.7, -12], [46.7, -14], [-1, 0], 0, 8, high, WHITE], [[46.7, -14], [end, -14], [0, -1], 0, 8, high, WHITE],
+    [[end, 0], [end, -14], [1, 0], 0, 8, high, WHITE],
+  ].forEach(([from, to, out, ...rest], i) => plain(side(f, from, to, 51 + i, out), ...rest));
   side(f, [a, -0.9], [a, -12], 61, [-1, 0]).quad(GREY, 0, 11.1, eaves(LOW), grey); side(f, [b, 0], [b, -12], 62, [-1, 0]).quad(WHITE, 0, 12, eaves(LOW), high);
   // Roofs: slabs on the wing, felt on the others
   const SLABS = paint('#a19c92', 'step');
-  for (const ring of [[W[0], W[1], W[2], W[3], W[4]], [W[0], W[4], [a, -12], [a, 0]]]) for (let i = 1; i + 1 < ring.length; i++) f.tri(SLABS, ...[ring[0], ring[i], ring[i + 1]].map(([x, z]) => [x, eaves(LOW) + 0.05, z]), UP);
+  for (const ring of [W, [W[0], W[4], [a, -12], [a, 0]]]) fan(f, ring, eaves(LOW) + 0.05, SLABS);
   for (const [v, w, o] of [[W[0], W[1], [-1, 0]], [W[1], W[2], [0, -1]], [W[2], W[3], [1, 0]], [W[3], W[4], [1, 0]], [W[4], [a, -12], [0, -1]], [W[0], [a, 0], [0, 1]]]) {
     const r = side(f, v, w, 1, o), inner = r.N.map((n) => -n);
     r.ledge(CAP, 0, r.len, low5, -0.28, 0.05); r.box(CAP, 0, r.len, low5 - 0.1, low5, 0, 0.05);
@@ -260,6 +266,6 @@ function klattertradet(p, f, drop) {
 
 export default [
   { name: 'Cyklisten, Rundbäcksgatan', at: [-1083, -1776], origin: [-1049.5, -1782.3], heading: 177.8, door: [34, 1.5], fine: true, build: cyklisten,
-    solids: [rect(29.2, 37.6, -1.4, 0.2), rect(52.4, 60.8, -1.4, 0.2)] },
+    solids: [rect(18.4, 23.2, -14, -12.5), rect(29.2, 37.6, -1.4, 0.2), rect(52.4, 60.8, -1.4, 0.2)] },
   { name: 'Klätterträdet, Borstbindaregatan', at: [-1084, -1563], also: [[-1115, -1564]], origin: [-1118.3, -1558.1], heading: -2.4, door: [7, 1.5], fine: true, build: klattertradet },
 ];
