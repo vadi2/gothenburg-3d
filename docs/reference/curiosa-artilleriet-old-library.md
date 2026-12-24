@@ -42,6 +42,8 @@ Photos [matteo-yard], April 2023 (a), and [grandpa-yard], spring, year not known
 - Ground: pale worn asphalt `#bab4a2` in the sun, `#d3cfcc` where it is brightest, with patches; no setts, no pavement. Raw timber benches and long tables, black iron chairs, woven tubs with spring flowers, thick rope between low posts, **strings of bulbs** across the yard. Full of people: about 60 in one picture.
 
 ## The old city library on Vasagatan, house 16510, from -301,1062 facing yaw 313, field of view 40
+**Built since** (#949, looked at in Standard on 5748da1c): rough stone foot, brick bands, the great round window with red-brown frames, hedge, no shop. What was wrong before:
+
 Photo [library-vasagatan], October 2024. **In the game a pink plaster block of flats with a bakery; real: a heavy stone house of 1900 (a).**
 - The lower part up to about 8 m (a) in **rough-hewn sandstone** in long flat courses, warm brown, `#a47753` in low sun, smooth stone at the corner.
 - Above, **stone and orange brick in turn**: bands of brick `#bc5d2a` about 0.5 m high between bands of stone of the same height.

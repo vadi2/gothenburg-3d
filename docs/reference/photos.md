@@ -193,6 +193,13 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | book-hotel | goteborg.com guides (`The-book-Fasad-4`) | not named, © | 2026 (a), summer | The Book: old printing house and tower | about 1665,1775 / 70 (a) |
 | gathenhielm | goteborg.com guides (`gathenhielmska-reservatet-43-2`) | Hans Wretling, © | spring (a) | Gathenhielmska huset from the lane | not certain, by -1947,957 |
 | sugar-hall | goteborg.com guides (`Sockerbruket_Klara-Hammerth_2507-2`) | Klara Hammerth, © | Jul 2025 (a) | The sugar works at Klippan | not placed |
+| museum-play | goteborg.com guides (`varldskulturmuseets-lekplats_0000_907187`) | not named, © | summer 2025 (a) | The museum's north-west wall and the playground | 1306,1319 / 147 |
+| theatre-door | goteborg.com guides (`Stadsteatern_Peter-Kvarnstrom_2403-3`) | Peter Kvarnström, © | Mar 2024 (a) | The theatre's doors under the canopy | 776,1099 / 110 (a) |
+| farjenas-cafe | goteborg.com guides (`farjenas-43-1`) | not named, © | summer, year not known | The brick and wood house with the café | -3900,1303 / 238 (a) |
+| moat-wide | goteborg.com guides (`Vallgraven_Per-Pixel-Petersson_1801-2605`) | Per Pixel Petersson, © | autumn 2017 (a) | Kungsportsplatsen, the moat, Stora Teatern, Vasastan | 160,-138, 317 m up / 174 |
+| draken-air | goteborg.com guides (`Hotell-Draken_Happy-Visuals_2210_04`) | Happy Visuals, © | Oct 2022 (a), low sun | Draken and Linnégatan | -800,540, 71 m up / 185 (a) |
+| painted-long | goteborg.com guides (`Street-Art_Klara-Hammerth_2504-2`, `-3`) | Klara Hammerth, © | Apr 2025 (a) | The painted hall's long side, from the ground and from above | house 19374, not matched |
+| gothia-south | goteborg.com guides (`gothia-towers-43-3`) | not named, © | summer, year not known | The towers and Universeum's slope | near 1208,1295, 70 m up / 24 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
