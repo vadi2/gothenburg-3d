@@ -3,10 +3,10 @@
 // facades like in the real inner city, or from a generated mast when there is no facade nearby.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { MAST } from './elbow-room.js';
+import { behindKerb, MAST } from './elbow-room.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clearLens } from '../core/lens-fade.js';
-import { ROAD_WIDTH } from '../core/road-width.js';
+import { alsoWalked, ROAD_WIDTH } from '../core/road-width.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
@@ -225,6 +225,7 @@ function* build(ctx) {
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
     if (!clearOfLanes(m)) { dropped++; continue; }
+    Object.assign(m, behindKerb(ctx, m.x, m.z, (x, z) => !nearestTrack(x, z, MAST_CLEAR) && !afloat(x, z) && !onBikeWay(ctx, x, z)));
     if (mastGrid.near(m.x, m.z, 2).some((o) => Math.hypot(o.x - m.x, o.z - m.z) < 2)) { dropped++; continue; } // one of them is enough: some were moved to the same kerb
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
@@ -272,7 +273,7 @@ function* build(ctx) {
   const bins = new Grid(10), bin = points.waste_basket || []; // they come later, up to 2 m from where the map has them
   for (let i = 0; i < bin.length; i += 2) { const o = { x: bin[i] / 10, z: -bin[i + 1] / 10 }; bins.insert(o, o.x, o.z, o.x, o.z); }
   const vacant = (x, z) => (furniture?.room?.fits({ x, z }, MAST, furniture.placed) ?? true) && !bins.near(x, z, 2.5).some((o) => Math.hypot(o.x - x, o.z - z) < 2.5);
-  const drivable = (s) => !FOOT.has(s.cls);
+  const drivable = (s) => !FOOT.has(s.cls) && !alsoWalked(s.way);
   let pathsToo = false; // a mast stands on a cycle path only where nothing else will hold the wire
   /** Distance along n to a free spot for a generated mast (off the carriageway, clear of every track), or null. */
   function mastSpot(x, z, nx, nz, max) {
