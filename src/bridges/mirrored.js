@@ -103,6 +103,15 @@ async function measure(ctx, px, pause) {
       return k < i && Math.abs(o.ux * s.ux + o.uz * s.uz) > 0.95 && u > 0 && u < s.l && v > s.v0 && v < s.v1;
     })) spans.splice(i, 1);
   }
+  // Beyond its last stone a bridge goes on as it ended: an empty slice would cut a hole in it, or throw a dark streak on the water.
+  for (const s of spans) {
+    const full = [...s.low.keys()].filter((c) => s.low[c] < 99);
+    for (let c = 0; c < BINS && full.length; c++) {
+      if (s.low[c] < 99) continue;
+      const o = full.reduce((a, b) => (Math.abs(b - c) < Math.abs(a - c) ? b : a));
+      s.low[c] = s.low[o]; s.high[c] = s.high[o]; s.rgb.copyWithin(c * 4, o * 4, o * 4 + 4);
+    }
+  }
   const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
   spans.forEach((s, row) => {
     s.row = row; s.dx = s.ux * s.l; s.dz = s.uz * s.l;
