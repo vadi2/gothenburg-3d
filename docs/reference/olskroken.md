@@ -26,13 +26,13 @@ The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/s
 **Still missing:** the clock tower on Ånässkolan, the round corner tower on Olskroksgatan 28, the patterned brick, the name in tiles on the works' gable (a brand, left out on purpose), dormers and bays on the wooden houses.
 
 ## Olskrokstorget and the blocks north of Redbergsvägen
-In `src/buildings/districts/olskrokstorget.js`. Thirteen houses. Before, eleven were the same yellow-brown brick, 2004,-896 was red brick, 2109,-921 plain white, and only 1820,-843 had balconies.
+In `src/buildings/districts/olskrokstorget.js`. Thirteen houses. Before, eleven were the same yellow-brown brick, 2004,-896 was red brick, 2109,-921 plain white, and only three had balconies.
 
 | Source | What it gives |
 |---|---|
-| City of Gothenburg, aerial photo 2025 (CC0) | Walls that face south lean into view: pale sand to apricot (`#dfc399` to `#ebc9a3` in full sun), smooth, with stacks of white balconies. Brown-grey roofs with red sheet on bays and dormers; the bent house at 1820,-843 under red sheet with a floor set back all round. Redbergsplatsen's long block (2109,-921): cream walls behind rows of white balconies, a ridge of orange tiles between slopes of brown sheet |
+| City of Gothenburg, aerial photo 2025 (CC0) | Walls that face south lean into view: pale sand to apricot (`#dfc399` to `#ebc9a3` in full sun), smooth, with stacks of white balconies. Brown-grey roofs with red sheet on bays and dormers; the bent house at 1820,-843 under red sheet with the upper floors set back all round, no balconies seen. Redbergsplatsen's long block (2109,-921): cream walls behind rows of white balconies, a ridge of orange tiles between slopes of brown sheet |
 | City of Gothenburg, base map | 1820,-843: outer roof edge 8 m above the ground, top 14.5 m |
 | Brokers' listings for Hökegatan 12 to 18, text only | Built 1981–82 |
 
 **Guessed:** that the walls are plaster and not pale brick (none shows in the photo); the colour of walls that face north; which bays have balconies.
-**Still missing:** the red dormers and bay roofs, shops on the ground floor towards the square, the brown slopes and the terraces on the upper floors of the block at 2109,-921, which steps up the hill with the ground.
+**Still missing:** the red dormers and bay roofs, the sloping roof of 1897,-881 (drawn flat), shops on the ground floor towards the square, the brown slopes and the terraces on the upper floors of the block at 2109,-921, which steps up the hill with the ground.
