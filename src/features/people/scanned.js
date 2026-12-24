@@ -22,7 +22,7 @@ const SETS = {
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
-// What can be dyed without looking odd, and the height where the top ends (m). look: [hair style, top, legs] of the built figure,
+// What can be dyed without looking odd, and the height where the top ends (hem, m; those built in Blender have it in their picture). look: [hair style, top, legs] of the built figure,
 // by the names in people-body.js. sporty: may go for a run.
 const CAST = {
   female_01: { hem: 0.93, legs: 1, look: ['TAIL', 'TEE', 'JEANS'] },
@@ -49,12 +49,12 @@ const CAST = {
   male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
   business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  woman_01: { hem: 0.86, top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
-  man_01: { hem: 0.95, top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
-  woman_02: { hem: 0.9, legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  woman_03: { hem: 0.88, top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
-  man_02: { hem: 0.92, top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
-  man_03: { hem: 1.02, top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  woman_01: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
+  man_01: { top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  woman_02: { legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  woman_03: { top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
+  man_02: { top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  man_03: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -116,7 +116,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
-  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
+  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem ?? 0 }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
@@ -174,7 +174,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
         else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
         else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
-        else roughnessFactor = 0.72; // hair`}
+        else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace(`#include <${lit}>`, throughSkin(THREE.ShaderChunk[lit]))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${fine ? '' : BODY_LIGHT(rich)}`)
