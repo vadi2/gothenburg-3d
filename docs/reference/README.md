@@ -114,7 +114,7 @@ same photo are more reliable than any single value.
 | Dicksonska palatset | 413,456 | No porch, glass verandas or iron fence towards Nya Allén | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Orange-pink over granite for cream with a painted frieze | sveahuset |
 | The auction house, Klippan | -3692,2018 | A rust-red office for a red brick works of around 1900 | sveahuset |
-| The street at Klippan | -3637,2036 | Old wooden house for new brick flats; yellow brick for a dark red sugar works | klippan-karl |
+| The street at Klippan | -3637,2036 | Yellow brick for a dark red sugar works; the flats still lack their portals and zinc bays | klippan-karl |
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |
 | The hotel at Lindholmen's river front | -1421,-14 | Grey bands for a patchwork of squares | klippan-karl |
 | Oceanen | -1984,948 | The painted square in front of it | klippan-karl |
