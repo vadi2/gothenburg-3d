@@ -13,6 +13,7 @@ const BEND = 0.03;      // m the ground may bend away before a bed needs another
 const TILE = 200, REACH = 700;
 const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2, ASPHALT = 3, STEEL = 5; // up to 4: asphalt that turns red-brown at stops
 const ON_DECK = 0.07, KERB = 0.3, IN_ASPHALT = 0.085, HEAD = 0.14; // m of ballast on a railway bridge, below the top of its rails; m of its edge that stays bare; tram decks: their asphalt and the shining top of the rails (bridges.js lays them at 0.13)
+const SLOPE = 0.2, DEEP = 0.3; // m a slope at the edge of the ballast on a bridge reaches out, and down
 const LAWN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'green', 'flowerbed']);
 const SQUARE = new Set(['pedestrian', 'plaza']);
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
@@ -98,6 +99,7 @@ function* build(ctx, photo) {
       const q = pts[i].piece;
       if (!q) continue; // on the ground
       deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift);
+      slopes(tiles, pts, i, lift);
       metres[BALLAST] += pts[i + 1].s - pts[i].s;
     }
     yield;
@@ -215,6 +217,27 @@ function deckQuad(tiles, a, b, l, r, lift, kindA = BALLAST, kindB = kindA) {
   t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
 }
 
+/** Where the ballast of a bridge ends beside a lower track, or where the deck gets narrower, it slopes down to the concrete below. */
+function slopes(tiles, pts, i, lift) {
+  const a = pts[i], b = pts[i + 1], q = a.piece, l = b.s - a.s || 1, ex = (b.x - a.x) / l * SLOPE, ez = (b.z - a.z) / l * SLOPE;
+  const top = (p, u) => ({ ...p, u, y: p.y + lift }), low = (p, u, e = 0) => ({ s: p.s + e * SLOPE, u, x: p.x + e * ex, z: p.z + e * ez, nx: p.nx, nz: p.nz, y: p.y + lift - DEEP });
+  if (q.gapL !== null) slope(tiles, a, top(a, q.l), low(a, q.l + SLOPE), top(b, q.l), low(b, q.l + SLOPE));
+  if (q.gapR !== null) slope(tiles, a, low(a, -q.r - SLOPE), top(a, -q.r), low(b, -q.r - SLOPE), top(b, -q.r));
+  const narrower = (o) => o?.piece && (o.piece.l < q.l - 0.05 || o.piece.r < q.r - 0.05);
+  if (narrower(pts[i + 1])) slope(tiles, a, top(b, -q.r), top(b, q.l), low(b, -q.r, 1), low(b, q.l, 1));
+  if (narrower(pts[i - 1])) slope(tiles, a, low(a, -q.r, -1), low(a, q.l, -1), top(a, -q.r), top(a, q.l));
+}
+
+function slope(tiles, at, ...corners) {
+  const t = tileOf(tiles, at), v = t.pos.length / 3;
+  for (const c of corners) {
+    t.pos.push(c.x + c.nx * c.u, c.y, c.z + c.nz * c.u);
+    t.nor.push(0, 1, 0);
+    t.bed.push(c.u, c.s, BALLAST);
+  }
+  t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+}
+
 function quad(tiles, a, b, half, lift, kind, H) {
   const t = tileOf(tiles, a), v = t.pos.length / 3;
   for (const q of [a, b]) {
@@ -301,6 +324,7 @@ ${fade.begin}
   }
   diffuseColor.rgb = c;
 }`)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;') // where edges cross in a bend a piece lies upside down: lit like the rest
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(bedding.tilt, bedding.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, beddingX, beddingY, bedding.tilt * photoOn);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, bedding.occlusion, photoOn);')
       .replace('#include <opaque_fragment>', `${fade.end}\n#include <opaque_fragment>`);
