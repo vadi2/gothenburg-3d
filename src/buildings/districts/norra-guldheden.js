@@ -39,11 +39,15 @@ export const LOOKS = {
   // The slabs round Ängemarken: red brick under brown tiles, some with new orange ones since 2021.
   ngRed: slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }),
   ngRedWest: slab('#8f5c4c', BROWN, { cols: WHITE, every: 2, min: 20, to: WEST }),
+  // Solar panels as in the photo of 2025: on both sides of the slabs that run north, on the southern side of the two across, and on the first one in the west alone.
+  ngRedCells: { ...slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }), solar: { parts: [[...WEST, 0.18, 0.74, 0.14, 0.62], [1, 0, 0.14, 0.45, 0.2, 0.7], [1, 0, 0.54, 0.78, 0.2, 0.7]] } },
+  ngRedSouth: { ...slab('#8f5c4c', BROWN, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }), solar: { parts: [[...SOUTH, 0.15, 0.49, 0.16, 0.66], [...SOUTH, 0.5, 0.84, 0.16, 0.66]] } },
+  ngRedCell: { ...slab('#8f5c4c', BROWN, { cols: WHITE, every: 2, min: 20, to: WEST }), solar: { parts: [[...WEST, 0.22, 0.57, 0.2, 0.75]] } },
   ngRedNew: slab('#8f5c4c', ORANGE, { cols: ['#d5cfc4'], every: 4, min: 20, long: 1 }),
   ngDark: slab('#6f473c', BROWN),
-  ngSteps: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'gabled', pitch: 0.45, trim: 1, felt: BROWN, balcony: { cols: ['#d5cfc4'], every: 3, min: 10, to: SOUTH } },
+  ngSteps: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'gabled', pitch: 0.45, trim: 1, felt: BROWN, balcony: { cols: ['#d5cfc4'], every: 3, min: 10, to: SOUTH }, solar: { parts: [[0.76, -0.65, 0.08, 0.44, 0.35, 0.8], [0.76, -0.65, 0.58, 0.88, 0.35, 0.8]] } },
   // In the bend of the street: one floor and rooms in the roof, three broad dormers to the north.
-  ngBend: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'hipped', pitch: 0.75, felt: ORANGE, plain: 1, boxes: { col: '#b06a4a', at: [-6.75, -5.45, -0.65, 0.65, 5.45, 6.75], sill: 0.5, to: [0, 1] } },
+  ngBend: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'hipped', pitch: 0.75, felt: ORANGE, plain: 1, boxes: { col: '#b06a4a', at: [-6.75, -5.45, -0.65, 0.65, 5.45, 6.75], sill: 0.5, to: [0, 1] }, solar: { parts: [[0, -1, 0.17, 0.33, 0.55, 0.9], [0, -1, 0.38, 0.6, 0.55, 0.9], [0, -1, 0.68, 0.87, 0.55, 0.9]] } },
   // Guldhedstorget: shops with homes above in pale roughcast, the collective house, a point house of 1962 in yellow brick.
   torgRow: { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 1 },
   torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, balcony: { cols: WHITE, every: 4, min: 20, long: 1 } },
@@ -62,8 +66,8 @@ const HOUSES = [
   [-169, 1859, 'ngYellowWhite'], [-141, 1902, 'ngYellowWhite'], [-99, 1931, 'ngYellowWhite'], [-38, 1852, 'ngPale'], [-19, 1822, 'ngPale'],
   [-351, 1919, 'ngCopper'], [-296, 1911, 'ngCopper'], [-268, 1958, 'ngCopper'], [-317, 1971, 'ngCopper'],
   [-262, 2101, 'ngSheet'], [-291, 2056, 'ngSheet'], [-214, 2049, 'ngSheet'], [-254, 2014, 'ngSheet'],
-  [-246, 1910, 'ngRed'], [-222, 1947, 'ngRed'], [-198, 1984, 'ngRedWest'], [-128, 2031, 'ngRed'], [-173, 2022, 'ngRedWest'], [-159, 2045, 'ngBend'],
-  [-102, 2085, 'ngRed'], [-111, 2133, 'ngRed'], [-165, 2132, 'ngRed'], [-160, 2089, 'ngRed'], [-150, 2224, 'ngRed'], [-170, 2176, 'ngRed'], [-121, 2180, 'ngRed'], [-99, 2243, 'ngRed'],
+  [-246, 1910, 'ngRed'], [-222, 1947, 'ngRed'], [-198, 1984, 'ngRedWest'], [-128, 2031, 'ngRed'], [-173, 2022, 'ngRedCell'], [-159, 2045, 'ngBend'],
+  [-102, 2085, 'ngRedCells'], [-111, 2133, 'ngRedCells'], [-165, 2132, 'ngRedCells'], [-160, 2089, 'ngRedCells'], [-150, 2224, 'ngRedSouth'], [-170, 2176, 'ngRedCells'], [-121, 2180, 'ngRedCells'], [-99, 2243, 'ngRedSouth'],
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
   [37, 1995, 'torgRow'], [11, 2037, 'torgRow'], [77, 1970, 'torgHome'], [-35, 2028, 'torgPoint'],

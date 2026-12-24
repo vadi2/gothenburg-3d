@@ -738,6 +738,18 @@ export const extruder = {
             put(a, -half); put(a, half); put(b, half); put(b, -half); t.quad();
           }
         }
+      } else if (look?.solar?.parts && roof.box) {
+        const { cx, cy, ax, ay, hl, hw } = roof.box, north = Math.abs(ay) > Math.abs(ax) ? Math.sign(ay) : -Math.sign(ax);
+        t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0);
+        for (const [east, up, from, to, high, low] of look.solar.parts) {
+          const e = Math.sign(ay * east - ax * up), us = [from, to].map((p) => north * hl * (1 - 2 * p)).sort((p, q) => (q - p) * e);
+          t.setNormal(ay * e, 1, ax * e);
+          for (const [u, v] of [[us[1], low], [us[0], low], [us[0], high], [us[1], high]]) {
+            const x = cx + ax * u + ay * v * hw * e, y = cy + ay * u - ax * v * hw * e;
+            t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v * hw, 0, 0);
+          }
+          t.quad();
+        }
       } else if (look?.solar && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;
         t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(ay * e, 1, ax * e);

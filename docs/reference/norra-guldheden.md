@@ -50,3 +50,8 @@ The map has one house in the bend at -161,2028. The aerial photo and the heights
 - Around it (photo): the nursery school at -93,1824 with a wing on either side; row houses under stepped grey-blue sheet at 187,1826 and 191,1872. Geovetarcentrum is in [chalmers-and-guldheden.md](chalmers-and-guldheden.md).
 
 A thing to know: level surfaces of a landmark get a blue tint from the sky. A dark roof needs a warmer paint than the photo shows (#6e604c gives grey).
+
+## Solar panels
+Photo of 2025: fields of panels on the slabs round Ängemarken (both slopes of the six that run north, the southern slope of -150,2224 and -99,2243), on the western slope of -173,2022, on the low
+house in the bend, on the three stepped houses round -72,2019, on the allotment gardens' hall at -229,2289 and in Guldhedsskolan on 196,2237, 82,2176 and 64,2198. Where each field starts and ends is read by eye; the six slabs share
+one pattern, though the photo has a few gaps that differ. **Left out:** the grey ones on the grey roofs at Doktor Lindhs gata, which hardly show, and a small new roof with panels at -20,2243, which our data does not have.

@@ -15,6 +15,7 @@ export const LOOKS = {
   gsDark: tiled(CROSS, PALE, '#565b5f'),
   gsDarkHipped: tiled({ ...HIPPED, wings: 1 }, WHITE, '#5d6166'),
   gsDarkGabled: tiled(VILLA, PALE, '#3f4a54'),
+  gsAllotmentHall: tiled(VILLA, PALE, '#3f4a54', { solar: { to: [0.54, -0.84] } }), // solar panels all over its southern side
   gsGrey: tiled(CROSS, WHITE, '#74797b'),
   gsOrange: tiled(CROSS, PALE, '#c98f68'),
   gsOrangeGabled: tiled(VILLA, YELLOW, '#c08860'),
@@ -55,7 +56,7 @@ const HOUSES = [
   [-1401, 3493, 'gsDark'], [-1491, 2399, 'gsOrangeGabled'], [-1429, 3489, 'gsOrange'], [-1416, 3474, 'gsOrange'], [-1577, 3606, 'gsBrown'], [-1529, 3533, 'gsBrickGabled'], [-1540, 3557, 'gsBrickGabled'],
   [-1580, 3630, 'gsOrangeGabled'], [-1531, 3580, 'gsRedSheet'], [-1388, 3676, 'gsDarkGabled'], [-743, 3172, 'gsOrangeGabled'], [-1438, 3641, 'gsDarkGabled'], [-1498, 3049, 'gsBrownGabled'],
   [143, 3328, 'gsBrickGabled'], [70, 3303, 'gsDarkHipped'], [101, 3316, 'gsBrown'], [-1352, 1541, 'gsBrownGabled'], [-1568, 3716, 'gsOrange'], [-1181, 3415, 'gsBrownGabled'], [-1577, 2150, 'gsBrickGabled'],
-  [-4, 2248, 'gsOrangeGabled'], [509, 2840, 'gsOrange'], [-1781, 2535, 'gsOrange'], [-229, 2289, 'gsDarkGabled'],
+  [-4, 2248, 'gsOrangeGabled'], [509, 2840, 'gsOrange'], [-1781, 2535, 'gsOrange'], [-229, 2289, 'gsAllotmentHall'],
   [-1638, 1847, 'gsPaleCopper'], [-1453, 2213, 'gsKiosk'], [-1847, 2549, 'gsSheet'], [-1915, 2011, 'gsSheet'], [-1436, 3904, 'gsSheet'], [-1888, 3432, 'gsSheetCross'], [-1886, 3412, 'gsSheetGabled'], [-1571, 3139, 'gsCopperHipped'],
   [-1403, 3966, 'gsSheetCross'], [-1729, 3424, 'gsHall'], [-1820, 2023, 'gsHallFlat'], [342, 3079, 'gsLong'],
   [612, 2841, 'gsMoss'], [683, 3114, 'gsMoss'], [697, 3023, 'gsMoss'], [176, 1812, 'gsMoss'], [582, 2865, 'gsMossDark'], [-1840, 2486, 'gsMossDark'], [-123, 2548, 'gsMossDark'],
