@@ -13,6 +13,10 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
   Drottningtorget, the ground round Karlatornet). Not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
+- Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says.
+  The survey does not tell what a fence is made of or how high it is: that is invented, one kind for each garden. Hedges and shrubs the game
+  invents along paths and bays still stand beside them where there is room.
+
 **Assumed**
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
 - About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless it lies on a hillside, which keeps its grass and rock.
@@ -23,4 +27,4 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
 **Left out**
 - Heden and the blocks inside the moat (yards of offices, mostly paved), Chalmers and Guldheden (T35).
 
-**Still missing:** plank fences between plots, cellar stairs; what stands on the hard ground (kiosks, posts, markings).
+**Still missing:** cellar stairs; what stands on the hard ground (kiosks, posts, markings).
