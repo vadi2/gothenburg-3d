@@ -28,10 +28,6 @@ export const POSTWAR = {
     style: LAMELLA, plain: 1, walls: ['#6b4f47'], brick: 1, roof: 'flat', cap: '#8f918e',
     tower: { ground: 1, ring: [-245.6, -1077.4, -260.6, -1076.6, -264.3, -1118.2, -249.3, -1119.6], h: 30, style: MODERN, seed: 130, wall: '#8b9a92', gable: '#c0b8af', cap: '#b9b4ac' },
   },
-  hospital: {
-    style: LAMELLA, plain: 1, walls: ['#85595c'], roof: 'flat', cap: '#8ca2aa',
-    tower: { ring: [-359.3, -2787.3, -309.8, -2824.6, -300.7, -2812.7, -350.2, -2775.4], h: 65, wall: '#bfa992', brick: 1, cap: '#8ca2aa' },
-  },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres.
@@ -49,7 +45,6 @@ const HOUSES = [
   [-12, 161, 'whiteStone'],
   [-335, -1175, 'school', 8],             // school of business: wings of two floors, a tower of eight at the corner (its place is a guess)
   [-317, -2588, 'yellowFlat', 17],        // medical library
-  [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
   [-1590, -1125, 'brownSheet'],           // Masthuggsterrassen at Klingners plats; which of the others is yellow and which white is a guess
   [-1457, -1093, 'whiteSheet', 20], [-1460, -1190, 'yellowSheet'], [-1430, -1140, 'whiteSheet'],
   [-2872, -1967, 'rawConcrete'],          // Dalheimers hus: the tall part, then the low ones in front of it
