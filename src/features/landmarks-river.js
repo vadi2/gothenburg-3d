@@ -11,7 +11,9 @@
 // Models are written in local metres: (u, v) on the ground plus height y. A frame places them:
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
-import { allmannaBastun, domeOfVisions } from '../landmarks/dome-bath.js';
+import { domeOfVisions } from '../landmarks/dome-bath.js';
+import { PAINTED_HALL } from '../landmarks/painted-hall.js';
+import { frihamnenSauna } from '../landmarks/frihamnen-sauna.js';
 import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
@@ -75,6 +77,7 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...YARD_HOUSES,
+      PAINTED_HALL,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
@@ -91,7 +94,7 @@ export default {
       { name: 'Sjömagasinet', e: -3434.1, n: -1737.6, build: sjomagasinet },
       { name: 'Röda Sten Konsthall', e: -3871.6, n: -2006.8, build: rodaSten, extra: [[-3894.7, -2016.1], [-3865.2, -2011.8]] },
       { name: 'Dome of Visions', e: -1713.8, n: -26.4, build: domeOfVisions, extra: [[-1726.5, -18.5]] },
-      { name: 'Allmänna bastun', e: -577.5, n: 1080.3, build: allmannaBastun },
+      { name: 'Allmänna bastun', e: -577.5, n: 1080.3, build: frihamnenSauna },
       { name: 'Posthuset', e: 500, n: 98.8, build: posthuset },
     ];
     const clearMat = new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });

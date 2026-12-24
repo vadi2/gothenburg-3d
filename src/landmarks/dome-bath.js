@@ -1,6 +1,5 @@
-// The Dome of Visions at Lindholmen and the public sauna in Frihamnen.
-// Both draw with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
-// No photographs or drawings were at hand: each comment says what is published, everything else is interpreted.
+// The Dome of Visions at Lindholmen. Draws with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
+// No photographs or drawings were at hand: the comment says what is published, everything else is interpreted.
 
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const TAU = Math.PI * 2, PANE = glass('#3f5260', 1, 0.35), HALL = glass('#5f7884', 1, 0.8), LAMP = glass('#f3dfb0', 0.05, 1.2);
@@ -95,79 +94,4 @@ export function domeOfVisions(s, ring, ground, extra, clear) {
   }
   const [c, d] = [Math.cos(DOOR), Math.sin(DOOR)], P = (u, v) => [mid[0] + u * c - v * d, mid[1] + u * d + v * c];
   return [circle(R + 0.3, 24, ...mid), [P(R - 1, -1.75), P(R + 1.4, -1.75), P(R + 1.4, 1.75), P(R - 1, 1.75)], ...extra.map((e) => e.ring)];
-}
-
-/**
- * Allmänna bastun in Frihamnen, 2015 (Raumlabor Berlin and helpers): a sauna on posts over the water, reached by a wooden
- * bridge, clad in rusty sheet steel, with walls of recycled bottles round the changing rooms. Outline and height are map
- * data. Where the window, the bottles, the door and the high end of the roof are is interpreted.
- */
-export function allmannaBastun(s, ring) {
-  if (!ring) return;
-  const RUST = ['#74503c', '#684737', '#7f5a42', '#5d4032'], DARK = '#3b2a21', DECK = '#8f7355', GAP = '#5f4a36', POST = '#54412f', STEEL = '#6f6a64';
-  s.finish([STEEL], 0.4, true); s.finish(RUST, 0.8);
-  const BOTTLES = [['#4f8f4a', 0.12], ['#6fae8c', 0.2], ['#a0692a', 0.3], ['#b9cdc4', 0.4]].map(([hex, glow]) => ({ hex, g: 0.5, glow }));
-  const [E, N] = centre(ring), Y = 0.42, R = 6.7;
-  s.at(0, 0, 0);
-  const deck = circle(R, 12, E, N);
-  s.prism(deck, 0.18, Y, POST, DECK, POST);
-  for (let v = -R + 0.4; v < R; v += 0.32) { const h = Math.sqrt(Math.max(0, (R * 0.965) ** 2 - v * v)); s.quad([E - h, N + v, Y + 0.01], [E + h, N + v, Y + 0.01], [E + h, N + v + 0.035, Y + 0.01], [E - h, N + v + 0.035, Y + 0.01], GAP); }
-  for (const [e, n] of circle(R - 0.7, 8, E, N)) s.beam([e, n, -2.5], [e, n, 0.2], 0.16, 0.16, POST, 8, true);
-  const side = (a, b) => Math.atan2((a[1] + b[1]) / 2 - N, (a[0] + b[0]) / 2 - E);
-  s.railing(deck, Y, 1.05, POST, 1.3, false, (a, b) => { const t = side(a, b); return !(Math.abs(t) > 2.5 || (t > -1.6 && t < -1)); });
-  // Ladder into the harbour through the gap in the south.
-  const L = (d, o) => { const t = -1.31, r = R * 0.966 + o; return [E + r * Math.cos(t) - d * Math.sin(t), N + r * Math.sin(t) + d * Math.cos(t)]; };
-  for (const d of [-0.3, 0.3]) s.beam([...L(d, 0.1), -1.6], [...L(d, 0.1), Y + 0.95], 0.03, 0.03, STEEL, 5);
-  for (let y = -0.9; y < Y; y += 0.3) s.beam([...L(-0.3, 0.1), y], [...L(0.3, 0.1), y], 0.025, 0.025, STEEL, 5);
-
-  // Cabin: upright sheets of steel under a roof that climbs towards the harbour in the south-east.
-  const tilt = ([e, n]) => (e - E) * 0.8 - (n - N) * 0.6, t0 = Math.min(...ring.map(tilt)), t1 = Math.max(...ring.map(tilt));
-  const top = (p) => 4.3 + ((tilt(p) - t0) / (t1 - t0)) * 3.3;
-  const count = ring.length, edge = (i) => [ring[i % count], ring[(i + 1) % count]];
-  /** Index of the wall longer than `min` whose middle lies closest to a direction seen from the centre. */
-  const facing = (dir, min) => ring.map((_, i) => i).filter((i) => length(...edge(i)) > min).sort((i, j) => Math.cos(side(...edge(j)) - dir) - Math.cos(side(...edge(i)) - dir))[0];
-  const view = facing(-2.2, 3.5), door = facing(Math.PI * 0.97, 1.5), bottles = facing(2.2, 1.8);
-  s.skin(ring, () => Y, ring, (i) => top(ring[i]), RUST[1]);
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % count], l = length(a, b), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l, n = Math.max(1, Math.round(l / 0.24));
-    const P = (t, y, o) => [a[0] + du * t + dv * o, a[1] + dv * t - du * o, y];
-    const Q = (x0, x1, y0, y1, o, k) => s.quad(P(x0, y0, o), P(x1, y0, o), P(x1, y1, o), P(x0, y1, o), k);
-    for (let j = 0; j < n; j++) {
-      // Corrugation: a rib with two flanks, in sheets about 1.9 m tall that rusted differently.
-      const x = (j * l) / n, w = l / n, h = top(P(x + w / 2, 0, 0));
-      for (let y = Y, r = 0; y < h - 0.05; y += 1.9, r++) {
-        const z = Math.min(h, y + 1.9), k = RUST[Math.floor(chance(Math.floor(j / 4) * 7 + r * 13 + i * 29) * 4)];
-        s.quad(P(x + w * 0.1, y, 0), P(x + w * 0.35, y, 0.05), P(x + w * 0.35, z, 0.05), P(x + w * 0.1, z, 0), k);
-        Q(x + w * 0.35, x + w * 0.65, y, z, 0.05, k);
-        s.quad(P(x + w * 0.65, y, 0.05), P(x + w * 0.9, y, 0), P(x + w * 0.9, z, 0), P(x + w * 0.65, z, 0.05), k);
-      }
-    }
-    if (i === view) {
-      const m = l / 2;
-      Q(m - 1.75, m + 1.75, 1.75, 4.05, 0.1, DARK);
-      for (const d of [-1, 1]) Q(m + d * 0.83 - 0.78, m + d * 0.83 + 0.78, 1.87, 3.93, 0.13, HALL);
-      s.along(a, b); s.box(-1.85, 1.85, -0.45, 0, 4.05, 4.15, RUST[2]); s.box(-1.75, 1.75, -0.5, -0.05, 0.85, 0.95, DECK); for (const u of [-1.4, 1.4]) s.box(u - 0.05, u + 0.05, -0.45, -0.1, Y, 0.85, POST); s.at(0, 0, 0);
-    }
-    if (i === door) {
-      const m = l / 2;
-      Q(m - 0.6, m + 0.6, Y, 2.7, 0.09, DARK); Q(m - 0.5, m + 0.5, Y + 0.05, 2.6, 0.12, DECK);
-      for (let x = m - 0.35; x < m + 0.5; x += 0.17) Q(x, x + 0.02, Y + 0.05, 2.6, 0.13, GAP);
-      Q(m - 0.2, m + 0.2, 1.7, 2.3, 0.14, HALL); Q(m + 0.36, m + 0.41, 1.25, 1.6, 0.16, STEEL);
-      s.along(a, b); s.box(-0.9, 0.9, -0.9, 0, 2.85, 2.93, RUST[0]); s.box(-0.12, 0.12, -0.16, -0.06, 2.72, 2.84, LAMP); s.lamp(0, -0.2, 2.75, 0, -1, true); s.at(0, 0, 0);
-    }
-    if (i === bottles) {
-      Q(0.2, l - 0.2, 0.7, 3.2, 0.08, DARK);
-      for (let y = 0.84, r = 0; y < 3.1; y += 0.16, r++) for (let x = 0.32 + (r % 2) * 0.09; x < l - 0.3; x += 0.18) {
-        s.poly(Array.from({ length: 6 }, (_, q) => P(x + 0.075 * Math.cos((q / 6) * TAU), y + 0.075 * Math.sin((q / 6) * TAU), 0.1)), BOTTLES[Math.floor(chance(r * 17 + x * 5.3) * 4)]);
-      }
-    }
-  });
-  const eaves = s.offset(ring, 0.12);
-  s.skin(eaves, (i) => top(ring[i]) - 0.12, eaves, (i) => top(ring[i]) + 0.1, DARK);
-  s.cap(eaves, (p) => top(p) + 0.1, RUST[3]);
-  // Chimney of the stove.
-  const f = [E + 1.2, N + 1], y = top(f);
-  s.beam([...f, y - 0.2], [...f, 8.7], 0.16, 0.16, STEEL, 10, true); s.beam([...f, 8.75], [...f, 8.95], 0.3, 0.08, STEEL, 10);
-  s.at(0, 0, 0);
-  return [ring];
 }
