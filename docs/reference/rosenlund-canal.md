@@ -1,0 +1,39 @@
+# Feskekörka and the canal at Rosenlund
+
+One photo from the air, [feske-air], August 2024, low evening sun, and one from the street, [feske-night], December 2024. The camera was worked out from five known corners
+(they fall within 7 of the picture's 750 pixels): **-447,742, 37 m up, yaw 289, pitch -7.5, vertical field of view 40°**. Set beside the game in Standard on fdd8836.
+**Seen** = in a photo, (a) = assumed or estimated. Colours are sampled in the evening sun, so they are warmer than by day.
+
+## The canal and its edges: what is missing
+In the game the water is empty but for a passing boat, and the quays are bare asphalt with patches of grass. In the photo:
+
+| What | Where (computed from the photo, about ±5 m) | Looks like |
+|---|---|---|
+| **Floating restaurant** | Along the quay south of Feskekörka, from -529,712 to -567,702 | A flat wooden barge about 38 x 9 m, sides of red-brown planks, railing, **seven or eight square white parasols** in one row, tables on both sides, a short gangway |
+| **Steps down to the water** | The whole quay on Feskekörka's south side, about 45 m | Three or four long low steps, grey stone or concrete, a row of low posts at the top |
+| **Car park** | West of Feskekörka, on the tip where the canal bends (-600,684 to -640,670) | Asphalt, about 30 cars in three rows, right up to the granite edge |
+| **Parked cars along the south quay** | From -593,731 round the bend to -719,613 | **One unbroken row of about 40**, nose to the water, then a one-way lane. The largest single difference in the street |
+| **Small boats** | South quay, near -570,731 | Four open motor boats, 5 to 6 m, with covers; three or four **mooring posts** standing alone in the water |
+| **Quay wall** | Both sides | Granite blocks, dark and wet for the lowest half metre, no grass on top |
+| Water | | Almost smooth, olive to brown; it mirrors the whole tower to the top |
+
+No grass is seen anywhere on these quays.
+
+## Feskekörka, -535,690
+Shape, roof and door are right in the game. Left:
+- **Walls are brick**, small, yellow-grey, lively, `#78624b` in evening shade; paler by lamplight. In the game smooth yellow plaster or boards.
+- **Roof**: pale grey sheet in long lanes, `#b7aeaa`, with a white shine; the lower points between the side windows reach nearly to the ground (right in the game).
+- A **knob with a point** in sheet metal on each end of the ridge and on every side gable.
+- **Side windows**: one tall pointed window in each gable, small panes, almost the gable's full height. At night they glow warm and are the brightest thing on the quay.
+- At the door two **black lanterns** on brackets, about 3 m up. The square in front is grey slabs with setts along the wall, no lawn.
+
+## Houses round it
+
+| House | Real | In the game |
+|---|---|---|
+| **Draken's east side**, tower near -847,661 | **About 45 m wide** (47 m between its edges, seen nearly head-on at 408 m). Its south side is 22 to 25 m, measured in another photo ([towers](towers.md)): a slab, not a square. The top is right to within 1 m | 23 m deep, about 30 m between its edges. It lacks about 11 m to the north and 5 m to the south |
+| **15895**, Rosenlund's office | White slabs, **five rows** of small square windows, then **two set-back floors in black glass**; pale roof with rows of roof lights | Eight rows of larger windows up to the edge, no black floors |
+| **15915**, east of Feskekörka | Modern, flat roof, floors as **brown-yellow bands** with deep shaded windows between (only its corner is seen) | Cream plaster house with a red tiled roof |
+| **15897, 15898**, at the canal's bend | **Ochre plaster, three floors** and a green copper roof; the next one grey-white, five to six floors, modern | Red brick, four to five floors; the green roof is right |
+| **15913, 15911**, south quay | Cream plaster with a lot of white trim, four floors, **red tiled roof with rows of roof lights**, the ground floor in grooved plaster | Four to five floors, flat red sheet; close |
+| Two houses left of Draken (Våghuset 15780 is probably the right-hand one) | **Dark red-brown** in even rows of windows, stepped tops | White with grey bands, and pale grey |

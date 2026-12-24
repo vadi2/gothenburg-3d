@@ -30,6 +30,7 @@ Tried together in a private copy of e3dbc7c: build passes, and from 1210,1195 bo
 Not solved by them: the turret, the gable, the pale ground floors, and the flat top of the corner house.
 
 ## Liseberg, from outside
+From the gate, close up, and from inside the park: [parks-and-liseberg.md](parks-and-liseberg.md). There the houses of the shop street are cream, not pink.
 **The rule is written down: old or new, everything is pink and white in a light classical style, with green eaves.** The game mixes red boards, yellow brick, white plaster and grey sheds. Only the big wheel is there.
 - **Main entrance** (about 1429,1146, facing Örgrytevägen): two square **pink towers with white edges, about 20 to 25 m high, 3 m wide and 10 m apart** (a, measured against the people below), a white grid and a sign between them, a small
   star on top of each. Under them a gate about 20 m wide with a pale green roof and white columns. In front a paved square, flagpoles in pairs, a crowd. Leave the park's name and logo out.
@@ -49,7 +50,7 @@ The game guesses the height of houses without a class: many small ones get 10 m 
 | Smålandsstugan | -1070,2341 | 7.1 | one low cabin with a turf-like roof and a whitewashed chimney, joined to a store on two floors |
 | Dalslandsstugan | -1008,2418 | 7.0 | two low floors, upright boards; fits |
 | Old police station | -1111,2293 | 4.1 | one floor, white, very steep tile roof, carved veranda with balusters |
-| Restaurant by the big pond, 1936 | -1182,2661 | 10.8 | **white, smooth, one to two floors**, flat roof, a cube at one end, a long curved wing with one unbroken band of windows; now three floors of beige panels |
+| Restaurant by the big pond, 1936 | -1182,2661 | 10.8 | **apricot plaster, two floors** (seen in colour, [parks](parks-and-liseberg.md)), flat roof, a cube at one end, a long curved wing with a band of windows; now three floors of white and brown panels |
 | Guard's cottage | -1262,2843 | 4.1 | one floor, tile roof, carved eaves; fits |
 
 In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m or more. Many are ordinary town houses, so a cap should cover parks and gardens only (a).
