@@ -1,5 +1,6 @@
 // Large paintings on house walls: src/landmarks/wall-paintings.js says where and what. A painting is a few triangles just in front of its wall and
-// one texture, drawn in spare time when the rider first comes near; nothing is downloaded.
+// one texture, drawn in spare time when the camera first comes near; nothing is downloaded.
+import { likeMesh } from '../core/warm-programs.js';
 import { uploadCanvas } from '../core/upload-canvas.js';
 import { PAINTINGS, paintWall } from '../landmarks/wall-paintings.js';
 
@@ -11,11 +12,17 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera, renderer } = ctx, near = NEAR[ctx.quality] ?? NEAR.standard;
     const { buildings } = await ctx.load('buildings');
-    const wanted = new Map(PAINTINGS.filter((p) => p.house).map((p) => [p.house.join(), p])), found = new Set();
-    for (const { r: [ring] } of buildings) for (let i = 0; i < ring.length; i += 2) { const p = wanted.get(`${ring[i]},${ring[i + 1]}`); if (p) found.add(p); }
-    // A house that somebody has rebuilt since has other walls: better no painting than one in the air.
+    const wanted = new Map(PAINTINGS.filter((p) => p.house).map((p) => [p.house[0], p])), found = new Set(); // by x: no two have the same
+    for (const { r: [ring] } of buildings) for (let i = 0; i < ring.length; i += 2) { const p = wanted.get(ring[i]); if (p && p.house[1] === ring[i + 1]) found.add(p); }
+    // If the listed corner is gone from the map, the house has changed: better no painting than one in the air. A house that a model of our own
+    // has replaced is not noticed here, and an entry without `house` is always painted.
     const all = PAINTINGS.filter((p) => !p.house || found.has(p)).map((p) => ({ p, geo: outline(THREE, ctx, p) }));
     ctx.stats.wallPaintings = all.length;
+    // Both kinds of paint get their shader program while the player still looks down at the city: a blank picture stands in for the drawing.
+    const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1), look = { map: blank, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+    blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
+    const solid = new THREE.MeshLambertMaterial(look), bare = new THREE.MeshLambertMaterial({ ...look, transparent: true, premultipliedAlpha: true });
+    for (const m of [solid, bare]) { const like = likeMesh(m); like.receiveShadow = true; ctx.prepare(like); }
     let job = null;
     ctx.onUpdate(() => {
       if (!job) {
@@ -27,10 +34,10 @@ export default {
     });
 
     function* paint(a) {
-      a.mesh = new THREE.Mesh(a.geo, new THREE.MeshLambertMaterial({ transparent: !!a.p.bare, alphaTest: a.p.bare ? 0.5 : 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      a.mesh = new THREE.Mesh(a.geo, (a.p.bare ? bare : solid).clone());
       const canvas = paintWall(a.p);
       yield;
-      a.mesh.material.map = yield* uploadCanvas(THREE, renderer, canvas, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+      a.mesh.material.map = yield* uploadCanvas(THREE, renderer, canvas, { colorSpace: THREE.SRGBColorSpace, premultiplyAlpha: !!a.p.bare, anisotropy: 8, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
       a.mesh.name = `painting ${a.p.name}`; a.mesh.receiveShadow = true;
       scene.add(a.mesh);
     }

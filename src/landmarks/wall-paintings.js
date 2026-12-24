@@ -1,9 +1,13 @@
 // The city's big painted walls: where they are, how large, and a motif of our own for each. The real ones belong to their artists, so only
-// the place, the size and the range of colours come from photos (docs/reference/wall-paintings.md), never the picture.
+// the place, the size and the range of colours come from photos, some of it estimated (docs/reference/wall-paintings.md), never the picture.
 //
-// `path`: the wall from left to right as you stand before it, in world metres (x, z); more than two points for a curved wall.
-// `shape`: the painted part in metres along the wall and above the ground at its middle. `size`: of the drawing, which starts at `shape`'s lower left.
-// `house`: a corner of the house on the map in decimetres; no painting without it. `draw(g, r)`: in metres, y upwards; r(a, b) = chance.
+// `path`: the wall from left to right as you stand before it, in world metres (x, z). Two points with `shape`; three or more with `strip`, for a curved wall.
+// `shape`: corners of the painted part, metres along the wall and above the ground at its middle; the first is the lower left.
+// `strip`: instead of `shape`, lower and upper edge in metres above the ground at the third point of `path`; the painting fills the whole path.
+// `size`: width and height of the drawing in metres, from the lower left. `sharp`: pixels per metre.
+// `out`: metres in front of the path, if not the usual ones. `bare`: what is not drawn on stays transparent and shows the wall.
+// `house`: optional, a corner of the house as in buildings.json (decimetres, y north, so z = -y / 10); if the map no longer has it, there is no painting.
+// `draw(g, r)`: in metres, y upwards; r(a, b) = a random number from a to b, the same every time.
 
 const TAU = Math.PI * 2;
 const dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
@@ -29,7 +33,7 @@ function spray(g, x, y, s, c, a, p) {
   f.addColorStop(0, `rgba(${c},${a})`); f.addColorStop(0.5, `rgba(${c},${a * 0.55})`); f.addColorStop(1, `rgba(${c},0)`);
   g.fillStyle = f; g.fillRect(x - s, y - s, 2 * s, 2 * s); g.restore();
 }
-/** Draws around (x, y), turned and scaled. */
+/** Draws around (x, y), turned and scaled; flip = -1 mirrors it left to right. */
 const place = (g, x, y, turn, s, draw, flip = 1) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(s * flip, s); draw(); g.restore(); };
 
 /** A fish one metre long, nose to the right. */
@@ -47,7 +51,7 @@ function fish(g, body, back, line) {
 function shoal(g, r) {
   g.fillStyle = '#dcdad2'; g.fillRect(-1, -1, 20, 20);
   const cx = 6.3, cy = 4.75, R = 3.75, lilac = ['#8d88a3', '#6f6b8c', '#a6a1b3', '#7c7796'];
-  for (let i = 0; i < 26; i++) { // waves round the ring, each a fan of lines
+  for (let i = 0; i < 26; i++) { // waves round the ring, each a disc with circles inside each other
     const a = r(0, TAU), d = R + r(-0.1, 0.45), x = cx + Math.cos(a) * d * 1.25, y = cy + Math.sin(a) * d * 0.98, s = r(0.6, 1.15), c = lilac[Math.floor(r(0, 4))];
     dot(g, x, y, s, c);
     g.strokeStyle = '#2b2838'; g.lineWidth = 0.035;
@@ -96,7 +100,7 @@ function lighthouse(g, r) {
   spray(g, x, 7.75, 1.3, '255,236,160', 0.7);
 }
 
-/** Kålltorp: two dancing cranes in cream and salmon under a low moon, on near-black green. */
+/** Kålltorpsgatan 3, by the football pitch: two dancing cranes in cream and salmon under a low moon, on near-black green. */
 function cranes(g, r) {
   g.fillStyle = '#1f3432'; g.fillRect(-1, -1, 20, 20); for (let i = 0; i < 20; i++) spray(g, r(0, 9.7), r(0, 7), r(0.8, 2.4), i % 2 ? '66,112,102' : '10,22,24', 0.35);
   g.globalAlpha = 0.35; dot(g, 4.9, 4.5, 2.35, '#3f6660'); g.globalAlpha = 1; dot(g, 4.9, 4.5, 1.75, '#e9b48e'); dot(g, 5.3, 4.75, 1.45, '#efc7a4'); for (let i = 0; i < 9; i++) { const a = r(0, TAU); spray(g, 4.9 + Math.cos(a) * 1.0, 4.5 + Math.sin(a) * 1.0, r(0.3, 0.7), i % 2 ? '206,130,92' : '255,232,200', 0.4); }
@@ -127,7 +131,7 @@ function ship(g, r) {
   g.strokeStyle = ink; g.lineWidth = 0.05;
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(x, 12.1 - i * 1.1); g.lineTo(x + s * (1.05 - i * 0.05), 5.6); g.stroke(); }
   g.lineWidth = 0.16; g.beginPath(); g.moveTo(x, 5.5); g.lineTo(x, 12.4); g.stroke();
-  [[6.75, 2.35, 1.55], [8.45, 2.0, 1.4], [9.95, 1.55, 1.1], [11.15, 1.05, 0.75]].forEach(([y, w, h], i) => { // sails, one above the other, each in three cloths
+  [[6.75, 2.35, 1.55], [8.45, 2.0, 1.4], [9.95, 1.55, 1.1], [11.15, 1.05, 0.75]].forEach(([y, w, h], i) => { // sails, one above the other, each in five cloths
     blob(g, [[x - w * 0.86, y + h], [x, y + h * 1.04], [x + w * 0.86, y + h], [x + w * 1.06, y + h * 0.45], [x + w, y], [x, y + h * 0.17], [x - w, y], [x - w * 1.06, y + h * 0.45]], copper[i % 3], ink, 0.07);
     const cloth = [[x - w * 0.86, y + h], [x, y + h * 1.04], [x + w * 0.86, y + h], [x + w * 1.06, y + h * 0.45], [x + w, y], [x, y + h * 0.17], [x - w, y], [x - w * 1.06, y + h * 0.45]];
     for (const s of [-0.75, -0.36, 0, 0.36, 0.75]) { spray(g, x + w * s, y + h * 0.6, h * 0.5, '250,214,160', 0.5, cloth); spray(g, x + w * (s + 0.18), y + h * 0.15, h * 0.4, '70,34,22', 0.4, cloth); }
@@ -162,7 +166,7 @@ function comic(g, r) {
   const grounds = [sand, '#2b2a2d', teal, white, ochre, blue, sand, red, white, '#2b2a2d', pink], order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 3, 2, 1, 0, 6, 8, 5, 4, 9, 7];
   let x = 0;
   order.forEach((m, i) => {
-    const w = W * [1.1, 0.9, 1.2, 0.95, 0.85][i % 5];
+    const w = (66.5 / order.length) * [1.1, 0.9, 1.2, 0.95, 0.85][i % 5]; // 66.5 m of wall in all
     g.save(); g.translate(x, 0); x += w; g.beginPath(); g.rect(0, 0, w + 0.02, H); g.clip();
     const c = grounds[(i * 3 + 1) % grounds.length];
     g.fillStyle = c === teal && m === 0 ? sand : c === '#2b2a2d' && m === 4 ? ochre : c === red && m === 3 ? white : c; g.fillRect(0, 0, w + 0.02, H); for (let k = 0; k < 5; k++) spray(g, r(0, w), r(0, H), r(0.5, 1.2), k % 2 ? '250,240,220' : '20,18,24', 0.22);
@@ -176,11 +180,13 @@ export const PAINTINGS = [
   { name: 'Bruksgatan', house: [-34711, -22398], path: [[-3481, 2231.5], [-3471.1, 2239.8]], shape: [[0.12, 0.9], [12.8, 0.9], [12.8, 8.55], [0.12, 8.55]], size: [12.68, 7.65], sharp: 76, draw: (g, r) => { g.translate(0, -0.85); shoal(g, r); } },
   { name: 'Sunnerviksgatan', house: [-36611, 14485], path: [[-3661.1, -1448.5], [-3669.2, -1439.5]], shape: [[0, 0.35], [12.1, 0.35], [12.1, 9.9], [0, 9.9]], size: [12.1, 9.55], sharp: 76, bare: true, draw: lighthouse },
   { name: 'Kålltorp', house: [29963, 10285], path: [[2987.2, -1025], [2996.3, -1028.5]], shape: [[0.05, 0.3], [9.7, 0.3], [9.7, 4.35], [4.87, 7.7], [0.05, 4.35]], size: [9.7, 7.45], sharp: 90, draw: cranes },
+  // On the long side towards Kungsportsplatsen, at its west corner: the photo looks up Östra Hamngatan past the wall's left edge, so it is not the end wall.
   { name: 'Östra Hamngatan', house: [1552, -2861], path: [[155.2, 286.1], [222.3, 266.5]], shape: [[0.02, 4.6], [7.72, 4.6], [7.72, 16.25], [0.02, 16.25]], size: [7.7, 11.65], sharp: 76, draw: (g, r) => { g.translate(-0.15, -0.25); g.scale(0.91, 0.91); ship(g, r); } },
+  // On the white wall of src/features/landmarks/valhalla-ip.js: its line EAST from the other end, 5 cm clear of its face (half its thickness is 0.12 m). Move them together.
   { name: 'Valhalla', path: [[1440.4, 686], [1441.8, 665.4], [1441.6, 652.8], [1440.7, 641.5], [1437.3, 619.9]], strip: [0.45, 2.7], out: 0.17, size: [66.5, 2.25], sharp: 60, draw: comic },
 ];
 
-/** The drawing on a canvas of its own, with what a few years do to paint on a wall. Every one looks the same each time. */
+/** The drawing on a canvas of its own, with what a few years do to paint on a wall. The seed is fixed, so a painting looks the same on every visit. */
 export function paintWall(p) {
   const canvas = document.createElement('canvas'), [w, h] = p.size, k = p.sharp;
   canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
@@ -189,7 +195,7 @@ export function paintWall(p) {
   const r = (a, b) => { seed = (seed * 16807) % 2147483647; return a + ((b - a) * seed) / 2147483647; };
   g.lineCap = g.lineJoin = 'round';
   g.save(); g.setTransform(k, 0, 0, -k, 0, canvas.height); p.draw(g, r); g.restore();
-  // Weather only where there is paint: chalky patches, joints of the plaster, dirt that ran down from above and splashed up from below.
+  // Weather only where there is paint: chalky and dark patches, streaks of dirt from above, dirt splashed up from below, small specks.
   g.globalCompositeOperation = 'source-atop';
   g.setTransform(k, 0, 0, k, 0, 0);
   const cloud = (x, y, s, c, a) => { const f = g.createRadialGradient(x, y, 0, x, y, s); f.addColorStop(0, `rgba(${c},${a})`); f.addColorStop(1, `rgba(${c},0)`); g.fillStyle = f; g.fillRect(x - s, y - s, 2 * s, 2 * s); };
