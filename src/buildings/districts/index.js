@@ -13,6 +13,7 @@ import * as graberget from './graberget.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as konstepidemin from './konstepidemin.js';
 import * as hogsbo from './hogsbo.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -29,6 +30,7 @@ import * as majorna from './majorna.js';
 import * as lunden from './lunden.js';
 import * as newTown from './new-town.js';
 import * as olofshojd from './olofshojd.js';
+import * as olskroken from './olskroken.js';
 import * as olivedal from './olivedal.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
@@ -74,6 +76,7 @@ const DISTRICTS = [
   lunden,
   olivedal,
   olofshojd,
+  olskroken,
   ringon,
   sandarna,
   slakthuset,
@@ -85,6 +88,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   works,
+  konstepidemin,
   kommendantsangen,
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
