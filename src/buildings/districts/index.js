@@ -46,6 +46,7 @@ import * as lindholmen from './lindholmen.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
+import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
@@ -118,6 +119,7 @@ const DISTRICTS = [
   johanneberg,
   kalleback,
   kallebackOffice,
+  kallebackHill,
   krokslattSlope,
   molndalsvagen,
   krokslatt,

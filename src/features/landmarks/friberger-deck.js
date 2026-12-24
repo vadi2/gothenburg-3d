@@ -24,12 +24,13 @@ const ROOF = [[-30, -3], [-40.7, -3], [-40.7, 7.2], [-34.8, 7.2], [-34.8, 5.7], 
 const between = (x0, x1, half) => [x0, ...STAIRS.map((x) => x + half)].map((from, i) => [from, i < STAIRS.length ? STAIRS[i] - half : x1]);
 const GARAGES = between(GROUND[0], GROUND[1], PASSAGE).map(([from, to]) => rect(from, to, GROUND[2], GROUND[3]));
 // Two rows of pillars, clear of the garages and of the way through at the stairs.
-const PILLARS = [-39.9, ...Array.from({ length: 14 }, (_, k) => -36.75 + k * 5.56), 39.3], ROWS = [-3.25, 7], LANDING = -0.6; // the stairs come up to here, z
+const PILLARS = [-39.9, ...Array.from({ length: 14 }, (_, k) => -36.55 + k * 5.55), 39.3], ROWS = [-3.25, 7], LANDING = -0.6; // the stairs come up to here, z
 const GLASS = { frame: PARAPET, fw: 0.09, out: 0.04, depth: 0.12, lit: 0.5 };
 
 export default [{
   name: 'Däckshuset, Smörgatan', at: [3023, 3048], origin: [3023.1, 3047.8], heading: 249.66, door: [0, 9.5], fine: true, open: true, tall: 14,
-  solids: [...GARAGES, ...STAIRS.map((s) => rect(s - 1.4, s - 0.1, -3, 0)), ...PILLARS.flatMap((x) => ROWS.map((z) => rect(x - 0.16, x + 0.16, z - 0.16, z + 0.16)))],
+  // The lowest landing lies close over the rising ground: nobody gets through there.
+  solids: [...GARAGES, ...STAIRS.flatMap((s) => [rect(s - 1.4, s - 0.1, -3.6, 0), rect(s - WELL, s + WELL, DECK[2], -3.6)]), ...PILLARS.flatMap((x) => ROWS.map((z) => rect(x - 0.16, x + 0.16, z - 0.16, z + 0.16)))],
   build,
 }];
 
@@ -43,17 +44,17 @@ function outline([x0, x1], deck, i) {
 function build(p, f, drop) {
   const foot = -drop - 0.6, [x0, x1, z0, z1] = DECK;
 
-  // The garages: dark boards, and a way through to the back at each of the stairs.
+  // The garages: dark boards, two doors between every two pillars, and a way in to each of the stairs.
   const under = FLOORS[0] - SLAB;
   GARAGES.forEach((ring, k) => {
     const [back, , front] = edges(ring);
     f.walls(ring, foot, under, BOARDS); f.band(ring, foot, 0.12, 0.03, CONCRETE);
-    const south = k === GARAGES.length - 1, gates = south ? 0 : Math.floor((front.len - 1) / 3);
-    if (south) f.row(front, 5, 1.5, 1.55, 1, { ...GLASS, frame: GATE, bars: [0, 0], margin: 0.6 }); // the common rooms
-    for (let q = 0; q < gates; q++) {
-      const x = ring[0][0] + front.len / 2 + (q - (gates - 1) / 2) * 3;
-      f.block(x, GROUND[3], 0, 1, 2.6, 0.05, 2.35, 0.05, GATE);
-      for (let y = 0.5; y < 2.3; y += 0.46) f.block(x, GROUND[3], 0, 1, 2.56, y, y + 0.03, 0.065, GATE_SEAM);
+    const from = ring[0][0], to = from + front.len;
+    if (k === GARAGES.length - 1) f.row(front, 5, 1.5, 1.55, 1, { ...GLASS, frame: GATE, bars: [0, 0], margin: 0.6 }); // the common rooms
+    else for (const pillar of PILLARS.slice(1, -1)) for (const x of [pillar + 1.48, pillar + 4.07]) {
+      if (x - 1.3 < from || x + 1.3 > to) continue;
+      f.block(x, GROUND[3], 0, 1, 2.46, 0.05, 2.35, 0.05, GATE);
+      for (let y = 0.5; y < 2.3; y += 0.46) f.block(x, GROUND[3], 0, 1, 2.42, y, y + 0.03, 0.065, GATE_SEAM);
     }
     f.row(back, Math.max(2, Math.round(back.len / 5)), 2.35, 1.1, 0.55, { ...GLASS, frame: GATE, bars: [0, 0], lit: 0.2 });
   });
@@ -82,7 +83,10 @@ function build(p, f, drop) {
           const west = e.n[1] > 0, wide = Math.max(1, Math.floor(e.len / 2.6));
           if (!west && e.a[1] > 0) { f.row(e, 1, y + 0.02, 0.95, 2.1, { glass: DOOR, frame: PARAPET, fw: 0.07, out: 0.03, bars: [1, 0] }); return; } // the front door, by the stairs
           if (e.len <= 1.4) return;
-          const o = { ...GLASS, ...trim, bars: [1, 0], margin: 0.3 }, isDoor = (q) => west && q === (i + deck) % wide;
+          const o = { ...GLASS, ...trim, bars: [1, 0], margin: 0.3 };
+          // The way out to the balcony goes where no pillar stands before it.
+          const clear = (q) => { const x = e.a[0] + (e.b[0] - e.a[0]) * ((0.3 + ((e.len - 0.6) * (q + 0.5)) / wide) / e.len); return PILLARS.every((at) => Math.abs(at - x) > 1); };
+          const order = [...Array(wide).keys()].map((q) => (q + i + deck) % wide), door = order.find(clear) ?? order[0], isDoor = (q) => west && q === door;
           f.row(e, wide, y + 0.85, 1.35, 1.2, { ...o, skip: isDoor });
           if (west) f.row(e, wide, y + 0.05, 1.7, 2.1, { ...o, skip: (q) => !isDoor(q) }); // the way out to the balcony
         } else if (e.len > 5 && (e.a[0] < -40 || e.a[0] > 38)) f.row(e, 3, y + 0.85, 0.9, 1.3, { ...GLASS, ...trim, bars: [0, 0], margin: 0.8 });
@@ -105,8 +109,8 @@ function build(p, f, drop) {
       const y0 = low ?? p.ground(s, -1), half = (y0 + y) / 2, n = 9;
       p.block(s - WELL, s + WELL, half - 0.18, half, z0 + 0.05, z0 + 1.3, CONCRETE);
       for (const [side, from, to] of [[-1, y0, half], [1, half, y]]) for (let q = 0; q < n; q++) {
-        const h = from + ((to - from) * (q + 1)) / n, z = side < 0 ? DEEP - 0.6 - q * 0.33 : z0 + 1.3 + q * 0.33;
-        p.block(s + (side < 0 ? -1.4 : 0.1), s + (side < 0 ? -0.1 : 1.4), h - 0.2, h, side < 0 ? z - 0.35 : z, side < 0 ? z : z + 0.35, CONCRETE);
+        const h = from + ((to - from) * (q + 1)) / n, z = side < 0 ? -q * 0.4 : z0 + 1.3 + q * 0.33;
+        p.block(s + (side < 0 ? -1.4 : 0.1), s + (side < 0 ? -0.1 : 1.4), h - 0.2, h, side < 0 ? z - 0.41 : z, side < 0 ? z : z + 0.35, CONCRETE);
       }
       p.limb([s - WELL, half + 0.95, z0 + 0.06], [s + WELL, half + 0.95, z0 + 0.06], 0.025, 0.025, RAIL, 5);
     }

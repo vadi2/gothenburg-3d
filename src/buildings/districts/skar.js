@@ -26,7 +26,8 @@ export const LOOKS = {
   skarTerrace: villa(['#e0ddd3']),
   skarSparrow: villa(['#dedacb']), // Gulsparvsgatan, 1944 to 1946
   skarBlock: villa(['#ddd6c4'], { pitch: 0.42 }),
-  skarHall: { style: LAMELLA, walls: ['#c9c6bd'], roof: 'flat', cap: '#dcdad4', plain: 1, hall: 1 },
+  // The new gym: one white slope, higher in the east, with rows of panels on its lower half.
+  skarHall: { style: LAMELLA, walls: ['#c9c6bd'], roof: 'skillion', pitch: 0.32, falls: [2400, -1920], sheet: '#e2e2da', solar: { to: [-0.8, -0.6] }, plain: 1, hall: 1 },
   // Skårs gård, probably of the 18th century: a manor of light boards on two floors under a steep tiled roof.
   skarManor: { style: WOOD, walls: ['#d9d2bb'], roof: 'gabled', pitch: 0.95 },
 };

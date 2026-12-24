@@ -57,6 +57,7 @@ export const LOOKS = {
   kalYardNorth: block([TERRACOTTA, '#c9c7c0', CHARCOAL, SAGE]),
   kalYardSouth: block([OCHRE, CHARCOAL, TERRACOTTA, SAGE]),
   kalBend: block(['#c3b083', '#b9bcb9', '#b7a98d']),
+  kalBendEnd: fresh('#b7a98d', { roof: 'flat', felt: '#8b7873' }),
   kalGrey: block(['#8e9694', '#a3a8a4']),
   kalPale: block(['#cfcdc6', '#a08f7c']),
   kalPillars: fresh('#bdb6a8', { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.4 }),
@@ -65,6 +66,7 @@ export const LOOKS = {
   kalDarkBrick: fresh('#5e3d35', { brick: 1, roof: 'gabled', sheet: ZINC, pitch: 0.55 }),
   // School and nursery school in shingles of cedar.
   kalCedar: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64' },
+  kalCedarDeck: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64', felt: '#9a9290', noPlant: 1 }, // a playground on its roof
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -94,7 +96,7 @@ const HOUSES = {
   kalWhiteGold: [[2779, 3237]],
   kalGreenGold: [[2793, 3276]],
   kalDarkGold: [[2777, 3196]],
-  kalWhiteGrid: [[2604, 2949]],
+  kalWhiteGrid: [[2604, 2949], [2602, 2944], [2606, 2955], [2602, 2942], [2607, 2958]],
   kalBrownRibs: [[2695, 2970]],
   kalGreenRibs: [[2754, 2977]],
   kalRedPanels: [[2717, 3033]],
@@ -102,14 +104,16 @@ const HOUSES = {
   kalYard: [[2652, 3023]],
   kalYardNorth: [[2806, 3044]],
   kalYardSouth: [[2778, 3095]],
-  kalBend: [[2712, 2940]],
+  kalBend: [[2712, 2936]],
+  kalBendEnd: [[2732, 2956]],
   kalGrey: [[2764, 3008], [2716, 3000]],
   kalPale: [[2623, 2978]],
   kalPillars: [[2634, 2921]],
   kalPillarsDark: [[2658, 2949]],
   kalYellowBrick: [[2687, 2942]],
   kalDarkBrick: [[2783, 3131]],
-  kalCedar: [[2670, 3080], [2757, 3156]],
+  kalCedar: [[2658, 3079], [2757, 3156]],
+  kalCedarDeck: [[2684, 3080]],
 };
 
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
