@@ -35,3 +35,4 @@ long slabs at (-3310,-906) and (-3264,-878) are white under flat white roofs wit
   look like pale red brick with glazed balconies; that the other walls are brick too is assumed. The white patches are missing.
 - Two slabs (-3268,-390; -3228,-396): white, low roofs of grey-brown felt (drawn as sheet), balconies to the west. Two more (-3223,-588; -3240,-515): brown tiles, balconies to the west,
   glazed galleries with red porches to the east. The galleries are missing; that the long walls are white is assumed from the northern gable.
+- The care home on Byalagsgatan (-3197,-503; -3155,-516): wings under very low hipped roofs of dark grey sheet, dark red-brown walls where the recesses show them (that they are brick is assumed); in the game cream under flat roofs. The higher flat part between the wings is missing.
