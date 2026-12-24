@@ -30,12 +30,12 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - Walls of every house not named here: the game's own choice.
 
 ## Heights
-The city's base map ends at the border, so no house here has a surveyed height. 58 houses and 12 parts of houses now have one from the length of their shadow on the
+The city's base map ends at the border, so no house here has a surveyed height. 54 houses and 13 parts of houses now have one from the length of their shadow on the
 city's photo of 2021 (CC0), read by eye against lines drawn for 3, 6, 9 m and so on: all blocks, row houses, the school, the care home and the chapel. A metre of wall
-throws 1.68 m of shadow towards 51 degrees east of north, fitted to 215 measured houses just inside the city. Read that way, (1667,3048) and (993,3236) came within half a metre of their
-surveyed 10.7 and 12.9 m; on slopes the reading can be 2 m off. The slabs on Häradsgatan came out at 9 to 11.8 m, where four counted floors had given 13.4.
-The villas keep their guess: twelve picked at random were within about 1.5 m of their shadow, all but one, now set. A program that read the shadows by itself was 2.4 m off and is not used.
-The school, the care home and the new block at the crossing are cut into their parts (`pipeline/blocks/toltorp.py`). The floors of the school's corner block (three) are from its windows in that photo;
+throws 1.68 m of shadow towards 51 degrees east of north, fitted to 215 measured houses just inside the city. Read that way, (1667,3048) comes to about 11 m,
+surveyed 10.7; on slopes the reading can be 2 m off. The slabs on Häradsgatan came out at 9 to 11.8 m, where four counted floors had given 13.4.
+The villas keep their guess: twelve picked at random were within about 2 m of their shadow, all but one, now set. A program that read the shadows by itself was 2.4 m off and is not used.
+The school, the care home and the new block at the crossing are cut into their parts (`pipeline/blocks/toltorp.py`). The floors of the school's corner block (three) are what its north wall looks like in that photo;
 the walls of the care home are a guess, seen from above only.
 
 ## Still wrong
