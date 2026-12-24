@@ -19,10 +19,11 @@ node tests/run-all.mjs            # every test on the last commit, in a folder o
 ```
 
 ## CI and deploy
-`.github/workflows/ci.yml` builds every pull request and runs every test in `tests/` (`node tests/run-all.mjs`; new
-`tests/*.mjs` files join by themselves), one half of them on each of two machines. Screenshots and reports are attached to the
-run as `test-results-1` and `-2`, and its summary page shows what the change costs in load time and drawing. A pull request that only
-changes `docs/` or the `*.md` files next to it skips all that and passes. `main` is tested the same way, then published to
+Who opens a pull request runs every test in `tests/` first (`node tests/run-all.mjs`; new `tests/*.mjs` files join by themselves) and puts
+the line it prints into the text. If that line names the commit at the head, `.github/workflows/ci.yml` only builds the pull request and runs
+the smoke test. Without it, it runs every test, one half on each of two machines. Screenshots and reports are attached to the
+run as `test-results-smoke`, or `-1` and `-2`, and its summary page shows what the change costs in load time and drawing (with the line: only on `main`). A pull request that only
+changes `docs/` or the `*.md` files next to it skips all that and passes. `main` gets every test, and is published only when they pass, to
 GitHub Pages: <https://vadi2.github.io/gothenburg-3d/>. If `main` breaks, the summary lists the merges since it last passed.
 
 To build for a sub-path yourself: `BASE_PATH=/gothenburg-3d/ npm run build`.
