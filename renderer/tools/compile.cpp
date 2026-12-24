@@ -154,7 +154,7 @@ int main(int argc, char** argv) {
   for (auto& m : d.j["meshes"]) {
     const std::string path = m["path"], name = m["material"][0]["name"]; const json& mat = m["material"][0];
     auto has = [&](const char* w) { return path.find(w) != std::string::npos; };
-    static const char* skip[] = {"sky", "contact", "shadow-shape", "traffic-glow", "beams", "landmark-steps", "people", "passage-floors", "trees", "grass", "wall-foot", "tram-signs", "tree-beds"};
+    static const char* skip[] = {"sky", "contact", "shadow-shape", "traffic-glow", "beams", "landmark-steps", "people", "prams", "tram-passengers", "passage-floors", "trees", "grass", "wall-foot", "tram-signs", "tree-beds"};
     bool drop = false; for (auto w : skip) drop |= path.compare(0, strlen(w), w) == 0 || name == w || has((std::string("/") + w).c_str()); if (drop) continue;
     tally(path.substr(0, path.find('/')));
     const json& g = d.j["geometries"][m["geometry"].get<int>()]; const json& at = g["attributes"];
