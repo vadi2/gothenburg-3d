@@ -12,5 +12,5 @@ export const SITE_GROUND = [
 export const HEAPS = [[2581.1, 3007, 6, 3], [2567.1, 3043.8, 8, 3.4], [2583.8, 3033.2, 9, 3], [2552.2, 2951, 11, 1.6], [2553.7, 2927.4, 6, 2.6], [2556.1, 3077, 5, 1.8], [2556.6, 3063, 5, 2]]; // x, z, how far it reaches, height
 export const CONTAINERS = [[2502.5, 2947.4, -1.23, '#2f546d'], [2504.8, 2954, -1.23, '#74352c'], [2507.1, 2960.6, -1.23, '#2f546d'], [2525.7, 2956.2, 0.3, '#2f546d'], [2544.4, 3025.4, 1.45, '#2f546d'], [2555.2, 3017, 1.45, '#74352c'], [2552.8, 3031.5, 0.05, '#74352c'], [2567.1, 3014, 1.85, '#b9bab6']]; // x, z, turn, colour. The first three stand across on the photo, where the map has a way
 export const CABINS = [2531.2, 2972.5, -1.29]; // x, z, turn: two floors, 23 by 8 m
-/** x, z, turn, length. On the photo up to 3 m further west, where the map has the street. */
-export const BEDS = [[2603.4, 3006.2, -1.24, 13], [2613.3, 3034.7, -1.24, 13], [2622.1, 3059.9, -1.24, 9]];
+/** x, z, turn, length. On the photo up to 3 m further west, and the first 7.5 m further north, where the map has streets. */
+export const BEDS = [[2605.8, 3013.3, -1.24, 13], [2613.3, 3034.7, -1.24, 13], [2622.1, 3059.9, -1.24, 9]];
