@@ -1,4 +1,5 @@
-// Outside the doors of the post-war blocks in the suburbs: bicycles in their stands, benches, bins, frames for beating carpets, bin sheds.
+// Outside the doors of the post-war blocks in the suburbs: bicycles in their stands, benches, bins, frames for beating carpets, bin sheds,
+// tables, barbecues and pergolas.
 // Where: src/yards/doors.js. What they look like: src/yards/door-models.js. Each kind is one instanced mesh that holds what is near.
 import { Grid } from '../core/spatial.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -7,17 +8,21 @@ import { likeMesh } from '../core/warm-programs.js';
 import { bikeGeo } from './street-details.js';
 import { bikeFine, lowBikeFine } from './street-models-fine.js';
 import { placeDoorThings } from '../yards/doors.js';
-import { stand, bench, bin, carpets, shed, slab, SHEDS } from '../yards/door-models.js';
+import { stand, bench, bin, carpets, shed, slab, picnic, grill, pergola, SHEDS } from '../yards/door-models.js';
 
 const LEVELS = { standard: { fine: 24, scale: 1 }, cinematic: { fine: 70, scale: 1.8 } }; // m with all details, and how much further everything is seen
 const STEP = 6;         // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 160;  // m above the ground at which they are too small to matter
 // reach in m, and how many at once at most.
-const SORTS = { stand: [90, 60], bench: [110, 60], bin: [100, 60], carpets: [130, 24], shed: [260, 24], slab: [90, 400], bike: [110, 160] };
+const SORTS = { stand: [90, 60], bench: [110, 60], bin: [100, 60], carpets: [130, 24], shed: [260, 24], slab: [90, 400], bike: [110, 160], picnic: [130, 24], grill: [80, 20], pergola: [220, 24] };
+const WOOD = ['#ffffff', '#c9d0d4', '#a08a78', '#d9d6c4', '#8f9296']; // new, weathered grey, stained brown; times the colour of the timber
+const SOAKED = { slab: 0.56, picnic: 0.66, pergola: 0.66 }; // how much of their colour is left in rain
 const SHED = [[-1.95, -1.35, 1.95, -1.35, 0.08], [-1.95, 1.35, 1.95, 1.35, 0.08], [-1.95, -1.35, -1.95, 1.35, 0.08], [1.95, -1.35, 1.95, 1.35, 0.08], [0, -0.7, 0, 0.7, 0.7], [-1.2, 0, 1.2, 0, 0.9]];
 const BARS = {
   stand: ({ free }) => [[-1, 0.1, 1, 0.1, 0.04], ...free.map((u) => [u, 0.15, u, 0.5, 0.06])], bench: [[-0.7, 0.05, 0.7, 0.05, 0.25]], bin: [[0, 0, 0, 0, 0.17]],
   carpets: [[-1.25, -0.42, -1.25, 0.42, 0.04], [1.25, -0.42, 1.25, 0.42, 0.04], [-1.25, 0, 1.25, 0, 0.42]], shed: SHED, bike: [[0, -0.7, 0, 0.7, 0.08]],
+  picnic: [[-0.8, -0.65, 0.8, -0.65, 0.14], [-0.8, 0.65, 0.8, 0.65, 0.14], [-0.6, 0, 0.6, 0, 0.36]], grill: [[0, 0, 0, 0, 0.36]],
+  pergola: [[-1.5, -1.2, 1.5, -1.2, 0.06], [-1.5, 1.2, -1.5, 1.2, 0.07], [1.5, 1.2, 1.5, 1.2, 0.07]],
 };
 
 export default {
@@ -65,30 +70,34 @@ export default {
       all.updateMatrix();
       return Float32Array.from(all.matrix.elements);
     }
-    function fill(mesh, list) {
+    function fill(mesh, list, dim) {
       if (!mesh) return;
       list.length = Math.min(list.length, mesh.instanceMatrix.count);
-      list.forEach((it, i) => { mesh.instanceMatrix.array.set(it.place, 16 * i); if (mesh.instanceColor) mesh.instanceColor.array.set(it.tint, 3 * i); });
+      list.forEach((it, i) => { mesh.instanceMatrix.array.set(it.place, 16 * i); if (mesh.instanceColor) for (let k = 0; k < 3; k++) mesh.instanceColor.array[3 * i + k] = it.tint[k] * dim; });
       mesh.count = list.length;
       mesh.visible = list.length > 0;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
 
-    let job = null, listed = 0, ready = false, high = false;
+    let job = null, listed = 0, ready = false, high = false, wet = !!ctx.sky?.rain;
     const at = { x: Infinity, z: 0 };
+    ctx.sky?.onChange((sky) => { if (wet !== !!sky.rain) { wet = !!sky.rain; at.x = Infinity; } });
     function* prepare() {
       const things = yield* placeDoorThings(ctx), c = new THREE.Color();
       for (const b of things.bike) { b.tint = c.set(b.paint).toArray(); }
+      for (const b of [...things.picnic, ...things.pergola]) b.tint = c.set(WOOD[Math.floor(b.wood * 0.999 * WOOD.length)]).toArray();
+      for (const b of things.slab) { const k = 0.94 + 0.1 * b.luck; b.tint = [k, k, 0.99 * k]; }
       yield;
-      for (const [sort, shape] of [['stand', stand], ['bench', bench], ['bin', bin], ['carpets', carpets]]) { kind(sort, things[sort], shape(THREE, true), shape(THREE, false)); yield; }
+      for (const [sort, shape] of [['stand', stand], ['bench', bench], ['bin', bin], ['carpets', carpets], ['picnic', picnic], ['grill', grill], ['pergola', pergola]]) { kind(sort, things[sort], shape(THREE, true), shape(THREE, false), { color: sort === 'picnic' || sort === 'pergola' }); yield; }
       for (const [i, paint] of SHEDS.entries()) { kind('shed', things.shed.filter((s) => Math.floor(s.luck * 0.999 * SHEDS.length) === i), shed(THREE, true, paint), shed(THREE, false, paint)); yield; }
-      kind('slab', things.slab, null, slab(THREE), { name: 'tree-beds', shadow: false, parent: ground }); // the name tells terrain-grass.js that no grass grows there
+      kind('slab', things.slab, null, slab(THREE), { color: true, name: 'tree-beds', shadow: false, parent: ground }); // the name tells terrain-grass.js that no grass grows there
       yield;
       kind('bike', things.bike.filter((b) => !b.low), bikeFine(THREE), bikeGeo(THREE), { color: true });
       yield;
       kind('bike', things.bike.filter((b) => b.low), lowBikeFine(THREE), bikeGeo(THREE), { color: true });
       for (const sort in BARS) if (things[sort].length) ctx.posts.push({ kind: sort === 'bike' ? 'bike' : `door-${sort}`, items: things[sort], parts: BARS[sort] });
+      ctx.sitting = things.pad; // yards.js puts shrubs round them
       ctx.stats.doorThings = Object.fromEntries(Object.entries(things).map(([k, l]) => [k, l.length]));
     }
     ctx.onUpdate(() => {
@@ -115,7 +124,8 @@ export default {
           (g.near && it.d < level.fine ? near : far).push(it);
         }
         far.sort((a, b) => a.d - b.d);
-        fill(g.near, near); fill(g.far, far);
+        const dim = wet ? SOAKED[g.sort] ?? 1 : 1;
+        fill(g.near, near, dim); fill(g.far, far, dim);
       }
     });
   },
