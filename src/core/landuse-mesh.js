@@ -10,7 +10,7 @@ export const COLORS = {
   meadow: '#8aa264', cemetery: '#71895a', allotments: '#86995f', playground: '#a39a72', pitch: '#6e8f55',
   golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#8e7f5a',
   plaza: '#b3aa98', pedestrian: '#b3aa98', bunker: '#d8cba0',
-  gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75
+  gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75; over 0.88 is GARDEN_RED
 };
 
 /** Red of the gravel in Trädgårdsföreningen, which is pink-grey: crushedYard() in street-surfaces.js. */
