@@ -203,7 +203,7 @@ export default {
         });
         if (l.lanes === 2 && v.side === 0 && beside(to) && !beside(-to)) to = -to; // the middle lane ended
         if (to !== v.side && Math.abs(laneOffset(v) - v.off) < 0.3 && (!beside(to) || (l.lanes === 2 && v.side === 0))) {
-          v.side = to;
+          v.side = to; v.changing = true;
           l.vehicles.splice(l.vehicles.indexOf(v), 1); insertVehicle(l, v); // it may have overtaken some: line up again
         }
       }
@@ -222,7 +222,7 @@ export default {
           const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
           if (tail > 40) break;
           if (d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
-          const p = pointOnLane(n, Math.max(0, tail), laneOffset(v), BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
+          const p = pointOnLane(n, Math.max(0, tail), laneOffset(v) + v.lane.offset - n.offset, BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
           if (Math.abs((o.x + Math.sin(o.heading) * h - p.x) * p.dz - (o.z + Math.cos(o.heading) * h - p.z) * p.dx) > (o.type.width + v.type.width) / 2 + 0.15) continue;
           out.gap = gap; out.speed = o.speed; out.who = o;
         }
@@ -467,7 +467,8 @@ export default {
       v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
       v.grow = Math.min(1, v.grow + dt * 2);
       const slide = v.lane.highway ? changeLane(v, dt) : 0;
-      v.blink = (Math.abs(slide) > 0.4 ? Math.sign(slide) : blinker(v, toEnd)) * (Math.floor(time * 3) % 2);
+      if (Math.abs(slide) <= 0.4) v.changing = false; // lanes that merely lie a little further left on the next road need no signal
+      v.blink = (Math.abs(slide) > 0.4 && (v.changing || v.lane.ramp) ? Math.sign(slide) : blinker(v, toEnd)) * (Math.floor(time * 3) % 2);
       // Anything that hasn't moved for ages is gridlocked (not politely waiting for the bike).
       v.stuck = v.speed < 0.2 && !forBike ? v.stuck + dt : 0;
 
@@ -483,7 +484,7 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); v.off = n.highway && v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n; if (n.ramp) v.side = rampSide(n); if (n.ramp || v.prev.ramp) v.changing = true; v.off = n.highway && v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }

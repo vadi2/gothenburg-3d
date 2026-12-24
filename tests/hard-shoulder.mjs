@@ -1,7 +1,7 @@
 // Every highway carriageway has its hard shoulder on the right, its lines run on into those of the next road, and no grit lies on a lane. Needs no browser.
 import { flatToXZArray } from '../src/core/geo.js';
 import { roadTapers, tapered } from '../src/core/road-taper.js';
-import { dirtyEdges, highwayLanes, isHighway, linesOf, roadWidth } from '../src/core/road-width.js';
+import { dirtyEdges, isHighway, linesOf, roadWidth } from '../src/core/road-width.js';
 import { readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -16,11 +16,16 @@ check('half a metre of asphalt left of the lanes, and at least as much on the ri
 check('a shoulder of 1.5 m where the road is wide enough', highways.filter((s) => roadWidth(s) === 9 && !near(roadWidth(s) / 2 - edges(s)[1], 1.5)).map(at), highways.filter((s) => roadWidth(s) === 9).length);
 check('grit only outside the edge lines', highways.filter((s) => {
   const [left, right] = edges(s), half = roadWidth(s) / 2;
-  return dirtyEdges(highwayLanes(s), half).some(([from, to]) => (to > 0 ? from < right : from > left) || !near(Math.abs(to), half));
+  return dirtyEdges(linesOf(s), half).some(([from, to]) => (to > 0 ? from < right : from > left) || !near(Math.abs(to), half));
 }).map(at), highways.length);
 const tapers = [...roadTapers(segments)];
 check('edge lines meet those of the next road where the width changes', tapers.filter(([s, ends]) => {
   const { lines } = tapered(s, flatToXZArray(s.p), ends), solid = (l) => l.filter((q) => !q.gap);
   return ends.some((o, end) => o && !edges(o).every((e, i) => near(e, end ? solid(lines.at(-1))[i].to : solid(lines[0])[i].off)));
 }).map(([s]) => at(s)), tapers.length);
+const pieces = tapers.flatMap(([s, ends]) => { const t = tapered(s, flatToXZArray(s.p), ends); return t.lines.map((lines, i) => ({ s, lines, half: (t.halves[i] + t.halves[i + 1]) / 2 })); });
+check('nor where those lines slide to a new width', pieces.filter(({ lines, half }) => {
+  const [left, right] = lines.filter((l) => !l.gap);
+  return dirtyEdges(lines, half).some(([from]) => (from > 0 ? from < Math.max(right.off, right.to) : from > Math.min(left.off, left.to)));
+}).map(({ s }) => at(s)), pieces.length);
 if (failed) process.exit(1);

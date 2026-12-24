@@ -315,7 +315,7 @@ export function* createWear(ctx, streets) {
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
     const w = Math.min(2.5, p.hw * 0.86), n = Math.max(1, Math.round(p.len / step));
     const bands = lanes.map((d) => [d - w / 2, d + w / 2, 'lane']);
-    if (highway) for (const [d0, d1] of dirtyEdges(highway, p.hw)) bands.push([d0, d1, 'gutter']);
+    if (highway) for (const [d0, d1] of dirtyEdges(p.lines, p.hw)) bands.push([d0, d1, 'gutter']);
     for (const [d0, d1, name] of bands) {
       const on = [], d = (d0 + d1) / 2, isEdge = name === 'gutter'; // no grit where ramps join: everybody drives there
       for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d, isEdge) ? 1 : 0);
