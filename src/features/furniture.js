@@ -175,7 +175,8 @@ function highwayLamp(ctx, x, z) {
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
-const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && s.cls !== 'cycleway' && !s.bridge; // the city's divided cycle paths are up to 6 m wide
+const CARRIAGEWAYS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
+const isCarriageway = (s) => CARRIAGEWAYS.has(s.cls) && !s.bridge; // not by width: a one-way street may have 3.5 m, a cycle path 6
 /** Inside a wall, or on the asphalt of a street? */
 function misplaced(ctx, x, z) {
   if (ctx.blockedAt(x, z)?.kind === 'building') return true;

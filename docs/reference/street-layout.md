@@ -6,8 +6,10 @@ Lengths are for the whole city.
 | Difference | How much | State |
 |---|---|---|
 | Signed foot and cycle paths were drawn as footpaths of 1.8 m | about 230 km: 113 km divided, 116 km shared | Done: `pipeline/cycle_paths.py` |
-| Streets have one width per class, whatever was built | every street without `w` | Open |
-| One-way carriageways with a single lane are as wide as two-way streets and have a centre line: Linnégatan 8 m each way, Avenyn 6.5 m where about 5 m lies between the kerbs | most divided streets | Open |
+| Streets had one width per class, whatever was built | 430 km now as wide as between their kerbs, 9 km one-way by their lanes | Done: `pipeline/street_widths.py`; the rest has no kerb lines nearby |
+| One-way carriageways with a single lane were as wide as two-way streets and had a line down the middle: Linnégatan 8 m each way for about 5.5 | most divided streets | Done: lanes from OpenStreetMap (`ln`), else from the width |
+| The middle of a street lies off the middle between its kerbs | half of the streets by 0.2 to 0.6 m, a tenth of the one-way ones by 2 m and more | Open |
+| A street gets one width from junction to junction: bus bays, lay-bys and extra lanes before signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
 streets. Parking is tagged on both sides of 54% of the secondary streets. So lanes can be read from the tags on the main streets only;
@@ -21,6 +23,11 @@ the kerb lines have to give the width elsewhere.
 - `kerbs.json`: the lines of `kommunikation.shp` in the base map (CC0). They agree with the aerial photo to about 0.3 m. By the first four
   digits of `obkod`: 3066 edge of a carriageway, 3071 of a footpath, 3072 of a cycle path. Probably 3067 is a traffic island and 3068 a car
   park or yard: guessed from the map, not documented.
+
+## Streets in `roads.json`
+
+`w` is the width between the kerbs in decimetres, with kerbside parking in it. `ln` is the number of lanes of both directions together,
+left out for two-way streets with two. `laneCount(s)` in `src/core/road-width.js` gives it, or a guess from the width, to lines and traffic.
 
 ## Cycle paths in `roads.json`
 

@@ -14,7 +14,9 @@
 // Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations (part 1 only: the first one takes
 // ten seconds of building shaders); exits 1 if any station fails.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { roadWidth } from '../src/core/road-width.js';
 import { cityPage } from './lib/city-page.mjs';
+import { readLayer } from './lib/sense.mjs';
 
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith('--')) || 'test-results';
@@ -25,7 +27,7 @@ const t0 = Date.now();
 let city, exit = 0;
 try {
   city = await cityPage();
-  const { page } = city, all = await page.evaluate(setup);
+  const { page } = city, all = await page.evaluate(setup, readLayer('roads').segments.map((s) => roadWidth(s) / 2));
   const results = [], shots = [], every = Math.floor(all / 9);
   for (let i = part - 1; i < all; i += parts) {
     results.push(await page.evaluate((id) => window.__dockTest.check(id), i));
@@ -60,8 +62,8 @@ try {
 }
 process.exit(exit);
 
-// ---- Runs in the page. Returns the number of stations the data says there should be.
-async function setup() {
+// ---- Runs in the page. half: of the width that every street is drawn with. Returns the number of stations the data says there should be.
+async function setup(half) {
   const { ctx, player } = window.__game;
   const { THREE, renderer, scene, camera } = ctx;
   renderer.setAnimationLoop(null); // we step physics and rendering ourselves
@@ -74,14 +76,13 @@ async function setup() {
   const slabDepth = scene.getObjectByName('bike-share-slabs')?.geometry.parameters.height ?? 0;
   const perStation = docks.count / n;
 
-  const WIDTH = { motorway: 14, trunk: 12, primary: 11, secondary: 10, tertiary: 8, residential: 6.5, unclassified: 6, living_street: 5, service: 4, pedestrian: 5, cycleway: 2.6, footway: 2.4, path: 1.8, bridleway: 2, track: 3 };
   const PATHS = ['footway', 'path', 'steps', 'bridleway', 'track'];
   const lines = [];
-  for (const s of segments) {
+  for (const [k, s] of segments.entries()) {
     if (s.tu || (s.t === 'road' ? s.c === 'steps' : s.t !== 'rail')) continue;
     const xs = s.p.filter((_, i) => !(i & 1)), ys = s.p.filter((_, i) => i & 1);
     lines.push({
-      p: s.p, rail: s.t === 'rail', half: (WIDTH[s.c] ?? 4) / 2, path: PATHS.includes(s.c), known: s.c !== 'unknown',
+      p: s.p, rail: s.t === 'rail', half: half[k], path: PATHS.includes(s.c), known: s.c !== 'unknown',
       street: s.t === 'road' && !PATHS.includes(s.c) && !['motorway', 'trunk'].includes(s.c) && !s.br && !s.lv,
       b: [Math.min(...xs) / 10, Math.min(...ys) / 10, Math.max(...xs) / 10, Math.max(...ys) / 10],
     });

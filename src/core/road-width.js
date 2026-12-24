@@ -11,7 +11,7 @@ export const ROAD_WIDTH = {
 };
 /** Bridges known to be wider than their class, m (docs/reference/water-and-quays.md). */
 const WIDE_BRIDGE = { 'Tyska Bron': 9 };
-const HIGHWAY = new Set(['motorway', 'trunk']);
+const HIGHWAY = new Set(['motorway', 'trunk']), MAIN = new Set(['primary', 'secondary', 'tertiary']);
 
 /** Width in m of street s, a segment of the roads layer. */
 export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s)) ?? (s.w ? s.w / 10 : (s.br && WIDE_BRIDGE[s.n]) || (ROAD_WIDTH[s.c] ?? 4)));
@@ -46,6 +46,16 @@ function cycleLines(s) {
   if (parts) return [{ ...middle, off: parts.ride.off }, { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
   return s.f || s.ow || roadWidth(s) < 2 ? [] : [{ ...middle, off: 0 }];
 }
+/** How many lanes a street has, of both directions together: as mapped (`ln`), else as many as fit. */
+export function laneCount(s) {
+  const w = roadWidth(s), most = Math.max(1, Math.floor(w / 2.7));
+  return Math.min(most, s.ln ?? (s.ow && (w < 6 || !MAIN.has(s.c)) ? 1 : 2)); // a wide back street has parked cars, not two lanes
+}
+/** The dashes between the lanes of a main street: none where it has a single lane. */
+function laneLines(s) {
+  const w = roadWidth(s), lanes = laneCount(s);
+  return Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, off: ((i + 1) / lanes - 0.5) * w }));
+}
 /** Painted lines along a street: offset from the middle, width, dash and gap in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
   const edges = (off, w) => [-off, off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
@@ -55,5 +65,5 @@ export function linesOf(s) {
     const { lanes, lane } = highwayLanes(s);
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c])];
   }
-  return s.c === 'primary' || s.c === 'secondary' || s.c === 'tertiary' ? [DASH] : [];
+  return MAIN.has(s.c) ? laneLines(s) : [];
 }
