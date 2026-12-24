@@ -1,12 +1,12 @@
-// Grimmered: villas of the 1920s to the 2020s, white and cream under orange tiles, a school of 1924 and rows of the 1980s.
-// The colour of every wall was read by eye off the city's aerial photos of 2017 to 2025, which show the houses at a slant (docs/reference/grimmered.md).
+// Grimmered: villas of the 1920s to the 2020s, white and cream under orange tiles, a school of 1924 and a few rows.
+// The colour of each wall that shows was read by eye off the city's aerial photos of 2017 to 2025, which show the houses at a slant;
+// the rest is a guess (docs/reference/grimmered.md).
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD } from '../styles.js';
 
-const row = (wall, box, more) => ({ style: LAMELLA, walls: [wall], plain: 1, tiles: 1, roof: 'gabled', pitch: 0.75, boxes: { col: box, every: 9, sill: 0.7 }, ...more });
-const brickRow = row('#9d5a44', '#6b6f72', { brick: 1, boxes: { col: '#6b6f72', every: 7.3, sill: 0.7, to: [-1, 0] } });
+const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
 
 export const LOOKS = {
   // Dalaskolan: limewashed brick under slate, 1924; its annexe of 1930; the red-roofed hall between them and the one under stonecrop.
@@ -14,18 +14,18 @@ export const LOOKS = {
   dalaAnnexe: { style: STONE, walls: ['#e9e5d8'], foot: [0.9, '#9b978d'], sheet: '#666d72', roof: 'gabled', pitch: 0.75, dormers: 1 },
   dalaHall: { style: LAMELLA, walls: ['#e4e2da'], plain: 1, sheet: '#a4453e', roof: 'gabled', pitch: 0.3 },
   dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', deck: ['#6c683f'], cap: '#8a4b3d' },
-  // Four homes under one roof, two dormers of sheet to each on both sides.
-  grimmeredRowGreen: row('#e6e2d6', '#bccdbd'),
-  grimmeredRowRed: row('#e6e2d6', '#ad5140'),
-  grimmeredBrickRow: brickRow,
+  // Four dormers of sheet on each slope.
+  grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
+  grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
+  grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
   // Homes round small gardens, all under low roofs of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'flat', deck: ['#6f777b'], cap: '#5f666a', board: 0.35 },
   // Preschools of one floor. The walls are a guess.
   grimmeredPreschool: { style: WOOD, walls: ['#8f4a3b', '#c7a560'], roof: 'gabled', pitch: 0.4 },
-  grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', pitch: 0.3 },
+  grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', pitch: 0.3, tiles: 1 },
   // Villas of brick.
-  grimmeredTanBrick: { style: LAMELLA, walls: ['#a98866', '#b3946f'], brick: 1, plain: 1, roof: 'gabled', tiles: 1 },
-  grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled', tiles: 1 },
+  grimmeredTanBrick: { style: LAMELLA, walls: ['#a98866', '#b3946f'], brick: 1, plain: 1, roof: 'gabled' },
+  grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
 };
 
 const NAMED = [
@@ -40,12 +40,13 @@ const NAMED = [
 ];
 
 const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
+// extrude.js mutes them, and turns a yellow greener than these into cream.
 const PAINT = {
-  cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#e0c98a', '#e6d59c'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
+  cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#dfc182', '#e3c98f'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
 };
 const BRICKS = { tanBrick: 'grimmeredTanBrick', redBrick: 'grimmeredRedBrick' };
 
-// Middle of each house that is not white, x east and z south in metres. `unseen`: the photos do not show its walls.
+// Middle of each house that was not seen to be white, x east and z south in metres. `unseen`: the photos do not show its walls.
 const HOUSES = {
 // table>
   cream: [
@@ -111,8 +112,8 @@ export function settle(buildings, chance) {
     let k = 'white';
     for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) k = colours.get(`${Math.round(x) + dx},${Math.round(z) + dz}`) ?? k;
     const j = chance(b);
-    if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // as many of each as among the others
-    if (BRICKS[k]) b.look = BRICKS[k];
+    if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
+    if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat') b.rs = 'flat'; } // read off the photo, goes before the look's gables
     const paint = BRICKS[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
     if (!b.look) b.fc = wall;
     homes.push({ x, z, wall });
