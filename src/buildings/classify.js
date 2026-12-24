@@ -3,6 +3,7 @@ import { hash01 } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { CHURCH, PLAIN, WOOD, INDUSTRY, MODERN, LAMELLA, LANDSHOVDING, STONE } from './styles.js';
 import { inside, signedArea, orient } from './shapes.js';
+import { splitBlocks } from './split.js';
 import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
@@ -45,6 +46,7 @@ export function chance({ r: [at] }) { return hash01(Math.abs(at[0] * 31 + at[1] 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 export function settleHeights(ctx, buildings) {
   let outbuildings = 0, cottages = 0, haga = 0, huts = 0;
+  const quarters = splitBlocks(buildings);
   const homes = new Grid(GARDEN * 10);
   for (const b of buildings) if (HOUSES.has(b.c)) homes.insert(b, b.r[0][0], b.r[0][1], b.r[0][0], b.r[0][1]);
   const garden = ([x, y]) => homes.near(x, y, GARDEN * 10).some((o) => Math.abs(o.r[0][0] - x) < GARDEN * 10 && Math.abs(o.r[0][1] - y) < GARDEN * 10);
@@ -64,7 +66,7 @@ export function settleHeights(ctx, buildings) {
     else if (isLow(b, style) || (!b.c && area < 28)) { b.h = Math.round(b.c === 'garage' || b.c === 'garages' ? 26 + 3 * j : 24 + 4 * j); outbuildings++; }
     else if (style === WOOD && area < 60 && COTTAGES.has(b.c)) { b.h = Math.round(28 + 6 * j); cottages++; }
   }
-  Object.assign(ctx.stats, { outbuildings, cottages, haga, huts, suburbs });
+  Object.assign(ctx.stats, { outbuildings, cottages, haga, huts, suburbs, quarters });
 }
 
 /**
