@@ -35,8 +35,10 @@ const STEP = 1.1;            // from one size of those cascades to the next
 const ROOFS = 60;            // m, houses and hills that stand out of the level ground those cascades are measured on
 const SHADE = 0.55, SHADE_FROM = [30, 150]; // part of the sky light lost in the shade seen from the air; m, over which it comes in
 // Sunlight on level ground over which it comes in. Under a low sun nearly all lies in shade: with full shade there, the city would grow
-// dark at 20:00 and light again as the sun sets. The moon gives too little for any.
-const SHADE_SUN = [0.25, 1.9];
+// dark at 20:00 and light again as the sun sets. The moon gives too little for more than a trace.
+const SHADE_SUN = [0.1, 1.3];
+const LIT = [0.02, 0.3];     // from which slope to the sun on a surface counts as lit: low sun, high sun
+const GLOW = 1.4;            // under a low sun, what it still shines on gets this many times the shade as extra light, as if eye and camera adapt
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
 /**
@@ -122,7 +124,7 @@ class RideShadow extends SunLightShadow {
     this._shadeTime = now;
     this._cascadeData[0].w = this._shade;
     // From which angle on a surface counts as lit. Level ground does even when the sun is low.
-    this._cascadeData[1].w = THREE.MathUtils.clamp(0.8 * dir.y, 0.02, 0.3);
+    this._cascadeData[1].w = THREE.MathUtils.clamp(0.8 * dir.y, ...LIT);
   }
 
   constructor() {
@@ -216,7 +218,8 @@ class RideShadow extends SunLightShadow {
 //
 // From the air a second thing: the sky light fills a shadow so far that a street in shade is hardly darker than one in the sun, and the
 // houses look pasted on. But what lies in shade between houses sees only a part of the sky and of the sunlit walls. So there, and on walls
-// turned away from the sun, a part of that light is taken off (shadeSky() above); not under a cloud. What the sun shines on keeps its light.
+// turned away from the sun, a part of that light is taken off (shadeSky() above); not under a cloud. What the sun shines on keeps its light,
+// and gets more towards the evening. Not what takes no shadows, such as distant trees: it may well stand in one.
 const patch = (from, to) => {
   if (!THREE.ShaderChunk.lights_fragment_begin.includes(from)) throw new Error('sun-shadow: three.js changed how it adds the sun');
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(from, to);
@@ -227,7 +230,8 @@ patch('directLight.color *= ( directLight.visible && receiveShadow ) ? getSunSha
     float facing = dot( geometryNormal, directLight.direction );
     float sunny = ( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && facing > 0.0 ) ? getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;
     float cloudless = directLight.color.g / max( sunLight.color.g, 1e-4 );
-    openSky -= sunShadowCascade[ 0 ].w * cloudless * ( 1.0 - sunny * smoothstep( 0.0, sunShadowCascade[ 1 ].w, facing ) );
+    float lit = sunny * smoothstep( 0.0, sunShadowCascade[ 1 ].w, facing ), glow = receiveShadow ? ${GLOW.toFixed(2)} * ( 1.0 - sunShadowCascade[ 1 ].w / ${LIT[1].toFixed(2)} ) : 0.0;
+    openSky += sunShadowCascade[ 0 ].w * cloudless * ( ( 1.0 + glow ) * lit - 1.0 );
     directLight.color *= sunny;
     }`);
 patch('#if NUM_LIGHT_PROBE_GRIDS > 0', 'irradiance *= openSky;\n\n\t#if NUM_LIGHT_PROBE_GRIDS > 0');

@@ -75,7 +75,7 @@ const HOUSES = [
   // Block 8, Skutan, south side of Andra Långgatan: yellow brick, 1870s to 1890s, one house of the 1990s; behind them the auction house of 1890.
   [-1020, 897, 'laOchreBrown'], [-990, 899, 'laPaleRoof'], [-968, 894, 'laYellow'], [-950, 890, 'laYellow'], [-948, 922, 'laAuction'], [-990, 917, 'laLight'], [-936, 888, 'la1990'], [-918, 884, 'laYellow'],
   // Block 10, Kryssaren: the four old houses on Andra Långgatan. The map gave them the eight floors of the offices behind.
-  [-1195, 895, 'laDarkRoof', 148, 1], [-1173, 891, 'laWhiteDark', 118, 1], [-1159, 889, 'laCreamDark', 145, 1], [-1137, 893, 'laGreyRoof', 125, 1],
+  [-1195, 895, 'laDarkRoof', 168, 1], [-1173, 891, 'laWhiteDark', 143, 1], [-1159, 889, 'laCreamDark', 161, 1], [-1137, 893, 'laGreyRoof', 125, 1],
   // Block 7, Smacken, north side: a black house of one floor, no. 20 with three floors in ochre plaster, brick round the corner to Nordhemsgatan.
   [-1188, 935, 'laPaleSheet'], [-1168, 923, 'laLight'], [-1149, 920, 'laOchrePlaster'], [-1118, 916, 'laGreyBrick'], [-1086, 917, 'laBlack'], [-1072, 906, 'laOchre'],
   [-1053, 906, 'laOchreBrown'], [-1046, 924, 'laOchre'], [-1045, 943, 'laOchre'], [-1145, 935, 'laWorkshop'],
