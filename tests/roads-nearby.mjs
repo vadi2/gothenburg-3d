@@ -44,9 +44,9 @@ for (const [what, count, size, step] of [['streets far apart', 150, 600, 80], ['
 }
 { // where streets meet they are equally near, and the first one counts, whatever was asked before
   const roads = createRoadIndex(), ask = roads.nearby();
-  for (let i = 0; i < 40; i++) roads.add({ xz: new Float64Array(i % 2 ? [0, 0, 60 * Math.cos(i), 60 * Math.sin(i)] : [60 * Math.cos(i), 60 * Math.sin(i), 0, 0]) });
+  for (let i = 0; i < 12; i++) { const a = 1.8 + 2.7 * ((i * 5) % 12) / 11, b = 25 + 5 * (i % 7); roads.add({ xz: new Float64Array([0, 0, b * Math.cos(a), b * Math.sin(a)]) }); } // all to the west
   let wrong = 0;
-  for (let i = 0; i < 4000; i++) { const x = (rnd() - 0.5) * 12, z = (rnd() - 0.5) * 12; if (i % 5 === 0) ask(x * 9, z * 9, 4); if (ask(x, z, 9).seg !== roads.nearest(x, z, 9).seg) wrong++; }
+  for (let i = 0; i < 4000; i++) { const x = rnd() * 12, z = (rnd() - 0.5) * 4; ask(x - rnd() * 40, z * 9, 25); if (ask(x, z, 25).seg !== roads.nearest(x, z, 25).seg) wrong++; }
   check('at a junction the same street', !wrong, `${wrong} wrong`);
 }
 {
@@ -68,7 +68,7 @@ for (const hurried of [true, false]) {
   performance.now = () => now; // a clock of our own: a slow machine must not matter
   const turn = (step) => { calls = 0; time.frame(); return time.spare(() => { calls++; return step(); }); };
   check(`a step that waits ends the turn ${said}`, turn(() => { waiting(); return false; }) === false && calls === 1, `${calls} calls`);
-  check(`and the next one gets its own ${said}`, turn(() => calls === 37) === true && calls === 37, `${calls} calls`);
+  check(`and the next one gets its own ${said}`, turn(() => calls >= 37) === true && calls === 37, `${calls} calls`);
   if (!hurried) check('no more than one step too many while riding', turn(() => { now += calls > 60 ? 3 : 0.1; return false; }) === false && now < 8 + 3.01, `${now.toFixed(1)} ms`);
   performance.now = real;
 }
