@@ -2,7 +2,8 @@
 // Looks only, no physics. Metres; forward is +z, up is +y, the rider's left is +x.
 import * as THREE from 'three';
 import { createLights } from './lights.js';
-import { ARM, CRANK, FRONT, GRIP, HEADLAMP, REAR, TAILLAMP, crankset, frame, pedal, steering, wheel } from './city-bike.js';
+import { createDisplay } from './display.js';
+import { ARM, CHAIN, CRANK, FRONT, GRIP, HEADLAMP, R, RAKE, REAR, STEER, TAILLAMP, alongGrip, chainRound, chainRun, crankset, frame, pedal, steering, wheel } from './electric-bike.js';
 import { BONES, CHEST, FORE, HIP, NECK, PELVIS, SHIN, SHOULDER, THIGH, UPPER, WAIST, WRIST, body, hand, head, lids, limbBone, tail } from './rider-body.js';
 import { STREET, surface } from './ground.js';
 import { bikeMaterials, weather } from './materials.js';
@@ -12,7 +13,6 @@ import { WEAR, wear } from './wear.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { simplifyShadows } from '../core/shadow-shape.js';
 
-const RAKE = Math.atan2(0.19, 0.58);                  // backwards tilt of the steering axis
 const METRES_PER_TURN = 6;                            // of the cranks: 85 rpm at full speed
 
 /** Measures of the built rider, metres: the shoulder and the base of the head as seen from the waist, the hip from the pelvis. */
@@ -28,22 +28,30 @@ export function buildRider(ctx) {
   const add = (kit, parent = lean, dirt = null) => { const [geo, mats] = kit.build(materials); if (dirt) wear(geo, dirt); return place(new THREE.Mesh(geo, mats), parent); };
 
   add(frame(), lean, WEAR.bike);
-  const rear = add(wheel(), lean, WEAR.wheel);
+  const rear = add(wheel(false), lean, WEAR.wheel);
   rear.position.set(...REAR);
   const tilt = new THREE.Group(), fork = new THREE.Group();
-  tilt.position.set(...FRONT); tilt.rotation.x = -RAKE;
+  tilt.position.set(...STEER); tilt.rotation.x = -RAKE;
   lean.add(tilt); tilt.add(fork);
   // Modelled in the bike's upright space; in the fork's own space the steering axis is vertical.
-  const toFork = (p) => new THREE.Vector3(...p).sub(new THREE.Vector3(...FRONT)).applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE);
+  const toFork = (p) => new THREE.Vector3(...p).sub(new THREE.Vector3(...STEER)).applyAxisAngle(new THREE.Vector3(1, 0, 0), RAKE);
   // The hands apart from the bars: a photographed rider takes over from the built one, with hands of her own.
   const bars = steering(), fists = new Kit();
-  hand(fists, 1, GRIP); hand(fists, -1, GRIP);
-  const onFork = (kit) => { const mesh = add(kit, fork, WEAR.bike); mesh.geometry.translate(0, -FRONT[1], -FRONT[2]).rotateX(RAKE); return mesh; };
+  for (const s of [1, -1]) { // modelled along z, then turned with the grip; the colours still go by the place before that
+    const turn = alongGrip(s), back = turn.clone().invert(), p = new THREE.Vector3();
+    hand({ add: (name, geometry, paint) => fists.add(name, geometry.applyMatrix4(turn), typeof paint === 'function' ? (x, y, z) => paint(...p.set(x, y, z).applyMatrix4(back)) : paint) }, s, GRIP);
+  }
+  const onFork = (kit) => { const mesh = add(kit, fork, WEAR.bike); mesh.geometry.translate(0, -STEER[1], -STEER[2]).rotateX(RAKE); return mesh; };
   onFork(bars);
   const hands = onFork(fists);
-  const front = place(new THREE.Mesh(rear.geometry, rear.material), fork);
+  const front = add(wheel(true), fork, WEAR.wheel), display = createDisplay();
+  front.position.copy(toFork(FRONT));
+  display.mesh.geometry.translate(0, -STEER[1], -STEER[2]).rotateX(RAKE);
+  fork.add(display.mesh);
   const cranks = add(crankset(), lean, WEAR.crank);
   cranks.position.set(...CRANK);
+  const run = chainRun(), round = chainRound(), chain = [run.kit, round.kit].map((kit) => { const mesh = add(kit); mesh.castShadow = false; return mesh; });
+  chain[1].position.set(...REAR);
 
   // The body is one skin over bones that pose() places directly.
   const [skinGeo, skinMat] = body().build(materials);
@@ -59,7 +67,7 @@ export function buildRider(ctx) {
   blink.castShadow = false;
   const sides = [1, -1].map((s) => {
     const [upper, fore, thigh, shin, shoe] = [0, 1, 2, 3, 4].map((k) => bones[limbBone(s, k)]);
-    return { s, upper, fore, thigh, shin, shoe, pedal: add(pedal(s), lean, WEAR.pedal), wrist: toFork(WRIST(s, GRIP)) };
+    return { s, upper, fore, thigh, shin, shoe, pedal: add(pedal(s), lean, WEAR.pedal), wrist: toFork(new THREE.Vector3(...WRIST(s, GRIP)).applyMatrix4(alongGrip(s))) };
   });
 
   const v = () => new THREE.Vector3();
@@ -139,7 +147,12 @@ export function buildRider(ctx) {
     outdoors(dt, speed);
     live(dt, ease);
     cranks.rotation.x = turn;
+    // Two links along and back again, which looks like a chain that runs on.
+    const slid = ((turn * CHAIN.perTurn) % CHAIN.repeat) - CHAIN.repeat / 2;
+    chain[0].position.copy(run.along).multiplyScalar(slid);
+    chain[1].rotation.x = slid / round.radius;
     fork.rotation.y = steer;
+    display.show(speed);
     fork.updateMatrix(); tilt.updateMatrix();
 
     // Wheels on the surface that is drawn, which lies a little above the height the physics uses.
@@ -217,6 +230,7 @@ export function buildRider(ctx) {
   overLamplight(g);
   simplifyShadows(g, 0.015); // a shadow map pixel around the rider is 3 to 5 cm wide
   g.userData.wheels = [rear, front];
+  g.userData.wheelRadius = R;
   g.userData.pose = pose;
   pose(1, { speed: 0, steer: 0 }, 0);
   return g;

@@ -10,7 +10,7 @@ import { hash01 } from '../core/geo.js';
 import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, gardenFine, shining } from './furniture-fine.js';
-import { inInnerCity, onTorget } from '../core/street-stone.js';
+import { ARSENAL, inArsenalYard, inInnerCity, onTorget } from '../core/street-stone.js';
 import { inGarden, inSeminaryPark } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -18,6 +18,7 @@ import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
 import { elbowRoom, doorways, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
+import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
@@ -131,7 +132,7 @@ function* placeLamps(ctx, flat, streets, room) {
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
     const it = { x, z, rot };
-    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL), 6); // without room it stays: light matters more
+    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz), 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;
@@ -151,10 +152,10 @@ function* placeLamps(ctx, flat, streets, room) {
 }
 
 /**
- * Where paths and squares have cast iron lanterns: the inner city and Trädgårdsföreningen beside it. On the quays, on Hisingen
+ * Where paths and squares have cast iron lanterns: the inner city, Kronhuset's yard and Trädgårdsföreningen. On the quays, on Hisingen
  * and further out stand plain grey lamps (docs/reference/street-furniture-and-lamps.md).
  */
-const inOldTown = (x, z) => inInnerCity(x, z) || Math.hypot(x - 620, z - 260) < 280;
+const inOldTown = (x, z) => inInnerCity(x, z) || inArsenalYard(x, z) || Math.hypot(x - 620, z - 260) < 280;
 
 const highway = (s) => s.cls === 'motorway' || s.cls === 'trunk';
 /** The lamp for a place beside a highway, or null. A path nearer than the highway keeps a low lamp, but no old-town lantern. */
@@ -280,7 +281,7 @@ export function* racksOffPaths(ctx, streets, racks) {
 }
 
 function* placeBenches(ctx, flat, streets, room) {
-  const items = [], PAINTS = WOOD.map((c) => new ctx.THREE.Color(c)), OILED = new ctx.THREE.Color('#5d4b38'); // the last: in Seminarieparken
+  const items = [], paint = (c) => new ctx.THREE.Color(c), PAINTS = WOOD.map(paint), OILED = paint('#5d4b38'), GREEN = paint('#4d6a5c'); // the last two: in Seminarieparken and Kronhuset's yard
   const free = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
@@ -304,6 +305,8 @@ function* placeBenches(ctx, flat, streets, room) {
         if (free(ex, ez)) { x = ex; z = ez; }
       }
     }
+    const yard = inArsenalYard(x, z);
+    if (yard) rot = Math.atan2(-ARSENAL.uz, ARSENAL.ux); // with their backs to Kronhuset's wall
     if (misplaced(ctx, x, z) || onTrack(streets, x, z, 0.9) || ctx.blockedAt(x, z)?.kind === 'water') {
       const spot = freeSpot(ctx, streets, x, z, 0.8);
       if (!spot) continue;
@@ -317,7 +320,8 @@ function* placeBenches(ctx, flat, streets, room) {
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;
     }
-    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color: inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)] });
+    const color = yard ? GREEN : inSeminaryPark(x, z) ? OILED : PAINTS[Math.floor(hash01(`b${i}`) * PAINTS.length)];
+    items.push({ kind: BENCH, x, y: ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0), z, rot, color });
   }
   return items;
 }
