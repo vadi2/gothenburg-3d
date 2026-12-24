@@ -29,14 +29,14 @@ if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark step
   float rib = mix((1.0 - smoothstep(0.0, 0.3, step_)) * smoothstep(0.0, 0.08, step_), 0.15, smoothstep(0.3, 0.8, px));
   diffuseColor.rgb = vec3(0.012, 0.013, 0.015) + vec3(0.1, 0.103, 0.108) * rib;
 } else if (vBare.z > 1.5) {
-  float r = length(vBare.xy), px = fwidth(r), a = atan(vBare.y, vBare.x) / 6.28318, wide = vBare.z - 2.0, seen = 1.0 - smoothstep(0.004, 0.02, px);
-  float dust = 0.6 * bareNoise(vBare.xy * 5.0 + vWorn * 40.0) + 0.4 * bareNoise(vBare.xy * 23.0);
+  float r = length(vBare.xy), px = fwidth(r), seen = 1.0 - smoothstep(0.004, 0.02, px), a = seen > 0.0 ? atan(vBare.y, vBare.x) / 6.28318 : 0.0, wide = vBare.z - 2.0;
+  float dust = 0.6 * bareNoise(vBare.xy * 5.0 + vWorn * 40.0) + 0.4 * (seen > 0.0 ? bareNoise(vBare.xy * 23.0) : 0.5);
   vec3 c = vec3(0.021, 0.021, 0.022);
+  c *= 1.0 + 0.3 * dust;
   if (r > 0.982) { // the tread: four grooves round it, blocks between them; what rolls on the road is grey
     float g = (fract(wide / 0.032) - 0.5) * 0.032, b = fract(a * 70.0 + wide * 9.0) - 0.5;
     c = vec3(0.04, 0.039, 0.037) * (1.0 - seen * 0.8 * max(bareLine(g, 0.004, 0.002), 0.7 * bareLine(b, 0.1, 0.1)));
-  } else {
-    c *= 1.0 + 0.3 * dust;
+  } else if (seen > 0.0) {
     c *= 1.0 - seen * 0.75 * bareLine(fract(a * 70.0) - 0.5, 0.14, 0.1) * smoothstep(0.92, 0.95, r); // shoulder blocks
     c *= 1.0 + seen * (0.9 * bareLine(r - 0.905, 0.004, px) + 0.7 * bareLine(r - 0.755, 0.004, px) - 0.5 * bareLine(r - 0.915, 0.004, px) - 0.5 * bareLine(r - 0.745, 0.004, px)); // mouldings catch light
     // Raised writing that nobody can read: strokes of uneven width on two parts of the ring.
@@ -49,7 +49,7 @@ if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark step
 } else if (vBare.z > 0.5 && vBare.z < 1.5) { // plastic with a grain, greyed by the sun, muddy below
   float px = length(fwidth(vInside)), low = 1.0 - smoothstep(0.15, 0.75, vInside.y);
   vec2 at = vec2(vInside.z + vInside.x, vInside.y);
-  float grain = mix(0.5, bareNoise(at * 420.0), 1.0 - smoothstep(0.001, 0.004, px)), dust = bareNoise(at * vec2(5.0, 11.0) + vWorn * 30.0);
+  float grain = px < 0.004 ? mix(0.5, bareNoise(at * 420.0), 1.0 - smoothstep(0.001, 0.004, px)) : 0.5, dust = bareNoise(at * vec2(5.0, 11.0) + vWorn * 30.0);
   diffuseColor.rgb = vec3(0.023, 0.024, 0.026) * (0.75 + 0.5 * grain) * (0.9 + 0.5 * vWorn);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.094, 0.082), low * (0.06 + 0.4 * vWorn) * (0.3 + 0.7 * dust));
   sheen = 0.07;
