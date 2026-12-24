@@ -132,7 +132,10 @@ export default {
       ctx.stats.landmarksRiver++;
       ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
     };
-    const solid = (ring, b) => ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
+    const solid = (ring, b) => {
+      ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
+      if (b) (ctx.treeWalls ??= []).push({ r: [ring.flatMap(([e, n]) => [e * 10, n * 10])], h: b.h });
+    };
     ctx.stats.landmarksRiver = 0;
     ctx.stats.landmarksRiverTriangles = 0;
     // One pass over the city for the few buildings that can hold one of the points looked up below.

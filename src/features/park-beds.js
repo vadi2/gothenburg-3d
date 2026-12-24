@@ -68,7 +68,7 @@ export default {
 };
 
 /** One plant, 0.3 m high: a few leaves and a head of blossoms. aBloom: 1 where the colour of the petals goes. */
-function flower(THREE) {
+export function flower(THREE) {
   const rand = rng(31), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
   for (let i = 0; i < 7; i++) { // leaves: folded outwards
     const a = i * 0.898 + rand() * 0.4, c = Math.cos(a), s = Math.sin(a), l = 0.13 + 0.05 * rand(), w = 0.055, y = 0.1 + 0.08 * rand();
@@ -86,7 +86,7 @@ function flower(THREE) {
   return g;
 }
 
-function flowerMaterial(THREE) {
+export function flowerMaterial(THREE) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.name = 'park-flower';
   m.onBeforeCompile = (s) => {
@@ -123,7 +123,7 @@ function moundGeometry(THREE, ctx) {
   return g;
 }
 
-function moundMaterial(THREE) {
+export function moundMaterial(THREE) {
   const m = new THREE.MeshLambertMaterial();
   m.name = 'park-soil';
   m.onBeforeCompile = (s) => {

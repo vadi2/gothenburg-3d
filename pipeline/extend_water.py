@@ -30,11 +30,7 @@ def main(raw, data):
             r = rings(p)
             layer["water"].append({"r": r, "c": "river", "n": "beyond"})
             print(f"added {p.area / 1e6:.2f} km2, {len(r[0]) // 2} corners, {len(r) - 1} islands")
-    (data / "water.json").write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    meta = json.loads((data / "meta.json").read_text())
-    meta["counts"]["water"] = len(layer["water"])
-    (data / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
-    pack.main(data, False)
+    pack.write_layer(data / "water.json", layer)
 
 
 if __name__ == "__main__":

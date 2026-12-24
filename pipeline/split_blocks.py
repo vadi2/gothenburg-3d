@@ -3,8 +3,9 @@
 Usage: python3 -I pipeline/split_blocks.py [DATA_DIR]   (default: public/data)
 Run after build_city.py. The pieces were cut along the courtyards and every 20 to 25 m along the street; where exactly one house ends,
 and how high each is, is a guess. Running it twice changes nothing.
+A new place gets a file of its own, pipeline/blocks/<place>.py, with a list BLOCKS like the one below.
 """
-import json, pathlib, sys
+import json, pathlib, runpy, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -351,23 +352,24 @@ BLOCKS = [
 ]
 
 
+def blocks():
+    """BLOCKS above, then those of pipeline/blocks/*.py: a file for each new place, so that two pull requests never meet in one list."""
+    folder = pathlib.Path(__file__).parent / "blocks"
+    return BLOCKS + [b for f in sorted(folder.glob("*.py")) for b in runpy.run_path(str(f))["BLOCKS"]]
+
+
 def main(data):
     path = data / "buildings.json"
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
-    for corner, corners, houses in BLOCKS:
+    for corner, corners, houses in blocks():
         at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
         parts = [{**blds[at], "r": [ring], "h": round(h * 10)} for h, ring in houses]
-        blds[at] = parts[0]  # the others go last, so that no house gets another number
-        blds += parts[1:]
-    path.write_text(json.dumps(layer, separators=(",", ":"), ensure_ascii=False))
-    pack.write_bin(path, layer)
-    meta = json.loads((data / "meta.json").read_text())
-    meta["counts"]["buildings"] = len(blds)
-    (data / "meta.json").write_text(json.dumps(meta, separators=(",", ":"), ensure_ascii=False))
+        blds[at:at + 1] = parts[:1] + [{**p, "new": 1} for p in parts[1:]]  # see pack.py: no other house gets another number
+    pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":

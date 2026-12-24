@@ -21,12 +21,13 @@ function onKerb(ctx, x, z, into) {
 /**
  * The place for a post that the map has on the kerb or just inside it (streets are not drawn exactly as wide as they were surveyed):
  * straight behind it, or a little along it. Null: it stands well, or there is no room. ok(x, z): what else has to be right there.
+ * far: more places, m behind the kerb, for what may stand on the far side of a wide cycle path.
  */
-export function behindKerb(ctx, x, z, ok) {
+export function behindKerb(ctx, x, z, ok, far = []) {
   const at = onKerb(ctx, x, z, 0.6);
   if (!at || at.r.dist < 0.5) return null;
   const { r, half } = at, nx = (x - r.x) / r.dist, nz = (z - r.z) / r.dist;
-  for (const back of [BEHIND, 0.35, 1.2, 2, 2.8, 3.6]) for (const u of [0, 0.7, -0.7, 1.4, -1.4]) { // the last ones: on the far side of a cycle path
+  for (const back of [BEHIND, 0.35, 1.2, 2, 2.8, 3.6, ...far]) for (const u of [0, 0.7, -0.7, 1.4, -1.4]) { // the last ones: on the far side of a cycle path
     const px = r.x + nx * (half + back) - nz * u, pz = r.z + nz * (half + back) + nx * u;
     if (!onKerb(ctx, px, pz, 9) && !ctx.blockedAt(px + nx * 0.2, pz + nz * 0.2) && !ctx.blockedAt(px, pz) && ok(px, pz)) return { x: px, z: pz };
   }

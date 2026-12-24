@@ -285,6 +285,30 @@
    "child": true,
    "tall": 1.434,
    "leg": 0.6286
+  },
+  {
+   "name": "woman_01",
+   "top": "#7a766e",
+   "legs": "#303743",
+   "skin": "#bf8a74",
+   "hair": "#61422d",
+   "sex": "f",
+   "child": false,
+   "tall": 1.753,
+   "leg": 0.8606,
+   "fine": true
+  },
+  {
+   "name": "man_01",
+   "top": "#1f2733",
+   "legs": "#2d2f33",
+   "skin": "#b3816b",
+   "hair": "#483a2e",
+   "sex": "m",
+   "child": false,
+   "tall": 1.765,
+   "leg": 0.8891,
+   "fine": true
   }
  ],
  "moves": {

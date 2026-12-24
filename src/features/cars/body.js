@@ -21,6 +21,8 @@ const C = COLOR, AMBER = 0xff8a10;
 export const BLINK = (i, j, s) => [AMBER, s > 0 ? P.BLINK_LEFT : P.BLINK_RIGHT];
 
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+/** The smaller of two, without a corner where they are equal; never below 0. */
+const soft = (a, b, k = 0.4) => Math.max(0, Math.min(a, b) - Math.max(0, k - Math.abs(a - b)) ** 2 / (4 * k));
 const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const range = (n, a = 0, b = 1) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
 const sorted = (list) => { const s = [...list].sort((p, q) => p - q); return s.filter((t, i) => i === 0 || t - s[i - 1] > 1e-4); };
@@ -43,13 +45,19 @@ export function curve(points) {
  * The sides of a modern car, to give as `press`: a shoulder under the windows that leans in and so mirrors the sky, a hollow
  * right below it, and doors that go in above the sill and come out again at a crease near the bottom. Depths in metres.
  */
-export const pressed = ({ axles, tyre, arch = tyre + 0.05, sill }, { shoulder = 0.034, line = 0.16, under = 0.009, door = 0.03, crease = 0.13, rise = 0.05 } = {}) => (z, y, top) => {
+export const pressed = ({ axles, tyre, arch = tyre + 0.05, sill }, { shoulder = 0.034, line = 0.16, under = 0.009, door = 0.03, crease = 0.13, rise = 0.05 } = {}) => {
+  const foot = (z) => sill + crease + rise * clamp((axles[0] - z) / (axles[0] - axles[1])); // the crease climbs towards the rear
+  const press = (z, y, top) => {
   const d = top - y, clear = Math.min(...axles.map((w) => Math.abs(z - w))) - arch; // from the shoulder down; from the wheel arches
   let into = d < line ? shoulder * (1 - Math.max(0, d) / line) : under * Math.sin(Math.PI * clamp((d - line) / 0.2));
   const between = z < axles[0] && z > axles[1] ? smooth((clear - 0.04) / 0.3) : 0;
-  const at = y - sill - crease - rise * clamp((axles[0] - z) / (axles[0] - axles[1])); // the crease climbs towards the rear
+  const at = y - foot(z);
   if (between) into += door * between * (at < 0 ? clamp(1 + at / 0.07) : (1 - smooth(at / 0.32)));
   return into;
+ };
+ /** The heights where the sides bend: the rows of the wall lie on them. */
+ press.lines = (z, top) => [foot(z) - 0.07, foot(z), top - line];
+ return press;
 };
 
 /** Half an outline from above as a function of the way along it, 0 = front centre … 1 = rear centre. */
@@ -112,8 +120,9 @@ export function* buildCar(THREE, spec, detail) {
 
   // ---- wall
   const top = curve(spec.top), side = curve(spec.section), nose = curve(spec.nose), rump = curve(spec.rump), R = spec.edge ?? 0.05, press = plain ? null : spec.press;
+  const hem = (z) => (z > axles[0] ? curveEnd(z, axles[0] + arch, f, spec.chin ?? sill) : z < axles[1] ? curveEnd(-z, -axles[1] + arch, -r, spec.skirt ?? sill) : sill); // as if there were no wheels
   const bottom = (z) => {
-    let y = z > axles[0] ? curveEnd(z, axles[0] + arch, f, spec.chin ?? sill) : z < axles[1] ? curveEnd(-z, -axles[1] + arch, -r, spec.skirt ?? sill) : sill;
+    let y = hem(z);
     for (const w of axles) if (Math.abs(z - w) < arch) y = Math.max(y, tyre + Math.sqrt(arch * arch - (z - w) ** 2));
     return y;
   };
@@ -138,17 +147,25 @@ export function* buildCar(THREE, spec, detail) {
   const footAt = (z) => { let i = A, j = B; for (let k = 0; k < 24; k++) { const c = (i + j) / 2; if (foot(c)[1] > z) i = c; else j = c; } return foot(i)[0]; };
 
   const nF = pick(11, 3, 2), fronts = range(nF, 0, o.corner), rears = range(nF, o.tail, 1), lampStops = near ? range(7, o.corner, o.z(f - 0.35)) : [];
-  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(14, spec.press ? 7 : 5, 2)), ...(spec.press && detail === 1 ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
+  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(16, spec.press ? 7 : 5, 2)), ...(spec.press && !plain ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
   const stop = (t) => { let k = 0; ts.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(ts[k] - t)) k = i; }); return k; };
-  const nw = pick(press ? 16 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
+  const nw = pick(press ? 13 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
   const lip = (t, k = 1) => { // the rounded upper edge; k = 1: where the deck starts
     const z = o.at(t)[1], y = top(z), q = k * Math.PI / 2, p = wall(t, y - R, -R * (1 - Math.cos(q)));
     p[1] = y - R + R * Math.sin(q);
     return p;
   };
-  // Over the wheels the cells slant with the arch, and the mean of slanting cells gives pleats in what the paint mirrors.
+  // Rows along the car, on the lines where its sides bend; a wheel arch cuts them off. Rows squeezed in above the arch
+  // would slant across those lines, and what the paint mirrors would get teeth there.
+  const rowAt = (z, j) => {
+    const lo = hem(z), hi = top(z) - R;
+    if (!near || !press?.lines) return lerp(bottom(z), hi, j / nw);
+    const [a, b, c] = press.lines(z, top(z)), y = [lo, Math.max(lo + 0.01, a), Math.max(lo + 0.02, b), Math.min(hi - 0.01, Math.max(lo + 0.03, c)), hi], at = [0, 1, 3, 10, nw];
+    let k = 0; while (k < 3 && j > at[k + 1]) k++;
+    return Math.max(bottom(z), lerp(y[k], y[k + 1], (j - at[k]) / (at[k + 1] - at[k])));
+  };
   const normal = !near ? null : (i, j) => {
-    const t = ts[i], z = o.at(t)[1], y = lerp(bottom(z), top(z) - R, j / nw), k = (j - nw) / ns, e = 0.012;
+    const t = ts[i], z = o.at(t)[1], y = rowAt(z, Math.min(j, nw)), k = (j - nw) / ns, e = 0.012;
     const along = j <= nw ? (u) => wall(u, y) : (u) => lip(u, k), [a, b] = [along(Math.max(0, t - e)), along(Math.min(1, t + e))];
     const [c, d] = j <= nw ? [wall(t, y - 0.008), wall(t, y + 0.008)] : [lip(t, k - 0.05), lip(t, k + 0.05)];
     const u = b.map((v, n) => v - a[n]), v = d.map((w, n) => w - c[n]), out = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
@@ -156,8 +173,8 @@ export function* buildCar(THREE, spec, detail) {
   };
   m.grid(ts.length - 1, nw + ns, (i, j) => {
     const t = ts[i], z = o.at(t)[1];
-    return j <= nw ? wall(t, lerp(bottom(z), top(z) - R, j / nw)) : lip(t, (j - nw) / ns);
-  }, C.PAINT, { ...both, normal });
+    return j <= nw ? wall(t, rowAt(z, j)) : lip(t, (j - nw) / ns);
+  }, (i, j) => (near && j < nw && [ts[i], ts[i + 1]].every((t) => { const z = o.at(t)[1]; return rowAt(z, j + 1) - rowAt(z, j) < 1e-6; }) ? null : C.PAINT), { ...both, normal }); // nothing where an arch is cut out
   yield;
 
   // ---- decks
@@ -170,7 +187,7 @@ export function* buildCar(THREE, spec, detail) {
     const at = (j, i) => {
       const u = i / k, v = j / n, us = (S[i][2] - S[0][2]) / (S[k][2] - S[0][2] || 1), c = lerp(F[0][2], back[0][2], us), w = u === 0 ? 0 : us;
       const mix = (d, side0, c0) => (1 - w) * F[j][d] + w * back[j][d] + (1 - v) * c0 + v * side0 - ((1 - v) * ((1 - w) * F[0][d] + w * back[0][d]) + v * ((1 - w) * F[n][d] + w * back[n][d]));
-      const x = mix(0, S[i][0], 0), z = mix(2, S[i][2], c), edge = Math.min(1 - Math.abs(x) / Math.max(S[i][0], 0.1), Math.abs(z - F[j][2]) / 0.5);
+      const x = mix(0, S[i][0], 0), z = mix(2, S[i][2], c), edge = soft(1 - Math.abs(x) / Math.max(S[i][0], 0.1), Math.abs(z - F[j][2]) / 0.5);
       return [Math.max(0, x), i === 0 ? F[j][1] : j === n ? S[i][1] : top(z) + hump(z, x, edge), z];
     };
     if (flip) m.grid(k, n, (i, j) => at(j, i), C.PAINT, both); else m.grid(n, k, at, C.PAINT, both);
@@ -269,7 +286,7 @@ export function* buildCar(THREE, spec, detail) {
     /** A band round the wheel arches: cladding, or a rolled edge. */
     arches(look, w, out) {
       if (plain || (!near && look === C.PAINT)) return;
-      const n = pick(14, spec.press ? 7 : 5, 3);
+      const n = pick(20, spec.press ? 7 : 5, 3);
       for (const z0 of axles) {
         const lo = Math.asin(clamp((sill - tyre) / arch, -1, 1));
         m.grid(n, 1, (i, j) => { const k = lerp(lo, Math.PI - lo, i / n), q = arch + (j ? w : -0.03), y = Math.max(sill, tyre + Math.sin(k) * q); return wall(o.z(z0 + Math.cos(k) * q), y, out); }, look, { mirror: true });
@@ -303,7 +320,7 @@ export function* buildCar(THREE, spec, detail) {
   interior(m, { ...spec, bus: false, axles }, floor, P.CABIN);
   if (spec.parcel) m.box(0, belt(spec.parcel) - 0.03, spec.parcel, ax * 1.7, 0.02, 0.55, C.DASH);
   yield;
-  shutLines(kit, bottom);
+  shutLines(kit, bottom, (z) => range(nw).map((v) => rowAt(z, Math.round(v * nw))), hump(rise.bonnet));
   for (const [x0, x1] of [[0.05, 0.55], [-0.5, 0]]) { // wipers at rest
     const g = cabin.glass ?? 1.6, rest = (x, s) => { const q = shell(clamp(Math.abs(x) / ax, 0, 1) * g, s, 0.02); return [Math.sign(x) * q[0], q[1], q[2]]; };
     m.bar(rest(x0, low(0) + 0.03), rest(x1, low(0) + 0.1), 0.008, C.GAP, 4);
@@ -328,11 +345,12 @@ function mirrors({ m, near, shell, spec }, cabin) {
 }
 
 /** Gaps round the doors, bonnet and boot lid, and the door handles. */
-function shutLines({ m, spec, wall, top, o, strip, shell, lip }, bottom) {
+function shutLines({ m, spec, wall, top, o, strip, shell, lip }, bottom, rows, hump) { // rows(z): the heights at which the wall has points
   const g = 0.004, edge = spec.edge ?? 0.05;
   for (const z of spec.doors) {
     const t0 = o.z(z + g), t1 = o.z(z - g), y0 = bottom(z) + 0.06, y1 = top(z) - edge;
-    m.grid(1, 10, (i, j) => wall(i ? t1 : t0, lerp(y0, y1, j / 10), 0.002), C.GAP, { mirror: true });
+    const at = sorted([y0, ...rows(z).filter((y) => y > y0 && y < y1), y1]);
+    m.grid(1, at.length - 1, (i, j) => wall(i ? t1 : t0, at[j], 0.002), C.GAP, { mirror: true });
   }
   strip(o.z(spec.doors[0]), o.z(spec.doors.at(-1)), sillLine(spec), sillLine(spec) + 0.008, C.GAP, { n: 12, out: 0.002 });
   const { look = C.PAINT, y = 0.14, l = 0.17 } = spec.handles ?? {};
@@ -343,8 +361,8 @@ function shutLines({ m, spec, wall, top, o, strip, shell, lip }, bottom) {
   }
   // The gap between bonnet and wing, on top.
   const zs = range(16, spec.plan.f - (spec.bonnetGap ?? 0.12), spec.cabin.foot[spec.cabin.sides[0]][1] + 0.05), inset = 0.035;
-  const on = (z, dx) => { const p = lip(o.z(z)); return [p[0] - inset - dx, p[1] + 0.006, z]; };
-  m.grid(16, 1, (i, j) => on(zs[i], j ? 0.006 : 0), C.GAP, { mirror: true });
+  const on = (z, dx) => { const p = lip(o.z(z)), x = p[0] - inset - dx; return [x, p[1] + hump(z, x, (inset + dx) / p[0]) + 0.003, z]; };
+  m.grid(16, 1, (i, j) => on(zs[i], j ? 0.008 : 0), C.GAP, { mirror: true });
 }
 const sillLine = (spec) => spec.sill + 0.07;
 

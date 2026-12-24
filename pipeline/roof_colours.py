@@ -166,8 +166,7 @@ def main(raw, data):
         roofs[x // 256, y, x] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
     layer = {"roofs": [{"p": [x, y], "k": k} for (_, y, x), k in sorted(roofs.items())]}  # in strips 256 m wide: neighbours pack smaller
     path = data / "roofs.json"
-    path.write_text(json.dumps(layer, separators=(",", ":")).replace("},", "},\n"))
-    pack.write_bin(path, layer)
+    pack.write_layer(path, layer)
     print(f"{len(roofs)} of {len(obj['buildings'])} roofs read")
 
 

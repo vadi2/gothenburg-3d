@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
+import { inBeds } from '../yards/seminary.js';
 import { hedge, shrub, bush, sprays, blooms, blossoms, paintBlossoms, blossomMaterial, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 
 // reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
@@ -49,7 +50,7 @@ export default {
       return mesh;
     };
     const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)], bush: [bush(THREE, true), bush(THREE, false)] };
-    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
+    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body, tall, spray: null }; // for the low hedges between the graves, cemeteries.js, and seminary-park.js
     const meshes = {};
     let flowers = null, plumes = null; // on some of the bushes
     for (const kind in shapes) { const big = kind === 'bush', material = big ? tall : body; meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], material, big ? 150 : 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], material, big ? level.room / 4 : level.room, true), loose: null }; }
@@ -80,6 +81,7 @@ export default {
       const material = sprayMaterial(THREE, level.loose, map);
       const loose = sprayMaterial(THREE, level.loose * WILD, map);
       wet.push(material, loose);
+      ctx.hedgeLook.spray = loose;
       for (const one of [material, loose]) one.color.setScalar(rain);
       for (const kind in shapes) {
         const [many, size, scale, room] = { hedge: [1, 0.27, 0.9, 260], shrubs: [1.3, 0.27, 0.85, 260], bush: [8.5, 0.5, 2.5, 80] }[kind], wild = kind === 'bush';
@@ -170,7 +172,7 @@ export default {
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind]), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
+        const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind] && !inBeds(r)), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32); talls = new Grid(32);
         for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of a landmark, with a collider of its own
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
