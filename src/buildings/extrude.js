@@ -571,13 +571,14 @@ export const extruder = {
         for (const o of gables) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, wall, trim, sheet, roofStyle);
       }
 
-      // ---- two boxes of sheet with a window for every home of a row, on both sides of its roof
+      // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
       if (look?.boxes && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, homesIn = Math.max(1, Math.round((hl * 2) / look.boxes.every)), step = (hl * 2) / homesIn, zinc = cap.set(look.boxes.col).clone();
-        for (const e of [-1, 1]) for (let q = 0; q < homesIn * 2; q++) {
-          const u = ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05), at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
+        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = cap.set(look.boxes.col).clone();
+        const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
+        for (const e of [-1, 1]) for (const u of along) {
+          const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
-          dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed);
+          dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed, wide);
         }
       }
 
