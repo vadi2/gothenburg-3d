@@ -37,7 +37,7 @@ export function fourLegged(THREE, name, pose = 'stand', { bull = false, seed = 1
   parts.push(tube(THREE, trunk, coat, 12));
 
   // Neck and head.
-  const root = [0, top - deep * 0.33, front - 0.1 * long], tilt = k.low ? (pose === 'graze' ? -0.55 : -0.12) : pose === 'graze' ? -0.95 : name === 'elk' ? 0.35 : name.length > 4 || name === 'gute' ? 0.45 : 0.75;
+  const root = [0, top - deep * 0.33, front - 0.1 * long], tilt = k.low ? (pose === 'graze' ? -0.55 : -0.12) : pose === 'graze' ? -0.95 : name === 'elk' ? 0.35 : ['fallow', 'gute', 'sheep'].includes(name) ? 0.45 : 0.75;
   let neck = k.neck + 0.1 * long, low = tilt;
   if (pose === 'graze' && !k.low) { const reach = root[1] - k.skull * 1.5; neck = Math.max(neck, reach * 0.62); low = -Math.asin(Math.min(0.97, (reach - k.head * 0.72) / neck)); }
   const poll = [0, root[1] + Math.sin(low) * neck, root[2] + Math.cos(low) * neck], shaggy = name === 'elk' || name === 'red' && bull ? 1.25 : 1;
@@ -47,13 +47,13 @@ export function fourLegged(THREE, name, pose = 'stand', { bull = false, seed = 1
   }), (x, y, z, up) => mix(k.coat, k.under, -up - 0.2), 10));
   const nod = pose === 'graze' ? (k.low ? -0.75 : -1.15) : k.low ? -0.5 : name === 'elk' ? -0.35 : -0.6, dy = Math.sin(nod), dz = Math.cos(nod), H = k.head;
   const on = (t, up = 0, x = 0) => [x, poll[1] + dy * H * t + dz * up, poll[2] + dz * H * t - dy * up];
-  const face = (x, y, z, up) => (k.patches && noise(x, y, z) > 0.16 ? k.patches : mix(k.face, k.limb === '#3b3633' ? k.limb : '#2a211d', (Math.hypot(y - poll[1], z - poll[2]) / H - 0.86) * 5));
+  const face = (x, y, z, up) => (k.patches && noise(x, y, z) > 0.16 ? k.patches : mix(k.face, name === 'gute' ? k.limb : '#2a211d', (Math.hypot(y - poll[1], z - poll[2]) / H - 0.86) * 5));
   const nose = name === 'elk' ? 1.18 : 1;
   parts.push(tube(THREE, [[-0.2, 0.6, 0], [-0.05, 1, 0], [0.18, 1, 0], [0.45, 0.8, -0.1], [0.72, 0.68 * nose, -0.12], [0.93, 0.7 * nose, -0.12], [1, 0.45 * nose, -0.1]].map(([t, s, up]) => {
     const w = t < 0.4 ? k.skull * s : k.muzzle * s * 1.35; return [...on(t, up * k.skull), w * 0.82, w * (k.low && t > 0.6 ? 0.9 : 1.08)];
   }), face, 8));
   if (k.low) parts.push(tube(THREE, [[...on(0.98), k.muzzle * 0.75, k.muzzle * 0.7], [...on(1.03), k.muzzle * 0.75, k.muzzle * 0.7]], () => '#8d6a5c', 8));
-  for (const s of both((v) => v)) { // eyes and ears
+  for (const s of [-1, 1]) { // eyes and ears
     parts.push(tube(THREE, [[...on(0.26, k.skull * 0.32, s * k.skull * 0.76), 0.012 + k.skull * 0.05, 0.012 + k.skull * 0.05], [...on(0.31, k.skull * 0.32, s * k.skull * 0.76), 0.012 + k.skull * 0.05, 0.012 + k.skull * 0.05]], () => '#0d0a08', 5));
     const e = k.ear, r = on(-0.04, k.skull * 0.6, s * k.skull * 0.55), hang = k.low ? [0.35, -0.1, 0.75] : name === 'sheep' || name === 'gute' ? [0.95, -0.1, 0.1] : [0.62, 0.75, -0.1];
     const tip = [r[0] + s * hang[0] * e, r[1] + hang[1] * e, r[2] + hang[2] * e], w = e * 0.24;
@@ -71,8 +71,8 @@ export function fourLegged(THREE, name, pose = 'stand', { bull = false, seed = 1
   parts.push(tube(THREE, [0, 0.4, 0.8, 1].map((t) => [0, top - k.hump - deep * 0.16 - tail * t, end - 0.02 - (k.mane ? 0.1 : 0.05) * Math.sin(Math.min(1, t * 1.4) * 1.6), (k.mane ? 0.045 : 0.022) * (1.2 - 0.6 * t), (k.mane ? 0.05 : 0.02) * (1.2 - 0.6 * t)]), () => k.mane ?? k.coat, 6));
 
   // The legs: shoulder, elbow, knee, fetlock, hoof. Lying, they are folded beside the body.
-  for (const s of both((v) => v)) for (const fore of [true, false]) {
-    const x = s * (wide / 2 - k.leg * (fore ? 1.0 : 1.05)), z0 = fore ? front - 0.17 * long : end + 0.12 * long, L = k.leg, step = pose === 'lie' ? 0 : (s * (fore ? 1 : -1) * 0.5 + (seed % 3 - 1) * 0.3) * 0.12 * back;
+  for (const s of [-1, 1]) for (const fore of [true, false]) {
+    const x = s * (wide / 2 - k.leg * (fore ? 1.0 : 1.05)), z0 = fore ? front - 0.17 * long : end + 0.12 * long, L = k.leg, step = (s * (fore ? 1 : -1) * 0.5 + (seed % 3 - 1) * 0.3) * 0.12 * back;
     const colour = (px, y) => (y < 0.055 * back ? '#1d1815' : k.patches && noise(px, y, z0) > 0.2 ? k.patches : mix(k.limb, k.coat, (y / back - 0.38) * 5));
     if (lie) {
       const a = x + s * 0.06;
