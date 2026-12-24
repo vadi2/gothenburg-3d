@@ -22,7 +22,7 @@ import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid,
   rowOfLights, dormer, stackTop, cornerTower, gabledBay,
-  roofPlanes,
+  roofPlanes, hipEnd,
 } from './roofs.js';
 import { dress } from './districts/dressing.js';
 import { fronton } from './districts/fronton.js';
@@ -469,7 +469,7 @@ export const extruder = {
             for (const u of dressTerrace(t, look.terrace, at, ramps)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
           if (look?.dress && !ri && !blind) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap });
-          if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, gates, col, cap });
+          if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, gates, col, cap });
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
           if (own) { col.copy(own); t.setColor(col); }
@@ -686,7 +686,7 @@ export const extruder = {
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone(), ring = orient(o.ring.map((v) => v * 10), true); // orient() takes decimetres
-        block(ring, o.ground ? bottom : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
+        block(ring, o.ground ? bottom : o.from ? base + o.from - PARAPET : yE - PARAPET, base + o.h, o.style ?? LAMELLA, o.brick ? F_BRICK : 0, col.set(o.wall).clone(), edge, true, o);
         fascia(t, [ring], base + o.h - 0.8, base + o.h, edge, seed);
       }
       // A front of glass balconies across the ends that face one way.
@@ -1042,7 +1042,9 @@ export const extruder = {
         const shape = b.rx && (!rs || rs === 'hipped') ? 'gabled' : rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
         const rise = LOOKS[b.look]?.boxes ? box.hw * own : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
-        return { kind: 'planes', planes: roofPlanes(shape, box, rise), eaves: eavesFor(rise), box };
+        const planes = roofPlanes(shape, box, rise), hip = LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
+        if (hip) planes.push(hipEnd(box, rise, hip));
+        return { kind: 'planes', planes, eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;
       const width = (2 * area) / perim;

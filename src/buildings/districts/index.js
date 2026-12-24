@@ -48,6 +48,7 @@ import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
+import * as kvarteretJohanna from './johanna.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -150,6 +151,7 @@ const DISTRICTS = [
   kyrkbyn,
   kiosks,
   vallgraven,
+  kvarteretJohanna,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
