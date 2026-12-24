@@ -70,5 +70,5 @@ const HOUSES = [
   [254.9, 1623, 'ltSchool'], [240.1, 1566.8, 'ltCentre'], [127.1, 1507.6, 'ltSixties'], [104.5, 1518.1, 'ltSixties'], [41, 1483, 'ltSixties'], [64, 1482, 'ltSixties'], [52.9, 1482.8, 'ltSixties'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
 ];
 
-/** Sets the look of the houses above, and no height. Returns how many were found. */
+/** Sets the look of the houses above, and a height only where the map's is wrong. Returns how many were found. */
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
