@@ -104,7 +104,7 @@ static bool keep(Options& o, const std::vector<float>& light, uint32_t w, uint32
 }
 
 /// One still: light, denoiser, lens and film.
-static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& sky, Env& e) {
+static bool still(Gpu& g, Renderer& r, Scene& s, Options& o, std::string& sky, Env& e) {
   if (sky != o.str("env") || sky.empty()) { sky = o.str("env"); e = Env{}; if (!sky.empty()) { if (!loadEnv(sky, e, o.str("tint"))) return false; e.takeSun(r.look.sunCos); } else { e.w = 1024; e.h = 512; e.rgb.assign(size_t(e.w) * e.h * 3, 1); e.sunRad[0] = 60000; e.sunRad[1] = 45000; e.sunRad[2] = 30000; e.sunDir[0] = .8f; e.sunDir[1] = .36f; e.sunDir[2] = -.48f; } r.setEnv(e); }
   applyCamera(o, r.cam); applyLook(o, e, r.look); r.time = o.num("time", 3); r.bounces = uint32_t(o.num("bounces", 5)); r.clampAt = o.num("clamp", 40);
   { const Look& k = r.look; printf("%s: sun %.1f deg high, bearing %.0f, irradiance %.2f\n", o.str("name", "still").c_str(), asinf(k.sunDir[1]) * 180 / M_PI, atan2f(k.sunDir[0], -k.sunDir[2]) * 180 / M_PI, k.sunRad[1] * 2 * M_PI * (1 - k.sunCos)); }
@@ -112,7 +112,7 @@ static bool still(Gpu& g, Renderer& r, const Scene& s, Options& o, std::string& 
   r.resize(w, h); uint32_t spp = uint32_t(o.num("spp", 4)); double t = now(); const uint32_t tile = uint32_t(o.num("tile", 128)); // small, or a slow graphics card seems to hang
   if (!o.count("live")) for (uint32_t i = 0; i < spp; i++) { r.frame = i; for (uint32_t y = 0; y < h; y += tile) for (uint32_t x = 0; x < w; x += tile) { r.trace(x, y, std::min(tile, w - x), std::min(tile, h - y), 1); g.wait(); } }
   if (o.count("live")) { // what the live mode makes of --live frames of one ray per pixel while the camera moves 0.3 m sideways per frame
-    Live live(r); live.setSparks(s.sparks, uint32_t(s.lights.size())); int n = int(o.num("live", 8)); float step = o.num("step", 0.3f); Globals u = r.globals(); for (int i = 0; i < n; i++) { for (int c = 0; c < 3; c++) { r.cam.eye[c] += u.right[c] * step * (i ? 1.f : 0.f); r.cam.at[c] += u.right[c] * step * (i ? 1.f : 0.f); } r.time += 0.04f; live.beacons(beacons(r.globals(), s.lights, w)); live.frame(true); g.wait(); }
+    Live live(r); live.setSparks(s.sparks, uint32_t(s.lights.size())); int n = int(o.num("live", 8)); float step = o.num("step", 0.3f); Globals u = r.globals(); for (int i = 0; i < n; i++) { for (int c = 0; c < 3; c++) { r.cam.eye[c] += u.right[c] * step * (i ? 1.f : 0.f); r.cam.at[c] += u.right[c] * step * (i ? 1.f : 0.f); } r.time += 0.04f; r.walk(s, r.time); live.beacons(beacons(r.globals(), s.lights, w)); live.frame(true); g.wait(); }
     auto raw = g.read(live.light, uint64_t(w) * h * 16); std::vector<float> light(size_t(w) * h * 4); memcpy(light.data(), raw.data(), raw.size()); if (!keep(o, light, w, h)) return false; printf("%d live frames in %.1f s\n", n, now() - t); develop(g, light, w, h, o); return true; }
   auto raw = g.read(r.film, uint64_t(w) * h * 64); const float* f = (const float*)raw.data(); double el = now() - t, rays = 0;
   size_t n = size_t(w) * h; std::vector<float> col(n * 3), alb(n * 3), nrm(n * 3), light(n * 4, 1.f);

@@ -1,7 +1,9 @@
 # Trädgårdsföreningen, the garden with the Palm House
 
-A clipped, flowery Victorian garden of 1842 between the moat and Nya Allén. **The game has the right plan and a good Palm House, but round them a bare lawn with single trees.**
-Source: [tradgard] in [photos.md](photos.md), the county's care plan for the park, 2006, colour photos of 2005. The park has been worked on since, so beds and benches may stand differently. **Seen** = in a photo, (w) = written, (a) = assumed. Game: 5c85652.
+A clipped, flowery Victorian garden of 1842 between the moat and Nya Allén. **Since 23 December the game has the villa, the greenhouse, the fountains and the entrance houses. Left: dense trees, shrubs and beds, and a restaurant that is a pink house of six floors.**
+Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, and [tradgard] in [photos.md](photos.md), the county's care plan for the park, 2006, colour photos of 2005. The park has been worked on since, so beds and benches may stand differently. **Seen** = in a photo, (w) = written, (a) = assumed. Game: 5c85652, and e7b0a16 where it says so.
+
+**Built since, looked at in Standard on e7b0a16:** the villa (#715: ochre, porches, trained pears), the greenhouse (#715: white frames), fountains with jets (#718), entrance houses (#719). The table below keeps the older state in its last column.
 
 | What | x,z | Real | In the game |
 |---|---|---|---|
@@ -11,6 +13,20 @@ Source: [tradgard] in [photos.md](photos.md), the county's care plan for the par
 | **Fountain square** | round basin, about 497,260 (a) | A jet and small bowl in the middle, a low clipped hedge round it, then lawn with **round and oval beds in pink, red and white** `#a16354`, palms in the grass in summer. Round the edge a ring of white benches | A flat grey disc in the lawn |
 | Old rose garden | between villa and Palm House | Waist to man-high rose bushes in long beds, narrow straight gravel paths | Lawn |
 | Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope, few trees near the water |
+
+## The restaurant Trädgår'n: the largest fault left
+Outline **531,307** (62 x 67 m), height 20.4 m, *guessed*. In the game a **pink town house of six floors** with rows of small windows under a gable, alone on the lawn: from 470,330 facing yaw 65 it is the largest thing in the park.
+Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with a glass front towards the park** ([Sweden Herald](https://swedenherald.com/travel/gothenburg/tradgarn)) and a lattice of wood along its gallery ([Arquitectura Viva](https://arquitecturaviva.com/tag/studio-gron-arkitekter)). Height one tall floor, 7 to 9 m, flat roof (a). Setting the height and the glass front already helps.
+
+## What the photos of 2023 and 2026 add
+- **From the air** [tradgard-air], from above Nya Allén looking north-west: between the allé and the Palm House the crowns **close into one belt 30 to 50 m deep**, no ground to be seen; a second belt along the moat. `#3a3e11` in shade, `#6a6c32` middle, `#8e9050` in sun, each tree a slightly different green, one chestnut in flower. The middle stays open: two smooth oval lawns with a flower bed cut into them. In the game (655,335 from 45 m up, yaw 325) about sixty small round trees stand one by one over the whole park, and a web of thin paths crosses the lawn.
+- **Paths** are few and wide, 4 to 6 m, pink-grey; round the greenhouse whole yards of the same gravel.
+- **The café buildings** by the villa: long, one floor, orange-red roofs, pink parasols in front; next to them a dark red wooden house `#935b46` with a pale green sheet roof.
+- **The villa's long side is green** up to the eaves with climbers.
+- **The fountain by the Palm House** [tradgard-fountain]: round the basin **a ring of large-leaved plants with pale lilac flowers, waist-high, about 3 m deep**, in July 2023, with a thin rope on short posts round it. The clipped hedge the game now has is what the photos of 2005 show round the other basin; which basin the game's stands on I have not checked.
+- **Behind it two groups of old trees** about 20 m high with dark closed crowns that begin 3 m up; the Palm House shows only between them.
+- **A mixed border** along the lawn, knee to waist-high: dark red and pink flowers, some yellow, dark leaves.
+- **The gate** [tradgard-gate]: brick piers about 2 m high with **thick grey stone caps**, black iron gates with scrolls and gold-coloured details, over them an **arch of large pale grey single letters on two dark curved posts**, about 5 m up. To the left the gatehouse: ochre-brown planks laid lengthwise, orange tile roof. A white globe lamp on the low pier. Weeping trees right behind the gate, clipped round bushes in tubs.
 
 ## What holds everywhere in the park
 - **Paths: fine crushed stone, pink-grey** `#c3a297` in sun, hard and even; in the game pale beige. The **grass edge is cut sharp** and stands a few cm higher (5 cm in old days, w).
@@ -22,6 +38,6 @@ Source: [tradgard] in [photos.md](photos.md), the county's care plan for the par
 - **Fence** all round: wrought iron at the gates and along Slussgatan, elsewhere wooden slats between iron posts, 1904 (w).
 - The gatehouse and seed shop at Slussgatan are pale ochre with dark brown details (w).
 
-**Order by effect:** the villa (one line and a height), the greenhouse, shrubs and tree groups, the fountain square with its beds, path colour, globe lamps.
+**Order by effect, what is left:** the restaurant's height, the closed belts of trees, shrubs and beds, fewer and wider paths in pink-grey, globe lamps, the arch at the gate.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.

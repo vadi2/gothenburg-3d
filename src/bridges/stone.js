@@ -19,7 +19,7 @@ export function isStone(d) {
 }
 
 /** A line of points {x, y, z} that can be asked for the place at a share u of its length. */
-function lineOf(pts) {
+export function lineOf(pts) {
   const s = [0];
   for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
   const length = s[s.length - 1];
@@ -96,7 +96,7 @@ export function drawStone(sides, structure) {
       const c = line.at(u), lamp = i % 2 === 0, [x, z] = out(c, n, -HALF), h = lamp ? 1.32 : 1.2, k = lamp ? 1 : 0.8;
       block(structure, x, c.y - 0.05, z, n, PEDESTAL * k, h - 0.12, 0);
       block(structure, x, c.y + h - 0.17, z, n, PEDESTAL * k + 0.06, 0.15, 0.03);
-      if (lamp) lamps.push({ x, y: c.y + h - 0.02, z, rot: Math.atan2(n.x, n.z), up: POST, mid: u === 0.5 });
+      if (lamp) lamps.push({ x, y: c.y + h - 0.02, z, rot: Math.atan2(n.x, n.z), up: POST });
       if (!i) return;
       const from = stands[i - 1] * line.length + PEDESTAL, to = u * line.length - PEDESTAL, count = Math.floor((to - from) / PITCH);
       for (let j = 0; j < count; j++) {
@@ -105,13 +105,7 @@ export function drawStone(sides, structure) {
       }
     });
     // The pier's nose, which parts the current, with a sloping cap.
-    const m = line.at(0.5), l = { x: -n.z, z: n.x }, foot = water - 0.5, top = spring + 0.45, nose = [[-PIER, 0], [-PIER, 0.35], [-0.45, 0.85], [0, 1.05], [0.45, 0.85], [PIER, 0.35], [PIER, 0]];
-    const at = ([s, o], k = 1) => [m.x + l.x * s * k + n.x * o * k, m.z + l.z * s * k + n.z * o * k];
-    for (let i = 0; i < nose.length - 1; i++) {
-      const [ax, az] = at(nose[i]), [bx, bz] = at(nose[i + 1]);
-      structure.quad(ax, foot, az, bx, foot, bz, bx, top, bz, ax, top, az, 'granite');
-      structure.quad(ax, top, az, bx, top, bz, m.x, top + 0.5, m.z, m.x, top + 0.5, m.z, 'dressed');
-    }
+    pierNose(structure, line.at(0.5), n, PIER, water - 0.5, spring + 0.45, 0.5);
   }
   // The vaults, and the pier and abutments below them, from one side to the other.
   const [f, g] = sections;
@@ -124,6 +118,17 @@ export function drawStone(sides, structure) {
     if (i % (STEPS + 1) === 0 || !f.cuts[i].arch) structure.quad(a.x, water - 0.5, a.z, c.x, water - 0.5, c.z, c.x, g.cuts[i].y, c.z, a.x, f.cuts[i].y, a.z, 'granite');
   }
   return { balusters, lamps };
+}
+
+/** The end of a pier that parts the current: at m, pointing along n, 2 * half wide, with a cap that rises by `cap`. */
+export function pierNose(structure, m, n, half, foot, top, cap) {
+  const nose = [[-half, 0], [-half, 0.35], [-half * 0.53, 0.85], [0, 1.05], [half * 0.53, 0.85], [half, 0.35], [half, 0]];
+  const at = ([s, o]) => [m.x - n.z * s + n.x * o, m.z + n.x * s + n.z * o];
+  for (let i = 0; i < nose.length - 1; i++) {
+    const [ax, az] = at(nose[i]), [bx, bz] = at(nose[i + 1]);
+    structure.quad(ax, foot, az, bx, foot, bz, bx, top, bz, ax, top, az, 'granite');
+    structure.quad(ax, top, az, bx, top, bz, m.x, top + cap, m.z, m.x, top + cap, m.z, 'dressed');
+  }
 }
 
 /** A square stone with side 2r, its top drawn in by `bevel`. n: which way it faces. */
@@ -184,11 +189,5 @@ export function addLamps(ctx, group, lamps) {
   im.name = 'bridge-lamps'; im.castShadow = true;
   group.add(im);
   let told = false; // their glow, once furniture.js has listed the others
-  ctx.onUpdate(() => { if (!told && ctx.lampHeads) { 
-    told = true;
-    const first = ctx.lampHeads.length / 3;
-    announce(ctx, lamps);
-    // The pool of light of those over the pier would lie on the air beside the bridge.
-    ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.map((l, i) => (l.mid ? first + i : -1)).filter((i) => i >= 0)]);
-  } });
+  ctx.onUpdate(() => { if (!told && ctx.lampHeads) { told = true; announce(ctx, lamps); } });
 }
