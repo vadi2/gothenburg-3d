@@ -329,7 +329,7 @@ try {
       });
     });
     // Landings all over the city: over the roofs, not through them, and never whipping round.
-    const shots = await street.evaluate(() => {
+    const shots = await street.evaluate(async () => {
       const { ctx, player } = window.__game, { camera: c, fly: f } = ctx, q = c.quaternion.clone();
       ctx.renderer.setAnimationLoop(null);
       let seed = 5, n = 0, through = 0, whip = 0, away = 0;
@@ -340,7 +340,7 @@ try {
         f.place(); ctx.mode = 'fly';
         document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
         document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', bubbles: true }));
-        if (ctx.mode !== 'landing') continue;
+        for (const t = performance.now(); ctx.mode !== 'landing';) { if (performance.now() - t > 30_000) throw new Error('no landing'); await new Promise((r) => { setTimeout(r); }); } // first the place itself is built
         n++;
         let hit = false;
         q.copy(c.quaternion);
@@ -410,7 +410,7 @@ try {
       return res;
     });
     // Gateways: the camera stays below the ceiling, and a landing does not come down through the house above.
-    const gateways = await street.evaluate(() => {
+    const gateways = await street.evaluate(async () => {
       const { ctx, player: p } = window.__game, { camera: c, fly: f } = ctx, res = { rides: 0, above: 0, landings: 0, through: 0 };
       const runs = [...ctx.passages.byBuilding.values()].flatMap((e) => e.runs).filter((r) => Math.hypot(r.p[2] - r.p[0], r.p[3] - r.p[1]) > 6);
       const inRoof = () => { const r = ctx.roofAt(c.position.x, c.position.z); return !!r && c.position.y > r.under && c.position.y < r.top; };
@@ -423,6 +423,7 @@ try {
         const x = (ax + bx) / 2, z = (az + bz) / 2;
         f.target.set(x, ctx.heightAt(x, z), z); f.dist = 400; f.yaw = i; f.pitch = 0.9; f.place(); ctx.mode = 'fly';
         for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code: 'Enter', bubbles: true }));
+        for (const t = performance.now(); ctx.mode !== 'landing';) { if (performance.now() - t > 30_000) throw new Error('no landing'); await new Promise((r) => { setTimeout(r); }); } // first the place itself is built
         let hit = false;
         for (let k = 0; k < 600 && !f.landing(1 / 60); k++) hit ||= inRoof();
         res.landings++; if (hit) res.through++;
