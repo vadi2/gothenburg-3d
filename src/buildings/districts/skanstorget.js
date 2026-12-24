@@ -1,0 +1,64 @@
+// Skanstorget and what stands round it: Haga's wooden row, the tall houses along Övre Husargatan and Annedal's blocks of the 1970s behind them.
+// Materials, colours, roofs and balconies are read off two photos from Skansberget: docs/reference/skanstorget.md.
+import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', PALE = '#aeb8bd';
+/** Tan brick of the 1940s with a stack of balconies. */
+const tan = (balcony, sheet) => ({ style: LAMELLA, walls: ['#9a8968'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet, balcony: { cols: [balcony], every: 2, from: 1, long: 1 } });
+/** A long block of the 1970s: brick, a pale top floor set back from the edge, a flat roof. */
+const block = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'flat', felt: PALE, cap: '#d9d8d0', set: [2.8, 1.6, '#c3c8c8'], balcony: { cols: [balcony], every: 3, min: 14 }, ...more });
+
+export const LOOKS = {
+  // Two floors of upright boards under tiles; the second house has a dark roof.
+  skCream: { style: WOOD, walls: ['#ddd3b8'], roof: 'gabled', felt: CLAY },
+  skWhite: { style: WOOD, walls: ['#dedbd0'], roof: 'gabled', felt: '#6b6d6e' },
+  skIvory: { style: WOOD, walls: ['#ded6c0'], roof: 'gabled', felt: CLAY },
+  skYellow: { style: WOOD, walls: ['#d8c68c'], roof: 'gabled', felt: CLAY },
+  skRender: { style: LAMELLA, plain: 1, walls: ['#deddd6'], sheet: '#a5503f' },
+  skCorner: { style: LAMELLA, plain: 1, walls: ['#dedacb'], tiles: 1, felt: CLAY },
+  skPink: { style: LAMELLA, plain: 1, walls: ['#bd9c8c'], tiles: 1, felt: '#b06a4e' },
+  skGlass: { style: MODERN, walls: ['#b9c0c1'], seed: 220, roof: 'flat', cap: '#aab0b1' },
+  skDeck: { style: MODERN, walls: ['#8f8d86'], seed: 60, roof: 'flat', cap: '#7f7d77' },
+  skHaga: { style: LANDSHOVDING, walls: ['#dcd6c6', '#d9cdb4', '#d6d5cc'], roof: 'gabled', felt: CLAY },
+  // The row, from the north.
+  skCopper: { style: LAMELLA, walls: ['#b39662'], brick: 1, roof: 'hipped', sheet: '#8fb39c', balcony: { cols: ['#8fb39c'], every: 3, min: 14 } },
+  skTan: { style: LAMELLA, plain: 1, walls: ['#978668'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet: BROWN },
+  skTanPale: tan('#d9d2b4', '#a4483a'),
+  skTanYellow: tan('#d3b95e', RED),
+  skGable: { style: STONE, walls: ['#d3cdb8'], sheet: BROWN },
+  skMansard: { style: STONE, walls: ['#dcdcd8'], sheet: '#4d3f3d' },
+  skBrick: { style: STONE, walls: ['#9b7354'], brick: 1, seed: 91, sheet: RED },
+  skDark: { style: STONE, walls: ['#83695a'], brick: 1, seed: 100, sheet: RED },
+  // Annedal
+  anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64' }),
+  anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#5f5a57', cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
+  anYellow: block('#a98e63', '#dcc67c'),
+  anTan: block('#978060', '#cfc6a6'),
+  anTiled: { style: LAMELLA, plain: 1, walls: ['#b08258'], brick: 1, roof: 'gabled', felt: CLAY },
+};
+
+// Middle of each house on the map (x east, z south, metres), its look, its height in decimetres, and 1 where the photos go over the map's.
+const HOUSES = [
+  // Skanstorget's north side, from the west: three of 1867 and, gable to the square, one of 1859.
+  [-540, 1218, 'skCream'], [-526, 1222, 'skWhite'], [-512, 1223, 'skIvory'], [-493, 1221, 'skYellow'],
+  // The corner of Skansberget, and the white house at Husargatan.
+  [-570, 1210, 'skRender'], [-458, 1221, 'skCorner'], [-471, 1211, 'skCorner', 97, 1],
+  // The university behind it. Its yard wings are guesses in height, as high as the houses round them.
+  [-419, 1173, 'skPink'], [-426, 1148, 'skPink'], [-449, 1149, 'skPink'], [-450, 1167, 'skPink'],
+  [-439, 1170, 'skGlass', 110], [-447, 1198, 'skPink', 97], [-435, 1199, 'skPink'],
+  // Haga, houses of the 1980s that the map takes for five floors: as high as those they are built onto.
+  [-557, 1159, 'skHaga', 98], [-553, 1177, 'skHaga', 98], [-557, 1195, 'skHaga', 95], [-524, 1203, 'skDeck', 30],
+  // Övre Husargatan and Sprängkullsgatan, from the north: the bank with its deck, then eight houses in a row.
+  [-363, 1223, 'skCopper'], [-392, 1224, 'skDeck', 34], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
+  [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
+  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark'],
+  // Annedal, 1970s.
+  [-422, 1364, 'anSlab', 256, 1], [-381, 1371, 'anBrown'], [-494, 1416, 'anYellow'], [-341, 1375, 'anTan'],
+  [-420, 1454, 'anTan'],
+  // Föreningsgatan.
+  [-317, 1290, 'anTiled'],
+];
+
+/** Sets look and height of the houses above. Returns how many were found. */
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
