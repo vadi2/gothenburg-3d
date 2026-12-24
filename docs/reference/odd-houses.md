@@ -1,6 +1,6 @@
 # Four places that are no ordinary flats (T48)
 
-On western Hisingen, drawn as post-war flats before. Code: `src/buildings/districts/odd-houses.js`; the outlines of several parts are cut by `pipeline/blocks/odd_houses.py`.
+On western Hisingen, three of them drawn as post-war flats before, the first as a white modern office. Code: `src/buildings/districts/odd-houses.js`; the outlines of several parts are cut by `pipeline/blocks/odd_houses.py`.
 
 Sources: the city's aerial photos of 2015 to 2025 (CC0), which lean a little and so show strips of the walls; for the school the National Heritage Board's
 register of buildings (Bebyggelseregistret), environment 21310000000895. Heights by shadow are set beside the shadows of mapped houses in the same photo.
@@ -14,5 +14,5 @@ register of buildings (Bebyggelseregistret), environment 21310000000895. Heights
 
 ## Missing
 - Sörhallstorget: the two round stair towers with white roofs before the northern fronts, the glass porch, the plant on the roof. In 2025 a white tent covered the court: left out.
-- School: the roofs slope one way, here flat; the orange doors in porches of concrete, the low porches on the south side, the high windows of the other side.
+- School: the classroom house has its third row of windows on every side, not only to the south; the roofs slope one way, here flat; the orange doors in porches of concrete, the low porches on the south side, the high windows of the other side.
 - Flats: the roof lights and the small red porch on the east side.

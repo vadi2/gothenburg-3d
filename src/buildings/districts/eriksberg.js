@@ -8,7 +8,7 @@ const WHITE_RAIL = { cols: ['#e2e4e2'], every: 2, min: 12 }, PALE = ['#9fa098', 
 
 // The sheds on the pier: white plaster, a dark band of timber under the eaves, few openings. Seen from the south-west; the other two sides are drawn the same.
 const gate = [{ board: '#4a3935', u: 0, w: 14, y: [5.2, 7.45] }, { door: '#4a4340', u: 4.6, w: 1.4 }, { win: 2, u: 10.2, w: 1.1, y: [1.5, 2.7] }];
-const shed = (sheet) => ({ style: LAMELLA, plain: 1, fresh: 1, seed: 6, walls: ['#dfdfdb'], blind: 1, gable: '#dfdfdb', roof: 'gabled', pitch: 0.31, sheet, eaves: 0.7, boxes: { at: [] },
+const shed = (sheet) => ({ style: LAMELLA, fresh: 1, seed: 6, walls: ['#dfdfdb'], blind: 1, gable: '#dfdfdb', roof: 'gabled', pitch: 0.31, sheet, eaves: 0.7,
   terrace: { unit: 14, white: '#e6e5df', fronts: [[-0.93, -0.36], [0.93, 0.36], [0.36, -0.93], [-0.36, 0.93]].map((to) => ({ to, parts: gate })) } });
 
 export const LOOKS = {

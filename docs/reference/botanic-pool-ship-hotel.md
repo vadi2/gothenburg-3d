@@ -28,7 +28,7 @@ The pier is read off the photo (a); the map marks her at -2855,705. Not known wh
 - **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
 - **The sheds** (14023 and 14022, about 15 x 31 and 15 x 28 m): **one floor, white plaster**, `#edede9` in the sun, under the wide eaves a dark red-brown band of timber framing `#382c2f`, low roof in blue-grey sheet `#9ca8b2`, few small doors, a baroque white portal.
   *Game*: built (T48, `pierShed` in `src/buildings/districts/eriksberg.js`). Read off the city's aerial photo of 2023: gabled roofs with the ridge along the pier, the
-  northern one blue-grey, the southern one paler. Their shadows, next to those of the mapped 19.5 m houses on the quay, give eaves at about 7.8 and 7.5 m and ridges near 10 and 9.3 m.
+  northern one blue-grey, the southern one paler. Their shadows, next to those of the mapped 19.5 m houses on the quay, give eaves at about 7.8 and 7.5 m and ridges near 10 and 9.3 m (drawn: 10.1 and 9.7).
   Assumed: the sides towards the north and east, and where each door and window sits. Missing: the timber framing as such (a plain dark band) and the portal.
 - **The pier's edge**: close brown timber piles with a row of thicker posts, some with red or yellow tops. *Game*: low piles, right in kind.
 - **Behind**: blocks in brick red, cream and yellow, seven to eight floors, white glazed balconies, stepped roofs. *Game*: evenly brick red or cream, flat fronts.
