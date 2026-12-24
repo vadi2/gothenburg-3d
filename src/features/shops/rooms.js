@@ -11,7 +11,7 @@ const SPACES = {
   clothes: [4, 3.2, 1.5, 1.9], shoes: [4, 4, 1.5, 1.9], salon: [4.5, 4, 1.5, 1.9],
 };
 const names = Object.keys(SPACES);
-// These have no photo of their own but borrow one, behind what stands in the window: from which room, and whether the other way round.
+// These borrow a photo, behind what stands in the window: from which room, and whether the other way round. (The photo `home` is only lent: to books and toys.)
 const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false],
   toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true],
   home: ['bikes', true], music: ['shoes', false], pets: ['clothes', false] };

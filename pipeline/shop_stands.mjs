@@ -3,7 +3,7 @@
 //   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
 //   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
-//   fruit, bread, books, flowers, toys, screens, pharmacy and glasses.png   three places of 1.3 m each, see shop_goods.js
+//   fruit, bread, books, flowers, toys, screens, pharmacy, glasses, tools, music and pets.png   three places of 1.3 m each, see shop_goods.js
 // Usage: node pipeline/shop_stands.mjs [name ...]   (all of them without a name; writes to data-raw/rooms/, downloads go to data-raw/models/)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
