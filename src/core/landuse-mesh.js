@@ -29,7 +29,7 @@ export function landuseMesh(landuse) {
     if (laid) {
       const ring = flatToXZArray(l.r[0]);
       c.b = squareBlue(ring);
-      if (court) c.r = l.yard === 2 ? 1 : 0.88; else c.r = squareRed(ring, c.r);
+      c.r = !court ? squareRed(ring, c.r) : l.yard === 2 ? 1 : 0.88;
     }
     if (l.c === 'gravel' && inGarden(l.r[0][0] / 10, -l.r[0][1] / 10)) c.r = GARDEN_RED;
     triangulateRings(l.r, laid || l.c === 'gravel' ? 0.035 : 0.025, pos);
