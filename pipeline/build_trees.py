@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (large, in a closed belt: BELTS) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -225,7 +225,6 @@ def main(raw, out):
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
-    kinds = ["belt" if k in ("any", "broad") and any(g.contains(shapely.Point(p)) for g in BELTS + [STRIP]) else k for p, k in zip(pts, kinds)]
 
     name, reach, where = CLIPPED
     street = shapely.union_all([proj_geom(shapely.from_wkb(r["geometry"])).intersection(where) for r in pq.read_table(pathlib.Path(raw) / "segments.parquet", columns=["geometry", "names", "subtype"]).to_pylist()

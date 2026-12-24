@@ -246,10 +246,16 @@ def main(raw="data-raw", out="public/data"):
     square = lambda p: (((NORTH - p[:, 1]) // FINE).astype(int).clip(0, green.shape[0] - 1), ((p[:, 0] - WEST) // FINE).astype(int).clip(0, green.shape[0] - 1))
     under = ndimage.uniform_filter(green.astype(np.float32), 3) > 0.8
     conifers, dropped = cKDTree(city[needle]), 0
-    for name in ("any", "broad"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
+    for name in ("any", "broad", "belt"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
         q = np.array(data["trees"][name]).reshape(-1, 2)
         wrong = (conifers.query(q / 10)[0] <= SAME) | (under[square(q / 10)] if name == "any" else False)
         data["trees"][name], dropped = [int(v) for v in q[~wrong].ravel()], dropped + int(wrong.sum())
+    belts = shapely.union_all(BELTS + [STRIP])
+    for name in ("any", "broad"):  # the mapped ones in a belt: neither birch nor conifer, by the photo
+        q = np.array(data["trees"][name]).reshape(-1, 2)
+        inside = shapely.contains_xy(belts, q / 10)
+        data["trees"][name] = [int(v) for v in q[~inside].ravel()]
+        data["trees"]["leafy"] += [int(v) for v in q[inside].ravel()]
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
 
     x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
@@ -283,7 +289,7 @@ def main(raw="data-raw", out="public/data"):
     new = gap > SAME
     by_hand = shapely.union_all([shapely.make_valid(g) for g in THICKETS])
     new &= ~shapely.contains_xy(by_hand, city)
-    new &= needle | ~shapely.contains_xy(shapely.union_all(BELTS + [STRIP]), city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
+    new &= needle | ~shapely.contains_xy(belts, city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
