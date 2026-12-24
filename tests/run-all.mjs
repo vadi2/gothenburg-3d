@@ -1,14 +1,17 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument.
-// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1]
+// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1] [--all]
 // Without --only and --half: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
 // other, because all at once is too much for 16 GB. Ends with one line that says what was tested and how it went.
+// Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
+// and which tests): on main all of them run again. --all runs them all the same.
 // --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines. With --half or --only, build first (npm run build).
 import { execFileSync, spawn } from 'node:child_process';
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
@@ -20,10 +23,43 @@ const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
 // missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
-const SECONDS = {
-  smoke: 148, map: 133, city: 133, 'houses-drawn': 132, 'touch-controls': 121, 'ride-feel': 117, 'bike-share-docks': 115, 'audio-ride': 103, 'city-sense': 130, cinematic: 99, cyclists: 95, 'wet-streets': 88, queues: 75,
-  later: 70, 'closed-streets': 65, reflections: 47, 'tram-boarding': 40, 'look-around': 37, gamepad: 36, quality: 36, 'harbour-decks': 33, 'people-feet': 27, 'bike-wheels': 17, clock: 18, 'updates-page': 15, 'live-card': 45, keyboard: 15, audio: 14, 'merge-layers': 3, 'hip-roofs': 5, heights: 1, 'tram-decks': 5, 'bridge-heights': 3, 'hard-shoulder': 1,
+const SECONDS = { // by name, one a line: two branches that each add a test rarely meet here
+  audio: 14,
+  'audio-ride': 103,
+  'bike-share-docks': 115,
+  'bike-wheels': 17,
+  'bridge-heights': 3,
+  cinematic: 99,
+  city: 133,
+  'city-sense': 130,
+  clock: 18,
+  'closed-streets': 65,
+  cyclists: 95,
+  gamepad: 36,
+  'harbour-decks': 33,
+  'hard-shoulder': 1,
+  heights: 1,
+  'hip-roofs': 5,
+  'houses-drawn': 132,
+  keyboard: 15,
+  later: 70,
+  'live-card': 45,
   loading: 175,
+  'look-around': 37,
+  map: 133,
+  'merge-layers': 3,
+  'people-feet': 27,
+  quality: 36,
+  queues: 75,
+  reflections: 47,
+  'ride-feel': 117,
+  'short-run': 2,
+  smoke: 148,
+  'touch-controls': 121,
+  'tram-boarding': 40,
+  'tram-decks': 5,
+  'updates-page': 15,
+  'wet-streets': 88,
 };
 const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
@@ -42,8 +78,8 @@ if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs is a whole numb
 const only = option('only')?.split(','), half = option('half');
 if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-const full = !half && !only;
-let commit, main;
+const full = !half && !only, repo = gitIn(process.cwd());
+let commit, main, passes = [], passesFile; // the full passes on this machine
 if (full) {
   if (git('status', '--porcelain')) { console.error('Commit first: a full run tests the last commit. For what is not committed yet: npm run build, then --only=...'); process.exit(1); }
   // Two at once run out of memory. The port is free again when this one ends, however it ends.
@@ -54,6 +90,8 @@ if (full) {
   const packages = (file) => JSON.parse(readFileSync(file, 'utf8')).packages, wanted = packages('package-lock.json'), installed = packages('node_modules/.package-lock.json');
   const other = Object.keys(wanted).filter((k) => k && (installed[k] ? installed[k].version !== wanted[k].version : !wanted[k].optional));
   if (other.length) { console.error(`Run npm ci first: ${other.join(', ')} not as in package-lock.json`); process.exit(1); }
+  passesFile = join(resolve(git('rev-parse', '--git-common-dir')), 'tests-passed.json');
+  try { passes = JSON.parse(readFileSync(passesFile, 'utf8')); } catch { /* none yet */ }
   const root = process.cwd(), dir = mkdtempSync(join(tmpdir(), 'test-commit-'));
   process.on('exit', () => { remove(dir); try { execFileSync('git', ['worktree', 'prune'], { cwd: root }); } catch { /* git has said why */ } });
   git('worktree', 'add', '--detach', dir, commit);
@@ -66,9 +104,14 @@ if (full) {
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
 const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
-const tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
+let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)));
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
+const count = tests.length, short = full && !args.includes('--all') ? shortRun(repo, passes, commit, 'origin/main', tests) : {};
+if (short.tests) {
+  tests = short.tests;
+  console.log(`\nA short run, ${tests.length} of ${count} tests: all passed on ${short.commit}, and since then only main was merged in.`);
+} else if (short.why) console.log(`\nAll ${count} tests: ${short.why}.`);
 
 // Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
 let port = 7000; // up to 8000 there are no ports Chromium refuses
@@ -191,6 +234,15 @@ if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed
 if (least < Infinity) console.log(`Least memory free: ${least.toFixed(1)} GB`);
 if (full) {
   const repeated = results.filter((r) => r.again).map((r) => r.name);
-  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again alone after the memory ran out: ${repeated.join(', ')}` : ''}`);
+  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again alone after the memory ran out: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}`);
+  if (!failed.length) {
+    if (!short.tests) {
+      const took = {};
+      for (const r of results) took[r.test] = (took[r.test] ?? 0) + r.seconds;
+      try { writeFileSync(passesFile, JSON.stringify([...passes, { commit, at: Date.now(), seconds: took }].slice(-20))); } catch (e) { console.error(`Could not note this pass, so the next run is a full one too: ${e.message}`); }
+    }
+    const fetched = repo('fetch', '-q', 'origin', 'main').ok;
+    console.log(`\nNext: ${fetched ? next(repo, commit, 'origin/main') : 'Could not fetch main. Fetch it, and look whether it conflicts (git merge-tree --write-tree HEAD origin/main) before you push this commit.'}`);
+  }
 }
 process.exit(failed.length ? 1 : 0);
