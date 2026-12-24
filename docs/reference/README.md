@@ -26,6 +26,7 @@ same photo are more reliable than any single value.
 | [sannegarden-slabs.md](sannegarden-slabs.md) | Light plaster slabs of the 1940s without balconies, box dormers near the ends; two in dark brick |
 | [farjenas.md](farjenas.md) | A landshövdingehus by the ferry: brick with round-topped windows, white boards, grey sheet roof |
 | [kubhusen.md](kubhusen.md) | 121 own homes of 1953 of one type: tall, nearly cubes, cellar half above ground; rows that step up the slope, home by home |
+| [small-rows.md](small-rows.md) | Row houses of the 1940s in Tolered and Bräcke: homes 6 m wide, a chimney each, tiles in a colour of their own from home to home |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
