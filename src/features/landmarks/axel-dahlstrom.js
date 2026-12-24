@@ -17,7 +17,7 @@ const LEN = 61.6, END = 77, DEEP = 9.3, BACK = 14.9, STAIR = { x0: 23.2, x1: 31,
 const TX = 9.75, TZ = 7.4;
 
 export default [
-  { name: 'Axelhuset', at: [-2383, 4051], origin: [-2336.8, 4069.1], heading: HEADING, door: [15, 2], gates: false, build: house, solids: [box(STAIR.x0 - 1.1, STAIR.end, STAIR.z0, STAIR.z1), LIFT] },
+  { name: 'Axelhuset', at: [-2383, 4051], origin: [-2336.8, 4069.1], heading: HEADING, door: [15, 2], build: house, solids: [box(STAIR.x0 - 1.1, STAIR.end, STAIR.z0, STAIR.z1), LIFT] },
   { name: 'Tower block, Axel Dahlströms torg', at: [-2319, 4012], origin: [-2319.4, 4012.3], heading: HEADING, door: [0, 9], build: tower },
 ];
 
@@ -68,7 +68,10 @@ function house(p, f, drop) {
   { // slabs from the shops to the setts of the square, on the slope
     const X = LEN / 28, P = (i, z) => [i * X, p.ground(i * X, z) + 0.06, z];
     for (let i = 0; i < 28; i++) for (const [a, b] of [[0, 2.5], [2.5, 5], [5, 7.5]]) f.quad(SLABS, P(i, a), P(i + 1, a), P(i + 1, b), P(i, b), [0, 1, 0]);
-    p.bare([0, 0], [LEN, 0], [LEN, 7.5], [0, 7.5]);
+    // The map's way through the house, behind the stair (in reality upstairs, from the footbridge), has the same slabs.
+    const Q = (x, z) => [x, p.ground(x, z) + 0.06, z];
+    for (let z = -BACK - 1; z < -0.1; z += 1.59) f.quad(SLABS, Q(30, z), Q(33.8, z), Q(33.8, z + 1.59), Q(30, z + 1.59), [0, 1, 0]);
+    p.bare([0, 0], [LEN, 0], [LEN, 7.5], [0, 7.5]); p.bare([30, -BACK - 1], [33.8, -BACK - 1], [33.8, 0], [30, 0]);
   }
   marble(p, f, 0.45, EAVE - 0.5);
   stairs(p, f, UP, foot);
