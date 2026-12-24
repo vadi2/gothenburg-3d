@@ -716,11 +716,15 @@ const covers = (n) => Math.sqrt(n.off) < n.piece.d.hw + (n.cap ? -0.2 : 0.1);
 
 /** True where the edge of a deck runs onto another one, so that no wall or railing belongs there. */
 function joined(a, b, o, d, deckAt) {
+  let within = 0; // how many of the three lie well inside a deck that ends or begins here: not in line with its edge, but in the middle of its roadway
   for (const t of [0.15, 0.5, 0.85]) {
-    const y = a.y + (b.y - a.y) * t, n = deckAt(a.x + (b.x - a.x) * t + a.nx * o, a.z + (b.z - a.z) * t + a.nz * o, y + 1, d);
-    if (n && covers(n) && Math.abs(n.y - y) < 0.6 && !onwards(n, a, b)) return true;
+    const x = a.x + (b.x - a.x) * t + a.nx * o, z = a.z + (b.z - a.z) * t + a.nz * o, y = a.y + (b.y - a.y) * t, n = deckAt(x, z, y + 1, d);
+    if (!n || !covers(n) || Math.abs(n.y - y) >= 0.6) continue;
+    if (!onwards(n, a, b)) return true;
+    const { a: p, b: q, d: other } = n.piece, l = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+    if (Math.abs((x - p.x) * (q.z - p.z) - (z - p.z) * (q.x - p.x)) / l < other.hw - 0.5) within++;
   }
-  return false;
+  return within > 1;
 }
 
 const EDGE_IN = 0.4; // m that an edge line runs into the roadway of another ramp
@@ -954,10 +958,16 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (rim) { structure.strip(a, b, o, o - side * 0.3, rim, 'concrete'); structure.wall(a, b, o - side * 0.3, -0.05, rim, 'concrete'); }
       structure.strip(p, t, Math.max(o, e), Math.min(o, e), 0, k[2]);
     }
+    // The pale concrete under a deck of a river bridge ends with it where a lower one lies beside it: it would lie on that one's asphalt.
+    const onLower = (side, gap) => {
+      if (!major || gap === null) return false;
+      const o = side * (hw + 0.25), y = (a.y + b.y) / 2, n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, y, d);
+      return !!n && covers(n) && y - n.y < 1 && n.y < y + top;
+    };
     if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
-    } else structure.strip(a, b, kerbL || footL || stepL ? hw : q.l, kerbR || footR || stepR ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    } else structure.strip(a, b, kerbL || footL || stepL || onLower(1, q.gapL) ? hw : q.l, kerbR || footR || stepR || onLower(-1, q.gapR) ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
