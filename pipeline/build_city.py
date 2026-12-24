@@ -260,6 +260,10 @@ def roads(raw, blds):
     street_room.fix(segs, blds)  # after the widths: a street is measured against the houses beside it
     return segs
 
+def in_city(p):
+    """Is this house across the edge of the map kept, and whole? If less than a quarter of it is inside, build_outskirts.py draws it."""
+    return CLIP.contains(p) or p.intersection(CLIP).area > p.area / 4
+
 def main(raw, out):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -270,9 +274,8 @@ def main(raw, out):
     for r in pq.read_table(raw / "buildings.parquet").to_pylist():
         if r.get("is_underground"):
             continue
-        g = proj_geom(wkb.loads(r["geometry"])).intersection(CLIP)
-        for p in polys(g):
-            if p.area < 6:
+        for p in polys(proj_geom(wkb.loads(r["geometry"]))):
+            if p.area < 6 or not in_city(p):
                 continue
             rg = rings(p)
             if not rg:
