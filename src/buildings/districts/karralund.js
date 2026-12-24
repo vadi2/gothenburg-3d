@@ -40,7 +40,7 @@ export const LOOKS = {
   kaPaleCream: slab('#e0d8c2'),
   // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
   kaSchool: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1 }),
-  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#8fc4ab', skirt: [1.6, 0.7, '#8fc4ab'] },
+  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, shut: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#8fc4ab', skirt: [1.6, 0.7, '#8fc4ab'] },
   kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#8fc4ab' },
   // The farm of Stora Torp.
   kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },

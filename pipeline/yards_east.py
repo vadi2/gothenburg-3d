@@ -35,7 +35,7 @@ ASPHALT = [
     [[(3229, 446), (3238, 440), (3283, 409), (3305, 427), (3305, 433), (3296, 439), (3285, 448), (3284, 460), (3277, 456), (3264, 448), (3259, 454), (3260, 461), (3249, 467), (3245, 457), (3238, 446)],
      [(3269, 421), (3280, 414), (3289, 421), (3275, 430)], [(3247, 440), (3257, 433), (3267, 435), (3254, 444)]],
     [[(3225, 411), (3272, 381), (3266, 371), (3324, 378), (3326, 390), (3314, 383), (3296, 398), (3285, 389), (3270, 390), (3226, 426)]],
-    [[(3240, 191), (3247, 192), (3261, 251), (3286, 249), (3314, 241), (3316, 249), (3262, 255), (3253, 255)]],  # the low hall at 3280,215: west and south of it
+    [[(3240, 191), (3247, 192), (3261, 251), (3286, 249), (3314, 241), (3316, 249), (3262, 255), (3253, 255)]],  # Broströmsgården: west and south of it
 ]
 GRAVEL = [
     [(2226, 419), (2234, 426), (2217, 445), (2212, 440), (2215, 437)],                       # Böskolan, under the climbing frames
@@ -93,6 +93,14 @@ def main(data):
     ours = [[flat(r) for r in rings] for rings in ASPHALT]
     parks = sorted(parks + [a for a in ours if a not in parks])
     path.write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in parks) + "\n]}\n")
+
+    # The courts for padel between the tennis halls: red in the photo, the map says nothing.
+    path = data / "pitches.json"
+    lines = path.read_text().split("\n")
+    for i, line in enumerate(lines):
+        if line.endswith(',"padel",""],') and AREA.contains(shapely.Point(*np.multiply(json.loads(line[:-1])[:2], (0.1, -0.1)))):
+            lines[i] = line.replace('""', '"clay"')
+    path.write_text("\n".join(lines))
 
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
