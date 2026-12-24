@@ -23,4 +23,11 @@ thesis of 2022 on Kallebäcks Terrasser with the authors' own photos (odr.chalme
 | Office along the motorway, 2022 (`districts/kalleback-office.js`) | 2519, 3062 | Beige-grey fronts, slabs like Bohuslän granite in black, green and red. Four parts that step up the slope, eaves at 32.1, 34.8, 38.5 and 42.7 m above the sea and set back floors at 38.8, 42.6 and 46 m (survey); roofs grey, with rows of solar panels (photo) | The same levels; the northernmost set back floor (36.1 m) is a guess after the others; one beige-grey, darker on top |
 
 Not done: penthouses and roof terraces of the towers, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
-the buildings by the river west of the motorway (the printing works of 1960 among them), Däckshuset (done earlier, see suburbs.md). The site at 2560, 3000 was a building site in 2025.
+the buildings by the river west of the motorway (the printing works of 1960 among them), Däckshuset (`landmarks/friberger-deck.js`, see below). The site at 2560, 3000 was a building site in 2025.
+
+## Däckshuset, Smörgatan 23 to 27 (3023, 3048), Erik Friberger 1960
+
+`src/features/landmarks/friberger-deck.js`. Read in the city museum's *Moderna Göteborg* (part 3 of volume 3, pages 180 to 182, text and two photos) and off the city's survey.
+- **Measured:** outline of the top roof with its bays, 82 by 14 m with the balconies; top of the roof 13.6 m over the ground at the garages, which lies a metre lower than that behind the house; the three stairs, 28 m apart.
+- **Seen or written:** three decks on two rows of pillars, eighteen wooden houses, two on each landing; stairs open to the east and a way through under each; an unbroken white parapet with a thin rail; screens of corrugated grey sheet; dark boards and garage doors below; houses in black, yellow, red, white.
+- **Guessed:** height of each deck (3.3 m between them, evenly divided), the plan of the houses on the two lower decks, which house has which colour (brown, grey and green are not in the photos), the windows, everything on the east side but the stairs.
