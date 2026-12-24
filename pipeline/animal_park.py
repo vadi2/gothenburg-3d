@@ -3,8 +3,8 @@
 Usage: python3 -I pipeline/animal_park.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely)
 Sources: Baskarta SHP by Göteborgs Stad (CC0): lines of the types "Staket" and "Mur". Which animal is where: points and signboards in
 OpenStreetMap (ODbL), read on 24 December 2026 and written down in ANIMALS. How many there are is not in either.
-Writes animal-park.json, all in decimetres: fences {kind: [[x, y, ...]]} pens {animal: [x, y, ...]} gates [[x, y]] and closed [[x, y, ...]], the ground where no visitor comes. A pen being the ground one can
-reach from the animal's point without crossing a fence, a wall, water or a house.
+Writes animal-park.json, all in decimetres: fences {kind: [[x, y, ...]]} pens {animal: [x, y, ...]} gates [[x, y]] and closed [[x, y, ...]], the ground
+where no visitor comes. A pen is the ground one can reach from the animal's point without crossing a fence, a wall, water or a house.
 """
 import json, pathlib, sys
 
@@ -40,6 +40,7 @@ def main(raw="data-raw", out="public/data"):
     # Everything behind the fences: what cannot be reached from outside with the gates shut
     behind = [p for p in shapely.get_parts(TALL.difference(tall.buffer(0.6))) if not p.touches(TALL.boundary) and not p.intersects(TALL.boundary) and p.area > 20]
     closed = [shapely.Polygon(p.exterior).simplify(0.4) for p in shapely.get_parts(shapely.union_all([p.buffer(0.7) for p in behind])) if p.area > 60]
+    closed += [shapely.Polygon(p.exterior) for p in shapely.get_parts(shapely.polygonize(shapely.get_parts(low.buffer(0.3).boundary))) if 200 < p.area < 5000][:1]  # the ponies' ring
     print("closed:", [round(p.area) for p in closed])
     pens = {}
     for name, at in ANIMALS.items():

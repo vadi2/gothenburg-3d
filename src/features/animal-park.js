@@ -9,7 +9,7 @@ import { gateLeaf, net, netPicture, steelPost, steelRail, woodPost, woodRail } f
 
 const PIECE = { tall: 2.5, low: 2 };   // m between two posts
 const BESIDE = 0.3, TRUNKS = 0.45;     // m from the edge of a path and from the middle of a trunk
-const SEEN = { fence: 450, animals: 260 }; // m
+const SEEN = { fence: 450, animals: 200 }; // m: the fence from the middle of the park, an animal from its herd
 const MIDDLE = [-1560, 2330];
 const ASIDE = 1.4;                     // m between an animal and a fence, a wall or a tree
 // kind of model, how many, and how: [pose, options]. The first is the leader of the herd.
@@ -23,7 +23,7 @@ const HERDS = [
   { pen: 'gute', at: [-1550, 2358], spread: 11, kind: 'gute', apart: 1.6, as: [['stand', {}], ['graze', {}], ['graze', { seed: 2 }], ['lie', {}], ['graze', {}], ['stand', { seed: 2 }]] },
   { at: [-1395, 2492], spread: 7, kind: 'pony', apart: 3, as: [['stand', {}], ['graze', {}], ['stand', { seed: 2 }]] }, // the riding ring
   { at: [-1646, 2536], spread: 5, kind: 'goose', apart: 1, as: [[false], [true], [false], [true]] },
-  { at: [-1787, 2497], spread: 5, kind: 'penguin', apart: 0.6, as: [[], [], [], [], [], []] },
+  { at: [-1787, 2478], spread: 4, kind: 'penguin', apart: 0.6, as: [[], [], [], [], [], []] },
 ];
 // On the water: pond, model, how many, m/s. They go round in it.
 const AFLOAT = [
@@ -41,13 +41,11 @@ export default {
     const wire = new THREE.MeshLambertMaterial({ map: netPicture(THREE), transparent: true, depthWrite: false, side: THREE.DoubleSide }), solid = new THREE.MeshLambertMaterial({ vertexColors: true });
     onePass(wire);
     ctx.prepare(likeMesh(solid));
-    const pens = Object.fromEntries(Object.entries(park.pens).map(([k, r]) => [k, flatToXZArray(r)])), group = new THREE.Group(), herds = new THREE.Group(), swimmers = [];
+    const pens = Object.fromEntries(Object.entries(park.pens).map(([k, r]) => [k, flatToXZArray(r)])), group = new THREE.Group(), herds = new THREE.Group(), swimmers = [], kept = [];
     group.name = 'animal-park'; herds.name = 'animals';
-    group.visible = herds.visible = false;
+    group.visible = false;
     group.add(herds);
     scene.add(group);
-    const closed = park.closed.map(flatToXZArray), shut = { kind: 'pen' };
-    ctx.penAt = (x, z) => (x > -1715 && x < -1450 && z > 2120 && z < 2490 && closed.some((r) => pointInRing(x, z, r)) ? shut : null); // people.js: nobody has a picnic with the elk
     let job = null, done = false, clock = 0;
     ctx.onUpdate((dt) => {
       if (!done) {
@@ -56,12 +54,12 @@ export default {
         ctx.spare(() => (done = !!job.next().done));
         return;
       }
-      const far = Math.hypot(camera.position.x - MIDDLE[0], camera.position.z - MIDDLE[1]);
-      group.visible = far < SEEN.fence;
-      herds.visible = far < SEEN.animals;
-      if (!herds.visible) return;
+      const { x, z } = camera.position;
+      group.visible = Math.hypot(x - MIDDLE[0], z - MIDDLE[1]) < SEEN.fence;
+      if (!group.visible) return;
       clock += dt || 0;
-      for (const s of swimmers) swim(s, clock);
+      for (const { mesh, at, r } of kept) mesh.visible = Math.hypot(x - at.x, z - at.z) < SEEN.animals + r;
+      for (const s of swimmers) if (s.mesh.visible) swim(s, clock);
     });
 
     function* build() {
@@ -117,15 +115,18 @@ export default {
         const geometry = a.kind === 'seal' ? seal(THREE, true) : bird(THREE, a.kind, { afloat: true });
         for (let i = 0; i < a.many; i++) {
           const mesh = new THREE.Mesh(geometry, solid);
-          keep(mesh, `${a.kind}-afloat`);
+          keep(mesh, `${a.kind}-afloat`, round);
           swimmers.push({ mesh, ...round, r: round.r * (0.45 + 0.5 * hash(n, i)), speed: a.speed * (hash(i, n) < 0.5 ? -1 : 1), from: hash(n + 5, i) * 6.28, dips: a.kind === 'seal', y: ctx.heightAt(round.x, round.z) + 0.05 });
         }
       }
       ctx.stats.animals = { standing: standing.length, afloat: swimmers.length, fence: Math.round([...tall, ...low].reduce((s, r) => s + r.len, 0)), gates: gate.length };
     }
 
-    function keep(mesh, name) {
+    function keep(mesh, name, at = null) {
       mesh.name = `animal-${name}`; mesh.castShadow = mesh.receiveShadow = true; mesh.userData.noTile = true;
+      mesh.geometry.computeBoundingSphere();
+      const ball = mesh.geometry.boundingSphere;
+      kept.push({ mesh, at: at ?? ball.center, r: at ? 0 : ball.radius });
       herds.add(mesh);
     }
     function shape(kind, [how, more]) {

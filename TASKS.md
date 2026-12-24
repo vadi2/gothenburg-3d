@@ -71,6 +71,8 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T44** The ground itself. `terrain.bin` comes from a 30 m radar model with roofs and trees in it; the city's laser-scanned Höjdmodell (CC0), which `measure_heights.py` already
   downloads, uses the same zero. Compared at the middle of 22,310 houses: 22% stand on ground more than 3 m wrong, 6% more than 6 m; at Chalmers 39% and 9%. Measured walls sink
   into slopes that are not there, for example at 673, 2447. Hills, bridges, tunnels and `clear_streets.mjs` are tuned to the old ground, so it is a round of its own.
+- **T18** Looking exactly north-east, south-east, south-west or north-west (45°, 135°, 225°, 315°), large blue and white shapes of the sky are drawn over the houses and trees. Seen in
+  headless Chromium, Standard, `?t=14`, at -1606, 2350 facing 225°; a degree to the side it is gone. Not checked on a real graphics card.
 - **T15** Café tables, chairs and their guests get their height from the bare terrain and seem to sink into the slabs laid on top later: shoes and bags vanish. Avenyn, in front of the café near 545, 800, in both quality levels.
 - **T45** Linnégatan, -931,1033 and all along: two carriageways of 8 m, so that the kerb runs along the middle of the cycle path. In the aerial photo of 2025 each way
   has one lane, then a strip of trees and parked cars, then the cycle path of slabs beside the pavement.
