@@ -58,7 +58,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
       // The letterbox: at the gate, or where a hedge fills that spot on the other side, or else a step further in.
       for (const [back, o] of [[0.75, side], [0.75, -side], [1.35, side], [1.35, -side]]) {
         const bx = x + ux * (end - back) - uz * BESIDE * o, bz = z + uz * (end - back) + ux * BESIDE * o;
-        if (!free(bx, bz) || ctx.blockedAt(bx, bz) || hedged(bx, bz, 0.72)) continue;
+        if (!free(bx, bz) || ctx.blockedAt(bx, bz) || hedged(bx, bz, 0.72) || crowded(bx, bz, 0.4)) continue;
         things.letterbox.push({ x: bx, z: bz, rot, luck: hash(v.x, v.z, 41) }); occupy(bx, bz);
         break;
       }
@@ -135,7 +135,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
     // Large bushes, left to grow: lilac, hazel, mock orange. Not close to a door, and off the wall.
     for (let b = 0, kin = hash(v.x, v.z, 131); b < bushes; b++) for (let t = 0; t < 7; t++) {
       const h = (k) => hash(v.x + t * 1.3, v.z + b * 2.7, k), a = 6.283 * h(132), wide = 1.9 + 1.2 * h(133), r = wide * 0.45, d = v.half + r + 0.4 + 8 * h(134), x = v.x + Math.cos(a) * d, z = v.z + Math.sin(a) * d;
-      if (doors.near(x, z, r + 3).some(([p, q]) => Math.hypot(p - x, q - z) < r + 3) || !free(x, z, r + 0.3) || crowded(x, z, r + 0.4)) continue;
+      if (doors.near(x, z, r + 3).some(([p, q]) => Math.hypot(p - x, q - z) < r + 3) || !free(x, z, r + 0.5) || crowded(x, z, r + 0.4)) continue;
       if (![0, 1, 2, 3, 4, 5].every((q) => { const px = x + (r + 0.35) * Math.cos(q * 1.047), pz = z + (r + 0.35) * Math.sin(q * 1.047); return !ctx.blockedAt(px, pz) && lawn(px, pz); })) continue;
       Object.assign(add(x, z, 1, 0, 1.2, 'bush', 'bush', (kin + 0.31 * b) % 1, wide * (0.9 + 0.35 * h(135))), { wide, rot: 6.283 * h(136) });
       for (let q = 0; q < 6; q++) occupy(x + r * 0.9 * Math.cos(q * 1.047), z + r * 0.9 * Math.sin(q * 1.047)); // its whole width: the next garden puts things out too
