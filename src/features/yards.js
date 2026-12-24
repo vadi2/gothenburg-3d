@@ -48,7 +48,7 @@ export default {
       return mesh;
     };
     const shapes = { hedge: [hedge(THREE, true), hedge(THREE, false)], shrubs: [shrub(THREE, true), shrub(THREE, false)], bush: [bush(THREE, true), bush(THREE, false)] };
-    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body }; // for the low hedges between the graves, cemeteries.js
+    ctx.hedgeLook = { geometry: shapes.hedge[1], material: body, tall, spray: null }; // for the low hedges between the graves, cemeteries.js, and seminary-park.js
     const meshes = {};
     let flowers = null; // on some of the bushes
     for (const kind in shapes) { const big = kind === 'bush', material = big ? tall : body; meshes[kind] = { fine: make(`yard-${kind}`, shapes[kind][0], material, big ? 150 : 600, true), far: make(`yard-${kind}-far`, shapes[kind][1], material, big ? level.room / 4 : level.room, true), loose: null }; }
@@ -79,6 +79,7 @@ export default {
       const material = sprayMaterial(THREE, level.loose, map);
       const loose = sprayMaterial(THREE, level.loose * WILD, map);
       wet.push(material, loose);
+      ctx.hedgeLook.spray = loose;
       for (const one of [material, loose]) one.color.setScalar(rain);
       for (const kind in shapes) {
         const [many, size, scale, room] = { hedge: [1, 0.27, 0.9, 260], shrubs: [1.3, 0.27, 0.85, 260], bush: [8.5, 0.5, 2.5, 80] }[kind], wild = kind === 'bush';
