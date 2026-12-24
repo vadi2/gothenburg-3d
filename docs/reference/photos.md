@@ -93,6 +93,29 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | skeppsbron | [Commons: Skeppsbron Göteborg 2021](https://commons.wikimedia.org/wiki/File:Skeppsbron_G%C3%B6teborg_2021.jpg) | Alicia Fagerving, CC BY-SA 4.0 | 16 Aug 2021, 18:39, overcast | Otterhall, the heat plant's chimney, the red gable, a car park and a summer beach | -603,215 / 190 (a) |
 | stenpiren | [Commons: Stenpiren September 2016 02](https://commons.wikimedia.org/wiki/File:Stenpiren_September_2016_02.jpg) | Arild Vågen, CC BY-SA 4.0 | 24 Sep 2016, 09:38 | The terminal and its paving | -508,112 / 262 (a; the page's own coordinates put it at -552,142) |
 | bf A1–G5 | [browser-finds.md](browser-finds.md) | listed there | listed there | Avenyn, Haga, Magasinsgatan, Järntorget, Gustaf Adolfs torg, found in a browser by the owner's helper. **I have not seen these photos**; I used the notes | game compared at 369,612 / 143; 606,925 / 323; -480,975; -855,900; 10,45; -5,-20; -251,415 / 165 |
+| skansen-winter | [goteborg.com, 10 must-dos](https://www.goteborg.com/en/guides/10-must-dos-in-gothenburg) (`Skansen-Kronan_Bildbyran_2602`) | Bildbyrån, © | Feb 2026 (a), snow, low sun | The hill's open side with road and tunnel, Annedal behind | -745,1100, 58 m up / 156 (a) |
+| tradgard-air | [goteborg.com, the park](https://www.goteborg.com/en/places/the-garden-society-of-gothenburg) (`Tradgardsforeningen_Peter-Kvarnstrom_2605-1`) | Peter Kvarnström, © | May 2026 (a) | The park from above Nya Allén | 655,335, 45 m up / 325 (a) |
+| tradgard-fountain | same page (`..2307-9`) | same | Jul 2023 (a) | Fountain, planting, Palm House | not placed |
+| tradgard-gate | same page (`Entre-Tradgardsforeningen_Peter-Kvarnstrom_2305_01`) | same | May 2023 (a) | The entrance with its arch of letters | not placed |
+| gamla-ullevi-air | goteborg.com guides (`ga-ullevi-167-1`) | © goteborg.com | date unknown, summer, low sun | Gamla Ullevi, the glass office, police, Ullevi | 560,130, 80 m up / 95 (a) |
+| oscar-air | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Skansenkronan_Peter-Kvarnstrom_1803-1`) | Peter Kvarnström, © | Mar 2018 (a), snow | Oscar Fredrik's church, Masthuggskyrkan | -716,1236, 5 m up / 277 (a) |
+| vasastaden | goteborg.com guides (`Vasa-Kungspark_2410-4`) | © goteborg.com | Oct 2024 (a) | Brick houses with creeper | not placed |
+| vasaplatsen | goteborg.com guides (`Vasaplatsen_Klara-Hammerth_2505_1`) | Klara Hammerth, © | May 2025 (a) | Brick house by the green | near 165,860 (a), direction not known |
+| majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
+| storan-front | goteborg.com guides (`Stora-Teatern_2505`) | © goteborg.com | May 2025 (a) | Front of Stora Teatern | 290,462 / 226 (a) |
+| sjomanskyrkan | goteborg.com guides (`Skeppet_2305-5`) | © goteborg.com | May 2023 (a) | Sjömanskyrkan | -1928,874 / 8 (a) |
+| eriksberg-harbour | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Facade-exterior-drone-view-qualityhotel11`) | © goteborg.com | date unknown, after 2023 (a, Kronjuvelen finished), evening sun | Eriksberg's halls, the villa, Kronjuvelen | -3060,900, 70 m up / 355 (a) |
+| slakthuset | goteborg.com guides (`GKH-Slakthuset_43`) | © goteborg.com | date unknown | A yard with halls and planters | about 2040,-2400 (a), direction not known |
+| slakthuset-plan | [Göteborgs slakthus, antikvarisk varsamhetsplan (PDF)](https://www.higab.se/app/uploads/2015/11/Varsamhetsplan-Slakthuset.pdf), pages 13 to 35 | Johanna Lange, Lindholm Restaurering AB for Higab, © | June 2015; some photos earlier (a) | Every old house, close up; plan and elevations of 1902 | 2145,-2368 and round it |
+| domkyrkan-west | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Domkyrkan_Peter-Kvarnstrom_2305_02`) | Peter Kvarnström, © | May 2023 (a) | West front and yard | -182,300 / 85 (a) |
+| domkyrkan-roof | [goteborg.com guides](https://www.goteborg.com/en/guides/haga) (`Domkyrkan_Peter-Kvarnstrom_2605-3`) | Peter Kvarnström, © | May 2026 (a) | Nave roof and the city from the tower | -100,297, 48 m up / 100 (a) |
+| masthugg-winter | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Masthuggskyrkan_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), snow | Tower, cap and roof | -1500,900, 45 m up / 226 (a) |
+| saluhallen | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Saluhallen_Peter-Kvarnstrom_1912-2`) | Peter Kvarnström, © | Dec 2019 (a) | Market hall, barrel roof and awnings | 128,462 / 318 (a) |
+| kronhuset | goteborg.com guides (`Kronhusomradet_-Kvarnstrom_2311-5`) | Peter Kvarnström, © (a) | Nov 2023 (a) | Kronhuset and its yard | -150,-15 / 325 (a) |
+| vattentornet | goteborg.com guides (`Vattentornet-i-Slottsskogen_Higab-Hans-Wretling`) | Higab, Hans Wretling, © | date unknown | The water tower in Slottsskogen | -1475,2425 / 325 (a) |
+| hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 610,1000 / 45 (a) |
+| balte | goteborg.com guides (`baltesspannarparken-43-1`) | © goteborg.com | date unknown, summer | The park, its fountain, Stora Teatern | 430,575, 70 m up / 312 (a) |
+| jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -520,-1000, 28 m up / 318 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
