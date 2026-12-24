@@ -69,6 +69,14 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 - Of 3,519 crossings 1,696 have a zebra and 975 squares, 466 of them both; 1,232 have no paint. The game painted a zebra at all of them.
 - Where bikes and walkers cross side by side, bikes are mostly on the side of the junction. The game does so everywhere until the paths say it themselves.
 
+## How many ride there
+- The city counted 5,130 cyclists a day on Vasagatan in 2006 and 4,630 in 2007, 3,680 on the old Göta älvbron, 3,600 on Ullevigatan and 2,800 on
+  Örgrytevägen in 2006, on weekdays in summer ([Cykelåret i Göteborg 2007](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/Cykeltrafik_3_Cykelåret%20i%20Göteborg%202007.pdf)).
+  Read from a search result, not from the report itself; newer counts were not found.
+- The game (`src/features/cyclists.js`) takes a tenth of a day for the busiest hour: about one cyclist every 35 m on the paths in the centre at 7:30 and 17:00,
+  a tenth of that in the suburbs, few at night, half as many in rain.
+- They ride on everything that leads somewhere, 184 km. `tests/cyclists.mjs` rides all of it and watches three places with traffic and people.
+
 ## The main routes in the game
 `tests/bike-routes.mjs` follows 17 lines, 32.7 km, taken from OpenStreetMap by `pipeline/bike_routes.py`. On 24 December, before any repair:
 

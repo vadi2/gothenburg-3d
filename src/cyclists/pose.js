@@ -61,9 +61,16 @@ export function withHelmet(THREE, geo, fine) {
     for (let i = 0; i < count; i++) parts.push(5, 8, HAT);
     for (const i of g.index.array) index.push(base + i);
   };
-  const [w, h] = fine ? [18, 8] : [8, 4];
-  add(new THREE.SphereGeometry(1, w, h, 0, Math.PI * 2, 0, 1.72).rotateX(-0.12).scale(0.098, 0.115, 0.13).translate(0, 1.708, -0.006));
-  if (fine) add(new THREE.TorusGeometry(1, 0.055, 5, 22).rotateX(Math.PI / 2 - 0.12).scale(0.095, 0.115, 0.127).translate(0, 1.694, -0.006));
+  const [w, h] = fine ? [28, 10] : [8, 4];
+  // The rim curves: high over the ears, low at the back. Three grooves run from front to back, as deep as air holes look from a few metres.
+  const shell = new THREE.SphereGeometry(1, w, h, 0, Math.PI * 2, 0, 1.75), v = shell.attributes.position;
+  for (let i = 0; i < v.count; i++) {
+    const x = v.getX(i), y = v.getY(i), z = v.getZ(i), side = Math.abs(x), rim = Math.max(0, 0.35 - y);
+    const groove = fine && y > 0.3 ? 0.07 * Math.max(0, Math.cos(side * 11)) * Math.min(1, (y - 0.3) * 4) : 0;
+    v.setXYZ(i, x * (1 - groove), y * (1 - groove) + rim * (0.3 * side - (z < 0 ? 0.45 * -z : 0)), z * (z < 0 ? 1.06 : 1));
+  }
+  shell.computeVertexNormals();
+  add(shell.rotateX(-0.1).scale(0.1, 0.108, 0.134).translate(0, 1.7, -0.006));
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));

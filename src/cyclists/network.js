@@ -101,12 +101,13 @@ export function along(e, s, out = [0, 0, 0, 0]) {
 
 const ends = [0, 0, 0, 0], begins = [0, 0, 0, 0];
 /** Where to after e: mostly straight on, and along cycle paths rather than other ones. */
-export function onward(e, random) {
+export function onward(e, random, open) {
   if (e.to.length < 2) return e.to[0];
+  const free = e.to.filter((o) => open(o)), ways = free.length ? free : e.to;
   along(e, e.len, ends);
   let sum = 0;
-  const odds = e.to.map((o) => { along(o, 0, begins); const w = Math.exp(2.4 * (ends[2] * begins[2] + ends[3] * begins[3])) * (o.own ? 1 : 0.12); sum += w; return w; });
+  const odds = ways.map((o) => { along(o, 0, begins); const w = Math.exp(2.4 * (ends[2] * begins[2] + ends[3] * begins[3])) * (o.own ? 1 : 0.12); sum += w; return w; });
   let r = random() * sum;
-  for (let i = 0; i < odds.length; i++) if ((r -= odds[i]) < 0) return e.to[i];
-  return e.to[0];
+  for (let i = 0; i < odds.length; i++) if ((r -= odds[i]) < 0) return ways[i];
+  return ways[0];
 }

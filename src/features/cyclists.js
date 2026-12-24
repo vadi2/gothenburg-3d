@@ -4,7 +4,7 @@ import { bodyGeometry, dress, POSE_GLSL, F_PACK, F_HAT, HAIR, TOP, LEGS_IN } fro
 import { TOPS, JEANS, LEGS, SKINS, HAIRS, DARK_HAIRS } from './people.js';
 import { BIKE, withHelmet } from '../cyclists/pose.js';
 import { bikeMesh, HIGH, LOW, BASKET, PANNIERS, CHILD_SEAT } from '../cyclists/bike-model.js';
-import { cycleNetwork, cellKey, CELL } from '../cyclists/network.js';
+import { cycleNetwork, along, cellKey, CELL } from '../cyclists/network.js';
 import { newRider, think, move } from '../cyclists/riders.js';
 import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
@@ -33,13 +33,22 @@ export default {
       share = (v0 + ((v1 - v0) * (sky.time - h0)) / (h1 - h0)) * (sky.rain > 0 ? 0.55 : 1);
     });
 
+    /** No wall across it? Some paths lead through a house that stands wrong on the map, or the other way round. */
+    const spot = [0, 0, 0, 0];
+    function clear(e) {
+      if (e.open !== undefined) return e.open;
+      e.open = true;
+      for (let s = 0; s < e.len && e.open; s += 0.8) { along(e, s, spot); e.open = !ctx.blockedAt(spot[0] - spot[3] * e.base, spot[1] + spot[2] * e.base); }
+      return e.open;
+    }
+    const open = (e, further = 4) => clear(e) && (!further || e.to.some((o) => open(o, further - 1)));
     const colour = new THREE.Color();
     const packed = (hex) => {
       const n = colour.set(hex).getHex(THREE.SRGBColorSpace), k = between(0.9, 1.1), ch = (s) => Math.min(255, Math.round(((n >> s) & 255) * k));
       return ch(16) * 65536 + ch(8) * 256 + ch(0);
     };
     function somebody(edge, s) {
-      const r = newRider(edge, s, random), woman = random() < 0.48, tone = (random() * SKINS.length) | 0, dark = SKINS.length - tone, sport = random() < 0.22 ? between(0.6, 1) : between(0, 0.35);
+      const r = newRider(edge, s, random, open), woman = random() < 0.48, tone = (random() * SKINS.length) | 0, dark = SKINS.length - tone, sport = random() < 0.22 ? between(0.6, 1) : between(0, 0.35);
       const top = pick([TOP.OPEN, TOP.OPEN, TOP.SWEATER, TOP.HOODIE, TOP.TEE]), legs = top === TOP.TEE && random() < 0.4 ? LEGS_IN.SHORTS : random() < 0.6 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS;
       const low = random() < (woman ? 0.7 : 0.25), load = random();
       return Object.assign(r, {
@@ -71,7 +80,9 @@ export default {
       for (let t = 0; t < (jumped ? MOST : 3) && list.length < want && places.length; t++) {
         let k = random() * sum, i = 0;
         while (i < places.length - 2 && (k -= places[i + 1]) > 0) i += 2;
-        const [edge, s] = places[i], r = somebody(edge, Math.max(0, Math.min(edge.len, s + (random() - 0.5) * 20)));
+        const [edge, s] = places[i];
+        if (!open(edge)) continue;
+        const r = somebody(edge, Math.max(0, Math.min(edge.len, s + (random() - 0.5) * 20)));
         if (!list.some((o) => Math.hypot(o.x - r.x, o.z - r.z) < 6) && !ctx.blockedAt(r.x, r.z)) list.push(r);
       }
       ctx.stats.cyclistsWanted = Math.round(want);
@@ -91,7 +102,7 @@ export default {
       for (const v of ctx.traffic?.vehicles ?? []) if (!v.gone && v.heading !== null && !far(v)) cars.push({ x: v.x, z: v.z, dx: Math.sin(v.heading), dz: Math.cos(v.heading), half: v.type.length / 2, room: v.type.width / 2 + 0.55, speed: Math.max(0, v.speed) });
       for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed });
     }
-    const post = (x, z, dx, dz) => !!ctx.postAt?.(x, z, 0.3, dx, dz);
+    const post = (x, z, dx, dz) => !!ctx.postAt?.(x, z, 0.3, dx, dz) || ctx.blockedAt(x, z);
 
     // ---------- Drawing.
     function crowd(level, name, material, depth) {
