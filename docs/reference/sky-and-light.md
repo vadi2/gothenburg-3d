@@ -13,7 +13,8 @@ Seen [haga-street, haga-above, tredje-lang, magasin-air]:
 
 ## Summer day
 Seen [canal, jarntorget-trams]: deep blue overhead, paler down, real heaped clouds with flat grey bases and sharp white tops. Shadows
-have clear edges but are filled with blue and with light from sunlit walls.
+have clear edges but are filled with blue and with light from sunlit walls. On a day of broken cloud the clouds' own
+shadows cross the streets with soft edges [browser-finds A2]; in the game since T18's round 31 (`sky-cloud-shade.js`), fading out as the sun gets low.
 
 ## Cloudy
 Seen [avenyn-air]: no shadows, wet-looking dark asphalt, and painted roofs look *more* colourful than in sun.
