@@ -28,7 +28,7 @@ export const LOOKS = {
   // The sheds between their gardens. Their walls hardly show: a guess.
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
   kaShedWhite: { style: PLAIN, walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
-  kaShedGrey: { style: PLAIN, walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
+  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#d5d3cb'], cap: '#8c9296', deck: ['#7d8488'] },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
   kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
@@ -109,6 +109,7 @@ export const LOOKS = {
   kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#8b9298', pitch: 0.2 }), // the long house at Töpelsgatan; its walls are a guess
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
+  kaWalker: { style: PLAIN, walls: ['#6b5a47'], roof: 'pyramidal', pitch: 0.2, sheet: '#7f888e' }, // where the horses of the riding school walk in a ring; its walls are a guess
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
   // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
@@ -297,6 +298,9 @@ const HOUSES = {
   kaCabin: [
     [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
     [3674, 252], [3674, 247], [3686, 248], [3686, 253],
+  ],
+  kaWalker: [
+    [3534, 891],
   ],
   kaCorner: [
     [2971, 450],

@@ -20,7 +20,8 @@ PAVED = [  # stays paved in the middle of the gardens
     Polygon([(2370, 225), (2745, 225), (2745, 366), (2650, 366), (2560, 374), (2480, 385), (2370, 397)]),  # patio houses, with lanes and garages
     box(2732, 526, 2758, 562),        # the court inside the rows at Daltorpsgatan
     box(2794, 484, 2850, 640),        # the tennis hall there
-    box(3370, 620, 3620, 960),        # the tennis halls and the riding school
+    box(3370, 620, 3620, 960).difference(  # the tennis halls and the riding school, but not the wood round Lilla Torp's old house
+        Polygon([(3365, 710), (3411, 726), (3443, 820), (3451, 841), (3473, 850), (3457, 879), (3489, 896), (3505, 920), (3505, 960), (3365, 960)])),
     box(2490, -146, 2790, 105),       # the schools in the north
     box(2140, 770, 2630, 885),        # along the tramway: not a yard
 ]
