@@ -1,12 +1,14 @@
 """Pictures of trees with real leaves, for the middle distance in the game (src/features/trees/cards.js). See docs/blender.md.
 
-  python pipeline/blender/tree_pictures.py linden|birch|spruce tree.bin out-prefix [--samples 48] [--views 8]
+  python pipeline/blender/tree_pictures.py linden|birch|spruce tree.bin out-prefix [--samples 48] [--views 8] [--up 5,22,42,66]
 
 tree.bin comes from export-trees.mjs: the wood of the game's tree, and its cards with leaves on them. In the place of every card grows a
 twig with single leaves, scanned ones; a spruce keeps its scanned boughs, and gets twice as many. Cycles then takes one picture per side, framed as in src/features/trees/cards.js:
   <prefix>-sky.npy   [view, y, x, rgba]: colour under an even sky, linear, with the shade inside the crown; coverage
   <prefix>-sun.npy   [view, y, x, 4]: how much sunlight comes back: even + slope . direction to the sun (the game's axes), times
                      the colour under the sky. Includes the crown's shadow on itself and the light that comes through the leaves.
+--up: seen from so many degrees above the horizon instead, in square pictures of SQUARE metres around the middle of the tree (src/features/trees/above.js).
+The views then come height by height.
 """
 import argparse
 import math
@@ -24,6 +26,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path
 import build_leaf_cards as scans  # noqa: E402
 
 WIDE, HIGH, FOOT, CELL = 8.4, 12.6, -0.15, (256, 384)  # as in cards.js
+SQUARE, PIXELS = 13.6, 192  # m as in above.js; pack_pictures.py makes 128 pixels of these
 # Colours as in trees.js. long: a leaf with its stalk, m; gap: between leaves on a twig, m; hang: how much twigs bend down; through: light through a leaf.
 KINDS = {
     'linden': dict(leaf='#4f6b38', bark='#5d574e', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),
@@ -34,6 +37,7 @@ KINDS = {
 a = argparse.ArgumentParser()
 a.add_argument('kind', choices=KINDS); a.add_argument('tree'); a.add_argument('out')
 a.add_argument('--samples', type=int, default=48); a.add_argument('--views', type=int, default=8)
+a.add_argument('--up', type=lambda v: [float(e) for e in v.split(',')], default=None)
 a = a.parse_args(); K = KINDS[a.kind]
 t0 = time.time()
 say = lambda *w: print(f'{time.time() - t0:6.1f} s', *w, flush=True)
@@ -186,9 +190,9 @@ t.links.new(tc.outputs['Generated'], sep.inputs[0]); t.links.new(sep.outputs[2],
 mr.inputs[1].default_value, mr.inputs[2].default_value, mr.inputs[3].default_value, mr.inputs[4].default_value = -0.05, 0.05, 0.3, 1.0
 t.links.new(mr.outputs[0], bg.inputs[0]); t.links.new(bg.outputs[0], wo.inputs[0])
 lamp = bpy.data.lights.new('sun', 'SUN'); lamp.angle = 0.0093; sun = bpy.data.objects.new('sun', lamp); sc.collection.objects.link(sun)
-cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.sensor_fit = 'VERTICAL'; cam.ortho_scale = HIGH; cam.clip_end = 60
+cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.sensor_fit = 'VERTICAL'; cam.ortho_scale = SQUARE if a.up else HIGH; cam.clip_end = 60
 eye = bpy.data.objects.new('cam', cam); sc.collection.objects.link(eye); sc.camera = eye
-sc.render.resolution_x, sc.render.resolution_y = CELL
+sc.render.resolution_x, sc.render.resolution_y = (PIXELS, PIXELS) if a.up else CELL
 sc.render.film_transparent = True; sc.cycles.max_bounces = 8; sc.cycles.diffuse_bounces = 4; sc.cycles.transparent_max_bounces = 48; sc.cycles.use_denoising = False
 sc.render.use_persistent_data = True; sc.view_settings.view_transform = 'Raw'
 sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.color_depth = '32'
@@ -207,10 +211,10 @@ dirs = np.array([[math.cos(math.radians(e)) * math.cos(math.radians(z)), math.si
 fit = np.linalg.pinv(np.concatenate([np.ones((len(dirs), 1)), dirs], 1))
 grey = lambda p: p[..., :3] @ [0.2126, 0.7152, 0.0722]
 skies, suns = [], []
-for k in range(a.views):
+for up, k in ((math.radians(e), k) for e in a.up or [0] for k in range(a.views)):
     q = k / a.views * math.tau
-    p = np.array([math.cos(q) * 25, FOOT + HIGH / 2, math.sin(q) * 25])
-    eye.location = turn(p); eye.rotation_euler = mathutils.Vector(turn(np.array([p[0], 0, p[2]]))).to_track_quat('Z', 'Y').to_euler()
+    p = np.array([math.cos(q) * math.cos(up), math.sin(up), math.sin(q) * math.cos(up)]) * 25
+    eye.location = turn(p + [0, FOOT + HIGH / 2, 0]); eye.rotation_euler = mathutils.Vector(turn(p)).to_track_quat('Z', 'Y').to_euler()
     lamp.energy = 0; bg.inputs[1].default_value = 1.0
     sky = shoot(a.samples * 3); bg.inputs[1].default_value = 0.0; lamp.energy = math.pi
     lit = []
@@ -218,5 +222,5 @@ for k in range(a.views):
         sun.rotation_euler = mathutils.Vector(turn(d)).to_track_quat('Z', 'Y').to_euler(); lit.append(grey(shoot(a.samples)))
     ratio = np.stack(lit) / np.maximum(grey(sky), 1e-4)
     skies.append(sky); suns.append(np.tensordot(fit, np.minimum(ratio, 6), 1).transpose(1, 2, 0))
-    say(f'view {k}: covers {(sky[..., 3] > 0.5).mean():.2f}, sun {ratio[:, sky[..., 3] > 0.5].mean():.2f} of sky')
+    say(f'{math.degrees(up):.0f} degrees up, view {k}: covers {(sky[..., 3] > 0.5).mean():.2f}, sun {ratio[:, sky[..., 3] > 0.5].mean():.2f} of sky')
 np.save(a.out + '-sky.npy', np.stack(skies).astype('f4')); np.save(a.out + '-sun.npy', np.stack(suns).astype('f4'))
