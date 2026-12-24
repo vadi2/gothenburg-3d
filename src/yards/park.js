@@ -32,7 +32,7 @@ const LEAVES = [0.19, 0.27, 0.11];
 const PETALS = [[0.62, 0.05, 0.1], [0.72, 0.2, 0.3], [0.78, 0.66, 0.58], [0.45, 0.02, 0.04], [0.75, 0.42, 0.12], [0.76, 0.36, 0.42]];
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
-const inside = (r, x, z) => {
+export const inside = (r, x, z) => {
   let odd = false;
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd;
   return odd;
