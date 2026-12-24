@@ -206,14 +206,9 @@ export default {
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
-      // Tables go between the lamps, benches and trees: see elbow-room.js. All three are there by now, as a rule.
+      // Tables go between the lamps, benches and trees: see elbow-room.js. However long a slow machine takes for them.
       while (ctx.furniture && !ctx.furniture.done) yield true;
-      // In case the trees failed to load: give up once their planting has stood still for so long. A slow machine may need longer in all.
-      const STILL = 20000;
-      for (let since = performance.now(), ms; !ctx.trees && 'feature:trees' in ctx.timings && performance.now() - since < STILL;) {
-        if (ms !== ctx.stats.treesMs) { ms = ctx.stats.treesMs; since = performance.now(); }
-        yield true;
-      }
+      while (ctx.treesComing) yield true;
       yield* publishTables(ctx, shops, atlas);
       furnishYards(ctx);
       return shops;

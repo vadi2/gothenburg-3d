@@ -1,6 +1,8 @@
 # Valhalla: the bath, the training halls and the sports ground
 
-Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. In the game: one large block of red brick, a lawn, and a red town house where the low stand should be.**
+Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. Since #713 the bath, the training halls and the ice rink are right in the game; the football ground and the car park are not.**
+
+**State on e7b0a16 (Standard):** built: yellow brick, glass front with its balcony, boiler house, rusty chimney, halls under pale sheet, rink. **Left:** the west stand is a closed grey hall, the east stand a red town house of three floors, the changing rooms a white palace; no lines on the pitch, no masts; lawn where the car park and the gravel should be. Where the text below says "in the game" about the bath and the halls, it is the older state.
 **Seen** = in a photo, (w) = written in the source, (p) = measured on the report's plan or elevations against the map's outlines, (a) = assumed. Photo names: [photos.md](photos.md): [valhalla], [event], [scandinavium-2024].
 Compared in Standard on 2125e0c, in Cinematic on 36d4005 from 1492,905 only: the same red block, with sharper brick, a few shrubs and clearer reflections.
 

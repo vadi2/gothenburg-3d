@@ -3,7 +3,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { drawing, drawOnce, paceFrames, screenshot } from './lib/frames.mjs';
+import { drawOnce, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -29,6 +29,7 @@ async function open(query) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await paceFrames(page);
+  await startUndrawn(page);
   await page.goto(`http://localhost:${PORT}/${query}`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   // Game time, not wall time or frames: rendering speed must not decide the outcome.
@@ -53,7 +54,6 @@ const LIGHT = 'only=roads,touch-controls,map-gestures';
 
 async function flyChecks() {
   const { page, errors, W, H, cdp, touch, play, state } = await open(`?${LIGHT}`);
-  await drawing(page, false);
   const c = [W / 2, H / 2];
   let a = await state();
   await touch('touchStart', c); await touch('touchMove', [c[0], c[1] - 60]); await play(0.5);
@@ -120,7 +120,6 @@ async function flyChecks() {
 
 async function rideChecks() {
   const { page, errors, W, H, stick: s, touch, play, state, box } = await open(`?ride&x=0&z=0&${LIGHT}`);
-  await drawing(page, false);
   await play(0.2);
   const sprint = await box('#touch .sprint');
   await touch('touchStart', s); await touch('touchMove', [s[0], s[1] - 28]); await play(3);
@@ -165,7 +164,6 @@ const overlaps = (page) => page.evaluate(() => {
 async function fullCity() {
   const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('');
   const picture = async (name) => { await drawOnce(page); await shot(name); };
-  await drawing(page, false);
   await play(1.5); await picture('fly'); // by then the round map is filled in
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
   await page.evaluate(() => window.__game.land(0, 0)); await play(0.5);
