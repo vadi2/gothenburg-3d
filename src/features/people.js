@@ -128,10 +128,11 @@ export default {
         from = i; run = 0;
       }
     }
-    // Paths that run through buildings (arcades, indoor malls) are closed. Checked on first use.
+    // Paths that run through buildings (arcades, indoor malls) are closed. Checked on first use,
+    // and again once the restaurants have put their terraces out: some fill the footway.
     function isOpen(e) {
-      if (e.open !== null) return e.open;
-      e.open = true;
+      if (e.open !== null && e.seen === ctx.seating?.placed) return e.open;
+      e.open = true; e.seen = ctx.seating?.placed;
       const p = e.xz;
       for (let i = 0; i < p.length - 2 && e.open; i += 2) {
         const n = Math.max(1, Math.ceil((e.cum[i / 2 + 1] - e.cum[i / 2]) / 3));
@@ -715,6 +716,7 @@ export default {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
           g.squeeze = !!(inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz));
           if (g.fresh && g.squeeze) g.shrink = 0;
+          if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
