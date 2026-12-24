@@ -352,13 +352,13 @@ function* createTiles(ctx, group, items) {
       t.kinds[BENCH].forEach((it, i) => {
         const up = ctx.platformAt(it.x, it.z);
         if (!up) return;
-        it.y += up; it.roll = 0;
-        if (m) show(it, true);
+        it.y = ctx.heightAt(it.x, it.z) + up; it.roll = 0;
+        if (m && !it.near) show(it, true);
       });
     }
   }
 
-  /** Then, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
+  /** From the start, a few per frame: a bench where a path or street covers the ground stands on that, not in it. */
   let settled = 0;
   const seats = list.flatMap((t) => t.kinds[BENCH]);
   function lift(it) {
@@ -404,7 +404,7 @@ function* createTiles(ctx, group, items) {
   return {
     update({ x, y, z }) {
       if (!raised && ctx.platformAt) { raise(); near.reset(); }
-      if (raised && ctx.floor) settle();
+      if (ctx.floor) settle();
       near.update(x, y, z, show);
       if ((x - lx) ** 2 + (y - ly) ** 2 + (z - lz) ** 2 < 25) return;
       let built = 0;
