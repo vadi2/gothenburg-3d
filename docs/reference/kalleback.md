@@ -19,11 +19,21 @@ thesis of 2022 on Kallebäcks Terrasser with the authors' own photos (odr.chalme
 | Smörgatan's slabs | 2827–2979, 2930–3126 | Red brick on every gable; roofs grey, green, blue-grey and brown; red balconies on the one with the green roof | The same |
 | Smörgatan's towers, 13 to 16 floors | 2777–2793, 3196–3276 | White, dark green, charcoal, all with gold-coloured balconies, concrete at street level | The same, with balconies of one size; the real ones differ from side to side |
 | Kallebäcks Terrasser, from 2019 | 2600–2806, 2912–3131 | Render, brick, painted concrete, tiles; ground floor in another material; roofs of dark sheet; fronts that change colour along the wall: rose, sage green, ochre, terracotta, charcoal | `hues`: the colour changes about every 17 m. Which colour stands where is only roughly right |
-| School, nursery school | 2670, 3080; 2757, 3156 | "Cedar shingles" | Brown, flat roof |
+| School, nursery school | 2658, 3079; 2757, 3156 | "Cedar shingles"; the school's east part is a low deck with a playground on it (photo) | Brown, flat roof; the deck without the swings and sand |
 | Office along the motorway, 2022 (`districts/kalleback-office.js`) | 2519, 3062 | Beige-grey fronts, slabs like Bohuslän granite in black, green and red. Four parts that step up the slope, eaves at 32.1, 34.8, 38.5 and 42.7 m above the sea and set back floors at 38.8, 42.6 and 46 m (survey); roofs grey, with rows of solar panels (photo) | The same levels to about half a metre; the northernmost set back floor (36.1 m) is a guess after the others; one beige-grey, darker on top |
 
 Not done: penthouses and roof terraces of the towers, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
 the buildings by the river west of the motorway (the printing works of 1960 among them), Däckshuset (`landmarks/friberger-deck.js`, see below). The site at 2560, 3000 was a building site in 2025.
+
+## Houses in steps (`pipeline/blocks/kalleback_levels.py`, `districts/kalleback-hill.js`)
+
+One height each on the map; the survey has several. Metres above the sea, and what they became over the foot of the house in the game:
+- **White tower 2604, 2949**: five strips, 55.7, 64.4, 72.8, 64.4 and 55.7 (40, 48.8 and 57.2 m high). **School 2670, 3080**: 39.9 and 27.7. **Bent house 2712, 2936**: 36.0, its end 41.4.
+- **Hall 2455, 2799** along the motorway: 25.4 in the north, about 21.8 along the middle, 15 to 16 along the west side and round the edges.
+- **Office of three wings 3125, 3335**: 110.4, 107 and 107 to 108, a hall at 102 to the west, courts at 99 between; round stairs up to 116 and 111.
+- **Office of 2002, 3226, 3589** (year: its owner's reports): 111.2 round the yards, 121.7 and 130 in the north, 130.6 in the south, a hall at 115.6.
+- **Measured:** the levels. **Read off the photo:** most lines between the parts, the panels, that the three wings have ridged roofs of sheet. **Guessed:** every wall and window of both offices and the hall, the slope of the wings' roofs.
+- **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings, cars in the yards of the office of 2002.
 
 ## Däckshuset, Smörgatan 23 to 27 (3023, 3048), Erik Friberger 1960
 

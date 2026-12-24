@@ -13,6 +13,8 @@ const low = (felt, more) => ({ style: MODERN, walls: [PALE], seed: 60, roof: 'fl
 const large = (more) => ({ style: MODERN, walls: [WHITE], seed: 60, roof: 'flat', cap: WHITE, felt: '#d3d8d4', ...more });
 const hall = (felt, more) => ({ style: INDUSTRY, walls: ['#b9b5ab'], roof: 'flat', cap: '#8a8e8f', felt, ...more });
 
+const PANELS = [[3190, 3577, 3212, 3560.5, 4.5], [3230.5, 3567, 3238.5, 3600, 5.5], [3238, 3563, 3246, 3600, 5.5], [3187, 3590, 3207, 3619, 6], [3220, 3628, 3237, 3613, 4]]; // the roof round the yards has no raised edge, so they lie 0.7 m higher than elsewhere
+
 export const LOOKS = {
   hillNorth: wing({ tower: stair(3157.4, 3284, 2.6, 23.5) }),
   hillMiddle: wing(),
@@ -20,7 +22,7 @@ export const LOOKS = {
   hillFlat: low(FELT),
   hillCourt: low('#5f6769', { noPlant: 1 }),
   hillPorch: low(FELT, { noPlant: 1, hall: 1 }),
-  hillLarge: large({ noPlant: 1, solar: { at: [[3190, 3577, 3212, 3560.5, 4.5], [3230.5, 3567, 3238.5, 3600, 5.5], [3238, 3563, 3246, 3600, 5.5], [3187, 3590, 3207, 3619, 6], [3220, 3628, 3237, 3613, 4]] } }),
+  hillLarge: large({ noPlant: 1, solar: { at: PANELS.map((p) => [...p, 0.7]) } }),
   hillTall: large(),
   hillLargeLow: large({ noPlant: 1 }),
   // A long hall in many lengths, workshops and shops, roofed in grey felt.
