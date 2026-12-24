@@ -30,18 +30,16 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
-      - name: Install compiler and a software graphics driver
+      - name: Get the libraries and a software graphics driver
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang ninja-build nlohmann-json3-dev libstb-dev zlib1g-dev mesa-vulkan-drivers \
-            xorg-dev libwayland-dev libxkbcommon-dev wayland-protocols
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers
           curl -fsSL -o wgpu.zip "https://github.com/gfx-rs/wgpu-native/releases/download/$WGPU_VERSION/wgpu-linux-x86_64-release.zip"
           curl -fsSL -o glfw.zip "https://github.com/glfw/glfw/releases/download/$GLFW_VERSION/glfw-$GLFW_VERSION.zip"
           unzip -q wgpu.zip -d wgpu && unzip -q glfw.zip
+      # A program built on a new Linux does not start on an older one, so this happens inside Ubuntu 22.04.
       - name: Build
-        run: |
-          cmake -S renderer -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DWGPU_DIR="$PWD/wgpu" -DGLFW_SOURCE="$PWD/glfw-$GLFW_VERSION"
-          ninja -C build
+        run: docker run --rm -v "$PWD:/work" -w /work ubuntu:22.04 bash renderer/tools/build-linux.sh wgpu "glfw-$GLFW_VERSION" build
       - name: Test
         run: build/gbg-test
       - name: Do the shaders compile in a browser?
