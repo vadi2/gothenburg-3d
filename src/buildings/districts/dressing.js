@@ -1,10 +1,12 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows (`sill`: also below them, metres high), a thin row of windows under the
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`),
-// a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`. A look asks for them with `dress`. All of it is a few flat
+// a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`, and long bands of windows instead of single ones (`ribbon`: { wall, frame, from, to: metres up, every: bays to a band }) and
+// two columns under a small gable at the door (`columns`: their colour). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { dressKiosk } from './kiosks.js';
+import { tools } from './wall-art.js';
 
 const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin row; a wall without windows
 
@@ -22,6 +24,37 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   const portal = (b) => door && Math.abs(b - door + 1) <= 1;
   t.setDepth(0);
 
+  if (d.columns && door) {
+    const p = tools(t, { ax, ay, ux, uy, base, cap }), u = (door - 0.5) * bw, OUT = 0.42, TOP = 2.4;
+    p.paint(d.columns);
+    for (const e of [-1, 1]) { p.box(u + e * 0.8 - 0.09, u + e * 0.8 + 0.09, 0, TOP, OUT, OUT - 0.18); p.box(u + e * 0.8 - 0.13, u + e * 0.8 + 0.13, TOP - 0.1, TOP, OUT + 0.04, 0); }
+    p.box(u - 1, u + 1, TOP, TOP + 0.22, OUT + 0.06);
+    p.quad([[u - 1.05, TOP + 0.22], [u + 1.05, TOP + 0.22], [u, TOP + 0.68], [u, TOP + 0.68]], OUT + 0.06);
+    // The two slopes of its roof.
+    paint('#8a4b35');
+    for (const [a, b] of [[u - 1.1, u], [u, u + 1.1]]) {
+      const ya = a < u ? TOP + 0.2 : TOP + 0.72, yb = a < u ? TOP + 0.72 : TOP + 0.2, k = (yb - ya) / (b - a), l = Math.hypot(k, 1);
+      t.setNormal(-ux * k / l, 1 / l, uy * k / l); at(a, ya, OUT + 0.12); at(b, yb, OUT + 0.12); at(b, yb, 0); at(a, ya, 0); t.quad();
+    }
+  }
+  if (d.ribbon) {
+    // The wall over the shader's windows, then a frame, glass in it and posts, from pier to pier. The bay of the door stays as it is.
+    const { wall, frame, from, to, every } = d.ribbon, PIER = 0.35, EDGE = 0.07, runs = door ? [[0, door - 1], [door, bays]] : [[0, bays]];
+    for (const [b0, b1] of runs) {
+      if (b1 <= b0) continue;
+      paint(wall); flat(b0 * bw, b1 * bw, 0.1, to + 0.13, 0.02);
+      const n = Math.max(1, Math.round((b1 - b0) / every)), step = ((b1 - b0) * bw) / n;
+      for (let i = 0; i < n; i++) {
+        const a = b0 * bw + i * step + PIER, b = a + step - 2 * PIER, panes = Math.max(1, Math.round((b - a) / 1.1)), w = (b - a) / panes;
+        paint(frame); flat(a, b, from, to, 0.03);
+        for (let k = 0; k < panes; k++) {
+          const l = a + k * w + EDGE, r = a + (k + 1) * w - EDGE;
+          t.setColor(cap.set('#3a4144')); t.setFac(MODERN, seed, 1, 0); t.setNormal(nx, 0, nz);
+          at(l, from + EDGE, 0.04, 0.3, 0.6, 3, 3); at(r, from + EDGE, 0.04, 2.7, 0.6, 3, 3); at(r, to - EDGE, 0.04, 2.7, 2.4, 3, 3); at(l, to - EDGE, 0.04, 0.3, 2.4, 3, 3); t.quad();
+        }
+      }
+    }
+  }
   const facing = !d.to || nx * d.to[0] + nz * d.to[1] > 0.5;
   if (d.joints && facing) {
     // Rendered strips up the wall at both its ends, and one under the edge of the roof.

@@ -26,7 +26,7 @@ export const LOOKS = {
   ovBoardsRedSheet: boards({ pitch: 0.4, sheet: RED }),
   ovBoardsCopper: boards({ roof: 'hipped', pitch: 0.4, sheet: COPPER }),
   // Överåsgatan, 1925 to 1931: one floor under a very steep tiled roof with rooms in it.
-  ovSteep: boards({ pitch: 1.1, steep: 1 }),
+  ovSteep: boards({ pitch: 1.1, steep: 1, dress: { columns: '#e9e5da' } }),
   // Valåsgatan to Barrskogsgatan, 1930s: smooth light render (a guess: the book gives the style, not the wall).
   ovRender: render(),
   ovRenderHipped: render({ roof: 'hipped', pitch: 0.5 }),

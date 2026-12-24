@@ -119,8 +119,8 @@ export const LOOKS = {
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
   // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
-  // Green boards above the windows: the wall is green, its lower part rendered. The seed is one of those with red window frames.
-  kaAtrium: render(['#5b7359'], { tight: 1, pitch: 0.15, sheet: '#3b3c3e', foot: [2.45, '#e0dbce'], seed: 48 }),
+  // Green boards above the windows: the wall is green, its lower part rendered. The windows in bands with red frames; how long each band is: a guess.
+  kaAtrium: render(['#5b7359'], { sober: 1, fresh: 1, pitch: 0.15, sheet: '#4a5055', foot: [2.45, '#e0dbce'], seed: 48, dress: { ribbon: { wall: '#e0dbce', frame: '#96382f', from: 0.95, to: 2.35, every: 3 } } }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
