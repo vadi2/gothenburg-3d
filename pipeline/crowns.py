@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import polys, rings, write
-from build_trees import BELT_ROOM, BELTS, GRID, STRIP, THICKETS
+from build_trees import BELT_ROOM, BELTS, GRID, ROWS, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -79,6 +79,9 @@ STAND = 5.0                        # m between evergreens
 SURE = 1.0                         # log odds from which a square counts as evergreen
 TENDED = {"railway", "industrial", "construction", "residential", "commercial", "greenfield", "allotments", "cemetery", "grave_yard", "retail"}  # no wild wood there
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
+# Lawn in the shade of bare trees and houses, m, north up: as dark and green as evergreens. The slope between Liseberg's round hall and its gate
+LAWN = shapely.Polygon([(1429, -1164), (1444, -1163), (1452, -1178), (1452, -1190), (1438, -1190), (1433, -1176)])
+
 # The rose gardens of Trädgårdsföreningen: bushes in beds, rough like crowns. The same outlines as ROSES in src/yards/park.js, m, north up
 ROSES = [
     shapely.Polygon([(545, -96), (549, -78), (583, -45), (608, -40), (620, -53), (614, -78), (572, -104), (556, -108)]),
@@ -326,11 +329,15 @@ def main(raw="data-raw", out="public/data"):
     rand, side = np.random.default_rng(1621), int(KM * 1000 / STAND)
     x, y = np.meshgrid(np.arange(side), np.arange(side))
     spot = np.c_[WEST + (x.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND, NORTH - (y.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND]
-    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand, spot)]
+    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand.union(LAWN), spot)]
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
+    for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
+        mine = new & ~needle & shapely.contains_xy(g, city)
+        data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[mine]).ravel())
+        new &= ~mine
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space

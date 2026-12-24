@@ -2,6 +2,7 @@
 struct Hit { t: f32, u: f32, v: f32, tri: u32, inst: u32 };
 var<private> stack: array<vec2u, 40>;
 var<private> raysCast: u32 = 0u;
+var<private> through: bool = false; // does the nearest hit look through clear glass, as `any` always does?
 var<private> smoky: bool = false; // does the ray stop at smoke? Only what is seen directly or in a mirror does
 
 fn cutoutOpen(tri: u32, u: f32, v: f32) -> bool {
@@ -79,7 +80,7 @@ fn trace(o0: vec3f, d0: vec3f, tmax: f32, any_: bool) -> Hit {
       if (det != 0.0 && u >= 0.0 && v >= 0.0 && u + v <= 1.0 && tt > 0.0 && tt < hit.t) {
         let m = attrs[at].mat;
         if ((m & T_CUTOUT) != 0u && cutoutOpen(at, u, v)) { continue; }
-        if (any_ && (m & T_CLEAR) != 0u) { continue; }
+        if ((any_ || through) && (m & T_CLEAR) != 0u) { continue; }
         if ((m & T_SMOKE) != 0u && (any_ || !smoky)) { continue; }
         hit = Hit(tt, u, v, at, inst);
         if (any_) { return hit; }

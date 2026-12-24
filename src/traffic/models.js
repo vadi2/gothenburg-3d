@@ -8,14 +8,16 @@
 // see-through glass; the others are the same shape with fewer triangles and dark panes. `plain` ones, for far away, also
 // leave out what is a pixel or two there: wheel housings, trim, plates, mirrors, rims.
 
-import { lensPlace } from '../features/cars/lamps.js';
+import { lensPlace, tailPlace } from '../features/cars/lamps.js';
 
 /** What a vertex belongs to; the shader in features/traffic.js treats these differently. FIXED keeps its own colour. */
 export const PART = {
   FIXED: 0, PAINTED: 1, BRAKE_LIGHT: 2, WHEEL: 3, BLINK_RIGHT: 4, BLINK_LEFT: 5, HEADLIGHT: 6, LIT: 7, STEERED_WHEEL: 8,
   GLOSSY: 9, SKIN: 10, HAIR: 11, SHIRT: 12, CABIN: 13, LIT_CABIN: 14, SIGNED: 15, // look [colour, SIGNED, kind]: see cars/liveries.js
 };
-const P = PART;
+/** Red plastic that never lights up; the shader knows it by this colour, see cars/lamps.js. */
+export const REFLECTOR = 0x7c1210;
+const P = PART, TAIL = new Set([P.BRAKE_LIGHT, P.BLINK_RIGHT, P.BLINK_LEFT]);
 const PANE = 0x12181d, RUBBER = 0x17171a, PLASTIC = 0x1b1d1f, GAP = 0x0a0b0c, ALLOY = 0x8f9499, DISC = 0x55585c, LENS = 0xf4f3ea, HOUSING = 0x2a2e33;
 const RED = 0xa80f0c, AMBER = 0xff8a10, PLATE = 0xeeeeea, SEAT = 0x2b2d31, DASH = 0x1d1f22, LINER = 0x8b8a85;
 
@@ -71,7 +73,7 @@ export class Mesher {
       const l = typeof look === 'function' ? look(i, j, s) : look;
       if (!l) continue;
       const first = this.pos.length / 3, turn = (s < 0) !== inside;
-      const lens = l[1] === P.HEADLIGHT ? (onLens ??= lensPlace(pts, ni, nj)) : l[1] === P.SIGNED && ((u, v) => [s < 0 ? 1 - u / ni : u / ni, v / nj, l[2]]), was = this.centre;
+      const lens = l[1] === P.HEADLIGHT ? (onLens ??= lensPlace(pts, ni, nj)) : TAIL.has(l[1]) || l[0] === REFLECTOR ? (onLens ??= tailPlace(pts, ni, nj)) : l[1] === P.SIGNED && ((u, v) => [s < 0 ? 1 - u / ni : u / ni, v / nj, l[2]]), was = this.centre;
       for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]) {
         const k = id(u, v);
         if (lens) this.centre = lens(u, v); else if (place) this.centre = place(i, j, u, v);

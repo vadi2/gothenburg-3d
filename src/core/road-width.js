@@ -4,7 +4,7 @@
 import { gardenPath, seminaryPath } from './garden.js';
 import { labyrinthPath } from './labyrinth.js';
 
-/** Usual width per class, m. Highways and ramps have their own in the data (`w`, see pipeline/road_widths.py). */
+/** Usual width per class, m. Most streets, highways and ramps have their own in the data (`w`, see pipeline/street_widths.py and road_widths.py). */
 export const ROAD_WIDTH = {
   motorway: 9, trunk: 8.5, primary: 11, secondary: 10, tertiary: 8, residential: 6.5,
   unclassified: 6, living_street: 5, service: 4, pedestrian: 5, footway: 2.4, path: 1.8,
@@ -12,7 +12,7 @@ export const ROAD_WIDTH = {
 };
 /** Bridges known to be wider than their class, m (docs/reference/water-and-quays.md). */
 const WIDE_BRIDGE = { 'Tyska Bron': 9 };
-const HIGHWAY = new Set(['motorway', 'trunk']);
+const HIGHWAY = new Set(['motorway', 'trunk']), MAIN = new Set(['primary', 'secondary', 'tertiary']);
 
 /** Width in m of street s, a segment of the roads layer. */
 export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s) ?? labyrinthPath(s)) ?? (s.w ? s.w / 10 : (s.br && WIDE_BRIDGE[s.n]) || (ROAD_WIDTH[s.c] ?? 4)));
@@ -57,6 +57,27 @@ function cycleLines(s) {
   if (parts) return [{ ...middle, off: parts.ride.off }, { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
   return s.f || s.ow || roadWidth(s) < 2 ? [] : [{ ...middle, off: 0 }];
 }
+/** How many lanes a street has, of both directions together: as mapped (`ln`), else two, or one in a one-way street that is narrow or no main street. Never more than fit. */
+export function laneCount(s) {
+  const w = roadWidth(s), most = Math.max(1, Math.floor(w / 2.7));
+  return Math.min(most, s.ln ?? (s.ow && (w < 6 || !MAIN.has(s.c)) ? 1 : 2)); // a wide back street has parked cars, not two lanes
+}
+/** On a street for both directions: how far to the right of the middle everybody drives, m. In the outer lane if it has several, and hardly over a kerb nearby. */
+export function driveAt(s) {
+  const w = roadWidth(s), lanes = laneCount(s);
+  return lanes > 2 ? (w - w / lanes) / 2 : Math.max(w / 4, s.w ? Math.min(1.4, w / 2 - 0.75) : 1.4);
+}
+/** Where wheels wear the asphalt of a street that is no highway: { at: the middle of every lane, m to the right of the drawn line, w: how wide a lane is }. */
+export function wornLanes(s) {
+  const w = roadWidth(s), lanes = laneCount(s), each = w / lanes;
+  if (!s.ow && lanes < 3) return { at: [-driveAt(s), driveAt(s)], w: w / 2 };
+  return { at: Array.from({ length: lanes }, (_, i) => (i + 0.5) * each - w / 2), w: each };
+}
+/** The dashes between the lanes of a main street: none where it has a single lane. */
+function laneLines(s) {
+  const w = roadWidth(s), lanes = laneCount(s);
+  return Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, off: ((i + 1) / lanes - 0.5) * w }));
+}
 /** Painted lines along a street: offset to the right of the drawn line, width, dash and gap, in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
   const edges = (off, w, mid = 0) => [mid - off, mid + off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
@@ -66,5 +87,5 @@ export function linesOf(s) {
     const { lanes, lane, off } = highwayLanes(s);
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
-  return s.c === 'primary' || s.c === 'secondary' || s.c === 'tertiary' ? [DASH] : [];
+  return MAIN.has(s.c) ? laneLines(s) : [];
 }
