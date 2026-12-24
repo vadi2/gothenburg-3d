@@ -84,6 +84,33 @@ export function balcony(t, d) {
   quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
 }
 
+/** Iron balcony of about 1890: a thin slab on two slanting struts, thin bars between two rails. */
+export function ironBalcony(t) {
+  const D = 0.95, X = 1.08, top = 0.98, bar = 0.016; // m; x runs from -1 to 1 over 2 * X metres
+  const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x / X, y, z, 0.1, 4, 0, 5); t.quad(); };
+  const box = (x0, x1, y0, y1, z0, z1, flat = true) => {
+    quad(0, 0, 1, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]); quad(0, 0, -1, [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]]);
+    quad(-1, 0, 0, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]]); quad(1, 0, 0, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]]);
+    if (!flat) return;
+    quad(0, -1, 0, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]]); quad(0, 1, 0, [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]]);
+  };
+  box(-X, X, -0.1, 0, 0, D);
+  for (const [y, h] of [[0.08, 0.025], [top, 0.04]]) {
+    box(-X, X, y, y + h, D - 0.05, D - 0.01);
+    for (const x of [-X + 0.01, X - 0.05]) box(x, x + 0.04, y, y + h, 0, D - 0.05);
+  }
+  for (let i = 0; i <= 16; i++) { const x = -X + 0.03 + (i / 16) * (2 * X - 0.06); box(x - bar / 2, x + bar / 2, 0, top, D - 0.03 - bar / 2, D - 0.03 + bar / 2, false); }
+  for (let i = 0; i < 7; i++) for (const x of [-X + 0.03, X - 0.03]) { const z = 0.06 + i * 0.125; box(x - bar / 2, x + bar / 2, 0, top, z - bar / 2, z + bar / 2, false); }
+  for (const x of [-X + 0.15, X - 0.15]) { // struts: from the wall up to the front edge
+    const w = 0.03, a = [0, -0.75], b = [D * 0.8, -0.1], n = Math.hypot(0.65, 0.76);
+    quad(0, -0.76 / n, 0.65 / n, [[x - w, a[1], a[0]], [x + w, a[1], a[0]], [x + w, b[1], b[0]], [x - w, b[1], b[0]]]);
+    for (const s of [-1, 1]) {
+      const p = [[x + s * w, a[1], a[0]], [x + s * w, b[1], b[0]], [x + s * w, b[1], b[0] - 0.08], [x + s * w, a[1] + 0.08, a[0]]];
+      quad(s, 0, 0, s > 0 ? p.reverse() : p);
+    }
+  }
+}
+
 /** Balcony of the 2010s in two parts, in the same frame: the slab with a white strip and a steel rail, or (`panes`) the glass between them. */
 export function glassBalcony(t, d, panes, white, steel) {
   /** Front and two sides from y0 to y1, `e` further in than the edge. */

@@ -21,9 +21,10 @@ const AIR = 30;              // m above the ground from which the map is reused 
 const SLACK = 0.05;          // extra size of a cascade that is reused
 const CASTER_REACH = 400;    // m towards the sun in which things can still cast into the view
 
-const dir = new THREE.Vector3(), up = new THREE.Vector3(), origin = new THREE.Vector3(), centre = new THREE.Vector3();
+const dir = new THREE.Vector3(), up = new THREE.Vector3(), origin = new THREE.Vector3(), centre = new THREE.Vector3(), anchor = new THREE.Vector3();
 const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THREE.Matrix4();
 
+const ANCHOR = 32;           // m, the farthest that a cascade gets from the point round which its texels turn with the sun
 const RIDE_FOV = 70;         // degrees, at least the widest view of the chase camera
 const FAR_MIN = 1.4;         // m, smaller things are left out of the coarse cascade
 const DROP = 10;             // m below the ground at the camera to which shadows are followed: slopes, quays, underpasses
@@ -68,6 +69,7 @@ class RideShadow extends SunLightShadow {
   onCascade = null;
   _drawnAt = new THREE.Vector3();
   _drawnTime = -Infinity;
+  _anchors = [new THREE.Vector3(), new THREE.Vector3()];
 
   /** Decide whether this frame needs a new shadow map. */
   schedule(view) {
@@ -118,8 +120,13 @@ class RideShadow extends SunLightShadow {
       const radius = Math.hypot(end - c, tan * end) * (1 + 1 / res) * (this.altitude < AIR ? 1 : 1 + SLACK);
       const texel = (2 * radius) / res;
       centre.setFromMatrixPosition(view.matrixWorld).addScaledVector(axis, c).applyMatrix4(toLight);
-      centre.x = Math.round(centre.x / texel) * texel;
-      centre.y = Math.round(centre.y / texel) * texel;
+      // Whole texels, counted from a point nearby: the sun moves, and counted from the middle of the city, 2 km away, they would
+      // be somewhere else in every frame. The next point is one of the same texels, so nothing jumps there.
+      const from = this._anchors[i];
+      anchor.copy(from).applyMatrix4(toLight);
+      centre.x = anchor.x + Math.round((centre.x - anchor.x) / texel) * texel;
+      centre.y = anchor.y + Math.round((centre.y - anchor.y) / texel) * texel;
+      if (Math.hypot(centre.x - anchor.x, centre.y - anchor.y) > ANCHOR) from.copy(centre).applyMatrix4(light);
       centre.z += radius + CASTER_REACH;
       centre.applyMatrix4(light);
 

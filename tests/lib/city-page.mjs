@@ -46,7 +46,7 @@ async function load(debug) {
     page.on('pageerror', (e) => say('error', String(e)));
     page.on('console', (m) => say(m.type(), m.text()));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
-    await page.goto(`http://localhost:${port}/?ride&x=0&z=0`);
+    await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`);
     await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000, polling: 200 });
     await hurry(page, true);
     const missing = await page.evaluate(async () => {

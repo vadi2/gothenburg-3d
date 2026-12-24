@@ -1,7 +1,7 @@
 // Fairy lights in the live picture. Rays would find them only now and then, so each is drawn as the oval its light makes behind the lens.
 // "splat" adds them up in whole numbers, because several may fall on one pixel at the same time; "join" lays them over the finished picture.
 struct View { eye: vec3f, tanX: f32, right: vec3f, tanY: f32, up: vec3f, lens: f32, fwd: vec3f, focus: f32 };
-struct Points { view: View, res: vec2u, count: u32, scale: f32, pupil: vec2f, fog: f32, time: f32, low: vec3f, cell: f32, box: vec3u, pad: u32 }; // low, box: the cells of falling snow in view
+struct Points { view: View, res: vec2u, count: u32, scale: f32, pupil: vec2f, fog: f32, time: f32, low: vec3f, cell: f32, box: vec3u, pad: u32, traced: vec2u, keep: f32, pad2: u32 }; // low, box: the cells of falling snow in view
 struct Spark { at: vec3f, r: f32, color: vec3f, pad: f32 };
 @group(0) @binding(0) var<uniform> P: Points;
 @group(0) @binding(1) var<storage, read> sparks: array<Spark>;
@@ -9,6 +9,7 @@ struct Spark { at: vec3f, r: f32, color: vec3f, pad: f32 };
 @group(0) @binding(3) var<storage, read_write> heap: array<atomic<u32>>;
 @group(0) @binding(4) var<storage, read> picture: array<vec4f>;
 @group(0) @binding(5) var<storage, read_write> lit: array<vec4f>;
+@group(0) @binding(6) var<storage, read_write> shows: array<f32>;       // how much of each light showed until now, plus 1; 0: not known
 const UNIT: f32 = 256.0;
 
 fn bent(q: vec2f, k: f32) -> vec2f { let r2 = q.x * q.x + 0.18 * q.y * q.y; return q * vec2f(1.0 + k * r2, 1.0 + k * 0.45 * r2); }
@@ -23,16 +24,23 @@ fn image(v: vec3f) -> vec3f {
 
 @compute @workgroup_size(64) fn splat(@builtin(global_invocation_id) id: vec3u, @builtin(num_workgroups) groups: vec3u) {
   let i = id.x + id.y * groups.x * 64u; if (i >= P.count) { return; }
-  let s = sparks[i]; draw(s.at, s.r, s.color * P.scale, 0.12);
+  let s = sparks[i]; let v = s.at - P.view.eye; let e = image(v); if (e.z < 0.3) { shows[i] = 0.0; return; }
+  // Lights hang on twigs finer than a pixel, which one frame hits and the next one misses: without a memory they all would twinkle.
+  var seen = showing(e.xy, length(v) - 0.12); let was = shows[i]; if (was > 0.0) { seen = mix(seen, was - 1.0, P.keep); } shows[i] = seen + 1.0;
+  draw(s.at, s.r, s.color * P.scale, seen);
 }
 
-/// Adds the image of a small shining disc to the heap. `slack`: metres that something before it may be off.
-fn draw(at: vec3f, r: f32, color: vec3f, slack: f32) {
+/// How much shows of something so far away at this pixel: the traced pixels around it tell what stands before it.
+fn showing(c: vec2f, d: f32) -> f32 {
+  var seen = 0.0; let m = vec2i(floor((c + 0.5) * vec2f(P.traced) / vec2f(P.res)));
+  for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let o = m + vec2i(x, y); if (any(o < vec2i(0)) || any(o >= vec2i(P.traced))) { continue; } if (guide[u32(o.y) * P.traced.x + u32(o.x)].w > d) { seen += 1.0 / 9.0; } } }
+  return seen;
+}
+/// Adds the image of a small shining disc to the heap.
+fn draw(at: vec3f, r: f32, color: vec3f, seen: f32) {
   let v = at - P.view.eye; let e = image(v); let z = e.z; if (z < 0.3) { return; } let size = vec2f(P.res); let c = e.xy; let d = length(v);
-  // How much of it shows: the pixels around it tell what stands before it.
-  var seen = 0.0; let m = vec2i(round(c)); for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let o = m + vec2i(x, y); if (any(o < vec2i(0)) || any(o >= vec2i(P.res))) { continue; } if (guide[u32(o.y) * P.res.x + u32(o.x)].w > d - slack) { seen += 1.0 / 9.0; } } }
-  if (seen <= 0.0) { return; }
-  let px = 2.0 * vec2f(P.view.tanX, P.view.tanY) / size; let blur = min(P.pupil * abs(1.0 / z - 1.0 / P.view.focus) / px, vec2f(14.0, 20.0));
+  if (seen <= 0.0 || all(color <= vec3f(0.0))) { return; }
+  let px = 2.0 * vec2f(P.view.tanX, P.view.tanY) / size; let blur = min(P.pupil * abs(1.0 / z - 1.0 / P.view.focus) / px, vec2f(20.0, 28.0));
   let flux = 3.14159 * r * r / (d * d) / (px.x * px.y) * exp(-P.fog * d) * seen;
   let a = max(blur, vec2f(0.01)); let lo = max(vec2i(floor(c - blur - 1.8)), vec2i(0)); let hi = min(vec2i(ceil(c + blur + 1.8)), vec2i(P.res) - 1);
   let area = 3.14159 * (blur.x + 0.75) * (blur.y + 0.75);
@@ -55,7 +63,7 @@ fn h01(x: u32) -> f32 { return f32(hash(x) >> 8u) / 16777216.0; }
   let e = image(at + sink * P.time - P.view.eye); if (e.z < 0.8) { return; }
   // What lights the street lights the flake: the picture around it says how much.
   var around = vec3f(0.0); let wide = 0.09 * f32(P.res.y); for (var k = 0; k < 8; k++) { let a = 0.7854 * f32(k); let q = clamp(vec2i(e.xy + vec2f(cos(a), sin(a)) * wide * (0.4 + 0.3 * f32(k % 3))), vec2i(0), vec2i(P.res) - 1); around += min(picture[u32(q.y) * P.res.x + u32(q.x)].rgb, vec3f(6.0)) / 8.0; }
-  for (var k = 0; k < 3; k++) { draw(at + sink * (P.time + 0.0035 * (f32(k) + 0.5)), r, around * 0.8, 0.0); } // the way it falls while the shutter is open
+  for (var k = 0; k < 3; k++) { let q = at + sink * (P.time + 0.0035 * (f32(k) + 0.5)); draw(q, r, around * 0.8, showing(image(q - P.view.eye).xy, length(q - P.view.eye))); } // the way it falls while the shutter is open
 }
 
 @compute @workgroup_size(8, 8) fn join(@builtin(global_invocation_id) id: vec3u) {
