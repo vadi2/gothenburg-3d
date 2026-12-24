@@ -18,6 +18,7 @@ import { overLamplight } from '../core/over-lamplight.js';
 import { estates } from '../yards/estates.js';
 import { elbowRoom, doorways, MAST } from './elbow-room.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
+import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
 const LAMP_VIEW = 420, BENCH_VIEW = 220;   // m; further away they are less than ~3 px
@@ -131,7 +132,7 @@ function* placeLamps(ctx, flat, streets, room) {
       if (q) rot = Math.atan2(-q.nx, -q.nz);
     }
     const it = { x, z, rot };
-    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL), 6); // without room it stays: light matters more
+    room.settle(it, kind === FOUR ? FOOT : POLE, (px, pz) => !ctx.blockedAt(px, pz) && !streets.covering(px, pz, M_ALL) && !onBikeWay(ctx, px, pz), 6); // without room it stays: light matters more
     ({ x, z } = it);
     const [arm, h] = HEAD[kind], y = ctx.heightAt(x, z) - (ctx.sunkAt?.(x, z) ?? 0);
     heads[3 * k] = x + Math.sin(rot) * arm; heads[3 * k + 1] = y + h; heads[3 * k + 2] = z + Math.cos(rot) * arm;

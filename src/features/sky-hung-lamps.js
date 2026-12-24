@@ -8,6 +8,7 @@ import { Grid } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { model, cyl, box } from './street-models.js';
 import { wireMaterial } from './catenary.js';
+import { onBikeWay } from '../core/bike-ways.js';
 
 const STREETS = new Set(['pedestrian', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary']);
 const KERB = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'pedestrian', 'residential', 'living_street']);
@@ -113,7 +114,7 @@ function* atKerbs(ctx, segments, taken) {
   const room = ctx.furniture?.room, POST = [[0, 0, 0, 0, 0.1]]; // hire bikes, lamps, benches and mapped masts
   const ridden = (road) => road.cls !== 'footway' && road.cls !== 'path' && road.cls !== 'pedestrian';
   const free = (x, z) => {
-    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2) || !(room?.fits({ x, z }, POST, ctx.furniture.placed) ?? true)) return false;
+    if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2) || !(room?.fits({ x, z }, POST, ctx.furniture.placed) ?? true) || onBikeWay(ctx, x, z)) return false;
     let clear = true;
     ctx.nearestRoad(x, z, 12, (road) => { if (ridden(road)) clear &&= within(road, x, z) > road.width / 2 + 0.5; return false; }); // only looks
     return clear;

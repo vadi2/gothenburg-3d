@@ -15,6 +15,7 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath } from './furniture.js';
+import { onBikeWay } from '../core/bike-ways.js';
 import { elbowRoom } from './elbow-room.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
@@ -58,6 +59,19 @@ export default {
       state.kerbs = (p, side) => {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
+      };
+      /** For tests: how high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it. */
+      state.pavedAt = (x, z) => {
+        let top = 0;
+        for (const p of streets.around(x, z)) {
+          if (!p.kerb) continue;
+          const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
+          const d = Math.hypot(x - cx, z - cz) - p.hw;
+          if (d < 0 || d > KERB_W + PAVE_W) continue;
+          const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), low = (st & 3) === DROPPED;
+          if (st !== NONE && (st !== KERB_ONLY || d < KERB_W)) top = Math.max(top, low ? DROP_Y : d < KERB_W ? KERB_Y : PAVE_Y);
+        }
+        return top;
       };
       yield;
       tiles = yield* createTiles(ctx, group, streets, crossings, photo);
@@ -703,12 +717,12 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
   function kerbside(x, z, p, dir, from) {
     const ux = p.ux * dir, uz = p.uz * dir;
     let first = null;
-    for (const off of [p.hw + 0.55, p.hw + 1.5]) for (let b = from; b <= from + 12; b += 1.5) {
+    for (const off of [p.hw + 0.55, p.hw + 1.5, p.hw + 2.6, p.hw + 3.8]) for (let b = from; b <= from + 12; b += 1.5) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
       if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
-      if (!ctx.nearestRoad(qx, qz, 0.6, walked)) return q;
+      if (!ctx.nearestRoad(qx, qz, 0.6, walked) && !onBikeWay(ctx, qx, qz)) return q;
       first ??= q;
     }
     return first;
