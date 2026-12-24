@@ -1,7 +1,7 @@
 // Sun shadows in two cascades: a fine one around the rider and a coarse one behind it that fades out.
 // Features keep using ctx.sun, a plain DirectionalLight (position - target = direction, colour, intensity,
 // castShadow); during boot it is swapped for a SunLight that copies those values every frame.
-//  - Each cascade is a sphere around its slice of the view, so its size does not change when the camera turns,
+//  - Each cascade is a sphere around its slice of the view (from the air: around the ground in it), so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
 //  - From the air the map is only redrawn after the view has moved a little, or four times a second.
 //  - Things too small to show up in a cascade are not drawn into it.
@@ -31,8 +31,10 @@ const DROP = 10;             // m below the ground at the camera to which shadow
 // From the air, by height above the ground: between these heights the cascades change from the slices of the view to the ground in it.
 const RISE = [30, 90];
 const AIR_NEAR = 2.6, AIR_FAR = 6.5, AIR_REACH = [900, 2600]; // ends of the cascades: times that height; the far one within AIR_REACH, m
+const STEP = 1.1;            // from one size of those cascades to the next
 const ROOFS = 60;            // m, houses and hills that stand out of the level ground those cascades are measured on
 const SHADE = 0.55, SHADE_FROM = [30, 150]; // part of the sky light lost in the shade seen from the air; m, over which it comes in
+const SHADE_SUN = [1, 3.5];  // light intensity over which it comes in: slower than the shadows, as it changes the whole picture. The moon has 0.8
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
 
 /**
@@ -86,24 +88,39 @@ function groundIn(view, altitude, begin, end) {
 class RideShadow extends SunLightShadow {
   /** Camera height above the ground, m. Set every frame. */
   altitude = 0;
+  /** Intensity of the light. Set every frame. */
+  light = 0;
   /** Called with (index, frustum) for each cascade before it is drawn. */
   onCascade = null;
   _drawnAt = new THREE.Vector3();
   _drawnTime = -Infinity;
+  _shade = null;
+  _shadeTime = 0;
   _anchors = [new THREE.Vector3(), new THREE.Vector3()];
 
   /** Decide whether this frame needs a new shadow map. */
   schedule(view) {
-    this._cascadeData[0].w = SHADE * this.intensity * THREE.MathUtils.smoothstep(this.altitude, ...SHADE_FROM);
     this.autoUpdate = false;
+    const now = performance.now();
+    this.shadeSky(now);
     // Too faint to see: keep the old map. The first one is always drawn, so that there is a map to bind.
     if (this.intensity === 0 && this.map) { this.needsUpdate = false; this._drawnTime = -Infinity; return; }
-    const now = performance.now();
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
     this.needsUpdate = stale;
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
+  }
+
+  /** The shade of the shaders below, in the last numbers of the cascades, which three.js leaves free. */
+  shadeSky(now) {
+    const wanted = SHADE * THREE.MathUtils.smoothstep(this.light, ...SHADE_SUN) * THREE.MathUtils.smoothstep(this.altitude, ...SHADE_FROM);
+    const step = SHADE * (now - this._shadeTime) / 1000; // over a second: the height jumps where a bridge passes below
+    this._shade = this._shade === null ? wanted : THREE.MathUtils.clamp(wanted, this._shade - step, this._shade + step);
+    this._shadeTime = now;
+    this._cascadeData[0].w = this._shade;
+    // From which angle on a surface counts as lit. Level ground does even when the sun is low.
+    this._cascadeData[1].w = THREE.MathUtils.clamp(0.8 * dir.y, 0.02, 0.3);
   }
 
   constructor() {
@@ -123,6 +140,7 @@ class RideShadow extends SunLightShadow {
     if (high) {
       ends[0] += (this.altitude * AIR_NEAR - ends[0]) * high;
       ends[1] += (THREE.MathUtils.clamp(this.altitude * AIR_FAR, ...AIR_REACH) - ends[1]) * high;
+      ends[1] = Math.max(ends[1], 1.5 * ends[0]); // from about 700 m up the near one catches up
     }
 
     dir.setFromMatrixPosition(sun.matrixWorld).normalize();
@@ -141,7 +159,7 @@ class RideShadow extends SunLightShadow {
     let begin = view.near;
     for (let i = 0; i < 2; i++) {
       const end = ends[i], fade = end - FADE[i] * (end - begin);
-      this._cascadeData[i].set(i ? begin : -1e10, end, fade, this._cascadeData[i].w);
+      this._cascadeData[i].set(i ? begin : -1e10, end, fade, this._cascadeData[i].w); // w: see shadeSky()
       // Smallest sphere around the slice of the view between `begin` and `end`.
       const c = Math.min(end, ((begin + end) / 2) * (1 + tan * tan));
       let radius = Math.hypot(end - c, tan * end);
@@ -152,6 +170,8 @@ class RideShadow extends SunLightShadow {
         const size = groundIn(view, this.altitude, i ? begin : 0, end);
         centre.lerp(ground, high);
         radius += (size - radius) * high;
+        // Only every tenth: a size that followed each metre of climb or tilt would redraw every edge in every frame.
+        radius = STEP ** Math.ceil(Math.log(radius) / Math.log(STEP));
       }
       radius *= (1 + 1 / res) * (this.altitude < AIR ? 1 : 1 + SLACK);
       const texel = (2 * radius) / res;
@@ -193,8 +213,8 @@ class RideShadow extends SunLightShadow {
 // that is about half of all walls. The same goes for shadows faded out by FAINT. Runs at import, before any shader is compiled.
 //
 // From the air a second thing: the sky light fills a shadow so far that a street in shade is hardly darker than one in the sun, and the
-// houses look pasted on. But what lies in shade between houses sees only a part of the sky. So there, and on walls turned away from the sun,
-// `shade` (from the unused w of the cascades) is taken off the sky light; not under a cloud. What the sun shines on keeps its light.
+// houses look pasted on. But what lies in shade between houses sees only a part of the sky and of the sunlit walls. So there, and on walls
+// turned away from the sun, a part of that light is taken off (shadeSky() above); not under a cloud. What the sun shines on keeps its light.
 const patch = (from, to) => {
   if (!THREE.ShaderChunk.lights_fragment_begin.includes(from)) throw new Error('sun-shadow: three.js changed how it adds the sun');
   THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(from, to);
@@ -204,7 +224,7 @@ patch('directLight.color *= ( directLight.visible && receiveShadow ) ? getSunSha
     float facing = dot( geometryNormal, directLight.direction );
     float sunny = ( directLight.visible && receiveShadow && sunLightShadow.shadowIntensity > 0.0 && facing > 0.0 ) ? getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX ) : 1.0;
     float cloudless = directLight.color.g / max( sunLight.color.g, 1e-4 );
-    openSky -= sunShadowCascade[ 0 ].w * cloudless * ( 1.0 - sunny * smoothstep( 0.0, 0.3, facing ) );
+    openSky -= sunShadowCascade[ 0 ].w * cloudless * ( 1.0 - sunny * smoothstep( 0.0, sunShadowCascade[ 1 ].w, facing ) );
     directLight.color *= sunny;`);
 patch('#if NUM_LIGHT_PROBE_GRIDS > 0', 'irradiance *= openSky;\n\n\t#if NUM_LIGHT_PROBE_GRIDS > 0');
 
@@ -259,6 +279,7 @@ export function installSunShadow(ctx) {
     sun.intensity = src.intensity;
     sun.visible = src.visible;
     sun.castShadow = src.castShadow;
+    sun.shadow.light = src.intensity;
     sun.shadow.intensity = THREE.MathUtils.smoothstep(src.intensity, FAINT[0], FAINT[1]);
     const c = ctx.camera.position;
     sun.shadow.altitude = c.y - ctx.heightAt(c.x, c.z);
