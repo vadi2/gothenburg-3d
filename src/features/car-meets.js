@@ -28,7 +28,7 @@ export default {
 function standing({ heightAt }, x, z, rot, type, paint, random) {
   const s = Math.sin(rot), c = Math.cos(rot), half = type.wheelbase / 2, front = heightAt(x + s * half, z + c * half), back = heightAt(x - s * half, z - c * half);
   const roll = Math.atan2(heightAt(x + c * 0.8, z - s * 0.8) - heightAt(x - c * 0.8, z + s * 0.8), 1.6);
-  return { x, z, y: (front + back) / 2 + PAVING - LIFT, rot, pitch: -Math.atan2(front - back, half * 2), roll, type, paint, looks: random(), fade: 0.7 + 0.3 * random() };
+  return { x, z, y: (front + back) / 2 + PAVING - LIFT, rot, pitch: -Math.atan2(front - back, half * 2), roll, type, paint, looks: random() };
 }
 
 function gather(ctx, out, pick) {
