@@ -33,8 +33,8 @@ function along(p, m) {
   return [p[0] / 10, -p[1] / 10];
 }
 
-/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks). decks: also below one that lies on a bridge. */
-function streetsNear(segments, near) {
+/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks, least). decks: also below one that lies on a bridge. least: not where the ground under its middle is lower than that, in m; a deck counts all the same. */
+function streetsNear(segments, near, ground) {
   const grid = new Grid(20), far = 3;
   for (const s of segments) {
     if (s.tu || s.sunk || !(s.t === 'rail' || DRIVEN.has(s.c))) continue;
@@ -44,8 +44,13 @@ function streetsNear(segments, near) {
       if (near(s.p[i], s.p[i + 1]) || near(s.p[i + 2], s.p[i + 3]) || Math.hypot(bx - ax, bz - az) > NEAR / 10) grid.insert({ ax, az, bx, bz, half, deck: !!s.br }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
   }
-  return (x, z, room, decks) => {
-    for (const { ax, az, bx, bz, half, deck } of grid.at(x, z)) if ((decks || !deck) && distSqToSegment(x, z, ax, az, bx, bz) < (half + room) ** 2) return true;
+  return (x, z, room, decks, least = -Infinity) => {
+    for (const { ax, az, bx, bz, half, deck } of grid.at(x, z)) {
+      if ((deck && !decks) || distSqToSegment(x, z, ax, az, bx, bz) >= (half + room) ** 2) continue;
+      if (deck || least === -Infinity) return true;
+      const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1))); // how far along the street the place next to it is
+      if (ground(ax + (bx - ax) * t, az + (bz - az) * t) >= least) return true;
+    }
     return false;
   };
 }
@@ -89,7 +94,7 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
       for (const [here, there, first] of [[at[i].k, at[i + 1].k, true], [at[i + 1].k, at[i].k, false]]) nodes.set(here, [...(nodes.get(here) ?? []), { s: part, first, here, there }]);
     });
   }
-  const over = streetsNear(local, near), plans = [], other = new Grid(20), gone = new Set();
+  const over = streetsNear(local, near, ground), plans = [], other = new Grid(20), gone = new Set();
   /** Notes where path s lies, for blocked(). */
   const note = (s) => {
     const p = flatToXZArray(s.p), half = roadWidth(s) / 2;
@@ -115,7 +120,7 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
     const nx = (bz - az) / l * half, nz = -(bx - ax) / l * half;
     return [[x, z], [x + nx, z + nz], [x - nx, z - nz]];
   };
-  const below = (s, m, len, room, decks) => across(s.p, roadWidth(s) / 2, m, len).some(([x, z]) => over(x, z, room, decks));
+  const below = (s, m, len, room, decks, least) => across(s.p, roadWidth(s) / 2, m, len).some(([x, z]) => over(x, z, room, decks, least));
   /** Makes tunnel s longer at its first or last point, along the only path that goes on there, until it is out from under the streets. Returns by how much, or null. */
   function lengthen(s, first, stays) {
     const at = key(s.p, first ? 0 : s.p.length - 2), list = nodes.get(at) ?? [], [w] = list;
@@ -147,8 +152,8 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
   const long = tunnels.map((s) => { // all of them first: what is planned below must not change any more
     const len = length(s), decks = !steps(len).some((m) => below(s, m, len, 0, false)); // only a bridge above: it does as well
     const reach = [0, s.p.length - 2].map((i) => ways(key(s.p, i), 0));
-    /** Whether the tunnel has to go on there: below a street, or below a path that crosses. */
-    const stays = (e) => (w, m, l, d) => below(w, m, l, EDGE, decks) || blocked(across(w.p, roadWidth(w) / 2 + PIT, m, l), -d, reach[e], w);
+    /** Whether the tunnel has to go on there: below a street, or below a path that crosses. A street hardly higher than its floor is the one the path comes out on. */
+    const stays = (e) => (w, m, l, d) => below(w, m, l, EDGE, decks, s.fl[e] / 10 + HEADROOM / 2) || blocked(across(w.p, roadWidth(w) / 2 + PIT, m, l), -d, reach[e], w);
     const more = [true, false].map((first, e) => lengthen(s, first, stays(e)));
     return { s, drawn: len, decks, more };
   });

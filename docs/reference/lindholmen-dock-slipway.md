@@ -22,7 +22,10 @@ Seen from its south-eastern corner, about -1898,428 (a) facing yaw 291, wet.
 
 **Built** (T08, `src/bridges/slipway.js`): the strips and rails, the beam (0.7 m high after the city's survey, not 1.2), low edges on the other sides, loose stones on 210 m of shore as on the aerial
 photo of 2025, also below the car park to the east, short walls between them, the fourteen stumps; the tugs are gone. Not built: the fenced yard with cabins north of the strips, the walk's lamps with
-bells, the wooden platform at -1890,428, the round beds east of the field, and the shed (T43).
+bells, the wooden platform at -1890,428, the round beds east of the field.
+
+**Built too** (T43, `src/features/landmarks/quay-houses.js`, `slipway-houses.js`, `dock-sheds.js`): the four quay houses with their arches, balconies and yard walls, the long shed, the shipyard office, the manager's house and the 38 red sheds. Not built: the gasworks is as it
+was, the low ochre house (-1973,353), the wall of ribbed concrete below the office, the yard on the hill, and the houses west of the dock.
 
 ## Around it
 | House | Real | In the game |
@@ -47,7 +50,8 @@ Seen from the south shore, -2000,1000 or so, in low sun, and once from the west 
 - The fourth, round the corner on the dock (-2103,445), is narrower: five floors, the same brick, a plain gable to the south. In the middle of its long west side it has an arch too, **glazed in upright panes, with a broad edge of dark red sheet**, and two stacks of half-round balconies below.
 - *Game*: seven floors of yellow, four of salmon red (12.3 m) and seven of ochre brick (19.6 m), a fourth in salmon; hipped roofs without arches; lawn and trees between them, no wall.
 
-**The quay in front is a concrete deck on short pillars**: a pale beam, `#b2763c` in evening sun, with dark gaps below it at even distances, about every 12 m (a). *Game*: a solid stone wall.
+**The quay in front is a concrete deck on short pillars**: a pale beam, `#b2763c` in evening sun, with dark gaps below it at even distances, about every 12 m (a). The pillars are about 1 m wide, the beam has a cap with a dark line under it. On the aerial photo of 2025 **short black posts** stand every 3.8 m, nearly 2 m from the edge (m), 33 of them along the front. *Game*: built (T08, `src/bridges/pillar-quays.js`); the lamps are the map's.
+**The quay west of the dock** (-2253,493 to -2153,492) stands on pillars too, but is a smooth pale beam on **wide blocks, about 3.4 m, every 13.9 m**, with a black bollard above each (m, a). *Game*: built with it, bollards every 22 m or so.
 
 **West of the dock** (-2245 to -2150, z 410 to 480): a group of houses in **yellow-grey brick, two and three floors**, the higher ones with a gable to the river, low roofs of red tiles, small white balconies. Three white flagpoles stand at the corner by the bridge. *Game*: dark red boards and white walls.
 

@@ -52,7 +52,7 @@ The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had
 - The heights at Eklandagatan (1318,1830) and (1399,1813): all houses of a block have the one height of the old outline. North of them, at (1181,1437) and (1303,1448), each house has its own, 16.8 to 22.4 m: the edge of the roof in the base map above the ground round the house.
 
 ## Still wrong
-- A dark hall of 30 by 9 m, 6.4 m high, south of the road bridge at (2160,2580) is missing: on the map Almedalsvägen runs through it.
+- A dark hall of 30 by 9 m, 6.4 m high, south of the road bridge at (2160,2580) is missing. Almedalsvägen, which ran through it on the map, now bends round it (`pipeline/seen_streets.py`), so the plot is free.
 - No cars stand on the roof of (2031,2843), a car park in truth.
 - The gearbox factory's grey south gable has a spiral stair in truth.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.

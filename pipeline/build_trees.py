@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -57,10 +57,14 @@ BELTS = [
 STRIP = shapely.LineString([(785, -1962), (799, -1988), (814, -2021), (831, -2053), (846, -2087), (862, -2120), (872, -2145)]).buffer(3.8, cap_style="flat")
 # Woods that a photo shows to be closed and without conifers: the outline as in src/yards/thicket.js, and the hill round it, where no trees are added
 HILLS = [
-    (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-606, -1270), (-619, -1259), (-615, -1293),
+    (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-609, -1234), (-601, -1270), (-619, -1259), (-615, -1293),
                       (-642, -1291), (-650, -1255), (-655, -1233), (-664, -1200), (-673, -1180), (-690, -1160), (-705, -1130)]),
      shapely.box(-840, -1378, -563, -1062)),  # Skansen Kronan
 ]
+HILL_ROOM = 4.0   # m between the trees on a hill closed with thin ones
+# Bratteråsberget: a closed wood of thin birches, aspens and oaks down to the roads, no conifers (the city's aerial photo of 2025)
+MIXED = (shapely.Polygon([(-3175, -238), (-3154, -274), (-3161, -293), (-3142, -302), (-3126, -336), (-3122, -368), (-3142, -381), (-3143, -398), (-3123, -418), (-3130, -441), (-3140, -472), (-3160, -475), (-3181, -472), (-3199, -465), (-3205, -441), (-3199, -412), (-3208, -408), (-3216, -427), (-3232, -431), (-3241, -370), (-3249, -342), (-3273, -325), (-3277, -313), (-3264, -296), (-3250, -285), (-3205, -254)]),
+         ("birch", "leafy", "scrub", "leafy"))  # outline, sorts. crowns.py puts the city's surveyed trees in the place of these
 # Thickets of birch, willow and bushes, 5 to 10 m high, traced from a drone photo (docs/reference/eriksberg.md); the same outlines as in
 # src/yards/thicket.js. Satellites miss them, so they are woods here as well. Then the pines and the old trees that stand out in that photo
 THICKETS = [
@@ -74,7 +78,7 @@ THICKETS = [
     shapely.Polygon([(-2970, -286), (-2981, -286), (-2981, -272), (-2977, -258), (-2969, -260), (-2968, -276)]),
 ]
 # The hill under Masthuggskyrkan, read off the city's aerial photo of 2025: closed growth down both flanks, and the hollows on top, where only low bushes
-# grow (HOLLOWS in src/yards/thicket.js; no trees are added). crowns.py takes the bare rock away in both
+# grow (HOLLOWS in src/yards/thicket.js; no trees are added). The last of the flanks is on Bratteråsberget. crowns.py takes the bare rock away in all of them
 FLANKS = [
     shapely.Polygon([(-1838, -1088), (-1820, -1084), (-1806, -1090), (-1800, -1100), (-1796, -1115), (-1797, -1145), (-1802, -1158), (-1804, -1175), (-1800, -1190), (-1802, -1200), (-1818, -1196), (-1822, -1188), (-1826, -1172), (-1826, -1132), (-1831, -1112), (-1838, -1105)]),  # the hill under Masthuggskyrkan: down to the houses in Bangatan
     shapely.Polygon([(-1778, -962), (-1770, -968), (-1757, -979), (-1746, -988), (-1730, -1000), (-1712, -1006), (-1706, -1012), (-1707, -1030), (-1720, -1034), (-1746, -1036), (-1753, -1020), (-1752, -1003), (-1762, -1000), (-1764, -1010), (-1776, -1010), (-1780, -1000), (-1781, -985)]),  # its slope to the north-east
@@ -82,6 +86,7 @@ FLANKS = [
     shapely.Polygon([(-1838, -1052), (-1826, -1052), (-1822, -1066), (-1812, -1064), (-1806, -1072), (-1804, -1088), (-1820, -1084), (-1828, -1076), (-1838, -1074)]),  # above the yards
     shapely.Polygon([(-1752, -1156), (-1744, -1157), (-1740, -1168), (-1743, -1180), (-1750, -1178), (-1753, -1168)]),  # by the bend of the street
     shapely.Polygon([(-1672, -1095), (-1661, -1095), (-1659, -1126), (-1668, -1126), (-1671, -1110)]),  # by the allotments
+    shapely.Polygon([(-3216, -446), (-3205, -466), (-3191, -466), (-3191, -483), (-3196, -500), (-3213, -499), (-3218, -472)]),  # Bratteråsberget: between the rocks of its south end
 ]
 HOLLOWS = [
     shapely.Polygon([(-1779, -1047), (-1768, -1050), (-1767, -1066), (-1777, -1064)]),
@@ -103,9 +108,12 @@ MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
 # Bjurslätts Torg: tall and as narrow as poplars, some 5 m wide, by their shadows in the city's aerial photo of 2025; mapped, but not as what they are
 POPLARS = [(-2394.4, 2484), (-2394.8, 2479.2), (-2392.8, 2473.6), (-2390.4, 2468.8), (-2378.8, 2462.4), (-2367.2, 2464.4), (-2358.8, 2485.6), (-2357.6, 2479.6)]
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
-# trees before the ground floors on both sides of the stops at Kungsportsplatsen
+# trees before the ground floors on both sides of the stops at Kungsportsplatsen. Olskroken, from the city's aerial photo of 2025 and docs/reference/margarine-works.md:
+# the cherries on the north side of Ejdergatan, crown to crown, and the six large ones of Svangatan's limes. The canopy map has the cherries uneven and mostly too low, and hardly sees the limes.
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
-        ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)]))]
+        ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)])),
+        ("gean", shapely.LineString([(2193, 1515), (2302, 1496.3)]).buffer(3)),
+        *(("lime", shapely.LineString(p).buffer(2.5)) for p in ([(2223, 1428), (2232, 1426.5)], [(2246, 1424), (2256, 1422.5)], [(2271, 1420), (2272, 1419.5)], [(2287, 1418), (2288.5, 1417.5)]))]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
 # Plikta, the playground in Slottsskogen (docs/reference/playgrounds-and-small-places.md): the closed wood on the slope behind it, south and north of
 # the steps, the same outlines as in src/yards/thicket.js, and the old ash and maple between the things to play on
@@ -289,14 +297,14 @@ def main(raw, out):
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
     bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", HILL_ROOM) for g, _ in HILLS] + [(MIXED[0], MIXED[1], HILL_ROOM)] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
             for y in np.arange(y0, y1, 2.0):
                 p = (x + rand.uniform(-0.9, 0.9), y + rand.uniform(-0.9, 0.9))
                 if g.contains(shapely.Point(p)) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > room ** 2 for q in near(pts, g)):
-                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append(sort)
+                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append(sort if isinstance(sort, str) else sort[rand.integers(len(sort))])
     print(f"{len(pts) - before} added in the park, on the hills and in thickets")
 
     tree = shapely.STRtree(shapely.points(pts))
