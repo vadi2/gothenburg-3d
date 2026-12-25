@@ -5,14 +5,16 @@ import { Grid } from '../core/spatial.js';
 import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
 import { LAMELLA } from '../buildings/styles.js';
-import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
+import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
-import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
+import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
+import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
@@ -33,6 +35,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
+const OWN_FRONT = new Set(['shops', 'arches', 'portal']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -53,7 +56,8 @@ const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary',
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
 varying float vGlow; varying float vLit; flat varying float vRoom; flat varying vec2 vDoor; varying vec3 vRay;
 #ifdef SHOP_REFLECT
-  uniform samplerCube shopEnv; varying vec3 vMirror;
+  uniform samplerCube shopEnv; uniform sampler2D uAcross; varying vec3 vMirror; varying float vAlong; flat varying float vHall;
+  ${BASICS}${ACROSS}
 #endif
 vec4 shopLayer(vec2 cell, vec2 at, float w, float layer, vec2 gx, vec2 gy) { // drawn rows cover 0.4375 to 2.5375 m
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
@@ -78,7 +82,7 @@ vec3 shopLamps(vec3 c) {
   float dim = 1.0 - smoothstep(0.08, 0.5, max(c.r, max(c.g, c.b)) / max(vGlow, 0.05));
   return c * (1.0 + 1.3 * dim * clamp((shopGlow - 0.4) / 0.75, 0.0, 1.0));
 }
-${PHOTO}vec3 shopRoom() {
+${PHOTO}vec3 shopInside() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
   vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
@@ -128,14 +132,28 @@ ${PHOTO}vec3 shopRoom() {
   }
   c *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   }
-  c = shopLamps(c);
-  // The glass mirrors the sky, more so at a slant; below the horizon it mirrors the darker street.
-  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant;
-  vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(o.x * 1.7 + cell.x)));
-  #ifdef SHOP_REFLECT // the real sky over the roofs across the street, a little wavy as large panes are
-    vec3 m = normalize(vMirror); m.y += 0.012 * sin(o.x * 2.3 + cell.x) + 0.006 * sin(o.y * 5.0 + o.x * 3.0);
-    street = textureLod(shopEnv, m, 0.0).rgb;
-    mirror = 0.10 + 0.85 * slant * slant * sqrt(slant); // two faces of glass, and a street far brighter than the room
+  return shopLamps(c);
+}
+/** The room behind the glass, and what the glass mirrors: sky above the houses across the street, and the road with parked cars before them. */
+vec3 shopRoom() {
+  vec3 c = shopInside(), d = normalize(vRay);
+  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant, x = fract(vMapUv.x * 4.0) * abs(vRoom), y = fract(vMapUv.y * 7.0) * 2.8;
+  vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(x * 1.7)));
+  #ifdef SHOP_REFLECT
+    mirror = 0.2 + 0.8 * slant * slant * slant * sqrt(slant); // more than glass gives (0.08; the windows of flats have 0.13): by day the street is far brighter than any room
+    vec3 up = normalize(vMirror);
+    up.y = max(up.y, 0.12);
+    street = textureLod(shopEnv, up, 0.7).rgb;
+    float grey = dot(street, vec3(0.3, 0.59, 0.11)), px = fwidth(y);
+    if (vHall > 0.5) street = vec3(0.3) * smoothstep(-0.5, 0.5, d.y); // indoors: a light ceiling, a darker floor
+    else {
+      vec2 at = vec2(vAlong, y), hit = at + d.xy * 17.0 / max(d.z, 0.06);
+      // Large panes sag a little, and the one in the door never hangs quite in line with the window.
+      hit += 0.13 * sin(vec2(at.x * 1.9 + at.y * 2.7, at.x * 2.3 - at.y * 1.7)) + (x > vDoor.x && x < vDoor.y ? vec2(0.7, 0.25) : vec2(0.0));
+      vec4 house = fAcross(hit, 0.37, px * 2.0 + 0.02);
+      if (px < 0.045 && hit.y < 2.2) house.rgb = fStreet(house.rgb, at, hit, max(y, 0.1), 0.37, px * 2.0);
+      street = mix(mix(street, vec3(grey), 0.3), house.rgb * grey * 2.3, house.a);
+    }
   #endif
   return mix(c, street, mirror);
 }
@@ -252,7 +270,9 @@ export default {
       if (ctx.quality === 'cinematic') { paneMat.defines = { ...paneMat.defines, SHOP_SHARP: '' }; paneMat.needsUpdate = true; }
       mat.map = atlas.texture; paneMat.map = atlas.rooms;
       ctx.sky?.reflect?.(mat);
-      if (mat.envMap) { paneMat.defines = { ...paneMat.defines, SHOP_REFLECT: '' }; env.value = mat.envMap; paneMat.needsUpdate = true; }
+      const mirror = new THREE.MeshStandardMaterial(); // only to borrow the sky from, as buildings.js does
+      ctx.sky?.reflect?.(mirror);
+      if (mirror.envMap) { paneMat.defines = { ...paneMat.defines, SHOP_REFLECT: '' }; env.value = mirror.envMap; paneMat.needsUpdate = true; }
       const front = likeMesh(mat);
       front.castShadow = true;
       front.customDepthMaterial = depth;
@@ -266,7 +286,7 @@ export default {
       ctx.mark('shopsOpen');
     };
 
-    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }, photos = { value: null }, photosOn = { value: 0 }; // shuts: how far closed each group in HOURS is
+    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }, photos = { value: null }, photosOn = { value: 0 }, across = housesAcross(ctx.later); // shuts: how far closed each group in HOURS is
     const sky = { value: new THREE.Color() };
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
@@ -315,15 +335,17 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
-      sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\n#endif\n' + AWAY_PARS + '\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(floor(abs(room) / 100.0));\n' + LIT_MAIN + `
-vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours
+      sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.uAcross = across; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\nvarying float vAlong;\nflat varying float vHall;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(mod(floor(abs(room) / 100.0), 10.0));\n' + LIT_MAIN + `
+vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours; thousands: in a hall
 vDoor = doorway;
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
 vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));
 #ifdef SHOP_REFLECT
 vMirror = reflect(toShop, normal);
+vAlong = dot(position, vec3(normal.z, 0.0, -normal.x));
+vHall = step(1000.0, abs(room));
 #endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n' + ROOM)
         .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
@@ -480,8 +502,8 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [];
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
-    const type = typeFor(cat, hash01('t' + i));
-    if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
+    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i));
+    if (type) wanted.push({ i, type, x: px / 10, z: -py / 10, paint: known?.paint });
     if (i % 2000 === 1999) yield;
   }
   const villas = yield* unmarkedVillas(buildings), sights = yield* lonelySights(places, buildings, wanted);
@@ -502,7 +524,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   n = 0;
   for (const b of buildings) {
     if (++n % 2000 === 0) yield;
-    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look) || villas.has(b) || sights.has(b)) continue;
+    if (b.mh || b.open || b.h < 38 || NO_SHOPS.has(b.c) || BARE.has(b.look) || ownFront(b) || villas.has(b) || sights.has(b)) continue;
     index.insert({ b, slots: null, top: null }, ...measure(b).box);
   }
 
@@ -534,7 +556,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     }
     return pick;
   };
-  const open = (best, type, seed) => {
+  const open = (best, type, seed, paint) => {
     best.taken = true;
     // Least-repeated name: walk the list from a stable start, skip names already used close by.
     const names = TYPES[type].names, mine = (byType[type] ??= []);
@@ -548,7 +570,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > 400) break;
     }
     const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
-      type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
+      type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
   };
@@ -576,7 +598,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (cost < bc) { bc = cost; best = s; }
     }
     if (!best) continue;
-    open(best, p.type, p.i);
+    open(best, p.type, p.i, p.paint);
   }
 
   // Fill gaps along the well-known shopping streets.
@@ -902,9 +924,9 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
-  const f = atlas.fronts[s.look], plain = isPlain(s);
+  const f = atlas.fronts[s.look], plain = isPlain(s), room = (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)); // the pane's vertex shader takes it apart
   panes.door = [0.765 * s.w, s.w]; // metres along the drawing: nothing stands in the doorway
-  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
+  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, room);
   t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
@@ -958,7 +980,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
       const y0 = 3.55, y1 = crown - 0.35, v = f[3] - (f[3] - f[1]) * 0.16, e = hw - 0.2;
       t.box(-hw - 0.15, hw + 0.15, y1, crown, 0, 0.2, clad);
       t.box(-hw - 0.15, -e, y0, y1, 0, 0.2, clad); t.box(e, hw + 0.15, y0, y1, 0, 0.2, clad);
-      panes.quad([[-e, y0, 0.07], [e, y0, 0.07], [e, y1, 0.07], [-e, y1, 0.07]], light, plain ? [f[0], v, f[2], f[3]] : [f[2], v, f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group));
+      panes.quad([[-e, y0, 0.07], [e, y0, 0.07], [e, y1, 0.07], [-e, y1, 0.07]], light, plain ? [f[0], v, f[2], f[3]] : [f[2], v, f[0], f[3]], night || 0.8 * late, room);
       t.k = paint;
       const n = Math.round(2 * e / 1.1);
       for (let i = 0; i <= n; i++) { const u = -e + 2 * e * i / n; t.bar(u - 0.03, u + 0.03, y0, y1, 0.07, 0.14, frame); }
@@ -1044,10 +1066,16 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   }
 }
 
-/** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
+/** Where a café has its tables: [{ u, d, third, long }], third: a chair on the street side as well as the two along the wall; long: with benches, for six. */
 function tablesOf(s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  if (s.drop > SLOPE || T.buckets || s.room <= 2.6 || s.w <= (s.calm ? 4.5 : 4.8) || h('c') >= T.tables * (s.calm ? 1.5 : 1)) return [];
+  if (s.drop > SLOPE || T.buckets) return [];
+  if (s.paint) return longTablesOf(s, doorOf(s));
+  if (s.room <= 2.6 || s.w <= (s.calm ? 4.5 : 4.8) || h('c') >= T.tables * (s.calm ? 1.5 : 1)) return [];
+  if (s.type !== 'hotell' && s.room > 3.2 && h('long') < 0.22) {
+    const long = longTablesOf(s, doorOf(s));
+    if (long.length) return long;
+  }
   const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
   const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
   for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
@@ -1060,9 +1088,9 @@ function tablesOf(s, atlas) {
 const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
-/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, and on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas) {
-  const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
+  const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
   const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
   for (const s of shops) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(trunks.key(Math.floor((s.x + i) / 8), Math.floor((s.z + j) / 8)));
   for (let i = 0; i < list.length; i++) {
@@ -1079,12 +1107,13 @@ function* publishTables(ctx, shops, atlas) {
   for (const s of shops) {
     if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
     s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter((table) => {
-      const { u, d, third } = table, under = [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]].map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
+      const { u, d, third, long } = table, spots = long ? [[-0.95, -0.7], [0.95, -0.7], [0, 0], [-0.95, 0.7], [0.95, 0.7]] : [[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]];
+      const under = (long ? spots : [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]]).map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
       if (slope > 0.16) return false; // nobody puts a table there
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
-      const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-      if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s), ...(long && { long, top: TOP, seats: SIX }) };
+      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });
@@ -1155,7 +1184,8 @@ function pavement(t, s, atlas, T, shuts, h) {
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const { u, y, d, third } of tables) {
+    for (const { u, y, d, third, long } of tables) {
+      if (long) { drawLongTable(t, s, { u, y, d }, KINDS); continue; }
       cafeTable(t, u, y, d, wood);
       for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
       if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
