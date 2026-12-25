@@ -57,7 +57,7 @@ export async function packCity({ segments, water, landuse, buildings }) {
     if (s.tu) return; // tunnels
     if (s.t === 'rail' && s.lv < 0) return; // Västlänken and other rail tunnels
     if (s.t === 'rail') return shape(K.rail, [s.p], 1.6);
-    if (s.t !== 'road') return; // ferry lines
+    if (s.t !== 'road' || s.c === 'layby') return; // ferry lines; too small to see
     const k = s.c === 'cycleway' ? K.cycleway : PATHS.has(s.c) || s.c === 'service' ? K.path : MAIN.has(s.c) ? K.main : K.road;
     shape(k, [s.p], roadWidth(s), s.n);
   });

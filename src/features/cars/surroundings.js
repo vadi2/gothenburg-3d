@@ -68,5 +68,6 @@ export const HOUSE_ROW = `
 uniform sampler2D uSurroundings;
 vec4 houseRow(vec3 to, float blur) {
   vec4 seen = texture2D(uSurroundings, 0.5 + 0.32 * to.xz / max(length(to.xz), 1e-3) * sqrt((1.0 - max(to.y, -0.4)) / (1.0 + max(to.y, -0.4))), blur);
-  return vec4(seen.rgb, saturate(seen.a * 2.0 - 1.0));
+  // On a sharp bend a pixel takes in half of the picture. The sky in it must not end up below the horizon: bright splinters in dark paint.
+  return vec4(seen.rgb, saturate(seen.a * 2.0 - 1.0) * smoothstep(-0.08 - 0.08 * blur, 0.02, to.y));
 }`;

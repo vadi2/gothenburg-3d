@@ -63,6 +63,7 @@ the 1920s in **red-brown smooth plaster** `#957d70` with tall white pilasters (s
 ## The bank and office block at Brunnsparken, 130,80
 From 60,68 facing yaw 125. Real, 1964 to 1974 (w): **yellow-brown ceramic tiles laid in a pattern, with a marked band at each floor** (w), pale `#c6c1ba` in the light, with **small upright windows in even rows**, five floors, a low dark red-brown sheet roof; towards Östra Hamngatan **black bays**
 stick out between the tiled parts; in the side towards the park a **slim dark clock tower**, a landmark (w). *Game*: right since #1157, but for the clock tower and the floor bands.
+  **The clock tower is built since** (T40): a dark slab before the wall, cut off at a slant below, curved at the top, a white dial at the height of the roof, lit slits under it. Its place is off the base map. Guesses: a dial on the east side too, the plain front.
 
 ## Kungsportsplatsen from the south side of the moat
 The house in the middle (190,332) from its short side: **grey-beige plaster** `#918578`, three floors of small windows, a hipped roof in black with a row of round-topped
