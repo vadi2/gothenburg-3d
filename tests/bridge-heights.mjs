@@ -86,6 +86,16 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
 }
+{ // A city street without a bridge of its own is no viaduct: Vegagatan was one for 210 m, on the ramp of the bridge in August Kobbsgatan.
+  let most = 0, where = 'none', n = 0;
+  for (const d of decks) if (d.land && d.s.ramp && /^(secondary|tertiary|unclassified|residential|living_street|service)$/.test(d.s.c)) {
+    let up = 0;
+    n++;
+    for (let i = 1; i < d.pts.length; i++) if (d.pts[i].h > 1) up += Math.hypot(d.pts[i].x - d.pts[i - 1].x, d.pts[i].z - d.pts[i - 1].z);
+    if (up > most) { most = up; where = `${d.s.n ?? d.s.c} by ${Math.round(d.pts[0].x)}, ${Math.round(d.pts[0].z)}`; }
+  }
+  check('no city street is more than 1 m up on a ramp for longer than 150 m', n > 50 && most <= 150, `${most.toFixed(0)} m, ${where}; ${n} ramps`);
+}
 { // Traffic goes from one street to the next where both have an end.
   // A bridge that is cut into parts hands an end on to the last of them; a joint may move, if both streets go with it.
   const now = countEnds();
