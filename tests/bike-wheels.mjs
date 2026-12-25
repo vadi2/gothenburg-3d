@@ -2,6 +2,7 @@
 // Those heights come from the features that draw them, so a change there can leave the bike hovering or sunk to its axles
 // without any error. Puts the bike down in each place and measures from the rear tyre to the ground that is drawn.
 // Build first (npm run build). Usage: node tests/bike-wheels.mjs [outDir]. Writes bike-wheels-report.json.
+// run-all: 17 s
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 

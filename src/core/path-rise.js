@@ -3,10 +3,9 @@
 // In the same way it climbs to the bed of tracks that it crosses (track-beds.js).
 // Asphalt and the patches in its bends (roads.js), paint (street-details.js), the bike (bike/ground.js) and people (people-floor.js) ask here. No three.js.
 import { flatToXZArray } from './geo.js';
-import { noPavement, roadWidth } from './road-width.js';
+import { KERBED, noPavement, roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // streets that street-details.js gives pavements
 const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
 const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt

@@ -1,5 +1,6 @@
 // Road bridges on land run straight from bank to bank, where the ground is as high as they are, instead of following the valley below.
 // Works out heights the way the build does (src/bridges/raised.js, plan.js). Needs no browser.
+// run-all: 3 s
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
 import { isJetty, openPlan, packPlan } from '../src/bridges/plan.js';

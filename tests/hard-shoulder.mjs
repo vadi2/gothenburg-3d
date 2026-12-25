@@ -1,4 +1,5 @@
 // Every highway carriageway has its hard shoulder on the right, its lines run on into those of the next road, and no grit lies on a lane. Needs no browser.
+// run-all: 1 s
 import { flatToXZArray } from '../src/core/geo.js';
 import { roadTapers, tapered } from '../src/core/road-taper.js';
 import { dirtyEdges, isHighway, linesOf, roadWidth } from '../src/core/road-width.js';
