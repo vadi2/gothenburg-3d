@@ -6,13 +6,13 @@
 // Local frame: x north, z east (out of the front), y = 0 on the terrace. That lies 1 m lower than in reality, as the hill does here.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { along } from '../../landmarks/bank.js';
+import { along, deckHeight } from '../../landmarks/bank.js';
 import { edges, LIT, rect, ROOM, UNLIT } from './facade.js';
 
 const PLASTER = paint('#dcd9ce', 'ochre'), BRICK = paint('#dbd9d2', 'brick'), WHITE = paint('#e5e5e0', 0), SHEET = paint('#8b9294', 0), RIB = paint('#5b6264', 0), FASCIA = paint('#a9aeae', 0), COPING = paint('#c3c8c9', 0);
 const FELT = paint('#4a4e51', 'roofing'), CEILING = paint('#e3e2d8', 0), LIME = paint('#aab268', 202), LIME_PALE = paint('#cdd2a0', 202), LIME_GLASS = paint('#8e9a6a', 202), BLUE_GLASS = paint('#9fc0c4', 0), OXIDE = paint('#8a4a3c', 0);
 const GLOBE = paint('#f7f1dd', 42), TUBE = paint('#eef2f3', 42), NEON = paint('#8fb4ff', 170), DARK = paint('#2a2d2f', 0), STEEL = paint('#9aa1a3', 0), DUCT = paint('#c2c8ca', 0), ANTENNA = paint('#dfe2e2', 0), DOOR = paint('#4c5452', 0);
-const SLABS = paint('#9c857c', 'paving'), PALE_SLABS = paint('#aaa49a', 'paving'), KERB = paint('#99968f', 'granite'), TREAD = ['#b3afa6', '#a7a39a'].map((h) => paint(h, 'step')), TIMBER = paint('#7a624c', 'wood'), CLOTH = paint('#cbbfa8', 0);
+const ASPHALT = paint('#7b7872', 0), SLABS = paint('#9c857c', 'paving'), PALE_SLABS = paint('#aaa49a', 'paving'), KERB = paint('#99968f', 'granite'), TREAD = ['#b3afa6', '#a7a39a'].map((h) => paint(h, 'step')), TIMBER = paint('#7a624c', 'wood'), CLOTH = paint('#cbbfa8', 0);
 const SAIL = paint('#e2e4e0', 0), SAIL_UNDER = paint('#c5c9c7', 0), BOARDS = paint('#6f5a47', 'wood'), SKIRT = paint('#5b5148', 'wood'), BLACK = paint('#2c2e31', 0), TRUSS = paint('#d5d9d9', 0);
 
 const Y1 = 3.45, SILL = 4.05, RAIL = 5.2, HEAD = 6.6, TOP = 7.83, UP = [0, 1, 0], DOWN = [0, -1, 0], OUT = [0, 0, 1];
@@ -22,10 +22,13 @@ const UPPER = [[17, 0], [17, -13], [7.5, -13], [7.5, -15.6], [-5.8, -15.6], [-5.
 const GROUND = [[15, 0], [15, -6.3], [17, -6.3], [17, -13], [7.5, -13], [7.5, -15.6], [-5.8, -15.6], [-5.8, -12.8], [-14.9, -12.8], [-14.9, 2.2], [-5.8, 2.2], [-5.8, 0]];
 
 // The terrace: its edge towards the park as [north, how far out], from south to north, and the side by the house.
-const EDGE = [[-17.2, 8], [-16.6, 13], [-15, 17.8], [-11.2, 21.4], [-7, 22.7], [-3.5, 22.8], [4.8, 22.8], [11, 23], [17, 24], [22, 25.7], [26.6, 27.2]], INNER = [[-17.2, 4], [-14.9, 3.9], [-14.8, 1.6], [-5.8, 1.6], [-5.7, -0.4], [17, -0.4], [17.6, 0.6], [19.4, 4], [20.2, 9], [23.3, 17], [26.6, 23]];
+const EDGE = [[-17.2, 8], [-16.6, 13], [-15, 17.8], [-11.2, 21.4], [-7, 22.7], [-3.5, 22.8], [4.8, 22.8], [11, 23], [17, 24], [22, 25.7], [26.6, 27.2]], INNER = [[-17.2, 4], [-14.9, 3.9], [-14.8, 1.6], [-5.8, 1.6], [-5.7, -0.4], [17, -0.4], [17.6, 0.6], [19.4, 4], [20.2, 9], [23.3, 17], [26.6, 23]], DECK = [...EDGE, ...INNER.toReversed()];
 const PITCH = 0.625, FIRST = [2.75, 3, 9], LANDING = 6, WIDER = LANDING - 1.2, SECOND = [3.75, 3.6, 12], RISE = 0.163, FOOT = LANDING + SECOND[1]; // middle of the steps; each flight: half its width, its length, its treads; m from the edge where the second begins and where the landing widens to it
 const BANK = { shelf: 1.7, slope: 0.45, reach: 11 }, CHEEK = 0.24; // the turf round the terrace; how wide the stones beside the steps are
 const FLIGHT = { from: [PITCH, 22.8], to: [PITCH, 22.8 + FOOT], half: [[WIDER, FIRST[0]], [FOOT, SECOND[0]]], line: [[0, 0], [FIRST[1], -FIRST[2] * RISE], [LANDING, -FIRST[2] * RISE], [FOOT, -(FIRST[2] + SECOND[2]) * RISE]] };
+
+// Paths that come over the turf: from inside the edge to where the hill is reached again.
+const WALKS = [[[-17.15, 7.65], [-22, 7.75]], [[26.55, 26.7], [31.2, 29.3]]].map(([from, to]) => ({ from, to, half: [[Infinity, 0.95]] }));
 
 const POLES = [[-13.4, 17.6], [-7.4, 21.3], [11.1, 21.7], [17.1, 22.6]];
 const PICNIC = [[-12.6, 16.6, 0.9], [-9, 19.4, 0.4], [-5.2, 20.3, 0], [6, 20.3, 0], [9, 20.4, 0], [12, 20.8, -0.1], [15, 21.2, -0.2], [18.2, 21.9, -0.3], [21.2, 22.6, -0.35]], LONG = [[-10, 11], [-7.8, 11], [-5.6, 11]];
@@ -43,7 +46,7 @@ const CHEEKS = [-1, 1].flatMap((s) => [[FIRST[0], 0, WIDER], [SECOND[0], WIDER, 
 export default [
   { name: 'Björngårdsvillan', at: [-1360, 2381], origin: [-1352.1, 2383], heading: 90, door: [20, 7.1], open: true, fine: true, tall: 8, build: villa,
     gone: [[-1341.4, 2347.4]], // the map has a house where the stage is
-    deck: { ring: [...EDGE, ...INNER.toReversed()], y: 0, bank: BANK, flight: FLIGHT },
+    deck: { ring: DECK, y: 0, bank: BANK, flight: FLIGHT, walks: WALKS },
     solids: [GROUND, rect(...LOW_BACK), rect(...ANNEXE), rect(16.6, 16.9, 0.9, 1.2), STAGE],
     fences: [...CHEEKS, ...[...RIDGE, WEST[1], WEST[2], EAST[0], EAST[1]].map(([a, c]) => box(a, c, 0.08, 0.08)), ...SIGN.map((a) => box(a, 3.24, 0.08, 0.08)), ...POLES.map(([a, c]) => box(a, c, 0.08, 0.08)), ...PICNIC.map(([a, c, t]) => box(a, c, 0.75, 0.95, t)), ...LONG.map(([a, c]) => box(a, c, 0.75, 2)), ...CAFE.map(([a, c]) => box(a, c, 0.45, 0.45)), ...PARASOLS.map(([a, c]) => box(a, c, 0.35, 0.35)),
       ...CORNERS.map(([u, v]) => box(...on(u, v), 0.12, 0.12)), ...ROWS.flatMap((v) => HALVES.map(([p, q]) => [on(p, v - 0.015), on(q, v - 0.015), on(q, v + 0.02), on(p, v + 0.02)]))] },
@@ -51,7 +54,21 @@ export default [
 
 function villa(p, f, drop, ground) {
   const low = -drop - 0.3;
-  walls(f, low); front(p, f); glassRoom(f); behind(f, low); roof(p, f); terrace(p, f, ground); steps(p, f, ground); furniture(p, f); stage(p, f, ground);
+  walls(f, low); front(p, f); glassRoom(f); behind(f, low); roof(p, f); terrace(p, f, ground); steps(p, f, ground); walks(p, f, ground); furniture(p, f); stage(p, f, ground);
+}
+
+/** Asphalt over the turf, where paths of the map reach the terrace. */
+function walks(p, f, ground) {
+  const deck = { ring: DECK.flat(), y: 0, bank: BANK }, LIFT = 0.07;
+  for (const { from: [a0, c0], to: [a1, c1], half: [[, half]] } of WALKS) {
+    const len = Math.hypot(a1 - a0, c1 - c0), ua = (a1 - a0) / len, uc = (c1 - c0) / len, n = Math.ceil(len / 0.4);
+    const at = (d, o, up = LIFT) => { const a = a0 + ua * d - uc * o, c = c0 + uc * d + ua * o; return [a, deckHeight(deck, a, c, ground(a, c)) + up, c]; };
+    for (let i = 0; i < n; i++) {
+      const d = (len * i) / n, e = (len * (i + 1)) / n;
+      for (const [o, q] of [[-half, 0], [0, half]]) f.quad(ASPHALT, at(d, o), at(e, o), at(e, q), at(d, q), UP);
+      for (const s of [-1, 1]) f.quad(ASPHALT, at(d, s * half), at(e, s * half), at(e, s * half, -0.05), at(d, s * half, -0.05), [-uc * s, 0, ua * s]);
+    }
+  }
 }
 
 /** The point `t` metres along the wall `e` at height `y`, `d` metres out of it. */

@@ -1,7 +1,8 @@
-// Terraces of landmarks that stand above the hill: `deck: { ring, y, bank, flight }` of an entry in features/landmarks/*.js.
+// Terraces of landmarks that stand above the hill: `deck: { ring, y, bank, flight, walks }` of an entry in features/landmarks/*.js.
 //   bank: { shelf, slope, reach } = round the ring a level strip of `shelf` metres, then turf that falls `slope` metres a metre until it meets the hill; it ends
 //     `reach` metres from the ring in any case, so choose that large enough,
-//   flight: { from: [x, z] on the edge, to: [x, z] at the foot, half: [[as far as so many metres from the edge, width / 2], ...], line: [[metres from the edge, height], ...] } = steps down through it.
+//   flight: { from: [x, z] on the edge, to: [x, z] at the foot, half: [[as far as so many metres from the edge, width / 2], ...], line: [[metres from the edge, height], ...] } = steps down through it,
+//   walks: [{ from, to, half }] = paths over the turf, in the same way: the model lays them, and nothing grows there.
 import { pointInRing } from '../core/geo.js';
 
 const GAP = 0.02; // m between the stone of the ring and the first grass

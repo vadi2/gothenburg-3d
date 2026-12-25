@@ -57,7 +57,7 @@ export default {
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
-      if (b.deck) { const { ring: edge, y, bank, flight } = b.deck; decks.push({ ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: flight && { ...flight, from: world(...flight.from), to: world(...flight.to) } }); }
+      if (b.deck) { const { ring: edge, y, bank, flight, walks = [] } = b.deck, laid = (w) => ({ ...w, from: world(...w.from), to: world(...w.to) }); decks.push({ ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: flight && laid(flight), walks: walks.map(laid) }); }
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
       jobs.push({ i, x, z, rot, ring, level, blocks });
@@ -69,7 +69,7 @@ export default {
       for (const d of decks) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
       return null;
     };
-    ctx.terraceAt = (x, z) => !!deckOn(x, z) || banks.some((d) => onFlight(d.flight, x, z) >= 0); // stone: nothing grows here
+    ctx.terraceAt = (x, z) => !!deckOn(x, z) || banks.some((d) => onFlight(d.flight, x, z) >= 0 || d.walks.some((w) => onFlight(w, x, z) >= 0)); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
