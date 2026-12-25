@@ -9,11 +9,11 @@ const BLACK = paint('#33363a', 'copper'), FELT = paint('#5b5f61', 'roofing'), GR
 const PANEL = paint('#c3c1ba', 0), BAND = paint('#6f6c66', 0), BROWN = paint('#574437', 'wood'), OCHRE = paint('#c99a34', 0), BLUE = paint('#2f5f9e', 0), BLUE_SHADE = paint('#264e84', 0), PICKET = paint('#8a8362', 0), NIGHT = paint('#1f2326', 0);
 const white = { frame: WHITE, bar: WHITE }, closed = (hex, bar = WHITE) => ({ frame: WHITE, bar, door: true, glass: hex, bars: [0, 1] });
 
-/** A roof of four or two slopes over x0..x1, z0..z1: its ridge runs along x and stops `hip` metres before each end. `under` = the colour of its gables and edge. */
-function ridged(p, f, x0, x1, z0, z1, y0, y1, hip, hex, under) {
-  const m = (z0 + z1) / 2, a = [x0 + hip, y1, m], b = [x1 - hip, y1, m], c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [x, y0, z]);
+/** A roof of two slopes over x0..x1, z0..z1, its ridge along x. `under` = the colour of its gables and underside. */
+function ridged(f, x0, x1, z0, z1, y0, y1, hex, under) {
+  const m = (z0 + z1) / 2, a = [x0, y1, m], b = [x1, y1, m], c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [x, y0, z]);
   f.quad(hex, c[0], c[1], b, a, [0, 1, -0.3]); f.quad(hex, c[3], c[2], b, a, [0, 1, 0.3]);
-  f.tri(hip ? hex : under, c[0], c[3], a, [-1, hip ? 1 : 0, 0]); f.tri(hip ? hex : under, c[1], c[2], b, [1, hip ? 1 : 0, 0]);
+  f.tri(under, c[0], c[3], a, [-1, 0, 0]); f.tri(under, c[1], c[2], b, [1, 0, 0]);
   f.quad(under, ...c, [0, -1, 0]);
 }
 /** A handrail of `hex` on posts from a to b, [x, y, z] of its foot, with two level boards. */
@@ -24,7 +24,6 @@ function railing(p, a, b, hex) {
 }
 
 // ---- the club house: +x to the tram, +z to the pitch
-const HUT = { x0: -18.8, x1: -11.3, z0: 0.8, z1: 4.2, floor: 0, eaves: 2.2 };
 function club(p, f, drop, ground) {
   const ring = rect(-12.55, 12.55, -8.64, 0), floor = 1.5, top = 4.15, E = edges(ring);
   f.walls(ring, -drop, floor, WHITE);
@@ -33,7 +32,8 @@ function club(p, f, drop, ground) {
   // The front seen from the pitch, left to right from the score hut to the tram.
   const holes = [[2.5, 7, 12, 17, 22].map((t) => w(t)), [w(2.6), w(6)], [w(2.2), w(4.4), w(5.9), door(7.6), w(10.6, 1.5), w(13.6, 1.5), w(17.2), w(20.8)].map(([t, ...o]) => [25.1 - t, ...o]), [w(4.3)]];
   E.forEach((e, i) => boarded(f, e, floor, top, RED_SHADE, holes[i]));
-  f.band(ring, top - 0.12, top + 0.02, 0.32, WHITE); ridged(p, f, -13, 13, -9.1, 0.45, top + 0.02, top + 1.05, 4.6, BLACK, WHITE);
+  f.band(ring, top - 0.12, top + 0.02, 0.32, WHITE); f.hip(-13, 13, -9.1, 0.45, top + 0.02, top + 1.05, BLACK, { over: 0, end: 4.6 });
+  f.quad(WHITE, ...rect(-13, 13, -9.1, 0.45).map(([x, z]) => [x, top + 0.02, z]), [0, -1, 0]);
   // Veranda of bare wood behind red rails, a ramp up to it from the west and three broad steps down to the asphalt.
   const deck = floor - 0.05, z1 = 2.1;
   p.box(11.4, 0.14, z1, GREY_WOOD, -3, deck - 0.07, z1 / 2);
@@ -44,11 +44,11 @@ function club(p, f, drop, ground) {
   for (let i = 0, y = deck - 0.19; i < 8 && y > ground(-6, z1 + 0.2 + i * 0.36) - 0.1; i++, y -= 0.19) p.box(5.2, 0.19, 0.4, GREY_WOOD, -6, y - 0.095, z1 + 0.18 + i * 0.36);
 
   // The score hut stands on steel beams: red sheet, one window to the west, the score board and blank signs towards the pitch.
-  const { x0, x1, z0, z1: front, floor: y0, eaves } = HUT, hut = rect(x0, x1, z0, front), H = edges(hut);
+  const x0 = -18.8, x1 = -11.3, z0 = 0.8, front = 4.2, y0 = 0, eaves = 2.2, hut = rect(x0, x1, z0, front), H = edges(hut);
   for (const x of [x0 + 0.5, (x0 + x1) / 2, x1 - 0.5]) for (const z of [z0 + 0.3, front - 0.3]) { const g = ground(x, z) - 0.3; if (g < y0) p.box(0.3, y0 - g, 0.3, FOOT, x, (y0 + g) / 2, z); }
   f.walls(hut, y0, eaves, RED); f.quad(IRON, ...hut.map(([x, z]) => [x, y0, z]), [0, -1, 0]);
   H.forEach((e, i) => boarded(f, e, y0, eaves, RED_SHADE, i === 1 ? [[1.7, 0.75, y0 + 1, 0.9, white]] : []));
-  ridged(p, f, x0 - 0.3, x1 + 0.3, z0 - 0.35, front + 0.35, eaves, eaves + 0.55, 0, BLACK, RED);
+  ridged(f, x0 - 0.3, x1 + 0.3, z0 - 0.35, front + 0.35, eaves, eaves + 0.55, BLACK, RED);
   const sign = (t, w, h, y, hex) => f.block(...at(H[2], t), ...H[2].n, w, y, y + h, 0.09, hex);
   sign(2.3, 1.9, 1.15, 0.85, NIGHT); for (const [t, y, digits] of [[1.75, 1.45, 1], [2.55, 1.45, 1], [2.15, 1.05, 2]]) for (let i = 0; i < digits; i++) f.block(...at(H[2], t + i * 0.3), ...H[2].n, 0.18, y, y + 0.32, 0.1, OCHRE);
   sign(2.4, 1.3, 0.6, 0.15, WHITE); sign(4.1, 1.1, 1.3, 0.6, WHITE); for (let i = 0; i < 3; i++) f.block(...at(H[2], 4.1), ...H[2].n, 0.9, 0.7 + i * 0.4, 0.95 + i * 0.4, 0.1, [BLUE, OCHRE, RED][i]); sign(5.3, 0.9, 0.5, 0.75, WHITE);
@@ -58,11 +58,11 @@ function club(p, f, drop, ground) {
 const GATE = [8.7, 4.9], STORE = (([x, z]) => { const c = Math.cos(0.69), s = Math.sin(0.69), r = 1.4; return [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]); })([-24.95, 9.67]);
 function kiosks(p, f, drop, ground) {
   for (const s of [-1, 1]) {
-    const x0 = s < 0 ? -2.75 : 0.06, x1 = s < 0 ? -0.06 : 2.6, end = s < 0 ? x0 : x1, ring = rect(x0, x1, -1.1, 1.1), corners = ring.map((v) => ground(...v)), base = (Math.max(...corners) + Math.min(...corners)) / 2 + 0.1, top = base + (s < 0 ? 2.05 : 1.95), ridge = top + 0.62;
+    const x0 = s < 0 ? -2.75 : 0.06, x1 = s < 0 ? -0.06 : 2.6, end = s < 0 ? x0 : x1, ring = rect(x0, x1, -1.1, 1.1), corners = ring.map((v) => ground(...v)), base = (Math.max(...corners) + Math.min(...corners)) / 2 + 0.1, top = base + (s < 0 ? 2.05 : 1.95), ridge = top + 0.62, outer = s < 0 ? 3 : 1; // outer = the wall of the gable away from the other hut
     for (const x of [x0 + 0.2, x1 - 0.2]) for (const z of [-0.9, 0.9]) { const g = ground(x, z) - 0.2; if (g < base) p.box(0.35, base - g, 0.35, FOOT, x, (base + g) / 2, z); }
     f.walls(ring, base, top, RED); f.quad(IRON, ...ring.map(([x, z]) => [x, base, z]), [0, -1, 0]);
     for (const [i, e] of edges(ring).entries()) {
-      const holes = i % 2 === 0 ? [[e.len / 2, 0.99, 0.83, 1.82]] : i === (s < 0 ? 3 : 1) ? [[0.55, 0.65, 0.65, 1.9], [1.52, 1, 0, 1.98]] : []; // middle, width, and from where to where up
+      const holes = i % 2 === 0 ? [[e.len / 2, 0.99, 0.83, 1.82]] : i === outer ? [[0.55, 0.65, 0.65, 1.9], [1.52, 1, 0, 1.98]] : []; // middle, width, and from where to where up
       for (let h = 0.16; h < top - base; h += 0.16) { // the seams between the logs, broken by windows and doors
         let from = 0;
         for (const [m, w] of [...holes.filter((o) => h > o[2] - 0.02 && h < o[3]), [e.len, 0]]) { const to = m - w / 2; if (to > from) f.block(...at(e, (from + to) / 2), ...e.n, to - from, base + h, base + h + 0.02, 0.02, RED_SHADE); from = m + w / 2; }
@@ -70,7 +70,7 @@ function kiosks(p, f, drop, ground) {
       if (i % 2 === 0) f.window(...at(e, e.len / 2), ...e.n, base + 0.95, 0.75, 0.75, { ...white, fw: 0.12, out: 0.06, bars: i ? [0, 0] : [3, 0] });
       for (const t of [0.05, e.len - 0.05]) f.block(...at(e, t), ...e.n, 0.16, base, top, 0.05, WHITE);
     }
-    const g = edges(ring)[s < 0 ? 3 : 1], u = (d) => at(g, 1.1 + d); // the outer gable: a red door in white, beside it a tall window
+    const g = edges(ring)[outer], u = (d) => at(g, 1.1 + d); // the outer gable: a red door in white, beside it a tall window
     f.window(...u(0.42), ...g.n, base + 0.03, 0.8, 1.85, { ...closed(RED, RED_SHADE), fw: 0.1, out: 0.06 }); f.window(...u(-0.55), ...g.n, base + 0.75, 0.45, 1.05, { ...white, fw: 0.1, out: 0.06 });
     // Black felt, white barge boards; over the door the roof stands out on two posts.
     const o0 = s < 0 ? x0 - 0.75 : x0, o1 = s < 0 ? x1 : x1 + 0.6, out = s < 0 ? o0 : o1;
@@ -103,9 +103,8 @@ function changing(p, f, drop, ground) {
   f.walls(ring, -drop, foot, WHITE);
   const E = edges(ring), W = [1.4, 5.6, 7.2, 8.8, 12.4, 14, 15.6, 19.6], D = [3.6, 10.6, 17.6];
   for (const e of E) wall(f, e, foot, y, YELLOW);
-  const front = E[0], x = (t) => (front.a[0] < front.b[0] ? t : front.len - t);
-  boarded(f, front, foot, 3.12, YELLOW_SHADE, [...W.map((t) => [x(t), 0.62, 1.35, 0.95, { ...white, frame: STEEL }]), ...D.map((t) => [x(t), 0.9, foot + 0.02, 2, closed(DOOR, DOOR)])]);
-  for (const e of [E[1], E[2]]) boarded(f, e, foot, 2.5, YELLOW_SHADE, e === E[2] ? [3, 7, 11, 15].map((t) => [t, 0.8, 1.5, 0.6, white]) : []);
+  boarded(f, E[0], foot, 3.12, YELLOW_SHADE, [...W.map((t) => [t, 0.62, 1.35, 0.95, { ...white, frame: STEEL }]), ...D.map((t) => [t, 0.9, foot + 0.02, 2, closed(DOOR, DOOR)])]);
+  boarded(f, E[1], foot, 2.5, YELLOW_SHADE); boarded(f, E[2], foot, 2.5, YELLOW_SHADE, [3, 7, 11, 15].map((t) => [t, 0.8, 1.5, 0.6, white]));
   for (const e of [E[3], E[4], E[5]]) boarded(f, e, foot, 2.35, YELLOW_SHADE);
   // The roof slopes one way, up towards the pitch: black felt with a white edge.
   const top = ([a, c]) => [a, y(a, c) + 0.2, c], low = ([a, c]) => [a, y(a, c) + 0.02, c];
@@ -137,27 +136,26 @@ function hall(p, f, drop, ground) {
   // Narrow windows between the bands, one step up, one step down.
   const pane = { frame: IRON, bar: IRON, fw: 0.03, out: 0.03, depth: 0.05, bars: [0, 0] };
   for (let i = 0; i < 17; i++) { const row = [2, 3, 2, 1][i % 4]; if (i !== 8) f.window(-18.6 + i * 2.3, 0, 0, 1, TOP - row * STEP + 0.14, 2.1, STEP - 0.16, pane); }
-  const west = E.find((e) => e.n[0] > 0.5), port = ground(21, -3); f.window(...at(west, west.a[1] > west.b[1] ? 3 : west.len - 3), ...west.n, port + 0.05, 1.8, 2.5, { frame: BROWN, bar: BROWN, glass: BROWN, fw: 0.08, bars: [1, 0] });
-  f.window(...at(west, west.a[1] > west.b[1] ? 2.6 : west.len - 2.6), ...west.n, TOP - 2 * STEP + 0.14, 1.6, STEP - 0.16, pane);
+  const west = E[1], port = ground(21, -3); f.window(...at(west, 3), ...west.n, port + 0.05, 1.8, 2.5, { frame: BROWN, bar: BROWN, glass: BROWN, fw: 0.08, bars: [1, 0] });
+  f.window(...at(west, 2.6), ...west.n, TOP - 2 * STEP + 0.14, 1.6, STEP - 0.16, pane);
 
   // The low part in brown boards, to the pitch and round the east end. Its roof falls from west to east and runs out over the stand.
   const roof = (x) => 4.35 + (x - 15) * 0.021, floor = 1.65, wing = [[-27, 2.23], [-21.7, 2.73], [-20.37, 2.2], [-20.37, -17.05], [-3.8, -17.05], [-3.8, -19.4], [-25.35, -19.4]];
-  const room = [[-21.7, edgeAt(-21.7) - GLASS], [14.6, edgeAt(14.6) - GLASS], [14.6, 0], [-21.7, 0]], face = { a: room[0], b: room[1], len: Math.hypot(36.3, edgeAt(14.6) - edgeAt(-21.7)) }; face.n = [-(room[1][1] - room[0][1]) / face.len, 36.3 / face.len];
+  const room = [[-21.7, edgeAt(-21.7) - GLASS], [14.6, edgeAt(14.6) - GLASS], [14.6, 0], [-21.7, 0]], face = edges(room)[0];
   const y1 = (x) => roof(x) - 0.12;
   for (const e of [...edges(wing), ...edges(room)]) wall(f, e, -1, y1, BROWN);
-  const plate = [[-22, 5.25], [14.93, 8.17], [15.08, 0], [-20.4, 0], [-20.4, -17], [-3.8, -17], [-3.8, -19.4], [-25.35, -19.4], [-27, 2.23], [-21.7, 2.73]], P = (d) => ([x, z]) => [x, roof(x) + d, z];
+  const plate = [...EDGE, [15.08, 0], [-20.4, 0], [-20.4, -17], [-3.8, -17], [-3.8, -19.4], [-25.35, -19.4], [-27, 2.23], [-21.7, 2.73]], P = (d) => ([x, z]) => [x, roof(x) + d, z];
   for (const q of [[0, 1, 2, 3], [0, 3, 8, 9], [8, 3, 4, 7], [7, 4, 5, 6]]) { const c = q.map((i) => plate[i]); f.quad(FELT, ...c.map(P(0.12)), [0, 1, 0]); f.quad(BROWN, ...c.map(P(-0.1)), [0, -1, 0]); }
   for (const e of edges(plate)) f.quad(BAND, P(-0.1)(e.a), P(-0.1)(e.b), P(0.12)(e.b), P(0.12)(e.a), [e.n[0], 0, e.n[1]]);
   // To the pitch: glass from the floor up in the middle; west of it boards under a strip of small windows and ochre sheet.
   const out = (t) => at(face, t, 0), high = (t) => roof(out(t)[0]) - 0.25;
   for (let i = 0; i < 10; i++) { const t = 3.6 + i * 2.05; f.window(...out(t), ...face.n, floor + 0.05, 1.98, high(t) - floor - 0.1, { ...pane, fw: 0.06, bars: [1, 1] }); }
-  for (let i = 0; i < 10; i++) { const t = 25.2 + i * 1.12, hex = i % 3 === 1; if (hex) f.block(...out(t), ...face.n, 1.05, high(t) - 0.55, high(t), 0.03, OCHRE); else f.window(...out(t), ...face.n, high(t) - 0.55, 1.05, 0.55, pane); }
+  for (let i = 0; i < 10; i++) { const t = 25.2 + i * 1.12; if (i % 3 === 1) f.block(...out(t), ...face.n, 1.05, high(t) - 0.55, high(t), 0.03, OCHRE); else f.window(...out(t), ...face.n, high(t) - 0.55, 1.05, 0.55, pane); }
   f.window(...out(1.3), ...face.n, high(1.3) - 0.55, 1.6, 0.55, pane);
   const e = edges(wing).find((q) => q.n[0] < -0.9); for (let i = 0; i < 7; i++) { const [x, z] = at(e, 2.4 + i * 2.8); if (ground(x - 1, z) < roof(x) - 1.2) (i % 3 === 1 ? f.block(x, z, ...e.n, 2, roof(x) - 0.8, roof(x) - 0.25, 0.03, OCHRE) : f.window(x, z, ...e.n, roof(x) - 0.8, 2, 0.55, pane)); }
   // The stand: three broad steps of concrete down to the pitch, and slanting brown posts under the edge of the roof.
-  const ux = 36.93 / Math.hypot(36.93, 2.92), uz = 2.92 / Math.hypot(36.93, 2.92);
   for (let i = 0; i < 4; i++) {
-    const o = -GLASS + 0.05 + i * 0.85, Q = (x, d) => [x - uz * d, edgeAt(x) + ux * d], ring = [Q(-21.6, o - (i ? 0 : 0.3)), Q(14.5, o - (i ? 0 : 0.3)), Q(14.5, o + 0.9), Q(-21.6, o + 0.9)];
+    const o = -GLASS + 0.05 + i * 0.85, Q = (x, d) => [x + face.n[0] * d, edgeAt(x) + face.n[1] * d], ring = [Q(-21.6, o - (i ? 0 : 0.3)), Q(14.5, o - (i ? 0 : 0.3)), Q(14.5, o + 0.9), Q(-21.6, o + 0.9)];
     p.prism(ring, -1.2, floor - i * 0.42, FOOT, FOOT);
   }
   MASTS.forEach(([x, z], i) => {
