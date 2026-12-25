@@ -51,7 +51,8 @@ Source: [tunnel-report], page 24: one large air photo towards the south, early s
 
 **The old ferry terminal on Masthuggskajen** (T08), -1730,731: **a long white building of two floors**, dark ribbon windows on both floors, flat dark grey roof with boxes and pipes, a square canopy on posts at its east end over the cars' lane; beside it a small white house of one floor (-1762,712).
 *Game*: **built** (`src/buildings/districts/masthuggskajen.js`). The houses have their measured heights; the canopy to the north is about 6 m by its shadow in the aerial photo of 2025; the one to the south, 5 m, is a guess. Left out: the three check-in booths west of the map's one (-1760 to -1800,755).
-Along the quay west of it stand **about fifteen lorries and trailers**, white, yellow and blue, side by side in slanting bays; cars in rows by the terminal (T14). *Game*: a few cars and boats.
+Along the quay on both sides of it stand **lorries and trailers**, white, yellow, sand and blue, in this photo about fifteen; cars in rows by the terminal. The city's aerial photo of 2025 has 22 lorries end to end in lanes along the quay, cabs to the east, two abreast in the east, most of them
+tractors with a semitrailer of 16.5 m, and three trailers alone in slanting bays at the water. *Game*: **built** from that photo (`src/features/ferry-lorries.js`, T14, 25 December). Left out: the skips and boat trailers at -1516,669 and -1660,692, and the markings of the lanes.
 Whether the ferry line still uses it is not written; the photo is not dated.
 
 **Amerikaskjulet** from the river ([tunnel-report], page 27): **white plaster, clean and cool** (`#acb6c1` under cloud), small-paned windows, on the roof a row of white boxes with plant. The block round a yard beside the square (-1960,864) is yellow-brown brick from this side as well, on a wall of dark blasted rock.

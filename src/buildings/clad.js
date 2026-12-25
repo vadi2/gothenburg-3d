@@ -1,13 +1,14 @@
 // Houses clad in one material towards the street and another towards yard or water, in whole faces and round their corners.
 
 /**
- * Which stretch of a wall is clad: { from, to, col, brick } as parts of its length, or null. `clad` is { col, brick, faces: [{ to, wrap }] }:
+ * Which stretch of a wall is clad: { from, to, col, brick } as parts of its length, or null. `clad` is { col, brick, faces: [{ to, wrap, min }] }:
  * every wall that faces along `to` ([east, north], length 1) and, on the walls beside it, the last `wrap` metres before that side of the house.
+ * With `min` only walls at least that long, so not the narrow sides of a bay on another front.
  */
 export function cladding(clad, ring, ax, ay, dx, dy, L) {
   const { col, brick } = clad;
-  for (const { to: [x, y], wrap = 0 } of clad.faces) {
-    if (dy * x - dx * y > 0.7 * L) return { from: 0, to: 1, col, brick };
+  for (const { to: [x, y], wrap = 0, min = 0 } of clad.faces) {
+    if (L >= min && dy * x - dx * y > 0.7 * L) return { from: 0, to: 1, col, brick };
     const along = dx * x + dy * y; // metres this wall runs towards that side
     if (!wrap || Math.abs(along) < 0.7 * L) continue;
     let far = -Infinity;
