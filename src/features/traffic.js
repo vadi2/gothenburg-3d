@@ -735,7 +735,7 @@ export default {
           const ux = e.xz[i + 2] - e.xz[i], uz = e.xz[i + 3] - e.xz[i + 1], l = Math.hypot(ux, uz) || 1;
           for (let d = 0; d <= l; d += 0.5) for (const w of [-e.hw, 0, e.hw]) {
             const x = e.xz[i] + (ux * d - uz * w) / l - here.x, z = e.xz[i + 1] + (uz * d + ux * w) / l - here.z, along = x * here.dx + z * here.dz;
-            if (Math.abs(x * here.dz - z * here.dx) < 1.2) { first = Math.min(first, along); last = Math.max(last, along); } // in front of a car
+            if (Math.abs(x * here.dz - z * here.dx) < 1.9) { first = Math.min(first, along); last = Math.max(last, along); } // in front of a car, or closer beside it than bikes go
           }
         }
         if (Math.max(-first, last) > SLANT) continue; // it runs along the street, not across
