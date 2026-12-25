@@ -3,11 +3,15 @@
 // darker than the sky. From high up the haze lets some of the land through, so the mesh carries a small map of the city:
 // river, parks and roofs. Outside the height grid the ring of outskirts.js stays in view by itself.
 import { COLORS } from '../core/landuse-mesh.js';
+import { roadWidth } from '../core/road-width.js';
+import { waiting } from '../core/spare-time.js';
+import { carParks } from '../traffic/car-park-ground.js';
 
 const CELL = 80;   // m
 const WOOD = 7;    // m the trees add to the outline
 const PIXEL = 10;  // m of the map
 const STREETS = '#8f8a82', GRASS = '#6a7744', TREES = '#4c5a38', WATER = '#51636a', ROOFS = ['#8a5a4c', '#75706c', '#9a958c', '#7d4a3f'];
+const WIDE = new Set(['motorway', 'trunk', 'primary']); // the streets that show from there
 const AT_ONCE = 150; // shapes per step
 
 export default {
@@ -16,11 +20,14 @@ export default {
   async init(ctx) {
     if (!ctx.terrain || !ctx.scene.fog) return; // without the sky feature the ground is in view all the way
     const { THREE, scene } = ctx, material = hazeOnly(ctx);
-    const [{ water }, { landuse }, { buildings }] = await Promise.all(['water', 'landuse', 'buildings'].map((l) => ctx.load(l)));
-    let work = steps();
+    const [{ water }, { landuse }, { buildings }, { segments }] = await Promise.all(['water', 'landuse', 'buildings', 'roads'].map((l) => ctx.load(l)));
+    let work = steps(), asphalt = null;
+    // Car parks and the map of the woods come later than the layers, or not at all: then without them.
+    Promise.all([carParks(landuse).catch(() => ({ areas: [], hard: [] })), ctx.terrain.woodsMapped]).then(([{ areas, hard }]) => { asphalt = [...areas, ...hard]; });
     ctx.onUpdate(() => { if (work && ctx.spare(() => work.next().done)) work = null; });
 
     function* steps() {
+      while (!asphalt) { waiting(); yield; }
       const { points, index } = yield* ground(ctx);
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points), 3));
@@ -33,7 +40,7 @@ export default {
       mesh.raycast = () => {};
       scene.add(mesh);
       ctx.stats.ridges = index.length / 3;
-      const canvas = yield* map(ctx.terrain, water, landuse, buildings);
+      const canvas = yield* map(ctx.terrain, { water, landuse, buildings, asphalt, streets: segments.filter((s) => WIDE.has(s.c) && !s.tu) });
       const land = material.userData.land.value = new THREE.CanvasTexture(canvas);
       land.flipY = false;
       land.anisotropy = 4;
@@ -57,7 +64,7 @@ function* ground({ terrain: T }) {
 }
 
 /** Steps that return the city seen from very far: a canvas over the height grid. */
-function* map(T, water, landuse, buildings) {
+function* map(T, { water, landuse, buildings, asphalt, streets }) {
   const canvas = document.createElement('canvas'), wide = (T.cols - 1) * T.cell, deep = (T.rows - 1) * T.cell;
   canvas.width = Math.round(wide / PIXEL); canvas.height = Math.round(deep / PIXEL);
   const g = canvas.getContext('2d'), sx = canvas.width / wide, sz = canvas.height / deep;
@@ -72,24 +79,34 @@ function* map(T, water, landuse, buildings) {
     }
   }
   yield* where((x, z) => T.pavedAt(x, z) < 0.5, GRASS); // gardens and slopes that no layer names
-  const draw = (rings, colour) => {
-    g.beginPath();
-    for (const r of rings) {
-      for (let i = 0; i < r.length; i += 2) g.lineTo((r[i] / 10 - T.x0) * sx, (-r[i + 1] / 10 - T.z0) * sz); // dm, y north
-      g.closePath();
-    }
-    g.fillStyle = colour;
-    g.fill('evenodd');
-  };
+  const outline = (r) => { for (let i = 0; i < r.length; i += 2) g.lineTo((r[i] / 10 - T.x0) * sx, (-r[i + 1] / 10 - T.z0) * sz); }; // dm, y north
   let n = 0;
-  for (const [list, colour] of [[landuse, (l) => l.c === 'bare' ? '#93847c' : COLORS[l.c]], [water, () => WATER], [buildings, (b, i) => ROOFS[i % ROOFS.length]]]) {
+  function* fill(list, ringsOf, colour) {
     for (const [i, item] of list.entries()) {
-      const c = item.r && colour(item, i);
-      if (c) draw(item.r, c);
+      const c = ringsOf(item) && colour(item, i);
+      if (c) {
+        g.beginPath();
+        for (const r of ringsOf(item)) { outline(r); g.closePath(); }
+        g.fillStyle = c;
+        g.fill('evenodd');
+      }
       if (++n % AT_ONCE === 0) yield;
     }
   }
+  const rings = (item) => item.r;
+  yield* fill(landuse, rings, (l) => (l.c === 'bare' ? '#93847c' : COLORS[l.c]));
   if (T.woodAt) yield* where((x, z) => T.woodAt(x, z) > 0.4, TREES);
+  yield* fill(asphalt, (r) => r, () => STREETS);
+  yield* fill(water, rings, () => WATER);
+  g.strokeStyle = STREETS;
+  for (const s of streets) {
+    g.beginPath();
+    outline(s.p);
+    g.lineWidth = roadWidth(s) * sx;
+    g.stroke();
+    if (++n % AT_ONCE === 0) yield;
+  }
+  yield* fill(buildings, rings, (b, i) => ROOFS[i % ROOFS.length]);
   return canvas;
 }
 
