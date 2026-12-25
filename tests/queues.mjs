@@ -79,27 +79,28 @@ try {
     const { ctx, land } = window.__game;
     land(x, z);
     const seen = [0, 0, 0], last = new Map();
-    let jump = 0, at = '', moved = 0;
+    let jump = 0, at = '', moved = 0, late = 0;
     for (let i = 0; i < 2400; i++) {
       ctx._update(0.05);
       if (i % 25 === 0) await new Promise((q) => { setTimeout(q, 0); });
       for (const v of ctx.traffic.vehicles) {
-        if (v.heading === null || v.lane.highway || v.lane.seg?.ln !== 3 || !v.lane.seg.ow) { last.delete(v); continue; }
-        const p = last.get(v);
+        const on = !v.lane.highway && v.lane.seg?.ow && v.lane.seg.ln === 3, p = last.get(v);
+        if (v.heading === null || !(on || p?.on)) { last.delete(v); continue; } // also the first step onto the next street
         if (p) {
           const step = Math.abs((v.x - p.x) * Math.cos(v.heading) - (v.z - p.z) * Math.sin(v.heading));
           if (step > jump) { jump = step; at = `${v.type.name} at ${Math.round(v.x)} ${Math.round(v.z)}`; }
-          if (p.side !== v.side) moved++;
+          if (p.lane === v.lane && p.side !== v.side) { moved++; if (v.held.length || v.lane.internal) late++; }
         }
-        last.set(v, { x: v.x, z: v.z, side: v.side });
-        if (i % 20 === 0) seen[v.side + 1]++;
+        last.set(v, { x: v.x, z: v.z, side: v.side, lane: v.lane, on });
+        if (on && i % 20 === 0) seen[v.side + 1]++;
       }
     }
     const all = seen[0] + seen[1] + seen[2];
-    return { all, share: seen.map((n) => n / all), jump, at, moved };
+    return { all, share: seen.map((n) => n / all), jump, at, moved, late };
   }, THREE);
   check('cars use all three lanes', three.all > 500 && Math.min(...three.share) > 0.08, `${three.share.map((n) => `${Math.round(100 * n)}%`).join(', ')} from left to right, each at least 8%`);
-  check('cars change lanes in the city, and nobody jumps sideways', three.moved > 0 && three.jump < 1, `${three.moved} times; at most ${three.jump.toFixed(2)} m in 0.05 s (${three.at}), less than 1`);
+  check('cars change lanes in the city, but not at a crossing', three.moved > 0 && !three.late, `${three.moved} times, ${three.late} of them at a crossing`);
+  check('nobody jumps sideways', three.jump < 0.4, `at most ${three.jump.toFixed(2)} m in 0.05 s (${three.at}), less than 0.4`);
   errors.push(...await city.errors());
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }

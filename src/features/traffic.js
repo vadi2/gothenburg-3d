@@ -41,6 +41,7 @@ const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const MERGE = 25;                        // m before the end of a wide one-way street where its two lanes become one
 const EXIT = 150, TAPER = 70;             // m before a motorway exit to look for the right lane; m of ramp that bend towards the lane it joins
+const GLIDE = 1.2;                         // m/s to the side at most while changing lanes, from 10 m/s on; slower below that
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
@@ -206,7 +207,7 @@ export default {
         if (l.lanes === 2 && v.side === 0 && taken(v, to) && !taken(v, -to)) to = -to; // the middle lane ended
         if (to !== v.side && Math.abs(laneOffset(v) - v.off) < 0.3 && (!taken(v, to) || (l.lanes === 2 && v.side === 0))) moveTo(v, to);
       }
-      const step = 1.2 * Math.min(1, v.speed / 10) * dt, d = laneOffset(v) - v.off;
+      const step = GLIDE * Math.min(1, v.speed / 10) * dt, d = laneOffset(v) - v.off;
       v.off += Math.sign(d) * Math.min(Math.abs(d), step);
       return d;
     }
@@ -226,26 +227,30 @@ export default {
 
     /** City streets with three lanes: some move to the middle one, and leave it again for a turn or where it ends. Returns how far to the right v still has to move. */
     function changeStreetLane(v, dt) {
-      if (v.lane.mid !== null && !v.slide && v.speed > 3 && v.s > 8 && (v.side === 0 || likesMiddle(v.type, v.looks))) {
-        const end = middleEnd(v);
-        const to = v.side && end.d > 60 ? 0 : !v.side && end.d < 45 && end.side ? end.side : v.side;
-        if (to !== v.side && !taken(v, to)) {
-          const before = streetOffset(v, v.lane);
+      const l = v.lane;
+      if (l.mid !== null && !l.internal && !v.held.length && !v.slide && v.speed > 3 && v.s > 8 && (v.side === 0 || likesMiddle(v.type, v.looks))) {
+        const end = middleEnd(v), across = Math.abs(l.laneGap * (v.side || end.side) - l.mid);
+        let to = v.side;
+        if (v.side && end.d > LOOK_ON) to = 0;
+        else if (!v.side && end.d < LOOK_ON - 5 && end.side) to = end.side;
+        // Done before the crossing, or before the middle lane ends: others there count on us to keep to our lane.
+        if (to !== v.side && Math.min(l.length - v.s, end.d) > across * Math.max(10, v.speed) / GLIDE + 8 && !taken(v, to)) {
+          const before = streetOffset(v, l);
           v.leaving = v.side;
           moveTo(v, to);
-          v.slide = before - streetOffset(v, v.lane);
+          v.slide = before - streetOffset(v, l);
         }
       }
-      v.slide -= Math.sign(v.slide) * Math.min(Math.abs(v.slide), 1.2 * Math.min(1, v.speed / 10) * dt);
+      v.slide -= Math.sign(v.slide) * Math.min(Math.abs(v.slide), GLIDE * Math.min(1, v.speed / 10) * dt);
       return -v.slide;
     }
     /** How many metres on the middle lane ends for v, and which lane it then needs: 0 = any. */
-    const END = { d: 0, side: 0 };
+    const END = { d: 0, side: 0 }, LOOK_ON = 65; // m, a little less than the route is known
     function middleEnd(v) {
       let from = v.lane;
       END.d = from.length - v.s; END.side = 0;
       for (const n of v.route) {
-        if (END.d > 60) break;
+        if (END.d > LOOK_ON) break;
         const turn = wrap(n.startDir - from.endDir); // positive = to the left
         if (Math.abs(turn) > 0.6) { END.side = -Math.sign(turn); return END; }
         if (n.mid === null && !n.internal) { END.side = n.wide ? sideOn(v, n) : 0; return END; }
@@ -309,7 +314,7 @@ export default {
       let dist = v.lane.length - v.s;
       const next = dist < MERGE && !v.lane.highway ? v.route[0] : null;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
-        const beside = v.lane.wide && !inLane(q[i], v.side) && !inLane(v, q[i].side);
+        const beside = v.lane.wide && !sameLane(v, q[i], v.side);
         if (beside && !(next && (!next.wide || sideOn(q[i], next) === sideOn(v, next)))) continue;
         out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed; out.who = q[i];
         if (beside) out.gap = Math.max(out.gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
@@ -319,7 +324,7 @@ export default {
         if (dist > 90) return;
         for (let i = l.vehicles.length - 1; i >= 0; i--) {
           const o = l.vehicles[i];
-          if (o === v || (l.wide && !inLane(o, sideOn(v, l)) && !inLane(v, o.side))) continue;
+          if (o === v || (l.wide && !sameLane(v, o, sideOn(v, l)))) continue;
           out.gap = dist + o.s - (o.type.length + v.type.length) / 2; out.speed = o.speed; out.who = o;
           return;
         }
@@ -358,7 +363,7 @@ export default {
       for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
         if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
-        if (h.from === lane) continue;            // following each other
+        if (h.from === lane && (h.to === exit || o.side === v.side)) continue; // following each other, or side by side
         if (meet(path, h.path, big || o.type.width > 2.3)) { v.waits = o; return refuse(x, v, path); }
       }
       // Don't block the box: there must be room to leave it again.
@@ -527,7 +532,11 @@ export default {
         if (!n) { removeVehicle(v); return; } // end of the network (map edge, tunnel mouth)
         for (const h of v.held) if (h.crossing === v.lane.to.crossing) h.entered = true;
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
-        v.s -= v.lane.length; v.prev = v.lane; v.sideBefore = v.side; v.side = sideOn(v, n); v.lane = n; if (n.highway) v.slide = 0; if (n.ramp) v.side = rampSide(n); if (n.ramp || v.prev.ramp) v.changing = true; v.off = n.highway && v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v); v.paused = false; v.wait = 0; v.stopDone = null;
+        v.sideBefore = v.side; v.side = n.ramp ? rampSide(n) : sideOn(v, n);
+        v.s -= v.lane.length; v.prev = v.lane; v.lane = n;
+        if (n.ramp || v.prev.ramp) v.changing = true;
+        if (n.highway) { v.off = v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v) + v.slide; v.slide = 0; } // there `off` glides
+        v.paused = false; v.wait = 0; v.stopDone = null;
         insertVehicle(n, v);
       }
     }
@@ -1446,12 +1455,14 @@ function laneOffset(v) {
 }
 /** Where vehicles drive on l, m to the right of its middle. */
 const placesOn = (l) => (!l.wide ? [0] : l.mid === null ? [-l.laneGap, l.laneGap] : [-l.laneGap, l.mid, l.laneGap]);
-/** A third of the cars drive in the middle of three lanes in the city. Buses don't: they have to get to their stops. */
+/** A third of the cars drive in the middle of three lanes in the city. Buses don't look for it: they have to get to their stops. */
 const likesMiddle = (type, looks) => type !== BUS && looks > 1 / 3 && looks < 2 / 3;
 /** Which lane v takes on l: its own, but where the middle one ends, one of the two that are left. */
 const sideOn = (v, l) => (v.side || l.mid !== null || !l.wide || (l.highway && v.lane.highway) ? v.side : v.looks < 0.5 ? 1 : -1);
 /** Is v in that lane, or not out of it yet while it moves over? */
 const inLane = (v, side) => v.side === side || (v.leaving === side && Math.abs(v.slide) > 1);
+/** Does o drive in front of v, or behind it, if v takes that lane? */
+const sameLane = (v, o, side) => inLane(o, side) || inLane(v, o.side) || (Math.abs(v.slide) > 1 && inLane(o, v.leaving));
 const streetOffset = (v, l) => { const side = l === v.prev ? v.sideBefore : sideOn(v, l); return side ? l.laneGap * side : l.mid ?? 0; };
 /** Where v drives on l: on highways it glides from lane to lane, on city streets it turns with its lane. */
 const offsetOn = (v, l) => (l.highway && v.lane.highway ? v.off + v.lane.offset - l.offset : streetOffset(v, l) + v.slide); // the lanes of one road may lie further left than those of the next
