@@ -98,6 +98,7 @@ export function* placeRows(ctx) {
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
     if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
+    if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
     for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;

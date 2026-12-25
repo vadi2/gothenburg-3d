@@ -13,6 +13,7 @@ const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/ou
 const { inflate } = await import('../src/core/unpack.js');
 const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const farSouth = await import('../src/yards/far-yards-south.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -60,4 +61,9 @@ const inYard = YARDS.map(([ring]) => ring.flat()), middle = baysOf(ROWS), onDeck
 const off = middle.filter(({ x, z }) => !inYard.some((ring) => pointInRing(x, z, ring)) || inside(x, z)), over = middle.filter((a, i) => middle.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
 check(middle.length > 600 && !off.length && !over.length, `${middle.length} bays on their car parks${[...off, ...over].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
+// Those south of Högsbo hospital, far-yards-south.js, among the houses of buildings.json
+const southern = read('buildings').map((b) => b.r[0]).filter((r) => r[1] < -44000).map((r) => r.map((v, i) => (i % 2 ? -v / 10 : v / 10)));
+const theirs = farSouth.YARDS.map(([ring]) => ring.flat()), bays = baysOf(farSouth.ROWS);
+const astray = [...bays.filter(({ x, z }) => !theirs.some((ring) => pointInRing(x, z, ring)) || southern.some((ring) => pointInRing(x, z, ring))), ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2))];
+check(southern.length > 100 && bays.length > 700 && !astray.length, `${bays.length} bays on the car parks in the south${astray.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 process.exit(bad ? 1 : 0);

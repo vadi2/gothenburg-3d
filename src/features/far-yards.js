@@ -1,7 +1,9 @@
-// Asphalt, bays and parked cars round the estates beyond the height grid of the city, where lawn or wood was: src/yards/far-yards-plan.js. Laid on the hills of outskirts.js once these are there.
+// Asphalt, bays and parked cars round the estates beyond the height grid of the city, where lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
-import { BEDS, COURTS, DECK, ROWS, YARDS } from '../yards/far-yards-plan.js';
+import { BEDS, COURTS as EAST_COURTS, DECK, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
+import { COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { streetMaterial } from './outskirts.js';
 
@@ -10,6 +12,7 @@ const SIDE = 5;                  // m: no triangle has a longer side, so that th
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const PIECES = 3;                // of a line of 5 m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS];
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
@@ -17,10 +20,13 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    const outlines = [...YARDS, ...COURTS.map(([, ring]) => [ring])].map((rings) => { const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))); return { xz, holes, ...ringBounds(xz) }; });
-    const { minx, maxx, minz, maxz } = outlines.reduce((a, b) => ({ minx: Math.min(a.minx, b.minx), maxx: Math.max(a.maxx, b.maxx), minz: Math.min(a.minz, b.minz), maxz: Math.max(a.maxz, b.maxz) }));
-    const on = (x, z) => x >= minx && x <= maxx && z >= minz && z <= maxz && outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
-    /** Outskirts asks this before it plants a tree. */
+    const outlines = new Grid(40);
+    for (const rings of [...YARDS, ...COURTS.map(([, ring]) => [ring])]) {
+      const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
+      outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
+    }
+    const on = (x, z) => outlines.at(x, z).some((o) => pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
+    /** Outskirts asks this before it plants a tree, yards.js before a bush. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
@@ -40,6 +46,7 @@ export default {
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
       }
+      for (const row of SOUTH_ROWS) jobs.push([ground, row, on]); // last: so all others keep their cars
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
