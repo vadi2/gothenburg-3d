@@ -25,6 +25,13 @@ const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.
 
 const NURSERY = { style: LAMELLA, walls: ['#e4ddcb'], tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 };
 
+/** A house in steps down the slope: `stacks`: its balconies in the west, parts of that wall from north to south, each under a wide dormer; `flues`: parts of the ridge. */
+const slopeRow = (stacks, flues) => ({
+  style: LAMELLA, walls: ['#b5745a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#8d9ca8', stack: 0, balcony: { cols: WHITE, every: 1, at: [], from: 99, to: WEST },
+  boxes: [{ col: '#97a5b0', sill: 0.5, at: [0.08, 0.245, 0.32, 0.46, 0.58, 0.71, 0.79, 0.94], wide: 1, to: EAST }, { col: '#97a5b0', sill: 0.15, at: stacks.map(([a, b]) => (a + b) / 2), wide: 3, to: WEST }],
+  art: [{ kind: 'front', to: WEST, only: 1, stacks, out: 1.8, rail: '#e4e5e1' }], chimneys: [{ at: flues, off: -0.3, size: [0.35, 0.35], up: 1.5, col: '#dfe0db' }],
+});
+
 export const LOOKS = {
   // Outside the bend of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
   ngWashed: washed('#c3a294'),
@@ -35,9 +42,11 @@ export const LOOKS = {
   ] },
   ngYellowTower: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', wings: 1, pitch: 0.5, felt: RED, hood: [2.2, 1.5, 1.4, '#8f5a4c', 0, '#8f5a4c'], balcony: { ...OWN, min: 10, both: 1 } }, // none in the photos
   // Slabs name only the colours of their balconies: their places are in the list below.
-  // Dalheimers gata and the streets round it: three floors of yellow brick, three slabs with white balconies along the front.
-  ngYellow: slab('#c5a77b', ORANGE, { cols: ['#cdc8ba'] }, ACROSS),
-  ngYellowWhite: slab('#c5a77b', ORANGE, { cols: WHITE }, ACROSS),
+  // Dalheimers gata and the streets round it: three floors of pale yellow brick, three slabs with white balconies along the front.
+  ngYellow: slab('#d8ccb4', ORANGE, { cols: ['#cdc8ba'] }, ACROSS),
+  ngYellowWhite: slab('#d8ccb4', ORANGE, { cols: WHITE }, ACROSS),
+  // The same with two bay windows towards the street; they show by their shadows in 2019.
+  ngYellowBays: { ...slab('#d8ccb4', ORANGE, { cols: WHITE }, ACROSS), art: [{ kind: 'burspraak', to: [0.84, 0.54], at: [0.38, 0.87], wide: 2.6, out: 0.9, col: '#e6dcc8', lid: '#a9aca8' }] },
   ngPale: slab('#d9cdb4', ORANGE, { cols: ['#d9d7cf'] }, { every: 13, to: SOUTH, from: 9, col: '#c9c1b4' }),
   // Lövskogsgatan: four towers in pale yellow brick under green copper. Two stacks of balconies to the south, one to the west and one to the east (2021).
   ngCopper: { style: LAMELLA, walls: ['#d5c39d'], brick: 1, roof: 'hipped', pitch: 0.5, sheet: '#86a99f', hood: [2.6, 1.8, 0.9, '#b9bdb8', 0], balcony: OWN, art: [
@@ -69,7 +78,10 @@ export const LOOKS = {
   ngNurseryWest: { ...NURSERY, stack: 0, pitch: 0.3 },
   ngNurseryRoom: { ...NURSERY, stack: 0, shut: 1 },
   ngNurseryLow: { ...NURSERY, stack: 0 },
-  ngRowHouses: { style: LAMELLA, walls: ['#a8644c'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#7e8b95', boxes: { col: '#8a98a4', sill: 0.5, at: [0.08, 0.245, 0.32, 0.46, 0.58, 0.71, 0.79, 0.94], wide: 1, to: EAST }, balcony: { cols: WHITE } },
+  // Two houses in steps down the slope by Oscar Hanssons trappor, on the city's aerial photos of 2021 to 2025: light red brick, pale blue sheet, to the west dormers 5 m wide that stand
+  // flush over stacks of white balconies, to the street smaller ones, and thin white flues.
+  ngRowHouses: slopeRow([[0.07, 0.21], [0.32, 0.46], [0.61, 0.75], [0.86, 1]], [0.27, 0.8]),
+  ngRowHousesSouth: slopeRow([[0.13, 0.27], [0.34, 0.47], [0.57, 0.7], [0.8, 0.93]], [0.3, 0.75]),
   // The shops at the foot of the point house, under a paved terrace.
   torgFoot: { style: MODERN, walls: ['#c9c4b8'], seed: 60, roof: 'flat', cap: '#d5d3cb', board: 0.5, deck: ['#8f8a80'], noPlant: 1 },
   ngGarage: { style: LAMELLA, walls: ['#b9ae9a'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7d8081'], plain: 1 },
@@ -83,7 +95,7 @@ const HOUSES = [
   [-211, 1732, 'ngWashed'], [-145, 1734, 'ngWashed'], [-85, 1737, 'ngWashedRed'], [-6, 1722, 'ngWashedRed'], [52, 1768, 'ngWashed'], [111, 1817, 'ngWashed'], [139, 1887, 'ngWashed'],
   [-51, 1776, 'ngWhite'], [-119, 1784, 'ngWhite'], [-197, 1781, 'ngWhite'], [0, 1775, 'ngWhite'], [56, 1824, 'ngWhite'], [-48, 1945, 'ngYellowTower'],
   [-133, 1865, 'ngYellow'], [-162, 1821, 'ngYellow'], [-78, 1909, 'ngYellow'], [3, 1884, 'ngYellow'], [77, 1920, 'ngYellow'], [78, 1881, 'ngYellow'], [23, 1854, 'ngYellow'],
-  [-169, 1859, 'ngYellowWhite'], [-141, 1902, 'ngYellowWhite'], [-99, 1931, 'ngYellowWhite'], [-38, 1852, 'ngPale'], [-19, 1822, 'ngPale'],
+  [-169, 1859, 'ngYellowBays'], [-141, 1902, 'ngYellowWhite'], [-99, 1931, 'ngYellowWhite'], [-38, 1852, 'ngPale'], [-19, 1822, 'ngPale'],
   [-351, 1919, 'ngCopper'], [-296, 1911, 'ngCopper'], [-268, 1958, 'ngCopper'], [-317, 1971, 'ngCopper'],
   [-262, 2101, 'ngSheet'], [-291, 2056, 'ngSheet'], [-214, 2049, 'ngSheet'], [-254, 2014, 'ngSheet'],
   [-246, 1910, 'ngRedNew'], [-222, 1947, 'ngRedNew'], [-198, 1984, 'ngRedNew'], [-128, 2031, 'ngRed'], [-173, 2022, 'ngRedCell'], [-159, 2045, 'ngBend'],
@@ -91,7 +103,7 @@ const HOUSES = [
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
   [37, 1995, 'torgRow'], [11, 2037, 'torgRowAcross'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
-  [-105, 1824, 'ngNursery'], [-116, 1815, 'ngNurseryWest'], [-90, 1823, 'ngNurseryLow'], [-89, 1832, 'ngNurseryRoom'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
+  [-105, 1824, 'ngNursery'], [-116, 1815, 'ngNurseryWest'], [-90, 1823, 'ngNurseryLow'], [-89, 1832, 'ngNurseryRoom'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHousesSouth'],
   [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'], [-69, 1776, 'ngAnnexe'], [25, 1893, 'ngDugIn'],
 ];
 

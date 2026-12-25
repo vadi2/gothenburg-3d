@@ -40,6 +40,9 @@ const OLIVE_ROW = { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, fel
 const HEYMAN = [seen(WHITE, [-0.75, -0.75], [], { from: 99, min: 6 }), seen(WHITE, [-1, 0], [0.42, 0.6], { min: 6, wide: 1 }), seen(WHITE, [0, -1], [0.7, 0.85], { min: 15, wide: 1 })]; // the first: no doors to the west and south
 const WENGBERG = { style: LAMELLA, walls: ['#ab745b'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.14, sheet: '#b4bdc2', balcony: { cols: ['#e2e2de'], every: 2, min: 12 } };
 const BENT_TILED = { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: seen(WHITE, [-0.71, -0.71], [0.06, 0.2, 0.5, 0.94], { min: 20 }), stacks: { every: 8.5, rows: [1.6], to: [0.6, 0.8] } };
+// The southern half of each roof at Syster Estrids gata: its eaves from west to east, then the ridge back.
+const ESTRID_ENDS = [[157.9, 2894.1, 181.4, 2892.6, 181.1, 2887.0, 157.5, 2888.5], [178.9, 2920.7, 202.5, 2919.2, 202.1, 2913.6, 178.6, 2915.1], [199.5, 2947.4, 223.0, 2945.9, 222.7, 2940.3, 199.1, 2941.8]];
+const BELFRAGE_WEST = [-0.866, -0.5]; // the street side of Toppklockan
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
   ...Object.fromEntries([ // each with its own fields of solar panels on the roof (photo of 2025)
@@ -54,8 +57,15 @@ export const LOOKS = {
   // Doktor Forselius backe: two long bent houses of grey panels, balconies in blue and green towards the yard. See slabs.js.
   forselius: { style: LAMELLA, walls: ['#aba8a2'], seed: 100, roof: 'flat', cap: '#7f968a', board: 0.4, plain: 1,
     slab: { foot: '#6f766d', ledge: '#c9c5bc', dark: '#85807c', frame: '#5d646b', white: '#e2e1db', pipe: '#56685f', fronts: ['#4f8590', '#7ba062', '#5b8f98', '#4a7f8b', '#729860'] } },
-  // Doktor Belfrages gata, "Toppklockan": 180 m in a slow bend, orange-red render with a pale bay at every bend. Cut into its six parts in pipeline/blocks/guldheden.py.
-  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#bd8d78', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, art: [{ kind: 'loggia', to: [-0.866, -0.5], min: 20, shade: '#4a3a33', wood: '#8a5f3c' }], balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] }, stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4 } },
+  // Doktor Belfrages gata, "Toppklockan": 180 m in a slow bend. The city's aerial photos of 2019 and 2025 show the west front: salmon-pink render, four stacks of grey
+  // balconies to a part, and at every bend a cream bay under a pointed gable whose ridge runs into the main one; the northernmost part has none.
+  // Cut into its six parts in pipeline/blocks/guldheden.py.
+  ...Object.fromEntries([null, [0.9, -2408.5], [9.7, -2437.3], [23, -2464.3], [40.3, -2488.8], [61, -2510.7]].map((bay, i) => [`belfrage${i + 1}`, {
+    style: LAMELLA, walls: ['#cf9f8a'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#bd8d78', clay: [0.8, 0.95], fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: BELFRAGE_WEST },
+    ...(bay && { bays: [[...bay, 7.4, 1.75, 7, 0.3, 0.06, '#dccbad']] }),
+    art: [{ kind: 'loggia', to: BELFRAGE_WEST, min: 20, shade: '#4a3a33', wood: '#8a5f3c' }], balcony: { cols: ['#8d9396'], every: 1, from: 0, at: bay ? [0.05, 0.35, 0.6, 0.9] : [0.05, 0.25, 0.4, 0.6, 0.75, 0.95], min: 20, to: BELFRAGE_WEST },
+    stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4, col: '#c9b5a8' }, chimneys: [{ at: bay ? [0.36] : [0.22, 0.46], off: -0.3, size: [0.8, 0.8], up: 1.2, col: '#ddd3bd' }],
+  }])),
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
   salen: { style: LAMELLA, sober: 2, walls: ['#c9b48c'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: [seen(WHITE, [-1, 0], [0.3, 0.6], { wide: 1 }), seen(WHITE, [0, -0.72], [0.5], { min: 2.5, max: 4 })] },
   salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', stacks: { every: 9, rows: [0.6], to: [0.75, 0.66] } },
@@ -120,10 +130,21 @@ export const LOOKS = {
   mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
   mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
   mossenCarport: { style: LAMELLA, walls: ['#8b8c89'], plain: 1, roof: 'flat', cap: '#8e8a78', felt: '#77703f', planted: 1 },
-  // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete, paved, over the cars.
-  // North of the ridge a small white house stands on each roof. Only the northern one has a door, a guess, in its end wall.
-  ...Object.fromEntries([[169.5, -2885, 27.9], [190.3, -2911.6, 26.9], [210.9, -2938.2, 27]].map(([x, y, h], i) => [`estridNew${i + 1}`, {
-    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, plain: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
+  // Syster Estrids gata, the west side, 2020: three alike in white render on a terrace of concrete, paved, over the cars. Read off the city's aerial photos of 2021 to 2025, which show
+  // them from both sides: the half of the roof towards the sun stands up along the ridge over the other one, pale sheet both; seven columns of windows to the north; two stacks of
+  // balconies to the south and one in the west; a small white house with two hatches on the northern half. A path leads to the middle of the northern front:
+  // there is the door, `door` metres up, on the terrace, a guess in its looks. The northernmost house has the game's own door in its end wall.
+  ...Object.fromEntries([
+    { at: [169.5, -2885, 27.9], ends: ESTRID_ENDS[0] }, { at: [190.3, -2911.6, 26.9], ends: ESTRID_ENDS[1], door: 2.5 }, { at: [210.9, -2938.2, 27], ends: ESTRID_ENDS[2], door: 2.5 },
+  ].map(({ at: [x, y, h], ends, door }, i) => [`estridNew${i + 1}`, {
+    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.12, sheet: '#aebcc6', trim: 1, plain: 1,
+    works: [{ at: ends, skin: 'estrid', walls: 0.75, rise: 1.25, ridge: 1 }],
+    art: [
+      { kind: 'front', to: [0.05, -1], panes: [[0.06, 0.15], [0.2, 0.26], [0.53, 0.56], [0.63, 0.69]], stacks: [[0.28, 0.5], [0.75, 0.98]], out: 1.7, rail: '#d3d8d8' },
+      { kind: 'front', to: [-0.05, 1], panes: [[0.08, 0.15], [0.23, 0.27], [0.305, 0.33], [0.44, 0.49], [0.615, 0.64], [0.68, 0.72], [0.85, 0.93]] },
+      { kind: 'front', to: [-1, -0.06], stacks: [[0.12, 0.88]], out: 1.7, rail: '#c3cac9' },
+      ...(door ? [{ kind: 'terracedoor', to: [-0.05, 1], m: 0.465, y: door, frame: '#4a5054' }] : []),
+    ],
     tower: { ring: [x - 2.8, y - 2, x + 2.8, y - 1.6, x + 2.6, y + 2, x - 3, y + 1.6], h, wall: '#e6e5df', cap: '#bcc6cd', top: '#cdd5da', blind: 1, noPlant: 1 },
   }])),
   estridTerrace: { style: LAMELLA, plain: 1, blind: 1, shut: 1, walls: ['#8d8c86'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
@@ -193,7 +214,7 @@ const HOUSES = [
   [-1, 2206, 'schoolHall'], [12, 2171, 'schoolLink'], [17, 2184, 'schoolWing'], [131, 2175, 'schoolGrey'], [153, 2190, 'schoolPale'],
   // The studio houses on the same street are models of their own: src/features/landmarks/estrid-studios.js.
   [827, 3196, 'forselius'], [745, 3236, 'forselius'],
-  [74, 2514, 'belfrage'], [52, 2493, 'belfrage'], [34, 2470, 'belfrage'], [20, 2445, 'belfrage'], [10, 2418, 'belfrage'], [3, 2389, 'belfrage'],
+  [74, 2514, 'belfrage6', 0, 0, null, 7], [52, 2493, 'belfrage5', 0, 0, null, 7], [34, 2470, 'belfrage4', 0, 0, null, 7], [20, 2445, 'belfrage3', 0, 0, null, 7], [10, 2418, 'belfrage2', 0, 0, null, 7], [3, 2389, 'belfrage1', 0, 0, null, 7],
   [78, 2340, 'salen'], [37, 2314, 'salen'], [114, 2397, 'salen'], [127, 2450, 'salen'], [120, 2501, 'salen'], [143, 2548, 'salen'], [177, 2581, 'salen'],
   [139, 2339, 'salenRow'], [151, 2399, 'salenBend'], [160, 2419, 'salenBend'], [168, 2430, 'salenBend'], [178, 2441, 'salenBend'],
   [185, 2497, 'salenSlab'], [215, 2525, 'salenSlab'], [245, 2556, 'salenSlab'],
