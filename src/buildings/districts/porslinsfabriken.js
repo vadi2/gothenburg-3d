@@ -3,8 +3,8 @@
 import { FRESH, LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
-const ROOF = ['#8d989f'], SHEET = '#dedfdc', TEAL = '#1f7a73', DARK = '#34373b';
-const flats = (more) => ({ style: LAMELLA, fresh: 1, roof: 'flat', deck: ROOF, glazed: 1, ...more });
+const ROOF = ['#8d989f'], SHEET = '#dedfdc', TEAL = '#2a8078', DARK = '#34373b';
+const flats = (more) => ({ style: LAMELLA, stack: 0, roof: 'flat', deck: ROOF, ...more });
 // Floors are 2.8 m here, lower than the game would guess, so each look has their number (`hall`).
 /** By the moat in the north: pale plaster, windows joined by orange boards, dark balconies. */
 const plaster = flats({ walls: ['#d8d4ca'], cap: '#3a3c3e', board: 0.25, balcony: { cols: [DARK], every: 3, min: 12 }, dress: { between: '#cf8522', min: 9 } });
@@ -15,14 +15,14 @@ export const LOOKS = {
   porslin4: { ...plaster, hall: 4, plain: 1, balcony: undefined },
   porslin6: { ...plaster, hall: 6 },
   porslin7: { ...plaster, hall: 7 },
-  porslinRedEnds: { ...plaster, hall: 6, gable: '#6b302c', ends: 0.4 },
+  porslinRedEnds: { ...plaster, hall: 6, gable: '#5f3733', ends: 0.4 },
   porslinPoint6: { ...panels, hall: 6 },
   porslinPoint7: { ...panels, hall: 7 },
   porslinLong: { ...panels, hall: 5, balcony: { cols: [TEAL], every: 3, min: 14 } },
   // The tower is three houses in one outline: pale panels to the north, beige plaster to the south-east, and between them a taller one of dark sheet.
   porslinTower: { ...panels, walls: ['#c9ccd0'], plain: 1, balcony: undefined, hall: 13, noPlant: 1, tower: [
-    { ring: [-850.6, 1356.4, -844.7, 1349.65, -836.7, 1356.9, -842.9, 1363.7], h: 39.5, ground: 1, style: FRESH, wall: '#cbbf9f', cap: '#6b6558' },
-    { ring: [-852, 1354.6, -842.7, 1363.3, -850.7, 1371.9, -859.7, 1363], h: 44.4, ground: 1, style: FRESH, wall: '#3b3b42', cap: '#4d4f55' },
+    { ring: [-850.6, 1356.4, -844.7, 1349.65, -836.7, 1356.9, -842.9, 1363.7], h: 39.5, ground: 1, style: FRESH, wall: '#c6bda9', cap: '#6b6558' },
+    { ring: [-852, 1354.6, -842.7, 1363.3, -850.7, 1371.9, -859.7, 1363], h: 44.4, ground: 1, style: FRESH, wall: '#3a3c3f', cap: '#4d4f55' },
   ] },
 };
 

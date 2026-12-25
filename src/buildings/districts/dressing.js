@@ -69,10 +69,10 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
     }
   }
   if (d.between) {
-    // Boards that join two windows of a block of after 2000 side by side; sizes as for `fresh` in facade-shader.js.
+    // Boards that join two windows of a block of flats side by side; sizes as for LAMELLA in facade-shader.js.
     for (let f = 0; f < floors; f++) for (let b = 0; b < bays - 1; b += 3) {
       if (!f && (portal(b) || portal(b + 1))) continue;
-      paint(d.between); flat((b + 0.5) * bw + 1.08, (b + 1.5) * bw - 1.08, f * cell + 0.84, f * cell + 2.4, 0.015);
+      paint(d.between); flat((b + 0.5) * bw + 0.88, (b + 1.5) * bw - 0.88, f * cell + mid - 0.65, f * cell + mid + 0.65, 0.015);
     }
   }
   if (d.high) {
