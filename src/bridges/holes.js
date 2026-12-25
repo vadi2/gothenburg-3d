@@ -45,14 +45,15 @@ export function findHoles(decks, inWater, ground) {
       const held = [...rim].filter((k) => !Number.isNaN(cover[k])).map((k) => ({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] }));
       if (held.length < 2 || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > FLOOR) continue;
       for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + UNDER }); } // the quay, just below its coping
-      const quay = (i, j) => { const k = (j - j0) * w + i - i0; return rim.has(k) && Number.isNaN(cover[k]); }, deck = (i, j) => !Number.isNaN(cover[(j - j0) * w + i - i0]);
+      const quay = (i, j) => { const k = (j - j0) * w + i - i0; return rim.has(k) && Number.isNaN(cover[k]); }, deckY = (i, j) => cover[(j - j0) * w + i - i0] ?? NaN;
       /** Between the decks and the quay around it; on the quay itself on the ground. Holes next to each other share their corners. */
       const height = (i, j) => {
         const key = `${i},${j}`, four = [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]];
         if (corners.has(key)) return corners.get(key);
         let sum = 0, y = 0;
         for (const c of held) { const f = 1 / ((c.i - i) ** 2 + (c.j - j) ** 2); sum += f; y += f * c.y; }
-        y = four.some(([a, b]) => quay(a, b)) && !four.some(([a, b]) => deck(a, b)) ? ground(i * CELL, j * CELL) : y / sum - UNDER;
+        y = Math.min(y / sum, ...four.map(([a, b]) => deckY(a, b)).filter((v) => !Number.isNaN(v))) - UNDER; // under each deck that it touches
+        if (four.some(([a, b]) => quay(a, b))) { const g = ground(i * CELL, j * CELL); y = four.every(([a, b]) => Number.isNaN(deckY(a, b))) ? g : Math.max(g, y); }
         corners.set(key, y);
         return y;
       };
@@ -82,7 +83,7 @@ export function overHoles(cells) {
   };
 }
 
-/** What a piece of a deck covers, as drawDeck() in features/bridges.js draws it: the deck, and lower down what fills the gap to the next one. */
+/** What a piece of a deck covers, as drawDeck() in features/bridges.js draws it: the deck, and lower down (beside a path as low as next to a kerb) what fills the gap to the next one. */
 function shape({ a, b, d, gapL, gapR }) {
   const l = d.hw + (gapL ?? 0), r = d.hw + (gapR ?? 0);
   const ring = [[a, l], [b, l], [b, -r], [a, -r]].map(([p, o]) => [p.x + p.nx * o, p.z + p.nz * o]), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);

@@ -120,14 +120,15 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
   const at = overHoles(holes), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5]], open = corners.filter(([x, z]) => at(x, z) === null);
   check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
-  let most = 0, where = '', n = 0;
+  let most = 0, least = 0, where = '', n = 0;
   for (const { i, j } of holes) {
     const x = (i + 0.5) * CELL, z = (j + 0.5) * CELL, on = surfaceAt(x, z);
     if (!on || on.cap || Math.sqrt(on.off) > on.piece.d.hw - 0.1) continue; // only the rim that reaches under a deck
     n++;
+    least = Math.min(least, at(x, z) - on.y);
     if (at(x, z) - on.y > most) { most = at(x, z) - on.y; where = `${x}, ${z}`; }
   }
-  check('what closes them stays below the decks around', n > 100 && most < 0.05, `at most ${most.toFixed(2)} m at ${where}, ${n} places`);
+  check('what closes them stays just below the decks around', n > 100 && most < 0.05 && least > -0.5, `from ${least.toFixed(2)} to ${most.toFixed(2)} m${where && ` at ${where}`}, ${n} places`);
   const water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
   check('the water beside bridges and between jetties stays open', !water.length && holes.length < 4000, `${holes.length} cells, closed: ${water.join(' ') || 'none'}`);
   const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
