@@ -5,7 +5,7 @@ T58 looks again after every merge and strikes a row only after seeing it fixed. 
 
 **Looked at:** 24 and 25 December 2026, Standard, 14:00. T54, T56 and T57 in `3f216484` or `a4d5cfcb`, what #1337 and #1340 changed there in `856bfabc` (Stabbegatan, Robertshöjd, Spåntorget and Stora Torp again in `12a0ba5d`); T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
 Skår north of z 1700, Grimmered and Toltorp street by street in `0bfd36cd`; Kålltorp and Änggården south of z 2900 in `12a0ba5d`.
-The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. What waits in #1269 (T53) is still listed. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, and T62's and T55's ground tile by tile, in `9f4d497b`. T67's ground tile by tile, T51's and T65's ground tile by tile, and Landala's roofs after #1412, in `31b306e0`, and the slabs of Krokslätts Parkgata after #1415 in `09243d42`. T66's ground tile by tile in `09243d42`; Toltorp west after #1424 and Skår after #1423 in `5d696c05`; Härlanda's prison after #1425 and the car parks of #1426 in `1a8b9552`.
+The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. What waits in #1269 (T53) is still listed. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, and T62's and T55's ground tile by tile, in `9f4d497b`. T67's ground tile by tile, T51's and T65's ground tile by tile, and Landala's roofs after #1412, in `31b306e0`, and the slabs of Krokslätts Parkgata after #1415 in `09243d42`. T66's ground tile by tile in `09243d42`, T69's in `1a8b9552`; Toltorp west after #1424 and Skår after #1423 in `5d696c05`; Härlanda's prison after #1425 and the car parks of #1426 in `1a8b9552`.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -26,7 +26,7 @@ Numbers such as 53-2 stay with their row.
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-1 to 64-11
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-1 to 68-10, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
-- **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-5 · **T70:** 70-1 to 70-6; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
+- **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-7 · **T70:** 70-1 to 70-6; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
 - **T72:** 72-1 to 72-12 · **T73:** 73-1 to 73-9 · **T74:** 74-2 to 74-4
 
 ## The ten to start with
@@ -301,6 +301,8 @@ Compared street by street with A. Places, outlines and roofs are right nearly ev
 | 69-3 | Works along the motorway: -4059,3190 and round it | One flat grey roof. A lawn on all sides, down to the motorway. | Two low gabled roofs end to end, the south-western one wider. Asphalt on every side but the north-west, cars at both ends and between the houses. | A seen | -4100,3260, 25 m up, yaw 20 |
 | 69-4 | Dark roofs all over Grimmered, for example -3947,3648; -3692,3638; -3559,3384; -3849,3406; T70: -3920,4272; -3937,4237; -4144,3914 | Nearly black, with patches of yellow-green moss. | Evenly dark grey or blue-grey, clean, many with solar panels. | A measured: the sunny half of the 42 darkest roofs is 46, 50, 51 in the game and 69, 82, 88 in A (median of red, green, blue). The light differs a little between the two pictures | from above |
 | 69-5 | The works at -4099,3240 | A flat roof with a rim, lawn round it but for a track along the south-east side. | A low gabled roof, purple-brown, with one chimney stack in the middle. Asphalt round it with cars along the south-east side. | A seen | -4100,3260, 25 m up, yaw 20 |
+| 69-6 | The long workshop at -4020,3155 | Roof and place right. Lawn on all sides with one narrow track behind it, up to the motorway. | One yard of asphalt from house to house: a row of cars, vans and stacked goods along the motorway fence, a small car park at the north-east end, -3995,3125. | A seen | from above |
+| 69-7 | The hall by the school, -3860,3260 | A flat roof of brown planks with a bright red rim. | A low gabled roof grown over with moss or sedum, brown-green, with a thin reddish ridge running north-south. | A seen | from above |
 
 ## T70: Grimmered south of z 3650, and the houses west of it
 
