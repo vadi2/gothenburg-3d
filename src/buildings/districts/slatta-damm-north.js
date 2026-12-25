@@ -26,8 +26,8 @@ export const LOOKS = {
   estate: modern('#55626b', { balcony: sides([-0.3, -0.95], 2) }),
   estateRow: modern('#55626b', { balcony: sides([-0.83, 0.55], 1) }), // a balcony before every flat on the side away from the road
   estatePale: modern('#8b919e', { balcony: sides([0.95, 0.3], 3) }),
-  northChain: modern('#68757d'), // two floors, joined by lower parts
-  northLong: modern('#66727b'),
+  northChain: modern('#68757d'), // two floors
+  northLong: modern('#66727b'), northLink: modern('#66727b', { shut: 1 }), // the narrow parts between the houses of a row
   northSchool: house('#d9d6cc', 'flat', { hall: 1, noPlant: 1, cap: '#d2d4d2', deck: ['#c9ccca'] }),
   northShed: house('#8b7a68', 'flat', { noPlant: 1, cap: '#5a646b', deck: ['#66727b'] }),
   northHut: house('#8d4f42', 'gabled', { pitch: 0.4, felt: '#c98363' }), // sheds and bicycle stores under tiles
@@ -52,8 +52,9 @@ const HOUSES = [
   ...all('northLong', [[-1405.7, -2590.9], [-1383.6, -2514], [-1465.2, -2709.8], [-1446.3, -2697], [-1433.4, -2678.4], [-1423.8, -2657.9], [-1667.8, -2657.3], [-1388.4, -2540.1]]),
   ...all('northChain', [
     [-1578.2, -2690.1], [-1579.2, -2678.2], [-1580, -2666.6], [-1581, -2654.9], [-1581.7, -2643.1], [-1505, -2686.3], [-1501.5, -2662.3], [-1505.7, -2711.7],
-    [-1454.3, -2644.9], [-1474.7, -2640.8], [-1495.7, -2639.6], [-1649, -2710.2], [-1653.5, -2699.2], [-1658.2, -2688.3], [-1663.3, -2677.3], [-1456.3, -2702.6], [-1438.9, -2689.1], [-1429.8, -2668.4],
+    [-1454.3, -2644.9], [-1474.7, -2640.8], [-1495.7, -2639.6], [-1649, -2710.2], [-1653.5, -2699.2], [-1658.2, -2688.3], [-1663.3, -2677.3],
   ]),
+  ...all('northLink', [[-1456.3, -2702.6], [-1438.9, -2689.1], [-1429.8, -2668.4]]),
   ...all('northShed', [[-1816.8, -2633.9], [-1815.7, -2622.1], [-1820.8, -2561.2], [-1769.6, -2667.5], [-1726.3, -2588.7], [-2345.8, -2556.4]]),
   ...all('northHut', [[-1964.2, -2662.7], [-1988.2, -2624.4], [-2006, -2584.2], [-1995.6, -2554.8], [-2271.4, -2607.4]]),
 ];

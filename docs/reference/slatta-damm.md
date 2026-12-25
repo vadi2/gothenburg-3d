@@ -61,6 +61,25 @@ Widths, places along the roof and colours in this table are read off the photo o
 
 Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pale brick, brown panels, every window and door.
 
+## North of Scholandersgatan, beyond the edge of the map
+
+209 houses that were boxes until 25 December (214 since five slabs were cut in two), brought in by `pipeline/beyond_edge.py` (strip `northwest`), 196 of them with measured eaves. Looks: `slatta-damm-north.js`; zigzag blocks and point houses `bjurslatt.js`; terraced homes `gulmarevagen.js`.
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-2550,-2553**, -2611,-2595, -2669,-2645, -2705,-2698 | Zigzag blocks of three wings, orange-red tiles, like the one at -2480,-2516; small bay windows or balconies to the yards | Made without the balconies |
+| **-2240,-2552**, -2201,-2545 | The two western ones of six plastered point houses (museum, page 352); the second has a roof terrace cut into its north slope | Made |
+| **-2172,-2576**, -2239,-2588, -2724,-2598, -2682,-2561, -2187,-2625 | Slabs under a ridge, orange tiles, balconies on the long side, chimneys in a row north of the ridge; eight pale roof windows on the second | Made; how many balconies is a guess |
+| **-2091,-2560**, -1990,-2679, -2012,-2641, -2035,-2603, -2228,-2658 | Slabs of two parts, one stepped back about 3 m, each under a ridge of its own (`pipeline/blocks/slatta_damm_north.py`); solar panels along both parts of -2012,-2641 | Made |
+| **-2275,-2675**, -2284,-2614 | Hipped, brown tiles | Made |
+| **-1933,-2650**, -1955,-2611, -1977,-2573; -2489,-2706, -2453,-2698 | Square houses, hipped, two red chimneys on the first three, brown-pink tiles on the others | Made |
+| **-1908,-2688** | Pensioners' home of the shipping line Transatlantic: red brick, hipped orange tiles, a glass lantern on top, chimneys clad in copper (museum, page 352) | Made; the lantern is a plain pale block |
+| **-1810,-2620** | Estate of seven blocks, about 2000: dark blue-grey sheet, balconies; the longest is 78 m | Made; white walls are a guess |
+| **-1692,-2607**, -1708,-2573 | School or preschool of one floor, white roofs | Made; walls a guess |
+| **x -1660 to -1440, z -2705 to -2540** | 50 homes of two floors like those on Gulmårevägen, a garage between every two, a shed in every garden; solar panels on 12 of them; flat blue-grey rows round them, and one stepped block 190 m long at -1406,-2591 | Made; the walls of the flat-roofed ones are a guess |
+
+Fronts, roofs, chimneys and panels are read off the photo of 2025. Not made: car parks (-2320,-2650; between the blocks of the estate), play yards, the glass roofs on the long block of the estate.
+
 ## The villas (Ibsensgatan, Björnsonsgatan, Nansensgatan, Tuvevägen)
 Read off the city's aerial photo of 2025 for each house in its own frame, in `src/buildings/districts/slatta-damm-villas.js` and `pipeline/slatta-damm-sheds.json`:
 - **Seen:** which way the ridge runs, cross gables, dormers, solar panels; where an annexe, garage or shed stands and whether it is under tiles. The photo looks slightly from the north, so a strip of each north wall shows: 22 light, 1 brown.
