@@ -35,7 +35,7 @@ Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` 
 | T74 | 444 with sheds | bagaregarden, kalltorp, wall-paintings (the paintings are T09's) | Team A (T41): nothing under way. Härlanda, x 2255 to 3475, z -1260 to -460, beside Kålltorp (T68, which has Härlanda church) |
 | T71 | all | walls-and-windows, post-war-buildings | Nobody: new. It changes only `docs/` |
 
-Since the afternoon of 25 December, when Överås and Landala were finished (T55 and T59 still repair what is found there): T55 has Skår south of z 1700 and Kallebäck, T59 the houses in no outline with x 2000 to 3000 and z above 2500, both from T54, which keeps x above 3000. What T54 has there on a branch, T54 lands.
+Since the afternoon of 25 December, when Överås and Landala were finished (T55 and T59 still repair what is found there): T55 has Skår south of z 1700 and Kallebäck, T59 the houses in no outline with x 2000 to 3000 and z above 2500, both from T54, which keeps x above 3000. What T54 has there on a branch, T54 lands: `t54-south-deck` with the parking deck 54-29 and the doors at the southern edge. Lines of `docs/found/t54.md` and rows 54-… of the list go with the ground.
 
 In a file that two sessions share, change only your own houses; new ones go in a file of your own.
 
