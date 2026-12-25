@@ -1,5 +1,6 @@
 // What the card (live-card.js) and the pins (change-pins.js) share: one list of changes, asked for once, and how a change looks.
 import { ago, createFeed, el } from '../../public/updates/feed.js';
+import { t } from '../core/i18n.js';
 
 const EVERY = 3 * 60_000, PATIENCE = 4000; // ms between two questions; ms to wait for a picture
 export const PAGE = `${import.meta.env.BASE_URL}updates.html`;
@@ -24,7 +25,7 @@ export function joinFeed(member) {
   return { feed, leave() { members.delete(member); } };
 }
 
-export const short = (at) => ago(at).replace(/minutes?/, 'min');
+export const short = (at) => ago(at, true);
 
 export function button(className, text, label, act) {
   const b = el('button', className, text);
@@ -43,12 +44,12 @@ export function keepToItself(root) {
 
 /** Before and after next to each other, each w × h pixels. `drawn` is done when they show, failed, or take too long: a slow picture comes in later. */
 export function pair(src, w, h) {
-  const box = el('span', 'pair'), images = ['before', 'after'].map((side) => {
+  const box = el('span', 'pair'), images = [['before', t('before')], ['after', t('after')]].map(([side, name]) => {
     const half = el('span', side), img = el('img');
     half.style.cssText = `width: ${w}px; height: ${h}px`;
     img.alt = '';
     img.src = src;
-    half.append(img, el('i', '', side));
+    half.append(img, el('i', '', name));
     box.append(half);
     return img;
   });

@@ -102,7 +102,7 @@ export default {
 
     let job = null, ready = false, atX = Infinity, atZ = 0;
     ctx.onUpdate(() => {
-      if (!ready) { if (ctx.gardenThings) { job ??= prepare(); ready = ctx.spare(() => job.next().done); } return; }
+      if (!ready) { if (ctx.gardenThings) { job ??= prepare(); ready = ctx.spare(() => job.next().done); if (ready) job = null; } return; }
       const { x, y, z } = camera.position;
       for (const a of areas) a.visible = Math.hypot(a.position.x - x, a.position.z - z) < SEEN;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const g of groups) g.mesh.visible = false; atX = Infinity; return; }
