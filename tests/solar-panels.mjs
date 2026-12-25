@@ -18,11 +18,12 @@ import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js'
 import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
 import { ESTATE_PANELS as ESTATES } from '../src/buildings/districts/grimmered-estates.js';
 import { NORTH_WEST_PANELS as NORTH_WEST } from '../src/buildings/districts/grimmered-north-west.js';
+import { CORNER_PANELS as CORNER } from '../src/buildings/districts/grimmered-corner.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...ESTATES, ...NORTH_WEST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...ESTATES, ...NORTH_WEST, ...CORNER, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
