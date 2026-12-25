@@ -1,9 +1,9 @@
 // Stairs in gardens (src/yards/garden-steps.js): every one of them climbs, step by step, and stands on the ground.
-// Usage: node tests/garden-steps.mjs. No browser and no build: the real stairs on made-up hills, a second.
+// Usage: node tests/garden-steps.mjs. No browser, after a build: the real stairs on made-up hills, a second.
 import { readFileSync } from 'node:fs';
 import { placeSteps } from '../src/yards/garden-steps.js';
 
-const file = readFileSync(process.env.STEPS ?? 'dist/data/garden-steps.json', 'utf8'), data = JSON.parse(file), all = Object.values(data).flat();
+const data = JSON.parse(readFileSync('dist/data/garden-steps.json', 'utf8')), all = Object.values(data).flat();
 let bad = 0;
 const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: ${more}`}`); };
 const place = (heightAt, blockedAt = () => false) => {

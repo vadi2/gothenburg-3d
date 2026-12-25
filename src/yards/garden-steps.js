@@ -32,10 +32,11 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack }) {
     for (const f of flights) {
       const { dx, dz, L, width } = f, rise = ((f.to - f.from) / real) * climb, many = Math.max(1, Math.min(Math.floor(L / TREAD), Math.round(rise / RISER))), deep = L / many;
       const x = f.x0 + (dx * L) / 2, z = f.z0 + (dz * L) / 2, tint = STONE[Math.floor(Math.abs(Math.sin(f.x0 * 12.9 + f.z0 * 78.2)) * 2.999)], pieces = [];
+      let top = -Infinity; // never lower than the step before
       for (let k = 0; k < many; k++) {
         const m = (k + 0.5) * deep, sx = f.x0 + dx * m, sz = f.z0 + dz * m;
         const under = Math.max(...[-0.5, 0, 0.5].map((v) => ground(sx - dz * width * v, sz + dx * width * v))); // the hill may rise across the stair
-        const top = Math.max(foot + (f.from / real) * climb + (rise * (k + 1)) / many, under + OVER);
+        top = Math.max(top, foot + (f.from / real) * climb + (rise * (k + 1)) / many, under + OVER);
         // Along x it climbs, z is across, as the matrix of an instance: three columns and the place.
         pieces.push({ x: sx, z: sz, d: 0, tint, place: Float32Array.of((dx * deep) / DEEP, 0, (dz * deep) / DEEP, 0, 0, 1, 0, 0, -dz * width, 0, dx * width, 0, sx, top, sz, 1) });
       }
