@@ -4,7 +4,7 @@ import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
-import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
+import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
 import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
@@ -59,7 +59,7 @@ export default {
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
       }
-      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS, ...WORKS_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
@@ -138,7 +138,7 @@ function sectors(x, z, r, R, from, to) {
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [];
-  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
+  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');

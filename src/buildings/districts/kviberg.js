@@ -55,6 +55,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   [4314.4, -2692, ridged('#a5aaa8', '#66727a', { pitch: 0.1 })], [4319.6, -2615.8, hip('#cfd3d0', '#8b98a1', { pitch: 0.14, steep: 1 })], [4389.1, -2649.4, hip('#b5b9b5', '#69757c', { pitch: 0.1, steep: 1 })],
   [4391.3, -2695.3, ridged('#c9cdca', '#dfe4e2', { pitch: 0.14 })], [4390.4, -2684.9, flat('#c9cdca', '#5b7a8c')], [4433.1, -2730.4, ridged('#7e96a3', '#71828e', { pitch: 0.08 })], [4423.3, -2717.8, flat('#a5aaa8', '#a8b0b0')], [4427.9, -2707.8, flat('#7d8589', '#56626b')],
   [4465.6, -2584.7, flat('#8d979c', '#56626b')], [4465.2, -2754.5, flat('#5a86a6', '#5f8fb0')], [4440.3, -2750.2, flat('#a39c8e', '#b5ad97')],
+  [4411.9, -2751.4, flat('#a9adab', '#98a0a0', { footing: 1 })], // on a slope: no door high above the ground
+  [4420.4, -2727.3, flat('#8f938c', '#87867a'), 32, 1], [4451.8, -2729.3, flat('#6b7478', '#39434a'), 45, 1], [4451.2, -2707.3, flat('#c3c2ba', '#6f7a80'), 36, 1],
   // Small ones at the crossing by the works
   [3828.3, -2617.8, flat('#8d979c', '#6c767b')], [3835.9, -2586.9, plant(PALE, '#aeb5b3')], [3985.1, -2499.2, ridged('#8d979c', '#8f9ba1', { pitch: 0.06 }), 60, 1],
   // The new estate south of the barracks: sheet, some of it under solar cells, or tiles
