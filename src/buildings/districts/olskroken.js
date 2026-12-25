@@ -41,7 +41,7 @@ export const LOOKS = {
   margarine1987: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.7,
     art: [{ kind: 'glassStrip', to: [1, 0], near: [2301, -1437], part: [0.92, 1], min: 25, frame: '#5f7466' }] },
   margarineClock: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.3, pitch: 0.75, art: [{ kind: 'tileClock', to: [1, 0], y: 12.1, r: 0.85 }] },
-  margarineYard: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#3f4041' },
+  margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
   anas1905: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c' },                 // richly carved, under black sheet
