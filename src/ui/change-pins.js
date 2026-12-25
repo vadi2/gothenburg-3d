@@ -1,15 +1,14 @@
 // A golden flag on the city, seen from above, with what is new there and when, for each place where something changed in the last hours. Near ones share a pin with a number.
 // A click shows before and after, and "Ride there". Only changes whose pictures say where they were taken (scripts/pr-photos.mjs --at): never guessed.
-import * as THREE from 'three';
 import { agentName } from '../../public/updates/agents.js';
 import { el, plural } from '../../public/updates/feed.js';
 import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './live-feed.js';
+import { onScreen, panelBoxes } from './sight.js';
 import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
 const LINE = 58, LETTER = 8.6, WIDEST = 250; // px: the line up to the words of a pin; about the width of a letter; of the words
-const WORDS = '#change-pins .note, #live-card, #hud-menu, #hud-prompt, #hud-help.shown'; // what no words of a pin may lie on
-const CLICKED_THROUGH = '#hud-card, #hud-help, #hud-pad, #touch .hint'; // panels that elementFromPoint does not see
+const CLICKED_THROUGH = '#hud-card, #hud-help, #touch .hint'; // panels that elementFromPoint does not see
 const STEER = /^(Key[WASDQE]|Arrow.*)$/;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
@@ -44,7 +43,7 @@ export function createPins(ctx) {
   let pins = [], dist = 0, wait = 0, gone = false;
   let goal = null; // the pin the camera glides to
   let shown = null; // the open panel: { pin, item, keyboard, w, h }
-  const point = new THREE.Vector3();
+  const spot = {};
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
   const { feed, leave } = joinFeed({ onChange: arrange, wanted: looking });
 
@@ -79,10 +78,7 @@ export function createPins(ctx) {
 
   /** Where a pin is on the screen; whether it can be seen. */
   function place(pin) {
-    point.set(pin.x, pin.y, pin.z).project(ctx.camera);
-    pin.left = (point.x + 1) / 2 * innerWidth;
-    pin.top = (1 - point.y) / 2 * innerHeight;
-    pin.on = point.z < 1 && Math.abs(point.x) < 1.02 && Math.abs(point.y) < 1.02;
+    ({ x: pin.left, y: pin.top, on: pin.on } = onScreen(ctx.camera, pin.x, pin.y, pin.z, spot, 1.02));
     return pin.on;
   }
   /** Shows or hides it, and moves it by transform only. Most pins are never seen, and have no element. */
@@ -109,9 +105,7 @@ export function createPins(ctx) {
 
   /** Which pins have room for their words, the newest first; the others are only a line. ctx.pinWords: where they are, for the names on the skyline. */
   function name() {
-    const clock = document.querySelector('#sky-ui .sun')?.getBoundingClientRect(), top = 34; // under the light of the day
-    const taken = clock ? [[clock.left - 100, top, clock.left + 110, 66]] : [], drawn = pins.filter((p) => p.node && !p.node.hidden);
-    for (const e of document.querySelectorAll(WORDS)) { const r = e.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); }
+    const top = 34, taken = panelBoxes(), drawn = pins.filter((p) => p.node && !p.node.hidden); // top: under the light of the day
     const others = taken.length;
     for (const p of drawn) taken.push([p.left - 12, p.top - LINE - 4, p.left + 12, p.top + 12, p]); // the lines come first: no words across one
     for (const p of drawn) {

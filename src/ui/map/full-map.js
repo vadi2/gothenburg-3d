@@ -26,7 +26,7 @@ export function createFullMap(ctx, map, where) {
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Map of Göteborg');
   document.body.append(root);
   const canvas = root.querySelector('canvas'), tip = root.querySelector('.map-tip'), g = canvas.getContext('2d');
-  const view = { x: 0, z: 0, px: START_PX, rot: 0 };
+  const view = { x: 0, z: 0, px: START_PX };
   const fingers = new Map();
   let W = 1, H = 1, density = 1, open = false, dirty = true, moved = 0, hover = null, mouse = null, speed = 0, notice = 0;
 
@@ -164,13 +164,13 @@ export function createFullMap(ctx, map, where) {
       g.lineCap = g.lineJoin = 'round';
       g.lineWidth = Math.max(5, hover.seg.width * view.px + 2); g.strokeStyle = '#d8432e99'; g.stroke();
     }
-    drawLabels(g, view, map.labels(view.px, false), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20, map.theme);
+    drawLabels(g, view, map.labels(view.px), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20, map.theme);
     if (hover) {
       g.beginPath(); g.arc((hover.x - view.x) * view.px, (hover.z - view.z) * view.px, 6, 0, Math.PI * 2);
       g.fillStyle = '#d8432e'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
     }
     const me = where();
-    drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading, 1.3);
+    drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
       const text = hover ? (hover.seg.name ? `Ride to ${hover.seg.name.normalize('NFC')}` : 'Ride here') : defaultTip();
       if (tip.textContent !== text) tip.textContent = text;
@@ -192,9 +192,9 @@ export function createFullMap(ctx, map, where) {
 }
 
 /** The red "you are here" arrow. */
-export function drawArrow(g, x, y, angle, size = 1) {
+function drawArrow(g, x, y, angle) {
   g.save();
-  g.translate(x, y); g.rotate(angle); g.scale(size, size);
+  g.translate(x, y); g.rotate(angle); g.scale(1.3, 1.3);
   g.beginPath();
   g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.5); g.lineTo(-6.5, 7); g.closePath();
   g.fillStyle = '#d8432e'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.lineJoin = 'round';

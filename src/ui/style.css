@@ -35,13 +35,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #hud-prompt { font-size: 30px; font-weight: 700; }
 #hud:not([data-mode=fly]) #hud-prompt, html.touch #hud-prompt, #hud[data-mode=fly] #hud-street { display: none; }
 #hud[data-mode=ride] #hud-place { display: flex; flex-direction: column-reverse; } /* the district over the street, on the line of the speed */
-#hud-help { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 7px 14px; align-items: center; font-size: 16px; font-weight: 600; line-height: 1.4;
+#hud-help { list-style: none; box-sizing: border-box; width: max-content; max-width: 100%; margin: 0 0 14px -12px; padding: 12px 18px 12px 12px; background: var(--hud-bg); display: grid; grid-template-columns: auto auto; gap: 7px 14px; align-items: center; font-size: 16px; font-weight: 600; line-height: 1.4;
   opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .3s, transform .3s, visibility .3s; }
 #hud-help.shown { opacity: 1; visibility: visible; transform: none; }
-#hud-help { justify-self: start; box-sizing: border-box; width: max-content; max-width: 100%; margin: 0 0 14px -12px; padding: 12px 18px 12px 12px; background: var(--hud-bg); }
-#hud-help[hidden] { display: none; }
-#hud-pad { order: -1; margin: 0 !important; opacity: 1 !important; }
-#hud-pad[hidden] { display: none; }
 #hud-help li { display: contents; }
 #hud-help span { display: flex; gap: 3px; }
 #hud-help kbd { font: 700 13px/21px var(--type); min-width: 21px; padding: 0 5px; box-sizing: border-box; text-align: center; text-shadow: none; color: #0e1c28; background: #fff; }
@@ -59,18 +55,18 @@ html.touch #hud[data-pad] #hud-help { display: grid; } /* a gamepad on a phone: 
 html.touch #hud[data-pad] ~ #touch { display: none; }
 /* Narrow windows and phones: the lower edge belongs to the street and the thumbs, the words go to the top. */
 @media (max-width: 1000px) {
-  #hud-menu { left: 15px; right: auto; top: 8px; bottom: auto; font-size: 16px; }
+  #hud-menu { font-size: 16px; }
+  html:not(.flying) #hud-menu { left: 15px; right: auto; top: 8px; bottom: auto; } /* from the air the top belongs to the day */
   #hud-card { max-width: calc(100vw - 2 * var(--hud-gap)); gap: 14px; }
   #hud-speed b { font-size: 56px; }
   #hud-speed span { font-size: 16px; }
   #hud-street { font-size: 32px; }
   #hud-prompt { font-size: 24px; }
 }
-html.flying #hud-menu { left: auto; right: calc(var(--hud-gap) - 9px); top: auto; bottom: 12px; } /* from the air the top belongs to the day */
 html.flying #hud-card { max-width: calc(100vw - 460px); }
 html.touch #hud-menu { left: 3px; right: auto; top: 6px; bottom: auto; font-size: 16px; }
 html.touch #hud-menu button { min-height: 40px; }
-html.touch.flying #hud-menu { left: 3px; right: auto; top: auto; bottom: 0; }
+html.touch.flying #hud-menu { top: auto; bottom: 0; }
 html.touch.flying #hud-district { display: none; }
 html.touch #hud { left: 14px; }
 html.touch #hud-card { max-width: calc(100vw - 144px); gap: 10px; } /* clear of the sprint button */

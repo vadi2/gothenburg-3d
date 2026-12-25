@@ -166,7 +166,7 @@ const overlaps = (page) => page.evaluate(() => {
 async function fullCity() {
   const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('?t=19.25');
   const picture = async (name) => { await drawOnce(page); await shot(name); };
-  await play(1.5); await picture('fly'); // by then the round map is filled in
+  await play(1.5); await picture('fly');
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
   await page.evaluate(() => window.__game.land(0, 0)); await play(0.5);
   const sprint = await box('#touch .sprint');

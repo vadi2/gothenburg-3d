@@ -20,7 +20,7 @@ export default {
     const full = state.full = createFullMap(ctx, map, () => state);
     const open = Object.assign(document.createElement('button'), { type: 'button', id: 'map-open', title: 'Open the map (M)', textContent: 'Map' });
     open.addEventListener('click', () => { open.blur(); full.toggle(); }); // blur so Space/Enter stay game keys
-    (document.getElementById('hud-menu') ?? document.body).append(open);
+    document.getElementById('hud-menu').append(open);
     const dir = new ctx.THREE.Vector3();
 
     ctx.onUpdate((dt) => {

@@ -453,7 +453,7 @@ function buildUi() {
 #sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -2px; }`;
   root.innerHTML = `<button type="button" id="sound-toggle" title="Sound on or off (V)">Sound</button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume"></div>`;
   document.head.append(style);
-  (document.getElementById('hud-menu') ?? document.body).append(root);
+  document.getElementById('hud-menu').append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };
 }
 

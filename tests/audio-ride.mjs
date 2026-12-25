@@ -195,7 +195,7 @@ try {
   });
   check(wet.rain > wet.dry + 2, 'rain is heard', JSON.stringify(wet));
 
-  await page.keyboard.press('Minus'); // zooms the small map
+  await page.keyboard.press('Minus'); // no key for the volume
   await page.focus('#sound input'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('KeyV');
   await page.waitForFunction(() => __game.ctx.audio.context.state === 'suspended', null, { timeout: 5000 });

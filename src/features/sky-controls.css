@@ -29,7 +29,6 @@ html.flying #sky-ui .sun b { top: 21px; } /* below the hours of the day */
 #sun-way path:not(.shade) { stroke: var(--sky-ink); stroke-width: 2.5; opacity: .85; }
 #sun-way text { paint-order: stroke; stroke: #08121c59; stroke-width: 3px; font-size: 17px; font-weight: 700; text-anchor: middle; }
 #day-edge { position: fixed; inset: 0 0 auto; z-index: 5; height: 26px; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
-#day-edge[hidden] { display: none; }
 #day-edge span { position: absolute; top: 0; line-height: 26px; transform: translateX(-50%); pointer-events: none; }
 #day-edge .light { color: #0f2233; }
 @media (max-width: 600px) {

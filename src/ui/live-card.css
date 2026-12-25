@@ -35,7 +35,7 @@
 #live-card time::before { content: '·'; margin: 0 4px; }
 #live-card em { display: inline-block; margin-top: 3px; padding: 0 6px; background: #ffffff1f; font: 11px/17px var(--type); }
 #live-card .all { color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
-/* On a phone the right side belongs to the thumb: the badge goes below the time button, the card opens over the lower edge. */
+/* On a phone the right side belongs to the thumb: the badge goes below the words of the menu (from the air above them), the card opens over the lower edge. */
 html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: 48px; bottom: auto; z-index: 4; }
 html.touch #live-card.open { bottom: var(--hud-gap); z-index: 6; }
 html.touch #live-card .badge { min-height: 40px; }

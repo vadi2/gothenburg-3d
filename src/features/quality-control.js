@@ -75,7 +75,7 @@ function addSwitch(ctx) {
     });
     root.append(b);
   }
-  (document.getElementById('hud-menu') ?? document.body).append(root);
+  document.getElementById('hud-menu').append(root);
 }
 
 function strongCard(renderer) {

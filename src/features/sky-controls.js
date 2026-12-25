@@ -42,7 +42,7 @@ export function addControls(ctx, onOpen) {
   const turnTo = (h) => { const on = sky.running; sky.setTime(h); if (on) sky.run(true); };
   range.addEventListener('pointerdown', hold);
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, letGo);
-  range.addEventListener('input', () => { const on = sky.running; sky.setTime(range.valueAsNumber); if (on) sky.run(true); });
+  range.addEventListener('input', () => turnTo(range.valueAsNumber));
   check.addEventListener('change', () => sky.setRain(check.checked));
   // Keys pressed inside the panel must not steer the bike...
   ui.addEventListener('keydown', (e) => e.stopPropagation());
@@ -51,7 +51,7 @@ export function addControls(ctx, onOpen) {
   addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 
   // ---------- Dragging the sun
-  let grab = null; // { x, y, t0, dx, dy, along, moved }
+  let grab = null, dragged = false; // { x, y, t0, dx, dy, along, moved }
   button.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     button.setPointerCapture(e.pointerId);
@@ -67,13 +67,9 @@ export function addControls(ctx, onOpen) {
     else if (grab.along) turnTo(nearestHour(x, y));
     else turnTo(grab.t0 + (e.clientX - grab.x) / PER_HOUR);
   });
-  button.addEventListener('pointerup', () => { if (grab?.moved) button.dataset.dragged = '1'; grab = null; });
+  button.addEventListener('pointerup', () => { dragged = !!grab?.moved; grab = null; });
   button.addEventListener('pointercancel', () => { grab = null; }); // no click follows
-  button.addEventListener('click', (e) => {
-    if (button.dataset.dragged && e.detail) { delete button.dataset.dragged; return; } // the end of a drag is no click
-    delete button.dataset.dragged;
-    toggle();
-  });
+  button.addEventListener('click', (e) => { if (!dragged || !e.detail) toggle(); }); // the end of a drag is no click
   day.addEventListener('pointerdown', (e) => turnTo(e.clientX / innerWidth * 24));
 
   // ---------- The way of the sun: the same every day, so worked out once
@@ -107,13 +103,12 @@ export function addControls(ctx, onOpen) {
 
   const at = { x: innerWidth - HOME[0], y: HOME[1], inSky: false };
   let next = 0, seen = true, wait = 0, drawn = '';
-  const show = (node, on) => { if (node.hidden === on) node.hidden = !on; };
   /** Called in every frame. */
   function follow(dt) {
     if (ctx.loading.active) return; // the picture stands still while a jump is prepared
     const { camera, mode } = ctx, flying = mode === 'fly', width = innerWidth;
     camera.updateMatrixWorld();
-    show(day, flying);
+    if (day.hidden === flying) day.hidden = !flying;
     way.style.display = flying ? 'none' : '';
     let x = width - HOME[0], y = HOME[1], inSky = false;
     if (flying) { x = Math.max(20, Math.min(width - 20, sky.time / 24 * width)); y = EDGE; }
@@ -142,8 +137,8 @@ export function addControls(ctx, onOpen) {
     }
     // From its corner into the sky and back in a moment, not in a jump; there it stays with the sky.
     if (inSky !== at.inSky || flying !== at.flying) { at.from = [at.x, at.y]; at.go = 0; at.inSky = inSky; at.flying = flying; }
-    at.go = Math.min(1, (at.go ?? 1) + dt * 3);
-    const k = at.go * at.go * (3 - 2 * at.go), [fx, fy] = at.from ?? [x, y];
+    at.go = Math.min(1, at.go + dt * 3);
+    const k = at.go * at.go * (3 - 2 * at.go), [fx, fy] = at.from;
     at.x = fx + (x - fx) * k; at.y = fy + (y - fy) * k;
     button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
     if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : 84}px`; // not over the sun, which closes it

@@ -26,7 +26,7 @@ html.touch #hud-help { display: none; }
 #touch .small { right: 24px; height: 44px; width: 92px; border-radius: 22px; }
 #touch .street { bottom: 156px; }
 #touch .fly { bottom: 210px; }
-@media (max-height: 520px) { /* phone held sideways: keep clear of the minimap */
+@media (max-height: 520px) { /* phone held sideways: too low for them over the sprint button */
   #touch .small { right: 132px; }
   #touch .street { bottom: 48px; }
   #touch .fly { bottom: 100px; }

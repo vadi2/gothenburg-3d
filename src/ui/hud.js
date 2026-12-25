@@ -1,5 +1,5 @@
 // Where am I, how fast, which keys: large at the bottom left, and the key hints above it.
-// The main keys show for a few seconds the first time you fly or ride; H or the ? button shows all of them.
+// The main keys show for a few seconds the first time you fly or ride; H or the word Keys shows all of them.
 // With a gamepad in use (ctx.pad, set by gamepad.js) the same panel lists its buttons instead.
 import { isGameKey } from '../core/keys.js';
 
