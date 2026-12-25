@@ -128,9 +128,9 @@ function tower(p, f, x, z, r, ground, eaves, tip, storeys, { n = 16, from = 0, t
 }
 
 /** Stepped gable on the wall from a to b, `t` thick, in `n` steps a side from the eaves to `top`; its corners stand up as small piers. */
-function stepped(f, a, b, n, eaves, top, { t = 0.55, foot = null } = {}) {
+function stepped(f, a, b, n, eaves, top, { t = 0.55 } = {}) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out = [d[1], -d[0]], crown = 1.5, rise = (top - eaves) / (n + 0.5), step = (l - crown) / 2 / (n + 0.5);
-  const P = (u, y, q) => [a[0] + d[0] * u + out[0] * q, Y(y), a[1] + d[1] * u + out[1] * q], base = foot ?? eaves - 0.6;
+  const P = (u, y, q) => [a[0] + d[0] * u + out[0] * q, Y(y), a[1] + d[1] * u + out[1] * q];
   const piece = (u0, u1, y0, y1) => {
     for (const q of [0, -t]) f.quad(BRICK, P(u0, y0, q), P(u1, y0, q), P(u1, y1, q), P(u0, y1, q), q ? [-out[0], 0, -out[1]] : [out[0], 0, out[1]]);
     for (const [u, s] of [[u0, -1], [u1, 1]]) f.quad(BRICK, P(u, y0, 0), P(u, y1, 0), P(u, y1, -t), P(u, y0, -t), [d[0] * s, 0, d[1] * s]);
@@ -139,8 +139,8 @@ function stepped(f, a, b, n, eaves, top, { t = 0.55, foot = null } = {}) {
     for (const q of [h, -t - h]) f.quad(CAP, P(w[0], y1, q), P(w[1], y1, q), P(w[1], g, q), P(w[0], g, q), q > 0 ? [out[0], 0, out[1]] : [-out[0], 0, -out[1]]);
     for (const [u, s] of [[w[0], -1], [w[1], 1]]) f.quad(CAP, P(u, y1, h), P(u, g, h), P(u, g, -t - h), P(u, y1, -t - h), [d[0] * s, 0, d[1] * s]);
   };
-  piece(0, 0.9, base, eaves + rise * 0.95); piece(l - 0.9, l, base, eaves + rise * 0.95);
-  piece(0.9, l - 0.9, base, eaves + rise * 0.55); // each step stands on the wider one below it
+  piece(0, 0.9, eaves, eaves + rise * 0.95); piece(l - 0.9, l, eaves, eaves + rise * 0.95);
+  piece(0.9, l - 0.9, eaves, eaves + rise * 0.55); // each step stands on the wider one below it
   for (let i = 1; i <= n; i++) piece(step * (i + 0.5), l - step * (i + 0.5), eaves + rise * (i - 0.45), eaves + rise * (i + 0.5));
   return { a, b, len: l, n: out };
 }
@@ -158,7 +158,7 @@ function main(p, f) {
   const x0 = -10.3, x1 = 9.2, z0 = -13.7, z1 = 12.3, body = rect(x0, x1, z0, z1), [north, east, south, west] = edges(body), mid = (x0 + x1) / 2;
   walls(p, f, body, 20.4, 35.6, { courses: [25.2, 30.2], sides: [1, 3] });
   const up = roof(f, [x0, x1, z0 + 0.5, z1 - 0.5], 'z', 35.6, 43.4, { gable: null });
-  stepped(f, [x0, z0], [x1, z0], 7, 35.6, 45.2, { foot: 35 }); stepped(f, [x1, z1], [x0, z1], 7, 35.6, 45.2, { foot: 35 });
+  stepped(f, [x0, z0], [x1, z0], 7, 35.6, 45.2); stepped(f, [x1, z1], [x0, z1], 7, 35.6, 45.2);
   for (const e of [east, west]) {
     for (const [y, h] of [[22, 2.4], [26.4, 2.7], [31.4, 2.6]]) for (const t of [2.4, 6.2, 10, 13.8, 17.6, 21.4]) { const d = e === east ? t : e.len - t; opening(f, ...on(e, d), Y(y), 1.15, h); }
     for (const z of [-9.4, -4.6, 0.2, 5]) dormer(f, up, e === east ? x1 - 1.9 : x0 + 1.9, z, ...e.n, 1.5, 1.9);
@@ -220,13 +220,13 @@ function wing(p, f, s) {
   roof(f, [...endX, -11.5, 7.2], 'z', 33.7, 38.6, { gable: null });
   for (const [e, z] of [[n1, -12], [s1, 7.7]]) {
     const k = e.n[1];
-    stepped(f, ...(k < 0 ? [[endX[0], z], [endX[1], z]] : [[endX[1], z], [endX[0], z]]), 5, 33.7, 40.4, { foot: 33.1 });
+    stepped(f, ...(k < 0 ? [[endX[0], z], [endX[1], z]] : [[endX[1], z], [endX[0], z]]), 5, 33.7, 40.4);
     for (const [y, h] of rows) for (const d of [-2.4, 2.4]) opening(f, c + d, z, 0, k, Y(y), 1.3, h);
     for (const d of [-2.2, 0, 2.2]) { opening(f, c + d, z, 0, k, Y(30.7), 1.1, 2.1); blind(f, c + d, z, 0, k, Y(33.1), 1.1, 0.75); }
     opening(f, c, z, 0, k, Y(35.4), 0.95, 1.7, { arch: true }); for (const d of [-1.7, 1.7]) blind(f, c + d, z, 0, k, Y(35.4), 0.7, 1.3); blind(f, c, z, 0, k, Y(37.9), 0.6, 1.3);
   }
   const stairs = R(26.8, 31, -11.7, -7.6), sx = X(26.8, 31), sc = (sx[0] + sx[1]) / 2;
-  walls(p, f, stairs, 20.8, 32.6, { teeth: false }); roof(f, [...sx, -11.2, -7.6], 'z', 32.6, 34.6, { gable: null }); stepped(f, [sx[0], -11.7], [sx[1], -11.7], 3, 32.6, 36, { foot: 32 });
+  walls(p, f, stairs, 20.8, 32.6, { teeth: false }); roof(f, [...sx, -11.2, -7.6], 'z', 32.6, 34.6, { gable: null }); stepped(f, [sx[0], -11.7], [sx[1], -11.7], 3, 32.6, 36);
   f.window(sc, -11.7, 0, -1, Y(20.9), 1.4, 2.7, { ...WINDOW, arch: true, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] }); for (const y of [25.2, 29.2]) opening(f, sc, -11.7, 0, -1, Y(y), 1, 2.3);
   // The long front to the park: five pairs of windows, pale fields between the storeys, five small dormers; larger ones to the yard
   const long = R(26.8, 60, -8.1, 7.3), lx = X(26.8, 60), [n2, , s2] = edges(long), away = s > 0 ? [0, 9] : [9, 0];
@@ -270,7 +270,7 @@ function cross(p, f, [x0, x1], z0, z1, sides, rows) {
   const ring = rect(x0, x1, z0, z1), e = edges(ring);
   walls(p, f, ring, 20.9, 33.8, { courses: [25.9], sides: [0, 2] });
   roof(f, [x0 + 0.5, x1 - 0.5, z0, z1], 'x', 33.8, 39.2, { gable: null });
-  stepped(f, [x1, z0], [x1, z1], 5, 33.8, 41, { foot: 33.2 }); stepped(f, [x0, z1], [x0, z0], 5, 33.8, 41, { foot: 33.2 });
+  stepped(f, [x1, z0], [x1, z1], 5, 33.8, 41); stepped(f, [x0, z1], [x0, z0], 5, 33.8, 41);
   for (const i of sides) {
     const mid = e[i].len / 2;
     for (const [y, h] of rows) for (const d of [-1.7, 1.7]) opening(f, ...on(e[i], mid + d), Y(y), 1.15, h);
@@ -286,7 +286,7 @@ function canteen(p, f) {
     const ring = rect(x0, x1, z0, z1), e = edges(ring);
     walls(p, f, ring, 27.4, eaves, { courses: [32.4], sides: [0, 2] });
     const up = roof(f, [x0 + 0.5, x1 - 0.5, z0, z1], 'x', eaves, ridge, { gable: null });
-    stepped(f, [x1, z0], [x1, z1], n, eaves, top, { foot: eaves - 0.6 }); stepped(f, [x0, z1], [x0, z0], n, eaves, top, { foot: eaves - 0.6 });
+    stepped(f, [x1, z0], [x1, z1], n, eaves, top); stepped(f, [x0, z1], [x0, z0], n, eaves, top);
     for (const i of [1, 3]) {
       const mid = e[i].len / 2, step = e[i].len / 4.4;
       for (const d of [-1.5, -0.5, 0.5, 1.5]) for (const [y, h] of [[28.8, 2.4], [33.3, 2.5]]) opening(f, ...on(e[i], mid + d * step), Y(y), 1.25, h);
@@ -304,7 +304,7 @@ function canteen(p, f) {
   for (const z of [-134, -126.5, -118]) stack(f, 66.8, z, 36, 38.8);
   for (const [z0, z1] of [[-142.2, -138], [-114.6, -110.4]]) { // a porch in each corner of the yard
     const m = (z0 + z1) / 2;
-    walls(p, f, rect(54.3, 58.5, z0, z1), 27.6, 33, { teeth: false }); roof(f, [54.8, 58.5, z0, z1], 'x', 33, 34.4, { gable: null }); stepped(f, [54.3, z1], [54.3, z0], 3, 33, 35.8, { foot: 32.4 });
+    walls(p, f, rect(54.3, 58.5, z0, z1), 27.6, 33, { teeth: false }); roof(f, [54.8, 58.5, z0, z1], 'x', 33, 34.4, { gable: null }); stepped(f, [54.3, z1], [54.3, z0], 3, 33, 35.8);
     f.window(54.3, m, -1, 0, Y(27.9), 1.5, 2.9, { ...WINDOW, arch: true, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] });
   }
   walls(p, f, rect(73.8, 79.2, -157.6, -143.6), 27, 31.6, { teeth: false }); lean(f, 73.8, 79.4, -157.8, -143.4, 34, 31.6);
@@ -351,7 +351,7 @@ function stable(p, f, [x0, x1, z0, z1], ground, eaves, ridge, gable, { n, vents,
   const up = roof(f, [x0, x1, z0, z1], 'x', eaves, ridge, {}), head = rect(gx - gw / 2, gx + gw / 2, z1 - 1, gz);
   walls(p, f, head, ground, eaves + 0.6, { teeth: false });
   roof(f, [gx - gw / 2, gx + gw / 2, m, gz - 0.5], 'z', eaves + 0.6, Math.min(ridge - 0.1, eaves + 0.6 + gw * 0.55), { gable: null });
-  stepped(f, [gx + gw / 2, gz], [gx - gw / 2, gz], 4, eaves + 0.6, top, { foot: eaves });
+  stepped(f, [gx + gw / 2, gz], [gx - gw / 2, gz], 4, eaves + 0.6, top);
   f.window(gx, gz, 0, 1, Y(ground + 0.4), 2, 3, { ...WINDOW, arch: 0.4, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] }); opening(f, gx, gz, 0, 1, Y(eaves - 0.9), 1.1, 1.9, { arch: true }); for (const d of [-1.5, 1.5]) blind(f, gx + d, gz, 0, 1, Y(eaves - 0.7), 0.75, 1.4);
   for (const i of [0, 2]) f.row(e[i], n, Y(ground + 1.7), 1.25, 2, { ...WINDOW, arch: 0.3, margin: 0.8, skip: (k) => i === 2 && Math.abs(e[2].a[0] + ((e[2].b[0] - e[2].a[0]) * (0.8 + ((e[2].len - 1.6) * (k + 0.5)) / n)) / e[2].len - gx) < gw / 2 + 0.9 });
   for (const i of [0, 2]) f.row(e[i], n, Y(ground + 4), 1.25, 0.6, { arch: 0.3, glass: PALE, door: false, frame: DARK, fw: 0.08, out: 0.03, bars: [0, 0], depth: 0.1, margin: 0.8, skip: (k) => i === 2 && Math.abs(e[2].a[0] + ((e[2].b[0] - e[2].a[0]) * (0.8 + ((e[2].len - 1.6) * (k + 0.5)) / n)) / e[2].len - gx) < gw / 2 + 0.9 });
