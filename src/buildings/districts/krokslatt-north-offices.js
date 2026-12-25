@@ -3,7 +3,7 @@
 import { INDUSTRY, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const BRICK = '#4d403b', MOSS = '#63502a', CONCRETE = '#a9a79f', SHADE = '#3b3c3c';
+const BRICK = '#4d403b', MOSS = '#6a4428', CONCRETE = '#a9a79f', SHADE = '#3b3c3c';
 const quad = (skin, at, more) => ({ at, skin, ...more });
 /** Dark brick, square windows, a flat roof under moss. `works`: what stands on it. */
 const office = (works, more) => ({ style: MODERN, seed: 150, brick: 1, walls: [BRICK], roof: 'flat', cap: '#6f6d69', board: 0.5, deck: [MOSS], planted: 1, works, ...more });
