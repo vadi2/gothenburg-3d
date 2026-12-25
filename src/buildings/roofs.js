@@ -44,6 +44,7 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
     case 'round': long(s * 2.2); long(s * 0.9, rise * 0.35); long(s * 0.25, rise * 0.75); break;
     case 'dome': long(s * 2.2); ends(s * 2.2); long(s * 0.6, rise * 0.45); ends(s * 0.6, rise * 0.45); break;
     case 'skillion': side(ay, -ax, hw, Math.min(s / 2, 0.3)); break;
+    case 'lean_to': side(ay, -ax, hw, s); break; // one slope as well, as steep as its pitch
     default: long(s); // gabled, saltbox and anything unknown
   }
   return out;
@@ -206,6 +207,7 @@ const CAPS = {
   shell: [[1, 0], [0.95, 0.3], [0.8, 0.56], [0.52, 0.76], [0.02, 0.86]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
   hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
+  plate: [[1, 0], [0.02, 0.25]], // lower still, over a whole round house
 };
 
 /**
