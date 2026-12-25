@@ -4,6 +4,7 @@ import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
+const REACH = 2000; // dm: no house is longer than that
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
@@ -17,13 +18,16 @@ const BY_HAND = [
 export const LOOKS = {};
 export function settle(buildings) {
   const doors = [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()];
-  let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
-  for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
-  const reach = 200; // no house is longer than that
-  const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
+  const cells = new Map(), cell = (v) => Math.floor(v / REACH); // houses by their first corner
+  for (const b of buildings) {
+    if (b.mh || b.c === 'roof') continue;
+    const key = `${cell(b.r[0][0])},${cell(b.r[0][1])}`;
+    (cells.get(key) ?? cells.set(key, []).get(key)).push(b);
+  }
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
+    const near = [-1, 0, 1].flatMap((i) => [-1, 0, 1].flatMap((k) => cells.get(`${cell(x) + i},${cell(y) + k}`) ?? []));
     let best = null, house = null;
     for (const b of near) for (const r of b.r) {
       const w = wallAt(r, x, y);

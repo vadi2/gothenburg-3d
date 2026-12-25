@@ -30,9 +30,13 @@ GONE = [(2620, 107),  # a school stands there now
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31)}  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
 
+# Not in the map at all: x, y, half length, half width (dm), angle, sport, surface as in pitches.json, off the aerial photo of 2025.
+ADDED = [[38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
+         [38839, 4870, 100, 47, 0, "multi", "turf"]]  # and by the southern one
+
 
 def main(raw, out):
-    found, unknown = [], {}
+    found, unknown = [*ADDED], {}
     for r in pq.read_table(pathlib.Path(raw) / "land_use.parquet").to_pylist():
         if r["class"] != "pitch":
             continue
