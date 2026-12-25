@@ -8,7 +8,7 @@ const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
 const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street')]; // a path may be nearer than the edge of a wide street
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
-const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: the same rough stones, the blasted rock of the hill; the fences there are like everywhere
+const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = { wall: ['wall', 'blocks'], hedge: ['hedge'], fence: ['fence', 'steel', 'railing'] }, ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
@@ -65,7 +65,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || inBox(NORDHEM, at[0], at[1]);
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {

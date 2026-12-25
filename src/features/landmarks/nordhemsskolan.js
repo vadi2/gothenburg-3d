@@ -10,7 +10,7 @@ import { edge, off } from './linne-row.js';
 import { onto } from './corner-turrets.js';
 import { at } from './school-jarntorget.js';
 
-const WALL = paint('#a3604a', 'brick'), RIM = paint('#8b5140', 'brick'), TILE = paint('#c06d49', 'tile'), ROCK = paint('#7c756b', 'rubble'), SILL = paint('#8f8982', 'step'), PLASTER = paint('#cfc5b0', 'ochre');
+const WALL = paint('#b27f6c', 'brick'), RIM = paint('#98695b', 'brick'), TILE = paint('#c06d49', 'tile'), ROCK = paint('#7c756b', 'rubble'), SILL = paint('#8f8982', 'step'), PLASTER = paint('#cfc5b0', 'ochre');
 const GREEN = paint('#565c4c', 0), PLUM = paint('#4b3438', 'copper'), RED = paint('#a24f43', 'copper'), OAK = paint('#5b4433', 'wood');
 const O = [-1004, 1422];
 

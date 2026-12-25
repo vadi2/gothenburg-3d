@@ -34,26 +34,49 @@ export function smoothWall(THREE) {
   return pieces(THREE, model(THREE, parts), parts, (i) => i + 1);
 }
 
-/** Three courses of rough stones, no two the same, with flat ones on top. */
-export function stoneWall(THREE) {
-  const parts = [[without(box(THREE, 0.31, 0.56, 1, 0, 0.17, 0), ['y', 'z']), '#6d6a64']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98']; // first the mortar behind them
-  let y = -0.08;
-  [[0.26, 3], [0.2, 4], [0.13, 2]].forEach(([h, many], row) => {
+const LOW = [[0.26, 3], [0.2, 4], [0.13, 2]]; // courses from the ground up: how high, how many stones a metre. The last ones lie flat on top.
+const HIGH = [[0.3, 2], [0.22, 3], [0.27, 2], [0.18, 4], [0.24, 3], [0.2, 3], [0.16, 2]], HIGH_DOWN = -0.2;
+export const TERRACE = HIGH.reduce((y, [h]) => y + h, HIGH_DOWN); // m, how high terraceWall() stands: 1.37
+
+/** Courses of rough stones, no two the same, with flat ones on top, from y up. */
+function courses(THREE, rows, y, mortar) {
+  const parts = [[mortar, '#6d6a64']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98']; // first the mortar behind them
+  rows.forEach(([h, many], row) => {
+    const top = row === rows.length - 1;
     let z = -0.5;
     for (let i = 0; i < many; i++) {
-      const left = many - i, len = left === 1 ? 0.5 - z : ((0.5 - z) / left) * (0.75 + 0.5 * hash(row, i)), wide = (row === 2 ? 0.4 : 0.36) + 0.06 * hash(i, row + 5);
+      const left = many - i, len = left === 1 ? 0.5 - z : ((0.5 - z) / left) * (0.75 + 0.5 * hash(row, i)), wide = (top ? 0.4 : 0.36) + 0.06 * hash(i, row + 5);
       const g = new THREE.BoxGeometry(wide, h - 0.004, len - 0.012), p = g.attributes.position;
       for (let k = 0; k < p.count; k++) { // the same shift for corners that belong together
         const key = Math.sign(p.getX(k)) * 1 + Math.sign(p.getY(k)) * 3 + Math.sign(p.getZ(k)) * 9 + 40 * i + 400 * row;
         p.setXYZ(k, p.getX(k) + 0.03 * (hash(key, 1) - 0.5), p.getY(k) + 0.009 * (hash(key, 2) - 0.5), p.getZ(k));
       }
       g.computeVertexNormals();
-      parts.push([without(g, row === 2 ? ['-y'] : ['y']).translate(0, y + h / 2, z + len / 2), tones[Math.floor(hash(i + 3, row) * tones.length)]]);
+      parts.push([without(g, top ? ['-y'] : ['y']).translate(0, y + h / 2, z + len / 2), tones[Math.floor(hash(i + 3, row) * tones.length)]]);
       z += len;
     }
     y += h;
   });
   return pieces(THREE, model(THREE, parts), parts, (i) => i); // 0: the mortar
+}
+
+/** Three courses of rough stones. */
+export function stoneWall(THREE) {
+  return courses(THREE, LOW, -0.08, without(box(THREE, 0.31, 0.56, 1, 0, 0.17, 0), ['y', 'z']));
+}
+
+/** The wall of a terrace: seven courses of blasted rock, at its real height, as a stretched stoneWall() has stones like planks. far: its courses in one piece each. */
+export function terraceWall(THREE, far = false) {
+  const core = without(box(THREE, 0.31, TERRACE - HIGH_DOWN - 0.03, 1, 0, (TERRACE + HIGH_DOWN - 0.03) / 2, 0), ['y', 'z']);
+  if (!far) return courses(THREE, HIGH, HIGH_DOWN, core);
+  let y = HIGH_DOWN;
+  const parts = [[core, '#6d6a64']];
+  HIGH.forEach(([h], row) => {
+    const top = row === HIGH.length - 1;
+    parts.push([without(box(THREE, top ? 0.43 : 0.39, h - 0.02, 1, 0, y + h / 2, 0), top ? ['-y', 'z'] : ['y', 'z']), ['#8f8d89', '#a3a19d', '#97948e'][row % 3]]);
+    y += h;
+  });
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
 }
 
 /** A plain wall of concrete or render under a flat cap, one metre high: for walls too high for stoneWall(). */
