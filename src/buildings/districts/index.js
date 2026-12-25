@@ -44,6 +44,7 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
+import * as hotelHeden from './hotel-heden.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -138,7 +139,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,

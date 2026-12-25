@@ -36,6 +36,19 @@ export const HEDEN_SIDE = {
       paint(GLASS); flat(m - r + 0.16, m + r - 0.16, y0 + 0.2, y1, -back + 0.02); half(m, r - 0.16, -back + 0.02); paint('#c9c2b8'); flat(m - 0.03, m + 0.03, y0 + 0.2, y1 + r - 0.2, -back + 0.03);
     }
   },
+  /** This wall's part of a low tent of sheet over a round room: from `over` metres outside the wall up to the point `at`, [east, north], `rise` metres higher; `glass`: metres that a small lantern stands on top of it. */
+  tent({ t, at: put, nx, ny, paint, flat }, { hex, at, rise, over = 0.4, glass }, { ax, ay, ux, uy, L, eaves }) {
+    const m = (at[0] - ax) * ux + (at[1] - ay) * uy, d = (ax - at[0]) * nx + (ay - at[1]) * ny, y = eaves + 0.35, k = (d + over) / d, g = glass ? 0.26 : 0;
+    const slope = (k0, y0, k1, y1) => {
+      const run = d * (k0 - k1), sl = Math.hypot(run, y1 - y0);
+      t.setNormal((nx * (y1 - y0)) / sl, run / sl, (-ny * (y1 - y0)) / sl);
+      for (const [q, v, u] of [[k0, y0, 0], [k0, y0, L], [k1, y1, L], [k1, y1, 0]]) put(m + (u - m) * q, v, d * (q - 1));
+      t.quad();
+    };
+    const top = y + rise * (1 - g / k);
+    paint(hex); flat(m - m * k, m + (L - m) * k, y - 0.3, y, over); slope(k, y, g, top); if (glass) { paint(GLASS); slope(g, top, 0, top + glass); }
+    paint('#d8d5cc'); t.setNormal(0, -1, 0); put(m + (L - m) * k, y - 0.3, over); put(m - m * k, y - 0.3, over); put(0, y - 0.3, 0); put(L, y - 0.3, 0); t.quad();
+  },
   /** Square dormers or long rows of glass in the slope above this wall, each [from, to]. */
   strips({ t, at: put, nx, ny, paint, box, pane }, { hex, at, back = 0.5, y = 0.15, h = 1.5, deep = 3.6 }, { eaves }) {
     const y0 = eaves + y, rear = -back - deep;

@@ -33,6 +33,9 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 
 ## Hotel Heden, 865,620 (T40)
 **Low pitched roofs round small green yards.** Pink plaster walls, one floor and a roof; the long wing to the east in **slate grey** `#7f8b99` with small dormers and a middle part with three white-edged gables, the other wings **brown-red** `#936869`. Three yards with lawn and bushes. *Game*: one flat pinkish deck with holes, grey concrete walls with a band of windows, paved yards.
+- **Built since** (T40, `src/buildings/districts/hotel-heden.js`, `pipeline/blocks/hotel_heden.py`, `pipeline/hotel_yards.py`), from the air photo enlarged and the aerial photo of 2025: the walls are upright boards, not plaster. Eleven wings and rooms, each with its own roof;
+  the three gables stand on both sides of the eastern wing; two six-sided rooms under copper at the entrance and an eight-sided one with a glass lantern in the small yard; copper caps at the north-western and south-western corners, a pink cone in the second yard. In 2025 there was scaffolding round the western wing.
+  Not built: the white summer house in the northern yard, the fountain and flags before the entrance (T46), the terrace door and long glass front of the western wing. Not seen: the front towards Sten Sturegatan, hidden by trees; its dormers are from the aerial photo.
 
 ## Round Opalen, Skånegatan (T40)
 - **The hotel tower, 1055,625**, 50 m: **nearly white** `#e4e3e0`, a close grid of pale panels with small dark windows in some of them, about ten floors (a), above them a band about five floors high (a) in blue-grey glass `#6a8292`, the line between them level; the narrow end is grey and closed, with one thin upright strip of glass. *Game*: dark grey bands from top to bottom.
