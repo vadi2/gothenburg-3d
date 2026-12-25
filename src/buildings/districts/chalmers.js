@@ -29,18 +29,13 @@ export const LOOKS = {
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
   workCopper: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'gabled', pitch: 0.55, sheet: '#7c9c8d' },
   courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'] },
-  courtShip: { style: MODERN, walls: ['#7f8a8c'], seed: 80, roof: 'flat', cap: '#5a6468', board: 0.5, deck: ['#5a6468'], bands: { col: '#6c777a', from: 0, to: 0.25 } },
   // Long and low beside Rännvägen: dark roofs with a pale edge. The walls are a guess.
   channelRow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#c4c8c6', board: 0.4, deck: ['#565d61'] },
-  // The front of chemistry towards the park: white sheet and glass, seen from above only. The walls are a guess.
-  campusGlass: { style: MODERN, walls: ['#dfe2e0'], seed: 60, roof: 'flat', cap: '#dfe3e2', board: 0.4 },
-  // The oval house of glass in the court of Maskinteknik.
-  lens: { style: MODERN, walls: ['#8f9a9e'], seed: 60, roof: 'flat', cap: '#767f83', deck: ['#565d61'] },
   // The oldest part in the north: pale yellow render under hipped copper roofs.
   copperRoofs: { style: STONE, walls: ['#cfbd95', '#d6c7a2'], roof: 'hipped', sheet: '#9fb9ab' },
 };
 // The same houses with the solar panels that lie on them, and the hall between two of the old wings under rows of roof lights.
-for (const [name, base] of [['schoolGlass', 'schoolGlass'], ['courtSquare', 'courtSquare'], ['campusWest', 'campusSquares'], ['campusEast', 'campusSquares'], ['campusFront', 'campusGlass'],
+for (const [name, base] of [['schoolGlass', 'schoolGlass'], ['courtSquare', 'courtSquare'], ['campusWest', 'campusSquares'], ['campusEast', 'campusSquares'],
   ['schoolNorth', 'schoolTower'], ['schoolSouth', 'schoolTower'], ['schoolRow', 'schoolTower']]) LOOKS[name] = withPanels(LOOKS[base], name);
 LOOKS.lightHall = { style: MODERN, walls: ['#cfbd95'], seed: 60, roof: 'flat', cap: '#8f9698', deck: ['#bcb7a8'], noPlant: 1, solar: { at: ROOF_LIGHTS } };
 
@@ -55,17 +50,17 @@ const NAMED = {
 };
 // The blocks that pipeline/blocks/chalmers.py cuts up: x east, z south of the middle, look.
 const PARTS = [
-  [662, 2274, 'schoolLow'], [642, 2314, 'schoolLow'], [595, 2257, 'schoolLow'], [606, 2221, 'schoolRow'], [646, 2281, 'schoolNorth'], [671, 2327, 'schoolSouth'], [596, 2198, 'schoolCopper'], [578, 2155, 'schoolGlass'],
+  [662, 2274, 'schoolLow'], [642, 2314, 'schoolLow'], [595, 2257, 'schoolLow'], [606, 2221, 'schoolRow'], [646, 2281, 'schoolNorth'], [671, 2327, 'schoolSouth'], [578, 2155, 'schoolGlass'],
   [556, 2080, 'tankHall'], [537, 2030, 'tankOffice'], [549, 2003, 'tankOffice'], [582, 2027, 'tankBrown'], [601, 2038, 'schoolCopper'], [598, 2088, 'tankVaults'], [645, 2169, 'tank'],
   [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [630, 2052, 'workWing'], [656, 2033, 'workRed'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
   [624, 2091, 'channelRow'], [637, 2121, 'channelRow'], [658, 2168, 'channelRow'], [678, 2217, 'channelRow'], [691, 2248, 'channelRow'],
-  [469, 1858, 'workWingCorner'], [713, 2149, 'lens'],
+  [469, 1858, 'workWingCorner'],
   // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.
   [569.2, 1802.7, 'campusWest', 0, 0, '#9a6a5c', 7], [623.9, 1805.2, 'campusEast', 0, 0, '#9a6a5c', 5], [615.2, 1786.7, 'campusRows', 0, 0, '#a9b4bf', 1],
-  [631.1, 1820.7, 'campusFront', 0, 0, '#dfe3e2', 3], [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
-  [641.6, 1890.5, 'campusSquares', 0, 0, '#857062', 4], [607.1, 1903, 'campusRows', 0, 0, '#b5bfc9', 2], [616.7, 1923.5, 'campusRows', 0, 0, '#4a5054', 2],
+  [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
+  [641.6, 1890.5, 'campusSquares', 0, 0, '#857062', 4], [616.7, 1923.5, 'campusRows', 0, 0, '#4a5054', 2],
   [553.5, 1881, 'campusRows', 0, 0, '#e2dfda'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
-  [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare'], [718, 2143, 'courtShip'],
+  [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare'],
   [488, 1542, 'lightHall'],
 ];
 const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
