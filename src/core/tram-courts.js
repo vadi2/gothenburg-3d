@@ -12,6 +12,8 @@ export const COURTS = [
   { name: 'Korsvägen', mouths: [...EASTWARD.slice(2), ...WESTWARD.slice(0, 2)], level: 7.2, reach: 34 },
 ];
 export const TUBE = 60;  // m of the tunnel that is drawn; its far end is dark
+export const HALF = 2.5; // m from the middle of a track to the side of its opening, as in trenches.js
+const THICK = 0.15;      // m from the middle of the wall to its faces, where the tracks run straight at it
 const BESIDE = 2.6;      // m from the middle of a track where the bank begins
 const BANK = [1.6, 0.2], EASE = [20, 32]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
 const RISE = 0.15;       // the same along the track, past `reach`
@@ -20,7 +22,7 @@ const CELL = 1.2;        // m, how finely the drawn ground is cut to follow the 
 
 /**
  * tracks: [x, z, ...] in m, all of the trams'. Returns the courts: { name, level, x, z: a mouth, ux, uz: along the wall, fx, fz: out of the tunnel,
- * width: m between the mouths along the wall, box: [x0, z0, x1, z1], tracks: [[x, z, ...] from each mouth outwards], floorAt(x, z), at(x, z) }.
+ * width: m between the mouths along the wall, deep: half the thickness of the wall, m, box: [x0, z0, x1, z1], tracks: [[x, z, ...] from each mouth outwards], floorAt(x, z), at(x, z) }.
  * at() gives [m along the wall from the first mouth, m in front of it].
  */
 export function findCourts(tracks) {
@@ -34,6 +36,8 @@ export function findCourts(tracks) {
     if (own.includes(null)) return null;
     const out = (-uz * (own[0][2] - x) + ux * (own[0][3] - z)) > 0 ? 1 : -1, fx = -uz * out, fz = ux * out;
     const at = (px, pz) => [(px - x) * ux + (pz - z) * uz, (px - x) * fx + (pz - z) * fz];
+    // Tracks may run at the wall at an angle. It is so thick that the whole mouth of the tunnel lies inside it, and the hill begins at its back.
+    const deep = THICK + HALF * Math.max(...own.map((p) => Math.abs((p[2] - p[0]) * ux + (p[3] - p[1]) * uz) / Math.hypot(p[2] - p[0], p[3] - p[1]))), behind = 0.05 - deep;
     // How far the tracks reach to either side, at every distance from the wall.
     const n = LONG / STEP + 1, low = new Float64Array(n).fill(Infinity), high = new Float64Array(n).fill(-Infinity);
     for (const p of own) {
@@ -45,15 +49,15 @@ export function findCourts(tracks) {
     }
     const floorAt = (px, pz) => {
       const [u, t] = at(px, pz), k = Math.max(0, t) / STEP, i = Math.floor(k);
-      if (t < -0.05 || i + 1 >= n || !Number.isFinite(low[i + 1])) return Infinity;
+      if (t < behind - 1e-3 || i + 1 >= n || !Number.isFinite(low[i + 1])) return Infinity;
       const f = k - i, a = low[i] + (low[i + 1] - low[i]) * f, b = high[i] + (high[i + 1] - high[i]) * f;
       const bank = BANK[0] + (BANK[1] - BANK[0]) * Math.min(1, Math.max(0, (t - EASE[0]) / (EASE[1] - EASE[0])));
       return c.level + Math.max(0, a - BESIDE - u, u - b - BESIDE) * bank + Math.max(0, t - c.reach) * RISE;
     };
     const far = LONG + 20;
-    const corners = [[-far, 0], [width + far, 0], [width + far, LONG], [-far, LONG]].map(([u, t]) => [x + ux * u + fx * t, z + uz * u + fz * t]);
+    const corners = [[-far, behind], [width + far, behind], [width + far, LONG], [-far, LONG]].map(([u, t]) => [x + ux * u + fx * t, z + uz * u + fz * t]);
     const box = [Math.min(...corners.map((q) => q[0])), Math.min(...corners.map((q) => q[1])), Math.max(...corners.map((q) => q[0])), Math.max(...corners.map((q) => q[1]))];
-    return { ...c, x, z, ux, uz, fx, fz, width, box, tracks: own, floorAt, at };
+    return { ...c, x, z, ux, uz, fx, fz, width, deep, behind, box, tracks: own, floorAt, at };
   }).filter(Boolean);
 }
 
@@ -97,9 +101,9 @@ function piece(p, from, to) {
  */
 export function sink(court, ground, attrs, lists, bounds = null) {
   const names = Object.keys(attrs).sort((a, b) => (b === 'position') - (a === 'position')), pos = attrs.position.array, { box, ux, uz, fx, fz } = court;
-  const depth = (x, z) => { const [, t] = court.at(x, z), back = Math.max(0, 1e-4 - t); return Math.max(0, ground(x, z) - court.floorAt(x + fx * back, z + fz * back)); };
+  const depth = (x, z) => { const [, t] = court.at(x, z), back = Math.max(0, court.behind - t); return Math.max(0, ground(x, z) - court.floorAt(x + fx * back, z + fz * back)); };
   const floor = (x, z) => ground(x, z) - depth(x, z);
-  const start = {};
+  const wx = court.x + fx * court.behind, wz = court.z + fz * court.behind, start = {};
   let width = 0;
   for (const n of names) { start[n] = width; width += attrs[n].size; }
   const count = pos.length / 3, extra = [], normal = start.normal;
@@ -109,7 +113,8 @@ export function sink(court, ground, attrs, lists, bounds = null) {
     for (const v of poly) {
       const w = v.slice(), by = down ? depth(v[0], v[2]) : 0;
       if (by > 0) {
-        w[1] -= by;
+        const y = v[1] - by, bare = floor(v[0], v[2]) - 0.12; // on a steep hill the bare ground is drawn up to half a metre too low: not here
+        w[1] = y < bare ? y + (bare - y) * Math.min(1, by) : y;
         if (normal) {
           const e = 0.4, a = floor(v[0] - e, v[2]) - floor(v[0] + e, v[2]), b = floor(v[0], v[2] - e) - floor(v[0], v[2] + e), l = Math.hypot(a, 2 * e, b);
           if (Number.isFinite(l)) { w[normal] = a / l; w[normal + 1] = 2 * e / l; w[normal + 2] = b / l; }
@@ -140,7 +145,7 @@ export function sink(court, ground, attrs, lists, bounds = null) {
       const x0 = Math.min(pos[a], pos[b], pos[c]), x1 = Math.max(pos[a], pos[b], pos[c]), z0 = Math.min(pos[a + 2], pos[b + 2], pos[c + 2]), z1 = Math.max(pos[a + 2], pos[b + 2], pos[c + 2]);
       if (x1 < box[0] || x0 > box[2] || z1 < box[1] || z0 > box[3] || x1 - x0 > 200 || z1 - z0 > 200) { kept.push(list[t], list[t + 1], list[t + 2]); continue; }
       const whole = [corner(list[t]), corner(list[t + 1]), corner(list[t + 2])], s = court.fx * court.uz - court.fz * court.ux > 0 ? 1 : -1;
-      const [one, two] = split(whole, court.x, court.z, court.x + ux, court.z + uz), front = [one, two].find((p) => p.length > 2 && p.some((v) => court.at(v[0], v[2])[1] > 1e-3)) ?? [], back = front === one ? two : one;
+      const [one, two] = split(whole, wx, wz, wx + ux, wz + uz), front = [one, two].find((p) => p.length > 2 && p.some((v) => court.at(v[0], v[2])[1] > court.behind + 1e-3)) ?? [], back = front === one ? two : one;
       const cells = front.length > 2 ? slices(front, fx, fz).flatMap((p) => slices(p, ux * s, uz * s)) : [];
       if (!cells.some((p) => p.some((v) => depth(v[0], v[2]) > 0.005))) { kept.push(list[t], list[t + 1], list[t + 2]); continue; }
       if (back.length > 2) put(back, false, added);

@@ -2,13 +2,13 @@
 // (core/tram-courts.js). It digs the forecourt into the hill before anything is placed there; terrain-trenches.js lowers what is drawn, and
 // tunnel-mouths.js draws the tunnel itself, lit and getting dark.
 import { flatToXZArray } from '../core/geo.js';
-import { dug, findCourts, tubesOf } from '../core/tram-courts.js';
+import { HALF, dug, findCourts, tubesOf } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { Soup, stoneMaterial } from './bridges.js';
 
-const HALF = 2.5, OPEN = 5.9; // m from the middle of a track to the side of its opening, and how high that is: as the tunnel in tunnel-mouths.js
-const THICK = 0.15;           // m from the middle of the wall to its faces, where the tracks run straight at it
+const OPEN = 5.9;             // m, how high an opening is: as the tunnel in tunnel-mouths.js
+const FLOOR = 0.12, APRON = 1.2; // m: just below that of the tunnel; how far it reaches out in front of the wall
 const OVER = 0.6, COPING = [0.24, 0.07]; // m the wall stands above the hill behind it; how high its coping is, and how far that reaches out
 const PIECE = 1.5;            // m of wall that ends at one height
 const POSTS = 3, RAILING = 1.1; // m
@@ -39,11 +39,9 @@ export default {
 
 /** Draws the wall of one court and returns what stops the bike: [ring, data] as tunnel-mouths.js has them. */
 function wall(soup, court, hill) {
-  const { x, z, ux, uz, fx, fz, level, width, tracks, floorAt } = court, solid = [];
+  const { x, z, ux, uz, fx, fz, level, width, deep, tracks, floorAt } = court, solid = [];
   const at = (u, y, t) => [x + ux * u + fx * t, y, z + uz * u + fz * t];
-  // The tracks may run at the wall at an angle. It is so thick that the whole mouth of the tunnel lies inside it.
   const ways = tracks.map((p, i) => { const l = Math.hypot(p[2] - p[0], p[3] - p[1]), dx = (p[2] - p[0]) / l, dz = (p[3] - p[1]) / l; return { u: i * width, along: dx * ux + dz * uz, out: dx * fx + dz * fz }; });
-  const deep = THICK + HALF * Math.max(...ways.map((w) => Math.abs(w.along)));
   const holes = ways.map(({ u, along, out }) => { const side = (o, t) => u + along / out * t + o * HALF / out; return { front: [side(-1, deep), side(1, deep)], back: [side(-1, -deep), side(1, -deep)] }; });
 
   // As wide as the forecourt is there, down to where the bank meets the hill.
@@ -77,6 +75,7 @@ function wall(soup, court, hill) {
     const y0 = level - 0.4, y1 = level + OPEN;
     for (const k of [0, 1]) soup.quad(...at(front[k], y0, deep), ...at(back[k], y0, -deep), ...at(back[k], y1, -deep), ...at(front[k], y1, deep), 'concrete');
     soup.quad(...at(front[0], y1, deep), ...at(front[1], y1, deep), ...at(back[1], y1, -deep), ...at(back[0], y1, -deep), 'concrete');
+    soup.quad(...at(front[0], level + FLOOR, deep + APRON), ...at(front[1], level + FLOOR, deep + APRON), ...at(back[1], level + FLOOR, -deep), ...at(back[0], level + FLOOR, -deep), 'asphalt'); // the ground is cut off here
   }
   // A railing on top, against falling down from the hill.
   const n = Math.max(1, Math.round((to - from) / POSTS)), head = (u) => { let i = 0; while (i + 2 < cuts.length && cuts[i + 1] < u) i++; const f = (u - cuts[i]) / (cuts[i + 1] - cuts[i] || 1); return tops[i] + (tops[i + 1] - tops[i]) * f + COPING[0]; };
