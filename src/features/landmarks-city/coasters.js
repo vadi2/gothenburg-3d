@@ -155,13 +155,14 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
     line.name = `coaster-${name}`; line.castShadow = line.receiveShadow = true;
     const thin = new THREE.Mesh(fine.merge(), mat);
     thin.name = `coaster-rails-${name}`; thin.receiveShadow = true;
-    group.add(line, thin);
+    line.add(thin); // one model: what is only seen close up hangs under the ride
+    group.add(line);
 
     const tie = kit.parts(); buildTie(tie, name);
     const count = Math.round(track.length / look.tie), ties = new THREE.InstancedMesh(tie.merge(), mat, count), m = new THREE.Matrix4(), back = new THREE.Vector3();
     for (let i = 0; i < count; i++) { ties.setMatrixAt(i, standAt(m, track.at((i / count) * track.length, here), back)); }
     ties.name = `coaster-ties-${name}`; ties.receiveShadow = true; ties.computeBoundingSphere();
-    group.add(ties);
+    line.add(ties);
     const { center, radius } = ties.boundingSphere;
     ctx.onUpdate(() => { const far = ctx.camera.position.distanceTo(center) - radius; ties.visible = far < SEE_TIES; thin.visible = far < SEE_FINE; });
     trains.push(runTrains(ctx, kit, mat, group, ride));
