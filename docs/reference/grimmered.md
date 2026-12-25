@@ -119,7 +119,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   Behind the homes lie patios inside the city's surveyed walls and screens (`TERRACES` in `grimmered_grounds.py`), traced off the photo of 2025; what they are made of is a guess. Two sheds of the map, at -4018,3669 and -4029,3728,
   are not in the photo and are gone. **Left:** some 15 parked cars, where the game has three.
 - **Atrium houses**, x -3860 to -3764, z 3826 to 3885: three groups, each of two garages by the street and three homes in the shape of a T behind each other (`pipeline/blocks/grimmered_yards.py`), eaves measured. In each yard a terrace, traced off the photo; what it is made of is a guess.
-- **Fourth brick row**, -3493,3677: eight low stores along its east side; their height, 2.4 m, is a guess.
+- **Fourth brick row**, -3493,3677: on the west slope a wide dormer for each of its seven homes and a white balcony before it, as on the three rows by the wood, and one field of solar panels on the east slope, all placed after the photo of 2025; eight low stores along its east side; their height, 2.4 m, is a guess.
 - **Villas made of parts** (`pipeline/blocks/grimmered_parts.py`): -4080,4432 with tiles over the middle only; -4074,4137, -3596,4202 and -4020,3813 with low flat parts that the map lacks. How high the low parts are is a guess.
 - **Outlines that were wrong** (`pipeline/blocks/grimmered_edge.py`), now from the city's survey: two villas in one at -4049,3922; a flat part at -3709,4305 and -3898,4169; a west wing that was missing at -4157,3569 and
   -4154,4337. The villa at -4153,4254 was extended after 2023, so its new eastern part was not surveyed; its eaves are taken to be level with the old ones.

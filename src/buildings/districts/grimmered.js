@@ -11,7 +11,7 @@ import { ESTATES, ESTATE_PANELS } from './grimmered-estates.js';
 import { NORTH_WEST, NORTH_WEST_PANELS } from './grimmered-north-west.js';
 import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
-import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS } from './grimmered-brick-rows.js';
+import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
 import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
 import { houseAt, settleHouses } from './settle.js';
@@ -36,7 +36,7 @@ export const LOOKS = {
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
-  grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickRow: brickRow([-3497.6, 3652.4], [-3501.1, 3701.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], [0.896, 0.758, 0.613, 0.474, 0.338, 0.195, 0.055], { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
