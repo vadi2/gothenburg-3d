@@ -9,7 +9,7 @@ What is a yard: ground from which one sees house walls, and no street, in most d
 Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked "yard": 1, or 2 for setts, by which the next run finds and replaces them;
 the strips are "grass" with "yard": 3, on which trees.js invents no trees;
 the paving round two houses at Linnéplatsen is "plaza" with "yard": 2; the hard ground is "asphalt", which src/traffic/parked.js lays like that of car parks. Grey gravel and asphalt look the same in the photo.
-North of the river and in Gamlestaden (NORTH) only yards with houses nearly all round are laid (T28): between rows of flats the game already has lawns and paths.
+North of the river and from Olskroken to Gamlestaden (NORTH) only yards with houses nearly all round are laid (T28): between rows of flats the game already has lawns and paths.
 Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
 for that, the yard gets gravel only, or keeps the grass that terrain.js draws there. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
 """
@@ -28,12 +28,13 @@ from level_streets import heights
 from measure_heights import M_LAT, M_LON, ORIGIN
 
 BOX = SOUTH = (-3000, -2800, 2900, 700)  # m, x0, y0, x1, y1, north up: Majorna to Lunden, the canal to Guldheden
-NORTH = (-3700, 640, 2900, 2700)   # Hisingen from Eriksberg to Brunnsbo, and Gamlestaden: only the yards, no strips of grass and no hard ground outside them (T28)
+NORTH = (-3700, 640, 2900, 2700)   # Hisingen from Eriksberg to Brunnsbo, and Olskroken, Redbergslid and Gamlestaden: only the yards, no strips of grass and no hard ground outside them (T28)
 NOT = [(-500, -2700, 1500, -1400), (-200, -700, 980, 700), (980, -700, 1500, 60)]  # Chalmers and Guldheden (T35); Heden, Ullevi and the streets of offices inside the moat, whose yards are paved
 CELL = 0.5                         # m
 RAYS, SIGHT = 24, 46               # directions, m
 SHUT = 0.74                        # of the directions end at a wall
-ROUND = 0.75                       # of the rim of a yard in NORTH is house walls
+ROUND, OPENING = 0.75, 30          # of the rim of a yard in NORTH is walls of BLOCKS; and m, the widest gap between them
+BLOCKS = {None, "apartments", "residential", "office"}  # not villas, schools, halls, works and garages
 WALL = 0.9                         # m of paving that stays along the walls
 PAVEMENT = 2.6                     # m beside a street
 LEAST = {"yard": 80, "garden": 12, "gravel": 30, "strip": 40, "hard": 500}  # m2
@@ -203,7 +204,8 @@ def laid(raw, data, kept, all_of_it):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     theirs = team_b()
     region = shapely.box(*BOX)
-    houses = [g for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
+    known_houses = [(g, b.get("c")) for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
+    houses = [g for g, _ in known_houses]
     segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
     segments = [(s, g) for s, g in segments if g.intersects(region)]
     walk = lambda s: s["t"] == "road" and s["c"] in WALKS and not (s["c"] == "service" and s.get("n"))
@@ -225,13 +227,15 @@ def laid(raw, data, kept, all_of_it):
     size = np.bincount(parts.ravel()) * CELL ** 2
     big = size >= LEAST["yard"]
     big[0] = False
-    if not all_of_it:  # between rows of flats and in works the game has good ground already
+    if not all_of_it:  # between rows of flats, villas and works the game has good ground already
+        blocks = drawn([g for g, c in known_houses if c in BLOCKS])
         for k, at in enumerate(ndimage.find_objects(parts), 1):
             if big[k]:
                 at = tuple(slice(max(v.start - 8, 0), v.stop + 8) for v in at)
                 own = ndimage.binary_fill_holes(parts[at] == k)
                 rim = ndimage.binary_dilation(own, iterations=5) & ~ndimage.binary_dilation(own, iterations=2)
-                big[k] = walls[at][rim].mean() >= ROUND
+                gaps, _ = ndimage.label(rim & ~blocks[at], np.ones((3, 3)))
+                big[k] = blocks[at][rim].mean() >= ROUND and np.bincount(gaps.ravel())[1:].max(initial=0) * CELL / 3 <= OPENING
     yards = big[parts]
     print(f"{big.sum()} yards, {yards.sum() * CELL ** 2 / 1e4:.1f} ha")
 
