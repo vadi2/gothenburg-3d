@@ -101,13 +101,14 @@ export default {
       ctx.stats.doorThings = Object.fromEntries(Object.entries(things).map(([k, l]) => [k, l.length]));
     }
     ctx.onUpdate(() => {
-      if (!ready) { // after what the map puts there itself, the parked cars, the bike racks and the playgrounds
+      if (!ready) { // after what the map puts there itself, the parked cars, the bike racks, the playgrounds, and the hedges and walls of the parks
         if (!job) {
-          listed = ctx.trees && ctx.lampHeads && terrain.yards && ctx.buildings.entrances && ctx.stats.parked && ctx.stats.streetProps && ctx.stats.playgrounds ? listed + 1 : 0;
+          listed = ctx.trees && ctx.lampHeads && terrain.yards && ctx.buildings.entrances && ctx.stats.parked && ctx.stats.streetProps && ctx.stats.playgrounds && !ctx.hedgesComing && !ctx.wallsComing ? listed + 1 : 0;
           if (listed < 3 || !ctx.postsIndexed) return; // posts.js sees new things one frame later
         }
         job ??= prepare();
         if (!ctx.spare(() => job.next().done)) return;
+        job = null;
         ready = true;
       }
       const { x, y, z } = camera.position, above = y - ctx.heightAt(x, z) > MAX_ABOVE;
