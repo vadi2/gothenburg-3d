@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
 import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
+import { STREET_TRACKS } from './trams/street-tracks.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
@@ -22,6 +23,7 @@ const BESIDE = [2.8, 5.2]; // m between the middles of two tracks that lie in on
 const FAINT = 3.46;        // how red it is elsewhere, from ASPHALT to RED: hardly redder than the street in the city's aerial photo
 const SCRAP = 10;         // m of ballast or grass that a tram track must have at least
 const LAP = 0.05;         // m the paving of one goes on below that of the other
+const JOIN = 1;           // m between the ends of two pieces of track that are one track
 const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2, ASPHALT = 3, RED = 4, STEEL = 5, PLAIN = 6; // RED: red-brown asphalt, as on the viaduct at Marklandsgatan; PLAIN: a rail without a groove
 const ON_DECK = 0.07, KERB = 0.3, IN_ASPHALT = 0.085, HEAD = 0.14; // m that a bridge's ballast lies above its deck, below the top of the rails; m of its edge that stays bare; the asphalt of a tram viaduct, and the shining top of tram rails (bridges.js lays them at 0.13)
 const SLOPE = 0.2, DEEP = 0.3; // m a slope at the edge of the ballast on a bridge reaches out, and down
@@ -37,13 +39,14 @@ const PAVED = [
 ];
 const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
-const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
+const GREEN = [[1147, 820, 30], [3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
 // Tram viaducts that lie in asphalt in the same photo: Marklandsgatan, Axel Dahlströms torg, by the Central Station, over the motorway at Ullevi, and the
 // path across the tracks at Vågmästareplatsen. x, z, radius; cutAtEdge() needs an end of a deck's piece inside.
 // All the others carry ballast and sleepers, also at the stops up there.
 const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [1605, -757, 120], [-1315, -1487, 3]];
 // And the only tram bridges over water with ballast: over Säveån and beside the motorway on Hisingen. On the others the tracks lie in a street.
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
+const isLoose = (kind) => kind === BALLAST || kind === GRASS;
 export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
@@ -132,14 +135,30 @@ function* build(ctx, photo) {
   };
 
   const tiles = { near: new Map(), far: new Map() }, metres = [0, 0, 0, 0, 0], laid = new Strips(), loose = new Strips();
+  const pieces = [], ends = new Grid(20); // every track on the ground, and where the trams' begin and end
   let track = 0;
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
     const deck = ctx.bridges?.owns(s);
     if (s.br && !deck && s.c === 'tram') continue; // a railway bridge with nothing below it lies on the ground
     const lift = TOP - (track++ % 4) * 0.006; // neighbours overlap at switches
-    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) yield* lay(s, line, lift);
+    for (const line of deck ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) {
+      const pts = sections(line);
+      if (pts.length < 2) continue;
+      const kinds = pts.map((q) => kindAt(q, s.c === 'tram')), piece = { s, pts, lift, kinds };
+      // A single odd one out is noise in the map, not another surface.
+      for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] < SETTS) kinds[i] = kinds[i - 1];
+      pieces.push(piece);
+      if (s.c === 'tram') for (const q of [pts[0], pts.at(-1)]) ends.insert({ q, piece }, q.x - JOIN, q.z - JOIN, q.x + JOIN, q.z + JOIN);
+    }
+    yield;
   }
+  const street = new Grid(20); // the sections of tram bridges that lie in asphalt
+  for (const [bridges, inStreet] of [[(ctx.bridges?.list ?? []).filter((b) => b.cls === 'tram' && b.land), (q) => deckKind(q) !== BALLAST], [(ctx.bridges?.trams ?? []).filter((b) => !looseOverWater(b.pts)), () => true]]) {
+    for (const { pts } of bridges) pts.forEach((q, i) => { if ((q.piece || pts[i - 1]?.piece) && inStreet(q)) street.insert(q, q.x - JOIN, q.z - JOIN, q.x + JOIN, q.z + JOIN); });
+  }
+  for (const piece of pieces) if (piece.s.c === 'tram') { paveScraps(piece); yield; }
+  for (const piece of pieces) yield* lay(piece);
   // Railway bridges carry their ballast with them, from edge to edge.
   for (const pts of ctx.bridges?.railways ?? []) {
     const lift = ON_DECK - (track++ % 4) * 0.006;
@@ -155,7 +174,7 @@ function* build(ctx, photo) {
   // Tram viaducts too, except where the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
   for (const { cls, land, pts, rails } of ctx.bridges?.list ?? []) if (cls === 'tram' && land) { layDeck(pts, rails); yield; }
   for (const { pts, rails } of ctx.bridges?.trams ?? []) {
-    if (LOOSE_OVER_WATER.some(([x, z, r]) => pts.some((q) => Math.hypot(q.x - x, q.z - z) < r))) layDeck(pts, rails);
+    if (looseOverWater(pts)) layDeck(pts, rails);
     else deckRails(rails); // the street's asphalt is there already
     yield;
   }
@@ -173,6 +192,8 @@ function* build(ctx, photo) {
     }
     deckRails(rails, (q) => (deckKind(q) === BALLAST ? PLAIN : STEEL));
   }
+
+  function looseOverWater(pts) { return LOOSE_OVER_WATER.some(([x, z, r]) => pts.some((q) => Math.hypot(q.x - x, q.z - z) < r)); }
 
   /** What a tram viaduct is made of at a place. */
   function deckKind({ x, z }) {
@@ -202,19 +223,37 @@ function* build(ctx, photo) {
     for (let i = 0; i < rails.length - 1; i++) if (rails[i].piece) for (const o of [-1, 1]) deckRail(tiles, rails[i], rails[i + 1], o, kindOf(rails[i]));
   }
 
-  function* lay(s, line, lift) {
-    const half = HALF[s.c] ?? 1.9, pts = sections(line);
-    const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
-    // A single odd one out is noise in the map, not another surface.
-    for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] < SETTS) kinds[i] = kinds[i - 1];
-    const paved = (k) => k >= ASPHALT;
-    // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too.
-    if (s.c === 'tram') for (let i = 1; i < kinds.length - 1; i++) {
-      if (kinds[i] === NONE || kinds[i] >= SETTS || (kinds[i - 1] !== NONE && kinds[i - 1] < SETTS)) continue;
+  /** Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too, also where the map cuts the track there. */
+  function paveScraps(piece) {
+    const { pts, kinds } = piece, last = kinds.length - 1;
+    for (let i = 0; i <= last; i++) {
+      if (!isLoose(kinds[i])) continue;
       let j = i;
-      while (j < kinds.length && kinds[j] !== NONE && kinds[j] < SETTS) j++;
-      if (j < kinds.length && pts[j].d - pts[i].d < SCRAP) kinds.fill(ASPHALT, i, j);
+      while (j <= last && isLoose(kinds[j])) j++;
+      const before = i ? 0 : looseBeyond(piece, pts[0]), after = j <= last ? 0 : looseBeyond(piece, pts[last]);
+      if (before + pts[Math.min(j, last)].d - pts[i].d + after < SCRAP) kinds.fill(ASPHALT, i, j);
+      i = j;
     }
+  }
+
+  /** How many metres of ballast or grass follow after the end `q` of a track, on the longest way from there: Infinity if it does not end in paving soon. */
+  function looseBeyond(piece, q, left = SCRAP) {
+    let most = -1;
+    for (const { q: e, piece: next } of ends.at(q.x, q.z)) {
+      if (next === piece || Math.hypot(e.x - q.x, e.z - q.z) > JOIN) continue;
+      const { pts, kinds } = next, n = kinds.length, first = e === pts[0], at = (k) => (first ? k : n - 1 - k);
+      let k = 0;
+      while (k < n && isLoose(kinds[at(k)])) k++;
+      const l = Math.abs(pts[at(Math.min(k, n - 1))].d - e.d);
+      most = Math.max(most, l >= left ? Infinity : k < n ? l : l + looseBeyond(next, pts[at(n - 1)], left - Math.max(l, 0.5)));
+    }
+    if (most >= 0) return most;
+    return street.at(q.x, q.z).some((e) => Math.hypot(e.x - q.x, e.z - q.z) < JOIN) ? 0 : Infinity;
+  }
+
+  function* lay({ s, pts, kinds, lift }) {
+    const half = HALF[s.c] ?? 1.9;
+    const paved = (k) => k >= ASPHALT;
     // Each piece takes the kind of the section it starts in, so paving starts one section early: a path must not end in ballast.
     if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1])) kinds[i] = kinds[i + 1];
     pts.forEach((q, i) => { // a piece of paving ends in the section where the next kind begins
@@ -586,6 +625,7 @@ function tramPlaces(ctx) {
     put(x, z, r, kind);
   };
   for (const [x, z, r] of GREEN) put(x, z, r, GRASS);
+  for (const [x, z, r] of STREET_TRACKS) put(x, z, r, ASPHALT);
   for (const [x, z] of PAVED) put(x, z, 22, RED); // also where no tram of the game stops
   for (const e of ctx.trams?.network.edges || []) {
     for (const { s } of e.stops) add(e, Math.max(0, s - 16), 22, RED); // a tram stands with its nose at s
