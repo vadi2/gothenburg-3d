@@ -13,7 +13,7 @@ function rounded({ lampY, lampH, lampIn, lampBack, lenses, blink, grille, grille
     strip(c1, 1, (s) => k.bottom(c1 + (1 - c1) * s), low, C.BLACK, { n: 24, k: 3, out: 0.012 });
     strip(o.z(axles[0] - arch), o.z(axles[1] + arch), sill, sill + (clad ? 0.1 : 0.05), C.BLACK, { n: 8, k: 2, out: 0.008 });
     if (clad) k.arches(C.BLACK, clad, 0.012); else if (!plain) k.arches(C.PAINT, 0.02, 0.008);
-    strip(0, o.front(0.5), low - 0.08, low - 0.015, C.GAP, { n: 6, out: 0.016 });
+    strip(0, o.front(0.5), low - 0.08, low - 0.015, C.NET, { n: 6, out: 0.016 });
     if (near) k.round(0.62, low - 0.05, 0.036, C.WHITE, { out: 0.026, dome: 0.1, ring: C.BLACK, w: 0.012 }); // fog lamps
     if (!plain) strip(o.z(r + 0.32), 1, split, split + 0.007, C.GAP, { n: 14, out: 0.003 });
     // Bumper strip and the moulding along the doors.

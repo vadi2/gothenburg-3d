@@ -13,7 +13,7 @@ The photos are from about 2013. Since then the square has been dug up for the ra
   *Game*: right at Korsvägen since #674; Eklandagatan has white plaster on its east side ([below](#korsvägen-in-2023-from-four-places)).
 - **Södra Vägen**: pale smooth plaster with soft round shapes, yellow-white, green sheet roofs.
 - **Johannebergs landeri** (1128,1216), an old manor on a terrace: **two floors** of pale grey-white boards `#d5d0cb`, a long low front with a glazed veranda on posts under a gable with a half-round window, wide decorated
-  eaves; big old ash trees and a rough stone wall round it. *Game*: a white stone house on a foot two floors high, alone on a paved field.
+  eaves; big old ash trees and a rough stone wall round it. *Game then*: a white stone house on a foot two floors high, alone on a paved field. More photos, and the game as it was on 5e39bdfd: [Inside Liseberg](liseberg-inside.md).
 - **Kiosk and waiting hall** in the middle (about 2003): walls of grey stone slabs, a thin flat roof reaching far out, glass, wooden benches, a square stone block with a large clock.
 - Paving: small pale grey concrete stones `#a2a39e`, low granite walls.
 
@@ -44,15 +44,15 @@ Three of the viewpoints are marked on its map, good to about 20 m; the one at th
   Along that side the tracks lie in grass at the edge of a broad lawn, with a clipped hedge beside them and large dense trees (T02, T46); the game has a row of much smaller trees before the houses, and less lawn.
 
 ### The hotel towers from the east, about 1575,1092 facing yaw 278 (T23)
-**The towers are built since #1287**, looked at in Standard on 68a64dd1: dark mirror glass in small panes under a thin black grid with heavier uprights, flat tops, the glazed lift shaft one storey higher, the pool. Left: by day the lift shaft mirrors the sky grey-blue like the walls, only with larger panes and pale edges, real green glass. The footbridge and the hall are as described here.
+**The towers are built since #1287**, looked at in Standard on 68a64dd1: dark mirror glass in small panes under a thin black grid with heavier uprights, flat tops, the glazed lift shaft one storey higher, the pool. Left: by day the lift shaft mirrors the sky grey-blue like the walls, only with larger panes and pale edges, real green glass. The hall is as described here, the footbridges are built (below).
 Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the game 77, 82 and 100.
 - **By day the glass is a mirror**: the sky in it `#5177a5`, a cloud with sharp edges. Over it a **close, thin, dark grid**, every pane outlined, and three or four heavier dark uprights from top to bottom. Seen in evening light the same glass is nearly black ([tower-pool]).
 - **Flat top.** The eastern tower's north-east end has two plain blue-grey faces, `#3e556d` and `#596c85` in shade, with only faint joints; dark glass on the top two or three floors there.
 - A **green glass lift shaft** runs up the corner towards the street, **all the way to the roof**. The lower green edges beside it in the photo are the middle and western towers behind. The middle tower's pool hangs about 50 m up on its street side (a), as in [Haga café, Frihamnen](haga-cafe-frihamnen-bjorngardsvillan.md).
 - *Game before #1287*: pale blue-grey sheets with white uprights far apart, no single panes; the roofs cut at a steep slant.
-- **The covered footbridge over Örgrytevägen**, from the towers' foot to Liseberg: a **level tube of green glass in a grey-green steel lattice**, flat roof, on a square post beside the road. *Game*: an open, arched concrete bridge with a railing (T10).
-- **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game*: a white box with grey streaks behind some birches and small trees, so that most of it shows (just outside T40's box, so T42 or T40 (a); trees T02).
-- Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars (T10).
+- **The covered footbridge over Örgrytevägen**, from the towers' foot to Liseberg: a **level tube of green glass in a grey-green steel lattice**, flat roof, on a square post beside the road. **Built since #1341** (88cd7bfe); before that an open, arched concrete bridge.
+- **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game* (88cd7bfe): still a white box; a row of larger trees since #1300 hides its lower half, the rest shows (just outside T40's box, so T42 or T40 (a); trees T02).
+- Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars. **Built since #1341.**
 
 ### Eklandagatan from Carlandersplatsen, 1211,1554 facing yaw 2 (Team B, T53)
 The first open street photo of these two blocks. **Brick on both sides of the street, all the way down to Korsvägen**, even in height: mostly dark red-brown, the second house on the left dark grey-violet, the farthest on the right (about 1240,1375, a) bright orange-red. **Both corner houses have six floors**; the game has seven rows of windows at about the same height.
@@ -62,14 +62,14 @@ The first open street photo of these two blocks. **Brick on both sides of the st
 
 ## Liseberg, from outside
 From the gate, close up, and from inside the park: [parks-and-liseberg.md](parks-and-liseberg.md). There the houses of the shop street are cream, not pink.
-**The rule is written down: old or new, everything is pink and white in a light classical style, with green eaves.** The game mixes red boards, yellow brick, white plaster and grey sheds. Only the big wheel is there.
+**The rule is written down: old or new, everything is pink and white in a light classical style, with green eaves.** **The photos show many exceptions** ([house by house](liseberg-inside.md)): the two old manor houses are grey-brown boards under red tiles, a cottage is tarred black, the mill dark wood, the pink villa has red tiles. The game mixed red boards, yellow brick, white plaster and grey sheds when this was written.
 - **Main entrance** (about 1429,1146, facing Örgrytevägen): two square **pink towers with white edges, about 20 to 25 m high, 3 m wide and 10 m apart** (a, measured against the people below), a white grid and a sign between them, a small
   star on top of each. Under them a gate about 20 m wide with a pale green roof and white columns. In front a paved square, flagpoles in pairs, a crowd. Leave the park's name and logo out.
   *Game* from 1455,1098, 7 m up, facing yaw 208: right since #603 (5c85652): towers, gate, booths, flags and the pink hall.
 - **Beside it** a long two-floor hall, pink `#6d656f` under cloud, with two rows of green eaves `#7d8d81`.
 - **The hill behind** is a closed, dark wood of tall old trees. *Game* (again on 43847963): a wood of broad-leaved trees, right in kind, but lighter and more open: lawn shows between the trunks.
 - From the air: roofs in pale green and grey, a round white restaurant, a glass dome.
-- Suggested (a): inside x 1380 to 1780, z 1100 to 1640, white and dusty pink walls, green sheet eaves, no red boards.
+- Suggested (a) for houses nobody has a photo of, inside x 1380 to 1780, z 1100 to 1640: white and dusty pink walls, green sheet eaves, no red boards. **Not for those named in [Inside Liseberg](liseberg-inside.md)**: this rule gave them their wrong colours (a).
 
 ## Slottsskogen: cottages three floors tall
 The game guesses the height of houses without a class: many small ones get 10 m or more and become red blocks with three rows of windows. The book has a photo and a map number for each.

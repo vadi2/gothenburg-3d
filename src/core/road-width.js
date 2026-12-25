@@ -47,7 +47,7 @@ export function dirtyEdges(lines, half) {
   }).filter(([a, b]) => Math.abs(b) - Math.abs(a) > 0.1);
 }
 
-const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
+export const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
 // Trafikverket 2012:179, tables 7.2-1 and 7.2-2: how wide the lines of a highway are. A ramp has the edge lines of its highway.
 const EDGE = { motorway: 0.3, trunk: 0.2 }, LANE = 0.15;
 export const MERGE_LINE = 0.3; // m wide, the dashes between a highway and a lane that joins or leaves it
@@ -88,4 +88,11 @@ export function linesOf(s) {
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
   return MAIN.has(s.c) ? laneLines(s) : [];
+}
+
+/** The sides of a street without a pavement, m metres along it: 1 left, 2 right, 3 both, 7 both and no kerb either. np: of roads.json, from pipeline/no_pavements.py. */
+export function noPavement(np, m) {
+  let sides = 0;
+  for (let i = 0; np && i < np.length && np[i] <= m * 10; i += 2) sides = np[i + 1];
+  return sides;
 }
