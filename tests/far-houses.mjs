@@ -45,7 +45,12 @@ const bent = brick.filter(({ look }) => look.turn), slipped = bent.filter(({ rin
   return points.slice(1).some((p, i) => {
     const q = points[i], d = Math.hypot(p[0] - q[0], p[1] - q[1]), ax = (p[0] - q[0]) / d, ay = (p[1] - q[1]) / d, off = [];
     for (let s = i ? half : 1; s < d - (i < points.length - 2 ? half : 1); s++) for (const side of [-1, 1]) off.push(Math.abs(wallAt(ring, q[0] + ax * s, q[1] + ay * s, -ay * side, ax * side) - half));
-    return off.filter((v) => v > 0.6).length > off.length / 5 || Math.abs(wingsAt(wings, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - half * look.pitch) > 0.05;
+    // at a free end the roof reaches the gable all the way across, wingsAt() allows 0.7 m, and does not run far past it
+    const short = [i === 0 && [p, q, -ax, -ay], i === points.length - 2 && [q, p, ax, ay]].filter(Boolean).some(([from, end, ux, uy]) => {
+      const past = [-0.7, -0.35, 0, 0.35, 0.7].map((v) => wallAt(ring, end[0] - ux * 2 - uy * v * half, end[1] - uy * 2 + ux * v * half, ux, uy) - 2).filter(Number.isFinite); // none where a slanting or stepped gable ends before that
+      return past.length < 3 || !past.every((v) => v < 0.7) || Math.max(...past) < -1;
+    });
+    return short || off.filter((v) => v > 0.6).length > off.length / 5 || (!off.length && d > 5) || Math.abs(wingsAt(wings, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - half * look.pitch) > 0.05;
   });
 });
 check(bent.length > 15 && !slipped.length, `the ridges of ${bent.length} bent houses run over their middle${slipped.map((h) => ` ${h.x},${h.z}`)}`);
