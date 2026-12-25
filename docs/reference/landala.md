@@ -10,10 +10,10 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 | House | Walls | Roof |
 |---|---|---|
 | Kapellplatsen 2, 1923 | yellow-brown brick over a dark grey ground floor | steep tiles towards the streets with dormers, pale sheet in the middle |
-| its neighbour towards Aschebergsgatan | the same brick, white strips from top to bottom, pale ground floor | tiles, brown sheet behind |
-| Aschebergsgatan's west side, 1915 to 1925 | red-brown brick, five to six floors | dark brown tiles with dormers towards the street; the sheet behind is mauve on the northern corner house, red on the next, red-orange on the third, grey-mauve on the fourth |
-| Erik Dahlbergsgatan, 1915 to 1920 | *landshövdingehus*: red brick at the bottom, brown boards above | orange tiles towards the street; the sheet behind is, from the north, mauve, grey-blue (two houses), brown-grey, red-brown |
-| Sångsvanen, the block at Aschebergsgatan 53 to 59 | grey-beige render and boards in the north; red boards over pale roughcast at Landalagatan's corner | light red sheet in the north and west; orange tiles in the south, their flat part grey-brown with moss |
+| its neighbour towards Aschebergsgatan | the same brick, white strips from top to bottom, pale ground floor | tiles, grey-mauve sheet behind |
+| Aschebergsgatan's west side, 1915 to 1925 | red-brown brick, five to six floors | dark brown tiles with dormers towards the street; the sheet behind is mauve on the northern corner house, red on the next, red-orange on the third |
+| Erik Dahlbergsgatan, 1915 to 1920 | *landshövdingehus*: red brick at the bottom, brown boards above | orange tiles towards the street; the sheet behind is, from the north, mauve (two houses), grey-blue (two), brown-grey, plum |
+| Sångsvanen, the block at Aschebergsgatan 53 to 59 | grey-beige render and boards in the north; red boards over pale roughcast at Landalagatan's corner | light red sheet in the north; in the west tiles outside and light red sheet on the flat part; orange tiles in the south, their flat part grey-brown with moss |
 | Landalagatan and Kapellgången, 1970s | balconies of pale pink slabs along every floor between dark uprights; smooth beige slabs to the yard; a yellow-brown foot | sheet: red-brown towards the south-west, olive green with moss towards the north-east, there with a row of dark dormers about 8 m apart; the U-shaped house north of them mauve-brown with dormers |
 | Landalabergen, 1970s | brown-red brick, a thin line of concrete at every floor, low wide windows | tiles, low |
 | Karl Gustavsgatan's new houses | dark red brick, upright white strips | tiles, low |
@@ -42,7 +42,7 @@ from north to south, so the game gives them 4, 4, 3, 3 and 3 floors; nobody has 
 every wall that only the aerial picture shows.
 
 **Still wrong in the game.** Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
-Kapellgången have no stacks of balconies. The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof.
+Kapellgången have no stacks of balconies. The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof. The street slopes of Kapellplatsen 2 and of Aschebergsgatan's third house (320,1442) are drawn as sheet instead of tiles, and the sheet in the middle of tiled roofs has the pattern of tiles.
 Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in the aerial photo but a car park with trees: `pipeline/ghosts.py` takes them out of the data. The one at 251,1871 is a real shed with
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
