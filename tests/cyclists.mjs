@@ -112,6 +112,19 @@ function beside(r) {
       near = Math.min(near, Math.hypot(row[0].x - row[1].x, row[0].z - row[1].z));
     }
   }
+  let stood = 0, corners = 0;
+  for (const deg of [80, 100, 110]) for (const side of [1, -1]) for (const gap of [3, 5, 7]) for (const half of [1, 2]) for (const first of [0, 1]) for (const pace of [4.2, 5, 6]) { // no light, and somebody ahead who rides on: no reason to stop
+    const w = (deg * Math.PI) / 180, corner = { xz: Float32Array.from([0, 0, 0, 60, side * 600 * Math.sin(w), 60 + 600 * Math.cos(w)]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half, base: half / 2, to: [] };
+    const row = [45, 45 - gap].map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: pace, seed: i ^ first }));
+    let least = pace;
+    for (let f = 0; f < 900; f++) {
+      for (const r of row) { if ((f + 3 * r.seed) % 6 === 0) think(r, others(row, r), [], () => false); move(r, 1 / 60, pace, () => 0.5); }
+      least = Math.min(least, row[1].v);
+    }
+    corners++;
+    if (least < 0.5) stood++;
+  }
+  check('nobody stops in a bend because of somebody who rides on', !stood, `${stood} of ${corners}`);
   check('nobody rides into somebody who waits round a corner', near > 0.6, `${near.toFixed(2)} m apart at least, limit 0.6`);
   let stuck = 0, merges = 0, joined = 0;
   for (const deg of [20, 30, 40]) for (const n of [3, 4]) for (const off of [0.5, 1, 1.5, 2]) for (const pace of [4.2, 5.5]) { // from two paths into one, with a red light just behind that turns green
