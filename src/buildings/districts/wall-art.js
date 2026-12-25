@@ -3,6 +3,7 @@
 // part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { JOHANNA } from './johanna-art.js';
+import { VARNAMO } from './varnamo-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
@@ -47,7 +48,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JOHANNA,
+  ...JOHANNA, ...VARNAMO,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
@@ -161,7 +162,7 @@ const KINDS = {
     }
     if (a.band) { paint(a.band[1]); box(0, L, top, eaves, 0.1); }
     const c = a.canopy;
-    if (c && nx * c.to[0] + ny * c.to[1] > 0.9) { paint('#d9d8d2'); box(L / 2 - c.w / 2 + 0.3, L / 2 + c.w / 2 - 0.3, fh - 0.25, fh + 0.05, 2.5); paint(c.hex); box(L / 2 - c.w / 2, L / 2 + c.w / 2, fh + 0.05, fh + 0.55, 2.8); }
+    if (c && nx * c.to[0] + ny * c.to[1] > 0.9) { const m = c.at ?? L / 2; paint('#d9d8d2'); box(m - c.w / 2 + 0.3, m + c.w / 2 - 0.3, fh - 0.25, fh + 0.05, 2.5); paint(c.hex); box(m - c.w / 2, m + c.w / 2, fh + 0.05, fh + 0.55, 2.8); }
   },
   /** `n` dark boxes of windows up the front, from the first floor to a little over the edge of the roof. */
   boxes({ paint, flat, pane, box }, { hex, n, w, out }, { L, eaves, floors }) {

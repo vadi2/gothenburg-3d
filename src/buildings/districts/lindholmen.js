@@ -23,7 +23,6 @@ export const LOOKS = {
   dockLow: metal('#7f9680', { plain: 1 }),
   dockOrange: metal('#d9704a', { plain: 1 }),
   dockTower: metal('#93a687'),
-  hotelGlass: { style: MODERN, walls: ['#a9b1b8'], seed: 60, roof: 'flat', cap: '#aab0b4' },
   whiteBands: { style: MODERN, walls: ['#dadddd'], seed: 45, roof: 'flat', cap: '#d8dada' },
   yardBrick: { style: MODERN, walls: ['#6d443a', '#7a4d40'], brick: 1, seed: 140, roof: 'flat', cap: '#55595b' },
   m1: { style: INDUSTRY, hall: 2, walls: ['#7a5347'], brick: 1, roof: 'flat', cap: '#4b4543', tower: [
@@ -73,7 +72,7 @@ const HOUSES = [
   [-1458, 125, 'dockRed'], [-1465, 153, 'dockRed'], [-1441, 168, 'dockRed'], [-1459, 181, 'dockRed'], [-1486, 196, 'dockRed'],
   [-1464, 221, 'dockRed'], [-1478, 254, 'dockSheet'], [-1497, 265, 'dockSheet'], [-1515, 225, 'dockSheet'], [-1514, 243, 'dockSheet'],
   [-1408, 202, 'dockGreen'], [-1398, 228, 'dockOrange'], [-1377, 245, 'dockTower'],
-  [-1542, 81, 'hotelGlass'], [-1417, 68, 'whiteBands'], [-1390, 7, 'whiteBands'],
+  [-1417, 68, 'whiteBands'], [-1390, 7, 'whiteBands'],
   // Götaverken
   [-1278, 201, 'm1', 14.5],
   [-1210, 162, 'closedBrick', 11],
