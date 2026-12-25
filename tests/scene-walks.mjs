@@ -194,5 +194,25 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   check('perf.js: nothing is missed in the picture, the shadows, or by the water', !picture && !shadow && !mirror, `${picture}, ${shadow}, ${mirror} of 200 frames`);
   check('perf.js: the shadows look only at what casts one', longest < 20, `${longest} of 300`);
   check('perf.js: all children are back, also if drawing failed', !lost, lost);
+
+  // The rider stands still, and new blocks arrive in a group of their own within one that is there: only those are looked at (perf.js, `fresh`)
+  const add = (parent, x) => { const m = new THREE.Mesh(box, material); m.castShadow = true; m.position.set(x, 0, 300); m.matrixAutoUpdate = false; m.updateMatrix(); parent.add(m); return m; };
+  const yard = new THREE.Group(), x = eye.position.x, frame = () => {
+    updates.forEach((u) => u(0.016)); scene.updateMatrixWorld();
+    const p = walk(scene, shows), s = walk(scene, casts);
+    scene.onBeforeRender(renderer, scene, eye, null);
+    const right = equal(walk(scene, shows), p);
+    renderer.shadowMap.render([], scene, eye);
+    scene.onAfterRender(renderer, scene, eye);
+    return right && equal(counts.shadow, s);
+  };
+  blocks.add(yard);
+  for (let i = 0; i < 40; i++) add(yard, x + 3000);
+  for (let f = 0; f < 60; f++) frame();
+  eye.position.x += 6; frame(); // all are looked at again, and the group is left out of the shadows, as all in it is far away
+  const near = add(yard, x + 20), far = add(yard, x + 2000);
+  let missed = 0;
+  for (let f = 0; f < 60; f++) if (!frame() && f >= scene.children.length) missed++; // until then its turn may not have come
+  check('perf.js: what arrives while the rider stands still shows if it is near, and only then', !missed && near.layers.mask === 1 && far.layers.mask === 0 && counts.shadow.has(near), `${missed} frames, ${near.layers.mask}, ${far.layers.mask}`);
 }
 process.exit(failed ? 1 : 0);

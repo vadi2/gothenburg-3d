@@ -6,7 +6,7 @@
 //   ctx.onUpdate(() => { if (!done) done = ctx.spare(() => steps.next().done); });
 const LEAST = 8, MOST = 100, RUSH = 200; // ms per frame
 const QUICK = 0.2, BATCH = 16; // behind the loading screen reading the clock would cost more than small steps do: while they take less than QUICK ms together, twice as many go before the next look, up to BATCH
-const SHARE = 0.5;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
+const SHARE = 0.2;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
 
 let waits = false;
 /** For a generator that waits for others: while (!there) { waiting(); yield; }. Ends the turn; without it the feature would ask again and again until its time is up. */

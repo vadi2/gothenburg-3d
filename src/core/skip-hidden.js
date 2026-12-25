@@ -79,6 +79,10 @@ export function skipHidden(scene) {
 
   return {
     watch,
+    /** Something has changed at `o` alone: `layers`, `castShadow`, or it has just arrived. Only the groups above it are sorted again. */
+    touch(o) {
+      for (; o; o = o.parent) { const g = groups.get(o); if (g) g.dirty = true; }
+    },
     /** Call every few metres, as features change `castShadow` by distance, and after hiding or showing meshes with `layers`. */
     refresh() {
       for (const [parent, g] of groups) {
