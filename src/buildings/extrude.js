@@ -227,8 +227,14 @@ export const extruder = {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), m = (at + 0.5) / bays;
         return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L, room);
       };
+      // `footing`: a door only where the ground right before it is near its sill. Without it that ground is taken as a straight line from corner to corner.
+      const footing = (r, i, at, bays) => {
+        if (!look?.footing) return true;
+        const k = (i + 2) % r.length, m = (at + 0.5) / bays, rise = base - ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m);
+        return rise > -0.4 && rise < 1;
+      };
       let room = b.room ?? 0; // metres that a house wants free in front of its doors; one that has them nowhere makes do with less. It gets a front and a garden door, whatever its walls are made of
-      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room);
+      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room) && footing(r, i, at, bays);
       const pick = () => houseDoors(outer, ground[0], base, BAY[style], j, clearIn(outer));
       let small = (room || look?.villa || (style === WOOD && !ROWS.has(b.c))) && area < 400 ? pick() : null;
       if (room && small && !small.length) { room = 0; small = pick(); }
@@ -333,7 +339,7 @@ export const extruder = {
           }
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
-            const m = (door - 0.5) / bays, rise = under ? under(m) : base - (b.dips ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`: the ground between two corners is lower than at both
+            const m = (door - 0.5) / bays, rise = under ? under(m) : base - (b.dips || look?.footing ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`, `footing`: the ground between two corners is lower than at both
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0) + (look?.sober === 2 ? HIDDEN : 0), inward = ri ? !!look?.well : court?.includes(i),
@@ -1210,7 +1216,7 @@ export const extruder = {
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       if (b.gables && rings.length === 1) {
-        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', Math.min(5, h * 0.8), b.raised);
+        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', LOOKS[b.look]?.steep ? LOOKS[b.look].highest ?? Infinity : Math.min(5, h * 0.8), b.raised);
         if (read) return { kind: 'wings', ...read, eaves: eavesFor(read.box.rise) };
       }
       const box = rings.length === 1 && outer.length <= 48 && !look?.bend ? orientedBox(outer) : null; // `bend`: the ridge follows the walls round the corner
