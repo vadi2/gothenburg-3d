@@ -156,7 +156,7 @@ export function addParkRides(ctx, { kit, mat, site, solid, replace }) {
     ctx.onUpdate((dt) => {
       const far = ctx.camera.position.distanceTo(base.position);
       for (const it of folk) it.visible = far < SEE_FOLK && (open || t > LOAD); // at night nobody sits in them
-      if (far < SEE) move(dt);
+      if (far < SEE) move(dt); else if (!open && t) { t = 0; move(0); } // closed while nobody was near
     });
     return { name, x, z, reach, base, seats };
   });

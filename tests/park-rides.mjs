@@ -64,6 +64,11 @@ check('closed: they all stand still', rides.every((r, k) => places(r).every((p, 
 sky.time = 12; sky.fns.forEach((fn) => fn(sky));
 for (let t = 0; t < 45; t += 0.2) updates.forEach((fn) => fn(0.2));
 check('open again: they all turn', rides.every((r, k) => places(r).some((p, i) => p.distanceTo(parked[k][i]) > 1)), `${rides.length} rides`);
+// Whoever comes back at night, after leaving in the middle of a ride.
+ctx.camera.position.x += 5000; updates.forEach((fn) => fn(1)); sky.time = 23.5; sky.fns.forEach((fn) => fn(sky)); updates.forEach((fn) => fn(1)); ctx.camera.position.x -= 5000;
+updates.forEach((fn) => fn(1));
+const found = rides.map(places); updates.forEach((fn) => fn(1));
+check('closed while nobody was near: empty and still', rides.every((r, k) => places(r).every((p, i) => p.distanceTo(found[k][i]) < 0.01) && r.base.children.filter((c) => !c.visible).length === 4), `${rides.length} rides`);
 // A game that begins at night.
 updates.length = 0; sky.time = 23.5;
 const night = addParkRides(ctx, { kit, mat, site, solid: ringOf, replace }), first = night.map(places);

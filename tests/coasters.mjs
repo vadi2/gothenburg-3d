@@ -75,6 +75,12 @@ for (const { name, look, track, feet } of tracks) if (feet) { // steel
     if (y < heightAt(x, z) - 0.05 || over(new THREE.Vector3(x, y + 0.1, z), up, 2.4)) barred.push(`${x.toFixed(0)},${z.toFixed(0)}`);
   }
   check('flume: the path goes over it', !barred.length && steep < 0.4, `${barred.join(' ') || 'free'}, ${(steep * 100).toFixed(0)}% at the steepest`);
+  const [dx, dz] = [0, 1].map((k) => line[1][k] - line[0][k]), long = Math.hypot(dx, dz), ELBOW = 0.45, stuck = [];
+  for (let i = 0; i <= 80; i++) for (const o of [-0.8, 0, 0.8]) for (let k = 0; k < 8; k++) {
+    const x = line[0][0] + (dx * i) / 80 - (dz / long) * o + Math.cos(k * Math.PI / 4) * ELBOW, z = line[0][1] + (dz * i) / 80 + (dx / long) * o + Math.sin(k * Math.PI / 4) * ELBOW;
+    if (fences.some((ring) => pointInRing(x, z, ring))) stuck.push(`${x.toFixed(1)},${z.toFixed(1)}`);
+  }
+  check('flume: no bike gets stuck on the bridge', !stuck.length, stuck.slice(0, 4).join(' ') || 'free');
   const lines = ({ water }) => water.filter((w) => w.l?.length), gone = lines(readLayer('water')).length - lines(layers.water).length;
   check('flume: no stream on the ground', gone === 5, `${gone} pieces of it taken off the map`);
 }

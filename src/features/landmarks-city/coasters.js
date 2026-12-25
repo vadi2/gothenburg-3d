@@ -213,7 +213,7 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
     ctx.onUpdate(() => { const far = ctx.camera.position.distanceTo(center) - radius; ties.visible = far < SEE_TIES; thin.visible = far < SEE_FINE; });
     trains.push(runTrains(ctx, kit, mat, group, ride));
     clearTrees(ctx, track, here);
-    fence(ctx, track, here, onStreet);
+    fence(ctx, track, here, onStreet, ride.bridge);
   }
   ctx.stats.coasters = Object.fromEntries(rides.map(({ name, track }) => [name, Math.round(track.length)]));
   return { rides, trains, roofAt };
@@ -230,15 +230,20 @@ function clearTrees(ctx, track, here) {
   end();
 }
 
-/** Where the track runs as low as a bike is high, nobody rides through it. */
-function fence(ctx, track, here, onStreet) {
+/** Where the track runs as low as a bike is high, nobody rides through it. A path gets a gap, or a `bridge` where there is one: right up to its railings. */
+function fence(ctx, track, here, onStreet, bridge) {
   const LONG = 3, WIDTH = 1.1; // m
-  for (let s = 0; s < track.length; s += LONG) {
+  const put = (s, long) => {
     const { pos: { x, y, z }, way } = track.at(s, here), up = y - ctx.heightAt(x, z), l = Math.hypot(way.x, way.z);
-    if (up < -0.6 || up > 2 || l < 0.3 || onStreet(x, z)) continue;
-    const a = (way.x / l) * (LONG / 2), b = (way.z / l) * (LONG / 2), u = (-way.z / l) * WIDTH, v = (way.x / l) * WIDTH;
+    if (up < -0.6 || up > 2 || l < 0.3 || (!bridge && onStreet(x, z))) return;
+    const a = (way.x / l) * (long / 2), b = (way.z / l) * (long / 2), u = (-way.z / l) * WIDTH, v = (way.x / l) * WIDTH;
+    if (bridge && [-1, 0, 1].some((i) => [-1, 0, 1].some((k) => bridge(x + a * i + u * k, z + b * i + v * k) !== undefined))) {
+      if (long > 0.3) for (const by of [-long / 4, long / 4]) put(s + by, long / 2);
+      return;
+    }
     ctx.addCollider(Float64Array.of(x - a - u, z - b - v, x + a - u, z + b - v, x + a + u, z + b + v, x - a + u, z - b + v), 'landmark');
-  }
+  };
+  for (let s = 0; s < track.length; s += LONG) put(s, LONG);
 }
 
 /** Steel columns under a track: straight below it, and beside it with an arm where it leans too far or hangs. */
