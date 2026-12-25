@@ -9,7 +9,7 @@ let city, exit = 0;
 const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
 
 try {
-  city = await cityPage({ t: 14 });
+  city = await cityPage({ draws: true, t: 14 });
   const seen = await city.page.evaluate(() => {
     const { ctx } = window.__game, { THREE, scene, renderer, sky, camera } = ctx, was = { time: sky.time, position: camera.position.clone() };
     const board = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshBasicMaterial({ color: '#00ff00', side: THREE.DoubleSide }));
