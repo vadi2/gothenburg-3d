@@ -38,7 +38,7 @@ function ochre(p, f, drop) {
     for (const y of [4.6, 7.4]) front(f, w).window(w.len / 2, y, width, 1.65, { frame: WHITE, bar: WHITE, fw: 0.05, out: 0.02, depth: 0.05, lit: 0.45, bars: [width > 1 ? 2 : 0, 0] });
   }
   F.keep(m - 1.2, m + 1.2, y0, y1); p.prism(B.ring, y0 - 0.08, y0, WHITE, WHITE); p.prism(p.grow(B.ring, 0.08), y1, y1 + 0.1, RED, RED);
-  entry(p, F, m, WALL); skin(p, f, F, { band: 0, eave: 0, joint: null }); for (const t of [0.2, e.len - 0.2]) F.drain(t, -drop, eave - 0.3, WHITE, 0.12);
+  entry(p, F, m, WALL); skin(p, f, F, { band: 0, joint: null }); for (const t of [0.2, e.len - 0.2]) F.drain(t, -drop, eave - 0.3, WHITE, 0.12);
   back(f, E, [2], [1.3, 4.55, 7.4], { frame: WALL, bar: SASH });
   // The wing in the yard, one slope down from the wall.
   const W = round(WING), h = 7.6, top = 9.4; f.walls(WING, -drop, h, WALL);
@@ -54,6 +54,6 @@ function orange(p, f, drop) {
     for (const y of [4.7, 7.6]) { F.window(t, y, 1.15, 1.5, o); F.block(t, 1.3, y - 0.07, y, 0.07, DIM); }
     if (i === 2) return entry(p, F, t, WALL); const y = low(p, e, t, 1.6); F.window(t, y, 1.15, 3.1 - y, o); F.block(t, 1.3, y - 0.07, y, 0.07, DIM);
   });
-  skin(p, f, F, { band: 0, eave: 0, joint: null }); F.drain(0.2, -drop, eave - 0.3, WHITE, 0.12);
+  skin(p, f, F, { band: 0, joint: null }); F.drain(0.2, -drop, eave - 0.3, WHITE, 0.12);
   back(f, E, [2, 3], [1.4, 4.7, 7.6], { frame: WALL, bar: SASH }); f.chimney(...place([-519.8, 1036.8]), eave + 2.4, eave + 4.3, 0.9, 1.4, CHIM);
 }
