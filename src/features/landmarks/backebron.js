@@ -2,6 +2,7 @@
 // Plan and heights follow the open base map (metres over the sea, less 2), chimneys and dormers the city's aerial photo of 2025. The order of windows,
 // balconies, bays, piers and mouldings is read off photographs (docs/reference/linneplatsen-and-slottsskogen.md).
 // Guesses: the ground floor of the front, half behind trees, the door under the narrow stair windows, and how the windows of the yard's plastered side stand.
+// The yard's walls follow the base map; the game's own outline, which stops the bike, differs from them by up to 1.1 m there.
 import { paint } from '../../core/landmark-kit.js';
 import { front, spread } from './haga-corners.js';
 import { bay, edge, ledge, off, plate, rail } from './linne-row.js';
@@ -46,7 +47,9 @@ function build(p, f, drop) {
   const WEST = edge(W, A), SQUARE = edge(A, B), LINNE = edge(B, N), PARTY = [edge(N, Y0), edge(Y3, W)], YARD = [edge(Y0, Y1), edge(Y1, Y2), edge(Y2, Y3)], STREET = [WEST, SQUARE, LINNE];
   for (const e of STREET) field(f, e, BRICK, 0, e.len, -drop, EAVE);
   for (const e of YARD) field(f, e, PLASTER, 0, e.len, -drop, EAVE);
-  steppedBase(p, f, STREET, drop, FOOT, { out: 0.07, above: 0.5, least: 0 });
+  // The stone foot, open at the two doors.
+  const part = (e, a, b) => edge(at(e, a), at(e, b));
+  steppedBase(p, f, [part(WEST, 0, 5.3), part(WEST, 7.3, WEST.len), SQUARE, part(LINNE, 0, 17.2), part(LINNE, 19.4, LINNE.len)], drop, FOOT, { out: 0.07, above: 0.5, step: 0.3, least: 0 });
   // Two thin mouldings, over the ground floor and under the top one, and the edge of the roof.
   for (const e of STREET) { for (const y of [17.55, 30.2]) { ledge(f, e, y, y + 0.16, 0.1, DARK); } ledge(f, e, EAVE - 0.5, EAVE - 0.3, 0.08, SHADE); ledge(f, e, EAVE - 0.3, EAVE - 0.1, 0.2, BRICK); }
 
@@ -57,7 +60,7 @@ function build(p, f, drop) {
   for (const [e, a, b, c, d] of [[YARD[0], Y0, Y1, R1, RN], [YARD[1], Y1, Y2, R2, R1], [YARD[2], Y2, Y3, RW, R2]]) f.quad(SHEET, V(a, EAVE), V(b, EAVE), V(c, RIDGE), V(d, RIDGE), [e.n[0], 1.5, e.n[1]]);
   for (const [e, r] of [[PARTY[0], RN], [PARTY[1], RW]]) { field(f, e, BRICK, 0, e.len, -drop, EAVE); f.tri(BRICK, V(e.a, EAVE), V(e.b, EAVE), V(r, RIDGE), [e.n[0], 0, e.n[1]]); }
 
-  square(f, SQUARE);
+  square(p, f, SQUARE);
   { // the short front to Rosengatan: a stair with small windows over the door, a column of balconies beside it
     const F = front(f, WEST);
     SILLS.forEach((y, k) => { F.window(2.2, y, 1.4, 1.55, PANE); if (k) F.window(6.3, y + 0.35, 0.85, 1.1, PANE); if (k > 1) { F.window(9.9, y - 0.75, 1.05, 2.3, { ...PANE, bars: [1, 2] }); rail(f, WEST, 9.9, y - 0.8, 0.95, 0.85); } else F.window(9.9, y, 1.2, 1.55, PANE); });
@@ -74,22 +77,22 @@ function build(p, f, drop) {
       rail(f, LINNE, (t0 + t1) / 2, SILLS[5] - 0.75, (t1 - t0) / 2 + 0.15, 1.05); col(t - 1, 5, true);
     }
     // Shops: tall panes down to the pavement, the door of the stairs in varnished wood.
-    for (const t of [2.3, 5.9, 9.4, 14, 23.4, 27.4]) { const y = p.ground(...at(LINNE, t, 0.6)) + 0.75; F.window(t, y, 1.9, 16.3 - y, { ...PANE, bars: [1, 1], lit: 0.8 }); }
+    for (const t of [2.3, 5.9, 9.4, 14, 23.4, 27.4]) { const y = p.ground(...at(LINNE, t, 0.6)) + 0.95; F.window(t, y, 1.9, 16.3 - y, { ...PANE, bars: [1, 1], lit: 0.8 }); }
     door(p, F, 18.3, 1.7, 15.4, { frame: DARK });
-    f.drain(LINNE, LINNE.len - 0.25, 12, EAVE - 0.3, { out: 0.08, hex: PIPE });
+    f.drain(LINNE, LINNE.len - 0.25, p.ground(...at(LINNE, LINNE.len - 0.25, 0.2)), EAVE - 0.3, { out: 0.08, hex: PIPE });
   }
   for (const [e, n] of [[YARD[0], 6], [YARD[2], 3]]) for (const t of spread(0, e.len, n)) for (const y of SILLS) f.window(...at(e, t), ...e.n, y, 1.1, 1.5, PANE);
 
-  const D = { eave: EAVE, rise: (RIDGE - EAVE) / DEEP, sheet: SHEET, pane: PANE };
+  const rise = (RIDGE - EAVE) / (DEEP + OVER), D = { eave: EAVE + OVER * rise, rise, sheet: SHEET, pane: PANE };
   for (const t of [4.4, 8.4, 12.6, 17, 21.3, 25.6]) pent(f, LINNE, t, D);
   for (const t of [2.2, 5.9, 9.6]) pent(f, WEST, t, { ...D, round: true });
   // Chimneys cased in red sheet along the ridge.
   const on = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-  for (const [[x, z], w, d, h] of [[on(R1, RN, 0.04), 1.3, 1.9, 1.9], [on(R1, RN, 0.3), 1.3, 2.1, 1.6], [on(R1, RN, 0.66), 1.3, 2.1, 1.7], [on(R1, RN, 0.97), 0.9, 2.6, 1.6], [on(R2, RW, 0.25), 2.2, 1.2, 1.5], [on(R2, RW, 0.6), 1, 1.1, 1.5]]) f.chimney(x, z, RIDGE - 1.2, RIDGE + h, w, d, SHEET);
+  for (const [[x, z], w, d, h] of [[on(R1, RN, 0.04), 1.3, 1.9, 1.9], [on(R1, RN, 0.3), 1.3, 2.1, 1.6], [on(R1, RN, 0.66), 1.3, 2.1, 1.7], [on(R1, RN, 0.91), 0.9, 2.6, 1.6], [on(R2, RW, 0.25), 2.2, 1.2, 1.5], [on(R2, RW, 0.6), 1, 1.1, 1.5]]) f.chimney(x, z, RIDGE - 1.2, RIDGE + h, w, d, SHEET);
 }
 
 /** The front to the square: four flat piers with three columns of windows between them, a plain column at either side, and a raised wall on top. */
-function square(f, e) {
+function square(p, f, e) {
   const F = front(f, e), M = e.len / 2, AXES = [M - 3.1, M, M + 3.1], PIERS = [-4.65, -1.55, 1.55, 4.65].map((u) => M + u), [x, z] = at(e, M), P = onto(x, z, e.n), N3 = [e.n[0], 0, e.n[1]];
   SILLS.forEach((y, k) => {
     for (const t of [1.6, e.len - 1.6]) F.window(t, y, 1.4, 1.55, PANE);
@@ -101,10 +104,10 @@ function square(f, e) {
   const lo = 17.71, hi = 29.95;
   for (const t of PIERS) {
     F.block(t, 1.15, lo, hi, 0.2, BRICK); F.block(t, 0.75, lo + 0.5, hi - 0.45, 0.32, BRICK); F.block(t, 1.35, lo, lo + 0.3, 0.3, BRICK); F.block(t, 1.3, hi - 0.2, hi, 0.34, SHADE);
-    F.block(t, 1.15, 11, 17.55, 0.2, BRICK);
+    const foot = Math.ceil((p.ground(...at(e, t, 0.3)) + 0.5) / 0.3) * 0.3; F.block(t, 1.15, foot, 17.55, 0.2, BRICK); F.block(t, 1.27, foot - 2.5, foot, 0.27, FOOT);
     arch(f, e, t, 31.75, 0.72, 0.36, 0.16, SHADE, 0.05); F.block(t - 0.44, 0.16, 30.95, 31.75, 0.05, SHADE); F.block(t + 0.44, 0.16, 30.95, 31.75, 0.05, SHADE);
   }
-  f.drain(e, M + 5.62, 13, EAVE - 0.5, { out: 0.06, hex: PIPE });
+  f.drain(e, M + 5.62, p.ground(...at(e, M + 5.62, 0.2)), EAVE - 0.5, { out: 0.06, hex: PIPE });
   F.block(M, 11.1, 17.55, 17.71, 0.42, DARK); F.block(M, 11.1, 29.95, 30.2, 0.4, BRICK); F.block(M, 11.3, 30.2, 30.4, 0.5, DARK);
   // The raised wall, in two steps, with a round green medallion over each pier.
   for (const [half, y0, y1] of [[5.6, EAVE - 0.3, EAVE + 1], [4.9, EAVE + 1, EAVE + 1.75]]) {

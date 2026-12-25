@@ -1,6 +1,6 @@
 // Annedal's estate of the 1970s between Övre Husargatan and Seminariegatan, and the two blocks across the street at Linnégatan's south end.
 // What is known and what is assumed about each house: docs/reference/annedal.md.
-import { LAMELLA, STONE } from '../styles.js';
+import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const RED = '#8f4a40', WHITE = '#e4e5e2', STEEL = '#8199a2', SLATE = '#5a666d', BLACK = '#3f454a', PALE = '#d3dbde';
