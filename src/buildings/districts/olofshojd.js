@@ -5,7 +5,7 @@
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const HOME = { style: LAMELLA, walls: ['#a96f50', '#a56b4d', '#ad7454'], brick: 1, roof: 'skillion', steep: 1, pitch: 0.55, highest: 1.9, felt: '#d9764f', trim: 1, plain: 1,
+const HOME = { style: LAMELLA, walls: ['#a96f50', '#a56b4d', '#ad7454'], brick: 1, roof: 'skillion', steep: 1, pitch: 0.55, highest: 1.9, felt: '#d9764f', clay: [0.76, 0.6], trim: 1, plain: 1,
     pairs: { white: '#e4e3dd', edge: '#7d6b5c', copper: '#6b5344', door: '#2f3a38' } };
 // A point far off on each side, in metres east and north: where the roofs fall to.
 const SIDES = { E: [1e5, 0], W: [-1e5, 0], S: [0, -1e5], N: [0, 1e5] };
@@ -13,7 +13,7 @@ export const LOOKS = Object.fromEntries(Object.entries(SIDES).flatMap(([way, fal
   [`olofshojd${way}`, { ...HOME, falls }],
   [`olofshojd${way}Tall`, { ...HOME, falls, foot: [3.1, '#96958f'] }], // where the ground falls away, the floor of concrete stands free
 ]));
-LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#cf9a68' }; // the two of about 2020: twice as deep, so their high edge is higher
+LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#d8875e' }; // the two of about 2020: twice as deep, so their high edge is higher
 
 const TALL = 117; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres) by the side its roof falls to, read off the heights of both eaves in the city's base map; a third number: its measured

@@ -430,7 +430,7 @@ export const extruder = {
               || look?.sober
               || look?.terrace
               || look?.tip
-              ? eaves + 3 : eaves;
+              ? eaves + Math.max(3, look.pairs && look.highest ? look.highest + 0.6 : 0) : eaves; // above the high edge of a roof with one slope too
             const foot =
               look?.streetFoot && (ri || inward) ? null
               : look?.foot

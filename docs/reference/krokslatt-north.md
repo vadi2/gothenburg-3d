@@ -33,3 +33,21 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 porches along the western slab, garages, bicycle stores, a house with a green roof at (1661, 1751), an annexe at (1796, 1883).
 
 **Guessed:** how steep these roofs are, how high dormers stand, and the roof colours of the sheds that lie in shadow in the photo.
+
+## The long houses on Mölndalsvägen, Olofshöjd and southern Eklandagatan
+
+The same two sources, and for Olofshöjd the text of the city's plan of 2016 (one slope of 14 degrees, red brick; read only, nothing copied). Looks: `krokslatt-north-homes.js`, `olofshojd.js`,
+`krokslatt-north-roofs.js`.
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Long yellow houses (1597, 1978), (1635, 2044) | low roof of blue-grey sheet with hipped ends, sunk terraces in a row on the yard side, dark boxes for lifts and fans on the street side |
+| Common house (1468, 2190) | brown-mauve sheet roof of three low pyramids with two strips of glass between them; an east wing in the same colour |
+| Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed |
+| The two new ones (1544, 2213), (1546, 2258) | 14 to 15 m to the eaves in the east, 4.8 m more in the west, paler orange. In the photo the roof is two slopes with a step of a metre or so between them; the game has one |
+| Lanes between the rows | paved, with bicycle roofs, beds and low sheds; the game had lawn. Paving read off the photo, `asphalt_yards.py` |
+| Slabs by Eklandagatan (1300, 1950) | dark sheet to the south and tiles to the north on four of them; heights of 19 houses from the base map |
+
+`pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
+
+**Still missing:** the two-storey porches of about 2 x 4 m against Olofshöjd's houses (the photo suggests 3 m of height, the base map 5.6 m), one long shed and a green container at (1597, 2223).
