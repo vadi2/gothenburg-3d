@@ -5,7 +5,7 @@ Then path_room.py, for the houses beside them. data-raw holds kerbs.json of extr
 
 OpenStreetMap's line of a path is up to 2.5 m beside its middle. On a street that puts half of the path on the carriageway. Göteborgs Stad has the edges
 of its paths and carriageways, from aerial photos, to 0.3 m. Where there is an edge on both sides, about as far apart as the path is wide, the line goes to the middle between them; where only the kerb of
-the street is known, the path goes behind it. Everywhere else it stays, and it never goes nearer to a house than to touch it. A point that it shares with a street slides along that street. build_city.py calls fix().
+the street is known, the path goes behind it. Everywhere else it stays, and no house gets into its way (at points where paths meet, one may a little). A point that it shares with a street slides along that street. build_city.py calls fix().
 """
 import json, pathlib, statistics, sys
 
@@ -31,7 +31,7 @@ def fix(segs, kerbs, buildings, slid=None):
     lanes = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
     stones = Lines([line_of(g) for code, stone, g in kerbs if str(code).startswith(EDGE) and stone])
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in CARS and path_room.ground(s)])
-    walls = Lines([q.boundary for q in outlines(buildings) if q.area > path_room.SMALL])
+    walls = Lines([q.boundary for q in outlines(buildings)])
     plans = {}
     for k, s in enumerate(segs):
         if s["t"] != "road" or s["c"] != "cycleway" and not (s["c"] == "path" and "w" in s) or not path_room.ground(s) or tuple(s["p"][:2] + s["p"][-2:]) in path_room.WIDTHS:
@@ -43,7 +43,9 @@ def fix(segs, kerbs, buildings, slid=None):
         want = [middle(edges, lanes, stones, streets, (p.x, p.y, *left), half) for p, left in rows]
         want = bridged([median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
         if max(map(abs, want)) >= LEAST:
-            plans[k] = line, at, rows, path_room.steps(want, [room(walls, (p.x, p.y, *left), half) for p, left in rows])
+            near = [room(walls, (p.x, p.y, *left), half) for p, left in rows]
+            free = [(max(low for low, _ in near[max(0, i - 1):i + 2]), min(high for _, high in near[max(0, i - 1):i + 2])) for i in range(len(near))]  # also past a corner between two places
+            plans[k] = line, at, rows, path_room.steps(want, free)
     return path_room.move(segs, plans, {} if slid is None else slid)
 
 

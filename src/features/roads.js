@@ -16,7 +16,7 @@ import { onSkanstorget } from '../traffic/skanstorget.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
-export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1;
+export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB_Y: a path of slabs or gravel for bikes, not level with those of asphalt that it meets
 // Driveways end in the middle of streets, so they lie a little lower: their worn edges must not show there.
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
@@ -49,7 +49,7 @@ export default {
         const w = roadWidth(s), setts = settStreet(s);
         const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
         const climbs = !s.br && (s.c === 'cycleway' || (s.c === 'path' && !!s.w)); // a path for bikes, also one of slabs or gravel: by a kerb it lies ctx.pathRise higher
-        const top = climbs ? CYCLE_Y : isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
+        const top = climbs && isPath ? SLAB_Y : isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
         for (const line of lines) {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
