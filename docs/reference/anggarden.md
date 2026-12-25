@@ -110,3 +110,10 @@ Thirteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and 
 - **Read off the city's photos of 2021 and 2025**, with the survey's lines over them: which way each ridge runs, where the gables and dormers are and how wide. The pale parts in the south-east of -1569,3555 are sunlit slopes and a dormer.
 - **Survey:** -1203,3279 has one slope, 4.8 m lower in the west than in the east. The storey under its high side is a guess (windows a bay apart), but the wall is 9 m high there.
 - **Guess:** pitch, the colour of the walls, and the attic windows in the gables, one or two where there is room (here and on the white villas among the rows). The door of -920,2999 is on its eastern side because a shed stands in front of the northern part of its yard; where the real one is does not show from above.
+
+## Lilla Änggården
+Built by hand in `src/features/landmarks/lilla-anggarden.js` (-1172,3345): the white farmhouse round its yard, begun in the 1780s, a museum since 1963.
+- **Survey:** the edges of all roofs, turned by 1.75 degrees. Their heights there (36.5 to 39 m) contradict each other and were not used.
+- **Read off photos** (the museum's own page, one on Wikimedia Commons, looked at only): white boards and battens, two floors, tall windows below and lower ones above, grey-green doors of boards in chevrons, the porch under red sheet, the bell under
+  its small roof, the bench. A person beside the porch gives the scale: door 2.1 m, eaves 5.7 m. From the air, 2021 to 2025: the ridges, white boards on the gables, the gable to the north, red sheet below it, two dormers in the west, the mossy eastern roof.
+- **Guess:** all windows away from the yard front, the pitch of the roofs, the stone foot where the ground falls to the west, the rooms under the red sheet, which chimney is how large.

@@ -117,8 +117,8 @@ const HOUSES = [
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab', undefined, undefined, '#6b625c'],
   [-1343, 3192, 'angSlab'],
   [-852, 2485, 'angPlatsEnd'], [-764, 2501, 'angPlatsEnd'], [-808, 2494, 'angPlats'], [-879, 2683, 'botGlass'], [-870, 2665, 'botGlass'], [-855, 2655, 'botGlass'], [-835, 2665, 'botGlass'], [-868, 2696, 'botGlass'], [-894, 2663, 'botGlass'], [-904, 2680, 'botGlass'],
-  // Lilla Änggården, 1780 and later; the depot by the tramway; Stora Änggården's store with its bell.
-  [-1172, 3345, 'angVillaOld'], [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
+  // The depot by the tramway; Stora Änggården's store with its bell.
+  [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
