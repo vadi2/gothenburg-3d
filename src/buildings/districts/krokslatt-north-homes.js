@@ -70,7 +70,6 @@ function commonHouse() {
   };
   return [
     face([0, 0], [42, 0], [42, ridge], [0, ridge]),
-    { at: quad(0, ridge, 42, ridge + 0.3), skin: 'brown', walls: rise },
     ...bay(0, 7, 13), ...bay(10, 20.5, 14.4), ...bay(23.5, 36.5, 14.4),
     ...[[7, 10], [20.5, 23.5]].map(([u0, u1]) => ({ at: quad(u0, ridge, u1, 14.2), skin: 'glass', walls: 0.15, rise: 0.9, ridge: 0 })),
   ];
