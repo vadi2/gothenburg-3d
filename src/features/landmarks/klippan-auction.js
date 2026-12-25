@@ -32,9 +32,9 @@ function dressed(f, e, t, y, w, h, stones = true) {
   const rise = w * 0.24, [x, z] = at(e, t), n = [e.n[0], 0, e.n[1]], P = (u, v, d) => [x + e.n[1] * u + e.n[0] * d, y + v, z - e.n[0] * u + e.n[1] * d], hw = w / 2;
   f.window(x, z, ...e.n, y, w, h, { frame: GREEN, fw: 0.07, out: 0.02, depth: 0.24, arch: rise, bars: [2, 4], thick: 0.018, lit: 0.35 });
   const edge = (k, r) => { const u = -1 + k / 3; return [u * (hw + 0.07 + r * 0.35), h - rise + (rise + 0.07) * Math.sqrt(Math.max(0, 1 - u * u * 0.96)) + r]; };
-  for (let k = 0; k < 6; k++) { const [a, b, c, d] = [edge(k, 0), edge(k + 1, 0), edge(k + 1, 0.36), edge(k, 0.36)]; f.quad(ARCH, P(...a, 0.03), P(...b, 0.03), P(...c, 0.03), P(...d, 0.03), n); }
+  for (let k = 0; k < 6; k++) { const [a, b, c, d] = [edge(k, 0), edge(k + 1, 0), edge(k + 1, 0.36), edge(k, 0.36)]; f.fine.quad(ARCH, P(...a, 0.03), P(...b, 0.03), P(...c, 0.03), P(...d, 0.03), n); }
   f.block(x, z, ...e.n, w + 0.36, y - 0.22, y - 0.07, 0.13, GRANITE);
-  if (stones) for (const s of [-1, 1]) for (const [v, high] of [[h - rise - 0.05, 0.42], [h * 0.58, 0.26], [-0.22, 0.34]]) { const q = P(s * (hw + 0.19), v, 0); f.block(q[0], q[2], ...e.n, 0.24, q[1], q[1] + high, 0.04, STONE); }
+  if (stones) for (const s of [-1, 1]) for (const [v, high] of [[h - rise - 0.05, 0.42], [h * 0.58, 0.26], [-0.22, 0.34]]) { const q = P(s * (hw + 0.19), v, 0); f.fine.block(q[0], q[2], ...e.n, 0.24, q[1], q[1] + high, 0.04, STONE); }
 }
 
 /** Brick steps under the eaves. */
@@ -90,11 +90,11 @@ function middle(p, f, drop) {
 /** A bay: arched window, and over it a white plaster field whose upper edge is stepped in brick. */
 function bay(f, e, t) {
   const [x, z] = at(e, t), n = [e.n[0], 0, e.n[1]], hw = Math.min(BAY / 2 - 0.05, 2.42), P = (u, v) => [x + e.n[1] * u + e.n[0] * 0.015, v, z - e.n[0] * u + e.n[1] * 0.015];
-  const field = (u0, u1, v0, v1) => f.quad(PLASTER, P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1), n);
+  const field = (u0, u1, v0, v1) => f.fine.quad(PLASTER, P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1), n);
   field(-hw + 0.3, hw - 0.3, 3.95, 4.42); for (const s of [-1, 1]) { const u = [s * 1.02, s * (hw - 0.3)].sort((c, d) => c - d); field(...u, 3.25, 3.95); field(...[s * 1.3, s * (hw - 0.3)].sort((c, d) => c - d), 2.95, 3.25); }
   for (let u = -hw + 0.3; u < hw - 0.4; u += 0.36) field(u, u + 0.18, 4.42, 4.6); // teeth
   dressed(f, e, t, 1, 1.65, 2.9, false);
-  for (const s of [-1, 1]) { const q = P(s * 1.03, 0); f.block(q[0], q[2], ...e.n, 0.36, 2.62, 2.86, 0.05, STONE); }
+  for (const s of [-1, 1]) { const q = P(s * 1.03, 0); f.fine.block(q[0], q[2], ...e.n, 0.36, 2.62, 2.86, 0.05, STONE); }
 }
 
 /** The gateway, filled with green boards; double door, arched glass over it. */
