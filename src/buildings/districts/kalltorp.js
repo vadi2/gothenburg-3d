@@ -168,11 +168,21 @@ const PANES = [
 ];
 
 /** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
+// Nearly square villas whose ridge runs across the longer side: in the photo of 2025 the slope away from the sun is the darker one.
+const TURNED = [
+  [3732, -470], [3721, -509], [3725, -489], [3729, -950], [3788, -947], [3770, -828], [3742, -753], [3616, -774], [3717, -841], [3797, -844], [3664, -776], [3454, -550], [3767, -809],
+  [3765, -791], [3774, -864], [3749, -897], [3584, -773], [3504, -598], [3578, -550], [3793, -826], [3592, -549], [3610, -902], [3772, -846], [3790, -790], [3687, -625], [3542, -647], [3792, -808], [3553, -882],
+];
+// Flats round a corner: a ridge along each wing.
+const CORNERS = [[3513, -822], [3449, -669], [3519, -854], [3694, -948], [3679, -815], [3488, -859], [3551, -856]];
+
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);
     if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there and from PANES
+    if (here && houseAt(TURNED, b.r[0])) b.rx = 1;
+    if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
