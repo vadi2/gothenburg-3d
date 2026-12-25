@@ -33,6 +33,7 @@ import { wallArt } from './districts/wall-art.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { solarCells } from './districts/solar.js';
+import { drawSolar, solarFields } from './panels.js';
 import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressTerrace } from './districts/terrace.js';
@@ -146,7 +147,7 @@ export const extruder = {
       const party = joins || look?.skirt?.[3] ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
       const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
       if (roof.kind !== 'flat') pitched++;
-      const planted = look?.planted ? 2 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
+      const planted = look?.planted ? 2 : look?.paved ? 3 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
         : (roof.kind === 'inset' && !look?.tiles && !(roof.hip && (seen ? seen.tiles : clay(b.rc ?? TILE_ROOF[0]))))
           || look?.sheet
@@ -691,7 +692,7 @@ export const extruder = {
               look?.frontons,
             );
           }
-          const stacked = homes || style === LAMELLA ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
+          const stacked = (homes || style === LAMELLA) && look?.stack !== 0 ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
           if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -837,11 +838,14 @@ export const extruder = {
         }
       }
 
+      if (b.solar) drawSolar(t, solarFields(outer, b.solar, roof), yE, seed, col);
+
       // ---- the low box with a roof of its own on top of the ridge
       if (look?.hood && (roof.box || roof.wings)) {
-        const { cx, cy, ax, ay } = roof.box ?? roof.wings[0], [hu, hv, high, wall, laid, tiles] = look.hood, y = yE + upAt(cx, cy, 0);
+        const { cx, cy, ax, ay } = roof.box ?? roof.wings[0], [hu, hv, high, wall, laid, tiles, panes] = look.hood, y = yE + upAt(cx, cy, 0);
         t.setColor(col.set(wall)); t.setFac(PLAIN, seed, 1, (laid ? F_BRICK : 0) | F_RAISED);
         chimney(t, cx, cy, ax, ay, hu, hv, y - hv - 0.6, y + high);
+        if (panes) { t.setColor(col.set(panes)); chimney(t, cx, cy, ax, ay, hu + 0.03, hv + 0.03, y + high - 1.25, y + high - 0.2); }
         t.setColor(tiles ? col.set(tiles) : roofCol); t.setFac(roofStyle, seed, 0, 0);
         skylight(t, cx, cy, ax, ay, hu + 0.25, hv + 0.25, y + high, hv * 0.45);
       }
