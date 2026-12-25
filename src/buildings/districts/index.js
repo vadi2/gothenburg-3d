@@ -19,6 +19,7 @@ import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
+import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
@@ -106,6 +107,7 @@ import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
+import * as slattaDammWorks from './slatta-damm-works.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -154,6 +156,7 @@ import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
+import * as lackareback from './lackareback.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
@@ -162,6 +165,8 @@ import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
+import * as skarFlats from './skar-flats.js';
+import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
 import * as sahlgrenska from './sahlgrenska.js';
 import * as medicinareberget from './medicinareberget.js';
@@ -173,6 +178,7 @@ import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as toltorpEdge from './toltorp-edge.js';
+import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -190,7 +196,7 @@ const DISTRICTS = [
   bagaregarden,
   stampen,
   strommensberg,
-  backaplan,
+  slattaDammWorks, backaplan,
   bramaregarden,
   bruksgatan,
   buras,
@@ -237,6 +243,7 @@ const DISTRICTS = [
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
+  bjorkekarrVillasEast,
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
@@ -308,10 +315,13 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  lackareback,
+  skarFlats,
   skarSouth,
   skar,
   skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarPanels, // only solar panels
   slakthuset,
   sahlgrenska,
   medicinareberget,
@@ -328,6 +338,7 @@ const DISTRICTS = [
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
+  toltorpEastRoofs,
   valhalla,
   parks,
   wieselgren,
