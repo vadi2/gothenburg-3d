@@ -24,7 +24,7 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   with a red edge. Pale dormers in both slopes of -246,2620, small brown ones all along -655,2695, at -411,2597 four to the yard, three on the outer side of each wing and one in its end, and a wing across in the middle, two decks with machines in the copper of -475,2578. The nursing home at
   -630,2470 has blue-grey sheet and two round turrets to the road. **Guess:** how far each of the nine stands up (0.5 to 3.3 m), the height of the turrets.
   The wing at -531,2564: a gable to Per Dubbsgatan, five wide dormers on that side and one in the western end, five copper vents on the ridge. **Guess:** the windows in the dormers, the height of the vents.
-- **The two angled houses at -609,2405 and -569,2446**, cut in `pipeline/blocks/guldhedens_terraces.py`: eaves of the base map, 63.7 and 60.7 m above the sea, and 57.7 and 57.6 m in their south-western parts, 23 and 21 m
+- **The two angled houses at -609,2405 and -569,2446**, cut in `pipeline/blocks/guldhedens_terraces.py`: eaves of the base map, 63.7 and 60.7 m above the sea, and 57.7 and 57.6 m in their south-western parts, 26 and 21 m
   long, where the photo shows the fold across the roof. In the photo that step is a steep strip of sheet; in the game it is a wall. Salmon walls: the strips of wall seen from above at the south-western ends. **Guess:** the height of the
   porch at -605,2409. Left out: the bays of grey sheet at the south-western ends.
 - Left out: the dark field (solar panels?) in the street slope of -411,2597, the small dormers of the nursing home.

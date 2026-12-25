@@ -23,7 +23,7 @@
 | 13760, 13761, 13762 | Pale panels with a grid of windows (seen) | Pale |
 | 13776 and the two beside it, at the river | Dark with white balconies (seen from the river) | So |
 | 13743 | White tower with a red field and a dark top (seen from the river) | White with a dark top; no red, since which wall it is on is not known |
-| Houses under red roofs | Red sheet roofs, white walls (seen from far) | So; the lower links between them 11.8 m, as the one that is measured |
+| Houses under red roofs | Red sheet roofs, white walls (seen from far) | So; the links between them are lower: 3.7, 6.3 and 7.1 m by the city's roof edges, and in deep shade on the photo; the northern one is 11.8 m |
 | Dark-roofed slabs 13720, 13729, 13739, 13741 and 13702; point houses in the yards | Only their roofs are known: dark sheet; brown sedum | Pale plaster (a) |
 | Sheds in the yards | Seen: brown, one floor, sedum roof | So, but as high as the map has them: six are 5.2 to 6.7 m and get two rows of windows |
 

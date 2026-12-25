@@ -5,7 +5,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 export const GREEN = '#7aa694';
-const RED = '#8f5d4c', GREENS = [GREEN, '#80ab9a', '#739e8c'], WHITE = '#dadcda', DARK = '#565a5c', ORANGE = '#c58a6b';
+const RED = '#8f5d4c', GREENS = [GREEN, '#80ab9a', '#739e8c'], WHITE = '#dadcda', DARK = '#565a5c';
 const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, ...more });
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck].flat(), cap, board: 0.4, ...more });
 const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
@@ -51,8 +51,6 @@ export const LOOKS = {
   shDark: brick(flat(DARK, '#4b4f51')),
   // The nurses' home of 1932, bent, under red tiles with dormers.
   shNurses: brick({ dormers: 1, roof: 'hipped', tiles: 1, pitch: 0.75, eaves: 0.35, felt: '#a96b55' }),
-  // North of the street: the northern house of the institute for the disabled, under steep tiles.
-  shTiled: brick(ridged({ pitch: 0.8, felt: ORANGE })),
   // Pale houses with low grey roofs, and those of sheet and concrete.
   shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#5d696f' }), plain: 1, sober: 2 },
   shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 2 },
