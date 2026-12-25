@@ -65,7 +65,7 @@ function build(p, f, drop) {
   const skylight = (e, t, y) => { const w = 0.62, P = (u, h) => { const d = 0.3 - (1.4 * (h - 0.25)) / 2.65 + 0.04, q = off(at(e, t + u), e.n, d); return [q[0], y + h, q[1]]; }; for (const u of [-0.68, 0.68]) f.quad(UNLIT, P(u - w, 0.75), P(u + w, 0.75), P(u + w, 2.3), P(u - w, 2.3), [e.n[0], 0.5, e.n[1]]); };
 
   // The two stone floors: windows over brown panels upstairs, cafés below, a broad ledge above and a narrow one between.
-  const stone = (G, ts, { w = 2, door = false, shop } = {}) => { if (shop) way(p, G, shop, 1, 2.7); for (const t of ts) { G.window(t, 4.3, w, 1.35, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN }); G.block(t, w + 0.1, 3.62, 4.25, 0.04, BROWN); if (door) way(p, G, t, 1.3, 2.7); else { const s = low(p, G.e, t, 0.4), c = shop < 1 ? 2.3 : t; G.window(c, s, c === t ? w : 1.7, 2.9 - s, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN, lit: 0.85, depth: 0.3 }); } } };
+  const stone = (G, ts, { w = 2, door = false, shop } = {}) => { if (shop) way(p, G, shop, 1, 2.7); for (const t of ts) { G.window(t, 4.3, w, 1.35, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN }); G.block(t, w + 0.1, 3.62, 4.25, 0.04, BROWN); if (door) way(p, G, t, 1.3, 2.7); else { const s = low(p, G.e, t, 0.4), c = shop && shop < 1 ? 2.3 : t; G.window(c, s, c === t ? w : 1.7, 2.9 - s, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN, lit: 0.85, depth: 0.3 }); } } };
   const trim = (G, t0 = 0, t1 = G.e.len) => { const c = (t0 + t1) / 2, w = t1 - t0; G.block(c, w, 5.95, BASE, 0.2, CREAM); G.block(c, w, 3.18, 3.42, 0.12, CREAM); G.lines([0.55, 1.1, 1.65, 2.2, 2.75, 3.8, 4.35, 4.9, 5.45], 0.03, BROWN, t0, t1); };
 
   trio(F.get(0), 5, 7); attic(T[0], 5, EAVE); stone(F.get(0), [3.4, 6.6]);
