@@ -28,6 +28,9 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   lawns end in ragged edges beside lawns the game already has. The dark ends of the yards are paved or gravel: brightened, the photo is
   blue-grey there, while lawn in the same shade is still green.
 
+- Masthuggskajen from the terminal in Majorna to Stenabron: asphalt from the edge of the quay to Emigrantvägen, as in the photo (`QUAY`, one outline drawn by hand, 4 ha or so).
+  Its surveyed fences are of steel (`TERMINAL` in `pipeline/plot_edges.py`), which is a guess from their thin line in the photo.
+
 **Assumed**
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
