@@ -419,7 +419,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   }
 
   /** The footprint of a car, as ctx.posts wants it. */
-  const barOf = ({ type: { length, width } }) => [[0, 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
+  const barOf = ({ type: { length, width, spec } }) => [[0, spec.solidFrom ?? 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
     while (ctx.baysComing || recorded === undefined || outlined === undefined || !filled) yield 'wait'; // parking-bays.js

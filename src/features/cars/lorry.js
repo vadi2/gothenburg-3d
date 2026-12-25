@@ -175,4 +175,4 @@ function centre({ pos, hub, part }) {
 
 /** Sizes typical for a three-axle distribution lorry; 2.55 m is the widest allowed. */
 export const lorry = { L: 10.2, W: 2.52, H: 3.85, axles: [AXLES[0], AXLES[1] - 0.6], tyre: R, seat: 3.85, eyes: 2.62, bulkhead: true, tall: true, build: buildLorry };
-export const tractor = { ...lorry, L: 6.12, W: 2.5, H: 3.79, axles: TRACTOR.axles, tractor: true };
+export const tractor = { ...lorry, L: 6.12, W: 2.5, H: 3.79, axles: TRACTOR.axles, tractor: true, solidFrom: 0.65 }; // m: only its cab, the rest is under the trailer, which is solid itself
