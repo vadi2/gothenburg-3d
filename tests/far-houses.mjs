@@ -16,7 +16,7 @@ const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js
 const { FLATS_DECKS, FLATS_ROWS } = await import('../src/yards/far-yards-flats.js');
 const { DEALER_ROWS } = await import('../src/yards/far-yards-dealer.js');
 const { HILL_DECKS, HILL_ROWS } = await import('../src/yards/far-yards-hill.js');
-const { GRAVEL, KVIBERG_ROWS } = await import('../src/yards/kviberg-yards.js');
+const { GRAVEL, KVIBERG_ROWS, WORKS_ROWS } = await import('../src/yards/kviberg-yards.js');
 const kortedala = await import('../src/yards/kortedala-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
@@ -137,4 +137,7 @@ const outside = overEdge(upNorth, kortedala.YARDS);
 check(!outside.length, `none of those more than 0.3 m over the edge of its asphalt${outside}`);
 const crossing = inStreet(upNorth);
 check(!crossing.length, `none of those more than half a metre in a street${crossing}`);
+// Those in the works' yards by the river, kviberg-yards.js
+const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
+check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
 process.exit(bad ? 1 : 0);

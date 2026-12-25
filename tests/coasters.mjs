@@ -1,4 +1,4 @@
-// The four roller coasters of the amusement park (src/features/landmarks-city/coasters.js): the tracks are whole, what carries them stands under them and in nobody's
+// The roller coasters and the log flume of the amusement park (src/features/landmarks-city/coasters.js): the tracks are whole, what carries them stands under them and in nobody's
 // way, and the trains keep apart, come in when the park closes and leave again when it opens. No browser or build needed: node tests/coasters.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -14,8 +14,8 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 
 const data = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
-const updates = [], posts = [], fences = [], group = new THREE.Group(), sky = { time: 13 }, middle = new THREE.Vector3(1745, 20, 1545);
-const ctx = { THREE, heightAt, sky, stats: {}, camera: { position: middle }, load: async (name) => readLayer(name), addCollider: (ring) => fences.push(ring), onUpdate: (fn) => updates.push(fn) };
+const layers = {}, updates = [], posts = [], fences = [], group = new THREE.Group(), sky = { time: 13 }, middle = new THREE.Vector3(1745, 20, 1545);
+const ctx = { THREE, heightAt, sky, stats: {}, camera: { position: middle }, load: async (name) => (layers[name] ??= readLayer(name)), raiseGround() {}, addCollider: (ring) => fences.push(ring), onUpdate: (fn) => updates.push(fn) };
 const start = () => addCoasters(ctx, { kit: createKit(), mat: new THREE.MeshBasicMaterial(), group, solid: (x, z) => posts.push([x, z]) });
 const { rides: tracks, trains, roofAt } = await start();
 
@@ -52,6 +52,37 @@ for (const { name, look, track, feet } of tracks) if (feet) { // steel
     if (bare > most) { most = bare; where = `${x.toFixed(0)},${z.toFixed(0)}, ${(y - heightAt(x, z)).toFixed(0)} m up`; }
   }
   check(`${name}: supports all along`, most < 2.5 * look.every, `${feet.length} supports; ${most} m without one at most, up to ${where}`);
+}
+
+{ // The flume: water over the ground, room over the boats, a bridge for the path, and no stream left on the ground.
+  const { track, bridge } = tracks.find(({ name }) => name === 'flume'), f = { pos: new THREE.Vector3(), up: new THREE.Vector3(), way: new THREE.Vector3(), right: new THREE.Vector3() };
+  const ray = new THREE.Raycaster(), HEADS = 1.3, fixed = group.children.filter((g) => /^coaster-(?!train|timber)|flume-bridge/.test(g.name)), under = [], low = [], barred = [];
+  group.updateMatrixWorld(true); fixed.forEach((g) => { g.material.side = THREE.DoubleSide; });
+  const over = (from, up, far) => { ray.set(from, up); ray.far = far; return ray.intersectObjects(fixed, false).length > 0; };
+  for (let s = 0; s < track.length; s += 0.5) {
+    const { pos, up, right } = track.at(s, f), where = `${pos.x.toFixed(0)},${pos.z.toFixed(0)}`;
+    if ([-0.8, 0, 0.8].some((d) => heightAt(pos.x + right.x * d, pos.z + right.z * d) > pos.y + 0.1)) under.push(where);
+    if ([-0.4, 0, 0.4].some((d) => over(pos.clone().addScaledVector(right, d).addScaledVector(up, 0.35), up, HEADS - 0.35))) low.push(where);
+  }
+  check('flume: nowhere under the ground', !under.length, under.join(' ') || 'nowhere');
+  check('flume: nothing in the way of the riders', !low.length, low.join(' ') || 'nothing');
+  const up = new THREE.Vector3(0, 1, 0), line = [[1528.7, 1461.1], [1529.4, 1441.5]];
+  let steep = 0;
+  for (let i = 0, last; i <= 60; i++) {
+    const [x, z] = [0, 1].map((k) => line[0][k] + ((line[1][k] - line[0][k]) * i) / 60), y = bridge(x, z);
+    if (last !== undefined) steep = Math.max(steep, (Math.abs(y - last) * 60) / Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]));
+    last = y;
+    if (y < heightAt(x, z) - 0.05 || over(new THREE.Vector3(x, y + 0.1, z), up, 2.4)) barred.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+  }
+  check('flume: the path goes over it', !barred.length && steep < 0.4, `${barred.join(' ') || 'free'}, ${(steep * 100).toFixed(0)}% at the steepest`);
+  const [dx, dz] = [0, 1].map((k) => line[1][k] - line[0][k]), long = Math.hypot(dx, dz), ELBOW = 0.45, stuck = [];
+  for (let i = 0; i <= 80; i++) for (const o of [-0.8, 0, 0.8]) for (let k = 0; k < 8; k++) {
+    const x = line[0][0] + (dx * i) / 80 - (dz / long) * o + Math.cos(k * Math.PI / 4) * ELBOW, z = line[0][1] + (dz * i) / 80 + (dx / long) * o + Math.sin(k * Math.PI / 4) * ELBOW;
+    if (fences.some((ring) => pointInRing(x, z, ring))) stuck.push(`${x.toFixed(1)},${z.toFixed(1)}`);
+  }
+  check('flume: no bike gets stuck on the bridge', !stuck.length, stuck.slice(0, 4).join(' ') || 'free');
+  const lines = ({ water }) => water.filter((w) => w.l?.length), gone = lines(readLayer('water')).length - lines(layers.water).length;
+  check('flume: no stream on the ground', gone === 5, `${gone} pieces of it taken off the map`);
 }
 
 const { segments } = readLayer('roads'), near = (p) => { for (let i = 0; i < p.length; i += 2) if (p[i] > 13500 && p[i] < 18200 && -p[i + 1] > 12000 && -p[i + 1] < 16900) return true; return false; };
@@ -95,8 +126,9 @@ const parked = places(); run(5);
 const still = places().every((list, r) => list.every((p, i) => p.distanceTo(parked[r][i]) < 0.01));
 check('closed: all trains come in and stand still', still && least > 1.2 && jump < 4.5, `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
 sky.time = 10; least = Infinity; jump = 0; last = places(); run(longest * 1.2, watch);
-const moved = places(); run(20);
-check('open again: all trains leave', least > 1.2 && jump < 4.5 && places().every((list, r) => list.filter((p, i) => p.distanceTo(moved[r][i]) > 1).length > list.length / 2), `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
+const stops = places().map((list) => list.map((p) => ({ p, far: 0 })));
+run(45, () => places().forEach((list, r) => list.forEach((p, i) => { const s = stops[r][i]; s.far = Math.max(s.far, p.distanceTo(s.p)); }))); // longer than any stop at a platform
+check('open again: all trains leave', least > 1.2 && jump < 4.5 && stops.every((list) => list.filter(({ far }) => far > 1).length > list.length / 2), `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
 // Closed for a short while only: some trains are in, others still on their way.
 least = Infinity; jump = 0; last = places();
 for (const seconds of [5, 20, 45, 70, 100]) { sky.time = 23.5; run(seconds, watch); sky.time = 13; run(longest * 1.3, watch); }
