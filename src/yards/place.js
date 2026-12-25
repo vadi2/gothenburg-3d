@@ -24,6 +24,7 @@ import { placeThickets } from './thicket.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
+import { COURT_EDGES } from './karralund-courts.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { layersOf } from '../core/spare-time.js';
 
@@ -129,7 +130,7 @@ export function* placeRows(ctx) {
   };
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
+  const surveyed = yield* placeSurveyed(ctx, { ...data['plot-edges'], courts: COURT_EDGES }, { add, doors, post, onTrack });
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.stairs = steps.count;
 

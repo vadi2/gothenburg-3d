@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
        ... kalltorp-sheds.json   (docs/reference/kalltorp.md)
+       ... karralund-sheds.json   (docs/reference/karralund.md)
        ... toltorp-west.json   (the western half of Toltorp, docs/reference/toltorp.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;

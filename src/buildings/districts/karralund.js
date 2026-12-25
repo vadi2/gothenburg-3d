@@ -66,6 +66,8 @@ export const LOOKS = {
   // The sheds between the gardens of the new terraces, upright grey boards on a photo, under pale or grey roofs; kaShedGrey also for two flat grey buildings elsewhere.
   kaShedWhite: { style: PLAIN, walls: ['#959793'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
   kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
+  // Rooms and garages built onto the villas (pipeline/karralund-sheds.json); that their walls are pale is a guess.
+  kaAnnexe: { style: PLAIN, roof: 'flat', walls: ['#dedbd0', '#d3cdbd', '#e4e1d8'] },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
   kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
@@ -316,10 +318,16 @@ const HOUSES = {
   kaShedWhite: [
     [2866, 797], [2869, 802], [2872, 808], [2913, 774], [2916, 779], [2889, 784], [2919, 785], [2922, 791], [2895, 796], [2887, 800], [2902, 808], [2875, 814], [2908, 819], [2878, 820],
     [2882, 826], [2937, 761], [2943, 772], [2934, 777], [2949, 784], [2941, 789], [2955, 796], [2926, 797], [2929, 803],
+    [2881, 789], [2885, 832], [2899, 824], [2905, 776], [2908, 781], [2911, 787], [2914, 793], [2921, 805], [2924, 811], [2928, 766], [2932, 809], [2947, 800], [2953, 752], [2956, 758],
+    [2959, 764], [2962, 770], [2965, 776], [2968, 782], [2971, 788], [2893, 812], [2918, 799],
   ],
   kaShedGrey: [
     [2794, 838], [2797, 844], [2818, 846], [2803, 854], [2824, 858], [2794, 859], [2809, 866], [2800, 871], [2842, 810], [2832, 815], [2845, 816], [2865, 819], [2835, 821], [2850, 827],
     [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369], [3375, 832],
+    [2808, 830], [2812, 835], [2818, 822], [2820, 829], [2856, 802], [2860, 808], [2785, 843], [2788, 849],
+  ],
+  kaAnnexe: [
+    [2912, -130], [3004, -52], [3064, -25], [3066, -116], [3070, -114], [3141, -89], [2922, 32], [2977, 88], [3013, 81], [3036, 13], [2839, 135], [2896, 123], [2998, 153], [3208, 134],
   ],
   kaGreyRidge: [
     [3080, 730],
