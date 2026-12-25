@@ -862,8 +862,8 @@ export const extruder = {
 
       // ---- dormers that were seen on an aerial photo, and windows up in the gables, see gables.js
       if (roof.dormers?.length) {
-        const sheet = look?.tin ? cap.set(look.tin).clone() : roofCol.clone().multiplyScalar(0.8);
-        for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
+        const tins = [b.tin ?? look?.tin].flat(), sheets = tins.map((tin) => (tin ? new THREE.Color(tin) : roofCol.clone().multiplyScalar(0.8)));
+        for (const [x, y, dx, dy, slope, sill, letter] of roof.dormers) { const sheet = sheets[letter % sheets.length]; dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed); }
       }
 
       perched(b, outer, roof, upAt, (x, y, dx, dy, slope, sill, wide, colour) => dormer(t, x, y, yE + sill, dx, dy, slope, cap.set(colour), cap, seed, 0, wide));

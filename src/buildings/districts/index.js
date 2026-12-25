@@ -169,6 +169,7 @@ import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
+import * as skarTins from './skar-tins.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as skarClub from './skar-club.js';
@@ -341,6 +342,7 @@ const DISTRICTS = [
   skarClub,
   skarFelt, // after them too: which of their grey roofs are smooth, and how dark
   skarDormers, // no looks, only what stands on roofs
+  skarTins, // no looks, only dormers and their colours
   skarDoors, // no looks, only where doors are
   skarPanels, // only solar panels
   slakthuset,

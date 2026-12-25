@@ -14,12 +14,18 @@ export function noDoorAt(b, r, i, at, bays) {
   return Math.hypot(r[i] + (r[k] - r[i]) * m - b.noDoor[0], r[i + 1] + (r[k + 1] - r[i + 1]) * m + b.noDoor[1]) < 3;
 }
 
-/** `b.perched`: dormers as [x, z, windows side by side, colour], each facing the nearest wall that is not a neighbour's. `put(x, y, dx, dy, slope, sill, wide, colour)` draws one. */
+/** `b.perched`: dormers as [x, z, windows side by side, colour], each facing down the slope it stands on. `put(x, y, dx, dy, slope, sill, wide, colour)` draws one. */
 export function perched(b, outer, roof, upAt, put) {
   if (!b.perched || roof.kind === 'flat') return;
   for (const [x, z, wide, colour] of b.perched) {
-    const { d, dx, dy } = nearestWall(outer, x, -z, roof.joined), ridged = roof.planes || roof.wings;
-    const sill = ridged ? upAt(x, -z) : (d * roof.rise) / roof.inset; // its slope: measured 0.3 m further in, because a roof need not begin at 0 at the wall
-    put(x, -z, dx, dy, ridged ? (upAt(x - dy * 0.3, -z + dx * 0.3) - sill) / 0.3 : sill / d, sill, wide, colour);
+    const y = -z;
+    if (roof.planes || roof.wings) {
+      const up = [upAt(x + 0.1, y) - upAt(x - 0.1, y), upAt(x, y + 0.1) - upAt(x, y - 0.1)], rise = Math.hypot(...up);
+      if (!(rise > 0.01)) { console.warn(`no slope under the dormer at ${x}, ${z}`); continue; }
+      put(x, y, up[1] / rise, -up[0] / rise, rise / 0.2, upAt(x, y), wide, colour);
+    } else {
+      const { d, dx, dy } = nearestWall(outer, x, y, roof.joined), slope = roof.rise / roof.inset;
+      put(x, y, dx, dy, slope, d * slope, wide, colour);
+    }
   }
 }
