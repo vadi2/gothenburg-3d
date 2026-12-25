@@ -150,7 +150,8 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
       let m = 0;
       run.pts.forEach((q, i) => {
         if (i) m += Math.hypot(q.x - run.pts[i - 1].x, q.z - run.pts[i - 1].z);
-        q.d = d(m); q.y = Math.min(q.base, y(m, q.d)); q.depth = q.base - q.y;
+        // Lengths differ by a few cm after the cut, as corners are kept in dm: nothing of a way up may count as covered.
+        q.d = part.tube ? Math.min(0, d(m)) : Math.max(0, d(m)); q.y = Math.min(q.base, y(m, q.d)); q.depth = q.base - q.y;
       });
       runs.push(Object.assign(run, { path: true }));
     };
