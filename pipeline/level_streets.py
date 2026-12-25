@@ -64,6 +64,7 @@ ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
 COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlanderska, and the hill top it lies on
           (2002, -2880, 2070, -2800),  # the shops above Mölndalsvägen
           (1448, -2902, 1552, -2812),  # the hill by the parking deck on Glasmästaregatan
+          (-1246, -3000, -1192, -2950),  # the crossing above Dag Hammarskjöldsleden, where Margretebergsgatan's bridge ends
           (-3070, -4141, -2990, -4060)]  # the terraces of the atrium homes in Högsbohöjd
 SOFT = 6.0        # m along which that ends
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground

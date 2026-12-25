@@ -45,7 +45,7 @@ export const LOOKS = {
   mariaplanShops: flat(['#c9a77c'], { style: MODERN, seed: 60, felt: '#9fb6a6', cap: '#9fb6a6' }),
   graHome: flat(['#b08d55'], { plain: 0, brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, cap: '#4a4038', felt: '#55524f' }), // 1979: yellow brick, brown sheet, glazed balconies
   graHomeLow: { style: LAMELLA, plain: 1, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.35, sheet: '#a3bfae', cap: '#a3bfae' },
-  graOldSlab: { style: LAMELLA, walls: ['#c9ae9f'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
+  graOldSlab: { style: WOOD, seed: 6, walls: ['#c8974c'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
   koopmans: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#bd7857' },
   koopmansHall: flat(PALE, { felt: '#a5bdb0', cap: '#a5bdb0' }),
   // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan and at Fixfabriken's old works (after 2020; the tower has twelve floors).

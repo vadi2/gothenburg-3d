@@ -187,6 +187,46 @@ function beside(r) {
     tried++;
     if (most > 180) trapped++;
   }
+  let walls = 0, late = 0, houses = 0;
+  for (const half of [1.6, 2, 2.4]) for (const wall of [0.2, 0.35, 0.5]) for (const deep of [1.5, 3, 6]) for (const first of [-1, 0, 1, 2, 4]) for (const second of [-1, 0, 1, 2]) for (const aside of [0.5, 0.8]) for (const pace of [4.2, 5.5]) { // the corner of a house stands just right of where bikes ride, two people beside it on the left: as at Skånegatan (557, 1008)
+    const usual = -half / 2, solid = (x, z) => x < usual - wall && z > 60 && z < 60 + deep, r = Object.assign(newRider({ ...path, half, base: half / 2 }, 20, () => 0.5), { v: pace, seed: 0 });
+    const feet = [[aside, first], [aside + 0.9, second]].map(([x, before]) => ({ x: usual + x, z: 60 - before, vx: 0, vz: 0, room: 0.55 }));
+    let hit = false;
+    for (let f = 0; f < 5400 && r.z < 70; f++) {
+      if (f % 6 === 0) think(r, feet, [], solid);
+      move(r, 1 / 60, pace, () => 0.5);
+      hit ||= solid(r.x + 0.1, r.z - 0.1) && solid(r.x + 0.1, r.z + 0.1); // more than touching it
+    }
+    houses++;
+    if (hit) walls++;
+    if (r.z < 70) late++;
+  }
+  for (const next of [5, 6, 8]) for (const pace of [4.2, 5, 6]) { // one wall on the right and soon another on the left: no line is free all the way
+    const solid = (x, z) => (x < -0.6 && z > 60 && z < 61) || (x > -0.9 && z > 60 + next && z < 61 + next), r = Object.assign(newRider({ ...path, half: 2, base: 1 }, 20, () => 0.5), { v: pace, seed: 0 });
+    let inside = 0;
+    for (let f = 0; f < 5400 && r.z < 75; f++) {
+      if (f % 6 === 0) think(r, [], [], solid);
+      move(r, 1 / 60, pace, () => 0.5);
+      if (solid(r.x, r.z)) inside++;
+    }
+    houses++;
+    if (inside > 3) walls++; // frames: more than touching it
+    if (r.z < 75) late++;
+  }
+  let longest = 0;
+  for (let px = -1.355; px < -1.15; px += 0.02) for (let pz = 65.59; pz < 66.6; pz += 0.1) { // a lamp post on the right and three people on the left, further on: now this side looks free, now that one
+    const r = Object.assign(newRider({ ...path, half: 2.368, base: 1.184 }, 20, () => 0.5), { v: 5.317, seed: 0 });
+    const feet = [[0.884, 68.47], [1.76, 68.32], [0.571, 68.54]].map(([x, z]) => ({ x, z, vx: 0, vz: 0, room: 0.55 }));
+    let stood = 0;
+    for (let f = 0; f < 7200 && r.z < 75; f++) {
+      if (f % 6 === 0) think(r, feet, [], (x, z) => Math.hypot(x - px, z - pz) < 0.3);
+      move(r, 1 / 60, 5.317, () => 0.5);
+      stood = r.v < 0.3 ? stood + 1 / 60 : 0;
+      longest = Math.max(longest, stood);
+    }
+  }
+  check('nobody stands for long between a post and people, now for this side, now for that', longest < 25, `${longest.toFixed(0)} s at most, limit 25`);
+  check('nobody rides through the corner of a house to get past somebody', !walls && !late, `${walls} of ${houses} did, ${late} never got past`);
   check('nobody goes on riding inside somebody on foot', !trapped, `${trapped} of ${tried} for more than 3 s`);
   check('nobody rides through somebody on foot before the light', !through, `${through} of ${met}`);
   check('they queue at a red light', waited === 36 && close > 0.6, `${waited} of 36 wait, ${close.toFixed(1)} m apart at least, limit 0.6`);
