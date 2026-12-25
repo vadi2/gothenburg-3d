@@ -11,8 +11,8 @@ const STAIR = { to: [0.71, 0.71], wall: '#d2c8b2', frame: '#e6e2d6', stone: '#a7
 const point = (wall) => ({ style: LAMELLA, stair: STAIR, shut: 1, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
 const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
-const mintHalf = (wall, x) => ({ ...mint(wall), cap: undefined, board: undefined, roof: 'skillion', pitch: 0.09, falls: [x, -3870], sheet: '#45494b', eaves: 0.2 });
-const mintRidge = (wall, more) => ({ ...mint(wall), cap: undefined, board: undefined, roof: 'gabled', wings: 1, pitch: 0.1, sheet: '#b9bdbc', eaves: 0.2, ...more });
+const mintHalf = (wall, x) => ({ ...mint(wall), roof: 'skillion', pitch: 0.09, falls: [x, -3870], sheet: '#45494b', eaves: 0.2 });
+const mintRidge = (wall, more) => ({ ...mint(wall), roof: 'gabled', wings: 1, pitch: 0.1, sheet: '#b9bdbc', eaves: 0.2, ...more });
 
 // The fields of panels on the slab at -2084,3599 (`marklandsSolar`), measured in the aerial photo: middle of one end, middle of the other (x east, z south), width in metres.
 const SOLAR = [[-2084.8, 3570.0, -2085.6, 3580.7, 2.9], [-2085.5, 3581.3, -2085.8, 3588.2, 2], [-2085.8, 3589.6, -2085.9, 3594.8, 2], [-2086.1, 3598.2, -2086.4, 3607.0, 2], [-2087.1, 3610.4, -2087.3, 3617.1, 2.9], [-2087.1, 3618.3, -2087.1, 3621.6, 2], [-2079.6, 3572.3, -2079.6, 3577.7, 3.9], [-2080.2, 3578.9, -2080.6, 3591.3, 3], [-2080.7, 3596.3, -2080.9, 3599.3, 3.3], [-2081.3, 3600.0, -2081.7, 3610.6, 3], [-2081.2, 3612.5, -2081.4, 3616.1, 4.1], [-2082.1, 3617.7, -2082.2, 3622.7, 3]];

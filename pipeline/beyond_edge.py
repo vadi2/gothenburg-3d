@@ -141,7 +141,7 @@ def place(raw, data, name):
 
 def roofs(raw, data, name):
     """The colour of each roof, and from it whether a roof the map says nothing of is flat."""
-    layer, colours = (json.loads((data / f"{name}.json").read_text()) for name in ("buildings", "roofs"))
+    layer, colours = (json.loads((data / f"{file}.json").read_text()) for file in ("buildings", "roofs"))
     area, tile = STRIPS[name][0], roof_colours.TILE
     bbox = (*lonlat(area[0] // tile * tile, area[1]), *lonlat(area[2] + AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
@@ -165,5 +165,6 @@ def roofs(raw, data, name):
 
 
 if __name__ == "__main__":
-    what, raw, data, name = (sys.argv[1:] + ["data-raw", "public/data", "east"][len(sys.argv) - 2:])[:4]
+    what, *given = sys.argv[1:]
+    raw, data, name = given + ["data-raw", "public/data", "east"][len(given):]
     {"houses": place, "roofs": roofs}[what](pathlib.Path(raw), pathlib.Path(data), name)

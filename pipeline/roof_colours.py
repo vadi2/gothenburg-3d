@@ -187,14 +187,11 @@ def main(raw, data, new=False):
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
         x, y = middle_m(b)
-        roofs[x // 256, y, x] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
+        roofs[x // 256, y, x] = {"p": [x, y], "k": "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)}
     path = data / "roofs.json"
-    layer = {"roofs": [{"p": [x, y], "k": k} for (_, y, x), k in sorted(roofs.items())]}  # in strips 256 m wide: neighbours pack smaller
-    if new:
-        there = json.loads(path.read_text())["roofs"]
-        known = {tuple(r["p"]) for r in there}
-        layer["roofs"] = sorted(there + [r for r in layer["roofs"] if tuple(r["p"]) not in known], key=lambda r: (r["p"][0] // 256, r["p"][1], r["p"][0]))
-    pack.write_layer(path, layer)
+    there = json.loads(path.read_text())["roofs"] if new else []
+    rows = {**roofs, **{(r["p"][0] // 256, r["p"][1], r["p"][0]): r for r in there}}
+    pack.write_layer(path, {"roofs": [rows[k] for k in sorted(rows)]})  # in strips 256 m wide: neighbours pack smaller
     print(f"{len(roofs)} of {len(obj['buildings'])} roofs read")
 
 

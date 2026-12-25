@@ -27,6 +27,7 @@ export default [...EAST.map(house(false)), ...WEST.map(house(true))];
 
 function build(p, f, foot, { s, g: [g0, g1], garage, reach, solar, last, front, back }) {
   const end = Z + OVER, roof = (z) => back + ((front - back) * (z + end)) / (2 * end), under = (x, z) => roof(z) - THICK, P = (x, z, up = 0) => [x, roof(z) + up, z], side = X + SIDE;
+  const flat = (hex, ring, y) => f.quad(hex, ...ring.map(([x, z]) => [x, y, z]), [0, 1, 0]);
   f.walls(rect(-X, X, -Z, Z), foot, 0, PLINTH);
   for (const e of [1, -1]) {
     wall(f, { a: [-X, e * Z], b: [X, e * Z], n: [0, e] }, 0, under, WHITE);
@@ -37,7 +38,7 @@ function build(p, f, foot, { s, g: [g0, g1], garage, reach, solar, last, front, 
   f.quad(SHEET, P(-side, -end), P(side, -end), P(side, end), P(-side, end), [0, 1, 0]);
   f.quad(SOFFIT, P(-side, -end, -THICK), P(side, -end, -THICK), P(side, end, -THICK), P(-side, end, -THICK), [0, -1, 0]);
   for (const [x, z] of [[-1.6, -1], [1.3, 0.4]]) p.cyl(0.11, 0.11, 0.6, 8, FLUE, x, roof(z) + 0.25, z);
-  if (solar) for (const z of [-3.6, 3.2]) f.quad(PANEL, ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P(u * 3.2, z + v * 2.4, 0.09)), [0, 1, 0]);
+  if (solar) for (const z of [-3.6, 3.2]) f.quad(PANEL, ...rect(-3.2, 3.2, z - 2.4, z + 2.4).map(([x, y]) => P(x, y, 0.09)), [0, 1, 0]);
 
   // Street end: the door beside a narrow window, under a sheet of glass. Garden end: a wall of glass. Two windows over each.
   const pane = { frame: FRAME, fw: 0.09, out: 0.05, depth: 0.1 }, leaf = { ...pane, glass: DOOR, bars: [0, 0] };
@@ -51,14 +52,14 @@ function build(p, f, foot, { s, g: [g0, g1], garage, reach, solar, last, front, 
 
   // The garage and the terrace on it, a deck of boards behind.
   const mid = (s * (X + reach)) / 2, wide = reach - X, lane = Math.min(0, p.ground(mid, g1 + 0.5));
-  f.walls(garage, foot, TOP, BROWN); f.quad(FLOOR, ...garage.map(([x, z]) => [x, TOP, z]), [0, 1, 0]);
+  f.walls(garage, foot, TOP, BROWN); flat(FLOOR, garage, TOP);
   f.window(mid, g1, 0, 1, lane + 0.03, Math.min(2.6, wide - 0.9), 2.15, { frame: FRAME, fw: 0.08, out: 0.04, glass: DOOR, bars: [0, 4] }); f.window(s * (X + 1.4), g0, 0, -1, 0.05, 0.95, 2.05, leaf);
   const far = s * (reach - 0.06), near = s * (X + 0.06);
   rail(p, [near, g1 - 0.06], [far, g1 - 0.06], TOP); rail(p, [near, g0 + 0.06], [far, g0 + 0.06], TOP);
   if (last) rail(p, [far, g0 + 0.06], [far, g1 - 0.06], TOP);
   const a = -s * X, b = s * reach, z = -Z - DECK, shelf = rect(Math.min(a, b), Math.max(a, b), z, -Z);
-  f.walls(shelf, -0.22, 0.02, BOARDS); f.quad(BOARDS, ...shelf.map(([x, y]) => [x, 0.02, y]), [0, 1, 0]);
-  const corner = [s * X, b, b, s * X], back0 = [-Z, -Z, g0, g0]; f.quad(BOARDS, ...corner.map((x, i) => [x, 0.02, back0[i]]), [0, 1, 0]); // between the garage and the deck
+  f.walls(shelf, -0.22, 0.02, BOARDS); flat(BOARDS, shelf, 0.02);
+  flat(BOARDS, rect(s * X, b, -Z, g0), 0.02); // between the garage and the deck
   const posts = 4;
   for (let i = 0; i <= posts; i++) { const x = a + s * 0.1 + ((b - a - s * 0.2) * i) / posts, low = p.ground(x, z) - 0.3; if (low < -0.6) p.box(0.14, -0.2 - low, 0.14, BOARDS, x, (low - 0.2) / 2, z + 0.1); }
   if (p.ground(0, z) < -0.5) rail(p, [a, z + 0.06], [b, z + 0.06], 0.02);
@@ -68,5 +69,8 @@ function build(p, f, foot, { s, g: [g0, g1], garage, reach, solar, last, front, 
 function rail(p, [x0, z0], [x1, z1], y) {
   const L = Math.hypot(x1 - x0, z1 - z0), many = Math.round(L / 0.28);
   for (const up of [0.12, 1]) p.limb([x0, y + up, z0], [x1, y + up, z1], 0.025, 0.025, RAIL, 4);
-  for (let i = 0; i <= many; i++) p.limb([x0 + ((x1 - x0) * i) / many, y, z0 + ((z1 - z0) * i) / many], [x0 + ((x1 - x0) * i) / many, y + 1, z0 + ((z1 - z0) * i) / many], 0.014, 0.014, RAIL, 3);
+  for (let i = 0; i <= many; i++) {
+    const x = x0 + ((x1 - x0) * i) / many, z = z0 + ((z1 - z0) * i) / many;
+    p.limb([x, y, z], [x, y + 1, z], 0.014, 0.014, RAIL, 3);
+  }
 }

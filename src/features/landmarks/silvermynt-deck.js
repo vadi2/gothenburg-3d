@@ -9,10 +9,12 @@ const WALL = paint('#8b8880', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = 
 const AT = [-2300, 3585], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 const [NW, N, E, SE, HUT, GATE, GAP, BEND, SW] = from([[-2363.9, 3574.4], [-2294.3, 3575], [-2254.6, 3620], [-2263.7, 3627.7], [-2272, 3617.7], [-2276.8, 3621.8], [-2281.9, 3615.7], [-2302.4, 3592.3], [-2364.1, 3591.7]]);
 const RING = [NW, N, E, SE, HUT, GATE, GAP, BEND, SW], LONG = [NW, N, BEND, SW], ARM = [N, E, SE, HUT, GATE, GAP, BEND], ELBOW = from([[-2270, 3612]])[0]; // ELBOW: sees all corners of ARM
+const HEART = [(NW[0] + N[0]) / 2, (NW[1] + SW[1]) / 2]; // the same for LONG
+const KERB = 0.22; // m over the deck
 const WAY_IN = 5, WOOD = [0, 1], END = 2; // sides of RING, each from the corner of that number: open to the yard; open to the wood; the end wall
 const Y = 0.3, LOW = Y - 2.7, SLAB = 0.32, HEAD = Y - SLAB; // m over the yard at the way in: both floors, and the underside of the upper one
 const ACROSS = from([[-2262, 3612.1], [-2266.2, 3616]]); // a wall across the deck, 1.2 m high
-const STAIR = { x0: -2365.4, x1: -2364.1, top: 3589.7, foot: 3584.8 };
+const STAIR = from([[-2365.4, 3589.7], [-2364.1, 3584.8]]); // its top and its foot
 const walls = edges(RING), sides = walls.filter((e, i) => i !== WAY_IN), across = edges([...ACROSS, [ACROSS[0][0] - 9, ACROSS[0][1] + 9]])[0];
 const thick = ({ a, b, n: [nx, nz] }) => [a, b, [b[0] - nx * 0.3, b[1] - nz * 0.3], [a[0] - nx * 0.3, a[1] - nz * 0.3]];
 
@@ -21,7 +23,7 @@ export default [{ name: 'Silvermyntsgatan, parking deck', at: [-2320, 3585], ori
 function build(p, f, drop) {
   const foot = -drop - 0.5, inward = (e) => ({ ...e, n: e.n.map((v) => -v) });
   p.bare(...LONG); p.bare(N, E, SE, BEND);
-  lid(f, LONG, [(NW[0] + N[0]) / 2, (NW[1] + SW[1]) / 2], Y, FLOOR); lid(f, ARM, ELBOW, Y, FLOOR);
+  lid(f, LONG, HEART, Y, FLOOR); lid(f, ARM, ELBOW, Y, FLOOR);
   const gate = walls[WAY_IN], out = ([x, z]) => [x + gate.n[0] * 2, p.ground(x + gate.n[0] * 2, z + gate.n[1] * 2) + 0.03, z + gate.n[1] * 2];
   f.quad(FLOOR, [gate.a[0], Y, gate.a[1]], [gate.b[0], Y, gate.b[1]], out(gate.b), out(gate.a), [0, 1, 0]);
   walls.forEach((e, i) => {
@@ -36,20 +38,23 @@ function build(p, f, drop) {
     for (let s = 0; s < n; s++) for (let t = 0; t < n; t++) f.quad(UNDER, P(s / n, t / n), P((s + 1) / n, t / n), P((s + 1) / n, (t + 1) / n), P(s / n, (t + 1) / n), [0, 1, 0]);
     f.tri(UNDER, [a[0], HEAD, a[1]], [b[0], HEAD, b[1]], [c[0], HEAD, c[1]], [0, -1, 0]);
   });
-  under(LONG, [(NW[0] + N[0]) / 2, (NW[1] + SW[1]) / 2]); under(ARM, ELBOW);
+  under(LONG, HEART); under(ARM, ELBOW);
 
-  const rail = (e, y0, hex = IRON) => {
+  const rail = (e) => {
     const spot = (t, y) => { const [x, z] = at(e, t, -0.15); return [x, Y + y, z]; }, many = Math.max(1, Math.round(e.len / 2.5));
-    for (const y of [(y0 + 1.1) / 2, 1.1]) p.limb(spot(0, y), spot(e.len, y), 0.03, 0.03, hex, 4);
-    for (let i = 0; i <= many; i++) p.box(0.06, 1.1 - y0, 0.06, hex, ...spot((e.len * i) / many, (1.1 + y0) / 2));
+    for (const y of [(KERB + 1.1) / 2, 1.1]) p.limb(spot(0, y), spot(e.len, y), 0.03, 0.03, IRON, 4);
+    for (let i = 0; i <= many; i++) p.box(0.06, 1.1 - KERB, 0.06, IRON, ...spot((e.len * i) / many, (1.1 + KERB) / 2));
+  };
+  /** The rim of the deck round the point `t` of a side: its outer face from `y0` up, its inner face from the deck up, both to `high` over the deck. */
+  const rim = (e, t, len, y0, high) => {
+    f.block(...at(e, t, -0.3), ...e.n, len, y0, Y + high, 0.34, EDGE);
+    f.block(...at(e, t, 0), -e.n[0], -e.n[1], len, Y, Y + high, 0.3, EDGE);
   };
   const end = walls[END];
-  for (const [t0, t1, high] of [[0, 7, 1.45], [7, end.len, 0.75]]) { // over the deck; its shadow has this step
-    f.block(...at(end, (t0 + t1) / 2, -0.3), ...end.n, t1 - t0, foot, Y + high, 0.34, EDGE); f.block(...at(end, (t0 + t1) / 2, 0), -end.n[0], -end.n[1], t1 - t0, Y, Y + high, 0.3, EDGE);
-  }
+  for (const [t0, t1, high] of [[0, 7, 1.45], [7, end.len, 0.75]]) rim(end, (t0 + t1) / 2, t1 - t0, foot, high); // over the deck; its shadow has this step
   for (const e of sides) if (e !== end) { // the edge of the slab and the kerb on it in one, and the railing
-    f.block(...at(e, e.len / 2, -0.3), ...e.n, e.len, HEAD, Y + 0.22, 0.34, EDGE); f.block(...at(e, e.len / 2, 0), -e.n[0], -e.n[1], e.len, Y, Y + 0.22, 0.3, EDGE);
-    rail(e, 0.22);
+    rim(e, e.len / 2, e.len, HEAD, KERB);
+    rail(e);
   }
   for (const side of [across, inward(across)]) { wall(f, side, Y, Y + 1.2, WALL); }
   f.block(...at(across, across.len / 2, -0.12), ...across.n, across.len, Y + 1.2, Y + 1.26, 0.24, EDGE);
@@ -61,7 +66,7 @@ function build(p, f, drop) {
   for (const [e, t] of [[south, 6], [south, 28], [south, 50], [bend, 8], [bend, 26]]) { const [x, z] = at(e, t, -0.45); p.cyl(0.05, 0.07, 4.6, 8, LAMP, x, Y + 2.3, z); p.box(0.45, 0.1, 0.45, LAMP, x, Y + 4.6, z); }
 
   // The stair at the west end, from the lower floor up to the path.
-  const [[x0, top], [x1, bottom]] = from([[STAIR.x0, STAIR.top], [STAIR.x1, STAIR.foot]]), many = 16, deep = (top - bottom) / many;
+  const [[x0, top], [x1, bottom]] = STAIR, many = 16, deep = (top - bottom) / many;
   for (let i = 0; i < many; i++) p.block(x0, x1, foot, Y + 0.02 - ((Y - LOW) * i) / many, top - deep * (i + 1), top - deep * i, EDGE);
   p.limb([x0, Y + 1, top], [x0, LOW + 1, bottom], 0.03, 0.03, IRON, 4);
 }
