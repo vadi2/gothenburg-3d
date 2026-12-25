@@ -13,20 +13,20 @@ export const LOOKS = {
   squareToilet: { ...flat, ...PLANTED, walls: ['#6d706a'], cap: '#4c4f4b' },
   squareKiosk: { style: PLAIN, walls: ['#dcdad2'], roof: 'flat', deck: ['#e4e3de'], cap: '#eceae4', ...counter('#3d4244', '#c9c6bc') },
   siteShaft: { ...flat, walls: [CONCRETE], blind: 1, gable: CONCRETE, deck: ['#5b4438'], cap: '#d3cfc4' },
-  siteCabin: { ...flat, walls: ['#c6c8c4'], hall: 2, cap: '#8d9294' },
-  lockCottage: { ...flat, walls: ['#d5cab2'], cap: '#e2ddd0', deck: ['#a3a29b'] },
-  lawnHouse: { ...flat, walls: ['#8a8272'], cap: '#3c4043', deck: ['#3f4346'] },
-  hedenShed: { ...flat, walls: ['#7d4a3c'], cap: '#4a4d50', deck: ['#565a5c'] },
-  hedenCottage: { ...flat, walls: ['#8a4438'], cap: '#c9c8c2', deck: ['#b9b9b4'] },
+  siteCabin: { ...flat, walls: ['#c6c8c4'], shut: [-0.1, 1], cap: '#8d9294', deck: ['#7f8275'] },
+  lockCottage: { ...flat, shut: [0, 1], walls: ['#d5cab2'], cap: '#e2ddd0', deck: ['#a3a29b'] },
+  lawnHouse: { ...flat, shut: [0.61, -0.79], walls: ['#8a8272'], cap: '#3c4043', deck: ['#3f4346'] },
+  hedenShed: { ...flat, shut: [0.61, -0.8], walls: ['#7d4a3c'], cap: '#4a4d50', deck: ['#565a5c'] },
+  hedenCottage: { ...flat, shut: [-0.61, 0.79], walls: ['#8a4438'], cap: '#c9c8c2', deck: ['#b9b9b4'] },
   plantedHut: { ...flat, ...PLANTED, walls: ['#7a6a55'], cap: '#4f4a40' },
-  tentHut: { style: LAMELLA, plain: 1, hall: 1, shut: 1, noPlant: 1, walls: ['#a9a69c'], roof: 'hipped', pitch: 0.4, sheet: '#83878a' },
-  vasaPavilion: { ...flat, shut: 1, walls: ['#a98a68'], brick: 1, cap: '#6f7478', deck: ['#8f959a'] },
-  yardLink: { ...flat, walls: ['#cfc8ba'], cap: '#8b9094' },
+  tentHut: { style: LAMELLA, plain: 1, hall: 1, shut: 1, noPlant: 1, walls: ['#a9a69c'], roof: 'hipped', pitch: 0.4, sheet: '#83878a', art: [{ kind: 'rows', min: 1.7, wall: '#a9a69c', frame: '#6f7478', rows: [{ y: 1.4, w: 1.1, h: 1, at: [1] }] }] },
+  vasaPavilion: { ...flat, shut: [-0.28, 0.96], walls: ['#a98a68'], brick: 1, cap: '#6f7478', deck: ['#8f959a'] },
+  yardLink: { ...flat, shut: [-0.28, 0.96], walls: ['#cfc8ba'], cap: '#8b9094' },
   frontPorch: { ...flat, shut: 1, walls: ['#c9c2b2'], cap: '#d8d2c4', deck: ['#c4c2b6'] },
-  yardGarage: { style: PLAIN, walls: ['#8f8a80'], street: 1, gates: [-0.59, -0.8], roof: 'flat', cap: '#85888a', deck: ['#8d9093'], noPlant: 1 },
+  yardGarage: { style: PLAIN, walls: ['#8f8a80'], gates: [-0.59, -0.8], roof: 'flat', cap: '#85888a', deck: ['#8d9093'], noPlant: 1 },
   quayBox: { style: MODERN, walls: ['#4b5257'], hall: 1, plain: 1, roof: 'flat', deck: ['#7d8286'], cap: '#4b5257', noPlant: 1 },
   // Two floors: its roof lies 6.6 m above the yard in the city's base map.
-  yardSchool: { ...flat, hall: 0, shut: 1, walls: ['#c9c4b6'], cap: '#dcdad2', deck: ['#cfcdc4'] },
+  yardSchool: { ...flat, hall: 0, shut: [0.9, 0.43], walls: ['#c9c4b6'], cap: '#dcdad2', deck: ['#cfcdc4'] },
   // The university's house on Vasagatan: four floors for its 17.4 m, where the map's three left 5 m of bare wall. No source says how many: a guess.
   vasaCollege: { style: STONE, walls: ['#d9c794'], hall: 4 },
   slopeStore: { ...flat, ...PLANTED, walls: [CONCRETE], cap: '#77756e' },
@@ -36,7 +36,7 @@ export const LOOKS = {
 const HOUSES = [
   [554.8, -119, 'busHall'], [564.8, -149.3, 'busHouse'],       // Åkareplatsen
   [407, -109, 'squareToilet'], [409.3, -101.4, 'squareKiosk'], // Drottningtorget
-  [-238.4, -263.6, 'siteShaft'], [-220.9, -276, 'siteShaft'], [-114.2, -293.9, 'siteCabin'], // the works at Operagatan
+  [-238.4, -263.6, 'siteShaft'], [-220.9, -276, 'siteShaft'], [-114.2, -293.9, 'siteCabin', 28, 1], // the works at Operagatan
   [504.2, -14.9, 'lockCottage'], [156.3, 715, 'lawnHouse'],
   [646, 372.5, 'hedenShed'], [657.9, 360.8, 'hedenCottage'], [354.2, 521.8, 'plantedHut'], [340.1, 535.3, 'tentHut'],
   [-490.3, 386.3, 'plantedHut'], [-161.2, 372.2, 'plantedHut'], [181.6, 400.3, 'quayBox'], [-146.6, 83.9, 'frontPorch'], [382.7, 1407.2, 'yardGarage'], [519.8, 1369.2, 'yardSchool'], [77.4, 1000, 'vasaPavilion'], [51.1, 1008, 'vasaPavilion'],
