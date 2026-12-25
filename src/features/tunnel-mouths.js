@@ -30,7 +30,7 @@ export default {
   async init(ctx) {
     if (!ctx.terrain || !ctx.bridges) return;
     const { THREE } = ctx, { segments } = await ctx.load('roads'), t0 = performance.now(), { bridges } = ctx, ground = ctx.groundAt;
-    const T = findTrenches(segments, { ground, stop: (s) => bridges.owns(s) && bridges.onGround(s).length === 0, wet: bridges.inWater });
+    const T = findTrenches(segments, { ground, stop: (s) => bridges.owns(s) && bridges.onGround(s).length === 0, wet: bridges.inWater, trams: ctx.tramTubes });
     if (!T.runs.length) return;
 
     // ---------- The rest of the city.
@@ -94,7 +94,7 @@ export default {
       }
       roads.push(run);
       for (const p of pts) if (p.end) inner.quad(at(p, p.hw, p.y), at(p, -p.hw, p.y), at(p, -p.hw, p.y + top), at(p, p.hw, p.y + top), 0, 0, IN.road);
-      for (let i = 0; i + 1 < pts.length; i++) { // the portal, wherever a piece passes from outside to inside
+      if (s.c !== 'tram') for (let i = 0; i + 1 < pts.length; i++) { // the portal, wherever a piece passes from outside to inside; the trams' are in tram-portals.js
         const a = pts[i], b = pts[i + 1];
         if ((a.d < 0) === (b.d < 0) && !(a.d === 0 && !run.tube && i === 0) && !(b.d === 0 && !run.tube && i + 2 === pts.length)) continue;
         portal(run, a.d === 0 ? a : b.d === 0 ? b : Math.abs(a.d) < Math.abs(b.d) ? a : b);

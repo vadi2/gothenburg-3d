@@ -1,0 +1,163 @@
+// The ground in front of the tram tunnel's mouths. The height grid rounds off the cutting there, so that the tracks climbed the hill they ought to
+// enter. In the city's aerial photo (CC0, 2025) both pairs of tracks run level up to one straight wall that has an opening for each.
+// Without three.js or ctx.
+import { DM, distSqToSegment } from './geo.js';
+import { TUNNELS, outsideTunnel } from './tram-tunnels.js';
+import { split } from './trenches.js';
+
+const [EASTWARD, WESTWARD] = TUNNELS;
+/** The two mouths under each wall, [x, y, x, y] in dm. level: height of the ground there. reach: m from the wall to where it begins to follow the hill again. */
+export const COURTS = [
+  { name: 'Chalmers', mouths: [...EASTWARD.slice(0, 2), ...WESTWARD.slice(2)], level: 46, reach: 46 },
+  { name: 'Korsvägen', mouths: [...EASTWARD.slice(2), ...WESTWARD.slice(0, 2)], level: 7.2, reach: 34 },
+];
+export const TUBE = 60;  // m of the tunnel that is drawn; its far end is dark
+const BESIDE = 2.6;      // m from the middle of a track where the bank begins
+const BANK = [1.6, 0.2], EASE = [20, 32]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
+const RISE = 0.15;       // the same along the track, past `reach`
+const LONG = 64, STEP = 0.5; // m along the track that are looked at, and how finely
+const CELL = 1.2;        // m, how finely the drawn ground is cut to follow the new one
+
+/**
+ * tracks: [x, z, ...] in m, all of the trams'. Returns the courts: { name, level, x, z: a mouth, ux, uz: along the wall, fx, fz: out of the tunnel,
+ * width: m between the mouths along the wall, box: [x0, z0, x1, z1], tracks: [[x, z, ...] from each mouth outwards], floorAt(x, z), at(x, z) }.
+ * at() gives [m along the wall from the first mouth, m in front of it].
+ */
+export function findCourts(tracks) {
+  const parts = tracks.flatMap((xz) => { const p = outsideTunnel(xz); return p[0] === xz ? [] : p; });
+  return COURTS.map((c) => {
+    const [x, z, bx, bz] = c.mouths.map((v, i) => (i % 2 ? -v : v) * DM), width = Math.hypot(bx - x, bz - z), ux = (bx - x) / width, uz = (bz - z) / width;
+    const own = [[x, z], [bx, bz]].map(([mx, mz]) => {
+      for (const p of parts) for (const out of [p, reversed(p)]) if (Math.hypot(out[0] - mx, out[1] - mz) < 0.2) return out;
+      return null;
+    });
+    if (own.includes(null)) return null;
+    const out = (-uz * (own[0][2] - x) + ux * (own[0][3] - z)) > 0 ? 1 : -1, fx = -uz * out, fz = ux * out;
+    const at = (px, pz) => [(px - x) * ux + (pz - z) * uz, (px - x) * fx + (pz - z) * fz];
+    // How far the tracks reach to either side, at every distance from the wall.
+    const n = LONG / STEP + 1, low = new Float64Array(n).fill(Infinity), high = new Float64Array(n).fill(-Infinity);
+    for (const p of own) {
+      let k = 0;
+      for (let i = 0; i + 3 < p.length && k < n; i += 2) {
+        const [u, t] = at(p[i], p[i + 1]), [v, s] = at(p[i + 2], p[i + 3]);
+        for (; k < n && k * STEP <= s; k++) { const a = u + (v - u) * Math.max(0, (k * STEP - t) / (s - t || 1)); low[k] = Math.min(low[k], a); high[k] = Math.max(high[k], a); }
+      }
+    }
+    const floorAt = (px, pz) => {
+      const [u, t] = at(px, pz), k = Math.max(0, t) / STEP, i = Math.floor(k);
+      if (t < -0.05 || i + 1 >= n || !Number.isFinite(low[i + 1])) return Infinity;
+      const f = k - i, a = low[i] + (low[i + 1] - low[i]) * f, b = high[i] + (high[i + 1] - high[i]) * f;
+      const bank = BANK[0] + (BANK[1] - BANK[0]) * Math.min(1, Math.max(0, (t - EASE[0]) / (EASE[1] - EASE[0])));
+      return c.level + Math.max(0, a - BESIDE - u, u - b - BESIDE) * bank + Math.max(0, t - c.reach) * RISE;
+    };
+    const far = LONG + 20;
+    const corners = [[-far, 0], [width + far, 0], [width + far, LONG], [-far, LONG]].map(([u, t]) => [x + ux * u + fx * t, z + uz * u + fz * t]);
+    const box = [Math.min(...corners.map((q) => q[0])), Math.min(...corners.map((q) => q[1])), Math.max(...corners.map((q) => q[0])), Math.max(...corners.map((q) => q[1]))];
+    return { ...c, x, z, ux, uz, fx, fz, width, box, tracks: own, floorAt, at };
+  }).filter(Boolean);
+}
+
+const reversed = (p) => { const out = []; for (let i = p.length - 2; i >= 0; i -= 2) out.push(p[i], p[i + 1]); return out; };
+
+/** The height of the ground with the courts dug into it: ground(x, z) is the hill. */
+export const dug = (courts, ground) => (x, z) => {
+  const y = ground(x, z);
+  for (const { box, floorAt } of courts) if (x > box[0] && x < box[2] && z > box[1] && z < box[3]) return Math.min(y, floorAt(x, z));
+  return y;
+};
+
+/** The tunnel behind each mouth, for trenches.js: the tracks [x, z, ...] from the mouth inwards, and the height they keep. */
+export const tubesOf = (courts, tracks, holeOf) => tracks.flatMap((xz) => {
+  const hole = holeOf(xz);
+  if (!hole) return [];
+  return [xz, reversed(xz)].map((line, back) => {
+    const from = back ? length(xz) - hole[1] : hole[0], p = piece(line, from, from + TUBE);
+    const court = courts.find(({ x, z, ux, uz, width }) => distSqToSegment(p[0], p[1], x, z, x + ux * width, z + uz * width) < 0.1);
+    return court && { xz: p, y: court.level };
+  }).filter(Boolean);
+});
+
+const length = (p) => { let l = 0; for (let i = 2; i < p.length; i += 2) l += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return l; };
+
+/** The part of a line between two distances along it. */
+function piece(p, from, to) {
+  const out = [];
+  let m = 0;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), put = (at) => out.push(p[i] + (p[i + 2] - p[i]) * (at - m) / l, p[i + 1] + (p[i + 3] - p[i + 1]) * (at - m) / l);
+    if (l && m + l > from && m < to) { if (!out.length) put(Math.max(from, m)); put(Math.min(to, m + l)); }
+    m += l;
+  }
+  return out;
+}
+
+/**
+ * Lowers what lies on the ground in front of the wall: cuts the triangles there finely enough and moves them down. attrs: { name: { array, size } } with
+ * position; lists: index lists; bounds: the box of each as { lo, hi }, which is kept right. Returns { attrs: { name: array }, lists } or null if nothing lies there.
+ */
+export function sink(court, ground, attrs, lists, bounds = null) {
+  const names = Object.keys(attrs).sort((a, b) => (b === 'position') - (a === 'position')), pos = attrs.position.array, { box, ux, uz, fx, fz } = court;
+  const depth = (x, z) => { const [, t] = court.at(x, z), back = Math.max(0, 1e-4 - t); return Math.max(0, ground(x, z) - court.floorAt(x + fx * back, z + fz * back)); };
+  const floor = (x, z) => ground(x, z) - depth(x, z);
+  const start = {};
+  let width = 0;
+  for (const n of names) { start[n] = width; width += attrs[n].size; }
+  const count = pos.length / 3, extra = [], normal = start.normal;
+  const corner = (i) => { const v = []; for (const n of names) { const { array, size } = attrs[n]; for (let k = 0; k < size; k++) v.push(array[i * size + k]); } return v; };
+  const put = (poly, down, made) => {
+    const first = count + extra.length / width;
+    for (const v of poly) {
+      const w = v.slice(), by = down ? depth(v[0], v[2]) : 0;
+      if (by > 0) {
+        w[1] -= by;
+        if (normal) {
+          const e = 0.4, a = floor(v[0] - e, v[2]) - floor(v[0] + e, v[2]), b = floor(v[0], v[2] - e) - floor(v[0], v[2] + e), l = Math.hypot(a, 2 * e, b);
+          if (Number.isFinite(l)) { w[normal] = a / l; w[normal + 1] = 2 * e / l; w[normal + 2] = b / l; }
+        }
+      }
+      for (const x of w) extra.push(x);
+    }
+    for (let i = 2; i < poly.length; i++) made.push(first, first + i - 1, first + i);
+  };
+  // Cuts a polygon at every CELL along the direction (dx, dz).
+  const slices = (poly, dx, dz) => {
+    const out = [], at = poly.map((v) => (v[0] - court.x) * dx + (v[2] - court.z) * dz), to = Math.max(...at);
+    let rest = poly;
+    for (let m = (Math.floor(Math.min(...at) / CELL) + 1) * CELL; m < to && rest.length > 2; m += CELL) {
+      const x = court.x + dx * m, z = court.z + dz * m, [right, left] = split(rest, x, z, x - dz, z + dx);
+      if (left.length > 2) out.push(left);
+      rest = right;
+    }
+    if (rest.length > 2) out.push(rest);
+    return out;
+  };
+  let hit = false;
+  const made = lists.map((list, n) => {
+    if (bounds && !(bounds.hi[3 * n] > box[0] && bounds.lo[3 * n] < box[2] && bounds.hi[3 * n + 2] > box[1] && bounds.lo[3 * n + 2] < box[3])) return list;
+    const kept = [], added = [];
+    for (let t = 0; t < list.length; t += 3) {
+      const [a, b, c] = [3 * list[t], 3 * list[t + 1], 3 * list[t + 2]];
+      const x0 = Math.min(pos[a], pos[b], pos[c]), x1 = Math.max(pos[a], pos[b], pos[c]), z0 = Math.min(pos[a + 2], pos[b + 2], pos[c + 2]), z1 = Math.max(pos[a + 2], pos[b + 2], pos[c + 2]);
+      if (x1 < box[0] || x0 > box[2] || z1 < box[1] || z0 > box[3] || x1 - x0 > 200 || z1 - z0 > 200) { kept.push(list[t], list[t + 1], list[t + 2]); continue; }
+      const whole = [corner(list[t]), corner(list[t + 1]), corner(list[t + 2])], s = court.fx * court.uz - court.fz * court.ux > 0 ? 1 : -1;
+      const [one, two] = split(whole, court.x, court.z, court.x + ux, court.z + uz), front = [one, two].find((p) => p.length > 2 && p.some((v) => court.at(v[0], v[2])[1] > 1e-3)) ?? [], back = front === one ? two : one;
+      const cells = front.length > 2 ? slices(front, fx, fz).flatMap((p) => slices(p, ux * s, uz * s)) : [];
+      if (!cells.some((p) => p.some((v) => depth(v[0], v[2]) > 0.005))) { kept.push(list[t], list[t + 1], list[t + 2]); continue; }
+      if (back.length > 2) put(back, false, added);
+      for (const p of cells) put(p, true, added);
+    }
+    if (!added.length) return list;
+    hit = true;
+    if (bounds) for (const i of added) bounds.lo[3 * n + 1] = Math.min(bounds.lo[3 * n + 1], extra[(i - count) * width + 1]);
+    return Uint32Array.from([...kept, ...added]);
+  });
+  if (!hit) return null;
+  const more = extra.length / width, out = {};
+  for (const n of names) {
+    const { array, size } = attrs[n], g = new array.constructor(array.length + more * size);
+    g.set(array);
+    for (let i = 0; i < more; i++) for (let k = 0; k < size; k++) g[array.length + i * size + k] = extra[i * width + start[n] + k];
+    out[n] = g;
+  }
+  return { attrs: out, lists: made };
+}

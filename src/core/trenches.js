@@ -35,7 +35,7 @@ const depthAt = (t, deep) => (t <= 0 ? deep : t >= 1 ? 0 : deep * (1 - (0.45 * t
  * Returns { runs, at(x, z, tube), on(s, x, z) }. runs: [{ s, hw, pts: [{ x, z, nx, nz: to the left, hw: middle to wall, base: ground, y: road, d: m from
  * the mouth, below 0 inside, end: a tunnel is cut off here }] }]. at() gives the lowest road over (x, z) as { y, d, run, x, z: on its middle, off: m from there, ... } or null.
  */
-export function findTrenches(segments, { ground, stop = () => false, wet = () => false }) {
+export function findTrenches(segments, { ground, stop = () => false, wet = () => false, trams = [] }) {
   const nodes = new Map();
   for (const s of segments) if (sinks(s)) for (const i of [0, s.p.length - 2]) {
     const k = key(s.p, i);
@@ -119,6 +119,13 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   for (const [s, from] of ramps) lay(s, from, { br: 1, sunk: 1 }, (d, share) => ({ d, depth: depthAt(share, isTrain(s) ? RAIL_DEPTH : DEPTH) }));
   for (const [s, from] of tubes) lay(s, from, { sunk: 1, tube: 1 }, (d) => ({ d: -d, depth: isTrain(s) ? RAIL_DEPTH : DEPTH })); // still tu: only cars know their way in
 
+  // The tunnel of the trams, [{ xz, y }] from its mouths inwards. What lies in front of those is tram-courts.js.
+  for (const { xz, y } of trams) {
+    const run = sample({ t: 'rail', c: 'tram', tube: 1, p: Array.from(xz, (v, i) => (i % 2 ? -v : v) * 10) }, (d) => ({ d: -d, depth: 0 }));
+    for (const q of run.pts) { q.depth = q.base - y; q.y = y; }
+    runs.push(Object.assign(run, { rail: true }));
+  }
+
   function sample(s, at) {
     const pts = [], p = flatToXZArray(s.p), hw = half(s);
     let m = 0;
@@ -165,7 +172,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     a.was = { nx: a.q.nx, nz: a.q.nz };
     a.next = { nx: nx / n, nz: nz / n, hw: b.on === a ? Math.max(a.r.hw, b.r.hw) : a.r.hw }; // a ramp that joins there stays as narrow as it is
   }
-  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) { Object.assign(q, next); widen(r, q); } else if (r.tube && l.length === 1) q.end = true; }
+  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) { Object.assign(q, next); widen(r, q); } else if (r.tube && l.length === 1 && q.d < 0) q.end = true; }
 
   // ---------- Which road is at a place?
   const flat = levelRoads(segments, runs);
@@ -494,7 +501,7 @@ function apart(q, ax, az, bx, bz, cx, cz) {
 }
 
 /** Parts of a convex polygon to the right (outside) and to the left (inside) of the line a-b, seen with x to the right and z up. */
-function split(poly, ax, az, bx, bz) {
+export function split(poly, ax, az, bx, bz) {
   const n = poly.length, dx = bx - ax, dz = bz - az, side = [];
   let left = true, right = true;
   for (let i = 0; i < n; i++) {
