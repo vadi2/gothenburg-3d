@@ -2,14 +2,15 @@
 // Roofs, their colours and what lies on them are read off the city's aerial photo of 2025 (CC0), ridges too. Walls seen only from above are a guess. docs/reference/kalltorp.md, "Farther east".
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
+import { atRoad, inYard } from './torpa-school.js';
 
 const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'flat' };
 /** A home of the curved row, or half a house of the one with brick at its end: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
-const curved = (...ridge) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1 });
+const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
 const across = (wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#5f6c79', ridge: [0.973, -0.232], balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
 const pale = { ...PLASTER, walls: ['#b28f7c'], brick: 1, roof: 'gabled', sheet: '#98b0c0', pitch: 0.75, boxes: { col: '#98b0c0', every: 6, sill: 0.6 }, balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } };
-const slope = (...to) => ({ ...PLASTER, walls: ['#d5d6d3', '#cfd0cd'], roof: 'gabled', sheet: '#a9bac4', pitch: 0.36, solar: { to }, fields: { col: '#9aa1a4', at: [0.05, 0.21, 0.37, 0.53, 0.69, 0.85].map((u) => [u, u + 0.09]) }, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12 } });
+const slope = (...to) => ({ ...PLASTER, walls: ['#d5d6d3', '#cfd0cd'], roof: 'gabled', sheet: '#879ba6', pitch: 0.36, solar: { to }, fields: { col: '#9aa1a4', at: [0.05, 0.21, 0.37, 0.53, 0.69, 0.85].map((u) => [u, u + 0.09]) }, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12 } });
 /** A wing of the home for the old, with the raised part on its ridge. */
 const wing = (long) => ({ ...PLASTER, walls: ['#d9d2c0'], roof: 'hipped', sheet: '#46545e', hood: [long, 2.6, 1.6, '#3f474d', 0, '#38434b'], plain: 1 });
 const flat = (wall, felt, more) => ({ ...PLASTER, walls: [wall], roof: 'flat', felt, plain: 1, ...more });
@@ -37,7 +38,9 @@ const { LOOKS, named } = nameLooks('eastEdge', [
     [4029.3, -1653, 4031.2, -1645.5, 8], [4032.6, -1643.6, 4036, -1631.5, 5.5], [4047.8, -1625, 4060, -1628.3, 6], [4060.9, -1629.8, 4070, -1632, 5], [4065.7, -1621.9, 4072.3, -1623.5, 6], [4043.6, -1620, 4037.8, -1595, 6]] } }],
   [4036, -1590.8, flat('#ddd8cb', '#8f98a4')], [4058.3, -1622, flat('#ddd8cb', '#8f98a4', { noPlant: 1 })],
   // The curved row, home by home, and the row with red brick at its southern end
-  [4155.7, -1019.1, curved(0.85, -0.54)], [4163.2, -1029.6, curved(0.82, -0.57)], [4167.3, -1036.9, curved(0.82, -0.57)], [4176.7, -1047.4, curved(0.78, -0.62)], [4185.9, -1054.8, curved(0.69, -0.72)],
+  [4155.7, -1019.1, curved([0.85, -0.54])], [4163.2, -1029.6, curved([0.82, -0.57], atRoad([-0.85, 0.53], [4157.6, 1032.3]), inYard([0.86, -0.51], [4170.5, 1027]))],
+  [4167.3, -1036.9, curved([0.82, -0.57], atRoad([-0.81, 0.59], [4163.3, 1040.8]))], [4176.7, -1047.4, curved([0.78, -0.62], atRoad([-0.68, 0.74], [4173.9, 1052.9]), inYard([0.7, -0.72], [4185.2, 1044.5]))],
+  [4185.9, -1054.8, curved([0.69, -0.72], atRoad([-0.69, 0.73], [4181.3, 1059.8]))],
   [4103.8, -923.4, across('#a4583f', 1)], [4106.4, -935.9, across('#a4583f', 1)],
   [4110.5, -948.7, across('#d6cfc0')], [4113.9, -961.3, across('#d6cfc0')], [4118, -974, across('#cbc6bb')], [4120.9, -986.7, across('#cbc6bb')],
   // Pale sheet, box dormers; the narrow one across the street, the low hall
@@ -57,7 +60,7 @@ const { LOOKS, named } = nameLooks('eastEdge', [
     [3846, -539, 3857, -526.3, 4], [3867.5, -533.3, 3878, -540.3, 4], [3870.5, -545.5, 3874.8, -541.2, 5]] } })],
   // Two halls; the low one has a ridge from end to end
   [4245.8, -883.1, { ...HALL, walls: ['#7d868c'], felt: '#6e7c86', works: [{ at: [4247, -916.8, 4213.8, -873.6, 4246.2, -849.2, 4278, -893], skin: 'slate', rise: 1.8, ridge: 0.48 }] }],
-  [4273.7, -866, { ...HALL, walls: ['#9aa39f'], felt: '#8d9a99', noPlant: 1 }], [4286, -855.9, { ...HALL, walls: ['#9aa39f'], felt: '#a9bcc6' }],
+  [4273.7, -866, { ...HALL, walls: ['#9aa39f'], felt: '#7a827e', noPlant: 1 }], [4286, -855.9, { ...HALL, walls: ['#9aa39f'], felt: '#94a6b0' }],
   // The villas under pitched roofs, and the garages and passages that link them
   ...[[4421.3, -806.5], [4475.8, -740], [4416.9, -835.9], [4451.7, -757.2], [4432.9, -779.5], [4393.5, -796.5], [4420.6, -749.3], [4403.9, -770.6], [4389.6, -823], [4463.8, -716.1], [4440.5, -730.5]]
     .map((at) => [...at, { style: LAMELLA, walls: ['#d9cdb0', '#e2ded2', '#b0705a'], roof: 'gabled', plain: 1, eaves: 0.5 }]),
