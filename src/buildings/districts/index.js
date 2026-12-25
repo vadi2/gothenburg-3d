@@ -56,6 +56,7 @@ import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
+import * as krokslattNorth from './krokslatt-north.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
@@ -148,6 +149,7 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  krokslattNorth,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
