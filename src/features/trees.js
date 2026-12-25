@@ -342,7 +342,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, kerb = r.seg.width / 2, free = Math.max(r.dist, kerb + KERB);
     const far = (s, pit) => { // m from the middle of a street or path to a trunk
       if (kerbed(s)) return s.width / 2 + (pit && s === r.seg ? 0 : 0.6);
-      return s.width / 2 + (pit ? RIDER - Math.min(RIDER + 0.6, (dividedPath(s.way)?.ride.w ?? s.width) / 4) : 0.2); // people walk round a trunk, but bikes keep to the middle of their half
+      return s.width / 2 + (pit ? Math.max(0.03, RIDER - (dividedPath(s.way)?.ride.w ?? s.width) / 4) : 0.2); // beside the path, and clear of the bikes, which keep to the middle of their half
     };
     for (const [from, to, sides, pit] of [[free, free + 1.2, [0, 1.2, -1.2]], [kerb + 0.5, kerb + 1.5, [0, 1.2, -1.2, 2.4, -2.4], true], [free + 1.2, free + 4, [0, 1.2, -1.2]]]) {
       for (let out = from; out < to; out += pit ? 0.1 : 0.3) for (const along of sides) {
