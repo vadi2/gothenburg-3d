@@ -90,3 +90,4 @@ of 1945, the tarred villas, the teachers' house, the garages and Stora Änggård
 
 **Kitchen garden by the pitch south of Doktor Fries Torg** (x 270 to 311, z 2848 to 2885): the photo of 2025 shows about thirty small beds on grass, a fence round them. The map calls it a garden, so it
 was bare lawn; it is now an allotment area like the others. Which bed has which crop is invented.
+Three games of four squares are painted on Guldhedsskolan's east yard (photo; 3.6, 3.5 and 2.6 m wide, lines of 10 cm a guess).

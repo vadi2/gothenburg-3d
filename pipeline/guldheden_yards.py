@@ -5,7 +5,7 @@ Run after pitches.py, which makes the file anew. The map has these yards as lawn
 game (x east, z south); see docs/reference/anggarden.md. Later ones lie on top of earlier ones. Running it twice changes nothing.
 It also makes the kitchen garden by the pitch at Doktor Fries Torg, "garden" in the map, a place of vegetable beds -> landuse.json.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -32,6 +32,17 @@ YARDS = [
 ]
 # Middle, half length and half width (m, with the 0.4 m that pitches.js leaves outside the lines), degrees from east to north.
 COURT = [153.3, 2217, 9.45, 7.25, 56, "basketball", "asphalt"]
+# Games of four squares painted on the same yard: middle, side in metres, degrees from east to south.
+SQUARES, LINE = [(161.8, 2202.6, 3.6, -14), (167.9, 2224.4, 3.5, -4), (155.9, 2231.3, 2.6, 42)], 0.1
+
+
+def strips(x, z, side, turn):
+    """The six lines of one game, each an outline of its own."""
+    c, s, h, w = math.cos(math.radians(turn)), math.sin(math.radians(turn)), side / 2, LINE / 2
+    at = lambda a, b: (x + a * c - b * s, z + a * s + b * c)
+    for v in (-h, 0, h):
+        yield [at(-h - w, v - w), at(h + w, v - w), at(h + w, v + w), at(-h - w, v + w)]
+        yield [at(v - w, -h), at(v + w, -h), at(v + w, h), at(v - w, h)]
 
 
 def main(data):
@@ -39,8 +50,9 @@ def main(data):
     pitches = json.loads(path.read_text())["pitches"]
     dm = lambda v: round(v * 10)
     ours = []
-    for surface, ring in YARDS:
-        ring = [n for x, z in ring for n in (dm(x), dm(-z))]
+    for surface, ring in YARDS + [("painted", r) for game in SQUARES for r in strips(*game)]:
+        fine = (lambda v: round(v * 10, 1)) if surface == "painted" else dm
+        ring = [n for x, z in ring for n in (fine(x), fine(-z))]
         xs, ys = ring[::2], ring[1::2]
         w, h = max(xs) - min(xs), max(ys) - min(ys)
         ours.append([min(xs) + w // 2, min(ys) + h // 2, w // 2, h // 2, 0, "", surface, ring])
