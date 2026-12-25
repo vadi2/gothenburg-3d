@@ -4,7 +4,7 @@ The largest differences between the game and the real streets in Team B's distri
 T58 looks again after every merge and strikes a row only after seeing it fixed. The other list, for the rest of the city, is [worst-first.md](worst-first.md).
 
 **Looked at:** 24 and 25 December 2026, Standard, 14:00. T54, T56 and T57 in `3f216484` or `a4d5cfcb`, what #1337 and #1340 changed there in `856bfabc` (56-6, 56-8 and 56-9 in `149d1fac`: nothing changed there since); 55-10 in `471a5092`; T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
-Skår north of z 1700 street by street in `0bfd36cd`.
+Skår north of z 1700 and Grimmered street by street in `0bfd36cd`.
 What waits in an open pull request (#1366 for T51 and T55, #1269 for T53) is still listed.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
@@ -26,20 +26,20 @@ Numbers such as 53-2 stay with their row.
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 · **T64:** 64-1 to 64-11
 - **T55:** 55-2, 55-4, 55-7 · **T66:** 55-8 to 55-11, 55-13, 66-1
 - **T56:** 56-6, 56-8, 56-9, 56-23 · **T67:** 56-7, 56-16, 56-20 · **T68:** 56-3, 56-21, 56-22
-- **T57:** 57-5, 57-14, 57-16, 57-17, 57-15 without -4080,3730, 57-18 without the school · **T69:** 57-12, the school in 57-18 (-3885,3210) · **T70:** -4080,3730 in 57-15
+- **T57:** 57-5, 57-14, 57-16, 57-17, 57-15, 57-18 without the school · **T69:** 69-1 to 69-4, 57-12, the school in 57-18 (-3885,3210) · **T70:** 70-1 to 70-6
 
 ## The ten to start with
 
 1. **52-1** Guldhedsskolan's new building, 7,2196 (T52)
 2. **56-6** Robertshöjd, 5420,-1190 (T56)
 3. **51-1** Övre Johanneberg, the rows between 840,1890 and 1190,2340 (T51)
-4. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
-5. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
-6. **52-11** Odontologen, -484,2498 (T60)
-7. **53-19** The school at 1661,3366 (T63)
-8. **56-8** Stabbegatan and Stabbetorget, 4640 to 4960, -1240 to -850 (T56)
-9. **55-10** Stora Torp, 3110,905 (T66)
-10. **57-14** Long slabs and two point houses, -1895,4250 and others (T57)
+4. **70-1** The streets west of Grimmered, where the real houses stop, x -4180 and z 4480 (T70)
+5. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
+6. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
+7. **52-11** Odontologen, -484,2498 (T60)
+8. **53-19** The school at 1661,3366 (T63)
+9. **56-8** Stabbegatan and Stabbetorget, 4640 to 4960, -1240 to -850 (T56)
+10. **55-10** Stora Torp, 3110,905 (T66)
 
 ## Everywhere in Team B's districts
 
@@ -181,12 +181,36 @@ Places and outlines are right here, and most colours of tiled roofs. What is mis
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 57-14 | Five long slabs, -1895,4250; -1835,4140; -1777,4080; -1810,3985; -1910,3720, and two point houses, -1965,4230 and -1965,4268 | The slabs have a flat dark roof with a broad pale rim. The point houses have a low pale gabled roof. | The first three slabs: blue-grey sheet over the whole width, with a row of pointed gables along the east side. The fourth: blue-grey with a narrow pink-red strip along both long sides, no gables. The fifth: plain dark blue-grey. The point houses: dark grey roofs, hipped to all four sides, with a small raised top. | A seen | -1980,4330, 40 m up, yaw 20 |
-| 57-15 | Car parks and yards: -2125,4230; -1850,4250; -1810,4145; -1945,4385; -1840,4430; -2690,4365; -4080,3730; the school yard at -2950,4400 | Lawn, some with the lanes across it. | Asphalt. The first is the largest, three long rows of cars. The school yard is paved, with play things; beside it, at -2923,4415, lies a round blue-green play area. | A seen | from above |
+| 57-15 | Car parks and yards: -2125,4230; -1850,4250; -1810,4145; -1945,4385; -1840,4430; -2690,4365; the school yard at -2950,4400 | Lawn, some with the lanes across it. | Asphalt. The first is the largest, three long rows of cars. The school yard is paved, with play things; beside it, at -2923,4415, lies a round blue-green play area. | A seen | from above |
 | 57-16 | Parking deck, -2162,4202 | Missing: lawn. | A pale open deck about 20 by 60 m, cars along both sides, a stair house at each end. | A seen | -2100,4205, 30 m up, yaw 270 |
 | 57-17 | Single roofs: -2585,4350; -1945,4310; -1828,4460; -2190,4305; -3030,4200; -2245,4160 | One flat roof each: black, dark grey, pale grey, sand-coloured, black; the last pale and hipped. | -2585,4350: three set-back tops on terraces. -1945,4310: stepped terraces and a glazed strip on the south side. -1828,4460: dark flat roofs edged with red-orange tiles. -2190,4305: dark grey in several heights, a yellow canopy on the south side. The last two carry large fields of solar panels. | A seen | from above |
 | 57-12 | Grimmered's western edge: -3985,3450; -3992,3203; -3985,3395 | -3985,3450: dark roof with its ridge from north to south. -3992,3203: a straight gabled roof. -3985,3395: one straight long house. | The ridge runs from west to east, the south slope is covered with solar panels. A curved roof. Three houses in steps. | A seen | from above |
 | 57-5 | The point houses at Bankogatan, -2440,3950 and north | Red and yellow brick, hipped roofs, and since #1322 a pale strip up the stairwell with eight-sided windows. The balconies stick out as boxes, the entrances are small. | Sunk balconies lined with boards, wide glazed entrances, a moulding of brick under the roof. | B1 p. 218 (written) | -2380,3960, 12 m up, yaw 270 |
 | 57-18 | Colours: the school's middle house, -3885,3210; the low wing at -1935,3692 | Bright signal red; nearly white. | Dull pink-red; clearly pale green. | A seen | from above |
+
+## T69: Grimmered north of z 3650
+
+Compared street by street with A. Places, outlines and roofs are right nearly everywhere here, also which houses are hipped or have a ridge across. The colours of about 740 roofs were measured in both pictures, here and in T70's part: only the ones named below differ in kind.
+
+| # | Place | In the game | Real | How we know | From |
+|---|---|---|---|---|---|
+| 69-1 | Three brick rows by the wood: -3427,3569; -3446,3597; -3468,3637 | Two small grey dormers for every house on the west slope, one tiled roof from end to end. | For every house one wide opening in the west slope: a white balcony cut into the roof in front of a broad dark dormer. A pale line between the houses. The low stores on the entrance side have dark flat roofs of their own; on the first two rows the game draws tiles over them. | A seen | -3515,3590, 22 m up, yaw 90 |
+| 69-2 | Single roofs: -3797,3317; -3565,3332; -3704,3265; -3764,3094; -4078,3531 | Dark grey tiles with a straight ridge; pale grey; pale sand, one gable; pale grey, closed; blue-grey sheet. | -3797,3317: green sheet, rounded, with a red patch in the south and a low flat wing on either side. -3565,3332: grey-green. -3704,3265: three or four dark roofs covered with solar panels, at different heights, between white terraces. -3764,3094: dark in the north, a white terrace cut into it, white terraces along the south and east sides. -4078,3531: brown tiles, solar panels on the south slope, like its neighbours. | A seen | from above |
+| 69-3 | Works along the motorway: -4059,3190 and round it | One flat grey roof. A lawn on all sides, down to the motorway. | Two low gabled roofs end to end, the south-western one wider. Asphalt on every side but the north-west, cars at both ends and between the houses. | A seen | -4100,3260, 25 m up, yaw 20 |
+| 69-4 | Dark roofs all over Grimmered, for example -3947,3648; -3692,3638; -3559,3384; -3849,3406; T70: -3920,4272; -3937,4237; -4144,3914 | Nearly black, with patches of yellow-green moss. | Evenly dark grey or blue-grey, clean, many with solar panels. | A measured: the sunny half of the 42 darkest roofs is 46, 50, 51 in the game and 69, 82, 88 in A (median of red, green, blue). The light differs a little between the two pictures | from above |
+
+## T70: Grimmered south of z 3650, and the houses west of it
+
+The villas inside the outline are as good as in T69's part. The largest difference is the edge, where the real houses stop.
+
+| # | Place | In the game | Real | How we know | From |
+|---|---|---|---|---|---|
+| 70-1 | Everything west of x -4180, and south of z 4480. Closest to the streets one rides: both sides of the street at -4260, 3650 to 3950; -4230, 4000 to 4150; the terraces from -4215,4240 to -4245,4390; the group at -4180, 4520 to 4600; the villas round -4060,4560 | Boxes of `outskirts.js`: one flat colour for the roof, salmon, maroon or black by chance, walls red, blue, yellow or white by chance, grey squares for windows. The outlines are plain rectangles. The real houses of `beyond_edge.py` end in the middle of the streets. | Villas with roofs of their own: at -4260, 3650 to 3950 mostly dark grey, several hipped or with a wing, orange tiles between them. The terraces: about ten short pieces, each a step beside the next, orange tiles, some red, dormers on both slopes, walled terraces in front. At -4180,4560: dark grey roofs, a row with solar panels in the middle, three houses linked by low parts in the south, long garages, asphalt round them. | A seen; the photo and M go on there | -4250,3790, 25 m up, yaw 0; -4160,4640, 40 m up, yaw 0 |
+| 70-2 | The terraces at -4119 to -3999, 3640 to 3780 | One smooth roof for a whole row, with two large pale boxes on it. In the court north of the garages, at -4066,3672, lawn. At -4064,3740 lawn. | Every house has its own roof, a step from the next, with a small chimney and a skylight or two. In front of each a walled terrace, not grass. At -4066,3672 a playground with sand, about 40 by 13 m. At -4064,3740 a car park of asphalt with some 15 cars, and the ground between the garages is paved (until now in 57-15). | A seen | -4060,3790, 40 m up, yaw 0 |
+| 70-3 | The fourth brick row, -3493,3677 | See 69-1. | See 69-1. | A seen | -3515,3590, 22 m up, yaw 90 |
+| 70-4 | Low houses round yards, -3812,3857 | Each of the three groups is one roof at one height. The yards are open lawn. | Four parts in a group: two garages by the street, lower and apart from the houses, then three houses behind each other with a step or a line between them. In every yard a paved terrace beside a small lawn, closed towards the path. | A seen; the heights are a guess | -3815,3920, 35 m up, yaw 0 |
+| 70-5 | Houses made of parts: -4080,4432; -4074,4137; -4168,3070 | One roof over the whole outline: orange; dark red; bright red. | -4080,4432: only the middle has orange tiles; the parts in the west and north have pale flat roofs. -4074,4137: dark roof, a lower dark grey part along the west side and one in the south. -4168,3070: dark brown to the north, pink-red to the south. | A seen | from above |
+| 70-6 | The works at -4099,3240 | A flat roof with a rim, lawn on all sides. | A low gabled roof, purple-brown, with one chimney stack in the middle. Asphalt round it with cars along the south-east side. | A seen | -4100,3260, 25 m up, yaw 20 |
 
 ## Struck off
 
