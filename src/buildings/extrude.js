@@ -225,7 +225,7 @@ export const extruder = {
         return ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m) - base;
       };
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, soilIn(outer), BAY[WOOD], j, clearIn(outer)) : null;
-      const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
+      const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2, b.lane, (i) => clearIn(outer)(i, 0, 1));
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && area > 150;
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
       const narrow = seed / 255 < 0.45, wide = !narrow && seed / 255 < 0.75, span = wide ? 1 : 3;

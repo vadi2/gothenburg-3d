@@ -72,6 +72,7 @@ python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json  # the same f
 python3 -I pipeline/around_houses.py public/data             # aisles end at the wall of their car park, once more for the one krokslatt_sheds.py adds
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
+python3 -I pipeline/gravel_tone.py data-raw public/data     # which gravel yards are grey, from the same photo
 python3 -I pipeline/wall_colours.py public/data             # colours of villa walls, read by eye off the leaning houses in those photos (after roof_colours.py)
 python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: paving round the kiosks, a bed of trees, two low walls; after cemetery_walls.py
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen

@@ -102,18 +102,20 @@ export function houseDoors(r, soil, bay, rnd, clear) {
   return out;
 }
 
-/** The wall (index of its first corner in the anticlockwise outline `r`) that shows most of itself towards `to`, [east, north]. */
-export function facing(r, [east, north]) {
+/** The wall (index of its first corner in the anticlockwise outline `r`) that shows most of itself towards `to`, [east, north]. among: only these walls. */
+export function facing(r, [east, north], among = null) {
   let best = 0, most = -Infinity;
   for (let i = 0; i < r.length; i += 2) {
+    if (among && !among.includes(i)) continue;
     const k = (i + 2) % r.length, seen = (r[k + 1] - r[i + 1]) * east - (r[k] - r[i]) * north;
     if (seen > most) [best, most] = [i, seen];
   }
   return best;
 }
 
-/** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed. */
-export function shedDoors(r, garage, area, rnd) {
+/** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed.
+ * lane: [east, north] to the street, if known: a single garage opens towards it. clear(i): is wall i free of a neighbour? */
+export function shedDoors(r, garage, area, rnd, lane, clear = () => true) {
   const n = r.length, len = [];
   for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
   const longest = Math.max(...len), row = garage && longest > 9, out = [];
@@ -124,5 +126,7 @@ export function shedDoors(r, garage, area, rnd) {
   }
   len.forEach((l, i) => { if (l > 2.4) out.push(2 * i); });
   const short = Math.min(...out.map((i) => len[i / 2])), ends = out.filter((i) => len[i / 2] < short * 1.15);
-  return ends.length ? [ends[Math.floor(rnd * 997) % ends.length]] : [];
+  if (!ends.length) return [];
+  const free = ends.filter(clear), some = free.length ? free : ends;
+  return [lane ? facing(r, lane, some) : some[Math.floor(rnd * 997) % some.length]];
 }

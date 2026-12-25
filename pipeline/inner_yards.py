@@ -175,7 +175,7 @@ def main(raw, data):
     theirs = team_b()
 
     def stays(o):
-        if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py
+        if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py; 6: gravel_tone.py
             return True
         if o["c"] == "plaza":  # Linnéplatsen, laid again below
             return False
@@ -191,7 +191,7 @@ def main(raw, data):
     streets = drawn([g.buffer(half(s) + PAVEMENT) for s, g in segments if not walk(s)])
     # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
     blank = {"residential", "commercial", "retail", "religious", "education", "university"}
-    known = lambda *but: drawn([shape(o).buffer(0.3) for o in kept if o.get("yard", 0) < 4 and o["c"] not in blank and o["c"] not in but and shape(o).intersects(region)]
+    known = lambda *but: drawn([shape(o).buffer(0.3) for o in kept if o.get("yard", 0) not in (4, 5) and o["c"] not in blank and o["c"] not in but and shape(o).intersects(region)]
                                + [g.buffer(0.3) for a in load("car-parks")["areas"] if (g := shape({"r": a})).intersects(region)]
                                + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
     paving = [g for o in kept if o["c"] == "plaza" for h in o["r"][1:] if (g := shapely.Polygon(ring(h))).contains(shapely.Point(KIOSK))]
