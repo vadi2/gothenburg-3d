@@ -100,11 +100,11 @@ try {
   const found = await page.evaluate(async () => {
     const { ctx } = window.__game, { THREE, scene, camera } = ctx, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), from = async (cause, go) => {
       await sleep(2500);
-      const { count, usual } = window.__game.stutters(), panel = document.getElementById('stutter');
+      const { count } = window.__game.stutters(), panel = document.getElementById('stutter');
       let fresh = [], tries = 0;
       // A busy machine stutters by itself too, and may clear up its memory just then: so until the right one is there, three times at most.
       while (tries < 3 && !fresh.some((s) => s.cause === cause)) {
-        go(tries++, usual);
+        go(++tries);
         const until = performance.now() + 20_000;
         do {
           await sleep(500);
@@ -117,7 +117,7 @@ try {
     };
     let busy = 0;
     ctx.onUpdate(() => { const end = performance.now() + busy; busy = 0; while (performance.now() < end); }, 'slowpoke');
-    const feature = await from('feature:slowpoke', (n, usual) => { busy = Math.max(400, 4 * usual); });
+    const feature = await from('feature:slowpoke', (n) => { busy = n * 3000; }); // on GitHub frames of 1.8 s come by themselves
     const shader = await from('shader', (n) => { // long to build: the software that draws here needs a while for so many different steps
       const steps = Array.from({ length: 600 }, (_, i) => `v = sin(v * ${(1 + n + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `void main() { vec4 v = gl_FragCoord;\n${steps}\ngl_FragColor = v; }` }));
@@ -125,7 +125,7 @@ try {
     });
     return { feature, shader, all: window.__game.stutters() };
   });
-  check('a slow feature is found in the game, by its name', found.feature.fresh.some((s) => s.cause === 'feature:slowpoke' && s.ms >= 400), `try ${found.feature.tries}: ${JSON.stringify(found.feature.fresh.map((s) => [s.cause, s.ms]))}`);
+  check('a slow feature is found in the game, by its name', found.feature.fresh.some((s) => s.cause === 'feature:slowpoke' && s.ms >= 3000), `try ${found.feature.tries}: ${JSON.stringify(found.feature.fresh.map((s) => [s.cause, s.ms]))}`);
   check('and a new shader', found.shader.fresh.some((s) => s.cause === 'shader'), `try ${found.shader.tries}: ${JSON.stringify(found.shader.fresh.map((s) => [s.cause, s.ms, s.new]))}`);
   check('it knows the build and the graphics card', /^[0-9a-f]{9}$/.test(found.all.build) && found.all.gpu.length > 3, `${found.all.build} ${found.all.gpu}`);
   const panel = `${found.feature.panel}\n${found.shader.panel}`; // it shows only the last ones
