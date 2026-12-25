@@ -28,7 +28,9 @@ const ASH = '#cbc6ba', PALE = '#dad6cb', GLAZED = '#4a4038';
 const palace = (to, at) => ({ kind: 'rows', to, min: 15, wall: ASH, frame: GLAZED, rows: [
   { y: 3.4, w: 1.25, h: 2.2, at, trim: [PALE, 0.14] }, { y: 7.2, w: 1.2, h: 2.4, at, trim: [PALE, 0.22], head: 1, sill: PALE }, { y: 11.1, w: 1.2, h: 2.4, at, trim: [PALE, 0.2], head: 1, sill: PALE }, { y: 15.1, w: 1.25, h: 2, at, trim: [PALE, 0.16] }],
   ledges: [[1.45, 0.18, 0.14, PALE], [5.15, 0.3, 0.3, PALE], [5.75, 0.12, 0.12, PALE], [13.4, 0.28, 0.25, PALE], [17.2, 0.3, 0.4, PALE]] });
-const grooves = (to, L) => ({ kind: 'patch', to, min: 15, at: run(1.95, 0.45, 7).map((y) => [0, L, y, y + 0.045, '#aaa598', 0.033]) });
+// Lines cut into the ground floor, only between the windows: over their stone frames they would flicker.
+const grooves = (to, L, at) => ({ kind: 'patch', to, min: 15, at: run(1.7, 0.45, 7).flatMap((y) => [0, ...at].map((u, i) => [i ? u + 0.8 : 0, i < at.length ? at[i] - 0.8 : L, y, y + 0.045, '#aaa598', 0.045])) });
+const EIGHT = [2.2, 5.1, 7.9, 10.7, 13.5, 16.3, 19.1, 22], SIDE = run(1.6, 2.8, 8);
 
 // The corner of Kristinelundsgatan: red brick with pale stone round the windows, over a ground floor all of stone.
 const CLAY = '#a8674d', STONEWORK = '#cdc7b8';
@@ -45,7 +47,7 @@ export const LOOKS = {
     { kind: 'patch', to: ROAD, min: 30, at: [[0.6, 7.4, -0.3, 2.7, '#2b2827', 0.04], [3.5, 4.1, -0.3, 2.7, '#b9b4aa', 0.06]] },
     { kind: 'jut', to: ROAD, min: 30, hex: RED, under: '#7b6458', frame: DARK, lid: '#8b8078', at: BAYS, shape: [[0, 0], [2.7, 1.95], [3.9, 0]], y0: 5.95, y1: 23.4, deep: 3.4, rows: [7.6, 10.1, 12.7, 15.2, 17.8, 20.6].map((y) => [y, 1.55]), faces: [[0.3, 0.97], [0.05, 0.5]] },
     wall(VASA, { min: 20 }, [shops(run(1.9, 2.62, 10), 1.9), slots(27.3), ...offices(run(1.9, 2.62, 10))]),
-    wall(LANE, { min: 14 }, [shops([1.3, 3.9, 6.5, 9.1, 11.7, 14.2], 1.7), slots(15.5), ...offices([1.3, 3.9, 6.5, 9.1, 11.7, 14.2])]),
+    wall(LANE, { min: 14, max: 20 }, [shops([1.3, 3.9, 6.5, 9.1, 11.7, 14.2], 1.7), slots(15.5), ...offices([1.3, 3.9, 6.5, 9.1, 11.7, 14.2])]),
     ...corner([-1, 0.12], 4.33, 2.1), ...corner([0.02, 1], 4.5, 1.85)] },
   sodraLow: { style: LAMELLA, walls: [RED], brick: 1, plain: 1, hall: 2, shut: 1, roof: 'flat', cap: RED, board: 0.9, noPlant: 1, deck: ['#6d6a58'], art: [
     wall(LANE, { min: 20 }, [shops(run(2, 4.1, 6), 3), slots(24.3)])] },
@@ -59,10 +61,10 @@ export const LOOKS = {
       { y: 18.9, w: 2.1, h: 1.6, bars: 3, cross: 1, at: WIDE }, { y: 18.9, w: 1.4, h: 1.6, cross: 1, at: NARROW },
       { y: 2.05, w: 2, h: 2.9, cross: 1, at: [4.6, 7.2, 16.4, 18.9, 21.4] }], ledges: [[4.75, 0.25, 0.22, '#94835f'], [17.9, 0.12, 0.12, '#94835f'], [20.6, 0.3, 0.35, '#5b4a44']] },
     { kind: 'medals', to: ROAD, min: 18, hex: '#8c7b58', field: YELLOW, at: [4.7, 8.3, 11.5, 14.7, 18.4], y: 19, r: 0.35 },
-    { kind: 'patch', to: ROAD, min: 18, at: [[0, null, -0.5, 0.5, SLATE, 0.12], ...NARROW.map((m) => [m - 0.7, m + 0.7, 13.35, 14.05, '#8c7b58', 0.08]), [1, 3, 0.1, 3.4, GRANITE, 0.08], [1.4, 2.6, 0.1, 2.7, '#5e4638', 0.1],
+    { kind: 'patch', to: ROAD, min: 18, at: [[0, 1, -0.5, 0.5, SLATE, 0.12], [3, 8.75, -0.5, 0.5, SLATE, 0.12], [14.35, null, -0.5, 0.5, SLATE, 0.12], ...NARROW.map((m) => [m - 0.7, m + 0.7, 13.35, 14.05, '#8c7b58', 0.08]), [1, 3, -0.5, 3.4, GRANITE, 0.08], [1.4, 2.6, 0.1, 2.7, '#5e4638', 0.1],
       [8.75, 14.35, -0.5, 4.2, GRANITE, 0.12], [9.4, 13.7, 0.1, 3.5, '#25211f', 0.14], [9.8, 11.2, 0.1, 3.2, '#5e4638', 0.16], [11.9, 13.3, 0.1, 3.2, '#5e4638', 0.16], ...[9.2, 11.55, 13.9].map((m) => [m - 0.24, m + 0.24, -0.5, 3.6, GRANITE, 0.42]), [8.75, 14.35, 3.6, 4.2, GRANITE, 0.45]] }] },
   sodraPalace: { ...old, walls: [ASH], dormers: 0, hall: 4, sheet: '#76635f', art: [
-    palace(ROAD, [2.2, 5.1, 7.9, 10.7, 13.5, 16.3, 19.1, 22]), grooves(ROAD, 24.4), palace(KRISTINE, run(1.6, 2.8, 8)), grooves(KRISTINE, 22.6),
+    palace(ROAD, EIGHT), grooves(ROAD, null, EIGHT), palace(KRISTINE, SIDE), grooves(KRISTINE, null, SIDE),
     { kind: 'jut', to: [1, 0], min: 2, max: 5, smooth: 1, hex: ASH, frame: GLAZED, lid: '#9b978c', at: [0], shape: [[0, 0], [0.6, 1.1], [2.5, 1.1], [3.1, 0]], y0: 5.2, y1: 13.7, rows: [[7.2, 2.4], [11.1, 2.4]], faces: [[0.2, 0.8], [0.1, 0.9], [0.2, 0.8]] }] },
   sodraClay: { ...old, walls: [CLAY], brick: 1, hall: 3, foot: [5, STONEWORK, 0, 0, 1], dormers: 1, sheet: '#b3b8b8', art: [...clay(LANE, 27.4, 10), ...clay(KRISTINE, 24.7, 8)] },
   // Yellow plaster on a grey foot, many small dark dormers.

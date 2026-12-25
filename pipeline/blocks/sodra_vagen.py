@@ -1,5 +1,6 @@
 """The block between Vasagatan and Kristinelundsgatan, on Södra Vägen: docs/reference/lorensbergsgatan.md.
-Walls and heights off the city's base map (Baskarta, CC0). The map drew the first two houses joined 2.3 m too far south-east, no low part round the yard, and
+Walls and heights off the city's base map (Baskarta, CC0). The map drew the first two houses joined 2.3 m too far south-east
+(and the second one's far end 1.4 m), no low part round the yard, and
 the corners of the first one out to where its upper floors hang over: on the ground they are cut off. The form is that of BLOCKS in split_blocks.py."""
 E = {"e": 1, "ro": None}  # height at the eaves
 BLOCKS = [
@@ -10,6 +11,6 @@ BLOCKS = [
     ]),
     # Flats of the 1930s
     ((6108, -7229), 6, [
-        (20.9, [6020,-7323,5886,-7197,5854,-7231,5826,-7205,5810,-7196,5926,-7066,6108,-7229], E),
+        (20.9, [6010,-7314,5886,-7197,5854,-7231,5826,-7205,5810,-7196,5926,-7066,6098,-7220], E),
     ]),
 ]
