@@ -4,7 +4,7 @@
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#e4e2da', CREAM = '#d8cfba', GOLD = '#b08a4a', VIOLET = '#5d4a4c', REDBRICK = '#7a3a2e', GREEN = '#8fc0a4', GREYBAR = '#c3c7c8', CHARCOAL = '#4c4e50', OAK = '#b0713f', FELT = '#5b656e';
+const PALE = '#e4e2da', CREAM = '#d8cfba', GOLD = '#b08a4a', VIOLET = '#705b5a', REDBRICK = '#8a5644', GREEN = '#8fc0a4', GREYBAR = '#c3c7c8', CHARCOAL = '#4c4e50', OAK = '#b0713f', FELT = '#5b656e';
 const NOWHERE = 99; // no balcony of the shader's: they are in `dress`
 const back = ([e, n]) => [-e, -n];
 

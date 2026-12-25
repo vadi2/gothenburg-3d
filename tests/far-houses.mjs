@@ -14,7 +14,7 @@ const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { GRAVEL, KVIBERG_ROWS } = await import('../src/yards/kviberg-yards.js');
-const { TRAM_ROWS, TRAM_YARDS } = await import('../src/yards/kviberg-tram-yards.js');
+const { TRAM_GRAVEL, TRAM_ROWS, TRAM_YARDS } = await import('../src/yards/kviberg-tram-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
@@ -98,7 +98,7 @@ const walled = WAYS.filter((way) => way.some((ring) => sidesOf(ring).some(([[x, 
 const twisted = WAYS.filter((way) => way.some((ring) => { const sides = sidesOf(ring); return sides.some((p, i) => sides.some((q, j) => j > i + 1 && !(i === 0 && j === sides.length - 1) && crosses(p, q))); }));
 check(WAYS.length > 40 && !walled.length, `none of the ${WAYS.length} walks, lanes and places at Spåntorget and Robertshöjd reaches into a house${walled.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
 check(!twisted.length, `and none of their outlines crosses itself${twisted.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
-const middle = baysOf([...ROWS, ...KVIBERG_ROWS, ...TRAM_ROWS]), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, [...YARDS, ...GRAVEL, ...TRAM_YARDS], inside);
+const middle = baysOf([...ROWS, ...KVIBERG_ROWS, ...TRAM_ROWS]), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, [...YARDS, ...GRAVEL, ...TRAM_YARDS, ...TRAM_GRAVEL], inside);
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
 const tight = [...ROWS, ...TRAM_ROWS, ...farSouth.ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);

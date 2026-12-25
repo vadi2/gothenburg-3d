@@ -4,8 +4,8 @@ import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
-import { GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
-import { TRAM_BLOCKS, TRAM_COURTS, TRAM_ROWS, TRAM_YARDS } from '../yards/kviberg-tram-yards.js';
+import { GRAVEL as KVIBERG_GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
+import { TRAM_BLOCKS, TRAM_COURTS, TRAM_GRAVEL, TRAM_ROWS, TRAM_YARDS } from '../yards/kviberg-tram-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain } from '../core/board-look.js';
@@ -21,7 +21,7 @@ const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
-const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...TRAM_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS, ...TRAM_COURTS];
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...TRAM_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS, ...TRAM_COURTS], GRAVEL = [...KVIBERG_GRAVEL, ...TRAM_GRAVEL];
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
