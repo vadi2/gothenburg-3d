@@ -1,6 +1,6 @@
 // The slope between Olofshöjd and Burås in Krokslätt, villa by villa, and the works by Mölndalsån below it that are not built by hand (almedal.js, lyckholms.js).
 // Colours, floors and roofs after an air photo of 2013; see docs/reference/krokslatt-slope.md, also for what is a guess.
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', DARK = '#4b4d52'; // roofs, before the game darkens them
@@ -59,15 +59,10 @@ export const LOOKS = {
   slopeLowWhite: block('#e2e2de', BROWN, { roof: 'hipped' }),
   slopeTwins: block('#e3e3df', '#b3aca2'),
   slopeSchool: { style: LAMELLA, walls: ['#cfd2d0'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
-  // Two stores of the mill: yellow brick under pale sheet. A slab beside them.
+  // Two stores of the mill: yellow brick under pale sheet.
   worksYellowSheet: works('#a59676', { roof: 'hipped', sheet: '#8b9295' }),
-  worksSlab: { style: MODERN, walls: ['#a8a08c'], roof: 'flat', felt: '#5d6064', cap: DARK, bands: { col: '#e4e5e2', from: 0, to: 0.3 }, plain: 1 },
   // The villa in the brewery's yard.
   worksVilla: { style: LAMELLA, walls: ['#a98778'], roof: 'hipped', sheet: '#84ab9b', plain: 1 },
-  // The offices across the river: yellow brick at both ends of a dark hall with a glass roof.
-  riverBrown: block('#b09e78', BROWN, { brick: 1 }),
-  riverOrange: block('#a49472', ORANGE, { brick: 1 }),
-  riverGlass: { style: MODERN, walls: ['#55585a'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
 };
 
 const HOUSES = [
@@ -132,10 +127,6 @@ const HOUSES = [
   [989, 2598, 'slopeSchool'],
   [1910, 2233, 'worksYellowSheet'], [1905, 2246, 'worksYellowSheet'],
   [1894, 2106, 'worksVilla'],
-  [1971, 2235, 'worksSlab'],
-  [1818, 2186, 'riverBrown'],
-  [1805, 2158, 'riverOrange'],
-  [1810, 2172, 'riverGlass'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
