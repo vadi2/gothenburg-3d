@@ -21,10 +21,6 @@ export const POSTWAR = {
   greenShades: { style: MODERN, walls: ['#4c5d53'], seed: 60, roof: 'flat', cap: '#7b7975' },
   lowPanels: { style: MODERN, walls: ['#7c5a4c'], seed: 140, roof: 'flat', cap: '#c9c8c2' },
   warmBrick: { style: MODERN, walls: ['#a5937f'], brick: 1, seed: 140, roof: 'flat', cap: '#8b8478' },
-  hospital: {
-    style: LAMELLA, plain: 1, walls: ['#85595c'], roof: 'flat', cap: '#8ca2aa',
-    tower: { ring: [-359.3, -2787.3, -309.8, -2824.6, -300.7, -2812.7, -350.2, -2775.4], h: 65, wall: '#bfa992', brick: 1, cap: '#8ca2aa' },
-  },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres.
@@ -40,8 +36,7 @@ const HOUSES = [
   [-760, -836, 'glassBands'],             // Järntorget, south-east side: the map has its height
   [-6, 147, 'whiteStone'],                // Östra Hamngatan 7 and 9: the map has their heights
   [-12, 161, 'whiteStone'],
-  [-317, -2588, 'yellowFlat', 17],        // medical library
-  [-329, -2800, 'hospital', 17],          // Sahlgrenska: low wings around an eighteen-floor slab
+  [-317, -2588, 'yellowFlat'],            // medical library
   [-2872, -1967, 'rawConcrete'],          // Dalheimers hus: the tall part, then the low ones in front of it
   [-2886, -1949, 'greenShades'], [-2898, -1958, 'lowPanels'],
   [-120, 20, 'warmBrick'],                // Köpmansgatan 16 to 26: the map has the whole block as one house
