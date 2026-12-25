@@ -35,6 +35,7 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 // Colour, photo, colour of the lines and how much is left of them.
 // The ball court on Heden (ballcourt) shows none from the air.
 const SURFACES = {
+  putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
@@ -139,7 +140,7 @@ function finder(pitches) {
 }
 
 function* lay(ctx, pitches, material, group, bare) {
-  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
+  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
   const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
   for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of [...beside, ...pitches]) {
@@ -181,6 +182,7 @@ function* lay(ctx, pitches, material, group, bare) {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
       if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz), rot });
     };
+    if (sport === 'golf') put('flag', 0, 0, 1, 0);
     for (const k of courts) {
       if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);
       else if (k.sport === BEACH) put('beach', k.x, k.z, k.turned ? 0 : 1, k.turned ? 1 : 0);
@@ -238,6 +240,7 @@ function* furnish(ctx, things) {
     if (!items.length) continue;
     const made = MODELS[kind](THREE);
     for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
+      if (!geo) continue;
       const m = new THREE.InstancedMesh(geo, material, items.length);
       items.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.name = name; m.castShadow = material === frame; m.receiveShadow = true;
@@ -303,11 +306,17 @@ function basket(T) {
   return { frame: model(T, parts), net: nets(T, a.slice(1).map((p, i) => [a[i], p, b[i + 1], b[i]])), solid: [[0, -0.7, 0, -0.7, 0.11]] };
 }
 
+/** The flag in the hole of a golf green. */
+function flag(T) {
+  return { frame: model(T, [[bar(T, [0, 0, 0], [0, 2.15, 0], 0.015), '#e2e0d6'], [box(T, 0.5, 0.35, 0.012, 0.26, 1.95, 0), '#c8a52a'], [cyl(T, 0.054, 0.054, 0.004, 12, 0, 0.034, 0), '#1d1f1a']]), solid: [[0, 0, 0, 0, 0.02]] };
+}
+
 const MODELS = {
   goal: (T) => goal(T, 3.66, 2.44, 0.9, 1.9),
   goal5: (T) => goal(T, 2.5, 2, 0.7, 1.4),
   goal3: (T) => goal(T, 1.5, 2, 0.6, 1.1),
   basket,
+  flag,
   tennis: (T) => across(T, 6.4, 0.03, 0.95, '#dfe0da', GREEN),
   beach: (T) => across(T, 4.6, 1.43, 2.43, '#c9a227', GALVANISED),
 };

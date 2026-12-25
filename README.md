@@ -99,6 +99,7 @@ python3 -I pipeline/crowns.py data-raw public/data           # evergreens and wo
 python3 -I pipeline/beyond_edge_green.py data-raw public/data # lawns, pitches, allotments, woods and trees just beyond the edge of the map; after crowns.py
 python3 -I pipeline/pitches.py data-raw public/data          # sports pitches: the game, the surface and how they lie
 python3 -I pipeline/golf_bunkers.py data-raw public/data     # the golf course's bunkers where the aerial photo shows their sand
+python3 -I pipeline/golf_grounds.py public/data              # its greens, fairways and tees, mown round those bunkers (after pitches.py)
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
 python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
