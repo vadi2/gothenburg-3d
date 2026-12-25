@@ -364,7 +364,7 @@ export default {
       for (const [o, h] of x.holders) {
         if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
         if (h.from === lane && (h.to === exit || o.side === v.side)) continue; // following each other, or side by side
-        if (meet(path, h.path, big || o.type.width > 2.3)) { v.waits = o; return refuse(x, v, path); }
+        if (meet(path, h.path, big || o.type.width > 2.3) && !hasPassed(o, h, path, big || o.type.width > 2.3)) { v.waits = o; return refuse(x, v, path); }
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
@@ -1162,13 +1162,15 @@ function wayAcross(from, to, v) {
   const lanes = [from, ...v.route.slice(v.route.indexOf(from) + 1, v.route.indexOf(to) + 1)], side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
   const known = (from.ways ??= []).find((w) => w.side === side && w.lanes.length === lanes.length && w.lanes.every((l, i) => l === lanes[i]));
   if (known) return known;
-  const p = {}, pts = [];
+  const p = {}, pts = [], at = []; // at: metres along the way
+  let from0 = Math.min(6, from.length) - from.length;
   lanes.forEach((lane, i) => {
     const w = { lane, prev: lanes[i - 1], route: lanes.slice(i + 1), side: v.side, sideBefore: v.side, looks: v.looks, slide: 0, off: lane.laneGap * v.side };
     const start = i ? 0 : Math.max(0, lane.length - 6), end = lane === to ? Math.min(6, lane.length) : lane.length;
-    for (let s = start; s < end; s += 1.5) { pathPoint(w, s, p); pts.push(p.x, p.z); }
+    for (let s = start; s < end; s += 1.5) { pathPoint(w, s, p); pts.push(p.x, p.z); at.push(from0 + s); }
+    from0 += lane.length;
   });
-  const way = { pts, lanes, side, to, meets: new Map() };
+  const way = { pts, at, lanes, side, to, meets: new Map(), until: new Map() };
   from.ways.push(way);
   return way;
 }
@@ -1182,6 +1184,27 @@ function meet(a, b, big) {
     a.meets.set(b, near); b.meets.set(a, near);
   }
   return near < (big ? 2.9 : 2.4);
+}
+
+/** Is o, on its way h over a crossing, out of the way of somebody who wants to take `path`? On a big roundabout that is long before it leaves. */
+function hasPassed(o, h, path, big) {
+  const k = h.path.lanes.indexOf(o.lane), tail = o.type.length / 2;
+  if (k < 1) return false;
+  if (path.lanes.indexOf(o.lane) > 0) return o.s > tail + 1; // ahead of us on the same way: follow it
+  let at = Math.min(6, h.path.lanes[0].length) + o.s;
+  for (let i = 1; i < k; i++) at += h.path.lanes[i].length;
+  return at - tail - 1 > lastMeeting(h.path, path, big);
+}
+/** How many metres along a the last place lies where it comes close to b. */
+function lastMeeting(a, b, big) {
+  const key = big ? 1 : 0, known = a.until.get(b) ?? [];
+  if (known[key] === undefined) {
+    known[key] = -Infinity;
+    for (let i = a.at.length - 1; i >= 0 && known[key] === -Infinity; i--)
+      for (let j = 0; j < b.pts.length; j += 2) if (Math.hypot(a.pts[2 * i] - b.pts[j], a.pts[2 * i + 1] - b.pts[j + 1]) < (big ? 2.9 : 2.4)) { known[key] = a.at[i]; break; }
+    a.until.set(b, known);
+  }
+  return known[key];
 }
 
 function isGreen(lane, lampTime) {
