@@ -1,6 +1,6 @@
 # Olskroken: Redbergsparken, Ånäsvägen and the margarine works
 
-The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/split_blocks.py`. Until T41's round 3 kvarteret Dromedaren was one white house under mint sheet, with its upper end buried so deep that a single floor showed on Ånäsvägen.
+The looks are in `src/buildings/districts/olskroken.js`, the cuts in `pipeline/split_blocks.py` and `pipeline/blocks/olskroken.py`. Until T41's round 3 kvarteret Dromedaren was one white house under mint sheet, with its upper end buried so deep that a single floor showed on Ånäsvägen.
 Close up, window by window, with what is still missing: [margarine-works.md](margarine-works.md) (T29).
 
 | Source | What it gives |

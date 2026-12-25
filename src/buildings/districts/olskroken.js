@@ -84,7 +84,7 @@ const HOUSES = [
 ];
 
 /** The ridges on Svangatan, as in `b.gables`: the wide gable, and two houses deeper than they are wide whose ridge still follows the street. */
-const RIDGES = { svanGable: 'W U@-4.8:7', drom1981: 'V ~0.55', svanNarrow: 'V' };
+const RIDGES = { svanGable: 'W U@-4.8:7', drom1981: 'V', svanNarrow: 'V' };
 
 /** Sets the look of the houses above and their ridges on Svangatan, placed by the city's aerial photo of 2025. Returns how many were found. */
 export function settle(buildings) {
