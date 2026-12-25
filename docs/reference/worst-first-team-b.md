@@ -21,7 +21,7 @@ Numbers such as 53-2 stay with their row.
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-16, 51-19, 51-21 · **T59:** 51-10, 59-3, in 54-24 the yard at 2800,3880
-- **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-2
+- **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6
 - **T53:** 53-24, 53-25, 53-28, 53-30 to 53-33 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-5, 63-6, 63-8, 63-9
 - **T54:** 54-29 (its branch has it; the ground is T59's) · **T64:** 64-2, 64-5 to 64-7, 64-10, 64-11, 64-13, 64-14
 - **T55:** 55-15 to 55-17, 54-8, 54-20, 54-30, 54-32, in 54-24 the yard at 3200,2860 · **T66:** 66-1, 66-2, 66-4, 66-5
@@ -63,7 +63,6 @@ Stand in A and are missing in the game. Place, area and eaves from M, as listed 
 - **T57:** none left; -2138,3521 and -2369,3582 stand since #1322.
 
 The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,609) are gone since #1366.
-One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 
 ## T51: Johanneberg, Landala, Landala Egnahem
 
@@ -102,15 +101,7 @@ One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 | 53-30 | Single roofs: the villa at 1665,2620; the blocks at 1840,2350 and 1770,2370; the new house at 1055,2370 | The villa: a dark red broken roof, lawn round it. The block: brown in the south-east, red elsewhere. 1770,2370 red all round. 1055,2370 flat and nearly white. | The villa: bright orange-red, hipped, with a round bay at each end, sand and paths round it. The block: bright orange in the south-east corner, 1865,2360; large rounded red dormers to the west; brown slopes to the tram. 1770,2370: pink-red in the north, the southern half orange to the street and brown to the court. 1055,2370: a dark blue-grey roof with a sloping edge (scaffolding still round it in A, a building site in A21). | A seen | from above |
 | 53-31 | The slabs at 1480,2920 and 1620,2950 | Plain blue-grey roofs. | Solar cells in fields over most of both, a few roof openings and a round stair top at 1626,2930. | A seen | from above |
 | 53-33 | The house by Buråskyrkan, 1360,2905, and two blocks round courts, 1920,2683 and 1955,2757 | 1360,2905: dark grey hipped roofs with chimneys; a bare paved yard with one shed. The blocks: plain dark roofs; lawn in the northern court, half lawn and half bare rock in the southern. | 1360,2905: blue-grey, nearly flat, no chimneys, fields of solar cells along the south-eastern side; a play yard with a rock, sand and small houses. 1920,2683: solar cells over the long western and eastern wings, the court planted, with round paved places. 1955,2757: solar cells on the west, south and east, lift boxes, terraces to the court; the court a garden with paving and beds. | A seen | from above |
-| 65-1 | The four rows at 1300,1920; 1290,1955; 1280,1990; 1270,2020 | Bright red-orange, smooth. | The first three a dull brown-pink, black-brown on the northern slope. The fourth paler and more orange, with about four wide raised dormers on the northern slope. | A and A21 seen | from above |
-| 65-2 | By the red slabs: 1442,1959; 1400,1963; 1409,1994 | 1442: a low white house 55 m long with a brown roof, against the slab. The other two white under wide beige tiled gables. | 1442: no house; a garden and parking. The other two: grey and white flat roofs in steps, with roof lights and terraces. | A seen | 1420,2010, 22 m up, yaw 0; and from above |
-| 65-5 | The two long houses in line, x 1575 to 1680, z 1945 to 2080 | Plain near-black sheet roofs, a few small roof windows, an open gap between the two. | Blue-grey sheet with rows of dormers and small terraces cut in; a low brown link in the gap, 1617,2022. | A seen | from above |
-| 65-6 | The house at 1465,2190 | Bright orange tiles, one roof with the row east of it (1510,2205). | Purple-brown with several peaks and pale glass strips between them; the row to the east is a house of its own, orange. | A seen | from above |
-| 65-7 | The two rows at 1475,1800 and 1505,1805 | Plain red-brown tiles. | Solar cells on nearly the whole of both roofs. | A seen | from above |
-| 65-8 | The rows at x 1480 to 1660, z 2080 to 2300 | Dark red-orange roofs. Lawn with footpaths in the lanes between the rows, for example 1545,2120 and 1645,2270. One shed in the northern part of the oval yard, 1605,2230. | Paler orange. The lanes are mostly paved, with small blue-grey porches or sheds along the houses. In the yard three long grey sheds and a green container. | A seen | from above |
-| 65-10 | Two villas, 1432,2275 and 1407,2262 | The first near-black with moss, the second dark red. | The first pink-red in the west, grey in the east. The second grey-brown with moss. | A seen | from above |
-| 65-11 | The northern tip of the triangular block, 1240,1345, and the eastern row at 1415,1810 | The tip has a flat pink roof; dormers and the neighbours' roof ends stick into it. The eastern row has skylights or nothing. | The tip: steep orange and dark roofs with rows of orange dormers round a small mauve flat top. The eastern row: dormers to the street. | A seen | 1250,1375, 30 m up, yaw 0 |
-| 53-11 | Carlanderska sjukhuset, the dark wings round 1320,1650 | The roof is brown-grey, the tops of its dormers red-brown. The dome is darker since #1269, dark brown copper after `carlanderska.md`. | The roof blue-black slate, the dormers as dark as the roof. | A seen | 1290,1690, 45 m up, yaw 60 |
+| 65-8 | The rows at x 1480 to 1660, z 2080 to 2300 | The small two-storey porches along the houses are missing. | Blue-grey porches of about 2 x 4 m against the houses. | A seen | from above |
 
 ## T55 and T59, before T54: Skår, Kallebäck, and houses outside the districts east of x 2000
 
@@ -174,11 +165,9 @@ Places and outlines are right here, and most colours of tiled roofs. What is mis
 
 ## T61: Änggården south of z 2900
 
-Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are right nearly everywhere. What is missing is on the roofs and behind the houses.
+Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are right nearly everywhere.
 
-| # | Place | In the game | Real | How we know | From |
-|---|---|---|---|---|---|
-| 61-2 | Single roof: -1569,3554 | Nearly black tiles, one ridge from north to south. | Dark grey, gables crossing, pale flat parts in the south-east. | A seen | from above |
+None left.
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
 

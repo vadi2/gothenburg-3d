@@ -1,7 +1,7 @@
 // The trade fair's houses on Skånegatan: two offices round a yard each, a glass atrium between them, the white pillar and the entrance towards Korsvägen.
 // Outlines, eaves and canopies are measured (the city's base map), roofs and yards are read off its aerial photo of 2025, the south office is after a photo in
 // the heritage report for the new plan (2023) and the plan's own description: light grey plaster, windows in bands of four, a canopy above the two lowest
-// floors. Guesses: the north office's windows and roof slopes (only seen from afar), the yards' walls, everything behind the glass. The screen shows no advert.
+// floors. The north office's street front is after a drawing in the same plan (p. 40). Guesses: its other sides and roof slopes, the yards' walls, everything behind the glass. The screen shows no advert.
 // Local frame: x east, z south, 0,0 at 1200,1000 in the world, y = 0 on the pavement, 4.3 m above the sea.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
@@ -93,7 +93,7 @@ function southOffice(p, f, drop) {
 }
 
 function northOffice(p, f, drop) {
-  const [north, east, south, west] = edges(NORTH), low = p.grow(NORTH, 0.4), tall = 15.6;
+  const [north, east, south, west] = edges(NORTH), low = p.grow(NORTH, 0.4);
   for (const e of [north, east, south, west]) wall(f, e, -drop, EAVES_N, GREY);
   f.band(NORTH, EAVES_N - 0.12, EAVES_N + 0.12, 0.4, LIP);
   const rim = (x, z, inner) => (!inner ? EAVES_N + 0.12 : SLOT.some((v) => v[0] === x && v[1] === z) ? EAVES_N + 1 : TOP - 0.6);
@@ -102,27 +102,38 @@ function northOffice(p, f, drop) {
     f.walls(ring, floor, y1, WHITE, true); over(f, ring, [], () => floor, FLOOR);
     for (const e of inward(ring)) if (e.len > 8) for (let y = floor + 1; y < EAVES_N - 2; y += 3.3) for (let i = 0, n = Math.round(e.len / 2.6); i < n; i++) plain(f, e, (e.len * (i + 0.5)) / n, 1.5, y, 1.6);
   }
-  // Two high floors of glass between round columns, a strong ledge, and three rows of nearly square windows above it
-  for (const e of [north, west]) { // on the north side only up to the low house that joins the office to the arena
-    const bays = Math.round(e.len / 5.8), step = e.len / bays;
-    f.block(...at(e, e.len / 2), ...e.n, e.len + 0.9, tall, tall + 0.75, 0.45, WHITE); f.block(...at(e, e.len / 2), ...e.n, e.len, 7.4, 8, 0.2, WHITE);
-    for (let i = 0; i < bays; i++) {
-      const q = at(e, step * (i + 0.5));
-      if (e === north && q[0] > 3.5) break;
-      const o = { frame: DARK, fw: 0.05, out: 0.02, bars: [2, 0], thick: 0.04, depth: 0.45, lit: 0.6 };
-      f.window(...q, ...e.n, 0.35, step - 1.1, 6.6, o); f.window(...q, ...e.n, 8.4, step - 1.1, 6.8, { ...o, bars: [2, 1] });
-    }
-    for (let i = 0; i <= bays; i++) { const [x, z] = at(e, Math.min(e.len - 0.5, Math.max(0.5, step * i)), 0.12); if (e === west || x < 3.5) p.limb([x, -drop, z], [x, tall, z], 0.42, 0.42, PIER, 10); }
-  }
-  for (const e of [north, west, east]) for (let k = e === east ? 1 : 0; k < 3; k++) { // the hall hides the first of them on the east side; on the lowest every other window has a rail of glass, on the top one all sit flush
-    const n = Math.round(e.len / 2.9), y = 17.2 + k * 3.15;
-    f.row(e, n, y, k ? 1.7 : 1.9, k ? 1.75 : 2.3, { frame: WOOD, fw: 0.06, out: 0.03, bars: [1, 0], depth: 0.2, lit: 0.35, margin: 0.8 });
-    if (!k) for (let i = 0; i < n; i += 2) { const t = 0.8 + ((e.len - 1.6) * (i + 0.5)) / n; panel(f, e, t - 1, t + 1, y, y + 0.95, 0.12, SKY); }
-  }
+  // The street front after the drawing in the city's plan (its long balcony is only proposed): thirteen bays, `u` metres from the arena's end. Below, high openings on three
+  // floors, the second with balconies, the third with a rail of glass; then a row of round windows and two bands of four. The corner by the arena is cut open, on one round column.
+  const DEEP = { frame: DARK, fw: 0.05, out: 0.02, bars: [1, 1], thick: 0.04, depth: 0.45, lit: 0.5 }, FOUR = { frame: WOOD, fw: 0.05, out: 0.03, bars: [3, 0], thick: 0.06, depth: 0.16, lit: 0.35 };
+  const U = [5.2, 10.1, 14.9, 20.4, ...Array.from({ length: 9 }, (_, i) => 25.3 + i * 4.86)], street = (u) => west.len - u;
+  const round = (t, y, rad, d, hex) => { const P = (k) => { const w = (k * Math.PI) / 8, [x, z] = at(west, t + rad * Math.cos(w), d); return [x, y + rad * Math.sin(w), z]; }, [x, z] = at(west, t, d); for (let k = 0; k < 16; k++) f.tri(hex, P(k), P(k + 1), [x, y, z], [west.n[0], 0, west.n[1]]); };
+  U.forEach((u, i) => {
+    const q = at(west, street(u)), hidden = u > 53 && u < 64; // behind the round bay
+    for (const y of [21.2, 24.3]) f.window(...q, ...west.n, y, 3.4, 1.3, FOUR);
+    if (!hidden) { round(street(u), 18.4, 0.72, 0.03, WOOD); round(street(u), 18.4, 0.62, 0.05, UNLIT); panel(f, west, street(u) - 0.03, street(u) + 0.03, 17.8, 19, 0.07, WOOD); }
+    if (i > 1 && i < 11) f.window(...q, ...west.n, 0.9, 3, 5.2, DEEP);
+    if (i < 2 || hidden) return;
+    const [t, w] = i < 12 ? [street(u), 3] : [street(64.8), 2.2], p2 = at(west, t); // the last one is narrower, beside the round bay
+    f.window(...p2, ...west.n, 7.4, w, 4.1, DEEP); f.window(...p2, ...west.n, 13.1, w, 3.1, DEEP); panel(f, west, t - w / 2 - 0.1, t + w / 2 + 0.1, 13.1, 14.1, 0.12, SKY);
+    if (i < 12) f.block(...at(west, street(u)), ...west.n, 3.6, 7.05, 7.3, 0.7, WHITE);
+    panel(f, west, t - w / 2 - (i < 12 ? 0.25 : 0.1), t + w / 2 + (i < 12 ? 0.25 : 0.1), 7.35, 8.35, i < 12 ? 0.66 : 0.12, SKY);
+  });
+  f.window(...at(west, street(61.6)), ...west.n, 0.9, 7.6, 5.2, { ...DEEP, bars: [5, 2] });
+  f.block(...at(west, west.len / 2), ...west.n, west.len + 0.4, EAVES_N - 0.75, EAVES_N - 0.45, 0.15, WHITE);
+  panel(f, west, street(11.6), street(0.4), -drop, 16.1, 0.03, BLACK[1]); for (let u = 0.8; u < 11.6; u += 0.9) panel(f, west, street(u) - 0.05, street(u) + 0.05, -drop, 16.1, 0.06, STEEL);
+  { const [x, z] = at(west, street(2.6), 0.05); p.limb([x, -drop, z], [x, 16.1, z], 0.6, 0.6, PIER, 12); }
+  for (const [y0, y1] of [[18.1, 19.7], [21.8, 23], [24.6, 25.6]]) { panel(f, west, street(2.2), street(0.4), y0, y1, 0.04, DARK); panel(f, north, 0.4, 2.2, y0, y1, 0.04, DARK); }
+  // On the north side glass up to the low house that joins the office to the arena; above it, and to the halls, bands of four as on the street
+  for (let i = 0; i < 9; i++) { const q = at(north, 3 + i * 5.8); if (q[0] > 3.5) break; f.window(...q, ...north.n, 0.35, 4.7, 6.6, { ...DEEP, bars: [2, 0] }); f.window(...q, ...north.n, 8.4, 4.7, 6.8, { ...DEEP, bars: [2, 1] }); }
+  for (const e of [north, east]) for (const y of e === east ? [21.2, 24.3] : [17.9, 21.2, 24.3]) for (let i = 0, n = Math.round((e.len - 3) / 4.86); i < n; i++) f.window(...at(e, 3 + ((e.len - 3.6) * (i + 0.5)) / n), ...e.n, y, 3.4, 1.3, FOUR);
+  // The top floor stands back from the street, from the round stair to the glass atrium
+  const loft = [[24.6, 4.3], [66.9, 4.3], [66.9, 9.5], [24.6, 9.5]].map(([u, d]) => at(west, street(u), -d));
+  slab(f, loft, 27, TOP - 0.2, WHITE, GREY); const back = edges(loft)[0], face = back.n[0] < -0.9 ? back : edges(loft).find((e) => e.n[0] < -0.9);
+  for (let i = 0; i < 8; i++) f.window(...at(face, face.len * ((i + 0.6) / 8.2)), ...face.n, 28.1, 3.4, 1.5, FOUR);
   // A round stair on the roof's corner, and a round bay on the street side
   const drum = (x, z, r, y0, y1, hex, top) => { const ring = Array.from({ length: 20 }, (_, i) => [x + Math.cos((i / 20) * Math.PI * 2) * r, z + Math.sin((i / 20) * Math.PI * 2) * r]); f.walls(ring, y0, y1, hex); lid(f, ring, [x, z], y1, top); };
   drum(-1.6, -27.5, 3.7, EAVES_N, TOP + 0.6, PALE, SLAB);
-  const bay = at(west, west.len * ((18.5 - 10) / 66.8), -2.6); drum(...bay, 5.2, 8.4, 21.2, SKY, SLAB); drum(...bay, 5.3, 8, 8.5, WHITE, WHITE);
+  const bay = at(west, west.len * ((18.5 - 10) / 66.8), -2.6); drum(...bay, 5.2, 8.4, 21.1, SKY, SLAB); drum(...bay, 5.3, 8, 8.5, WHITE, WHITE);
   for (let i = 0; i < 20; i++) { const P = (k) => [bay[0] + Math.cos((k / 10) * Math.PI) * 5.3, 8, bay[1] + Math.sin((k / 10) * Math.PI) * 5.3]; f.tri(WHITE, P(i), P(i + 1), [bay[0], 8, bay[1]], [0, -1, 0]); }
   // The canopy at the corner towards the arena, with a red edge
   slab(f, [[-8.5, -48.3], [-6.8, -34.7], [-9.4, -37.2], [-10.7, -41.6], [-10.7, -42.4], [-4.2, -74.7], [-0.5, -69.9], [6.7, -63.8], [3.4, -45.9]], 8.2, 9, SLAB, RED);
@@ -159,7 +170,7 @@ export default [{
   name: 'Offices and entrance of the trade fair', at: [1200, 1000], also: [[1225, 1021], [1205, 1050], [1260, 1085]],
   gone: [[1192, 955], [1250, 1096]], // two canopies that one rides under
   origin: [1200, 1000], heading: 0, door: [-3, 23], gates: false,
-  solids: [[[35.5, 74.4], [41.1, 73.7], [42.4, 83.2], [36.7, 83.9]], [[0.5, 18.4], [-0.5, 18.5], [-9.2, -48.2], [-8.2, -48.3]], // the pillar, and the columns along Skånegatan
+  solids: [[[35.5, 74.4], [41.1, 73.7], [42.4, 83.2], [36.7, 83.9]], rect(-9, -7.7, -46.4, -45.1), // the pillar, and the round column at the arena's corner
     ...[...ARENA_POSTS, ...PORCH_POSTS, ...SQUARE_POSTS].map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2))],
   build(p, f, drop) { northOffice(p, f, drop); atrium(f, drop); southOffice(p, f, drop); entrance(p, f, drop); },
 }];
