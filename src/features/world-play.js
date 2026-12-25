@@ -44,7 +44,7 @@ export default {
       if (far && !job) return;
       job ??= build();
       let step;
-      if (ctx.spare(() => (step = job.next()).done)) done = true;
+      if (ctx.spare(() => (step = job.next()).done)) { done = true; job = null; }
     });
   },
 };

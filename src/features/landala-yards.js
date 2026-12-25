@@ -4,6 +4,7 @@ import { triangulateRings } from '../core/geo.js';
 import { drape } from '../core/drape.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { LANDALA_ROWS, LANDALA_BRICK } from '../yards/landala-beds.js';
+import { LOOKS } from '../buildings/districts/guldheden.js';
 
 const LONGEST = 5;               // m, of one row: the ground bends
 const WALLED = 1.2;              // m: narrower rows fill a bed between two walls
@@ -15,6 +16,8 @@ export default {
   order: 42,
   init(ctx) {
     const { THREE, scene, terrain } = ctx;
+    // The octagon of the care home stands on the ground, mostly outside the outline that the map has of the house: buildings.js makes only that one solid.
+    ctx.addCollider(Float64Array.from(LOOKS.careOctagon.tower.ring, (v, i) => (i % 2 ? -v : v)), 'building');
     const items = LANDALA_ROWS.flatMap(([[ax, az], [bx, bz], wide], n) => {
       const long = Math.hypot(bx - ax, bz - az), many = Math.ceil(long / LONGEST), rot = Math.atan2(bx - ax, bz - az);
       return Array.from({ length: many }, (_, i) => {
