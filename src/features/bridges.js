@@ -29,6 +29,8 @@ import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
+import { onNewEdge } from '../landmarks/flood-wall.js';
+import { drawFlushEdge, PROUD } from '../bridges/flush-edge.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
 import { byStep, drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
 import { buildShore } from '../bridges/shore.js';
@@ -1023,16 +1025,36 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (rim) { structure.strip(a, b, o, o - side * 0.3, rim, 'concrete'); structure.wall(a, b, o - side * 0.3, -0.05, rim, 'concrete'); }
       structure.strip(p, t, Math.max(o, e), Math.min(o, e), 0, k[2]);
     }
-    // The pale concrete under a deck of a river bridge ends with it where a lower one lies beside it: it would lie on that one's asphalt.
-    const onLower = (side, gap) => {
-      if (!major || gap === null) return false;
-      const o = side * (hw + 0.25), y = (a.y + b.y) / 2, n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, y, d);
-      return !!n && covers(n) && y - n.y < 1 && n.y < y + top;
+    // The pale concrete under a deck of a river bridge ends where a lower one beside it begins: it would lie on that one's asphalt.
+    const upTo = (p, side, gap, w) => { // m from the middle, on this side
+      if (gap === null) return w;
+      const over = (o) => { const y = p.y + side * o * (p.tilt || 0), n = deckAt(p.x + p.nx * side * o, p.z + p.nz * side * o, y, d); return !!n && covers(n) && y - n.y < 1 && n.y < y + top; };
+      for (let o = hw, last = hw; ; last = o, o = Math.min(w, o + 0.2)) {
+        if (over(o)) { for (let k = 0, to = o; k < 4; k++) { const m = (last + to) / 2; if (over(m)) to = m; else last = m; } return last; }
+        if (o >= w) return w;
+      }
     };
     if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
-    } else structure.strip(a, b, kerbL || footL || stepL || onLower(1, q.gapL) ? hw : q.l, kerbR || footR || stepR || onLower(-1, q.gapR) ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    } else {
+      const l = kerbL || footL || stepL ? hw : q.l, r = kerbR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
+      if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
+      else {
+        structure.strip(a, b, hw, -hw, top, c);
+        const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), tilt: a.tilt + (b.tilt - a.tilt) * t });
+        for (const [side, gap, w] of [[1, q.gapL, l], [-1, q.gapR, r]]) if (w > hw) {
+          const ends = (step) => { const n = Math.max(1, Math.ceil((b.s - a.s) / step)); return Array.from({ length: n + 1 }, (_, k) => upTo(at(k / n), side, gap, w)); };
+          let to = ends(2); // most sides are clear of other decks
+          if (to.some((o) => o < w)) to = ends(0.5);
+          for (let k = 1, from = 0, n = to.length - 1; k <= n; k++) if (k === n || to[k] !== to[from] || to[k + 1] !== to[from]) {
+            const p = at(from / n), e = at(k / n), u = side * to[from], v = side * to[k], edge = side * hw;
+            if (to[from] > hw || to[k] > hw) structure.slant(p, e, Math.max(u, edge), Math.min(u, edge), Math.max(v, edge), Math.min(v, edge), top, c);
+            from = k;
+          }
+        }
+      }
+    }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
@@ -1326,14 +1348,20 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       }
       const planks = planksAt((ax + bx) / 2, (az + bz) / 2);
       if (planks !== null) { drawPlankEdge(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], ground, foot, planks, [IN, OUT, edgeTop]); continue; }
-      const steps = atSteps((ax + bx) / 2, (az + bz) / 2), y = steps ? e.g + 0.03 : edgeTop; // no raised stone at the head of steps
+      const steps = atSteps((ax + bx) / 2, (az + bz) / 2), flush = onNewEdge((ax + bx) / 2, (az + bz) / 2);
+      const y = steps ? e.g + 0.03 : flush ? e.g + PROUD : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
-      structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
       structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, 'granite');
-      const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
-      structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
+      if (flush) {
+        const beyond = [!k && ends.get(key(ax, az)), k === n - 1 && starts.get(key(bx, bz))];
+        drawFlushEdge(structure, { ai: [aix, aiz], bi: [bix, biz], ao: [aox, aoz], bo: [box, boz], street: e.g, kerb: edgeTop, raised: beyond.map((o) => o && !onNewEdge(o.mx, o.mz)) }, ground);
+      } else {
+        const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
+        structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
+        structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
+      }
       run += l / n;
-      if (e.p.harbour && run > 20 && !atFence(ax, az)) { run = 0; bollards.push(ax + e.nx * 0.2, y, az + e.nz * 0.2, 1); }
+      if (e.p.harbour && run > 20 && !atFence(ax, az)) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
     }
   }
 }
