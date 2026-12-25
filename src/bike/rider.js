@@ -207,7 +207,7 @@ export function buildRider(ctx) {
       lean.rotation.x = -Math.atan(pitch);
     }
 
-    if (!lights && ctx.sky?.night > 0.05) lights = createLights(ctx, g, { front: fork, frontAt: headlamp, rear: lean, rearAt: TAILLAMP });
+    if (!lights && ctx.sky) lights = createLights(ctx, g, { front: fork, frontAt: headlamp, rear: lean, rearAt: TAILLAMP });
     lights?.(player.heading + steer, lift);
 
     // Uphill the rider leans into the hill, downhill sits up; with the bike in a corner the head stays nearly level.

@@ -7,7 +7,7 @@ of 2022, as in measure_heights.py: every roof of 6 m2 and more, 1.5 m and more a
 of our houses is cut to its wall. The class is ours: the base map has none. GONE: [x, y] in dm, the middle of the box round a house: no roof in
 the base map, and in the aerial photo of 2025 parked cars, a terrace or bare ground in its place.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack
@@ -22,6 +22,9 @@ GONE = [
     (9912, -32012),  # an open yard behind a wall at Doktor Forselius backe
     (202, -21638),  # where Guldhedsskolan's new hall stands
 ]
+
+# x, y in dm of the middle, class, height in dm from the street up: low houses half in the slope that the map calls offices, flat-roofed, with paving or a drive in front.
+RENAMED = [(-692, -17761, "shed", 30), (249, -18931, "garages", 44)]
 
 MISSING = [
     (61, "service", [-9948,-27165,-9806,-27267,-9855,-27335,-9997,-27233]),  # in the walled yard of the Botanical Garden
@@ -237,6 +240,11 @@ def main(data):
         i = min(range(len(houses)), key=lambda k: abs(houses[k]["r"][0][0] - at[0]) + abs(houses[k]["r"][0][1] - at[1]))
         houses.insert(i + 1, {"r": [ring], "h": h, "c": c, "g": 1, "e": 1, "new": 1})
         added += 1
+    for x, y, c, h in RENAMED:
+        b = min(houses, key=lambda b: math.dist(middle(b["r"][0]), (x, y)))
+        if math.dist(middle(b["r"][0]), (x, y)) > 15:
+            raise SystemExit(f"no house at {x}, {y}")
+        b["c"], b["g"], b["h"] = c, 1, h
     print(f"{added} houses added, {removed} taken out")
     layer["buildings"] = houses
     pack.write_layer(path, layer)

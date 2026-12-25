@@ -41,7 +41,7 @@ export const LOOKS = {
   kallTorpaBrick: flats(['#c9ad74', '#c4a66b'], { brick: 1, ...sunny('#e2e1db') }), kallTorpaCream: flats(['#e5dcc2', '#e3d8bd'], sunny('#e2e1db')), kallTorpaBrown: flats(['#e7e5dd'], sunny('#7d5040')),
   ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewDeck: planted('#a5a5a0', DECK), kallNewShed: { style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0', felt: '#8f989f' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
-  kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
+  kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']), kallCareHips: flats(['#ddd3c0'], { plain: 1, roof: 'hipped', bend: 1, pitch: 0.6, felt: '#a8756a' }), kallCareLodge: flats(['#ddd3c0'], { plain: 1, roof: 'hipped', pitch: 0.6, dormers: 2, felt: '#c98a5e' }),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')), kallCentreShops: { ...hall('#d8cdb6'), cap: '#e4e2da', felt: '#66594f', works: CENTRE_ROOF },
   kallCentreHut: { style: LAMELLA, plain: 1, walls: ['#d8cdb6'], roof: 'hipped', tiles: 1, fresh: 1 },
   // Panels in white, grey and red; a red front on the store.
@@ -133,8 +133,8 @@ const HOUSES = [
   [3851, -1050, 'kallRowLemon'],
   // The school south of them, a house of the old hospital on its hill; the school's tall block and gym and a low shop, all with flat roofs.
   [3871, -882, 'kallCarePlaster'], [3884, -909, 'kallCarePlaster'], [3906, -960, 'kallCarePlaster'], [3930, -991, 'kallCarePlaster'], [3950, -934, 'kallCarePlaster'], [3968, -960, 'kallCarePlaster'],
-  [3948, -615, 'kallCarePlaster'],
-  [3907, -582, 'kallCarePlaster'],
+  [3948, -615, 'kallCareLodge'],
+  [3907, -582, 'kallCareHips'],
   [3880, -927, 'kallGym'], [3945, -969, 'kallGym'], [3965, -1095, 'kallGym'],
   // More of Västra Torpa: walls and balconies by the photo of 2017.
   [3812, -1849, 'kallTorpaBrown'], [3843, -1814, 'kallTorpaBrown'],
