@@ -16,12 +16,12 @@ from build_rocks import ground
 # Each area gets a file floors-<name>.js: its districts in src/ui/map/districts.js (None: the houses in no outline), and the box they stand in,
 # (west, north, east, south), x east and z south in m, None for all of the districts. The middle of a house decides, and the smallest outline round it.
 AREAS = {
-    # T55
-    "skar": (["Skår"], (-9999, 1700, 9999, 9999)),
-    "kalleback": (["Kallebäck"], None),
+    # T57: south of Högsbohöjd and Högsbotorp
+    "south-of-the-hospital": ([None], (-4000, 4480, -1480, 4860)),
     "grimmered": (["Grimmered"], (-5000, 3020, 0, 3650)),
     # T70
     "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),
+    "skar": (["Skår"], (-9999, 1700, 9999, 9999)), "kalleback": (["Kallebäck"], None),  # T55
     "grimmered-west": ([None], (-5000, 2500, -4000, 5000)),
     # T48: north of the river. The outlines run on past the box and over the water.
     "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),

@@ -3,6 +3,7 @@
 // Usage: node tests/solar-panels.mjs
 // run-all: 2 s
 import { readFileSync } from 'node:fs';
+import { FLOORS as FLOORS_HOSPITAL } from '../src/buildings/districts/south-of-the-hospital.js';
 import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
@@ -34,7 +35,8 @@ import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
-const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
+const FLOORS = [...FLOORS_HOSPITAL,
+  ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER); // west and south of Grimmered
 
