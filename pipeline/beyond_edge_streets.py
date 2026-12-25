@@ -33,7 +33,8 @@ NOT = {"motorway", "trunk"}
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
 MOVED = 2                              # m: so far may street_middles.py have moved a street's end off the line
 REACH = 1.5                            # m: a street that goes further beyond the line than this is one of these, not the city's
-SHORT = 30                             # m: so short a rest of a street of the city is as wide as the rest of it
+SHORT = 30                             # m: so short a rest of a street is as wide as the rest of it
+STEP = 20                              # dm: as in tests/street-widths.mjs
 
 
 def fetch(raw, name):
@@ -107,6 +108,29 @@ def streets(strip, raws, houses):
                 if ow: s["ow"] = ow
                 (over if "is_bridge" in flags and not tunnel and g.crosses(highways) else out).append(s)
     return out, over
+
+
+def as_wide_as_the_rest(new, others):
+    """No square step in the kerb where one of the new streets goes on, with as many lanes: a short piece, often what the line has cut off, is as wide as
+    the next, also one of the city; and one without a width of its own as wide as a longer one that has it. Between two measured ones a step up to STEP stays."""
+    segs = others + new
+    ends = street_widths.junctions(segs)
+    for k in range(len(others), len(segs)):
+        for o in street_widths.follows(segs, ends, k):
+            a, b = segs[k], segs[o]
+            if a.get("n") != b.get("n") or a.get("ln") != b.get("ln") or not (street_widths.plain(a) and street_widths.plain(b)):
+                continue
+            if "w" in a and "w" in b:
+                narrow, wide = sorted((a, b), key=lambda s: s["w"])
+                if wide["w"] - narrow["w"] > STEP:
+                    if line_of(wide).length < SHORT:  # measured into the mouth of the next junction
+                        wide["w"] = narrow["w"]
+                    elif line_of(narrow).length < SHORT:
+                        narrow["w"] = wide["w"]
+            elif "w" in a or "w" in b:
+                usual, known = sorted((a, b), key=lambda s: "w" in s)
+                if beyond(usual) and line_of(usual).length < line_of(known).length:
+                    usual["w"] = known["w"]
 
 
 def mark_ends(new, others, strip):
@@ -192,6 +216,7 @@ def main(raw, data, only):
         street_widths.fix(new, *layout, solid)
         alone = join(new, city + added, strip, before)
         new = [s for s in new if line_of(s).length > 0]  # join() may bring both ends of a very short piece to the same place
+        as_wide_as_the_rest(new, city + added)
         mark_ends(new, city + added + over, strip)
         stop_short(new, STRtree([Polygon(zip(r[::2], r[1::2])) for r in solid]))
         no_pavements.fix(new, layout[0])
