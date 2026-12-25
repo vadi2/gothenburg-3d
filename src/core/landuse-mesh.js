@@ -20,8 +20,8 @@ const GARDEN_RED = 0.95;
 export function landuseMesh(landuse) {
   const pos = [], col = [];
   const c = new Color();
-  const bed = (l) => l.c === 'flowerbed'; // last, or the lawn or the park round them lies on top
-  for (const l of [...landuse.filter((l) => !bed(l)), ...landuse.filter(bed)]) {
+  // Beds last, or the lawn or the park round them lies on top.
+  for (const l of [...landuse].sort((a, b) => (a.c === 'flowerbed') - (b.c === 'flowerbed'))) {
     const hex = COLORS[l.c];
     if (!hex) continue;
     c.set(hex);

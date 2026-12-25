@@ -12,7 +12,8 @@ const STEP = 0.2;     // m between plants
 const HIGH = 0.2;     // m, the mound in its middle
 const MAX_ABOVE = 120; // m above the ground
 const PLACE = 40;     // m; beds this near to each other are one place
-const APART = { standard: 0.32, cinematic: 0.26 }, DRIFT = 1.1, GARDEN = 18; // m between perennials; across a drift of one kind; beds this near to each other are one place
+const APART = { standard: 0.32, cinematic: 0.26 }, DRIFT = 1.1; // m between perennials; m across a drift of one kind
+const GARDEN = 18;    // m; like PLACE, for beds of perennials
 // Perennials: colour of the blossoms and size, 1 is 0.3 m high. Two are only leaves.
 const KINDS = [[0.3, 0.2, 0.55, 1.35], [0.62, 0.16, 0.4, 1.45], [0.75, 0.72, 0.66, 1.2], [0.72, 0.42, 0.05, 1.3], [0.12, 0.2, 0.06, 1.7], [0.2, 0.26, 0.13, 1.2]];
 
@@ -51,6 +52,8 @@ export default {
     ground.add(mounds);
     scene.add(ground);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
+    let settled = false;
+    ctx.stats.parkFlowers = 0;
     const plantOut = (place) => {
       const plants = place.plants ?? place.rings.flatMap((ring) => perennials(ctx, ring));
       for (let i = plants.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plants[i], plants[j]] = [plants[j], plants[i]]; } // so that the first few are spread evenly
@@ -63,18 +66,18 @@ export default {
       mesh.userData.noTile = true;
       mesh.computeBoundingSphere();
       scene.add(mesh);
-      place.all = plants.length;
+      ctx.stats.parkFlowers += place.all = plants.length;
       place.plants = place.rings = null;
     };
     for (const place of places) if (place.plants) plantOut(place);
     ctx.sky?.onChange?.((sky) => { for (const k of [petals, soil]) k.color.setScalar(sky.rain ? 0.72 : 1); });
-    ctx.stats.parkFlowers = places.reduce((n, p) => n + p.all, 0);
     ctx.onUpdate(() => {
       const { x, y, z } = camera.position;
+      settled ||= !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads); // trees, lamps and benches were there first
       for (const p of places) {
-        const d = Math.hypot(p.x - x, p.z - z, Math.max(0, y - ctx.heightAt(p.x, p.z)));
-        if (!p.mesh) { if (d < reach + 20) plantOut(p); continue; } // seen from the next frame on
-        p.mesh.visible = d < reach + 20 && y - ctx.heightAt(p.x, p.z) < MAX_ABOVE;
+        const above = y - ctx.heightAt(p.x, p.z), d = Math.hypot(p.x - x, p.z - z, Math.max(0, above)), near = d < reach + 20;
+        if (!p.mesh) { if (near && settled) plantOut(p); continue; } // seen from the next frame on
+        p.mesh.visible = near && above < MAX_ABOVE;
         p.mesh.count = d < fewer ? p.all : Math.round(p.all * 0.45);
       }
     });

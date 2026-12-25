@@ -2,12 +2,13 @@
 The map only has its paths and the lawn in the middle; the game paved the rest.
 
 Usage: python3 -I pipeline/heden_garden.py [DATA_DIR]   (default: public/data)
-Run after build_city.py; needs shapely. Running it twice changes nothing. The hedges are in cemetery_hedges.py (BY_EYE).
+Run after build_city.py; needs numpy and shapely. Running it twice changes nothing. The hedges are in cemetery_hedges.py (BY_EYE).
 Source: the aerial photos of 2021 and 2025 (Göteborgs Stad, CC0): each has in the sun what lies in shade in the other. Of the southern corner
 neither shows much; that the lawns go on there is assumed. Left out: the coloured rubber under the climbing frames and the steps of the small stage.
 """
 import json, pathlib, sys
 
+import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
@@ -37,9 +38,9 @@ AREAS = [
 def main(data):
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
-    middle = lambda item: shapely.Polygon([(item["r"][0][i] / 10, item["r"][0][i + 1] / 10) for i in range(0, len(item["r"][0]), 2)]).representative_point()
-    items = [a for a in layer["landuse"] if not ("new" in a and YARD.contains(middle(a)))]
-    lawn = next(k for k, a in enumerate(items) if a["c"] == "grass" and YARD.contains(middle(a)))
+    in_yard = lambda item: YARD.contains(shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10).representative_point())
+    items = [a for a in layer["landuse"] if not ("new" in a and in_yard(a))]
+    lawn = next(k for k, a in enumerate(items) if a["c"] == "grass" and in_yard(a))
     items[lawn + 1:lawn + 1] = [{"r": [dm([(x, -z) for x, z in ring])], "c": kind, "new": 1} for kind, ring in AREAS]  # behind the mapped lawn, marked "new": see pack.py
     layer["landuse"] = items
     pack.write_layer(path, layer)

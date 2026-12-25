@@ -4,7 +4,7 @@ along the first, src/features/park-hedges.js plants the second.
 Usage: python3 -I pipeline/cemetery_hedges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the type "Häck".
 Writes cemetery-hedges.json: {hedges: [[x, y, x, y, ...]]} in decimetres, those on the land of a cemetery only, and
-park-hedges.json, the same for parks, but not between houses.
+park-hedges.json, the same for parks, but not between houses, and those of BY_EYE.
 """
 import json, math, pathlib, sys, zipfile
 
