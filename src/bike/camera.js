@@ -23,6 +23,7 @@ const AHEAD = 8, LOOK_UP = 2.9;   // m: where it looks, ahead of the rider and a
 const SIDE = 1.2, SEE = 4.5;      // m: furthest drift to the side; how far walls beside the rider matter
 const CAR_ROOM = 0.4;             // m it keeps from parked cars, when it drifts to the side
 const ROOF = 0.3;                  // m below a ceiling
+const TOO_LOW = 2; // m, where the ground comes this near to a roof the camera stays above it
 const KEEP_IN = 0.5;               // how far from the middle the rider may slide, as a share of half the view
 const HEAD = 1.5, KEEP_UP = 0.72; // m: the rider's head, and how far down the picture it may be, as a share of half the view
 const WHEEL = 0.6, WHEELS_IN = 0.93, CLOSE = 3; // m: rear tyre behind the rider; how far down the picture it may be; nearer than this (m) it need not be in it
@@ -112,7 +113,7 @@ export function createChaseCamera(ctx, player) {
     let room = 3.2 + Math.max(0, Math.sin(cam.pitch)) * BACK; // more than it ever needs
     for (const d of [0, cam.back / 2, cam.back - 2 * soon, cam.back - soon, cam.back]) {
       const roof = ctx.roofAt(x - s * d, z - c * d);
-      if (roof && roof.under > y) room = Math.min(room, roof.under - y - ROOF);
+      if (roof && roof.under > y && roof.under - ctx.heightAt(x - s * d, z - c * d, y) > TOO_LOW) room = Math.min(room, roof.under - y - ROOF);
     }
     return room;
   }

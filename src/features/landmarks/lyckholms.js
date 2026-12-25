@@ -7,7 +7,6 @@ import { at } from './school-jarntorget.js';
 
 const RED = paint('#a07c70', 'brick'), DEEP = paint('#96705f', 'brick'), YELLOW = paint('#b5a588', 'brick'), PALE = paint('#b3a68e', 'ochre'), FOOT = paint('#a89d88', 'granite'), GREY = paint('#9a958a', 'step');
 const SHEET = paint('#8f5f5a', 0), BROWN = paint('#8f5a45', 0), DARK = paint('#7d4a46', 0), RUST = paint('#98877b', 0), ZINC = paint('#5d656b', 'slate'), TAR = paint('#3a3230', 0), WOOD = paint('#5b3d30', 'wood'), PLASTER = paint('#a9857a', 'ochre'), DOOR = paint('#74808a', 0), HOLE = paint('#1d1a19', 0), BLIND = paint('#a08c79', 0);
-const STREET_OFF = 1.1; // m: so far west of the real opening ends the one the street on the map cuts; 0 when the street is moved (issue #1217)
 const ROW = { origin: [1888.9, 2173.4], heading: 14.05 }; // the row's own grid: x along the street, z towards it
 
 export default [
@@ -103,11 +102,11 @@ function malthouse(p, f, drop) {
   steps(p, south, len - 2.4, 1.9, EAVE, 4, 0.8, RED, { tip: 0.2 });
 
   // The gateway to the yard: grey plaster with one pier, against the old row on the other side, and slopes that climb to the clock and the
-  // small house of the bell. The street decides where the opening is cut, so the pier keeps clear of it.
+  // small house of the bell. The street on the map runs through its middle.
   {
     const n = south.n, [x, z] = at(south, south.len - SEEN), D = 0.5, P = (a, y, b = D) => [x - n[1] * a + n[0] * b, y, z + n[0] * a + n[1] * b]; // a: along the wall from the old row
     const slab = (a0, a1, y0, y1) => p.prism([[a0, D], [a1, D], [a1, 0], [a0, 0]].map(([a, b]) => { const q = P(a, 0, b); return [q[0], q[2]]; }), y0, y1, GREY, GREY);
-    const pier = OPEN + STREET_OFF, end = pier + 1, m = end / 2, up = [0, 1, 0], out = [n[0], 0, n[1]];
+    const pier = OPEN, end = pier + 1, m = end / 2, up = [0, 1, 0], out = [n[0], 0, n[1]];
     slab(pier, end, -drop, 3.8); slab(0, end, 3.8, 4.8);
     f.quad(GREY, P(0, 4.8), P(end, 4.8), P(m + 0.9, 6.1), P(m - 0.9, 6.1), out);
     for (const [a, b] of [[end + 0.1, m + 0.85], [-0.02, m - 0.85]]) f.quad(BROWN, P(a, 4.8, D + 0.1), P(b, 6.15, D + 0.1), P(b, 6.15, 0), P(a, 4.8, 0), up);
