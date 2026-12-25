@@ -58,13 +58,13 @@ export function floors(F, ts, sills, { trim }, h = 1.8) {
 export const SHOP = (clay, w) => ({ frame: clay, bar: SASH, bars: [w > 1.5 ? 2 : 1, 1], fw: 0.14, out: 0.04, arch: 0.22, lit: 0.85 });
 /** Where the edges of the eaves, `d` out from two walls that follow each other, meet. */
 export const meet = (a, b, d) => { const k = a.n[0] * b.n[1] - a.n[1] * b.n[0], u = a.a[0] * a.n[0] + a.a[1] * a.n[1] + d, w = b.a[0] * b.n[0] + b.a[1] * b.n[1] + d; return [(u * b.n[1] - w * a.n[1]) / k, (a.n[0] * w - b.n[0] * u) / k]; };
-/** Eaves along the street fronts `list` (in order): soffit, gutter board and brackets. Returns their outer edge, one [from, to] for each front. */
+/** Eaves along the street fronts `list` (in order): soffit, gutter board and brackets. Returns their outer edge, one [from, to] for each front. No brackets if `pitch` is 0. */
 export function eaves(f, E, list, y, d, trim, pitch = 1.25) {
   const pts = [off(E[list[0]].a, E[list[0]].n, d), ...list.slice(1).map((k, i) => meet(E[list[i]], E[k], d)), off(E[list.at(-1)].b, E[list.at(-1)].n, d)];
   return list.map((k, i) => {
     const e = E[k], g = edge(pts[i], pts[i + 1]);
     f.quad(trim, V(e.a, y - 0.15), V(e.b, y - 0.15), V(g.b, y - 0.15), V(g.a, y - 0.15), [0, -1, 0]); f.quad(RIM, V(g.a, y - 0.17), V(g.b, y - 0.17), V(g.b, y + 0.02), V(g.a, y + 0.02), N3(e.n));
-    front(f, e).brackets(y - 0.44, y - 0.15, pitch, 0.1, d * 0.75, trim); return [g.a, g.b];
+    if (pitch) front(f, e).brackets(y - 0.44, y - 0.15, pitch, 0.1, d * 0.75, trim); return [g.a, g.b];
   });
 }
 const chimneys = (f, list) => { for (const [x, z, y0, y1, w, d] of list) f.chimney(...place(x, z), y0, y1, w, d, CHIM); };

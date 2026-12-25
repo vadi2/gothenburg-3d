@@ -43,11 +43,11 @@ function foot(p, F, hex = STONE, high = 0.4) {
 /** Window of a wooden house: flat surround, a slab over it. */
 const pane = (F, t, y, w, h, trim, bar, hood = true) => { F.window(t, y, w, h, { frame: trim, bar, bars: [1, h > 1.7 ? 2 : 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.42 }); if (hood) F.hood(t, y + h + 0.13, w + 0.45, trim); };
 /** Shop window from knee height to `top`, higher where the ground rises. */
-const shop = (p, F, t, w, top, trim, bar) => { const y = low(p, F.e, t, 0.55); F.window(t, y, w, top - y, { frame: trim, bar, bars: [w > 1.4 ? 1 : 0, 0], fw: 0.13, out: 0.05, depth: 0.12, lit: 0.85 }); F.hood(t, top + 0.16, w + 0.5, trim); };
+const shop = (p, F, t, w, top, trim, bar, hood = true) => { const y = low(p, F.e, t, 0.55); F.window(t, y, w, top - y, { frame: trim, bar, bars: [w > 1.4 ? 1 : 0, 0], fw: 0.13, out: 0.05, depth: 0.12, lit: 0.85 }); if (hood) F.hood(t, top + 0.16, w + 0.5, trim); };
 
 /* ---------- the corner of Skolgatan, 1854 ---------- */
 function old(p, f, drop) {
-  const L = { band: 4.1, eave: 10.1, boards: flat('#dcd6c5'), trim: flat('#e6e1d2'), clay: flat('#dcd6c5'), party: [0, 3], streets: [1, 2] }, SHADE = flat('#b3ac99'), H = 13.2, y = L.eave;
+  const L = { band: 4.1, eave: 10.1, boards: flat('#dcd6c5'), trim: flat('#e6e1d2'), clay: flat('#dcd6c5'), party: [0, 3], streets: [] }, SHADE = flat('#b3ac99'), H = 13.2, y = L.eave;
   const E = round(OLD), [, south, east, north] = E;
   walls(p, f, E, drop, L);
   const tops = [[1.35, 3.8, 6.25, 8.7], [1.45, 2.95, 4.9, 6.9, 8.8, 10.7, 12.5, 14.1]];
@@ -55,17 +55,18 @@ function old(p, f, drop) {
     const F = front(f, e); F.trim = L.trim;
     for (const t of tops[k]) { pane(F, t, 4.55, 1.05, 2.05, L.trim, SASH); pane(F, t, 7.65, 1.05, 1.5, L.trim, DARK, false); }
     // Small openings to the attic between the brackets, right under the eaves.
-    for (const t of tops[k]) F.window(t, 9.42, 0.42, 0.36, { frame: L.trim, bar: DARK, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0 });
+    for (const t of tops[k]) F.window(t, 9.44, 0.42, 0.36, { frame: L.trim, bar: DARK, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0 });
     if (k) { shop(p, F, 1.65, 1.6, 3.1, L.trim, DARK); shop(p, F, 4.6, 1.5, 3.1, L.trim, DARK); way(p, F, 6.75, 1.15, 2.9); for (const t of [8.8, 10.7, 12.5, 14.1]) shop(p, F, t, 1.05, 3.1, L.trim, SASH); }
-    else { for (const t of [1.6, 4.1, 6.4]) shop(p, F, t, 1.55, 3.1, L.trim, DARK); way(p, F, 8.9, 1.15, 2.9); awning(f, at(e, 2.85), e.n, 4.3, 2.75, 3.45, 1.4, GREEN); awning(f, at(e, 6.4), e.n, 1.9, 2.95, 3.45, 0.5, GREEN); }
-    F.strips(0.21, 0.045, 0.3, 3.95, SHADE); F.strips(0.21, 0.045, 4.4, y - 0.65, SHADE);
+    else { for (const t of [1.6, 4.1, 6.4]) shop(p, F, t, 1.55, 3.1, L.trim, DARK, false); way(p, F, 8.9, 1.15, 2.9); awning(f, at(e, 2.85), e.n, 4.3, 2.75, 3.45, 1.4, GREEN); awning(f, at(e, 6.4), e.n, 1.9, 2.95, 3.45, 0.5, GREEN); }
+    F.strips(0.21, 0.045, 0.3, 3.95, SHADE); F.strips(0.21, 0.045, 4.4, 9.28, SHADE); ledge(f, e, 9.28, 9.38, 0.1, L.trim);
+    [0, ...tops[k], e.len].forEach((t, i, all) => { if (i) F.block(i === 1 ? 0.15 : i === all.length - 1 ? e.len - 0.15 : (all[i - 1] + t) / 2, 0.1, y - 0.44, y - 0.15, 0.52, L.trim); });
     ledge(f, e, 4.02, 4.34, 0.24, L.trim); foot(p, F); F.drain(k ? 14.95 : 0.25, -drop, y - 0.3, PIPE, 0.14);
   });
-  const R1 = place(-505.8, 971.9), R0 = mid(north.a, north.b), [[w0, w1], [, s1], [, e1]] = eaves(f, E, [0, 1, 2], y, 0.7, L.trim);
+  const R1 = place(-505.8, 971.9), R0 = mid(north.a, north.b), [[w0, w1], [, s1], [, e1]] = eaves(f, E, [0, 1, 2], y, 0.7, L.trim, 0);
   slab(f, TILE, V(w0, y), V(w1, y), V(R1, H), V(R0, H)); slab(f, TILE, V(w1, y), V(s1, y), V(R1, H)); slab(f, TILE, V(s1, y), V(e1, y), V(R0, H), V(R1, H));
   gable(f, L.boards, e1, w0, y, R0, H, north.n, [east.b, e1], [E[0].a, w0]);
   f.chimney(...place(-505.6, 970.3), H - 0.6, H + 1.5, 1.3, 0.8, CHIM); f.chimney(...place(-505, 965.6), H - 0.6, H + 1.2, 0.8, 0.8, CHIM);
-  f.dormer(...place(-502.9, 968), ...east.n, y + 1.6, 0.9, 0.5, 0.6, DARK, DARK, { rise: 0, sill: 0.1, trim: 0.3, bars: [0, 0], lit: 0 });
+  f.dormer(...place(-502.9, 968), ...east.n, y + 1.85, 0.9, 0.5, 0.6, DARK, DARK, { rise: 0, frame: DARK, bar: DARK, sill: 0.1, trim: 0.3, bars: [0, 0], lit: 0 });
 }
 
 /* ---------- the lower house beside it, 1858 ---------- */
@@ -74,7 +75,7 @@ function young(p, f, drop) {
   const E = round(YOUNG), [west, south, east, north] = E, F = front(f, south); F.trim = L.trim;
   walls(p, f, E, drop, L);
   const axes = [1.4, 3.75, 6.1, 8.45, 10.8, 13.15, 15.5, 18.2];
-  for (const t of axes) { pane(F, t, 4.15, 1.05, 1.75, L.trim, SASH); F.window(t, 6.95, 0.42, 0.34, { frame: L.trim, bar: DARK, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0 }); }
+  for (const t of axes) { pane(F, t, 4.15, 1.05, 1.75, L.trim, SASH); F.window(t, 6.85, 0.42, 0.34, { frame: L.trim, bar: DARK, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0 }); }
   axes.forEach((t, i) => { if (i === 3) return way(p, F, t, 1.15, 2.7); if (i < 7) shop(p, F, t, i % 3 ? 1.2 : 1.6, 2.85, L.trim, SASH); });
   // The gate to the yard under the seam of the two houses, with boarded leaves.
   const g = p.ground(...at(south, 18.2)); F.window(18.2, g + 0.05, 2.3, 2.75 - g, { frame: L.trim, glass: paint('#5b4a3a', 'wood'), bar: DARK, bars: [1, 1], fw: 0.16, out: 0.06, depth: 0.15, door: true, planks: true }); (F.gaps ??= []).push([18.2, 2.6]);

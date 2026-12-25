@@ -53,7 +53,7 @@ function rich(p, f, drop) {
   const E = round(RICH), [west, end, yardE, yardS, yardW, by, M, north] = E, F = front(f, M); F.trim = L.trim;
   walls(p, f, E, drop, L);
   floors(F, [0.85, 14.65], S, L); gateway(F, 2.9);
-  for (const t of [0.85, 5.3, 7.4, 11.7, 14.2]) { const s = low(p, M, t, 0.55), w = t < 1 ? 0.9 : 1.4; F.window(t, s, w, 2.95 - s, SHOP(L.clay, w)); } way(p, F, 9.5, 1.3, 2.8); skin(p, f, F, L); F.drain(0.2, -drop, y - 0.3, PIPE, 0.12);
+  for (const t of [0.85, 5.3, 7.4, 11.7, 14.2]) { const s = low(p, M, t, 0.55), w = t < 1 ? 0.9 : 1.4; F.window(t, s, w, 2.95 - s, SHOP(L.clay, w)); } way(p, F, 9.5, 1.3, 2.8); skin(p, f, F, L); F.drain(M.len - 0.15, -drop, y - 0.3, PIPE, 0.12);
   // The street slope is steep up to a bend, then flatter to a ridge that lies close to the yard.
   const [[e0, e1]] = eaves(f, E, [6], y, 0.6, L.trim), bend = y + 2.3, b0 = off(M.a, M.n, -1.2), b1 = off(M.b, M.n, -1.2), r0 = place(-436.2, 966.4), r1 = place(-435.7, 950.6), a0 = off(yardW.b, yardW.n, 0.4), a1 = off(place(-438, 950.4), yardW.n, 0.4);
   slab(f, RED, V(e0, y), V(e1, y), V(b1, bend), V(b0, bend)); slab(f, RED, V(b0, bend), V(b1, bend), V(r1, H), V(r0, H)); slab(f, RED, V(a0, y), V(a1, y), V(r1, H), V(r0, H));
@@ -61,9 +61,9 @@ function rich(p, f, drop) {
   const line = edge(off(M.a, M.n, -0.25), off(M.b, M.n, -0.25)); for (const t of [1.8, 4.8, 6.8, 9, 11.2, 14.1]) dormer(p, f, line, t, y + 0.35, RED, SASH, 1.15, 1.35);
   // The bay: two floors of boards on a sloping foot, its own strip of roof running into the steep one.
   const B = bay(f, M, 1.7, 13.6, 0.85, 0.5), y0 = L.band + 0.35, G = front(f, B.face), out = (d) => B.ring.map((v) => off(v, M.n, d));
-  f.walls(B.ring, y0, y, L.boards); f.slope(out(-0.7), B.ring, y0 - 0.5, y0, L.trim); p.prism(p.grow(B.ring, 0.4), y - 0.15, y + 0.02, L.trim, RED); f.slope(p.grow(B.ring, 0.4), out(-1.35), y + 0.02, y + 1.3, RED);
+  f.walls(B.ring, y0, y, L.boards); for (const e of [B.left, B.face, B.right]) f.quad(L.trim, V(off(e.a, M.n, -0.7), y0 - 0.5), V(off(e.b, M.n, -0.7), y0 - 0.5), V(e.b, y0), V(e.a, y0), [e.n[0], -1, e.n[1]]); p.prism(p.grow(B.ring, 0.4), y - 0.15, y + 0.02, L.trim, RED); f.slope(p.grow(B.ring, 0.4), out(-1.35), y + 0.02, y + 1.3, RED);
   const axes = spread(0.15, B.face.len - 0.15, 6), pitch = axes[1] - axes[0]; floors(G, axes, S, L);
-  for (const [i, t] of axes.entries()) { G.hood(t, S[0] + 1.94, 1.55, L.trim, i % 2 ? 'tri' : 'arc', 0.36); for (const s of S) G.block(t, 1.15, s - 0.68, s - 0.32, 0.06, L.trim); if (i) G.block(t - pitch / 2, 0.22, y0, 9.75, 0.07, L.trim); }
+  for (const [i, t] of axes.entries()) { G.hood(t, S[0] + 1.94, 1.55, L.trim, i % 2 ? 'tri' : 'arc', 0.36); G.block(t, 1.15, S[1] - 0.68, S[1] - 0.32, 0.06, L.trim); if (i) G.block(t - pitch / 2, 0.22, y0, 9.75, 0.07, L.trim); }
   G.lines(Array.from({ length: 26 }, (_, i) => y0 + 0.2 + i * 0.21), 0.025, L.shade);
   for (const e of [B.left, B.right]) front(f, e).window(e.len / 2, S[0], 0.5, 1.8, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.09, out: 0.04, depth: 0.1 }), front(f, e).window(e.len / 2, S[1], 0.5, 1.8, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.09, out: 0.04, depth: 0.1 });
   // The border under the eaves: a ledge, a row of square fields, small teeth and close brackets.
@@ -75,9 +75,9 @@ function rich(p, f, drop) {
   const K = place(-458.6, 952), J = place(-436.2, 953.3), RW = place(-458.9, 963.8), w1 = off(west.b, west.n, 0.3), w0 = meet(north, west, 0.3), n1 = off(place(-436.2, 950.6), north.n, 0.3), i0 = off(yardE.a, yardE.n, 0.4), I = meet(yardE, yardS, 0.4), I4 = off(place(-436.2, 956.5), yardS.n, 0.4);
   slab(f, RED, V(w0, y), V(w1, y), V(RW, HN), V(K, HN)); slab(f, RED, V(i0, y), V(I, y), V(K, HN), V(RW, HN)); slab(f, RED, V(I, y), V(I4, y), V(J, HN), V(K, HN)); slab(f, RED, V(n1, y), V(w0, y), V(K, HN), V(J, HN));
   gable(f, L.boards, w1, i0, y, RW, HN, end.n);
-  under(f, L.trim, y, w0, west.a, west.b, w1); under(f, L.trim, y, i0, yardE.a, yardE.b, I); under(f, L.trim, y, I, yardS.a, yardS.b, off(yardS.b, yardS.n, 0.4)); under(f, L.trim, y, n1, north.b, w0); under(f, L.trim, y, off(yardW.a, yardW.n, 0.4), yardW.a, yardW.b, a0);
-  const A = around(p, { x: place(-439.6, 0)[0], z: place(0, 960.3)[1], n: yardW.n }, 12); f.walls(A.ring(2), -drop, y + 0.5, L.boards); A.stack([[2.25, y + 0.4], [2.25, y + 0.55], [0.05, y + 2.1]], RED);
-  A.faces(2, 0.7, (e) => { for (const s of [2.8, 5.9, 8.8]) front(f, e).window(e.len / 2, s, 0.65, 1.3, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.05, out: 0.02, depth: 0 }); });
+  under(f, L.trim, y, w0, west.a, west.b, w1); under(f, L.trim, y, i0, yardE.a, yardE.b, I); under(f, L.trim, y, I, yardS.a, yardS.b, off(yardS.b, yardS.n, 0.4)); under(f, L.trim, y, n1, place(-436.2, 950.6), north.b, w0); under(f, L.trim, y, off(yardW.a, yardW.n, 0.4), yardW.a, yardW.b, a0);
+  const A = around(p, { x: place(-439.6, 0)[0], z: place(0, 960)[1], n: yardW.n }, 12); f.walls(A.ring(1.7), -drop, y + 0.5, L.boards); A.stack([[1.95, y + 0.4], [1.95, y + 0.55], [0.05, y + 2.1]], RED);
+  A.faces(1.7, 0.7, (e) => { for (const s of [2.8, 5.9, 8.8]) front(f, e).window(e.len / 2, s, 0.65, 1.3, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.05, out: 0.02, depth: 0 }); });
   back(f, E, [2, 3], [1.2, 4.6, 7.65], { frame: L.trim, bar: SASH }); for (const s of [1.2, 4.6, 7.65]) front(f, yardW).window(8.3, s, 1.05, 1.65, { frame: L.trim, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.02, depth: 0 });
   for (const [x, z, w, h] of [[-436.4, 953.2, 0.9, H], [-436.5, 962.7, 1.1, H], [-458.8, 958.5, 0.9, HN]]) f.chimney(...place(x, z), h - 0.8, h + 1.1, w, 0.7, CHIM);
 }
