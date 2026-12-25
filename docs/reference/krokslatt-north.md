@@ -7,7 +7,7 @@ Looks: `src/buildings/districts/krokslatt-north.js`. Cuts: `pipeline/blocks/krok
 | Place (x, z) | What the sources show |
 |---|---|
 | Office (1731, 2020) | eaves 24.8 m above the sea, grey roof; four white houses for ventilation across the wings; two courts under blue glass; a wooden terrace at 9.5 m between two wings, open to the street; the two parts by the round bays towards the river are one floor higher (27.6 m; the game has plain dark boxes there); solar panels |
-| Old works (1803, 2158) | orange tiles to the south and along the street, green copper to the north; eaves 16.1 to 16.4 m |
+| Old works (1803, 2158) | orange tiles, with sheds of green copper on the slope to the north; eaves 16.1 to 16.4 m |
 | Hall between them (1810, 2168) | dark flat roof at 18.8 m, three rows of glazed north-lights along it |
 | Southern works (1818, 2186) | pink-brown tiles, one slope to the south with a row of roof windows; eaves 15.8 m |
 | Office at the crossing (1847, 2240) | blue-grey flat roof at 16.1 m with white pipes; behind it, by the river, a low part under a dark flat roof at 5.8 m, with a wooden terrace in its northern corner |
@@ -72,6 +72,23 @@ Read on 25 December: outlines and roof heights off the city's base map, roofs an
 **Guessed:** the bridge's walls of glass and how thick its floor is; the stair tower's walls; the car park's walls; the rows of windows on the tower and how many storeys the offices have.
 
 **Not yet:** the white terrace along the northern office's top floor towards the yard, and the trellis on the tower's eastern side.
+
+## Södra vägen and the old works
+
+Read off the aerial photo of 2025 on 25 December, brought back by 1 to 4.5 m, which is how far roofs lean in it.
+
+| Place (x, z) | What the photo shows |
+|---|---|
+| Long row (1463, 1707) | brown tiles to the street and at the northern end, orange towards the hill and at the southern end. Three gabled dormers to the street and two to the hill, under pink sheet; a dormer in copper at the northern end. Towards the hill boxes in red, pink and grey on fields of copper and red sheet; chimneys along the ridge |
+| Old works (1803, 2158) | tiles on both slopes; on the northern one long sheds in copper with white plant between them. The game had the whole slope in copper |
+| South of the works' hall (1818, 2186) | a grey deck, about 14 by 6 m, where the game had tiles |
+| Sheds (1384, 1500), (1394, 1520) | two: one 14.2 m above the sea in the base map, under grey sheet, and a low one with pale strips, which only the photo has. The game had one house of 47 m |
+| Behind the flats (1452, 1573) | a flat grey shed, 12.5 to 12.8 m above the sea |
+| Four yards | asphalt: round the sheds, across the street (1372, 1573), north of Carlanderska (1308, 1567) and before its park (1257, 1556) |
+
+**Guessed:** the sheds' walls and doors, the height of the low one, how high the works' sheds stand, and the ground under the sheds, 9.2 m above the sea.
+
+**Not yet:** the shed and the open pen at (1390, 1468), and the brown slope to the north on the western half of (1818, 2186).
 
 ## Around Eklandagatan's blocks
 
