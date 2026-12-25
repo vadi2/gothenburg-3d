@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { chance, classify, isMeasured, storeys } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
 import { LAMELLA } from '../buildings/styles.js';
-import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
@@ -13,7 +13,8 @@ import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
-import { furnishYards, yardMaterial } from './shops/yard-cafes.js';
+import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
+import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
@@ -500,8 +501,8 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [];
   for (let i = 0; i < places.length; i++) {
     const [px, py, cat] = places[i];
-    const type = typeFor(cat, hash01('t' + i));
-    if (type) wanted.push({ i, type, x: px / 10, z: -py / 10 });
+    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i));
+    if (type) wanted.push({ i, type, x: px / 10, z: -py / 10, paint: known?.paint });
     if (i % 2000 === 1999) yield;
   }
   const villas = yield* unmarkedVillas(buildings), sights = yield* lonelySights(places, buildings, wanted);
@@ -554,7 +555,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     }
     return pick;
   };
-  const open = (best, type, seed) => {
+  const open = (best, type, seed, paint) => {
     best.taken = true;
     // Least-repeated name: walk the list from a stable start, skip names already used close by.
     const names = TYPES[type].names, mine = (byType[type] ??= []);
@@ -568,7 +569,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > 400) break;
     }
     const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
-      type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed) };
+      type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
   };
@@ -596,7 +597,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (cost < bc) { bc = cost; best = s; }
     }
     if (!best) continue;
-    open(best, p.type, p.i);
+    open(best, p.type, p.i, p.paint);
   }
 
   // Fill gaps along the well-known shopping streets.
@@ -1064,10 +1065,16 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   }
 }
 
-/** Where a café has its tables: [{ u, d, third }], third: a chair on the street side as well as the two along the wall. */
+/** Where a café has its tables: [{ u, d, third, long }], third: a chair on the street side as well as the two along the wall; long: with benches, for six. */
 function tablesOf(s, atlas) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  if (s.drop > SLOPE || T.buckets || s.room <= 2.6 || s.w <= (s.calm ? 4.5 : 4.8) || h('c') >= T.tables * (s.calm ? 1.5 : 1)) return [];
+  if (s.drop > SLOPE || T.buckets) return [];
+  if (s.paint) return longTablesOf(s, doorOf(s));
+  if (s.room <= 2.6 || s.w <= (s.calm ? 4.5 : 4.8) || h('c') >= T.tables * (s.calm ? 1.5 : 1)) return [];
+  if (s.type !== 'hotell' && s.room > 3.2 && h('long') < 0.22) {
+    const long = longTablesOf(s, doorOf(s));
+    if (long.length) return long;
+  }
   const door = s.house && (s.house.door - (s.house.n - 1) / 2) * s.house.bw, board = atlas.boards[s.type] && h('p') < 0.55; // the A-board stands in the middle
   const n = Math.max(2, Math.floor((s.w - 2.2) / 2.15) + 1), out = [];
   for (const d of s.room > 5.8 ? [1.55, 3.55] : [1.55]) for (let i = 0; i < n; i++) {
@@ -1080,9 +1087,9 @@ function tablesOf(s, atlas) {
 const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
-/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, and on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, long tables and those on a terrace: seats, and there roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas) {
-  const parts = ({ third }) => [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
+  const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
   const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
   for (const s of shops) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(trunks.key(Math.floor((s.x + i) / 8), Math.floor((s.z + j) / 8)));
   for (let i = 0; i < list.length; i++) {
@@ -1099,12 +1106,13 @@ function* publishTables(ctx, shops, atlas) {
   for (const s of shops) {
     if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
     s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter((table) => {
-      const { u, d, third } = table, under = [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]].map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
+      const { u, d, third, long } = table, spots = long ? [[-0.95, -0.7], [0.95, -0.7], [0, 0], [-0.95, 0.7], [0.95, 0.7]] : [[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]];
+      const under = (long ? spots : [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]]).map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
       if (slope > 0.16) return false; // nobody puts a table there
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
-      const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s) };
-      if ([[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]].some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s), ...(long && { long, top: TOP, seats: SIX }) };
+      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });
@@ -1175,7 +1183,9 @@ function pavement(t, s, atlas, T, shuts, h) {
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const { u, y, d, third } of tables) {
+    for (const table of tables) {
+      const { u, y, d, third } = table;
+      if (table.long) { drawLongTable(t, s, table, KINDS); continue; }
       cafeTable(t, u, y, d, wood);
       for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
       if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
