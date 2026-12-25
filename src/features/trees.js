@@ -38,6 +38,7 @@ const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
+const CLIPPED = 'Linnégatan'; // the street with the clipped rows, as in pipeline/build_trees.py
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const RIDER = 0.6;       // m from where a bike rides to the middle of a trunk
 const kerbed = (s) => KERBED.has(s.cls);
@@ -336,7 +337,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
    * Where a wide path leaves none there: in a pit at the kerb, as in reality, before it steps back behind the path.
    */
   function kerbside(x, z) {
-    const r = ctx.nearestRoad(x, z, 12, kerbed);
+    const r = ctx.nearestRoad(x, z, 12, (s) => kerbed(s) && s.name === CLIPPED); // not a side street at its corner
     if (!r || r.dist < 0.1) return null;
     const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, kerb = r.seg.width / 2, free = Math.max(r.dist, kerb + KERB);
     const far = (s, pit) => { // m from the middle of a street or path to a trunk
