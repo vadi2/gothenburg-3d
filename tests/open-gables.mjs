@@ -1,5 +1,6 @@
 // Nobody looks in under a roof and out at the other side: houses with wings have a wall under every end of a ridge. Without a browser, in a few seconds.
 // Usage: node tests/open-gables.mjs
+// run-all: 10 s
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { inside, orientedBox } from '../src/buildings/shapes.js';
@@ -10,7 +11,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const OPEN = 0;                  // houses that one can look through; 51 on 25 December, before innerGables (wings.js) closed them
 const HOUSES = 1300, PLACES = 50000; // that there must be at least
-const UNDER = 0.5, STEP = 1.5, CLEAR = 0.6, HAND = 0.15; // m below the roof, between the places one looks from, from there to a wall, and the least opening
+const UNDER = 0.5, STEP = 1.5, CLEAR = 0.6, HAND = 0.15, EAVES = 2; // m below the roof, between the places one looks from, from there to a wall, the least opening, and the width of eaves with some to spare
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -61,6 +62,9 @@ function joined(h, x, z, dx, dz) {
   return (cells.get(`${Math.floor(px / CELL)},${Math.floor(pz / CELL)}`) ?? []).some((o) => o !== h && inside(o.ring, px, pz));
 }
 
+/** Does a higher house stand at x, z? */
+const higher = (h, x, z) => (cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).some((o) => o.b.h > h.b.h + 10 && inside(o.ring, x, z));
+
 let looked = 0;
 const open = [];
 for (const h of houses) {
@@ -70,6 +74,7 @@ for (const h of houses) {
   const ways = [[ax, -ay], [-ax, ay], [ay, ax], [-ay, -ax]];
   for (let x = x0 + STEP / 2; x < x1; x += STEP) for (let z = z0 + STEP / 2; z < z1; z += STEP) {
     if (!ways.every(([dx, dz]) => inside(ring, x + dx * CLEAR, z + dz * CLEAR))) continue;
+    if (ways.some(([dx, dz]) => higher(h, x + dx * EAVES, z + dz * EAVES))) continue; // under the eaves of the house next door
     const down = Math.min(...tris.map((t) => hit(t, x, 300, z, 0, -1, 0)));
     if (down === Infinity) continue;
     const y = 300 - down - UNDER;
