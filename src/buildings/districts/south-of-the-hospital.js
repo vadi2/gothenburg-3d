@@ -2,7 +2,7 @@
 // Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the other walls are taken to be like them. docs/reference/suburbs.md
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { LOOKS as BEYOND } from './beyond-hogsbo.js';
-import FLOORS from './floors-south-of-the-hospital.js';
+import SURVEYED from './floors-south-of-the-hospital.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
 const { southDark, southNew, southTower } = BEYOND;
@@ -79,6 +79,9 @@ const HOUSES = [
   [-1516.4, 4678.8, 'daleWorksTiled'], [-1669.2, 4738.4, 'daleWorksPale'], [-1508.2, 4800.2, 'daleWorksDark'], [-1616.2, 4817.6, 'daleWorksPale'], [-1702.2, 4841.7, 'daleWorksDark'], [-1555.8, 4799, 'daleWorksPale'], [-1499.4, 4858.6, 'daleWorksDark'],
 ];
 
+/** Where the ground floors of houses on the slope stand, by the city's survey. Not of the decks: those have their height above. */
+export const FLOORS = SURVEYED.filter(([x, z]) => !HOUSES.some((h) => LOOKS[h[2]].deck && Math.hypot(h[0] - x, h[1] - z) < 2));
+
 /** Houses with their doors, x and z in m: two preschools, and the place to eat by the tram stop. Where the photo has a canopy, cars or tables before the wall. */
 const DOORS = [[-2103.1, 4676.5, [-2101.4, 4682, -2114.5, 4672]], [-2008.9, 4643.1, [-2014.7, 4642]], [-1872.9, 4809.6, [-1876.2, 4809.5]]];
 
@@ -99,7 +102,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (b.r[0][1] > -44500) continue;
-    const floor = !LOOKS[b.look]?.deck && houseAt(FLOORS, b.r[0]), doors = houseAt(DOORS, b.r[0]); // the decks have their height above
+    const floor = houseAt(FLOORS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
     if (floor) b.floor = floor[2];
     if (doors) b.doors = doors[2];
     if (LOOKS[b.look]?.doors) b.hut = 1; // doors as a shed has them
