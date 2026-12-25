@@ -15,7 +15,7 @@ thesis of 2022 on Kallebäcks Terrasser with the authors' own photos (odr.chalme
 | | 2570–2696, 2511–2556 | Cream walls; green copper edges on the two eastern ones | Cream brick, copper edge |
 | | 2688–2745, 2630–2711 | Upright fields of orange-red and grey-white panels; the two eastern ones light grey | The same |
 | Ostkupan, students | 2544, 2716 | 14 floors; light grey-white strip of wall | Off-white |
-| Five slabs, three floors | 2771–2919, 2771–2808 | Grey felt, white gable edges | Cream; the walls themselves are hardly seen: a guess |
+| Five slabs, three floors | 2771–2919, 2771–2808 | Low ridges of dark sheet, two halves each (molndal-works.md) | Cream; the walls themselves are hardly seen: a guess |
 | Smörgatan's slabs | 2827–2979, 2930–3126 | Red brick on every gable; roofs grey, green, blue-grey and brown; red balconies on the one with the green roof | The same |
 | Smörgatan's towers, 13 to 16 floors | 2777–2793, 3196–3276 | White, dark green, charcoal, all with gold-coloured balconies, concrete at street level | The same, with balconies of one size; the real ones differ from side to side |
 | Kallebäcks Terrasser, from 2019 | 2600–2806, 2912–3131 | Render, brick, painted concrete, tiles; ground floor in another material; roofs of dark sheet; fronts that change colour along the wall: rose, sage green, ochre, terracotta, charcoal | `hues`: the colour changes about every 17 m. Which colour stands where is only roughly right |
@@ -41,6 +41,8 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Office of three wings 3125, 3335**: 110.4, 107 and 107 to 108, a hall at 102 to the west, courts at 99 between, an open loading yard at 3122, 3360 (photo); round stairs up to 116 and 111.
 - **Office of 2002, 3226, 3589** (year: its owner's reports): 111.2 round the yards, 121.7 and 130 in the north, 130.6 in the south, a hall at 115.6.
 - **Measured:** the levels. **Read off the photo:** most lines between the parts, the panels, that the three wings have ridged roofs of sheet. **Guessed:** every wall and window of both offices and the hall, the slope of the wings' roofs.
+- **Asphalt that the map does not know** (photo of 2025; `YARDS` in `pipeline/asphalt_yards.py`): the court between the four towers (2725, 2680), in front of the garages (2800, 2705), the car park by the pitch
+  (2857, 2665), round the northern point house (2590, 2505), beside the street at (2545, 2450), and between the third slab and the pavilion (2550, 2680).
 - **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings, cars in the yards of the office of 2002.
 
 ## Däckshuset, Smörgatan 23 to 27 (3023, 3048), Erik Friberger 1960
@@ -49,3 +51,11 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Measured:** outline of the top roof with its bays, 82 by 14 m with the balconies; top of the roof 13.6 m over the ground at the garages, which lies a metre lower than that behind the house; the three stairs, 28 m apart.
 - **Seen or written:** three decks on two rows of pillars, eighteen wooden houses, two on each landing; stairs open to the east and a way in under each (the way through to the back is shut in the game: the landing lies close over the rising ground there); an unbroken white parapet with a thin rail; screens of corrugated grey sheet; dark boards and garage doors below; houses in black, yellow, red, white.
 - **Guessed:** height of each deck (3.3 m between them, evenly divided), the plan of the houses on the two lower decks, which house has which colour (brown, grey and green are not in the photos), the windows, everything on the east side but the stairs.
+
+The long hall at 2475, 2826, photo of 2025: eight lanterns with a ridge in two lines, two stair houses and a box of red sheet, a raised part in the west. Place and size are seen, heights are guesses.
+
+The two low houses at the wood, 3652, 2328 and 3680, 2329, photo of 2025: smooth roofs of pale blue sheet, no chimney; a paved strip along the south-east side of the first (its surface is a guess).
+Doors: nearly every look of the lamella kind in Kallebäck, along Krokslätts Parkgata and beyond the southern edge has `grounded` (`ground-doors.js`), so that none hangs over a hollow. Where the real doors are is not known.
+Twenty doors of works and offices south of z 3600 stand where OpenStreetMap has them, and six by hand, a guess: `src/buildings/districts/entrances-south-east.js`. The school at 2535, 4096 keeps the ones the game gives it: its panels under the windows do not follow a stretch of wall that is moved for a door.
+
+The short pieces of wall on the lawn before the office at 2558, 3149 stand in the city's survey, 2 to 6 m long, and stay. The photo of 2025 has deep shadow there: what they hold cannot be seen.
