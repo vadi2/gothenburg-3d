@@ -21,6 +21,7 @@ const BRICKS = {
   njBays: { ...plain, balcony: iron(5, 12) },
   // Kvarteret Entitan, 1935 to 1938: functionalist, wide windows and balconies.
   njEntitan: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12) },
+  njEntitanTops: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12), lights: 0 },
 };
 const CORNER = 'Corner';
 
@@ -92,10 +93,12 @@ export function settle(buildings, chance) {
     const r = b.r[0], xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
     const x = (Math.min(...xs) + Math.max(...xs)) / 20, z = -(Math.min(...ys) + Math.max(...ys)) / 20, block = BLOCKS.find(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
     if (!block) continue;
-    const own = houseAt(TOPS, b.r[0]);
-    if (own) { b.tops = own[3]; b.rc = own[2] ?? b.rc; }
-    b.look = own ? 'njTops' : block[4] === 'njPlain' && (chance(b) * 173) % 1 < 0.35 ? 'njBays' : block[4];
+    b.look = block[4] === 'njPlain' && (chance(b) * 173) % 1 < 0.35 ? 'njBays' : block[4];
     n++;
+  }
+  for (const b of buildings) {
+    const own = (b.look === 'njPlain' || b.look === 'njBays' || b.look === 'njEntitan') && houseAt(TOPS, b.r[0]);
+    if (own) { b.tops = own[3]; b.rc = own[2] ?? b.rc; b.look = b.look === 'njEntitan' ? 'njEntitanTops' : 'njTops'; }
   }
   for (const b of buildings) if (BRICKS[b.look] && houseAt(CORNERS, b.r[0])) b.look += CORNER;
   return n;

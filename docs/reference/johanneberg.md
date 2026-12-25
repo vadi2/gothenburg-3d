@@ -203,3 +203,7 @@ of wall whose windows sit higher or lower than their neighbours', as on a stairw
 **Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** twenty-three doors on seventeen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
 towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
 To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.
+
+**Roofs of the brick blocks of Nedre Johanneberg** (640 to 900, 1505 to 1770), read off the city's aerial photo of 2025 house by house: rows of four or five dormers on the street side at Gibraltargatan and across the block from it,
+red sheet on many slopes towards the yards, roof terraces and broad dormers. The places are in `src/buildings/districts/johanneberg-tops.js`. In kvarteret Entitan the photo leans about 3.5 m to the west. **Guesses:** the height of each dormer, what its front looks like;
+a white tarpaulin over the yard side at 723,1541 in the photo is building work and left out.
