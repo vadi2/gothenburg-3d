@@ -69,7 +69,8 @@ PORCH = 12, 2.5  # m2 and m: a smaller one that near to a home in a row is its p
 GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
-KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget
+KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"},
+         **dict.fromkeys([(4736.4, -834.4), (4738.6, -836.65), (4703, -840.5), (4705.55, -835.7)], {"c": "apartments"})}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget, the two south of Stabbetorget
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
     (4755.8, -996): [(4753.9, -1019.9, 4748.4, -1010)], (4705.6, -947.7): [(4692, -889.9, 4694, -901.5)], (4789.3, -1158): [(4787, -1170.9, 4792, -1164.6)], (4836.6, -911): [], (4893.9, -1031.3): [], (4831.1, -1175.3): [], (4756.9, -1075.8): [],

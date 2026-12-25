@@ -6,7 +6,7 @@ const BRICK = ['#d8bc90', '#d4b78a'], TILES = '#b9634a', GLASS = '#9fb4d4', SHEE
 const house = (balcony, more) => ({ style: LAMELLA, walls: BRICK, brick: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: [0.95, 1], lights: 0, roof: 'gabled', balcony, ...more });
 const pale = (to, more) => ({ cols: [GLASS], every: 3, from: 1, min: 8, to, ...more }), bow = (to) => ({ cols: ['#e4e8ea'], every: 5, from: 1, min: 20, to, round: 1 });
 /** `falls`: a point far away on the side of its low eaves, metres east and north. */
-const block = (falls, to) => house(pale(to), { roof: 'lean_to', falls, stack: 0 });
+const block = (falls, to) => house(pale(to, { every: 1, at: [0.4, 0.6], wide: 1 }), { roof: 'lean_to', falls, stack: 0 });
 
 /** x, z of the middle, metres, and the look; with a height the blocks end above the ridge behind them. */
 export const HOUSES = [
