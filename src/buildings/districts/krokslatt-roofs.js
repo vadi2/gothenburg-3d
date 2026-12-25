@@ -4,6 +4,7 @@ import { houseFrame } from '../gables.js';
 import { LOOKS as BURAS } from './buras.js';
 import { LOOKS as KROK } from './krokslatt.js';
 import { houseAt } from './settle.js';
+import { LAMELLA } from '../styles.js';
 
 const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', PALE = '#b4cbc3', SNOW = '#d9dbda'; // sheet on dormers; chimneys; a white roof
 const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
@@ -17,6 +18,8 @@ export const LOOKS = {
   krokRoofVilla: { ...BURAS.burasHospital, roof: 'mansard' },
   krokRoofSchool: { ...BURAS.burasSchool, sheet: GREY },
   krokRoofSchoolWing: { ...BURAS.burasSchoolWing, sheet: GREY },
+  // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
+  krokRoofPreschool: { style: LAMELLA, walls: ['#a4c6b8'], hall: 2, roof: 'flat', felt: BLUE, fresh: 1, noPlant: 1, plain: 1 },
 };
 
 const box = (w, d, col, at) => ({ kind: 'box', w, d, col, at });
@@ -106,6 +109,21 @@ const ROOFS = [
   [1569, 2509, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-11.1, 0, 0.4, 0, 10.4, 0], PALE), stack(0.7, 0.7, 1, [-6.3, 0.2], PALE)] }],
   [1557, 2626, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-5.8, 0, 8.6, 0], PALE), stack(0.7, 0.7, 1, [1.3, 1.2], PALE)] }],
   [989, 2598, { felt: BLUE }],
+  // Solar panels on villas, a slab, a shop and a preschool, moved back by the lean of the houses in the photo. In fields as in ../panels.js on pitched roofs, else as on the slabs above.
+  [1120, 2353, { solar: '-3:2.3,0.9:3' }],
+  [1346, 2351, { solar: '-6:-1,-4.8:-1.3 0.5:6,-4.6:-1.3' }],
+  [1364, 2387, { solar: '-7.6:-2.6,-4.2:-0.7 -1:0.6,-4.2:-0.7 3:7.7,-4.2:-0.7' }],
+  [1352, 2461, { solar: '-3.5:1.6,-2.6:-0.5' }],
+  [1098, 2491, { solar: '-4.2:-0.2,0.3:4.8 -4.2:-0.2,-4.8:-0.3' }],
+  [1207, 3126, { solar: '-3:0.9,-1.9:0.7' }],
+  [1231, 3126, { solar: '-5.8:-2.2,-4:-0.3 3.4:6.6,-4:-0.7' }],
+  [1327, 3185, { solar: '-7.6:-2.1,0.3:4 -7.6:-2.1,-4.3:-0.4' }],
+  [1645, 3104, { solar: '-5:0,-1.7:0.4 4.8:6.8,-1.7:0.4' }],
+  [1177, 2810, { solar: '-23.9:-20,-4.9:-2 -20:-13.5,-4.9:-3.5 -13:-4,-4.9:-2 -3:2.7,-4.9:-3.5 3:12.4,-4.9:-2 13:20,-4.9:-3.5 20:23.5,-4.9:-2' }],
+  [1354, 2918, { look: 'krokRoofPreschool', flat: 1, tops: cells([-19.6, -10, -9, -2.2], [-9.5, -4.5, -9, -2.2], [-2.8, 8, -9, -2.2], [9.5, 15, -10, -3.5], [16, 21, -10.5, -4.5]) }],
+  [1195, 3006, { tops: cells([-6.5, 0.8, -4.6, -0.6], [2.7, 7.3, -4.6, -0.6], [-5.7, -3.9, 0, 3], [-1.5, 1.6, 1, 4.4]) }],
+  [1327, 3247, { tops: cells([-4.6, -1.5, -2.2, 3], [-1, 1.6, 2.8, 4.6], [2, 5, -1.3, 2.6], [-1, 3.5, -4.6, -3.2]) }],
+  [1405, 2614, { tops: cells([-13, -1.6, -5.3, 1.2], [0, 11, -5.3, 1.2], [-12.3, -9.8, 2.6, 5.2]) }],
 ];
 
 /** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay. Returns how many houses it found. */
@@ -113,12 +131,13 @@ export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {
     const [x, y] = b.r[0];
-    if (x < 9000 || x > 21500 || y > -22500 || y < -31000) continue;
+    if (x < 9000 || x > 21500 || y > -22500 || y < -33000) continue;
     const roof = houseAt(ROOFS, b.r[0])?.[2];
     if (!roof) continue;
     found++;
     if (roof.look) b.look = roof.look;
     if (roof.felt) b.rc = roof.felt;
+    if (roof.solar) b.solar = roof.solar;
     if (roof.attic) b.attic = 1; // the windows in the gables, which else go with the dormers by lot
     if (roof.flat) { b.rs = 'flat'; b.bare = 1; } // bare: no ventilation boxes by lot
     if (roof.tops) { b.tops = onMap(roof.tops, houseFrame(b.r[0].map((v) => v / 10))); b.panes = ''; }

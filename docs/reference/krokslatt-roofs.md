@@ -25,3 +25,11 @@ What the walls look like was not checked here. The table is in `src/buildings/di
 
 No photo shows where their entrances are. The game had put one on a long wall of the northern house, almost 2 m below the ground there. That one is gone; a new one stands
 on the ground in its end towards Mölndalsvägen (a guess). The southern house keeps its two, which OpenStreetMap has; the middle one is entered through the low shops in front of it.
+
+## Tiles and solar cells
+
+The colour of the tiles on 120 roofs is measured on the same photo: the brighter half of the coloured pixels within the walls, moved back by the lean. They are paler than the rest of the
+city's tiles, so these houses keep more of their own colour (`KEPT` in `src/buildings/districts/krokslatt-tiles.js`). Three roofs the tables called dark are orange; six called brown are grey.
+Fourteen roofs carry solar cells, placed in the frame of each house to about half a metre. At 1332,3220 something dark lies on the roof that may be cells; it is left out.
+
+The preschool at 1354,2918 has mint green walls, seen because the photo leans, and is 8 m high (survey), so two storeys. Its windows are a guess.
