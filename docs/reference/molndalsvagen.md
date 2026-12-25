@@ -14,7 +14,7 @@ the City of Gothenburg's aerial photo of 2025 and base map (CC0). x east, z sout
 - The garden on its deck (1799 to 1901, 1995 to 2053): mown lawn, a terrace of concrete slabs with a white awning and two kiosks, four beds, a loop of pale path with five planted islands and a round blue-grey patch
   of rubber beside it, two narrow brown paths, wide steps, a stair house with rusty red plants on its roof whose end stands out of the deck. All traced from the aerial photo of 2025 (`src/features/landmarks/hall-garden.js`).
   Guesses: which plants stand in the beds, the walls and glass of the stair house, its height (4.6 m, from its shadow), what the round patch is made of.
-- The court of three corners (1256,1385) by Eklandagatan is grass, not paving.
+- The court of three corners (1256,1385) by Eklandagatan is grass with paved paths; traced by T42.
 - (1906,2498) the new block, built by hand (`src/features/landmarks/milpale-block.js`): pale beige brick, dark bays, a dark ground floor. The base map gives two houses with a gap of 5 m between them at both ends; roofs at 16.3, 19.3, 21.7 and 24.6 m above the sea: olive sedum in the north, east and south, rust-coloured sedum round a terrace with plant boxes in the west, dark sheet on the highest part. A paved court with round beds, a small lawn, a sandpit and a pyramid of glass.
 - (1777,3057): bent row, white walls, orange tiles, dormers.
 - The two old blocks on Eklandagatan nearest the city, (1181,1437) and (1303,1448): roofs change from house to house, 18 and 22 houses, orange, brown, pink; one long dark roof in the south, at (1188,1513). A lawn in the western court.

@@ -12,7 +12,7 @@ from shapely.geometry.polygon import orient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack
 
-COURTS = [(1181, 1437), (1256, 1385), (1318, 1830), (1420, 1800)]  # a place near the court's middle, x east and z south
+COURTS = [(1181, 1437), (1318, 1830), (1420, 1800)]  # a place near the court's middle, x east and z south
 WALL, LEAST = 2.5, 60  # m, m2
 
 
