@@ -1,6 +1,6 @@
 // The four large roller coasters of the amusement park: a wooden one, one that falls straight into a tunnel, one down the hill and one that is shot up it. Where
-// their tracks run, how high and how fast comes from public/data/coasters.json, which pipeline/coasters.py makes from the city's survey. The colours of tracks and
-// supports are read off the city's aerial photo of 2025. Guesses: where the supports stand, the trains' colours and shapes. No real names, no logos.
+// their tracks run and how high comes from the city's survey, through public/data/coasters.json; how fast the trains go and how the track banks is worked out from that (pipeline/coasters.py). The colours of tracks and
+// supports are read off the city's aerial photo of 2025. Guesses: the pieces of track that the survey lacks, where the supports stand, the trains' colours and shapes. No real names, no logos.
 import { paint } from '../../core/landmark-kit.js';
 import { Grid } from '../../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../../core/geo.js';
@@ -21,39 +21,41 @@ const RIDES = {
 };
 const PITS = [[1621.4, 1544, 5.6, 14], [1621.2, 1512.5, 5.6, 14]]; // x, z, width, length: where the track that falls goes under the ground and comes out again
 const STATIONS = [[1755, 1541]]; // the house of the wooden one
+const PARK = [1350, 1820, 1200, 1690]; // x from, to, z from, to
 const SEE_TIES = 220, SEE_FINE = 420, SEE_TRAINS = 600; // m
 const WIDE = { footway: 1.7, pedestrian: 2.6, steps: 1.7, service: 2.2, cycleway: 2 }; // m: half of a path, with room for the elbows
 const ROLL = 0.8; // m/s: a waiting train on its way to the platform
-const CLEAR = 1.7, TALL = 2.6; // m beside and above a track that a train needs
+const CLEAR = 1.7, TALL = 2.6; // m to either side of a train's middle, and the height of the space it needs, round 1 m above the track
 
 /** The track as a ring: at(s) puts the place and the three directions into `out`. */
 function trackOf(list) {
-  const n = list.length / 7, STRIDE = 7;
-  const get = (i, k) => list[(((i % n) + n) % n) * STRIDE + k] / (k === 6 ? 10 : 100);
+  const STRIDE = 7, n = list.length / STRIDE, wrap = (i) => ((i % n) + n) % n;
+  const get = (i, k) => list[wrap(i) * STRIDE + k] / (k === 6 ? 10 : 100), mix = (i, t, k) => get(i, k) * (1 - t) + get(i + 1, k) * t;
   const spots = Array.from({ length: n }, (_, i) => [get(i, 0), get(i, 2), -get(i, 1)]);
   const lengths = spots.map((a, i) => { const b = spots[(i + 1) % n]; return Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); });
   const step = lengths.reduce((a, b) => a + b, 0) / n;
   const at = (s, out) => {
     const f = s / step, i = Math.floor(f), t = f - i, { pos, up, way } = out;
-    const p = [-1, 0, 1, 2].map((k) => spots[(((i + k) % n) + n) % n]);
+    const p = [-1, 0, 1, 2].map((k) => spots[wrap(i + k)]);
     const curve = (k) => 0.5 * (2 * p[1][k] + (p[2][k] - p[0][k]) * t + (2 * p[0][k] - 5 * p[1][k] + 4 * p[2][k] - p[3][k]) * t * t + (3 * p[1][k] - p[0][k] - 3 * p[2][k] + p[3][k]) * t ** 3);
     const slope = (k) => 0.5 * (p[2][k] - p[0][k] + 2 * (2 * p[0][k] - 5 * p[1][k] + 4 * p[2][k] - p[3][k]) * t + 3 * (3 * p[1][k] - p[0][k] - 3 * p[2][k] + p[3][k]) * t * t);
     pos.set(curve(0), curve(1), curve(2));
     way.set(slope(0), slope(1), slope(2)).normalize();
-    const mix = (k) => get(i, k) * (1 - t) + get(i + 1, k) * t;
-    up.set(mix(3), mix(5), -mix(4));
+    up.set(mix(i, t, 3), mix(i, t, 5), -mix(i, t, 4));
     up.addScaledVector(way, -up.dot(way)).normalize();
     out.right.crossVectors(way, up);
     return out;
   };
-  const speed = (s) => { const f = s / step, i = Math.floor(f); return get(i, 6) * (1 - f + i) + get(i + 1, 6) * (f - i); };
+  const speed = (s) => { const f = s / step, i = Math.floor(f); return mix(i, f - i, 6); };
   return { length: step * n, at, speed };
 }
 const spot = (THREE) => ({ pos: new THREE.Vector3(), up: new THREE.Vector3(), way: new THREE.Vector3(), right: new THREE.Vector3() });
+/** `m`: puts a thing whose -z is forward on the track at `f`; `back`: a vector to work with. */
+const standAt = (m, f, back) => m.makeBasis(f.right, f.up, back.copy(f.way).negate()).setPosition(f.pos);
 
 /** Where to cut the track: often in bends, seldom where it runs straight. */
-function cuts(THREE, track, slack = 0.1) {
-  const out = [], ds = 0.5;
+function cuts(THREE, track) {
+  const out = [], ds = 0.5, slack = 0.1;
   let last = null, from = 0;
   for (let s = 0; s < track.length - ds / 2; s += ds) {
     const now = track.at(s, spot(THREE));
@@ -74,7 +76,7 @@ function sweep(p, frames, ring, hex, round) {
   }
   for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) {
     const j = (i + 1) % n, l = (k + 1) % m, a = i * m + k, b = i * m + l, c = j * m + l, d = j * m + k;
-    index.push(a, b, c, a, c, d);
+    index.push(a, c, b, a, d, c);
   }
   p.put({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), index: Uint32Array.from(index) }, hex, null, !round);
 }
@@ -108,14 +110,15 @@ function buildTie(p, name) {
   for (const s of [-1, 1]) p.limb([s * gauge, 0, 0], [s * spine[0] * 0.6, -spine[2] + spine[1] * 0.6, 0], 0.045, 0.06, track, 4);
 }
 
-/** `sites`: what createSites() returned. */
+/** `sites`: what createSites() returned. Gives back what the test looks at: the tracks with the feet of their supports, the trains, how high the roofs are. */
 export async function addCoasters(ctx, { kit, mat, group, solid }) {
   const { THREE } = ctx, [data, { buildings }, { water }, { segments }] = await Promise.all(['coasters', 'buildings', 'water', 'roads'].map((name) => ctx.load(name)));
   const rides = Object.entries(data).map(([name, list]) => ({ name, look: RIDES[name], track: trackOf(list) }));
-  const inPark = (ring) => ring[0] > 13500 && ring[0] < 18200 && -ring[1] > 12000 && -ring[1] < 16900;
+  const inPark = (x, z) => x > PARK[0] && x < PARK[1] && z > PARK[2] && z < PARK[3];
   for (const b of buildings) if (STATIONS.some(([x, z]) => Math.abs(b.r[0][0] / 10 - x) < 60 && Math.abs(b.r[0][1] / 10 + z) < 60 && pointInRing(x, z, flatToXZArray(b.r[0])))) b.rs = 'flat'; // no chimney among the timber
-  const houses = buildings.filter((b) => b.r && inPark(b.r[0]) && b.h > 26).map((b) => flatToXZArray(b.r[0]));
-  const canal = water.filter((w) => w.r).map((w) => flatToXZArray(w.r[0])).filter((r) => { for (let i = 0; i < r.length; i += 2) if (r[i] > 1350 && r[i] < 1820 && r[i + 1] > 1200 && r[i + 1] < 1690) return true; return false; });
+  const houses = buildings.filter((b) => inPark(b.r[0][0] / 10, -b.r[0][1] / 10) && b.h > 26).map((b) => [flatToXZArray(b.r[0]), b.h / 10]);
+  const roofAt = (x, z) => Math.max(0, ...houses.filter(([r]) => pointInRing(x, z, r)).map(([, h]) => h)); // m above the ground
+  const canal = water.filter((w) => w.r).map((w) => flatToXZArray(w.r[0])).filter((r) => r.some((x, i) => i % 2 === 0 && inPark(x, r[i + 1])));
 
   // Where trains pass: nothing may stand there.
   const passing = new Grid(4), here = spot(THREE);
@@ -126,17 +129,18 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
   for (const { t, c, w, p } of segments) if (t === 'road' || t === 'rail' || t === undefined) {
     for (let i = 2, half = WIDE[c] ?? (w ? w / 20 : 3); i < p.length; i += 2) {
       const a = p[i - 2] / 10, b = -p[i - 1] / 10, u = p[i] / 10, v = -p[i + 1] / 10;
-      if (Math.max(a, u) > 1350 && Math.min(a, u) < 1820 && Math.max(b, v) > 1200 && Math.min(b, v) < 1690) paths.insert([a, b, u, v, half], Math.min(a, u) - half, Math.min(b, v) - half, Math.max(a, u) + half, Math.max(b, v) + half);
+      if (Math.max(a, u) > PARK[0] && Math.min(a, u) < PARK[1] && Math.max(b, v) > PARK[2] && Math.min(b, v) < PARK[3]) paths.insert([a, b, u, v, half], Math.min(a, u) - half, Math.min(b, v) - half, Math.max(a, u) + half, Math.max(b, v) + half);
     }
   }
   const onStreet = (x, z) => paths.at(x, z).some(([a, b, u, v, half]) => distSqToSegment(x, z, a, b, u, v) < half * half);
-  const ground = (x, z) => !onStreet(x, z) && !houses.some((r) => pointInRing(x, z, r)) && !canal.some((r) => pointInRing(x, z, r));
+  const ground = (x, z) => !onStreet(x, z) && !roofAt(x, z) && !canal.some((r) => pointInRing(x, z, r));
 
   const trains = [];
   for (const ride of rides) {
     const { name, look, track } = ride, frames = cuts(THREE, track), p = kit.parts(), fine = kit.parts();
     rails(p, fine, frames, name);
-    const beams = name === 'wood' ? lattice(ctx, track, { between, onStreet, solid }) : (supports(ctx, p, track, look, { between, ground, solid }), null);
+    if (name === 'wood') group.add(boxes(THREE, kit, mat, lattice(ctx, track, { between, onStreet, solid })));
+    else ride.feet = supports(ctx, p, track, look, { between, ground, roofAt, solid });
     if (name === 'dive') for (const [x, z, w, l] of PITS) { // the tunnel's mouths: a kerb round something dark
       const y = Math.max(...[-l / 2, 0, l / 2].map((d) => ctx.heightAt(x, z + d))), low = Math.min(...[-l / 2, 0, l / 2].map((d) => ctx.heightAt(x, z + d))) - 0.5;
       p.block(x - w / 2, x + w / 2, low, y + 0.06, z - l / 2, z + l / 2, PIT);
@@ -148,20 +152,20 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
     const thin = new THREE.Mesh(fine.merge(), mat);
     thin.name = `coaster-rails-${name}`; thin.receiveShadow = true;
     group.add(line, thin);
-    if (beams) group.add(boxes(THREE, kit, mat, beams));
 
     const tie = kit.parts(); buildTie(tie, name);
     const count = Math.round(track.length / look.tie), ties = new THREE.InstancedMesh(tie.merge(), mat, count), m = new THREE.Matrix4(), back = new THREE.Vector3();
-    for (let i = 0; i < count; i++) { const f = track.at((i / count) * track.length, here); ties.setMatrixAt(i, m.makeBasis(f.right, f.up, back.copy(f.way).negate()).setPosition(f.pos)); }
+    for (let i = 0; i < count; i++) { ties.setMatrixAt(i, standAt(m, track.at((i / count) * track.length, here), back)); }
     ties.name = `coaster-ties-${name}`; ties.receiveShadow = true; ties.computeBoundingSphere();
     group.add(ties);
     const { center, radius } = ties.boundingSphere;
     ctx.onUpdate(() => { const far = ctx.camera.position.distanceTo(center) - radius; ties.visible = far < SEE_TIES; thin.visible = far < SEE_FINE; });
     trains.push(runTrains(ctx, kit, mat, group, ride));
     clearTrees(ctx, track, here);
+    fence(ctx, track, here, onStreet);
   }
   ctx.stats.coasters = Object.fromEntries(rides.map(({ name, track }) => [name, Math.round(track.length)]));
-  return trains;
+  return { rides, trains, roofAt };
 }
 
 /** No tree grows into a track that runs lower than a tree is high. */
@@ -175,8 +179,19 @@ function clearTrees(ctx, track, here) {
   end();
 }
 
+/** Where the track runs as low as a bike is high, nobody rides through it. */
+function fence(ctx, track, here, onStreet) {
+  const LONG = 3, WIDTH = 1.1; // m
+  for (let s = 0; s < track.length; s += LONG) {
+    const { pos: { x, y, z }, way } = track.at(s, here), up = y - ctx.heightAt(x, z), l = Math.hypot(way.x, way.z);
+    if (up < -0.6 || up > 2 || l < 0.3 || onStreet(x, z)) continue;
+    const a = (way.x / l) * (LONG / 2), b = (way.z / l) * (LONG / 2), u = (-way.z / l) * WIDTH, v = (way.x / l) * WIDTH;
+    ctx.addCollider(Float64Array.of(x - a - u, z - b - v, x + a - u, z + b - v, x + a + u, z + b + v, x - a + u, z - b + v), 'landmark');
+  }
+}
+
 /** Steel columns under a track: straight below it, and beside it with an arm where it leans too far or hangs. */
-function supports(ctx, p, track, look, { between, ground, solid }) {
+function supports(ctx, p, track, look, { between, ground, roofAt, solid }) {
   const { THREE } = ctx, f = spot(THREE), side = new THREE.Vector3(), feet = [];
   const tryAt = (s, turn) => {
     track.at(s, f);
@@ -184,9 +199,9 @@ function supports(ctx, p, track, look, { between, ground, solid }) {
     side.set(-f.up.x, 0, -f.up.z);
     if (side.length() < 0.3) side.set(-f.way.z, 0, f.way.x);
     side.normalize().multiplyScalar(turn);
-    const off = !leaning ? 0 : f.up.y > -0.4 ? 1.5 : 2.9, x = q.x + side.x * off, z = q.z + side.z * off, y0 = ctx.heightAt(x, z), top = q.y - (leaning ? 0 : look.spine[1] * 0.7);
+    const off = !leaning ? 0 : f.up.y > -0.4 ? 1.5 : 2.9, x = q.x + side.x * off, z = q.z + side.z * off, roof = roofAt(x, z), y0 = ctx.heightAt(x, z) + roof, top = q.y - (leaning ? 0 : look.spine[1] * 0.7);
     if (top - y0 < 1 || feet.some(([a, b]) => Math.hypot(a - x, b - z) < 4)) return true; // needs none, or another is near enough
-    if (!ground(x, z) || !between([x, y0, z], [x, top - 0.5, z])) return false;
+    if ((!roof && !ground(x, z)) || !between([x, y0, z], [x, top - 0.5, z])) return false;
     feet.push([x, z]);
     const tall = top - y0, r = look.thick * (0.6 + Math.min(1, tall / 40) * 0.6);
     p.limb([x, y0 - 0.5, z], [x, top + (leaning ? r : 0), z], r, r * 0.85, look.post, 10);
@@ -199,11 +214,12 @@ function supports(ctx, p, track, look, { between, ground, solid }) {
       solid(a, b, r + 0.1, 6);
       break;
     }
-    solid(x, z, r + 0.1, 6);
+    if (!roof) solid(x, z, r + 0.1, 6);
     return true;
   };
   const tries = [0, 1.5, -1.5, 3, -3, 4.5, -4.5].flatMap((by) => [[by, 1], [by, -1]]);
   for (let s = 0; s < track.length; s += look.every) tries.some(([by, turn]) => tryAt(s + by, turn));
+  return feet;
 }
 
 /** The timber under the wooden track, as [a, b, thickness] of every beam: posts in rows across it, tied to each other at the same heights everywhere. */
@@ -222,7 +238,7 @@ function lattice(ctx, track, { between, onStreet, solid }) {
     for (const side of [-1, 1]) for (let k = 1; k < cut.length; k++) put(at(side, cut[k - 1]), at(side, cut[k]), 0.24);
     if (wide) for (let k = 1; k < cut.length; k++) put([pos.x, cut[k - 1], pos.z], [pos.x, cut[k], pos.z], 0.2);
     levels.forEach((y) => put(at(-1.08, y), at(1.08, y), 0.17));
-    put(at(-1.2, top), at(1.2, top), 0.24);
+    put(at(-1.08, top), at(1.08, top), 0.24);
     for (let k = 1; k < cut.length; k++) { const s = (k + i) % 2 ? 1 : -1; put(at(s, cut[k - 1]), at(-s, cut[k]), 0.14); }
     if (tall < 2.2 + FLOOR || i % 2 === 0) { const [a, , b] = at(-1, foot), [c, , d] = at(1, foot); for (const [x, z] of [[a, b], [c, d]]) solid(x, z, 0.35, 4); }
     rows.push({ at, levels, top, foot });
@@ -244,7 +260,7 @@ function lattice(ctx, track, { between, onStreet, solid }) {
 
 function boxes(THREE, kit, mat, beams) {
   const p = kit.parts(), m = new THREE.Matrix4(), a = new THREE.Vector3(), d = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-  const h = 0.5, sides = [[-h, h], [h, h], [h, -h], [-h, -h]]; // no ends: they are always inside another beam or in the ground
+  const h = 0.5, sides = [[-h, h], [h, h], [h, -h], [-h, -h]]; // no ends: those are inside another beam or in the ground
   p.tris(sides.flatMap(([x, z], i) => { const [u, w] = sides[(i + 1) % 4]; return [x, -h, z, u, -h, w, u, h, w, x, -h, z, u, h, w, x, h, z]; }), TIMBER);
   const mesh = new THREE.InstancedMesh(p.merge(), mat, beams.length);
   beams.forEach(([from, to, thick], i) => {
@@ -256,17 +272,16 @@ function boxes(THREE, kit, mat, beams) {
   return mesh;
 }
 
-/** The trains go round while the park is open, one after the other at even times; when it closes they come in and wait in a row at the station. */
+/** The trains go round while the park is open and leave at even times, if one stands at the platform; whichever comes in waits behind the others. */
 function runTrains(ctx, kit, mat, group, { name, look, track }) {
   const { THREE } = ctx, p = kit.parts(), { cars, gap, trains, stop } = look, long = cars * gap;
   buildCar(p, name);
   const mesh = new THREE.InstancedMesh(p.merge(), mat, trains * cars);
-  mesh.name = `coaster-train-${name}`; mesh.castShadow = true; mesh.frustumCulled = false; // checked below
+  mesh.name = `coaster-train-${name}`; mesh.castShadow = true; mesh.frustumCulled = false; // the cars move, so its bounds would be out of date
   // When a train is where: every metre of the way, and the wait at its end.
   const metres = Math.floor(track.length), times = new Float64Array(metres + 1);
   for (let s = 1; s <= metres; s++) times[s] = times[s - 1] + 1 / Math.max(0.8, track.speed(s - 0.5));
   const round = times[metres] + stop;
-  const when = (s) => times[Math.max(0, Math.min(metres, Math.round(s)))];
   const where = (t) => { // m along the track, t seconds after a train has left
     if (t >= times[metres]) return metres;
     let a = 0, b = metres;
@@ -277,39 +292,23 @@ function runTrains(ctx, kit, mat, group, { name, look, track }) {
   track.at(track.length / 2, f); middle.copy(f.pos);
   track.at(0, f); middle.lerp(f.pos, 0.5);
   const place = (i, s) => {
-    for (let k = 0; k < cars; k++) { track.at(s - k * gap + track.length, f); mesh.setMatrixAt(i * cars + k, m.makeBasis(f.right, f.up, back.copy(f.way).negate()).setPosition(f.pos)); }
+    for (let k = 0; k < cars; k++) { mesh.setMatrixAt(i * cars + k, standAt(m, track.at(s - k * gap + track.length, f), back)); }
   };
-  const stand = (n) => metres - n * (long + 1.5);
-  const open = () => !ctx.sky || parkOpen(ctx.sky);
-  let clock = 0, waiting = []; // trains that have come in after closing time, the first at the platform
-  const rest = []; // m along the track where those stand
-  const own = (i) => (clock + (i * round) / trains) % round;
-  if (!open()) waiting = Array.from({ length: trains }, (_, i) => (trains - i) % trains); // in the order in which they leave
-  waiting.forEach((i, k) => { rest[i] = stand(k); });
-  for (let i = 0; i < trains; i++) place(i, rest[i] ?? where(own(i)));
-  let shut = waiting.length > 0;
+  const open = () => !ctx.sky || parkOpen(ctx.sky), apart = long + 1.5; // m from the front of one that waits to the next one's
+  const out = Array.from({ length: trains }, (_, i) => (i * round) / trains), rest = []; // s since a train has left; m along the track where one waits
+  const row = []; // the trains that wait, the first at the platform
+  let since = 0, last = 0; // s since a train has left, and which
+  if (!open()) for (let i = 0; i < trains; i++) { rest[i] = metres - i * apart; row.push(i); }
+  for (let i = 0; i < trains; i++) place(i, rest[i] ?? where(out[i]));
   const update = (dt) => {
-    const closed = !open();
-    if (shut && !closed && waiting.length) { // the first leaves at once, the others when it is their turn
-      const first = waiting[0];
-      clock = (((round - 0.01 - (first * round) / trains) % round) + round) % round;
-    }
-    shut = closed;
-    const before = Array.from({ length: trains }, (_, i) => own(i));
-    clock = (clock + dt) % round;
-    for (let i = 0; i < trains; i++) {
-      const now = own(i), row = waiting.indexOf(i);
-      if (row >= 0) {
-        if (closed || !(now < before[i])) { // roll up behind the one that has left
-          rest[i] = Math.min(stand(row), rest[i] + ROLL * dt); place(i, rest[i]);
-          continue;
-        }
-        waiting.splice(row, 1);
-      } else if (closed) {
-        const end = stand(waiting.length);
-        if (now < before[i] || where(now) >= end) { rest[i] = end; place(i, end); waiting.push(i); continue; }
-      }
-      place(i, where(now));
+    since += dt;
+    if (row.length && open() && since >= round / trains && rest[row[0]] === metres) { out[last = row.shift()] = -dt; since = 0; }
+    const free = Math.min(metres, metres + where(out[last]) - apart); // behind the one that is just leaving
+    row.forEach((i, k) => place(i, rest[i] = Math.max(rest[i], Math.min(k ? rest[row[k - 1]] - apart : free, rest[i] + ROLL * dt))));
+    for (let i = 0; i < trains; i++) if (!row.includes(i)) {
+      const at = where(out[i] += dt), end = row.length ? rest[row.at(-1)] - apart : free;
+      if (at >= end) { rest[i] = end; row.push(i); }
+      place(i, Math.min(at, end));
     }
     mesh.instanceMatrix.needsUpdate = true;
   };
@@ -318,5 +317,5 @@ function runTrains(ctx, kit, mat, group, { name, look, track }) {
     if (mesh.visible) update(dt);
   });
   group.add(mesh);
-  return { name, round, when, mesh };
+  return { round, mesh };
 }

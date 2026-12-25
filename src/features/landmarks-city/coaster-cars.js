@@ -25,7 +25,7 @@ export function buildCar(p, name) {
     for (const s of [-1, 1]) { p.block(s * w - 0.04, s * w + 0.04, 0.3, sit + 0.2, -l, l, body); p.block(s * w - 0.055, s * w + 0.055, sit + 0.17, sit + 0.23, -l, l, trim); }
     // A nose that slopes forward
     const y = sit + 0.35, a = -l - 0.28, b = -l + 0.12;
-    p.tris([-w, 0.3, a, w, 0.3, a, w, y, b, -w, 0.3, a, w, y, b, -w, y, b].flatMap((v, i, all) => (i % 9 ? [] : [...all.slice(i, i + 3), ...all.slice(i + 6, i + 9), ...all.slice(i + 3, i + 6)])), body);
+    p.tris([-w, 0.3, a, w, y, b, w, 0.3, a, -w, 0.3, a, -w, y, b, w, y, b], body);
     for (const s of [-1, 1]) { const t = [[s * w, 0.3, a], [s * w, 0.3, b], [s * w, y, b]]; p.tris((s > 0 ? [t[0], t[2], t[1]] : t).flat(), body); }
     p.block(-w, w, 0.3, sit + 0.3, l - 0.06, l, body);
   }

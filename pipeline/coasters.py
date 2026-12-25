@@ -91,7 +91,7 @@ def along(p, step):
 def middle(left, right):
     """Halfway between two edges, as far as there are two; where the second one starts later, as far from the first as further on."""
     a, b = along(left, FINE), along(right, FINE)
-    near = np.array([np.linalg.norm((b - p)[:, :2] + 0, axis=1) + np.abs(b[:, 2] - p[2]) * 0.5 for p in a])
+    near = np.array([np.linalg.norm((b - p)[:, :2], axis=1) + np.abs(b[:, 2] - p[2]) * 0.5 for p in a])
     j, out = near.argmin(1), []
     offset = b[j] - a
     ends = (j == 0) | (j == len(b) - 1)
@@ -142,7 +142,7 @@ def pace(p, ride):
         now = math.sqrt(max(square, SLOW**2))
         for a, b, speed in pulls:
             if a <= i <= b:
-                now = speed if speed < 6 else max(now, 3) + (speed - max(now, 3)) * FINE / max((b - i) * FINE, FINE)
+                now = speed if speed < 6 else max(now, 3) + (speed - max(now, 3)) / max(b - i, 1)
         if i > brake:
             now = min(now, SLOW + (v[brake] - SLOW) * (1 - (i - brake) / (n - brake)) ** 0.5)
         v[i] = now
@@ -150,7 +150,7 @@ def pace(p, ride):
 
 
 def banked(p, v, ride):
-    """Which way the track goes, and which way the heads of the riders point: as upright as the bend allows, and where a train turns over (`over`), away from what presses
+    """Which way the heads of the riders point: as upright as the bend allows, and where a train turns over (`over`), away from what presses
     them into the seats."""
     way = unit(np.roll(p, -1, 0) - np.roll(p, 1, 0))
     curve = smooth((np.roll(way, -1, 0) - np.roll(way, 1, 0)) / (2 * FINE), 2.5)
@@ -158,28 +158,24 @@ def banked(p, v, ride):
     level = unit(np.cross(way, [0, 0, 1.0]))
     most = math.tan(math.radians(ride["most"]))
     upright = np.cross(level, way)
-    upright = unit(upright * np.sign(upright[:, 2])[:, None] + level * np.clip((push * level).sum(1), -most, most)[:, None])
-    aim, weigh = smooth(upright, 3), np.full(len(p), 1.0)
-    if ride.get("over"):
+    upright *= np.sign(upright[:, 2])[:, None]
+    up = aim = smooth(unit(upright + level * np.clip((push * level).sum(1), -most, most)[:, None]), 3)
+    across = lambda u: unit(u - (u * way).sum(1)[:, None] * way)
+    if "over" in ride:
         force = push + [0, 0, 1]
         force -= (force * way).sum(1)[:, None] * way
-        size = np.linalg.norm(force, axis=1)
-        run = np.arange(len(p)) * FINE
+        over = [int(np.linalg.norm(p - at, axis=1).argmin()) for at in ride["over"]]
         free = np.abs(way[:, 2]) > 0.8
-        for at in ride["over"]:
-            here = run[np.linalg.norm(p - at, axis=1).argmin()]
-            free |= np.abs(run - here) < TURN
+        for i in over:
+            free |= np.abs(np.arange(len(p)) - i) * FINE < TURN
         aim = np.where(free[:, None], unit(force), aim)
-        weigh = np.where(free, np.clip(size - 0.8, 0, 3) * 0.05, 1.0)
-        for at in ride["over"]:
-            i = int(np.linalg.norm(p - at, axis=1).argmin())
-            k = np.arange(i - 8, i + 9)
-            aim[k], weigh[k] = -unit(np.cross(level[k], way[k]) * np.sign(np.cross(level[k], way[k])[:, 2])[:, None]), 1.0
-    up = unit(aim)
-    for _ in range(4000 if ride.get("over") else 0):  # a train turns over as evenly as that lets it
-        up = unit(aim * weigh[:, None] * 0.05 + np.roll(up, 1, 0) + np.roll(up, -1, 0))
-        up = unit(up - (up * way).sum(1)[:, None] * way)
-    return way, unit(up - (up * way).sum(1)[:, None] * way)
+        weigh = np.where(free, np.clip(np.linalg.norm(force, axis=1) - 0.8, 0, 3) * 0.05, 1.0)
+        for i in over:
+            aim[i - 8:i + 9], weigh[i - 8:i + 9] = -unit(upright[i - 8:i + 9]), 1.0
+        up = unit(aim)
+        for _ in range(4000):  # a train turns over as evenly as that lets it
+            up = across(unit(aim * weigh[:, None] * 0.05 + np.roll(up, 1, 0) + np.roll(up, -1, 0)))
+    return across(unit(up))
 
 
 def stretch(lines, t):
@@ -189,20 +185,19 @@ def stretch(lines, t):
 
 
 def work_out(raw):
-    """{name: points, way, up, speed} of every ride, every FINE metres."""
+    """{name: points, up, speed} of every ride, every FINE metres."""
     lines, rides = list(survey(pathlib.Path(raw))), {}
     for name, ride in RIDES.items():
         p = ring(rounded(np.concatenate([stretch(lines, t) for t in ride["track"]])[::-1 if ride.get("back") else 1]))
         p = ring(smooth(p, ride["soft"]))
         v = pace(p, ride)
-        way, up = banked(p, v, ride)
-        rides[name] = p, way, up, v
+        rides[name] = p, banked(p, v, ride), v
     return rides
 
 
 def main(raw="data-raw", out="public/data"):
     lines = []
-    for name, (p, _, up, v) in work_out(raw).items():
+    for name, (p, up, v) in work_out(raw).items():
         at = np.round(np.linspace(0, len(p), round(len(p) * FINE / STEP), endpoint=False)).astype(int)
         rows = np.c_[p[at, 0], -p[at, 1], p[at, 2] - QUAY, up[at, 0], -up[at, 1], up[at, 2], v[at] / 10] * 100
         lines.append(f"{json.dumps(name)}:{json.dumps(np.round(rows).astype(int).ravel().tolist(), separators=(',', ':'))}")

@@ -14,16 +14,19 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 
 const data = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
-const updates = [], posts = [], group = new THREE.Group(), sky = { time: 13 }, middle = new THREE.Vector3(1745, 20, 1545);
-const ctx = { THREE, heightAt, sky, stats: {}, camera: { position: middle }, load: async (name) => readLayer(name), addCollider() {}, onUpdate: (fn) => updates.push(fn) };
+const updates = [], posts = [], fences = [], group = new THREE.Group(), sky = { time: 13 }, middle = new THREE.Vector3(1745, 20, 1545);
+const ctx = { THREE, heightAt, sky, stats: {}, camera: { position: middle }, load: async (name) => readLayer(name), addCollider: (ring) => fences.push(ring), onUpdate: (fn) => updates.push(fn) };
 const start = () => addCoasters(ctx, { kit: createKit(), mat: new THREE.MeshBasicMaterial(), group, solid: (x, z) => posts.push([x, z]) });
-const trains = await start();
+const { rides: tracks, trains, roofAt } = await start();
 
 const PUBLISHED = { wood: 1070, dive: 700, hill: 1340, launch: 1381 }; // m
 for (const [name, long] of Object.entries(PUBLISHED)) check(`${name} is as long as the real one`, Math.abs(ctx.stats.coasters[name] / long - 1) < 0.06, `${ctx.stats.coasters[name]} m, really ${long}`);
 const shapes = group.children.map((m) => [m.name, m.geometry.attributes.position.array]);
 check('all numbers are numbers', shapes.every(([, a]) => a.every(Number.isFinite)) && group.children.every((m) => !m.isInstancedMesh || m.instanceMatrix.array.every(Number.isFinite)), `${shapes.length} meshes`);
 
+const volume = ({ geometry: { index, attributes: { position: p } } }) => { let v = 0; const n = index ? index.count : p.count, at = (i) => new THREE.Vector3().fromBufferAttribute(p, index ? index.getX(i) : i); for (let i = 0; i < n; i += 3) v += at(i).dot(at(i + 1).cross(at(i + 2))) / 6; return v; };
+const inside = group.children.filter((mesh) => volume(mesh) <= 0).map((mesh) => mesh.name);
+check('no surface is inside out', !inside.length, inside.join(', ') || 'none');
 const rides = readLayer('coasters'), spots = Object.values(rides).flatMap((p) => Array.from({ length: p.length / 7 }, (_, i) => [p[7 * i] / 100, p[7 * i + 2] / 100, -p[7 * i + 1] / 100]));
 const timber = group.children.find((m) => m.name === 'coaster-timber'), m = new THREE.Matrix4(), end = new THREE.Vector3();
 let high = 0;
@@ -33,10 +36,24 @@ for (let i = 0; i < timber.count; i++) {
 }
 check('no beam stands higher than the track it carries', timber.count > 5000 && high === 0, `${high} of ${timber.count}`);
 
+for (const { name, look, track, feet } of tracks) if (feet) { // steel
+  const f = { pos: new THREE.Vector3(), up: new THREE.Vector3(), way: new THREE.Vector3(), right: new THREE.Vector3() };
+  let bare = 0, most = 0, where = '';
+  for (let s = 0; s < track.length * 1.1; s++) {
+    const { pos: { x, y, z } } = track.at(s, f);
+    bare = y - heightAt(x, z) - roofAt(x, z) > 2.2 && y - heightAt(x, z) > 3 && !feet.some(([a, b]) => Math.hypot(a - x, b - z) < 4.5) ? bare + 1 : 0;
+    if (bare > most) { most = bare; where = `${x.toFixed(0)},${z.toFixed(0)}, ${(y - heightAt(x, z)).toFixed(0)} m up`; }
+  }
+  check(`${name}: supports all along`, most < 2.5 * look.every, `${feet.length} supports; ${most} m without one at most, up to ${where}`);
+}
+
 const { segments } = readLayer('roads'), near = (p) => { for (let i = 0; i < p.length; i += 2) if (p[i] > 13500 && p[i] < 18200 && -p[i + 1] > 12000 && -p[i + 1] < 16900) return true; return false; };
-const streets = segments.filter((s) => near(s.p)), houses = readLayer('buildings').buildings.filter((b) => b.h > 26 && near(b.r[0]));
+const streets = segments.filter((s) => near(s.p));
 const onPath = posts.filter(([x, z]) => streets.some(({ p }) => { for (let i = 2; i < p.length; i += 2) if (distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10) < 1) return true; return false; }));
 check('no post stands on a path', posts.length > 300 && !onPath.length, `${onPath.length} of ${posts.length}`);
+
+const crossed = fences.filter((ring) => streets.some(({ p, lv }) => { for (let i = 2; !lv && i < p.length; i += 2) if (pointInRing(p[i] / 10, -p[i + 1] / 10, ring) || pointInRing((p[i] + p[i - 2]) / 20, -(p[i + 1] + p[i - 1]) / 20, ring)) return true; return false; }));
+check('low track stops a bike, but blocks no path', fences.length > 50 && !crossed.length, `${fences.length} pieces, ${crossed.length} on a path`);
 
 // The trains, in steps of a tenth of a second.
 let cars = trains.map(({ mesh }) => mesh);
@@ -54,11 +71,15 @@ sky.time = 23.5; least = Infinity; jump = 0; run(longest * 2, watch);
 const parked = places(); run(5);
 const still = places().every((list, r) => list.every((p, i) => p.distanceTo(parked[r][i]) < 0.01));
 check('closed: all trains come in and stand still', still && least > 1.2 && jump < 4.5, `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
-sky.time = 10; least = Infinity; jump = 0; run(longest * 1.2, watch);
+sky.time = 10; least = Infinity; jump = 0; last = places(); run(longest * 1.2, watch);
 const moved = places(); run(20);
 check('open again: all trains leave', least > 1.2 && jump < 4.5 && places().every((list, r) => list.filter((p, i) => p.distanceTo(moved[r][i]) > 1).length > list.length / 2), `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
+// Closed for a short while only: some trains are in, others still on their way.
+least = Infinity; jump = 0; last = places();
+for (const seconds of [5, 20, 45, 70, 100]) { sky.time = 23.5; run(seconds, watch); sky.time = 13; run(longest * 1.3, watch); }
+check('closed and soon open again: the same', least > 1.2 && jump < 4.5, `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
 // A game that begins at night: they wait from the start, and leave in the morning.
-updates.length = 0; sky.time = 4; cars = (await start()).map(({ mesh }) => mesh); last = places(); least = Infinity; jump = 0; run(5, watch);
+updates.length = 0; sky.time = 4; cars = (await start()).trains.map(({ mesh }) => mesh); last = places(); least = Infinity; jump = 0; run(5, watch);
 sky.time = 10; run(longest * 2, watch);
 check('begun at night: the same', least > 1.2 && jump < 4.5, `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
 process.exit(failed ? 1 : 0);

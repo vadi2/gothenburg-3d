@@ -47,7 +47,7 @@ Named in the report and on its map, but without a photo: an old **storehouse of 
 | Down the hill, 1340 m | 1433 to 1576, 1355 to 1547, on the hill | Track and supports nearly white |
 | Shot up the hill, 1381 m, seven times upside down | 1397 to 1584, 1233 to 1506, along the hill and past the wheel | Track grey-green `#7b8c7f`, supports cream `#dde1d3` |
 
-*Game*: all four since the round after the paintings, with trains that run from 10 to 23. Guesses: where each support stands, colours and shapes of the trains, how long they stop.
+*Game*: all four since the round after the paintings, with trains that run from 10 to 23. Guesses: the pieces the survey lacks (about a fifth of the wooden one, little of the others), the speeds (worked out from the heights), where each support stands, colours and shapes of the trains, how long they stop.
 
 **Most of the ground is pinkish, not cream.** In the photos red-pink clinker or concrete stones, `#ddc5be` in sun and `#bb8e84` along the restaurant; before the stage pink-grey asphalt `#cbb0a5`, crossed by two flat, red-brown ribbed strips side by side in a strip of greyer asphalt (covers of drains or cables, a); by the theatre medium grey asphalt, `#9c8482` to `#c7bbb6`; grey stones at the restaurant's west tower.
 Before the gate pale pinkish slabs `#cabcba` with a dark ribbed band, small setts only round the ticket booths. *Game*: cream-white paving nearly everywhere, and trees in a few places only.

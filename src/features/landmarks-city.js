@@ -80,6 +80,7 @@ export default {
     const { THREE } = ctx;
     const bronzes = loadStatues(THREE); // small file, fetched while the buildings load
     bronzes.catch(() => {}); // reported below, once the plinths stand
+    ctx.load('coasters').catch(() => {}); // the same
     const sites = await createSites(ctx, 'landmarks-city'), { mat, group, replace, taken, site, circle, solid } = sites;
 
     const lights = []; // lanterns of our own: [site, local x, y, z, and which way they shine]
@@ -140,7 +141,7 @@ export default {
     for (const [x, z, r, round] of POSTS) solid(...gotaWorld(x, z), r + 0.05, round ? 8 : 4); // the theatre's porch
     addParkWheel(ctx, sites, { face, lantern, lights });
     addParkTower(ctx, sites);
-    await addCoasters(ctx, sites);
+    try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
     addLisebergBridge(ctx, site);
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
