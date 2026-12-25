@@ -19,7 +19,7 @@ import { estates } from '../yards/estates.js';
 import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
-import { inFloodWall, isQuayLamp } from '../landmarks/flood-wall.js';
+import { inFloodWall, isQuayLamp, passageBench } from '../landmarks/flood-wall.js';
 import { isWirePole } from './street-poles.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
@@ -307,6 +307,7 @@ function* placeBenches(ctx, flat, streets, room) {
       items.push({ kind: BEAMS, ...quay, roll: 0, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
+    const fixed = passageBench(x, z);
     let rot = hash01(i) * Math.PI * 2;
     const street = streets.covering(x, z, M_ALL);
     const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');
@@ -334,9 +335,9 @@ function* placeBenches(ctx, flat, streets, room) {
       ({ x, z } = spot);
     }
     if (inGarden(x, z)) ({ x, z } = offPath(ctx, streets, x, z) ?? { x, z }); // its paths are wide and meet often
-    const it = { x, z, rot };
+    const it = fixed ?? { x, z, rot };
     if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !onTrack(streets, px, pz, 0.9) && !misplaced(ctx, px, pz))) continue;
-    ({ x, z } = it);
+    ({ x, z, rot } = it);
     if (inGarden(x, z)) { // no room beside the paths
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;

@@ -30,3 +30,17 @@ export function beforeWall(x, z) {
   const [s, t] = local(x, z);
   return s > WALLS[0][0] && s < WALLS[2][2] && Math.abs(t - wallAt(s)) < 0.75 ? world(s, wallAt(s) - 0.7) : [x, z];
 }
+/** Is x,z in the passage behind the gap, or at its mouth? People keep to the middle there. */
+export function inPassage(x, z) {
+  const [s, t] = local(x, z);
+  return s > 65 && s < 90 && t > 5 && t < 11.5;
+}
+/** Width in m of street s of the roads layer if it is the way through the passage: its edges are under the walls. Otherwise undefined. */
+export const passagePath = ({ c, p }) => (c === 'pedestrian' && inPassage(p[2] / 10, -p[3] / 10) ? 3 : undefined);
+/** For a bench the map has at x,z against the back of the passage's middle wall: its place there with its back to the stone; otherwise null. */
+export function passageBench(x, z) {
+  const [s, t] = local(x, z);
+  if (s < 64 || s > 70 || t < 8.5 || t > 10) return null;
+  const [wx, wz] = world(s, 9.65);
+  return { x: wx, z: wz, rot: Math.atan2(-ALONG[1], ALONG[0]) };
+}

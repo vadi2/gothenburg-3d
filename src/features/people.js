@@ -9,6 +9,7 @@
 //  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
+import { passagePath } from '../landmarks/flood-wall.js';
 import { createFloor } from './people-floor.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
 import { MARKET_FOLK } from './landmarks/kville-square.js';
@@ -115,7 +116,7 @@ export default {
     const paths = ctx.walkways = []; // for tests/city-sense.mjs
     function addPath(s) {
       const p = s.p, part = dividedPath(s)?.walk, [mult, usual] = WALK[s.c] ?? [WALK.path[0], part ? part.w / 2 - 0.35 : roadWidth(s) / 2 - 0.7];
-      const hw = s.c === 'footway' || s.c === 'path' ? roadWidth(s) / 2 - 0.4 : usual; // up to the path's edge, and not beside it
+      const hw = passagePath(s) ? 0.3 : s.c === 'footway' || s.c === 'path' ? roadWidth(s) / 2 - 0.4 : usual; // up to the path's edge, and not beside it
       let from = 0, run = 0;
       for (let i = 2; i < p.length; i += 2) {
         run += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10;
