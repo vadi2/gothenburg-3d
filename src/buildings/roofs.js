@@ -196,7 +196,7 @@ const CAPS = {
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
   cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
-  ball: [[0.4, 0], [0.4, 0.5], [0.8, 0.9], [1.05, 1.8], [0.85, 2.8], [0.4, 3.4], [0.1, 3.7], [0.02, 6]], // a ball under a spike, on a small post
+  ball: [[1, 0], [0.4, 0.05], [0.4, 0.5], [0.8, 0.9], [1.05, 1.8], [0.85, 2.8], [0.4, 3.4], [0.1, 3.7], [0.02, 6]], // a ball under a spike, on a small post
   hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
 };
 
@@ -234,6 +234,19 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
   const c = CAPS[shape], w = r + 0.26;
   for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, 16, turn, c[i][0] * w, top + c[i][1] * r, c[i + 1][0] * w, top + c[i + 1][1] * r);
+}
+
+// Outlines of roofs on square towers: [share of half the tower's width, height as a share of the same].
+const POINTS = {
+  spire: [[1.2, -0.1], [1.2, 0.05], [0.72, 1.45], [0.66, 1.5], [0.66, 2.6], [0.92, 2.65], [0.36, 3.9], [0.3, 4.6], [0.02, 8]], // two skirts under a needle, as at Tomten in Gårda
+  stepped: [[1.12, -0.05], [1.12, 0.05], [0.84, 0.7], [0.68, 1.1], [0.66, 1.55], [0.46, 1.65], [0.4, 1.9], [0.05, 2.15], [0.02, 3]], // a curved skirt, a lantern and a cap, as on the spinning mill there
+};
+
+/** Roof of sheet on a square tower with the walls `ring`, from height `y` up. */
+export function pointedRoof(t, ring, y, shape) {
+  const n = ring.length / 2, s = POINTS[shape], mean = (o) => ring.reduce((a, v, i) => (i % 2 === o ? a + v / n : a), 0);
+  const cx = mean(0), cy = mean(1), half = Math.hypot(ring[2] - ring[0], ring[3] - ring[1]) / 2, turn = Math.atan2(ring[3] - ring[1], ring[2] - ring[0]);
+  for (let i = 0; i + 1 < s.length; i++) drum(t, cx, cy, 4, turn, s[i][0] * half * Math.SQRT2, y + s[i][1] * half, s[i + 1][0] * half * Math.SQRT2, y + s[i + 1][1] * half);
 }
 
 /** Flat square or octagonal top of a drum. */

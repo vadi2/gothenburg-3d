@@ -32,14 +32,17 @@ export const LOOKS = {
   gardaDarkRed: brick(['#5a3b34'], { roof: 'hipped', sheet: '#9c4a40' }), // after 2000
   gardaDeck: brick(['#935a43'], { hall: 2 }), // a car park behind brick
   tomten: brick(['#96573f'], { deck: ['#94593a'] }), // drawn flat, in the orange of its tiles
-  tomtenCopper: brick(['#96573f'], { cap: '#8fbdaa', deck: ['#7f9f91'] }), // green copper on the corner by the river
-  spinning: brick(OLD, { roof: 'gabled', sheet: '#55585a', deck: ['#55585a'], hall: 3 }), // its outline is too ragged for a sloping roof: built flat
+  tomtenCopper: brick(['#96573f'], { cap: '#8fbdaa', deck: ['#7f9f91'], // green copper on the corner by the river, and the clock tower; its height is worked out from its shadow in the aerial photo
+    tower: { ring: [1527.4, -724.2, 1532, -724.2, 1532, -719.6, 1527.4, -719.6], h: 25.5, wall: '#96573f', brick: 1, blind: 1, noPlant: 1, cap: '#7fae9c', steeple: 'spire' } }),
+  spinning: brick(OLD, { roof: 'gabled', sheet: '#55585a', deck: ['#55585a'], hall: 3, // its outline is too ragged for a sloping roof: built flat
+    tower: { ring: [1554, -602.2, 1555.2, -608.2, 1561.2, -607, 1560, -601], h: 14.7, wall: OLD[0], brick: 1, blind: 1, noPlant: 1, cap: '#9c4039', steeple: 'stepped' } }),
   spinningFlat: brick(OLD, { deck: ['#5b6063'], hall: 3 }),
   spinningRed: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }),
   spinningLow: brick(OLD, { roof: 'gabled', sheet: '#8b3f3c', hall: 1 }),
   spinningGrey: brick(OLD, { roof: 'hipped', sheet: '#66686a', hall: 1 }),
   spinningTwo: brick(OLD, { hall: 2 }),
-  belts: brick(['#8f4f3f'], { roof: 'gabled', sheet: '#8b3f3c', hall: 3 }), // Remfabriken
+  belts: brick(['#8f4f3f'], { roof: 'gabled', sheet: '#8b3f3c', hall: 3, // Remfabriken; its end towards the garden is of white boards, without a window
+    art: [{ kind: 'rows', near: [1466, -477.5], wall: '#dcdbd4', rows: [] }], frontons: [{ at: [1466, -477.5], bays: 3, deep: 6, wall: '#dcdbd4', edge: '#dcdbd4', sheet: '#8b3f3c', gable: [[1, 0], [0, 1.8]] }] }),
   beltsTwo: brick(['#8f4f3f'], { deck: ['#5d6266'], hall: 2 }), // Remfabriken
   beltsLow: brick(['#8f4f3f'], { deck: ['#a9acab'], hall: 1 }), // Remfabriken
   nails: boards('#dedbd0', { tiles: 1, felt: '#c06a45' }), // Hästskosömfabriken: white boards

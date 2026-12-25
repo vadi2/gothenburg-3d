@@ -23,7 +23,7 @@ Heights: eaves measured from air photos in the City of Gothenburg's base map (CC
 | Villas on Uddevallagatan | 2416,-1086 to 2519,-1280 | 1923–24: wood, one to one and a half floors, steep tiles; stone walls and wooden fences to the street (w) |
 | Hökensås, Gustavsgatan | 2463,-1423 to 2580,-1459 | 1917, terraces and pairs for SKF's staff: plaster, tiles (w) |
 
-In the game since December 2026 (`src/buildings/districts/bagaregarden-art.js`): the broad gables of the two corner houses on Ånäsvägen, bays on Uddevallagatan and Bagaregårdsgatan, the pediments on Härlandavägen and Bagaregårdsgatan, the arched gable on Kungälvsgatan, the corner tower with its ball.
+In the game since December 2026 (`frontons`, `towers` and `art` in `src/buildings/districts/bagaregarden.js`): the broad gables of the two corner houses on Ånäsvägen, bays on Uddevallagatan and Bagaregårdsgatan, the pediments on Härlandavägen and Bagaregårdsgatan, the arched gable on Kungälvsgatan, the corner tower with its ball.
 Seen in photos, but their place along the wall is estimated: the bays on Uddevallagatan (two are 14 m apart in the photo; the third is assumed) and the one on Bagaregårdsgatan. The outline of the two broad gables is taken from the gable in the yard of Vättlefjäll; the text only gives their windows.
 
 Still missing in the game: the balconies, the curved gable in the yard of Vättlefjäll, the slightly projecting middle with pilasters on Kungälvsgatan, the school's clock turret.
