@@ -18,7 +18,7 @@ const mansard = (sheet, middle, rise = 2.8) => ({ joined: undefined, skirt: [2.2
 const yard = (col, ...to) => ({ yard: col, clad: { col, faces: to.map((one) => ({ to: one })) } });
 
 // Dormers for a steep roof, and ones that stand further in for a flat one, whose slope would leave their backs open.
-const STEEP = { h: 1.5, y: 0.4 }, LOW = { h: 1.05, back: 1.2, y: 0.05 };
+const STEEP = { h: 1.5, y: 0.4 }, HALF = { h: 1.2, back: 0.8, y: 0.1 }, LOW = { h: 1.05, back: 1.2, y: 0.05 };
 const dormers = (to, hex, every, more) => ({ kind: 'lucarnes', to, min: 11, hex, every, w: 1.3, h: 1.2, back: 0.6, y: 0.15, ...more });
 const gable = (to, min, m, w, hex, more) => ({ kind: 'raised', to, min, hex, trim: '#ddd8cc', frame: '#ddd8cc', sheet: BROWN, m, w, up: 0.2, rise: w * 0.32, n: 0, deep: 3.5, ...more });
 // Before the window `win`, on the floors of the house; `wide`: in the middle of the wall before two windows, `heights` metres up.
@@ -38,7 +38,7 @@ export const LOOKS = {
   vikYellowAttic: plaster(YELLOW, 4, GREY, { grounded: 2, seed: SMOOTH, ...foot('#c9bfa6', 1), art: [{ kind: 'course', to: N, min: 12, hex: '#b8a274', at: [[4.1, 0.7], [10, 0.6]], out: 0.05 }] }),
   vikFoundation: brick(BRICK, 3, '#a9b0ab', { ...foot(BRICK, 1, RAISED), ...yard('#dcdad2', S), art: [{ kind: 'course', to: N, min: 20, hex: '#a08457', at: [[4.95, 0.35], [9.5, 0.35]], out: 0.05 }] }),
   vikSchool: brick(BRICK, 3, '#55635f', { grounded: 2, ...foot(BRICK, 1), ...yard(STONEY, WEST, E), art: [gable(N, 14, 7.9, 6, BRICK, { laid: 1, trim: '#8d5a48', rise: 1.6, up: 0.6 }), ...[2.6, 13.2].map((m) => gable(N, 14, m, 1.7, '#55635f', { trim: '#55635f', up: 0.5, rise: 1.7, sheet: '#55635f' })), { kind: 'balcony', to: N, min: 14, hex: '#8d5a48', front: '#b39c70', y: 4.1, w: 4.6 }] }),
-  vikChurchCorner: plaster('#d8c591', 3, RED, { grounded: 2, art: [dormers(N, RED, 3.2, LOW), dormers(W, RED, 3.1, LOW)] }),
+  vikChurchCorner: plaster('#d8c591', 3, RED, { grounded: 2, art: [dormers(N, RED, 3.2, HALF), dormers(W, RED, 3.1, HALF)] }),
   vikYellowHoods: plaster(YELLOW, 3, BROWN, { ...foot(YELLOW, 0, RAISED), art: [dormers(E, BROWN, 4.9, LOW)] }),
   vikRudebeck: brick(BRICK, 3, '#96665c', foot(BRICK, 1, RAISED)),
   // Between Bellmansgatan and Vasagatan, 1877 and 1878.
