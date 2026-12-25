@@ -160,13 +160,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 
 ### Johanneberg Science Park, Sven Hultins gata
 
-White Arkitekter, listed as 2015: two houses with rounded corners, joined by a bridge, with bands of windows all the way round.
-From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
-with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
-In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
-on the upper steps, and the closed walls of the top boxes, which have windows here.
-Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
-across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
+See [science-park.md](science-park.md).
 
 ### A Working Lab, Sven Hultins plats, 677,2380
 
@@ -186,3 +180,9 @@ The game's ground runs from 43.5 to 45.7 m round it, the survey's is level at 47
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
 - *21 to 23*: a concrete grid `#7e8489` filled with brown panels, tall narrow windows and deep balconies, six and seven floors, thin green copper line at the top.
 - *34*, a corner: **smooth white-grey stone slabs** `#bcb8af` with fine joints, five floors with deep corner balconies and small bays, a dark glazed ground floor all along.
+
+**The schools of Guldheden** (seen in the city paper's photos of June 2025, https://vartgoteborg.se/p/internationella-skolan-pa-guldheden-ar-klar/, and read in the city museum's book, printed pages 171 and 172).
+The seminary of 1950 (27,2226 and 38,2161) and Guldhedsskolan of 1960 (178,2201 to 214,2269, with its low wings) are red brick with pale joints under orange tiles, green copper on the edges of the gables. The new house of 2025 (-1,2206)
+is red-brown brick, four floors, windows in the gables too, dark tiles; before it (12,2171) a hall of grey boards whose upper 2.6 m are glass between grey posts a good metre apart. In the yard one pavilion (64,2198) has a wall of red brick,
+the others cream boards; by the pitch dark grey boards (131,2175) and a pale one (153,2190). Mossebergsskolan (324,2803) is red brick or render, red brick to the south.
+The shop row on Doktor Bex gata (484,2902), 1950, H Orlando: one floor in nine steps down the street, large windows that lean forward, each in a pale frame with cut upper corners. **Still a plain shed in the game.**
