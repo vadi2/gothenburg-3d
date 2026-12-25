@@ -68,9 +68,9 @@ def tiles_of(b):
 def main(raw, data, west, east):
     meta = json.loads((data / "meta.json").read_text())
     path = data / "roofs.json"
-    roofs = {tuple(r["p"]): r["k"] for r in json.loads(path.read_text())["roofs"]}
+    roofs = {tuple(r["p"]): r for r in json.loads(path.read_text())["roofs"]}
     houses = [b for b in json.loads((data / "buildings.json").read_text())["buildings"]
-              if city.middle(b)[1] < SOUTH and west <= city.middle(b)[0] < east and roofs.get(city.middle_m(b), BLANK) == BLANK]
+              if city.middle(b)[1] < SOUTH and west <= city.middle(b)[0] < east and roofs.get(city.middle_m(b), {"k": BLANK})["k"] == BLANK]
     if not houses:
         sys.exit("nothing to read")
     lon, lat = meta["origin"]
@@ -85,9 +85,10 @@ def main(raw, data, west, east):
         r, g, blue = (min(255, int(v / 8 + .5) * 8) for v in col)
         if r < g == blue <= r + 16:
             g -= 8  # a dark grey that the rounding made greenish would pass for verdigris
-        roofs[city.middle_m(b)] = f"#{r:02x}{g:02x}{blue:02x}"
+        p = city.middle_m(b)
+        roofs[p] = {**roofs.get(p, {"p": list(p)}), "k": f"#{r:02x}{g:02x}{blue:02x}"}  # what else is known of the house stays
         n += 1
-    pack.write_layer(path, {"roofs": [{"p": list(p), "k": k} for p, k in sorted(roofs.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
+    pack.write_layer(path, {"roofs": [r for _, r in sorted(roofs.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
     print(f"{n} of {len(houses)} roofs read")
 
 

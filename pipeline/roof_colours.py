@@ -1,6 +1,7 @@
 """Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to roofs.json: [{p: middle of the house in m, k: colour}].
 
-Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow and numpy)
+Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR] [--missing]   (defaults: data-raw public/data; needs pillow and numpy)
+--missing: read only the houses that have no colour in roofs.json yet and leave every other line as it is, those corrected by hand too. For after houses were added or cut.
 Run after split_blocks.py and set_heights.py: tall houses lean in the photo, so their heights matter. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
 src/buildings/roof-colours.js gives the colours to the houses. It changes nothing in buildings.json, so it can run again whenever houses have changed.
 A roof too small or too shaded to read is left out and keeps the colour the map gives it, if any. Running it twice changes nothing.
@@ -173,29 +174,38 @@ def strips(buildings, photo):
     return out
 
 
-def main(raw, data):
+def main(raw, data, missing=False):
     obj = json.loads((data / "buildings.json").read_text())
     photo = Photo(fetch(raw / "orto", json.loads((data / "meta.json").read_text())))
     strip = strips(obj["buildings"], photo)
-    roofs = {}
+    path = data / "roofs.json"
+    roofs = {(r["p"][0] // 256, r["p"][1], r["p"][0]): r for r in json.loads(path.read_text())["roofs"]} if missing else {}
+    had = len(roofs)
     for i, b in enumerate(obj["buildings"]):
-        if middle_m(b) in OTHER_STRIP:
+        x, y = middle_m(b)
+        if missing and (x // 256, y, x) in roofs:
+            continue
+        if (x, y) in OTHER_STRIP:
             strip[i] = 1 - strip[i]
         col = dominant(roof_pixels(b, photo, strip[i]))
         if col is None:
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
-        x, y = middle_m(b)
-        roofs[x // 256, y, x] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
-    layer = {"roofs": [{"p": [x, y], "k": k} for (_, y, x), k in sorted(roofs.items())]}  # in strips 256 m wide: neighbours pack smaller
-    path = data / "roofs.json"
+        k = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
+        if missing and k == "#ffffff":
+            continue  # beyond the city's border the photo is blank: roof_colours_molndal.py reads those
+        roofs[x // 256, y, x] = {"p": [x, y], "k": k}
+    layer = {"roofs": [r for _, r in sorted(roofs.items())]}  # in strips 256 m wide: neighbours pack smaller
     pack.write_layer(path, layer)
-    print(f"{len(roofs)} of {len(obj['buildings'])} roofs read")
+    print(f"{len(roofs) - had} of {len(obj['buildings'])} roofs read")
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
+    a = [v for v in sys.argv[1:] if v != "--missing"]
+    missing = "--missing" in sys.argv
     data = pathlib.Path(a[1] if len(a) > 1 else "public/data")
-    main(pathlib.Path(a[0] if a else "data-raw"), data)
+    main(pathlib.Path(a[0] if a else "data-raw"), data, missing)
+    if missing:
+        sys.exit()
     import toltorp_roofs  # south of the city's border, where this one's photo is blank
     toltorp_roofs.main(data)
