@@ -32,9 +32,9 @@ export const LOOKS = {
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
-  // One wide box of sheet for each home, on the side of the balconies: 4 homes and 5.
+  // One wide box of sheet for each home, on the side of the balconies: 4 homes under one roof, and homes that step up a slope.
   grimmeredBrickRow4: row('#9d5a44', { col: '#6b7780', at: [0.15, 0.39, 0.63, 0.87], wide: 2, to: [-1, 0] }, { brick: 1 }),
-  grimmeredBrickRow5: row('#9d5a44', { col: '#6b7780', at: [0.1, 0.29, 0.49, 0.69, 0.89], wide: 2, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickHome: { ...row('#9d5a44', { col: '#6b7780', at: [0.5], wide: 2, to: [-1, 0] }, { brick: 1 }), ridge: [0.06, 1] },
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
@@ -67,7 +67,8 @@ const NAMED = [
   [-4066, 3203, 'worksGrey'], [-4052, 3189, 'worksGrey'], [-4098, 3240, 'worksPurple'], [-4016, 3159, 'worksBrown'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
-  [-3433, 3567, 'grimmeredBrickRow4'], [-3453, 3596, 'grimmeredBrickRow5'], [-3468, 3637, 'grimmeredBrickRow5'], [-3493, 3677, 'grimmeredBrickRow'],
+  [-3433, 3567, 'grimmeredBrickRow4'], [-3493, 3677, 'grimmeredBrickRow'],
+  [-3452, 3583, 'grimmeredBrickHome'], [-3452, 3590, 'grimmeredBrickHome'], [-3453, 3596, 'grimmeredBrickHome'], [-3453, 3603, 'grimmeredBrickHome'], [-3454, 3610, 'grimmeredBrickHome'], [-3468, 3623, 'grimmeredBrickHome'], [-3468, 3630, 'grimmeredBrickHome'], [-3468, 3637, 'grimmeredBrickHome'], [-3469, 3644, 'grimmeredBrickHome'], [-3469, 3651, 'grimmeredBrickHome'],
   ...TERRACES,
   [-4001, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
   ...[[-3844, 3844], [-3845, 3859], [-3846, 3874], [-3809, 3847], [-3810, 3862], [-3811, 3876], [-3776, 3850], [-3776.5, 3865], [-3778, 3879]].map(([x, z]) => [x, z, 'grimmeredAtrium']),

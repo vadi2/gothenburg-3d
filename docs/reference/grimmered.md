@@ -62,6 +62,15 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
   -3468,3637 have one dormer about 3 m wide for each home, 4 or 5 a row, as in the photo of 2025. The small balcony in front of each dormer is not there yet.
 - **Building site:** the house at -3496,3155 was under tarpaulins in 2025. It stays as the survey has it.
 
+## Gables that go up past the eaves, north of z 3650 (T69, 25 December)
+
+- **Measured:** 48 gables on 44 villas (`pipeline/cross_gables.py`): where, how wide and how far their eaves stand above those of the house, 0.8 to 3.1 m, from the heights of the roof's corners in the city's survey
+  (Baskarta). They stand on the wall of the game's own plan, up to 3 m from the survey's. Where that plan has no such part of the house, 14 gables, they rise straight from the long wall; in truth that part stands 1 to 3 m out.
+- **Seen** in the aerial photo of 2025: the ridges of such gables run into the main ridge. So the main roof is as steep as it takes to reach them, at most 50 degrees; the survey has no ridges. The windows in them are a guess.
+- **Left out**, as the photo shows something else: a glazed veranda, a porch of eight sides, a flat extension, Dalaskolan, a bay below a tree, three crosses of two equal roofs, and roofs in steps.
+- **Two rows of brick**, -3453,3596 and -3468,3637: the survey has their eaves rise 2.4 m from north to south, the photo shows five homes with a step at each. Half a metre a step is the 2.4 m shared out evenly.
+  Missing: the white balcony before each dormer.
+
 ## Workshops by the motorway, and Dalaskolan's sports hall
 - **Workshops round -4059,3190:** two units end to end, each under a low roof of grey sheet with its ridge along the house. The eaves of the south-western one lie 1.5 m higher (**measured**, Baskarta), and a flat store
   stands at the north end (its height a guess). The long house at -4099,3240 has a low purple-brown roof. The one at -4016,3159 is as before, but its walls were an office's glass. The slopes and the colours of all walls are **guesses**.

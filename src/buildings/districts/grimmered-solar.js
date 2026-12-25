@@ -1,6 +1,7 @@
 // Solar panels on the roofs of Grimmered north of z 3650, and the roofs whose colour roof_colours.py read wrong, because panels, a white gable or a terrace were read with the tiles.
 // Both seen in the city's aerial photo of 2025, tile by tile (docs/reference/grimmered.md).
 import FLOORS from './floors-grimmered.js';
+import GABLES from './cross-gables-grimmered.js';
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { boxMiddle, houseAt } from './settle.js';
@@ -24,7 +25,7 @@ export const PANELS = [
   [-3630, 3239, '-5.8:2.5,-4.8:0 3.1:5.8,-0.5:1.7'], [-3611, 3294, '-0.4:3.2,-2:5.4'], [-3582, 3436, '-6.5:6.5,-4:0'], [-3568, 3241, '1.4:5.1,-2.7:-0.4'],
   [-3559, 3173, '-6.3:-3,-1.7:2.1 2.9:6.3,-1.5:2'], [-3532, 3157, '-4.7:-1.3,-3.5:1 -0.3:6.3,-3.7:1'], [-3525, 3347, '-4.4:2.8,-2.6:1.1'],
   [-3513, 3604, '-3.7:4.6,-3.2:0.6'], [-3512, 3103, '-5.4:5.4,-4.9:-2.7'], [-3506, 3195, '-5.4:0.7,1.9:4'], [-3489, 3464, '2.5:6.4,-4.2:-0.1'],
-  [-3476, 3560, '-6.8:7.5,-4.6:-0.6'], [-3472, 3297, '-7.1:-1.6,-4:1.9 -0.2:7.1,-4:1.9'], [-3468, 3637, '1.1:4.5,-5.7:0 2.2:4.4,0.8:6.5'],
+  [-3476, 3560, '-6.8:7.5,-4.6:-0.6'], [-3472, 3297, '-7.1:-1.6,-4:1.9 -0.2:7.1,-4:1.9'], [-3468, 3637, '-6.2:-0.5,1:3 0.3:6.3,-0.8:2.6 3.2:6.3,-3:-0.8'],
   [-3464, 3540, '-5.2:5,-0.2:4.1 1.8:5,-4.8:-1.5'], [-3442, 3362, '-5.1:-2.2,-3.8:-0.2 -1.7:0.6,-3.8:-0.2'],
   [-3291, 3320, '-4.9:-0.6,-4.3:0.3 3.7:5.8,-4.3:0.3'], [-3264, 3431, '-7.4:1.1,-2.7:1.7 3.6:7.8,-2.7:1.7'],
 // <table
@@ -56,10 +57,14 @@ export function settle(buildings) {
   const panels = new Map(PANELS.map(([x, z, text]) => [`${x},${z}`, text]));
   for (const b of buildings) {
     const [x, z] = boxMiddle(b.r[0]);
-    if (z > 3650 || !inside(RING, x, z)) continue;
-    const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
+    if ((z > 3650 && b.look !== 'grimmeredBrickHome') || !inside(RING, x, z)) continue; // the last home of a row lies just past it
+    const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), tall = houseAt(GABLES, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
+    if (tall) {
+      b.raised = tall[3].map(([gx, gz, way, w, deep]) => ({ x: gx, y: -gz, dx: Math.sin((way * Math.PI) / 180), dy: Math.cos((way * Math.PI) / 180), w, deep, up: tall[2] }));
+      b.gables ??= 'I'; // no other gables
+    }
     if (text) b.solar = text;
     if (colour) b.rc = colour[2];
     if (b.rc) b.rc = paler(b.rc);
