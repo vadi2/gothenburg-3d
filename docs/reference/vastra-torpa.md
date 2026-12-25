@@ -64,7 +64,7 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 
 ## Doors, and dormers on three blocks of flats
 - **Doors under canopies.** The base map has the canopies ("Skärmtak") with their height above the ground. Those 1.8 to 4.4 m up and 1 to 6 m wide are over entrances, the higher ones over balconies. On this
-  ground only the flats at 3926,-1573 (five, 11 m apart), 4213,-713 (three) and the school wing at 3945,-969 (three) have such rows; Kålltorp has about thirty houses with them.
+  ground only the flats at 3926,-1573 (five, 11 m apart), 4213,-713 (three), the school wing at 3945,-969 (three) and the last terrace at Sågmästaregatan, 4453,-584 (eight) have such rows; Kålltorp has about thirty houses with them.
 - **Red dormers, chimneys and roof windows on 3926,-1573; 3908,-1139 and 3944,-1137.** [A] of 2025, about half a metre. Their heights are guesses.
 - The doors of 4338,-1796 and 4432,-314 are guesses: they had one that opened onto a shed and one onto a garage.
 

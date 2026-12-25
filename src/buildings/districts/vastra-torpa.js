@@ -75,7 +75,7 @@ const HOUSES = [
   // Two tall blocks over the stepped house: solar panels on their sunny slopes, balconies all along below them.
   [4142, -784.1, tall([0.69, -0.72])], [4171.1, -753.9, tall([0.81, -0.59])],
   // The bent slab on the slope: a low ridge over the high part, along its back a strip a floor lower and a porch in the notch.
-  [4186.6, -893.7, tiled('#e4d3a3', '#4b5660', { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [0.8, -0.6] }, { bend: 1, pitch: 0.15 })],
+  [4186.6, -893.7, tiled('#e4d3a3', '#4b5660', { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [0.8, -0.6] }, { bend: 1, pitch: 0.15, tiles: 0, stack: 0, sheet: '#4b5660' })],
   ...[[4158.6, -876.9], [4200.8, -920.9], [4179.7, -900.8]].map((at) => [...at, flat('#e4d3a3', '#5d6a74', { overlook: 1 })]),
   // Six villas under tiles, each with a garage and a passage beside it under dark felt.
   ...[[4477.3, -928.9, '#d2824c'], [4472.6, -906, '#c2a077'], [4503.2, -879.3, '#d2824c'], [4458.6, -884.3, '#d2824c'], [4436.9, -878.9, '#cf7a48'], [4501.2, -855, '#cb7c4b']].map(([x, z, felt]) => [x, z, villa(felt)]),
