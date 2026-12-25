@@ -6,7 +6,7 @@ import { cityPage } from './lib/city-page.mjs';
 const PLACES = [[0, 0], [-200, 160], [600, 800], [-650, 800]], SECONDS = 90;
 // Two in a jam that wait for each other are told apart by the tram: after a minute it goes on, whatever stands there (PATIENCE in trams.js).
 // On 25 December that was one vehicle in 14 minutes, against 11 in six where cars did not look out for trams (but trams for cars).
-const INSIDE = 5, MET = 6;
+const INSIDE = 5, MET = 1; // MET: proof that there was something to see. 49 to 77 on a fresh page, 10 and 37 after other tests, when the trams are elsewhere
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
