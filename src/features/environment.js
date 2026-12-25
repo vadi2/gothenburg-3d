@@ -27,6 +27,7 @@ import { addPhotoSky, photoUniforms, PHOTO_GLSL } from './sky-photo.js';
 import { nightExposure } from './sky-night.js';
 import { addCloudShade } from './sky-cloud-shade.js';
 import { addOpenSky } from './sky-open.js';
+import { installGroundLight } from '../core/ground-light.js';
 
 const DEFAULT_TIME = 19.25; // golden hour in mid-August
 const DAY = 15;             // minutes that a whole day takes
@@ -166,6 +167,7 @@ export default {
     addPhotoSky(ctx, apply);
     addCloudShade(ctx);
     addOpenSky(ctx);
+    installGroundLight(ctx);
     const lamps = addLampGlow(ctx);
     addRain(ctx);
     const wet = addWetGround(ctx);

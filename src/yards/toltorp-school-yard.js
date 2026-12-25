@@ -2,7 +2,7 @@
 // city's aerial photo of 2021, to about half a metre. Where each thing stands is seen; which sort it is and how high the fences are is partly guessed from the shadows.
 // The court itself is in the pitches layer. Also the yard of the preschool beyond the southern edge (1110,4175) and the court of the homes round the pool (1040,3338), after the photos of 2017 and 2021. See docs/reference/toltorp.md.
 import { onGround } from './skar-play.js';
-import { fenceBars } from './preschool.js';
+import { baysOf, fenceBars } from './preschool.js';
 
 const PATH = [[1720.6, 3506.7], [1720.4, 3513.3], [1721.4, 3517.2], [1723.9, 3521.7], [1728.9, 3526.1], [1735.6, 3529.7], [1742.2, 3533.3], [1748.9, 3534.6], [1755, 3534.2], [1761.1, 3531.1], [1766.7, 3526.1], [1771.7, 3520.6]]; // the outer edge of the path round the play yard
 const BED = [[1722.9, 3508.3], [1722.9, 3513.3], [1724.4, 3518.3], [1728.9, 3523.3], [1736.1, 3527.5], [1742.2, 3530.6], [1748.9, 3532.1], [1755.6, 3531.7], [1760, 3529.7], [1763.6, 3526.1]]; // its inner edge: a bed of shrubs lies between it and the play yard
@@ -47,15 +47,10 @@ const FENCES = [
   [3.5, [[[1679.6, 3489], [1671.8, 3507.3]], [[1715.6, 3504.4], [1707.8, 3522.8]]]], // 0.7 m outside the court: the goals reach that far back
   [1.1, [[[1679.8, 3488.9], [1712.6, 3503]], [[1674.7, 3508.7], [1707.6, 3522.8]]]],
 ];
-const BAY = 2.5; // m from post to post
-const bays = ([[x0, z0], [x1, z1]]) => {
-  const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / BAY), at = (i) => [x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n];
-  return Array.from({ length: n }, (_, i) => [...at(i), ...at(i + 1)]);
-};
 
 /** Fences of one height, as in FENCES, as a place for placePlay(): its middle and how far it reaches. */
 export function fencePlace(x, z, r, [high, lines]) {
-  const fence = { colour: '#83898a', high, bays: lines.flatMap(bays), leaves: [] };
+  const fence = { colour: '#83898a', high, bays: lines.flatMap(baysOf), leaves: [] };
   return { x, z, r, edge: [], things: [], fence, posts: fenceBars(fence) };
 }
 

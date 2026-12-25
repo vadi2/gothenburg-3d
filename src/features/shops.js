@@ -28,6 +28,7 @@ import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
 import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 
 const DOOR = 2.6;          // metres; a shop keeps this far from a door that is on the map: the wall draws it in the middle of the nearest bay
 const TILE = 200;          // metres; one mesh per tile
@@ -293,7 +294,8 @@ export default {
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
-      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
+      for (const s of shops) s.door = doorOf(s);
+      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name, door}] for tests and other features; door: metres along the front from its middle, (nz, -nx) is that way
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
       loadPhotos(ctx, { photos, on: photosOn });
       ctx.mark('shopsOpen');
@@ -364,13 +366,27 @@ vHall = step(1000.0, abs(room));
         .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
     };
     // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
-    const spillMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-      fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-    spillMat.onBeforeCompile = (sh) => { // goes out with the shop
-      sh.uniforms.shopShuts = shuts;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\nattribute float stays;\n' + AWAY_PARS)
-        .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(1.0, stays, shutNow(hours));');
-    };
+    const spillMat = new THREE.ShaderMaterial({
+      name: 'shop-light', uniforms: { ...HANDOVER, shopShuts: shuts, uLamps: { value: 0 } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+      vertexShader: `attribute vec3 color; attribute float hours, stays; varying vec3 vLight; varying float vHigh;
+        ${AWAY_PARS}
+        ${HANDED_OVER}
+        void main() {
+          vLight = color * mix(1.0, stays, shutNow(hours)) * handedOver(position.xz, 0.0); // goes out with the shop
+          vHigh = position.y - uLitBase;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `uniform float uLamps; varying vec3 vLight; varying float vHigh;
+        ${CAST_LIGHT}
+        void main() {
+          #ifdef FROM_ABOVE
+            gl_FragColor = castLight(vLight * 9.0 * uLamps, vHigh);
+          #else
+            gl_FragColor = sRGBTransferOETF(vec4(vLight * uLamps, 1.0));
+          #endif
+        }`,
+    });
     const clearMat = terraceGlass(THREE, sky), letterMat = letterMaterial(THREE, { shuts, glow, pars: AWAY_PARS, lit: LIT, litMain: LIT_MAIN }), lampMat = lampWallMaterial(THREE);
     const group = new THREE.Group();
     group.name = 'shops';
@@ -426,6 +442,7 @@ vHall = step(1000.0, abs(room));
       t.spill.visible = false;
       t.spill.renderOrder = LAMPLIGHT;
       group.add(t.spill);
+      lightFromAbove(t.spill);
       const walls = lampWalls(THREE, t.shops);
       if (walls) { const lit = new THREE.Mesh(walls, lampMat); lit.matrixAutoUpdate = false; lit.renderOrder = LAMPLIGHT; t.spill.add(lit); } // seen when the spill is
     }
@@ -447,7 +464,7 @@ vHall = step(1000.0, abs(room));
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(lamps); lampMat.uniforms.lamps.value = lamps;
+      spillMat.uniforms.uLamps.value = lampMat.uniforms.lamps.value = lamps;
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {

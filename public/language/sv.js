@@ -241,4 +241,6 @@ export default {
   'Guldheden and Änggården': 'Guldheden och Änggården', 'Krokslätt': 'Krokslätt', 'Skår and Kallebäck': 'Skår och Kallebäck',
   'Överås and Kärralund': 'Överås och Kärralund', 'Kålltorp, Torpa and Björkekärr': 'Kålltorp, Torpa och Björkekärr', 'Högsbo and Grimmered': 'Högsbo och Grimmered',
   'comparing the southern districts with photos': 'södra stadsdelarna jämförda med foton', Coordinator: 'Samordnaren', 'Another agent': 'En annan agent',
+  Stutters: 'Ryck', 'frames per second': 'bilder i sekunden', 'Copy report': 'Kopiera rapporten', Copied: 'Kopierat', 'new shader': 'ny shader',
+  'to the graphics card': 'till grafikkortet', drawing: 'ritandet', 'clearing up memory': 'minnet städas', 'outside the game': 'utanför spelet',
 };

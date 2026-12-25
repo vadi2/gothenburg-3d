@@ -97,7 +97,7 @@ export default {
       const s = Math.sin(it.rot), c = Math.cos(it.rot), sunk = ctx.sunkAt?.(it.x, it.z) ?? 0, y = ctx.heightAt(it.x, it.z) - (flat ? Math.max(sunk - 0.03, 0) : sunk), long = it.len ?? 1;
       let slope = () => 0;
       if (flat) { terrain.normalAt(it.x, it.z, nor, 0); slope = (a, b) => -(nor[0] * a + nor[2] * b) / nor[1]; }
-      return Float32Array.from(m.makeBasis(X.set(c, slope(c, -s), -s), Y.set(0, 1, 0), Z.set(s * long, slope(s, c) * long, c * long)).setPosition(it.x, y + (flat ? 0.008 : it.up ?? 0), it.z).elements);
+      return Float32Array.from(m.makeBasis(X.set(c, slope(c, -s), -s), Y.set(0, 1, 0), Z.set(s * long, slope(s, c) * long, c * long)).setPosition(it.x, y + (flat ? 0.008 : 0) + (it.up ?? 0), it.z).elements);
     }
 
     let job = null, ready = false, atX = Infinity, atZ = 0;

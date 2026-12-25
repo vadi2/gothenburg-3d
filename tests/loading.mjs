@@ -93,7 +93,7 @@ if (part !== 2) {
   const dusk = await page.evaluate(async () => {
     const { ctx } = window.__game, { scene, spare, sky } = ctx, known = new Set(), late = [];
     let built = 0;
-    const there = [ctx.stats.quayLamps > 0, ctx.stats.shoreLights > 0, !!scene.getObjectByName('bike-beam')]; // these are built in one go
+    const there = [ctx.stats.quayLamps > 0, ctx.stats.shoreLights > 0, !!scene.getObjectByName('bike-lamp')]; // these are built in one go
     scene.traverse((o) => known.add(o));
     ctx.spare = (step, weight) => { const t = performance.now(), done = spare(step, weight); built += performance.now() - t; return done; };
     const lamps = sky.lamps, time = sky.time;

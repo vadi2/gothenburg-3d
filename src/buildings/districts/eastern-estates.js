@@ -8,6 +8,10 @@ import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
 import { HOUSES as CHURCH } from './bjorkekarr-church.js';
+import { HOUSES as STOCKVAGN, isTwin } from './stockvagnsgatan.js';
+import { HOUSES as TRATORGET } from './tratorget.js';
+import { HOUSES as BRICK } from './brick-estate.js';
+import { HOUSES as BY_THE_SQUARE } from './stabbetorget-south.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -19,8 +23,6 @@ const dark = (more) => flat(['#8a8f90', '#6f7679'], '#59626a', { fresh: 1, ...mo
 /** Half a ring of brick under low sheet, rough render below, pale balconies towards the yard. */
 const ring = { style: LAMELLA, walls: ['#93503f'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#4c565e', pitch: 0.2, foot: [2.8, '#b9b2a4'], balcony: { cols: ['#e4e3de'], every: 3, from: 1, min: 6, court: 1 } };
 const point = (x, z, wall, felt, h = 3) => flat([wall], felt, { brick: 1, noPlant: 1, works: [box(x, z, 7, 6, h)] });
-const BROWN = '#a47a68', ORANGE = '#c06a45';
-const estate = (felt, to, more) => tiled(YELLOW, felt, '#eceae4', to, more);
 const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
 const black = (to) => ({ ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to } });
 const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, ...side } });
@@ -78,15 +80,9 @@ const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.
 export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
-  // Stabbegatan: the bow in the north, the rows below it, the ring round the wood
-  [4831, -1175.3, tiled(RED, '#bf6e58', '#d9d6cc', [-0.5, -0.86])], [4789.3, -1158, tiled(YELLOW, '#bf6e58', '#d9d6cc', [-0.5, -0.86])],
-  [4864.5, -1140.6, tiled(YELLOW, '#c06c4e', '#d9d6cc', [-0.38, -0.92])], [4856, -1100.5, tiled(YELLOW, '#c06c4e', '#d9d6cc', [-0.38, -0.92])], [4844.4, -1062.7, tiled(YELLOW, '#bd6d58', '#d9d6cc', [-0.38, -0.92])],
-  [4723.9, -1146.2, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])], [4704, -1099, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])],
-  [4756.9, -1075.8, tiled(YELLOW, '#bd6c57', '#3f4648', [-0.6, -0.8])], [4893.9, -1031.4, tiled(['#a9583f'], '#bc6450', '#46536a', [0, -1])],
-  [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
-  [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.2], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  ...BRICK, ...BY_THE_SQUARE,
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  ...CHURCH, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
+  ...CHURCH, ...STOCKVAGN, ...TRATORGET, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
   // The school: a low pale corner, the long wing and the one along the street under tiles, six pale stacks on that, the hall with solar panels (walls white where one shows), and the house south of the yard
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
   [4834.6, -802.9, { ...tiled(RED, '#e08a55'), balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
@@ -109,12 +105,6 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4758.2, -1375, dark({ solar: { at: [[4745, -1364.5, 4755, -1374.5, 8], [4759.5, -1379.5, 4768.5, -1389.5, 8]] } })],
   [4713.3, -1321.2, dark({ solar: { at: [[4701, -1309, 4709, -1319.5, 8], [4714, -1326.5, 4721.5, -1336.5, 8]] } })],
   [4690.9, -1461, flat(['#d9d6cc'], '#dfe3e4', { style: MODERN, fresh: 1, solar: { at: [[4681, -1472, 4691, -1465.5, 6], [4693.5, -1463, 4702, -1473.5, 7], [4684, -1454.5, 4689, -1461.5, 4]] } })],
-  // The estate farther south, round Härlandavägen: all yellow brick, white balconies; brown tiles on some, orange ones that are new on the others
-  [5114.6, -1087.5, estate(BROWN, [0.3, -0.95])], [5133, -1049, estate(ORANGE, [0, -1], { solar: { to: [0, -1] } })], [5067, -989, estate(ORANGE, [0.6, 0.8])], [5078, -1006, estate(ORANGE, [0.93, -0.36])],
-  [5185, -993, estate('#c98a62', [-1, 0])], [5198, -993, estate(BROWN, [0, -1])], [5048, -856, estate(ORANGE, [0.7, -0.7])], [5057, -829, estate(ORANGE, [-1, 0])], [5100, -848, estate(ORANGE, [-1, 0])],
-  [5181, -874, estate(ORANGE, [-0.35, -0.94])], [5167, -819, estate(ORANGE, [0, -1])], [5172, -772, estate(ORANGE, [0.2, -0.98])], [5171, -731, estate(BROWN, [0.35, -0.94])], [5168, -684, estate(BROWN, [0.5, -0.87])],
-  [5052, -741, estate(BROWN, [-1, 0])], [5004, -724, estate(ORANGE, [1, 0])], [5022, -643, estate(ORANGE, [0.92, 0.4])], [5085, -683, estate(BROWN, [-0.7, -0.7])], [5226, -774, estate(ORANGE, [1, 0])],
-  [4736.5, -834.9, tiled(YELLOW, '#bd7f62', '#dfe6e8', [0, -1], { pitch: 0.36 })],
   // Black sheet on red brick beside Spåntorget; pale new houses; the terraced ones with roof gardens
   [5422, -890, black([-0.3, -0.95])],
   [5359, -886, black([0.9, 0.4])],
@@ -222,7 +212,10 @@ const boardName = (d, t) => `eastEstateBoards${d}x${t}`, SORENSEN = [4770, -740,
 for (const d of [1, 3, 7]) for (let t = 0; t < 8; t++) LOOKS[rowName(d, t)] = rowHome(d, t);
 for (const [d, n] of Object.entries(HOMES)) for (let t = 0; t < n; t++) LOOKS[boardName(d, t)] = boardHome(+d, t);
 PALE.forEach((wall, i) => { LOOKS[`eastEstatePair${i}`] = wooden(wall, { chimneys: chimney([0.3, 0.7]) }); });
-for (let d = 0; d < 8; d++) LOOKS[`eastEstateGarage${d}`] = { ...LOOKS[doorway(d)], walls: ['#4b3d33', '#5a4636', '#453a34'] };
+for (let d = 0; d < 8; d++) {
+  LOOKS[`eastEstateGarage${d}`] = { ...LOOKS[doorway(d)], walls: ['#4b3d33', '#5a4636', '#453a34'] };
+  LOOKS[`eastEstateTwin${d}`] = { ...LOOKS[doorway(d)], walls: ['#d8d4c8'], felt: '#b6c1c2' };
+}
 
 /** The look of a house by where it stands and by d and t, if it has one. */
 function byPlace(b, x, z) {
@@ -230,6 +223,7 @@ function byPlace(b, x, z) {
   if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
   if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
   if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x / 7 + z / 5)) % PALE.length}`;
+  if (b.c === 'garage' && isTwin(x, z)) return `eastEstateTwin${b.d}`;
   return b.d === undefined ? null : doorway(b.d);
 }
 
