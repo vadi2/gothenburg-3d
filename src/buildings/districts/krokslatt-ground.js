@@ -3,7 +3,7 @@
 import { houseAt } from './settle.js';
 import FLOORS from './floors-krokslatt.js';
 
-const HOUSES = FLOORS.filter(([x, z]) => !(x === 1582 && z === 2566)); // the school gains half a metre by it and loses its door to the yard
+export const HOUSES = FLOORS.filter(([x, z]) => !(x === 1582 && z === 2566)); // the school gains half a metre by it and loses its door to the yard
 
 export const LOOKS = {};
 export function settle(buildings) {
