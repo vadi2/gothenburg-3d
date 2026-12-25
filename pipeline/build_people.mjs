@@ -5,7 +5,7 @@
 // Usage, with the library checked out at LIB (only the files named below are needed):
 //   npm i --no-save meshoptimizer sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
 //   node pipeline/build_people.mjs LIB [name ...]
-// Then pipeline/photographed_faces.mjs, which gives the new files faces that move, and scripts/people-standard.mjs.
+// Then pipeline/photographed_faces.mjs, which gives the new files faces that move, pipeline/people_shade.mjs, and scripts/people-standard.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 globalThis.window = globalThis.self = globalThis; // FBXLoader asks for a browser, but only to load textures

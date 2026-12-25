@@ -1,5 +1,6 @@
 // What single walls carry that no other house has: paintings, an outside stair, a hotel's balconies and awnings, black slabs, bars before glass. A look asks for
 // it with `art`, a list of { kind, to: only walls that face this way, [east, north], skip: not those, near: only the wall within 4 m of this point, [east, north],
+// away: only walls that look away from this point in the yard, [east, north],
 // part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on, max: only up to so many,
 // corners: only walls where the house turns away at so many ends, 1 or 2 }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
@@ -8,6 +9,7 @@ import { VARNAMO } from './varnamo-art.js';
 import { MOAT } from './stora-nygatan-art.js';
 import { OPALEN } from './opalen-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
+import { SKANE } from './skanegatan-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { french, front, loggia } from './tower-fronts.js';
@@ -20,6 +22,7 @@ export function wallArt(t, list, w) {
     if (a.to && nx * a.to[0] + ny * a.to[1] < 0.9) continue;
     if (a.skip && nx * a.skip[0] + ny * a.skip[1] > 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
+    if (a.away && nx * (ax + (ux * L) / 2 - a.away[0]) + ny * (ay + (uy * L) / 2 - a.away[1]) < 0) continue;
     if (L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
     if (a.corners && w.turns.filter(Boolean).length !== a.corners) continue;
     t.setDepth(0);
@@ -60,7 +63,7 @@ const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#2941
 
 const KINDS = {
   french, front, loggia,
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
