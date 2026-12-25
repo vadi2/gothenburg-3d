@@ -67,6 +67,10 @@ BLOCKS = [
         (2.7, [-39538,-32901,-39518,-32987,-39561,-32997,-39611,-32994,-39628,-32921], SLATE),  # -3957,3295
         (2.4, [-39561,-32997,-39555,-33026,-39628,-33042,-39638,-33000,-39611,-32994], SLATE),  # -3960,3302
     ]),
+    # A villa that the map has 10.3 m high; its eaves on the city's survey
+    ((-38506, -34800), 4, [
+        (4.1, [-38600,-34775,-38573,-34675,-38479,-34701,-38506,-34800], {"e": 1}),  # -3854,3474
+    ]),
     # Two workshops end to end by the motorway, each under a low roof of its own, the eaves 1.5 m apart on the city's survey (Baskarta), and a flat store at the back
     ((-40392, -31883), 6, [
         (4.9, [-40663,-32144,-40775,-32029,-40651,-31912,-40541,-32019], {"ro": None}),  # -4066,3203
