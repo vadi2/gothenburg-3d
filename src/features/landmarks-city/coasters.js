@@ -1,4 +1,5 @@
-// The four large roller coasters of the amusement park: a wooden one, one that falls straight into a tunnel, one down the hill and one that is shot up it. Where
+// The roller coasters of the amusement park: a wooden one, one that falls straight into a tunnel, one down the hill, one that is shot up it, and a small one for
+// children; and the log flume round the garden on the hill, which is built like them: a trough for a track, boats for trains. Where
 // their tracks run and how high comes from the city's survey, through public/data/coasters.json; how fast the trains go and how the track banks is worked out from that (pipeline/coasters.py). The colours of tracks and
 // supports are read off the city's aerial photo of 2025. Guesses: the pieces of track that the survey lacks, where the supports stand, the trains' colours and shapes. No real names, no logos.
 import { paint } from '../../core/landmark-kit.js';
@@ -11,14 +12,17 @@ const flat = (hex) => paint(hex, 0);
 const PIT = flat('#15171a'), KERB = flat('#8d8b84'), STEEL = flat('#8f9290');
 const TIMBER = flat('#b3a084'), BOARD = flat('#cbb393'), RAILING = flat('#a08d72');
 /** `gauge`: m from the middle to a rail; `rail`: how thick; `spine`: [half its width, half its height, how far below the rails, sides]; `tie`: m between two; `every`: m between two
- * supports; `cars`, `gap`: how many in a train, and m from one to the next; `stop`: s in the station, less than a round
- * divided by the trains, so that the next one finds it empty. */
+ * supports; `trough`: half the width of the water, its depth, and how high the sides rise above it; `cars`, `gap`: how many in a train, and m from one to the next; `stop`: s in the
+ * station, less than a round divided by the trains, so that the next one finds it empty. */
 const RIDES = {
   wood: { track: TIMBER, tie: 0.9, cars: 5, gap: 3.1, trains: 2, stop: 40 },
   dive: { track: flat('#d8b47c'), post: flat('#a6bfca'), gauge: 0.72, rail: 0.085, spine: [0.3, 0.42, 0.95, 4], tie: 1.15, every: 13, thick: 0.45, cars: 3, gap: 2.1, trains: 3, stop: 20 },
   hill: { track: flat('#d9dbd8'), post: flat('#d4d7d4'), gauge: 0.5, rail: 0.065, spine: [0.17, 0.17, 0.5, 6], tie: 0.95, every: 9, thick: 0.2, cars: 11, gap: 1.75, trains: 3, stop: 30 },
   launch: { track: flat('#7b8c7f'), post: flat('#dde1d3'), gauge: 0.55, rail: 0.075, spine: [0.2, 0.2, 0.85, 6], tie: 1.05, every: 10, thick: 0.3, cars: 5, gap: 2.7, trains: 3, stop: 24 },
+  small: { track: flat('#b8453d'), post: flat('#9fc3cf'), gauge: 0.42, rail: 0.055, spine: [0.13, 0.13, 0.34, 6], tie: 0.9, every: 6, thick: 0.14, cars: 9, gap: 1.75, trains: 1, stop: 25 },
+  flume: { track: flat('#4fb9bb'), post: flat('#8d9a98'), trough: [0.8, 0.42, 0.3], spine: [0.88, 0.24, 0.3, 4], tie: 2.4, every: 6.5, thick: 0.24, cars: 1, gap: 3.4, trains: 8, stop: 18 },
 };
+const WATER = paint('#3fb0b4', 'water'), FOAM = flat('#d5ebea'), BELT = flat('#2d3a3b'); // the flume's, where it is still, where it rushes, and the belts that lift the boats
 const PITS = [[1621.4, 1544, 5.6, 14], [1621.2, 1512.5, 5.6, 14]]; // x, z, width, length: where the track that falls goes under the ground and comes out again
 const STATIONS = [[1755, 1541]]; // the house of the wooden one
 const PARK = [1350, 1820, 1200, 1690]; // x from, to, z from, to
@@ -60,7 +64,7 @@ function cuts(THREE, track) {
   for (let s = 0; s < track.length - ds / 2; s += ds) {
     const now = track.at(s, spot(THREE));
     if (last && Math.max(now.way.angleTo(last.way), now.up.angleTo(last.up)) < slack && s - from < 8) continue;
-    out.push(now); last = now; from = s;
+    out.push(Object.assign(now, { s })); last = now; from = s;
   }
   return out;
 }
@@ -89,7 +93,12 @@ const bar = (x, y, w, h) => [[x + w / 2, y + h / 2], [x - w / 2, y + h / 2], [x 
 
 /** `p`: what gives the track its shape and its shadow; `fine`: thin things, seen only from nearby. */
 function rails(p, fine, frames, name) {
-  const { gauge, rail, spine, track } = RIDES[name];
+  const { gauge, rail, spine, track, trough } = RIDES[name];
+  if (trough) {
+    const [w, deep, side] = trough, o = w + 0.08;
+    sweep(p, frames, [[o, -deep - 0.08], [o, side], [w, side], [w, -deep], [-w, -deep], [-w, side], [-o, side], [-o, -deep - 0.08]], track);
+    return;
+  }
   if (name === 'wood') {
     for (const s of [-1, 1]) {
       sweep(p, frames, bar(s * 0.6, -0.2, 0.3, 0.36), track); // layers of planks
@@ -103,8 +112,27 @@ function rails(p, fine, frames, name) {
   sweep(p, frames, spine[3] === 4 ? bar(0, -spine[2], spine[0] * 2, spine[1] * 2) : oval(0, -spine[2], spine[0], spine[1], spine[3]), track, spine[3] !== 4);
 }
 
+/** The water in the trough, the belts where it climbs, with steps beside them. */
+function flow(p, track, frames, [w]) {
+  frames.forEach((a, i) => {
+    const b = frames[(i + 1) % frames.length], fast = track.speed((a.s + (b.s > a.s ? b.s : track.length)) / 2) > 5, climbs = a.way.y > 0.1;
+    const at = ({ pos: o, right }, x, y) => [o.x + right.x * x, o.y + y, o.z + right.z * x], top = (from, to, y, hex) => p.tris([...at(a, from, y), ...at(a, to, y), ...at(b, to, y), ...at(a, from, y), ...at(b, to, y), ...at(b, from, y)], hex);
+    top(-w, w, 0, climbs ? BELT : fast ? FOAM : WATER);
+    if (!climbs) return;
+    top(w + 0.1, w + 0.75, 0.05, BOARD); // to walk on
+    const rail = [at(a, w + 0.72, 1), at(b, w + 0.72, 1)];
+    p.limb(...rail, 0.03, 0.03, STEEL, 4); p.limb(at(a, w + 0.72, -0.1), rail[0], 0.03, 0.03, STEEL, 4);
+  });
+}
+
 function buildTie(p, name) {
-  const { gauge, spine, track } = RIDES[name];
+  const { gauge, spine, track, trough } = RIDES[name];
+  if (trough) { // ribs that hold it together
+    const [w, deep, side] = trough, y = -deep - 0.12;
+    p.box(2 * w + 0.36, 0.1, 0.1, track, 0, y, 0);
+    for (const s of [-1, 1]) p.box(0.09, deep + side + 0.12, 0.1, track, s * (w + 0.13), (side + y) / 2, 0);
+    return;
+  }
   if (name === 'wood') {
     p.box(3, 0.12, 0.16, BOARD, 0, -0.44, 0);
     for (const s of [-1, 1]) p.box(0.07, 1.1, 0.07, RAILING, s * 1.47, 0.12, 0);
@@ -122,10 +150,15 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
   for (const b of buildings) if (STATIONS.some(([x, z]) => Math.abs(b.r[0][0] / 10 - x) < 60 && Math.abs(b.r[0][1] / 10 + z) < 60 && pointInRing(x, z, flatToXZArray(b.r[0])))) b.rs = 'flat'; // no chimney among the timber
   const houses = buildings.filter((b) => inPark(b.r[0][0] / 10, -b.r[0][1] / 10) && b.h > 26).map((b) => [flatToXZArray(b.r[0]), b.h / 10]);
   const roofAt = (x, z) => Math.max(0, ...houses.filter(([r]) => pointInRing(x, z, r)).map(([, h]) => h)); // m above the ground
+  // On the map the flume is a stream on the ground: here it is a trough on posts.
+  const flume = rides.find(({ look }) => look.trough)?.track, bed = new Grid(4), here = spot(THREE);
+  if (flume) for (let s = 0; s < flume.length; s++) { const { x, z } = flume.at(s, here).pos; bed.insert([x, z], x, z, x, z); }
+  const inBed = (x, z) => bed.near(x, z, 3).some(([u, v]) => Math.hypot(u - x, v - z) < 3);
+  for (let i = water.length - 1; i >= 0; i--) if (water[i].l && flatToXZArray(water[i].l).every((x, k, l) => k % 2 || inBed(x, l[k + 1]))) water.splice(i, 1);
   const canal = water.filter((w) => w.r).map((w) => flatToXZArray(w.r[0])).filter((r) => r.some((x, i) => i % 2 === 0 && inPark(x, r[i + 1])));
 
   // Where trains pass: nothing may stand there.
-  const passing = new Grid(4), here = spot(THREE);
+  const passing = new Grid(4);
   for (const { track } of rides) for (let s = 0; s < track.length; s += 1) { const { pos, up } = track.at(s, here), x = pos.x + up.x, y = pos.y + up.y, z = pos.z + up.z; passing.insert([x, y, z], x, z, x, z); }
   const free = (x, y, z, room = CLEAR) => { for (const [u, v, w] of passing.near(x, z, room)) if ((u - x) ** 2 + (w - z) ** 2 < room * room && Math.abs(v - y) < TALL / 2) return false; return true; };
   const between = (a, b, room) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); for (let i = 0; i <= n; i++) if (!free(...a.map((v, k) => v + ((b[k] - v) * i) / n), room)) return false; return true; };
@@ -143,6 +176,7 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
   for (const ride of rides) {
     const { name, look, track } = ride, frames = cuts(THREE, track), p = kit.parts(), fine = kit.parts();
     rails(p, fine, frames, name);
+    if (look.trough) flow(p, track, frames, look.trough);
     if (name === 'wood') group.add(boxes(THREE, kit, mat, lattice(ctx, track, { between, onStreet, solid })));
     else ride.feet = supports(ctx, p, track, look, { between, ground, roofAt, solid });
     if (name === 'dive') for (const [x, z, w, l] of PITS) { // the tunnel's mouths: a kerb round something dark
@@ -205,7 +239,7 @@ function supports(ctx, p, track, look, { between, ground, roofAt, solid }) {
     if (side.length() < 0.3) side.set(-f.way.z, 0, f.way.x);
     side.normalize().multiplyScalar(turn);
     const off = !leaning ? 0 : f.up.y > -0.4 ? 1.5 : 2.9, x = q.x + side.x * off, z = q.z + side.z * off, roof = roofAt(x, z), y0 = ctx.heightAt(x, z) + roof, top = q.y - (leaning ? 0 : look.spine[1] * 0.7);
-    if (top - y0 < 1 || feet.some(([a, b]) => Math.hypot(a - x, b - z) < 4)) return true; // needs none, or another is near enough
+    if (top - y0 < (look.trough ? 0.15 : 1) || feet.some(([a, b]) => Math.hypot(a - x, b - z) < 4)) return true; // needs none, or another is near enough
     if ((!roof && !ground(x, z)) || !between([x, y0, z], [x, top - 0.5, z])) return false;
     feet.push([x, z]);
     const tall = top - y0, r = look.thick * (0.6 + Math.min(1, tall / 40) * 0.6);

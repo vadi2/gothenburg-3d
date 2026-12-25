@@ -1,9 +1,11 @@
-"""The four large roller coasters of the amusement park, from the City of Gothenburg's survey (T09). src/features/landmarks-city/coasters.js builds them.
+"""The roller coasters and the log flume of the amusement park, from the City of Gothenburg's survey (T09). src/features/landmarks-city/coasters.js builds them.
 
 Usage: python3 -I pipeline/coasters.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: "anlaggningar_l", lines of the type "Specialområde", drawn in three dimensions from aerial photographs.
 The survey has the tracks in pieces, without what lies under a roof, in a tunnel or below other tracks: those stretches are the points written out here, by eye.
-The wooden one has a line along either edge; its track is the middle of the two.
+The wooden one and the children's one have a line along either edge; the track is the middle of the two.
+The flume's way is the one on the map (its pieces in water.json, OpenStreetMap). Its height: the survey has the upper lift and the footbridge over the hill; the rest is read off
+the shadow of the trough in the aerial photo of 2025 and off the ground below it, by eye. For the flume the height is that of the water.
 
 Writes coasters.json: {name: [x, y, height, up x, up y, up height, speed, ...]}, a point every STEP metres of the track, whose end meets its start. x east and y north like
 every layer, but in centimetres, the height over the game's zero in centimetres too; up: which way the riders' heads point, in hundredths; speed of a train, in decimetres a second.
@@ -23,7 +25,7 @@ G, SLOW, TURN = 9.81, 2.5, 22  # m/s2; m/s, the least a train does outside the s
 
 # A piece of the survey: "from x,z to x,z" (m of the game), whichever way round it was drawn. A list: points (x, z, height above the sea) by eye.
 # `soft`: m over which the track is smoothed; `pull`: from where to where a chain or a row of magnets pulls the train, and how fast it is at the end, m/s; `brake`: from where the
-# brakes work; `drag`: what of the height a train loses per metre; `most`: how far it banks, degrees; `over`: where the riders are upside down.
+# brakes work; `splash`: from there on `still` is lost per metre instead of `drag`; `drag`: what of the height a train loses per metre; `most`: how far it banks, degrees; `over`: where the riders are upside down.
 RIDES = {
     "wood": dict(soft=2.5, pull=[((1775, 1526, 6), (1778.5, 1573, 39), 2.6)], brake=(1770, 1587, 7.1), drag=0.012, most=50, track=[
         [((1757.3, 1525.8), (1759.9, 1584.5)), ((1753.9, 1531.9), (1762.6, 1581.3))],  # either edge
@@ -43,6 +45,18 @@ RIDES = {
                    most=70, over=[(1455.6, 1328.5, 47.1), (1514, 1317.6, 35), (1521, 1348, 31), (1550.3, 1424.2, 29.2), (1558.7, 1468, 19.2), (1524, 1410, 58.3), (1431.4, 1370.8, 45.8)], track=[
         ((1398.5, 1308.0), (1545.8, 1493.4)), [(1547, 1500.5, 20.2), (1549.5, 1504.5, 20.3)], ((1553.4, 1506.4), (1519.8, 1347.2)), ((1519.8, 1347.2), (1421.2, 1286.5)),
         [(1412, 1293, 36.6), (1404, 1300.5, 37)]]),
+    "small": dict(soft=1.5, pull=[((1578, 1348.8, 7.3), (1566.6, 1345.3, 7.2), 4.5)], brake=(1566.6, 1345.3, 7.2), drag=0.02, most=25, track=[
+        [(1578, 1348.8, 7.3), (1585, 1347.2, 7.3), (1590.5, 1344.3, 7.2)],  # the platform is in the long house
+        [((1594.9, 1340.8), (1566.6, 1345.3)), ((1612.7, 1331.0), (1564.5, 1345.9))], [(1568.2, 1348.2, 7.2), (1571.5, 1349.6, 7.2)]]),
+    "flume": dict(soft=1, pull=[((1546, 1616, 6.8), (1494.6, 1570.7, 24.5), 1.6), ((1540, 1454.3, 24.5), (1501, 1451.7, 33.4), 1.6)], brake=(1572, 1602, 6.8), drag=0.15, still=0.55, splash=(1558, 1578.6, 6.8), most=0, track=[[
+        (1564, 1607.8, 6.8), (1553.4, 1615.3, 6.8), (1550.2, 1616.1, 6.8), (1546.4, 1616, 6.8), (1544.4, 1615, 6.9), (1536.7, 1608.2, 10), (1496.5, 1572.4, 23.9), (1494.6, 1570.7, 24.4),
+        (1488.3, 1564.4, 24.5), (1481.1, 1557.2, 24.5), (1479.4, 1552.8, 24.5), (1480.1, 1548.5, 24.5), (1482.8, 1545.5, 24.5), (1486.4, 1544, 24.5), (1490.2, 1544.1, 24.5),
+        (1504.2, 1550.7, 24.5), (1507.6, 1551.3, 24.5), (1511.3, 1550.1, 24.5), (1527.4, 1543.5, 24.5), (1534.2, 1538.1, 24.5), (1548.4, 1517.6, 24.5), (1551, 1513, 24.5), (1552.1, 1507.9, 24.5),
+        (1550.6, 1482.7, 24.5), (1551.2, 1478.4, 24.5), (1554.6, 1468, 24.5), (1555.7, 1462.9, 24.5), (1555.2, 1459.7, 24.5), (1552.8, 1457.2, 24.5), (1547.4, 1455.2, 24.5), (1540, 1454.3, 24.5),
+        (1526.9, 1452.7, 27.3), (1502.5, 1451.8, 33.2), (1500.5, 1451.7, 33.4), (1494.3, 1451.4, 33.2), (1490.2, 1451.5, 33), (1486.9, 1453.4, 32.7), (1485.3, 1456.5, 32.4), (1477.1, 1486.8, 31.6),
+        (1475, 1489.6, 31.5), (1471, 1490.9, 31.4), (1454.8, 1490.6, 31.2), (1449.8, 1491.3, 31.2), (1446.8, 1494.1, 31.1), (1445.7, 1497.5, 31.1), (1446.8, 1500.8, 31), (1449.5, 1504.6, 31),
+        (1451.5, 1507, 30.6), (1476.5, 1538, 22.1), (1478.5, 1540.8, 21.9), (1486.3, 1551.9, 21.8), (1490.2, 1555, 21.8), (1494, 1556.8, 21.8), (1515.5, 1564.9, 21.7), (1532, 1569.9, 21.7),
+        (1534, 1570.5, 21.4), (1554, 1576.8, 7.4), (1556.5, 1577.8, 6.8), (1565.6, 1581.5, 6.8), (1574.9, 1585.9, 6.8), (1578.2, 1589.1, 6.8), (1579.5, 1593.2, 6.8), (1578.1, 1596.9, 6.8), (1574, 1600.6, 6.8)]]),
 }
 # Points of the survey that lie on one rail and then on the other: the two ends (their numbers in the piece) and what is between them.
 MEND = {((1690.3, 1555.0), (1621.4, 1534.4)): (33, 60, [(1621.7, 1559.5, 46.6), (1621.7, 1557.4, 46), (1621.7, 1555.6, 44), (1621.7, 1554.9, 40), (1621.7, 1554.6, 34), (1621.7, 1554.3, 27),
@@ -135,10 +149,10 @@ def pace(p, ride):
     near = lambda at: int(np.linalg.norm(p - at, axis=1).argmin())
     n, v = len(p), np.zeros(len(p))
     pulls = [(near(a), near(b), speed) for a, b, speed in ride["pull"]]
-    brake = near(ride["brake"])
+    brake, splash = near(ride["brake"]), near(ride["splash"]) if "splash" in ride else n
     now = SLOW
     for i in range(n):
-        square = now**2 - 2 * G * (p[i, 2] - p[i - 1, 2] + ride["drag"] * FINE) if i else now**2
+        square = now**2 - 2 * G * (p[i, 2] - p[i - 1, 2] + ride["still" if i > splash else "drag"] * FINE) if i else now**2
         now = math.sqrt(max(square, SLOW**2))
         for a, b, speed in pulls:
             if a <= i <= b:
