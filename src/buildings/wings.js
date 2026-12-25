@@ -75,19 +75,24 @@ export function wingsOf(outer, pitch, shape) {
 }
 
 /**
- * Two wings that meet at a street corner of any angle: `a` and `b` the free ends of their ridges, `c` where these meet, [x, y] each; `hw`: half their width.
+ * Wings that meet at corners of any angle: the free end of the first ridge, the points where one ridge meets the next, the free end of the last, [x, y] each; and half their width.
  * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends.
  */
-export function turnedWings([a, c, b, hw], pitch) {
-  const dir = (p) => { const d = Math.hypot(c[0] - p[0], c[1] - p[1]); return [(c[0] - p[0]) / d, (c[1] - p[1]) / d, d]; };
-  const [u, v] = [dir(a), dir(b)], cos = u[0] * v[0] + u[1] * v[1], past = hw * Math.max(1, 1 + cos) / Math.sqrt(1 - cos * cos), rise = hw * pitch;
-  const wings = [[a, u], [b, v]].map(([p, [ax, ay, d]]) => {
-    const hl = (d + past) / 2, w = { cx: p[0] + ax * hl, cy: p[1] + ay * hl, ax, ay, hl, hw, rise };
+export function turnedWings(turn, pitch) {
+  const points = turn.slice(0, -1), hw = turn.at(-1), rise = hw * pitch, last = points.length - 2;
+  const ways = points.slice(1).map((q, i) => { // the last one runs from its free end to its corner, the others on along the line
+    const [from, to] = i === last ? [q, points[i]] : [points[i], q], d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return { from, ax: (to[0] - from[0]) / d, ay: (to[1] - from[1]) / d, d, on: i === last ? -1 : 1 };
+  });
+  const past = ways.slice(1).map((w, i) => { const v = ways[i], cos = -(v.ax * w.ax + v.ay * w.ay) * v.on * w.on; return hw * Math.max(1, 1 + cos) / Math.sqrt(1 - cos * cos); });
+  const wings = ways.map(({ from, ax, ay, d }, i) => {
+    const back = i && i < last ? past[i - 1] : 0, hl = (back + d + past[Math.min(i, last - 1)]) / 2, w = { cx: from[0] + ax * (hl - back), cy: from[1] + ay * (hl - back), ax, ay, hl, hw, rise };
     return { ...w, planes: roofPlanes('gabled', w, rise) };
   });
   // Just under the slope it ends in, or the two flicker.
-  const ends = wings.map((w, i) => { const [x, y, up] = wings[1 - i].planes.find((p) => p[0] * w.ax + p[1] * w.ay < 0); return [x, y, up - 0.02]; });
-  wings.forEach((w, i) => w.planes.push(ends[i]));
+  const end = (w, way, next) => { const [x, y, up] = next.planes.find((p) => (p[0] * w.ax + p[1] * w.ay) * way < 0); return [x, y, up - 0.02]; };
+  const ends = wings.map((w, i) => [i < last && end(w, 1, wings[i + 1]), i && end(w, i === last ? 1 : -1, wings[i - 1])].filter(Boolean));
+  wings.forEach((w, i) => w.planes.push(...ends[i]));
   return wings;
 }
 
