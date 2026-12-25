@@ -74,7 +74,7 @@ export function settleVillas(buildings, chance, { villas, panels, garages, withi
     const villa = houseAt(villas, b.r[0]);
     if (!villa) { b.gables = houseAt(garages, b.r[0])?.[2] ?? b.gables; if (b.c !== 'annexe') others.push({ b, x, z }); continue; }
     const j = chance(b), wall = villa[3] ?? UNSEEN[Math.floor(j * UNSEEN.length)], paint = PAINT[wall] ?? WHITE;
-    b.rs = villa[2] === 'flat' ? 'flat' : villa[2].includes('Hip') ? 'hipped' : 'gabled';
+    b.rs = villa[2] === 'flat' ? 'flat' : villa[2].includes('W Hip') ? 'hipped' : 'gabled';
     b.gables = villa[2];
     if (b.c === 'kindergarten') b.look = 'hagenPreschool';
     b.attic = 1;
