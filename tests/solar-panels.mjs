@@ -1,4 +1,4 @@
-// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js and skar-panels.js): a field lies on one slope, every line of
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js, grimmered-estates.js and skar-panels.js): a field lies on one slope, every line of
 // the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 // run-all: 2 s
@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
+import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
@@ -19,12 +20,17 @@ import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
 import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
+import { ESTATE_PANELS as ESTATES } from '../src/buildings/districts/grimmered-estates.js';
+import { NORTH_WEST_PANELS as NORTH_WEST } from '../src/buildings/districts/grimmered-north-west.js';
+import { CORNER_PANELS as CORNER } from '../src/buildings/districts/grimmered-corner.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
-const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA];
+const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
+
+PANELS.push(...ESTATES, ...NORTH_WEST, ...CORNER); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
