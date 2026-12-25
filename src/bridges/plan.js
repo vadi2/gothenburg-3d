@@ -6,7 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelTracks } from './tram-decks.js';
-import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
+import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
 import { findHoles } from './holes.js';
 
@@ -105,7 +105,7 @@ function plan({ segments, shore, ground }) {
       owned.add(s);
     }
   }
-  const longer = spanHills(decks.filter((d) => d.profile === HIGH), ground);
+  const longer = [...spanHills(decks.filter((d) => d.profile === HIGH), segments, ground), ...fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), segments, shore, ground)];
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
@@ -264,7 +264,7 @@ function indexDecks(decks) {
  * The course of a high bridge: d.line(x, z) is the height of its roadway. Where the map ends before the bridge has reached
  * the hill, its streets go on to there. Returns those, like findRaised() its cuts.
  */
-function spanHills(decks, ground) {
+function spanHills(decks, segments, ground) {
   if (!decks.length) return [];
   // Along the longest straight piece, from its middle out to where the ground is high enough on either side.
   let l = 0, ux, uz, mx, mz;
@@ -283,7 +283,7 @@ function spanHills(decks, ground) {
   for (const d of decks) {
     const { s } = d, p = [...s.p], n = p.length;
     const on = (i, j) => { // the point to add behind vertex i, reached from vertex j
-      if (decks.some((o) => o !== d && [0, o.s.p.length - 2].some((k) => o.s.p[k] === p[i] && o.s.p[k + 1] === p[i + 1]))) return []; // the map goes on by itself
+      if (segments.some((o) => o !== s && o.t === 'road' && [0, o.p.length - 2].some((k) => o.p[k] === p[i] && o.p[k + 1] === p[i + 1]))) return []; // the map goes on by itself, as a bridge or on the hill
       const x = p[i] / 10, z = -p[i + 1] / 10, u = along(x, z), way = Math.sign(u - along(p[j] / 10, -p[j + 1] / 10)), to = (way > 0 ? u1 : u0) - u;
       return to * way > 1 && to * way < 200 ? [Math.round((x + ux * to) * 10), Math.round(-(z + uz * to) * 10)] : [];
     };
@@ -294,6 +294,57 @@ function spanHills(decks, ground) {
     longer.push({ s, parts: [{ p, up: BRIDGE }] });
   }
   return longer;
+}
+
+const RAMP = { near: 30, beyond: 12, high: 1.5 };
+/**
+ * The survey of the ground has the ramps up to a bridge, but not the bridge: a street fell from the top of the ramp to the water and climbed
+ * again. Where a ramp near the bank rises `high` m above the hump the deck would get there, the deck goes straight from its top to the highest
+ * ground near the other bank. The top may lie up to `beyond` m past the end of the bridge on the map, if one street goes on there; then the
+ * joint of the two moves to it. They have to share an end: traffic finds its way by that. Returns those streets, like findRaised() its cuts.
+ */
+function fromRamps(decks, segments, shore, ground) {
+  const moved = [], key = (p, k) => p[k] * 1e6 + p[k + 1], meet = new Map(); // the streets at the ends of these bridges
+  for (const { s: { p } } of decks) for (const k of [0, p.length - 2]) meet.set(key(p, k), []);
+  for (const s of segments) if (s.t === 'road') for (let k = 0; k < s.p.length; k += 2) meet.get(key(s.p, k))?.push(s);
+  for (const d of decks) {
+    const { xz } = d, n = xz.length, pts = [];
+    const nextAt = (i) => { // the one street that goes on from vertex i, which end of it that is, and how long its first stretch there
+      const at = key(d.s.p, i), on = (meet.get(at) ?? []).filter((o) => o !== d.s);
+      if (on.length !== 1) return null;
+      const [s] = on, last = s.p.length - 2, end = [0, last].find((k) => key(s.p, k) === at), k = end ? last - 2 : 2;
+      return end === undefined ? null : { s, end, long: Math.hypot(s.p[k] - s.p[end], s.p[k + 1] - s.p[end + 1]) / 10 };
+    };
+    const more = (i, j) => { // m past vertex i, reached from vertex j
+      const dx = xz[i] - xz[j], dz = xz[i + 1] - xz[j + 1], l = Math.hypot(dx, dz) || 1;
+      return Array.from({ length: Math.max(0, Math.min(RAMP.beyond, Math.floor((nextAt(i)?.long ?? 0) - 1))) }, (_, k) => ({ x: xz[i] + (dx / l) * (k + 1), z: xz[i + 1] + (dz / l) * (k + 1), out: k + 1 }));
+    };
+    pts.push(...more(0, 2).reverse());
+    for (let i = 0; i < n - 2; i += 2) {
+      const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], m = Math.max(1, Math.ceil(Math.hypot(dx, dz)));
+      for (let k = 0; k < m; k++) pts.push({ x: xz[i] + (dx * k) / m, z: xz[i + 1] + (dz * k) / m, out: 0 });
+    }
+    pts.push({ x: xz[n - 2], z: xz[n - 1], out: 0 }, ...more(n - 2, n - 4));
+    let s = 0;
+    pts.forEach((p, i) => { if (i) s += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z); p.s = s; p.y = ground(p.x, p.z); });
+    const wet = pts.filter((p) => !p.out && shore.inWater(p.x, p.z));
+    if (!wet.length) continue;
+    const from = wet[0].s, to = wet[wet.length - 1].s, best = (list) => list.reduce((a, b) => (b.y > a.y + 0.02 * (Math.abs(b.s - (from + to) / 2) - Math.abs(a.s - (from + to) / 2)) ? b : a), list[0]); // of two as high the nearer one
+    const a = best(pts.filter((p) => p.s < from && p.s > from - RAMP.near).reverse()), b = best(pts.filter((p) => p.s > to && p.s < to + RAMP.near));
+    if (!a || !b || ![[a, wet[0]], [b, wet[wet.length - 1]]].some(([top, p]) => top.y > shore.near(p.x, p.z, RAMP.near).bank + CANAL.top + RAMP.high)) continue;
+    d.ramp = true;
+    d.line = (x, z) => {
+      let near = Infinity, y = 0;
+      for (const p of pts) { const e = (p.x - x) ** 2 + (p.z - z) ** 2; if (e < near) { near = e; y = p.s > a.s && p.s < b.s ? a.y + ((b.y - a.y) * (p.s - a.s)) / (b.s - a.s) : -Infinity; } }
+      return y;
+    };
+    if (!a.out && !b.out) continue;
+    const ends = [[a, 0], [b, n - 2]].filter(([top]) => top.out).map(([top, i]) => ({ to: [Math.round(top.x * 10), Math.round(-top.z * 10)], next: nextAt(i) }));
+    for (const { to, next } of ends) { const p = [...next.s.p]; p.splice(next.end, 2, ...to); next.s.p = p; moved.push({ s: next.s, parts: [{ p, up: AS_IS }] }); }
+    d.s.p = [...(a.out ? ends[0].to : []), ...d.s.p, ...(b.out ? ends.at(-1).to : [])]; d.xz = flatToXZArray(d.s.p);
+    moved.push({ s: d.s, parts: [{ p: d.s.p, up: BRIDGE }] });
+  }
+  return moved;
 }
 
 const DRY = { dist: 0, bank: 0 };
@@ -413,9 +464,9 @@ function finishDeck(d) {
   // Over water never lower than a small bridge, which may be what this one runs into.
   for (const p of pts) p.h = Math.max(p.h, p.low);
   // On land it is the deck itself that has to be even, not its height above the ground: that falls away steeply below it.
-  if (d.land) for (let pass = 2; pass > 0; pass--) {
+  if (d.land || d.ramp) for (let pass = 2; pass > 0; pass--) {
     const y = pts.map((p) => p.base + p.h);
-    for (let i = 1; i < pts.length - 1; i++) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base);
+    for (let i = 1; i < pts.length - 1; i++) if (d.land || pts[i].h > 0) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base); // a street that goes on from its ramp lies on the ground there
   } else for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
     let prev = pts[0].h, pb = pts[0].base;
     for (let i = 1; i < pts.length - 1; i++) {
