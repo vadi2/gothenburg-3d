@@ -1,12 +1,13 @@
 """Say where a street has no pavement (T16, T45).
 
 Usage: python3 -I pipeline/no_pavements.py data-raw public/data    sets "np" on streets in roads.json, in place
-data-raw holds osm_ways.json and kerbs.json of extract_layout.py. build_city.py calls fix() if it is there.
+data-raw holds osm_ways.json and kerbs.json of extract_layout.py. build_city.py calls fix() if it is there. Run lay_bys.py after it: they take "np" along.
 
 Without it every ordinary street gets a pavement on both sides, a lane between wooden houses too. OpenStreetMap says for each side whether there is one
 (sidewalk=no, left, right; sidewalk:left=no), or that the pavement is a path of its own. Where the map says nothing, the city's survey answers: between a kerb
-and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. Where that leaves it open too, the pavement stays.
-On the sides that the map does speak of, the survey agrees with it 93 times in 100, by length.
+and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. That is decided for a whole side of a street, for drives and gates
+leave gaps, but where the far edge of a pavement is measured it stays. Of the length that the
+survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either: 7. src/features/street-index.js reads it.
 """
@@ -26,6 +27,7 @@ STEP = 2.0       # m between the places looked at
 TIGHT = 0.8      # m from the kerb to a wall, fence or hedge: no pavement
 ON = 0.4         # m: a hedge may be measured this much before the kerb
 WALK = 1.1, 4.0  # m from the kerb: the far edge of a pavement, if it is measured
+OWN = 5.0        # m from the kerb to a pavement that the map has as a path of its own
 BEYOND = 3.0     # m from where the kerb is drawn: as far as it is looked for
 SHORT = 10.0     # m: a shorter stretch is a gap in the map, not in the pavement
 
@@ -53,6 +55,12 @@ def silent(tags):
     return 0 if both else sum(bit for name, bit in (("left", LEFT), ("right", RIGHT)) if not tags.get(f"sidewalk:{name}"))
 
 
+def beside(lines, line, at, side, reach):
+    """How far off the nearest of these lines is, on this side (1 the left, -1 the right) of a street, at metres along it. None: further than reach."""
+    p, (ux, uy) = line.interpolate(at), heading(line, at)
+    return lines.beside((p.x, p.y, -uy, ux), side, reach)
+
+
 class Survey:
     """What the city has measured beside its streets."""
 
@@ -63,9 +71,11 @@ class Survey:
                             for d in walls.values() for kind, rows in d.items() if kind != "area" for g in rows])
 
     def tight(self, line, side, half, places):
-        """Does the garden begin at the kerb on this side (1 the left, -1 the right) of a street, by most of these places along it, in m?"""
-        near = far = walk = 0
-        for at in places:
+        """Those of these places (m along a street) where there is no pavement on this side (1 the left, -1 the right): none, unless the garden begins at the kerb
+        at a fifth of them, and at most of those that have a wall, fence or hedge at all."""
+        near = far = 0
+        walks = [False] * len(places)
+        for k, at in enumerate(places):
             p, (ux, uy) = line.interpolate(at), heading(line, at)
             mark = p.x, p.y, -uy, ux
             kerb = self.kerbs.beside(mark, side, half + BEYOND)
@@ -75,8 +85,11 @@ class Survey:
             wall, path = (lines.beside((p.x - uy * out, p.y + ux * out, -uy, ux), side, WALK[1] + ON) for lines in (self.walls, self.paths))
             near += wall is not None and wall < TIGHT + ON
             far += wall is not None and wall >= TIGHT + ON
-            walk += path is not None and path >= WALK[0] + ON
-        return near >= 3 and near >= len(places) * 0.2 and near >= 3 * far and walk <= len(places) * 0.3
+            walks[k] = path is not None and path >= WALK[0] + ON and not (wall is not None and wall < TIGHT + ON)
+        if near < 3 or near < len(places) * 0.2 or near < 3 * far or sum(walks) > len(places) * 0.3:
+            return []
+        return [at for walk, run in itertools.groupby(zip(walks, places), lambda q: q[0]) for run in [[at for _, at in run]]
+                if not walk or len(run) * STEP < SHORT for at in run]
 
 
 def steady(sides, step):
@@ -101,6 +114,7 @@ def said_before(np, metres):
 def fix(segs, ways, kerbs, walls):
     """kerbs: kerbs.json. walls: plot-edges.json. Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
     from shapely import STRtree
+    own = Lines([line_of(w["g"]) for w in ways if w["t"].get("footway") == "sidewalk"])  # pavements that the map has as paths of their own
     ways = [w for w in ways if w["t"]["highway"] not in NOT_DRIVEN]
     shapes = [line_of(w["g"]) for w in ways]
     tree, none, survey = STRtree(shapes), collections.Counter(), Survey(kerbs, walls)
@@ -124,13 +138,13 @@ def fix(segs, ways, kerbs, walls):
                     bits, open_ = (b ^ (LEFT | RIGHT) if b in (LEFT, RIGHT) else b for b in (bits, open_))
             sides.append(bits)
             for bit, places in asks.items():
-                if open_ & bit:
+                if open_ & bit and not beside(own, line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20 + OWN):
                     places.append(i)
         for bit, places in asks.items():
-            if places and survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) / n * line.length for i in places]):
-                none["by the survey"] += len(places) * line.length / n
-                for i in places:
-                    sides[i] |= bit
+            step = line.length / n
+            for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places]) if places else ():
+                none["by the survey"] += step
+                sides[int(at / step)] |= bit
         lane, stretches = s["c"] in LANES and 0 < s.get("w", 99) / 10 <= LANE, []
         for bits, first, places in steady(sides, line.length / n):
             if bits:

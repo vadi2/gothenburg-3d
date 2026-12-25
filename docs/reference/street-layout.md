@@ -15,7 +15,7 @@ Lengths are for the whole city.
 | A street gets one width from junction to junction: bus bays and lay-bys were missing | 282 places, 9.5 km | Done: `pipeline/lay_bys.py` finds where the kerb steps back by 1.6 to 4.2 m over at least 14 m, and adds a piece of class `layby`, which overlaps its street. A few of them are the wide mouth of a car park |
 | Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 23 places so far | `pipeline/seen_streets.py`, a list to add to |
 | Meeting places of the on-demand minibus were drawn as bus stops with a shelter | 27 | Done: `pipeline/flex_stops.py` |
-| Every street that OpenStreetMap says nothing about had pavements, also where garden walls and hedges stand at the kerb | 52 km of street side on 269 streets | Done: `pipeline/no_pavements.py` asks the survey. Where both speak, they agree over 93% of the length |
+| Every street that OpenStreetMap says nothing about had pavements, also where garden walls and hedges stand at the kerb | 52 km of street side on 269 streets | Done: `pipeline/no_pavements.py` asks the survey. Where it finds no pavement and the map says yes or no, the map agrees over 93% of the length |
 | Pavements are as wide everywhere, whatever was built: in Landala Egnahem 1.0 to 1.2 m of asphalt | not measured | Open: the survey has the far edge of many |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 

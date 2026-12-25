@@ -9,7 +9,7 @@ import { nearKerb, pavedSide } from '../core/near-kerb.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
-const PAVED = 2.25, KERB = 0.3, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; the kerb where there is none; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
+const PAVED = 2.25, KERB = { hedge: 0.65 }, AT_KERB = 0.3, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; the middle of a hedge, and of a wall or fence, from the asphalt where there is none; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
 const WAYS = [(s) => !s.bridge && s.cls !== 'layby', (s) => !s.bridge && s.cls !== 'layby' && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street'), (s) => s.cls === 'layby']; // a path may be nearer than the edge of a wide street
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
@@ -34,7 +34,7 @@ export function surveyedGround(districts) {
 const halfOf = (way, x, z) => way.seg.halfAt?.(x, z) ?? way.seg.width / 2; // m, of the carriageway there
 
 /** The points of a line, more of them along long pieces, moved off the pavements: the game's streets are not everywhere as wide as the real ones. */
-function beside(ctx, p) {
+function beside(ctx, p, kind) {
   const out = [];
   let ox = 0, oz = 0; // where the last point was before
   /** Does the piece that ends at point a run along this street? */
@@ -46,7 +46,7 @@ function beside(ctx, p) {
       let x = bx, z = bz;
       const way = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0;
       const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
-      if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = Math.max(1, (half + (pavedSide(way, x, z) ? PAVED : KERB)) / way.dist); x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
+      if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = Math.max(1, (half + (pavedSide(way, x, z) ? PAVED : KERB[kind] ?? AT_KERB)) / way.dist); x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
       // Two points moved by different streets, or round a corner, may change places: the second is one too many.
       if (out.length && (x - out.at(-2)) * (bx - ox) + (z - out.at(-1)) * (bz - oz) <= 0) continue;
       out.push(x, z); ox = bx; oz = bz;
@@ -90,7 +90,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
     for (const [look, row] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line])))) {
-      const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at), mine = []; // m, how high a wall stands
+      const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind), mine = []; // m, how high a wall stands
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);
