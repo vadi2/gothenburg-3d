@@ -78,7 +78,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Flats round a court**, -4002,4149, and the hall beside it, -3996,4170: flat roof with three plant rooms, panels on the hall (Air). The north wall has three rows of windows; the colour, off-white, is read off strips of the walls. **Guesses:** how high the plant rooms are, and the windows on the other sides.
 - **Shop**, -4159,4150: one floor under a low roof of felt (Air). Its height, 3.2 m, is judged by its shadow, as the survey gives 2.1 m. Walls and front are a guess.
 - **Terraces**, x -4119 to -3999, z 3653 to 3757: their plan and height are measured, three of them not in the survey and set to 4.1 m; the walls are a guess.
-- **Seen in the aerial photo of 2025:** a villa with solar panels on its south slope (-3988,3453) and one under a curved roof (-3985,3204), both in `districts/grimmered.js`; three houses in steps, each with a ridge of its own (-3982,3394; `pipeline/blocks/grimmered.py`, `grimmered-roofs.js`; eaves measured).
+- **Seen in the aerial photo of 2025:** a villa with solar panels on its south slope (-3988,3453) and one under a curved roof (-3985,3204), both in `districts/grimmered.js`; three houses in steps, each with a ridge of its own (-3982,3394; `pipeline/blocks/grimmered.py`, `grimmered-roofs.js`; eaves measured); the asphalt between the garages of the terraces.
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - As far as x -4100 and z 4300, the districts' outlines, there are the surveyed walls, fences and hedges, and paving. Beyond that there are none, and nowhere single trees or streets with pavement, only the woods and plain streets of `outskirts.js`.
 

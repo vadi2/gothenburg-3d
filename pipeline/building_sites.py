@@ -6,7 +6,8 @@ Run after build_city.py, split_blocks.py and car_park_ground.py. Running it twic
 Where: the areas construction, brownfield and greenfield of the landuse layer (OpenStreetMap), less streets, houses, water, car parks and whatever else is mapped there.
 What: Ortofoto 2025 by Göteborgs Stad, CC0. Reddish and grey crushed stone differ there in hue; grass is green, or straw-coloured after the winter. Patches a few
 metres wide are evened out: they are machines, huts, cars and heaps. Asphalt that is left on a site looks like grey stone in the photo and becomes that.
-Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass", marked 4; by these marks the next run finds and replaces it.
+Asphalt is told only where it is new, dark and wide.
+Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass" and "asphalt", marked 4; by these marks the next run finds and replaces it.
 Hillsides keep the rock and grass that terrain.js draws. Not in the districts of Team B (CLAUDE.md, "Two teams").
 """
 import json, pathlib, re, sys
@@ -25,8 +26,9 @@ SITES = {"construction", "brownfield", "greenfield"}
 SAYS_NOTHING = {"residential", "commercial", "retail", "industrial", "religious", "education", "university"} | SITES  # what a place is for, not what lies there
 SOUTH = -3000    # m north: below this, houses in no outline are Team B's
 LEAST = 60       # m2
-ALONE = 2000     # m2 of stone of one colour beside the other; less takes the colour of the rest
+ALONE = 2000     # m2 of stone of one colour beside the other; less takes the colour of the rest. And of new asphalt; less is a container or a pool
 MARKS = (4, 5)
+TAR = -0.12, 0.28  # (red - blue) / brightness of new asphalt is below the first, and its brightness above the second, which shade is below
 WARM = 0.045     # (red - blue) / brightness: reddish stone has 0.06 to 0.13, grey -0.04 to 0.03
 STRAW = 0.17     # and scrub before the leaves come out 0.2
 FINE, COARSE = 5, 14  # m over which the colour is averaged, to find grass and to tell stone from stone
@@ -81,15 +83,16 @@ def kinds(raw, free, height):
         weight = np.maximum(ndimage.gaussian_filter(seen, wide / 2 / CELL), 1e-3)
         red, green, blue = (ndimage.gaussian_filter(a[..., k] * seen, wide / 2 / CELL) / weight for k in range(3))
         light = (red + green + blue) / 3 + 0.02
-        return (red - blue) / light, (green - (red + blue) / 2) / light
-    warm, green = hues(FINE)
+        return (red - blue) / light, (green - (red + blue) / 2) / light, light
+    warm, green, _ = hues(FINE)
+    cool, _, light = hues(COARSE)
     x, y = np.meshgrid(x0 + (np.arange(0, cols, 8) + 0.5) * CELL, y0 + (rows - np.arange(0, rows, 8) - 0.5) * CELL)
     steep = np.hypot(*np.gradient(height(np.c_[x.ravel(), y.ravel()]).reshape(x.shape), 8 * CELL)) > STEEP
     steep = np.repeat(np.repeat(steep, 8, 0), 8, 1)[:rows, :cols]
     out, rest = [], free
-    for c, mask in (("steep", steep), ("grass", (green > GREEN) & (warm > 0) | (warm > STRAW)), ("grey", hues(COARSE)[0] < WARM)):  # green without red is water in a pit
+    for c, mask in (("steep", steep), ("grass", (green > GREEN) & (warm > 0) | (warm > STRAW)), ("asphalt", (cool < TAR[0]) & (light > TAR[1])), ("grey", cool < WARM)):  # green without red is water in a pit
         mask = ndimage.binary_opening(ndimage.binary_closing(mask, iterations=int(3 / CELL)) & on, iterations=int(4 / CELL))
-        got = [g for g in traced(mask, x0, y0 + rows * CELL) if g.area >= 2 * LEAST]
+        got = [g for g in traced(mask, x0, y0 + rows * CELL) if g.area >= (ALONE if c == "asphalt" else 2 * LEAST)]
         if got:
             piece = shapely.union_all(got).intersection(rest)
             if c == "grey" and min(piece.area, rest.area - piece.area) < ALONE:
@@ -140,7 +143,7 @@ def main(raw, data):
                 if p.geom_type != "Polygon" or p.buffer(-1).area < LEAST / 2:
                     continue
                 p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 4])
-                new.append({"r": [dm(p.exterior), *(dm(h) for h in p.interiors)], "c": "grass" if c == "grass" else "bare", "yard": 5 if c == "grey" else 4})
+                new.append({"r": [dm(p.exterior), *(dm(h) for h in p.interiors)], "c": c if c in ("grass", "asphalt") else "bare", "yard": 5 if c == "grey" else 4})
                 area[c] = area.get(c, 0) + p.area / 1e4
     print(f"{sum(near(g) for g in sites)} sites, {len(new)} pieces: " + ", ".join(f"{c} {v:.1f} ha" for c, v in area.items()))
     land["landuse"] = kept + new

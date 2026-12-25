@@ -7,7 +7,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -329,7 +329,7 @@ const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
 const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
 const ROWS = 0.25; // m, two rows of setts
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
-const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
+const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66], pavers: [0.8, 0.78, 0.76], paversRed: [0.82, 0.66, 0.6], paversSand: [0.92, 0.84, 0.72] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
 
 // Avenyn from the kerb to the houses, after docs/reference/streets-and-paving.md: [stone, width in m, tint]
 const WIDE_STRIPS = [['setts', 4.2], ['slabs', 2.8, SLABS], ['setts', ROWS], ['granite', 0.9, SLABS], ['setts', 0.6], ['slabs', 99, SLABS]];
@@ -370,6 +370,8 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
   if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
+  const bare = bareSide(p, x, z, ex, ez);
+  if (bare === 2) return NONE;
   let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
@@ -381,7 +383,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   }
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
-  if (ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // a car park right behind the kerb, open where its lanes come out
+  if (bare || ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // grass or a car park right behind the kerb, open where its lanes come out
   if (state === KERB_ONLY) return state;
   // A wide footway runs on to the houses, past trees and terraces, or as far as nothing else is paved.
   if (p.wide) {
@@ -550,7 +552,8 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     } else if (p.setts === 'slabs') lay('granite', 0, width);
     else if (p.setts === 'mixed') { // slabs, with a band of two rows of setts between every two
       for (let d = 0; d < width; d += 1.12) { lay('granite', d, Math.min(width, d + 0.9), SLABS); if (d + 0.9 < width) lay('setts', d + 0.9, Math.min(width, d + 1.12)); }
-    } else if (p.setts) lay('setts', 0, width);
+    } else if (p.setts?.startsWith('pavers')) lay('slabs', 0, width);
+    else if (p.setts) lay('setts', 0, width);
     else if (p.granite ??= inInnerCity(p.ax, p.az) ? 1 : -1, p.granite > 0) {
       // The Gothenburg footway: lines of long granite slabs with small setts between them and on both sides.
       let done = 0;
