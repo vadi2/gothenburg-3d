@@ -43,6 +43,7 @@ const BENT_TILED = { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 
 // The southern half of each roof at Syster Estrids gata: its eaves from west to east, then the ridge back.
 const ESTRID_ENDS = [[157.9, 2894.1, 181.4, 2892.6, 181.1, 2887.0, 157.5, 2888.5], [178.9, 2920.7, 202.5, 2919.2, 202.1, 2913.6, 178.6, 2915.1], [199.5, 2947.4, 223.0, 2945.9, 222.7, 2940.3, 199.1, 2941.8]];
 const BELFRAGE_WEST = [-0.866, -0.5]; // the street side of Toppklockan
+const STUDY_HOME = { style: LAMELLA, walls: ['#d3c6a6'], brick: 1, felt: '#a48677', roof: 'gabled', pitch: 0.3, tiles: 1, stack: 0, plain: 1 };
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
   ...Object.fromEntries([ // each with its own fields of solar panels on the roof (photo of 2025)
@@ -91,6 +92,10 @@ export const LOOKS = {
   // Doktor Bex gata: the same roofs over brick in a grey, olive yellow.
   oliveRow: { ...OLIVE_ROW, stacks: { every: 7, rows: [3.2, [0.6, 2]], to: [0.5, 0.87], from: 2 } },
   oliveEnd: { ...OLIVE_ROW, balcony: seen(OLIVE, YARD, [0.3, 0.55, 0.8], { min: 12, wide: 1 }) }, // the square houses at the ends of the rows: along the west front
+  // Guldhedens studiehem, 1954: two gabled parts of yellow brick without balconies, a box under pale felt in the eastern slope, a porch under green copper towards the street, its glass a guess (photos of 2017 to 2025).
+  studyHome: { ...STUDY_HOME, works: [{ at: [488.4, 2842.2, 494.3, 2841.4, 495.6, 2848.3, 489.2, 2849.3], skin: 'light', walls: 2.3 }] },
+  studyHomeNorth: STUDY_HOME,
+  studyPorch: { style: MODERN, walls: ['#7d5a44'], roof: 'flat', cap: '#93c6b2', board: 0.2, deck: ['#93c6b2'], noPlant: 1 },
   oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
@@ -156,7 +161,8 @@ export const LOOKS = {
   // red brick, dark grey and pale ones by the pitch, and three houses under dark felt at Doktor Saléns gata.
   schoolTiled: { ...SCHOOL_TILED, walls: ['#8c7162'] },
   schoolCubes: { style: LAMELLA, walls: ['#ece8de'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#43474a'], plain: 1 },
-  schoolBrownFlat: { style: MODERN, walls: ['#a07a69'], brick: 1, seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.35, deck: ['#7a5d52'], plain: 1 },
+  // The row of classrooms: six bays like teeth to the south-west, each two slanting walls of glass under a slope of green copper (photos of 2021 to 2025; they end behind the railing that the city's survey has 1.35 m before the wall; "large angled windows", in the book on the city's housing).
+  schoolTeeth: { style: MODERN, walls: ['#a07a69'], brick: 1, seed: 60, roof: 'flat', cap: '#7d6156', board: 0.12, deck: ['#7a5d52'], balcony: { cols: ['#dcdad2'], every: 1, at: [], from: 99, to: [-0.435, -0.9] }, art: [{ kind: 'teeth', to: [-0.435, -0.9], n: 6, out: 1.25, tip: 0.54, brick: '#a07a69', frame: '#dcdad2', copper: '#93c6b2' }] },
   schoolGym: { style: LAMELLA, walls: ['#a07a69'], brick: 1, roof: 'flat', cap: '#6d5348', board: 0.35, deck: ['#85655c'], plain: 1 },
   // Two of them and the long school house under orange tiles have solar panels (photo of 2025).
   schoolSunNorth: { ...SCHOOL_CELLS, noPlant: 1, solar: { at: [[65, 2173, 82, 2170.4, 7], [84, 2170, 98, 2168, 7], [99.5, 2167.8, 107, 2166.7, 6]] } },
@@ -209,7 +215,7 @@ const HOUSES = [
   [-3, 2814, 'linds1'], [51, 2827, 'linds2'], [-19, 2877, 'linds3'], [28, 2915, 'linds4'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
   [169, 2888, 'estridNew1'], [190, 2915, 'estridNew2'], [211, 2941, 'estridNew3'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'], [190, 2891, 'estridStairs'], [211.7, 2919.2, 'estridStairs'],
-  [178, 2201, 'schoolTiledSunNorth'], [190, 2240, 'schoolTiledSun'], [214, 2269, 'schoolTiledSunSouth'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolBrownFlat'], [188, 2274, 'schoolGym'],
+  [178, 2201, 'schoolTiledSunNorth'], [190, 2240, 'schoolTiledSun'], [214, 2269, 'schoolTiledSunSouth'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolTeeth'], [188, 2274, 'schoolGym'],
   [82, 2176, 'schoolSunNorth'], [64, 2198, 'schoolSunSouth'], [58, 2188, 'schoolCells'], [92, 2187, 'schoolCells'], [73, 2213, 'schoolCells'],
   [43, 2271, 'schoolFelt'], [67, 2283, 'schoolFelt'], [95, 2297, 'schoolFelt'], [484, 2902, 'redSheds'], [350, 2871, 'kindergarten'],
   [-1, 2206, 'schoolHall'], [12, 2171, 'schoolLink'], [17, 2184, 'schoolWing'], [131, 2175, 'schoolGrey'], [153, 2190, 'schoolPale'],
@@ -228,7 +234,7 @@ const HOUSES = [
   [647, 2714, 'redRowAcross'], [670, 2725, 'redRow'], [659, 2750, 'redRowAcross'], [681, 2763, 'redRow'], [669, 2787, 'redRowAcross'], [600, 2852, 'redRowLong'], [673, 2840, 'redRowEnd'],
   [372, 2664, 'oliveRow'], [396, 2709, 'oliveRow'], [415, 2760, 'oliveRow'], [428, 2814, 'oliveRow'], [438, 2875, 'oliveRow'],
   [338, 2664, 'oliveEnd'], [362, 2709, 'oliveEnd'], [382, 2757, 'oliveEnd'], [397, 2807, 'oliveEnd'], [408, 2856, 'oliveEnd'], [415, 2906, 'oliveEnd'],
-  [485, 2825, 'oliveWide'],
+  [486, 2834, 'studyHome'], [482, 2803, 'studyHomeNorth'], [473, 2810.6, 'studyPorch'],
   [583, 2520, 'careCourt', 90, 1], [570, 2527, 'careOctagon', 75, 1], [606, 2537, 'careCourtTower', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], // Johanneberg Science Park: landmarks/science-park.js
   [706, 2684, 'mossenSunNorth'], [723, 2725, 'mossenSunMiddle'], [736, 2767, 'mossenSunSouth'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSunLow'], [696, 2721.3, 'mossenCarport'], [702.4, 2744.8, 'mossenCarport'], [718.2, 2784, 'mossenCarport'],
