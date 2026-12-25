@@ -17,9 +17,9 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    const outlines = [...YARDS.map(([ring]) => ring), ...COURTS.map(([, ring]) => ring)].map((ring) => { const xz = flatToXZArray(flat(ring)); return { xz, ...ringBounds(xz) }; });
+    const outlines = [...YARDS, ...COURTS.map(([, ring]) => [ring])].map((rings) => { const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))); return { xz, holes, ...ringBounds(xz) }; });
     const { minx, maxx, minz, maxz } = outlines.reduce((a, b) => ({ minx: Math.min(a.minx, b.minx), maxx: Math.max(a.maxx, b.maxx), minz: Math.min(a.minz, b.minz), maxz: Math.max(a.maxz, b.maxz) }));
-    const on = (x, z) => x >= minx && x <= maxx && z >= minz && z <= maxz && outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz));
+    const on = (x, z) => x >= minx && x <= maxx && z >= minz && z <= maxz && outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
     /** Outskirts asks this before it plants a tree. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     ctx.later('far-yards', async ({ add, until }) => {

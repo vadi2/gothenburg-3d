@@ -1,5 +1,5 @@
 # Eleven villas at the edge of Björkekärr, 4501,-951 to 4562,-834 (T56): the house under its gabled roof, and the low garage and passage beside it. Every corner is the city's base map, and so are the
-# eaves, less the ground of the game under them; it has the houses 2.4 m lower than the map, on level ground. The six west of them: bjorkekarr_villas.py.
+# eaves, less the ground of the game under them; it has the houses 2.4 m lower than the map, on level ground. The six west of them are T67's.
 HOUSE, LOW = {"e": 1, "c": "detached", "rs": "gabled"}, {"e": 1, "c": None, "rs": "flat"}
 
 BLOCKS = [
