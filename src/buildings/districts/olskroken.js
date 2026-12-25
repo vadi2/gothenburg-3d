@@ -6,6 +6,15 @@ import { settleHouses } from './settle.js';
 const boards = (walls, seed) => ({ style: LANDSHOVDING, walls: [walls], seed, roof: 'gabled', tiles: 1 });
 const slab = (walls) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1 });
 
+const works = { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, hall: 3 };
+/** The four gables towards the motorway, north to south: windows and doors as parts of the width of each. */
+const PITCH = 0.95, FRONTS = [
+  { near: [2151.9, -1472.3], upper: [0.22, 0.5, 0.78], ground: [0.3, 0.7], cellar: [0.3, 0.7] },
+  { near: [2150.7, -1465.7], upper: [0.3, 0.7], ground: [0.76], door: 0.3, steps: 'along', pipe: 1 },
+  { near: [2149.4, -1459.1], upper: [0.3, 0.7], ground: [0.2, 0.5, 0.8], cellar: [0.5], pipe: 1 },
+  { near: [2148.2, -1452.4], upper: [0.3, 0.7], ground: [], door: 0.5, steps: 'out', pipe: 1 },
+].map((f) => ({ kind: 'margarine', to: [-1, 0], wall: '#96543f', pitch: PITCH, ...f }));
+
 export const LOOKS = {
   // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner two houses of 1981 in yellow brick.
   dromYellow: boards('#cdb26c', 124), dromSand: boards('#cbbd98', 76), dromGrey: boards('#b9bab2', 124), dromPale: boards('#dcd6c4', 76),
@@ -24,9 +33,14 @@ export const LOOKS = {
   railwayHouse: { style: STONE, walls: ['#8f4f3c'], brick: 1, foot: [2.6, '#8d8a84'], roof: 'gabled', sheet: '#7d4a40' }, // 1899
   falken: { style: LAMELLA, plain: 1, walls: ['#b89a66'], brick: 1, roof: 'flat', cap: '#6f8078' }, // police house, 1932
   anasPlaster: { style: LAMELLA, walls: ['#d9d2bd', '#cfc6ac'], roof: 'hipped', tiles: 1 }, // 1938 and 1947
-  // Pellerin's margarine works, 1895 on: red brick, two floors and an attic.
-  margarine: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#8a4a3c', hall: 3 },
-  margarineEast: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', tiles: 1 },
+  // Pellerin's margarine works, 1895 on: red brick, two floors and an attic under four roofs of orange tiles side by side, red sheet farther east.
+  margarine: { ...works, roof: 'gabled', tiles: 1, pitch: PITCH, art: FRONTS },
+  margarineSheet: { ...works, roof: 'gabled', sheet: '#a5605c', lights: 1 },
+  margarineFlat: { ...works, roof: 'flat', deck: ['#7d8488'], board: 0.3 },
+  // The block of 1987 round its yard: smoother, more orange brick on a foot of concrete, and at Ånäsvägen a tower with a clock beside stairs behind glass.
+  margarine1987: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.7,
+    art: [{ kind: 'glassStrip', to: [1, 0], near: [2301, -1437], part: [0.92, 1], min: 25, frame: '#5f7466' }] },
+  margarineClock: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.3, pitch: 0.75, art: [{ kind: 'tileClock', to: [1, 0], y: 12.1, r: 0.85 }] },
   margarineYard: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#3f4041' },
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
@@ -46,8 +60,10 @@ const HOUSES = [
   [2168, -1324, 'anasSchool'], [2118, -1304, 'anasGym'], [2199, -1281, 'caretaker'],
   [2132, -966, 'redbergSchool'], [2168, -1016, 'redbergSchool'], [2033, -1181, 'railwayHouse'],
   [2242, -1237, 'falken'], [2224, -1233, 'falken'], [2249, -1196, 'anasPlaster'], [2245, -1160, 'anasPlaster'],
-  [2163, -1450, 'margarine'], [2164, -1456, 'margarine'], [2165, -1463, 'margarine'], [2167, -1469, 'margarine'],
-  [2211, -1455, 'margarineEast'], [2273, -1444, 'margarineEast'], [2266, -1483, 'margarineYard'],
+  [2183, -1446, 'margarine'], [2174, -1454, 'margarine'], [2176, -1461, 'margarine'], [2198, -1464, 'margarine'], [2187, -1473, 'margarine'],
+  [2230, -1444, 'margarineSheet'], [2210, -1451, 'margarineFlat'], [2232, -1467, 'margarineFlat'],
+  [2250, -1440, 'margarine1987'], [2273, -1432, 'margarine1987'], [2296, -1438, 'margarine1987'], [2278, -1458, 'margarine1987'], [2299, -1457, 'margarineClock'],
+  [2266, -1483, 'margarineYard'],
   [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anas1905'], [2297, -1545, 'anas1905'],
 ];
 
