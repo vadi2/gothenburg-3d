@@ -13,7 +13,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c" and "w" (dm) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
+# "c", "w" (dm) and "np" (as in no_pavements.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
 SEEN = [
     # Kallebäcks Torggata winds between the beds and the houses; the map has it straight, through the beds
     {"ends": [(2597.0, 3001.2), (2622.9, 3075.7)],
@@ -76,6 +76,26 @@ SEEN = [
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},
     {"ends": [(-501.5, 2625.3), (-535.1, 2638.3)], "drop": True},
     {"ends": [(-405.5, 2646.9), (-521.5, 2700.4)], "drop": True},
+    # Högsbo sjukhus: the lane north of the row of cars, between their bonnets and the kerb of the car park
+    {"ends": [(-2189.0, 4541.3), (-2138.3, 4544.3)], "w": 50, "np": [0, 7],
+     "at": {(-2189.0, 4541.3): (-2189.0, 4540.0), (-2168.1, 4541.4): (-2168.1, 4540.3), (-2159.8, 4542.9): (-2159.8, 4541.2),
+            (-2151.5, 4543.0): (-2151.5, 4541.8), (-2145.6, 4544.0): (-2145.6, 4542.4)}},
+    # Synhållsgatan by the shops: what is left between the two rows of cars, which src/yards/far-yards-south.js has
+    {"ends": [(-1891.2, 4838.7), (-2097.4, 4812.4)], "w": 58, "np": [910, 3]},
+    {"ends": [(-1978.8, 4825.0), (-2017.3, 4820.5)], "drop": True},
+    {"ends": [(-2012.8, 4820.9), (-2052.8, 4816.1)], "drop": True},
+    # and the pavement north of it: along the cars there is only grass
+    {"ends": [(-2014.3, 4813.5), (-1890.1, 4826.2)], "split": (-1980.5, 4817.3)},
+    {"ends": [(-2014.3, 4813.5), (-1980.5, 4817.3)], "drop": True},
+    {"ends": [(-1980.5, 4817.3), (-1890.1, 4826.2)], "line": [(-1977.5, 4810.3), (-1977.5, 4817.6), (-1908.4, 4826.0), (-1897.1, 4826.7), (-1890.1, 4826.2)]},
+    # the aisle of the car park by the works further east: a little further north, and on to the turning circle
+    {"ends": [(-1480.0, 4744.7), (-1576.1, 4763.0)], "line": [(-1459.0, 4738.6), (-1480.0, 4742.6), (-1530.0, 4752.0), (-1570.5, 4760.6), (-1576.1, 4763.0)]},
+    # two short aisles by the works further west went on under the cars at the fence
+    {"ends": [(-1719.3, 4698.0), (-1735.1, 4703.0)], "line": [(-1719.3, 4698.0), (-1731.2, 4701.8)]},
+    {"ends": [(-1715.3, 4717.6), (-1736.0, 4722.0)], "line": [(-1715.3, 4717.6), (-1731.2, 4721.0)]},
+    # the path into the wood by the football ground starts south of the hut, not between the parked cars north of it
+    {"ends": [(-3289.3, 4826.4), (-3360.2, 4720.2)],
+     "line": [(-3289.3, 4826.4), (-3292.0, 4797.9), (-3295.2, 4788.9), (-3298.4, 4778.1), (-3307.3, 4766.6), (-3315.0, 4755.7), (-3334.0, 4736.5), (-3343.0, 4736.5), (-3358.8, 4742.8)]},
 ]
 
 
@@ -136,7 +156,7 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "w") if k in seen})
+        s.update({k: seen[k] for k in ("c", "w", "np") if k in seen})
         changed += json.dumps(s) != before
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)

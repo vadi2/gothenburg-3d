@@ -1,7 +1,8 @@
 """Car parks beyond the old edge of the map: their asphalt and their bays -> public/data/car-parks.json and bays.json (T16).
 
 Usage: python3 -I pipeline/beyond_edge_car_parks.py RAW_DIR [DATA_DIR] [STRIP ...]   (defaults: public/data, and every strip)
-Without names it also adds car parks in the strips that never had this done: east, hagen and southwest.
+Without names it also adds car parks in the strips that never had this done: east, hagen and southwest; and in the south,
+where src/yards/far-yards-south.js has them, traced by hand.
 Run after beyond_edge_streets.py, which fetches what the map has into RAW_DIR/streets-<strip>. As car_park_ground.py and bays.py do for the city. It only adds:
 a car park that is there already, for the most part, or a row of bays, stays as it is, also one traced by hand. So running it again changes nothing.
 """
