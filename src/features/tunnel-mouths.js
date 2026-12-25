@@ -282,7 +282,8 @@ export default {
     }
     ctx.addPassRule((x, z, c) => {
       const p = rider();
-      if (c.kind !== 'cutting') return !!p && !!sunkAt(x, z, p.y); // a house above does not reach down there
+      // A house above does not reach down to the rider and the camera. For everybody else, and while things are placed, it stands there.
+      if (c.kind !== 'cutting') return !!p && !ctx.placing && Math.hypot(p.x - x, p.z - z) < 12 && !!sunkAt(p.x, p.z, p.y) && !!sunkAt(x, z, p.y);
       return p ? p.y < c.data.y || p.y > c.data.top : !c.data.above;
     });
 
