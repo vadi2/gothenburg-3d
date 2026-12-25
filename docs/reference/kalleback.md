@@ -53,3 +53,6 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Guessed:** height of each deck (3.3 m between them, evenly divided), the plan of the houses on the two lower decks, which house has which colour (brown, grey and green are not in the photos), the windows, everything on the east side but the stairs.
 
 The long hall at 2475, 2826, photo of 2025: eight lanterns with a ridge in two lines, two stair houses and a box of red sheet, a raised part in the west. Place and size are seen, heights are guesses.
+
+The two low houses at the wood, 3652, 2328 and 3680, 2329, photo of 2025: smooth roofs of pale blue sheet, no chimney; a paved strip along the south-east side of the first (its surface is a guess).
+Doors: every look of the lamella kind in Kallebäck, along Krokslätts Parkgata and beyond the southern edge has `grounded` (`ground-doors.js`), so that none hangs over a hollow. Where the real doors are is not known.

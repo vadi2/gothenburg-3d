@@ -78,8 +78,10 @@ export const LOOKS = {
   kalDarkBrick: fresh('#5e3d35', { brick: 1, roof: 'gabled', sheet: ZINC, pitch: 0.55 }),
   // School and nursery school in shingles of cedar.
   kalCedar: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64' },
+  kalBlueSheet: { style: LAMELLA, walls: ['#e6e3da'], roof: 'gabled', pitch: 0.4, sheet: '#7d959f', stack: 0, plain: 1 }, // two low houses at the wood in the east, smooth pale blue roofs
   kalCedarDeck: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64', felt: '#9a9290', noPlant: 1 }, // a playground on its roof
 };
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
 
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
@@ -134,6 +136,7 @@ const HOUSES = {
   kalDarkBrick: [[2783, 3131]],
   kalCedar: [[2658, 3079], [2757, 3156]],
   kalCedarDeck: [[2684, 3080]],
+  kalBlueSheet: [[3651.9, 2328.3], [3679.7, 2328.8]],
 };
 
 for (const look in TOPS) LOOKS[look] = { noPlant: 1, cap: LOOKS[look].walls[0], ...LOOKS[look], tower: TOPS[look].tower };
