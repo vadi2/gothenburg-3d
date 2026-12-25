@@ -45,7 +45,7 @@ parts stand **dark glazed bays from top to bottom**. Two ground floors in smooth
 
 **Naturhistoriska museet**, 1916 to 1923 (-1035,1921). Red-brown brick on a foot of rough granite, pitched tile roofs round a closed court.
 **Its mark is the middle tower: green copper onion domes one above the other, a lantern, and a tall thin spire with a gilded top.** A second, low five-sided tower has a copper dome.
-A flat-roofed brick wing of 1977 (`#af886e`, sun) stands to the south. Around it an oak wood with boulders. *Game*: a palace with pale stone frames and a small box on the roof, no tower.
+A flat-roofed brick wing of 1977 (`#af886e`, sun) stands to the south. Around it an oak wood with boulders. *Game*: built after the architect's drawing (T52), see `anggarden.md`.
 
 **Annedalskyrkan**, 1908 to 1910 (-761,2236). Brown brick on grey granite with pale bands, near black against the sky. **A row of steep gables along the side**, a round
 apse, and a tall square tower that ends in a dark, rounded copper cap with clocks and a small lantern. *Game*: red brick, a green pointed spire, a plain long wall.

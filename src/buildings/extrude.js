@@ -819,10 +819,11 @@ export const extruder = {
         && (homes || style === WOOD || style === LAMELLA)
       ) {
         const { cx, cy, ax, ay, hl } = roof.box;
-        const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
+        const walls = look?.partyStacks ? Math.max(1, Math.round((hl * 2) / look.partyStacks)) : 0;
+        const count = walls ? walls + 1 : homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();
         for (let q = 0; q < count; q++) {
-          const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
+          const s = walls ? (q / walls * 2 - 1) * (hl - 0.45) : count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
           const y = yE + upAt(px, py, 0), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
           chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
         }

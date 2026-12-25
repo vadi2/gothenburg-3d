@@ -11,6 +11,8 @@ const row = (wall, roof) => boarded([wall], roof);
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
 const brick = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, ...more });
 const render = (walls, more) => ({ style: LAMELLA, walls, plain: 1, sober: 1, ...more });
+/** A window as part of a row house's front, see terrace.js: from `u`, `w` wide, a bar about every half metre. */
+const panes = (u, w, y) => ({ win: Math.round(w / 0.5), u, w, y });
 
 export const LOOKS = {
   // At Linnéplatsen: the low pavilion whose pale sheet slopes up to a flat middle (its orange front is what OpenStreetMap says). In Slottsskogen and
@@ -43,15 +45,24 @@ export const LOOKS = {
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
   angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75, felt: TILES },
   angSlab: render(['#e0dac8'], { roof: 'gabled', felt: '#cd8556', pitch: 0.4, eaves: 0.4 }),
-  // Änggårdsplatsen, 1915: one rendered floor under very steep tiles.
-  angPlats: { style: LAMELLA, walls: ['#e8e4d8'], plain: 1, roof: 'hipped', wings: 1, pitch: 0.95, eaves: 0.3, felt: TILES },
+  // Änggårdsplatsen, 1915: rendered homes in a row under one very steep roof of orange tiles, a chimney on each wall between two; the end houses stand across it. The dormers are
+  // seen on the aerial photo, the windows and doors are a guess.
+  angPlats: { style: LAMELLA, seed: 6, walls: ['#e6dcb8'], blind: 1, plain: 1, roof: 'gabled', pitch: 0.95, eaves: 0.3, felt: '#dc9c76', boxes: { col: '#a85c43', every: 8.75, sill: 1.6, to: [-0.18, -0.98] }, partyStacks: 8.75,
+    terrace: { unit: 8.75, white: WHITE, fronts: [
+      { to: [0.18, 0.98], parts: [{ door: '#5c4a3a', u: 1, w: 1, over: 1 }, panes(3, 1.2, [1.1, 2.4]), panes(6, 1.5, [1.1, 2.4]), panes(0.9, 1.1, [3.9, 5.2]), panes(3, 1.2, [3.9, 5.2]), panes(6, 1.5, [3.9, 5.2])] },
+      { to: [-0.18, -0.98], parts: [{ door: '#5c4a3a', u: 5.6, w: 1.1, over: 1 }, panes(1.2, 2.4, [0.9, 2.4]), panes(1.4, 1.6, [3.9, 5.2]), panes(5.4, 1.6, [3.9, 5.2])] },
+    ] } },
+  angPlatsEnd: { style: LAMELLA, walls: ['#e6dcb8'], plain: 1, roof: 'hipped', pitch: 1.25, eaves: 0.3, felt: '#dc9c76', dormers: { col: '#a85c43', every: 5 } },
+  // The Botanical Garden's old glasshouses, low and ridged.
+  botGlass: { style: MODERN, walls: ['#a9b9b8'], roof: 'gabled', sheet: '#b3c1c3', pitch: 0.3, sober: 1 },
   // The Botanical Garden: office, gatehouses and marine botany in red brick under high hips of tiles, the office's older wing in copper, its end in
   // sheet; sheds and stores in sheet.
   botOffice: brick(BRICK, { roof: 'hipped', pitch: 0.85, eaves: 0.4, felt: '#c9805a' }),
   botCopper: brick(BRICK, { roof: 'hipped', wings: 1, pitch: 0.6, eaves: 0.4, sheet: '#93bfae' }),
   botEnd: brick(BRICK, { roof: 'hipped', pitch: 0.3, sheet: '#9aa3ab' }),
-  botGate: brick(BRICK, { roof: 'hipped', pitch: 0.9, eaves: 0.4, felt: '#b56a52' }),
-  botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b0745a' }),
+  botGate: brick(BRICK, { roof: 'hipped', pitch: 0.9, eaves: 0.4, felt: '#b87455' }),
+  botWorkshop: brick(BRICK, flat('#66747d', '#8b9398')),
+  botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b87a58', dormers: { col: COPPER, every: 5.5 } }),
   botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3 },
   botPlanted: brick(BRICK, flat('#7d7a4e', '#5b5f61')),
   botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', felt: TILES, pitch: 0.8 },
@@ -145,11 +156,11 @@ const HOUSES = [
   [-1107, 2860, 'angTeachers'],
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab'],
   [-1343, 3192, 'angSlab'],
-  [-809, 2494, 'angPlats'],
+  [-852, 2485, 'angPlatsEnd'], [-764, 2501, 'angPlatsEnd'], [-808, 2494, 'angPlats'], [-879, 2683, 'botGlass'], [-870, 2665, 'botGlass'], [-855, 2655, 'botGlass'], [-835, 2665, 'botGlass'], [-868, 2696, 'botGlass'], [-894, 2663, 'botGlass'], [-904, 2680, 'botGlass'],
   // Lilla Änggården, 1780 and later; the depot by the tramway; Stora Änggården's store with its bell.
   [-1172, 3345, 'angVillaOld'], [-1366, 3008, 'angSheet'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
-  [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-909, 2646, 'botPlanted'],
+  [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
   // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py. And the grandstand of Slottsskogsvallen with the hall behind it.
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1014, 2797, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],

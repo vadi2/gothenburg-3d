@@ -11,11 +11,19 @@ Looks: `src/buildings/districts/anggarden.js`.
   decoration. The two rows of 1939 have wooden fronts of 1989. Three white villas of 1938. Eight rendered slabs of 1944 to 1945.
 - **Photo:** the walls that show are white or pale, none is barn red. New orange tiles on most of the slabs.
 - **Guess:** which row has which colour. No source found names them; the game has white, pale yellow, grey, green and pink. Also the colours of garages.
-- **Missing:** the gabled door surrounds and glazing bars, the porches and verandas of Änggårdsplatsen, front gardens.
+- **Änggårdsplatsen** was one low block. Now three houses (`pipeline/blocks/anggarden.py`): the end houses under hips that stand across the row, and nine homes of 8.75 m under one ridge with a chimney on
+  each wall between two and two red dormers a home towards the gardens (photo). Eaves 6.2 m (map). **Guess:** which windows and doors a home has, the pale yellow of the walls, the slope of the roof ("very steep").
+- **Missing:** the gabled door surrounds, the porches and verandas of Änggårdsplatsen, front gardens.
 
 ## The Botanical Garden
 Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern part, green copper round the corner, grey sheet at the south-west end). Gatehouses of 1928 and marine botany of
-1954, red brick (written). **Missing:** the new greenhouses, a building site in the photo of 2025; the old ones are still in the game.
+1954, red brick (written); marine botany has copper dormers on its tiles (photo). The flat brick house at -990,2725 has a grey roof (photo), its walls are a guess.
+
+**The new glasshouses**, -830,2700, `src/features/landmarks/botanical-glasshouses.js`. Architects Cobe. Six ships side by side were finished in spring 2026; three more and an entrance follow until 2028, when the last of the old houses
+go. The game shows December 2026: the six new ones, and the five old ones that the base map still has.
+- **Written** (the garden's press releases, May and August 2026): each ship is 8 m wide and 6 to 18 m high from floor to ridge; the brick is reused from Sahlgrenska. **Map:** the outline, and the foot at 24.1 m above the sea.
+  **Photo** of 2025, when half the glass was on: ridges, the grid of the frame, and that the height changes along each ship.
+- **Guess:** which part has which height, the brick wall 1.2 m high at the foot (the brick is written, its place is not), the colour of the frame, the door.
 
 **Botanhuset**, -976,2828, was one block of 6.4 m. Now nine pieces of 2.1 to 10.8 m (`pipeline/blocks/anggarden.py`): the long house climbs the hill in three steps. The heights are the map's; where the steps
 lie is read from the corners of its roof edge and from the photo. The grandstand of Slottsskogsvallen, -1623,3379, and the hall behind it are two houses of 4.8 and 2.7 m under dark blue-grey roofs. **Guess:** its walls.

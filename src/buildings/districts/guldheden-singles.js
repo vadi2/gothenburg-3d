@@ -59,7 +59,7 @@ const HOUSES = [
   [-4, 2248, 'gsOrangeGabled'], [509, 2840, 'gsOrange'], [-1781, 2535, 'gsOrange'], [-229, 2289, 'gsAllotmentHall'],
   [-1638, 1847, 'gsPaleCopper'], [-1453, 2213, 'gsKiosk'], [-1847, 2549, 'gsSheet'], [-1915, 2011, 'gsSheet'], [-1436, 3904, 'gsSheet'], [-1888, 3432, 'gsSheetCross'], [-1886, 3412, 'gsSheetGabled'], [-1571, 3139, 'gsCopperHipped'],
   [-1403, 3966, 'gsSheetCross'], [-1729, 3424, 'gsHall'], [-1820, 2023, 'gsHallFlat'], [342, 3079, 'gsLong'],
-  [612, 2841, 'gsMoss'], [683, 3114, 'gsMoss'], [697, 3023, 'gsMoss'], [176, 1812, 'gsMoss'], [582, 2865, 'gsMossDark'], [-1840, 2486, 'gsMossDark'], [-123, 2548, 'gsMossDark'],
+  [612, 2841, 'gsMoss'], [683, 3114, 'gsMoss'], [697, 3023, 'gsMoss'], [176, 1812, 'gsMoss'], [624, 2986, 'gsMoss'], [582, 2865, 'gsMossDark'], [-1840, 2486, 'gsMossDark'], [-123, 2548, 'gsMossDark'],
   [3, 2320, 'gsFelt'], [-1909, 2720, 'gsFelt'], [-1422, 4007, 'gsFelt'], [-410, 2666, 'gsFelt'], [125, 2287, 'gsFeltPale'], [-306, 2948, 'gsFeltPale'], [128, 2136, 'gsFeltPale'], [991, 3201, 'gsFeltPale'], [-1723, 1942, 'gsFeltPale'],
   [-902, 2041, 'gsFeltPale'], [359, 3188, 'gsBlue'], [-661, 2427, 'gsBlue'], [233, 3230, 'gsWhite'], [-1719, 3491, 'gsWhiteRed'], [-1715, 3506, 'gsWhiteRed'],
   [324, 2803, 'gsSchool'], [-19, 2312, 'gsRound'], [-26, 2312, 'gsShell'],

@@ -46,6 +46,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `iron`: 1 for stacks of iron balconies on a STONE house.
  * `joined`: [half the depth of the house at most, slope], a tiled roof that runs on over the houses next door, round the corners of a block.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
+ * `partyStacks`: a row under one ridged roof, a chimney on every wall between two homes: metres from one such wall to the next.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `plain`: no balconies.
  * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }.

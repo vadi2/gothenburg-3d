@@ -5,7 +5,7 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, edges, rect, wall } from './facade.js';
 
-const BRICK = paint('#92695a', 'brick'), CUBE = paint('#8c6759', 'brick'), ROUGH = paint('#8d887d', 'rubble'), GRANITE = paint('#aaa59a', 'step');
+const BRICK = paint('#92695a', 'brick'), CUBE = paint('#a37d68', 'brick'), ROUGH = paint('#8d887d', 'rubble'), GRANITE = paint('#aaa59a', 'step');
 const TILE = paint('#8f6353', 'tile'), ORANGE = paint('#b57d52', 'tile'), GREEN = paint('#86b3a0', 'copper'), SHEET = paint('#c4c6c0', 'copper');
 const TIMBER = paint('#4b372a', 'wood'), OAK = paint('#5b3d28', 'wood'), FRAME = paint('#ddd8c9', 0), GREY = paint('#8f9391', 0), PAVING = paint('#94796c', 'paving'), LAWN = paint('#66733c', 0), WATER = C.water;
 
@@ -124,6 +124,7 @@ function museum(p, f, drop) {
   p.cyl(1.5, 1.5, 1.6, 12, TIMBER, tx, 26.75, tz);
   for (const [x, z] of span(8, 1.52, tx, tz)) p.limb([x, 25.9, z], [x, 27.6, z], 0.09, 0.09, GREEN, 5);
   p.lathe([[1.75, 0], [1.75, 0.15], [1.2, 0.35], [0.5, 0.65], [0.45, 0.9], [0.8, 1.1], [1.1, 1.75], [1.05, 2.2], [0.7, 2.8], [0.5, 2.95], [1.05, 3], [1, 3.15], [0.35, 3.4], [0.28, 5.3], [0.22, 8.5], [0.02, 15.7]], 12, GREEN, tx, 27.5, tz);
+  p.cyl(0.03, 0.09, 1.1, 8, C.gold, tx, 42.9, tz); p.lathe([[0.05, -0.26], [0.26, 0], [0.05, 0.26]], 10, C.gold, tx, 41.9, tz);
 
   // The cube of 1977 in a similar brick, blind, with a flat roof of pale sheet; the museum's entrance since then.
   const cube = [[-21.9, 5], [-61.9, 5], [-61.6, -11.2], [-64.3, -12.9], [-61.5, -13.3], [-61.4, -22.6], [-21.9, -22.6]];
