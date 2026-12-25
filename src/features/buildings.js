@@ -12,7 +12,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
 import { extruder } from '../buildings/extrude.js';
-import { balcony, balconySlab, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
+import { balcony, balconySlab, roundBalcony, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
 import { PLAIN, F_RAISED } from '../buildings/styles.js';
 import { STACK } from '../buildings/roofs.js';
 
@@ -60,8 +60,13 @@ export default {
       tiles.forEach(add);
       const colour = (hex) => new THREE.Color(hex);
       if (stacks.length) {
-        group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
-        group.add(addNearby(ctx, mat, 'balcony slabs', stacks, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+        const [square, round] = byCorners(stacks);
+        group.add(addNearby(ctx, mat, 'balconies', square, BALCONY_DIST, (b) => balcony(b, 1.25)));
+        group.add(addNearby(ctx, mat, 'balcony slabs', square, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+        if (round.length) {
+          group.add(addNearby(ctx, mat, 'round balconies', round, BALCONY_DIST, (b) => roundBalcony(b, 1.25)));
+          group.add(addNearby(ctx, mat, 'round balcony slabs', round, SLAB_DIST, (b) => roundBalcony(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+        }
       }
       if (glazed.length) {
         const part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
@@ -109,6 +114,16 @@ const SLAB_DIST = 260;       // the slab under it and its handrail
 const STEPS_DIST = 200;
 const IRON_DIST = 260;
 const CANOPY_DIST = 500;
+
+/** The stacks with square corners and those with rounded ones, which extrude.js gives a negative width. */
+function byCorners(stacks) {
+  const lists = [[], []];
+  for (let i = 0; i < stacks.length; i += STACK) {
+    const one = stacks.slice(i, i + STACK), round = one[5] < 0;
+    one[5] = Math.abs(one[5]); lists[Number(round)].push(...one);
+  }
+  return lists.map((l) => new Float32Array(l));
+}
 
 /**
  * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,

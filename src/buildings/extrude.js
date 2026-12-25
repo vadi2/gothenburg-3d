@@ -509,7 +509,7 @@ export const extruder = {
             // Uphill the street would run through the lowest ones.
             const first = Math.max(1, Math.ceil((ctx.heightAt(x, z) - base + 1.6) / fh)), count = floors - first;
             if (count < 1) continue;
-            const push = (from, n) => (look?.glazed ? glazed : stacks).push(x, base + fh * from, z, dx, dy, own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46), fh, n, col.r, col.g, col.b);
+            const push = (from, n) => (look?.glazed ? glazed : stacks).push(x, base + fh * from, z, dx, dy, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) * (own?.round ? -1 : 1), fh, n, col.r, col.g, col.b);
             if (!own || own.cols.length < 2) { if (own) col.set(own.cols[0]); push(first, count); }
             else for (let f = first; f < floors; f++) { col.set(own.cols[Math.floor(((b * 0.618 + f * 0.377 + i * 0.29 + j) % 1) * own.cols.length)]); push(f, 1); } // mixed floor by floor
             balconies += count;

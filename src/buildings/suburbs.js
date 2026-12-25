@@ -10,7 +10,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `across`: { to, brick }, the end walls (see `ends`) are the ones that face along `to` instead, 1 for brick.
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
- * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one.
+ * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one, `round`: with rounded corners.
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `blind`: all walls without windows, in the colour of `gable`.

@@ -28,7 +28,8 @@ Meijerbergsgatan have tiles with a hip at each end of the row.
 **Assumed.** The colours of houses that no photo shows (Stuartsgatan, Palmstedtsgatan, Gibraltargatan 64 and 66, the far ends of some rows), and seven floors
 on Stuartsgatan and Palmstedtsgatan.
 
-**Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing.
+**Still wrong in the game.** The strips of glass at the stairs are missing.
+**Assumed.** Rounded corners on Meijerbergsgatan's white houses, Gibraltargatan 54 and 68 and the three tall point houses are from the photos; the size of the corner, 0.6 m, is a guess.
 
 **From the aerial photo of 2025.** The slabs at 883,2263 and 918,2249 have a dormer 15 m wide under bright red sheet on the western slope; its height is a guess.
 
