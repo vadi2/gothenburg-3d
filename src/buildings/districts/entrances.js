@@ -8,7 +8,8 @@ const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or 
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
-  [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], // Gibraltargatan and Meijerbergsgatan
+  [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], [889.5, 2091.6], [898.5, 2110.4], [907.6, 2129.2], // Gibraltargatan and Meijerbergsgatan
+  [1206.7, 1667.5], [1211.5, 1682.1], [1215.4, 1694.1], // Eklandagatan 23 to 27, one for each of the three stairs that the roof shows
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture

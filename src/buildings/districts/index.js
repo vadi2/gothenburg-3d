@@ -107,6 +107,7 @@ import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
 import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as slattaDammNorth from './slatta-damm-north.js';
+import * as slattaDammWorks from './slatta-damm-works.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -178,6 +179,7 @@ import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as toltorpEdge from './toltorp-edge.js';
+import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -195,7 +197,7 @@ const DISTRICTS = [
   bagaregarden,
   stampen,
   strommensberg,
-  backaplan,
+  slattaDammWorks, backaplan,
   bramaregarden,
   bruksgatan,
   buras,
@@ -338,6 +340,7 @@ const DISTRICTS = [
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
+  toltorpEastRoofs,
   valhalla,
   parks,
   wieselgren,
