@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/rail_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what inner_yards.py needs)
 Run after build_city.py, planned_tracks.py, inner_yards.py and building_sites.py. Running it twice changes nothing.
 
-Where: up to BESIDE from a railway track above ground, on the land that the map calls railway, and between any two tracks up to ACROSS apart; less streets,
+Where: up to BESIDE from a railway track above ground, on the land that the map calls railway, between any two tracks up to ACROSS apart, and in OUTLINES; less streets,
 houses, water, car parks and whatever else is mapped there. Nearer than track-beds.js lays its ballast there is no need to ask: that lies on top.
 What: Ortofoto 2025 by Göteborgs Stad, CC0, told apart by building_sites.py. Asphalt and reddish stone count as grey stone: rust colours the stones beside old tracks.
 Goes into landuse.json as "bare" (landuse-mesh.js makes it grey) and "grass" (lawn-edges.js lays no kerb round it), marked "yard": 8; by this mark the next run finds and replaces it.
@@ -12,6 +12,7 @@ import json, pathlib, sys
 
 import numpy as np
 import shapely
+import shapely.ops
 from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
@@ -22,6 +23,9 @@ from level_streets import heights
 
 BESIDE, ACROSS = 30, 40  # m
 OPEN = 3                 # m beside the outermost track that are its own even where the map knows no railway land
+# Read off the photo, where the map knows no railway land, m east and north: the yard before the tram depot at Slakthusgatan
+OUTLINES = [[(2196, 2004), (2212, 2022), (2222, 1985), (2232, 1955), (2250, 1940), (2282, 1907), (2305, 1877), (2335, 1855), (2325, 1840), (2275, 1855), (2235, 1877), (2200, 1907), (2193, 1950)]]
+DECK = 7                 # m to each side of the middle of a track on a bridge: under a bridge that stands alone the photo tells nothing of the ground
 LEAST = 80               # m2
 MARK = 8
 SAYS = SAYS_NOTHING | {"railway"}
@@ -42,7 +46,9 @@ def main(raw, data):
     tracks = shapely.union_all([shapely.LineString(ring(s["p"])) for s in segments if s["t"] == "rail" and s["c"] == "standard_gauge" and not s.get("tu")])
     between = tracks.buffer(ACROSS / 2, quad_segs=4).buffer(OPEN - ACROSS / 2, quad_segs=4)
     own = shapely.union_all([shape(o) for o in kept if o["c"] == "railway"]).intersection(tracks.buffer(BESIDE, quad_segs=4))
-    free = between.union(own)
+    free = shapely.union_all([between, own, *map(shapely.Polygon, OUTLINES)])
+    decks = [shapely.ops.substring(shapely.LineString(ring(s["p"])), a / 10, b / 10) for s in segments if s["t"] == "rail" for a, b in zip(s.get("bs", [])[::2], s.get("bs", [])[1::2])]
+    free = free.difference(shapely.union_all(decks).buffer(DECK).difference(free.buffer(-DECK).buffer(DECK + 0.5)))
     shapely.prepare(free)
     near = lambda g: g.intersects(free)
     half = lambda s: (s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2  # m, of a street
@@ -53,8 +59,9 @@ def main(raw, data):
     cut += [g.buffer(1) for w in load("water")["water"] if w.get("r") and near(g := shape(w))]
     cut += [g.buffer(0.3) for a in load("car-parks")["areas"] if near(g := shape({"r": a}))]
     for s in segments:
-        on_top = s["c"] in WALKS and not (s["c"] == "service" and s.get("n"))  # drawn over the ground, without a pavement
-        if len(s["p"]) >= 4 and not s.get("tu") and s["t"] == "road" and not on_top and near(g := shapely.LineString(ring(s["p"])).buffer(half(s) + PAVEMENT)):
+        if s["t"] != "road" or len(s["p"]) < 4 or s.get("tu") or s.get("br") or s["c"] in WALKS or s["c"] == "unknown":
+            continue  # high above the ground or deep below it, or drawn on top of it, without a pavement
+        if near(g := shapely.LineString(ring(s["p"])).buffer(half(s) + PAVEMENT)):
             cut.append(g)
     free = free.difference(shapely.union_all(cut)).buffer(-0.7).buffer(0.7)
     height, new, area = heights(data)[1], [], {}

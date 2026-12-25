@@ -70,7 +70,10 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 [The city's aerial photo, 2025, CC0, twelve places from Olskroken to Sävenäs and Backaplan looked at.] A track bed is a warm brown, 0.3 to 0.4 times as bright as a sunlit street beside it, brownest between the rails; the sleepers are hardly lighter
 than the stones, and the rails are thin brown lines. The concrete edges of a railway bridge are 1.3 to 2 times as bright as its bed. Between two tracks up to 11 m apart lies ballast or grey gravel, never grass, and no bush.
 The game lays the bed and the ballast between the tracks in `src/features/track-beds.js` (railway up to `YARD`, trams up to `BESIDE`; not on a road, on a bank or over a track in its cutting), and `trees.js` plants nothing there.
-The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well, from z -2360 on, unlike the other tram viaducts (`GRAVEL`).
+The rest of a yard, between and beside its tracks, is grey stone, not lawn: about as light as a worn street, lighter than old ballast (brightness 139, 168 and 122 of 255). `pipeline/rail_yards.py` reads it off the photo into the ground (`landuse.json`, `yard: 8`): 63 ha of
+stone, and lawn where the photo is green. Where the photo is blank (Mölndal) it changes nothing. What stands under a viaduct on its own stays as it was. After new tracks or a new photo run it again; `tests/rail-yards.mjs` looks at places in seven yards.
+At Olskroken seven tracks had no gauge in the map and got no deck, so they lay on the ground under their viaduct; two sidings there are disused (`pipeline/planned_tracks.py`).
+The trams' viaduct by Gamlestads torg (z -2204 to -1947) lies in ballast too, and the tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well, from z -2360 on, unlike the other tram viaducts (`GRAVEL`).
 The detailed map ends at z -2538, on that bridge. Beyond it `src/features/beyond-rails.js` lets all five tracks go down from the height of the bridge by 1.5 % until they meet the ground, in ballast between two concrete walls: the railways by about z -2600, the trams by z -2760. How the land out there really carries them has not been looked up.
 
 ## Pavement where streets cross the tracks
