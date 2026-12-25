@@ -7,7 +7,7 @@ const MEET = 6; // m between two lines of one kind that belong to the same garde
 const WALL = 0.51; // m: a wall that is not measured, see stoneWall()
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
-const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls))]; // a path may be nearer than the edge of a wide street
+const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street')]; // a path may be nearer than the edge of a wide street
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = ['wall', 'hedge', 'fence'], ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
 

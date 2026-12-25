@@ -47,7 +47,7 @@ export const LOOKS = {
   kallStore: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#6d7a84', works: STORE_ROOF, stretch: [{ to: [0.63, -0.77], from: 0, upto: 1, col: '#a5443c' }] },
   kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF },
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
-  kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
+  kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
   kallBox: hall('#dcdcd8'),
 };
@@ -134,11 +134,10 @@ const HOUSES = [
   // An angle of flats in white render, four floors.
   [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
   [3842, -1417, 'kallTorpaCream'], [3813, -1445, 'kallTorpaCream'],
-  // Two blocks under copper by the stream; four new houses and the long ones with flat roofs in the south.
+  // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
   [3843, -1536, 'kallCopper'], [3799, -1534, 'kallCopper'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
   [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
-  [3988, -868, 'kallLong'], [3972, -824, 'kallLong'], [3862, -542, 'kallLong'],
 ];
 
 // Metres east and north: from Härlanda church to 300 m beyond the edge of the map, Torpavallsgatan and Kålltorp's last slabs.
