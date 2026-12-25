@@ -2,7 +2,7 @@
 // The houses are in public/data/far-houses.json, built by src/features/eastern-estates.js; the spire of the church is in the look of its nave.
 // Roofs, dormers and solar cells are read off the city's aerial photo of 2025 (CC0), heights are surveyed; which walls a photo or a text shows and which are a guess: docs/reference/gamlestaden-north.md.
 import { CHURCH, INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const ORANGE = '#c98a62', CLAY = '#bf8466', STACK = '#8f5546', PINK = '#a9715f', BROWN = '#7d6153';
 const WHITE = '#dcd9cf', CREAM = '#ddd0ae', IVORY = '#d8d1bd', YELLOW = '#cfb678';
@@ -42,16 +42,16 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   // The slabs of the 1930s and 1940s west of them
   [2521.1, -2810.1, quarter(CREAM, ORANGE)], [2441.8, -2806.2, quarter(YELLOW, CLAY)], [2486.9, -2754.1, quarter(WHITE, ORANGE)], [2578.3, -2750.5, quarter(CREAM, ORANGE)], [2436, -2710.8, quarter(YELLOW, CLAY), 106], ...all(quarter(IVORY, ORANGE, stacks(12, STACK)), [[2503.3, -2685.7], [2530.3, -2668]]),
   // Måns Bryntessonsgatan, ochre in the east and pale in the west, and round the park south of it
-  ...all(ochre, [[2441.8, -3165.8], [2472.6, -3127.7], [2480.9, -3091.4], [2480.9, -3055.2], [2483.3, -3017.9], [2508.3, -2977.9], [2577.2, -2960.5], [2508.3, -2943]]), [2428.2, -3111.5, pale], [2424, -3040.2, pale],
+  [2441.8, -3165.8, { ...ochre, balcony: { ...ochre.balcony, to: [0.32, -0.95] } }], ...all(ochre, [[2472.6, -3127.7], [2480.9, -3091.4], [2480.9, -3055.2], [2483.3, -3017.9], [2508.3, -2977.9], [2577.2, -2960.5], [2508.3, -2943]]), [2428.2, -3111.5, pale], [2424, -3040.2, pale],
   ...all(slab(WHITE, CLAY, SOUTH, stacks(11, STACK)), [[2628.3, -2946.9], [2611.6, -2917], [2580.8, -2827.2]]), ...all(slab(CREAM, ORANGE, SOUTH, stacks(11, STACK)), [[2560, -2931.8], [2690.5, -2923.8], [2539.2, -2904.7], [2660.2, -2899.2]]),
   [2565.2, -2873.2, slab(WHITE, PINK, EAST)],
   [2646, -2841.6, slab(CREAM, '#a55a4c', undefined, stacks(12, STACK))], // in steps up the street
   // New since 2022, four and five storeys under a red roof with solar cells
-  [2391.7, -3112.7, { style: LAMELLA, fresh: 1, walls: ['#d9d6cc'], roof: 'gabled', tiles: 1, felt: '#7e4642', pitch: 0.42, solar: { to: SOUTH }, balcony: { cols: ['#e3e2dc'], every: 3, from: 1, min: 14, to: [0.97, -0.2] } }],
+  [2391.7, -3112.7, { style: LAMELLA, fresh: 1, walls: ['#d9d6cc'], roof: 'gabled', tiles: 1, felt: '#7e4642', pitch: 0.42, cells: [[[2388.4, -3131.1], [2396.4, -3132.8], [2395.6, -3136.3], [2387.6, -3134.6], 4, 8], [[2400.2, -3133.7], [2408.2, -3135.4], [2407.4, -3138.8], [2399.4, -3137.1], 3, 8], [[2388.6, -3117], [2386.4, -3128], [2384.2, -3127.6], [2386.4, -3116.6], 3, 10], [[2392, -3100.4], [2389.6, -3112], [2387.4, -3111.6], [2389.8, -3100], 3, 11]].map(([a, b, c, d, rows, cols]) => ({ at: [a, b, c, d], rows, cols, fill: [0.92, 0.95] })), balcony: { cols: ['#e3e2dc'], every: 3, from: 1, min: 7, to: [0.97, -0.2] } }],
   // The slabs of the 1940s and 1950 between the school and the hill, two and three storeys; large dormers on some
-  [2828.3, -2926.8, slab(CREAM, ORANGE)], [2900.7, -2907.7, slab(WHITE, CLAY, undefined, dormers('#9a5a4e', 11))], [2852.5, -2884, slab(IVORY, ORANGE)], [2835.2, -2841.4, slab(CREAM, ORANGE)],
-  [2827.9, -2785.6, slab(WHITE, CLAY, undefined, dormers('#9c5a4c', 9))], [2818.6, -2744.9, slab(CREAM, ORANGE)], [2852.5, -2720, slab(IVORY, '#bd6b3c')], [2810.8, -2704.2, slab(WHITE, ORANGE)], [2817.3, -2640.8, slab(CREAM, '#c06f3b')],
-  [2783, -2866.8, slab(IVORY, BROWN, EAST)], [2879.6, -2787.1, slab('#d2c8b4', '#83705f', EAST)], [2886.8, -2731.8, slab('#d2c8b4', '#83695f', WEST)], [2898.7, -2839.8, slab(WHITE, '#b5695a', EAST)], [2903.9, -2676.4, slab(YELLOW, '#c06f3b', undefined, stacks(8, '#8e4a3c'))],
+  [2828.3, -2926.8, slab(CREAM, ORANGE)], [2900.7, -2907.7, slab(WHITE, CLAY, undefined, { wings: 1, pitch: 0.42 })], [2852.5, -2884, slab(IVORY, ORANGE)], [2835.2, -2841.4, slab(CREAM, ORANGE)],
+  [2827.9, -2785.6, slab(WHITE, CLAY, undefined, { wings: 1, pitch: 0.42 })], [2818.6, -2744.9, slab(CREAM, ORANGE)], [2852.5, -2720, slab(IVORY, '#bd6b3c')], [2810.8, -2704.2, slab(WHITE, ORANGE)], [2817.3, -2640.8, slab(CREAM, '#c06f3b')],
+  [2783, -2866.8, slab(IVORY, BROWN, EAST)], [2879.6, -2787.1, slab('#d2c8b4', '#83705f', EAST)], [2886.8, -2731.8, slab('#d2c8b4', '#83695f', WEST)], [2898.7, -2839.8, slab(WHITE, '#b5695a', [0.83, -0.56])], [2903.9, -2676.4, slab(YELLOW, '#c06f3b', undefined, stacks(8, '#8e4a3c'))],
   [2773.7, -2784, slab(CREAM, '#96584d', undefined, dormers('#94564b', 8))], [2769.2, -2724.9, slab(CREAM, '#a5614f', undefined, dormers('#9a5a4e', 9))],
   [2840.6, -2675, slab(IVORY, PINK)], [2872.6, -2668.3, slab(IVORY, '#7a625a')], [2855.8, -2623.2, slab(IVORY, '#96706a')], [2882.4, -2603.2, slab(CREAM, '#b3705f', undefined, stacks(13, '#8e4a3c'))],
   // The block of the 2010s by Artillerigatan, under pale sheet and solar cells
@@ -64,13 +64,13 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   // The school of 1919: boards over a high foot of brick, hipped tiles. North of it that of 1950 in red brick, three storeys along the street; the new wing in the yard and the gate between them
   [2689.1, -2738.5, { style: LANDSHOVDING, plain: 1, walls: ['#d8bf80'], foot: [3.8, '#9c7664', 1], roof: 'hipped', tiles: 1, felt: ORANGE, ...stacks(12, '#7d5043') }],
   [2710.8, -2832.2, { style: LAMELLA, plain: 1, walls: ['#8f5443'], brick: 1, roof: 'gabled', tiles: 1, felt: ORANGE, ...stacks(16, '#9cc0ad') }],
-  [2712.2, -2800.3, { style: MODERN, walls: ['#a8644c'], brick: 1, roof: 'hipped', sheet: '#66737d', pitch: 0.12 }], [2674.9, -2787.8, { style: MODERN, walls: ['#d8cfb8'], roof: 'flat', felt: '#565d66', noPlant: 1, cap: '#a9c8b9' }, 45, 1],
+  [2712.2, -2800.3, { style: MODERN, walls: ['#a8644c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#66737d', pitch: 0.12 }], [2674.9, -2787.8, { style: MODERN, walls: ['#d8cfb8'], roof: 'flat', felt: '#565d66', noPlant: 1, cap: '#a9c8b9' }, 45, 1],
   // The school of 1940, yellow brick under white felt, solar cells along the long house
   ...all(yellowSchool(), [[2687.5, -3082], [2806.2, -3095.8]]),
   [2707.7, -3083.7, yellowSchool({ works: [{ at: [2705, -3099.5, 2710, -3100.5, 2714.5, -3074, 2709, -3073], skin: 'panel', walls: 0.3, rows: 3, fill: 0.7 }] })],
   [2757.5, -3087.6, yellowSchool({ works: [{ at: [2719, -3079.5, 2793.5, -3095.2, 2792.9, -3098, 2718.4, -3082.2], skin: 'panel', walls: 0.3 }] })],
   // A nursery in timber, in building when the photo was taken: its roof was trusses then
-  [2879.4, -3092.4, { style: WOOD, walls: ['#b9a184'], brick: 1, plain: 1, roof: 'gabled', sheet: '#7c868c', pitch: 0.25, fresh: 1 }, 80, 1],
+  [2879.4, -3092.4, { style: WOOD, walls: ['#b9a184'], brick: 1, plain: 1, roof: 'gabled', tiles: 1, sheet: '#7c868c', pitch: 0.25, fresh: 1 }, 80, 1],
   [2438.2, -2968.9, modern('#b98f62', '#4d565d', { solar: { at: [[2431, -2998, 2440, -2965, 9], [2443, -2985, 2448, -2946, 4]] } })], // a nursery
   // Cottages of 1916 to 1925, three of them from 1988, and the one of two storeys
   ...all(cottage(), [[2400.2, -3017.1], [2404.9, -2992.6], [2413.8, -2968.9], [2413.8, -2949.3], [2421.8, -2931.1], [2444.8, -2911.2], [2424.1, -2909.6], [2475.9, -2909.3], [2472.8, -2888.9], [2427.8, -2887.6], [2449.6, -2871.4]]), [2475.8, -2864.5, cottage({ felt: '#8d5f52' })], [2394.3, -3048.9, cottage({ pitch: 0.6 })],
@@ -91,5 +91,16 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   ...all(works('#6b7378', '#3f4a54'), [[2802.3, -2777.6], [2798.9, -2679.2]]),
 ]);
 
+/** Wide dormers in sheet on the houses round a corner, as `perched` in read-off.js. */
+const DORMERS = [
+  [2900.7, -2907.7, ...[[2890, -2938.6], [2900, -2937.8], [2910, -2937], [2885, -2932], [2895, -2931.2], [2905, -2930.4]].map((p) => [...p, 3, '#a8483f']),
+    ...[[2915.6, -2909], [2915, -2901.4], [2914.6, -2896.4], [2914, -2889], [2921.6, -2921], [2921, -2914.6], [2919, -2886]].map((p) => [...p, 3, '#b9685a'])],
+  [2827.9, -2785.6, ...[[2806, -2806.4], [2816, -2805.4], [2822.6, -2804.8], [2829.4, -2804]].map((p) => [...p, 3, '#a9573f'])],
+];
+
 /** Sets the look of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (!b.mh) b.perched ??= houseAt(DORMERS, b.r[0])?.slice(2);
+  return found;
+}
