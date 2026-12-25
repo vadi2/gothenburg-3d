@@ -19,6 +19,7 @@ const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
 const AROUND = ['tree', 'shelter', 'mast', 'lamp', 'bench'], PATIENCE = 900; // frames
 const SIGN_FAR = 170, SIGN_OFF = [2.6, 3.6, 1.8, 5, 6.5, 8.5]; // m a stop sign is seen from; how far it may stand from the front end, best first
 const SHELTER_OFF = [10, 11.5, 8.5, 13, 14.5, 16, 7, 18, 20], ROOFED = 8; // the same for the middle of a shelter; one stands this near already: no other
+const SIGN_GLOW = 0.7;                  // how bright a stop sign is at night, by day about 1
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
 export default {
@@ -210,6 +211,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
   yield;
   const { models, material } = stopSigns(THREE, LINE_SIGNS);
+  ctx.sky?.onChange(({ night }) => material.emissive.setScalar(SIGN_GLOW * night));
   for (const { rows, w } of laid) {
     yield;
     const from = (off) => rows[rows.length - 1 - Math.round(off)], roofed = (p, r) => roofs.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r);
