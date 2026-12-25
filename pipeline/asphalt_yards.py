@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T52, T54, T55, T56, T57, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T52, T54, T55, T56, T57, T65, T66, T67, T68, T70, T73, T74);
 those of gravel go to public/data/landuse.json (T53, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -271,6 +271,7 @@ YARDS = {
     "yard of Johannebergsskolan": [[(1021, 1835), (1071, 1803), (1080, 1813), (1090, 1841), (1052, 1868), (1044, 1881), (1038, 1878), (1027, 1868), (1013, 1849)], [(1054, 1846), (1071.5, 1836), (1077, 1844.5), (1060, 1855)], [(1028.5, 1845), (1033, 1842), (1038, 1851), (1034, 1854)]],
     "the garages by the water tower of Johanneberg": [[(987, 1746), (996, 1743), (1003, 1755), (1007, 1764), (1010, 1768), (1014, 1775), (1021, 1788), (1015, 1793), (1000, 1796), (998, 1785), (992, 1770), (986, 1754)]],
     "Johannebergsskolan, the southern yard": [[(1062, 1889), (1098, 1866), (1104, 1874), (1100, 1879), (1092, 1881), (1090, 1886), (1086, 1890), (1086, 1898), (1084, 1903), (1070, 1893)]],
+    "yard between the two curved rows by Eklandagatan": [[(1246.5, 1426), (1274.6, 1422), (1299, 1412), (1312.5, 1434.5), (1294, 1443), (1276.5, 1449), (1257.7, 1451), (1246.5, 1451.5)]],
     "car park with garages by Eklandagatan": [[(1200.7, 1907), (1204.5, 1903), (1217, 1901.5), (1222, 1941), (1207, 1941)]],
     "yard by Karl Gustavsgatan": [[(178, 1362), (186, 1362), (191, 1380), (197, 1400), (203, 1418), (209, 1438), (214, 1452), (208, 1456), (200, 1440), (192, 1412), (184, 1398), (182, 1385)]],
     "plaza by Kårhuset": [[(497, 2052), (502, 2047), (512, 2047), (521, 2068), (530, 2090), (538, 2113), (545, 2111), (552, 2126), (545, 2135), (536, 2128), (529, 2110), (520, 2103), (508, 2100), (500, 2098), (491, 2104), (490, 2101), (511, 2087), (505, 2072)]],

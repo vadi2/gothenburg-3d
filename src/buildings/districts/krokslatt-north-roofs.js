@@ -11,6 +11,10 @@ export const LOOKS = {
   eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
   slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
   eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#a07d78', [-1e5, 1358]),
+  // The curved rows between Eklandagatan and Södra vägen: brown and dark on the side away from the sun
+  eklaRenderPink: twoTone(EKLANDAGATAN.eklaRender, '#986060', [-1e5, 1383]),
+  eklaRenderPeach: twoTone(EKLANDAGATAN.eklaRender, '#a8785c', [1263, 1e5]),
+  eklaRenderGrey: twoTone(EKLANDAGATAN.eklaRender, '#807874', [1287, 1e5]),
   eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
   eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
@@ -18,7 +22,8 @@ export const LOOKS = {
 };
 // [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
-  [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard']];
+  [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
+  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -58,6 +63,7 @@ export const ROOFS = [
   // Its northern row and the bend: dark to the street, pink to the yard
   [1375, 1757, '#685c54', 'u@3.7:2.4 u@8.4:2.4'], [1405, 1760, '#6c4c44'],
   [1249, 1330, '#7c8284'], // a low hut by the point, in shadow on the photo: the colour is a guess
+  [1274, 1383, '#74584c'], [1263, 1456, '#5c4a40'], [1287, 1453, '#504c4a'],
   [1262, 1358, '#c08050'], // the east side of the block that ends in a point: orange to the street, mauve to the court
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
