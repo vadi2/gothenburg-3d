@@ -1,0 +1,42 @@
+"""Leaves out the tramways that the map already has, but the city does not (T24).
+
+Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
+The map draws them as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
+use in December 2026: Engelbrektsgatan was being built, to open in 2027 or 2028; Brunnsbo is planned for 2029, the tunnel from Lindholmen to
+Linnéplatsen for 2039. Other railways of the same class are real: sidings, tracks in quays, Västlänken. When one of these opens, take its line out here.
+build_city.py calls without(); running it twice changes nothing.
+"""
+import json, math, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+
+NEAR = 10  # dm between the end of a track here and in the map
+# Both ends of every track, in decimetres.
+PLANNED = [
+    # Lindholmen to Eriksberg, and round the turning loop at Lindholmen
+    (-18562, 616, -37417, -7787), (-18615, 577, -20387, 685), (-19105, 145, -19324, 622), (-19070, 141, -19286, 654), (-17840, 564, -19070, 141), (-17766, 601, -19105, 145),
+    # Lindholmen to Linnéplatsen: the way down, the tunnel under the river, and the way up
+    (-19105, 145, -19280, -627), (-19070, 141, -19245, -635), (-19280, -627, -8653, -18946), (-19245, -635, -8638, -18910), (-8653, -18946, -8745, -21987), (-8638, -18910, -8708, -21947),
+    (-8575, -20999, -8802, -21427), (-8532, -21018, -8762, -21440), (-8496, -20814, -8625, -20277), (-8544, -20830, -8666, -20254),
+    # Engelbrektsgatan
+    (7784, -8559, 7781, -8179), (7774, -8139, 7757, -8583), (11051, -5412, 7421, -8520), (7407, -8571, 11085, -5408), (10764, -5833, 11125, -5978), (11160, -5974, 10736, -5812),
+    # Hjalmar Brantingsplatsen to Brunnsbo, along Backavägen
+    (-7074, 12902, -5777, 14707), (-7052, 12858, -5812, 14752), (-7019, 14819, 4743, 25381), (4687, 25381, -7089, 14789),
+]
+
+
+def without(segs):
+    """The segments that are there today. A tunnel is cut off from the tracks before and after it, so each of the three is listed."""
+    ends = lambda s: (*s["p"][:2], *s["p"][-2:])
+    near = lambda a, b: math.dist(a[:2], b[:2]) <= NEAR and math.dist(a[2:], b[2:]) <= NEAR
+    return [s for s in segs if not (s["t"] == "rail" and s["c"] == "unknown" and any(near(ends(s), p) for p in PLANNED))]
+
+
+if __name__ == "__main__":
+    import pack
+    path = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data") / "roads.json"
+    layer = json.loads(path.read_text())
+    before = len(layer["segments"])
+    layer["segments"] = without(layer["segments"])
+    print("planned tracks left out:", before - len(layer["segments"]), "of", len(PLANNED))
+    pack.write_layer(path, layer)
