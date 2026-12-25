@@ -70,6 +70,12 @@ const steps = (b) => {
 };
 const villas = buildings.filter((b) => b.dips && b.floor === undefined && b.c === 'detached').slice(0, 50);
 check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
+// With `footing` a house takes the wall where the ground is level with its floor; where there is none it keeps the doors it had.
+const doorsAt = (footing, fall) => extruder.build({ THREE, heightAt: fall, stats: {} }, [{ r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', footing }], new Map(), []).entrances;
+const bump = (x, z) => (x > 0.5 && x < 11.5 && z > -1 ? 1.4 : 0), onBump = (doors) => doors.some((z, i) => i % 2 && z > -1); // a bank against its south wall
+check(onBump(doorsAt(undefined, bump)) && !onBump(doorsAt(1, bump)) && doorsAt(1, bump).length, 'with `footing` no door opens into a bank');
+const pit = (x, z) => ([0, 12].some((v) => Math.abs(x - v) < 0.1) && [0, -8].some((v) => Math.abs(z - v) < 0.1) ? 0 : -3); // level only at its corners
+check(doorsAt(1, pit).length && doorsAt(1, pit).length === doorsAt(undefined, pit).length, 'and where no wall has such ground it still has its doors');
 // A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
 const eaves = (floor) => {
   const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };

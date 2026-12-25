@@ -59,7 +59,7 @@ export function settle(buildings) {
     const [x, z] = boxMiddle(b.r[0]);
     if ((z > 3650 && !b.look?.startsWith('grimmeredBrickHome')) || !inside(RING, x, z)) continue; // the last home of a row lies just past it
     const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), tall = houseAt(GABLES, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
-    b.dips = 1; // the villas stand on slopes
+    b.dips = b.footing = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
     if (tall) {
       b.raised = tall[3].map(([gx, gz, way, w, deep]) => ({ x: gx, y: -gz, dx: Math.sin((way * Math.PI) / 180), dy: Math.cos((way * Math.PI) / 180), w, deep, up: tall[2] }));

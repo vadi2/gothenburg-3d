@@ -228,8 +228,9 @@ export const extruder = {
         return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L, room);
       };
       // `footing`: a door only where the ground right before it is near its sill. Without it that ground is taken as a straight line from corner to corner.
+      let level = look?.footing || b.footing; // on a house: one that has such ground nowhere takes its doors as without it
       const footing = (r, i, at, bays) => {
-        if (!look?.footing) return true;
+        if (!level) return true;
         const k = (i + 2) % r.length, m = (at + 0.5) / bays, rise = base - ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m);
         return rise > -0.4 && rise < 1;
       };
@@ -238,6 +239,7 @@ export const extruder = {
       const pick = () => houseDoors(outer, ground[0], base, BAY[style], j, clearIn(outer));
       let small = (room || look?.villa || (style === WOOD && !ROWS.has(b.c))) && area < 400 ? pick() : null;
       if (room && small && !small.length) { room = 0; small = pick(); }
+      if (b.footing && small && !small.length) { level = 0; small = pick(); }
       const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && (area > 150 || !!b.doors);
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
@@ -339,7 +341,7 @@ export const extruder = {
           }
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
-            const m = (door - 0.5) / bays, rise = under ? under(m) : base - (b.dips || look?.footing ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`, `footing`: the ground between two corners is lower than at both
+            const m = (door - 0.5) / bays, rise = under ? under(m) : base - (b.dips || level ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`, `footing`: the ground between two corners is lower than at both
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0) + (look?.sober === 2 ? HIDDEN : 0), inward = ri ? !!look?.well : court?.includes(i),
