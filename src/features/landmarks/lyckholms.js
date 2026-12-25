@@ -107,13 +107,13 @@ function malthouse(p, f, drop) {
     const n = south.n, [x, z] = at(south, south.len - SEEN), D = 0.5, P = (a, y, b = D) => [x - n[1] * a + n[0] * b, y, z + n[0] * a + n[1] * b]; // a: along the wall from the old row
     const slab = (a0, a1, y0, y1, out = D) => p.prism([[a0, out], [a1, out], [a1, 0], [a0, 0]].map(([a, b]) => { const q = P(a, 0, b); return [q[0], q[2]]; }), y0, y1, GREY, GREY);
     const pier = OPEN + STREET_OFF, end = pier + 1, m = end / 2, up = [0, 1, 0], out = [n[0], 0, n[1]];
-    slab(pier, end, -drop, 4.2); slab(0, end, 4.2, 4.8);
+    slab(pier, end, -drop, 3.8); slab(0, end, 3.8, 4.8);
     f.quad(GREY, P(0, 4.8), P(end, 4.8), P(m + 0.9, 6.1), P(m - 0.9, 6.1), out);
     for (const [a, b] of [[end + 0.1, m + 0.85], [-0.02, m - 0.85]]) f.quad(BROWN, P(a, 4.8, D + 0.1), P(b, 6.15, D + 0.1), P(b, 6.15, 0), P(a, 4.8, 0), up);
     slab(m - 0.9, m + 0.9, 4.8, 7.7); slab(m - 0.7, m + 0.7, 7.7, 8.7); f.tri(GREY, P(m - 0.8, 8.7), P(m + 0.8, 8.7), P(m, 9.4), out);
     for (const e of [-0.85, 0.85]) f.quad(GREY, P(m + e, 8.7, D + 0.08), P(m, 9.45, D + 0.08), P(m, 9.45, 0), P(m + e, 8.7, 0), up);
     const c = P(m, 0); f.clock(c[0], c[2], ...n, 6.5, 0.7);
-    const b = P(m, 0, D - 0.04); f.window(b[0], b[2], ...n, 7.75, 0.5, 0.8, { ...slit, glass: HOLE, door: false, bars: [0, 0], arch: true, depth: 0.02 });
+    const b = P(m, 0, D + 0.01); f.window(b[0], b[2], ...n, 7.75, 0.5, 0.8, { ...slit, glass: HOLE, door: false, bars: [0, 0], arch: true, depth: 0.02 });
   }
 }
 
