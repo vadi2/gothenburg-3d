@@ -25,11 +25,12 @@ const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.
 
 const NURSERY = { style: LAMELLA, walls: ['#e4ddcb'], tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 };
 
-/** A house in steps down the slope: `stacks`: its balconies in the west, parts of that wall from north to south, each under a wide dormer; `flues`: parts of the ridge. */
-const slopeRow = (stacks, flues) => ({
-  style: LAMELLA, walls: ['#b5745a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#8d9ca8', stack: 0, balcony: { cols: WHITE, every: 1, at: [], from: 99, to: WEST },
-  boxes: [{ col: '#97a5b0', sill: 0.5, at: [0.08, 0.245, 0.32, 0.46, 0.58, 0.71, 0.79, 0.94], wide: 1, to: EAST }, { col: '#97a5b0', sill: 0.15, at: stacks.map(([a, b]) => (a + b) / 2), wide: 3, to: WEST }],
-  art: [{ kind: 'front', to: WEST, only: 1, stacks, out: 1.8, rail: '#e4e5e1' }], chimneys: [{ at: flues, off: -0.3, size: [0.35, 0.35], up: 1.5, col: '#dfe0db' }],
+/** A house in steps down the slope: `stacks`: its balconies in the west and `panes`: the windows between them, parts of that wall from north to south, each stack under a wide dormer; `flues`: parts of the ridge from the south. */
+const slopeRow = (stacks, panes, flues) => ({
+  style: LAMELLA, walls: ['#b5745a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#8d9ca8', stack: 0, balcony: { cols: WHITE, every: 1, at: [], from: 99, to: WEST }, // the balconies are in `art`; `to` keeps the entrances in the east
+  // The dormers' places run from the south.
+  boxes: [{ col: '#97a5b0', sill: 0.5, at: [0.09, 0.3, 0.59, 0.8], wide: 1, to: EAST }, { col: '#97a5b0', sill: 0.15, at: stacks.map(([a, b]) => 1 - (a + b) / 2), wide: 3, to: WEST }],
+  art: [{ kind: 'front', to: WEST, brick: 1, stacks, panes, out: 1.8, rail: '#e4e5e1' }], chimneys: [{ at: flues, off: -0.3, size: [0.35, 0.35], up: 1.5, col: '#dfe0db' }],
 });
 
 export const LOOKS = {
@@ -80,8 +81,8 @@ export const LOOKS = {
   ngNurseryLow: { ...NURSERY, stack: 0 },
   // Two houses in steps down the slope by Oscar Hanssons trappor, on the city's aerial photos of 2021 to 2025: light red brick, pale blue sheet, to the west dormers 5 m wide that stand
   // flush over stacks of white balconies, to the street smaller ones, and thin white flues.
-  ngRowHouses: slopeRow([[0.07, 0.21], [0.32, 0.46], [0.61, 0.75], [0.86, 1]], [0.27, 0.8]),
-  ngRowHousesSouth: slopeRow([[0.13, 0.27], [0.34, 0.47], [0.57, 0.7], [0.8, 0.93]], [0.3, 0.75]),
+  ngRowHouses: slopeRow([[0.06, 0.21], [0.305, 0.445], [0.555, 0.7], [0.8, 0.945]], [[0.225, 0.29], [0.47, 0.53], [0.715, 0.785]], [0.22, 0.72]),
+  ngRowHousesSouth: slopeRow([[0.055, 0.195], [0.295, 0.425], [0.52, 0.66], [0.75, 0.895]], [[0.215, 0.275], [0.445, 0.5], [0.675, 0.735], [0.915, 0.975]], [0.265, 0.735]),
   // The shops at the foot of the point house, under a paved terrace.
   torgFoot: { style: MODERN, walls: ['#c9c4b8'], seed: 60, roof: 'flat', cap: '#d5d3cb', board: 0.5, deck: ['#8f8a80'], noPlant: 1 },
   ngGarage: { style: LAMELLA, walls: ['#b9ae9a'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7d8081'], plain: 1 },
@@ -121,7 +122,6 @@ seenBalconies(LOOKS, HOUSES, [
   [-102, 2085, WEST, LAST], [-111, 2133, WEST, LAST], [-165, 2132, WEST, [0.08, 0.2, 0.48, 0.6, 0.72, 0.84]], [-160, 2089, WEST, [0.18, 0.35, 0.665, 0.83]], [-170, 2176, WEST, [0.19, 0.335, 0.645]], [-121, 2180, WEST, [0.163, 0.283, 0.403, 0.525, 0.723]],
   [-150, 2224, [-0.15, -0.99], [0.12, 0.23, 0.44, 0.55, 0.77, 0.87]], [-99, 2243, [-0.39, -0.92], LAST],
   ...[[-72, 2019], [-62, 2006], [-81, 2033]].map(([x, z]) => [x, z, NW, [0.17, 0.82]]),
-  [187, 1826, WEST, [0.05, 0.14, 0.32, 0.41, 0.59, 0.68, 0.86, 0.95], FULL], [191, 1872, WEST, [0.05, 0.14, 0.32, 0.41, 0.59, 0.68, 0.86, 0.95], FULL],
 ]);
 groundAll(LOOKS);
 

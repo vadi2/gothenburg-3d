@@ -133,17 +133,18 @@ export const LOOKS = {
   // Syster Estrids gata, the west side, 2020: three alike in white render on a terrace of concrete, paved, over the cars. Read off the city's aerial photos of 2021 to 2025, which show
   // them from both sides: the half of the roof towards the sun stands up along the ridge over the other one, pale sheet both; seven columns of windows to the north; two stacks of
   // balconies to the south and one in the west; a small white house with two hatches on the northern half. A path leads to the middle of the northern front:
-  // there is the door, `door` metres up, on the terrace, a guess in its looks. The northernmost house has the game's own door in its end wall.
+  // there is the door, on the terrace, a guess in its looks. The northernmost house has its door in the western end, under the balconies (in entrances.js too): a guess.
   ...Object.fromEntries([
-    { at: [169.5, -2885, 27.9], ends: ESTRID_ENDS[0] }, { at: [190.3, -2911.6, 26.9], ends: ESTRID_ENDS[1], door: 2.5 }, { at: [210.9, -2938.2, 27], ends: ESTRID_ENDS[2], door: 2.5 },
+    { at: [169.5, -2885, 27.9], ends: ESTRID_ENDS[0], door: { to: [-1, -0.06], m: 0.834, y: 0.1 } }, { at: [190.3, -2911.6, 26.9], ends: ESTRID_ENDS[1], door: { to: [-0.05, 1], m: 0.465, y: 2.5 } }, { at: [210.9, -2938.2, 27], ends: ESTRID_ENDS[2], door: { to: [-0.05, 1], m: 0.465, y: 2.5 } },
   ].map(({ at: [x, y, h], ends, door }, i) => [`estridNew${i + 1}`, {
-    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.12, sheet: '#aebcc6', trim: 1, plain: 1,
+    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.12, sheet: '#aebcc6', trim: 1,
+    balcony: { cols: WHITE, every: 1, at: [], from: 99, to: [0.05, -1] }, // the balconies are in `art`; `to` keeps the game's entrances off the south front
     works: [{ at: ends, skin: 'estrid', walls: 0.75, rise: 1.25, ridge: 1 }],
     art: [
       { kind: 'front', to: [0.05, -1], panes: [[0.06, 0.15], [0.2, 0.26], [0.53, 0.56], [0.63, 0.69]], stacks: [[0.28, 0.5], [0.75, 0.98]], out: 1.7, rail: '#d3d8d8' },
       { kind: 'front', to: [-0.05, 1], panes: [[0.08, 0.15], [0.23, 0.27], [0.305, 0.33], [0.44, 0.49], [0.615, 0.64], [0.68, 0.72], [0.85, 0.93]] },
       { kind: 'front', to: [-1, -0.06], stacks: [[0.12, 0.88]], out: 1.7, rail: '#c3cac9' },
-      ...(door ? [{ kind: 'terracedoor', to: [-0.05, 1], m: 0.465, y: door, frame: '#4a5054' }] : []),
+      { kind: 'terracedoor', ...door, frame: '#4a5054' },
     ],
     tower: { ring: [x - 2.8, y - 2, x + 2.8, y - 1.6, x + 2.6, y + 2, x - 3, y + 1.6], h, wall: '#e6e5df', cap: '#bcc6cd', top: '#cdd5da', blind: 1, noPlant: 1 },
   }])),
