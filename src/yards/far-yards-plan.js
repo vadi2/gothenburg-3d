@@ -1,6 +1,8 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { KVIBERG } from './kviberg-yards.js';
+import { LANES as STREETS, PLACES } from './robertshojd-lanes.js';
+import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
 
 import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
 
@@ -31,6 +33,10 @@ const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
   ...KVIBERG,
+  // The walks between the houses round Spåntorget
+  ...WALKS.map(([wide, line]) => [way(wide, line)]), [APRON],
+  // Robertshöjd's street, and the lanes and walks at its half rings
+  ...STREETS.map(([wide, line]) => [way(wide, line)]), ...PLACES,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
   [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5553.2, -1045], [5546.6, -1035.5], [5536.7, -1018.3], [5528.6, -1003], [5520.4, -986.5], [5515.3, -975], [5513.9, -965], [5517.8, -956], [5523.7, -947.5]])],
   [[[5517.4, -1067], [5520.5, -1067.8], [5526, -1064.8], [5519, -1062]]], [[[5536.5, -1077.5], [5541.5, -1078.5], [5543.5, -1066.6], [5538.5, -1066.8]]],
@@ -163,6 +169,7 @@ export const COURTS = [
   ['#4d8a55', [[5378.5, -907.5], [5392, -905], [5391, -897.5], [5377.5, -900.5]]],
   ['#a98f7a', [[5374.5, -911], [5384, -913], [5395, -912.5], [5398, -905], [5394.5, -896.5], [5388, -894], [5378, -896.5], [5374, -901.5]], [[5378.5, -907.5], [5392, -905], [5391, -897.5], [5377.5, -900.5]]],
   ['#bf9f7c', [[5391, -884], [5399.3, -887], [5404, -878], [5405.5, -870], [5400, -863], [5394, -861.5], [5391, -866], [5388, -870], [5392.5, -875]]],
+  ['#8a837a', ROUND],
   ['#bf9f7c', [[5341.5, -1024], [5350.5, -1028.5], [5354.5, -1021], [5348.5, -1013.5], [5342, -1010.5]]],
   ['#5f9a63', [[4910.5, -844], [4937, -860], [4947, -845], [4920, -828]]],
   // The new quarter north of Stabbegatan: the court between its dark houses with a square where the footbridge from the street comes down, walks along the white ones and between them
@@ -231,6 +238,8 @@ export const BLOCKS = [
   // Hedges between the white houses' gardens; their height is a guess
   ...[[[5527, -1066], [5533, -1067.6], [5537.5, -1068]], [[5544.6, -1067.6], [5551, -1066], [5555.5, -1062.5]], [[5500.7, -1001.5], [5507.2, -1012.5], [5513.7, -1023.5]], [[5490, -1002.5], [5498, -996.5]], [[5523, -975], [5532, -969.5]], [[5495.6, -967.7], [5509, -966.6]]]
     .flatMap((line) => along(1, 1.3, '#3c5227', line)),
+  // The hedge of the round place by Spåntorget; its height is a guess
+  ...along(1, 0.9, '#3c5227', HEDGE),
   // Planted strips between the bays of Robertshöjd's rows, low
   ...[[[5509.3, -711], [5504.5, -702.5]], [[5543.2, -690], [5538.5, -682]], [[5594, -659], [5589, -650]], [[5611, -649], [5606.5, -641]], [[5555.5, -862.5], [5549.8, -853]], [[5572.6, -852.3], [5567, -843]], [[5592, -840.5], [5586.3, -831]],
     [[5610, -828.4], [5605, -820.3]], [[5627.3, -819.4], [5622.5, -810]], [[5597.3, -990], [5592.3, -981.8]], [[5638, -966.3], [5634, -959.5]]].flatMap((line) => along(0.9, 0.35, '#5c5a38', line, 4)),

@@ -13,6 +13,7 @@ const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/ou
 const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const { WALKS } = await import('../src/yards/spantorget-walks.js'), { LANES } = await import('../src/yards/robertshojd-lanes.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
@@ -90,6 +91,11 @@ const strays = (bays, yards, inHouse) => [
   ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
   ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2)),
 ].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const WAYS = [...WALKS, ...LANES], walled = WAYS.filter(([wide, line]) => line.slice(1).some(([u, v], i) => { // every metre: the middle, and 0.2 m from both edges
+  const [x, z] = line[i], long = Math.hypot(u - x, v - z), [s, t] = [(u - x) / long, (v - z) / long], side = wide / 2 - 0.2;
+  return Array.from({ length: Math.ceil(long) + 1 }, (_, k) => Math.min(k, long)).some((d) => [-side, 0, side].some((e) => inside(x + s * d - t * e, z + t * d + s * e)));
+}));
+check(WAYS.length > 30 && !walled.length, `none of the ${WAYS.length} walks and lanes at Spåntorget and Robertshöjd runs into a house${walled.map(([, [p]]) => ` ${p}`)}`);
 const middle = baysOf(ROWS), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, YARDS, inside);
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
 const tight = [...ROWS, ...farSouth.ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
