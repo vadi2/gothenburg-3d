@@ -1,0 +1,59 @@
+// Brunnsbo, 1962 to 1965: the brick blocks round the yards on Berättelsegatan, the slabs and point blocks by the square and the row houses on Romangatan (T72).
+// What each house is made of: the city museum's conservation programme (Backa 66:B and 66:C), an oblique photo in the city's plan for the square and photos on
+// Wikimedia Commons. Where the balconies are: the same photos and the city's aerial photo of 2025. docs/reference/brunnsbo.md says what is measured and what is a guess.
+import { LAMELLA, WOOD } from '../styles.js';
+import { nameLooks, settleHouses } from './settle.js';
+
+const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#4a5157', SOUTH = [0, -1];
+const NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the balconies themselves are in `dress`
+const noDoors = (to) => ({ balcony: { cols: [WHITE], from: NOWHERE, to } });
+
+/** Four floors round a yard: pairs of white balconies towards the south and on the outside. [x, z]: the middle of the house. */
+const yard = (x, z) => {
+  const pair = { every: 15.2, n: 2, w: 3.7, gap: 0.1, deep: 1.25, field: SHADE, screen: WHITE };
+  return [x, z, { style: LAMELLA, walls: ['#8b5a49'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.5, eaves: 0.7, soffit: '#dcd8ce', ...noDoors(SOUTH),
+    dress: { stacks: [{ ...pair, to: SOUTH }, { ...pair, to: [-1, 0], away: [x, -z] }, { ...pair, to: [1, 0], away: [x, -z] }] } }];
+};
+
+const tower = { style: LAMELLA, walls: ['#7c5245'], brick: 1, roof: 'gabled', sheet: SHEET, eaves: 0.35, soffit: WHITE };
+const RED = '#5d1a24';
+/** The end wall of a slab towards the south: balconies at the corner, a white strip with windows, dark red sheet on the other half. */
+const slabEnd = { to: SOUTH, panels: [{ from: 0.32, upto: 0.5, col: WHITE, win: 1.3 }, { from: 0.5, upto: 1, col: RED }], u: 0.15, w: 2.6, deep: 1.1, field: SHADE };
+/** A slab of nine floors, its north end at z `north`: on the west balconies with three corners under roofs of their own, straight ones between them. */
+const toothed = (x, z, wall, north) => {
+  const at = (list) => list.map((d) => [wall, -north - d]);
+  return [x, z, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [
+    { to: [-1, 0], at: at([3, 9.4, 22.4, 29, 35.3, 48.5, 55.5, 61.1]), w: 3.2, deep: 2, tooth: 1, top: SHEET },
+    { to: [-1, 0], at: at([16, 42, 69.5]), w: 3, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9];
+};
+/** A point block of nine floors, `ne` and `nw` its northern corners, [x, z]: two stacks on a white field in the south gable, one with three corners on each long side. */
+const point = (x, z, ne, nw) => {
+  const down = ([e, z0]) => [[e - 1.4, -(z0 + 3.8)]];
+  return [x, z, { ...tower, pitch: 0.42, tip: WHITE, ...noDoors([-0.33, -0.94]), dress: { stacks: [
+    { to: [-0.33, -0.94], panels: [{ from: 0, upto: 0.26, brick: 1 }, { from: 0.74, upto: 1, brick: 1 }], u: 0.5, n: 2, w: 3.2, gap: 1.2, deep: 1.1, field: SHADE, between: '#59656c' },
+    { to: [0.94, -0.33], at: down(ne), w: 3.2, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.2, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
+};
+const hut = (walls, more) => ({ style: LAMELLA, walls: [walls], brick: 1, plain: 1, roof: 'hipped', pitch: 0.45, ...more });
+
+const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
+  yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
+  [126, -2354, hut('#d8d2c4', { brick: 0 })], [17, -2329, hut('#8b5a49')], [-90, -2332, hut('#8b5a49')], [123, -2331, hut('#8b5a49', { roof: 'gabled', pitch: 0.15, sheet: '#76818a' })], // in their yards
+  toothed(324, -2394, 318, -2432), toothed(268, -2342, 262, -2380),
+  [364, -2483, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9],
+  point(270, -2523, [282, -2532], [267, -2538]), point(314, -2530, [326, -2540], [311, -2545]), point(245, -2476, [257, -2487], [242, -2492]), point(271, -2436, [283, -2446], [268, -2451]),
+]);
+
+export const LOOKS = {
+  ...NAMED,
+  // One floor and an attic: upright dark brown boards, a steep roof that ends at the gables, two box dormers for every home on each slope.
+  brunnsboRow: { style: WOOD, walls: ['#46322a'], brick: 1, roof: 'gabled', pitch: 0.85, steep: 1, eaves: 0.3, boxes: { col: '#3b3634', every: 6.5, sill: 0.9 } },
+};
+
+/** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
+const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
+
+export function settle(buildings) {
+  let n = settleHouses(buildings, HOUSES, NAMED);
+  for (const b of buildings) if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
+  return n;
+}
