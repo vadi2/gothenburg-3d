@@ -50,7 +50,9 @@ export const LOOKS = {
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallPaleSheet: { ...flats(WHITES), sheet: '#bcc6cb' }, // two new houses west of the fire station
-  kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
+  // Flats by Torpaskolan under sheet: dark, white and pale (photo of 2025).
+  kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#6f7c86' }, kallSheetWhite: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#d3d7d8' },
+  kallSheetPale: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#a8b1ae' },
   kallBox: hall('#dcdcd8'),
   // Porches, verandas and rooms built on to a house, from the city's base map (pipeline/kalltorp-sheds.json).
   kallAnnexe: { style: LAMELLA, plain: 1, walls: WHITES, roof: 'flat' },
@@ -142,8 +144,8 @@ const HOUSES = [
   // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
   [3843, -1536, 'kallCopper'], [3812, -1543, 'kallCopper'], [3788, -1519, 'kallCopper'], [3799, -1530, 'kallCopper'],
   [3720, -1322, 'kallPaleSheet'], [3750, -1311, 'kallPaleSheet'],
-  [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
-  [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
+  [3818, -525, 'kallSheet'], [3793, -517, 'kallSheetWhite'], [3833, -500, 'kallSheetWhite'], [3808, -486, 'kallSheet'],
+  [3772, -451, 'kallSheetPale'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
 ];
 
 // Metres east and north: from Härlanda church to 300 m beyond the edge of the map, Torpavallsgatan and Kålltorp's last slabs.
