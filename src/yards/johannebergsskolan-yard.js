@@ -14,6 +14,16 @@ const RING = [1097.2, 1883.9]; // the middle of the play court on the southern y
 export const JOHANNEBERG_GROUND = [
   ...LAWN_GROUND,
   ['turf', SMALL],
+  // West of the school of architecture: grey-pink setts between two rows of trees, and red ones south of them.
+  ['johannebergSetts', [[516, 2152], [526, 2147], [529.6, 2152], [543, 2184], [531.2, 2189.4]], null, OVER],
+  ['johannebergRed', [[531.2, 2189.4], [543, 2184], [551, 2184], [550, 2192], [553, 2201.8], [542.5, 2206.5], [537, 2199]], null, OVER + 0.05],
+  ...[ // beds between the parked cars and the slab at 917,2339
+    [[897.7, 2313.0], [900.3, 2311.9], [905.4, 2323.8], [902.8, 2324.9]],
+    [[904.2, 2328.1], [906.8, 2327.0], [910.9, 2336.7], [908.3, 2337.8]],
+    [[909.5, 2340.6], [912.1, 2339.5], [914.1, 2344.2], [911.5, 2345.3]],
+    [[912.6, 2347.9], [915.2, 2346.8], [916.4, 2349.6], [913.8, 2350.7]], // the door between them
+    [[915.0, 2353.4], [917.6, 2352.3], [921.1, 2360.6], [918.5, 2361.7]],
+  ].map((ring) => ['mud', ring]),
   ...[ // inside the walls
     [[1037, 1834], [1040, 1835.4], [1043.1, 1835.8], [1043, 1837.3], [1039, 1836.5], [1035.6, 1834.8]],
     [[1040.3, 1842.1], [1041.5, 1841.8], [1043.2, 1841.9], [1044.8, 1842.6], [1045.5, 1843.4], [1042.2, 1845.7]],
@@ -33,7 +43,8 @@ export const JOHANNEBERG_GROUND = [
 ];
 
 /** Shrubs, as in landala-beds.js: from, to, width. */
-export const JOHANNEBERG_ROWS = [...LAWN_ROWS, [[1037, 1855.4], [1044.4, 1866.3], 1.2]];
+export const JOHANNEBERG_ROWS = [...LAWN_ROWS, [[1037, 1855.4], [1044.4, 1866.3], 1.2],
+  [[899.4, 2313.4], [903.7, 2323.4], 0.9], [[905.8, 2328.4], [909.3, 2336.4], 0.9], [[911.0, 2340.6], [912.6, 2344.2], 0.9], [[914.2, 2347.9], [914.9, 2349.6], 0.9], [[916.6, 2353.6], [919.5, 2360.4], 0.9]]; // by the slab at 917,2339
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const THINGS = [['swings', 1022.6, 1852.6, 0.98, 0.4, 3], ['nest', 1026.8, 1857, 0.98, 0.3, 3]];
