@@ -4,7 +4,7 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), wood = (hex) => paint(hex, 'wood');
+const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), wood = (hex) => paint(hex, 'wood');
 const STORE = plaster('#e2cfa6'), STORE_RIB = plaster('#ead9b6'), STORE_LOW = stone('#a99f8c'), STORE_ROOF = paint('#8c6a5c', 'tile'), HATCH = wood('#3f5a4a'), HATCH_BAR = wood('#567262');
 const OAK = wood('#4a3424'), OAK_BAR = wood('#694a31'), TIN = metal('#4c5254'), IRON = '#26282a';
 

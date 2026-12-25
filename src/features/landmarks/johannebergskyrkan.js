@@ -40,7 +40,7 @@ function church(p, f, drop) {
   for (const u of [-23.5, -16.7, -9.9, -3.1]) f.window(...P(u, -1.2), ...north.n, Y(65.7), 1.7, 7.5, long);
   const pipe = (e, t, top) => f.drain(e, t, p.ground(...at(e, t, 0.2)), Y(top), { hex: PATINA, out: 0.06 });
   for (const u of [-9.4, -29.9]) pipe(south, 0.4 - u, 76.2);
-  for (const t of [11, 30]) pipe(north, 40.7 - t + 0.4, 76.2);
+  for (const t of [13.7, 30]) pipe(north, 40.7 - t + 0.4, 76.2);
   { const e = edges(CHOIR)[2]; if (p.ground(...at(e, 6, 0.3)) < Y(60.5)) f.window(...at(e, 6), ...e.n, Y(60.6), 1.3, 1.1, { frame: WHITE, fw: 0.05, bars: [4, 4], glass: UNLIT, thick: 0.02 }); }
   for (const u of [0.55, -40.9]) cross(p, P(u, RIDGE), Y(TOP), 2.9);
 
