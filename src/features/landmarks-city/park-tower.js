@@ -3,11 +3,12 @@
 // the city's aerial photo, the shape off photos of 2011 and 2014, the heights, the ride of 100 s and the 110 km/h off the park's own encyclopedia.
 // Guesses: how the 116 m divide into shaft, crown and mast, and the pauses.
 import { paint } from '../../core/landmark-kit.js';
+import { parkOpen } from './wheel-people.js';
 
 const TOWER = { x: 1425, z: 1319, r: 1.55 };
 const CROWN = { y0: 92.5, y1: 102, low: 2.9, high: 5.2 }, SHEET = 8; // m; the crown's sides
 const HIGH = 86, LOW = 1.6, COLLAR = 2.6; // m: the seats at the top and at rest, and the collar above them
-const LOAD = 25, RISE = 100, HOLD = 4, FALL = 30.6, SOFT = 2, BRAKED = 11, REST = 5, FETCH = 45, OPEN = [10, 23]; // s and m/s; BRAKED: m above the ground where the brakes let go
+const LOAD = 25, RISE = 100, HOLD = 4, FALL = 30.6, SOFT = 2, BRAKED = 11, REST = 5, FETCH = 45; // s and m/s; BRAKED: m above the ground where the brakes let go
 const G = 9.81, FREE = FALL / G, BRAKES = HIGH - FALL ** 2 / (2 * G), SLOW = (FALL ** 2 - SOFT ** 2) / (2 * (BRAKES - BRAKED)), STOP = (FALL - SOFT) / SLOW; // s, m, m/s², s
 const CYCLE = LOAD + RISE + HOLD + REST + FETCH;
 
@@ -17,7 +18,7 @@ const DECK = flat('#8f9595'), MAST = flat('#dfe2e1'), IRON = flat('#262b2c'), FR
 const SHIRTS = ['#26324a', '#8a423c', '#dcd8cf', '#3d5240', '#8b9dab', '#a08560'].map(flat), TROUSERS = ['#2b3a55', '#3b3a38', '#6b6256'].map(flat), HAIR = ['#33241b', '#6d4a2f', '#b58d57'].map(flat);
 
 /** How high the seats and the collar hang, `t` seconds into the ride. */
-export function rideAt(t) {
+function rideAt(t) {
   t %= CYCLE;
   if (t < LOAD) return [LOW, LOW + COLLAR];
   const up = Math.min(1, (t - LOAD) / RISE), y = LOW + (HIGH - LOW) * up, f = t - LOAD - RISE - HOLD;
@@ -96,7 +97,7 @@ export function addParkTower(ctx, { kit, mat, site, solid }) {
   const [ring, people, hoist] = [seats, folk, collar].map((p) => { const m = new THREE.Mesh(p.merge(), mat); m.castShadow = m.receiveShadow = true; return m; });
   ring.add(people); base.add(ring, hoist);
   let t = LOAD + 20, open = true;
-  ctx.sky?.onChange((sky) => { open = sky.time >= OPEN[0] && sky.time < OPEN[1]; });
+  ctx.sky?.onChange((sky) => { open = parkOpen(sky); });
   const move = (dt) => {
     if (open || t % CYCLE > LOAD) t += dt; // after closing it ends its ride and stays down
     [ring.position.y, hoist.position.y] = rideAt(t);

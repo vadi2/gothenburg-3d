@@ -4,7 +4,8 @@ import { F_HAT, F_PACK, HAIR, LEGS_IN, POSE_GLSL, TOP, bodyGeometry, dress } fro
 import { clearLens } from '../../core/lens-fade.js';
 
 const POSE = { stand: 0, phone: 1, talk: 2 };
-const SEE = 260, CLOSE = 45, OPEN = [10, 23]; // metres; opening hours
+const SEE = 260, CLOSE = 45; // metres
+export const parkOpen = (sky) => sky.time >= 10 && sky.time < 23;
 const TOPS = ['#26324a', '#7d8288', '#b9a888', '#3d5240', '#8a423c', '#dcd8cf', '#8b9dab', '#574e62', '#a08560'];
 const LEGS = ['#2b3a55', '#3f5678', '#1f2a3d', '#3b3a38', '#6b6256'], SKINS = ['#f0c9ae', '#e6b795', '#d3a07a', '#a8744f', '#694836'];
 const HAIRS = ['#d9b777', '#a57c48', '#6d4a2f', '#33241b', '#191615'];
@@ -18,18 +19,16 @@ export function addWaiting(ctx, base) {
   const rand = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
   const pick = (list) => list[Math.floor(rand() * list.length)], color = new THREE.Color();
   const packed = (hex) => color.set(hex).getHex(THREE.SRGBColorSpace);
-  const people = [];
-  const person = (place) => {
+  const people = DECK.map(([x, z, yaw, pose]) => {
     const woman = rand() < 0.5, tone = Math.floor(rand() * SKINS.length);
     const legs = rand() < 0.65 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS, top = pick([TOP.TEE, TOP.SWEATER, TOP.HOODIE, TOP.OPEN]);
-    people.push({
-      ...place, size: woman ? 0.94 : 1.01, seed: rand() * 100,
+    return {
+      x, y: 1, z, yaw, pose, size: woman ? 0.94 : 1.01, seed: rand() * 100,
       look: [(rand() < 0.1 && top !== TOP.TEE ? F_HAT : 0) | (rand() < 0.4 ? F_PACK : 0), 1, 1e6, 1e6],
       col: [packed(pick(TOPS)), packed(pick(LEGS)), packed(SKINS[tone]), packed(tone > 2 ? pick(HAIRS.slice(3)) : pick(HAIRS))],
       body: [woman ? 0.9 : 0.1, rand() ** 3, woman ? pick([HAIR.LONG, HAIR.TAIL, HAIR.BOB, HAIR.BUN]) : pick([HAIR.SHORT, HAIR.SWEPT]), top + 8 * legs],
-    });
-  };
-  for (const [x, z, yaw, pose] of DECK) person({ x, y: 1, z, yaw, pose });
+    };
+  });
 
   ctx.later('wheel-riders', async ({ add, pause }) => {
     const uniforms = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: ctx.sky?.uniforms.night ?? { value: 0 } };
@@ -56,7 +55,7 @@ export function addWaiting(ctx, base) {
     base.updateWorldMatrix(true, false);
     people.forEach((p, i) => at.makeRotationY(p.yaw).setPosition(p.x, p.y, p.z).premultiply(base.matrixWorld).scale(size.setScalar(p.size)).toArray(matrices.array, i * 16));
     let open = true;
-    ctx.sky?.onChange((sky) => { open = sky.time >= OPEN[0] && sky.time < OPEN[1]; uniforms.uWet.value = sky.rain ? 1 : 0; });
+    ctx.sky?.onChange((sky) => { open = parkOpen(sky); uniforms.uWet.value = sky.rain ? 1 : 0; });
     ctx.onUpdate((dt) => {
       uniforms.uTime.value += dt;
       const far = ctx.camera.position.distanceTo(base.position), seen = open && far < SEE;

@@ -41,31 +41,35 @@ function buildBase(p, drop, { lantern, face, lights }) {
 
 /** Cloth stretched between its tips and a pole in the middle: edges curve inwards, and it rises ever steeper to the peak. */
 function buildSail(p) {
-  const [px, pz, top] = PEAK, S = 7, T = 7, out = [];
+  const [px, pz, top] = PEAK, N = 7, out = [], under = [];
   TIPS.forEach((a, i) => {
     const b = TIPS[(i + 1) % TIPS.length];
     const at = (s, t) => {
       const sag = 0.22 * 4 * s * (1 - s), x = a[0] + (b[0] - a[0]) * s, z = a[1] + (b[1] - a[1]) * s, y = a[2] + (b[2] - a[2]) * s, u = sag + (1 - sag) * t;
       return [x + (px - x) * u, y + (top - y) * (0.35 * u + 0.65 * u ** 3), z + (pz - z) * u];
     };
-    for (let j = 0; j < S; j++) for (let k = 0; k < T; k++) {
-      const q = [at(j / S, k / T), at((j + 1) / S, k / T), at((j + 1) / S, (k + 1) / T), at(j / S, (k + 1) / T)];
-      out.push(...q[0], ...q[2], ...q[1], ...q[0], ...q[3], ...q[2]);
+    for (let j = 0; j < N; j++) for (let k = 0; k < N; k++) {
+      const q = [at(j / N, k / N), at((j + 1) / N, k / N), at((j + 1) / N, (k + 1) / N), at(j / N, (k + 1) / N)];
+      for (const [u, v, w] of [[q[0], q[2], q[1]], [q[0], q[3], q[2]]]) {
+        out.push(...u, ...v, ...w);
+        for (const [x, y, z] of [u, w, v]) under.push(x, y - 0.02, z);
+      }
     }
     const foot = p.ground(a[0], a[1]);
     p.limb([a[0], foot - 0.3, a[1]], [a[0], a[2], a[1]], 0.07, 0.06, C.steel, 8);
   });
-  p.tris(out, CANVAS);
-  p.tris(out.flatMap((_, i) => (i % 9 ? [] : [...out.slice(i, i + 3), ...out.slice(i + 6, i + 9), ...out.slice(i + 3, i + 6)])).map((v, i) => (i % 3 === 1 ? v - 0.02 : v)), CANVAS); // its underside
+  p.tris(out, CANVAS); p.tris(under, CANVAS);
   p.limb([px, p.ground(px, pz) - 0.3, pz], [px, top + 0.25, pz], 0.1, 0.08, C.steel, 8);
 }
 
 /** Rims, lattice spokes and pairs of cables, y = 0 at the axle. */
 function buildRotor(THREE, p) {
-  const { r, cabins } = WHEEL, hoop = (rr, w, d, z) => p.add(new THREE.LatheGeometry([[rr - w, -d], [rr + w, -d], [rr + w, d], [rr - w, d], [rr - w, -d]].map((v) => new THREE.Vector2(...v)), cabins * 2), C.rim, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 0, z), true);
-  for (const s of [-1, 1]) hoop(r, 0.26, 0.1, s * RIM);
+  const { r, cabins } = WHEEL, profile = [[r - 0.26, -0.1], [r + 0.26, -0.1], [r + 0.26, 0.1], [r - 0.26, 0.1], [r - 0.26, -0.1]].map((v) => new THREE.Vector2(...v));
   p.limb([0, 0, -AXLE], [0, 0, AXLE], 0.7, 0.7, LEG, 16);
-  for (const s of [-1, 1]) p.limb([0, 0, s * 1.55], [0, 0, s * 1.85], 1.7, 1.7, LEG, 21);
+  for (const s of [-1, 1]) {
+    p.add(new THREE.LatheGeometry(profile, cabins * 2), C.rim, new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 0, s * RIM), true);
+    p.limb([0, 0, s * 1.55], [0, 0, s * 1.85], 1.7, 1.7, LEG, 21);
+  }
   for (let i = 0; i < cabins; i++) {
     const a = (i / cabins) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), on = (d, z) => [c * d, q * d, z], half = (d) => 1.7 + (RIM - 1.7) * (d / r);
     p.limb(on(r, -RIM), on(r, RIM), 0.07, 0.07, C.spoke, 5); // the pin a cabin hangs on
@@ -79,7 +83,7 @@ function buildRotor(THREE, p) {
 /** A closed cabin like a barrel on its side, y = 0 at its pin: dark glass all round between white ribs, a white tub below, a white frame with the cooler on top. */
 function buildCabin(p) {
   const Y = [-2.6, -2.45, -2.05, -1.55, -1.05, -0.62, -0.5], X = [0.62, 0.82, 1.04, 1.12, 1.04, 0.86, 0.74], D = 0.96;
-  const ring = (d, k = 1) => [...X.map((x, i) => [x * k, Y[i]]), ...X.map((x, i) => [-x * k, Y[i]]).reverse()];
+  const mirrored = (half) => [...half, ...half.map(([x, y]) => [-x, y]).reverse()];
   const skin = (z0, z1, from, to, hex, k = 1) => { // the curved sides, between two of the heights above
     const t = [];
     for (let i = from; i < to; i++) for (const s of [-1, 1]) {
@@ -93,7 +97,7 @@ function buildCabin(p) {
   for (const [a, b] of [[-D, -RIB], [RIB, D]]) skin(a, b, 1, 5, SHELL);
   skin(-0.03, 0.03, 1, 5, SHELL, 0.985);
   for (const s of [-1, 1]) { // the flat ends: a white hoop, glass in it, two uprights, the sill
-    const outer = ring(D), inner = X.map((x, i) => [x - 0.13, Math.min(-0.66, Math.max(-2.12, Y[i]))]), hole = [...inner, ...inner.map(([x, y]) => [-x, y]).reverse()], t = [], g = [], put = (list, [x, y], z) => list.push(x, y, s * z);
+    const outer = mirrored(X.map((x, i) => [x, Y[i]])), hole = mirrored(X.map((x, i) => [x - 0.13, Math.min(-0.66, Math.max(-2.12, Y[i]))])), t = [], g = [], put = (list, [x, y], z) => list.push(x, y, s * z);
     outer.forEach((a, i) => {
       const k = (i + 1) % outer.length, tri = (list, u, v, w, z) => { put(list, u, z); put(list, s > 0 ? v : w, z); put(list, s > 0 ? w : v, z); };
       tri(t, a, outer[k], hole[k], D); tri(t, a, hole[k], hole[i], D);
@@ -113,7 +117,7 @@ export function addParkWheel(ctx, { kit, mat, site, solid }, tools) {
   const { THREE } = ctx, { x, z, rot, r, hub, cabins, spin } = WHEEL, cos = Math.cos(rot), sin = Math.sin(rot);
   const world = ([a, b]) => [x + a * cos + b * sin, z - a * sin + b * cos], deck = [[-9, -4], [9, -4], [9, 4], [-9, 4]].flatMap(world);
   ctx.addCollider(Float64Array.from(deck), 'landmark');
-  for (const a of [-1, 1]) for (const b of [-1, 1]) { solid(...world([a * FEET[0], b * FEET[1]]), 1.1, 8); solid(...world([a * FEET[0], b * FEET[2]]), 1.1, 8); }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) for (const across of FEET.slice(1)) solid(...world([a * FEET[0], b * across]), 1.1, 8);
   for (const [a, b] of [...TIPS, PEAK]) if (Math.abs(b) > 4.2) solid(...world([a, b]), 0.12, 6);
   const swept = { r: [SWEEP.map(world).flatMap(([e, s]) => [e * 10, -s * 10])], h: 300, c: null };
   (ctx.modelled ??= []).push({ ...swept, open: 1 }); (ctx.treeWalls ??= []).push(swept); // no tree where the cabins pass

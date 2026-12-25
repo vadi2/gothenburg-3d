@@ -23,9 +23,8 @@ export default [
 
 function stage(p, f, drop) {
   const both = (fn) => { fn(1); fn(-1); }, box = (x0, x1, y0, y1, z0, z1, hex) => p.block(Math.min(x0, x1), Math.max(x0, x1), y0, y1, Math.min(z0, z1), Math.max(z0, z1), hex);
-  const boards = (x0, x1, y0, y1, z) => { for (let x = Math.min(x0, x1) + 0.25; x < Math.max(x0, x1); x += 0.42) box(x - 0.02, x + 0.02, y0, y1, z, z + 0.015, GROOVE); };
   house(p, f, drop, box);
-  both((s) => { wing(p, f, s, drop, box, boards); bay(p, f, s, box); });
+  both((s) => { wing(p, f, s, drop, box); bay(p, f, s, box); });
   // The hole: floor, back, sides and ceiling, all black; a curtain that is drawn aside.
   f.quad(BOARDS, [-OPEN, FLOOR, 0], [OPEN, FLOOR, 0], [OPEN, FLOOR, DEEP], [-OPEN, FLOOR, DEEP], [0, 1, 0]);
   f.quad(BLACK, [-OPEN, FLOOR, DEEP], [OPEN, FLOOR, DEEP], [OPEN, HOLE, DEEP], [-OPEN, HOLE, DEEP], [0, 0, 1]);
@@ -133,7 +132,7 @@ function canopy(p, f, box) {
 
 /** Beside the opening: a painted cloth to the left, loudspeakers to the right. */
 function bay(p, f, s, box) {
-  const [x0, x1] = [s * 9.25, s * 12.5], [lo, hi] = [Math.min(x0, x1), Math.max(x0, x1)], mid = (lo + hi) / 2;
+  const [lo, hi] = s < 0 ? [-12.5, -9.25] : [9.25, 12.5], mid = (lo + hi) / 2;
   f.quad(BLACK, [lo, FLOOR, -1.04], [hi, FLOOR, -1.04], [hi, HOLE, -1.04], [lo, HOLE, -1.04], [0, 0, 1]);
   if (s < 0) {
     f.quad(CLOTH, [lo, FLOOR + 0.1, -0.2], [hi, FLOOR + 0.1, -0.2], [hi, HOLE - 0.8, -0.24], [lo, HOLE - 0.8, -0.24], [0, 0, 1]);
@@ -144,9 +143,10 @@ function bay(p, f, s, box) {
 }
 
 /** The lower wings: pink boards between white columns, one at the end and a pair, and a parapet with a white pattern. */
-function wing(p, f, s, drop, box, boards) {
-  const [a, b] = [s * HALF, s * WING], lo = Math.min(a, b), hi = Math.max(a, b);
-  f.walls(rect(lo, hi, BACK, BESIDE), -drop, 7.3, PINK); boards(a, b, 0.2, 7.2, BESIDE);
+function wing(p, f, s, drop, box) {
+  const [lo, hi] = s < 0 ? [-WING, -HALF] : [HALF, WING];
+  f.walls(rect(lo, hi, BACK, BESIDE), -drop, 7.3, PINK);
+  for (let x = lo + 0.25; x < hi; x += 0.42) box(x - 0.02, x + 0.02, 0.2, 7.2, BESIDE, BESIDE + 0.015, GROOVE);
   p.prism(rect(lo - (s < 0 ? 0.3 : 0), hi + (s > 0 ? 0.3 : 0), BACK, BESIDE + 0.75), 7.3, PARAPET, PINK, FELT);
   const z = BESIDE + 0.77, line = (x0, x1, y0, y1) => box(x0, x1, y0, y1, z - 0.02, z + 0.02, WHITE);
   line(lo, hi, 7.3, 7.42); line(lo, hi, PARAPET - 0.12, PARAPET);
