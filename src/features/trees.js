@@ -36,6 +36,7 @@ const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]]
 // Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
+const BAY = 5;           // m beside the lane of a car park where a car may stand
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m
@@ -416,16 +417,21 @@ function* plant(mask, mapped, ctx, segments, tall) {
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
     const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' || kind === 'belt' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // The size of those the canopy map doesn't decide.
-    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
+    let size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.55 + rand() * 0.4 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
-    if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
-      const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
-      if ((path && path.dist < (path.seg.width || 2) / 2 + room) || (street && street.dist < street.seg.width / 2 + PAVED + room)) continue;
+    let inside = 1; // a thicket's plants away from roads and parked cars reach into one another
+    if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way: smaller there, so that the thicket has no gaps
+      const path = ctx.nearestRoad(x, z, 12), street = ctx.nearestRoad(x, z, 14, kerbed);
+      const room = Math.min(path ? path.dist - (path.seg.width || 2) / 2 - (path.seg.cls === 'service' ? BAY : 0) : 9, street ? street.dist - street.seg.width / 2 - PAVED : 9);
+      if (low) size = Math.min(size, room / 3);
+      if (room > 4) inside = 1.25;
+      if (low ? size < 0.3 : room < 0.8) continue;
     }
     add(x, z, sp, size);
     if (trees.length === stood) continue;
     const t = trees[stood];
-    if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = 1.05 + rand() * 0.25; } // willow and hazel: no trunk to speak of, leaves down to the ground
+    if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = (1.05 + rand() * 0.25) * inside; } // willow and hazel: no trunk to speak of, leaves down to the ground
+    else if (kind === 'scrub') t.wide = inside; // birches among them
     if (kind === 'pine') t.wide = 2;
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
