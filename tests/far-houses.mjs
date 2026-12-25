@@ -12,7 +12,7 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false }, o
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
-const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { GRAVEL, KVIBERG_ROWS } = await import('../src/yards/kviberg-yards.js');
 const kortedala = await import('../src/yards/kortedala-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
@@ -94,6 +94,12 @@ const strays = (bays, yards, inHouse) => [
   ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
   ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2)),
 ].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const sidesOf = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
+const leftOf = ([[ax, az], [bx, bz]], [x, z]) => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0, crosses = (p, q) => leftOf(p, q[0]) !== leftOf(p, q[1]) && leftOf(q, p[0]) !== leftOf(q, p[1]);
+const walled = WAYS.filter((way) => way.some((ring) => sidesOf(ring).some(([[x, z], [u, v]]) => { const n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => inside(x + (u - x) * t, z + (v - z) * t)); }))); // every metre of their edges
+const twisted = WAYS.filter((way) => way.some((ring) => { const sides = sidesOf(ring); return sides.some((p, i) => sides.some((q, j) => j > i + 1 && !(i === 0 && j === sides.length - 1) && crosses(p, q))); }));
+check(WAYS.length > 40 && !walled.length, `none of the ${WAYS.length} walks, lanes and places at Spåntorget and Robertshöjd reaches into a house${walled.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
+check(!twisted.length, `and none of their outlines crosses itself${twisted.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
 const middle = baysOf([...ROWS, ...KVIBERG_ROWS]), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, [...YARDS, ...GRAVEL], inside);
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
 const tight = [...ROWS, ...farSouth.ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
