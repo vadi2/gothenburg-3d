@@ -80,11 +80,16 @@ export default {
     const deckGrid = new Grid(40);
     for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const banks = decks.filter((d) => d.bank);
+    const laidGrid = new Grid(40); // the steps and paths over the banks: asked for every spot where a fence or a plant might go
+    for (const w of banks.flatMap((d) => [d.flight, ...d.walks]).filter(Boolean)) {
+      const { from: [ax, az], to: [bx, bz] } = w, m = Math.max(...w.half.map(([, half]) => half)) + 0.01;
+      laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+    }
     const deckOn = (x, z) => {
       for (const d of deckGrid.at(x, z)) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
       return null;
     };
-    ctx.terraceAt = (x, z) => !!deckOn(x, z) || banks.some((d) => onFlight(d.flight, x, z) >= 0 || d.walks.some((w) => onFlight(w, x, z) >= 0)); // stone: nothing grows here
+    ctx.terraceAt = (x, z) => !!deckOn(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;

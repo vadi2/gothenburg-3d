@@ -118,6 +118,7 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
@@ -179,6 +180,7 @@ import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
+import * as delsjon from './delsjon.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -362,6 +364,7 @@ const DISTRICTS = [
   southEdge,
   molndalFloors, // after the looks: only floors
   lackareback,
+  delsjon,
   easternWoods,
   skarFlats,
   skarSouth,
@@ -380,6 +383,7 @@ const DISTRICTS = [
   skanstorget,
   skatberget,
   slottsberget,
+  lindholmenOdd,
   skeppsbron,
   stigberget,
   hokegardsgatan,
