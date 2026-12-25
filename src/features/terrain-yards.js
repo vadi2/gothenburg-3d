@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain, BARE } from '../core/board-look.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
+import { byPlanks } from '../bridges/plank-shore.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
@@ -153,7 +154,7 @@ function* place(ctx) {
 
   const free = (x, z, rings) => {
     if (!pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
-    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z)) return false;
+    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z) || byPlanks(x, z, 2)) return false;
     const road = ctx.nearestRoad(x, z, 16);
     if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
     for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;

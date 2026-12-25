@@ -103,6 +103,7 @@ export function createBike(ctx) {
         if (overCar(at)) {
           let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next. Rarely further than 6 m: only where cars stand on both sides of a long row
           for (let d = 1; d <= 45 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));
+          if (!better) better = [keepRight(ctx, r, at.heading + Math.PI, free, parked)].find((q) => !overCar(q)); // a path too short for that: face the other way
           start(better ?? at);
         }
       } else {
@@ -111,7 +112,7 @@ export function createBike(ctx) {
         const taken = (px, pz) => {
           player.spawn(px, pz, 0); chase.view(eye, aim);
           const { y } = player.position;
-          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 0.5) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
+          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
         };
         const spots = [[x, z]];
         for (let d = 3; d <= 60; d += 3) for (let a = 0; a < 12; a++) spots.push([x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]);
