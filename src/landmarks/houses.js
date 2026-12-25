@@ -43,6 +43,19 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
 /** Geometry as bare arrays, which can be handed from one thread to the other without copying. */
 function plain({ geometry, ...rest }) {
   const { center: c, radius } = geometry.boundingSphere, arrays = {};
-  for (const [name, a] of Object.entries(geometry.attributes)) arrays[name] = [a.array, a.itemSize];
+  for (const [name, a] of Object.entries(geometry.attributes)) arrays[name] = (name === 'normal' && short(a.array, Int16Array, 4)) || (name === 'color' && short(a.array, Uint16Array, 3)) || [a.array, a.itemSize];
   return { ...rest, arrays, sphere: [c.x, c.y, c.z, radius] };
+}
+
+/** Normals and colours in two bytes a number instead of four, for 200 MB less in all. One byte is too coarse: the bricks are laid out along the normal, and
+ * would slip by decimetres at the far end of a long house. null where a number does not fit: a colour brighter than white. */
+function short(from, Type, itemSize) {
+  const full = Type === Int16Array ? 32767 : 65535, least = Type === Int16Array ? -1 : 0, to = new Type((from.length / 3) * itemSize);
+  for (let i = 0, o = 0; i < from.length; o += itemSize) {
+    for (let k = 0; k < 3; k++, i++) {
+      if (!(from[i] >= least - 1e-6 && from[i] <= 1 + 1e-6)) return null;
+      to[o + k] = Math.round(Math.min(from[i], 1) * full);
+    }
+  }
+  return [to, itemSize, true];
 }
