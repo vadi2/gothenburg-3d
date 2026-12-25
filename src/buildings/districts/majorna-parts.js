@@ -85,8 +85,8 @@ const HOUSES = [
   [-2019, 1010, 'allmanna2'], [-2002, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'], [-1972.3, 978.8, 'oceanen'], [-3001.1, 2534.5, 'mariagatan', THREE, 1], [-3669.2, 2027.3, 'klippanFlats'],
 ];
 
-/** Karl Johansgatan 13: a door under the balconies of the cut corner, as on the photo, and the one the game had towards Karl Johansgatan. */
-const CORNER_DOORS = [-2215.6, 1044.4, -2223.4, 1050.1];
+/** Karl Johansgatan 13: a door under the balconies of the cut corner, as on the photo, instead of one beside it; the others, one towards the tram and two to the yard, where the game had put them. */
+const CORNER_DOORS = [-2215.6, 1044.4, -2232.4, 1055.2, -2229.5, 1039.2, -2234.8, 1044];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
