@@ -11,8 +11,8 @@ const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', p
 
 // Long slabs under a hipped roof of blue-grey sheet, whose stairwells rise through the eaves as flat bays that run back to the ridge. `z`: the middles of the bays on the east front.
 const marklands = (x, z, bays) => slab('#ab9875', {
-  brick: 1, roof: 'hipped', pitch: 0.38, tiles: undefined, sheet: '#74858f', eaves: 0.12, gable: '#e3d29b', balcony: { cols: ['#c9ccc6'], every: 2, long: 1, to: [-1, 0] },
-  frontons: z.map((at) => ({ at: [x, -at], bays, storey: 1, gable: [[1, 0], [0, 0.1]], sheet: '#74858f', deep: 7 })),
+  brick: 1, roof: 'hipped', pitch: 0.38, tiles: undefined, sheet: '#67767f', eaves: 0.12, gable: '#e3d29b', balcony: { cols: ['#c9ccc6'], every: 2, long: 1, to: [-1, 0] },
+  frontons: z.map((at) => ({ at: [x, -at], bays, storey: 1, gable: [[1, 0], [0, 0.1]], sheet: '#67767f', deep: 7 })),
 });
 
 // One of three in a row, each a floor higher than the next one down the hill, with a dark box on its roof.
@@ -34,6 +34,14 @@ const CARE_PANELS = [
   ...[[4126, 4135], [4141.5, 4149]].map(([a, b]) => field([-2251, a], [-2250.7, b], 1, 3.6, [-1, 0])), // and towards the yard
   ...[[-2246, -2239.2], [-2238.2, -2227.1], [-2226.5, -2219]].map(([a, b]) => field([a, 4121], [b, 4120.6], 0.9, 3.4, [0, -1])), // the north wing, towards the yard
 ];
+
+// The heads of the stairs on the long curve: the middle of its outer side in the survey, the way into the house, how wide and how deep.
+const head = ([x, z, turn, wide, deep]) => {
+  const a = (turn * Math.PI) / 180, [ix, iz] = [Math.cos(a), Math.sin(a)], w = wide / 2;
+  return { ring: [[0.2, -w], [deep, -w], [deep, w], [0.2, w]].flatMap(([d, u]) => [x + ix * d - iz * u, -(z + iz * d + ix * u)]), h: 19.4, blind: 1, gable: '#474c50', wall: '#474c50', cap: '#3f4448' };
+};
+const CURVE_HEADS = [[-2320.6, 4135.1, -25, 3.2, 2.4], [-2312.7, 4151.7, -25, 4, 4.4], [-2305.2, 4168, -23, 3.2, 2.4], [-2299.4, 4184.8, -17, 3.2, 2.4], [-2295.3, 4202, -9, 4, 4.4], [-2293.6, 4219.8, -3, 3.2, 2.4],
+  [-2310.3, 4130.3, 155, 1.9, 1.7], [-2302.4, 4146.9, 155, 1.9, 1.7], [-2294.8, 4163.8, 157, 2.2, 1.7], [-2288.7, 4181.9, 163, 2.3, 1.7], [-2284.4, 4200.3, 171, 2.2, 1.7], [-2282.1, 4219, 177, 2.3, 1.7]].map(head);
 
 export const LOOKS = {
   southStepNorth: step(14.7, -2574, 4345), southStepMid: step(17.7, -2584, 4365), southStepSouth: step(20.5, -2593.5, 4383),
@@ -62,7 +70,8 @@ export const LOOKS = {
   southWhite: slab('#e2ddd0', { hall: 3 }),
   southBrick: slab('#b98f78', { hall: 3, brick: 1 }),
   // The long curve along Axel Dahlströms gata, six floors under low sheet.
-  southCurve: slab('#ddd5bd', { roof: 'hipped', pitch: 0.12, tiles: undefined, sheet: '#7f706c' }),
+  // Along both eaves the heads of the stairs, dark boxes of sheet, on the west side over stairwells that stand a little out of the wall.
+  southCurve: slab('#ddd5bd', { roof: 'hipped', pitch: 0.12, tiles: undefined, sheet: '#6f625e', tower: CURVE_HEADS }),
   // Six floors, or about four on the three lower ones, under low hipped roofs of dark sheet, balconies on both sides.
   southDark: slab('#e0d9c4', { roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#d8d5ca'], every: 2 } }),
   southPoint: slab('#a8735f', { brick: 1, roof: 'hipped', pitch: 0.4, tiles: undefined, sheet: '#5b6166', hood: [2.2, 1.8, 1.6, '#5f666b'], balcony: { cols: ['#d8d5ca'], every: 2 } }),
