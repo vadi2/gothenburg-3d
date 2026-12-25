@@ -20,11 +20,11 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T51:** none · **T59:** 51-10, 59-3, 59-5, 54-24
+- **T51:** none · **T59:** 51-10, 59-3, 59-9, 54-24
 - **T52:** 52-18, 52-26 · **T60:** 60-2, 60-4, 60-6
 - **T53:** 53-24, 53-25, 53-28, 53-30 to 53-33 · **T65:** 65-5, 65-8, 65-12, 65-13 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-5, 63-6, 63-8, 63-9
 - **T54:** none · **T64:** 64-2, 64-5 to 64-7, 64-10, 64-11, 64-13, 64-14
-- **T55:** 55-15 to 55-17, 54-20, 54-30, 55-20 · **T66:** 66-1, 66-2, 66-4, 66-5
+- **T55:** 55-15 to 55-17, 54-20, 54-30, 55-21 · **T66:** 66-1, 66-2, 66-4, 66-5
 - **T56:** 56-25 to 56-27 · **T67:** 67-6, 67-11, 67-12 · **T68:** 68-4, 68-17; T67's is 68-6
 - **T57:** 57-5, 57-21, 57-23, 57-24 · **T69:** none but one roof in 69-4 · **T70:** 69-4, 70-2, 70-3, 70-5, 70-7, 70-9 to 70-12
 - **T72:** 72-1, 72-5 to 72-9, 72-11 to 72-18 · **T73:** 73-16 · **T74:** 74-3 to 74-7
@@ -101,9 +101,9 @@ The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,60
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 54-24 | Power yard, 2800,3880 | Cracked paving with bay lines, a yellow shed with a red roof and a long house with a violet roof. (The other yard, 3200,2860, is right since #1610.) | Fenced lawn, full of switchgear: rows of steel frames, transformers, one of them where the shed stands. The long house along the west side, 2765,3890, is right in place and outline; its roof is grey. | A21 seen | 2830,3930, 25 m up, yaw 320 |
-| 59-5 | The long house at 2553,4260 and the play yard west of it, 2535,4250 | A blue-violet roof. Worn earth with tufts of grass between the houses. | A neutral grey roof. Paving from house to house, with a sanded play yard between planted edges. | A21 seen, partly in shadow | from above |
+| 59-9 | The long house at 2553,4260 and the play yard west of it, 2535,4250 | A blue-violet roof. Worn earth with tufts of grass between the houses. | A neutral grey roof. Paving from house to house, with a sanded play yard between planted edges. | A21 seen, partly in shadow | from above |
 | 54-30 | Terraced rows in Skår: 2360,1970; 2545,2180 | Since #1523 paving behind twelve homes and dormers on the third row, 2575,2215, as in A. Behind these two still one open lawn. | 2360,1970: small pink-red slopes on the garden side where the row steps, at about 2368,1965; 2376,1983 and 2384,1998. A fenced garden behind every house of both rows. | A seen | from above |
-| 55-20 | The ground of the works yard, 2165,1795 | Since #1610 pale beige sand all over. | Grey asphalt and gravel; machines, goods and heaps along the south-western edge, 2160,1795, and a row of vans in front of the northern hall, 2190,1790. | A seen | from above |
+| 55-21 | The ground of the works yard, 2165,1795 | Since #1610 pale beige sand all over. | Grey asphalt and gravel; machines, goods and heaps along the south-western edge, 2160,1795, and a row of vans in front of the northern hall, 2190,1790. | A seen | from above |
 | 54-20 | The offices at 3226,3589 | Lawn between the wings, in the middle court partly worn paving; no cars. | Asphalt car parks between the wings. | A21 seen | from above |
 
 ## T64: Skår north of z 1700
@@ -452,7 +452,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | #1587 | Planted roofs without joints; planted beds, terraces and gravel in the yards. Left: 68-17. |
 | 68-16 | The sand of the school yard, 3875,-390 and 3890,-460 | #1587 | Pale sand from edge to edge. |
 | 54-29 | Parking deck at the southern edge, 2540,4353 | #1597 | An open deck with bays, a parapet and a narrower strip along the west side. No cars on it; those in A21 were not counted. |
-| 54-8 | The yard at 2170,1800 | #1610 | The halls, sheds and two heaps stand. Left: 55-20. |
+| 54-8 | The yard at 2170,1800 | #1610 | The halls, sheds and two heaps stand. Left: 55-21. |
 | 54-32 | Single roof 2185,1870, and the pitch at 2460,1838 | #1596 | The pitch is green. The roof 2185,1870 is blurred in A by the city, on purpose, so T55 leaves it as it is. |
 | 57-14 | The slabs on Marklandsgatan: -1889,4254; -1831,4150; -1775,4082; -1809,3987; and -1910,3720 | #1606 | Stairwells, bands and boxes as in A; what this row called pointed gables are flat dormers. Left: the first three roofs are still paler than in A. |
 | 57-19 | Parking deck, x -2219 to -2177, z 4379 to 4425 | #1606 | An open deck with bays, about 25 cars, a parapet and the small red-roofed houses. |
