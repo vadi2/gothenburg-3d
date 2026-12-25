@@ -19,7 +19,8 @@ const BAYS = local([[-664.4, 2991.7], [-646.6, 2979.6]]), ENDS = [0, 0.17, 0.33,
 const STORES = [[local([[-623, 2936.3], [-624.7, 2929.6], [-618, 2927.9], [-616.3, 2934.6]]), 4.75, 4.05, 0], [local([[-644.6, 2968.3], [-643.4, 2963.6], [-641.2, 2964.2], [-642.4, 2968.9]]), 2.5, 2.2, 2]]; // height along the side from the first corner to the second, and across; the side with the door
 const ROWS = Array.from({ length: 15 }, (_, i) => 2937.3 + i * 1.5), WEST = -628.6, PLACES = 6; // rows of pallets, z; from where; how many in each
 const BINS = local([[-634.7, 2967.2], [-631.6, 2964.7], [-628.7, 2964.7]]), COILS = local([[-624.4, 2963.3], [-626.6, 2965.8]]);
-const strip = ([ax, az], [bx, bz], d) => { const l = Math.hypot(bx - ax, bz - az), nx = ((bz - az) / l) * d, nz = (-(bx - ax) / l) * d; return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]]; };
+/** The line a-b as a ring, `d` metres to either side of it. */
+export const strip = ([ax, az], [bx, bz], d) => { const l = Math.hypot(bx - ax, bz - az), nx = ((bz - az) / l) * d, nz = (-(bx - ax) / l) * d; return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]]; };
 const square = ([x, z], r, s = r) => [[x - r, z - s], [x + r, z - s], [x + r, z + s], [x - r, z + s]];
 const [back] = edges(BAYS), INTO = back.n.map((v) => v * Math.sign(back.n[1])); // out of the bays, to the south-east
 const between = ENDS.map((t) => { const a = at(back, back.len * t); return [a, [a[0] + INTO[0] * LONG, a[1] + INTO[1] * LONG]]; });
