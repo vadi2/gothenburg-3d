@@ -127,8 +127,8 @@ BLOCKS = [
     ]),
     # West of the white house with the glass pyramid: a low wing with solar panels on its roof, and a strip between them
     ((17627, -4450), 4, [
-        (2.8, [17539,-4314,17547,-4470,17612,-4462,17607,-4342,17641,-4339,17641,-4322,17623,-4323,17622,-4311]),  # 1759,439 109 m2
-        (2.3, [17607,-4342,17612,-4462,17645,-4461,17641,-4339]),  # 1763,440 41 m2
+        (2.8, [17539,-4314,17547,-4470,17612,-4462,17607,-4342,17641,-4339,17641,-4322,17623,-4323,17622,-4311], {"c": "detached"}),  # 1759,439 109 m2
+        (2.3, [17607,-4342,17612,-4462,17645,-4461,17641,-4339], {"c": "detached"}),  # 1763,440 41 m2
     ]),
     # Ekmanska: every wing with its own eaves, the flat annexe in the west and the low verandas in the south
     ((25286, -7091), 52, [

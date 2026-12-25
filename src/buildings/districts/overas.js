@@ -6,7 +6,7 @@ import { ROOFS } from './overas-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
 
 // Not one dark red house shows on the photo; white and light walls everywhere. Colours of roofs are read off the photo elsewhere, but for sheet.
-const LIGHT = ['#e4e2da', '#dedbd0', '#e2d8c0', '#d2d5d3', '#e4e2da', '#e8e6de'], COPPER = '#9dc0ae', RED = '#a5493a';
+const LIGHT = ['#e4e2da', '#dedbd0', '#e2d8c0', '#d2d5d3', '#e4e2da', '#e8e6de'], COPPER = '#9dc0ae', RED = '#a2574e';
 // Sheet from dark to pale, by what the photo shows of each roof.
 const DARK = '#3d484f', MID = '#565e64', PALE = '#8d969b', GREEN = '#6f9d92';
 const boards = (more) => ({ style: WOOD, walls: LIGHT, tiles: 1, roof: 'gabled', pitch: 0.7, footing: 1, ...more });
@@ -23,7 +23,7 @@ const flat = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roo
 const WIDE = { ribbon: { frame: '#4b4742', from: 0.95, to: 2.2, every: 1, rows: 1, pier: 0.45 } };
 /** Terraces cut into a slope, `w` metres along the roof and 2.3 across it, up to `h` metres above the foot of the house. The roof runs towards (ax, ay), east and north. */
 const cutIn = (h, w, [ax, ay], at) => at.map(([x, z]) => ({
-  ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + (ax * u * w) / 2 - ay * v * 1.15, -z + (ay * u * w) / 2 + ax * v * 1.15]), h, wall: '#a8623f', cap: '#8f8a80', deck: ['#5a544d'], noPlant: 1, blind: 1, gable: '#a8623f',
+  ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + (ax * u * w) / 2 - ay * v * 1.15, -z + (ay * u * w) / 2 + ax * v * 1.15]), h, wall: '#a8623f', cap: '#6f625a', deck: '#4d4742', noPlant: 1, blind: 1, gable: '#a8623f',
 }));
 const EKMAN = '#ded6c0', PLASTER = '#ddd6c2', SLATE = '#8b9095';
 
@@ -38,6 +38,8 @@ export const LOOKS = {
   ovBoardsMidSheet: boards({ pitch: 0.4, sheet: MID }),
   ovBoardsDarkSheet: boards({ pitch: 0.4, sheet: DARK }),
   ovBoardsRedSheet: boards({ pitch: 0.4, sheet: RED }),
+  ovBoardsRoseSheet: boards({ pitch: 0.4, sheet: '#94625b' }), // duller
+  ovBoardsBrickSheet: boards({ pitch: 0.4, sheet: '#a5533b' }),
   ovBoardsCopper: boards({ roof: 'hipped', pitch: 0.4, sheet: COPPER }),
   ovBoardsGreen: boards({ roof: 'hipped', pitch: 0.4, sheet: GREEN }), // copper too, of a deeper green
   // Överåsgatan, 1925 to 1931: one floor under a very steep tiled roof with rooms in it.
@@ -90,7 +92,7 @@ export const LOOKS = {
   ovParishLow: flat('#ddd5c0', '#6d7276', { felt: '#545f67' }),
   // Ekmanska, 1910: wings under dark sheet, round towers to the north, a flat annexe, a red roof and a terrace between the ends of the front.
   ovHospital: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.6 }),
-  ovHospitalFront: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.55, cap: '#3f454b', towers: [[2483.4, -741.6, 3.4, 'hat', 0.6, 0], [2513.1, -742.2, 3.3, 'hat', 0.6, 0]] }),
+  ovHospitalFront: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.55, cap: '#3f454b', towers: [[2483.4, -741.6, 3.4, 'hat', 1.3, 0], [2513.1, -742.2, 3.3, 'hat', 1.3, 0]] }),
   ovHospitalFlat: flat(EKMAN, '#4c5358', { felt: '#4c5358' }),
   ovHospitalRed: sheeted('#b5442f', { walls: [EKMAN], roof: 'skillion', pitch: 0.12, falls: [0, -9000], shut: 1 }),
   ovHospitalDeck: flat(EKMAN, '#e0ddd2', { deck: ['#d2ccbd'], shut: 1 }),
@@ -130,15 +132,15 @@ export const LOOKS = {
   ovRow80Across: row('#e5e4de', { ridge: [0, 1] }),
   // Smaragdödlan, 1945 to 1948: three floors of yellow brick, tiled roofs that end at the wall, fronts of corrugated sheet on the balconies.
   ovYellowSlab: yellowSlab(),
-  ovYellowSlabEast: yellowSlab({ lights: 1, tower: cutIn(12.6, 2.4, [0.67, 0.74], [[2703.8, 728.5], [2692.6, 741.3], [2685.7, 748.9], [2682.8, 751.8], [2678.2, 756.7]]) }),
-  ovYellowSlabWest: yellowSlab({ lights: 1, tower: cutIn(12.5, 4, [0.62, 0.78], [[2646.5, 723.5], [2635, 738.3], [2629.8, 746.5]]) }),
+  ovYellowSlabEast: yellowSlab({ lights: 1, tower: cutIn(12, 2.4, [0.67, 0.74], [[2703.8, 728.5], [2692.6, 741.3], [2685.7, 748.9], [2682.8, 751.8], [2678.2, 756.7]]) }),
+  ovYellowSlabWest: yellowSlab({ lights: 1, tower: cutIn(11.9, 4, [0.62, 0.78], [[2646.5, 723.5], [2635, 738.3], [2629.8, 746.5]]) }),
   ovShops: row('#b8a57c', { brick: 1, pitch: 0.3 }), // Bö affärscentrum, and a low house by Smaragdödlan
   ovGreySlab: slab('#ddd7c8', { tiles: undefined, sheet: '#585f64', pitch: 0.12 }), // north of Brödragatan, under felt
   ovWhiteSlab: slab('#e4e2da', { pitch: 0.4 }),
-  ovWhiteSlabCut: slab('#e4e2da', { pitch: 0.4, lights: 1, tower: cutIn(12.3, 2.2, [0.93, 0.36], [[2629, 800.4], [2636.1, 797.8], [2640.1, 796], [2650.1, 792.1], [2654.8, 790.1], [2664, 786.4]]) }),
+  ovWhiteSlabCut: slab('#e4e2da', { pitch: 0.4, lights: 1, tower: cutIn(11.8, 2.2, [0.93, 0.36], [[2629, 800.4], [2636.1, 797.8], [2640.1, 796], [2650.1, 792.1], [2654.8, 790.1], [2664, 786.4]]) }),
   ovPaleSlabRed: slab('#ddd7c8', { pitch: 0.4, roof: 'hipped', felt: '#a5523c' }),
   ovPaleSlabPink: slab('#ddd7c8', { pitch: 0.4, felt: '#b59a90' }),
-  ovPaleSlabDark: slab('#ddd7c8', { tiles: undefined, sheet: '#565f67', pitch: 0.3, tower: cutIn(10.6, 4, [0.988, 0.153], [[2702.8, 425.6], [2711.2, 424.3], [2720.8, 422.8]]) }),
+  ovPaleSlabDark: slab('#ddd7c8', { tiles: undefined, sheet: '#4d565e', pitch: 0.3, tower: cutIn(10.8, 4, [0.988, 0.153], [[2702.8, 425.6], [2711.2, 424.3], [2720.8, 422.8]]) }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -190,8 +192,14 @@ const HOUSES = {
   ovBoardsDarkSheet: [
     [1970, 888],
   ],
+  ovBoardsRoseSheet: [
+    [1784, 589], [1877, 480, 61, 1],
+  ],
+  ovBoardsBrickSheet: [
+    [1825, 580, 60, 1],
+  ],
   ovBoardsRedSheet: [
-    [1730, 521], [1784, 589], [1736, 612], [1744, 680], [1877, 480, 61, 1], [1825, 580, 60, 1], [2408, 431], [2403, 532],
+    [1730, 521], [1736, 612], [1744, 680], [2408, 431], [2403, 532],
   ],
   ovBoardsCopper: [
     [1719, 796, 72, 1], [1798, 796], [2165, 680], [2347, 525], [2324, 549],
@@ -463,7 +471,7 @@ export function settle(buildings) {
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
     if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital)/.test(b.look)) continue;
-    if ((!b.c || b.c === 'roof') && !/Semi/.test(b.look)) b.c = 'detached'; // the wing by the glass pyramid is a carport on the map
+    if (!b.c && !/Semi/.test(b.look)) b.c = 'detached';
     const roof = houseAt(ROOFS, b.r[0])?.[2];
     if (!roof) continue;
     b.gables = roof;
