@@ -1,5 +1,5 @@
-// The sun as the clock, its way across the sky, and the names on the skyline: they stand where the thing itself is, a house hides them, and
-// dragging the sun changes the time. Build first (npm run build).
+// The sun as the clock, and the names on the skyline: they stand where the thing itself is, a house hides them, a click on the sun stops the
+// clock, and dragging it changes the time. Build first (npm run build).
 // run-all: 30 s
 import { drawOnce, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
@@ -17,7 +17,7 @@ const look = (heading) => page.evaluate((h) => { // the camera behind the bike, 
 const clock = () => page.evaluate(() => {
   const { ctx } = window.__game, s = ctx.sky.sunDir, c = ctx.camera, v = c.position.clone().addScaledVector(s, 900).project(c);
   const b = document.querySelector('#sky-ui .sun').getBoundingClientRect(), ui = document.getElementById('sky-ui');
-  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind'), way: document.querySelector('#sun-way path').getAttribute('d')?.length ?? 0 };
+  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind') };
 });
 /** The boxes of the clock, for overlapping(). */
 const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = document.querySelector(`#sky-ui .sun ${e}`).getBoundingClientRect(); return { name: 'the clock', l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
@@ -52,17 +52,21 @@ await look(toSun); await pass(40);
 let c = await clock();
 check('the clock stands where the sun is', Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2, JSON.stringify(c));
 check('and shows the time', c.text === '19:00' && !c.behind, c.text);
-check('the way of the sun is drawn', c.way > 40, c.way);
 await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 60, c.y + 35, { steps: 4 }); await page.mouse.up();
 await pass(1);
 let after = await clock();
 check('dragged down its way, it is later', after.time > c.time + 0.2 && after.time < c.time + 2, `${c.time} to ${after.time}`);
 check('and the sun is near the hand', Math.hypot(after.x - c.x - 60, after.y - c.y - 35) < 45, JSON.stringify(after));
-check('a drag opens nothing', !(await page.locator('#sky-ui .more').isVisible()));
+const runs = () => page.evaluate(() => window.__game.ctx.sky.running && !document.getElementById('sky-ui').classList.contains('stopped')), panel = page.locator('#sky-ui .more');
+check('a drag does not start the clock', !(await runs()));
 await page.mouse.click(after.x, after.y);
-check('a click opens the panel', await page.locator('#sky-ui .more').isVisible());
+check('a click lets it run', await runs() && !(await panel.isVisible()));
 await page.mouse.click(after.x, after.y);
-check('and closes it', !(await page.locator('#sky-ui .more').isVisible()));
+check('and a second one stops it', !(await runs()));
+await page.click('#weather-open');
+check('Weather in the menu opens the panel', await panel.isVisible());
+await page.click('#weather-open');
+check('and closes it', !(await panel.isVisible()));
 
 // With the clock running: it waits while it is held, and goes on from there.
 const running = await page.evaluate(() => { window.__game.ctx.sky.setTime(19); window.__game.ctx.sky.run(true); return window.__game.ctx.sky.running; });
@@ -94,7 +98,7 @@ await pass(60);
 check('no name shines through the wall', open1 > 1 && !(await names()).length, `${open1} before, ${(await names()).length} behind it`);
 await look(toSun); await pass(60);
 c = await clock();
-check('behind a house the sun is a ring, and its way ends', c.behind && c.way === 0, JSON.stringify(c));
+check('behind a house the sun is a ring', c.behind, JSON.stringify(c));
 await look(toSun + Math.PI); await pass(20);
 c = await clock();
 check('with the sun behind you the clock waits at the top right', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);

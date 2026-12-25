@@ -37,7 +37,7 @@ button { cursor: pointer; }
 
 .update { padding: 34px 0 6px; }
 .update + .update, .small + .update { margin-top: 28px; border-top: 1px solid var(--rule); }
-.update h2 { max-width: 40ch; margin: 0; font-size: clamp(20px, 3.2vw, 26px); line-height: 1.25; font-weight: 680; text-wrap: balance; overflow-wrap: anywhere; }
+.update h2 { scroll-margin-top: 24px; max-width: 40ch; margin: 0; font-size: clamp(20px, 3.2vw, 26px); line-height: 1.25; font-weight: 680; text-wrap: balance; overflow-wrap: anywhere; }
 .by { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; margin: 2px 0 14px; color: var(--dim); }
 time { color: var(--dim); }
 .agent { min-height: 28px; padding: 2px 0; border: 0; background: none; color: var(--link); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
