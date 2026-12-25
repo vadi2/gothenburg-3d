@@ -23,13 +23,15 @@ function parked(L, i, k, { ways = [], clear = [] }) {
   return out;
 }
 
-/** What stops the bike on the ground floor: the low walls between the ways in, the cars and the posts. */
+const STOP = 0.95; // m from the wall's face to the back of the concrete step the wheels stop at; as deep as this also so that no bay outside reaches through the wall (traffic/parked.js tests points 1.25 m apart)
+
+/** What stops the bike on the ground floor: the low walls between the ways in with the step behind them, the cars and the posts. */
 function solids(ring, fronts, posts, first) {
   const out = posts.map(([x, z]) => [[x - 0.25, z - 0.25], [x + 0.25, z - 0.25], [x + 0.25, z + 0.25], [x - 0.25, z + 0.25]]);
   edges(ring).forEach((e, i) => {
     const slab = (t0, t1, d0, d1) => out.push([at(e, t0, d0), at(e, t1, d0), at(e, t1, d1), at(e, t0, d1)]);
     let t0 = 0;
-    for (const [a, b] of [...(fronts[i].ways ?? []), [e.len, e.len]]) { slab(t0, a, 0, -0.4); t0 = b; }
+    for (const [a, b] of [...(fronts[i].ways ?? []), [e.len, e.len]]) { slab(t0, a, 0, -STOP); t0 = b; }
     if (e.len >= 4) for (const [t] of parked(e.len, first + i, 0, fronts[i])) slab(t - 0.9, t + 0.9, -0.7, -5.1);
   });
   return out;
@@ -43,7 +45,7 @@ function front(f, e, i, o, { n, s, foot, shut = Infinity, rim = () => n * s + RI
   if (L < 4) { w.quad(PALE, 0, L, foot, rim(0)); return; }
   const isWay = (t) => ways.some(([a, b]) => t > a && t < b);
   let t0 = 0;
-  for (const [a, b] of [...ways, [L, L]]) { w.box(FOOT, t0, a, foot, 0.7, -0.25, 0.02); t0 = b; }
+  for (const [a, b] of [...ways, [L, L]]) { w.box(FOOT, t0, a, foot, 0.7, -0.25, 0.02); w.box(FOOT, t0, a, foot, 0.14, -STOP, -0.25); t0 = b; }
   for (let k = 1; k <= n; k++) {
     const y = k * s, top = k === n ? rim : () => y + RIM;
     if (y > shut) { f.quad(PALE, w.P(0, y - s + RIM, 0), w.P(L, y - s + RIM, 0), w.P(L, top(L), 0), w.P(0, top(0), 0), w.N); continue; }
