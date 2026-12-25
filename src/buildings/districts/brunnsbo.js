@@ -115,7 +115,7 @@ export const LOOKS = {
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
 
 const FREE = 1.9; // m before the doors of a home where no shed or other house may stand
-const CRAMPED = [[734.9, -2222.2], [723.9, -2231.2]]; // a villa and its garage, a metre apart
+const CRAMPED = [[734.9, -2222.2], [723.9, -2231.2], [743.5, -2287.5]]; // a villa and its garage, a metre apart; a villa behind its shed
 
 /** Solar cells on the halls of the crane yard, over whole slopes, and on the large one by the timber yard: x, z, fields in the frame of the house, see ../panels.js. */
 export const PANELS = [[1416, -2543, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537, '-20:20,-10:-0.4'], [1245, -2588, '-51:-44,-24.4:-14.6']];
