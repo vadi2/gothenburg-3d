@@ -3,8 +3,8 @@
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
-//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, flags)
-import { ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, HOME } from './styles.js';
+//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together + 64 for no moulding under the eaves, flags)
+import { ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME } from './styles.js';
 import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
@@ -467,6 +467,36 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
   return c;
 }
 
+// Whatever a district adds to its houses in one colour: towers, bays, ledges, balconies, columns, gables, unless it is brick. These pieces do not know their place on
+// the wall (all their corners have the same one), so it comes from the world: painted render, with the clouds and the dirt that every wall has.
+vec3 fPainted(vec3 c, vec3 nrm, float seed) {
+  vec3 near = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, n = (vec4(nrm, 0.0) * viewMatrix).xyz; // from the camera: fine enough to see how it changes per pixel
+  // Along the axis that the piece follows most, east or north. Along the piece itself, the place would run away where its normal turns.
+  bool level = abs(n.y) > 0.7, east = abs(n.z) * 1.03 > abs(n.x);
+  mat3x2 lay = level ? mat3x2(1.0, 0.0, 0.0, 0.0, 0.0, 1.0) : east ? mat3x2(sign(n.z), 0.0, 0.0, 1.0, 0.0, 0.0) : mat3x2(0.0, 0.0, 0.0, 1.0, -sign(n.x), 0.0);
+  vec2 q = lay * (near + cameraPosition), dx = lay * dFdx(near), dy = lay * dFdy(near);
+  float px1 = max(max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)), 1e-4);
+  c *= mix(0.8, 1.0, smoothstep(0.0, 3.5, vWall.y + 6.35 - vColor.a * 12.75)); // darker towards the pavement, by the height it was given: as at the end of facade()
+  // What is nearly black, iron or dark glass, is smooth, and what is blue or green is mostly painted sheet.
+  float pale = smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - 0.7 * smoothstep(0.1, 0.4, 1.0 - c.r / max(max(c.g, c.b), 0.001)));
+  float cloud = fNoise(q * 0.45 + seed * 90.0), close = pale * (1.0 - smoothstep(0.1, 0.4, px1));
+  c *= 0.95 + 0.1 * cloud;
+  if (close <= 0.0) return c;
+  float runs = fNoise(vec2(q.x * 4.3 + 3.0 * cloud, q.y * 0.5) + seed * 45.0), spots = fNoise(q * vec2(7.0, 5.0) + seed * 13.0);
+  c *= 1.0 - 0.11 * close * smoothstep(0.35, 0.8, 0.25 * runs + 0.5 * cloud + 0.25 * spots);
+  if (photoOn <= 0.0) return c;
+  Photo coat = photoFixed(2, q + seed * 37.0, dx, dy);
+  float on = photoOn * close, grain = on * (1.0 - smoothstep(0.0025, 0.007, px1));
+  c *= mix(vec3(1.0), coat.tint, on);
+  fTilt = coat.tilt * on;
+  if (grain > 0.0) { // at an arm's length: a second, smaller print
+    Photo fine = photoFixed(3, q.yx * 4.3, dx.yx * 4.3, dy.yx * 4.3);
+    c *= mix(1.0, dot(fine.tint, vec3(0.333)), 0.6 * grain); fTilt += 0.5 * fine.tilt.yx * grain;
+  }
+  fNook = mix(1.0, coat.occlusion, on);
+  return c;
+}
+
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int look = int(vFac.x + 0.5), style = look & 15, blank = look >> 4; // blank: floors a gateway keeps clear of windows
   bool fresh = style == ${FRESH};                // flats of after 2000: post-war ones with other windows
@@ -533,7 +563,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
           fNook = mix(1.0, tiles.occlusion, photoOn);
         }
         fSun *= 1.0 + round_;
-        return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn, u, v, L, H, seed, px, nrm, viewDir);
+        return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(1.0, 1.08, 0.5) * min(0.12, 1.1 * dot(base, vec3(0.3, 0.6, 0.1))), moss * 0.33) /* on dark tiles it is dark too */ * drawn, u, v, L, H, seed, px, nrm, viewDir);
       }
       // Sheet metal: strips between standing seams, which are what one sees. The flat folds across them, at another height in
       // each strip, hardly show, and all sheets have the same paint: with a shade each they look like a laid floor.
@@ -610,8 +640,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool home = style == 5 && doorBay > ${HOME - 1.5};
   if (home) { seed = 0.784; doorBay = -1.0; }
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
+  if (style == 0 && !brick && vFac.z < 1.5 && max(px.x, px.y) < 1.5e-4) return fPainted(base, nrm, seed); // drawn with one point for a place, see there
   bool tight = vFac.z > ${TIGHT - 0.5};
-  float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
+  float storeys = vFac.z - (tight ? ${TIGHT}.0 : 0.0);
+  bool sober = storeys > ${SOBER - 0.5};
+  float floors = max(storeys - (sober ? ${SOBER}.0 : 0.0), 1.0);
   bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
   bool marble = piece && doorBay > -0.5;       // a piece of wall has no door: the bits say what it is faced with
   vec2 p = vec2(u, v), dressedAt = p, dressedPx = vec2(1.0);
@@ -761,13 +794,13 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float age = raised || fresh || stained ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (age > 0.0) {
       // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
-      // start under the eaves, sway a little and end where they dried.
+      // start under the eaves, sway a little and end where they dried. Boards are painted more often than plaster and show less of it.
       float fall = H - 0.3 - v, spot = fall < 9.0 ? smoothstep(0.68 - 0.18 * age, 0.84 - 0.18 * age, fNoise(vec2(u * 0.55 + seed * 51.0, 3.0))) : 0.0;
       if (spot > 0.0) {
-        float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * 5.5, v * 0.12)));
+        float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * (style == 4 ? 11.0 : 5.5), v * 0.12)));
         float reach = 0.8 + 6.2 * spot * (0.25 + 0.75 * run) * (0.35 + fNoise(vec2(at * 2.3, 7.0)));
         float wet = (0.25 + 0.75 * run) * (1.0 + 0.5 * (fNoise(vec2(at * 31.0, v * 0.5)) - 0.5) * (1.0 - smoothstep(0.01, 0.05, px1)));
-        c *= mix(vec3(1.0), vec3(0.42, 0.34, 0.26), near * spot * wet * (0.45 + 0.4 * age) * (1.0 - smoothstep(0.1, 1.0, fall / reach)));
+        c *= mix(vec3(1.0), vec3(0.42, 0.34, 0.26), near * spot * wet * (0.45 + 0.4 * age) * (style == 4 ? 0.4 : 1.0) * (1.0 - smoothstep(0.1, 1.0, fall / reach)));
       }
       if ((style == 4 || (style == 1 && v > g0)) && age > 0.5 && photoOn < 1.0) {
         // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood. Until the photo of it is there.
@@ -1316,8 +1349,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
-    if (v > H - 1.6 && !fresh && !piece) { // no cornice on houses drawn as new ones
-      fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
+    if (v > H - 1.6 && !fresh && !piece && !sober) { // no cornice on houses drawn as new ones
+      // Its upper edge lies under the roof, but on a gable the wall goes on above: a board there, no broad band.
+      fMould(c, v, H - cw, H + (style == 2 ? 0.5 : 0.05), style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }
     c = mix(was, c, bandFade); fSun = mix(sunWas, fSun, bandFade); fRelief = mix(reliefWas, fRelief, bandFade);

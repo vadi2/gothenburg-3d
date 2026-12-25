@@ -7,6 +7,10 @@ The map was laid over the outlines in the game's data and fits to about 5 m. **S
 **The three largest findings: Slottsberget's lane has no pavement and no kerb, the picket fences stand right at the asphalt; the workers' houses have a third row of small windows close under the eaves, which is missing from all of them in the game;
 and there are picket fences before many of the houses, while the game has none.**
 
+**Built since** (T43; what is called *Game* below is from before): Slottsberget's houses in their own colours, roofs and window frames, the glazed porch of the pink house (set back 1.4 m: the game's lane is wider), the fences along the lane; on Förmansgatan and round it
+windows in pairs with the low row under the eaves, porches to the yard, the small gable, red sheds, the pale green fence; Aftonstjärnan with its tower, the red fences on Gjutaregatan, the house with the mansard gable on Bonnabacken.
+Still open: the strip of garden behind the pale green fence, the wall of big stones on the lane down to the river (the dark red shed there is built, but cannot be seen from the view below), Lindholmstorget as a playground, the triangle of grass on Bonnabacken, the bank and the long stair at Plejadgatan.
+
 ## Slottsberget, the lane on top (z about 312, x -2230 to -2155)
 Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 90 (each within some metres).
 - **The lane**: one strip of old black asphalt, 3.5 to 4 m wide (a), patched, wet and dark `#1a1c25`, dry `#7c828a`. **No pavement, no kerb, no markings, no parked car.** It climbs, so that one sees sky at its end. Beside it a hand's breadth of gravel and grass, low walls of rough stone, bushes.
@@ -72,9 +76,9 @@ Seen from -2141,160 facing yaw 117, and across Lindholmstorget from about -2128,
 
 ## The stair at Plejadgatan (-1936,210 to -1954,201), from -1922,218 facing yaw 299 (a)
 - A **bank as high as about 30 steps** (a: 4.5 to 5 m), overgrown with bushes; straight up it a stair of grey concrete between two steel rails. Right of it a dense dark evergreen hedge over a low concrete wall. *Game*: the stair is there with seven or eight steps, the ground nearly flat, lawn and small trees.
-- At the top left the oldest house there (-1978,204, a): **dark red boards**, a steep dark roof with its gable cut off at the top, wide low window with many small panes and pale yellow surround, a small **square window standing on its corner** on each side of it (a). *Game*: a low cream house.
+- At the top left the oldest house there (-1978,204, a): **dark red boards**, a steep dark roof with its gable cut off at the top, wide low window with many small panes and pale yellow surround, a small **square window standing on its corner** on each side of it (a). *Game*: built (T43, `src/buildings/districts/lindholmen-odd.js`), without the small square windows.
 - Behind it a long yellow house with a row of dormers and a grey-white gable with a mansard roof and orange-brown window bands.
-- Right of the stair (-1985,161) a block from the early 1900s: **white level boards over a floor of pale brown plaster or brick**, **tall single windows** in uneven steps, two sashes and a cross bar, blue-green frames; a cut-off corner, **bright red sheet mansard roof** `#561e21` in shade with small dormers and a rail along the top. *Game*: cream plaster, six rows of windows, a low red roof.
+- Right of the stair (-1985,161) a block from the early 1900s: **white level boards over a floor of pale brown plaster or brick**, **tall single windows** in uneven steps, two sashes and a cross bar, blue-green frames; a cut-off corner, **bright red sheet mansard roof** `#561e21` in shade with small dormers and a rail along the top. *Game*: white boards over grey-brown plaster under an evenly sloping red roof (T43), not the mansard, all at one height; real: the part west of -1986 has its eaves 2.7 m higher (base map).
 
 ## The panoramas
 - **From Sörhallsberget** (-2578,478 facing yaw 73; from the report's map): the whole of Slottsberget reads as **white houses with red roofs on a hill of brown scrub**, one or two pale yellow and a few low dark red ones; grey stones along the water, a wooden pier. Masthugget's shore behind it is clear, with the white ferry at its quay and the hotel tower, hardly any haze at 2 km.

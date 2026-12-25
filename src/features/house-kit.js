@@ -8,7 +8,7 @@
 //
 // Every wall for which one of these tests says yes gets the parts while the camera is near. wall: { x0, z0, x1, z1, nx, nz, L,
 // H, base, style, seed, floors, door }.
-import { LANDSHOVDING, STONE, WOOD, BAY, F_RAISED, DOOR_SHIFT } from '../buildings/styles.js';
+import { LANDSHOVDING, STONE, WOOD, BAY, SOBER, F_RAISED, DOOR_SHIFT } from '../buildings/styles.js';
 
 const NEAR = { standard: [22, 70], cinematic: [45, 160] }; // m: full parts, simpler parts; beyond that the painted ones do
 const PARTS = ['casing', 'sill', 'gable', 'hood', 'cornice', 'band', 'portal', 'pipe'];
@@ -67,7 +67,7 @@ export default {
           for (const p of spots[i]) { const m = set[p.name], k = m.count++; m.instanceMatrix.array.set(p.matrix, k * 16); m.instanceColor.array.set(p.color, k * 3); }
         });
         for (const set of sets) for (const name of PARTS) { const m = set[name]; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
-      });
+      }, 'house-kit');
     }, { standard: true, first: true });
   },
 };
@@ -90,12 +90,16 @@ export function collect({ position: P, normal: N, aWall: W, aFac: F }, tests, wa
     if (!w) {
       const l = Math.hypot(N.getX(i), N.getZ(i));
       w = { x0, z0, x1: x0 + ux * L, z1: z0 + uz * L, nx: N.getX(i) / l, nz: N.getZ(i) / l, L, H, base, style, parts: [],
-        seed: F.getY(i) / 255, floors: Math.max(1, F.getZ(i)), door: ((flags >> DOOR_SHIFT) & 63) - 1 };
+        seed: F.getY(i) / 255, floors: Math.max(1, F.getZ(i) % SOBER), sober: (F.getZ(i) & SOBER) > 0, door: ((flags >> DOOR_SHIFT) & 63) - 1 };
       known.set(key, w);
-      if (tests.some((test) => test(w))) walls.push(w);
     }
+    // An entrance down at the ground is a strip with a base of its own (extrude.js): the wall is what stands round it. Only one strip of a wall that is cut up says where the door is.
+    if (base < w.base - 0.05) continue;
+    if (base > w.base + 0.05) Object.assign(w, { base, H, floors: Math.max(1, F.getZ(i) % SOBER), door: -1, parts: [] });
+    if (w.door < 0) w.door = ((flags >> DOOR_SHIFT) & 63) - 1;
     w.parts.push([u0, u1, look >> 4]);
   }
+  for (const w of known.values()) if (tests.some((test) => test(w))) walls.push(w);
 }
 
 /** What stands where on a wall: [{ name, matrix, color }]. The sums are those of the shader. */
@@ -136,7 +140,7 @@ function layout(ctx, w) {
   }
   for (let b = 0; b < bays; b++) {
     const u = (b + 0.5) * bw, s = bw / BAY_MADE, blank = clear(u);
-    if (blank < floors) put('cornice', u, H, s, 0.62, 0.62);
+    if (blank < floors && !w.sober) put('cornice', u, H, s, 0.62, 0.62);
     if (!blank && (style === LANDSHOVDING || tall)) put('band', u, g0 - 0.04, s, 1, 0.8);
   }
   if (L > 9) {

@@ -39,6 +39,12 @@ function frame(T, parts, w, h, leg, wood) { // two pairs of splayed legs and the
   parts.push([limb(T, [-w / 2 - 0.16, h, 0], [w / 2 + 0.16, h, 0], wood ? 0.065 : 0.04, 8), c]);
 }
 
+/** A bar between two posts to turn somersaults on, for the small ones or, with more luck, for the tall. */
+function bar(T, _, luck) {
+  const h = luck > 0.5 ? 2.2 : 1.65;
+  return [...[-1, 1].map((s) => [limb(T, [s, -DEEP, 0], [s, h + 0.08, 0], 0.055, 8), TIMBER[1]]), [limb(T, [-1.03, h - 0.04, 0], [1.03, h - 0.04, 0], 0.018, 7), STEEL]];
+}
+
 /** Two seats on chains, each hanging a little differently: nobody has just let go of them, but the wind has. */
 function swings(T, { main }, luck) {
   const parts = [], h = 2.35;
@@ -171,6 +177,7 @@ export const SORTS = {
   rocker: { make: rocker, body: 0.5, room: 1, uneven: 0.12, bars: [[0, -0.35, 0, 0.35, 0.16]] },
   pyramid: { make: pyramid, body: 2.15, room: 2.8, uneven: 0.4, bars: [[0, 0, 0, 0, 0.9]] },
   logs: { make: logs, body: 2.05, room: 2.3, uneven: 0.25, bars: [[-1.7, -0.5, -0.5, 0.45, 0.1], [-0.5, 0.45, 0.75, -0.35, 0.1], [0.75, -0.35, 1.7, 0.35, 0.1], [-0.9, 1.15, 0.34, 1.15, 0.16]] },
+  bar: { make: bar, body: 1.05, room: 1.6, uneven: 0.25, bars: [[-1, 0, 1, 0, 0.07]] },
   ...PLIKTA_SORTS,
 };
 

@@ -49,6 +49,11 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
    GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke and types. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
+   A few failed tests run once more, alone, at the end of the same run; the line still says passed if they pass then, and names them. Go on and push: that costs you no other run. Not tests your branch changes.
+   **A test must not depend on how fast the machine is** (owner, 25 December: GitHub's are shared, the same test takes up to 3.5 times as long from one run to the next). Step the game with a clock of your own, or wait for
+   the thing itself with a generous limit, never for a number of seconds; compare with the usual frame, not with milliseconds. Nothing extra to run for a PR:
+   every night the tests that open the game themselves (not those on the shared city, which step it) run in a browser that is slow on purpose (`slow-tests.yml`; `node tests/run-all.mjs --slow --only=<name>` if you want to look yourself). What fails there, or passes only the
+   second time on `main`, is in the issue "Tests that depend on luck or on a fast machine", T22's.
    A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
    On `main` GitHub runs all tests, and publishes the game only when they pass. Look there once, at the start of your next round: a test your own merged PR broke is yours to
    repair, before anything else.
@@ -97,6 +102,12 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
   to one of the others goes to whoever finds it. Still keep an eye on load time in your own work (rule 2).
+- **Inspectors from the street** (owner, 25 December). Team A's ground, every street at eye height: T03 south of the river, T35 Hisingen and the east (T41's part). They work like T71 does
+  for Team B: each fault seen twice, then a line in `docs/found/t##.md` of the session whose ground or subject it is. Small, certain faults of placement they repair themselves.
+- **The past of the houses** (owner, 25 December: "click on a building to learn its past. agents are discovering a lot of info as they go along"). T120 builds it: `src/ui/histories.js`, with the stories
+  in `public/data/histories.json`. Only T120 writes in that file. **Whoever learns something about a house, in either team, writes one line into `docs/found/t120.md`**, in the next pull request: name, a point (x, z) inside
+  the house, when and for whom it was built, by which architect, what happened to it, and the address of the page that says so, looked up, not from memory. T120 checks it at the source, writes the text and deletes the line.
+  T120 also goes through what `docs/reference/` and the heads of our own files know already, then through the city museum's conservation programme.
 - **Cars, buses and lorries** are all T14's. T28 now makes **what stands between the houses in the suburbs and housing estates**: hedges, beds,
   yards, globe lamps, sheds, playgrounds. Not in Chalmers, Guldheden and Högsbo (T35); single trees stay with T02, streets with T16.
 - **What to do next:** the highest row in `docs/reference/worst-first.md` that is your area and that nobody has an open PR on. While your
@@ -126,9 +137,10 @@ These replace messages to each session. Merging `main` at the start of a round b
   updates it from `main`, closes it or solves its conflicts. A branch of the other team is never free, however old it is.
   **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides), since 25 December for 24 sessions (x, z in metres; "outside" is a house in no outline; at every line the middle of the house decides):
   T51 Johanneberg. T59 Landala, Landala Egnahem. T52 Norra Guldheden, Guldheden. Änggården: T60 north of z 2900 (Sahlgrenska, Annedalskyrkan), T61 south of it. Krokslätt: T65 north of z 2300, T53 south of it.
-  Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x below -4000. Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
-  T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500. T56 outside there from x 4500. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
-  From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda.
+  Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x -4500 to -4000, T69 x below -4500; but z above 4700 with x -1500 to 3000 is all T62's, z above 4200 with x above 3000 T64's, and z above 4700 with x -4000 to -1500 T60's (since 25 December, evening). Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
+  T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500, but T68 there with x above 3759 north of z -1910. T56 outside there from x 4500. But where x is above 3759 and z 200 to 2500, all outside is T54's (since 25 December, evening), and so are the plain boxes of `outskirts.js` in the outlines there. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
+  From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda. And since that evening (#1745) all houses beyond the old edge of the map, in an outline or not: in the north, z below -2538, T73 x -2000 to -1000, T65 x -1000 to 0, T72 x 0 to 1000, T57 x 1000 to 2000, T74 x 2000 to 3200, T54 x 3200 to 3759 (T65, T57 and T54 since that night);
+  in the west, x below -3973 with z 500 to 2500, T61, but T51 has x -4225 to -3973 with z 500 to 1060 there (since that night). What `pipeline/tuve_edge.py` builds there stays Team A's. Where this differs from the lines above, this counts.
   How they work, and what is about to land where: `docs/team-b.md`, for every session of Team B. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`. T71 looks at the same from the street: doors, ground floors, gaps, things that float or stand in each other. It writes what it finds into `docs/found/t##.md`, under the number of the session whose ground it is.
   A row of `worst-first-team-b.md` belongs to the session whose ground it lies on, whatever its number says; where it lies on two, each does its own part. A branch or pull request from before the split is finished by the session that began it.
   There Team B has every house (place, height, storeys, roof, material, colour, doors, ground floor), the named buildings, and the yards: what stands between the houses and what the ground there is made of.

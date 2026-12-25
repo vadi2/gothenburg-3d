@@ -1,13 +1,14 @@
-// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, lorensberg-deck.js and fyrklover.js. src/traffic/parked.js draws them with all others.
+// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js and fyrklover.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { CARS as WEST_CARS } from '../buildings/districts/parking-west.js';
 import { CARS as SOUTH_CARS } from '../buildings/districts/south-of-the-hospital.js';
 import { DECK_CARS } from '../buildings/districts/works-roofs.js';
+import { CARS as KROKSLATT } from '../buildings/districts/krokslatt-north-offices.js';
 import { DECK_CARS as KVILLERED_CARS } from '../buildings/districts/fyrklover.js';
 import { CARS as LORENSBERG } from '../buildings/districts/lorensberg-deck.js';
 
-const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...KVILLERED_CARS, ...LORENSBERG];
+const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...LORENSBERG, ...KROKSLATT, ...KVILLERED_CARS];
 const LONG = 5, WIDE = 1.95; // m: what fits between the lines
 const LIFT = 0.08, CLEAR = 0.02; // m: what parked.js adds for the asphalt it lays elsewhere, and what is left of it here
 
@@ -29,7 +30,7 @@ export default {
           left.delete(row);
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
-          const y = low + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
+          const y = Math.max(low, b.floor ?? -Infinity) + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
           for (const [x, north] of row.cars) {
             let car = pick(random);
             for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);

@@ -1,10 +1,10 @@
-// The sun as the clock, its way across the sky, and the names on the skyline: they stand where the thing itself is, a house hides them, and
-// dragging the sun changes the time. Build first (npm run build).
+// The sun as the clock, and the names on the skyline: they stand where the thing itself is, a house hides them, a click on the sun stops the
+// clock, and dragging it changes the time. Build first (npm run build).
 // run-all: 30 s
 import { drawOnce, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
 
-const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap';
+const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap,audio,histories';
 /** From here on only pass() lets time go by. */
 const still = () => page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
 const pass = (frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.__game.ctx._update(0.05); }, frames);
@@ -17,18 +17,27 @@ const look = (heading) => page.evaluate((h) => { // the camera behind the bike, 
 const clock = () => page.evaluate(() => {
   const { ctx } = window.__game, s = ctx.sky.sunDir, c = ctx.camera, v = c.position.clone().addScaledVector(s, 900).project(c);
   const b = document.querySelector('#sky-ui .sun').getBoundingClientRect(), ui = document.getElementById('sky-ui');
-  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind'), way: document.querySelector('#sun-way path').getAttribute('d')?.length ?? 0 };
+  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind') };
 });
 /** The boxes of the clock, for overlapping(). */
 const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = document.querySelector(`#sky-ui .sun ${e}`).getBoundingClientRect(); return { name: 'the clock', l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const names = () => page.evaluate(() => [...document.querySelectorAll('#skyline > .on')].map((n) => { const r = n.getBoundingClientRect(); return { name: n.children[1].textContent, far: n.children[2].textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.name !== b.name && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
 
+/** Words of the menu of which some part belongs to something else on a click. */
+const underTheClock = (size) => page.evaluate((s) => [...document.querySelectorAll('#hud-menu button')].filter((b) => {
+  const r = b.getBoundingClientRect();
+  return b.checkVisibility() && [0.1, 0.5, 0.9].some((k) => document.elementFromPoint(r.x + r.width * k, r.y + r.height / 2)?.closest('button') !== b);
+}).map((b) => `${s}: ${b.textContent}`), size);
+
 /** In windows of several sizes: words at the edges that lie on each other. `street` is one with a long name. */
 async function narrow(way, street = '') {
-  const found = [];
-  for (const [width, height] of [[480, 720], [600, 720], [760, 720], [770, 720], [1000, 720], [1010, 720], [1600, 1200]]) {
+  const found = [], covered = [];
+  await page.evaluate(() => document.getElementById('sound').classList.add('on')); // its slider makes the menu longest
+  for (const [width, height] of [[480, 720], [600, 720], [760, 720], [770, 720], [1160, 720], [1170, 720], [1370, 720], [1600, 1200]]) {
     await page.setViewportSize({ width, height });
+    await pass(20);
+    covered.push(...await underTheClock(width));
     found.push(...await page.evaluate(([width, street]) => {
       if (street) document.getElementById('hud-street').textContent = street;
       const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
@@ -36,7 +45,16 @@ async function narrow(way, street = '') {
       return all.flatMap(([n, a], i) => all.slice(i + 1).filter(([, b]) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).map(([m]) => `${width}: ${n} x ${m}`));
     }, [width, street]));
   }
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.evaluate(() => document.documentElement.classList.add('touch'));
+    await pass(20);
+    covered.push(...await underTheClock(`phone ${width}`));
+    await page.evaluate(() => document.documentElement.classList.remove('touch'));
+  }
   await page.setViewportSize({ width: 1280, height: 720 });
+  await pass(20);
+  check(`every word of the menu can be clicked, also with the sound on, ${way}`, !covered.length, covered.join(', '));
   check(`no words lie on others in windows of other sizes, ${way}`, !found.length, found.join(', '));
 }
 
@@ -52,17 +70,21 @@ await look(toSun); await pass(40);
 let c = await clock();
 check('the clock stands where the sun is', Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2, JSON.stringify(c));
 check('and shows the time', c.text === '19:00' && !c.behind, c.text);
-check('the way of the sun is drawn', c.way > 40, c.way);
 await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 60, c.y + 35, { steps: 4 }); await page.mouse.up();
 await pass(1);
 let after = await clock();
 check('dragged down its way, it is later', after.time > c.time + 0.2 && after.time < c.time + 2, `${c.time} to ${after.time}`);
 check('and the sun is near the hand', Math.hypot(after.x - c.x - 60, after.y - c.y - 35) < 45, JSON.stringify(after));
-check('a drag opens nothing', !(await page.locator('#sky-ui .more').isVisible()));
+const runs = () => page.evaluate(() => window.__game.ctx.sky.running && !document.getElementById('sky-ui').classList.contains('stopped')), panel = page.locator('#sky-ui .more');
+check('a drag does not start the clock', !(await runs()));
 await page.mouse.click(after.x, after.y);
-check('a click opens the panel', await page.locator('#sky-ui .more').isVisible());
+check('a click lets it run', await runs() && !(await panel.isVisible()));
 await page.mouse.click(after.x, after.y);
-check('and closes it', !(await page.locator('#sky-ui .more').isVisible()));
+check('and a second one stops it', !(await runs()));
+await page.click('#weather-open');
+check('Weather in the menu opens the panel', await panel.isVisible());
+await page.click('#weather-open');
+check('and closes it', !(await panel.isVisible()));
 
 // With the clock running: it waits while it is held, and goes on from there.
 const running = await page.evaluate(() => { window.__game.ctx.sky.setTime(19); window.__game.ctx.sky.run(true); return window.__game.ctx.sky.running; });
@@ -94,7 +116,7 @@ await pass(60);
 check('no name shines through the wall', open1 > 1 && !(await names()).length, `${open1} before, ${(await names()).length} behind it`);
 await look(toSun); await pass(60);
 c = await clock();
-check('behind a house the sun is a ring, and its way ends', c.behind && c.way === 0, JSON.stringify(c));
+check('behind a house the sun is a ring', c.behind, JSON.stringify(c));
 await look(toSun + Math.PI); await pass(20);
 c = await clock();
 check('with the sun behind you the clock waits at the top right', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);
@@ -115,16 +137,20 @@ check('names on the skyline of the city', seen.size > 0, JSON.stringify([...seen
 await narrow('riding', 'Kungsportsavenyen');
 {
   await page.setViewportSize({ width: 900, height: 700 });
-  await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => null; ctx.sky.setTime(18); });
-  const s = await page.evaluate(() => { const d = window.__game.ctx.sky.sunDir; return Math.atan2(d.x, d.z); }), under = new Set();
+  await page.evaluate(() => { window.__game.ctx.blockedAt = () => null; });
+  const under = new Set();
   let inSky = 0;
-  for (let k = -12; k <= 12; k++) {
-    await look(s + k / 20); await pass(8);
-    const c = await clock();
-    if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
-    for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);
+  // At 17:45 and 18:00 the sun would lie on the words, if it did not step aside. Later it is below them, however wide the letters are: that proves it is there at all.
+  for (const hour of [17.75, 18, 18.25, 18.5, 19, 19.5]) {
+    const s = await page.evaluate((h) => { const { sky } = window.__game.ctx; sky.setTime(h); return Math.atan2(sky.sunDir.x, sky.sunDir.z); }, hour);
+    for (let k = -12; k <= 12; k++) {
+      await look(s + k / 20); await pass(8);
+      const c = await clock();
+      if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
+      for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);
+    }
   }
-  check('the sun never takes the clicks of the menu', !under.size && inSky > 3, `${[...under].join(', ')}; ${inSky} times in the sky`);
+  check('the sun never takes the clicks of the menu', !under.size && inSky > 50, `${[...under].join(', ')}; ${inSky} times in the sky`);
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
