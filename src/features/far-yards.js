@@ -3,7 +3,7 @@ import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '.
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
-import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
+import { BEDS as SOUTH_BEDS, BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -108,7 +108,7 @@ function draw(ctx, boards, gravel) {
   lay('far-yards-gravel', GRAVEL.map((rings) => [rings.map(flat), worn]), COURT, gravel, 'color');
   lay('far-yards-rings', RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [[flat(ring)], new THREE.Color(colour).toArray()])), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
   group.add(standing(ctx, boards));
-  for (const [x, z, r, h] of BEDS) { // the wall, and the soil a hand below its edge
+  for (const [x, z, r, h] of [...BEDS, ...SOUTH_BEDS]) { // the wall, and the soil a hand below its edge
     const foot = high(x, z) - 0.3, rim = new THREE.LatheGeometry([[r, 0], [r, h + 0.3], [r - 0.3, h + 0.3], [r - 0.3, h + 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28), soil = new THREE.CircleGeometry(r - 0.3, 28).rotateX(-Math.PI / 2);
     for (const [g, colour, y] of [[rim, '#a8a298', foot], [soil, '#5f6b3a', foot + h + 0.2]]) {
       const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: colour }));
