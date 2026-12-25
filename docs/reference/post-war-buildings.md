@@ -19,8 +19,8 @@ Real height in metres is **assumed** below: 3 m a floor for homes, 3.6 m for off
 | **Vegahemmet**, tower at Jungmansgatan | -1186,1855 | 16.6 | **11** | about 34 |
 | Vegahemmet, low part at Vegagatan | -1151,1863 | 13.9 | 4 | 13, fits |
 | **School of business**, marble tower | -298,1093 | 28.4 | **8** counted | 28.4, see [handelshogskolan.md](handelshogskolan.md) |
-| **Majviken 1–2**, Karl Johansgatan | -2694,1290; -2769,1330 | 16.4; 16.7 | **7** | about 22 |
-| **Majviken 3**, slab along the same street | one of the row at -2822,1376 to -2858,1403 (order of the houses, check) | 17 | **9** on V-shaped pillars | about 28 |
+| **Majviken 1–2**, Karl Johansgatan | -2769,1330; -2822,1376 | | **7** over a ground floor of granite | 24, measured; see [majberget.md](majberget.md) |
+| **Majviken 3**, slab along the same street | -2694,1290 | | **9** on slanting pillars | 24, measured |
 | **Hästkvarnen**, Ekelundsgatan west side | -372,315 (one outline for three houses) | 16.6 | **10, 7 and 6**; six at Kungsgatan | about 37, 25, 22 |
 | **Folksam house**, Södra vägen/Storgatan | 451,592 | 16.6 | **8** counted | about 29 |
 | Rosenlund office, Rosenlundsgatan | -602,610 | 16.8 | arcade + **4** + set-back attic, counted | about 22 |
@@ -36,7 +36,7 @@ north, so -z), or the same kind of list in the pipeline. Where one outline holds
 
 ## The same places, photo against game
 **Better since #600 (23 December), looked at in Standard on c6afe4f:** police, Broströms, Rosenlund, Majviken, Vegahemmet, Chapmans torg, Ny Tid and Sahlgrenska's slab now have about the right material and number of floors. The right-hand column below describes the time before.
-Left: Rosenlund's arcade and dark set-back attic; the orange plaster house at Vegahemmet's foot; the wall of granite slabs along Majviken; Chapmans torg's window strips, stacks of white balconies and shops under a canopy.
+Left: Rosenlund's arcade and dark set-back attic; the orange plaster house at Vegahemmet's foot; the wall of granite slabs along Majviken; the canopy over Chapmans torg's shops.
 
 Compared at 14:00 from the positions given: Standard on `main` 86168a0, the first eight and Opalen in Cinematic too (on 1519fc4), with the same faults. Majviken,
 Vegahemmet, the police and the school of business checked again on 1a51b93, after #483 gave the eastern suburbs their own look: unchanged.
