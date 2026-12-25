@@ -86,6 +86,7 @@ import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
+import * as quayCourts from './quay-courts.js';
 import * as varvindsgatan from './varvindsgatan.js';
 import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
@@ -337,6 +338,7 @@ const DISTRICTS = [
   krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   kungSverre,
   kyrkbyn,
+  quayCourts,
   varvindsgatan,
   kiosks,
   vallgraven,

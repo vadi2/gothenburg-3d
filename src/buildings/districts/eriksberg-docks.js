@@ -3,6 +3,7 @@
 import { LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { chequered, headSlab, headTower, N, E, S, W } from './eriksberg-chequer.js';
+import { PANELS } from './eriksberg-panels.js';
 import { all } from './settle.js';
 import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
 
@@ -95,9 +96,17 @@ const HOUSES = [
   [-3188, -761, 'riverRedLink'], [-3208, -781, 'yardHouse', 3.7, 1], [-3203, -809, 'riverRedLink', 6.3, 1], [-3194, -842, 'riverRedLink', 7.1, 1], // lower than the red houses, by the city's roof edges
 ];
 
+// The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
+const seats = HOUSES.map(([x, y, look, ...height]) => {
+  const at = PANELS[`${x},${y}`], name = `${look} ${x},${y}`;
+  if (!at) return [x, y, look, ...height];
+  LOOKS[name] = { ...LOOKS[look], noPlant: 1, solar: { at } };
+  return [x, y, name, ...height];
+});
+
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
-  const found = settlePostwar(buildings, HOUSES);
+  const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
   return found;
 }
