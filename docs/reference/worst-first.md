@@ -59,7 +59,6 @@ Compared from the same positions in Standard. In Cinematic, with the same differ
 | 47 | **Between Navet and the hotel at Lindholmen's dock stands a red brick block with hardly a window.** Real: a low brown house of four floors with bands of windows | T43 | -1430,90 from 5 m up facing yaw 313 | lindholmen-dock; [Hisingen compared](hisingen-compared.md) |
 
 **Waiting for a row**, smaller or seen from fewer places, take them when your own rows are done:
-- **The department store's six houses after #1289** (row 1 before): all there in their colours. Their plaster is one flat tone without grain, shade or dirt, so beside the stone houses opposite they look like painted card, most of all the deep ochre one (T40, T07 for the texture; 206,117 facing yaw 240; a254ae0f): [Kvarteret Värnamo](kvarteret-varnamo.md).
 - **Trädgårdsföreningen after #1300** (row 10 before): the belts by the moat and in the middle are closed now. Left: lawn shows through the trees along Nya Allén, single small trees east of the Palm House, no shrubs in front of the belts (T02, T46; 655,335 from 45 m up facing yaw 325; a254ae0f): [Trädgårdsföreningen](tradgardsforeningen.md).
 - The hill under Masthuggskyrkan is pale bare rock with single trees; real dark rock with green scrub over half of it (T02, T46; -1800,1100): [Stigbergstorget](stigbergstorget.md).
 - The flats of the 1980s on Bohusgatan (918,342) have white corner stones and window surrounds like an old house; real plain red-brown brick with stacks of glazed balconies (T40): [Smålandsgatan](smalandsgatan.md).
