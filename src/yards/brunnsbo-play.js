@@ -93,6 +93,18 @@ const GIVEN = [
   [['tower', 403.2, -2194.2, 1.5, 0.5, 1], ['sandpit', 408.4, -2190.8, 0, 0.4, 3], ['rocker', 415.4, -2204.8, 0.3, 0.3, 0], ['rocker', 410.9, -2191.2, 1, 0.6, 1]],
 ];
 
+/** Low shrubs in the beds of the school's yard: from, to and how wide, in world metres. features/brunnsbo-beds.js. */
+const PIT = [50.2, -2507.4, 10.6]; // the ring round the sand: middle and radius
+const WAYS = [1.75, 2.88, 4.95]; // rad from east to south: where one walks through it
+export const BRUNNSBO_BEDS = [
+  ...Array.from({ length: 18 }, (_, i) => [0, 1].map((k) => (i + k) * (Math.PI / 9))).filter(([a, b]) => !WAYS.some((w) => w > a - 0.1 && w < b + 0.1))
+    .map((ends) => [...ends.map((a) => [PIT[0] + PIT[2] * Math.cos(a), PIT[1] + PIT[2] * Math.sin(a)]), 1.5]),
+  [[14.2, -2458.4], [31.0, -2464.8], 2.2],
+  [[19.0, -2456.2], [28.0, -2459.6], 1.8],
+  [[14.8, -2461.5], [31.0, -2467.6], 1.8],
+  [[43.2, -2477.8], [50.1, -2477.8], 3],
+];
+
 export const brunnsboPlay = (ctx) => PLACES.map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
 
 /** What stands on one of these playgrounds, or null on another. inside(x, z): is that on the playground? */

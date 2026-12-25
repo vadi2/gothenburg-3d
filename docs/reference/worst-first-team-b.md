@@ -27,7 +27,7 @@ Numbers such as 53-2 stay with their row.
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-1 to 68-15, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
 - **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-7 · **T70:** 70-1 to 70-8; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
-- **T72:** 72-1, 72-7, 72-8, 72-11, 72-15, 72-16 · **T73:** 73-1 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-5
+- **T72:** 72-1, 72-7, 72-11, 72-15, 72-16 · **T73:** 73-1 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-5
 
 ## The ten to start with
 
@@ -47,7 +47,7 @@ Numbers such as 53-2 stay with their row.
 - **Gardens are one open lawn.** Villas and rows stand on grass that runs from house to house, with a tree here and there. Real: every plot closed by a hedge, wall or fence, and inside it
   shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district; worst at 51-2.
   Since #1172 the surveyed fences, walls and hedges stand in Grimmered, Högsbohöjd and Högsbotorp, since #1215 in Kålltorp and Torpa too, but inside them there is still mostly bare lawn. #1322 adds drives and patios in T57's districts.
-- **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (72-1, 52-8, 53-25, 57-15, 62-2, 63-7, 68-6).
+- **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (52-8, 53-25, 57-15, 62-2, 63-7, 68-6).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (68-1, 68-2, 53-24, 61-3, 63-2, 73-2, 74-3).
 - **Car parks between houses are lawn** (53-29, 54-20, 56-23, 56-24, 57-15, 68-8).
@@ -347,9 +347,8 @@ The strip north of z -2545 has real houses since T72's second pull request; unti
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 72-1 | Brunnsboskolan, 78,-2518, and its yard | Asphalt, dark flat roof with solar panels (since T72's second pull request). The yard is empty. | A round sand pit with climbing frames at 45,-2523, two circles of green rubber, painted games, a running track of three lanes along the road. The roof has a low ridge with the panels on its south-west slope, and ends in the north-west in a wing with a white slope and a dark one. | A seen; walls not known | 90,-2430, 45 m up, yaw 0 |
+| 72-1 | Brunnsboskolan's new building, 78,-2518 | One flat dark roof with solar panels. The yard is right since T72's third pull request, but for the shed at 37,-2491 and the two table-tennis tables at 29,-2431. | The roof has a low ridge with the panels on its south-west slope, and ends in the north-west in a wing with a white slope and a dark one. | A seen; walls not known | 90,-2430, 45 m up, yaw 0 |
 | 72-7 | The recycling works' yard, x 900 to 1200, z -2200 to -2040, the depot's at 1071,-1979 and the crane yard's round 1437,-2540 | Bare, cracked paving with tufts of grass, almost nothing on it (the halls are right since T72's third pull request). | Brown gravel; heaps of scrap and wood between concrete walls, many rows of blue and rust-red containers. At the depot blue containers on three sides. At the crane yard red and yellow machines. | A seen | from above |
-| 72-8 | The yards inside the red blocks, for example -91,-2304 and 122,-2302 | Lawn with paths; three or four chimneys on a whole block. | A sand pit with play things and seats in the yards; a chimney every ten metres or so along the roofs. | A seen | -90,-2220, 35 m up, yaw 0 |
 | 72-11 | 814,-2582 | One flat roof over one floor, brick; asphalt car park. | The west wing is far taller than the rest, by its shadow about three floors; the rest is one or two, round a small green court; ducts on the roof. | A seen | 820,-2480, 60 m up, yaw 0 |
 | 72-15 | The timber yard, 1195,-2540 | The two halls and the shed stand right since T72's third pull request; nothing on the ground. | Stacks of timber in long rows on asphalt, west and south of the halls. | A seen | from above |
 | 72-16 | The large hall north of it, 1245,-2588 | Two wide slopes with a ridge (since T72's second pull request); dry ground all round. | A small field of solar cells in the south-west of the roof. Asphalt all round, stacks of timber along the western side. | A and A21 seen | from above |

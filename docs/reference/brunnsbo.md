@@ -12,7 +12,7 @@ Four floors, 1964, N E Eriksson and R Dahlberg for the city's housing company.
 - **Balconies in pairs**, white fronts between white uprights as high as the house, on a pale stretch of wall. One pair is 7.7 m wide, and the next begins 15 to 15.5 m on
   (measured on the aerial, north side of the yard at -60,-2400). They are on every long side towards the south, also in the yards, and on the outside to the west and east. Between them brick with one or two rows of windows.
 - North sides and the sides towards the yard in the east and west are brick with windows; entrances are recessed, with glazed doors of wood.
-- Chimneys of brick and one or two small vents for every flat. Patios with board fences on the outside to the east, hedges and low walls of natural stone.
+- Chimneys of brick, a row about every 10 m on both slopes, but not on the long block in the north-west; white vents by the ridge. Patios with board fences on the outside to the east, hedges and low walls of natural stone.
 - In the yards four small houses: tiled and hipped at 126,-2354 (white walls), 17,-2329 and -90,-2332; brick under a low grey roof at 123,-2331. A fifth, 15 by 9 m under new orange tiles, at -93,-2383 beside a playground, is not in the map: two footways of the map run through the place.
 - The garage at 88,-2228 is gone: marked parking places in the aerial of 2025. The one at 15,-2227 stands.
 
