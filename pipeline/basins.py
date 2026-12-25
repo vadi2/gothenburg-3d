@@ -1,13 +1,17 @@
 """Five basins with stone edges in the wood by Skatås and a pond east of Rosendal, all beyond the map's water: their outlines off the city's aerial photo of 2025 (CC0), to about 0.3 m.
 
 Usage: python3 -I pipeline/basins.py [DATA_DIR]   (default: public/data)
-Run after build_city.py. Running it twice changes nothing. The lawns and the drive between them: src/yards/riding-ground.js.
+Run after build_city.py, and after build_terrain.py if that runs: it levels the ground under them, by the edges' height in the city's height model (Höjdmodell 2022, CC0):
+64.0 m above the sea round the five, which all have the same level, and their water 0.3 m lower; 68.9 m round the pond. Running it twice changes nothing. The lawns and the drive between them: src/yards/riding-ground.js.
 """
 import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
+import paddling_pool
+from shapely.geometry import MultiPolygon, Polygon
 
+QUAY = 2.0  # m above the sea that is y = 0 in the game, as in build_terrain.py
 BASINS = [  # x east, z south, in metres
     [(4153.8, 1494.4), (4170.9, 1517.5), (4153.1, 1531.2), (4135.0, 1507.5)],
     [(4176.9, 1525.0), (4194.0, 1548.8), (4176.2, 1561.9), (4158.4, 1538.5)],
@@ -26,4 +30,6 @@ if __name__ == "__main__":
     layer["water"] = [w for w in layer["water"] if w not in basins]
     layer["water"][len(layer["water"]) // 2:len(layer["water"]) // 2] = basins  # not at the end, where other sessions add theirs
     pack.write_layer(path, layer)
+    for level, rings in (64.0, BASINS[:5]), (68.9, BASINS[5:]):
+        paddling_pool.ground(path.parent, MultiPolygon([Polygon([(x, -z) for x, z in ring]) for ring in rings]), level - QUAY)
     print(len(basins), "basins")

@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
-import { distSqToSegment } from '../src/core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 
 let failed = 0;
@@ -147,4 +147,16 @@ const alongside = spots.filter(([x, y]) => readLayer('park-fences').fences.some(
   return Math.hypot(p[i] + t * dx - x, p[i + 1] + t * dy - y) < 10;
 })));
 check('No fence stands at the foot of a wall that carries it', spots.length > 0 && !alongside.length, `${alongside.length} of ${spots.length}`);
+// The basins in the wood by Skatås and the pond east of Rosendal (basins.py): water is drawn under the lawns, and lies on the ground as it is.
+const { RIDING_GROUND } = await import('../src/yards/riding-ground.js'), { terrainField } = await import('../src/core/terrain-mesh.js'), { inflate } = await import('../src/core/unpack.js');
+const bin = (name) => { const b = readFileSync(`public/data/${name}.bin`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const heights = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await bin('terrain'), await bin('terrain-fine')).heightAt;
+const basins = readLayer('water').water.filter((w) => w.c === 'reflecting_pool' && w.r[0][0] > 40000).map((w) => flatToXZArray(w.r[0]));
+let under = 0, steepest = 0;
+for (const ring of basins) {
+  const { minx, maxx, minz, maxz } = ringBounds(ring), all = [];
+  for (let x = minx; x < maxx; x++) for (let z = minz; z < maxz; z++) if (pointInRing(x, z, ring)) { all.push(heights(x, z)); if (RIDING_GROUND.some(([, r]) => pointInRing(x, z, r.flat()))) under++; }
+  steepest = Math.max(steepest, Math.max(...all) - Math.min(...all));
+}
+check('The basins by Skatås and the pond by Rosendal lie level, and no lawn covers them', basins.length === 6 && !under && steepest < 0.05, `${basins.length}, ${under} m2 covered, ${steepest.toFixed(2)} m`);
 process.exit(failed ? 1 : 0);
