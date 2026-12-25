@@ -24,8 +24,8 @@ footbridge over the street, not a house.
 **Not done**
 - The footbridge at (2981, 4523), the cars in the car parks. In the gravel car park east of the railway (3340, 4460), laid since 25 December off the photo of 2021, the low rails between the rows
   are missing, and the lanes on it show as asphalt, which the photo does not have (streets: Team A's).
-- Between the office wings (3080, 4460) lie lanes and lawns off the same photo (`pipeline/lackareback_yards.py`). Much is in the shade there: the edges are a guess of a metre or two, and
-  that the dark lanes are asphalt is one too.
+- Between the office wings (3080, 4460), before their southern front and round the bays in the wood (3250, 4520) lie asphalt and lawns off the same photo (`pipeline/lackareback_yards.py`). Much is in the shade there: the edges are a guess of a metre or two, and
+  that the dark lanes are asphalt is one too. The lines of the bays are missing.
 - The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640.
 
 ## In the woods to the east (`eastern-woods.js`)
