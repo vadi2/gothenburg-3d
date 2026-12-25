@@ -69,7 +69,7 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 - **Seen** in the aerial photo of 2025: the ridges of such gables run into the main ridge. So the main roof is as steep as it takes to reach them, at most 50 degrees; the survey has no ridges. The windows in them are a guess.
 - **Left out**, as the photo shows something else: a glazed veranda, a porch of eight sides, a flat extension, Dalaskolan, a bay below a tree, three crosses of two equal roofs, and roofs in steps.
 - **Two rows of brick**, -3453,3596 and -3468,3637: the survey has their eaves rise 2.4 m from north to south, the photo shows five homes with a step at each. Half a metre a step is the 2.4 m shared out evenly.
-- **Lower wings**, eaves from the survey: the villa at -3873,3607 has a wing to the east 2.9 m lower than the house, the one at -3959,3291 comes down to the south in two steps, 1.3 and 1.6 m. Their grey roofs are seen, which way the ridges run in the parts is read by eye.
+- **Lower wings**, eaves from the survey: the villa at -3873,3607 has a wing to the east 2.9 m lower than the house, the one at -3959,3291 has two to the south, 1.3 and 1.6 m lower than the house. Their grey roofs are seen, which way the ridges run in the parts is read by eye.
 
 ## Workshops by the motorway, and Dalaskolan's sports hall
 - **Workshops round -4059,3190:** two units end to end, each under a low roof of grey sheet with its ridge along the house. The eaves of the south-western one lie 1.5 m higher (**measured**, Baskarta), and a flat store
