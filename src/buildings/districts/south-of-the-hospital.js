@@ -10,8 +10,10 @@ const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: '
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
 const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
-const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', plain: 1, ...more });
+const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a4233', roof: 'gabled', plain: 1, ...more });
 const DALE = { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' };
+/** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
+const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
 
 export const LOOKS = {
   // Three floors under low roofs of sheet, blue-grey or brown. `slopeDale`: the long house in fourteen parts, set off against each other; those with `Sun` have solar cells to the south.
@@ -23,6 +25,11 @@ export const LOOKS = {
   oldHospital: ward({ pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3 }),
   oldHospitalLong: ward({ pitch: 0.3, sheet: '#96553d', eaves: 0.2 }),
   oldHospitalLow: ward({ pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3 }),
+  // The hospital's main block of before, its kitchen and the hall beside it. Red-brown roofs; of the walls only a strip at the southern end shows, which is as red as brick
+  oldMain: { style: LAMELLA, walls: [RED], brick: 1, roof: 'flat', felt: '#a0573e', cap: '#a0573e', board: 0.3, plain: 1, noPlant: 1,
+    works: [box(-2130, 4410, -2124.2, 4423), box(-2134.3, 4455.5, -2124, 4460.5), box(-2132.5, 4468.5, -2124.5, 4475.5), box(-2133, 4508.5, -2127, 4520)] },
+  oldKitchen: ward({ pitch: 0.25, felt: '#a4523f', tiles: 1, eaves: 0.2 }),
+  oldHall: flat(RED, '#5a646c', { brick: 1, cap: '#a35a44', noPlant: 1 }),
   // Houses of after 2000: white ones under pale flat roofs, the others grey, tiled or under blue-green sheet.
   newWhite: { ...southNew, walls: ['#e6e4dc'], felt: '#98a2aa', cap: '#8a949c', fresh: 1, balcony: { cols: ['#d5d8d8'], every: 2, to: [0, -1] } },
   newGrey: { ...southNew, walls: ['#d3d0c6'], felt: '#626f7a', fresh: 1, balcony: { cols: ['#c9cccb'], every: 2 } },
@@ -53,11 +60,13 @@ const HOUSES = [
   [-2696.1, 4682.4, 'slopeDaleSun'], [-2646.3, 4679.9, 'slopeDale'], [-2617.1, 4701.4, 'slopeDale'], [-2614.3, 4745.8, 'slopeDale'], [-2611.7, 4792, 'slopeDale'], [-2584.4, 4817.1, 'slopeDaleSun'], [-2557.3, 4838.3, 'slopeDale'],
   [-2559.5, 4890.9, 'slopeDale'], [-2593.6, 4917, 'slopeDaleSun'], [-2627.7, 4886.5, 'slopeDale'], [-2655.8, 4857.6, 'slopeDaleSun'], [-2690.2, 4831.1, 'slopeDale'], [-2717.2, 4716.9, 'slopeDale'], [-2696.3, 4751.4, 'slopeDaleSun'],
   [-2249.4, 4494.9, 'oldHospital'], [-2223.8, 4547.6, 'oldHospital'], [-2223.7, 4612.1, 'oldHospital'], [-2177.3, 4580.9, 'oldHospital'], [-2177.7, 4644.6, 'oldHospital'], [-2111.2, 4589.6, 'oldHospitalLong'], [-2011.7, 4543.2, 'oldHospitalLow'],
+  [-2127.4, 4463, 'oldMain'], [-2194.6, 4476.2, 'oldKitchen'], [-2148.5, 4423.4, 'oldHall'],
   [-2172.8, 4744.3, 'newWhite'], [-2176.8, 4780.4, 'newWhite'], [-2181.9, 4817.9, 'newWhite'], [-1928, 4754.4, 'newGrey'], [-1917.2, 4796.6, 'newGrey'], [-2350.9, 4850.2, 'newGrey'], [-2402.1, 4853.8, 'newGrey'],
   [-2269.2, 4859.1, 'newTiled'], [-2439.8, 4834.2, 'newTeal'], [-2117.6, 4751.6, 'tower'],
   [-2395.1, 4799.9, 'lantmilSchoolRed'], [-2366.7, 4813.5, 'lantmilSchoolRed'], [-2371.3, 4762.4, 'lantmilSchool'], [-2338.2, 4802.2, 'lantmilSchool'], [-2281.8, 4783.7, 'lantmilSchool'], [-2412.7, 4781, 'lantmilSchool'], [-2291.6, 4726.4, 'sportsHall'],
   [-2038.1, 4619.2, 'preschool'], [-2008.9, 4643.1, 'preschool'], [-2103.1, 4676.5, 'preschool'], [-2754.6, 4702.9, 'shops'], [-2064.6, 4837.6, 'shops'],
-  [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale'], [-2543.8, 4715, 'southDeck'],
+  // The decks: level with the ground on their upper side, as surveyed; the height is above the lowest corner
+  [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale', 47, 1], [-2543.8, 4715, 'southDeck', 79, 1],
   [-2876.8, 4501.4, 'southGarage'], [-2726.8, 4625.6, 'southGarage'], [-2629.6, 4631.4, 'southGarage'], [-2797.3, 4640.3, 'southGarage'],
   [-3405.7, 4832.4, 'arena'], [-3312.5, 4801.5, 'worksDark'], [-3002.4, 4604.2, 'waterTank'], [-2964, 4616.4, 'waterTank'],
   [-3889.8, 4509.4, 'sunBox'], [-3422.4, 4593.4, 'clubHouse'],
