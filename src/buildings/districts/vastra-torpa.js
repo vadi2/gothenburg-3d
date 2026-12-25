@@ -20,7 +20,7 @@ const FLATS = { style: LAMELLA, walls: ['#dcd8cd'], roof: 'flat', felt: '#8c9091
 /** A villa under yellow-brown tiles. The colour of its walls is a guess. */
 const VILLA = { style: WOOD, walls: ['#e8e2d2'], roof: 'gabled', felt: '#c08a58' };
 /** One step of a house on a slope: its ground floor stands at the lower end, and it looks out over the roof of the step below. */
-const STEP = { style: LAMELLA, walls: ['#e2d3ab'], roof: 'flat', felt: '#c8643a', cap: '#b9582f', street: 1, noPlant: 1 };
+const STEP = { style: LAMELLA, walls: ['#e2d3ab'], roof: 'flat', felt: '#c8643a', cap: '#b9582f', plain: 1, street: 1, noPlant: 1 };
 const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', felt, cap: '#c9cdcb', ...more });
 /** Flats under a roof of tiles without windows in it; with `balcony`, or plain. */
 const tiled = (wall, felt, balcony) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }) });
