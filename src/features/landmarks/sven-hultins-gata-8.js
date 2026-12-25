@@ -70,7 +70,7 @@ function build(p, f, drop) {
     f.quad(FELT, P(-half, 0, 4.42), P(half, 0, 4.42), P(half, D, 4.42), P(-half, D, 4.42), [0, 1, 0]); f.block(...at(e, M, D), ...n, 2 * half + 0.1, zero + 4.36, zero + 4.5, 0.05, LINE);
     p.steps(...at(e, M), ...n, 8.6, zero + 0.28, 1.9);
     // A path of red brick from the doors across the square.
-    for (let d = 2.9; d < 17; d += 1.5) { const Q = (u, v) => { const [x, z] = at(e, M - 1.7 + u, v); return [x, p.ground(x, z) + 0.035, z]; }; f.quad(PATH, Q(-0.6, d), Q(0.6, d), Q(0.6, d + 1.5), Q(-0.6, d + 1.5), [0, 1, 0]); }
+    for (let d = 2.9; d < 21; d += 1.5) { const Q = (u, v) => { const [x, z] = at(e, M - 1.7 + u, v); return [x, p.ground(x, z) + 0.13, z]; }; f.quad(PATH, Q(-0.6, d), Q(0.6, d), Q(0.6, d + 1.5), Q(-0.6, d + 1.5), [0, 1, 0]); }
     // The sculpture: two pillars back to back that lean apart at the top. A list of heights, each with where it begins and ends along the front.
     const ground = p.ground(...SPOT) - 0.2, R = (u, d, y) => [SPOT[0] + s[0] * u + n[0] * d, ground + y, SPOT[1] + s[1] * u + n[1] * d];
     for (const [hex, d0, d1, list] of [[FIRED, -0.65, 0.65, [[0, 0, 1.4], [4, -0.02, 1.28], [6, -0.08, 1.24], [7.4, -0.12, 1.36], [8.4, -0.16, 1.56], [9.2, -0.18, 1.8]]], [DUSKY, -0.6, 0.45, [[0, -1.15, -0.03], [3.6, -1.22, -0.03], [5.2, -1.36, -0.07], [6.3, -1.6, -0.1], [7, -1.86, -0.12], [7.7, -1.5, -0.14]]]]) {

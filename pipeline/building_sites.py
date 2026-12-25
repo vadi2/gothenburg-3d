@@ -7,7 +7,7 @@ Where: the areas construction, brownfield and greenfield of the landuse layer (O
 What: Ortofoto 2025 by Göteborgs Stad, CC0. Reddish and grey crushed stone differ there in hue; grass is green, or straw-coloured after the winter. Patches a few
 metres wide are evened out: they are machines, huts, cars and heaps. Asphalt that is left on a site looks like grey stone in the photo and becomes that.
 Asphalt is told only where it is new, dark and wide.
-Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass" and "asphalt", marked 4; by these marks the next run finds and replaces it.
+Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass" and "asphalt", marked 4; by these marks the next run finds and replaces it, on the sites only.
 Hillsides keep the rock and grass that terrain.js draws. Not in the districts of Team B (CLAUDE.md, "Two teams").
 """
 import json, pathlib, re, sys
@@ -117,9 +117,10 @@ def traced(mask, x0, top):
 def main(raw, data):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     land = load("landuse")
-    kept = [o for o in land["landuse"] if o.get("yard") not in MARKS]
-    sites = [shape(o) for o in kept if o["c"] in SITES]
+    sites = [shape(o) for o in land["landuse"] if o["c"] in SITES]
     free = shapely.union_all(sites).difference(team_b(districts())).intersection(shapely.box(-1e4, -1e4, EDGE, 1e4))
+    own = free.buffer(1)
+    kept = [o for o in land["landuse"] if o.get("yard") not in MARKS or not own.intersects(shape(o).representative_point())]  # Mölndal's yards bear the same marks
     height = heights(data)[1]
     near = lambda g: g.intersects(free)
     half = lambda s: (s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2  # m, of a street
