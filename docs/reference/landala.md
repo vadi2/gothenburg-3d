@@ -51,3 +51,14 @@ Kapellgången have no stacks of balconies. The solar cells on the bent house at 
 Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in the aerial photo but a car park with trees: `pipeline/ghosts.py` takes them out of the data. The one at 251,1871 is a real shed with
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
+
+## The yards (T59, 25 December)
+
+`pipeline/landala_yards.py`, after the aerial photo of 2025 and the low walls of the city's survey (`plot-edges.json`). Along the walk of Landalabergen (140,1560 to 290,1790)
+every slab has front gardens on its south-western side, about 4.5 m deep: a low wall, a strip of shrubs 2 m wide behind it (1.2 m in the game), then small lawns and terraces up to the house, with a path to
+each door between them. Beyond the walk: squares of reddish brick with walled beds, three lawns, and at 220,1730 a playground of pale sand inside a hedge. The long yard east of
+Gibraltargatan's slabs (43,1535), the oval between the trees (71,1532), the school (268,1628) and the preschool south of the hospital (370,1662), with things to play on, have sandy yards.
+
+**Measured:** outlines of beds and front gardens (survey), of squares, lawns and sand (photo, to a metre or so). **Assumed:** which shrubs and flowers grow there, their height, and what
+stands on the playgrounds. **Not built:** the terraces in the front gardens, the green roof of the shelter at 193,1656, the round pavilion at 198,1667 (still a square shed), the fountain-like
+climbing frames at 175,1629 and 217,1692. Paths of the map cross the big playground where the photo has none.

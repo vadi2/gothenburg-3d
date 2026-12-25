@@ -24,8 +24,8 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
 - **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 155 walls, 263 fences,
-  219 hedges, 316 pieces of asphalt (drives, yards, the schoolyard of Toltorpsskolan), 257 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. The school's
-  playground of sand (900,4115) and its green pitch (912,4130) are not there yet.
+  219 hedges, 315 pieces of asphalt (drives and yards), 257 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
+  schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`; the green pitch (912,4130) is not there yet.
 
 ## Seen in street photos
 - **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
