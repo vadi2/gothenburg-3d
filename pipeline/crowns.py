@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import CLIP, polys, rings, write
-from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HOLLOWS, ROWS, STRIP, THICKETS
+from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HOLLOWS, ROWS, STRIP, THICKETS, TRAINED
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -348,6 +348,7 @@ def main(raw="data-raw", out="public/data"):
     new &= needle | ~shapely.contains_xy(belts, city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     new &= cKDTree(FELLED).query(city)[0] > 1
+    new &= ~shapely.contains_xy(TRAINED, city)  # the walk of trained trees there is built by hand
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
     new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
