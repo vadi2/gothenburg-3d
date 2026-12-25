@@ -54,6 +54,7 @@ python3 -I pipeline/theatre_square.py public/data             # the setts in fro
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
 python3 -I pipeline/varvaderstorget.py public/data          # Vårväderstorget in Biskopsgården: slabs between the shops
+python3 -I pipeline/gronsakstorget_square.py public/data      # Grönsakstorget: asphalt instead of slabs
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all lines of it before split_blocks.py
