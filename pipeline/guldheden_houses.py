@@ -208,6 +208,7 @@ MISSING = [
     (33, "garage", [8438,-29893,8404,-29888,8409,-29823,8444,-29831]),
     (19, "shed", [8891,-32760,8897,-32728,8922,-32734,8915,-32765]),
     (25, "shed", [8912,-32230,8936,-32227,8940,-32261,8916,-32264]),
+    (29, "service", [-247,-22352,-293,-22436,-161,-22508,-115,-22424]),  # beside Guldhedsskolan's new hall, newer than the base map: read off the aerial photo of 2025, its height is a guess
 ]
 
 
