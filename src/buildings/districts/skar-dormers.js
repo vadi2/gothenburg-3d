@@ -1,0 +1,33 @@
+// Skår north of z 1700: dormers of Jakobsdalsgatan's blocks and of the long house at 2556,1344, one by one off the city's aerial photo of 2025, moved back by the lean of the houses in it.
+// That their fronts have windows, and how many, is a guess; so are the dormers on slopes that lie in deep shadow there: none are listed. docs/reference/skar-north.md
+import { houseAt } from './settle.js';
+
+const RED = '#a4483f', WHITE = '#dfe0da', PINK = '#c39a8c', GREY = '#5d676f', PALE = '#8d979c', ORANGE = '#b9623f';
+
+// [x, z of the house's middle, [x, z of the middle of a front, windows side by side, colour], …]
+const HOUSES = [
+  // the northern block, to the east
+  [1821, 1146, [1834.3, 1153, 1, RED]], [1832, 1162, [1835.2, 1156.2, 1, RED], [1839, 1170.2, 2, GREY]], [1832, 1179, [1840.6, 1177.5, 2, GREY]],
+  // the one south of it
+  [1808, 1236, [1806, 1229.8, 3, '#8d7a6c'], [1812.5, 1228, 3, '#6d6a62']], [1833, 1226, [1823, 1224.4, 2, GREY]],
+  [1861, 1198, [1873, 1206.8, 1, PALE]], [1869, 1213, [1873.8, 1210.2, 1, PALE], [1874.4, 1213.2, 1, PALE], [1875.2, 1216.6, 1, PALE]],
+  [1876, 1238, [1877.7, 1225, 2, GREY], [1880.1, 1233, 2, GREY], [1882.8, 1242.6, 2, GREY], [1884.5, 1248.7, 2, GREY]],
+  // the one with two courts
+  [1843, 1312, [1836.4, 1308.9, 1, PINK], [1840, 1307.9, 1, PINK], [1843.2, 1307, 1, PINK]], [1859, 1307, [1850, 1305, 1, PINK], [1858.5, 1313.6, 4, RED]],
+  [1876, 1303, [1868.5, 1299.8, 1, PINK], [1871.8, 1298.8, 1, PINK], [1875.2, 1297.8, 1, PINK], [1871.6, 1309.8, 2, RED], [1876.5, 1308.4, 3, RED], [1881.6, 1306.8, 2, RED]],
+  [1894, 1302, [1903.6, 1308.5, 2, ORANGE]], [1902, 1321, [1907.5, 1318.4, 1, RED], [1910.2, 1325.4, 1, RED]], [1909, 1339, [1915.8, 1343, 1, ORANGE]],
+  [1897, 1371, [1894.4, 1377.2, 2, RED]], [1915, 1360, [1907.4, 1373, 2, RED]],
+  // the southern one
+  [1889, 1408, [1883.3, 1410, 1, PINK]], [1906, 1400, [1909.4, 1392.8, 2, RED]],
+  [1926, 1395, [1916.5, 1389.7, 2, WHITE], [1935.8, 1396.6, 2, WHITE], [1937.3, 1400.4, 2, WHITE]],
+  [1937, 1417, [1939, 1406.2, 1, PINK], [1943.6, 1418, 1, PINK], [1929.6, 1424.4, 1, PINK]],
+  // the long house: two broad ones to the east, one in each hipped end
+  [2556, 1344, [2561.4, 1338.6, 2, '#8f7a6c'], [2561, 1348, 2, PALE], [2556.6, 1326.6, 2, PALE], [2555.2, 1361.4, 2, PALE]],
+];
+
+export const LOOKS = {}; // each keeps the look that its table gave it
+
+export function settle(buildings) {
+  for (const b of buildings) if (!b.mh) b.perched = houseAt(HOUSES, b.r[0])?.slice(2);
+  return 0; // counted where they got their look
+}

@@ -188,6 +188,16 @@ export function toSegment(x, y, ax, ay, bx, by) {
   return Math.hypot(ax + dx * s - x, ay + dy * s - y);
 }
 
+/** The wall of `ring` nearest to a point: how far it is, and the way it runs. */
+export function nearestWall(ring, x, y) {
+  let best = { d: Infinity };
+  for (let i = 0; i < ring.length; i += 2) {
+    const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy), d = toSegment(x, y, ring[i], ring[i + 1], ring[k], ring[k + 1]);
+    if (L > 0 && d < best.d) best = { d, dx: dx / L, dy: dy / L };
+  }
+  return best;
+}
+
 /** Is a circle around (x, y) wholly inside the outer ring and outside the courtyards? */
 export function clearOf(rings, x, y, radius) {
   let inside = false;

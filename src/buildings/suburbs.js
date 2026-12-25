@@ -57,6 +57,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `noPlant`: 1 for no ventilation boxes on the flat roof.
  * `overlook`: windows in a wall that rises over a metre above the house against it, whose roof is its terrace; without it that wall is bare.
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
+ * `pasted`: 1 for a pitched roof of felt, without seams or tiles.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `piers`: { col, every, out, from }, dark uprights before a wall with balconies, one about every so many metres, from floor `from` up to the eaves.
  * `plain`: no balconies.
