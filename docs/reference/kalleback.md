@@ -9,7 +9,7 @@ thesis of 2022 on Kallebäcks Terrasser with the authors' own photos (odr.chalme
 | Three free-standing landshövdingehus of 1932 | 2359–2420, 2540 | Museum: "three, in the northwest"; three equal houses with orange tiles | Boards, light yellow; the colour is a guess |
 | Long low houses, three floors | 2355–2460, 2268–2480 | White or cream strip of wall, pink-red tiles, chimneys | Light render, colours of the roofs from the photo |
 | The same with dormers | 2522–2619, 2340–2450 | Dormers of pink sheet on both sides, white balconies to the west | Light render with dormers |
-| Slabs, 8 floors | 2503–2557, 2522–2661 | Grey sheet roof, wall red-brown, white balconies 7 to 9 m wide on the parts that stand out to the south | Red-brown brick, balconies there |
+| Slabs, 8 floors | 2503–2557, 2522–2661 | Photo of 2021: cream walls to the south and west, glazed pale grey balconies 3 to 9 m wide on the parts that stand out to the south, mid-grey sheet roof; only the lift houses are of brown brick | The same. Walls to the north and east not seen: a guess |
 | Slabs, 8 floors, rebuilt | 2602–2639, 2780–2875 | Pale green roofs; balconies pink-red on the northernmost, white on the southernmost | The same; yellow-brown brick is a guess |
 | Towers, pairs | 2592–2599, 2696–2729 | Deep red walls, white balconies, grey sheet roof | Red brick |
 | | 2570–2696, 2511–2556 | Cream walls; green copper edges on the two eastern ones | Cream brick, copper edge |
@@ -26,9 +26,11 @@ Roofs of Kallebäcks Terrasser and of the office are nearly black in the photo o
 
 **What stands on the roofs** (`districts/kalleback-tops.js`), towers and slabs from Smörgatan to Terrasser: *seen* on the photo of 2025: which roof has a set back storey, lift houses, a raised strip or a rim, and where on the roof.
 *Measured*: the height of the walls (survey; it gives one height a house, 2.1 m lower than the game's base throughout, so the walls here agree with it). *Guess*: how high each thing on a roof stands (from its shadow, to about a metre), its walls and windows, and the
-place of the lift house on the northern cream tower, half hidden by the lean of the photo. The four brown slabs have three lift houses each. The raised parts have the tone of the roof below them; the grey tops over the white roof of the brown-ribbed tower are not told apart.
+place of the lift house on the northern cream tower, half hidden by the lean of the photo. The four pale slabs have three lift houses each. The raised parts have the tone of the roof below them; the grey tops over the white roof of the brown-ribbed tower are not told apart.
 
-Not done: what stands on the towers' roof terraces, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
+**The round house** at (3034, 2755): 15 m across (survey) under a low cone of pale grey sheet with a pipe in the middle (photo of 2025). *Guess*: its walls and windows, and how steep the cone is. The pipe is not there.
+
+Not done: what stands on the towers' roof terraces, glazed corners of the panelled towers,
 the buildings by the river west of the motorway (the printing works of 1960 among them), Däckshuset (`landmarks/friberger-deck.js`, see below). The site at 2560, 3000 was a building site in 2025.
 
 ## Houses in steps (`pipeline/blocks/kalleback_levels.py`, `districts/kalleback-hill.js`)

@@ -1,9 +1,9 @@
 // The screens on the information signs next to the camera: the name of the street and a map of the streets around it,
-// drawn by the same map engine as the minimap. One canvas per sign on show, drawn a few at a time and only when it changes.
+// drawn by the engine of the big map. One canvas per sign on show, drawn a few at a time and only when it changes.
 import * as THREE from 'three';
 import { drawLabels } from '../ui/map/draw-labels.js';
 
-const PX = Math.SQRT1_2;                 // CSS px per metre: one of the zoom steps the names are laid out for
+const PX = 2 ** -0.5;                    // CSS px per metre: one of the zoom steps the names are laid out for
 const W = 192, MAP_H = 292, HEAD = 58, DENSITY = 2;
 const H = MAP_H + HEAD;
 const SETTLE = 1.5;                      // s; drawn once more after this, as names can come from the worker later than the streets
@@ -44,8 +44,8 @@ export function signMaps(ctx, { count, stations, signs }) {
     g.beginPath(); g.rect(0, HEAD, W, MAP_H); g.clip();
     g.translate(W / 2, HEAD + MAP_H / 2);
     const complete = engine.draw(g, s.x, s.z, PX, W / 2 / PX, MAP_H / 2 / PX, DENSITY);
-    const names = engine.labels(PX, false, true), others = stations.filter((o) => o !== s && Math.abs(o.x - s.x) < W / PX && Math.abs(o.z - s.z) < MAP_H / PX);
-    drawLabels(g, { x: s.x, z: s.z, px: PX, rot: 0 }, names, others, (x, y) => Math.abs(x) < W / 2 - 8 && Math.abs(y) < MAP_H / 2 - 8, engine.theme);
+    const names = engine.labels(PX), others = stations.filter((o) => o !== s && Math.abs(o.x - s.x) < W / PX && Math.abs(o.z - s.z) < MAP_H / PX);
+    drawLabels(g, { x: s.x, z: s.z, px: PX }, names, others, (x, y) => Math.abs(x) < W / 2 - 8 && Math.abs(y) < MAP_H / 2 - 8, engine.theme);
     g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fillStyle = '#d8432e'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); // here
     g.restore();
     g.fillStyle = '#10211a'; g.fillRect(0, 0, W, HEAD);
