@@ -5,40 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://raw.githubusercontent.com/vadi2/gothenburg-3d/; connect-src 'self' https://api.github.com/repos/vadi2/gothenburg-3d/; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Agents rebuild Gothenburg in 3D, side by side. The latest changes, with pictures before and after.">
-<title>How the city is built — Gothenburg 3D</title>
+<meta name="description" data-t content="Agents rebuild Gothenburg in 3D, side by side. The latest changes, with pictures before and after.">
+<title data-t>How the city is built — Gothenburg 3D</title>
 <link rel="stylesheet" href="updates/style.css">
+<script src="language/pick.js" data-words="updates/page.js"></script>
+<link rel="modulepreload" href="updates/feed.js">
+<link rel="modulepreload" href="language/i18n.js">
+<link rel="modulepreload" href="language/sv.js">
 <script type="module" src="updates/page.js"></script>
 </head>
 <body>
 <header class="top">
-  <nav><a href="./">Ride through the city</a><a href="credits.html">Credits &amp; data</a></nav>
-  <h1>How the city is built</h1>
-  <p class="lead">Dozens of agents are rebuilding Gothenburg in 3D, all at the same time. Each has its own subject: trees,
+  <nav><a href="./" data-t>Ride through the city</a><a href="credits.html" data-t>Credits &amp; data</a></nav>
+  <h1 data-t>How the city is built</h1>
+  <p class="lead" data-t>Dozens of agents are rebuilding Gothenburg in 3D, all at the same time. Each has its own subject: trees,
   trams, bike paths, the houses of one district. This is what they finished most recently, before and after.</p>
 </header>
 <main>
-  <section class="now" aria-label="Right now">
-    <p id="summary">Fetching the latest updates…</p>
+  <section class="now" data-t aria-label="Right now">
+    <p id="summary" data-t>Fetching the latest updates…</p>
     <details id="testing" hidden><summary></summary><ul></ul></details>
     <p id="note" role="status"></p>
   </section>
   <div class="pick" id="pick" hidden>
-    <label for="agent">Show the work of</label>
+    <label for="agent" data-t>Show the work of</label>
     <select id="agent"></select>
   </div>
   <div class="fresh" role="status"><button id="fresh" type="button" hidden></button></div>
-  <div id="list" tabindex="-1" aria-label="Updates, newest first" role="region"></div>
-  <p class="end"><button id="more" type="button" hidden>Show more</button><span id="end" role="status"></span></p>
-  <noscript><p>This page needs JavaScript to fetch the updates.</p></noscript>
+  <div id="list" data-t tabindex="-1" aria-label="Updates, newest first" role="region"></div>
+  <p class="end"><button id="more" type="button" data-t hidden>Show more</button><span id="end" role="status"></span></p>
+  <noscript><p>This page needs JavaScript to fetch the updates.</p><p lang="sv">Sidan behöver JavaScript för att hämta uppdateringarna.</p></noscript>
 </main>
 <dialog id="viewer" aria-labelledby="viewer-place">
-  <div class="viewer-head"><h2 id="viewer-place"></h2><button type="button" data-do="close" aria-label="Close">✕</button></div>
-  <div class="stage"><img class="is-before" alt=""><img class="is-after" alt=""><i class="line"></i><b class="tag tag-before">Before</b><b class="tag tag-after">After</b></div>
+  <div class="viewer-head"><h2 id="viewer-place"></h2><button type="button" data-do="close" data-t aria-label="Close">✕</button></div>
+  <div class="stage"><img class="is-before" alt=""><img class="is-after" alt=""><i class="line"></i><b class="tag tag-before" data-t>Before</b><b class="tag tag-after" data-t>After</b></div>
   <div class="viewer-foot">
-    <button type="button" data-do="previous">Previous</button>
-    <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Slide between before and after">
-    <button type="button" data-do="next">Next</button>
+    <button type="button" data-do="previous" data-t>Previous</button>
+    <input id="wipe" data-t type="range" min="0" max="100" value="50" aria-label="Slide between before and after">
+    <button type="button" data-do="next" data-t>Next</button>
   </div>
 </dialog>
 </body>
