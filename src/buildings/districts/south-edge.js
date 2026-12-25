@@ -77,6 +77,7 @@ export const LOOKS = {
   seShed: hall(['#8d8f8c'], { felt: '#4f5352' }),
   seShedRust: hall(['#7a5140'], { felt: '#7d4b38' }),
 };
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
 
 // Middle of each house on the map, x east and z south in metres, by look.
 const HOUSES = {
