@@ -26,6 +26,5 @@ Thorburnsgatan have three floors over a basement with windows, not four. The cur
 **Assumed.** Where one house ends in the two blocks that the map draws as one outline (cut in `pipeline/split_blocks.py`); all sides that face away from the camera; that nothing
 has been painted since 2013. The curve's walls towards the garden: windows, doors and balconies are counted off the shadows on the aerial photo, not seen from the ground.
 
-**Still wrong in the game.** At most houses of Olofshöjd the concrete floor below the brick is a
-bare wall without windows. The dark red corner house gets five and four floors from its height; the photo shows about six. The villas west of Olofshöjd are mostly white, cream or pale yellow under red tiles, fewer are red than the game shows. The blocks
+**Still wrong in the game.** Where the ground falls away steeply at Olofshöjd, a second, bare floor of concrete stands below the one with windows. The dark red corner house gets five and four floors from its height; the photo shows about six. The villas west of Olofshöjd are mostly white, cream or pale yellow under red tiles, fewer are red than the game shows. The blocks
 further south, at Fredriksdalsgatan and Varbergsgatan, are not done.
