@@ -222,7 +222,7 @@ export const extruder = {
         return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
       };
       const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays);
-      const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j, clearIn(outer)) : null;
+      const small = area < 400 && (look?.villa || style === WOOD && !ROWS.has(b.c)) ? houseDoors(outer, ground[0], base, BAY[style], j, clearIn(outer)) : null;
       const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && (area > 150 || !!b.doors);
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
@@ -810,7 +810,7 @@ export const extruder = {
 
       // ---- dormers that were seen on an aerial photo, and windows up in the gables, see gables.js
       if (roof.dormers?.length) {
-        const sheet = roofCol.clone().multiplyScalar(0.8);
+        const sheet = look?.tin ? cap.set(look.tin).clone() : roofCol.clone().multiplyScalar(0.8);
         for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
       }
 

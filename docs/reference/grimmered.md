@@ -81,6 +81,8 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
   green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
   lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
+- **Solar panels** south of z 3650, and beyond the edge: on 56 villas, in fields read by eye off the aerial photo of 2025 (`src/buildings/districts/grimmered-panels.js`). The size of a single panel is that of `src/buildings/panels.js`, the usual one: a guess.
+  Slopes that are dark but may only lie in the shade have none, so there may be a few more. North of z 3650 they have not been looked for.
 
 ## Beyond the edge of the map
 The game's map ends at x -3970 and z 4140, the district does not. As far as x -4180 and z 4480 the houses are real since December 2026 (`pipeline/beyond_edge.py ... southwest`, 646 houses
