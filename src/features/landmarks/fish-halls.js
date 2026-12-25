@@ -46,7 +46,7 @@ function hall(f, folds, z0, z1, foot, roof, side, fall = 0) {
 }
 /** A low part with a flat roof. */
 function low(f, [[x0, z0], , [x1, z1]], foot, top, side) {
-  for (const e of edges(rect(x0, x1, z0, z1))) { wall(f, e, foot, top, side); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 0.25, top + 0.08, 0.05, RIB); wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, top, top + 0.08, RIB); joints(f.fine, e, foot, top - 0.25, RIB, f.holes(e), 1.2); }
+  for (const e of edges(rect(x0, x1, z0, z1))) { wall(f, e, foot, top, side); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 0.25, top + 0.08, 0.05, RIB); f.back(...at(e, e.len / 2, -0.02), ...e.n, e.len, top, top + 0.08, RIB); joints(f.fine, e, foot, top - 0.25, RIB, f.holes(e), 1.2); }
   f.quad(FELT, [x0, top, z0], [x1, top, z0], [x1, top, z1], [x0, top, z1], [0, 1, 0]);
 }
 /** Gates of white slats for lorries, on the side towards the harbour. */
