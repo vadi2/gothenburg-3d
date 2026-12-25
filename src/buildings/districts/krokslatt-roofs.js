@@ -4,7 +4,7 @@ import { houseFrame } from '../gables.js';
 import { LOOKS as BURAS } from './buras.js';
 import { LOOKS as KROK } from './krokslatt.js';
 import { houseAt } from './settle.js';
-import { LAMELLA } from '../styles.js';
+import { LAMELLA, PLAIN } from '../styles.js';
 
 const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', PALE = '#b4cbc3', SNOW = '#d9dbda'; // sheet on dormers; chimneys; a white roof
 const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
@@ -20,6 +20,7 @@ export const LOOKS = {
   krokRoofSchoolWing: { ...BURAS.burasSchoolWing, sheet: GREY },
   // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
   krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', fresh: 1, noPlant: 1, plain: 1 },
+  krokGardenShed: { style: PLAIN, walls: ['#6f6052'], roof: 'flat', planted: 1, felt: PLANTED }, // the colour of the walls is a guess
 };
 
 const box = (w, d, col, at) => ({ kind: 'box', w, d, col, at });
@@ -123,7 +124,7 @@ const ROOFS = [
   [1961, 2758, { flat: 1, felt: BLUE, tops: [
     turned(14, 4.2, ASKEW, [-12.8, -3.6]), turned(7.8, 4.8, ASKEW, [4.2, -6.4]), turned(4.4, 8, ASKEW, [-25.8, 3]), { ...pane(38, 1.5, [-10, -7.6], '#7d5a42'), way: ASKEW }, ...vents(-20.3, 2.6, -22.5, 1.2, -4, -5.4, -1.7, -5.8, 22.5, 2.3, 23, 0),
   ] }],
-  ...[[1920, 2660], [1921, 2709], [1941, 2758], [1953, 2767]].map(([x, z]) => [x, z, { felt: PLANTED }]), // the sheds in the gardens
+  ...[[1920, 2660], [1921, 2709], [1941, 2758], [1953, 2767]].map(([x, z]) => [x, z, { look: 'krokGardenShed', felt: PLANTED }]), // the sheds in the gardens
   // Buråsskolan: grey sheet, pale green chimneys along the ridge.
   [1582, 2566, { look: 'krokRoofSchool', felt: GREY, tops: [
     stack(1.7, 1.7, 1.6, [-40.2, 6, -28.8, 1.6, -21.4, -1, -18.6, -2.3, -7.4, -6.5, 16.2, -6.3, 27.5, -2.1, 38.8, 2.3], PALE), stack(0.7, 0.7, 1.1, [30, 0.2, 31.8, 1.1, 41.2, 4.4], PALE),

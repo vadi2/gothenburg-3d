@@ -46,9 +46,9 @@ export const LOOKS = {
     // Solar cells, the plant room and what stands beside it: aerial photo of 2025, moved back by the 6 m that so high a roof leans in it.
     solar: { at: [[2145.9, 2608, 2148.9, 2615.5, 12], [2158, 2618.3, 2159.7, 2622.6, 6.6], [2161.2, 2627.3, 2166.4, 2641, 7], [2154.5, 2636.8, 2156.5, 2642, 10]] },
     works: [{ at: [2145.2, 2623.6, 2153.6, 2620.6, 2156.8, 2629.2, 2148.4, 2632.3], skin: 'dark', walls: 3 }, { at: [2145.4, 2619.8, 2158.6, 2614.8, 2159.4, 2617, 2146.2, 2622], skin: 'white', walls: 1.2 }] },
-  // The part of 30 m round it: turf on the roof, a pale terrace in the south-west.
+  // The part of 30 m round it: sedum on the roof, a terrace of pale planks in the west.
   mileTowerLow: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 },
-    works: [{ at: [2136.6, 2631.8, 2145.4, 2628.5, 2151.9, 2647.6, 2146.7, 2657.2], skin: 'cream', walls: 0.06 }] },
+    planted: 1, works: [{ at: [2137.8, 2632.6, 2145, 2629.9, 2150.9, 2646.4, 2143.6, 2649.2], skin: 'timber', walls: 0.95 }] }, // this roof has no parapet, and works start 0.7 m under the eaves
   mileTowerHall: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, hall: 2 },
   // The low link between the two offices, under pale slabs.
   mileLink: { style: MODERN, hall: 1, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#b3a78f', cap: '#8f9394', board: 0.3, noPlant: 1 },
