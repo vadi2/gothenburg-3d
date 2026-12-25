@@ -84,7 +84,7 @@ function hospital(p, f, drop) {
   // ---- Upper house, 1917 to 1919: four rows of windows over the car park behind it.
   {
     const y = 21.4, ridge = y + 7.95 + OVER, m = -37.65, all = edges(NORTH), behind = [[-7.8, -1, 27], [-24, -9.5, 12.6], [15.6, 23.3, 13.7]]; // lift shaft and annexes on the north side: from, to, height
-    const low = (a, c) => (c < -45.6 ? behind.find(([u, v]) => a > u && a < v)?.[2] ?? G(a, c) : a > 25.7 && c < -32 && c > -42 ? 16.9 : a < -34.4 && c < -29 && c > -42 ? 17.9 : c > -30 && a > -7 && a < 26 ? 16.4 : c > -26 && a < -6 ? 12.9 : G(a, c));
+    const low = (a, c) => (c < -45.6 ? behind.find(([u, v]) => a > u && a < v)?.[2] ?? G(a, c) : a > 25.7 && c < -32 && c > -42 ? 16.9 : a < -34.4 && c < -29 && c > -42 ? 17.9 : c > -30 && a > -7 && a < 30.3 ? 16.4 : c > -26 && a < -6 ? 12.9 : G(a, c));
     house(NORTH, y, [9.8, 13.8, 17.7]); hip(-34.4, 25.7, -45.6, -29.7, y); wing(-34.4, -25.6, -25.9, -29.7, y); wing(16.9, 25.7, -25.8, -29.7, y);
     for (const e of all) if (e.len > 5) rows(e, 2.9, [[8, 1.1, 1, SMALL], [10.4, 2.1, 1.25, SASH], [14.5, 2.1, 1.25, SASH], [18.3, 2.3, 1.25, TALL]], low);
     attic(-27, -16, -45.6, y, ridge); attic(2.5, 13.5, -45.6, y, ridge);
@@ -101,7 +101,7 @@ function hospital(p, f, drop) {
   {
     const west = [[-38.5, -21.5], [-6.4, -21.5], [-6.4, -8.3], [-38.5, -8.3]], w = edges(west);
     flat(west, FOOT, 12.9, WHITE, FELT, STEEL);
-    for (const e of [w[0], w[3]]) rows(e, 2.6, [[2.6, 1.6, 2, PLAIN], [6, 1.6, 2, PLAIN], [9.4, 1.7, 2, PLAIN]]);
+    for (const e of [w[0], w[3]]) rows(e, 2.6, [[2.6, 1.6, 2, PLAIN], [6, 1.6, 2, PLAIN], [9.4, 1.7, 2, PLAIN]], (a, c) => (c < -21.5 && a > -11.1 ? 20 : G(a, c)));
     flat(rect(-27, -16.5, -19.8, -11), 12.8, 15.1, SHEET, SHEET); p.box(1.6, 1.2, 1.8, STEEL, -30.4, 12.8, -15);
     const link = rect(-10, -6.4, -29.7, -21.5); // between annexe and hall, the southern half on the annexe
     flat(link, FOOT, 13.4, STEEL, DARK); f.window(-10, -25.6, -1, 0, 9.4, 6.5, 2.6, { ...PLAIN, bars: [4, 1] }); flat(rect(-10, -6.4, -21.5, -8.4), 12.8, 13.4, DARK, DARK);
@@ -140,7 +140,7 @@ function hospital(p, f, drop) {
 
   // ---- Middle house: a row of arched red dormers over the yard.
   {
-    const y = 12.7, half = 7.75 + OVER, ridge = y + half * PITCH, all = edges(MIDDLE), low = (a, c) => (c < -8.4 ? 14 : c > 7 && a > -7.2 && a < -1.1 ? 8.6 : a < -34.4 && c > -4.6 && c < 8.1 ? 8.6 : a > 26 && Math.abs(c - 3.5) < 2 ? 5 : G(a, c));
+    const y = 12.7, half = 7.75 + OVER, ridge = y + half * PITCH, all = edges(MIDDLE), low = (a, c) => (c < -8.4 ? 14 : c > 7 && a > -7.2 && a < -1.1 ? 8.6 : a < -34.4 && c > -4.6 && c < 8.1 ? 8.6 : a > 26 && Math.abs(c - 3.5) < 4 ? 6 : G(a, c));
     house(MIDDLE, y, [5.2, 8.5]); hip(-34.4, 26, -8.3, 7.2, y); wing(-34.4, -25.4, 10.9, 7.2, y); wing(16.9, 26, 10.8, 7.2, y);
     for (const e of all) if (e.len > 5) rows(e, 2.75, [[-0.4, 1.4, 1.1, SMALL], [2.7, 1.9, 1.3, SASH], [5.8, 2.1, 1.3, SASH], [9, 2.5, 1.3, TALL]], low);
     for (const [x, w] of [[-22.6, 4.2], [-14.4, 4.2], [-6.2, 5.5], [1.7, 4.2], [10.3, 4.2], [-26.2, 1.6], [-18.3, 1.6], [6.2, 1.6], [14.5, 1.6]]) eyebrow(x, w, w > 5 ? 2.6 : w > 2 ? 2.2 : 1.3, 7.2 + OVER, y);
@@ -163,7 +163,7 @@ function hospital(p, f, drop) {
     for (const q of edges(b)) if (q.n[0] > -0.5) rows(q, 2.65, [[2.4, 1.6, 1.75, PLAIN], [5.7, 1.6, 1.75, PLAIN], [9, 1.6, 1.75, PLAIN], [12.3, 1.6, 1.75, PLAIN]], (a, c) => (c > 41.2 && Math.abs(a - 6.5) < 2.2 ? 4 : G(a, c)));
     door(6.5, 41.2, 0, 1, 2.2, 2.4, GLAZED);
     flat(rect(1.5, 25.5, 29.6, 35.4), top - 0.1, top + 2.6, SHEET, SHEET); p.cyl(1.1, 1.1, 0.5, 12, SHEET, 14.5, top + 0.1, 37.6);
-    for (const [x0, x1, z0, z1, y] of [[0.9, 12.2, 41.2, 43.7, 5.2], [30.3, 33.2, 26.7, 35.9, 5], [26.2, 28.6, -0.1, 7.1, 5.6]]) { // glass roofs over doors and bicycles
+    for (const [x0, x1, z0, z1, y] of [[0.9, 12.2, 41.2, 43.7, 5.2], [30.3, 33.2, 26.7, 35.9, 5], [26.2, 28.6, -0.1, 7.1, 6.5]]) { // glass roofs over doors and bicycles
       const c = rect(x0, x1, z0, z1); p.prism(c, y, y + 0.1, STEEL, PANE);
       for (const [x, z] of c) if (x === x1 || z === z1) { const u = x === x1 ? x - 0.1 : x + 0.1; p.limb([u, G(x, z) - 0.2, z - 0.1], [u, y, z - 0.1], 0.05, 0.05, STEEL, 5); }
     }
