@@ -68,7 +68,7 @@ function lookOf([roof, faces, dormers, homes], i) {
   look.shut = 1; // no painted doors: the wall had one on every side, and none towards the street where the cellar stands high out of the slope
   const along = ([px, pz]) => (px - x) * ridge[0] - (pz - z) * ridge[1], next = homes.length === 2 ? along(homes[1 - i]) : 0; // m to the other half of a pair
   if (dormers !== 'none') look.boxes = { col: SHEET, sill: 0.7, wide: 1, at: double ? [0.5 - INNER / double, 0.5 + INNER / double] : [next ? 0.5 + Math.sign(next) * (0.5 - INNER / Math.abs(next)) : 0.5], to: dormers === 'garden' ? front.map((v) => -v) : undefined };
-  if (dormers === 'two') look.boxes.on = [{ at: [0.5], to: front }, { at: PAIR, to: front.map((v) => -v) }];
+  if (dormers === 'two') look.boxes = [{ ...look.boxes, to: front }, { ...look.boxes, at: PAIR, to: front.map((v) => -v) }];
   if (roof === 'hipped' && (i === 0 || i === homes.length - 1)) {
     const [px, pz] = homes[i ? i - 1 : 1];
     look.hipAt = [x + 9 * (x - px), -z - 9 * (z - pz)];
