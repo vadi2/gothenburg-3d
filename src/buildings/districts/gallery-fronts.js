@@ -43,7 +43,7 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   const under = (a, b) => Math.min(...[a, (a + b) / 2, b].map((u) => ground(u / L))) - 0.3;
   const over = (a, b) => Math.max(...[a, (a + b) / 2, b].map((u) => ground(u / L)));
 
-  const doors = entrances.map((s) => [s * L - bw / 2, s * L + bw / 2]);
+  const doors = entrances.map((s) => [s * L - bw / 2, s * L + bw / 2]).sort((p, q) => p[0] - q[0]);
   /** Draws `skin(a, b, y0, y1)`, but not over the bays with a door on the ground floor. */
   const cover = (a, b, y0, y1, skin) => {
     if (y0 < fh) {

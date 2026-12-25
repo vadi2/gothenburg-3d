@@ -10,7 +10,7 @@ const plaster = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1 });
 
 /** Majviken 1 and 2: red plaster since 2014, white bands of windows between stacks of balconies behind glass, closed gables, a foot of granite. */
 const majviken = {
-  ...flat, board: 0.7, walls: [RED], gable: RED, foot: [2.9, '#66504a'],
+  ...flat, hall: 8, board: 0.7, walls: [RED], gable: RED, foot: [2.9, '#66504a'],
   dress: { fronts: [{ min: 20, every: 13, parts: [
     { from: 0, upto: 0.66, first: 1, bands: RED, every: 8, gap: 0.3, frame: WHITE }, { from: 0.66, upto: 0.95, first: 1, bands: '#8d9594', every: 3.7, gap: 0.05, frame: '#c6cccb' },
     { from: 0.95, upto: 1, first: 1, bands: RED, every: 1 },

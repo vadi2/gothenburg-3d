@@ -19,7 +19,7 @@ Real height in metres is **assumed** below: 3 m a floor for homes, 3.6 m for off
 | **Vegahemmet**, tower at Jungmansgatan | -1186,1855 | 16.6 | **11** | about 34 |
 | Vegahemmet, low part at Vegagatan | -1151,1863 | 13.9 | 4 | 13, fits |
 | **School of business**, marble tower | -298,1093 | 28.4 | **8** counted | 28.4, see [handelshogskolan.md](handelshogskolan.md) |
-| **Majviken 1–2**, Karl Johansgatan | -2769,1330; -2822,1376 | | **7** | 24, measured; see [majberget.md](majberget.md) |
+| **Majviken 1–2**, Karl Johansgatan | -2769,1330; -2822,1376 | | **7** over a ground floor of granite | 24, measured; see [majberget.md](majberget.md) |
 | **Majviken 3**, slab along the same street | -2694,1290 | | **9** on slanting pillars | 24, measured |
 | **Hästkvarnen**, Ekelundsgatan west side | -372,315 (one outline for three houses) | 16.6 | **10, 7 and 6**; six at Kungsgatan | about 37, 25, 22 |
 | **Folksam house**, Södra vägen/Storgatan | 451,592 | 16.6 | **8** counted | about 29 |

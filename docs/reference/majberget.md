@@ -5,7 +5,7 @@ aerial photo of 2025, which leans: it shows the south sides of tall houses. (p) 
 
 | House, x,z | Built (T39, 25 December) |
 |---|---|
-| Majviken 1 and 2, -2769,1330; -2822,1376 | Dark red plaster since 2014, white window bands, stacks of balconies behind glass, closed gables, copper turned down over the edge, granite below (p). Every 13 m one stack (a) |
+| Majviken 1 and 2, -2769,1330; -2822,1376 | Dark red plaster since 2014, seven white bands of windows, stacks of balconies behind glass, closed gables, copper turned down over the edge, granite below (p). Every 13 m one stack (a) |
 | Majviken 3, -2694,1290 | Red-brown brick; from below: glass behind slanting pillars, offices, then a long white band under two floors of small windows, twice, and a terrace round the top floor (p). It is the **north-eastern** house, in kvarteret Fredrikshamn (the museum's map); this library had the south-western one |
 | Chapmans torg's two slabs, -2780,1526; -2827,1573 | Closed brick between two white strips of windows where the front stands out, two stacks of white balconies where it stands back, offices behind pale slabs over the shops (p). The same on the side away from the square (a). Three lift houses on each (o) |
 | Karl Johansgatan's south side, -2766,1415 | Same architecture and seven lift houses; long white balconies by turns with red brick to the south (o); the street side with windows only (a) |
