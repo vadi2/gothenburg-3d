@@ -1,7 +1,8 @@
 // What single walls carry that no other house has: paintings, an outside stair, a hotel's balconies and awnings, black slabs, bars before glass. A look asks for
 // it with `art`, a list of { kind, to: only walls that face this way, [east, north], skip: not those, near: only the wall within 4 m of this point, [east, north],
 // away: only walls that look away from this point in the yard, [east, north],
-// part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on }.
+// part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on,
+// drop: heights count from so many metres below the house's own zero, which is its highest corner: for a front at the foot of a slope }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { JOHANNA } from './johanna-art.js';
 import { VARNAMO } from './varnamo-art.js';
@@ -25,7 +26,8 @@ export function wallArt(t, list, w) {
     if (a.away && nx * (ax + (ux * L) / 2 - a.away[0]) + ny * (ay + (uy * L) / 2 - a.away[1]) < 0) continue;
     if (L < (a.min ?? 4)) continue;
     t.setDepth(0);
-    const one = a.part ? { ...w, ax: ax + ux * L * a.part[0], ay: ay + uy * L * a.part[0], L: L * (a.part[1] - a.part[0]), gates: [] } : w;
+    const here = a.drop ? { ...w, base: w.base - a.drop, foot: w.foot + a.drop, eaves: w.eaves + a.drop } : w;
+    const one = a.part ? { ...here, ax: ax + ux * L * a.part[0], ay: ay + uy * L * a.part[0], L: L * (a.part[1] - a.part[0]), gates: [] } : here;
     KINDS[a.kind](tools(t, one), a, one);
   }
   t.setNormal(nx, 0, -ny); t.setColor(col);
