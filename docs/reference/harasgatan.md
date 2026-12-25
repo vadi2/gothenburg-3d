@@ -12,5 +12,5 @@ and [yard](https://brfankaret.se/mitt-boende/garden), with photos from the air a
 | Eastern house, -2090,1459 | Eaves at 43.4 (m). Four stacks to the yard, one at each corner of the west gable, one on the short wing (p) |
 
 - **Doors:** number 9 in the yard, where two parts meet (p); 21 in the short wing of the eastern house, beside its balconies (p). That 3 to 17 are the western house and 19 to 27 the eastern one is read from these two and the
-  drawings of the flats, and so are the places of the other doors: three to the car park, four and three where no balconies are (a).
+  drawings of the flats, and so are the places of the other doors: three to the car park, four on the slab's side to the yard, one more in the short wing and three on the east side of the eastern house (a).
 - **Still different:** each balcony is one box, real ones step forward and back in two or three parts with dark railings between; the vents on the roofs; the garages.

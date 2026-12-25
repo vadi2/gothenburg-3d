@@ -1135,7 +1135,7 @@ BLOCKS = [
         (22.0, [-22162,-12983,-22158,-12995,-22111,-13117,-22102,-13143,-22229,-13187,-22237,-13165,-22289,-13027]),
         (20.6, [-22289,-13027,-22237,-13165,-22301,-13188,-22350,-13049]),
     ]),
-    # Haråsgatan 3 to 17, 1960: the house round the yard and the slab on the rock south of it, whose eaves lie 2.7 m higher. Seam and eaves: the city's survey, heights from the lowest ground.
+    # Haråsgatan 3 to 17, 1960: the house round the yard and the slab on the rock south of it, whose eaves lie 2.7 m higher. Seam and eaves: the city's survey. Heights from the lowest corner, the slab's from the floor that harasgatan.js gives it.
     ((-21688, -14627), 10, [
         (18.8, [-21755,-14259,-21203,-14159,-21189,-14260,-21600,-14331,-21553,-14598,-21658,-14622,-21688,-14627]),
         (18.0, [-21525,-14593,-21434,-15093,-21568,-15117,-21658,-14622,-21553,-14598]),
