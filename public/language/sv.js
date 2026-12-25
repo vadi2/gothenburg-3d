@@ -96,7 +96,7 @@ export default {
   Fly: 'Flyg',
   'To street': 'Till gatan',
   'Tap a street to land': 'Tryck på en gata för att landa',
-  'Drag to move · pinch to zoom · twist to turn': 'Dra för att flytta dig · nyp för att zooma · vrid för att rotera',
+  'Drag to move · pinch to zoom · twist to turn': 'Dra: flytta dig · nyp: zooma · vrid: rotera',
   'Drag here to look around': 'Dra här för att titta runt',
 
   // ---------- Map
