@@ -17,6 +17,10 @@ Source: [heden-air], page 7, one large air photo from the city, spring, sun from
 | **Next block, 855,770 to 905,736** | One long house in **red-brown brick**, probably one of the 1980s blocks that replaced houses of the 1890s (w: that there are such; a: that this is one): six floors, bays running up the whole front, balconies set in beside them, steep roof in orange-brown tile. A lower part behind it in dark red brick has a green copper roof | One long **white** front, evenly spaced windows, arched shops along the whole street |
 | **Third block, 916,729 to 965,688** | Red-brown brick with orange tiles and a bay at the corner; then a narrow pale house with balconies; then **dark brown brick** to Sten Sturegatan | Cream and yellow-brown plaster |
 
+**Built since** (T40, `src/buildings/districts/engelbrektsgatan.js`), counted on the enlarged photo: five floors in the old block (corner 20 m to the eaves, its neighbours 18), seven in the house of the 1980s and at the corner of the third block,
+six in the pale house and in the dark brown one. Round dormers and stone gables on the old block, square dormers on the third. On Södra Vägen follow a pale pink house, then peach ones, the first two under dark violet-grey sheet. The two pavilions are white.
+Not seen in the photo: the fronts towards Hedåsgatan and Sten Sturegatan, and shop fronts in the shade.
+
 The long back of the third block towards the yard is cream plaster, as in the game: brick to the street, plaster to the yard is the rule here.
 
 ## The southern end of Heden (T46; cars T14)
