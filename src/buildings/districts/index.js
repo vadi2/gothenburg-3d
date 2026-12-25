@@ -156,6 +156,7 @@ import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
+import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -302,6 +303,7 @@ const DISTRICTS = [
   poolRing,
   toltorp,
   toltorpWest,
+  toltorpWestSlopes, // only heights, for villas on slopes
   valhalla,
   parks,
   wieselgren,
