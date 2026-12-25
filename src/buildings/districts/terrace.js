@@ -8,7 +8,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
 /**
  * A look's `terrace` is { unit, white, fronts: [{ to, parts }] }: metres from home to home, the colour of the window frames, and what each
  * home has on the walls that face `to` [east, north]. A part is { u, w } from the edge of the home that it shares with its twin, and
- * { win: panes, y: [from, to] }, { board: colour, y } a field of boards (`raised`: one that starts above the ground, without splashes along its foot), { door: colour, over: 1 with a light above it },
+ * { win: panes, y: [from, to] }, { board: colour, y } a field of boards (`raised`: one that starts above the ground, without splashes along its foot), { door: colour, over: 1 with a light above it, glass: 1 with a pane in it },
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
  * A box with `win` and `y` has a window instead of the garage door. `off`: how far out from the wall a box stands (a shed in the garden), or how
  * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall.
@@ -68,6 +68,7 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
       } else {
         paint(d.white); flat(u0 - 0.09, u1 + 0.09, Math.min(0, g), g + (p.over ? 2.6 : 2.2), 0.04);
         paint(p.door, F_RAISED, luck(n)); flat(u0, u1, Math.min(0, g) + 0.03, g + 2.1, 0.05);
+        if (p.glass) pane(u0 + 0.2, u1 - 0.2, g + 0.6, g + 1.9, 1, luck(n), 0.06);
         if (p.over) { paint('#46545a', LAMPLIT, 250); flat(u0, u1, g + 2.18, g + 2.52, 0.05); }
         doors.push(mid);
       }
