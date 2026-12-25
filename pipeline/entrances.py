@@ -22,6 +22,7 @@ NEAR = 0.8  # m from the wall of a house, as in entrances.js: a door further off
 ADDRESSES = {"Kålltorp"}  # compared with the paths to the doors in the aerial photo of 2025
 OFF = 2.5  # m: a house number this far from a wall still belongs to it, and is moved onto it
 SAME = 3  # m: a house number this near to a door is that door
+MOVED = {"Munkebäcksgatan 14B": (3508.8, -949.6)}  # the number is on the corner, and a shed stands before the wall round it
 
 
 def nodes(raw):
@@ -49,7 +50,7 @@ def by_number(numbers, doors, walls):
     """The house numbers that are doors, moved onto their walls: of two with the same address the one nearer to a wall, and none beside a door."""
     best = {}
     for x, z, name in numbers:
-        p = shapely.Point(x, z)
+        p = shapely.Point(MOVED.get(name, (x, z)))
         wall = walls.geometries[walls.nearest(p)]
         far = wall.distance(p)
         if far <= OFF and far < best.get(name, (math.inf,))[0]:
