@@ -16,6 +16,7 @@ import * as egnahem from './egnahem.js';
 import * as easternEdge from './eastern-edge.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as entrances from './entrances.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -82,6 +83,8 @@ import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
+import * as slattaDamm from './slatta-damm.js';
+import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
 import * as porslinsfabriken from './porslinsfabriken.js';
@@ -138,6 +141,7 @@ import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
+import * as torpaHospital from './torpa-hospital.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 
@@ -186,6 +190,7 @@ const DISTRICTS = [
   hogsbotorp,
   beyondHogsbo,
   hogsbohojd,
+  torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
@@ -211,6 +216,8 @@ const DISTRICTS = [
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
+  slattaDamm,
+  nansensgatan,
   sannegard,
   landala,
   landalaTown,
@@ -263,6 +270,7 @@ const DISTRICTS = [
   valhalla,
   parks,
   wieselgren,
+  entrances, // only doors, for houses of any table
   works,
   annedalSlabs,
   konstepidemin,
