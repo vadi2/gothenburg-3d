@@ -1,9 +1,8 @@
-"""The ground under the roofs at the tram stops, and from there to the platform: asphalt, added to public/data/car-parks.json (T10).
+"""The ground under the roofs at the tram stops, and from there to the platform: asphalt -> public/data/stop-ground.json (T10).
 
-Usage: python3 -I pipeline/stop_ground.py public/data          after car_park_ground.py and asphalt_yards.py, as often as you like
-It first takes out its own areas, which it knows by their place. Has a roof or a track moved? Then run those two first, or the old ground stays.
-Does car-parks.json conflict? Take the one from main and run this.
-Without it people wait in the grass there: the map has the roofs, but not what they stand on. Houses, squares, streets and rails are cut out.
+Usage: python3 -I pipeline/stop_ground.py public/data          after all that changes the shelters, streets, rails and car parks near a stop
+Without it people wait in the grass there: the map has the roofs, but not what they stand on. Houses, squares, car parks, streets and rails are cut out.
+{"areas": [[outer ring, holes...], ...]} as in car-parks.json; src/traffic/car-park-ground.js reads both.
 """
 import json, pathlib, sys
 from shapely import affinity
@@ -43,15 +42,15 @@ def main(out):
     cut += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in HARD]
     cut += [shape(w["r"]) for w in read("water", "water") if w.get("r")]
     cut += [line(s).buffer(TRACK if s["t"] == "rail" else STREETS[s["c"]] - PAVEMENT, cap_style="flat") for s in roads if s["t"] == "rail" or s["c"] in STREETS]
-    kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours.buffer(0.2)).area > 0.5]
-    cut = unary_union([g for g in cut + [shape(a) for a in kept] if g.intersects(ours)])
+    cut += [shape(a) for a in read("car-parks", "areas")]
+    cut = unary_union([g for g in cut if g.intersects(ours)])
     # Only what hangs together with a roof: across the street from it nobody waits.
     left = ours.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.1)
     under = unary_union([r for r, _ in zones])
     parts = [p.normalize() for p in polygons(left) if p.area >= LEAST and p.intersection(under).area > 1]
-    areas = sorted(kept + [[dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in parts])
-    (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
-    print(f"{len(zones)} roofs by the tracks, {len(parts)} areas under them ({sum(p.area for p in parts):.0f} m2), {len(areas)} in all")
+    areas = sorted([dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in parts)
+    (out / "stop-ground.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
+    print(f"{len(zones)} roofs by the tracks, {len(parts)} areas under them ({sum(p.area for p in parts):.0f} m2)")
 
 
 if __name__ == "__main__":
