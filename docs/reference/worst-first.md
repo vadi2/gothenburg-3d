@@ -100,7 +100,7 @@ On 96117bb4 (all #1157): **Sveahuset** (pink-brown stone palace, arches, cornice
 On d5613b34: **the Palm House** (#1087: white frames, clear glass, higher hall, lanterns, porch, palms in tubs).
 On 9d51c52f: **five of the big wall paintings** (#1128: Bruksgatan, Sunnerviksgatan, Kålltorpsgatan 3, Östra Hamngatan 52, Valhalla's wall; motifs of the game's own, place and size as in the photos) and **the yard round the Palm House** (#1066: one pink-grey yard with oval lawns and round beds).
 
-On 4d67e8e7: **the museum's playground** (#1113: blue, violet and pink rubber, arches, rail, orange waves, stair and dragon; the beds of violet perennials beside it are left, T28).
+On 4d67e8e7: **the museum's playground** (#1113: blue, violet and pink rubber, arches, rail, orange waves, stair and slide; the bed of violet flowers beside it since T28's round 37).
 
 On 91b5184e: **Plikta's surroundings** (#1012: trees on the slope behind the whale, worn sandy ground).
 
