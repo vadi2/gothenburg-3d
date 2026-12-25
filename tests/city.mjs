@@ -124,7 +124,9 @@ try {
       if (o) for (const b of arrays(o)) { seen.add(b); bytes += b.byteLength; }
     }
     delete window.__noted;
-    return { gone, keptMB: +(bytes / 1e6).toFixed(1) };
+    // Ballast, not grass, between two railway tracks: 4.9 m apart at the end of a bridge, 6.9 and 7.9 m apart in yards.
+    const grassy = [[2229.9, -2290], [3265, -1967], [1842, -1238]].filter(([x, z]) => !(window.__game.ctx.trackBedAt(x, z) > 0.1));
+    return { gone, keptMB: +(bytes / 1e6).toFixed(1), grassy };
   }));
   await cdp.detach();
 
@@ -139,6 +141,7 @@ try {
     mesh: r.mesh.length > 0,
     kept: !(r.gone > 100 && r.keptMB <= MAX_KEPT),
     baked: !r.bridgesBaked,
+    grassy: r.grassy.length > 0,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));
