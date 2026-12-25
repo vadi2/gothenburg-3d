@@ -1,7 +1,7 @@
 # Gamlestaden north of the old edge (T74)
 
 x 2290 to 2990, z -2538 to -3270: the quarters round Lars Kaggsgatan, the slabs under the hill, the cottages, two schools, a church and the works by the railway. Until 25 December plain boxes of `outskirts.js` stood here.
-The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area `gamlestaden-north`), their looks in `src/buildings/districts/gamlestaden-north.js`, yards, pitches and parked cars in `src/yards/gamlestaden-north-yards.js`.
+The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area `gamlestaden`), their looks in `src/buildings/districts/gamlestaden-north.js`, yards, pitches and parked cars in `src/yards/gamlestaden-north-yards.js`.
 
 ## Measured or read off
 - **Outlines** Overture Maps, small ones and **eaves** the city's base map. **Roofs, dormers, solar cells, yards and where cars stood**: the city's aerial photo of 2025 (CC0). Nine boxes of `outskirts.js` stood on the schoolyard, on car parks and beside the pitches, where the photo has no house: `GONE` there.
