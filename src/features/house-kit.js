@@ -67,7 +67,7 @@ export default {
           for (const p of spots[i]) { const m = set[p.name], k = m.count++; m.instanceMatrix.array.set(p.matrix, k * 16); m.instanceColor.array.set(p.color, k * 3); }
         });
         for (const set of sets) for (const name of PARTS) { const m = set[name]; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
-      });
+      }, 'house-kit');
     }, { standard: true, first: true });
   },
 };

@@ -1,17 +1,22 @@
 // The row on Packhusplatsen by the river, and Residenset across the canal: Hertziahuset (1901), a granite shipping office (1942),
 // the court of appeal (rebuilt 1928) and the governor's residence (1650) with the county office (1921) beside it.
 // Plans follow the map outlines. The river and canal fronts are measured off straight-on photographs, scaled from the width of each
-// house on the map; the backs, the yards and most of the short sides are guesses. Signs and names are left out.
+// house on the map; the backs, the yards and most of the short sides are guesses, unless a house's own comment says more. Signs and names are left out.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { hash01 } from '../../core/geo.js';
+import { edges, joints, rect } from './facade.js';
+import { key } from './liseberg-gate.js';
 import { leaf, oval, relief, rustic, slope, strip } from './old-town.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood');
 const COPPER = metal('#a3c2b6'), GREEN = metal('#6f9a88'), UP = [0, 1, 0];
 
+/** Where the flagpole by the shipping office stands (its shadow on the air photo of 2021). */
+const FLAG = [24.7, 5.8], square = ([x, z], r) => rect(x - r, x + r, z - r, z + r);
+
 export default [
   { name: 'Hertziahuset', at: [-320.1, -73.5], origin: [-314.3, -72.1], heading: 256.2, door: [0, 12], build: hertzia },
-  { name: 'Packhusplatsen 3', at: [-330.6, -16.5], origin: [-330.6, -16.5], heading: 256, door: [0, 9.5], build: granitePalace },
+  { name: 'Packhusplatsen 3', at: [-330.6, -16.5], origin: [-330.6, -16.5], heading: 256, door: [0, 9.5], solids: [square(FLAG, 0.75)], build: granitePalace },
   { name: 'Hovrätten', at: [-342.9, 60.3], origin: [-342.9, 60.3], heading: 255.8, door: [0, 15.5], solids: [rect(-5.4, 5.4, 13.7, 16.4)], build: court },
   { name: 'Landshövdingeresidenset', at: [-402, 144.7], origin: [-406.8, 162.1], heading: -15.5, door: [-19, -27.5], build: residence },
 ];
@@ -124,32 +129,56 @@ function hertzia(p, f, drop) {
   p.lathe([[1.15, 0], [1.15, 0.18], [0.92, 0.35], [0.98, 0.8], [0.8, 1.4], [0.42, 2.05], [0.18, 2.7], [0.07, 3.5], [0.02, 4.3]], 8, COPPER, MID, 28.15, cz); p.ball(0.16, C.gold, MID, 31.75, cz);
 }
 
-/** Shipping office of 1942: smooth granite slabs, a plain grid of windows, one carved frieze across the front, flat green eaves. */
+/** A sitting or striding figure, 1.9 m high, in flat relief on a wall: head, body, a raised arm, thighs and shins. */
+function figure(f, e, t, y, s, hex) {
+  const S = [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], [x, z] = at(e, t), P = (u, v, d) => [x + S[0] * u * s + e.n[0] * d, y + v, z + S[1] * u * s + e.n[1] * d];
+  for (const [u, v, outline, d] of [[0.02, 1.62, oval(0.13, 0.16, 8), 0.11], [0, 1.12, leaf(0.9, 0.42, 1.65), 0.13], [0.22, 1.6, leaf(0.75, 0.16, 1.05), 0.08], [-0.26, 1.16, leaf(0.6, 0.15, 0.9), 0.08],
+    [0.14, 0.72, leaf(0.62, 0.24, -0.45), 0.11], [-0.1, 0.55, leaf(0.75, 0.22, 1.3), 0.1], [0.3, 0.32, leaf(0.66, 0.17, 1.35), 0.09], [-0.22, 0.12, leaf(0.5, 0.14, 0.5), 0.07]])
+    outline.forEach(([a, b], i) => { const [c, g] = outline[(i + 1) % outline.length]; f.tri(hex, P(u + a, v + b, 0.012), P(u + c, v + g, 0.012), P(u, v, d * 1.6), [e.n[0], 0, e.n[1]]); });
+}
+
+/** Shipping office of 1942 by Sven Steen: smooth granite slabs, weathered here and there, a plain grid of windows, a French balcony with a key pattern
+ * along the whole third floor. River front and south end off photos, the north end's windows off the air photo; the yard side is a guess, its spiral stair left out. */
 function granitePalace(p, f, drop) {
-  const SLAB = stone('#dcd5cd'), JOINT = stone('#aca49b'), CARVED = stone('#e4ddd4'), SASH = wood('#5b3630'), EAVE = 19.1, ring = rect(-19.1, 19.1, -8.3, 8.3), E = edges(ring), Z = 8.3;
-  f.walls(ring, -drop, 0.8, granite('#b5aea7')); f.walls(ring, 0.8, EAVE, SLAB);
-  f.band(ring, EAVE - 0.12, EAVE + 0.12, 0.85, GREEN); f.hip(-19.1, 19.1, -8.3, 8.3, EAVE + 0.12, 21, GREEN, { over: 0.8, end: 7 });
-  const o = { frame: SLAB, fw: 0.1, out: 0.03, bar: SASH, bars: [1, 0], lit: 0.4, depth: 0.22 };
+  const SLAB = plaster('#abaaa7'), WORN = plaster('#9b9995'), PALE = plaster('#b8b7b3'), JOINT = stone('#c1beb7'), CARVED = stone('#bab6ae'), FIGURE = stone('#d2cdc3'), GROOVE = paint('#8c8982', 0), SASH = wood('#5b3630'), EAVE = 19.1, Z = 8.3;
+  const ring = rect(-19.1, 19.1, -Z, Z), E = edges(ring);
+  f.walls(ring, -drop, 0.8, granite('#8f8c87')); f.walls(ring, 0.8, EAVE, SLAB); f.band(ring, 5.02, 5.2, 0.12, CARVED);
+  f.band(ring, EAVE - 0.12, EAVE + 0.12, 0.85, GREEN); f.hip(-19.1, 19.1, -Z, Z, EAVE + 0.12, 21, GREEN, { over: 0.8, end: 7 });
+  const upper = { frame: SASH, fw: 0.09, out: 0.015, bar: SASH, bars: [1, 0], lit: 0.4, depth: 0.2 }, low = { ...upper, frame: CARVED, fw: 0.2, out: 0.09, sill: 0.14 };
   for (const [k, e] of E.entries()) {
-    const n = k % 2 ? 5 : 13, holes = [];
-    for (const [i, t] of bays(span(e, 1, e.len - 1), n).entries()) {
-      const mid = k === 2 && Math.abs(i - 6) < 1;
-      for (const [y, h] of [[1.7, 1.8], [5.8, 1.5], [9.4, 1.5], [12.9, 1.5], [16.3, 1.45]]) {
-        if (mid && y < 2) continue;
-        f.window(...at(e, t + 1), ...e.n, y, y < 2 ? 1.5 : 1.3, h, o); holes.push([t + 1, y < 2 ? 0.86 : 0.76, y - 0.12, y + h + 0.12]);
-      }
+    const ts = k % 2 ? [0.18, 0.415, 0.585, 0.82].map((q) => q * e.len) : bays(span(e, 1, e.len - 1), 13).map((t) => t + 1);
+    for (const [i, t] of ts.entries()) for (const [y, h] of [[1.75, 2.05], [6.1, 1.5], [9.5, 1.45], [12.95, 1.45], [16.15, 1.45]]) {
+      if (k === 2 && y < 2 && Math.abs(i - 6) < 2) continue; // the way in
+      f.window(...at(e, t), ...e.n, y, y < 2 ? 1.45 : 1.35, h, y < 2 ? low : upper);
     }
-    if (k === 2) holes.push([e.len / 2, 2.1, 0, 4.9]);
-    rustic(f, e, 0.8, EAVE - 0.3, 15, JOINT, holes);
+    const holes = [...f.holes(e), ...(k === 2 ? [[e.len / 2, 6.8, 0, 5.2], [e.len / 2, 36.8, 8.2, 1.15]] : [])], ROW = (EAVE - 1.1) / 20, COL = e.len / Math.round(e.len / 1.27);
+    rustic(f, e, 0.8, EAVE - 0.3, 20, JOINT, holes.map(([t, w, y, h]) => [t, w / 2 + 0.1, y - 0.1, y + h + 0.1])); joints(f, e, 0.8, EAVE - 0.3, JOINT, holes, COL);
+    // Single slabs darker or paler than the rest, more of the dark ones under the sills.
+    for (let r = 0; r < 20; r++) for (let c = 0; (c + 1) * COL < e.len + 0.01; c++) {
+      const t = c * COL, y = 0.8 + r * ROW, under = holes.some(([m, w, b]) => Math.abs(t + COL / 2 - m) < w / 2 + 0.3 && b > y && b < y + 2 * ROW), v = hash01(k * 71.3 + r * 9.7 + c * 3.1);
+      if (y + ROW > EAVE - 0.29 || (v > (under ? 0.6 : 0.3) && v < 0.9) || Math.abs(y + ROW / 2 - 5.1) < 0.6 || holes.some(([m, w, b, h]) => t < m + w / 2 + 0.12 && t + COL > m - w / 2 - 0.12 && y < b + h + 0.12 && y + ROW > b - 0.16)) continue;
+      const [a, b] = [at(e, t + 0.04), at(e, t + COL - 0.04)], P = ([x, z], h) => [x + e.n[0] * 0.012, h, z + e.n[1] * 0.012];
+      f.quad(v < 0.9 ? WORN : PALE, P(a, y + 0.04), P(b, y + 0.04), P(b, y + ROW - 0.04), P(a, y + ROW - 0.04), [e.n[0], 0, e.n[1]]);
+    }
     f.drains(e, 0.5, -drop, EAVE - 0.2, { out: 0.1, hex: GREEN });
+    if (k === 1) { figure(f, e, 0.3 * e.len, 1.85, 1, FIGURE); figure(f, e, 0.7 * e.len, 1.85, -1, FIGURE); }
+    if (k === 2) for (let i = 4; i < 8; i++) figure(f, e, (ts[i] + ts[i + 1]) / 2, 5.95, i % 2 ? 1 : -1, FIGURE);
   }
-  // Frieze with waves and shells, standing out like a low balcony.
-  f.block(0, Z, 0, 1, 35.6, 7.95, 9, 0.42, CARVED); f.block(0, Z, 0, 1, 35.8, 8.94, 9.08, 0.52, CARVED); f.block(0, Z, 0, 1, 35.8, 7.85, 7.99, 0.5, CARVED);
-  for (let i = -14; i <= 14; i++) if (i % 3) relief(f, i * 1.2, 8.45, Z + 0.425, leaf(1, 0.42, i % 2 ? 0.5 : -0.5), 0.07, SLAB); else relief(f, i * 1.2, 8.45, Z + 0.425, oval(0.36, 0.36, 10), 0.1, SLAB);
-  // Entrance: a deep frame of ribbed stone round glazed doors.
-  strip(f, 0, Z, 0, 1, 4, 0.1, 4.8, 0.1, CARVED);
-  f.window(0, Z + 0.1, 0, 1, 0.3, 2.4, 3.9, { glass: SASH, bars: [1, 0], bar: C.bronze, frame: CARVED, fw: 0.4, out: 0.16, depth: 0.5, panes: true }); p.steps(0, Z, 0, 1, 3.4, 0.3, 0.35);
+  // The balcony: a thin slab, and a parapet of stone cut in a key pattern.
+  f.block(0, Z, 0, 1, 36.6, 8.24, 8.38, 0.62, CARVED); f.block(0, Z + 0.46, 0, 1, 36.6, 8.38, 9.28, 0.12, GROOVE); f.block(0, Z + 0.43, 0, 1, 36.6, 9.26, 9.34, 0.2, CARVED);
+  for (const s of [-1, 1]) f.block(s * 18.24, Z, 0, 1, 0.12, 8.38, 9.28, 0.46, SLAB);
+  key(f, { a: [-18.2, Z + 0.58], b: [18.2, Z + 0.58], n: [0, 1], len: 36.4 }, 8.47, 9.18, 0.03, CARVED, 0.95, 0.13);
+  // Entrance: a deep frame of ribbed stone round glazed doors of oak, three windows wide.
+  strip(f, 0, Z, 0, 1, 6.7, 0.1, 5.02, 0.1, CARVED);
+  f.window(0, Z + 0.1, 0, 1, 0.3, 5, 4.1, { glass: SASH, bars: [5, 1], bar: SASH, frame: CARVED, fw: 0.4, out: 0.16, depth: 0.6, panes: true }); p.steps(0, Z, 0, 1, 6, 0.28, 0.35);
+  for (const s of [-1, 1]) for (const u of [2.72, 2.86, 3]) f.block(s * u, Z + 0.1, 0, 1, 0.06, 0.4, 4.7, 0.2, SLAB);
   p.cyl(0.05, 0.09, 6.5, 8, C.white, 0, 23.6, 4); p.ball(0.13, C.gold, 0, 26.9, 4);
+  // The flagpole on the corner towards the canal: a tall foot of green bronze with sails and figures, here only its outline.
+  const [u, v] = FLAG, g = p.ground(u, v), BRONZE = paint('#5f8d7c', 'bronze'), POLE = paint('#5f6973', 0);
+  p.box(1.5, 0.75, 1.5, CARVED, u, g + 0.02, v); p.box(1.15, 0.2, 1.15, CARVED, u, g + 0.49, v);
+  p.cyl(0.34, 0.42, 2.5, 8, BRONZE, u, g + 1.84, v); p.cyl(0.62, 0.36, 0.4, 8, BRONZE, u, g + 3.29, v); p.cyl(0.3, 0.44, 0.4, 8, BRONZE, u, g + 3.69, v);
+  for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + Math.PI / 4, X = u + Math.cos(a) * 0.46, W = v + Math.sin(a) * 0.46; p.limb([X, g + 1, W], [X, g + 3.2, W], 0.1, 0.08, BRONZE, 6); p.ball(0.13, BRONZE, u + Math.cos(a) * 0.55, g + 3.65, v + Math.sin(a) * 0.55); }
+  p.cyl(0.07, 0.17, 13, 10, POLE, u, g + 10, v); p.ball(0.16, C.gold, u, g + 16.6, v);
 }
 
 /** Court of appeal: white plaster over a stone ground floor, four tall columns under a balcony, small windows below wide eaves. */
