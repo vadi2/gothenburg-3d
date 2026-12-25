@@ -6,6 +6,15 @@ import { settleHouses } from './settle.js';
 const boards = (walls, seed) => ({ style: LANDSHOVDING, walls: [walls], seed, roof: 'gabled', tiles: 1 });
 const slab = (walls) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1 });
 
+const works = { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, hall: 3 };
+/** The four gables towards the motorway, north to south: windows and doors as parts of the width of each. `drop` brings all to one level, 2.45 m above the sea: the pavement in front. */
+const PITCH = 0.95, FRONTS = [
+  { drop: 1.59, near: [2151.9, 1472.3], upper: [0.22, 0.5, 0.78], ground: [0.3, 0.7], cellar: [0.3, 0.7] },
+  { drop: 1.1, near: [2150.7, 1465.7], upper: [0.3, 0.7], ground: [0.76], door: 0.3, steps: 'along', pipe: 1 },
+  { drop: 1.05, near: [2149.4, 1459.1], upper: [0.3, 0.7], ground: [0.2, 0.5, 0.8], cellar: [0.5], pipe: 1 },
+  { drop: 1.24, near: [2148.2, 1452.4], upper: [0.3, 0.7], ground: [], door: 0.5, steps: 'out', pipe: 1 },
+].map((f) => ({ kind: 'margarine', wall: '#96543f', pitch: PITCH, ...f }));
+
 export const LOOKS = {
   // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner two houses of 1981 in yellow brick.
   dromYellow: boards('#cdb26c', 124), dromSand: boards('#cbbd98', 76), dromGrey: boards('#b9bab2', 124), dromPale: boards('#dcd6c4', 76),
@@ -24,10 +33,17 @@ export const LOOKS = {
   railwayHouse: { style: STONE, walls: ['#8f4f3c'], brick: 1, foot: [2.6, '#8d8a84'], roof: 'gabled', sheet: '#7d4a40' }, // 1899
   falken: { style: LAMELLA, plain: 1, walls: ['#b89a66'], brick: 1, roof: 'flat', cap: '#6f8078' }, // police house, 1932
   anasPlaster: { style: LAMELLA, walls: ['#d9d2bd', '#cfc6ac'], roof: 'hipped', tiles: 1 }, // 1938 and 1947
-  // Pellerin's margarine works, 1895 on: red brick, two floors and an attic.
-  margarine: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#8a4a3c', hall: 3 },
-  margarineEast: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', tiles: 1 },
-  margarineYard: { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', sheet: '#3f4041' },
+  // Pellerin's margarine works, 1895 on: red brick, two floors and an attic under four roofs of orange tiles side by side, red sheet farther east.
+  margarine: { ...works, roof: 'gabled', tiles: 1, pitch: PITCH, art: FRONTS },
+  margarineNorth: { ...works, roof: 'gabled', tiles: 1, pitch: PITCH, wings: 1, art: FRONTS }, // with a gable towards the yard
+  margarineSheet: { ...works, roof: 'gabled', sheet: '#a5605c', lights: 1 },
+  margarineFlat: { ...works, roof: 'flat' },
+  margarineLow: { ...works, hall: 2, roof: 'flat' },
+  // The block of 1987 round its yard: smoother, more orange brick on a foot of concrete, and at Ånäsvägen a tower with a clock beside stairs behind glass.
+  margarine1987: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.7,
+    art: [{ kind: 'glassStrip', near: [2301, 1437], part: [0.92, 1], frame: '#5f7466' }] },
+  margarineClock: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.3, pitch: 0.75, art: [{ kind: 'tileClock', to: [1, 0], y: 12.1, r: 0.85 }] },
+  margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
   anas1905: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c' },                 // richly carved, under black sheet
@@ -46,8 +62,10 @@ const HOUSES = [
   [2168, -1324, 'anasSchool'], [2118, -1304, 'anasGym'], [2199, -1281, 'caretaker'],
   [2132, -966, 'redbergSchool'], [2168, -1016, 'redbergSchool'], [2033, -1181, 'railwayHouse'],
   [2242, -1237, 'falken'], [2224, -1233, 'falken'], [2249, -1196, 'anasPlaster'], [2245, -1160, 'anasPlaster'],
-  [2163, -1450, 'margarine'], [2164, -1456, 'margarine'], [2165, -1463, 'margarine'], [2167, -1469, 'margarine'],
-  [2211, -1455, 'margarineEast'], [2273, -1444, 'margarineEast'], [2266, -1483, 'margarineYard'],
+  [2183, -1446, 'margarine'], [2174, -1454, 'margarine'], [2176, -1461, 'margarine'], [2198, -1465, 'margarineNorth'],
+  [2230, -1444, 'margarineSheet'], [2210, -1451, 'margarineFlat'], [2232, -1467, 'margarineLow'],
+  [2250, -1440, 'margarine1987'], [2273, -1432, 'margarine1987'], [2296, -1438, 'margarine1987'], [2278, -1458, 'margarine1987'], [2299, -1457, 'margarineClock'],
+  [2266, -1483, 'margarineYard'],
   [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anas1905'], [2297, -1545, 'anas1905'],
 ];
 

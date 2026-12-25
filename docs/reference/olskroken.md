@@ -12,7 +12,7 @@ Close up, window by window, with what is still missing: [margarine-works.md](mar
 **Seen in photos**
 - **Dromedaren** (2243,-1339): towards Svangatan yellow boards with white bays on red brick, 1910–30; next to it two houses of 1980–81, yellow brick in two shades. Red tiles.
 - **Killingen** (2141,-1405): six floors of orange-red brick, 1943–45, pale green balconies.
-- **Pellerin's margarine works** (2227,-1449): red brick, two floors and an attic; four gables side by side in the west, a wing of 1987 in the east, a low yard house under black sheet.
+- **Pellerin's margarine works** (2227,-1449): red brick, two floors and an attic; four gables under orange tiles side by side in the west, a block of 1987 under red sheet round a court in the east, a low yard house under black sheet.
 - **Ejdergatan, south side of kvarteret Sebran:** light blue, red, ochre and olive boards in a row, some under black sheet with dormers. Ånäsvägen 48–50 of 1905 is ochre and richly carved.
 
 **Read, not seen**

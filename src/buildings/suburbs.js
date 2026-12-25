@@ -121,7 +121,6 @@ export const LOOKS = {
 // Whole neighbourhoods seen in photos (docs/reference/suburbs.md): [west, south, east, north] in metres, the kinds of building, the look.
 const PLACES = [
   { area: [400, -2360, 880, -1610], kinds: ['university'], look: 'campus', under: 200 },
-  { area: [2380, -387, 2702, -230], kinds: ['house'], look: 'atrium', under: 55 },
   { area: [2380, -387, 2702, -230], kinds: ['garages'], look: 'atriumGarages' },
   { area: [1945, 205, 2065, 340], kinds: ['semidetached_house', null], look: 'pauliBacke', most: 290 },
 ];
