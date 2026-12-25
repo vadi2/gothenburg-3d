@@ -12,8 +12,10 @@ import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
+import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
+import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SKAR];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
