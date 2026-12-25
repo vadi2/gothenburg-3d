@@ -1598,7 +1598,7 @@ function createLights(ctx, lampsOf) {
     }`;
   const head = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4), rear = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4);
   const matrices = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 16), 16);
-  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front
+  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front (on a bridge or in a tunnel -1 less that)
   const buffers = [head, rear, matrices, bend];
   for (const a of buffers) a.setUsage(THREE.DynamicDrawUsage);
   const make = (name, geometry, vertex, fragment, blending) => {
@@ -1614,7 +1614,7 @@ function createLights(ctx, lampsOf) {
         void main() {
           vec4 lamp = kind.z > 0.0 ? head : rear;
           vec3 at = vec3(lamp.x * kind.y, lamp.yz);
-          vP = position.xy; vFree = bend.w;
+          vP = position.xy; vFree = bend.w < -0.5 ? -1.0 - bend.w : bend.w;
           ${vertex}
         }`,
       fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh; uniform float uNight, uRain;\n${BEAM}\n${CAST_LIGHT}\nvoid main() { ${fragment} }`,
@@ -1630,7 +1630,7 @@ function createLights(ctx, lampsOf) {
       vP = p;
       vLight = vec4(lamp.x, lamp.w, kind.x, 0.0);
       vec4 spot = vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0), mv = viewMatrix * instanceMatrix * spot;
-      vLight.y *= (1.0 - smoothstep(180.0, 320.0, -mv.z)) * handedOver(instanceMatrix[3].xz);
+      vLight.y *= (1.0 - smoothstep(180.0, 320.0, -mv.z)) * handedOver(instanceMatrix[3].xz, step(bend.w, -0.5));
       vHigh = (instanceMatrix * spot).y - uLitBase;
       gl_Position = projectionMatrix * mv;`, `
       float z = vP.y;
@@ -1664,7 +1664,7 @@ function createLights(ctx, lampsOf) {
         vP = vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0);
         mv = viewMatrix * instanceMatrix * vec4(vP.x, 0.07 + rise(), at.z + vP.y, 1.0);
         far = -mv.z;
-        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far)) * handedOver(instanceMatrix[3].xz);
+        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far)) * handedOver(instanceMatrix[3].xz, step(bend.w, -0.5));
         mv.xyz *= 0.997;
         vLight = vec4(tint * power * 0.2, 2.0 + lamp.x);
       } else {                                     // where the wet road mirrors the lamp, drawn out towards the camera
@@ -1704,7 +1704,8 @@ function createLights(ctx, lampsOf) {
           rise[k] = flat ? 0 : Math.max(-1.5, Math.min(1.5, (ctx.groundAt ?? ctx.heightAt)(x, z) + ROAD_Y - v.y - m[9] * d));
         }
       }
-      bend.setXYZW(i, ...rise, Math.min(v.free ?? 99, 99));
+      const free = Math.min(v.free ?? 99, 99);
+      bend.setXYZW(i, ...rise, v.lane.bridge ? -1 - Math.max(free, 0) : free);
     },
     end() {
       if (air.count) for (const a of buffers) { a.clearUpdateRanges(); a.addUpdateRange(0, air.count * a.itemSize); a.needsUpdate = true; }

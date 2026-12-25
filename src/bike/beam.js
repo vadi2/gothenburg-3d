@@ -1,16 +1,15 @@
 // The light of the bike's headlamp. It falls on whatever is drawn in front of it: every lit material works out for each pixel where that is and how
 // it faces the lamp. (It was a sheet laid over the ground, which steps, kerbs and paving cut off in straight lines.) Not a light of three.js:
 // adding one would recompile every material in the city at dusk. It throws no shadows. By day it costs one comparison.
-import * as THREE from 'three';
+import { addLight } from '../core/ground-light.js';
 
 const FAR = 20; // m that the beam reaches
 const HALF_WIDTH = [0.7, 0.42]; // m at the lamp, and more with every metre
 
 // Shared by all materials: three.js copies vectors for each of them, but hands on a typed array as it is.
 const from = new Float32Array(3), ahead = new Float32Array(3); // the lamp; the way it points, flat (x, z), and how bright it is
-for (const name of ['lambert', 'phong', 'standard', 'physical', 'toon']) Object.assign(THREE.ShaderLib[name].uniforms, { beamFrom: { value: from }, beamAhead: { value: ahead } });
 
-THREE.ShaderChunk.lights_pars_begin = /* glsl */`
+addLight({ beamFrom: { value: from }, beamAhead: { value: ahead } }, 'beamAhead.z > 0.0', /* glsl */`
 uniform vec3 beamFrom;
 uniform vec3 beamAhead;
 /** way: from the lamp, m. facing: which way the surface looks. Both in the city's axes. */
@@ -24,13 +23,7 @@ float beamOn( vec3 way, vec3 facing ) {
   float straight = max( 0.0, - dot( normalize( way ), facing ) );
   return beamAhead.z * across * across * across * along * height * straight / ( straight + 0.06 );
 }
-${THREE.ShaderChunk.lights_pars_begin}`;
-THREE.ShaderChunk.lights_fragment_begin += `
-if ( beamAhead.z > 0.0 ) {
-  mat3 cityAxes = mat3( viewMatrix ); // v * M turns back
-  float beam = beamOn( cameraPosition + geometryPosition * cityAxes - beamFrom, geometryNormal * cityAxes );
-  reflectedLight.directDiffuse += beam * vec3( 1.0, 0.93, 0.76 ) * BRDF_Lambert( material.diffuseColor );
-}`;
+`, 'lampLight += beamOn( at - beamFrom, facing ) * vec3( 1.0, 0.93, 0.76 );');
 
 /** lamp: where it is. heading: as the player's. bright: 0 is off. */
 export function pointBeam(lamp, heading, bright) {

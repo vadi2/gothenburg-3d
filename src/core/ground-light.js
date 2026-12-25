@@ -15,10 +15,25 @@ const place = new Float32Array(4); // west and south edge (m), 0..1 how much is 
 const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
 target.texture.clone = () => target.texture;
 target.texture.isRenderTargetTexture = false; // or three.js would give the materials no texture at all
-for (const name of ['lambert', 'phong', 'standard', 'physical', 'toon']) {
-  Object.assign(THREE.ShaderLib[name].uniforms, { groundLight: { value: target.texture }, groundLightPlace: { value: place } });
+const LIT = ['lambert', 'phong', 'standard', 'physical', 'toon'].map((name) => THREE.ShaderLib[name]);
+/** Gives every lit material more light. light: GLSL that adds to `lampLight`, with `at`, the place of the pixel (m), and `facing`, the way it looks, both in the city's axes. */
+export function addLight(uniforms, on, pars, light) {
+  for (const { uniforms: all } of LIT) Object.assign(all, uniforms);
+  THREE.ShaderChunk.lights_pars_begin = pars + THREE.ShaderChunk.lights_pars_begin;
+  THREE.ShaderChunk.lights_fragment_begin += `
+if ( ${on} ) {
+  mat3 cityAxes = mat3( viewMatrix ); // v * M turns back
+  vec3 at = cameraPosition + geometryPosition * cityAxes, facing = geometryNormal * cityAxes;
+  ${light}
+}`;
 }
-THREE.ShaderChunk.lights_pars_begin = /* glsl */`
+// It joins the other light last of all: walls and cars read from the direct light whether the sun is on them, and would show its glint under a lamp.
+THREE.ShaderChunk.lights_fragment_begin += '\nvec3 lampLight = vec3( 0.0 );';
+for (const shader of LIT) {
+  shader.fragmentShader = shader.fragmentShader.replace('vec3 outgoingLight =', 'reflectedLight.directDiffuse += lampLight * BRDF_Lambert( material.diffuseColor );\n\tvec3 outgoingLight =');
+}
+
+addLight({ groundLight: { value: target.texture }, groundLightPlace: { value: place } }, 'groundLightPlace.z > 0.0', /* glsl */`
 uniform sampler2D groundLight;
 uniform vec4 groundLightPlace;
 /** at: in the city, m. facing: which way the surface looks. */
@@ -31,21 +46,17 @@ vec3 lightOnGround( vec3 at, vec3 facing ) {
   // Not on what lies under a bridge, and less and less up a wall; hardly on what faces down.
   return light.rgb * smoothstep( -3.0, -1.2, up ) * ( 1.0 - smoothstep( 0.6, 6.0, up ) ) * mix( 0.45, facing.y > 0.0 ? 1.0 : 0.1, abs( facing.y ) );
 }
-${THREE.ShaderChunk.lights_pars_begin}`;
-THREE.ShaderChunk.lights_fragment_begin += `
-if ( groundLightPlace.z > 0.0 ) {
-  mat3 cityAxes = mat3( viewMatrix ); // v * M turns back
-  reflectedLight.directDiffuse += lightOnGround( cameraPosition + geometryPosition * cityAxes, geometryNormal * cityAxes ) * BRDF_Lambert( material.diffuseColor );
-}`;
+`, 'lampLight += lightOnGround( at, facing );');
 
 const round = { value: new THREE.Vector3() }, base = { value: 0 }; // the middle, x and z, and 0..1 how much is handed over
 /** For the uniforms of a sheet's material. */
 export const HANDOVER = { uLitRound: round, uLitBase: base };
-/** For its vertex shader. handedOver: 0..1, how much of the light at this place comes by the texture. What is left is the sheet's own. */
+/** For its vertex shader. handedOver: 0..1, how much of the light at this place comes by the texture. What is left is the sheet's own.
+ *  raised: 1 for what lies on a bridge or in a tunnel. It stays a sheet: the texture has one height for each place, and that is the ground's. */
 export const HANDED_OVER = /* glsl */`
 uniform vec3 uLitRound; uniform float uLitBase;
-float handedOver(vec2 at) {
-  float here = uLitRound.z * (1.0 - smoothstep(${(0.75 * REACH).toFixed(1)}, ${REACH.toFixed(1)}, distance(at, uLitRound.xy)));
+float handedOver(vec2 at, float raised) {
+  float here = (1.0 - raised) * uLitRound.z * (1.0 - smoothstep(${(0.75 * REACH).toFixed(1)}, ${REACH.toFixed(1)}, distance(at, uLitRound.xy)));
   #ifdef FROM_ABOVE
     return here;
   #else
@@ -55,6 +66,9 @@ float handedOver(vec2 at) {
 /** For the end of its fragment shader, `#ifdef FROM_ABOVE`. light: how much falls there; high: the height of the ground there, less uLitBase. */
 export const CAST_LIGHT = /* glsl */`
 vec4 castLight(vec3 light, float high) { return vec4(light, (light.r + light.g + light.b) * high); }`;
+
+/** Whether something at height y is `raised`. */
+export const isRaised = (ctx, x, y, z) => +(Math.abs(y - (ctx.groundAt ?? ctx.heightAt)(x, z)) > 2);
 
 const above = new THREE.Scene(), twins = [];
 above.matrixWorldAutoUpdate = false;

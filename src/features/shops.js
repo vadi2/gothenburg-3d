@@ -363,7 +363,7 @@ vHall = step(1000.0, abs(room));
         ${AWAY_PARS}
         ${HANDED_OVER}
         void main() {
-          vLight = color * mix(1.0, stays, shutNow(hours)) * handedOver(position.xz); // goes out with the shop
+          vLight = color * mix(1.0, stays, shutNow(hours)) * handedOver(position.xz, 0.0); // goes out with the shop
           vHigh = position.y - uLitBase;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
