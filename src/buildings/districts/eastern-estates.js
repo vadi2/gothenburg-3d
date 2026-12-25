@@ -9,6 +9,7 @@ import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
 import { HOUSES as CHURCH } from './bjorkekarr-church.js';
 import { HOUSES as STOCKVAGN } from './stockvagnsgatan.js';
+import { HOUSES as TRATORGET } from './tratorget.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -87,7 +88,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
   [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.2], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  ...CHURCH, ...STOCKVAGN, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
+  ...CHURCH, ...STOCKVAGN, ...TRATORGET, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
   // The school: a low pale corner, the long wing and the one along the street under tiles, six pale stacks on that, the hall with solar panels (walls white where one shows), and the house south of the yard
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
   [4834.6, -802.9, { ...tiled(RED, '#e08a55'), balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
@@ -112,9 +113,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4690.9, -1461, flat(['#d9d6cc'], '#dfe3e4', { style: MODERN, fresh: 1, solar: { at: [[4681, -1472, 4691, -1465.5, 6], [4693.5, -1463, 4702, -1473.5, 7], [4684, -1454.5, 4689, -1461.5, 4]] } })],
   // The estate farther south, round Härlandavägen: all yellow brick, white balconies; brown tiles on some, orange ones that are new on the others
   [5114.6, -1087.5, estate(BROWN, [0.3, -0.95])], [5133, -1049, estate(ORANGE, [0, -1], { solar: { to: [0, -1] } })], [5067, -989, estate(ORANGE, [0.6, 0.8])], [5078, -1006, estate(ORANGE, [0.93, -0.36])],
-  [5185, -993, estate('#c98a62', [-1, 0])], [5198, -993, estate(BROWN, [0, -1])], [5048, -856, estate(ORANGE, [0.7, -0.7])], [5057, -829, estate(ORANGE, [-1, 0])], [5100, -848, estate(ORANGE, [-1, 0])],
+  [5185, -993, estate('#c98a62', [-1, 0])], [5198, -993, estate(BROWN, [0, -1])], [5048, -856, estate(ORANGE, [0.7, -0.7])],
   [5181, -874, estate(ORANGE, [-0.35, -0.94])], [5167, -819, estate(ORANGE, [0, -1])], [5172, -772, estate(ORANGE, [0.2, -0.98])], [5171, -731, estate(BROWN, [0.35, -0.94])], [5168, -684, estate(BROWN, [0.5, -0.87])],
-  [5052, -741, estate(BROWN, [-1, 0])], [5004, -724, estate(ORANGE, [1, 0])], [5022, -643, estate(ORANGE, [0.92, 0.4])], [5085, -683, estate(BROWN, [-0.7, -0.7])], [5226, -774, estate(ORANGE, [1, 0])],
+  [5052, -741, estate(BROWN, [-1, 0])], [5085, -683, estate(BROWN, [-0.7, -0.7])], [5226, -774, estate(ORANGE, [1, 0])],
   [4736.5, -834.9, tiled(YELLOW, '#bd7f62', '#dfe6e8', [0, -1], { pitch: 0.36 })],
   // Black sheet on red brick beside Spåntorget; pale new houses; the terraced ones with roof gardens
   [5422, -890, black([-0.3, -0.95])],
