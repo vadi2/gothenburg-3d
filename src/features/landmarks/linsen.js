@@ -31,7 +31,7 @@ function build(p, f, drop) {
   const storey = TOP / STOREYS, M = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
   edges(RING).forEach((e, i) => {
     const mid = M(e), free = [e.a, mid, e.b].some(open), out = (d) => ({ ...e, a: [e.a[0] + e.n[0] * d, e.a[1] + e.n[1] * d], b: [e.b[0] + e.n[0] * d, e.b[1] + e.n[1] * d] });
-    if (free) wall(f, e, -drop - 0.5, 0, FLOOR);
+    if (free) wall(f, e, -drop - 0.5, 0, beyond(mid) ? UNLIT : FLOOR); // the street lies a metre lower than the court
     for (let k = 0; k < STOREYS; k++) {
       const y = k * storey; if (!free && y + storey < WINGS) continue;
       wall(f, e, y, y + storey, (i * 5 + k * 3) % 7 < 4 ? ROOM : UNLIT); // most of the galleries behind it have light in the evening
@@ -42,7 +42,7 @@ function build(p, f, drop) {
   });
   p.prism(p.grow(RING, 0.12), TOP - 0.05, TOP + 0.2, RIM, SHEET);
   const rail = p.grow(RING, 0.05); rail.forEach((a, i) => { const b = rail[(i + 1) % rail.length]; p.limb([a[0], TOP + 0.75, a[1]], [b[0], TOP + 0.75, b[1]], 0.035, 0.035, RIM, 4); if (i % 2 === 0) p.limb([a[0], TOP + 0.15, a[1]], [a[0], TOP + 0.75, a[1]], 0.03, 0.03, RIM, 4); });
-  slidingDoors(f, p, ...DOOR, ...TIP.n, { metal: BAR, canopy: 0, y: p.ground(...DOOR) + 0.03, base: -drop - 0.5 });
+  slidingDoors(f, p, ...at(TIP, TIP.len / 2, -0.55), ...TIP.n, { metal: BAR, canopy: 0, out: 0.85, y: p.ground(...DOOR) + 0.03, base: -drop - 0.5 });
   // hoods over shafts, turned as the house is
   for (const [x, z, long, wide, h] of [[709, 2127.6, 2.4, 1.6, 0.9], [713, 2137.4, 2.6, 2, 1], [719.4, 2148.6, 2.6, 2.2, 1], [723.4, 2145, 1.9, 1.6, 0.8], [720.2, 2135.2, 1.8, 1.4, 0.8], [710.2, 2122.4, 1.2, 1, 0.6], [728.2, 2159.8, 1.8, 1.2, 0.7]]) {
     const [cx, cz] = local([[x, z]])[0], u = [0.43, 0.903];
