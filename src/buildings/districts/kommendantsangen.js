@@ -27,11 +27,7 @@ export const LOOKS = {
   koTan: town(['#a98a5f', '#b0946a', '#9c7c58'], { sheet: [RED, '#a5603f'] }),
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
   koBakery: { style: STONE, walls: ['#cdc4b0'], sheet: '#c9cccb' },
-  koPlaster: { style: STONE, walls: ['#d5cdba', '#cfc9bd'], sheet: '#8f5a4c' },
-  koPlasterDark: { style: STONE, walls: ['#cbc6bb', '#d5cdba'], sheet: BROWN },
-  koCorner: town(['#85604f'], { sheet: BROWN }),
   koRed36: { style: LAMELLA, plain: 1, walls: ['#8f5f4d'], brick: 1, foot: [3.6, '#a39c90'], roof: 'gabled', sheet: '#a5603f' },
-  koFactory: { style: LAMELLA, plain: 1, walls: ['#9d6751'], brick: 1, bands: { col: YELLOW_BRICK, from: -0.05, to: 0.05 }, sheet: '#9cc4b0' },
   anDickson: workers('#7d6358', 0.12),
   anDicksonClay: workers(CLAY, 0.12),
   anStriped: workers('#a5604e', 0.08),
@@ -58,11 +54,9 @@ const HOUSES = [
   // Block 6, Kastellanen, 1905 to 1907: brick; the steam bakery of 1900 with its dressed stone.
   [-652, 1433, 'koTan'], [-630, 1445, 'koTan'], [-653, 1481, 'koTan'], [-653, 1500, 'koTan'], [-640, 1519, 'koTan'], [-622, 1509, 'koTan'],
   [-642, 1545, 'koTan'], [-609, 1495, 'koTan'], [-665, 1458, 'koTower'], [-606, 1465, 'koBakery'],
-  // Block 7, Batteriet: plaster in the west, 1898 to 1905; the corner of Skanstorget; red brick on a stone ground floor, 1936.
-  [-591, 1350, 'koPlaster'], [-611, 1379, 'koPlasterDark'], [-632, 1404, 'koPlasterDark'], [-572, 1328, 'koCorner'], [-546, 1342, 'koRed36'], [-548, 1366, 'koRed36'],
+  // Block 7, Batteriet: red brick on a stone ground floor, 1936. The west, and the corset factory across the street, are in src/features/landmarks/kastellgatan.js.
+  [-546, 1342, 'koRed36'], [-548, 1366, 'koRed36'],
   [-556, 1391, 'koRed36'],
-  // Block 8, the corset factory of 1898.
-  [-624, 1323, 'koFactory'],
   // Annedal, Dickson's ten houses of 1875 to 1878. The map guesses one twice as high as the others.
   [-331, 1617, 'anDickson'], [-349, 1637, 'anDickson'], [-357, 1662, 'anDickson'], [-369, 1682, 'anDickson'], [-383, 1696, 'anDickson', 86], [-388, 1716, 'anDickson'],
   [-400, 1735, 'anDicksonClay'], [-414, 1750, 'anDicksonClay'], [-420, 1770, 'anDicksonClay'], [-399, 1782, 'anDicksonClay'],

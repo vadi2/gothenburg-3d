@@ -27,7 +27,7 @@ import build_leaf_cards as scans  # noqa: E402
 
 WIDE, HIGH, FOOT, CELL = 8.4, 12.6, -0.15, (256, 384)  # as in cards.js
 SQUARE, PIXELS = 13.6, 192  # m as in above.js; pack_pictures.py makes 128 pixels of these
-# Colours as in trees.js. long: a leaf with its stalk, m; gap: between leaves on a twig, m; hang: how much twigs bend down; through: light through a leaf.
+# Colours: pack_pictures.py turns them into those of trees.js. long: a leaf with its stalk, m; gap: between leaves on a twig, m; hang: how much twigs bend down; through: light through a leaf.
 KINDS = {
     'linden': dict(leaf='#4f6b38', bark='#5d574e', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),
     'birch': dict(leaf='#6b8149', bark='#d2cfc6', scan='LeafSet024', long=(0.05, 0.085), gap=0.045, hang=0.045, through=(1.1, 1.05, 0.5)),
