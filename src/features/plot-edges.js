@@ -2,7 +2,7 @@
 // yards.js, and the steps of stairs in gardens (garden-steps.js). It hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { farPicketFence, farStoneWall, picketFence, plainWall, railing, smoothWall, steelFence, stoneStep, stoneWall, terraceWall, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
+import { farPicketFence, farRailing, farStoneWall, picketFence, plainWall, railing, smoothWall, steelFence, stoneStep, stoneWall, terraceWall, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 
 const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once, twice as many of the simple ones. Round Överåsgatan (1800, 800), where most walls stand, that is as far as 100 m in Standard
@@ -22,7 +22,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, close = CLOSE[ctx.quality] ?? CLOSE.standard;
     const material = plotLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), meshes = {};
-    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['blocks', smoothWall], ['railing', railing], ['plain', plainWall], ['far-fence', farPicketFence], ['far-wall', farStoneWall], ['steel', steelFence], ['step', stoneStep], ['far-steel', (T) => steelFence(T, true)], ['terrace', terraceWall], ['far-terrace', (T) => terraceWall(T, true)]]) {
+    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['blocks', smoothWall], ['railing', railing], ['plain', plainWall], ['far-fence', farPicketFence], ['far-railing', farRailing], ['far-wall', farStoneWall], ['steel', steelFence], ['step', stoneStep], ['far-steel', (T) => steelFence(T, true)], ['terrace', terraceWall], ['far-terrace', (T) => terraceWall(T, true)]]) {
       const far = kind.startsWith('far-'), room = (far ? 2 : 1) * (ROOM[ctx.quality] ?? ROOM.standard);
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
