@@ -1,5 +1,6 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
+import * as anggardenRows from './anggarden-rows.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
@@ -34,6 +35,7 @@ import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
+import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
@@ -70,19 +72,24 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
+import * as toltorpTerraces from './toltorp-terraces.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
+import * as stureplatsen from './stureplatsen.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
+import * as slattaDamm from './slatta-damm.js';
+import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
 import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
+import * as lundbySchools from './lundby-schools.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -122,6 +129,8 @@ import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
+import * as skarVillas from './skar-villas.js';
+import * as skarClay from './skar-clay.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -131,11 +140,13 @@ import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
+import * as torpaHospital from './torpa-hospital.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
+  anggardenRows, // before a list for all of Änggården
   avenyn,
   bagaregarden,
   stampen,
@@ -171,12 +182,14 @@ const DISTRICTS = [
   garda,
   graberget,
   grimmered,
+  grimmeredAnnexes,
   gubbero,
   guldheden,
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
   hogsbohojd,
+  torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
@@ -199,9 +212,11 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
+  slattaDamm,
+  nansensgatan,
   sannegard,
   landala,
   landalaTown,
@@ -224,6 +239,7 @@ const DISTRICTS = [
   jakobsdal,
   rangeltorp,
   skarNorth,
+  skarVillas,
   orgryte,
   olskroken,
   olskrokstorget,
@@ -241,12 +257,14 @@ const DISTRICTS = [
   skarPairs, // only turns ridges
   skarSouth,
   skar,
+  skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   slakthuset,
   skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
   hokegardsgatan,
+  toltorpTerraces,
   toltorp,
   valhalla,
   parks,
