@@ -9,10 +9,10 @@ const NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the bal
 const noDoors = (to) => ({ balcony: { cols: [WHITE], from: NOWHERE, to } });
 
 /** Four floors round a yard: pairs of white balconies towards the south and on the outside. [x, z]: the middle of the house. */
-const yard = (x, z) => {
+const yard = (x, z, more) => {
   const pair = { every: 15.2, n: 2, w: 3.7, gap: 0.1, deep: 1.25, field: SHADE, screen: WHITE };
   return [x, z, { style: LAMELLA, walls: ['#8b5a49'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.5, eaves: 0.7, soffit: '#dcd8ce', ...noDoors(SOUTH),
-    dress: { stacks: [{ ...pair, to: SOUTH }, { ...pair, to: [-1, 0], away: [x, -z] }, { ...pair, to: [1, 0], away: [x, -z] }] } }];
+    dress: { stacks: [{ ...pair, to: SOUTH }, { ...pair, to: [-1, 0], away: [x, -z] }, { ...pair, to: [1, 0], away: [x, -z] }] }, stackRows: [10, 3.3], ...more }];
 };
 
 const tower = { style: LAMELLA, walls: ['#7c5245'], brick: 1, roof: 'gabled', sheet: SHEET, eaves: 0.35, soffit: WHITE };
@@ -59,7 +59,7 @@ const office = (x, z, top) => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick:
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
-  yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
+  yard(102, -2380), yard(-25, -2368), yard(-63, -2387, { stackRows: undefined }), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
   [126, -2354, hut('#d8d2c4', { brick: 0 })], [17, -2329, hut('#8b5a49')], [-90, -2332, hut('#8b5a49')], [123, -2331, hut('#8b5a49', { roof: 'gabled', pitch: 0.15, sheet: '#76818a' })], // in their yards
   toothed(324, -2394, 318, -2432), toothed(268, -2342, 262, -2380),
   [364, -2483, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9],

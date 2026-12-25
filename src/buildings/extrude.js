@@ -714,7 +714,7 @@ export const extruder = {
               look?.frontons,
             );
           }
-          const stacked = (homes || style === LAMELLA) && look?.stack !== 0 ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
+          const stacked = (homes || style === LAMELLA) && look?.stack !== 0 ? look?.stackRows ? addStackRows() : addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
           if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -950,6 +950,22 @@ export const extruder = {
             const up = 1.1 + 0.6 * chance2(u) + lift;
             chimney(t, px, py, ax, ay, hu, 0.36, y - (ridge ? 0.6 : 0.1), y + up);
             if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
+          }
+        }
+        return put;
+      }
+
+      /** Chimneys in a row along every wall, on the slope: `stackRows` is [m from one to the next, m in from the wall]. */
+      function addStackRows() {
+        const [every, off] = look.stackRows, up = off * (roof.hip?.slope ?? roof.rise / roof.inset), put = [];
+        stackLook();
+        for (let i = 0; i < outer.length; i += 2) {
+          const k = (i + 2) % outer.length, L = Math.hypot(outer[k] - outer[i], outer[k + 1] - outer[i + 1]), ax = (outer[k] - outer[i]) / L, ay = (outer[k + 1] - outer[i + 1]) / L;
+          const many = Math.round((L - 2 * off) / every);
+          for (let q = 0; q < many; q++) {
+            const u = off + (q + 0.5) * (L - 2 * off) / many, px = outer[i] + ax * u - ay * off, py = outer[i + 1] + ay * u + ax * off;
+            put.push([px, py]);
+            chimney(t, px, py, ax, ay, 0.45, 0.4, yE + up - 0.6, yE + up + 1.2);
           }
         }
         return put;
