@@ -370,11 +370,13 @@ async function pins() {
     same('a pin behind the card is not "here"', [await line(), await toNearest.isVisible()], ['2 places improved in the last hour', true]);
     await toNearest.focus();
     await hid.keyboard.press('Enter');
+    await hid.evaluate(() => { window.__game.ctx.fly.dist = 900; }); // other pins, perhaps: they are counted in the very next frame, that of a jump too
     if (reducedMotion === 'reduce') { await played(hid, 0.1); check('without motion at once', await hid.evaluate(() => Math.hypot(window.__game.ctx.fly.target.x, window.__game.ctx.fly.target.z) < 0.01)); }
     await played(hid, 3);
     const { x, y } = await pin.boundingBox();
     check('its button leads to the nearest one, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
     same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await toNearest.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here improved in the last hour', false, true, 'fly']);
+    await hid.evaluate(() => { window.__game.ctx.fly.dist = 650; });
     const x0 = () => hid.evaluate(() => window.__game.ctx.fly.target.x);
     if (reducedMotion !== 'reduce') {
       const press = (type, code) => hid.evaluate(([t, c]) => { dispatchEvent(new KeyboardEvent(t, { code: c })); }, [type, code]);
