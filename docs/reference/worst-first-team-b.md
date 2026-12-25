@@ -21,7 +21,7 @@ Numbers such as 53-2 stay with their row.
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-11 to 51-19 · **T59:** 51-2, 51-10, 59-1, 59-2
-- **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-2, 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16 · **T61:** 52-13, 61-1 to 61-8
+- **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-2, 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16, 60-1, 60-2 · **T61:** 52-13, 61-1 to 61-8
 - **T53:** 53-7, 53-22, in 53-9 the houses south of z 2300 · **T65:** 53-6, 53-11, 65-1 to 65-10, the rest of 53-9 · **T62:** 62-1 to 62-6, 53-20, 53-21 · **T63:** 63-1 to 63-8, 53-19
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-1 to 64-11
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-8
@@ -111,6 +111,8 @@ One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 | 52-22 | Mossebergsskolan's yard, 325,2809 | Lawn. | Paved, sand-coloured, with play things. | A seen | from above |
 | 52-15 | The old institution, -630,2450 | One wide mass with a blue-grey flat roof. | Narrow wings round two courts, steep dark slate-coloured roofs with gables and dormers, a paler wing in the south-east. | A seen; walls not known | from above |
 | 52-16 | -420,2590 | A flat pale brown roof. | A steep dark red-brown tile roof with several pointed gables and hips. | A seen | from above |
+| 60-1 | The round house by the pond, -1808,2487 | A grey sheet roof with folds, many-sided, on lawn. | Orange tiles in the middle, pointed, with a small copper-green top; round it a low ring of glass. Paved on three sides. | A seen | from above |
+| 60-2 | The restaurant at the large pond, -1175,2660 | One dark flat roof; lawn round it, a small terrace in the west. | A mid grey roof, a broad white band along the whole curve towards the water, plant along the east side. Paved terraces with hundreds of chairs on all sides but the south-east. | A seen | from above |
 | 52-7 | The school's low houses, 141,2182 and 165,2187 | Missing: lawn with hedges. | A long grey-roofed pavilion and one with four white roof strips, on the north side of the football pitch. | M (520 m²), A seen | 141,2236, 29 m up, yaw 0 |
 | 52-8 | The school yard, 110 to 240, 2130 to 2280 | Lawn with paths. | Asphalt with painted games between the houses, a sand-coloured play hut. | A seen | same |
 | 52-9 | Zoologen, -450,2091 | One pale block. | Two long, narrow dark-roofed houses side by side with a gap. | A seen | from above |
