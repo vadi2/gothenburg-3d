@@ -6,18 +6,26 @@ import { settleHouses } from './settle.js';
 // `seed`: under 153 a ground floor of brick, under 190 of stone, above that of plaster; these are the well-kept ones, with white window frames.
 // `felt` is the colour of the tiles here, as on the map: extrude.js tones it down.
 const boards = (walls, seed, felt) => ({ style: LANDSHOVDING, walls, seed, roof: 'gabled', tiles: 1, felt });
-const RED = '#b8694c', WORN = '#a35c47';
+const RED = '#b8694c', WORN = '#a35c47', BROWN = '#5f4335', WHITE = '#f4f1e8';
+const dressed = (look, ...art) => ({ ...look, art });
+/** A white pediment with a half-round window, as on Härlandavägen. */
+const pediment = (spot, w, up) => ({ kind: 'front', spot, w, up, deep: 5, shape: 'pediment', hex: '#d3cebf', trim: WHITE, roof: RED, ...(w > 6 && { lunettes: [[0, 0.55, 0.75]], pilasters: [-w / 2 + 0.2, w / 2 - 0.2] }) });
+/** The broad gable of a corner house at Uddevallaplatsen: windows in an upright group between small half-round ones. */
+const swung = (spot, w, up) => ({ kind: 'front', spot, w, up, deep: 7, shape: 'swung', hex: BROWN, trim: WORN, roof: WORN, windows: [[-1.1, 0.5, 0.9, 1.4], [0, 0.5, 0.9, 1.4], [1.1, 0.5, 0.9, 1.4], [0, 2.4, 0.9, 1.1]],
+  lunettes: [-1, 1].map((e) => [e * (w * 0.2 + 0.7), 0.7, 0.35]) });
 
 export const LOOKS = {
-  uddevallaplatsen: boards(['#5f4335'], 124, WORN),  // dark brown boards on handmade red brick
-  kinnekulle: boards(['#ddd7c6'], 205, RED),         // light boards on plaster
-  halleberg: boards(['#e0dccf'], 76, RED),           // light boards on handmade brick
+  uddevallaplatsen: dressed(boards([BROWN], 124, WORN), swung([2284.8, 1158.8], 13.6, 5.6), swung([2290.6, 1179.4], 7.4, 4.6),
+    { kind: 'bays', spots: [[2335, 1063], [2349, 1071], [2363, 1079]], w: 2.6, hex: BROWN, roof: WORN }), // dark brown boards on handmade red brick
+  kinnekulle: dressed(boards(['#ddd7c6'], 205, RED), pediment([2589, 1090.9], 9, 2.6), pediment([2616.8, 1161.2], 4.4, 1.5), { kind: 'bays', spots: [[2616.8, 1161.2]], w: 3, hex: '#ddd7c6', roof: RED }), // light boards on plaster
+  halleberg: dressed(boards(['#e0dccf'], 76, RED), pediment([2699.5, 1113.9], 11, 2.9)), // light boards on handmade brick
   kungalvNorth: boards(['#8d6f4c'], 124, WORN),      // 1917, national romantic
-  kungalvSouth: boards(['#d8d0b8'], 217, RED),       // 1924, light, on a light ground floor
+  kungalvSouth: dressed(boards(['#d8d0b8'], 217, RED), { kind: 'front', spot: [2403, 1315.6], w: 5.6, up: 2.3, deep: 4, shape: 'arch', hex: '#d8d0b8', trim: WHITE, roof: RED, lunettes: [[0, 0.5, 0.8]] }), // 1924, light, on a light ground floor
   bagarLight: boards(['#d6c69c', '#cfd2c6', '#d9d3bf', '#c8bb9a'], 205, RED), // the 1920s' classicism
   bagarBrick: boards(['#cdb98a', '#b9c0b2', '#d5cfbd'], 76, WORN),
   widowsHome: boards(['#b3a27c'], 189, WORN),        // on a ground floor of rough stone
-  pensionersHome: { style: LAMELLA, plain: 1, walls: ['#dedbd0'], roof: 'hipped', pitch: 0.7, tiles: 1, felt: WORN },
+  pensionersHome: { style: LAMELLA, plain: 1, walls: ['#dedbd0'], roof: 'hipped', pitch: 0.7, tiles: 1, felt: WORN,
+    towers: [[2405, 1239.9, 2.1, 'hat', 0.3, 0, '#4b4f4c'], [2405, 1239.9, 0.6, 'ball', 1.7, 3, '#4b4f4c']] }, // a ball on the low roof of the corner tower
   substation: { style: LAMELLA, plain: 1, walls: ['#c2b69c'], roof: 'gabled', pitch: 0.9, tiles: 1, felt: WORN },
   boardSchool: { style: WOOD, walls: ['#5e4332'], roof: 'gabled', tiles: 1, felt: WORN },
   parishHall: { style: WOOD, walls: ['#d3cbb2'], roof: 'gabled', pitch: 0.9, tiles: 1, felt: RED },
