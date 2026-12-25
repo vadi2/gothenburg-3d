@@ -83,8 +83,7 @@ ${KIT_VERTEX}`;
 // more than then. Each limb is a stick with round ends: [bone, where its other end is, radius in m].
 const LIMBS = ['L', 'R'].flatMap((s) => [[`Bip01_${s}_UpperArm`, `Bip01_${s}_Forearm`, 0.055], [`Bip01_${s}_Forearm`, `Bip01_${s}_Hand`, 0.05], [`Bip01_${s}_Hand`, `Bip01_${s}_Finger2`, 0.045]]).concat([['Bip01_Spine1', 'Bip01_Neck', 0.13]]);
 const LIMB_VERTEX = /* glsl */`
-uniform vec4 uLimbA[${LIMBS.length}]; uniform vec3 uLimbB[${LIMBS.length}]; // at rest: one end and the number of the bone, the other end
-uniform float uLimbR[${LIMBS.length}];
+uniform vec4 uLimbA[${LIMBS.length}], uLimbB[${LIMBS.length}]; // at rest: one end and the number of the bone, the other end and the radius
 float limbHides(vec3 p, vec3 n, vec3 a, vec3 b, float r) {
   vec3 ba = b - a, to = a + ba * clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0) - p;
   float d = max(length(to), r);
@@ -93,9 +92,9 @@ float limbHides(vec3 p, vec3 n, vec3 a, vec3 b, float r) {
 float limbsHide(vec3 at, vec3 n, vec3 atRest, vec3 nRest) {
   float open = 1.0;
   for (int i = 0; i < ${LIMBS.length}; i++) {
-    mat4 bone = scanBone(uLimbA[i].w);
-    float now = limbHides(at, n, (bone * vec4(uLimbA[i].xyz, 1.0)).xyz, (bone * vec4(uLimbB[i], 1.0)).xyz, uLimbR[i]);
-    open *= 1.0 - clamp(now - limbHides(atRest, nRest, uLimbA[i].xyz, uLimbB[i], uLimbR[i]), 0.0, 0.9);
+    mat4 bone = scanBone(uLimbA[i].w); vec3 a = uLimbA[i].xyz, b = uLimbB[i].xyz; float r = uLimbB[i].w;
+    float now = limbHides(at, n, (bone * vec4(a, 1.0)).xyz, (bone * vec4(b, 1.0)).xyz, r);
+    open *= 1.0 - clamp(now - limbHides(atRest, nRest, a, b, r), 0.0, 0.9);
   }
   return 1.0 - open;
 }`;
@@ -138,7 +137,7 @@ const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), bareSkin)) * directLight.color *`);
 
-/** lives: the nearest level says how lids, eyes and mouth move (face.js); far: m, to where it is drawn. */
+/** lives: the nearest level says how lids, eyes and mouth move (face.js); far: m, to where it is drawn; grips: uniforms with places on the body. */
 function materials(ctx, person, lives, far, texture, bones, night, wet, grips, photo, joints) {
   const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
@@ -287,7 +286,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
     const foot = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
-    const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end]) => joint(end)) }, uLimbR: { value: LIMBS.map(([, , r]) => r) } };
+    const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end, r]) => new THREE.Vector4(...joint(end), r)) } };
     const lives = !!parts[0].geometry.attributes._ways;
     const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
     if (photo) ctx.sky?.reflect?.(mat);
@@ -559,8 +558,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   let frame = 0, dt = 0, moved = false;
-  // sky-contact.js puts a soft shadow under everybody listed here.
-  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
+  // sky-contact.js puts a soft shadow under everybody listed here, and traffic.js stops for them.
+  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16), count: ROWS } });
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },

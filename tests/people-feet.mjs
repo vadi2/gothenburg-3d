@@ -3,7 +3,7 @@
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
-// And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
+// Drivers brake for them. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
@@ -16,6 +16,7 @@ const OFF = 0.07;          // m between feet and ground that counts as wrong; sl
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
+const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
 /** Ten minutes in the life of a face, 30 pictures a second; and do the models say what can move? */
@@ -83,13 +84,14 @@ try {
   // Everybody who is drawn, as [x, y, z, how they sit (0: not)]: the built figures, and near the camera the photographed people.
   await page.evaluate(() => {
     window.__everybody = () => {
-      const { ctx } = window.__game, all = [], seats = ctx.crowd.groups.filter((g) => g.mode === 'sit' && g.up < 0.5);
+      const { ctx } = window.__game, all = [], away = (g, x, z) => Math.hypot((g.bench?.x ?? g.x) - x, (g.bench?.z ?? g.z) - z), sitting = (g) => g.mode === 'sit' && g.up < 0.5;
       for (const layer of ['people-close', 'people-near', 'people-far', 'people-scanned']) {
         const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry?.attributes.aAnim.array;
         for (let i = 0; i < m.count; i++) {
           const [x, y, z] = a.slice(i * 16 + 12, i * 16 + 15);
-          // The photographed ones do not tell: whoever is in the place of a group that sits.
-          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : seats.some((g) => Math.hypot((g.bench?.x ?? g.x) - x, (g.bench?.z ?? g.z) - z) < (g.bench ? 0.8 : 1.6)) ? 5 : 0;
+          // The photographed ones do not tell: whoever is in the place of a group that sits, and not nearer to one that walks by.
+          const near = pose ? null : ctx.crowd.groups.reduce((a, b) => (away(b, x, z) < away(a, x, z) ? b : a));
+          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : sitting(near) && away(near, x, z) < (near.bench ? 0.8 : 1.6) ? 5 : 0;
           all.push([x, y, z, sits]);
         }
       }
@@ -225,6 +227,30 @@ try {
     }
     return { all: all.length, sitting: sitting.length, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
+  // Drivers see the photographed people too: one of them, put on the road ahead of a car, is seen by its driver. Not always: some are about to turn off.
+  const drivers = await page.evaluate(async ([x, z]) => {
+    const { ctx, land } = window.__game, tried = new Set();
+    ctx.mode = 'ride';
+    land(x, z);
+    let asked = 0, braked = 0;
+    for (let i = 0; i < 1500 && asked < 5; i++) {
+      ctx._update(1 / 30);
+      if (i % 20 === 0) await new Promise((r) => setTimeout(r));
+      const v = i > 200 && i % 30 === 0 && ctx.traffic.vehicles.find((o) => o.amongPeople && !o.gone && o.speed > 4 && o.onFoot === Infinity && !tried.has(o));
+      const like = v && ctx.crowd.groups.find((g) => g.members.length === 1 && g.members[0].scan && !g.table && !g.bench)?.members[0];
+      if (!like) continue;
+      tried.add(v);
+      land(v.x + Math.cos(v.heading) * 7, v.z - Math.sin(v.heading) * 7); // near enough for everybody to be photographed, once the camera is there
+      for (let k = 0; k < 6; k++) ctx._update(1 / 30);
+      const sin = Math.sin(v.heading), cos = Math.cos(v.heading), at = v.type.length / 2 + 4;
+      const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
+      let photographed = false, seen = false;
+      for (let k = 0; k < 12; k++) { ctx._update(1 / 30); if (k > 3) { photographed ||= g.members[0].scan?.row >= 0; seen ||= v.onFoot < Infinity; } }
+      ctx.crowd.remove(g);
+      if (photographed && !v.gone) { asked++; if (seen) braked++; }
+    }
+    return { asked, braked, tried: tried.size };
+  }, DRIVERS);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
@@ -243,8 +269,9 @@ try {
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
+  if (drivers.asked < 5 || drivers.braked < 3) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
-  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, failures }, null, 1));
+  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, drivers, failures }, null, 1));
   console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;

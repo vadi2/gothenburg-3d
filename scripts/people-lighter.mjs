@@ -9,11 +9,13 @@ export const NEAR = { body: (n) => n * 0.4, face: 2000, weights: [[0.15, 1], [0.
 export const FAR = { body: () => 1000, face: 700, weights: [[0.05, 0.4], [0.3, 4]], solid: true }; // solid: without the inside of mouth, nose and eyelids, which would come through the face
 const HIDDEN = 0.6; // share of the sky (people_shade.mjs) from which a corner of the head is inside
 
+/** All numbers of an attribute as they are meant, not as they are packed. */
+export const read = (a) => { const size = a.getElementSize(), out = new Float32Array(a.getCount() * size), e = []; for (let i = 0; i < a.getCount(); i++) out.set(a.getElement(i, e), i * size); return out; };
+
 /** Makes one level anew from a finer one: first the body gets simpler with the face held still, then the face with the body held still. */
 export function lighter(doc, source, target, { body, face: most, weights, solid }) {
   const root = doc.getRoot(), prim = (n) => root.listMeshes().find((m) => m.getName() === n).listPrimitives()[0], from = prim(source), to = prim(target);
   const keys = (solid ? to : from).listSemantics(); // only the nearest has a face that lives
-  const read = (a) => { const size = a.getElementSize(), out = new Float32Array(a.getCount() * size), e = []; for (let i = 0; i < a.getCount(); i++) out.set(a.getElement(i, e), i * size); return out; };
   const pos = read(from.getAttribute('POSITION')), nor = read(from.getAttribute('NORMAL')), uv = read(from.getAttribute('TEXCOORD_0')), n = pos.length / 3;
   const face = Uint8Array.from({ length: n }, (_, i) => +(uv[i * 2] > 0.6667 && uv[i * 2 + 1] < 0.5)), rest = face.map((f) => 1 - f);
   const attrs = new Float32Array(n * 5);
