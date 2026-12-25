@@ -198,6 +198,8 @@ const TURNED = [
   [3765, -791], [3774, -864], [3749, -897], [3584, -773], [3504, -598], [3578, -550], [3793, -826], [3592, -549], [3610, -902], [3772, -846], [3790, -790], [3687, -625], [3542, -647], [3792, -808], [3553, -882],
 ];
 const BOXES = new Set(['kallBoxWest', 'kallBoxEast', 'kallBoxLow', 'kallBoxAnnexe']);
+// Doors where paths end at a wall in the photo of 2025: look of the house, [x, z] in metres.
+const PATH_ENDS = { kallCopper_NORTH_LOW: [3856.7, -1540], kallCopper_SOUTH_LOW: [3842, -1514.3] };
 // Flats round a corner: a ridge along each wing.
 const CORNERS = [[3513, -822], [3519, -854], [3694, -948], [3679, -815], [3488, -859], [3551, -856]];
 
@@ -209,6 +211,7 @@ export function settle(buildings, chance) {
     if (here && houseAt(TURNED, b.r[0])) b.rx = 1;
     if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
     if (here && BOXES.has(b.look)) b.doors = []; // the villa of boxes has its doors in the first one
+    if (PATH_ENDS[b.look]) b.doors = PATH_ENDS[b.look];
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
