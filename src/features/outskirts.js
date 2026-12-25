@@ -40,7 +40,7 @@ const BUILT = [
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
-  [-1000, -3120, -505, -2695], [-1000, -2695, -860, -2538], // the works along the railway, pipeline/beyond_edge.py
+  [-1000, -3119.5, -505, -2695], [-1000, -2695, -860, -2538], // the works along the railway, pipeline/beyond_edge.py
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;

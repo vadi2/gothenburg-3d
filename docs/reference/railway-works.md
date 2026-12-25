@@ -9,7 +9,7 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 - **West of the brook, north of the street:** six long stores of one or two floors, 4.5 to 7 m high, 17 to 20 m deep. Each lies under one slope of about 4 degrees, in dark grey sheet; two and two turn their low sides to each other, with a strip of
   grass between them. Cars stand along both long sides, close together, and in a pound at -945,-2942.
 - **Inside the bend of the street** (-1000 to -900, -2950 to -2780): halls under pale and dark roofs, a slate-grey wing with a glazed front (guessed), a yard with open containers along its fence.
-- **South of that:** a club house in three parts (-952,-2717) and a yard of about 130 containers, blue, white and rust, from -960,-2706 to -926,-2637. That some stand two high is a guess from their shadows. The hall of white cloth is at -984,-2652 in the photo;
+- **South of that:** a club house in three parts (-952,-2717) and a yard of about 110 containers, blue, white and rust, from -960,-2706 to -926,-2637. That some stand two high is a guess from their shadows. The hall of white cloth is at -984,-2652 in the photo;
   the base map has it 8 m further east.
 - **Between the brook and the railway street:** two dusty yards, with rows of open orange and rust-red containers (-820 to -795, -2895 to -2868), a hall in three parts (-778,-2787) and pale cabins. The ground is drawn as asphalt: the game's gravel is far more yellow than it is here.
 - **The depot in the loop** (-740 to -612, -2915 to -2795): three low houses with red-brown roofs. The two coaches in the photo are left out.
