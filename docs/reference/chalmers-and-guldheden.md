@@ -46,7 +46,7 @@ The heights are the roofs' level on the base map above the city's laser-scanned 
   six bikes at simple hoops, lawn with a long low bench of rough granite blocks and a wooden seat.
 - *Game*: yellow brick with red balconies, white plaster beside it, a shop front, six floors.
 
-**Student union**, inner court, about 515,2030 facing west: brick `#684232` with **pale stone squares set in at every corner of the frames**; two large openings with
+**Student union**, from the square with the white frame, about 480,2005 facing southwest (first noted as 515,2030; the gable of 1952 can only stand to the left from here): brick `#684232` with **pale stone squares set in at every corner of the frames**; two large openings with
 red curtains behind, a glass balcony. To the left the steep gable of the first union house of 1952: orange-red brick `#7c4832`, a lopsided roof of **dark grey glazed tiles `#7e808a`** nearly down
 to the ground floor. Ground: large pale slabs `#c3bab0` with bands and rings of small setts, bare trees standing in the paving. The game has a lawn with a grove here.
 
@@ -157,9 +157,23 @@ White Arkitekter, listed as 2015: two houses with rounded corners, joined by a b
 From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
 with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
 In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
-on the upper steps, and the closed walls of the top boxes, which have windows here. A Working Lab (2019) is another house, not built yet.
+on the upper steps, and the closed walls of the top boxes, which have windows here.
 Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
 across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
+
+### A Working Lab, Sven Hultins plats, 677,2380
+
+Tengbom, 2019: `src/features/landmarks/working-lab.js`. **Seen** (the architects' and the magazine Trä's photos and section): red glass in bands, 27 bays to the street, a hall of glass from the
+second to the fourth floor over bays 8 to 14, the entrance under it, three floors that step back, deep red `#b02308` in daylight. **Measured:** plan and roof edge of the front, 15.0 m above
+the ground, in the city's survey; the steps, 4.6, 3.5 and 4.5 m to the street and about 2.6 m at the ends, in the aerial photo of 2025 with its lean taken out, and against the section; sedum on the
+terraces, solar panels and roof lights in the photo. **Assumed:** the back, which rises five floors before the first step in the section; which panes are lit.
+The game's ground runs from 43.5 to 45.7 m round it, the survey's is level at 47.0 m: the plinth is hidden or shows by up to a metre at the corners.
+
+### Chalmers from the air: panels, roof lights and yards
+
+**Seen** in the city's aerial photo of 2025: the solar panels on nine roofs and the two rows of roof lights over the hall between the old wings of Vasa hospital
+(`src/buildings/districts/campus-panels.js`, with how far each house leans in the photo, read off its roof edge against the survey), and the yards of asphalt and slabs
+(`YARDS` in `pipeline/asphalt_yards.py`, traced to about 2 m). **Not yet right:** the square south of chemistry has reddish slabs, the game's yards are all asphalt; the walks by the hospital wings lie half in shadow in the photo, their edges are guesses.
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.

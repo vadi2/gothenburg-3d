@@ -44,8 +44,7 @@ export const LOOKS = {
   // The block north of it, Aschebergsgatan 23 to 31 and Erik Dahlbergsgatan 40 to 48: the sheet behind the tiles changes colour from house to house.
   ltSheetRed: redBrick('#9c4440'), ltSheetPink: redBrick('#96595a'), ltSheetGrey: redBrick('#77827f'), ltSheetBrown: redBrick('#5f5155'),
   ltErikRed: { ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#8f4340', 1], felt: '#b9693f' },
-  ltHospital: { style: STONE, walls: ['#d8bd7c'], seed: 40, roof: 'hipped', sheet: '#c9cdcb', pitch: 0.7 }, // Holtermanska sjukhuset, 1894: yellow render with red brick
-  ltPassage: { style: LAMELLA, walls: ['#d8bd7c'], roof: 'gabled', sheet: '#b9bfc0', pitch: 0.35, plain: 1 },
+  ltBoiler: { style: LAMELLA, walls: ['#b7a468'], brick: 1, roof: 'hipped', sheet: '#d6d9d6', pitch: 0.4, plain: 1 }, // of the Holtermanska hospital, whose other houses are in features/landmarks/holtermanska.js
   ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan
   ltCentre: { style: MODERN, walls: ['#a79d8a'], seed: 60, foot: [4, '#5f2c28'], roof: 'flat', cap: '#6b4a40', board: 0.9 },
   ltSixties: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, felt: '#a9684c', tiles: 1 },
@@ -66,7 +65,7 @@ const HOUSES = [
   [235.3, 1481, 'ltHovdingPale'],
   [292.6, 1366.0, 'ltRedStreet'], [308.9, 1400.7, 'ltRedStreet'], [319.8, 1441.8, 'ltRedStreet'], [310.6, 1468.5, 'ltYellowStrips'], [287.4, 1489.0, 'ltYellow'], [275.4, 1459.5, 'ltErikBrown'], [275.4, 1440.7, 'ltErikBrown'], [273.6, 1422.2, 'ltErikBrown'], [271.0, 1404.4, 'ltErikBrown'], [266.2, 1385.5, 'ltErikBrown'], [266.4, 1368.6, 'ltRedStreet'],
   [344.6, 1789.3, 'ltSwanPale'], [353.1, 1782.5, 'ltSwanPale'], [365.8, 1779.8, 'ltSwanPale'], [384.9, 1765.7, 'ltSwanPale'], [392.8, 1779.4, 'ltSwanPale'], [388.4, 1800.8, 'ltSwanPale'], [389.2, 1819.5, 'ltSwanPale'], [388.6, 1829.8, 'ltSwanRed'], [351.6, 1801.8, 'ltSwanRed'], [360.6, 1812.4, 'ltSwanRed'], [366.8, 1824.2, 'ltSwanRed'], [374.6, 1835.7, 'ltSwanRed'], [383.1, 1852.8, 'ltSwanRed'],
-  [314.9, 1822.8, 'ltHospital'], [280.8, 1836.3, 'ltHospital'], [308.8, 1862, 'ltHospital'], [348.4, 1871.2, 'ltHospital'], [325.9, 1848.8, 'ltPassage'],
+  [293.2, 1863.9, 'ltBoiler'],
   [254.9, 1623, 'ltSchool'], [240.1, 1566.8, 'ltCentre'], [127.1, 1507.6, 'ltSixties'], [104.5, 1518.1, 'ltSixties'], [41, 1483, 'ltSixties'], [64, 1482, 'ltSixties'], [52.9, 1482.8, 'ltSixties'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
 ];
 
