@@ -40,6 +40,8 @@ const VISIBLE = 500;       // metres; tiles further than this from the camera ar
 const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
+// Trades that keep each other company. Two of any other in one row, such as two pharmacies, look like a mistake, and the map sometimes has one shop under two names.
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -248,6 +250,9 @@ export default {
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
+      let built = !ctx.buildings?.ready;
+      ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
+      while (!built) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are
       while (ctx.outskirtsComing) yield true; // no shopfront against a house just beyond the map
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
@@ -264,8 +269,8 @@ export default {
       yield* furnishYards(ctx, yardWood);
       yield;
       hangFlags(ctx, segments);
-      yield* endFronts(ctx, shops);
-      ctx.buildings?.ready?.then(() => hangLights(ctx)); // the houses are built by then, or soon will be
+      endFronts(ctx, shops);
+      ctx.buildings?.ready?.then(() => hangLights(ctx)); // not if they could not be built
       return shops;
     })();
     // Cinematic: gloss paint and metal reflect the real sky. Standard keeps a cheap hint of it.
@@ -594,8 +599,9 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     }
     return false;
   };
-  const sameNextDoor = (s, type) => {
-    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14) return true;
+  /** Is there a shop of this trade within 14 m? inRow: only one that faces the same way counts, none across the street or inside the house. */
+  const sameNextDoor = (s, type, inRow = false) => {
+    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14 && (!inRow || (!o.indoor && s.nx * o.nx + s.nz * o.nz > 0.7))) return true;
     return false;
   };
   // Which window drawing: a stable pick, but not one that a shop next door already shows.
@@ -651,7 +657,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       const cost = d + s.street.penalty;
       if (cost < bc) { bc = cost; best = s; }
     }
-    if (!best) continue;
+    if (!best || (!SIDE_BY_SIDE.has(p.type) && sameNextDoor(best, p.type, true))) continue;
     open(best, p.type, p.i, p.paint);
   }
 
@@ -686,10 +692,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
 }
 
 /** Fills in `top`, how high each front of its own goes: up to the bare wall between two rows of windows of the house, which the extruder's worker knows. */
-function* endFronts(ctx, shops) {
-  let built = !ctx.buildings?.ready;
-  ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
-  while (!built) yield true;
+function endFronts(ctx, shops) {
   const { data, walls } = ctx.buildings ?? {};
   const at = new Map(walls ? data.map((b, i) => [b, i * WALL]) : []); // without the list all fronts are of one height
   for (const s of shops) {
@@ -747,7 +750,7 @@ function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const hung = balconiesOf(b);
+  const hung = [...balconiesOf(b), ...ctx.buildings?.hung?.get(b) ?? []];
   for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
   const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), windows = windowsOf(ctx, b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
@@ -1154,7 +1157,10 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
   t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
   if (box) t.box(u - 0.055, u + 0.055, y0 - 0.02, y1 + 0.02, d0 - 0.02, d1 + 0.02, '#2b2c2d', true);
-  else for (const a of [-1, 1]) t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+  else for (const a of [-1, 1]) {
+    t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+    const d = a < 0 ? d0 + 0.17 : d1 - 0.17; t.box(u - 0.1, u + 0.1, y1 + 0.045, y1 + 0.065, d - 0.01, d + 0.01, '#232323'); // what holds both to the arm
+  }
   for (const a of [1, -1]) {
     const first = t.kind.length, d = a > 0 ? [d1, d0] : [d0, d1];
     t.k = 0; t.quad([[u + a * e, y0, d[0]], [u + a * e, y0, d[1]], [u + a * e, y1, d[1]], [u + a * e, y1, d[0]]], '#ffffff', ic, glow);
