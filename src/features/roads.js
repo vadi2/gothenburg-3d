@@ -61,7 +61,7 @@ export default {
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
-          else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, STONE_RED.rows) });
+          else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, STONE_RED.rows), tips: s.e });
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
           else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
