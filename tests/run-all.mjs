@@ -185,21 +185,19 @@ async function runAll(names, pages) {
   const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (result.memory ? again : results).push(result);
   let taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
-  const fits = (gb) => !taken || taken + gb <= room;
+  const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
-  /** The next test that fits beside what is running, or null when none is left. */
+  /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
   const take = async () => {
     for (; others.length; await pause()) {
       const i = others.findIndex(({ test }) => fits(memory(test) + wanted));
-      if (i >= 0) return others.splice(i, 1)[0];
+      if (i >= 0) { taken += memory(others[i].test); return others.splice(i, 1)[0]; }
     }
     return null;
   };
   const runOther = async (next) => {
-    const gb = memory(next.test);
-    taken += gb;
     done(await run(next));
-    taken -= gb;
+    taken -= memory(next.test);
   };
   const openWhenRoom = async () => {
     wanted += LOADING;
