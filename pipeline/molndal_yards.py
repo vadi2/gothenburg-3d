@@ -31,6 +31,9 @@ YARDS = {
         ("bare", [LineString([(2341, 3556), (2338, 3566), (2342, 3580)]).buffer(0.9)]), ("grass", None)]),
     "Krokslätts Parkgata, south": (Polygon([(2349.5, 3622), (2368.5, 3615), (2396.5, 3674.5), (2376.5, 3682.5)]), [
         ("bare", [LineString([(2367, 3617), (2393.5, 3674), (2377, 3680.5)]).buffer(0.9), LineString([(2366, 3633), (2374, 3630)]).buffer(0.8)]), ("grass", None)]),
+    # The garden between two long houses, and the lawn at the western end of the northern one; its bushes and trees are not here
+    "Göteborgsvägen, the garden at 2410, 3730": (Polygon([(2379, 3731.5), (2387, 3729.5), (2398, 3723), (2412, 3719), (2419, 3715.5), (2432, 3709.5), (2438.5, 3730), (2437, 3732.3), (2386, 3748), (2383, 3742)]), [("grass", None)]),
+    "Göteborgsvägen, its western end": (Polygon([(2366.5, 3716), (2371, 3713), (2377.5, 3728), (2371.5, 3727.5)]), [("grass", None)]),
     # between the long house and two of the towers south of the mill; the map has one from house to house. The asphalt round it: asphalt_yards.py. What stands on it is invented by src/yards/play.js
     "the play yard at 2535, 4247": (Polygon([(2524, 4252), (2530, 4245), (2538, 4238), (2545, 4238), (2546, 4247), (2536, 4251), (2527, 4256)]), [("playground", None)]),
 }
