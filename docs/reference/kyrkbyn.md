@@ -31,7 +31,6 @@ long slabs at (-3310,-906) and (-3264,-878) are white under flat white roofs wit
 **Byalagsgatan and the rock south of it**, from the city's aerial photos of 2015 to 2025, no street photo and no written source found:
 - Two towers (-3346,-269; -3319,-290): white walls, windows in staggered rows, a gabled roof of pale yellow sheet; in its low north-western side a room under green sheet with a corner left open as a terrace.
   Assumed in the game: the size and exact place of the windows, and the entrances towards the drive between the two.
-  In the game the windows stand in line and the terrace is missing.
 - Two houses north of the library (-3554,-593; -3521,-605), a building site in 2017: orange tiles with white patches of flat roof between them. The south walls
   look like pale red brick with glazed balconies; that the other walls are brick too is assumed. The white patches are missing.
 - Two slabs (-3268,-390; -3228,-396): white, low roofs of grey-brown felt (drawn as sheet), balconies to the west. Two more (-3223,-588; -3240,-515): brown tiles, balconies to the west,

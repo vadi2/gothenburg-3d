@@ -16,10 +16,10 @@ const SHIFT = [0, 1.7, 0.6, 2.3, 1.1, 0.2], TOWER_WHITE = '#dedcd4', TOWER_GREEN
 const ROUND = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]]; // a wall takes the first that fits
 const staggered = SHIFT.flatMap((u, floor) => [{ u: u + 0.3, w: 2, win: 2 }, { u: u + 4.1, w: 0.9, win: 1 }].map((p) => ({ ...p, y: [floor * FLOOR + 0.9, floor * FLOOR + 2.3] })));
 const ENTRANCE = { u: 6.2, w: 1.1, door: '#5c6367', over: 1, once: 1 };
-/** `door`: the side towards the drive between the two, one of ROUND, where the entrance is assumed. */
+/** `door`: the side towards the drive between the two, where the entrance is assumed. */
 const rockTower = (door, ring) => ({
   style: LAMELLA, walls: [TOWER_WHITE], blind: 1, gable: TOWER_WHITE, sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 2, fresh: 1, plain: 1, trim: 1,
-  terrace: { unit: 7.4, white: '#6d7376', alike: 1, fronts: ROUND.map((to) => ({ to, parts: `${to}` === `${door}` ? [...staggered, ENTRANCE] : staggered })) },
+  terrace: { unit: 7.4, white: '#6d7376', alike: 1, fronts: [{ to: door, parts: [...staggered, ENTRANCE] }, ...ROUND.map((to) => ({ to, parts: staggered }))] },
   tower: { ring, h: 23.4, wall: TOWER_WHITE, gable: TOWER_WHITE, blind: 1, cap: TOWER_GREEN, deck: TOWER_GREEN, noPlant: 1 },
 });
 
@@ -45,8 +45,8 @@ export const LOOKS = {
   // Later houses: a bent one of 2016 in red under red sheet, two long white slabs under flat roofs.
   kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 2, roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
   // Two white towers on the rock by Biskopsgatan; two houses finished after 2017 north of the library in brick under orange tiles.
-  kyrkTowerWest: rockTower([0.7, 0.7], [-3349.9, 278.6, -3344.6, 272.2, -3350.6, 266.3, -3353.7, 271, -3351.2, 273.1, -3353.3, 276]),
-  kyrkTowerEast: rockTower([0, -1], [-3328.9, 294.6, -3320.6, 292.1, -3322.4, 284.5, -3327, 285.9, -3326, 289.1, -3330.3, 289.6]),
+  kyrkTowerWest: rockTower([0.3, 0.95], [-3349.9, 278.6, -3344.6, 272.2, -3350.6, 266.3, -3353.7, 271, -3351.2, 273.1, -3353.3, 276]),
+  kyrkTowerEast: rockTower([-0.26, -0.97], [-3328.9, 294.6, -3320.6, 292.1, -3322.4, 284.5, -3327, 285.9, -3326, 289.1, -3330.3, 289.6]),
   kyrkOrange: { style: LAMELLA, walls: ['#a87a66'], brick: 1, felt: ORANGE, roof: 'gabled', pitch: 0.45, tiles: 2, fresh: 1, boxes: { at: [] }, balcony: { cols: ['#d3d8d8'], every: 4, to: [-0.24, -0.97] } },
   // The care home on Byalagsgatan: wings under low hipped roofs of grey sheet, dark brick.
   kyrkCare: { style: LAMELLA, plain: 1, walls: ['#7d5749'], brick: 1, roof: 'gabled', pitch: 0.22, sheet: '#666d70', tiles: 2, boxes: { at: [] } },

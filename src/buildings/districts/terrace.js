@@ -12,12 +12,19 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
  * A box with `win` and `y` has a window instead of the garage door. `off`: how far out from the wall a box stands (a shed in the garden), or how
  * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall.
+ * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
+ * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. Returns where the doors are, in metres along it; `solid` gets
  * the outline [x, z, ...] of every box.
  */
 export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, ground }, solid) {
-  const nx = uy, nz = ux, front = d.fronts.find((f) => nx * f.to[0] - nz * f.to[1] > 0.8), doors = [];
-  if (!front || L < d.unit * 0.8) return doors;
+  const nx = uy, nz = ux, front = d.fronts?.find((f) => nx * f.to[0] - nz * f.to[1] > 0.8), doors = [];
+  const placed = d.homes?.flatMap(({ line: [x0, y0, x1, y1], parts }) => {
+    const s0 = (x0 - ax) * ux + (y0 - ay) * uy, s1 = (x1 - ax) * ux + (y1 - ay) * uy, far = Math.abs(((x0 + x1) / 2 - ax) * uy - ((y0 + y1) / 2 - ay) * ux);
+    const on = parts.filter((p) => s0 + p.u > -0.05 && s0 + p.u + p.w < L + 0.05);
+    return s1 - s0 > 0.8 * Math.hypot(x1 - x0, y1 - y0) && far < 1.5 && on.length ? [{ s0, parts: on }] : [];
+  });
+  if (placed ? !placed.length : !front || L < d.unit * 0.8) return doors;
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
   const flat = (u0, u1, y0, y1, out, s = 1) => { const w = u1 - u0, h = y1 - y0, [a, b] = s > 0 ? [u0, u1] : [u1, u0]; t.setNormal(nx * s, 0, nz * s); P(a, y0, out, 0, 0, w, h); P(b, y0, out, w, 0, w, h); P(b, y1, out, w, h, w, h); P(a, y1, out, 0, h, w, h); t.quad(); };
   const side = (u, y0, y1, o0, o1, s) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o1, o0] : [o0, o1]; const w = Math.abs(o1 - o0), h = y1 - y0; P(u, y0, a, 0, 0, w, h); P(u, y0, b, w, 0, w, h); P(u, y1, b, w, h, w, h); P(u, y1, a, 0, h, w, h); t.quad(); };
@@ -35,11 +42,11 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
   };
   t.setDepth(0);
 
-  const homes = Math.max(1, Math.round(L / d.unit)), w = L / homes, k = w / d.unit;
+  const homes = placed?.length ?? Math.max(1, Math.round(L / d.unit)), w = L / homes, k = w / d.unit;
   for (let i = 0; i < homes; i++) {
-    const at = (p) => { const a = p.u * k, b = (p.u + p.w) * k; return i % 2 || d.alike ? [i * w + a, i * w + b] : [(i + 1) * w - b, (i + 1) * w - a]; };
+    const at = placed ? (p) => [placed[i].s0 + p.u, placed[i].s0 + p.u + p.w] : (p) => { const a = p.u * k, b = (p.u + p.w) * k; return i % 2 || d.alike ? [i * w + a, i * w + b] : [(i + 1) * w - b, (i + 1) * w - a]; };
     const luck = (n) => Math.floor(hash01((ax + ux * i * w) * 1.7 + (ay + uy * i * w) * 3.1 + n * 7.9) * 254);
-    front.parts.forEach((p, n) => {
+    (placed?.[i] ?? front).parts.forEach((p, n) => {
       if (p.once && i) return;
       const [u0, u1] = at(p), mid = (u0 + u1) / 2, g = Math.min(0.5, low(mid));
       if (p.win && !p.box) pane(u0, u1, p.y[0], p.y[1], p.win, luck(p.y[0] > 2.4 ? 1 : 0), 0.05 + (p.off ?? 0));
