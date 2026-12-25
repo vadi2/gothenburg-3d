@@ -16,8 +16,8 @@ from build_rocks import ground
 # Each area gets a file floors-<name>.js: its districts in src/ui/map/districts.js (None: the houses in no outline), and the box they stand in,
 # (west, north, east, south), x east and z south in m, None for all of the districts. The middle of a house decides, and the smallest outline round it.
 AREAS = {
-    # T57: south of Högsbohöjd and Högsbotorp
-    "south-of-the-hospital": ([None], (-4000, 4480, -1480, 4860)),
+    # T57: south of Högsbohöjd and Högsbotorp, with the houses across z 5000 that beyond_edge.py has
+    "south-of-the-hospital": ([None], (-4000, 4480, -1480, 5120)),
     "grimmered": (["Grimmered"], (-5000, 3020, 0, 3650)),
     # T70
     "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),

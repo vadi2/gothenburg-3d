@@ -53,6 +53,8 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
         # south: trees by a car park, a lawn, a playground, the seats of a football pitch; a villa across the edge, which Grimmered has with its garages
+        # kaveros: rubble, woods, a hedge, a roof's own box
+        (-17512, -48834), (-15752, -48998), (-15473, -49038), (-19774, -49782), (-15102, -49935),
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
@@ -70,6 +72,8 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
        # south: a school's sports hall, a villa
        (-22725, -47127): 65, (-32611, -48473): 30,
+       # kaveros: a stack of containers by the skating hall, a hut with a planted roof
+       (-33952, -49897): 28, (-28467, -49751): 30,
        # north: a canopy of white sheet, two villas
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
@@ -77,6 +81,7 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 # First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
 BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297)}
+CLOSED = {(-34053, -50458)}  # the skating hall, which the map has as a mere roof: it was open until 2023
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
@@ -101,7 +106,13 @@ def fetch(path, area, layer="buildings"):
     print(f"{rows.num_rows} rows of {layer} in {time.time() - t0:.0f} s")
 
 
+# Middles, m, of houses across the southern edge of "kaveros", where the photo ends: they belong to it too.
+ALSO = [(-1610, -5000.4), (-1512.7, -5032.2), (-2085.2, -5003.6), (-2287.4, -5029.8), (-2423.4, -5069.3), (-2177.6, -5017.5), (-2805.2, -5016.6), (-2984.3, -5003)]
+
+
 def within(area, x, y):
+    if area == STRIPS["kaveros"][0] and any(abs(x - u) + abs(y - v) < 1 for u, v in ALSO):
+        return True
     return area[0] < x < area[2] and area[1] < y < area[3]
 
 
@@ -118,7 +129,7 @@ def houses(path, area):
             if not ring or tuple(ring[0][:2]) in GONE:
                 continue
             h, _, guessed = guess_height(r, p.area, x)
-            b = {"r": ring, "h": round(h * 10), "c": "roof" if tuple(ring[0][:2]) in OPEN else r.get("class")}
+            b = {"r": ring, "h": round(h * 10), "c": "roof" if tuple(ring[0][:2]) in OPEN else "sports_hall" if tuple(ring[0][:2]) in CLOSED else r.get("class")}
             if guessed: b["g"] = 1
             if r.get("roof_shape"): b["rs"] = r["roof_shape"]
             out.append((-y, b))
