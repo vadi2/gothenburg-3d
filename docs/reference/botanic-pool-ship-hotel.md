@@ -60,7 +60,7 @@ Photo [haga-corner], July 2026 (a), evening sun. The house is a guess from the p
 
 ## The crane by the containers, crane 10, from -835,-212 facing yaw 163
 Photo [crane-containers], May 2026 (a). Place, size and shape in the game fit; the second crane stands where it should. Still different:
-- **The machine house is pale, faded blue** `#bfcee3` in the sun, with a white badge on the short side. *Game*: strong dark blue.
+- **The machine house is pale, faded blue** `#bfcee3` in the sun, with a white badge on the short side. *Game*: strong dark blue; pale since #1660 (29f3a788).
 - The jib is bleached orange `#be724c`, lighter than the legs `#ba6347`. *Game*: jib and legs nearly the same red.
-- A diagonal stair hangs in the left leg. The yard is black asphalt with a wall of containers painted in all colours, strings of lamps, a wire fence. *Game*: grey slabs, plain containers.
+- A diagonal stair hangs in the left leg. The yard is black asphalt with a wall of containers painted in all colours, strings of lamps, a wire fence. *Game*: grey slabs, plain containers; asphalt, painted containers and fence since #1660.
 

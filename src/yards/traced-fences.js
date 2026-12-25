@@ -1,11 +1,17 @@
 // Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
-const none = { wall: [], blocks: [], fence: [], railing: [], hedge: [] };
+import { COURT_EDGES } from './karralund-courts.js';
+
+const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
 
 export const TRACED = {
+  "Kärralund's courts": COURT_EDGES,
   // Steel mesh round the bare quay by Hugo Hammars kaj, between the car park and the river. The gateway, 5.6 m wide at its north-west corner, is a guess: something drives in there.
   'Hugo Hammars kaj': {
     ...none, area: [-9100, 2900, -7500, 2900, -7500, 1700, -9100, 1700],
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
   },
+  // Krokslätt north of z 2300 (T65), docs/reference/krokslatt-north.md: the wall round the open store behind the shed at Södra vägen, 18 dm high by its shadow, and the hedge at the paved corner of Olofshöjd's court.
+  'Södra vägen, open store': { ...none, area: [13870, -14735, 13975, -14690, 14020, -14810, 13930, -14860], wall: [[18, 13873, -14744, 13935, -14845, 14005, -14808, 13966, -14736]] },
+  'Olofshöjd, paved corner': { ...none, area: [15268, -21500, 15318, -21490, 15322, -21512, 15270, -21526], hedge: [[15270, -21517, 15313, -21504]] },
 };

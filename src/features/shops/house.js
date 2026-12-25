@@ -22,7 +22,7 @@ const BOARDED = [['#938c85', '#5e2622'], ['#938c85', '#5e2622'], ['#6d7a72', '#d
 const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, SOCKLE = 5, STEP = 6; // surfaces, as in shops.js
 
 /** The height of the ground floor of house `b` on a street between `lo` and `hi`, as in extrude.js. */
-export const floorOf = (b, lo, hi) => Math.max(lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)), b.floor ?? -Infinity);
+export const floorOf = (b, lo, hi) => b.exact ? b.floor : Math.max(lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)), b.floor ?? -Infinity);
 
 /** The kind of house that stands there, as extrude.js decides it: after a photo, or from its size and place. */
 function styleOf(b, rings) {

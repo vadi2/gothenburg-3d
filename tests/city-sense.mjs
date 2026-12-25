@@ -340,6 +340,8 @@ try {
       const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
       if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
+      // A footpath ends at the floor of a playground or a square laid by hand: that floor has to be there, as high as ctx.laidAt says.
+      if (named(['pitches'])) under(m, 0, (p, y) => { if (['footway', 'path'].includes(p.s.c) && !p.s.br && Math.abs(y - p.top - ctx.laidAt(p.x, p.z)) < 0.05) p.drawn = true; });
       if (named(['Lisebergsbron'])) under(m, 0, (p, y) => { if (p.s.n === 'Lisebergsbron' && y - p.top > 5) p.drawn = true; }); // a covered footbridge, a model
       if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
     });
