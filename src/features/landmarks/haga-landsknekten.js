@@ -2,8 +2,11 @@
 // Known from the city museum's programme: the wooden house of 1859, two floors, a neoclassical street front with carefully made pilasters; the two others of 1880 and 1881, with little decoration.
 // Read off the programme's photo of Haga Nygata: the corner of Skolgatan with level boards, brackets, a band of upright boards over a smooth ground floor with flat arches, the door and the
 // windows in the cut corner. Read off the city's aerial photo: windows towards Haga Nygata, roofs, ridges, chimneys, and which walls are pale and which dark with pale surrounds.
-// Heights are the map's. Guesses: the exact colours, how many pilasters there are and where, the middle house below its upper windows, doors, side streets and yards. Signs are left out.
+// Read off a photo of Skolgatan of 2022 (skanstorget-report in docs/reference/photos.md): the corner house's colours, painted brick, and its front there from the south end to the gate, with the awnings.
+// Heights are the map's. Guesses: the other houses' exact colours, how many pilasters there are and where, the middle house below its upper windows, doors, what stands under the striped awning north of the gate,
+// Östra Skansgatan and yards. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
+import { awning } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
 import { counter, eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { foot, slab, upright } from './haga-kanonen.js';
@@ -13,6 +16,7 @@ import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0), plaster = (h) => paint(h, 'ochre');
 const RED = paint('#b0665a', 'copper'), TILE = paint('#b07c62', 'tile'), CHIM = paint('#a57a68', 'brick'), SASH = flat('#6b2f2b'), PIPE = flat('#c3b9ab');
+const BLUE = flat('#4c5a5e'), BLACK = flat('#2c2f2d'), PANEL = flat('#363a37'), ORANGE = flat('#c4643f'), CLOTH = flat('#8d9db0'), PALE = flat('#e3e5e0'), STEP = paint('#a39c91', 'granite'), GATE = 9.3; // GATE = how far along Skolgatan the gate stands
 const V = ([x, z], y) => [x, y, z], O = [-530, 995], place = (x, z) => [x - O[0], z - O[1]], ringOf = (list) => list.map(([x, z]) => place(x, z));
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length])), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
@@ -26,7 +30,7 @@ const NORTH = [WOOD, MIDDLE, CORNER].map((ring) => round(ring).at(-1)), along = 
 const AXES = [along(NORTH[0], [-533.2, -536.7, -539.7, -543.3, -548.5, -552.8, -555.1, -559]), along(NORTH[2], [-506.6, -509.1, -511.7, -514.3, -516.8, -519.3])];
 
 export default [
-  { name: 'Haga Nygata, south side from Skolgatan to Östra Skansgatan', at: [-552, 985], also: [[-526.5, 987], [-513, 989]], origin: O, heading: 0, door: place(-531, 980.6), build: (p, f, drop) => { wood(p, f, drop); middle(p, f, drop); corner(p, f, drop); },
+  { name: 'Haga Nygata, south side from Skolgatan to Östra Skansgatan', at: [-552, 985], also: [[-526.5, 987], [-513, 989]], origin: O, heading: 0, door: place(-531, 980.6), build: (p, f, drop) => { wood(p, f, drop); middle(p, f, drop); corner(p, f, drop); }, fine: true,
     shops: [counter(NORTH[0], [1, 3].map((i) => AXES[0][i]), AXES[0][2], 2.7, 6.4), counter(NORTH[0], [4, 6].map((i) => AXES[0][i]), AXES[0][5], 2.7, 6.4), counter(NORTH[1], [3.6, 7.6], 5.7, 2.5, 8.4), counter(NORTH[2], [2, 4].map((i) => AXES[1][i]), AXES[1][3], 2.7, 9.1)] },
 ];
 
@@ -76,16 +80,30 @@ function middle(p, f, drop) {
 }
 
 /* ---------- the landshövdingehus on the corner of Skolgatan ---------- */
+/** Its ground floor on Skolgatan, from the south: windows under an orange awning, a glass door, the black gate, windows under a striped awning. */
+function shopfront(p, f, F, L) {
+  const e = F.e, pane = (t, w) => { const s = low(p, e, t, 0.6); F.window(t, s, w, 2.62 - s, { frame: L.clay, bar: BLACK, bars: [1, 1], fw: 0.06, out: 0.01, depth: 0.2, lit: 0.85 }); }, gap = (t, w) => { (F.gaps ??= []).push([t, w]); F.keep(t - w / 2, t + w / 2, -9, 2.8); };
+  for (const t of [1.5, 3.6, 5.4]) pane(t, 0.95); for (const t of [12.3, 14.6, 16.9, 21.4]) pane(t, 1.45);
+  for (const t of [7.3, 19.2]) { const y = p.ground(...at(e, t)) + 0.15; gap(t, 1.3); F.window(t, y, 1, 2.65 - y, { frame: L.clay, bar: BLACK, bars: [0, 0], fw: 0.08, out: 0.01, depth: 0.25, lit: 0.85 }); F.block(t, 1.4, y - 0.9, y, 0.35, STEP); }
+  // The gate: two black leaves with raised panels.
+  const g = p.ground(...at(e, GATE)) + 0.03, top = 2.78; gap(GATE, 2.3); F.block(GATE, 2.2, g - 0.6, top, 0.03, BLACK);
+  for (const s of [-1, 1]) { const m = GATE + s * 0.55, D = front(f.fine, e); D.block(m, 1.02, g + 0.03, top - 0.06, 0.055, BLACK); for (const u of [-0.24, 0.24]) for (const [a, b] of [[0.12, 0.38], [0.44, 0.7], [0.76, 0.95]]) { const h = top - g; D.block(m + u, 0.34, g + a * h, g + b * h, 0.08, PANEL); } }
+  F.lines(Array.from({ length: 18 }, (_, i) => 0.3 + i * 0.15), 0.018, flat('#b4ae9b')); // the joints of its painted brick
+  awning(f, at(e, 3.45), e.n, 5.7, 3.05, 3.4, 0.7, ORANGE); awning(f, at(e, 14.6), e.n, 6.6, 3.05, 3.4, 0.7, CLOTH); // high enough to ride under where the street rises
+  for (let i = 0; i < 6; i++) { const P = (u, d, y) => V(off(at(e, 11.85 + i * 1.1 + u), e.n, d), y); f.quad(PALE, P(0, 0.715, 3.065), P(0.55, 0.715, 3.065), P(0.55, 0.05, 3.415), P(0, 0.05, 3.415), [e.n[0], 2, e.n[1]]); f.quad(PALE, P(0, 0.715, 2.85), P(0.55, 0.715, 2.85), P(0.55, 0.715, 3.065), P(0, 0.715, 3.065), [e.n[0], 0, e.n[1]]); }
+}
+
 function corner(p, f, drop) {
-  const L = { band: 3, eave: 9.1, boards: flat('#d6d9d5'), shade: flat('#a6aaa7'), trim: flat('#e3e5e0'), clay: plaster('#a39a8d'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
+  const L = { band: 3, eave: 9.1, boards: flat('#e6e1cd'), shade: flat('#b9b4a0'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
   const E = round(CORNER), [west, yardS, yardW, lower, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
-  for (const [e, ts, doors] of [[north, AXES[1], [3]], [east, spread(0.6, east.len - 0.8, 9), [3, 7]], [cut, [cut.len / 2], [0]]]) {
-    const F = front(f, e); F.trim = L.trim; floors(F, ts, S, L, 1.65);
-    ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, e === cut ? 1.35 : 1.15, e === east ? 2.8 : 2.6); const s = low(p, e, t, 0.55); F.window(t, s, 1.15, 2.7 - s, SHOP(L.clay, 1.15)); });
+  for (const [e, ts, doors] of [[north, AXES[1], [3]], [east, spread(0.6, east.len - 0.8, 12), null], [cut, [cut.len / 2], [0]]]) {
+    const F = front(f, e); F.trim = L.trim; floors(F, ts, S, { ...L, bar: BLUE }, 1.65);
+    if (doors) ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, e === cut ? 1.35 : 1.15, 2.6); const s = low(p, e, t, 0.55); F.window(t, s, 1.15, 2.7 - s, { ...SHOP(L.clay, 1.15), bar: BLUE }); });
+    else shopfront(p, f, F, L);
     // A band of upright boards between the ground floor and the first row of windows; level boards only above it.
     F.keep(0, e.len, 0, FRIEZE + 0.12); skin(p, f, F, L); for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) F.block((e.len * i) / n, 0.05, L.band + 0.24, FRIEZE, 0.02, L.shade);
-    ledge(f, e, FRIEZE, FRIEZE + 0.1, 0.1, L.trim); if (e !== cut) F.drain(e === north ? e.len - 0.2 : 0.3, -drop, y - 0.3, PIPE, 0.12);
+    ledge(f, e, FRIEZE, FRIEZE + 0.1, 0.1, L.trim); if (e !== cut) F.drain(e === north ? e.len - 0.2 : 0.3, -drop, y - 0.3, PALE, 0.12);
   }
   const K = mid(meet(east, north, 0), yardS.b), R0 = mid(west.a, west.b), R1 = mid(south.a, south.b), [[s1, c0], [, c1], [, n1]] = eaves(f, E, L.streets, y, 0.6, L.trim, 0.9);
   const I = meet(yardS, yardW, 0.4), a = off(yardS.a, yardS.n, 0.4), b = off(lower.b, lower.n, 0.4), j = meet(yardW, lower, 0.4);
@@ -93,7 +111,7 @@ function corner(p, f, drop) {
   slab(f, RED, V(a, y), V(I, y), V(K, H), V(R0, H)); slab(f, RED, V(I, y), V(j, y), V(b, y), V(R1, H), V(K, H));
   under(f, L.trim, y, a, yardS.a, yardS.b, I); under(f, L.trim, y, I, yardW.a, yardW.b, j); under(f, L.trim, y, j, lower.a, lower.b, b);
   gable(f, L.boards, n1, a, y, R0, H, west.n, [north.b, n1]); gable(f, L.boards, b, s1, y, R1, H, south.n, [east.a, s1]);
-  back(f, E, [1, 2], [1, S[0], S[1]], { frame: L.trim, bar: SASH });
+  back(f, E, [1, 2], [1, S[0], S[1]], { frame: L.trim, bar: BLUE });
   for (const [x, z, w] of [[-519.5, 988.3, 0.9], [-510.6, 989.2, 1], [-510.3, 997.2, 0.9], [-511.3, 1001.5, 0.9]]) f.chimney(...place(x, z), H - 0.6, H + 1.1, w, 0.7, CHIM);
   // The low wing across the yard, one slope up to the wall of the new house behind it.
   const A = round(ANNEX), [aw, as, ae, an] = A, h = 7.2, top = 9, o0 = off(an.a, an.n, 0.35), o1 = off(an.b, an.n, 0.35);

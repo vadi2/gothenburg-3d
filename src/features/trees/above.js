@@ -1,7 +1,7 @@
 // Trees from the air and in the distance: each is one card that faces the camera wherever it is, with a picture of the tree seen from about that
 // height. The pictures are made like those of cards.js (docs/blender.md), so a tree keeps its shape, its colours and its shade when one takes over
 // from the other. trees.js places and fades them.
-import { SPECIES } from './close-up.js';
+import { SHAPE_OF, SPECIES } from './close-up.js';
 import { VIEWS } from './cards.js';
 
 export const UPS = [5, 22, 42, 66]; // degrees above the horizon that the pictures are taken from
@@ -13,6 +13,8 @@ export const BOXES = [
   2.39, -6.21, 4.83, 2.39, -5.89, 4.72, 2.39, -4.83, 4.09, 2.39, -2.81, 3.24, // birch
   2.60, -6.53, 5.79, 2.60, -6.64, 5.47, 2.60, -6.32, 4.51, 2.71, -4.83, 2.81, // spruce
   4.72, -6.32, 3.34, 4.72, -5.89, 3.88, 4.72, -4.94, 4.72, 4.72, -4.19, 5.04, // linden-forked
+  4.51, -6.21, 3.98, 4.51, -5.89, 4.19, 4.51, -5.47, 4.09, 4.41, -5.04, 3.88, // linden-full
+  4.19, -6.32, 4.51, 4.19, -5.89, 4.51, 4.19, -4.83, 4.62, 4.19, -3.98, 4.51, // linden-oval
 ];
 const ROWS = UPS.length * SPECIES.length;
 const between = (k) => { const m = (UPS[k] + UPS[k + 1]) / 2; return `smoothstep(${(m - 4).toFixed(1)}, ${(m + 4).toFixed(1)}, up)`; };
@@ -32,7 +34,7 @@ export function aboveGeometry(THREE) {
 export const ABOVE_VERTEX = `
   mat3 own = mat3(instanceMatrix);
   vec3 size = vec3(length(own[0]), length(own[1]), length(own[2])), toEye = normalize(cameraPosition - instanceMatrix[3].xyz - own[1] * ${MIDDLE.toFixed(2)});
-  float up = degrees(asin(clamp(toEye.y, -1.0, 1.0))), shape = abs(iKind.x - 0.25) < 0.1 ? 3.0 : floor(iKind.x + 0.5); // see FORKED in trees.js
+  float up = degrees(asin(clamp(toEye.y, -1.0, 1.0))), shape = ${SHAPE_OF};
   float level = ${UPS.slice(1).map((_, k) => between(k)).join(' + ')};
   vLevels = vec2(floor(level), fract(level));
   int one = (int(shape) * ${UPS.length} + int(vLevels.x)) * 3, two = (int(shape) * ${UPS.length} + int(vLevels.x) + 1) * 3;
