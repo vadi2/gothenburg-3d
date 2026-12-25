@@ -47,11 +47,16 @@ CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count
 ROUND = (1.2, 2.2)  # m that the big grid is off there, likewise
 # Courts that are level and that the big grid lets slope towards the land below them, so they get their measured height as well [west, south, east, north, m]
 COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlanderska, and the hill top it lies on
-          (2002, -2880, 2070, -2800)]  # the shops above Mölndalsvägen
+          (2002, -2880, 2070, -2800),  # the shops above Mölndalsvägen
+          (1448, -2902, 1552, -2812),  # the hill by the parking deck on Glasmästaregatan
+          (-3070, -4141, -2990, -4060)]  # the terraces of the atrium homes in Högsbohöjd
 SOFT = 6.0        # m along which that ends
 DEEP = 40.0       # m round them where a track below ground has no say
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
+YARD = 14.0       # m round a house where the ground gets its measured height too: the grid rounds off terraces, garden walls and small hills
+OFF = (1.6, 2.3)  # m that the big grid is off there, on the whole, that starts to count, and that counts in full
+LAWN = 200.0      # m2 off by that much, or it stays
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 CLIMB = 6.0       # m that a rock face may differ from the big grid
@@ -182,8 +187,8 @@ def courts(x, y, more=0):
 
 
 def crags(head, ground, data, raw):
-    """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much higher the real
-    ground is there; and which points are in a court."""
+    """How much each point of the fine grid belongs to a rock face that the big grid rounds off, to a yard that it is far off in, or to one of COURTS,
+    0..1; how much higher the real ground is there; and which points are in a court."""
     from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
     west, south, east, north = meta["extent_m"]
@@ -198,6 +203,16 @@ def crags(head, ground, data, raw):
     much *= (np.bincount(part.ravel()) * fine * fine >= FACE)[part] * (part > 0)
     # The whole face, from below its foot to behind its edge, not only the spots that are off
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0)
+    # Yards
+    houses = np.zeros(X.shape, bool)
+    for b in json.loads((data / "buildings.json").read_text())["buildings"]:
+        q = np.reshape(b["r"][0], (-1, 2)) / 10
+        houses[np.clip(((-q[:, 1] - head["z0"]) / fine).astype(int) - r0, 0, X.shape[0] - 1), np.clip(((q[:, 0] - head["x0"]) / fine).astype(int) - c0, 0, X.shape[1] - 1)] = True
+    yard = np.where(known & (ndi.distance_transform_edt(~houses) * fine < YARD), smooth((ndi.gaussian_filter(np.abs(off), 0.8) - OFF[0]) / (OFF[1] - OFF[0])), 0)
+    part, _ = ndi.label(yard > 0.3)
+    yard *= (np.bincount(part.ravel()) * fine * fine >= LAWN)[part] * (part > 0)
+    yard = ndi.gaussian_filter(ndi.grey_dilation(yard, footprint=np.hypot(*np.mgrid[-2:3, -2:3]) <= 2.2), 0.8)
+    much = np.maximum(much, yard)
     court = courts(X, Y)
     much = np.maximum(much, court * known)
     return c0, r0, np.where(much > 0.02, much, 0), np.clip(off, -CLIMB, CLIMB), court > 0
