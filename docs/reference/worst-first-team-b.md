@@ -26,7 +26,7 @@ Numbers such as 53-2 stay with their row.
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 · **T64:** 64-1 to 64-11
 - **T55:** 55-2, 55-4, 55-7 · **T66:** 55-8 to 55-11, 55-13, 66-1
 - **T56:** 56-6, 56-8, 56-9, 56-23 · **T67:** 56-7, 56-16, 56-20 · **T68:** 56-3, 56-21, 56-22
-- **T57:** 57-5, 57-14, 57-16, 57-17, and 57-15 and 57-18 but for what lies in Grimmered · **T69:** 57-12, in 57-18 the school at -3885,3210 · **T70:** what 57-15 has in Grimmered
+- **T57:** 57-5, 57-14, 57-16, 57-17, 57-15 without -4080,3730, 57-18 without the school · **T69:** 57-12, the school in 57-18 (-3885,3210) · **T70:** -4080,3730 in 57-15
 
 ## The ten to start with
 
@@ -34,11 +34,11 @@ Numbers such as 53-2 stay with their row.
 2. **56-6** Robertshöjd, 5420,-1190 (T56)
 3. **51-1** Övre Johanneberg, the rows between 840,1890 and 1190,2340 (T51)
 4. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
-5. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T51)
-6. **52-11** Odontologen, -484,2498 (T52)
-7. **53-19** The school at 1661,3366 (T53)
+5. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
+6. **52-11** Odontologen, -484,2498 (T60)
+7. **53-19** The school at 1661,3366 (T63)
 8. **56-8** Stabbegatan and Stabbetorget, 4640 to 4960, -1240 to -850 (T56)
-9. **55-10** Stora Torp, 3110,905 (T55)
+9. **55-10** Stora Torp, 3110,905 (T66)
 10. **57-14** Long slabs and two point houses, -1895,4250 and others (T57)
 
 ## Everywhere in Team B's districts
@@ -54,15 +54,16 @@ Numbers such as 53-2 stay with their row.
 ## Houses that are missing, and houses that are not there
 
 Stand in A and are missing in the game. Place, area and eaves from M, as listed in #1187; each one looked up again in A and in the game's data. Those with a row number in brackets are part of that row.
-- **T52:** -1,2206 (52-1) · 131,2175, 310 m², 6.5 m and 152,2189, 215 m², 6.8 m (52-7) · -409,2667, 548 m², 4.4 m, grey roof · -444,2187, 248 m², 5.1 m, a hall with a blue frame ·
-  -1719,3491 and -1715,3506, 180 m² each, 4 m, two white halls end to end · -990,2725, 146 m², 6.1 m, dark grey with a terrace round it · 624,2986, 76 m², 2.8 m · -1909,2720, 75 m², 2.8 m, black
+- **T52:** -1,2206 (52-1) · 131,2175, 310 m², 6.5 m and 152,2189, 215 m², 6.8 m (52-7) · 624,2986, 76 m², 2.8 m
+- **T60:** -409,2667, 548 m², 4.4 m, grey roof · -444,2187, 248 m², 5.1 m, a hall with a blue frame · -990,2725, 146 m², 6.1 m, dark grey with a terrace round it · -1909,2720, 75 m², 2.8 m, black
+- **T61:** -1719,3491 and -1715,3506, 180 m² each, 4 m, two white halls end to end
 - **T53:** 2160,2580, 245 m², 6.4 m, dark, beside the road bridge
 - **T54:** 2170,1814 (54-8). The other four stand since #1265.
 - **T51:** 1224,1920, 251 m², 12.0 m, narrow, all solar panels · 551,2213, 154 m², 2.7 m, black
-- **T55:** 3320,368, 147 m², 2.9 m, grey, against the end of the row
+- **T66:** 3320,368, 147 m², 2.9 m, grey, against the end of the row
 - **T57:** none left; -2138,3521 and -2369,3582 stand since #1322.
 
-Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slope) and 2945,609 (wood), all T55.
+Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slope) (both T55), and 2945,609 (wood, T66).
 
 ## T51: Johanneberg, Landala, Landala Egnahem
 
@@ -130,21 +131,21 @@ Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slo
 
 ## T64: Skår north of z 1700
 
-Places, outlines and most roof colours are right here. What is missing is mostly on the roofs.
+Places and outlines are right here, and most colours of tiled roofs. What is missing is mostly on the roofs.
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 64-1 | The long house at 1924,1166 | Pale render, three floors, a hipped roof of dark slate with skylights. | Red-orange brick. Two nearly flat grey felt roofs, one a step behind the other, with a thin brick-coloured edge. | A seen (the south and west walls show) | 1905,1200, 28 m up, yaw 0 |
-| 64-2 | The shops at the crossing, 2155,1443 | A plain tiled gabled roof. Lawn along the front. | Five large dormers with white roofs in a row on the west slope; three broad cross gables on the east slope, browner than the west. In front a paved strip with cars at an angle, about eight. | A seen | 2155,1500, 28 m up, yaw 0 |
+| 64-1 | The long house at 1902,1164 | Pale render, three floors, a hipped roof of dark slate with skylights. | Red-orange brick. Two nearly flat grey felt roofs, one a step behind the other, with a thin brick-coloured edge. | A seen (the south and west walls show) | 1905,1200, 28 m up, yaw 0 |
+| 64-2 | The shops at the crossing, 2155,1443 | A plain tiled gabled roof. Lawn along the front. | Five large dormers with white roofs in a row on the west slope; on the east slope, browner than the west, two or three broad cross gables with white edges. In front a paved strip with six cars at an angle. | A seen | 2155,1500, 28 m up, yaw 0 |
 | 64-3 | The large villa at 2031,1154 | One low floor, eaves at 3.1 m, under a white hipped roof. | A black hipped roof set back behind a broad pale terrace or ledge on all four sides, with a pale square part in the south-west corner. The pale walls below it are clearly higher than one floor. | A seen; eaves of the game: its data. The real height is not known. | 2030,1200, 28 m up, yaw 0 |
-| 64-4 | Jakobsdal's northern block, 1815,1170, and two more houses: 1845,1350 and 1935,1415 | Every house has one colour on both slopes: the north of the block red, its long sides and the south grey. | The colour changes at the ridge. Northern block: dark slate grey towards the streets all the way round, bright red sheet towards the court, only the two short ends in the south grey on both sides. 1845,1350: pale grey outside, red inside. 1935,1415: dark green-grey to the east, pale grey to the south, red inside. | A seen; no shadow, the red slopes face east, south and west | 1840,1215, 70 m up, yaw 0 |
-| 64-5 | The corner house at 1935,1395 | A white hipped roof. | Dark grey slopes towards both streets, with pale terraces cut into them; only the flat part towards the court is white. | A seen | from above |
-| 64-6 | The long house at 2558,1335 | One smooth hipped tiled roof. | A row of eight or so skylights on the west slope, two broad dormers and several small ones on the east slope, a small flat terrace cut into each hipped end. | A seen | from above |
-| 64-7 | Villas all over the district, for example 2273,1484; 2537,1497; 2283,1160; 2183,1163; 2512,917; 2510,1193 | Plain gabled or hipped roofs, some with skylights. | Large dormers and cross gables. 2273,1484: hipped, with two gables to the north. 2537,1497: a dormer to each side. 2283,1160: a row of small dormers to the west. 2183,1163: a broad red one on each slope. 2512,917: three red ones to the west. 2510,1193: one red one to each side. | A seen; not counted, go through the streets one by one | from above |
-| 64-8 | The house at 2266,1130 | A flat mauve roof with a white edge. | A hipped grey-brown roof with a broad flat dormer on the long slopes. | A seen | 2265,1165, 25 m up, yaw 0 |
+| 64-4 | Jakobsdal's roofs. Northern block, 1815,1170; also 1839,1358; 1935,1415; 1831,1339; 1867,1353; 1906,1400; 1880,1373; 1889,1408 | One colour on both slopes of a house: all red or all grey. | The colour changes at the ridge. Northern block: dark slate grey towards the streets and on the hipped ends, bright red sheet towards the court, all the way round. 1839,1358; 1935,1415; 1831,1339: grey outside, red inside. 1867,1353: pale grey to the south, red to the north and east. 1906,1400: dark brown-grey to the north, red to the south. 1880,1373: grey to the west, brown-pink to the east, pale to the south. 1889,1408: dark to the north, pink and grey to the south. | A seen. Red against grey is no shadow; how dark each grey is may be the light | from above; northern block 1840,1215, 70 m up, yaw 0 |
+| 64-5 | The corner house at 1935,1395 | A white hipped roof. | Dark grey slopes towards both streets. Two broad dormers with flat white roofs stand on the eastern one, a white square of unknown kind lies on the northern one at 1918,1389. Only the flat part towards the court is white. | A seen | from above |
+| 64-6 | The long house at 2558,1335 | One smooth hipped tiled roof. | A row of eight or so skylights on the west slope, two broad dormers and several small ones on the east slope, a pale flat square in each hipped end (a terrace, a dormer or a large window). | A seen | from above |
+| 64-7 | Villas all over the district, for example 2273,1484; 2537,1497; 2283,1160; 2183,1163; 2512,917; 2510,1193; 2478,1190; 2235,1318; 2262,950; 2140,998 | Plain gabled or hipped roofs, some with skylights. | Large dormers and cross gables. 2273,1484: hipped, with two gables to the north. 2537,1497: a dormer to each side. 2283,1160: a row of small dormers to the west. 2183,1163: a broad red one on each slope. 2512,917: three red ones to the west. 2510,1193: one red one to each side. 2478,1190: dark brown with a large cross gable, in the game pale beige. 2235,1318: dark green with a cross wing and pink dormers, in the game mauve. 2262,950: olive green, several roofs at angles, in the game beige-brown. 2140,998: larger than in the game, with bays. | A seen; not counted, go through the streets one by one | from above |
+| 64-8 | The house at 2266,1130 | A flat mauve roof with a white edge. | A hipped grey-brown roof with a broad flat dormer on each long slope. | A seen | 2265,1165, 25 m up, yaw 0 |
 | 64-9 | The house at the end of the lane, 1922,1552 | An L with a hipped roof. | A rectangle with one flat grey roof, a strip of glass or blue sheet along the west side and a terrace in the south-east corner. | A seen | 1925,1590, 28 m up, yaw 0 |
-| 64-10 | Hipped villas at 2156,908; 2246,906; 1915,1505 | Very pale, nearly white sheet. | Dark slate grey. 2156,908 has cross gables and a pale green south end; 2246,906 has a bay with a pointed roof in the north and a rounded front in the south. | A seen | 2285,930, 22 m up, yaw 300 (2246,906) |
-| 64-11 | The house at 2376,1271 | A black broken roof. | A broken roof in dull green. | A seen | 2375,1300, 35 m up, yaw 0 |
+| 64-10 | Hipped villas at 2156,908; 2246,906; 1915,1505; 2505,1530 | Very pale sheet. | Dark slate grey; 2246,906 dark too, but its exact colour is not known. 2156,908 has cross gables and a pale green south end; 2246,906 has a bay with a pointed roof in the north and a rounded front in the south. | A seen | 2285,930, 22 m up, yaw 300 (2246,906) |
+| 64-11 | The house at 2376,1271 | A black broken roof. | A broken roof in dull green. | A seen | 2375,1312, 30 m up, yaw 0 |
 
 ## T55: Överås, Kärralund
 
@@ -158,7 +159,7 @@ Places, outlines and most roof colours are right here. What is missing is mostly
 | 55-7 | Överåsgatan, 1789 to 2008, 644 to 892 | Tiled roofs, boarded walls, joined rows and low outbuildings are there since #1168. The roofs are shallow, the doors simple, and the west side, 1800 to 1840, 800 to 880, is separate houses with open gaps. | A closed street of the 1920s: very steep roofs over one floor, board fences that close every gap along the street, columns and pilasters at the doors. | B1 p. 128 (written), A seen | 1815,892, 9 m up, yaw 20 |
 | 55-8 | Kärralundsskolan, 3265,405 | Red brick, tile roofs, the green hall with its rounded front and the asphalt yard are right since #1168 and #1189. The long wing still has four rows of windows (eaves at 12 m). | Two to three floors. | B1 p. 112 (written) | 3280,516, 28 m up, yaw 0 |
 | 55-9 | The three terraces, 3040,705; 3060,740; 3090,765 | Pale to mid grey sheet, one plain piece each; only the western half of the middle terrace is dark, which is right. The southern one is one pale tone. | The two northern terraces nearly black, with three small terraces cut into each western half. The southern one blue along its north side and paler along its south side, with white terraces cut in. | A seen | from above |
-| 66-1 | The eight terraces between 2786,850 and 2954,765 | Eight white boxes of two floors, now and then a house one step higher; between them lawn with bushes and a path. | The four in the west: a high part with a white roof and beside it a lower one, on one row with wooden terraces. The four in the east: every house is set back from the next, with white walls and roofs at two heights. In front of every home, on both sides, a small paved court closed by walls and a shed: dark grey roofs in the west, white in the east. Hardly any lawn. | A seen | 2850,900, 45 m up, yaw 340 |
+| 66-1 | The eight terraces between 2786,850 and 2954,765 | Eight white boxes of two floors, now and then a house one step higher; between them lawn with bushes and a path. | The four in the west: a short high part in the north, then a long lower one, white roofs; along the west side of the first (2786,855) and the third (2837,830) a row of roof terraces, the third in wood. The four in the east: every house is set back from the next, with white walls and roofs at two heights. In front of the homes, on both sides, small paved courts closed by walls and a shed: dark grey roofs in the west, white in the east. Hardly any lawn between the rows; only the last row has green gardens to the east. | A seen | 2850,900, 45 m up, yaw 340 (west); from above (east) |
 
 ## T56: Kålltorp, Torpa, Björkekärr
 
@@ -212,7 +213,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 53-10 | The angled house, 1760,3040 | #1214 | Tiles, a row of dormers, white walls. Left: the tiles are dark red, in A orange. The garages at 1736,3091 wait for a street that is mapped on top of them (in #1214 for Team A). |
 | 54-9 | The deck house, Smörgatan 23 to 27, 3023,3048 | #1251 | Three open decks with unbroken white parapets, wooden houses in several colours on them, garage doors below. |
 | 54-10 | Örgryte gamla kyrka, 1791,963 | #1251 | Red tiles, a rounded copper-green hood on the tower, white walls. The tiles are a brighter orange than in A. |
-| 54-2 | Jakobsdalsgatan's blocks, 1845,1244; 1872,1337; 1915,1410 | #1251 | Every house has its own wall and its own roof: orange, red, copper green, grey, white. Left: copper bay windows and carved portals (B1 p. 131); the balconies are dark boxes, not iron railings; the south-eastern house of the third block (1935,1415) is all grey, in A it has red slopes. |
+| 54-2 | Jakobsdalsgatan's blocks, 1845,1244; 1872,1337; 1915,1410 | #1251 | Every house has its own wall and its own roof: orange, red, copper green, grey, white. Left: copper bay windows and carved portals (B1 p. 131); the balconies are dark boxes, not iron railings; roofs: 64-4 and 64-5. |
 | 54-3 | The courtyards of the same blocks | #1251 | Lawn, trees, bushes. Left: the southern half of the northern court, round 1848,1258, is slabs and asphalt. That part lies in deep shadow in A, only its trees can be made out; B1 p. 131 describes the yards as green. |
 | 54-5 | Rangeltorpsgatan, 2348 to 2434, 1203 to 1552 | #1251 | Steep broken roofs with dormers and gables, stone walls along the front gardens. |
 | 54-6 | Parking deck, 2614,2512 | #1251 | A deck with a parapet and cars on top. |
