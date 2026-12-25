@@ -50,7 +50,7 @@ export const LOOKS = {
   redRowAcross: { ...RED_ROW, stacks: { ...WIDE, to: [0.45, -0.89] } }, // those that run from west to east
   yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, felt: '#e0955f', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 }, stacks: PAIRS },
   // Doktor Bex gata: the same roofs over brick in a grey, olive yellow.
-  oliveRow: { ...OLIVE_ROW, stacks: { every: 12, rows: [0.6, 3.2], to: [0.64, 0.77], from: 4 } },
+  oliveRow: { ...OLIVE_ROW, stacks: { every: 7, rows: [3.2, [0.6, 2]], to: [0.5, 0.87], from: 2 } },
   oliveEnd: OLIVE_ROW, // the square house at the end of a row
   oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green

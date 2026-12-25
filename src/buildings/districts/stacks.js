@@ -5,7 +5,7 @@ import { distSqToSegment } from '../../core/geo.js';
 
 /**
  * A look's `stacks` is { every, rows, to, from, size, high, col }: metres from one chimney to the next along each wall that faces `to` [east, north] (without it along
- * all of them); a row of them for every number in `rows`, metres from the ridge towards that wall, below 0 beyond it; the first one `from` metres from the end of the wall (half of
+ * all of them); a row of them for every number in `rows`, metres from the ridge towards that wall, below 0 beyond it, or [metres, n] with only every nth chimney; the first one `from` metres from the end of the wall (half of
  * `every`); [half the length, half the width]; how high above the roof; plaster or sheet in this colour instead of brick.
  */
 export function addStackRows(t, d, { ring, roof, eaves, up, cap, seed }) {
@@ -18,7 +18,7 @@ export function addStackRows(t, d, { ring, roof, eaves, up, cap, seed }) {
     const k = (i + 2) % n, L = Math.hypot(ring[k] - ring[i], ring[k + 1] - ring[i + 1]), ux = (ring[k] - ring[i]) / L, uy = (ring[k + 1] - ring[i + 1]) / L;
     if ((to && uy * to[0] - ux * to[1] < 0.5) || (box && Math.abs(ux * box.ax + uy * box.ay) < 0.7) || L < every * 0.6) continue;
     const start = Math.min(from, L / 2), steps = Math.round((L - 2 * start) / every);
-    for (const row of rows) for (let q = 0; q <= steps; q++) {
+    for (const [row, nth] of rows.map((v) => [v, 1].flat().slice(0, 2))) for (let q = 0; q <= steps; q += nth) {
       const s = steps ? start + ((L - 2 * start) * q) / steps : L / 2, x = ring[i] + ux * s, y = ring[i + 1] + uy * s;
       // From a wall that stands in or out a little the ridge is nearer or further than half the house.
       const deep = (box ? (x - box.cx) * uy - (y - box.cy) * ux : depth) - row, px = x - uy * deep, py = y + ux * deep, far = edge(px, py);
