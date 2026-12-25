@@ -83,7 +83,7 @@ const HOUSES = [
   ...[[-3329, -748], [-3326, -779], [-3321, -826], [-3318, -857], [-3313, -904], [-3255, -699], [-3249, -723], [-3198, -731], [-3224, -738]].map((p) => [...p, 'yardHouse']),
   [-3268, -645, 'yardHouseGrey'], [-3261, -672, 'yardHouseGrey'],
   ...[[-3175, -761], [-3206, -764], [-3206, -795], [-3198, -823], [-3162, -813], [-3184, -845], [-3189, -851], [-3193, -857]].map((p) => [...p, 'riverRed']),
-  [-3188, -761, 'riverRedLink'], [-3208, -781, 'riverRedLink', 11.8, 1], [-3203, -809, 'riverRedLink', 11.8, 1], [-3194, -842, 'riverRedLink', 11.8, 1],
+  [-3188, -761, 'riverRedLink'], [-3208, -781, 'yardHouse', 3.7, 1], [-3203, -809, 'riverRedLink', 6.3, 1], [-3194, -842, 'riverRedLink', 7.1, 1], // lower than the red houses, by the city's roof edges
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */

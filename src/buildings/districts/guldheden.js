@@ -75,7 +75,7 @@ export const LOOKS = {
   oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
-  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
+  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#cb8862', plain: 1 },
   // Round the court the slopes are sheet, and at its corner stands a low square tower of it.
   careCourt,
   careCourtTower: { ...careCourt, tower: { ring: [600.5, -2537, 594, -2545.5, 602.5, -2552, 609, -2543.5], h: 11.4, wall: '#93705f', cap: '#8996a0', tent: { rise: 1.8, sheet: '#8996a0' } } },
@@ -105,9 +105,6 @@ export const LOOKS = {
   mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
   mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
   mossenCarport: { style: LAMELLA, walls: ['#8b8c89'], plain: 1, roof: 'flat', cap: '#8e8a78', felt: '#77703f', planted: 1 },
-  // Johanneberg Science Park, 2015, two houses: dark brown bands round level glass, terraces of rusty sedum; the lower one in copper brown.
-  scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
-  scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
   // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete, paved, over the cars.
   // North of the ridge a small white house stands on each roof. Only the northern one has a door, a guess, in its end wall.
   ...Object.fromEntries([[169.5, -2885, 27.9], [190.3, -2911.6, 26.9], [210.9, -2938.2, 27]].map(([x, y, h], i) => [`estridNew${i + 1}`, {
@@ -194,7 +191,7 @@ const HOUSES = [
   [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveEnd'],
   [485, 2825, 'oliveWide'],
   [583, 2520, 'careCourt', 90, 1], [570, 2527, 'careOctagon', 75, 1], [606, 2537, 'careCourtTower', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
-  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
+  [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], // Johanneberg Science Park: landmarks/science-park.js
   [706, 2684, 'mossenSunNorth'], [723, 2725, 'mossenSunMiddle'], [736, 2767, 'mossenSunSouth'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSunLow'], [696, 2721.3, 'mossenCarport'], [702.4, 2744.8, 'mossenCarport'], [718.2, 2784, 'mossenCarport'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3135, 'emmaBrown'], [572, 3110, 'slabFelt'],

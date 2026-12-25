@@ -13,16 +13,23 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import measure_heights
 from build_rocks import ground
 
-# Each area gets a file floors-<name>.js: the district in src/ui/map/districts.js, None for the houses in no outline, and the box they stand in,
-# (west, north, east, south), x east and z south in m, None for all of the district. The middle of a house decides, and the smallest outline round it.
+# Each area gets a file floors-<name>.js: its districts in src/ui/map/districts.js (None: the houses in no outline), and the box they stand in,
+# (west, north, east, south), x east and z south in m, None for all of the districts. The middle of a house decides, and the smallest outline round it.
 AREAS = {
-    "grimmered": ("Grimmered", (-5000, 3020, 0, 3650)),
+    # T57: south of Högsbohöjd and Högsbotorp
+    "south-of-the-hospital": ([None], (-4000, 4480, -1480, 4860)),
+    "grimmered": (["Grimmered"], (-5000, 3020, 0, 3650)),
     # T70
-    "grimmered-south": ("Grimmered", (-5000, 3650, 0, 5000)),
-    "grimmered-west": (None, (-5000, 2500, -4000, 5000)),
+    "grimmered-south": (["Grimmered"], (-5000, 3650, 0, 5000)),
+    "skar": (["Skår"], (-9999, 1700, 9999, 9999)), "kalleback": (["Kallebäck"], None),  # T55
+    "grimmered-west": ([None], (-5000, 2500, -4000, 5000)),
+    # T53
+    "krokslatt": (["Krokslätt"], (0, 2300, 3000, 4000)),
+    # T48: north of the river. The outlines run on past the box and over the water.
+    "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
     # T52
-    "guldheden": ("Guldheden", None),
-    "norra-guldheden": ("Norra Guldheden", None),
+    "guldheden": (["Guldheden"], None),
+    "norra-guldheden": (["Norra Guldheden"], None),
 }
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
@@ -45,13 +52,13 @@ def main(raw, data):
         v = [int(n) for n in text.split(",")]
         outlines.append((name, shapely.Polygon([(x, -z) for x, z in zip(v[::2], v[1::2])])))
     outlines.sort(key=lambda o: o[1].area)
-    if wrong := {district for district, _ in AREAS.values()} - {None, *(name for name, _ in outlines)}:
+    if wrong := {n for of, _ in AREAS.values() for n in of} - {None, *(name for name, _ in outlines)}:
         sys.exit(f"not in districts.js: {', '.join(wrong)}")
     middles = [shapely.Point(*(v / 10 for v in measure_heights.middle(b))) for b in every]
-    for name, (district, box) in AREAS.items():
+    for name, (districts, box) in AREAS.items():
         west, north, east, south = box or (-math.inf, -math.inf, math.inf, math.inf)
         here = [b for b, p in zip(every, middles) if west <= p.x < east and north <= -p.y < south
-                and next((n for n, land in outlines if land.contains(p)), None) == district]
+                and next((n for n, land in outlines if land.contains(p)), None) in districts]
         houses = [b for b in here if b.get("e")]
         shapes = [measure_heights.outline(b) for b in houses]
         ends = []  # the lowest and the highest ground at the corners of each

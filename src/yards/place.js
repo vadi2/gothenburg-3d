@@ -26,6 +26,7 @@ import { doorSpot, placeShopPaths, slabDepth } from './shop-paths.js';
 import { placeThickets } from './thicket.js';
 import { placeGardenBushes } from './garden-bushes.js';
 import { placeCourtPlants } from './court-plants.js';
+import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
@@ -52,6 +53,7 @@ const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider w
 const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
 const BEHIND = 0.85, BESIDE = 1.1, EDGE = 3; // m from parking bays to the middle of the hedge; how much further out the edge of the asphalt may lie
+const HOGSBO_SOUTH = [-4000, 4200, -1480, 4860], WAY_IN = 5; // [x0, z0, x1, z1]: here also the hedges along paths and parking bays leave a gap before a door, up to so many metres from it
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 
@@ -62,7 +64,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -82,8 +84,7 @@ export function* placeRows(ctx) {
   const byShop = (x, z) => fronts.at(x, z).some(({ s, deep }) => { const dx = x - s.x, dz = z - s.z, out = dx * s.nx + dz * s.nz; return out > -0.5 && out < deep && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2 + 0.3; });
   let n = 0;
   for (const t of ctx.trees.list) { trees.insert(t, t.x - ROOM, t.z - ROOM, t.x + ROOM, t.z + ROOM); if (!(++n % 1000)) yield; }
-  for (const s of data.roads.segments) {
-    if (s.t !== 'rail') continue;
+  for (const s of [...data.roads.segments.filter((s) => s.t === 'rail'), ...data['beyond-rails'].tracks]) {
     const p = flatToXZArray(s.p), r = 4;
     for (let i = 0; i + 3 < p.length; i += 2) rails.insert([p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
   }
@@ -115,6 +116,7 @@ export function* placeRows(ctx) {
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
     if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
+    if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     if (byShop(x, z)) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
@@ -188,6 +190,7 @@ export function* placeRows(ctx) {
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
     if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
   }
+  placeCourtRows(ctx, { add, anyRoad, post, doors, rows, steps: steps.rows });
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
@@ -252,6 +255,7 @@ export function* placeRows(ctx) {
   }
 
   const yard = (x, z) => homes.at(x, z).some(({ box }) => x > box[0] - YARD && x < box[2] + YARD && z > box[1] - YARD && z < box[3] + YARD);
+  const inWay = (x, z) => x > HOGSBO_SOUTH[0] && x < HOGSBO_SOUTH[2] && z > HOGSBO_SOUTH[1] && z < HOGSBO_SOUTH[3] && doors.near(x, z, WAY_IN).some((d) => Math.hypot(d[0] - x, d[1] - z) < WAY_IN);
   // Behind the parking bays, between the cars and the lawn: a low clipped hedge or shrubs, round the corners of the row as well.
   n = 0;
   for (const q of ctx.bayRows ?? []) {
@@ -267,7 +271,7 @@ export function* placeRows(ctx) {
       while (out < EDGE && spots.filter((m) => ctx.baysAt(px + ux * m + ox * out, pz + uz * m + oz * out)).length > 2) out += 0.25;
       if (out >= EDGE) out = 0; else if (out) out += 0.25;
       const ax = px + ox * out, az = pz + oz * out;
-      along(ax, az, ux, uz, a, b, (x, z) => yard(x, z) && free(x, z) && !crowded(x, z), (x, z, len) => add(x, z, ux, uz, len - 0.2, kind, 'bay', taste, h));
+      along(ax, az, ux, uz, a, b, (x, z) => yard(x, z) && free(x, z) && !crowded(x, z) && !inWay(x, z), (x, z, len) => add(x, z, ux, uz, len - 0.2, kind, 'bay', taste, h));
     };
     plant(q[6] + nx * BEHIND, q[7] + nz * BEHIND, dx, dz, -0.4, L + 0.4, nx, nz);
     if (L > 9) for (const [x, z, out] of [[q[6], q[7], -BESIDE], [q[4], q[5], BESIDE]]) plant(x + dx * out - nx * 0.9, z + dz * out - nz * 0.9, -nx, -nz, 0, 2.8, dx * Math.sign(out), dz * Math.sign(out)); // not up to the lane: drivers must see
@@ -285,7 +289,7 @@ export function* placeRows(ctx) {
       const ax = p[i], az = p[i + 1], L = Math.hypot(p[i + 2] - ax, p[i + 3] - az), dx = (p[i + 2] - ax) / L, dz = (p[i + 3] - az) / L;
       if (L < 5) continue;
       const nx = -dz * side * off, nz = dx * side * off;
-      along(ax + nx, az + nz, dx, dz, 1.2, L - 1.2, (x, z) => yard(x, z) && Math.sin(x * 0.075 + luck * 40) + Math.sin(z * 0.09 + luck * 70) > -0.35 && free(x, z) && !crowded(x, z) && !surveyed(x, z), (x, z, len) => {
+      along(ax + nx, az + nz, dx, dz, 1.2, L - 1.2, (x, z) => yard(x, z) && Math.sin(x * 0.075 + luck * 40) + Math.sin(z * 0.09 + luck * 70) > -0.35 && free(x, z) && !crowded(x, z) && !surveyed(x, z) && !inWay(x, z), (x, z, len) => {
         add(x, z, dx, dz, len, 'hedge', 'path', luck * 1.8, 0.75 + 0.45 * hash(p[0], p[1], 6));
       });
     }

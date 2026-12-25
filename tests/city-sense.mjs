@@ -6,6 +6,7 @@
 // run-all: 130 s
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
+import { inReal } from '../src/core/beyond-edge.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { Grid } from '../src/core/spatial.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
@@ -389,7 +390,7 @@ try {
       if (s.t !== 'road' || s.tu || s.lv || ['motorway', 'trunk', 'steps'].includes(s.c)) continue;
       const i = Math.min(2 * Math.floor(s.p.length / 4), s.p.length - 4), x = (s.p[i] + s.p[i + 2]) / 20, z = -(s.p[i + 1] + s.p[i + 3]) / 20;
       const on = (px, pz) => ctx.bridges.heightOn(s, px, pz) ?? ctx.groundAt(px, pz);
-      if (on(x, z) - ctx.groundAt(x, z) < 1 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
+      if (on(x, z) - ctx.groundAt(x, z) < 0.7 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
       window.__game.land(x, z);
       const p = ctx.player.position;
       landed++;
@@ -635,6 +636,10 @@ try {
   }
   const walls = new Grid(20), span = (ring, k) => ring.filter((_, i) => i % 2 === k);
   for (const flat of r.walls) { const ring = flatToXZArray(flat), xs = span(ring, 0), zs = span(ring, 1); walls.insert(ring, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+  // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
+  let beyond = 0;
+  for (let i = 0; i < r.crowns.length; i += 6) { const [x, z] = r.crowns.slice(i, i + 2); if ((x < west || x > east || -z < south || -z > north) && !inReal(x, z)) beyond++; }
+  if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room
