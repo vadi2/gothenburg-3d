@@ -493,6 +493,35 @@ try {
   check('they wait for a red light', sum.crossed >= 10 && sum.red <= 0.1 * sum.crossed, `${sum.red} of ${sum.crossed} went at red, at most 10%`);
   if (list || failed) console.log(JSON.stringify(where, null, 1));
   const errors = await city.errors();
+  const known = await city.page.evaluate(async () => { // drivers have to know every place where a cycle path crosses their street, to stop before it and not on it
+    const { ctx } = window.__game, cells = new Map(), out = [];
+    let all = 0;
+    for (const s of (await ctx.load('roads')).segments) if (s.c === 'cycleway' && !s.tu && !s.br && !s.lv) for (let i = 0; i < s.p.length - 2; i += 2) {
+      const [ax, ay, bx, by] = s.p.slice(i, i + 4).map((v) => v / 10), n = Math.ceil(Math.hypot(bx - ax, by - ay)) || 1;
+      for (let k = 0; k <= n; k++) { // every metre: into the cell it lies in
+        const x = ax + ((bx - ax) * k) / n, z = -(ay + ((by - ay) * k) / n), key = `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
+        if (!cells.has(key)) cells.set(key, new Set());
+        cells.get(key).add(s.p.slice(i, i + 4).join());
+      }
+    }
+    for (const l of ctx.traffic.network.lanes) {
+      if (l.highway || l.bridge || l.seg.lv || l.internal) continue;
+      for (let i = 0; i < l.xz.length - 2; i += 2) {
+        const [ax, az, bx, bz] = l.xz.slice(i, i + 4), long = Math.hypot(bx - ax, bz - az), near = new Set();
+        for (let d = 0; d <= long; d++) for (const q of cells.get(`${Math.floor((ax + ((bx - ax) * d) / long) / 4)},${Math.floor((az + ((bz - az) * d) / long) / 4)}`) ?? []) near.add(q);
+        for (const q of near) {
+          const [px, py, qx, qy] = q.split(',').map((v) => v / 10), side = (x, z) => ((x - ax) * (bz - az) - (z - az) * (bx - ax)) / long, a = side(px, -py), b = side(qx, -qy), t = a / (a - b);
+          if (a * b > 1e-6 || Math.abs(a - b) < 0.4 * Math.hypot(qx - px, qy - py)) continue; // not across, or nearly along the street
+          const x = px + (qx - px) * t, z = -(py + (qy - py) * t), at = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / long;
+          if (at < 0 || at > long) continue;
+          all++;
+          if (!l.zebras.some((o) => Math.abs(o - l.cum[i / 2] - at) < 4)) out.push([Math.round(x), Math.round(z)]);
+        }
+      }
+    }
+    return { all, out };
+  });
+  check('drivers know where cycle paths cross their street', known.all > 2000 && known.out.length <= 12, `${known.out.length} of ${known.all} they do not, at most 12: ${JSON.stringify(known.out.slice(0, 12))}`); // 2: at the very end of a street. 291 places before
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }
 await city?.close();

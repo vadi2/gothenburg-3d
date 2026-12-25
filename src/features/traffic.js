@@ -1623,7 +1623,7 @@ function crossingsOf(lane, x, z, dx, dz) {
     const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l = Math.hypot(ux, uz), across = ux * dz - uz * dx;
     if (Math.abs(across) < 0.35 * l * long || !across) continue; // 20 degrees
     const ex = x - p[i], ez = z - p[i + 1], t = (ex * dz - ez * dx) / across, u = (ex * uz - ez * ux) / across;
-    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) found.push(lane.cum[i / 2] + t * l);
+    if (Math.min(t, u) > -1e-6 && Math.max(t, u) < 1 + 1e-6) found.push(lane.cum[i / 2] + t * l);
   }
   return found;
 }
