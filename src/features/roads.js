@@ -14,6 +14,7 @@ import { outsideTunnel } from '../core/tram-tunnels.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 import { laidAt, offFloors } from '../yards/laid-ground.js';
+import { wallTopAt } from '../bridges/eriksberg-slipway.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -38,7 +39,7 @@ export default {
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
-    ctx.laidAt = laidAt;
+    ctx.laidAt = (x, z) => laidAt(x, z) || wallTopAt(x, z);
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel

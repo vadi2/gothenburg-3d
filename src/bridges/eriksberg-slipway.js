@@ -22,9 +22,13 @@ const BESIDE = at([-3327.6, -969], [-3327, -977.8], [-3326.4, -981.7], [-3325.8,
 const ACROSS = at([-3333.8, -1013.4], [-3324.2, -1012.3], [-3313.4, -1011.2], [-3303.9, -1010.2]); // low walls across the slope
 const RED = at([-3337, -967.2], [-3333.2, -1007.8]);
 const PANELS = Array.from({ length: 10 }, (_, i) => [-3303.3 + (i * 5) / 9, 962.4 + (i * 49.2) / 9]);
-const NARROW = 976, TO_KERB = 1.94; // about from this z on there is no room for a whole pavement (street-details.js): the top of the wall reaches to the kerb, so far at z 985, less further on
+const NARROW = 977, WALL = 0.2; // from this z on there is no room for a whole pavement (street-details.js): the top of the wall, so high above the street, reaches to the kerb
+const toKerb = (z) => 1.94 - (z - 985) * 0.0208; // m
 const COPED = 0.35; // m: top of the quay beside it (features/bridges.js)
 const LOW = 0.45, PANEL = { half: 0.7, high: 1.5 }, RAIL = 1.05; // m
+
+/** How high the top of the wall lies above the street for who stands on it, or 0. */
+export const wallTopAt = (x, z) => { if (!(x > -3345 && x < SW[0] && z > NARROW && z < SW[1])) return 0; const d = mix(NW, SW, (z - NW[1]) / (SW[1] - NW[1]))[0] - x; return d > 0 && d < toKerb(z) ? WALL : 0; };
 
 const near = (x, z) => x > -3345 && x < -3265 && z > 950 && z < 1035;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -79,18 +83,23 @@ export function drawOldSlope(structure, bar, ground) {
   for (const [a, b] of [...pairs(BESIDE), ...pairs(ACROSS)]) bar(structure, deep, a, b, 0.5, 0, LOW, 'worn');
 
   // The wall below the street, and the pier's edge with the dark below its deck.
-  const N = 14, WALL = 0.2, UP = 0.12, IN = 0.45, UNDER = 0.5, BACK = 3.5, away = (p, d) => [p[0] + d, p[1]];
+  const N = 14, UP = 0.12, IN = 0.45, UNDER = 0.5, BACK = 3.5, away = (p, d) => [p[0] + d, p[1]];
   for (let i = 0; i < N; i++) {
-    const [a, b, c, d] = [west(i / N), west((i + 1) / N), east(i / N), east((i + 1) / N)];
-    const [p, q] = [a, b].map((e) => away(e, -(b[1] > NARROW ? TO_KERB - (e[1] - 985) * 0.0208 : IN)));
-    put([on(a, -0.2), on(b, -0.2), top(b, WALL), top(a, WALL)], 'slip');
-    put([top(p, WALL), top(q, WALL), top(b, WALL), top(a, WALL)], 'worn');
-    put([top(p, -0.1), top(q, -0.1), top(q, WALL), top(p, WALL)], 'worn');
+    const [c, d] = [east(i / N), east((i + 1) / N)];
     put([top(c, -UNDER), top(d, -UNDER), top(d, UP), top(c, UP)], 'concrete');
     put([top(away(c, BACK), -UNDER), top(away(d, BACK), -UNDER), top(d, -UNDER), top(c, -UNDER)], 'shade');
     put([on(away(c, BACK), -0.3), on(away(d, BACK), -0.3), top(away(d, BACK), -UNDER), top(away(c, BACK), -UNDER)], 'shade');
     put([on(c), on(d), on(away(d, BACK)), on(away(c, BACK))], 'shade');
     if (i > 3) { const p = away(mix(c, d, 0.5), 0.45); structure.beam(on(p, -0.2), top(p, -UNDER), 0.22, 0.22, 'pier'); }
+  }
+  const from = (NARROW - NW[1]) / (SW[1] - NW[1]), cuts = [...Array.from({ length: N + 1 }, (_, i) => i / N), from].sort((a, b) => a - b);
+  for (let i = 0; i <= N; i++) {
+    const a = west(cuts[i]), b = west(cuts[i + 1]), [p, q] = [a, b].map((e) => away(e, -(cuts[i] >= from ? toKerb(e[1]) : IN)));
+    put([on(a, -0.2), on(b, -0.2), top(b, WALL), top(a, WALL)], 'slip');
+    put([top(p, WALL), top(q, WALL), top(b, WALL), top(a, WALL)], 'worn');
+    put([top(p, -0.1), top(q, -0.1), top(q, WALL), top(p, WALL)], 'worn');
+    if (cuts[i] === from) put([top(a, -0.1), top(p, -0.1), top(p, WALL), top(a, WALL)], 'worn'); // the ends of the wide part
+    if (i === N) put([top(q, -0.1), top(b, -0.1), top(b, WALL), top(q, WALL)], 'worn');
   }
   put([top(away(SW, -0.5), -0.1), top(away(SW, 0.12), -0.1), top(away(SW, 0.12), COPED), top(away(SW, -0.5), COPED)], 'granite'); // the end of the old quay beside it
   { const far = [SW[0] + 0.16, SW[1] + 0.18]; put([on(SW, -0.4), on(far, -0.4), top(far, COPED), top(SW, COPED)], 'granite'); } // its front stands a little further out

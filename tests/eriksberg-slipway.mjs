@@ -1,6 +1,6 @@
 // Eriksberg's old slipway and the pier beside it (src/bridges/eriksberg-slipway.js), without a browser.
 import { readFileSync } from 'node:fs';
-import { SLOPE_BARS, SLOPE_HOLE, drawOldSlope, eriksbergShore, noGrass, onOldSlope, slopeAt } from '../src/bridges/eriksberg-slipway.js';
+import { SLOPE_BARS, SLOPE_HOLE, drawOldSlope, eriksbergShore, noGrass, onOldSlope, slopeAt, wallTopAt } from '../src/bridges/eriksberg-slipway.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { bar, drawStones, noBerth } from '../src/bridges/slipway.js';
 import { pointInRing } from '../src/core/geo.js';
@@ -18,6 +18,10 @@ const draw = pen();
 drawOldSlope(draw, bar, ground);
 ok('all numbers are numbers', draw.list.every((q) => q.p.flat().every(Number.isFinite)), `${draw.list.length} pieces`);
 ok('nothing is taller than a person or lies below the bed', draw.list.every((q) => q.p.every((c) => c[1] < G + 2 && c[1] > FOOT - 1)));
+
+const wide = draw.list.filter((q) => q.kind === 'worn' && q.p.every((c) => Math.abs(c[1] - G - 0.2) < 1e-9 && c[0] < -3333) && q.p.every((c) => c[2] >= 977 - 1e-6)).map((q) => q.p.flatMap((c) => [c[0], c[2]]));
+const seen = []; for (let x = -3344; x < -3332; x += 0.13) for (let z = 970; z < 1030; z += 0.31) seen.push([wallTopAt(x, z) === 0.2, wide.some((r) => pointInRing(x, z, r))]);
+ok('wheels and feet stand on the wide top of the wall just where it is drawn', wide.length > 8 && seen.filter(([a]) => a).length > 500 && seen.filter(([a, b]) => a !== b).length < 12, `${seen.filter(([a]) => a).length} spots, ${seen.filter(([a, b]) => a !== b).length} differ`);
 
 const at = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, at)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const land = terrainField(data('terrain'), await packed('terrain.bin'), await packed('terrain-fine.bin')), real = (x, z) => land.heightAt(x, z);
