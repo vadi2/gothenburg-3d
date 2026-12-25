@@ -13,7 +13,6 @@ export const LOOKS = {
   krokArcBack: { style: LAMELLA, felt: TAN, walls: ['#bfa370'], brick: 1, roof: 'hipped', pitch: 0.25, balcony: { cols: [CLAY], every: 3, min: 9 } },
   // One floor of shops along the tracks, and the two slabs behind it: yellow brick, dark balconies and roofs.
   krokShops: { style: MODERN, hall: 1, seed: 60, walls: ['#4c4d4e'], roof: 'flat', felt: '#3a3a3c', cap: '#d3d3cf', board: 0.9 },
-  krokSlab: { style: LAMELLA, walls: ['#b99d68'], brick: 1, roof: 'hipped', sheet: '#3f4145', balcony: { cols: ['#4a443c'], every: 2, min: 9 } },
   krokTiled: block('#b5a680', '#dcdbd3', { brick: 1, roof: 'hipped' }),
   krokGrey: block('#80695a', '#4d4640', { brick: 1, roof: 'hipped' }),
   krokRed: block('#87513f', null, { brick: 1, roof: 'hipped' }),
@@ -50,7 +49,7 @@ const HOUSES = [
   // The two houses behind the curved block on Mölndalsvägen.
   [1670, 2189, 'krokArcBack'], [1647, 2131, 'krokArcBack'],
   // Mölndalsvägen northwards: a row of shops with two slabs behind it, and the slabs up to Södra vägen.
-  [1630, 2011, 'krokShops'], [1597, 1978, 'krokSlab'], [1635, 2044, 'krokSlab'], [1567, 1896, 'krokTiled'],
+  [1630, 2011, 'krokShops'], [1567, 1896, 'krokTiled'],
   [1463, 1707, 'krokGrey'], [1427, 1726, 'krokRed'],
   // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, and small houses down the slope.
   [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1562, 2007, 'krokCream'],

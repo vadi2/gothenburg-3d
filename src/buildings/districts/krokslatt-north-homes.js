@@ -1,4 +1,4 @@
-// Krokslätt north of z 2300: flats by Utlandagatan and Mölndalsvägen whose roofs are more than a colour. After the city's aerial photo of 2025;
+// Krokslätt north of z 2300: houses by Utlandagatan and Mölndalsvägen and in Olofshöjd whose roofs are more than a colour. After the city's aerial photo of 2025;
 // the rise of the roofs is a guess from it. docs/reference/krokslatt-north.md
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -10,18 +10,37 @@ function field([ax, az], [bx, bz], [cx, cz]) {
   return { long, wide, quad: (u0, v0, u1, v1) => [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)].flat(), p };
 }
 
-/** A brown ridge roof with solar panels over most of both slopes. `first`, `last`: a hip at that end. */
-function solarRoof(a, b, c, [first, last]) {
-  const { long, wide, quad, p } = field(a, b, c), rise = 2.4, half = wide / 2, edge = 1.5, top = half - 0.35;
-  const u0 = first ? half : 0, u1 = long - (last ? half : 0);
-  const face = (...corners) => ({ at: corners.flatMap(([u, v]) => p(u, v)), ridge: 1, skin: 'brown', rise });
-  const pieces = [[0, 1], [wide, -1]].flatMap(([v, to]) => [
-    face([0, v], [long, v], [u1, half], [u0, half]),
-    { at: quad(u0 + 1, v + to * edge, u1 - 1, v + to * top), ridge: 1, skin: 'panel', walls: 0.12 + (rise * edge) / half, rise: (rise * (top - edge)) / half },
-  ]);
+/** A ridge roof on low walls. `first`, `last`: a hip at that end. */
+function ridgeRoof({ long, wide, p }, skin, rise, [first, last]) {
+  const half = wide / 2, u0 = first ? half : 0, u1 = long - (last ? half : 0);
+  const face = (...corners) => ({ at: corners.flatMap(([u, v]) => p(u, v)), ridge: 1, skin, rise });
+  const pieces = [0, wide].map((v) => face([0, v], [long, v], [u1, half], [u0, half]));
   if (first) pieces.push(face([0, 0], [0, wide], [half, half], [half, half]));
   if (last) pieces.push(face([long, 0], [long, wide], [long - half, half], [long - half, half]));
   return pieces;
+}
+
+/** The same in brown with solar panels over most of both slopes. */
+function solarRoof(a, b, c, ends) {
+  const roof = field(a, b, c), { long, wide, quad } = roof, rise = 2.4, half = wide / 2, edge = 1.5, top = half - 0.35;
+  const u0 = ends[0] ? half + 1 : 1, u1 = long - (ends[1] ? half + 1 : 1);
+  return [
+    ...ridgeRoof(roof, 'brown', rise, ends),
+    ...[[0, 1], [wide, -1]].map(([v, to]) => ({
+      at: quad(u0, v + to * edge, u1, v + to * top), ridge: 1, skin: 'panel', walls: 0.12 + (rise * edge) / half, rise: (rise * (top - edge)) / half,
+    })),
+  ];
+}
+
+/** One of the two long houses by Mölndalsvägen: blue-grey sheet, terraces in the slope to the west, long attics and lift houses in the one to the street. */
+function longHouse(...corners) {
+  const roof = field(...corners), { quad } = roof;
+  return [
+    ...ridgeRoof(roof, 'steel', 2.8, [1, 1]),
+    ...[4.5, 18, 38.5, 57.5].map((u) => ({ at: quad(u, 1.3, u + 3.6, 3.3), skin: 'dark', walls: 1.7 })),
+    ...[[13.5, 27.5], [34, 48], [54, 60]].map(([u0, u1]) => ({ at: quad(u0, 6.6, u1, 10.6), skin: 'steel', walls: 2.2, rise: 1.1 })),
+    ...[7.5, 29, 49.5].map((u) => ({ at: quad(u, 6.8, u + 3, 10), skin: 'slate', walls: 3.1 })),
+  ];
 }
 
 /** One of the white twins on Utlandagatan: a grey ridge roof along the street and one behind it, both full of white dormers. `x`, `z`: the corner towards north-west. */
@@ -38,8 +57,28 @@ function twin([x, z]) {
   ];
 }
 
+/** The common house of Olofshöjd: brown sheet, one slope to the north, three hipped bays to the south and glass in the two valleys between them. */
+function commonHouse() {
+  const { quad, p } = field([1446.9, 2190.1], [1487.3, 2178.4], [1489.2, 2185]), rise = 1.9, ridge = 4.2;
+  const face = (...corners) => ({ at: corners.flatMap(([u, v]) => p(u, v)), ridge: 1, skin: 'brown', rise });
+  const bay = (u0, u1, south) => {
+    const mid = (u0 + u1) / 2, tip = south - Math.min((u1 - u0) / 2, 5);
+    return [
+      face([u0, south], [u1, south], [mid, tip], [mid, tip]),
+      ...[u0, u1].map((u) => face([u, south], [u, ridge], [mid, ridge], [mid, tip])),
+    ];
+  };
+  return [
+    face([0, 0], [42, 0], [42, ridge], [0, ridge]),
+    { at: quad(0, ridge, 42, ridge + 0.3), skin: 'brown', walls: rise },
+    ...bay(0, 7, 13), ...bay(10, 20.5, 14.4), ...bay(23.5, 36.5, 14.4),
+    ...[[7, 10], [20.5, 23.5]].map(([u0, u1]) => ({ at: quad(u0, ridge, u1, 14.2), skin: 'glass', walls: 0.15, rise: 0.9, ridge: 0 })),
+  ];
+}
+
 const STREET_SLAB = [[1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4]]; // three corners of its roof
 const slab = (works) => ({ style: LAMELLA, walls: ['#ab7f55'], brick: 1, roof: 'flat', felt: '#6d6461', cap: '#6d6461', board: 0.15, balcony: { cols: ['#b9a287'], every: 3, min: 7 }, works });
+const long = (works) => ({ style: LAMELLA, walls: ['#b99d68'], brick: 1, roof: 'flat', felt: '#7d8995', cap: '#7d8995', board: 0.15, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
 const white = (works) => ({ style: LAMELLA, walls: ['#e4e4e0'], roof: 'flat', felt: '#8d867d', cap: '#8d867d', board: 0.15, balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
 export const LOOKS = {
@@ -55,6 +94,9 @@ export const LOOKS = {
   ]),
   northTwin: white(twin([1386.2, 1954.3])),
   northTwinSouth: white(twin([1394.9, 1985])),
+  northLong: long(longHouse([1575.9, 1952.7], [1608.7, 2010], [1618.9, 2004.1])),
+  northLongSouth: long(longHouse([1613.9, 2018.1], [1646.5, 2075], [1656.4, 2069.3])),
+  northCommon: { style: LAMELLA, walls: ['#a96f50'], brick: 1, roof: 'flat', felt: '#6d6461', cap: '#6d6461', board: 0.15, works: commonHouse() },
   // The low house between the brick slabs: a deck with a court in it.
   northPodium: { style: LAMELLA, walls: ['#7f4a3a'], brick: 1, roof: 'flat', felt: '#98908a', cap: '#c9c8c3', board: 0.5, works: [
     { at: field([1461.5, 1907.5], [1464, 1917], [1475.5, 1914]).quad(0, 0, 9.8, 11.9), skin: 'dark', walls: 0.2 },
@@ -66,7 +108,7 @@ export const LOOKS = {
 // [x, z of the middle of the house, look], as in settle.js
 const HOUSES = [
   [1515, 1809, 'northSolarStreet'], [1481, 1805, 'northSolarSlope'], [1487, 1763, 'northPatio'], [1399, 1964, 'northTwin'], [1408, 1995, 'northTwinSouth'],
-  [1468, 1904, 'northPodium'],
+  [1468, 1904, 'northPodium'], [1597, 1978, 'northLong'], [1635, 2044, 'northLongSouth'], [1468, 2190, 'northCommon'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

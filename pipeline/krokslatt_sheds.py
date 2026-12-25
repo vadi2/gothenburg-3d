@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
        python3 -I pipeline/krokslatt_sheds.py public/data krokslatt-north-sheds.json   (by the river and Eklandagatan, docs/reference/krokslatt-north.md)
+       ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
        ... kalltorp-sheds.json   (docs/reference/kalltorp.md)
        ... toltorp-west.json   (the western half of Toltorp, docs/reference/toltorp.md)
 

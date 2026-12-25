@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T51, T54, T55, T56, T57).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T51, T54, T55, T56, T57, T65).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -118,6 +118,13 @@ YARDS = {
     "preschool beside it": [[(-1953, 3930), (-1936, 3930), (-1936, 3958), (-1953, 3958)]],
     "drive to the parking deck on Riksdalersgatan": [[(-2544.9, 3879.5), (-2535, 3879.5), (-2538, 3890.5), (-2545.6, 3890.5)]],
     "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
+    "Olofshöjd, the lane in the west": [[(1485, 2100), (1489, 2100), (1490, 2113), (1498, 2143), (1502, 2145), (1511, 2174), (1505, 2177), (1503, 2169), (1498, 2171), (1492, 2151), (1487, 2147), (1482, 2127), (1488, 2125)],
+        [(1498, 2151), (1500.5, 2151), (1502.5, 2158), (1500.5, 2158)]],
+    "Olofshöjd, the lane in the east": [[(1546, 2107), (1553, 2105), (1560, 2131), (1566, 2130), (1573, 2155), (1567, 2158), (1568, 2166), (1565, 2166), (1556, 2131), (1550, 2130)], [(1559, 2133), (1560.5, 2133), (1564.5, 2147), (1563, 2147)]],
+    "Olofshöjd, by the house with a corner": [[(1597, 2161), (1601, 2159), (1609, 2186), (1604, 2190), (1601, 2176)]],
+    "Olofshöjd, yard with sheds": [[(1604, 2208), (1607, 2213), (1612, 2230), (1618, 2252), (1612, 2255), (1609, 2250), (1599, 2250), (1601, 2232), (1595, 2234), (1599, 2214)]],
+    "Olofshöjd, the lane with beds": [[(1634, 2242), (1645, 2240), (1652, 2264), (1658, 2288), (1663, 2305), (1656, 2307), (1648, 2292), (1641, 2272), (1639, 2262)], [(1640.5, 2252), (1643, 2250), (1645.5, 2258), (1643, 2261)],
+        [(1645, 2265), (1647, 2264), (1648, 2269), (1646.5, 2270)], [(1646, 2281), (1649, 2280), (1651, 2288), (1648, 2288.5)]],
 }
 
 

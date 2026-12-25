@@ -28,8 +28,7 @@ export const ROOFS = [
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
   [1463, 1707, '#b07c60', 'Hip U@-32:4.5 U@-18:4 U@-1:4 U@16:4 D@-25:6 D@-14:6 D@2:5 D@18:5 D@35:5'],
   [1427, 1726, '#d0a080'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
-  // The house in the middle of Olofshöjd: brown sheet among the orange tiles of the homes
-  [1468, 2191, '#887c7c'], [1487, 2197, '#807070'],
+  [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
 /** Sets the roofs; it goes after the tables that give the houses their looks. Returns 0: no house gets a look here. */
