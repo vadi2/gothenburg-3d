@@ -4,6 +4,7 @@
 // Guesses: a third bay of glass where the roof has its second field of glass, the windows in the far west and east. See docs/reference/johanneberg.md.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges } from './facade.js';
+import { slidingDoors } from './glass-doors.js';
 
 const BRICK = paint('#8e675a', 'brick'), DARK = paint('#3b4246', 0), STEEL = paint('#8d8a80', 0), BLACK = paint('#1c1f22', 0), GREEN = paint('#2f4742', 'paneRoom'), DIM = paint('#2e4641', 'pane'), WHITE = paint('#dcdfdd', 0), LINE = paint('#c9ccc8', 0), PIPE = paint('#bdbab0', 0);
 const SKY = paint('#3c6f6a', 'pane'), CELL = paint('#1e2733', 0), SIGN = paint('#2f5f9e', 0), FLAG = paint('#9a9a94', 'step');
@@ -28,12 +29,14 @@ function build(p, f, drop) {
     if (i !== 1) f.drain(e, t + w / 2 + 0.5, zero - 0.2, Y(EAVE), { out: 0.03, hex: PIPE });
   });
   BROAD.forEach(([t, w], i) => {
-    f.window(...at(e, t), ...n, Y(0.3), w, 3.9, { ...pane(i + 1), bars: [2, 3] });
+    f.window(...at(e, t), ...n, Y(0.42), w, 3.78, { ...pane(i + 1), bars: [2, 3] });
     f.window(...at(e, t), ...n, Y(8), w, 0.75, { ...pane(i), bars: [3, 0] }); f.block(...at(e, t), ...n, w + 0.2, Y(7.82), Y(7.9), 0.08, LINE);
   });
   f.block(...at(e, e.len / 2), ...n, e.len + 0.2, Y(EAVE - 0.18), Y(EAVE + 0.12), 0.22, WHITE);
   { const w = edges(RING)[1]; for (const t of [4, 10]) f.window(...at(w, t), ...w.n, Y(8), 3.2, 0.75, { ...pane(t), bars: [1, 0] }); }
   f.block(...at(e, 36.35), ...n, 0.95, Y(2.55), Y(3.25), 0.05, SIGN);
+
+  slidingDoors(f, p, ...at(e, 46.4), ...n, { metal: DARK, canopy: 0, y: p.ground(...at(e, 46.4, 0.4)) + 0.03, out: 0.22, base: foot }); // the door the map has in the eastern bay
 
   // The roof rises to the back. R: a point on it, `t` along the front and the part `v` of the way back, `h` above the sheet.
   const [A, B, C, D] = RING, R = (t, v, h = 0) => { const u = t / e.len, mix = (a, b, k) => a + (b - a) * k; return [mix(mix(A[0], B[0], u), mix(D[0], C[0], u), v), Y(mix(EAVE, BACK, v) + 0.02 + h), mix(mix(A[1], B[1], u), mix(D[1], C[1], u), v)]; };

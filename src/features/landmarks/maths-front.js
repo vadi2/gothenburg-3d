@@ -8,7 +8,10 @@ const AT = [607.1, 1903], local = (ring) => ring.map(([x, z]) => [x - AT[0], z -
 const RING = local([[583.8, 1907.7], [624.9, 1888.5], [630.4, 1900.5], [588.7, 1917.5], [587.7, 1916.1]]), FRONT = edges(RING)[0];
 const EAVE = 9.2, RIDGE = 9.9, WINDOWS = 13; // heights above the street at the middle of the front
 
-export default [{ name: 'Mathematics, the front', at: AT, origin: AT, heading: 0, build }];
+// The bed of shrubs along the wall, in rows of 2 m.
+const BED = Array.from({ length: 19 }, (_, k) => { const [x, z] = at(FRONT, 3 + k * 2, 0.95); return { x, z, rot: Math.atan2(FRONT.b[0] - FRONT.a[0], FRONT.b[1] - FRONT.a[1]), len: 2, kind: 'shrubs', luck: (k * 7 % 10) / 10, h: 0.75, wide: 1.1 }; });
+
+export default [{ name: 'Mathematics, the front', at: AT, origin: AT, heading: 0, hedges: BED, build }];
 
 function build(p, f, drop) {
   const e = FRONT, zero = p.ground(...at(e, e.len / 2, 1)), Y = (v) => zero + v, foot = -drop - 0.5, step = (e.len - 1.6) / WINDOWS;
