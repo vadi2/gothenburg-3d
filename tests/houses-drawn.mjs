@@ -39,7 +39,7 @@ await page.addInitScript(() => { // a wall of our own, half of it without a phot
     window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' }))];
   } });
 });
-await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`);
+await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`, { waitUntil: 'commit' });
 await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
 await page.waitForFunction(() => { const n = (window.__n = (window.__n ?? 0) + 1); return n > 40; }); // faded in
 if (part !== 2) {

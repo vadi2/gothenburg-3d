@@ -140,8 +140,8 @@ await narrow('riding', 'Kungsportsavenyen');
   await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => null; ctx.sky.setTime(18); });
   const s = await page.evaluate(() => { const d = window.__game.ctx.sky.sunDir; return Math.atan2(d.x, d.z); }), under = new Set();
   let inSky = 0;
-  for (let k = -12; k <= 12; k++) {
-    await look(s + k / 20); await pass(8);
+  for (let k = -24; k <= 24; k++) { // in small steps: most of them have the menu above the sun, and those prove nothing
+    await look(s + k / 40); await pass(8);
     const c = await clock();
     if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
     for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);

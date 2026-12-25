@@ -11,7 +11,7 @@ const flip = async () => { // in a narrow window the switch is in the panel, in 
   const wide = page.viewportSize();
   await page.setViewportSize({ width: 480, height: 800 });
   await page.keyboard.press('t');
-  await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
+  await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click(SWITCH)]);
   await ready();
   await page.setViewportSize(wide);
 };
@@ -42,7 +42,7 @@ check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);
 
 await page.evaluate(() => { const { ctx } = window.__game; ctx.mode = 'fly'; ctx.fly.dist = 420; ctx.fly.still = true; });
 await page.waitForFunction(() => document.documentElement.classList.contains('flying')); // then the words stand elsewhere: a click on its way there would miss
-await Promise.all([page.waitForNavigation(), page.click('#quality-switch button:has-text("Standard")')]);
+await Promise.all([page.waitForNavigation({ waitUntil: 'commit' }), page.click('#quality-switch button:has-text("Standard")')]);
 await ready();
 const c = await state();
 check('switches back to Standard, still flying', c.quality === 'standard' && c.mode === 'fly' && Math.abs(c.dist - 420) < 5, JSON.stringify(c));
