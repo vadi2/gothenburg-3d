@@ -55,11 +55,22 @@ function switches() {
   }
   return { most, n, detail: `${most.toFixed(2)} m at ${at}, ${n} places` };
 }
+/** Between two switches at Olskroken a second track runs beside the viaduct, as high as that. */
+function beside() {
+  let most = 0, at = '', n = 0;
+  const near = (d) => d.pts.filter((p) => p.x > 1940 && p.x < 1994 && p.z < -1455 && p.z > -1507), viaduct = decks.filter((d) => !d.land && d.s.n === 'Godstågsviadukten').flatMap(near);
+  for (const p of railways.flatMap(near)) for (const q of viaduct) if (Math.hypot(p.x - q.x, p.z - q.z) < 5) {
+    n++;
+    if (Math.abs(p.y - q.y) > most) { most = Math.abs(p.y - q.y); at = `${Math.round(p.x)}, ${Math.round(p.z)}`; }
+  }
+  return { most, n, detail: `${most.toFixed(2)} m at ${at}, ${n} places` };
+}
 for (const [name, limit, { most, n, detail }] of [
   ['tram decks that cross or part are level', 0.2, worst(trams, 3, 1.2)],
   ['tram decks are level with the railway beside them', 0.2, worst(railways, 6, 1.2)],
   ['tram decks that go on into each other meet', 0.01, joints(trams)],
   ['tram decks meet the bridges over water', 0.15, joints(decks.filter((d) => !d.land && d.rail))],
-  ['railway decks that part at a switch are level', 0.2, switches()]
+  ['railway decks that part at a switch are level', 0.2, switches()],
+  ['the second track of the viaduct at Olskroken is as high as the first', 0.3, beside()]
 ]) check(name, n > 0 && most < limit, `at most ${limit} m: ${detail}`);
 process.exitCode = failed ? 1 : 0;
