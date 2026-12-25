@@ -200,8 +200,10 @@ if 'skin' in more: # its own spots and blushes, around another colour
 if 'calm' in more: # spots and freckles weaker
     a = np.asarray(skin).astype(np.float32); b = np.asarray(skin.filter(ImageFilter.GaussianBlur(skin.width / 120))).astype(np.float32); skin = Image.fromarray(np.uint8(np.clip(b + (a - b) * more['calm'], 0, 255)))
 if bare or 'vest' in more: vest()
+LIMB = [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]
 for spot, w in SKIN.items():
-    add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
+    # The window of the face reaches over parts of the left hand and arm: the bones tell them apart, or those are there twice, flicker, and get half the light in the shade.
+    add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1) & ((S[T][..., LIMB].sum(2).mean(1) > .5) == ('hand' in spot or 'arm' in spot)), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
 for o in O:
     if o.type != 'MESH' or not o.name.startswith('Human.') or 'teeth' in o.name or 'tongue' in o.name or any(o.name == 'Human.' + d.name[:-6] for d in drapes): continue
     n = o.name.lower(); spot = 'eyes' if 'high-poly' in n else 'lashes' if 'lash' in n else 'brows' if 'brow' in n else 'shoes' if any(k in n for k in ('boot', 'shoe', 'sneaker')) else 'hair'
@@ -238,7 +240,7 @@ def wipe():
 
 # ---------- Hair ends in locks, not along a line cut with scissors: narrow pointed strips along every edge of the hair, and a few loose ones over it.
 def strands(combed, count=1500, loose=110, seed=4):
-    """combed: long hair whose picture runs from root (top) to end; its strands follow it. Short hair just goes on over its edge."""
+    """combed: long hair whose picture runs from root (top) to end; its strands follow it, and are this many times as long as usual (.3: cut sharp). Short hair just goes on over its edge."""
     rng = np.random.default_rng(seed); _, P, S, T, V, _ = next(p for p in parts if p[0] == 'hair')
     alpha = np.asarray(colour)[..., 3]
     A, B, C = (P[T[:, i]] for i in range(3)); N = np.cross(B - A, C - A); size = np.linalg.norm(N, axis=1); N /= np.maximum(size, 1e-12)[:, None]
@@ -266,12 +268,12 @@ def strands(combed, count=1500, loose=110, seed=4):
         way = away / far; j = k.find(at[i] - way * .008)[1]; low = max(0, -way[2]) # ends that hang down are the longest
         if combed:
             if way @ run[i] < -.35: continue
-            way = run[i] + way * rng.uniform(.05, .35); way /= np.linalg.norm(way); strip(i, way, i, rng.uniform(.02, .05), rng.uniform(.0008, .002), rng.uniform(-.001, .002), 0)
+            way = run[i] + way * rng.uniform(.05, .35); way /= np.linalg.norm(way); strip(i, way, i, rng.uniform(.02, .05) * combed, rng.uniform(.0008, .002), rng.uniform(-.001, .002), 0)
         else: strip(i, way, j, rng.uniform(.006, .012) + .012 * low * rng.random(), rng.uniform(.0012, .0036), rng.uniform(0, .0012), .12)
         made += 1
         if made == (count // 3 if combed else count): break
     for i in pick[::-1][:loose]:
-        down = np.array([0, 0, -1.]) + (at[i] - middle) * (2, 2, 0); down -= n[i] * (down @ n[i]); down /= np.linalg.norm(down) + 1e-9; strip(i, run[i] if combed else down, i, rng.uniform(.02, .04), rng.uniform(.001, .002), rng.uniform(.001, .003), 0)
+        down = np.array([0, 0, -1.]) + (at[i] - middle) * (2, 2, 0); down -= n[i] * (down @ n[i]); down /= np.linalg.norm(down) + 1e-9; strip(i, run[i] if combed else down, i, rng.uniform(.02, .04) * (combed or 1), rng.uniform(.001, .002), rng.uniform(.001, .003), 0)
     Q, X, G, U = np.concatenate(out[0]), np.concatenate(out[1]), np.concatenate(out[2]), np.concatenate(out[3]); parts.append(('strands', Q, X, G, U, np.zeros((len(Q), 8), np.float32))); print('strands', made, 'along edges')
 
 # ---------- The shade between body, hair and clothes, while standing, goes into the picture: under the chin, the hair and the lids, in folds.
@@ -306,7 +308,7 @@ if 'curls' not in more: # the scalp takes the colour of the hair over it: no dar
     on = np.asarray(on.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255 * np.clip((.5 - a) / .3, 0, 1); c[..., :3] = c[..., :3] * (1 - on) + tint * on
 colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
 wipe()
-if 'curls' not in more: strands('combed' in more)
+if 'curls' not in more: strands(more.get('combed', 0))
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
 info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], bare=bare, joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
 for spot, P, S, T, V, F in parts:

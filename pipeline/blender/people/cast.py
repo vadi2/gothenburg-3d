@@ -1,8 +1,8 @@
 # The people built in Blender: body and face (targets of MakeHuman), skin, clothes, what is draped as cloth (None: its folds are modelled already),
-# and the colours for export.py. combed: long hair whose picture runs from root to end; plain: shoes without coloured signs,
+# and the colours for export.py. combed: long hair whose picture runs from root to end, and how long its loose ends are (1: usual, .3: cut sharp); plain: shoes without coloured signs,
 # and what lies in these parts of their picture (u0, v0 from the top, u1, v1) is painted over; even: how far
 # the light and dark of a picture are evened out; vest: a T-shirt under an open collar; bare: skin there, where the collar shows more than the neck; bib: how far down either goes (m); calm: how much of spots and freckles stays; knobs: colour of buttons that are black squares; dots: no dark spots under the buttons; curls: hair of tight curls, without loose locks; hem: how firmly a hem that would roll up is held in its place, and 1: it is tucked into the trousers;
-# short: sleeves that end above the elbow, so the arm is seen; long: metres of cloth added to a shirt that is too short;
+# short: sleeves that end above the elbow, so the arm is seen; long: metres of cloth added to a shirt that is too short; wide: how much wider it gets towards the hem (.16: 16%); iron: rounds of smoothing for the whole garment after it fell (3 take all folds away);
 # band: metres from the top that stay as modelled, so that a collar keeps its shape;
 # buttons: the small pieces on a garment go along with the cloth;
 # once: cloth in two layers (pockets) that would push each other away.
@@ -73,7 +73,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.1,'expression/units/caucasian/eyebrows-right-inner-up':.15,'arms/l-upperarm-shoulder-muscle-decr':.5,'arms/r-upperarm-shoulder-muscle-decr':.5,'head/head-oval':.35,'nose/nose-hump-decr':.2,'nose/nose-width3-incr':.15,'mouth/mouth-lowerlip-volume-incr':.3,'mouth/mouth-angles-up':.5,'cheek/l-cheek-volume-incr':.2,'cheek/r-cheek-volume-incr':.15,'eyes/l-eye-scale-decr':.08,'eyes/r-eye-scale-decr':.08,'chin/chin-width-decr':.2},
   skin='young_asian_female',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow009','Eyebrows'),('teeth_base','Teeth'),('toigo_inverted_bob_with_bangs','Hair'),('toigo_basic_tucked_t-shirt','Clothes'),('mindfront_male_trousers_1','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'toigo_basic_tucked_t-shirt':dict(band=.11,shrink=0,bend=20,tension=30,off=.011,mass=.4,long=.1,wide=.16,iron=1),'mindfront_male_trousers_1':None},
-  export=dict(eyes='brown',skin='#d9b094',bare=1,bib=.09,hair='#1d1a1b',brows='#2a2322',top='#d8d5ce',even=dict(top=.7),legs='#5b6a80',combed=1,plain=TENNIS)),
+  export=dict(eyes='brown',skin='#d9b094',bare=1,bib=.09,hair='#1d1a1b',brows='#2a2322',top='#d8d5ce',even=dict(top=.7),legs='#5b6a80',combed=.3,plain=TENNIS)),
  # In his twenties: ginger, freckles, green T-shirt, dark jeans, running shoes.
  'man4':dict(name='man_04', sex='m', short=1,
   macro=dict(gender=1.0,age=.5,muscle=.5,weight=.42,height=.6,proportions=.75,cupsize=.5,firmness=.5,race=dict(asian=.02,caucasian=.96,african=.02)),
