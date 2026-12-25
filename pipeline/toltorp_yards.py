@@ -4,6 +4,7 @@ Usage: python3 -I pipeline/toltorp_yards.py [DATA_DIR]    (default: public/data;
 Source: the city's aerial photo of 2021 (Ortofoto, CC0), see docs/reference/toltorp.md.
 
 toltorp-yards.json, in decimetres, x east and y north: area: the ground that was looked at; wall, fence, hedge: lines; asphalt, slabs, pool: outlines.
+Pools are only added: correct one in the list, and its old row in water.json has to go by hand.
 It goes into plot-edges.json as a district of its own, into garden-paving.json and into water.json.
 """
 import json, pathlib, sys
@@ -41,7 +42,7 @@ def main(data="public/data"):
     pack.write_layer(data / "water.json", layer)
 
     houses = [shape(b["r"][0]) for b in json.loads((data / "buildings.json").read_text())["buildings"] if b.get("c") != "roof"]
-    taken = shapely.union_all([h for h in houses if h.intersects(area)]).buffer(HOUSE, join_style="mitre") | shapely.union_all([shape(p) for p in traced["pool"]]).buffer(POOL, join_style="mitre")
+    taken = shapely.union_all([h for h in houses if h.intersects(area)]).buffer(HOUSE, join_style="mitre") | shapely.union_all([*pools, *map(shape, traced["pool"])]).buffer(POOL, join_style="mitre")
     file = data / "garden-paving.json"
     paving = json.loads(file.read_text())
     rows = [r for r in paving["paved"] if not area.contains(shape(r[1]).representative_point())]
