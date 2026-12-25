@@ -31,7 +31,7 @@ x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to
 
 ## The hill, the church and the school (T69)
 
-188 houses, garages and sheds in place of the boxes at x -5005 to -4766, z 2930 to 3560 (`pipeline/hagen-church.json`, `src/buildings/districts/hagen-church.js`): four rows with 41 homes, five blocks of flats on the hill,
+187 houses, garages and sheds in place of the boxes at x -5005 to -4766, z 2930 to 3560 (`pipeline/hagen-church.json`, `src/buildings/districts/hagen-church.js`): four rows with 41 homes, five blocks of flats on the hill,
 Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish hall (`src/features/landmarks/alvsborgs-kyrka.js`), and 67 villas.
 
 - **Measured in the city's base map and height model:** outlines and eaves. The church has its eaves at 35.8 m above the sea, the parish hall at 34.4 m, the old school at 40.3 m.
