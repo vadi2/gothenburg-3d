@@ -64,9 +64,9 @@ export const LOOKS = {
   torgPoint: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'flat', cap: '#aeb7bd', board: 0.5, deck: ['#a9b3ba'], balcony: { cols: ['#d8c98f', '#a9b79a'], every: 2, min: 7 } },
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
   // The nursery at Raketgatan: two long houses with a link and an eight-sided room between them, all under tiles; pipeline/blocks/raketgatan_nursery.py.
-  ngNursery: { ...NURSERY, roof: 'gabled', stacks: { every: 6, to: [-0.47, -0.88], from: 5, size: [0.4, 0.4], high: 1 } },
-  ngNurseryLow: { ...NURSERY, roof: 'hipped' },
-  ngNurseryRoom: { ...NURSERY, roof: 'pyramidal', pitch: 0.5 },
+  ngNursery: { ...NURSERY, stacks: { every: 6, to: [-0.47, -0.88], from: 5, size: [0.4, 0.4], high: 1 } },
+  ngNurseryWest: { ...NURSERY, stack: 0, pitch: 0.3 },
+  ngNurseryLow: { ...NURSERY, stack: 0 }, // the shape of each roof is in the data
   ngRowHouses: { style: LAMELLA, walls: ['#a8644c'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#7e8b95', balcony: { cols: WHITE, every: 2, min: 20, to: WEST } },
   // The shops at the foot of the point house, under a paved terrace.
   torgFoot: { style: MODERN, walls: ['#c9c4b8'], seed: 60, roof: 'flat', cap: '#d5d3cb', board: 0.5, deck: ['#8f8a80'], noPlant: 1 },
@@ -90,7 +90,7 @@ const HOUSES = [
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
   [37, 1995, 'torgRow'], [11, 2037, 'torgRowAcross'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
-  [-105, 1824, 'ngNursery'], [-116, 1815, 'ngNurseryLow'], [-90, 1823, 'ngNurseryLow'], [-89, 1832, 'ngNurseryRoom'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
+  [-105, 1824, 'ngNursery'], [-116, 1815, 'ngNurseryWest'], [-90, 1823, 'ngNurseryLow'], [-89, 1832, 'ngNurseryLow'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
   [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'], [-69, 1776, 'ngAnnexe'], [25, 1893, 'ngDugIn'],
 ];
 

@@ -34,11 +34,11 @@ const slab = (at) => render('#d8d0bd', '#6f7a81', '#d9d8d1', { noPlant: 1, solar
 const long = (ox, oz, rects) => slab(frame(ox, oz, 0.882, -0.471).cells(rects));
 
 export const LOOKS = {
-  // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet, a terrace and a low copper roof on a white house below it.
+  // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet and a long pale lantern north of it, a terrace and a low copper roof on a white house below it.
   mbYellow: brick('#bfa77c', FELT, '#c9c5b8'),
-  mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER) }),
+  mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: [box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER), box([[-101, 2436.8], [-99.7, 2437.5], [-107.3, 2453.4], [-108.7, 2452.7]], 23.8, '#c9cdce', '#c9cdce', { style: PLAIN })] }),
   // Its northern end: copper slopes round a flat middle of felt, on which five white exhausts stand in a row.
-  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { skirt: [2.3, 2.2, '#5f6562', 1], sheet: COPPER, noPlant: 1, tower: [0, 1, 2, 3, 4].map((i) => box([[-89.9, 2418.2], [-88.8, 2418.7], [-89.3, 2419.8], [-90.4, 2419.3]].map(([x, z]) => [x - 1.03 * i, z + 2.4 * i]), 18, '#dfe1e0', '#dfe1e0', { style: PLAIN })) }),
+  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { skirt: [2.3, 2.2, '#5f6562', 1], sheet: COPPER, noPlant: 1, stack: 0, tower: [0, 1, 2, 3, 4].map((i) => box([[-89.9, 2418.2], [-88.8, 2418.7], [-89.3, 2419.8], [-90.4, 2419.3]].map(([x, z]) => [x - 1.03 * i, z + 2.4 * i]), 15.6, '#dfe1e0', '#dfe1e0', { style: PLAIN })) }),
   mbLow: render('#dcdad2', '#93baab', '#dcdad2'),
   mbSheds: brick('#a9926c', '#596067', '#4b5055'),
   // Natrium, 2023: seven floors behind a pale screen with a pattern of slanting lines, a dark floor for the machines set in from the edge, a glass roof over the court.
