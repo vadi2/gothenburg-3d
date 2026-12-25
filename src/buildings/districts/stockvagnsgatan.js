@@ -5,7 +5,7 @@ import { LAMELLA } from '../styles.js';
 
 const BRICK = '#cdb483', WHITE = '#eceae3', DOORS = ['#6b4a35', '#3f5a52', '#8a3b2e', '#4a5866'], SCREEN = '#8f7a62';
 const pane = (win, u, w, y) => ({ win, u, w, y }), DOWN = [0.95, 2.2], UP = [3.3, 4.6];
-export const PORCH = 3.8; // m: half as wide as a porch, which has a double garage before it
+const PORCH = 3.8; // m: half as wide as a porch, which has a double garage before it
 
 /**
  * [x, z] of the garden wall's ends and of the other wall's, both in the way the walls run with the house on the left, and the middles of the four porches in metres along the second.
@@ -18,7 +18,11 @@ export const ROWS = [
   [5157.8, -606.9, [5140.7, -635.4], [5166.4, -574.8], [5174.9, -578.4], [5149.2, -639], [8.6, 24.8, 40.9, 57.1]],
   [5121.4, -598.65, [5107, -627.4], [5127, -567], [5135.8, -570], [5115.7, -630.3], [8.6, 24.8, 38.8, 55]],
 ];
-export const PLACE = [5110, -700, 5275, -570]; // x0, z0, x1, z1, m: where their garages are, in pale render
+/** Is this the middle of one of their double garages, before a porch? */
+export const isTwin = (x, z) => ROWS.some(([, , , , f0, f1, porches]) => {
+  const e = f1[0] - f0[0], s = f1[1] - f0[1], long = Math.hypot(e, s);
+  return porches.some((u) => Math.hypot(x - f0[0] - e * u / long, z - f0[1] - s * u / long) < 5);
+});
 const line = ([x0, z0], [x1, z1]) => [x0, -z0, x1, -z1];
 const door = (u, i) => ({ door: DOORS[i % 4], u, w: 0.95, over: 1 });
 

@@ -8,7 +8,7 @@ import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
 import { HOUSES as CHURCH } from './bjorkekarr-church.js';
-import { HOUSES as STOCKVAGN, PLACE as TWINS } from './stockvagnsgatan.js';
+import { HOUSES as STOCKVAGN, isTwin } from './stockvagnsgatan.js';
 import { HOUSES as TRATORGET } from './tratorget.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
@@ -235,7 +235,7 @@ function byPlace(b, x, z) {
   if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
   if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
   if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x / 7 + z / 5)) % PALE.length}`;
-  if (b.c === 'garage' && x > TWINS[0] && x < TWINS[2] && z > TWINS[1] && z < TWINS[3]) return `eastEstateTwin${b.d}`;
+  if (b.c === 'garage' && isTwin(x, z)) return `eastEstateTwin${b.d}`;
   return b.d === undefined ? null : doorway(b.d);
 }
 
