@@ -12,41 +12,93 @@ const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49'
 const [PANE_W, PANE_H] = DORMER;
 const SMOOTH = LAMELLA | (15 << 4); // a closed piece of rendered wall; PLAIN would draw boards
 
-/** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. Returns how many found a slope under them. */
+/** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. */
 export function slopeWorks(t, from, tops, col, seed) {
-  const until = t.ni;
-  let n = 0;
-  for (const { kind, at, w, d, col: paint, up, over } of tops) for (let i = 0; i < at.length; i += 2) {
-    const s = slopeAt(t, from, until, at[i], at[i + 1]);
-    if (!s) continue;
-    n++;
-    if (kind === 'stack') { stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed); continue; }
-    if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); continue; }
-    if (kind === 'solar') { solar(t, s, w, d, col, seed); continue; }
-    if (kind === 'terrace') { cut(t, from, until, s, w, d); terrace(t, s, w, d, over ?? 0, col, paint, seed); continue; }
-    glazed(t, s, w, -d / 2, s.y - s.g * d / 2, rise(s, d), col.set(paint), seed);
-    hood(t, s, w, -d / 2, d, rise(s, d), seed);
+  // All places are looked up on the whole roof, before the first terrace is cut out of it.
+  const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1]) }));
+  for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
+  const works = found.filter((o) => o.s);
+  for (const o of works) for (let k = 0; o.kind === 'terrace' && k < 6; k++) { // its floor would show under the eaves: a little up the slope
+    const [x, , z] = point(o.s, 0, -o.d / 2 - 0.8, 0);
+    if (topAt(t, from, x, z)) break;
+    const [nx, ny, nz] = point(o.s, 0, 0.2, 0);
+    Object.assign(o.s, { x: nx, y: ny, z: nz });
   }
-  return n;
+  for (const o of works) { // a dormer that reaches past a hip or the ridge goes down to the roof there
+    if (o.kind === 'box') o.deep = gap(t, from, o.s, o.w, -o.d / 2, o.d / 2);
+    else if (o.over) o.deep = gap(t, from, o.s, o.w, o.d / 2, o.d / 2 + o.over);
+  }
+  for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
+  for (const { kind, s, w, d, col: paint, up, over, deep } of works) {
+    if (kind === 'stack') stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed);
+    else if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); }
+    else if (kind === 'solar') solar(t, s, w, d, col, seed);
+    else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed);
+    else {
+      glazed(t, s, w, -d / 2, s.y - s.g * d / 2, rise(s, d), col.set(paint), seed);
+      hood(t, s, w, -d / 2, d, rise(s, d), deep, seed);
+    }
+  }
 }
 
 /** The roof at x, z: its height there and `g`, metres it rises per metre, towards `up` on the map. `along` runs beside the eaves. */
-function slopeAt(t, from, until, x, z) {
-  const p = t.pos;
+function slopeAt(t, from, x, z) {
+  const top = topAt(t, from, x, z);
+  if (!top) return null;
+  let { g, up } = tilt(t, top.i);
+  if (g < 0.05) { g = 0; up = tilt(t, nearestSlope(t, from, x, z) ?? top.i).up; } // on the flat top of a roof: square to the slope beside it
+  return { x, z, y: top.y, g, up, along: [-up[1], up[0]] }; // along: to the right for who looks up the slope
+}
+
+/** The highest triangle at x, z, and its height there. */
+function topAt(t, from, x, z) {
   let best = null;
-  for (let i = from; i < until; i += 3) {
-    const [a, b, c] = [t.idx[i] * 3, t.idx[i + 1] * 3, t.idx[i + 2] * 3];
-    const ux = p[b] - p[a], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vz = p[c + 2] - p[a + 2], area = ux * vz - uz * vx;
-    if (area > -1e-6) continue; // upright, or seen from below
-    const q = ((x - p[a]) * vz - (z - p[a + 2]) * vx) / area, r = (ux * (z - p[a + 2]) - uz * (x - p[a])) / area;
-    if (q < -1e-4 || r < -1e-4 || q + r > 1.0001) continue;
-    const uy = p[b + 1] - p[a + 1], vy = p[c + 1] - p[a + 1], y = p[a + 1] + uy * q + vy * r;
-    if (best && best.y > y) continue;
-    const gx = (uy * vz - vy * uz) / area, gz = (ux * vy - vx * uy) / area, g = Math.hypot(gx, gz);
-    if (g > 0.05) best = { x, z, y, g, up: [gx / g, gz / g] };
+  for (let i = from; i < t.ni; i += 3) {
+    const y = heightIn(t, i, x, z);
+    if (y !== null && !(best?.y > y)) best = { y, i };
   }
-  if (best) best.along = [-best.up[1], best.up[0]]; // to the right for who looks up the slope
   return best;
+}
+
+/** Height of triangle `i` at x, z; null beside it, and for one that is upright or seen from below. */
+function heightIn(t, i, x, z) {
+  const p = t.pos, [a, b, c] = [t.idx[i] * 3, t.idx[i + 1] * 3, t.idx[i + 2] * 3];
+  const ux = p[b] - p[a], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vz = p[c + 2] - p[a + 2], area = ux * vz - uz * vx;
+  if (area > -1e-6) return null;
+  const q = ((x - p[a]) * vz - (z - p[a + 2]) * vx) / area, r = (ux * (z - p[a + 2]) - uz * (x - p[a])) / area;
+  return q < -1e-4 || r < -1e-4 || q + r > 1.0001 ? null : p[a + 1] + (p[b + 1] - p[a + 1]) * q + (p[c + 1] - p[a + 1]) * r;
+}
+
+/** How steep triangle `i` is, and which way is up. */
+function tilt(t, i) {
+  const p = t.pos, [a, b, c] = [t.idx[i] * 3, t.idx[i + 1] * 3, t.idx[i + 2] * 3];
+  const [ux, uy, uz, vx, vy, vz] = [0, 1, 2].map((k) => p[b + k] - p[a + k]).concat([0, 1, 2].map((k) => p[c + k] - p[a + k])), area = ux * vz - uz * vx;
+  const gx = (uy * vz - vy * uz) / area, gz = (ux * vy - vx * uy) / area, g = Math.hypot(gx, gz);
+  return { g, up: g > 1e-6 ? [gx / g, gz / g] : [0, -1] };
+}
+
+function nearestSlope(t, from, x, z) {
+  const p = t.pos;
+  let best = null, least = Infinity;
+  for (let i = from; i < t.ni; i += 3) for (let k = 0; k < 3; k++) {
+    const a = t.idx[i + k] * 3, b = t.idx[i + (k + 1) % 3] * 3, dx = p[b] - p[a], dz = p[b + 2] - p[a + 2];
+    const f = Math.max(0, Math.min(1, ((x - p[a]) * dx + (z - p[a + 2]) * dz) / (dx * dx + dz * dz || 1)));
+    const far = Math.hypot(p[a] + dx * f - x, p[a + 2] + dz * f - z);
+    if (far >= least) continue;
+    const { g } = tilt(t, i);
+    if (g > 0.05 && g < 3) { least = far; best = i; }
+  }
+  return best;
+}
+
+/** How far the roof lies below the slope of `s` at the worst corner of what stands from `v0` to `v1` up it, `w` wide. */
+function gap(t, from, s, w, v0, v1) {
+  let deep = 0;
+  for (const u of [-w / 2, w / 2]) for (const v of [v0, v1]) {
+    const [x, y, z] = point(s, u, v, 0), roof = topAt(t, from, x, z);
+    if (roof) deep = Math.max(deep, y - roof.y);
+  }
+  return deep < 0.05 ? 0 : deep + 0.1;
 }
 
 /** The point `u` metres along the eaves and `v` up the slope from the middle of `s`, `h` above the roof there. */
@@ -93,18 +145,22 @@ function glazed(t, s, w, v, y0, high, wall, seed) {
 /** How high the front of a dormer is that runs `d` metres back into the slope. */
 const rise = (s, d) => Math.min(1.75, s.g * d * 0.9);
 
-/** Sides and roof of a dormer whose front, `high` above the slope, stands at `v` and which runs `d` back; in the colour that is set. */
-function hood(t, s, w, v, d, high, seed) {
+/** Sides and roof of a dormer whose front, `high` above the slope, stands at `v` and which runs `d` back; in the colour that is set. `deep`: how far its walls go down below the slope. */
+function hood(t, s, w, v, d, high, deep, seed) {
   const a = w / 2, b = v + d, lip = 0.15, back = s.g * d - high, long = Math.hypot(d, high), l = Math.hypot(d, back); // back: how far its roof still rises
   t.setFac(ROOF_METAL, seed, 0, 0);
   face(t, s, [[a, v, 0], [a, b, 0], [a, v, high]], [1, 0, 0], [[0, 0], [long, 0], [0, high]]);
   face(t, s, [[-a, b, 0], [-a, v, 0], [-a, v, high]], [-1, 0, 0], [[long, 0], [0, 0], [0, high]]);
+  if (deep) for (const [[u0, v0], [u1, v1], n] of [[[-a, v], [a, v], [0, 0, -1]], [[a, v], [a, b], [1, 0, 0]], [[a, b], [-a, b], [0, 0, 1]], [[-a, b], [-a, v], [-1, 0, 0]]]) {
+    const L = n[0] ? d : w;
+    face(t, s, [[u0, v0, -deep], [u1, v1, -deep], [u1, v1, 0.03], [u0, v0, 0.03]], n, [[0, 0], [L, 0], [L, deep], [0, deep]]);
+  }
   const edge = high + lip * (s.g - back / d) + 0.03;
   face(t, s, [[-a - lip, v - lip, edge], [a + lip, v - lip, edge], [a + lip, b, 0.03], [-a - lip, b, 0.03]], [0, d / l, -back / l],
     [[0, 0], [w + lip * 2, 0], [w + lip * 2, l], [0, l]]);
 }
 
-function terrace(t, s, w, d, over, col, paint, seed) {
+function terrace(t, s, w, d, over, deep, col, paint, seed) {
   const a = w / 2, b = d / 2, sunk = 0.35, floor = s.y - s.g * b - sunk, high = s.g * d + sunk, h = (v) => floor - s.y - s.g * v; // from the roof down to its floor
   t.setColor(col.set(DECK)); t.setFac(ROOF_FLAT, seed, 0, 0);
   face(t, s, [[-a, -b, h(-b)], [a, -b, h(-b)], [a, b, h(b)], [-a, b, h(b)]], [0, 1, 0], [[0, 0], [w, 0], [w, d], [0, d]]);
@@ -113,7 +169,7 @@ function terrace(t, s, w, d, over, col, paint, seed) {
   face(t, s, [[a, b, h(b)], [a, -b, h(-b)], [a, -b, 0], [a, b, 0]], [-1, 0, 0], [[0, 0], [d, 0], [d, sunk], [0, high]], d, high);
   face(t, s, [[a, -b, h(-b)], [-a, -b, h(-b)], [-a, -b, 0], [a, -b, 0]], [0, 0, 1], [[0, 0], [w, 0], [w, sunk], [0, sunk]], w, sunk);
   const more = over ? Math.max(0.2, Math.min(rise(s, over), 2.3 - high)) : 0;
-  if (over) { t.setColor(col.set(paint)); hood(t, s, w, b, over, more, seed); }
+  if (over) { t.setColor(col.set(paint)); hood(t, s, w, b, over, more, deep, seed); }
   glazed(t, s, w, b, floor, high + more, col, seed);
 }
 
@@ -128,8 +184,9 @@ function stack(t, s, w, d, up, col, brick, seed) {
 }
 
 /** Takes the rectangle w by d round the middle of `s` out of the roof's triangles: each one that it touches is replaced by what is left of it. */
-function cut(t, from, until, s, w, d) {
-  const inside = (i, side) => { // metres that corner i lies within each of the four sides
+function cut(t, from, s, w, d) {
+  const until = t.ni;
+  const inside = (i, side) => { // metres that corner i lies within one of the four sides
     const x = t.pos[i * 3] - s.x, z = t.pos[i * 3 + 2] - s.z, u = x * s.along[0] + z * s.along[1], v = x * s.up[0] + z * s.up[1];
     return [w / 2 - u, w / 2 + u, d / 2 - v, d / 2 + v][side];
   };
