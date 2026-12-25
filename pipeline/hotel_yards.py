@@ -17,8 +17,8 @@ LAWNS = [  # decimetres east and north
 
 def main(data):
     path = data / "landuse.json"
-    land, ours = json.loads(path.read_text(encoding="utf-8")), [{"r": [r], "c": "grass"} for r in LAWNS]
-    land["landuse"] = [o for o in land["landuse"] if o not in ours] + ours
+    land, ours = json.loads(path.read_text(encoding="utf-8")), [{"r": [r], "c": "grass", "new": 1} for r in LAWNS]
+    land["landuse"] = [o for o in land["landuse"] if o["r"][0] not in LAWNS] + ours
     pack.write_layer(path, land)
     print(f"{len(ours)} lawns")
 

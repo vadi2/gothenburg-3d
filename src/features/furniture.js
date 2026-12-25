@@ -180,12 +180,14 @@ function highwayLamp(ctx, x, z) {
 
 /** So close to a track that a tram would hit it? */
 export const onTrack = (streets, x, z, r = 0.1) => !!streets.covering(x, z, 1 << RAIL, -r);
-const isCarriageway = (s) => s.width >= 4.5 && s.cls !== 'pedestrian' && s.cls !== 'cycleway' && !s.bridge; // the city's divided cycle paths are up to 6 m wide
+const CARRIAGEWAYS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
+const isCarriageway = (s) => CARRIAGEWAYS.has(s.cls) && !s.bridge; // not by width: a one-way street may have 3.5 m, a cycle path 6
 /** Inside a wall, or on the asphalt of a street? */
-function misplaced(ctx, x, z) {
-  if (ctx.blockedAt(x, z)?.kind === 'building') return true;
+const misplaced = (ctx, x, z) => ctx.blockedAt(x, z)?.kind === 'building' || onAsphalt(ctx, x, z, 0.4);
+/** More than `inset` m inside the edge of a street with cars? */
+export function onAsphalt(ctx, x, z, inset = 0) {
   const q = ctx.nearestRoad(x, z, 8, isCarriageway);
-  return !!q && q.dist < q.seg.width / 2 - 0.4;
+  return !!q && q.dist < q.seg.width / 2 - inset;
 }
 /** The nearest place within 6 m that is free of walls, water, streets and paths, or null. `gap`: m to the nearest wall. */
 export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a track
@@ -293,7 +295,7 @@ function* placeBenches(ctx, flat, streets, room) {
     const quay = quayBench(x, z, row);
     if (quay) { // the timber ones by the museum ships
       room.add(quay, SEAT);
-      items.push({ kind: BEAMS, ...quay, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
+      items.push({ kind: BEAMS, ...quay, roll: 0, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
     let rot = hash01(i) * Math.PI * 2;

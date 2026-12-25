@@ -7,6 +7,7 @@ Seen [haga-street, haga-above, tredje-lang, magasin-air]:
   19:15, broken clouds and a near-white horizon, a good match.
 - With the sun behind the houses the street lies in soft shade **without hard shadows**; colour comes from the bright sky. Contrast
   within the street is low, and nothing is black.
+  In the game since T18's round 43 a shaded wall also gets darker and warmer towards the ground, as the houses across the street hide the sky (`sky-open.js`).
 - Setts shine along the view towards the light: the polished tops mirror the sky.
 - **Lamps, windows and bulb strings are already lit** while the sky is bright, clearly orange against the grey street.
 - Upper windows mirror the sky; lower ones show the room.
@@ -42,7 +43,7 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
 | Järntorget's fountain | White light in the bowl; the brick corner house behind it washed pink |
 | Centralstationen | Slate roof with a diamond pattern washed blue (`#0b438b` to `#0e5fa6`), brighter by the lamps; warm light under the eaves, running down the brick; the name in white letters on a glowing blue board over the canopy. In the game since T18's round 32, except the light on the brick. The house itself differs: the photo shows **brown-yellow brick**, a hipped roof with a small clock tower in the middle and no gable, pale round awnings over the windows |
 | Feskekörka | Orange light under each gable, mirrored in still water. The light is in the game since T18's round 28 |
-| Gothia Towers and the wheel | The lift shaft in the middle of each front outlined in thin green tubes, a broad green strip on either side; blue-white wheel. In the game since T18's round 29. The photo also shows **flat** roofs with a lower, set-back cap; the game's slope down to the front |
+| Gothia Towers and the wheel | The lift shaft in the middle of each front outlined in thin green tubes, a broad green strip on either side; blue-white wheel. In the game since T18's round 29. The photo also shows **flat** roofs with a lower, set-back cap; the game's are flat since #1287 |
 | Kungsgatan | One corner house of several: a small lamp at the foot of each pier, on the moulding above the shops, throws a fan of warm light up; a light line under the eaves; the houses beside it are dark. In the game since T18's round 32 (`sky-facades.js`), on some of the old houses: which one the photo shows is not known |
 
 **Far away**: by day a tower is a little darker than the sky behind it, for kilometres. In the game since T18's round 33

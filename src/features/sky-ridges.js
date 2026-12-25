@@ -8,7 +8,7 @@ const CELL = 80;   // m
 const WOOD = 7;    // m the trees add to the outline
 const PIXEL = 10;  // m of the map
 const STREETS = '#8f8a82', WATER = '#51636a', ROOFS = ['#8a5a4c', '#75706c', '#9a958c', '#7d4a3f'];
-const AT_ONCE = 150; // shapes between two looks at the clock
+const AT_ONCE = 150; // shapes per step
 
 export default {
   name: 'sky-ridges',
@@ -73,7 +73,7 @@ function* map(T, water, landuse, buildings) {
     g.fill('evenodd');
   };
   let n = 0;
-  for (const [list, colour] of [[landuse, (l) => COLORS[l.c]], [water, () => WATER], [buildings, (b, i) => ROOFS[i % ROOFS.length]]]) {
+  for (const [list, colour] of [[landuse, (l) => l.c === 'bare' ? '#93847c' : COLORS[l.c]], [water, () => WATER], [buildings, (b, i) => ROOFS[i % ROOFS.length]]]) {
     for (const [i, item] of list.entries()) {
       const c = item.r && colour(item, i);
       if (c) draw(item.r, c);

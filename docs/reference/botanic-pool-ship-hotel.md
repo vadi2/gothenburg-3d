@@ -10,12 +10,12 @@ The map has it as 33 m long, **9.8 m wide at the gate and 5.7 m at the far end**
 
 | What | Real | In the game |
 |---|---|---|
-| **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | None: lawn and paving run straight into the water |
-| **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Olive green with ripples and a brown edge |
-| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | None |
-| **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | A low bank of lawn with a short flight of pale steps on each side and a clipped hedge between them (43847963) |
+| **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | Done since #1330: a pale stone rim and paths level with it (cef0597e) |
+| **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Nearly black near the camera, mirrors trees and sky, still with broad ripples (cef0597e) |
+| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | A small figure at the far end, since #1330 (cef0597e) |
+| **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | A low bank of lawn with a short flight of pale steps on each side and a clipped hedge between them (43847963); since #1330 a bed in pale flowers in front (cef0597e) |
 | **Above the steps** | Closed shrubs in layers up the hill: a dark green mass of huge leaves, a wide **Japanese maple**, scarlet in October, blue-green dwarf conifers; at the top tall narrow spruces and, between the crowns, a glass house | Lawn with small round trees; a wood along the top, open in the middle round a plain grey box (43847963) |
-| **Along both sides** | **A wall of upright, egg-shaped trees, hornbeam (a)**, 10 to 12 m high (a), foliage from about knee height, crowns touching; benches in front of them | Single park trees with bare trunks |
+| **Along both sides** | **A wall of upright, egg-shaped trees, hornbeam (a)**, 10 to 12 m high (a), foliage from about knee height, crowns touching; benches in front of them | Since #1257 upright egg-shaped trees of the right look, but wide apart, two on the left and one on the right in this view, bare trunk up to about 2 m (a); benches are there (ada963eb) |
 
 Photo [botanic-rock-pond] (October, not placed): a second pond with a natural stone edge below **a dark bare rock face** 8 to 10 m high (a) with heather on top; a path of red-brown gravel; a small open shelter
 on grey posts with a steep roof of silver-grey boards. The pool from the air for comparison: -1000,2690 from 45 m up facing yaw 120.
@@ -27,7 +27,9 @@ The pier is read off the photo (a); the map marks her at -2855,705. Not known wh
 - **Hull**: weathered brown-black boards `#575150`, white below the waterline, a **bright blue band** `#255990` with yellow mouldings along the top. **Stern** in deep blue `#094482` with two rows of small white-framed windows, a rounded blue top, gilded ornaments.
 - **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
 - **The sheds** (14023 and 14022, about 15 x 31 and 15 x 28 m): **one floor, white plaster**, `#edede9` in the sun, under the wide eaves a dark red-brown band of timber framing `#382c2f`, low roof in blue-grey sheet `#9ca8b2`, few small doors, a baroque white portal.
-  *Game*: two red-brick blocks of flats in three floors with blue balconies. The mapped 9.3 m may be the ridge (a).
+  *Game*: built (T48, `pierShed` in `src/buildings/districts/eriksberg.js`). Read off the city's aerial photo of 2023: gabled roofs with the ridge along the pier, the
+  northern one blue-grey, the southern one paler. Their shadows, next to those of the mapped 19.5 m houses on the quay, give eaves at about 7.8 and 7.5 m and ridges near 10 and 9.3 m (drawn: 10.1 and 9.7).
+  Assumed: the sides towards the north and east, and where each door and window sits. Missing: the timber framing as such (a plain dark band) and the portal.
 - **The pier's edge**: close brown timber piles with a row of thicker posts, some with red or yellow tops. *Game*: low piles, right in kind.
 - **Behind**: blocks in brick red, cream and yellow, seven to eight floors, white glazed balconies, stepped roofs. *Game*: evenly brick red or cream, flat fronts.
 

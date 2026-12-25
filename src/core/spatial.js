@@ -1,8 +1,11 @@
 // Uniform grid spatial index used for collision, nearest-road lookup, etc.
+const EMPTY = [];
+
 export class Grid {
   constructor(cell = 40) {
     this.cell = cell;
     this.map = new Map();
+    this.lastKey = NaN; this.last = EMPTY; // what at() found: the next one mostly asks about the same cell
   }
   key(ix, iz) { return ix * 16384 + iz; } // every cell its own small integer, up to 8192 cells from the middle
   insert(item, minx, minz, maxx, maxz) {
@@ -11,20 +14,40 @@ export class Grid {
       for (let iz = Math.floor(minz / c); iz <= Math.floor(maxz / c); iz++) {
         const k = this.key(ix, iz);
         let arr = this.map.get(k);
-        if (!arr) this.map.set(k, (arr = []));
+        if (!arr) { this.map.set(k, (arr = [])); this.lastKey = NaN; }
         arr.push(item);
       }
   }
+  /**
+   * For something large with an outline, like the river, whose bounds hold half the city: only into the cells that it touches.
+   * ring: [x, z, ...]; inside(x, z): is that in the ring? Cells in the box of an edge always count; any other is all in or all out, so its middle tells.
+   */
+  insertRing(item, ring, inside) {
+    const c = this.cell, cell = (v) => Math.floor(v / c), edge = new Set();
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      const ax = cell(Math.min(ring[i], ring[j])), az = cell(Math.min(ring[i + 1], ring[j + 1])), bx = cell(Math.max(ring[i], ring[j])), bz = cell(Math.max(ring[i + 1], ring[j + 1]));
+      for (let ix = ax; ix <= bx; ix++) for (let iz = az; iz <= bz; iz++) edge.add(this.key(ix, iz));
+      x0 = Math.min(x0, ax); z0 = Math.min(z0, az); x1 = Math.max(x1, bx); z1 = Math.max(z1, bz);
+    }
+    for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+      const x = (ix + 0.5) * c, z = (iz + 0.5) * c;
+      if (edge.has(this.key(ix, iz)) || inside(x, z)) this.insert(item, x, z, x, z);
+    }
+  }
   /** Items whose bounds overlap the cell containing (x, z). */
   at(x, z) {
-    return this.map.get(this.key(Math.floor(x / this.cell), Math.floor(z / this.cell))) || EMPTY;
+    const k = this.key(Math.floor(x / this.cell), Math.floor(z / this.cell));
+    if (k !== this.lastKey) { this.last = this.map.get(k) || EMPTY; this.lastKey = k; }
+    return this.last;
   }
   /** Items in all cells overlapping a square of radius r around (x, z), to read only. May contain duplicates. */
   near(x, z, r) {
-    const c = this.cell, x1 = Math.floor((x + r) / c), z1 = Math.floor((z + r) / c);
+    const c = this.cell, x0 = Math.floor((x - r) / c), z0 = Math.floor((z - r) / c), x1 = Math.floor((x + r) / c), z1 = Math.floor((z + r) / c);
+    if (x0 === x1 && z0 === z1) return this.at(x, z);
     let out = EMPTY, own = false; // most squares touch one cell with something in it: hand out its list
-    for (let ix = Math.floor((x - r) / c); ix <= x1; ix++)
-      for (let iz = Math.floor((z - r) / c); iz <= z1; iz++) {
+    for (let ix = x0; ix <= x1; ix++)
+      for (let iz = z0; iz <= z1; iz++) {
         const arr = this.map.get(this.key(ix, iz));
         if (!arr) continue;
         if (out === EMPTY) { out = arr; continue; }
@@ -34,4 +57,3 @@ export class Grid {
     return out;
   }
 }
-const EMPTY = [];

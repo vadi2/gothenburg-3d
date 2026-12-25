@@ -44,6 +44,8 @@ async function load(debug) {
     page.on('pageerror', (e) => say('error', String(e)));
     page.on('console', (m) => say(m.type(), m.text()));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+    // The houses beyond the map come late, as on a slow line: after most trees are planted. city-sense.mjs looks whether a tree stands in one.
+    await page.route('**/data/outskirts.bin', async (r) => { await pause(15_000); await r.continue(); });
     await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`);
     await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000, polling: 200 });
     const missing = await page.evaluate(() => {
@@ -55,6 +57,8 @@ async function load(debug) {
       }).filter(([, v]) => !v).map(([k]) => k);
     });
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
+    // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
+    await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
   } catch (e) {

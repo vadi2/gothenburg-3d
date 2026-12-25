@@ -17,8 +17,8 @@ export default {
     const last = new THREE.Vector3(Infinity, 0, 0);
     const patches = createPatches(ctx);
 
-    /** Sorts one list of ctx.posts into the grid. A bar of the footprint becomes a box: half width, half length, turn. */
-    function* sort({ kind, items, parts, shade }) {
+    /** Sorts one list of ctx.posts into the grid. away(x, z): is it indoors for the night? A bar of the footprint becomes a box: half width, half length, turn. */
+    function* sort({ kind, items, parts, shade, away }) {
       if (shade) { for (const s of shade) standing.insert(s, s.x, s.z, s.x, s.z); return; } // knows better: { x, z, top, w, l, turn, dark }
       const dark = DARK[kind] ?? OTHER;
       let n = 0;
@@ -27,7 +27,7 @@ export default {
         for (const [ax, az, bx, bz, r] of typeof parts === 'function' ? parts(it) : parts) {
           const mx = (ax + bx) / 2, mz = (az + bz) / 2, x = it.x + mx * c + mz * s, z = it.z - mx * s + mz * c;
           const turn = (it.rot || 0) + (ax === bx ? 0 : Math.atan2(bx - ax, bz - az));
-          standing.insert({ x, z, w: r * 0.7, l: r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark }, x, z, x, z);
+          standing.insert({ x, z, w: r * 0.7, l: r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark, away }, x, z, x, z);
         }
         if (++n % 200 === 0) yield;
       }
@@ -83,7 +83,7 @@ export default {
       }
       for (const r of ctx.cyclists?.list ?? []) if (r.shown > 0.5 && r.height !== null && Math.abs(r.x - eye.x) < REACH && Math.abs(r.z - eye.z) < REACH) patches.add(r.x, r.height + 0.02, r.z, 0.04, 0.8, r.h, DARK.rider); // features/cyclists.js
       for (const p of ctx.pramSpots || []) if (Math.abs(p.x - eye.x) < REACH && Math.abs(p.z - eye.z) < REACH) patches.add(p.x, p.y + 0.02, p.z, 0.16, 0.26, p.h, DARK.person * 0.8); // people/pram.js
-      for (const p of still) patches.add(p.x, p.y, p.z, p.w, p.l, p.turn, p.dark);
+      for (const p of still) if (!p.away?.(p.x, p.z)) patches.add(p.x, p.y, p.z, p.w, p.l, p.turn, p.dark);
       patches.end();
       ctx.stats.contact = patches.count();
     });
