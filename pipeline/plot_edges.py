@@ -66,6 +66,9 @@ NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Poin
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
 OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
+CAGED = {"Norra Guldheden", "Guldheden", "Änggården"}  # here the high fences round pitches stay with park_fences.py: these are too low for them
+TRACK = shapely.box(-1700, -3400, -1555, -3222)  # but not round its track
+WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
@@ -173,6 +176,9 @@ def district(raw, out, name, land, houses, survey):
         lines = cut(lines, land & gardens if kind == "fence" and setting == VILLAS else land, True)
         if kind == "fence":
             lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]), False)
+            if name in CAGED:
+                high = [shapely.LineString(np.reshape(f["p"], (-1, 2)) / 10) for f in json.loads((out / "park-fences.json").read_text())["fences"] if f["h"] > 12]
+                lines = cut(lines, shapely.union_all([g for g in high if g.dwithin(land, 1) and not TRACK.contains(g)]).buffer(0.8), False)
         lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), 0.8)
         if kind == "fence" and setting == VILLAS:  # on top of a wall it would stand in the middle of the stones
             lines = cut(lines, shapely.union_all(data["wall"]).buffer(0.5), False)
@@ -191,6 +197,7 @@ def district(raw, out, name, land, houses, survey):
         data["fence"] = cut(data["fence"], gardens, True)
     if name != "Landala Egnahem":
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
+        data["wall"] = [g for g in data["wall"] if not WHITE.contains(g.centroid)]
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
     high = lambda g: [round(10 * min(HIGH, max(LOW, wall_height(g, height))))]
