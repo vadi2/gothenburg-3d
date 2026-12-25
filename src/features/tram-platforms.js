@@ -72,9 +72,10 @@ function* build(ctx, photo) {
   }
 
   const { stations = [], halfLen, halfDepth } = ctx.bikeShare ?? {};
-  const atDocks = (x, z) => stations.some((s) => {
-    const dx = x - s.x, dz = z - s.z, sin = Math.sin(s.facing), cos = Math.cos(s.facing);
-    return Math.abs(dx * cos - dz * sin) < halfLen + 0.3 && Math.abs(dx * sin + dz * cos) < halfDepth + 0.3;
+  const docks = stations.map((s) => ({ x: s.x, z: s.z, sin: Math.sin(s.facing), cos: Math.cos(s.facing) })), around = halfLen + halfDepth + 0.6;
+  const atDocks = (x, z) => docks.some((s) => {
+    const dx = x - s.x, dz = z - s.z, { sin, cos } = s;
+    return Math.abs(dx) < around && Math.abs(dz) < around && Math.abs(dx * cos - dz * sin) < halfLen + 0.3 && Math.abs(dx * sin + dz * cos) < halfDepth + 0.3;
   });
   const free = (x, z, own) => {
     for (const [ax, az, bx, bz, r] of lanes.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) return false;
