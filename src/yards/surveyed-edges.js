@@ -1,5 +1,5 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
-// What a fence looks like, how high a fence or a hedge is, and the stone of the walls, still are.
+// What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { Grid } from '../core/spatial.js';
