@@ -105,6 +105,7 @@ export default {
         job ??= place(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
+        job = null;
         placed = {};
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }

@@ -102,7 +102,7 @@ export default {
         if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || (!job && !ctx.postsIndexed)) return;
         job ??= placeGraves(ctx);
         let step;
-        if (ctx.spare(() => (step = job.next()).done)) build(step.value);
+        if (ctx.spare(() => (step = job.next()).done)) { job = null; build(step.value); }
         return;
       }
       const { x, y, z } = camera.position;
