@@ -19,7 +19,7 @@ const ENTRANCE = { u: 6.2, w: 1.1, door: '#5c6367', over: 1, once: 1 };
 const rockTower = (door, ring) => ({
   style: LAMELLA, walls: ['#dedcd4'], blind: 1, gable: '#dedcd4', sheet: '#cdb981', roof: 'gabled', pitch: 0.4, tiles: 2, fresh: 1, plain: 1, trim: 1,
   terrace: { unit: 7.4, white: '#6d7376', alike: 1, fronts: [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]].map((to) => ({ to, parts: to[0] * door[0] + to[1] * door[1] > 0.95 ? [...staggered, ENTRANCE] : staggered })) },
-  tower: { ring, h: 23.4, wall: '#dedcd4', gable: '#dedcd4', blind: 1, cap: '#6f9080', deck: '#6f9080', bare: 1 },
+  tower: { ring, h: 23.4, wall: '#dedcd4', gable: '#dedcd4', blind: 1, cap: '#6f9080', deck: '#6f9080', noPlant: 1 },
 });
 
 export const LOOKS = {

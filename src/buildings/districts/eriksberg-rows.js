@@ -53,7 +53,7 @@ function topFloor([street, head, west, east]) {
     if (bends.includes(s)) { if (!starts.some((o) => s >= o && s <= o + box)) edge.push([s, PIT]); } else edge.push([s + box, PIT], [s + box, out], [s, out], [s, PIT]);
   }
   edge.push([from, PIT]);
-  const slab = { wall: WHITE, gable: WHITE, blind: 1, cap: EDGE, h: TOP, bare: 1 };
+  const slab = { wall: WHITE, gable: WHITE, blind: 1, cap: EDGE, h: TOP, noPlant: 1 };
   const slabs = [{ ...slab, ring: ring(from, to, -0.02, edge) }];
   slabs.push({ ...slab, h: TOP + 0.3, deck: DARK, ring: north ? ring(0, HEAD - 0.02, -0.02, [[HEAD - 0.02, 0.02], [0, 0.02]]) : ring(len - HEAD + 0.02, len, -0.02, [[len, 0.02], [len - HEAD + 0.02, 0.02]]) });
   if (street === 'W') slabs.push({ ...slab, ring: ring(from, to, WALL, [[to, 0.02], ...between(from, to).reverse().map((s) => [s, 0.02]), [from, 0.02]]) });

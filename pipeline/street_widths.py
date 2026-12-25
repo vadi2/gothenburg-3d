@@ -28,6 +28,7 @@ NARROWEST = {"primary": 6, "secondary": 5.5, "tertiary": 4.5, "residential": 3.6
 ONE_WAY_NARROWEST = 3.4
 REACH = 12.0                        # m, to either side
 SHARE = 0.4                         # of the places along a street that must have an edge
+SEEN = 3                            # places with an edge on either side, for a street that seldom has both at the same place
 SAME = 0.4                          # m: closer to the usual width than this is left as it is
 LANE = 3.4                          # m, for one-way streets without kerbs that are known: so much for each lane, and half a metre beside them
 LEAST = 2.7                         # m: a lane is no narrower than this, as in road-width.js: a kerb nearer than that is another one
@@ -46,7 +47,8 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
     walls = [line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6]
     near = STRtree(walls)
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
-    lanes(segs, ways)
+    if not any("ln" in s for s in segs):  # street_middles.py has read them already, before it moved the streets away from their ways
+        lanes(segs, ways)
     done, widths = collections.Counter(), {}
     for k, s in enumerate(segs):
         if not ordinary(s):
@@ -54,15 +56,13 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
         line, low, high = line_of(s["p"], 0.1), NARROWEST[s["c"]], WIDEST[s["c"]]
         if s.get("ow"):
             low, high = ONE_WAY_NARROWEST, min(high, ONE_WAY_WIDEST)
-        whole, outer = [], []
+        whole, outer, sides = [], [], ([], [])
         at = marks(line)
         for m in at:
-            sides = []
-            for side in (1, -1):
-                d = edges.beside(m, side, REACH)
-                o = beyond(streets, m, side)
-                sides.append(d if d and (o is None or o > d) else None)
-            a, b = sides
+            a, b = (kerb(edges, streets, m, side) for side in (1, -1))
+            for d, side in zip((a, b), sides):
+                if d:
+                    side.append(d)
             if a and b:
                 whole.append(a + b)
             elif a or b:
@@ -70,6 +70,9 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
         found, enough = whole, SHARE * len(at)
         if s.get("ow") and len(whole) < enough:
             found = whole + outer
+        elif not s.get("ow") and len(whole) < enough and len(whole) + len(outer) >= enough and min(map(len, sides)) >= SEEN:
+            w = sum(sorted(d)[len(d) // 2] for d in sides)  # drives and gates leave gaps in the kerbs, now here, now there
+            found = [w] * len(at) if w <= USUAL[s["c"]] else []  # wider: one side is known only where a corner rounds off
         if not found or len(found) < enough:
             continue
         found.sort()
@@ -203,6 +206,12 @@ def runs(segs, widths, ends):
                     left.discard(b)
                     run.append(b)
         yield run
+
+
+def kerb(edges, streets, mark, side):
+    """How far away the edge of this street is on that side. None without one, or if another street comes before it."""
+    d, o = edges.beside(mark, side, REACH), beyond(streets, mark, side)
+    return d if d and (o is None or o > d) else None
 
 
 def beyond(streets, mark, side):
