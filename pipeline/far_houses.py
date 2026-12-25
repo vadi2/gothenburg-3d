@@ -77,8 +77,8 @@ def exact(shapes, corners, tree):
     for k in tree.query(shapely.box(*EXACT), "contains"):
         ring = corners[k][:-1] if np.allclose(corners[k][0], corners[k][-1]) else corners[k]
         n = len(ring)
-        steps = [i for i in range(n) if abs(ring[i][2] - ring[(i + 1) % n][2]) > JUMP]
-        for a, b in zip(steps, steps[1:] + steps[:1]) if steps else [(n - 1, n - 1)]:
+        steps = [i for i in range(n) if abs(ring[i][2] - ring[(i + 1) % n][2]) > JUMP] or [n - 1]
+        for a, b in zip(steps, steps[1:] + steps[:1]):
             part = ring[[(a + 1 + i) % n for i in range((b - a - 1) % n + 1)]]
             out.append({"r": [[round(v * 10) for x, y, _ in part.tolist() for v in (x, y)]], "low": float(part[:, 2].min())})
     return out
@@ -103,9 +103,14 @@ def read(raw, survey, name, area):
             b.update(h=28, g=1)
     if shapely.box(*area).contains(shapely.box(*EXACT)):
         own = exact(shapes, corners, tree)
+        hut, heights.HUT = heights.HUT, 0  # extrude.js draws none of these as a shed
         sea, high = heights.measure(own, survey, above_sea=True), heights.measure(own, survey)
+        heights.HUT = hut
         found = [b for b in found if not shapely.box(*EXACT).contains(edge.outline(b).centroid)]
-        found += [{"r": own[i]["r"], "h": round((own[i]["low"] - sea[i] + high[i]) * 10), "c": "detached", "e": 1} for i in high]  # not the shed: too low to be measured
+        for i, h in high.items():
+            h += own[i]["low"] - sea[i]
+            if h >= heights.LEAST:  # all but a shed
+                found.append({"r": own[i]["r"], "h": round(h * 10), "c": "detached", "e": 1})
     box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
     roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet
