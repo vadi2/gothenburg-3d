@@ -23,7 +23,7 @@ const villa = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', ...more })
 export const LOOKS = {
   // Kellgren: the long yellow house with white fields and white balconies, and the one on a dark foot with green balconies; two red ones in their garden.
   bosKell: brick(YELLOW, { clad: { col: WHITE, faces: [{ to: [-0.55, 0.83], wrap: 7 }, { to: [0.55, -0.83], wrap: 7 }] }, balcony: { cols: ['#d9d3c2'], every: 2, from: 0, to: W, both: 1 }, wells: { col: WHITE, every: 21 }, stacks: chimneys(12) }),
-  bosHag: brick(YELLOW, { foot: [2.8, '#5b5e60'], loft: 0.3, balcony: single('#76867f', S), stacks: chimneys(14) }),
+  bosHag: brick(YELLOW, { foot: [2.8, '#5b5e60'], loft: 0, balcony: single('#76867f', S), stacks: chimneys(14) }),
   bosHagGarage: { style: PLAIN, walls: ['#5b5e60'] },
   bosYard: brick('#9a6654', { balcony: { cols: ['#7a8881'], every: 3, from: 0, to: W, wide: 1 }, stacks: chimneys(16) }),
 
@@ -38,7 +38,7 @@ export const LOOKS = {
 
   // De Geer and Björlin, along Göteborgsvägen: the wall of plaster towards the road, and the house with the shops.
   bosGeer: slab('#bcc0bd', { balcony: single('#9a4f49', VW), fields: { col: '#9eabb5', at: [[0.08, 0.12], [0.28, 0.32], [0.48, 0.52], [0.68, 0.72], [0.88, 0.92]], to: VE }, stacks: chimneys(7) }),
-  bosShops: slab(CREAM, { loft: 0, balcony: { cols: [CREAM], every: 3, from: 1, to: VS }, art: [{ kind: 'woodshops', to: VS, min: 14, wood: '#8a5a32', board: '#d8cda6', sheet: '#8a4a40', stone: '#8f8d88', every: 3.4 }] }),
+  bosShops: slab(CREAM, { loft: 0, noPlant: 1, balcony: { cols: [CREAM], every: 3, from: 1, to: VS }, art: [{ kind: 'woodshops', to: VS, min: 14, wood: '#8a5a32', board: '#d8cda6', sheet: '#8a4a40', stone: '#8f8d88', every: 3.4 }] }),
   bosLime: slab('#a9b480', { balcony: single(WHITE, VW) }),
   bosBjor: slab('#ad7a68', { balcony: single(WHITE, VW) }),
   bosOld: slab('#cfc4a6', { balcony: single('#b9b6aa', VS), stacks: chimneys(12) }), // colour: a guess
@@ -54,7 +54,7 @@ export const LOOKS = {
   bosBlueEnd: slab('#a9acaa', { wells: { col: '#8f5a48', every: 14 }, plain: 1 }),
   bosCream: slab('#dfd3a4', { plain: 1 }),
   bosCreamEnd: slab('#dfd3a4', { balcony: single('#cf7f62', VW, 4) }),
-  bosNine: brick('#ab9c7c', { balcony: { cols: ['#dedbd4'], every: 2, from: 0 }, felt: '#5f7f74', tiles: undefined, sheet: '#5f7f74', stacks: chimneys(6), foot: [1, '#bdbab2'] }),
+  bosNine: brick('#ab9c7c', { balcony: { cols: ['#dedbd4'], every: 2, from: 0 }, felt: '#5f7f74', tiles: undefined, sheet: '#5f7f74', stacks: chimneys(6), foot: [1, '#bdbab2'], loft: 0 }),
   bosBlood: slab('#9c5a4f', { loft: 2.6, balcony: { ...single('#a5adb0', VW, 2), both: 1 }, stacks: chimneys(9),
     art: [{ kind: 'cellargates', to: VW, min: 14, hex: '#dcdcd8', frame: '#8e3c32', every: 3.1 }] }),
 
@@ -124,9 +124,9 @@ const HOUSES = {
   bosPointNorth: [[2206.8, 4960.35], [2239.95, 5008.05], [2266.65, 5050.5]],
   bosPointMid: [[2208.2, 4966.15], [2241.45, 5013.9], [2268.2, 5056.3]],
   bosPointSouth: [[2209.6, 4971.95], [2242.95, 5019.75], [2269.75, 5062.05]],
-  bosSafLong: [[2147.25, 4910.55, 6]],
-  bosSafShort: [[2099.6, 4937.45, 6]],
-  bosSafGreen: [[2078.6, 4908.5, 5]],
+  bosSafLong: [[2147.25, 4910.55]],
+  bosSafShort: [[2099.6, 4937.45]],
+  bosSafGreen: [[2078.6, 4908.5]],
   bosStiern: [[2015.25, 4951.9], [2042.65, 4976.2], [1966.55, 5013.9], [1914.2, 4998.95], [1939.75, 4923.3], [1973.1, 4974.35], [1956, 4949.3], [2456.2, 4904.9]],
   bosOffice: [[2009.4, 4910.1]],
   bosNorth: [[2546.7, 4709.1], [2574.05, 4719.85]],

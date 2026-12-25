@@ -86,6 +86,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
 | [south-edge.md](south-edge.md) | Mölndal beyond the southern edge of the map: halls, offices, the hotel tower; outlines from open data, roofs and heights off the photo of 2021 |
 | [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
+| [bosgarden.md](bosgarden.md) | Bosgården in Mölndal, beyond the southern edge: the estates of the 1950s, Safjället, the hospital: what is read off and what is a guess (T62) |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, Liseberg from outside, the cottages in the park (low since #634); Eklandagatan's brick |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
 | [margarine-works.md](margarine-works.md) | The margarine works window by window: four white-edged gables, a clock tower, stone stairs; carved and worn wooden houses round it |
