@@ -45,8 +45,8 @@ function boards(f, ring, y0, y1, step = 0.16) {
   for (const e of edges(ring)) { const s = sheet(f.fine, e, 0.006), n = Math.round(e.len / step); for (let i = 1; i < n; i++) s.flat(SEAM, -e.len / 2 + (i * e.len) / n, 0.014, y0, y1); }
 }
 
-/** A square wave of white strips along a wall, between y0 and y1. */
-function key(f, e, y0, y1, d, hex, period = 0.44, w = 0.05) {
+/** A square wave of strips along a wall, between y0 and y1. */
+export function key(f, e, y0, y1, d, hex, period = 0.44, w = 0.05) {
   const s = sheet(f, e, d), n = Math.round(e.len / period), l = e.len / n;
   for (let i = 0; i < n; i++) {
     const u = -e.len / 2 + i * l;

@@ -13,7 +13,8 @@ const ROOF = paint('#7f9d8e', 'copper'), GREEN = paint('#86ad99', 'copper'), RAI
 const DRY = ['#a08a5c', '#8b7650', '#6f5b40', '#7e7a4c'].map((h) => paint(h, 0));
 
 const MAIN = rect(-26, 34.4, -13.7, 16.5), LINK = rect(-32, -25.8, -1.1, 5.3), WEST = rect(-39.8, -31.6, -6.9, 10.7), HALL = [-8.9, -0.1, 16.5, 20.1]; // HALL: the entrance
-const T = -0.35, TERRACE = [[-31, -23], [51, -23], [51, -7], [46, -3], [34, 7], [34, -13], [-25.9, -13], [-25.9, -1.1], [-31, -1.1]];
+const T = -0.35, FRONT = -20, WEST_END = -34.8; // the terrace as the city's survey has it (Baskarta): the cycle path runs right below
+const TERRACE = [[WEST_END, FRONT], [38.9, FRONT], [38.9, -21.9], [51, -21.9], [51, -7], [46, -3], [34, 7], [34, -13], [-25.9, -13], [-25.9, -1.1], [-31.6, -1.1], [-31.6, -6.9], [WEST_END, -6.9]];
 const TOWER = [45.5, -17.5], FOOT = 3.5, TOP = 13;
 const BEDS = [[-18, -10.6, 17.3, 19.1], [1.4, 5.8, 17.4, 19.3], [6.7, 13.2, 17.4, 19.3]];
 const BOLLARDS = [[-9.8, 21.9], [0.8, 21.9], [13.9, 18.4], [-18.7, 18.4]];
@@ -22,7 +23,7 @@ const small = ([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2);
 export default [{
   name: 'Sjöfartsmuseet', at: [-2068.2, 893.5], also: [[-2037.3, 855.8]], origin: [-2068.2, 893.5], heading: 29.6, door: [4, 18.5], build: maritime, fine: true,
   deck: { ring: TERRACE, y: T },
-  solids: [rect(...HALL), ...BEDS.map((b) => rect(...b)), ...BOLLARDS.map(small), rect(-31.2, 51.2, -23.2, -22.7), rect(50.7, 51.2, -23, -10.2), rect(-31.2, -30.7, -23, -1)],
+  solids: [rect(...HALL), ...BEDS.map((b) => rect(...b)), ...BOLLARDS.map(small), rect(-35, 38.9, -20.2, -19.7), rect(38.7, 51.4, -22, -21.4), rect(38.7, 39.2, -22, -19.7), rect(50.7, 51.4, -22, -10.2), rect(-35, -34.5, -20.2, -6.9)],
 }];
 
 const span = (e, t0, t1) => { const at = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len]; return { a: at(t0), b: at(t1), n: e.n, len: t1 - t0 }; };
@@ -144,17 +145,17 @@ function entrance(p, d, N) {
 /** The terrace and its wall of large granite blocks, highest round the tower. */
 function terrace(p, f) {
   p.prism(TERRACE, -10.4, T, WALL, FLAGS);
-  p.bare([-31, -23], [51, -23], [51, -7], [-31, -7]); p.bare([34, -7], [51, -7], [46, -3], [34, 7]); p.bare([-31, -7], [-26, -7], [-26, -1.1], [-31, -1.1]);
+  p.bare([WEST_END, FRONT], [51, FRONT], [51, -7], [WEST_END, -7]); p.bare([34, -7], [51, -7], [46, -3], [34, 7]); p.bare([-31.6, -7], [-26, -7], [-26, -1.1], [-31.6, -1.1]);
   const cope = (x0, x1, z0, z1, y0, y1) => p.block(x0, x1, y0, y1, z0, z1, COPING);
-  cope(-31.15, 51.2, -23.2, -22.5, T - 0.35, T + 0.12); cope(-31.2, -30.5, -23, -1.1, T - 0.35, T + 0.12); cope(50.5, 51.2, -23.2, -7, T - 0.35, T + 0.12);
-  // Round the tower: a buttress standing a little forward, with a solid parapet.
-  p.block(35.6, 51.4, -10.4, T + 0.1, -23.4, -22.4, WALL); p.block(50.4, 51.4, -10.4, T + 0.1, -23.4, -10.2, WALL);
-  p.block(35.6, 51.4, T + 0.1, T + 0.95, -23.4, -22.95, WALL); p.block(50.95, 51.4, T + 0.1, T + 0.95, -23.4, -10.2, WALL);
-  cope(35.5, 51.5, -23.5, -22.85, T + 0.95, T + 1.13); cope(50.85, 51.5, -23.5, -10.1, T + 0.95, T + 1.13);
+  cope(WEST_END - 0.15, 38.9, FRONT - 0.2, FRONT + 0.5, T - 0.35, T + 0.12); cope(WEST_END - 0.2, WEST_END + 0.5, FRONT, -6.9, T - 0.35, T + 0.12); cope(50.5, 51.2, -10.2, -7, T - 0.35, T + 0.12);
+  // Round the tower: a buttress standing forward, with a solid parapet.
+  p.block(38.9, 51.4, -10.4, T + 0.1, -22, -21, WALL); p.block(50.4, 51.4, -10.4, T + 0.1, -22, -10.2, WALL); p.block(38.7, 39.7, -10.4, T + 0.1, -22, FRONT, WALL);
+  p.block(38.9, 51.4, T + 0.1, T + 0.95, -22, -21.55, WALL); p.block(50.95, 51.4, T + 0.1, T + 0.95, -22, -10.2, WALL); p.block(38.7, 39.15, T + 0.1, T + 0.95, -22, FRONT, WALL);
+  cope(38.6, 51.5, -22.1, -21.45, T + 0.95, T + 1.13); cope(50.85, 51.5, -22.1, -10.1, T + 0.95, T + 1.13); cope(38.6, 39.25, -22.1, FRONT, T + 0.95, T + 1.13);
   // Along the back: stone posts and an iron rail.
-  const posts = []; for (let x = -30.8; x < 35; x += 2.93) posts.push([x, -22.85]); for (let z = -19.9; z < -1.5; z += 2.93) posts.push([-30.85, z]);
+  const z0 = FRONT + 0.15, x0 = WEST_END + 0.15, posts = []; for (let x = x0; x < 38.5; x += 2.93) posts.push([x, z0]); for (let z = z0 + 2.93; z < -7; z += 2.93) posts.push([x0, z]);
   for (const [x, z] of posts) p.block(x - 0.16, x + 0.16, T, T + 1, z - 0.16, z + 0.16, COPING);
-  for (const y of [0.45, 0.85]) { p.limb([-30.8, T + y, -22.85], [35.6, T + y, -22.85], 0.03, 0.03, IRON, 5); p.limb([-30.85, T + y, -22.85], [-30.85, T + y, -1.2], 0.03, 0.03, IRON, 5); }
+  for (const y of [0.45, 0.85]) { p.limb([x0, T + y, z0], [38.9, T + y, z0], 0.03, 0.03, IRON, 5); p.limb([x0, T + y, z0], [x0, T + y, -6.9], 0.03, 0.03, IRON, 5); }
   p.steps(51, -8.6, 1, 0, 2.9, T, 0.31);
 }
 

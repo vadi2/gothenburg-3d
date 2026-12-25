@@ -11,6 +11,7 @@ import { HOUSES as CHURCH } from './bjorkekarr-church.js';
 import { HOUSES as STOCKVAGN, isTwin } from './stockvagnsgatan.js';
 import { HOUSES as TRATORGET } from './tratorget.js';
 import { HOUSES as BRICK } from './brick-estate.js';
+import { HOUSES as BY_THE_SQUARE } from './stabbetorget-south.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -79,7 +80,7 @@ const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.
 export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
-  ...BRICK, [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  ...BRICK, ...BY_THE_SQUARE,
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
   ...CHURCH, ...STOCKVAGN, ...TRATORGET, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
   // The school: a low pale corner, the long wing and the one along the street under tiles, six pale stacks on that, the hall with solar panels (walls white where one shows), and the house south of the yard
@@ -104,7 +105,6 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4758.2, -1375, dark({ solar: { at: [[4745, -1364.5, 4755, -1374.5, 8], [4759.5, -1379.5, 4768.5, -1389.5, 8]] } })],
   [4713.3, -1321.2, dark({ solar: { at: [[4701, -1309, 4709, -1319.5, 8], [4714, -1326.5, 4721.5, -1336.5, 8]] } })],
   [4690.9, -1461, flat(['#d9d6cc'], '#dfe3e4', { style: MODERN, fresh: 1, solar: { at: [[4681, -1472, 4691, -1465.5, 6], [4693.5, -1463, 4702, -1473.5, 7], [4684, -1454.5, 4689, -1461.5, 4]] } })],
-  [4736.5, -834.9, tiled(YELLOW, '#bd7f62', '#dfe6e8', [0, -1], { pitch: 0.36 })],
   // Black sheet on red brick beside Spåntorget; pale new houses; the terraced ones with roof gardens
   [5422, -890, black([-0.3, -0.95])],
   [5359, -886, black([0.9, 0.4])],
