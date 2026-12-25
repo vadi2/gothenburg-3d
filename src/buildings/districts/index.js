@@ -44,6 +44,7 @@ import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as majornaSlopes from './majorna-slopes.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
@@ -153,6 +154,7 @@ const DISTRICTS = [
   hogsbohojd,
   kalltorp,
   karlJohanstorget,
+  majornaSlopes,
   jattesten,
   johanneberg,
   kalleback,
