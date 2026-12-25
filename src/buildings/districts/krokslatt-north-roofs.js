@@ -1,6 +1,7 @@
 // Krokslätt north of z 2300: roofs of houses that have their walls from another table, which gave whole streets the same colour. Colour and shape read house by house
 // off the city's aerial photo of 2025, docs/reference/krokslatt-north.md.
 import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
+import { LOOKS as KROKSLATT } from './krokslatt.js';
 import { LOOKS as SLOPE } from './krokslattSlope.js';
 import { boxMiddle, houseAt } from './settle.js';
 
@@ -17,6 +18,8 @@ export const LOOKS = {
   eklaRenderGrey: twoTone(EKLANDAGATAN.eklaRender, '#807874', [1287, 1e5]),
   // South of the court in the block that ends in a point: dark to the court, with the two attics of TOPS
   eklaRenderAttics: { ...twoTone(EKLANDAGATAN.eklaRender, '#504a4a', [1261, -1e5]), dormers: 0 },
+  // The long row at Södra vägen: brown tiles to the street, orange towards the hill, pink sheet on the gables of both
+  krokGreyRow: { ...twoTone(KROKSLATT.krokGrey, '#b9805a', [-6e4, 1e5]), crossSheet: '#b57f7b' },
   eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
   eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
@@ -25,7 +28,7 @@ export const LOOKS = {
 // [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
   [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
-  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics']];
+  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics'], [1463, 1707, 'krokGreyRow']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -70,15 +73,31 @@ export const ROOFS = [
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
-  [1463, 1707, '#b07c60', 'Hip U@-32:4.5 U@-18:4 U@-1:4 U@16:4 D@-25:6 D@-14:6 D@2:5 D@18:5 D@35:5'],
+  [1463, 1707, '#8a6a50', 'Hip U@-17:4 U@-1:4 U@16:4 D@-2.6:5.5 D@14:5.5'],
   [1427, 1726, '#d0a080'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
   [1630, 2011, '#8d9694'], // the shops in front of the two long houses
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-// [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance, and the photo shows none on this one
+const box = (col, x, z, w, d) => ({ kind: 'box', w, d, col, at: [x, z] });
+const pane = (col, x, z, w, d) => ({ kind: 'pane', w, d, col, at: [x, z] });
+
+// [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance: those the photo shows are listed here
 const TOPS = [
-  [1261, 1418, [{ kind: 'box', w: 9, d: 4.6, col: '#5f9a86', at: [1263, 1413] }, { kind: 'box', w: 4, d: 3.4, col: '#8a6468', at: [1252.4, 1413.7] }]],
+  [1261, 1418, [box('#5f9a86', 1263, 1413, 9, 4.6), box('#8a6468', 1252.4, 1413.7, 4, 3.4)]],
+  // The row at Södra vägen: a dormer in copper to the street, sheet with boxes on it towards the hill, copper at the northern end and pink further on, chimneys along the ridge
+  [1463, 1707, [
+    box('#8fbfae', 1448.4, 1678.2, 3.6, 4.4), pane('#8fbfae', 1443.5, 1685.5, 11, 4.6), pane('#b0605c', 1447.8, 1691.6, 9, 5), pane('#b0605c', 1476, 1734, 8, 5),
+    box('#a85854', 1440.4, 1684.4, 7.5, 2.8), box('#b87878', 1447, 1695.2, 6.5, 2.8), box('#9a9c9e', 1478, 1739, 4, 2.8),
+    { kind: 'stack', w: 0.9, d: 0.9, up: 1.2, at: [1451.5, 1690.5, 1456, 1702.5, 1461.5, 1708, 1465, 1716.8, 1470.5, 1722.5, 1472, 1727, 1480, 1731.5, 1483.5, 1736.5] },
+  ]],
+  // The old works at Mölndalsvägen: long sheds in copper and white plant on the slope to the car park
+  [1803, 2158, [
+    box('#8fb09c', 1794.3, 2155.2, 23.6, 4.4), box('#8fb09c', 1814.9, 2145.3, 6, 4.4), box('#8fb09c', 1820, 2142.8, 3.6, 4.4),
+    { kind: 'stack', w: 6, d: 2.4, up: 1.3, col: '#d5d8d6', at: [1807.8, 2149.2] },
+  ]],
+  // South of the hall: a grey deck where the tiles would go on
+  [1818, 2186, [pane('#87919a', 1822.4, 2176.3, 14, 6)]],
 ];
 
 /** Sets roofs, attics and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
