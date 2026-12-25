@@ -1,4 +1,4 @@
-"""Larger houses on western Hisingen that the map draws as one outline of one height, though their parts differ by a floor or more.
+"""Larger houses on western Hisingen that the map draws as one outline of one height, though their parts differ in height or have roofs of their own.
 Where the parts meet and how high each is comes from the roof edges in the city's base map (CC0), and where those are missing from the aerial photo of 2025 (CC0).
 Heights are above the ground of the game. What was read and what is a guess: docs/reference/uneven-west.md. See split_blocks.py."""
 
@@ -34,14 +34,7 @@ BLOCKS = [
         (3.1, [-43179,28938,-43107,29382,-43056,29384,-43120,28929]),  # west: -4311.8,-2915.7 250 m2
         (5.9, [-43120,28929,-43056,29384,-42986,29386,-43060,28919], {"e": None}),  # middle: -4305.3,-2915.2 302 m2
     ]),
-    # A high house of ten floors, and a lower one whose roof climbs 6 m from the north to it
-    ((-31800, 6795), 10, [
-        (30.9, [-32286,6346,-32283,6462,-32106,6457,-32106,6342]),  # high: -3219.6,-640.2 206 m2
-        (10.8, [-32106,6342,-32106,6457,-32051,6456,-32051,6460,-31948,6460,-31951,6339]),  # south: -3202.7,-640.0 185 m2
-        (3.8, [-32051,6460,-32044,6754,-31941,6754,-31948,6460]),  # climb: -3199.6,-660.7 303 m2
-        (3.1, [-32044,6754,-32043,6813,-31822,6916,-31772,6808,-31800,6795,-31809,6816,-31941,6754]),  # north: -3190.8,-683.5 240 m2
-    ]),
-    # Two halls with a passage between them, where the survey has them: the outline lay 4 m too far north-east
+    # Two halls with a passage between them, where the survey has them: the outline lay about 3 m too far north
     ((-29021, 10872), 8, [
         (3.8, [-29007,10840,-28919,10912,-28715,10661,-28803,10589]),  # east: -2886.1,-1075.0 368 m2
         (3.4, [-29019,10830,-28885,10661,-28962,10599,-29095,10766]),  # west: -2899.0,-1071.5 213 m2

@@ -31,7 +31,7 @@ Gone since, by the photo of 2025: three small houses inside or between the works
 
 Left as they were: the block at -3702,829 on the plateau, whose north half is 3 m higher (cut in two, its pale yard would turn to brick), a few blocks where photo and roof edges did not agree or the step is small, and villas with a lower part.
 
-## Eleven more, 25 December
+## Ten more, 25 December
 
 Cut by `pipeline/blocks/wings_west.py`, from the same sources. Heights here are over the ground of the game, which is where the walls stand, so the roof edges come out where the city has them.
 
@@ -42,8 +42,7 @@ Cut by `pipeline/blocks/wings_west.py`, from the same sources. Heights here are 
 | **-4312,-707** Biskopsgården | 12.2 round two light wells, on a wider ground floor of 3.1; it was 3.6 all over | White roofs | Walls |
 | **-2800,-2770** school | five wings: 10.6, 9.9, 7.5, 7.4, 4.7 | Tiles in five shades, mossy in the north-west | Walls |
 | **-4304,-2916** by Länsmansgården | strips under one slope each: 8 in the east, 5.9, 3.1 in the west | The slopes, from the roof edges on both sides | The height of the middle strip, read from its shadow |
-| **-3203,-660** Kyrkbyn, 2016 | tower 30.9, tail 10.8 beside it and 3.1 in the north; it was 6.1 all over | Blue-grey hipped roof on the tower, red sheet on the tail. **The roof of the tail climbs 6 m from north to south without a step**: made as one slope, so its ridge is missing there | Walls of the tower |
-| **-2892,-1073** two halls | 3.8 and 3.4, moved 4 m to the south-west; it was one | Green-grey sheet, low ridges lengthwise | Walls |
+| **-2892,-1073** two halls | 3.8 and 3.4, moved about 3 m to the south; it was one | Green-grey sheet, low ridges lengthwise | Walls |
 | **-2905,-1260** | house 6.5, shop 3.4 in front | Dark sheet; a white wall in the west; a terrace with a white edge on the shop. Two small additions on the roofs are not made | |
 | **-2972,-1250** | house 6.2, shop round it and a store behind, 3.1 | Dark roof with a low ridge, white edge along the terrace towards the street | Walls |
 | **-4147,51** | two halves, 3 and 2.9, that fall away from each other | Blue-grey and green-grey roof | |

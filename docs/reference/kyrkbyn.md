@@ -24,7 +24,7 @@ floors. OpenStreetMap says five floors; the game keeps the measured height. The 
 
 **Left as they were, no source found:** Eketrägatan 12, Inägogatan 1 to 6, 17 to 21, Äringsgatan 2 and its neighbour with the yellow roof.
 
-**Later houses**, from the city's aerial photos of 2015 to 2023: the bent house with a tower at (-3203,-663), in its parts and heights since 25 December ([uneven-west.md](uneven-west.md)), was a building site in 2015 and stands in 2017, red walls and red sheet,
+**Later houses**, from the city's aerial photos of 2015 to 2023: the bent house at (-3203,-663) was a building site in 2015 and stands in 2017, red walls and red sheet,
 its western end under grey sheet, balconies to the south (a model of its own since: Putsegården, `src/features/landmarks/putsegarden.js`). The two
 long slabs at (-3310,-906) and (-3264,-878) are white under flat white roofs with solar cells, which the game leaves out.
 

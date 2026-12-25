@@ -7,7 +7,6 @@ import { at as along, curtain, edges, lid, rect, UNLIT, wall } from './facade.js
 
 const SIDE = paint('#c9ccca', 'copper'), ROOF = paint('#5a6062', 'copper'), TRIM = paint('#d6d8d6', 0), WHITE = paint('#d9dbd9', 'copper'), UNDER = paint('#c3c5c3', 0);
 const SHOW = paint('#3a4850', 'paneLit'), POST = paint('#b9bcbb', 0), BASE = paint('#77797a', 'step'), LANTERN = paint('#8fa3ad', 'paneLit');
-
 const DOOR = paint('#8b9396', 'copper'), DOOR_WIDE = 5; // m
 
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
@@ -41,10 +40,11 @@ export default [
 /** `mid`: a point from which the whole outline can be seen. `doors`: the wall each goods door is in, and how many metres along it starts. */
 function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern, doors = []) {
   const foot = -drop - 0.5, walls = edges(ring);
-  for (const [i, from] of doors) {
-    const e = walls[i], piece = (t0, t1, d) => ({ ...e, a: along(e, t0, d), b: along(e, t1, d) }), low = p.ground(...along(e, from + DOOR_WIDE / 2, 1));
-    wall(f, piece(from - 0.2, from + DOOR_WIDE + 0.2, 0.05), foot, low + 4.4, TRIM);
-    for (let y = 0; y < 4.2; y += 0.6) wall(f, piece(from, from + DOOR_WIDE, 0.08), y ? low + y : foot, low + y + 0.56, DOOR); // slats, the frame shows between them
+  for (const [i, start] of doors) {
+    const e = walls[i], end = start + DOOR_WIDE, ground = p.ground(...along(e, start + DOOR_WIDE / 2, 1));
+    const piece = (t0, t1, d) => ({ ...e, a: along(e, t0, d), b: along(e, t1, d) });
+    wall(f, piece(start - 0.2, end + 0.2, 0.05), foot, ground + 4.4, TRIM);
+    for (let y = 0; y < 4.2; y += 0.6) wall(f, piece(start, end, 0.08), y ? ground + y : foot, ground + y + 0.56, DOOR); // slats, the frame shows between them
   }
   for (const e of walls) {
     if (e.n[0] + e.n[1] < 0.95 || e.n[1] < -0.1) { wall(f, e, foot, H, SIDE); continue; }
@@ -59,7 +59,7 @@ function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern, doors = [])
   }
   lid(f, ring, mid, H - 0.05, ROOF);
   f.band(ring, H - 0.3, H + 0.15, 0.08, TRIM);
-  for (const e of edges(ring)) wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, H - 0.05, H + 0.15, TRIM); // the edge from within
+  for (const e of walls) wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, H - 0.05, H + 0.15, TRIM); // the edge from within
   const top = H - 0.25, low = top - 0.55;
   lid(f, roof, heart, top, WHITE);
   roof.forEach((a, i) => { const b = roof[(i + 1) % roof.length]; f.tri(UNDER, [a[0], low, a[1]], [b[0], low, b[1]], [heart[0], low, heart[1]], [0, -1, 0]); });

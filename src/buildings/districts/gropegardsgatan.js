@@ -1,6 +1,6 @@
 // Offices and workshops by Gropegårdsgatan and east of Säterigatan, cut by pipeline/blocks/uneven_west.py and wings_west.py: heights and roofs from the city's
 // survey and aerial photos. Only the pale fronts of the first three were seen; the other walls are assumed: docs/reference/uneven-west.md.
-// Further north two halls of sheet and two houses with shops, white like the one wall that was seen.
+// Further north two grey halls of sheet, and two houses with shops, white like the one wall that was seen.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
@@ -13,7 +13,7 @@ export const LOOKS = {
   gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -922.3, -2879.5, -922.3, 7]] } }), gropeLower: office('#8d9396', '#626a6e'),
   gropeNew: office('#cfc6bf', '#877b72'), gropeSedum: workshop('#5d6163'), gropeWhite: workshop('#d3d6d5'), gropeStrip: workshop('#a9adac'),
   saterigatanHigh: workshop('#5a5f62'), saterigatanHall: workshop('#8b9aa3'),
-  sheetTwins: workshop(undefined, { roof: 'gabled', pitch: 0.1, sheet: '#7d8a8c' }),
+  sheetTwins: workshop('#7d8a8c', { roof: 'gabled', pitch: 0.1, sheet: '#7d8a8c' }),
   shopHouse: { ...SHOP, roof: 'gabled', pitch: 0.1, sheet: '#4f5a5a' }, shopFront: { ...SHOP, roof: 'flat', cap: '#e6e5df', deck: ['#97938a'] },
   sportHouse: { ...SHOP, roof: 'gabled', pitch: 0.25, sheet: '#5f676a' }, sportShop: { ...SHOP, roof: 'flat', cap: '#dcdcd8', deck: ['#66747c'] },
 };

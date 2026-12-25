@@ -23,7 +23,6 @@ const rockTower = (door, ring) => ({
   tower: { ring, h: 23.4, wall: TOWER_WHITE, gable: TOWER_WHITE, blind: 1, cap: TOWER_GREEN, deck: TOWER_GREEN, noPlant: 1 },
 });
 
-const RED_BRICK = { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 2, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } };
 export const LOOKS = {
   // South of the square: weathered yellow-brown brick under orange tiles, cream balconies.
   kyrkBrick: { ...brick, balcony: { ...RAILS, court: 1 } },
@@ -43,10 +42,8 @@ export const LOOKS = {
   kyrkSalmon: plaster('#cf9a80', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   kyrkWhite: plaster('#dfded6', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   kyrkMint: plaster('#ccd6cb', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
-  // Later houses: one of 2016 in red under red sheet, a tower with a tail whose roof climbs from the north to it (made as one slope, without its ridge); two long white slabs under flat roofs.
-  kyrkRedTower: { ...RED_BRICK, sheet: '#74868e', roof: 'hipped', pitch: 0.3 },
-  kyrkRed: { ...RED_BRICK, roof: 'gabled', pitch: 0.35 }, kyrkRedEnd: { ...RED_BRICK, roof: 'gabled', pitch: 0.35, hipAt: [-3190, -640] },
-  kyrkRedClimb: { ...RED_BRICK, roof: 'lean_to', pitch: 0.18, steep: 1, ridge: [1, 0], falls: [-3200, -900] },
+  // Later houses: a bent one of 2016 in red under red sheet, two long white slabs under flat roofs.
+  kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 2, roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
   // Two white towers on the rock by Biskopsgatan; two houses finished after 2017 north of the library in brick under orange tiles.
   kyrkTowerWest: rockTower([0.3, 0.95], [-3349.9, 278.6, -3344.6, 272.2, -3350.6, 266.3, -3353.7, 271, -3351.2, 273.1, -3353.3, 276]),
   kyrkTowerEast: rockTower([-0.26, -0.97], [-3328.9, 294.6, -3320.6, 292.1, -3322.4, 284.5, -3327, 285.9, -3326, 289.1, -3330.3, 289.6]),
@@ -64,7 +61,7 @@ const HOUSES = [
   [-3197, -503, 'kyrkCare'], [-3155, -516, 'kyrkCare'],
   [-3346, -269, 'kyrkTowerWest'], [-3319, -290, 'kyrkTowerEast'], [-3554, -593, 'kyrkOrange'], [-3521, -605, 'kyrkOrange'],
   [-3268, -390, 'kyrkFelt'], [-3228, -396, 'kyrkFelt'], [-3223, -588, 'kyrkGallery'], [-3240, -515, 'kyrkGallery'],
-  [-3219.6, -640.2, 'kyrkRedTower'], [-3202.7, -640, 'kyrkRedEnd'], [-3199.6, -660.7, 'kyrkRedClimb'], [-3190.8, -683.5, 'kyrkRed'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
+  [-3203, -663, 'kyrkRed'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
   // Eketrägatan 2 to 10, Äringsgatan and Byalagsgatan 8 to 12.
   [-3593, -235, 'kyrkBrick'], [-3576, -289, 'kyrkBrick'], [-3569, -344, 'kyrkBrick'], [-3562, -402, 'kyrkBrick'],
   [-3452, -210, 'kyrkBrick'], [-3408, -249, 'kyrkBrick'], [-3561, -254, 'kyrkBrick'],
