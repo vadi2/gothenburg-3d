@@ -13,7 +13,7 @@ x is east, z is south, in metres. There you have every house, the named building
 ## What was there before you
 What is on `main` stays: improve it, don't rebuild it. Only two kinds of branches count as work that is about to land: those with an open pull request, and those named in the table below. See what they change with
 `git diff origin/main...origin/<branch>`, read their notes there (`git show origin/<branch>:docs/reference/<file>`), and don't do the same again. All other old branches are finished; ignore them.
-Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` since 25 December. `plot_edges.py` and `plot-edges.json` have a part for every district; the script's first lines say how to add one.
+Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` since 25 December. `plot_edges.py` and `plot-edges.json` have a part for every district; the script's first lines say how to add one. Doors under the base map's canopies, for houses without a number at the wall: `python3 -I pipeline/canopy_doors.py data-raw/city "<district>"` (T68).
 
 ## The new sessions of 25 December
 | Session | Houses | Read also | Had it before, and what still lands there |
@@ -35,6 +35,8 @@ Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` 
 | T74 | 444 with sheds | bagaregarden, kalltorp, wall-paintings (the paintings are T09's) | Team A (T41): nothing under way. Härlanda, x 2255 to 3475, z -1260 to -460, beside Kålltorp (T68, which has Härlanda church) |
 | T71 | all | walls-and-windows, post-war-buildings | Nobody: new. It changes only `docs/` |
 
+Since the afternoon of 25 December, when Överås and Landala were finished (T55 and T59 still repair what is found there): T55 has Skår south of z 1700 and Kallebäck, T59 the houses in no outline with x 2000 to 3000 and z above 2500, both from T54, which keeps x above 3000. What T54 has there on a branch, T54 lands: `t54-south-deck` with the parking deck 54-29 and the doors at the southern edge. Lines of `docs/found/t54.md` and rows 54-… of the list go with the ground.
+
 In a file that two sessions share, change only your own houses; new ones go in a file of your own.
 
 ## Not yours, even there
@@ -47,6 +49,10 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 - **Rounds:** look, criticise, fix, measure, repeat. Say in the reference file and the PR what was measured and what is a guess.
 - **Before every round:** merge `main`, re-read "Standing instructions" in CLAUDE.md, run `node scripts/usage-gate.mjs`. The limit is 98%; above 90%, only what is finished in half an hour, and push your branch after every step.
 - **Tests:** rule 3 of CLAUDE.md. `node tests/run-all.mjs` on your last commit, its line into the PR, then push. If `main` conflicts afterwards, merge and run it again: it says itself when a short run is enough. Open no pull request, and push nothing to an open one, before they pass; a branch without a pull request you push as often as you like. Never loosen, skip or delete a test.
+- **Houses that sink into a slope:** `pipeline/house_floors.py` (T69, #1525) takes the height of the ground floor from the city's survey. Add your ground to its `AREAS` and read the file it writes in your district's code, as `districts/grimmered-solar.js` does (`b.floor`); don't write a second tool, and don't raise houses by eye where the survey has them. Run it again when `heights.json` or the ground there has changed. An entry is a district of `districts.js`, a box for the houses in no outline, or both, and it fetches what it needs into `data-raw/city`. It reads past the edge of the map, but the survey ends at the city's limits: in Mölndal and Partille there is nothing to measure.
+- **`docs/found/t##.md`:** take out only the lines you settled, and leave the file with its heading, also when nothing is left. T71 writes into it, and a file that one side deletes conflicts every time.
+- **`worst-first-team-b.md` is T58's alone.** Don't change it in a pull request that repairs something: name the rows you settled, and what is left of them, in the pull request, and T58 strikes them after seeing it. Twenty sessions that edit one list conflict there again and again. If your open pull request already edits it and conflicts there, take `main`'s version of the file.
+- **Names of looks** begin with something of your own place (`seShop`, `krokBrick`), not a plain word such as `northLong`: two districts gave one look the same name on 25 December (#1555), and smoke fails on that.
 - **Roof colours:** who cuts or adds houses brings `roofs.json` rows for them (only your own rows); the test wants 95% of all houses to have one.
 - **Review before every pull request, and again after fixes:** the skill `review-own-change`. Check each finding by running it. The PR says in a line or two what the review found.
 - **Before and after pictures** for visible changes: same camera, fixed time (`?t=`), `scripts/pr-photos.mjs`. Take the "before" before you start.

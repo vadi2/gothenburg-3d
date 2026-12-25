@@ -61,6 +61,40 @@ Widths, places along the roof and colours in this table are read off the photo o
 
 Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pale brick, brown panels, every window and door.
 
+## North of Scholandersgatan, beyond the edge of the map
+
+203 houses that were boxes until 25 December (208 since five slabs were cut in two), brought in by `pipeline/beyond_edge.py` (strip `slattadamm`), nearly all with measured eaves. Looks: `slatta-damm-north.js`; the first zigzag block and the point houses `bjurslatt.js`; west of x -2600 `biskopsgarden.js` (T48); terraced homes `gulmarevagen.js`.
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-2550,-2553**, -2611,-2595, -2669,-2645, -2705,-2698 | Zigzag blocks of three wings, orange-red tiles, a pink-red strip of wall under the eaves, like the one at -2480,-2516; small bay windows or balconies to the yards | Made in brick, by that strip |
+| **-2240,-2552**, -2201,-2545 | The two western ones of six plastered point houses (museum, page 352); the second has a roof terrace cut into its north slope | Made |
+| **-2172,-2576**, -2239,-2588, -2724,-2598, -2682,-2561, -2187,-2625 | Slabs under a ridge, orange tiles, balconies on the long side, chimneys in a row north of the ridge; eight pale roof windows on the second | Made; how many balconies is a guess |
+| **-2091,-2560**, -1990,-2679, -2012,-2641, -2035,-2603, -2228,-2658 | Slabs of two parts, one stepped back about 3 m, each under a ridge of its own (`pipeline/blocks/slatta_damm_north.py`); solar panels along both parts of -2012,-2641 | Made |
+| **-2275,-2675**, -2284,-2614 | Hipped, brown tiles | Made |
+| **-1933,-2650**, -1955,-2611, -1977,-2573; -2489,-2706, -2453,-2698 | Square houses, hipped, two red chimneys on the first three, brown-pink tiles on the others | Made |
+| **-1908,-2688** | Pensioners' home of the shipping line Transatlantic: red brick, hipped orange tiles, a glass lantern on top, chimneys clad in copper (museum, page 352) | Made; the lantern is a plain pale block |
+| **-1810,-2620** | Estate of seven blocks, about 2000: dark blue-grey sheet, balconies; the longest is 78 m | Made; white walls are a guess |
+| **-1692,-2607**, -1708,-2573 | School or preschool of one floor, white roofs | Made; walls a guess |
+| **x -1660 to -1440, z -2705 to -2540** | 50 homes of two floors like those on Gulmårevägen, a garage between every two, a shed in every garden; solar panels on 12 of them; flat blue-grey rows round them, and one stepped block 100 m long at -1406,-2591 | Made; the walls of the flat-roofed ones are a guess |
+
+Fronts, roofs, chimneys and panels are read off the photo of 2025. Without a look of their own: the villas at -1719,-2556 and -1751,-2553 with their garages. Not made: car parks (-2320,-2650; between the blocks of the estate), play yards, the glass roofs on the long block of the estate.
+
+## The works in the east, two slabs, the pre-school and the filling station
+Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-1250,-2449** | Brown sheet with a strip of glass in the west, dark roofs along the north, two pale ridges that meet at an angle in the rest | Made; how steep is a guess |
+| **-1200,-2431**, -1174,-2426, -1172,-2455 | Mid grey, eight small roof lights on the first and four in a row on the third, a darker box a floor higher on the second | Made |
+| **-1151,-2434**, -1134,-2429 | Mid grey, a short pale roof light on the first, one of glass 24 m long on the second. In front of the second a white roof whose shadow falls 6 m across the roof behind it, so it stands about 3 m higher | Made |
+| **-1491,-2297** | Orange tiles, seven dormers to the north, eight roof windows to the south, six balconies with red hoods to the south | Made, without the hoods |
+| **-1445,-2292** | Orange-red tiles, three dormers 10 to 12 m wide to the north, solar panels all along the south | Made |
+| **-1986,-2487** | Pre-school: hipped orange-red roof; asphalt with cars in the north; in the west a fenced yard with green and blue rubber, two pits of sand and a path of asphalt | Made; which play things stand there is partly a guess |
+| **-2446,-2418** | Filling station: flat white roofs, the north-eastern one higher, asphalt to the streets, grass in the east | Made; walls and glass are a guess. Pumps are missing |
+
+The three houses at -1868,-2470, -1879,-2454 and -1861,-2486 look sunk into the slope. Their eaves are surveyed, above the sea; the photo shows level ground cut into the slope round them, which the ground of the game does not have.
+
 ## The villas (Ibsensgatan, Björnsonsgatan, Nansensgatan, Tuvevägen)
 Read off the city's aerial photo of 2025 for each house in its own frame, in `src/buildings/districts/slatta-damm-villas.js` and `pipeline/slatta-damm-sheds.json`:
 - **Seen:** which way the ridge runs, cross gables, dormers, solar panels; where an annexe, garage or shed stands and whether it is under tiles. The photo looks slightly from the north, so a strip of each north wall shows: 22 light, 1 brown.
