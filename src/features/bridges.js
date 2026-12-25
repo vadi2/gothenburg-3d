@@ -924,6 +924,25 @@ const between = ([r0, l0, r1, l1], wide) => Math.min(r0, r1) > 0.01 - wide && Ma
 /** Is the edge of a footway on this side (1: left) clear of roadways for the most part? cut: from bridges/beside-road.js. */
 const edgeFree = (cut, side, w) => cut.filter(({ free }) => free.some((f) => f[side > 0 ? 1 : 0] * side > w - 0.01)).length * 2 > cut.length;
 
+const FLUSH = 0.4; // m of height between a path and a tram's deck within which the path crosses it on the level
+/** How far a path at height y has to rise to lie on a tram's deck at x, z. */
+function riseOver(d, x, z, y, deckAt) {
+  const n = deckAt(x, z, y + FLUSH, d), up = n?.piece.d.s.c === 'tram' ? n.y + 0.02 - y : 0; // with the asphalt that joins two tracks
+  return up > 0 && up < FLUSH ? up : 0;
+}
+/** Does a tram's deck come through a path between a and b, or nearly? */
+const crossesTram = (d, a, b, deckAt) => [0, 0.5, 1].some((t) => { const m = mix(a, b, t); return [-1, -0.5, 0, 0.5, 1].some((o) => riseOver(d, m.x + m.nx * o * d.hw, m.z + m.nz * o * d.hw, m.y, deckAt)); });
+/** That piece of the path, in squares of half a metre that rest on the tram's deck: it came through in patches. */
+function overTram(surface, d, a, b, colour, deckAt) {
+  const along = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5)), across = Math.ceil(2 * d.hw / 0.5);
+  const row = (k) => { const m = mix(a, b, k / along), tilt = (a.tilt || 0) + ((b.tilt || 0) - (a.tilt || 0)) * k / along; return Array.from({ length: across + 1 }, (_, j) => { const o = d.hw - (2 * d.hw * j) / across, x = m.x + m.nx * o, z = m.z + m.nz * o, y = m.y + o * tilt; return [x, y + riseOver(d, x, z, y, deckAt), z]; }); };
+  for (let k = 0, p = row(0); k < along; k++) {
+    const q = row(k + 1);
+    for (let j = 0; j < across; j++) surface.quad(...p[j], ...q[j], ...q[j + 1], ...p[j + 1], colour);
+    p = q;
+  }
+}
+
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeAt) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = isJetty(d);
@@ -983,7 +1002,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         surface.slant(p, e, Math.max(o0, m), Math.min(o0, m), Math.max(o1, n), Math.min(o1, n), up + 0.012, 'granite');
         structure.slantWall(p, e, o0, o1, -SAME_FLOOR, up + 0.012, 'granite');
       }
-    } else {
+    } else if (path && crossesTram(d, a, b, deckAt)) overTram(surface, d, a, b, colour, deckAt);
+    else {
       for (const [p, e] of untwisted(a, b, 2 * hw)) {
         surface.strip(p, e, hw, -hw, 0, colour);
         if (cars || colour === 'plaza') surface.way(p, e, hw, -hw, !q.shared ? hw : -hw);
