@@ -153,13 +153,15 @@ export function* placeRows(ctx) {
   };
   for (const [i, [x, z, dx, dz, len, hedge, narrow]] of [...GARDEN_ROWS, ...ROW_HEDGES, ...COURT_ROWS].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
-    let from = 0, best = [0, 0];
-    for (let k = 0; k <= steps; k++) {
-      if (!(narrow ? [0] : [-0.45, 0, 0.45]).every((o) => bare(x + dx * at(k) - dz * o, z + dz * at(k) + dx * o, narrow ? 0.2 : 0.4))) from = k + 1;
-      else if (k - from > best[1] - best[0]) best = [from, k];
+    let best = [0, 0], aside = 0;
+    for (const by of narrow ? [0, 0.25, -0.25] : [0]) { // in a narrow bed a little off the middle, if a path touches it
+      for (let k = 0, from = 0; k <= steps; k++) {
+        if (!(narrow ? [0] : [-0.45, 0, 0.45]).every((o) => bare(x + dx * at(k) - dz * (o + by), z + dz * at(k) + dx * (o + by), narrow ? 0.2 : 0.4))) from = k + 1;
+        else if (k - from > best[1] - best[0]) [best, aside] = [[from, k], by];
+      }
     }
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
-    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
+    if (long > 0.6) add(x + dx * mid - dz * aside, z + dz * mid + dx * aside, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
   }
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.

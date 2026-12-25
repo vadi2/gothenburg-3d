@@ -1,4 +1,4 @@
-// What grows in the beds of Kallebäck, between the terraces in Skår and between the stepped homes in Mölndal (T55): rows of shrubs for place.js, [x, z, dx, dz, length, no hedge, in a narrow bed beside a path].
+// What grows in the raised beds, the stepped park and the courtyard in Kallebäck, between the terraces in Skår and between the stepped homes in Mölndal (T55): rows of shrubs for place.js, [x, z, dx, dz, length, no hedge, in a narrow bed beside a path].
 import { bedRows } from './karralund-gardens.js';
 import { RING_BEDS, RING_BOXES, RING_PLAY } from './kalleback-ring.js';
 import { BEDS } from './kalleback-site.js';
