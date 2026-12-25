@@ -7,6 +7,7 @@ import { roadWidth } from '../core/road-width.js';
 import { classify } from '../buildings/classify.js';
 import { LAMELLA, MODERN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
+import { MARGIN } from '../features/posts.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { OTHERS } from './estates.js';
 import { pavedGardens } from './paving.js';
@@ -64,9 +65,14 @@ export function* placeRows(ctx) {
 
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
   const widest = data.roads.segments.reduce((w, s) => (s.t === 'road' ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest wide street, at least
-  // postAt knows discs of up to half a metre: a larger one is put together from five.
+  // A disc of more than half a metre is asked about as five small ones, in a cross. Mostly nothing is near: one question about the whole disc shows that first.
   const touch = (x, z, r) => ctx.postAt?.(x, z, r);
-  const post = (x, z, r) => { const o = r - 0.5; return touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5))); };
+  const post = (x, z, r) => {
+    if (r <= 0.5) return touch(x, z, r);
+    if (r < MARGIN && !touch(x, z, r + 1e-6)) return null;
+    const o = r - 0.5;
+    return touch(x, z, 0.5) || touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5);
+  };
   const anyRoad = ctx.roadsNearby();
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);
