@@ -69,7 +69,7 @@ export const LOOKS = {
   mintTan: mintRidge('#bfae90'),
   mintBrick: mintRidge('#7d5a50', { brick: 1 }),
   mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
-  // The hall with two gabled parts under orange tiles north of the car park; walls not seen.
+  // Two houses under orange tiles north of the car park, the southern one a floor higher; walls not seen.
   torpHall: { style: LAMELLA, walls: ['#cbc4b4'], roof: 'gabled', wings: 1, pitch: 0.2, tiles: 1, felt: '#b57659', plain: 1 },
   // The long terrace down to the wood: low ridges of dark grey, a step at every few homes. The walls are not seen in any source: a guess.
   torpTerrace: { style: LAMELLA, walls: ['#9b8b7b'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.12, felt: '#686c77', plain: 1 },

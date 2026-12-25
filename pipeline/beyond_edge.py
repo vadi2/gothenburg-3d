@@ -26,11 +26,12 @@ from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, guess_height,
 from extract_overture import RELEASE, THEMES
 
 # m east and north: west, south, east, north. Each reaches into the city, whose houses are left out below. Then the ground for measure_heights.py, EPSG:3007.
+# beyond_edge_streets.py has not run for south, west and southcorner yet: before it does, REAL in outskirts.js must reach as far.
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
-    "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),  # beyond_edge_streets.py has not run for this one yet: before it does, REAL in outskirts.js must reach as far
+    "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
     "northwest": ((-4500, -700, -2600, 3200), {"WEST": 143300, "EAST": 145700, "SOUTH": 6397700, "MIDDLE": 6399800, "NORTH": 6402100}),
     # west and south of Grimmered (T70)

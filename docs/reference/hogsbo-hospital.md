@@ -11,8 +11,5 @@ house at z 4502, boxes at five places on the south-western front, the café terr
 **Seen in the architects' published photos**: mottled red-brown brick in shallow fields, tall windows, wide and narrow by turns, with blue-green glass and dark frames; boxes of glass with grey sheet above and
 below; pale upright sheet on the fifth floor; blank brick on the two upper floors above the main door, a wall of glass three floors high just south of it.
 
-**Guessed**: the height of the fifth floor (4 m), the number of windows on the walls no photo shows, the six boxes of glass in the north-west (three places, on two floors), the walls of the stair houses, and that the deck is closed below.
-The game's ground falls away from the main door, 1 m in the north-east, up to 2.7 m in the east and about 2 m at the south end, so the brick goes further down there.
-
-The three slabs at -1889,4254, -1831,4150 and -1775,4082: their stairwells end in flat dormers, not in pointed gables. In the photo each throws a shadow that is wide at the eaves and runs out at the ridge, and no
-ridge or valley crosses the sheet between two of them.
+**Guessed**: the height of the fifth floor (4 m), the number of windows on the walls no photo shows, the six boxes of glass in the north-west (three places, on two floors), the walls of the stair houses, the canopy over the way in for goods, and that the deck is closed below.
+The game's ground falls away from the main door, 0.6 m in the north-east, up to 2.5 m in the east and nearly 2 m at the south end, so the brick goes further down there.

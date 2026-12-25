@@ -48,7 +48,7 @@ function build(p, f, drop) {
   for (const [x0, x1, z, n] of DOWN) for (let i = 0; i <= n; i++) line(x0, z + i * BAY, x1, z + i * BAY);
   for (const [z0, z1, x, n] of ACROSS) for (let i = 0; i <= n; i++) line(x + i * BAY, z0, x + i * BAY, z1);
   for (const [ring, eaves, side, t] of HOUSES) house(f, ring, foot, Y + eaves, edges(ring)[side], t);
-  const [[cx, cz]] = from([[-2170.4, 4389]]); // the low canopy north of the eastern stair house; the lower door it belongs to is not drawn, and the ground leaves only about 1 m under it
+  const [[cx, cz]] = from([[-2170.4, 4389]]); // the low canopy north of the eastern stair house; the lower door it belongs to is not drawn, and the ground leaves only 1.2 to 1.9 m under it
   p.box(5.8, 0.18, 6.3, IRON, cx, Y - 0.7, cz); for (const [a, b] of [[-2.6, -2.9], [2.6, -2.9], [2.6, 2.9]]) p.box(0.14, Y - 0.7 - foot, 0.14, IRON, cx + a, (Y - 0.7 + foot) / 2, cz + b);
 }
 

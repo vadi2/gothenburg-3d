@@ -1,4 +1,4 @@
-# Two houses south of Högsbo's hospital, beyond the old edge of the map, each one outline on the map. Cut where the aerial photo of 2025 shows a seam in the roof; the eaves of each part are
+# Two houses south of Högsbo's hospital, beyond the old edge of the map, each one outline on the map. Cut where the aerial photo of 2025 shows a seam in the roof; the eaves of each part but one are
 # measured on the city's survey as in measure_heights.py. They all come from beyond_edge.py.
 BLOCKS = [
     # Three floors round three yards and on along the slope

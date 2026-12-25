@@ -65,8 +65,8 @@ const HOUSES = [
   [-2269.2, 4859.1, 'newTiled'], [-2439.8, 4834.2, 'newTeal'], [-2117.6, 4751.6, 'tower'],
   [-2395.1, 4799.9, 'lantmilSchoolRed'], [-2366.7, 4813.5, 'lantmilSchoolRed'], [-2371.3, 4762.4, 'lantmilSchool'], [-2338.2, 4802.2, 'lantmilSchool'], [-2281.8, 4783.7, 'lantmilSchool'], [-2412.7, 4781, 'lantmilSchool'], [-2291.6, 4726.4, 'sportsHall'],
   [-2038.1, 4619.2, 'preschool'], [-2008.9, 4643.1, 'preschool'], [-2103.1, 4676.5, 'preschool'], [-2754.6, 4702.9, 'shops'], [-2064.6, 4837.6, 'shops'],
-  // The decks: level with the ground on their upper side, as surveyed; the height is above the lowest corner
-  [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale', 47, 1], [-2543.8, 4715, 'southDeck', 79, 1],
+  // The decks. Two of them level with the ground on their upper side, as surveyed: high enough above the lowest corner that this ground stays under the floor
+  [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale', 49, 1], [-2543.8, 4715, 'southDeck', 83, 1],
   [-2876.8, 4501.4, 'southGarage'], [-2726.8, 4625.6, 'southGarage'], [-2629.6, 4631.4, 'southGarage'], [-2797.3, 4640.3, 'southGarage'],
   [-3405.7, 4832.4, 'arena'], [-3312.5, 4801.5, 'worksDark'], [-3002.4, 4604.2, 'waterTank'], [-2964, 4616.4, 'waterTank'],
   [-3889.8, 4509.4, 'sunBox'], [-3422.4, 4593.4, 'clubHouse'],

@@ -5,6 +5,7 @@ Usage: python3 -I pipeline/entrances.py RAW_DIR [DISTRICT ...]    (default: ever
 RAW_DIR holds one or more .osm files with the entrances (nodes with the tag `entrance`); others in it do no harm. If it has none, the script asks the Overpass API once.
 To add a district of src/ui/map/districts.js, name it. A door goes with its house, and a house with the smallest outline round its middle. The file has one line for each district: [x, z, x, z, ...] in decimetres, east and south.
 Emergency exits and doors for goods are left out. In the districts of ADDRESSES a house number that stands on a wall is a door as well: there the mappers put it where the entrance is, one for each stair.
+In those of MAIN_ONLY only main doors count, and only on short houses.
 """
 import json, math, pathlib, re, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -19,8 +20,8 @@ LON, LAT = 11.9668, 57.7072  # Gustaf Adolfs torg, as in build_city.py
 M_PER_DEG = 111_320.0
 NOT_THESE = {"emergency", "service", "garage", "exit", "no"}
 NEAR = 0.8  # m from the wall of a house, as in entrances.js: a door further off is on a house that the game draws otherwise
-MAIN_ONLY = {"Högsbotorp"}  # the map has the main door of each tower house here, and of the longer houses only some doors: those keep the ones the game gives them
-LONG = 40   # m
+MAIN_ONLY = {"Högsbotorp"}  # the map has the main door of the point houses and towers here, and of longer houses only some doors: those keep the ones the game gives them
+LONG = 40  # m from corner to corner: a longer house there keeps its own doors
 ADDRESSES = {"Kålltorp"}  # compared with the paths to the doors in the aerial photo of 2025
 OFF = 2.5  # m: a house number this far from a wall still belongs to it, and is moved onto it
 SAME = 3  # m: a house number this near to a door is that door
