@@ -5,8 +5,8 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, at, edges, lid } from './facade.js';
 
-const BRICK = paint('#744a40', 'brick'), PLUM = paint('#4d3835', 'brick'), COPPER = paint('#5d4640', 0), LINE = paint('#93a08c', 0), DARK = paint('#2f2d2b', 0), FELT = paint('#4b4f54', 'roofing'), CONCRETE = paint('#a19b8c', 'step'), PALE = paint('#c3c2ba', 'step');
-const BRONZE = paint('#54382a', 0), FLAG = paint('#6d706b', 'step'), FIRED = paint('#94503c', 'brick'), CAP = paint('#b2aea2', 'step'), PATH = paint('#8c5143', 'step');
+const BRICK = paint('#6e4f47', 'brick'), PLUM = paint('#4d3835', 'brick'), COPPER = paint('#5d4640', 0), LINE = paint('#93a08c', 0), DARK = paint('#2f2d2b', 0), FELT = paint('#4b4f54', 'roofing'), CONCRETE = paint('#a19b8c', 'step'), PALE = paint('#c3c2ba', 'step');
+const BRONZE = paint('#54382a', 0), FLAG = paint('#6d706b', 'step'), FIRED = paint('#92685a', 'brick'), DUSKY = paint('#7f5f58', 'brick'), CAP = paint('#b2aea2', 'step'), PATH = paint('#8c5143', 'step');
 const AT = [628.9, 2319.8], local = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 // Heights of the roofs in metres above the square.
 const MIDDLE = { ring: local([[624.4, 2332.5], [616.5, 2314.3], [633.4, 2307.1], [641.2, 2325.2]]), top: 16.6, front: 0 }, NORTH = { ring: local([[608.8, 2293.3], [601, 2275], [616.9, 2268.5], [624.6, 2286.5]]), top: 15.4, front: 0 };
@@ -67,13 +67,13 @@ function build(p, f, drop) {
     for (let d = 2.9; d < 17; d += 1.5) { const Q = (u, v) => { const [x, z] = at(e, M - 1.7 + u, v); return [x, p.ground(x, z) + 0.035, z]; }; f.quad(PATH, Q(-0.6, d), Q(0.6, d), Q(0.6, d + 1.5), Q(-0.6, d + 1.5), [0, 1, 0]); }
     // The sculpture: two pillars back to back that lean apart at the top. A list of heights, each with where it begins and ends along the front.
     const ground = p.ground(...SPOT) - 0.2, R = (u, d, y) => [SPOT[0] + s[0] * u + n[0] * d, ground + y, SPOT[1] + s[1] * u + n[1] * d];
-    for (const [d0, d1, list] of [[-0.65, 0.65, [[0, 0, 1.4], [4, -0.02, 1.28], [6, -0.08, 1.24], [7.4, -0.12, 1.36], [8.4, -0.16, 1.56], [9.2, -0.18, 1.8]]], [-0.6, 0.45, [[0, -1.15, -0.03], [3.6, -1.22, -0.03], [5.2, -1.36, -0.07], [6.3, -1.6, -0.1], [7, -1.86, -0.12], [7.7, -1.5, -0.14]]]]) {
+    for (const [hex, d0, d1, list] of [[FIRED, -0.65, 0.65, [[0, 0, 1.4], [4, -0.02, 1.28], [6, -0.08, 1.24], [7.4, -0.12, 1.36], [8.4, -0.16, 1.56], [9.2, -0.18, 1.8]]], [DUSKY, -0.6, 0.45, [[0, -1.15, -0.03], [3.6, -1.22, -0.03], [5.2, -1.36, -0.07], [6.3, -1.6, -0.1], [7, -1.86, -0.12], [7.7, -1.5, -0.14]]]]) {
       for (let i = 1; i < list.length; i++) {
         const [y0, a0, b0] = list[i - 1], [y1, a1, b1] = list[i];
-        for (const [d, g] of [[d0, -1], [d1, 1]]) f.quad(FIRED, R(a0, d, y0), R(b0, d, y0), R(b1, d, y1), R(a1, d, y1), [n[0] * g, 0, n[1] * g]);
-        for (const [u, v, g] of [[a0, a1, -1], [b0, b1, 1]]) f.quad(FIRED, R(u, d0, y0), R(u, d1, y0), R(v, d1, y1), R(v, d0, y1), [s[0] * g, 0, s[1] * g]);
+        for (const [d, g] of [[d0, -1], [d1, 1]]) f.quad(hex, R(a0, d, y0), R(b0, d, y0), R(b1, d, y1), R(a1, d, y1), [n[0] * g, 0, n[1] * g]);
+        for (const [u, v, g] of [[a0, a1, -1], [b0, b1, 1]]) f.quad(hex, R(u, d0, y0), R(u, d1, y0), R(v, d1, y1), R(v, d0, y1), [s[0] * g, 0, s[1] * g]);
       }
-      const [y, a, b] = list[list.length - 1]; f.quad(FIRED, R(a, d0, y), R(b, d0, y), R(b, d1, y), R(a, d1, y), [0, 1, 0]);
+      const [y, a, b] = list[list.length - 1]; f.quad(hex, R(a, d0, y), R(b, d0, y), R(b, d1, y), R(a, d1, y), [0, 1, 0]);
     }
     // The low bench of brick with a stone top, bent round the square.
     for (const [a, b] of [[[-3.8, 11.7], [-2.6, 10.3]], [[-2.6, 10.3], [-1.1, 9.5]]]) {

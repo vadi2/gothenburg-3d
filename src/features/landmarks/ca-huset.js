@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, at, edges, lid } from './facade.js';
 
-const BRICK = paint('#87543f', 'brick'), PIER = paint('#7b4b39', 'brick'), SHEET = paint('#a9aca6', 0), EDGE = paint('#4c4340', 0), COPPER = paint('#8fb3a2', 0), WHITE = paint('#e4e3dc', 0), PANEL = paint('#d3d1c6', 0), DECK = paint('#807d82', 'roofing'), BROWN = paint('#6e665b', 'roofing'), PINK = paint('#b39d93', 'brick'), BRONZE = paint('#39322e', 0), CLOTH = paint('#e6e2d6', 0), FLAG = paint('#a3a09a', 'step');
+const BRICK = paint('#855f50', 'brick'), PIER = paint('#7a5649', 'brick'), SHEET = paint('#a9aca6', 0), EDGE = paint('#4c4340', 0), COPPER = paint('#8fb3a2', 0), WHITE = paint('#e4e3dc', 0), PANEL = paint('#d3d1c6', 0), DECK = paint('#807d82', 'roofing'), BROWN = paint('#6e665b', 'roofing'), PINK = paint('#b39d93', 'brick'), BRONZE = paint('#39322e', 0), CLOTH = paint('#e6e2d6', 0), FLAG = paint('#a3a09a', 'step');
 const AT = [440.1, 1941.9], local = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 const MAIN = local([[435.6, 1946], [424.6, 1927.8], [433.2, 1922.7], [443.4, 1938.7], [445.4, 1941.2], [445.3, 1942.6], [444.6, 1943.7], [443.3, 1944.3], [440.8, 1944.3]]);
 const WING = local([[449, 1981.1], [429.9, 1949.6], [435.6, 1946], [440.8, 1944.3], [458.5, 1973.6], [454.5, 1976.2], [455.2, 1977.2]]);
