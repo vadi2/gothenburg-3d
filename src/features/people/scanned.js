@@ -22,33 +22,35 @@ const SETS = {
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
-// What can be dyed without looking odd, and the height where the top ends (hem, m; those built in Blender have it in their picture). look: [hair style, top, legs] of the built figure,
-// by the names in people-body.js. sporty: may go for a run.
+// What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
+// by the names in people-body.js. sporty: may go for a run. coat: colour of what is worn over a shirt; only that is dyed. boots: up to where they reach, m.
+// dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart; 2: with a bare chest.
+// hair: its place in hair.webp (see pipeline/hair_masks.py) and its colour; not where it is a scarf, shaved, grey, or black curls. male_03 keeps his jacket: its shirt has the same hue.
 const CAST = {
-  female_01: { hem: 0.93, legs: 1, look: ['TAIL', 'TEE', 'JEANS'] },
-  female_04: { hem: 0.99, look: ['BUN', 'OPEN', 'TROUSERS'] },
-  female_05: { hem: 0.94, legs: 1, look: ['BOB', 'OPEN', 'JEANS'] },
-  female_06: { hem: 0.4, look: ['LONG', 'COAT', 'TROUSERS'] },
-  female_07: { hem: 0.94, look: ['TAIL', 'OPEN', 'JEANS'] },
-  female_09: { hem: 0.7, look: ['BUN', 'COAT', 'TROUSERS'] },
-  female_11: { hem: 0.55, look: ['BUN', 'SWEATER', 'SKIRT'] },
-  female_13: { hem: 0.93, top: 1, legs: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
-  female_14: { hem: 0.88, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
-  female_15: { hem: 0.93, top: 1, look: ['LONG', 'SWEATER', 'SKIRT'] },
-  female_17: { hem: 0.95, top: 1, legs: 1, sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
-  business_female_02: { hem: 0.9, look: ['BOB', 'OPEN', 'TROUSERS'] },
-  male_02: { hem: 0.98, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
-  male_03: { hem: 0.86, look: ['SHORT', 'COAT', 'TROUSERS'] },
-  male_04: { hem: 0.96, look: ['SHORT', 'OPEN', 'TROUSERS'] },
-  male_06: { hem: 0.95, top: 1, legs: 1, sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
-  male_07: { hem: 0.88, look: ['SHORT', 'OPEN', 'JEANS'] },
-  male_08: { hem: 0.95, top: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
-  male_11: { hem: 0.95, legs: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
-  male_12: { hem: 1.02, legs: 1, look: ['CROPPED', 'OPEN', 'JEANS'] },
-  male_13: { hem: 0.97, look: ['CROPPED', 'SWEATER', 'JEANS'] },
-  male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
-  business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  female_01: { top: 1, legs: 1, hair: [0, '#956d48'], look: ['TAIL', 'TEE', 'JEANS'] },
+  female_04: { top: 1, legs: 1, boots: 0.34, sleeved: 2, hair: [1, '#b99364'], look: ['BUN', 'OPEN', 'TROUSERS'] },
+  female_05: { top: 1, legs: 1, coat: '#d9a89e', sleeved: 1, hair: [2, '#18110e'], look: ['BOB', 'OPEN', 'JEANS'] },
+  female_06: { top: 1, dress: 1, look: ['LONG', 'COAT', 'TROUSERS'] },
+  female_07: { top: 1, legs: 1, coat: '#34221b', boots: 0.34, hair: [3, '#301e14'], look: ['TAIL', 'OPEN', 'JEANS'] },
+  female_09: { top: 1, legs: 1, coat: '#5e5142', hair: [4, '#3c281c'], look: ['BUN', 'COAT', 'TROUSERS'] },
+  female_11: { top: 1, dress: 0.68, boots: 0.34, hair: [5, '#1a130f'], look: ['BUN', 'SWEATER', 'SKIRT'] },
+  female_13: { top: 1, legs: 1, coat: '#51504a', hair: [6, '#b49066'], look: ['CROPPED', 'TEE', 'JEANS'] },
+  female_14: { top: 1, legs: 1, coat: '#8b8070', hair: [7, '#37261b'], look: ['BOB', 'SWEATER', 'JEANS'] },
+  female_15: { top: 1, hair: [8, '#5b3923'], look: ['LONG', 'SWEATER', 'SKIRT'] },
+  female_17: { top: 1, legs: 1, hair: [9, '#916b48'], sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
+  business_female_02: { top: 1, legs: 1, coat: '#4c2520', hair: [10, '#73563c'], look: ['BOB', 'OPEN', 'TROUSERS'] },
+  male_02: { top: 1, legs: 1, hair: [11, '#211812'], look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  male_03: { legs: 1, look: ['SHORT', 'COAT', 'TROUSERS'] },
+  male_04: { top: 1, legs: 1, coat: '#262723', look: ['SHORT', 'OPEN', 'TROUSERS'] },
+  male_06: { top: 1, legs: 1, hair: [12, '#3b281a'], sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
+  male_07: { top: 1, legs: 1, coat: '#40403b', hair: [13, '#261a12'], look: ['SHORT', 'OPEN', 'JEANS'] },
+  male_08: { top: 1, legs: 1, hair: [14, '#483122'], look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  male_11: { top: 1, legs: 1, hair: [15, '#5d3c29'], look: ['CROPPED', 'TEE', 'JEANS'] },
+  male_12: { top: 1, legs: 1, coat: '#373f4b', look: ['CROPPED', 'OPEN', 'JEANS'] },
+  male_13: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  male_14: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  male_20: { top: 1, legs: 1, hair: [16, '#331f17'], sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
+  business_male_04: { top: 1, legs: 1, coat: '#626258', look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   woman_01: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
   man_01: { top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
   woman_02: { legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
@@ -61,11 +63,13 @@ const CAST = {
   man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
   man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
   man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
-  female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
-  male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
+  female_child_01: { top: 1, legs: 1, hair: [17, '#856440'], always: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
+  male_child_01: { top: 1, legs: 1, hair: [18, '#22160f'], always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
-const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e'];
-const LEG_DYES = ['#2e3440', '#46536a', '#5c6675', '#2f2e30'];
+// Mostly quiet colours, now and then a strong one, as in a Swedish street.
+const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e', '#c9c5bb', '#c9c5bb', '#262d3a', '#262d3a', '#26272a', '#26272a', '#7d2a2c', '#a8823a', '#566a7c', '#3f5a45', '#b58f8a', '#9fb0bd'];
+const LEG_DYES = ['#2e3440', '#4a5361', '#5c6675', '#2f2e30', '#212226', '#333c4a', '#8b7d66', '#55564a'];
+const HAIR_DYES = ['#a98a5e', '#8a6a45', '#6b4c33', '#6b4c33', '#4a3324', '#4a3324', '#2b1e17', '#7a4426', '#8d8880'];
 
 const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
   [PACK]: ['#17181b', '#17181b', '#1f2a3d', '#4a4d50', '#3d4433', '#6b2a2c', '#8f6d2c'],
@@ -76,6 +80,7 @@ const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
 const HEAD_GLSL = /* glsl */`
 attribute vec4 aJoint, aWeight, aWho;  // aWho: row of bones, share dissolved, lamp x and z from here
 attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, whether the bag is put down, and which umbrella; colour of the bag
+attribute float aHair;                  // packed colour of hair, or -1
 uniform highp sampler2D uBones;
 mat4 scanBone(float j) {
   int x = int(j + 0.5) * 3, y = int(aWho.x + 0.5);
@@ -143,15 +148,20 @@ const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), bareSkin)) * directLight.color *`);
 
+const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
+
 /** lives: the nearest level says how lids, eyes and mouth move (face.js); far: m, to where it is drawn; grips: uniforms with places on the body. */
 function materials(ctx, person, lives, far, texture, bones, night, wet, grips, photo, joints) {
   const hand = (s) => `* step(${joints.indexOf(`Bip01_${s}_Hand`) - 0.5}, aJoint) * step(aJoint, vec4(${joints.indexOf(`Bip01_${s}_Finger41`) + 0.5}))`; // the hand and its fingers stand in one row
   const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
-  const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
-  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem ?? 0 }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
-    uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
+  const coat = linear(own.coat ?? person.top);
+  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
+    uLum: { value: new THREE.Vector3(lum(coat), lum(linear(person.legs)), lum(skin)) },
+    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 },
+    // Where the trousers lie in the picture of a Rocketbox person: left of x and right of y; below z for women and girls, above it for men and boys.
+    uLegs: { value: person.sex === 'f' ? new THREE.Vector4(0.215, 0.45, 0.545, 1) : new THREE.Vector4(0.2, 0.472, 0.43, -1) }, uHips: { value: person.tall * 0.62 }, uHead: { value: own.hair ? own.hair[0] : 0 }, uHairLum: { value: own.hair ? lum(linear(own.hair[1])) : 1 } };
   const darkHands = !fine && lum(skin) < 0.2;
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
@@ -160,7 +170,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${lives ? FACE_VERTEX(joints.length) + LIMB_VERTEX : ''}
-      varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella; ${darkHands ? 'varying float vHand;' : ''}
+      varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag, vHair; varying vec2 vKit; varying float vUmbrella; ${darkHands ? 'varying float vHand;' : ''}
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
         vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${lives ? 'facePlace()' : 'position'});
@@ -171,7 +181,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         ${!lives ? '' : `float close = 1.0 - smoothstep(${(far * 0.65).toFixed(1)}, ${far.toFixed(1)}, distance(cameraPosition, (modelMatrix * instanceMatrix * vec4(scanAt, 1.0)).xyz)); // nothing jumps when the next level comes
         if (close > 0.0 && aKit.y < 0.5 && faceKind() < 100) vHidden = close * (1.0 - (1.0 - faceHidden()) * (1.0 - limbsHide(scanAt, normalize(objectNormal), position, normal)));`}
         vKit = aKit; vBag = scanUnpack(aDye.w); vUmbrella = floor(aDye.z / 64.0) / 8.0;
-        vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
+        vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y); vHair = aHair < 0.0 ? vec3(-1.0) : scanUnpack(aHair);
         vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
         float away = min(1.0, dot(aWho.zw, aWho.zw) / 72.0);
         vLamp = vec3(1.0, 0.70, 0.38) * (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(toLamp)))) * (1.0 - away) * (1.0 - away) * 0.9;`)
@@ -180,8 +190,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       varying float vHidden; // share of the sky that the body keeps from here
       varying vec2 vEye; // is it an eye, and how high up on it
       ${darkHands ? 'varying float vHand; // 1 on hands and fingers' : ''}
-      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
-      uniform float uNight, uHem, uWet; uniform vec2 uSkin; uniform vec3 uLum;
+      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vHair;
+      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uHips, uHairLum, uHead; uniform sampler2D uHairs; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
@@ -199,18 +209,28 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         if (cover < 0.06 + 0.12 * grain) discard;` : 'else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly'}
         ${fine ? `bareSkin = !kit && (fineIn(fineFace)${person.bare ? '' : ' && !fineIn(fineShirt)'} || fineIn(fineHands)) ? 1.0 : 0.0;` : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
-        #ifdef SCAN_DYE
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
-          bool upper = ${fine ? 'vMapUv.x < 0.4167' : 'vScan.x > uHem'};
+          ${fine ? 'bool corner = false, upper = vMapUv.x < 0.4167;' : 'bool corner = (vMapUv.x < uLegs.x || vMapUv.x > uLegs.y) && (vMapUv.y - uLegs.z) * uLegs.w > 0.0 && vScan.x < uHips, upper = !corner || vMapUv.y < uDress;'}
           vec3 dye = upper ? vTop : vLegs;
           float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
           float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
           cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
           ${fine ? 'cloth = 1.0; // the place in the picture says it' : ''}
-          cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < 0.13 ? 0.0 : 1.0; // shoes keep their colour
-          photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
+          ${fine ? '' : 'if (uSleeved > 0.5 && (vMapUv.y > 0.28 || abs(vMapUv.x - 0.3333) < 0.13) && (uSleeved < 1.5 || length((vMapUv - vec2(0.3333, 0.43)) / vec2(0.035, 0.08)) > 1.0)) cloth = 1.0;'}
+          cloth *= (upper ? vScan.z : vScan.w) < 0.0${fine ? '' : ' || vScan.x < (corner ? uBoots : 0.13)'} ? 0.0 : 1.0; // shoes keep their colour
+          ${fine ? '' : `if (upper && uCoatOnly > 0.5) { // the shirt under it is much brighter, or of another hue
+            vec2 off = photo.rg / max(s, 0.001) - uCoat.rg / (uCoat.r + uCoat.g + uCoat.b);
+            cloth *= (1.0 - smoothstep(4.5, 6.5, l)) * (1.0 - smoothstep(0.1, 0.16, length(off)) * smoothstep(0.02, 0.05, light));
+          }`}
+          vec3 dyedCloth = dye * min(l, 1.9);
+          ${fine ? 'photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.9);' : `dyedCloth /= 1.0 + max(max(dyedCloth.r, dyedCloth.g), dyedCloth.b) * 0.25; // folds of white cloth are not lost in white
+          photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.97); bareSkin *= 1.0 - cloth;`}
         }
-        #endif
+        ${fine ? '' : `if (!kit && vHair.r >= 0.0 && vMapUv.x > 0.6667 && vEye.x < 0.5) {
+          vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
+          float hair = at.y > 1.0 ? 1.0 : textureLod(uHairs, (vec2(mod(uHead, 5.0), floor(uHead / 5.0)) + clamp(at, 0.005, 0.995)) / vec2(5.0, 4.0), 0.0).g;
+          photo.rgb = mix(photo.rgb, vHair * min(pow(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)) / uHairLum, 0.8), 2.2), hair * 0.92);
+        }`}
         // The pictures have black clothes and shoes at 1% and less. Real black cloth sends back 3 to 5%, and its folds can be seen.
         cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? (1.0 - bareSkin)${darkHands ? ' * (1.0 - smoothstep(0.3, 0.6, vHand) * smoothstep(1.15, 1.4, photo.r / max(photo.g, 0.001)))' : ''} : 0.0; // the back of a dark hand has the hue of brown cloth; a black cuff is less red
         float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);
@@ -243,9 +263,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         }`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * (vLamp * uNight + (kit ? kitGlow : 0.0));');
   };
-  const dyed = !!(own.top || own.legs);
-  if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${!!person.bare}${lives}${darkHands}`;
+  mat.customProgramCacheKey = () => `scanned${fine}${!!person.bare}${lives}${darkHands}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
@@ -262,7 +280,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
 export async function createScanned(ctx, tools, { night, seconds, wet, photo, clearLens }) {
   const { THREE } = ctx, set = SETS[ctx.quality] ?? SETS.standard, { rows: ROWS, room: ROOM, shapes } = set;
   const info = await (await fetch(`${import.meta.env.BASE_URL}${set.dir}people.json`)).json();
-  const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${set.dir}${n}.glb`)));
+  const [hairs, { scene: rig, animations }, ...models] = await Promise.all([new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}models/people/hair.webp`), ...['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${set.dir}${n}.glb`))]);
+  hairs.flipY = hairs.generateMipmaps = false; hairs.minFilter = THREE.LinearFilter;
 
   // ---------- Joints, parents first, and the recorded movements as plain arrays.
   const joints = [];
@@ -302,7 +321,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const foot = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
     const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end, r]) => new THREE.Vector4(...joint(end), r)) } };
     const lives = !!parts[0].geometry.attributes._ways;
-    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
+    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uHairs: { value: hairs }, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -316,7 +335,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const [l, body] of plain.entries()) { // all levels of a person in one go: a pause in between can take half a second
       const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l });
       const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
-      geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
+      const hair = new THREE.InstancedBufferAttribute(new Float32Array(ROOM), 1).setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye); geo.setAttribute('aHair', hair);
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.45);
       geo.boundingBox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.35), new THREE.Vector3(0.35, person.tall, 0.35));
       if (!l) foot.value = [PACK, BAG, TOTE].map((k) => geo.userData.foot[k]);
@@ -325,9 +345,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = depth; mesh.frustumCulled = false; mesh.count = 0;
       group.add(mesh);
-      levels.push({ mesh, who, dye, n: 0 });
+      levels.push({ mesh, who, dye, hair, n: 0 });
     }
-    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives });
+    const own = CAST[person.name];
+    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...own, hairDyes: own?.hair && HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(own.hair[1])) * 5 + 0.01), offset, inverse, levels, lives });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
@@ -350,13 +371,13 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
     const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * (list.length % 7 ? 7 : 5)) % list.length]; // steps that reach everybody
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
-    const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
+    const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(e.hairDyes, 8.53) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
-    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs < 0 ? int(photo.legs) : legs), skin: int(photo.skin), hair: int(photo.hair) };
+    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs >= 0 ? legs : e.dress && top >= 0 ? top : int(photo.legs)), skin: int(photo.skin), hair: hair < 0 ? int(photo.hair) : hair };
   }
 
   // ---------- Movement.
@@ -411,13 +432,17 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       for (let c = 0; c < 4; c++) q[i + c] = q[i + c] * (1 - share) + from[i + c] * v;
     }
   }
+  /** Bends the fingers of a hand about their z: 0 straight, 1 a fist. */
+  function curl(q, side, share) {
+    for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half * share); q[j * 4 + 3] = Math.cos(half * share); }
+  }
   function hold(q, sex, side, share) {
     take(q, HOLD[sex + side], ARM[side], share);
-    for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); } // fingers bend about their z
+    curl(q, side, 1);
   }
   // Both hands on the handle of a pram, wherever the body sways: two bones and a target for each arm.
   const V = () => new THREE.Vector3(), at = joints.map(V), turned = joints.map(() => new THREE.Quaternion());
-  const own = new THREE.Quaternion(), swing = new THREE.Quaternion(), goal = V(), bent = V(), way = V(), side = V(), from = V(), to = V();
+  const own = new THREE.Quaternion(), sole = new THREE.Quaternion(), swing = new THREE.Quaternion(), goal = V(), bent = V(), way = V(), side = V(), from = V(), to = V();
   const find = (s, name) => joints.findIndex((n) => n.endsWith(`_${s}_${name}`)), LIMB = ['L', 'R'].map((s) => ({ s, list: ['UpperArm', 'Forearm', 'Hand'].map((n) => find(s, n)) }));
   const lineage = LIMB.map(({ list }) => { const up = []; for (let j = list[2]; j >= 0; j = parent[j]) up.unshift(j); return up; });
   function locate(j, q, h, offset) {
@@ -436,27 +461,33 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const t = stand * stand * (3 - 2 * stand), mix = (i) => HAND.pull[i] + (HAND.stand[i] - HAND.pull[i]) * t;
     reach(q, h, e, 1, (out) => goal.set(out * -HAND.x, mix(0) + 0.075 - 0.03 * t, mix(1) + 0.03 - 0.1 * t).multiplyScalar(size), 0.5 + 0.7 * t);
   }
+  /** Bends an arm or a leg so that its end comes to `goal`; `side`: to which side of the straight way the joint between goes. */
+  function fold(q, h, offset, first, middle, end) {
+    const S = at[first], E = at[middle], W = at[end], a = S.distanceTo(E), b = E.distanceTo(W);
+    way.subVectors(goal, S);
+    const l = Math.min(way.length(), (a + b) * 0.995), along = (a * a - b * b + l * l) / (2 * l);
+    way.normalize(); goal.copy(S).addScaledVector(way, l);
+    side.addScaledVector(way, -side.dot(way)).normalize();
+    bent.copy(S).addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(0, a * a - along * along)));
+    swing.setFromUnitVectors(from.subVectors(E, S).normalize(), to.subVectors(bent, S).normalize()); settle(first, q);
+    locate(middle, q, h, offset); locate(end, q, h, offset);
+    swing.setFromUnitVectors(from.subVectors(W, E).normalize(), to.subVectors(goal, E).normalize()); settle(middle, q);
+  }
   /** Bends arm i so that its wrist comes to where aim() puts `goal`. */
   function reach(q, h, { offset }, i, aim, palm) {
     const { s, list: [shoulder, elbow, hand] } = LIMB[i];
     for (const j of lineage[i]) locate(j, q, h, offset);
-    const S = at[shoulder], E = at[elbow], W = at[hand], out = Math.sign(S.x), a = S.distanceTo(E), b = E.distanceTo(W);
+    const out = Math.sign(at[shoulder].x);
     aim(out);
-    way.subVectors(goal, S);
-    const l = Math.min(way.length(), (a + b) * 0.995), along = (a * a - b * b + l * l) / (2 * l);
-    way.normalize(); goal.copy(S).addScaledVector(way, l);
-    side.set(out * 0.35, -1, -0.25).addScaledVector(way, -(out * 0.35 * way.x - way.y - 0.25 * way.z)).normalize(); // elbows down and a little out
-    bent.copy(S).addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(0, a * a - along * along)));
-    swing.setFromUnitVectors(from.subVectors(E, S).normalize(), to.subVectors(bent, S).normalize()); settle(shoulder, q);
-    locate(elbow, q, h, offset); locate(hand, q, h, offset);
-    swing.setFromUnitVectors(from.subVectors(W, E).normalize(), to.subVectors(goal, E).normalize()); settle(elbow, q);
+    side.set(out * 0.35, -1, -0.25); // elbows down and a little out
+    fold(q, h, offset, shoulder, elbow, hand);
     swing.setFromAxisAngle(to, out * palm); settle(elbow, q); // palms down
-    for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
+    curl(q, s, 1);
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
-  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FOOT = joint('R_Foot');
-  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK].map(ancestry), LEGS = [...new Set([KNEE[0], FOOT].flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
-  /** Turns the upper body (i: 0) or the head (1) about an axis of the body; everything above goes along. */
+  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FEET = [joint('L_Foot'), joint('R_Foot')], FOOT = FEET[1];
+  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK, joint('Spine')].map(ancestry), LEGS = [...new Set(KNEE.flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
+  /** Turns the upper body (i: 0), the head (1) or all from the hips up (2) about an axis of the body; everything above goes along. */
   function bend(q, h, { offset }, i, axis, angle) {
     for (const j of SPINE[i]) locate(j, q, h, offset);
     swing.setFromAxisAngle(axis, angle); settle(SPINE[i].at(-1), q);
@@ -464,10 +495,23 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   const chance = (p, k) => (p.seed * k) % 1;
   const crosses = (p, e) => e.look[2] !== 'SKIRT' && !e.child && chance(p, 17.3) < 0.4, texting = (g, p) => g.members.length < 2 && chance(p, 23.9) < 0.42;
   const bowed = (g, p, e) => g.members.length < 2 && !crosses(p, e) && !texting(g, p) && chance(p, 41.7) < 0.5; // forearms on the thighs
+  const GRASP = LIMB.map(({ s }) => fist[s].map(([j]) => j));
   const lap = [V(), V()], C = new Float32Array(J * 4); // where the wrists of the one at hand rest
   /** Lays hand i in the lap, or only partly. */
   function rest(q, h, e, i, share, palm) {
     C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), palm); take(q, C, ARM[LIMB[i].s], share);
+  }
+  /** Moves both feet of somebody who sits forwards (m), as flat on the ground as they were; the knees give. */
+  function stretch(q, h, { offset }, far) {
+    for (const i of [0, 1]) {
+      for (const j of LEGS) locate(j, q, h, offset);
+      locate(FEET[i], q, h, offset); sole.copy(turned[FEET[i]]);
+      const H = at[HIP[i]], K = at[KNEE[i]], F = at[FEET[i]], leg = 0.994 * (H.distanceTo(K) + K.distanceTo(F));
+      goal.copy(F); goal.z = Math.min(F.z + far, Math.max(F.z, H.z + Math.sqrt(Math.max(0, leg * leg - (F.x - H.x) ** 2 - (F.y - H.y) ** 2)))); // not further than the leg reaches along the ground
+      side.subVectors(K, H);
+      fold(q, h, offset, HIP[i], KNEE[i], FEET[i]);
+      own.copy(turned[KNEE[i]]).invert().multiply(sole).toArray(q, FEET[i] * 4);
+    }
   }
   function sitting(q, h, g, p, e) {
     const { offset } = e;
@@ -492,18 +536,33 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     } else for (const i of [0, 1]) rest(q, h, e, i, 1, 0); // the hands stay where they were when the back moves
   }
   // At a table: a forearm on it, a hand by the glass, and now and then a sip. Tableware.js notes in p.glass where the glass stands, in the world.
-  const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
+  const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), hips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
+  const LEAN = { back: [-0.05, -0.09], folded: [0.08, 0.16], chin: [0.36, 0.16], upright: [0.08, 0.16] }, TAKE = 0.8, SLIDE = 0.08; // forwards at least, and up to so much more (radians); seconds from the lap to the glass; m
   function atTable(q, h, g, p, e, x, y, z, turn, step, alone) {
     const s = p.scan, { glass } = p, sin = Math.sin(turn), cos = Math.cos(turn), dx = glass.x - x, dz = glass.z - z;
-    palms[0] = palms[1] = 0;
+    palms[0] = palms[1] = s.lift = 0;
     for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, e.offset); lap[i].copy(at[LIMB[i].list[2]]); }
     if (chance(p, 29.3) < 0.15) return; // hands in the lap
-    bend(q, h, e, 0, X, 0.08 + 0.16 * chance(p, 9.1));
+    const m = chance(p, 47.9), manner = m < 0.3 ? 'back' : m < 0.45 ? 'folded' : m < 0.6 && !alone ? 'chin' : 'upright', back = manner === 'back', chin = manner === 'chin'; // who is alone looks at a phone
     cup.set(dx * cos - dz * sin, glass.y - y, dx * sin + dz * cos).divideScalar(s.scale);
-    const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7);
-    if (s.sip > 0) { s.sip += step; if (s.sip > SIP) s.sip = 0; }
+    const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7), early = back ? TAKE : 0, end = SIP + 2 * early;
+    if (s.sip > 0) { s.sip += step; if (s.sip > end) s.sip = 0; }
     else if (s.say === 0 && !(alone && i) && speaker(g) !== p && (seconds.value + p.seed * 97) % every < 0.4) s.sip = 0.001;
-    const w = ease(Math.max(0, Math.min(1, s.sip / 1.1, (SIP - s.sip) / 1.1)));
+    const w = ease(Math.max(0, Math.min(1, (s.sip - early) / 1.1, (end - early - s.sip) / 1.1))); // how far the glass is on its way to the lips
+    s.lift = w;
+    const near = back ? ease(Math.max(0, Math.min(1, s.sip / TAKE, (end - s.sip) / TAKE))) : 1; // who leans back has the hands in the lap, and comes forward for a sip
+    const [least, more] = LEAN[manner], lean = (least + more * chance(p, 9.1)) * (back ? 1 - near : 1) + (back ? 0.2 * near : 0);
+    if (chin) { // from the hips up; the thighs hang from the spine, but stay on the chair
+      for (const j of LEGS) locate(j, q, h, e.offset);
+      hips.copy(at[HIP[0]]); bend(q, h, e, 2, X, lean);
+      for (const j of LEGS) locate(j, q, h, e.offset);
+      hips.sub(at[HIP[0]]); h[0] += hips.x; h[1] += hips.y; h[2] += hips.z;
+      for (const j of HIP) { for (const l of LEGS) locate(l, q, h, e.offset); swing.setFromAxisAngle(X, -lean); settle(j, q); }
+    } else bend(q, h, e, 0, X, lean);
+    if (back) { h[2] += SLIDE; for (const l of lap) l.z += SLIDE; } // forwards on the seat, or the shoulders would go through the back of the chair
+    if (!alone) bend(q, h, e, 1, X, -0.12 - Math.max(0, lean)); // eyes on the others, not on the table
+    const f = chance(p, 53.1), far = f < 0.35 ? -0.12 : f < 0.6 ? 0.09 : 0; // feet under the chair, or stretched out
+    if (far) stretch(q, h, e, far);
     if (w > 0) {
       for (const j of SKULL) locate(j, q, h, e.offset);
       lips.copy(at[HEAD]); lips.y += 0.005 - tall; lips.z += 0.155;
@@ -511,9 +570,30 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       const up = (glass.up ||= [0, 0, 0]); glass.when = seconds.value;
       up[0] = x + (cup.x * cos + cup.z * sin) * s.scale; up[1] = y + cup.y * s.scale; up[2] = z + (cup.z * cos - cup.x * sin) * s.scale;
     }
-    lap[i].set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w); palms[i] = 0.3; // raised, the hand points up from the wrist
-    lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
+    goal.set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w);
+    lap[i].lerp(goal, near); palms[i] = 0.3 * near; // raised, the hand points up from the wrist
+    const down = Math.max(w, ease(s.say)); // the fist leaves the chin for a sip and to speak
+    if (!back) { // the other hand
+      lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
+      if (manner === 'folded') lap[1 - i].x = out * 0.06; // across, before the arm with the glass
+      else if (chin) { // on the elbow, the fist under the chin
+        for (const j of SKULL) locate(j, q, h, e.offset);
+        lips.copy(at[HEAD]); lips.x -= out * 0.02; lips.y -= 0.14; lips.z += 0.05; lap[1 - i].lerp(lips, 1 - down); palms[1 - i] = 1.2 - 1.8 * (1 - down);
+      }
+    }
+    if (!chin) { // short arms: they lean in as far as is missing to the glass
+      const [shoulder, elbow, hand] = LIMB[i].list;
+      for (const j of lineage[i]) locate(j, q, h, e.offset);
+      const short = at[shoulder].distanceTo(lap[i]) - 0.99 * (at[shoulder].distanceTo(at[elbow]) + at[elbow].distanceTo(at[hand]));
+      if (short > 0) {
+        const extra = Math.min(0.4, short / 0.4) * near;
+        bend(q, h, e, 0, X, extra);
+        if (!alone) bend(q, h, e, 1, X, -extra);
+      }
+    }
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
+    if (near > 0) { C.set(q); curl(C, LIMB[i].s, 0.55); take(q, C, GRASP[i], near); } // round the glass
+    if (chin) curl(q, LIMB[1 - i].s, 0.9 * (1 - down));
   }
   /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
   function pocket(q, h, e, i, share, k) {
@@ -579,6 +659,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   let frame = 0, dt = 0, moved = false;
   // sky-contact.js puts a soft shadow under everybody listed here, and traffic.js stops for them.
   const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16), count: ROWS } });
+  feet.userData.bones = { joints, data, stride: WIDE * 4 }; // for tests/people-feet.mjs
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },
@@ -608,18 +689,26 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         }
         // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
         const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p && !s.sip, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
+        const lift = (g.table && s.lift) || 0;
         s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
         if (s.say > 0) {
           const k = s.say * s.say * (3 - 2 * s.say);
           sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * set.talks)}`], t, B, hb, leg);
           take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
-          if (g.bench || p.glass) for (const i of [0, 1]) { // an arm that would hang down goes back to the lap or the table
+          if (g.bench || p.glass) for (const i of [0, 1]) {
             for (const j of lineage[i]) locate(j, A, ha, e.offset);
-            const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - at[LIMB[i].list[2]].y) / 0.17));
-            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), g.table ? palms[i] : 0);
+            const hand = at[LIMB[i].list[2]];
+            if (g.table && palms[i]) { // recorded in the air, where the table is now: the hand goes up from the table as far as it goes up there
+              const high = k * k * Math.max(0, Math.min(1, (hand.y - 0.66) / 0.14));
+              lap[i].x += (hand.x - lap[i].x) * 0.5 * high; lap[i].y += 0.17 * high; lap[i].z -= 0.05 * high;
+              rest(A, ha, e, i, 1 - up, palms[i] * k * (1 - 0.7 * high)); // k: at first the palm is still as atTable turned it
+              continue;
+            }
+            const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - hand.y) / 0.17)); // an arm that would hang down goes back to the lap
+            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up) * Math.min(1, 3 * k), 0);
           }
         }
-        if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }
+        if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k * (1 - lift)); } // the head comes up for a sip
         // Whoever stands and listens or waits.
         const idle = g.mode !== 'sit' && go < 0.3 && !p.pram && !p.luggage && s.bag !== TOTE && /_(idle|listen)/.test(s.clip);
         s.idle = Math.max(0, Math.min(1, s.idle + step * (idle ? 1.1 : -1.8)));
@@ -632,14 +721,16 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         const phone = texts || (s.clip.endsWith('phone1') && go < 0.5);
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h)); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
+        // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
+        if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
         write(s.row, A, ha, e); moved = true;
-        if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
+        if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone && lift < 0.5);
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
       m[o + 8] = sin; m[o + 9] = 0; m[o + 10] = cos; m[o + 11] = 0; m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = 1 - g.shown * (1 - p.gone); w[i * 4 + 2] = g.lx - x; w[i * 4 + 3] = g.lz - z;
-      const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour;
+      const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour; level.hair.array[i] = s.dye[2];
       if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count++ * 16; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
       return true;
     },
@@ -649,7 +740,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       let n = 0;
       for (const e of everybody) for (const l of e.levels) {
         l.mesh.count = l.n; n += l.n;
-        for (const a of [l.mesh.instanceMatrix, l.who, l.dye]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = l.n > 0; }
+        for (const a of [l.mesh.instanceMatrix, l.who, l.dye, l.hair]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = l.n > 0; }
       }
       return n;
     },

@@ -33,7 +33,6 @@ export const LOOKS = {
   edgeMill: mill([RED], { hall: 4 }),
   edgeMillLow: mill([RED], { hall: 2 }),
   edgeOffice: mill(['#a9794e'], { dress: { panel: CREAM, sill: 0.6 } }),
-  edgeStore: mill([RED], { hall: 2, roof: 'gabled', pitch: 0.25 }),
   // Across the road: red brick with white ornaments, and the lower houses beside it.
   edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4 }),
   edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3 }),
@@ -47,13 +46,10 @@ export const LOOKS = {
   edgeHallPale: hall(['#d3d4d1', '#c9cbca'], { felt: '#c0c0bd' }),
   edgeHallSolar: hall(['#d3d4d1'], { noPlant: 1, felt: '#c9cac8', cap: '#c9cac8', solar: { at: [[2742.7, 3789.6, 2747.7, 3806.1, 5], [2755.4, 3785.9, 2758.7, 3796.5, 8.3], [2760.9, 3801.9, 2764.9, 3816.3, 8],
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
-  edgeHallGreen: hall(['#d3d4d1'], { felt: '#b7cdc4', cap: '#c6d6cf' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
-  edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
   // The black hall: a parking deck (its cars: features/krokslatt-deck-cars.js), a hall with rooflights like saw-teeth, glass to the south, and two flat ones.
-  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
@@ -76,6 +72,11 @@ export const LOOKS = {
   edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60', stack: 0, works: SCHOOL_TOPS }),
   edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
   edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
+  edgePreschool: villa(['#d8bd86'], { brick: 1, ridge: [0.29, -0.957], felt: '#c49d8c', stack: 0 }),
+  // Another in two houses by the long blocks, a store of pale sheet beside the shop with the carport, and a villa by the railway.
+  edgeNursery: villa(['#a5553f'], { brick: 1, felt: '#c79a7c' }),
+  edgeNurserySmall: villa(['#d2b47c'], { brick: 1, felt: '#c79274' }),
+  edgeStorePale: hall(['#c9cbca'], { felt: '#c3c8cb', noPlant: 1 }),
   edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#4a5054' }),
 
   // Villas, nearly all in light render.
@@ -100,9 +101,6 @@ const HOUSES = {
   edgeOffice: [
     [2584, 4070],
   ],
-  edgeStore: [
-    [2401, 4043],
-  ],
   edgeDyer: [
     [2617, 3995],
   ],
@@ -122,28 +120,19 @@ const HOUSES = {
     [2647.8, 4079.5],
   ],
   edgeHallPale: [
-    [2821, 3790], [2354, 3205],
+    [2354, 3205],
   ],
   edgeHallSolar: [
-    [2757, 3811, 70],
+    [2757, 3811, 90],
   ],
   edgeHallGrey: [
-    [2721, 3612], [2746, 3646], [2745, 3659], [2752, 3674], [2746, 3768],
-  ],
-  edgeHallGreen: [
-    [2785, 3724, 78],
+    [2721, 3612], [2746, 3768],
   ],
   edgeHallDark: [
     [2667, 3592, 73],
   ],
   edgeHallSlate: [
     [2256, 3704, 50], [2274, 3727, 58],
-  ],
-  edgeTiledHall: [
-    [2718, 3674, 90],
-  ],
-  edgeBlack: [
-    [2618.8, 3888.9],
   ],
   edgeBlackDeck: [
     [2596.4, 3808.8],
@@ -202,6 +191,18 @@ const HOUSES = {
   edgeSchoolLong: [
     [2076.9, 4007.4],
   ],
+  edgePreschool: [
+    [2017.4, 3929.3], [2023.1, 3942.2], [2027.3, 3954.7],
+  ],
+  edgeNursery: [
+    [2399, 3783],
+  ],
+  edgeNurserySmall: [
+    [2427, 3773],
+  ],
+  edgeStorePale: [
+    [2488, 3410],
+  ],
   edgeSchoolGrey: [
     [2108.3, 3987.5],
   ],
@@ -215,10 +216,10 @@ const HOUSES = {
     [2034, 3683],
   ],
   edgeVilla: [
-    [2293, 3489], [2290, 3534], [2110, 3546], [2005, 3535], [2009, 3416], [2030, 3412], [2057, 3407], [2011, 3388], [2290, 3221], [2050, 3918], [2040, 3897], [2006, 3911], [2017, 3868], [2034, 3860],
+    [2290, 3534], [2110, 3546], [2005, 3535], [2009, 3416], [2030, 3412], [2057, 3407], [2011, 3388], [2290, 3221], [2050, 3918], [2040, 3897], [2006, 3911], [2017, 3868], [2034, 3860],
     [2092, 3849], [2148, 3836], [2251, 3829], [2276, 3791], [2307, 3780], [2128, 3749], [2140, 3763], [2108, 3764], [2092, 3774], [2124, 3788], [2107, 3811], [2131, 3810], [2079, 3826], [2075, 3800],
     [2059, 3840], [2018, 3787], [2039, 3774], [2060, 3759], [2011, 3733], [2011, 3702], [2027, 3719], [2048, 3708], [2080, 3741], [2098, 3731], [2117, 3721], [2071, 3709], [2020, 3665], [2013, 3579],
-    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077],
+    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077], [2869, 3819],
   ],
 };
 

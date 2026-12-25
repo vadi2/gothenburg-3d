@@ -20,6 +20,7 @@ for (const [name, spec] of Object.entries(ALL)) {
     body.computeBoundingBox();
     const { min, max } = body.boundingBox, near = (a, b, e) => Math.abs(a - b) <= e;
     check(`${id} length`, near(max.z - min.z, spec.L, 0.05), `${max.z - min.z} for ${spec.L}`);
+    check(`${id} middle`, near(max.z, -min.z, 0.25), `${min.z} to ${max.z}`);
     check(`${id} height`, near(max.y, spec.H, 0.05), `${max.y} for ${spec.H}`);
     check(`${id} stands on the road`, near(min.y, 0, detail === 0 ? 0.06 : 0.03), min.y); // a wheel with few corners
     // Without mirrors: the widest point at sill height.
@@ -30,6 +31,10 @@ for (const [name, spec] of Object.entries(ALL)) {
       if (spec.indicators === false && lamp.startsWith('BLINK')) continue; // 1927: the driver's arm
       const at = [];
       for (let i = 0; i < p.count; i++) if (part.getX(i) === PART[lamp]) at.push([p.getX(i), p.getZ(i)]);
+      if (spec.towed && front > -1) { // a trailer: nothing shines ahead, its indicators are at the back
+        check(`${id} ${lamp}`, front ? !at.length : at.length && at.every(([x, z]) => z < 0 && x > 0 === (lamp === 'BLINK_LEFT')), at.length);
+        continue;
+      }
       check(`${id} ${lamp} on both sides`, at.some(([x]) => x > 0.3) || lamp === 'BLINK_RIGHT', at.length);
       check(`${id} ${lamp} on the right`, at.some(([x]) => x < -0.3) || lamp === 'BLINK_LEFT', at.length);
       check(`${id} ${lamp} at the right end`, front ? at.every(([, z]) => z * front > 0) : at.some(([, z]) => z > 0) && at.some(([, z]) => z < 0));
@@ -40,7 +45,7 @@ for (const [name, spec] of Object.entries(ALL)) {
 }
 
 // The shapes as the game gets them (traffic/car-shapes.js): the same from the worker, and also when it breaks off, falls silent or never starts.
-const JOBS = [['v60', 1], ['tourer', 0], ['lorry', 2], ['hatch', 2], ['taxi', 2]].map(([name, detail]) => ({ name, detail }));
+const JOBS = [['v60', 1], ['tourer', 0], ['lorry', 2], ['tractor', 2], ['trailer', 2], ['hatch', 2], ['taxi', 2]].map(([name, detail]) => ({ name, detail }));
 const right = JOBS.map(({ name, detail }) => finish(buildCar(THREE, ALL[name], detail)));
 const same = (a, b) => (!a && !b) || (a.index.array.constructor === b.index.array.constructor && a.index.array.every((v, i) => v === b.index.array[i]) && a.index.count === b.index.count
   && Object.keys(b.attributes).join() === Object.keys(a.attributes).join() && Object.entries(b.attributes).every(([k, { array, itemSize }]) => a.attributes[k].itemSize === itemSize && a.attributes[k].array.length === array.length && array.every((v, i) => v === a.attributes[k].array[i])));

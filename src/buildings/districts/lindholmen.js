@@ -3,10 +3,13 @@
 // the glass houses on the pier from air photos in the city's reports of 2023 and 2025, used as reference only. Skatberget is in skatberget.js. The yard behind the cranes is in src/landmarks/gotaverken.js.
 import { INDUSTRY, LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { keepDecks } from './settle.js';
 
 const home = (walls, more) => ({ style: LAMELLA, fresh: 1, walls, roof: 'flat', cap: walls[0], ...more });
 /** Wall and roof in the same metal, turning at a sharp edge. */
 const metal = (col, more) => home([col], { roof: 'gabled', sheet: col, ...more });
+/** Red brick under a planted roof. */
+const red = (more) => home(['#9b6455'], { brick: 1, deck: ['#6d5c3f'], planted: 1, ...more });
 
 // The great hall M1: metres from its north-west corner, along the north front and along the west front.
 const m1 = (u, v) => [-1351.1 + 0.865 * u + 0.507 * v, 199.9 + 0.502 * u - 0.862 * v];
@@ -17,7 +20,8 @@ export const LOOKS = {
   dockWhite: home(['#dcdddf']),
   dockSand: home(['#d3c9b8']),
   dockGrey: home(['#c3c5c6']),
-  dockRed: home(['#9b6455'], { brick: 1, felt: '#8a5c4b' }),
+  dockRed: red(),
+  dockRedEast: red({ roof: 'lean_to', pitch: 0.17, falls: [-1470, 154] }), dockRedWest: red({ roof: 'lean_to', pitch: 0.115, falls: [-1420, 100] }), // both fall towards the yard between them
   dockSheet: home(['#5b6064']),
   dockGreen: metal('#8ba070', { plain: 1, tower: { ring: [-1402.3, 205.8, -1409.9, 224.1, -1420.5, 214.3, -1418, 206.8, -1414.6, 199.1], h: 28, ground: 1, wall: '#a9adae', cap: '#a9adae' } }),
   dockLow: metal('#7f9680', { plain: 1 }),
@@ -36,11 +40,18 @@ export const LOOKS = {
   santos: { style: INDUSTRY, hall: 2, walls: ['#6b4538'], brick: 1, roof: 'flat', cap: '#4b4e50', deck: ['#4a4d50'] }, // 1946
   yardBlock: { style: LAMELLA, plain: 1, walls: ['#6f4a3d'], brick: 1, roof: 'flat', cap: '#6a6d6e', deck: ['#5b5f61'] },
   engineHall: { style: INDUSTRY, hall: 2, walls: ['#5f4038'], brick: 1, roof: 'flat', cap: '#44484c', deck: ['#45494d'] },
+  engineWest: { style: INDUSTRY, hall: 2, walls: ['#5f4038'], brick: 1, roof: 'lean_to', pitch: 0.19, falls: [-1830, -230], sheet: '#45494d', pasted: 1 },
+  engineLow: { style: LAMELLA, plain: 1, hall: 1, walls: ['#5f4038'], brick: 1, roof: 'flat', cap: '#6d7275', deck: ['#6d7275'] },
+  // By Lundbyhamnen: ochre yellow over a brown foot, a narrow row of windows up high (seen from the south only).
+  quayShed: { style: INDUSTRY, hall: 1, walls: ['#c9ab66'], foot: [0.9, '#7c5a4b'], roof: 'flat', cap: '#5a6165', deck: ['#5c6469'] },
+  quayLean: { style: INDUSTRY, hall: 1, walls: ['#c9ab66'], foot: [0.9, '#7c5a4b'], roof: 'lean_to', pitch: 0.07, falls: [-1100, 850], sheet: '#5c6469', pasted: 1 },
   paleShed: { style: LAMELLA, plain: 1, walls: ['#a9a49b'], roof: 'flat', cap: '#83898c' },
   greySchool: { style: MODERN, walls: ['#47464a'], seed: 80, roof: 'flat', cap: '#3b3d41', deck: ['#3e4145'] },
   brownSchool: { style: LAMELLA, plain: 1, walls: ['#7a5748'], brick: 1, roof: 'flat', cap: '#4f5356', deck: ['#4a4d50'] },
   studentSheet: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#66737d'], roof: 'gabled', pitch: 0.25, sheet: '#4a5563' },
-  parkDeck: { style: INDUSTRY, hall: 3, walls: ['#d3d4d0'], roof: 'flat', cap: '#d8d9d5', deck: ['#a7a7a2'] },
+  parkDeck: { style: INDUSTRY, hall: 3, walls: ['#d3d4d0'], roof: 'flat', cap: '#d8d9d5', deck: ['#a7a7a2'], paved: 1, street: 1, noPlant: 1, tower: [
+    [-1839.8, 4.6, -1834.1, 2.2, -1830.9, 9.2, -1836.6, 11.6], [-1858.1, -35.1, -1852.5, -37.6, -1855.1, -43.3, -1860.7, -40.8],
+  ].map((ring) => ({ ring, ground: 1, h: 13.9, wall: '#e2e3df', gable: '#e2e3df', blind: 1, cap: '#e2e3df', noPlant: 1 })) }, // the cars on it: CARS in parking-west.js
   pointBrick: { style: LAMELLA, walls: ['#5b4037'], brick: 1, roof: 'flat', cap: '#45474a', rail: '#8d989c', glazed: 1 },
   paleSlab: { style: LAMELLA, fresh: 1, walls: ['#d3cfc6'], roof: 'flat', cap: '#55595c', deck: ['#4d5154'] },
   // The pier: glass on the side of the dock, white bands elsewhere.
@@ -52,11 +63,6 @@ export const LOOKS = {
   brownWhite: { style: MODERN, walls: ['#6d574c'], brick: 1, seed: 45, roof: 'flat', cap: '#d5d8d8', deck: ['#d9dbdc'] },
   yardWhite: { style: LAMELLA, plain: 1, tight: 1, walls: ['#d3d2ca'], roof: 'flat', cap: '#8b8e8e', deck: ['#55595c'] },
   longHall: { style: INDUSTRY, hall: 1, walls: ['#7d5546'], brick: 1, roof: 'gabled', pitch: 0.25, sheet: '#4c4f52' },
-  // Uni3 by the river. Hotel The Pier is black glass, wine-red sheet towards Planetgatan; the tower beside it has a grid the colour of brass.
-  pierHotel: { style: MODERN, walls: ['#33161c'], seed: 255, roof: 'flat', cap: '#6b2430', deck: ['#5b5f62'], set: [3.5, 2.5, '#6b2430'], gable: '#6b2430', ends: 0.72, strip: { from: 0.12, to: 0.88, col: '#5a1f2a', seed: 140 } },
-  brassTower: { style: MODERN, walls: ['#978663'], seed: 140, roof: 'flat', cap: '#978663', deck: ['#6a6d6c'], set: [4, 4, '#6f5d40'] },
-  tealPiers: { style: MODERN, walls: ['#cfcdc4'], seed: 130, roof: 'flat', cap: '#d6d4cc', deck: ['#b9ab93'] },
-  blueGlass: { style: MODERN, walls: ['#2f5277'], seed: 255, roof: 'flat', cap: '#454b52', deck: ['#5a6066'] },
   // Karlastaden: two low halls by the hotel, one with its plant in white boxes on the roof, and the four houses of Capella (2024).
   karlaBrick: { style: INDUSTRY, hall: 1, walls: ['#74493f'], brick: 1, roof: 'flat', cap: '#5a3a33', deck: ['#d2d4d3'], noPlant: 1 },
   karlaPlant: { style: INDUSTRY, hall: 1, walls: ['#54595d'], roof: 'flat', cap: '#45494c', deck: ['#6d7275'], noPlant: 1, tower: [
@@ -74,7 +80,6 @@ export const LOOKS = {
   alleOffice: { style: LAMELLA, plain: 1, tight: 1, walls: ['#b3a27b'], brick: 1, stack: 0, roof: 'flat', cap: '#6d7168', deck: ['#5f655e'] },
   alleStair: { style: MODERN, walls: ['#d3d6d5'], seed: 140, roof: 'flat', cap: '#d9dbda', deck: ['#dfe1e0'], noPlant: 1 },
   alleHall: { style: INDUSTRY, hall: 1, walls: ['#8b8f8d'], roof: 'flat', cap: '#777b7a', deck: ['#8f979a'] },
-  blackGlass: { style: MODERN, walls: ['#1f2224'], seed: 255, roof: 'flat', cap: '#2b2e31', deck: ['#4e5459'] },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres.
@@ -82,14 +87,12 @@ const HOUSES = [
   [-1515, 110, 'dockWhite'], [-1485, 122, 'dockSand'],
   [-1535, 158, 'dockWhite'], [-1507, 186, 'dockGrey'], [-1546, 211, 'dockGrey'],
   [-1494, 157, 'dockLow'],
-  [-1458, 125, 'dockRed'], [-1465, 153, 'dockRed'], [-1441, 168, 'dockRed'], [-1459, 181, 'dockRed'], [-1486, 196, 'dockRed'],
+  [-1428, 137, 'dockRedEast'], [-1456, 122, 'dockRedWest'], [-1437, 119, 'dockRed'], [-1465, 153, 'dockRed'], [-1441, 168, 'dockRed'], [-1459, 181, 'dockRed'], [-1486, 196, 'dockRed'],
   [-1464, 221, 'dockRed'], [-1478, 254, 'dockSheet'], [-1497, 265, 'dockSheet'], [-1515, 225, 'dockSheet'], [-1514, 243, 'dockSheet'],
   [-1408, 202, 'dockGreen'], [-1398, 228, 'dockOrange'], [-1377, 245, 'dockTower'],
   [-1417, 68, 'whiteBands'], [-1390, 7, 'whiteBands'],
   // Götaverken
   [-1278, 201, 'm1', 14.5],
-  // Uni3: read off a photo from Citadellet's roof
-  [-1087, 378, 'pierHotel', 34.4, 1], [-1142, 348, 'brassTower', 48, 1], [-1217, 408, 'tealPiers'], [-1160, 417, 'blackGlass'], [-1244, 482, 'blueGlass'],
   // Not in the notes: brick like their neighbours, or as the map has them (a)
   [-1306, 291, 'yardBrick'], [-1313, 89, 'yardBrick'], [-1350, 83, 'yardBrick'], [-1247, 42, 'yardBrick'], [-1240, 300, 'yardBrick', 7],
   [-1204, 309, 'yardBrick', 13],
@@ -101,15 +104,20 @@ const HOUSES = [
   [-1781, -54, 'campusRed'], [-1792, -77, 'campusRed'], [-1803, -101, 'campusRed'], [-1757, -124, 'campusRed'], [-1681, -102, 'campusRed'],
   [-1816, -36, 'campusBanded'], [-1838, -83, 'campusBanded'],
   [-1862, -169, 'santos'], [-1798, -206, 'yardBlock'], [-1784, -213, 'yardBlock'], [-1813, -199, 'yardBlock'], [-1821, -268, 'yardBlock'],
-  [-1754, -240, 'engineHall'], [-1831, -289, 'paleShed'], [-1900, -264, 'greySchool'],
-  [-1779, -320, 'brownSchool'], [-1803, -364, 'brownSchool', 15.8, 1], [-1875, -313, 'yardBlock'], [-1860, -327, 'yardBlock'],
+  [-1765, -233, 'engineWest'], [-1755, -250, 'engineHall'], [-1739, -222, 'engineHall'], [-1753, -267, 'engineHall'], [-1727, -230, 'engineLow'], [-1831, -289, 'paleShed'], [-1900, -264, 'greySchool'],
+  [-1779, -320, 'brownSchool', 18.8, 2], [-1803, -364, 'brownSchool', 15.8, 1], [-1875, -313, 'yardBlock', 5.6, 2], [-1860, -327, 'yardBlock'],
   [-1718, -194, 'studentSheet'], [-1738, -184, 'studentSheet'], [-1764, -172, 'studentSheet'], [-1784, -162, 'studentSheet'],
   [-1863, -15, 'parkDeck'], [-1803, 84, 'pointBrick'], [-1833, 84, 'pointBrick'], [-1840, 121, 'paleSlab'],
   // The pier, and Theres Svenssons gata and Bror Nilssons gata east of the dock
   [-1533, -89, 'dockGlass'], [-1513, -89, 'dockTerrace'], [-1584, -116, 'whiteDark'], [-1511, -211, 'ericsson'],
   [-1358, -58, 'blackPlanted'], [-1331, -121, 'brownWhite'], [-1255, -50, 'yardWhite'], [-1280, -9, 'yardWhite'],
   [-1293, -53, 'yardBrick'], [-1205, -32, 'longHall'],
+  [-1015, 862, 'quayShed'], [-1040, 850, 'quayLean'],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  keepDecks(buildings, LOOKS, /^(dockRed|parkDeck)/);
+  return found;
+}

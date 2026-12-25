@@ -36,7 +36,7 @@ export default {
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns);
+    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround);
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel
@@ -60,6 +60,7 @@ export default {
             for (const run of upToYard(splitRuns(cutAtEdges(line, squares), squares), squares)) {
               if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
+              else if (s.sc === 'sidewalk' && onWalk((run.xz[0] + run.xz[2]) / 2, (run.xz[1] + run.xz[3]) / 2)) continue; // a street for walking is of one stone from wall to wall
               else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones

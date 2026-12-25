@@ -25,6 +25,11 @@ Book and photo are copyright: for reading only.
 - Garages take the colour of the nearest home: a guess.
 - **Ridges, gables and dormers:** read by eye, house by house, off the city's aerial photo of 2025, for every home without a flat roof: 285 have more than one ridge, a ridge
   across the house, dormers, or are hipped or a pyramid (`src/buildings/districts/grimmered-roofs.js`). Places and widths are good to about half a metre. **Guesses:** how steep they are, how high a dormer stands, and its colour.
+- **Chimneys and roof windows:** read by eye, house by house, off the city's aerial photo of 2025 for 471 homes north of z 3650 (`src/buildings/districts/grimmered-tops.js`): 457 chimneys,
+  146 roof windows, 39 larger windows, sheets and roof terraces. On the photo the roofs lean about a metre away from their outlines; that was measured for each house and taken off, and places are good to about
+  half a metre. 53 roofs have nothing on them. A little over half of the chimneys are white or pale, a quarter is brick, the rest grey. **Guesses:** how high they stand, and small dark marks that could be a vent
+  or a narrow chimney. **Left out:** the rows, which have lists of their own; one home under scaffolding
+  (-3496,3155), some under trees; and fourteen windows that lie on a raised gable or dormer, which the game draws after them, or in a gap between solar panels.
 - **Windows up in the gables:** a guess for every house, one or two as they fit. From above the gables are not seen, but nearly all of these roofs have an attic with rooms.
 
 ## Rows and groups
@@ -40,7 +45,7 @@ Book and photo are copyright: for reading only.
 Overture's map has the villas but few of the parts built onto them. The city's base map (Baskarta, buildings) and its height model have more. Of 394 outlines that the game lacked, 245 were looked at in the
 aerial photo of 2025, and what shows a roof there came in: 106 parts of houses, 4 glazed ones, 18 sheds and 2 garages (`pipeline/grimmered-sheds.json`, `src/buildings/districts/grimmered-annexes.js`).
 - **Measured:** outline and height. 19 measured lower than 2.1 m and stand at 2.2 m, **a guess**; so are the heights of the two with a roof of their own below. Colour of the roof: the middle value of its brighter half in the photo of 2025.
-- **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381, whose eaves the survey has 4.6 m above those of the house (its shadow in the photo is 12.3 m long, that of the ridge 9.5 m: the same answer; its windows are missing here, the sides are too narrow for them), and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
+- **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381, whose eaves the survey has 4.6 m above those of the house (its shadow in the photo is 12.3 m long, that of the ridge 9.5 m: the same answer; that the wider sides have a window on every floor is a guess); a second turret on the northeast corner of the villa at -3578,3076, which the survey does not have: its place and width come from the photo, how high it is from its shadow, about as long as that of the gable, and that it has six sides is a guess (from above it looks round), and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
 - **A guess:** the walls, painted or bricked like the house they stand against; where doors and windows are.
 - **Taken away:** 10 outlines where the photo of 2025 shows no house.
 - **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. The numbers do not add up to 245 because a few outlines came in as two pieces. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
@@ -50,7 +55,7 @@ Every home of 45 m² or more, 549 of them, was compared with the aerial photo of
 - **Read by eye:** solar panels on 43 roofs. Tall houses lean over in the photo, by up to 2 m; each field is moved back by what its own roof has slid from the outline of the house. After that a field is good to about half a metre. How many panels a field has **was not counted**. Not drawn, because the shared tool has none for flat roofs: the garage at -3905,3452 and the house at -3766,3649.
 - **Colours put right:** 18 roofs that `roof_colours.py` had as grey, blue or cream because the cells, a white gable or a terrace were read with the tiles. The colour now is that of the tiles in the sun.
 - **One roof made flat:** the garage at -3757,3389, level sheet in the photo.
-- **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568, and single roof windows.
+- **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568.
 
 ## Houses on the slopes (north of z 3650)
 The game's ground has one height every 16 m, and beside a steep drop it lies up to 5 m lower than the city's laser scan, so houses sank to their eaves.
@@ -85,7 +90,9 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
   stands at the north end (its height a guess). The long house at -4099,3240 has a low purple-brown roof. The one at -4016,3159 is as before, but its walls were an office's glass. The slopes and the colours of all walls are **guesses**.
 - **Asphalt** from house to house, traced off the photo of 2025. West of x -4100 it is a guess: no picture was fetched there. The vans on gravel south of the long workshop at -4020,3155 are not there yet.
 - **Sports hall, -3851,3265:** a wide low roof planted with moss or stonecrop, the ridge north to south, and flat rooms on its west side whose eaves lie about 3 m lower (**measured**, Baskarta).
-- **Dark roofs:** 172 roofs of dark grey tiles, slate or felt, 62 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`).
+- **Dark roofs:** 172 roofs of dark grey tiles, slate or felt, 62 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`). The one at -3849,3406 has its colour from the photo of 2025.
+  South of z 3650 and west of the outline 44 more were left black, because the photo shows them bluish (`BLUE` in `grimmered-floors.js`). **Measured** on 23 dark roofs round -4205, 4625 and -3937, 4240, the median of the sunnier half:
+  85, 92, 95 in the game (Standard, 14:00), before 72, 77, 77; the photo of 2025 has 75, 92, 104.
 
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
@@ -114,8 +121,10 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Terraces**, x -4119 to -3999, z 3640 to 3780: 48 homes, each a rectangle of its own a step from the next (`pipeline/blocks/grimmered_terraces.py`), after the party walls in the photo of 2025, with eaves measured for 26; the survey lacks the three rows from -4117,3733, -4052,3694 and -3983,3755, whose 22 homes have the height of the others, 3.9 to 4.1 m: a guess. Each has a flue and a
   roof light, two have panels (`grimmered-terraces.js`). The low buildings before the south-eastern row are garages with a terrace on the roof: cars stand before them. Between the two long garages it is asphalt, and in the court north of them lies a playground on sand
   (`pipeline/asphalt_yards.py`, `grimmered_grounds.py`). The walls are a guess.
+  Behind the homes lie patios inside the city's surveyed walls and screens (`TERRACES` in `grimmered_grounds.py`), traced off the photo of 2025; what they are made of is a guess. Two sheds of the map, at -4018,3669 and -4029,3728,
+  are not in the photo and are gone. **Left:** some 15 parked cars, where the game has three.
 - **Atrium houses**, x -3860 to -3764, z 3826 to 3885: three groups, each of two garages by the street and three homes in the shape of a T behind each other (`pipeline/blocks/grimmered_yards.py`), eaves measured. In each yard a terrace, traced off the photo; what it is made of is a guess.
-- **Fourth brick row**, -3493,3677: eight low stores along its east side; their height, 2.4 m, is a guess.
+- **Fourth brick row**, -3493,3677: on the west slope a wide dormer for each of its seven homes and a white balcony before it, as on the three rows by the wood, and one field of solar panels on the east slope, all placed after the photo of 2025; eight low stores along its east side; their height, 2.4 m, is a guess.
 - **Villas made of parts** (`pipeline/blocks/grimmered_parts.py`): -4080,4432 with tiles over the middle only; -4074,4137, -3596,4202 and -4020,3813 with low flat parts that the map lacks. How high the low parts are is a guess.
 - **Outlines that were wrong** (`pipeline/blocks/grimmered_edge.py`), now from the city's survey: two villas in one at -4049,3922; a flat part at -3709,4305 and -3898,4169; a west wing that was missing at -4157,3569 and
   -4154,4337. The villa at -4153,4254 was extended after 2023, so its new eastern part was not surveyed; its eaves are taken to be level with the old ones.
@@ -125,6 +134,27 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - **Gardens** as far as x -4340 and z 4710 (`West of Grimmered` in `pipeline/outlines.py`): the surveyed walls, fences and hedges, and drives and patios off the photos, as in the district. There and in the district `outskirts.js` leaves out the hedges it makes up.
   Six places where the photo shows rock or undergrowth are not paved (`BARE` in `pipeline/garden_paving.py`). There are no single trees and no streets with pavement, only the woods and plain streets of `outskirts.js`.
+- **The estate round -4215, 4620** (between Grimmeredsvägen and the wood, down to the edge at z 4710): neither map has its inner lanes. `LANES`, `CAR_PARKS`, `SQUARES` and `GROUNDS` in `pipeline/grimmered_grounds.py`
+  are traced from the photo of 2025: asphalt lanes 2 to 3.2 m wide, car parks between the garages, four squares and a playground. Slabs on the squares are a guess: the photo shows pale, pinkish ground. The lanes run between
+  the surveyed hedges and are cut there.
+- **The two estates beyond the old edge** (row 70-11 of [worst-first-team-b.md](worst-first-team-b.md); `pipeline/grimmered-estates.json`, `districts/grimmered-estates.js`): the northern one, x -4535 to -4325, z 3890 to 4200, and the one
+  south of it, x -4495 to -4315, z 4650 to 4835. 219 houses, sheds and garages with the outlines and eaves of the city's survey; ridges, wings, dormers, tiles and 25 roofs with solar panels by eye off the photo of 2025.
+  The northern estate's pitch, 22 degrees, is from how far the ridges lean in the photo, and its white walls from the strips of gable one sees there. The walls of the southern one are a guess. Some of its homes have a long
+  southern slope and a short northern one; the game gives both the same length. Doors and windows are a guess in both. Lanes, garage yards, squares and playgrounds are traced as in the estate above; no hedges, and
+  the patios behind the homes are lawn.
+- **The north-west corner** (row 70-9; `pipeline/grimmered-north-west.json`, `districts/grimmered-north-west.js`): the school, the flats beside it and the villas up the hill, x -4530 to -4176, z 2850 to 3130. 71 houses, wings and
+  sheds, made in the same way: outlines measured, and the eaves of all but a dozen, roofs by eye. That the walls are white, cream or red, and the doors and windows, is mostly a guess. The school's yard, sand, ball court and car park, the turning place and the
+  forecourt of the house at -4465, 2860 are traced off the photo.
+- **The works and the homes beside them** (row 70-12; `pipeline/grimmered-works.json`, `districts/grimmered-works.js` and `districts/grimmered-corner.js`), x -4480 to -4000, z 4690 to 5080: 100 roofs, made in the same way. Two of the
+  works are cut into their wings along the seams in the photo. How steep the low roofs of the halls are, their walls, windows and gates are a guess. The yards, the lanes between the homes and the preschool's yard are traced off the photo.
+- **The villas along the tram** (`pipeline/grimmered-villas.json`, `districts/grimmered-villas.js`), x -4700 to -4345, z 3140 to 3888: 233 villas, 5 rows of terraced houses with 19 low rooms on their garden side, a school, and their garages and sheds, 518 in all. The five rows are cut into homes in `hagen-west.json` (docs/reference/hagen.md).
+  Outlines are the city's survey, and so are the eaves of all but 39, mostly sheds and garages for which it gives under 2.1 m. Ridges, hips, wings, dormers, tiles and 13 roofs with solar panels by eye off the photo of 2025. The garage at -4406, 3587 is not in the survey: traced off
+  that photo. Walls, doors and the colours of both are a guess. West of x -4700 the plain boxes of `outskirts.js` begin.
+- **The black terraced rows** (`pipeline/grimmered-black-rows.json`, `districts/grimmered-black-rows.js`), x -4425 to -4333, z 4250 to 4605: five rows of one floor and an attic with 31 homes, two of the rows cut into three parts that step up the slope, along
+  the seams in the photo; the long garage, and the villas and sheds north of them, 32 in all. Outlines are the city's survey, but for three sheds traced off the photo; so are the eaves of all but 8, mostly sheds. Roofs, and where each dormer stands and how wide it is, by eye off the photo of 2025.
+  That a row's ridge is about 7.5 m up follows from its shadow there, to about a metre. The number of homes follows from the pairs of dormers. The white ends of the rows are seen; their doors, windows and long sides are a guess, and that the
+  doors look onto the lanes, as the awnings are on the other side. Lanes, car park, the sand of the playground and which gardens are paved (`src/yards/black-rows.js`) are traced off the photo; the boards between the gardens show there by their shadows only.
+- **Terraces by eye** (`TERRACES` there): -3605, 4205; -3943, 4122; and the concrete yard with its shed at -3478, 3903.
 
 ## Compared with the city's survey, south of z 3650 and west of x -4180
 Every roof of the city's base map that the game lacked was looked at in the aerial photo of 2025, 319 in all (25 December, `pipeline/grimmered-west-sheds.json`).

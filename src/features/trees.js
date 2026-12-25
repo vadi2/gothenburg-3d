@@ -12,8 +12,10 @@
 //    shader collapses the two an instance is not; the far geometry is one 26-triangle shape that morphs into each
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
 import { REAL, withStrips } from '../core/beyond-edge.js';
-import { distSqToSegment, rng } from '../core/geo.js';
+import { distSqToSegment, flatToXZArray, rng } from '../core/geo.js';
 import { dividedPath, KERBED, roadWidth } from '../core/road-width.js';
+import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
+import { Grid } from '../core/spatial.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
@@ -21,6 +23,7 @@ import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
+import { onPaddock } from '../yards/karralund-paddocks.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
@@ -37,8 +40,8 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
+// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. Without the last number about half of them fork.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
@@ -96,15 +99,15 @@ export default {
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
-    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
-      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy] = data;
-      const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
+      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy, { tracks }] = data;
+      const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points, farTracks: tracks });
       const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy), meta.extent_m);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
-      // Nor inside a house just beyond the map: those come while the trees are being planted.
-      while ((ctx.furniture && !ctx.furniture.done) || ctx.outskirtsComing) yield true; // ends the turn
+      // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
+      while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
       const { room, placed } = ctx.furniture ?? {}, trees = [];
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
@@ -134,7 +137,7 @@ export default {
 // ---------- Raster ----------
 
 /** Raster over the play area in world x,z. Values: 0 = open ground, WOOD, FIRM, BLOCKED. */
-function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water, segments, points }) {
+function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water, segments, points, farTracks }) {
   const x0 = minx, z0 = -maxy;
   const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
   const data = new Uint8Array(w * h);
@@ -206,7 +209,20 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
   for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + (/^(motorway|trunk)/.test(s.c) ? 2.8 : 1.8), BLOCKED); yield; } // highways have a guard rail
-  for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
+  const tracks = new Grid(20);
+  for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); addTrack(tracks, s, flatToXZArray(s.p)); yield; }
+  for (const s of segments) if (s.t === 'rail' && !s.tu && s.c !== 'tram') { // nothing grows in the ballast between two railway tracks either (track-beds.js)
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i < p.length - 2; i += 2) {
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz), n = Math.ceil(l / 3);
+      for (let k = 0; k < n; k++) for (const side of [1, -1]) {
+        const q = { x: p[i] + dx * k / n, z: p[i + 1] + dz * k / n, nx: -dz / l, nz: dx / l }, half = side * trackBeside(tracks, s, q, side, 6, YARD) / 2;
+        if (Number.isFinite(half)) stroke([q.x * 10, -q.z * 10, (q.x + q.nx * half) * 10, -(q.z + q.nz * half) * 10], 2, FIRM);
+      }
+    }
+    yield;
+  }
+  for (const t of farTracks) { stroke(t.p, 3, FIRM); yield; } // beyond the map, each on a bed of its own
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
     yield;
@@ -487,7 +503,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       yield;
       for (let x = x0; x < x1; x += STEP) {
         const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
-        const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
+        const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && !onPaddock(px, pz) && tall(px, pz);
         const full = PER_HA * Math.min(CLOSER, Math.max(1, CLOSES / h));
         if (!h || (area !== city && inCity(px, pz)) || roll > full * MAX_GROVE * share) continue; // cheap reject before the noise
         // Under a closed roof of leaves the trees stand evenly.
@@ -520,6 +536,17 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
+  // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
+  while (ctx.outskirtsComing) yield true;
+  for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
+    if (++n % 200 === 0) yield;
+    const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
+    const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
+    if ((known && !free(x, z, streetsAt(x, z))) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
+    const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: taken.get(k) };
+    trees.push(t);
+    taken.set(k, t);
+  }
 
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
   const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;

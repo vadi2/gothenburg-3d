@@ -1,16 +1,19 @@
 // Beyond the southern edge of the map, z 4480 to 4860 (pipeline/beyond_edge.py ... south): the south of Högsbohöjd and Högsbotorp, the old hospital and the works by the motorway.
 // Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the other walls are taken to be like them. docs/reference/suburbs.md
-import { INDUSTRY, LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { LOOKS as BEYOND } from './beyond-hogsbo.js';
-import { keepDecks, settleHouses } from './settle.js';
+import SURVEYED from './floors-south-of-the-hospital.js';
+import { houseAt, keepDecks, settleHouses } from './settle.js';
 
-const { southDark, southNew, southTower, southGarage } = BEYOND;
+const { southDark, southNew, southTower } = BEYOND;
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#6d767d', board: 0.3, plain: 1, ...more });
 const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: 'flat', felt, cap: felt, ...more });
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
 const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
 const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a4233', roof: 'gabled', plain: 1, ...more });
+/** The sheds where the tenants sort their waste, with rounded ends under a planted roof; `to`: the side of the door, [east, north], where the paving is in the photo. Walls of boards are a guess. */
+const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, doors: [to] });
 const DALE = { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' };
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
 const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
@@ -47,6 +50,7 @@ export const LOOKS = {
   // A big hall for football under a roof in low steps (the smaller one beside it is `daleWorksDark`); the walls are a guess.
   daleArena: works('#7c868d', '#5b6873'), daleWaterTank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
   daleWorksDark: works('#8f9294', '#57626a'), daleWorksPale: works('#b9bab6', '#66717a'), daleWorksPlum: works('#8c3f3a', '#7a5f70'), daleWorksTiled: works('#b9a98c', '#b5714f'),
+  daleWasteSouth: wasteShed([0, -1]), daleWasteWest: wasteShed([-1, 0]), daleWasteEast: wasteShed([1, 0]),
   southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
   daleOffice: flat('#cfd0cc', '#5f6c77', { seed: 255 }),
 };
@@ -67,13 +71,19 @@ const HOUSES = [
   [-2038.1, 4619.2, 'dalePreschool'], [-2008.9, 4643.1, 'dalePreschool'], [-2103.1, 4676.5, 'dalePreschool'], [-2754.6, 4702.9, 'daleShops'], [-2064.6, 4837.6, 'daleShops'],
   // The decks. Two of them level with the ground on their upper side, as surveyed: high enough above the lowest corner that this ground stays under the floor
   [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale', 49, 1], [-2543.8, 4715, 'southDeck', 83, 1],
-  [-2876.8, 4501.4, 'southGarage'], [-2726.8, 4625.6, 'southGarage'], [-2629.6, 4631.4, 'southGarage'], [-2797.3, 4640.3, 'southGarage'],
+  [-2876.8, 4501.4, 'daleWasteSouth'], [-2726.8, 4625.6, 'daleWasteWest'], [-2629.6, 4631.4, 'daleWasteEast'], [-2797.3, 4640.3, 'daleWasteWest'],
   [-3405.7, 4832.4, 'daleArena'], [-3312.5, 4801.5, 'daleWorksDark'], [-3002.4, 4604.2, 'daleWaterTank'], [-2964, 4616.4, 'daleWaterTank'],
   [-3889.8, 4509.4, 'daleSunBox'], [-3422.4, 4593.4, 'daleClubHouse'],
   // East of the motorway
   [-1669.5, 4484.4, 'daleWorksPlum'], [-1580.7, 4509.6, 'daleWorksDark'], [-1652.3, 4533.4, 'daleOffice'], [-1641.3, 4595.9, 'daleOffice'], [-1671.1, 4548.2, 'daleWorksDark'], [-1549.5, 4593.9, 'daleWorksPale'], [-1627.4, 4667.4, 'daleWorksDark'],
   [-1516.4, 4678.8, 'daleWorksTiled'], [-1669.2, 4738.4, 'daleWorksPale'], [-1508.2, 4800.2, 'daleWorksDark'], [-1616.2, 4817.6, 'daleWorksPale'], [-1702.2, 4841.7, 'daleWorksDark'], [-1555.8, 4799, 'daleWorksPale'], [-1499.4, 4858.6, 'daleWorksDark'],
 ];
+
+/** Where the ground floors of houses on the slope stand, by the city's survey. Not of the decks: those have their height above. */
+export const FLOORS = SURVEYED.filter(([x, z]) => !HOUSES.some((h) => LOOKS[h[2]].deck && Math.hypot(h[0] - x, h[1] - z) < 2));
+
+/** Houses with their doors, x and z in m: two preschools, and the place to eat by the tram stop. Where the photo has a canopy, cars or tables before the wall. */
+const DOORS = [[-2103.1, 4676.5, [-2101.4, 4682, -2114.5, 4672]], [-2008.9, 4643.1, [-2014.7, 4642]], [-1872.9, 4809.6, [-1876.2, 4809.5]]];
 
 /** The cars on the decks, as in parking-west.js: x east, y north. Those in the north of the first are caravans and campers in the photo. */
 export const CARS = [
@@ -89,7 +99,14 @@ export const CARS = [
 ];
 
 export function settle(buildings) {
-  const found = settleHouses(buildings, HOUSES, { southGarage, ...LOOKS });
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    if (b.r[0][1] > -44500) continue;
+    const floor = houseAt(FLOORS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
+    if (floor) b.floor = floor[2];
+    if (doors) b.doors = doors[2];
+    if (LOOKS[b.look]?.doors) b.hut = 1; // doors as a shed has them
+  }
   keepDecks(buildings, LOOKS);
   return found;
 }

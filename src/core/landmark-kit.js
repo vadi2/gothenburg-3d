@@ -17,10 +17,11 @@ export const C = {
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
-// lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is free.
+// lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is as plain as 0, and never
+// taken for a rendered wall: metal, clock faces, skin (see coated()).
 export const KIND = {
   rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
-  roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -123,10 +124,10 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       if (at >= 0) i = Math.min(i, at); // -1: replaced before
     }
     if (i === Infinity) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
-    if (keep) { Object.assign(buildings[i], { modelled: 1, h: keep }); return flatToXZArray(buildings[i].r[0]); }
-    const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
+    const b = buildings[i], ring = flatToXZArray(b.r[0]);
+    if (keep) { Object.assign(b, { modelled: 1, h: keep }); taken.set(ring, b); return ring; }
+    const last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
-    const ring = flatToXZArray(b.r[0]);
     if (solid) { ctx.addCollider(ring, 'building', b); (ctx.modelled ??= []).push(b); } // modelled: walls that are no longer in the list, for the trees
     taken.set(ring, b);
     return ring;
@@ -198,7 +199,12 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
+        if (vKind < 0.5 && length(fwidth(vAlong)) < 0.01 * length(fwidth(vSpot))) sCoat = coated(diffuseColor.rgb, abs(alongX) + abs(alongY)); // not on round faces
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        else if (sCoat * photoOn > 0.0) {
+          sPhoto = photoFixed(3, vSurf, alongX, alongY);
+          sPhoto.tint = mix(vec3(1.0), sPhoto.tint, sCoat); sPhoto.occlusion = mix(1.0, sPhoto.occlusion, sCoat); sPhoto.tilt *= sCoat * photoOn;
+        }
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         vec2 finish = surfaceFinish(diffuseColor.rgb); roughnessFactor = finish.x; metalnessFactor = finish.y;`)
@@ -257,6 +263,7 @@ const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
 Photo sPhoto = PHOTO_NONE;
+float sCoat = 0.0; // how much a plain colour looks like painted render
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
   return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
@@ -401,8 +408,24 @@ vec3 drawn(vec3 c) {
   }
   return c;
 }
+// Kind 0 is one plain colour: render and concrete, but also iron, cloth and sheet metal. Only what is upright and flat can be render: on a round
+// pole or globe vSurf is not in metres, and the pattern would be stretched. What is nearly black or of a vivid colour is smooth,
+// blue and green are mostly painted sheet. Upright pale metal is taken for render too, unless its kind is 'smooth'.
+float coated(vec3 c, vec2 px) {
+  if (vWall < 0.45 || vWall > 0.65) return 0.0;
+  float top = max(max(c.r, max(c.g, c.b)), 0.001);
+  return 0.8 * smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - smoothstep(0.75, 0.9, 1.0 - min(c.r, min(c.g, c.b)) / top))
+    * (1.0 - 0.8 * smoothstep(0.1, 0.4, 1.0 - c.r / top)) * (1.0 - smoothstep(0.1, 0.4, max(px.x, px.y)));
+}
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
+  if (sCoat > 0.0) { // clouds, and what the rain has left
+    vec2 p = vSurf;
+    float cloud = sNoise(p * 0.45 + 40.0);
+    c *= 1.0 + 0.1 * sCoat * (cloud - 0.5);
+    c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
+    return c * mix(vec3(1.0), sPhoto.tint, photoOn);
+  }
   if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -439,7 +462,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);
-  return vec2(k == 0 ? 0.7 : 1.0, 0.0);
+  return vec2(k == 0 || k == 13 ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
 vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
@@ -463,7 +486,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(m, v), 0.0, 1.0), 5.0);
     return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);
   }
-  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
+  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16 && k != 13)) return c;
   float level = smoothstep(0.6, 0.95, up);
   float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
   return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));
@@ -489,7 +512,7 @@ float room(vec3 v, vec3 n) {
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
-  if (k == 0) return vec3(0.0);
+  if (k == 0 || k == 13) return vec3(0.0);
   if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
   if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
@@ -523,7 +546,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
 
 const TREAD_PALE = paint('#a09a8d', 'step'), PAVING = paint('#9b9588', 'paving');
 const NICHE = paint('#a5906a', 'brick');
-const PLANT = '#a9adab'; // sheet metal on the roofs
+const PLANT = paint('#a9adab', 'smooth'); // sheet metal on the roofs
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
 export function createKit() {
   const UP = new THREE.Vector3(0, 1, 0), color = new THREE.Color();

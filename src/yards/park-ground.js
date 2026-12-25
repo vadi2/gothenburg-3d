@@ -1,4 +1,4 @@
-// Hard ground in parks in the north of the city that the map has as lawn, after the city's aerial photo of 2025, to about 0.3 m.
+// Hard ground in parks that the map has as lawn, after the city's aerial photo of 2025, to about 0.3 m.
 // First Fjärdingsparken (2019 and 2023). Meadow, beds and the pink gravel
 // between them are in the map (pipeline/small_parks.py), the fences are the surveyed ones in park-fences.json. The city names a dog run, an outdoor gym
 // and a meadow that lie low to hold the rain of a cloudburst (vartgoteborg.se, November 2023), but not which is where: only the meadow is certain.
@@ -41,4 +41,6 @@ export const PARK_GROUND = [
   ['asphalt', [[-1711.7, -1848.5], [-1709, -1848.5], [-1709, -1849.8], [-1650, -1848.5], [-1647, -1846], [-1647, -1831.7], [-1705, -1833.8], [-1705.7, -1829.5], [-1712.2, -1829.5]]], // the hard strip along the pitch by Flunsåsparken
   // Between Jubileumsparken and the old quay: asphalt, and on it a long island of pale concrete.
   ['asphalt', [[-668.0, -1033.7], [-665.1, -1033.7], [-659.0, -1031.4], [-647.6, -1030.6], [-636.5, -1032.4], [-636.5, -1026.3], [-639.8, -1017.3], [-642.2, -1010.8], [-648.0, -994.5], [-656.1, -987.6], [-663.5, -982.2], [-668.8, -983.9], [-669.2, -1001.0]]], ['concrete', [[-664.5, -1023.1], [-660.6, -1023.9], [-659.0, -1019.0], [-657.9, -1010.8], [-658.2, -1001.0], [-660.2, -994.5], [-662.7, -993.1], [-664.5, -996.1], [-663.5, -1007.6]]],
+  // The yard of Lilla Änggården, between the house, the barn and the lane.
+  ['redgravel', [[-1178.6, 3346], [-1176.5, 3344.5], [-1172.5, 3343.6], [-1158.6, 3343.4], [-1157.4, 3348.6], [-1163, 3350.6], [-1168.5, 3352.2], [-1172.5, 3354], [-1177.6, 3353.4]]],
 ];

@@ -102,6 +102,10 @@ CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300),
 RINGS = (-1450, -1895, -1400, -1838)
 
 
+# The end of the drive to Lilla Änggården, from its yard to where the path crosses: gravel on the photo of 2025, a service road in the map, which is drawn as asphalt.
+# What it is made of farther up cannot be seen under the trees.
+GRAVELLED = (-11704, -33521), (-11543, -33275)
+
 def flat(points):
     return dm([(x, -z) for x, z in points])
 
@@ -139,6 +143,10 @@ def main(raw="data-raw", data="public/data"):
         if key == CUT:
             south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
             s = s | {"p": flat([LANES_END]) + s["p"][south:]}
+        if key[:2] == GRAVELLED[0] and s["c"] == "service":
+            at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == GRAVELLED[1])
+            segments.append({"t": s["t"], "c": "track", "p": s["p"][:at + 2], "new": 1})
+            s = s | {"p": s["p"][at:]}
         segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
     ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
     layer["segments"] = segments + [s for s in ends if s not in segments]

@@ -18,7 +18,7 @@ All about three storeys (w), **light brick, ochre, white and grey** (w), in an e
 | 330,268 | Three floors, grey-green plaster, a small gable in the middle, green copper roof | Pale grey plaster |
 | **By Bastionsplatsen**, 320,300, the office workers' society (w) | **Higher than its neighbours** (w), six floors (w), **yellow-brown brick** (w), orange-ochre in the photo; a **round corner tower with a dark pointed hood**, stepped gable, black roof, big chimneys, iron balconies | White plaster over grey stone, large arched windows below; the height is there |
 
-*Game*: built after the photos, the "Game" column above is how it was. Looks in `src/buildings/districts/stora-nygatan.js`; the synagogue in `src/features/landmarks/synagogue.js` (#1374, right on 80e3921c). Left: the old lanterns along the street (T16).
+*Game*: built after the photos, the "Game" column above is how it was. Looks in `src/buildings/districts/stora-nygatan.js`; the synagogue in `src/features/landmarks/synagogue.js` (#1374, right on 80e3921c). The old lanterns along the street are there since #1511.
 
 From the same photos, further along (left to right from the synagogue northwards, seen from 372,190): a **low brown-yellow brick house of two high floors**, the upper one a close row of tall narrow windows, pale
 grey roof (345,160); the corner of Lilla Drottninggatan in yellow brick with **iron balconies on two floors** on the corner and further on (366,130); a **white** house with balconies in the middle (378,120); a **brown brick** one, the
@@ -58,7 +58,7 @@ set-back glass one, six wide low windows in each row with no frames, the first f
 
 **The west side** between Kyrkogatan and Kungsgatan (a), about 85,245: at both corners cream or white houses of two to three floors under **black slate mansards with dormers**; between them a former cinema of
 the 1920s in **red-brown smooth plaster** `#957d70` with tall white pilasters (style and colour w).
-*Game*: right at the corner of Kyrkogatan since #1235 (43847963, from 116,212 facing yaw 238): a low white house with large windows under a dark mansard with dormers, the red-brown cinema beside it. The Kungsgatan end was not looked at.
+*Game*: right at the corner of Kyrkogatan since #1235 (43847963, from 116,212 facing yaw 238): a low white house with large windows under a dark mansard with dormers, the red-brown cinema beside it. The Kungsgatan end is right too (29f3a788, from 124,226 facing yaw 215): a cream house under a dark mansard with dormers.
 
 ## The bank and office block at Brunnsparken, 130,80
 From 60,68 facing yaw 125. Real, 1964 to 1974 (w): **yellow-brown ceramic tiles laid in a pattern, with a marked band at each floor** (w), pale `#c6c1ba` in the light, with **small upright windows in even rows**, five floors, a low dark red-brown sheet roof; towards Östra Hamngatan **black bays**

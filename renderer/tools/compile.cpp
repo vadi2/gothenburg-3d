@@ -9,6 +9,7 @@
 #include "fishhall.h"
 #include "wear.h"
 #include "garland.h"
+#include "plants.h"
 #include "people.h"
 #include "stroll.h"
 #include <sstream>
@@ -102,6 +103,7 @@ int main(int argc, char** argv) {
   }
   auto cellAt = [&](float px, float pz) { int x = int((px - bx0) / CELL), z = int((pz - bz0) / CELL); return x > 0 && z > 0 && x + 1 < cw && z + 1 < ch ? long(z) * cw + x : -1L; };
   // The fine ground, piece by piece, and the points where one of them was cut in two: a neighbour that was not cut there gets the same point, or a crack opens between them.
+  std::vector<std::pair<V3, V3>> twigs; // the plants of the cafés: place and colour
   struct Leaf { V3 p[3], n; uint16_t mat; }; std::vector<Leaf> leaves; std::set<std::pair<long, long>> joints; auto joint = [](V3 p) { return std::pair<long, long>{std::lround(p.x * 500), std::lround(p.z * 500)}; };
   auto near = [&](V3 p) { long k = cellAt(p.x, p.z); return k < 0 ? 1e9f : far[size_t(k)]; };
   auto settle = [&](V3 p) { long k = cellAt(p.x, p.z); if (k < 0) return p; size_t i = size_t(k); if (river[i] && sheet[i] <= NONE) { p.y -= 1.5f; return p; } if (sheet[i] > NONE) { float y = sheet[i]; for (int v : {-cw, -1, 1, cw}) { float w = sheet[size_t(k + v)]; if (w > NONE) y = std::min(y, w); } p.y = y - .05f; return p; }
@@ -194,6 +196,10 @@ int main(int argc, char** argv) {
     if (path == "shops" && at.contains("uv")) { // signs and woodwork; behind the glass a drawn room each
       auto U = d.floats(at["uv"]), L = d.floats(at["glow"]); std::vector<float> R = at.contains("room") ? d.floats(at["room"]) : std::vector<float>(), Q = at.contains("kind") ? d.floats(at["kind"]) : std::vector<float>();
       Mat4 q; memcpy(q.m, M, 64); auto shines = [](float g) { return g < -1.5f ? .5f : g < -1.001f ? -g - .5f : std::fabs(g); };
+      // The game draws a leaf as a small square and the same square again from behind: four triangles on four corners. Green fruit and bouquets are not like that.
+      auto bothSides = [&](size_t t) { if (t + 4 > tris) return false; V3 at4[4]; int found = 0, uses[4] = {};
+        for (size_t v = t * 3; v < t * 3 + 12; v++) { const V3 a = pos(I[v]); int k = 0; while (k < found && dot(at4[k] - a, at4[k] - a) > 1e-8f) k++; if (k == 4 || dot(a - at4[0], a - at4[0]) * float(found > 0) > .2f * .2f) return false; if (k == found) at4[found++] = a; uses[k]++; }
+        return found == 4 && *std::min_element(uses, uses + 4) >= 2; };
       for (size_t t = 0; t < tris; t++) {
         V3 p[3], n[3], c[3]; float uv[3][2]; for (int k = 0; k < 3; k++) { uint32_t v = I[t * 3 + size_t(k)]; p[k] = q.point(pos(v)); n[k] = nor(v); c[k] = col(v); uv[k][0] = U[v * 2]; uv[k][1] = U[v * 2 + 1]; }
         if (away(p[0]) > REACH) continue; uint32_t v0 = I[t * 3]; float g = shines(L[v0]);
@@ -201,11 +207,10 @@ int main(int argc, char** argv) {
         if (R.empty()) {
           if (auto it = seatsAt.find({int(std::floor(p[0].x)), int(std::floor(p[0].z))}); it != seatsAt.end()) { bool small = false; for (size_t k : it->second) { const V3 o = seats[k].table; bool in = seats[k].terrace; for (int i = 0; i < 3 && in; i++) in = std::hypot(p[i].x - o.x, p[i].z - o.z) < .3f && p[i].y > o.y + .7385f && p[i].y < o.y + .9f; if (!in || (std::fabs(n[0].y) > .5f && std::max({p[0].y, p[1].y, p[2].y}) < o.y + .75f)) continue;
               OnTable& e = onTables[{int(std::lround(o.x * 100)), int(std::lround(o.z * 100))}]; const int w = g > .02f && c[0].x > c[0].z * 1.5f ? 0 : 1; if (std::fabs(n[0].y) > .5f) { const V3 lo{std::min({p[0].x, p[1].x, p[2].x}), 0, std::min({p[0].z, p[1].z, p[2].z})}, hi{std::max({p[0].x, p[1].x, p[2].x}), 0, std::max({p[0].z, p[1].z, p[2].z})}; e.sum[w] = e.sum[w] + (lo + hi) * .5f; e.n[w]++; } small = true; break; } if (small) continue; }
-          if (std::lround(Q[v0]) == 0 && g < .3f && c[0].y > c[0].x && c[0].y > c[0].z * 1.15f) { // leaves of the plant boxes: from half a square each to a pointed leaf, folded along its rib
-            int tip = 0; float least = 1e9f; for (int k = 0; k < 3; k++) { const V3 e = p[(k + 1) % 3] - p[(k + 2) % 3]; if (dot(e, e) < least) { least = dot(e, e); tip = k; } }
-            const V3 b = (p[(tip + 1) % 3] + p[(tip + 2) % 3]) * .5f, way = p[tip] - b; if (dot(way, way) < .16f * .16f && least > 1e-6f) { if (away(p[0]) > NEAR * .7f) { world.tri(p, n, c, mats("café leaf", {.rough = .62f, .spec = .3f})); continue; }
-              const V3 face = norm(cross(p[1] - p[0], p[2] - p[0])), s1 = norm(cross(face, way)) * (std::sqrt(least) * .36f), foot = b - way * .12f, top = b + way * 1.1f - V3{0, .012f, 0}, wide = b + way * .3f, lift = face * .005f; const V3 dark = c[0] * .8f; const uint16_t lf = mats("café leaf", {.rough = .62f, .spec = .3f});
-              world.quad(foot, wide + s1 + lift, top, foot, c[0], lf); world.quad(foot, top, wide - s1 + lift, foot, dark, lf); continue; } }
+          if (std::lround(Q[v0]) == 0 && g < .3f && c[0].y > c[0].x && c[0].y > c[0].z * 1.15f && bothSides(t)) { // a leaf of the plant boxes: near by a twig of a real plant takes its place
+            if (away(p[0]) < std::min(NEAR * .7f, 22.f)) twigs.push_back({(p[0] + p[1] + p[2]) * (1 / 3.f), c[0]});
+            else for (size_t f = t; f < t + 4; f++) { for (int k = 0; k < 3; k++) { const uint32_t v = I[f * 3 + size_t(k)]; p[k] = q.point(pos(v)); n[k] = nor(v); } world.tri(p, n, c, mats("café leaf", {.rough = .7f, .kind = M_LEAF})); }
+            t += 3; continue; }
           if (Seat* q = partOfSeat(p)) { q->paint = c[0]; q->seen = true; continue; }
           if (L[v0] < -1.5f) continue; // the cards that say "Stängt": it is early evening
           int k = int(Q[v0] + .5f); static const char* names[] = {"shop sign", "awning cloth", "shop wood", "shop board", "shop metal", "shop stone"}; k = std::clamp(k, 0, 5); int b = int(g * 5 + .5f);
@@ -477,6 +482,7 @@ int main(int argc, char** argv) {
     for (auto& l : leaves) lay(l, 0); }
   tally("");
   for (size_t i = 0; i < bulbs.size(); i++) { const auto& q = bulbs[i]; lampString(world, mats, s, {q[0], q[1], q[2]}, {q[3], q[4], q[5]}, q[6], uint32_t(i) + 77); }
+  { const size_t was = world.tris(); plantBoxes(world, mats, twigs); report["plants of the cafés"] += world.tris() - was; }
   for (size_t i = 0; i < strings.size(); i++) garland(world, mats, s, strings[i][0], strings[i][1], uint32_t(i) + 7);
   for (auto& e : signs) { // the line and where it goes, in amber lamps: before the driver and above the first window on each side
     static const std::map<char, std::array<const char*, 7>> font = {{'5', {"#####", "#....", "####.", "....#", "....#", "#...#", ".###."}}, {'T', {"#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."}}, {'O', {".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."}}, {'R', {"####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"}}, {'P', {"####.", "#...#", "#...#", "####.", "#....", "#....", "#...."}}};
@@ -488,13 +494,13 @@ int main(int argc, char** argv) {
     Instance i{}; const float h = cosf(e.turn), q = sinf(e.turn), a = height(e.x + q * 1.5f, e.z + h * 1.5f), b = height(e.x - q * 1.5f, e.z - h * 1.5f), sl = (a - b) / 3, k = 1 / std::sqrt(1 + sl * sl); // stands like the carriage, see `extras` above
     const float m[12] = {h, -q * sl * k, q * k, e.x, 0, k, sl * k, (a + b) / 2, -q, -h * sl * k, h * k, e.z}; memcpy(i.m, m, sizeof m); i.tint = 0xffffffff; if (MOVING > 0 && e.speed > 0) i.pad = actor(e.x, e.z, e.turn, 1, e.speed); report["tram signs"] += o.tris(); many.push_back({std::move(o), {i}}); }
   if (!seats.empty()) { // chairs of cane where the game has wooden ones, else of painted steel; blankets, and some who sit outside even in December
-    std::vector<Instance> cane, steel, wool; uint32_t dice = 4711; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; }; size_t out = 0; const uint16_t china = mats("guest china", {.color = {.75f, .74f, .7f}, .rough = .2f});
+    std::vector<Instance> cane, steel, wool; uint32_t dice = 4711; auto roll = [&] { dice = dice * 1664525u + 1013904223u; return float(dice >> 16) / 65536; }; size_t out = 0; const size_t turn = opt.count("guests") ? size_t(atoi(opt["guests"].c_str())) : 0; const uint16_t china = mats("guest china", {.color = {.75f, .74f, .7f}, .rough = .2f});
     static const V3 wools[] = {{.34f, .045f, .035f}, {.22f, .22f, .23f}, {.5f, .45f, .36f}, {.05f, .1f, .16f}}; const bool winter = opt.count("season") && opt["season"] == "winter";
     for (auto& q : seats) { if (!q.seen || away(q.at) > MID) continue; const V3 to = norm(V3{q.table.x - q.at.x, 0, q.table.z - q.at.z}); const float house = std::floor(q.table.x / 9) + std::floor(q.table.z / 9) * 7; const bool taken = opt.count("people") && q.roofed && roll() < (winter ? .3f : .6f), warm = !taken && winter && q.roofed && roll() < .45f;
       const float a = std::atan2(to.x, to.z) + (roll() - .5f) * (taken ? .2f : .45f), c = cosf(a), t = sinf(a); Instance i{}; const float m[12] = {c, 0, t, q.at.x, 0, 1, 0, q.at.y, -t, 0, c, q.at.z}; memcpy(i.m, m, sizeof m); i.seed = uint32_t(cane.size() + steel.size());
       const V3 p = q.paint; if (p.x > p.z * 1.8f && p.y > p.z * 1.2f) cane.push_back(i); else { i.tint = pack8(p); steel.push_back(i); }
       if (warm) { i.tint = pack8(wools[(uint32_t(int(house)) + (roll() < .2f)) % 4]); wool.push_back(i); }
-      if (taken) { riders.push_back({q.at, int((out * 3) % 5) * 3, true, a, 0, 0}); /* five people: a figure takes 19 000 triangles */ out++; const V3 cup = q.table + V3{0, .741f, 0} - to * .2f + V3{to.z, 0, -to.x} * .1f; tube(world, cup, cup + V3{0, .006f, 0}, .07f, 12, china, {1, 1, 1}); tube(world, cup + V3{0, .006f, 0}, cup + V3{0, .07f, 0}, .026f, 10, china, {1, 1, 1}, .04f); } }
+      if (taken) { riders.push_back({q.at, int((out * 3 + turn) % 5) * 3, true, a, 0, 0}); /* five people: a figure takes 19 000 triangles; --guests 1 to 4 seats them in another order */ out++; const V3 cup = q.table + V3{0, .741f, 0} - to * .2f + V3{to.z, 0, -to.x} * .1f; tube(world, cup, cup + V3{0, .006f, 0}, .07f, 12, china, {1, 1, 1}); tube(world, cup + V3{0, .006f, 0}, cup + V3{0, .07f, 0}, .026f, 10, china, {1, 1, 1}, .04f); } }
     const uint16_t wax = mats("guest candle", {.emit = {60, 32, 11}, .kind = M_EMIT, .extra = .15f}), jar = mats("candle jar", {.color = {.95f, .6f, .28f}, .rough = .02f, .kind = M_GLASS}), clear2 = mats("clear glass", {.color = {.5f, .6f, .6f}, .rough = .02f, .kind = M_GLASS});
     for (auto& [key, e] : onTables) { V3 at{float(key.first) / 100, 0, float(key.second) / 100}; if (away(at) > MID) continue; float y = 0; for (auto& q : seats) if (std::hypot(q.table.x - at.x, q.table.z - at.z) < .02f) { y = q.table.y + .741f; break; }
       if (e.n[0] > 0) { V3 c = e.sum[0] * (1 / e.n[0]); c.y = y; tube(world, c, c + V3{0, .075f, 0}, .034f, 14, jar, {1, 1, 1}, .04f); tube(world, c + V3{0, .002f, 0}, c + V3{0, .03f, 0}, .028f, 10, china, {.9f, .82f, .65f}); tube(world, c + V3{0, .032f, 0}, c + V3{0, .05f, 0}, .006f, 6, wax, {1, 1, 1}, .001f); }
