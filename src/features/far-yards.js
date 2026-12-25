@@ -5,7 +5,7 @@ import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { GRAVEL as KVIBERG_GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
-import { TRAM_BLOCKS, TRAM_COURTS, TRAM_GRAVEL, TRAM_ROWS, TRAM_YARDS } from '../yards/kviberg-tram-yards.js';
+import { TRAM_BLOCKS, TRAM_COURTS, TRAM_GRAVEL, TRAM_PLAY, TRAM_ROWS, TRAM_YARDS } from '../yards/kviberg-tram-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain } from '../core/board-look.js';
@@ -137,7 +137,7 @@ function standing(ctx, material) {
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
     return [new THREE.BoxGeometry(long, top - foot, wide).rotateY(a).translate(x, y + (foot + top) / 2, z), colour];
   });
-  const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
+  const things = [...PLAY, ...TRAM_PLAY].map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
   ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
   const pieces = [grain(THREE, model(THREE, parts), parts, () => 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];

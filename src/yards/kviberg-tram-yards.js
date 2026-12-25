@@ -102,12 +102,16 @@ export const TRAM_COURTS = [
   [SETTS, [[3224, -2906.5], [3300, -2893], [3308.5, -2894.5], [3309.5, -2909], [3305, -2906], [3301.5, -2897.6], [3224, -2911]]],
 ];
 
-const HEDGE = '#3f4a2c';
-/** A hedge in pieces short enough for a slope. */
-const hedge = (wide, high, line, colour = HEDGE) => line.slice(1).flatMap(([u, v], i) => {
-  const [x, z] = line[i], long = Math.hypot(u - x, v - z), n = Math.ceil(long / 3), at = (k, a, b) => a + ((b - a) * (k + 0.5)) / n;
-  return Array.from({ length: n }, (_, k) => [at(k, x, u), at(k, z, v), long / n + 0.2, wide, high, (Math.atan2(z - v, u - x) * 180) / Math.PI, colour]);
+/** A hedge along a line, in pieces short enough for a slope, `rows` abreast, as PLACE_ROWS in harlanda-places.js. */
+const hedge = (high, line, rows = 1, kind = 'hedge') => line.slice(1).flatMap(([u, v], i) => {
+  const [x, z] = line[i], long = Math.hypot(u - x, v - z), dx = (u - x) / long, dz = (v - z) / long, n = Math.ceil(long / 6);
+  return Array.from({ length: n * rows }, (_, k) => {
+    const at = ((k % n) + 0.5) * (long / n), off = (Math.floor(k / n) - (rows - 1) / 2) * 0.95;
+    return [x + dx * at - dz * off, z + dz * at + dx * off, dx, dz, long / n, high, kind];
+  });
 });
+/** A low railing along a line. */
+const rail = (x, z0, z1) => [x, (z0 + z1) / 2, 0.1, z1 - z0, 1.1, 0, '#4d6f69'];
 /** A frame of white pipes round the ball court, and its short walls. */
 const goal = (x, z) => [[x, z, 7, 0.12, 1.1, 0, '#4d6f69'], ...[-3.5, 3.5].map((u) => [x + u, z, 0.12, 0.12, 2.6, 0, '#4d6f69']), [x, z, 7, 0.1, 0.1, 0, '#4d6f69', 2.5]];
 
@@ -116,10 +120,23 @@ export const TRAM_BLOCKS = [
   // The filling station's roof on six posts, its orange edge, and the island of the pumps
   [3423.6, -3208.2, 19.6, 17, 0.7, -2, '#cdd2d0', 4.2], [3423.3, -3199.7, 19.6, 0.12, 0.7, -2, '#c9692f', 4.2], ...[-6.5, 0, 6.5].flatMap((u) => [-4, 4].map((v) => [3423.6 + u, -3208.2 + v, 0.28, 0.28, 4.2, 0, '#b9bdbb'])),
   ...[-4, 4].map((v) => [3423.6, -3208.2 + v, 15.5, 1.1, 0.16, -2, '#a9a49b']),
-  ...hedge(3.6, 1.7, [[3632, -2963], [3634.2, -2949]]), ...hedge(3.6, 1.7, [[3655, -2978], [3658.8, -2959.5]]), ...hedge(3.6, 1.7, [[3677, -2993], [3685, -2967.5]]), ...hedge(3.4, 1.7, [[3606.2, -2948], [3607.5, -2942]]),
-  // Low hedges in arcs round the round place, and rows of shrubs by the bays in the west
-  ...hedge(1, 0.9, arc(3621, -3070, 17, 128, 228, 6), '#5a4a34'), ...hedge(1, 0.9, arc(3621, -3070, 12, 255, 358, 6), '#5a4a34'), ...hedge(1.2, 0.8, [[3554.6, -3082], [3557.5, -3052], [3560.5, -3031]], '#5a4335'),
-  // Beech hedges round the gardens of the new quarter
-  ...hedge(0.8, 1.1, [[3482.5, -2788.5], [3493.6, -2765.5]], '#8a5636'), ...hedge(0.8, 1.1, [[3682, -2900.5], [3690, -2901.5], [3699, -2901], [3707, -2907]], '#8a5636'), ...hedge(0.8, 1.1, [[3681, -2890], [3687, -2882], [3687.6, -2871]], '#8a5636'),
-  ...goal(3754, -3228.5), ...goal(3754, -3208.5), ...[-1, 1].flatMap((s) => hedge(0.1, 1.1, [[3754 + s * 3.6, -3228.5], [3754 + s * 3.6, -3208.5]], '#4d6f69')),
+  ...goal(3754, -3228.5), ...goal(3754, -3208.5), rail(3750.4, -3228.5, -3208.5), rail(3757.6, -3228.5, -3208.5),
+];
+
+/** Hedges and shrubs, for place.js. */
+export const TRAM_HEDGES = [
+  // Broad ones between the car parks of Kvibergs Terrasser
+  ...hedge(1.7, [[3632, -2963], [3634.2, -2949]], 5), ...hedge(1.7, [[3655, -2978], [3658.8, -2959.5]], 5), ...hedge(1.7, [[3677, -2993], [3685, -2967.5]], 5), ...hedge(1.7, [[3606.2, -2948], [3607.5, -2942]], 5),
+  // Low ones in arcs round the round place, and shrubs by the bays in the west
+  ...hedge(0.9, arc(3621, -3070, 17, 128, 228, 6)), ...hedge(0.9, arc(3621, -3070, 12, 255, 358, 6)), ...hedge(0.8, [[3554.6, -3082], [3557.5, -3052], [3560.5, -3031]], 1, 'shrubs'),
+  // Round the gardens of the new quarter
+  ...hedge(1.1, [[3482.5, -2788.5], [3493.6, -2765.5]]), ...hedge(1.1, [[3682, -2900.5], [3690, -2901.5], [3699, -2901], [3707, -2907]]), ...hedge(1.1, [[3681, -2890], [3687, -2882], [3687.6, -2871]]),
+];
+
+/** What one plays on, as PLAY there. That something stands in each yard is seen, which sort it is a guess. */
+export const TRAM_PLAY = [
+  ['tower', 3666, -2800, 0.4, 0.5, 1], ['swings', 3676.5, -2808, 0.3, 0.4, 3], ['nest', 3657, -2797, 1.1, 0.4, 0], ['rocker', 3683, -2801, 0.5, 0.3, 2],
+  ['nest', 3702, -2890, 0.3, 0.5, 1], ['rocker', 3696.5, -2885, 1.2, 0.4, 0], ['logs', 3697, -2891.5, 0.7, 0.5, 3],
+  ['pyramid', 3606.5, -3143.8, 0.2, 0.5, 1], ['logs', 3622, -3146.3, 0.1, 0.5, 3], ['rocker', 3592.6, -3172.3, 0.4, 0.4, 2],
+  ['swings', 3625, -3058.9, 0.2, 0.5, 3], ['rocker', 3615.5, -3059.8, 0.7, 0.4, 0],
 ];
