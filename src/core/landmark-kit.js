@@ -22,6 +22,7 @@ export const C = {
 export const KIND = {
   rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
   roofing: 18, paving: 19, enamel: 20, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  curtain: 21, curtainLit: 53, blind: 85, blindLit: 117, // cloth right behind such a pane, dark or against a lit room
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -230,15 +231,17 @@ ${physical ? COATED_PANES : PANES}
 }
 
 // Window panes: a dark room behind a mirror of the street and the sky, stronger at grazing angles.
-const PANES = /* glsl */ `
-        if (vKind > 13.5 && vKind < 15.5) {
+const MIRROR = /* glsl */ `
+        {
           vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
           vec4 street = across(R, normal);
           vec3 mirror = airMirrored(R * mat3(viewMatrix), uHaze) * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
           float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
-        }
+        }`;
+const PANES = /* glsl */ `
+        if (vKind > 13.5 && vKind < 15.5 || vKind > 20.5) ${MIRROR}
         if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
           vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);
           vec4 street = across(R, normal);
@@ -248,6 +251,7 @@ const PANES = /* glsl */ `
         }`;
 // Cinematic mirrors the real sky, and window glass greys its deep blue.
 const COATED_PANES = /* glsl */ `
+        if (vKind > 20.5) ${MIRROR}
         if (vKind > 13.5 && vKind < 15.5 || abs(vKind - 9.0) < 0.5) {
           vec3 V = normalize(vViewPosition), day = outgoingLight - totalEmissiveRadiance;
           day = mix(day, vec3(dot(day, vec3(0.3, 0.59, 0.11))), 0.45) * (1.25 + 0.15 * sin(vPane * 7.0));
@@ -331,6 +335,11 @@ float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 *
 vec3 drawn(vec3 c) {
   int k = int(vKind + 0.5);
   if (k == 0 || (k > 8 && k < 16)) return c;
+  if (k == 21) { // cloth behind a pane: a curtain hangs in folds, a blind is smooth
+    if (vPane > 1.5) return c * (0.94 + 0.1 * sNoise(vSurf * vec2(1.3, 0.5)));
+    float x = vSurf.x * 13.0 + 1.6 * sNoise(vSurf * vec2(3.1, 0.35)), fold = 0.5 + 0.5 * sin(6.2832 * x);
+    return c * mix(0.78, 0.5 + 0.5 * fold + 0.12 * sNoise(vec2(x * 0.9, 7.0)), 1.0 - smoothstep(0.012, 0.035, max(fwidth(vSurf.x), 0.0)));
+  }
   if (k == 20 && vPane > 0.5) { // kind 52: rows of stadium seats, 0.5 m apart; blue ones mixed with pale blue and green, a few orange in threes
     vec2 q = vSurf / vec2(0.5, 0.85), pq = fwidth(q);
     float near = 1.0 - smoothstep(0.25, 0.9, max(pq.x, pq.y)), h = sHash(floor(q) + 17.0), blue = step(c.g, c.b);
@@ -426,7 +435,7 @@ vec3 surface(vec3 c) {
     c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
     return c * mix(vec3(1.0), sPhoto.tint, photoOn);
   }
-  if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
+  if (k == 0 || (k > 8 && k < 16) || k > 19) return drawn(c);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
   if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
@@ -486,7 +495,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(m, v), 0.0, 1.0), 5.0);
     return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);
   }
-  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16 && k != 13)) return c;
+  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16 && k != 13) || k == 21) return c;
   float level = smoothstep(0.6, 0.95, up);
   float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
   return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));
@@ -522,6 +531,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
+  if (k == 21) return mod(vPane, 2.0) < 0.5 ? vec3(0.0) : c * vec3(1.0, 0.6, 0.27) * 0.75; // the lamp of the room shines through
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
   if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a slate roof in blue light, brighter where a lamp stands
   if (k == 10 && vPane > 5.5) return c * vec3(0.95, 1.05, 0.1) * mix(0.28, 0.95, clamp(vSpot.y / 3.4, 0.0, 1.0)); // kind 202: a wall under yellow-green lamps 3 m up

@@ -7,6 +7,10 @@ import { inBlocks } from '../../landmarks/gateways.js';
 
 // Same glass by day; at night a lit hall, a lit room with furniture, or dark.
 export const LIT = paint('#36454f', 'paneLit'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
+// What hangs behind the panes, each cloth dark and against a lit room: linen, white, grey, rust, blue. Blinds: cream and white.
+const cloth = (hexes, kind) => hexes.map(([dark, lit]) => [paint(dark, kind), paint(lit, `${kind}Lit`)]);
+const CURTAINS = cloth([['#d6c9ac', '#d6c9ad'], ['#e8e4da', '#e8e4db'], ['#e6e1d5', '#e6e1d6'], ['#a9aaa4', '#a9aaa5'], ['#a0604a', '#a0604b'], ['#6f8291', '#6f8292']], 'curtain');
+const BLINDS = cloth([['#dcd3bd', '#dcd3be'], ['#e4e1d9', '#e4e1da']], 'blind');
 const BRASS = paint('#8d7747', 0), IRONWORK = paint('#1f2122', 0), SEAM = paint('#15110e', 0), PIPE = paint('#4a4f50', 0), DIAL = paint('#f4f1e6', 'smooth');
 
 /** The same timber, planed and varnished: a little lighter and without the pattern of boards. */
@@ -64,9 +68,28 @@ export function boarded(f, e, y0, y1, shade, holes = []) {
 export const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);
 export const posts = (f, e, y0, y1, step, w, d, hex, end = 0) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = end; i <= n - end; i++) f.block(e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n, ...e.n, w, y0, y1, d, hex); };
 
-export function facade(p, seed = 1, litGlass = ROOM) {
+/** `home`: people live here and have curtains; elsewhere a few blinds are down. Halls (LIT) have neither. */
+export function facade(p, seed = 1, litGlass = ROOM, home = false) {
   const lists = new Map(), openings = [];
   let count = 0;
+  /** Curtains or a blind behind a pane `hw` to each side and `h` high, drawn with quad(hex, corners): the glass is what they leave free. False: nothing hangs there. */
+  const dressed = (glass, own, hw, h, lit, o, quad) => {
+    if (o.glass || o.point || litGlass === LIT || lit > 0.6 || hw < 0.28 || hw > 1.1 || h < 0.9 || h > 2.6) return false;
+    const what = hash01(own * 31 + 5), size = hash01(own * 17 + 3), of = (all, n) => all[Math.floor(n * all.length)][glass === litGlass ? 1 : 0];
+    if (what < (home ? 0.12 : 0.24)) { // a blind, some a little way down, some nearly all
+      const low = h * (size < 0.8 ? 0.85 - size * 0.7 : 0.06);
+      quad(of(BLINDS, hash01(seed * 13)), [-hw, low], [hw, low], [hw, h], [-hw, h]);
+      quad(glass, [-hw, 0], [hw, 0], [hw, low], [-hw, low]);
+      return true;
+    }
+    if (!home || what > 0.72) return false;
+    const hex = of(CURTAINS, hash01(own * 7 + 11)), low = what < 0.3 ? h - 0.3 : h; // a short valance along the top, or none
+    const top = hw - 0.07 - hw * (0.22 + 0.2 * size), foot = what > 0.55 ? hw - 0.07 - hw * 0.12 : top; // hanging straight, or drawn aside
+    if (low < h) quad(hex, [-hw, low], [hw, low], [hw, h], [-hw, h]);
+    for (const s of [-1, 1]) quad(hex, [s * foot, 0], [s * hw, 0], [s * hw, low], [s * top, low]);
+    quad(glass, [-foot, 0], [foot, 0], [top, low], [-top, low]);
+    return true;
+  };
   /** Door leaves in an opening: framed timber with sunk panels, a dark seam between them, handles and a kick plate. Above
    * the transom a fanlight (`fan`), or more timber. `panes` = the upper panels are glass;
    * `planks` = boards on iron straps, for medieval-looking and storehouse doors. */
@@ -166,7 +189,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     window(x, z, nx, nz, y, w, h, o = {}) {
       const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
       const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? litGlass : UNLIT);
-      count++;
+      const own = seed * 7919 + count++;
       // No window or door where a gateway will be cut (landmarks/gateways.js): half of one would be left.
       if (f.gates.length) for (let u = -w / 2 - fw; u <= w / 2 + fw; u += (w / 2 + fw) / 4) for (const v of [0.1, h / 2, h - 0.1]) if (inBlocks(f.gates, x + nz * u, y + v, z - nx * u)) return;
       // Timber with an upright in it and few rails is a door; many rails are louvres.
@@ -190,7 +213,9 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
-      if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
+      const fan = (l) => { for (let i = 1; i + 1 < l.length; i++) f.tri(glass, pt(l[0], g), pt(l[i], g), pt(l[i + 1], g), N); };
+      if (!door && !dressed(glass, own, hw, rise, lit, o, (hex, ...q) => f.quad(hex, ...q.map((v) => pt(v, g)), N))) fan(inn);
+      else if (!door && rise < h) fan(inn.slice(1, -1)); // the round head over the cloth
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(o.bar ?? frame, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {
         const ext = line(fw), n = inn.length;
