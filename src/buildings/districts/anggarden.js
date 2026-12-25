@@ -44,6 +44,10 @@ export const LOOKS = {
   angStoreRed: { style: PLAIN, walls: [WHITE], roof: 'gabled', sheet: '#b0605c', pitch: 0.45 },
   angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
   angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(DARK, '#454e55') },
+  // The park's work yard in Slottsskogen: sheds under pale or grey sheet, the walls a guess.
+  parkLong: { style: PLAIN, walls: ['#59665a'], roof: 'gabled', sheet: '#aab6b8', pitch: 0.3 },
+  parkGrey: { style: PLAIN, walls: ['#59665a'], roof: 'gabled', sheet: '#69747d', pitch: 0.2 },
+  parkPale: { style: PLAIN, walls: ['#8c8f88'], roof: 'gabled', sheet: '#d3d3c8', pitch: 0.12 },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark sheet.
   angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 2 },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
@@ -123,6 +127,8 @@ const HOUSES = [
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
   // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py.
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1021, 2789, 'botWing'], [-1012, 2805, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
+  // The park's work yard.
+  [-1934, 2710, 'parkLong'], [-1916, 2703, 'parkGrey'], [-1907, 2701, 'parkPale'], [-1925, 2731, 'parkPale'], [-1894, 2718, 'angGarageFlat'],
   // Medicinareberget.
   [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniPale'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
   [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
