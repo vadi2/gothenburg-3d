@@ -43,8 +43,8 @@ SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "underpass": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second. An underpass holds only cycle paths, unless a bridge is near
-LANDS = 8.0      # m
+KEEP = {"bridge": (0.0, 2.0), "landing": (0.0, 2.0), "tunnel": (5.0, 12.0), "underpass": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second. An underpass holds only cycle paths, unless a bridge is near
+LANDS = (2.0, 8.0)  # m of a bridge from its end: within the first nothing moves, within the second nothing rises, or it would come through the deck. Paths pass below that near
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says. Likewise streets round an underpass, by their distance from it, but they take longer if they are far off; none if a bridge's edge is nearer to the underpass than the first
 DEEP = 40.0       # m before the mouths of TUNNELS where a track has no say either: the hill above would pull it up
@@ -339,11 +339,11 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
         np.maximum.at(own, a[shared], np.clip(step[shared] / STEP_UP - 1, 0, 1))
     ask = eased(tree, P, own, SPREAD)
     inside = (P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE)
-    may = np.where(bike, free(P, KEEP), free(P))
-    ask *= may * inside
-
     y0, n = ground(P), len(P)
     under, higher = below(P, K, segments, y0, ends, under_streets, data, raw)
+    up = higher > -0.1
+    may = np.where(bike, free(P, up, KEEP), free(P, up))
+    ask *= may * inside
     under *= inside
     y0 += higher * inside
     ask = np.maximum(ask, under * may)
@@ -384,7 +384,7 @@ def main(data, raw):
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
 
     # Where nothing moves
-    keep, decks, tunnels, passages = {"bridge": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], [], []
+    keep, decks, tunnels, passages = {"bridge": [], "landing": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], [], []
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
@@ -396,8 +396,9 @@ def main(data, raw):
                 for tip, back in ((q[0], q[1]), (q[-1], q[-2])):  # where the map ends, the game takes the bridge on to the hill (spanHills in src/bridges/plan.js)
                     if min(tip[0] - west, east - tip[0], tip[1] - south, north - tip[1]) < 1:
                         decks.append(LineString([tip, tip + (tip - back) / np.hypot(*(tip - back)) * 1.5 * EDGE]).buffer(half))
-                for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
-                    keep["bridge"].append(end.buffer(half, cap_style="flat"))
+                for near, long in zip(("landing", "bridge"), LANDS):
+                    for end in (substring(line, 0, long), substring(line, -long, line.length)) if line.length > long else (line,):
+                        keep[near].append(end.buffer(half, cap_style="flat"))
     spans = [substring(LineString(np.reshape(s["p"], (-1, 2)) / 10), a, b) for s in segments for a, b in np.reshape(s.get("bs", []), (-1, 2)) / 10]  # bridges that are a part of a longer line
     by_bridge = shapely.distance(passages, shapely.union_all(decks + spans)) < UNDER[0]  # its edges hang on the ground as it is: there an underpass holds the streets too
     below_streets = []
@@ -410,13 +411,14 @@ def main(data, raw):
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
 
-    def free(p, kinds=[k for k in KEEP if k != "underpass"]):
-        """How far each place may move, 0..1, by these kinds of KEEP. Underpasses only if asked for: they hold nothing but cycle paths."""
+    def free(p, up, kinds=[k for k in KEEP if k != "underpass"]):
+        """How far each place may move, 0..1, by these kinds of KEEP. up: which of them would rise. Underpasses only if asked for: they hold nothing but cycle paths."""
         out, points = np.ones(len(p)), shapely.points(p)
         for k in kinds:
             none, full = KEEP[k]
             i, far = shapely.STRtree(keep[k]).query_nearest(points, max_distance=full, return_distance=True, all_matches=False)
-            out[i[0]] = np.minimum(out[i[0]], smooth((far - none) / (full - none)))
+            much = smooth((far - none) / (full - none))
+            out[i[0]] = np.minimum(out[i[0]], much if k != "bridge" else np.where(up[i[0]], much, 1))
         return out
 
     # The streets and tracks first, as if there were no cycle paths; then the paths too, which come to the streets as they lie
@@ -450,11 +452,11 @@ def main(data, raw):
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
     old, streets_, total, sum_, least = ground(Q), cKDTree(P), np.zeros(len(Q)), np.zeros(len(Q)), np.full(len(Q), 1e9)
     # Above an underpass that is not near a bridge, between its mouths and beside the streets, lies the bank that the scan has. The paths have no say there, nor right in front of it, where ways_down digs.
-    may = free(P, ["underpass"])  # asked only for the paths
+    may = free(P, None, ["underpass"])  # asked only for the paths
     roof, points = np.zeros(len(Q)), shapely.points(Q)
     for line in below_streets:
         at = shapely.line_locate_point(line, points)
-        roof = np.maximum(roof, np.clip(np.minimum(at, line.length - at) / (fine / 2), 0, 1) * (1 - smooth(shapely.distance(line, points) / LANDS - 1)))
+        roof = np.maximum(roof, np.clip(np.minimum(at, line.length - at) / (fine / 2), 0, 1) * (1 - smooth(shapely.distance(line, points) / LANDS[1] - 1)))
     for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
@@ -470,10 +472,10 @@ def main(data, raw):
         np.minimum.at(least, q, edge + reach * (1 - say))
     move = np.divide(sum_, total, out=np.zeros(len(Q)), where=total > 0)
     wide = np.where(move > 0, np.clip(move * 4.5, *FILL), np.clip(-move * 2.2, *BANK))
-    move *= (1 - smooth(least / wide)) * free(Q)
+    move *= (1 - smooth(least / wide)) * free(Q, move > 0)
     row, col = np.clip(L[:, 1] - r0, 0, much.shape[0] - 1), np.clip(L[:, 0] - c0, 0, much.shape[1] - 1)
     rock = much[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0]))
-    rock = np.maximum(rock, yard[row, col] * smooth((least - BESIDE[0]) / np.maximum(BESIDE[1] - BESIDE[0], MEET * np.abs(off[row, col] - move)))) * free(Q)
+    rock = np.maximum(rock, yard[row, col] * smooth((least - BESIDE[0]) / np.maximum(BESIDE[1] - BESIDE[0], MEET * np.abs(off[row, col] - move)))) * free(Q, off[row, col] > move)
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
