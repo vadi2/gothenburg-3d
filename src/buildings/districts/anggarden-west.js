@@ -1,0 +1,42 @@
+// Villas of Änggården that stand by themselves west and south of the rows, whose roofs the map's plain outlines do not tell: gables across the ridge, small gables, dormers, one roof with a single slope.
+// Read house by house off the city's aerial photos of 2021 and 2025, with its survey (Baskarta) over them. Walls: a guess, as in guldheden-singles.js. docs/reference/anggarden.md
+import { WOOD } from '../styles.js';
+import { groundAll } from './ground-doors.js';
+import { houseAt, settleHouses } from './settle.js';
+
+const PALE = '#dedacd', YELLOW = '#d9c896', WHITE = '#e4e3de';
+const villa = (wall, more) => ({ style: WOOD, roof: 'gabled', walls: [wall], ...more });
+export const LOOKS = {
+  awDark: villa(PALE, { felt: '#6b7073' }),
+  awGrey: villa(WHITE, { felt: '#7d8183' }),
+  awOrange: villa(PALE, { felt: '#c98f68' }),
+  awBrick: villa(YELLOW, { felt: '#b57c69' }),
+  awBrown: villa(YELLOW, { felt: '#94796c' }),
+  awRed: villa(PALE, { sheet: '#8a4841' }),
+  awSlope: villa(WHITE, { roof: 'skillion', felt: '#b87b5c', pitch: 0.6, falls: [-1300, -3279] }), // the survey: 4.8 m lower in the west than in the east
+};
+groundAll(LOOKS);
+
+/** x, z of the middle of the house (m, east and south), its look, and its roof in the words of gables.js. */
+const VILLAS = [
+  // By the southern slope
+  [-1401, 3493, 'awDark', 'V L@0:6.5'], [-1429, 3489, 'awOrange', 'UD@-0.5:6'],
+  // Along the main road, from north to south
+  [-1565, 3533, 'awGrey', 'U@1:6.5'], [-1569, 3555, 'awDark', 'UD@1.5:6.5 d@-3.6:2.4'], [-1540, 3557, 'awBrick', 'U@0:8 d@0:3.6'], [-1572, 3580, 'awDark', 'D@2.3:3 D@-1.1:3'],
+  [-1531, 3580, 'awRed', 'V R@-2.2:3.5'], [-1577, 3606, 'awBrown', 'UD@0.8:6'], [-1544, 3617, 'awRed', 'V L@0:8'],
+  [-1525, 3682, 'awOrange', 'U@0.8:5 D@3.7:4'], [-1569, 3676, 'awGrey', 'V R@2:6.5'],
+  // Beside the Botanical Garden, and below the rows
+  [-743, 3172, 'awOrange', 'W'], [-1203, 3279, 'awSlope', ''],
+];
+
+/** Sets the looks and the roofs. Returns how many houses were found. */
+export function settle(buildings) {
+  const n = settleHouses(buildings, VILLAS.map((v) => v.slice(0, 3)), LOOKS); // the words are not for it
+  for (const b of buildings) {
+    if (!LOOKS[b.look] || !b.look.startsWith('aw')) continue;
+    const roof = houseAt(VILLAS, b.r[0])[3];
+    b.rs = LOOKS[b.look].roof;
+    if (roof) { b.gables = roof; b.attic = 1; }
+  }
+  return n;
+}

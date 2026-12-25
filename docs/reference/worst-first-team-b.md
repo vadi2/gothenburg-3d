@@ -21,7 +21,7 @@ Numbers such as 53-2 stay with their row.
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-16, 51-19, 51-21 · **T59:** 51-10, 59-3
-- **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-2
+- **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-5, 63-6, 63-8, 63-9
 - **T54:** 54-8, 54-20, 54-24, 54-29, 54-30, 54-32 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-15 to 55-17 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
@@ -190,11 +190,9 @@ Places and outlines are right here, and most colours of tiled roofs. What is mis
 
 ## T61: Änggården south of z 2900
 
-Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are right nearly everywhere. What is missing is on the roofs and behind the houses.
+Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are right nearly everywhere.
 
-| # | Place | In the game | Real | How we know | From |
-|---|---|---|---|---|---|
-| 61-2 | Single roof: -1569,3554 | Nearly black tiles, one ridge from north to south. | Dark grey, gables crossing, pale flat parts in the south-east. | A seen | from above |
+None left.
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
 

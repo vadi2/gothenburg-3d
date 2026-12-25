@@ -19,6 +19,7 @@ const VILLAS = [
   [-1032, 3179, ''], [-1013, 3173, ''], [-1050, 3185, ''], [-1070, 3193, ''], [-1226, 3184, 'd@-1.3:3.6'], [-941, 3169, 'u@4.5:1.2 u@2.5:2.4 u@-0.3:2.4'],
   [-1132, 3258, 'u@0:4.8'], [-1160, 3256, ''], [-1183, 3260, ''], [-1226, 3274, 'u@2.6:1.2 u@0.3:1.2 u@-3.8:1.2'], [-1250, 3278, ''],
 ];
+const DOORS = { '-920,2999': [-914.6, 3001.6, -925.6, 2998.7] }; // x, z: to its yard, past the shed at its north-eastern corner, and to the garden
 const HOUSES = VILLAS.map(([x, z]) => [x, z, 'angVillaWhite']);
 
 /** Sets the looks and the roofs. Returns how many houses were found. */
@@ -26,9 +27,11 @@ export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (b.look !== 'angVillaWhite') continue;
-    const roof = VILLAS[HOUSES.indexOf(houseAt(HOUSES, b.r[0]))][2];
+    const [x, z, roof] = VILLAS[HOUSES.indexOf(houseAt(HOUSES, b.r[0]))];
+    if (DOORS[`${x},${z}`]) b.doors = DOORS[`${x},${z}`];
     b.rs = roof.startsWith('Hip') ? 'hipped' : 'gabled';
     if (roof) b.gables = roof;
+    b.attic = 1;
   }
   return n;
 }
