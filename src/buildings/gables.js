@@ -15,11 +15,13 @@ const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
  * letters: dormers with a flat top. R is the end of the long side nearer to east-northeast (`EAST`),
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
+ * `~0.4`: a pitch of its own, rise per metre.
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
 export function gabledRoof(outer, text, pitch, shape, most) {
-  const box = orientedBox(outer), words = text.split(' ');
+  const box = orientedBox(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
   if (!box) return null;
+  if (own) pitch = +own.slice(1);
   const s = box.ax * EAST[0] + box.ay * EAST[1] < 0 ? -1 : 1, ax = box.ax * s, ay = box.ay * s, { cx, cy, hl, hw } = box;
   const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v];
   let wings, dormers = [];

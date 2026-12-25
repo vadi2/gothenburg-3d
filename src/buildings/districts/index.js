@@ -23,7 +23,10 @@ import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
+import * as westOddHouses from './west-odd-houses.js';
+import * as villaRoofsWest from './villa-roofs-west.js';
 import * as tolered from './tolered.js';
+import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -38,6 +41,8 @@ import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
+import * as beyondHogsbo from './beyond-hogsbo.js';
+import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -51,6 +56,7 @@ import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
+import * as kvarteretVarnamo from './varnamo.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -135,7 +141,10 @@ const DISTRICTS = [
   sannegardSlabs,
   schoolsWest,
   smallRows,
+  westOddHouses,
+  villaRoofsWest, // only roofs
   tolered,
+  gamlaMasthugget,
   gamlestaden,
   garda,
   graberget,
@@ -143,6 +152,8 @@ const DISTRICTS = [
   gubbero,
   guldheden,
   hogsbo,
+  hogsbotorp,
+  beyondHogsbo,
   hogsbohojd,
   kalltorp,
   karlJohanstorget,
@@ -159,6 +170,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
+  kvarteretVarnamo,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
