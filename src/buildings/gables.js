@@ -2,7 +2,7 @@
 // the main ridge out to a wall. Plain geometry, metres, x east and y north.
 import { inside, orientedBox } from './shapes.js';
 import { roofAt, roofPlanes } from './roofs.js';
-import { coversAt, wingsOf } from './wings.js';
+import { coversAt, wingsAt, wingsOf } from './wings.js';
 import { BAY, DORMER, DORMER_FRONT, WOOD } from './styles.js';
 
 const STEEP = 1, MOST_STEEP = 1.2, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; the most for a roof behind a raised one; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
@@ -24,9 +24,10 @@ export function houseFrame(outer) {
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
  * letters: dormers with a flat top. R is the end of the long side nearer to east-northeast (`EAST`),
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
+ * `u^@a:w`: this dormer stands on whichever wing is there, by its outer wall, not on the main roof.
  * `~0.4`: a pitch of its own, rise per metre. `U@a:w/0.3`: a gable that is not as steep as others.
  * `raised`: gables that go up past the eaves, drawn by cross-gables.js: the main roof ends at the wall behind them, and a word for the same gable is left out.
- * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
+ * Returns { wings, dormers: [[x, y, along x, along y, slope, sill, which small letter of the text it is], …], box }, or null if the outline has no such wings.
  */
 export function gabledRoof(outer, text, pitch, shape, most, raised) {
   const full = houseFrame(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
@@ -35,7 +36,7 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
   if (own) pitch = +own.slice(1);
   const { cx, cy, ax, ay, hl, hw, at } = frame;
   const su = (full.cx - cx) * ax + (full.cy - cy) * ay, sv = (full.cy - cy) * ax - (full.cx - cx) * ay; // the text counts from the middle of the house with its bays
-  let wings, dormers = [];
+  let wings, dormers = [], letter = -1;
   if (words.includes('W')) wings = wingsOf(plan, pitch, shape);
   else {
     const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1] + su, +part[2] + su] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
@@ -53,22 +54,29 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
     main.fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
   }
   for (const word of words) {
-    const found = word.match(/^([UDLR]+|[udlr]+)@(.+):([^/]+)(?:\/(.+))?$/);
+    const found = word.match(/^([UDLR]+|[udlr]+)(\^?)@(.+):([^/]+)(?:\/(.+))?$/);
     if (!found) continue;
-    const [, sides, read, wide, steep = STEEP] = found;
+    const [, sides, any, read, wide, steep = STEEP] = found;
     for (const side of sides) {
       const [du, dv] = WAYS[side.toUpperCase()], off = +read + (du ? sv : su), dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
       const [px, py] = du ? at(mu, off) : at(off, mv);
       if (raised?.some((g) => g.dx * dx + g.dy * dy > 0.9 && Math.abs((g.y - py) * dx - (g.x - px) * dy) < g.w / 2)) continue;
       const from = (d, e = 0) => (du ? at(mu + du * d, off + e) : at(off + e, mv + dv * d));
       let wall = 0;
-      for (const e of [-half / 2, 0, half / 2]) { let d = CLEAR; while (inside(outer, ...from(d, e))) d += STEP; wall = Math.max(wall, d - STEP); }
+      for (const e of [-half / 2, 0, half / 2]) {
+        let d = any ? hl + hw : CLEAR;
+        if (any) while (d > 0 && !inside(outer, ...from(d, e))) d -= STEP; // from outside: there may be a yard between the main ridge and this wing
+        else while (inside(outer, ...from(d, e))) d += STEP;
+        wall = Math.max(wall, any ? d : d - STEP);
+      }
       if (side === side.toLowerCase()) {
+        letter++;
         const sill = Math.min(SILL, main.rise - H - 0.1), n = Math.max(1, Math.round(wide / W));
-        const reach = (z) => { let d = wall; while (d > 0 && roofAt(main.planes, ...from(d)) < z) d -= STEP; return d; }; // how far out the roof is `z` high
+        const height = any ? (d) => wingsAt(wings, ...from(d)) : (d) => roofAt(main.planes, ...from(d));
+        const reach = (z) => { let d = wall; while (d > 0 && height(d) < z) d -= STEP; return d; }; // how far out the roof is `z` high
         const front = reach(sill), slope = H / (front - reach(sill + H)); // steady from its foot to where it closes, also on a gambrel roof
         // A wide one is a row of small ones, wall to wall.
-        if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill]);
+        if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill, letter]);
       } else if (wall > CLEAR + 1) {
         const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * steep, main.rise) };
         wing.planes = roofPlanes('gabled', wing, wing.rise);
@@ -158,7 +166,7 @@ export function atticWindows(outer, boxes, up) {
   return out;
 }
 
-const LIFT = 0.9; // m: foot of such a row above the lower eaves
+const LIFT = 0.65; // m: foot of such a row above the lower eaves
 
 /** The same for a house under one slope: a row of them, a bay of wood apart, along every wall that is high enough for a storey more. */
 export function upperWindows(outer, up) {
