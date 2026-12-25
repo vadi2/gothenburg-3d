@@ -8,7 +8,7 @@ const ridged = (walls, more) => ({ style: LAMELLA, walls, plain: 1, grounded: 1,
 /** A low box on the roof: corners x and z in metres, height above the ground, colour of its top. */
 const step = (h, deck, wall, ...at) => ({ style: INDUSTRY, ring: at.map((v, i) => (i % 2 ? -v : v)), h, deck, wall, cap: wall, blind: 1, noPlant: 1 });
 
-const GREEN = '#b7cdc4', GREEN_EDGE = '#c6d6cf', WHITE = '#dcdcd8', EAST = [3000, -3560];
+const GREEN = '#b7cdc4', GREEN_EDGE = '#c6d6cf', WHITE = '#dcdcd8', EAST = [3000, 3560];
 
 export const LOOKS = {
   // One long house: pale pink sheet towards the motorway, red-brown towards the hill, vents along the ridge; its annexe to the north under red felt.

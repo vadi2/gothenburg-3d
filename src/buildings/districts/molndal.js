@@ -33,7 +33,6 @@ export const LOOKS = {
   edgeMill: mill([RED], { hall: 4 }),
   edgeMillLow: mill([RED], { hall: 2 }),
   edgeOffice: mill(['#a9794e'], { dress: { panel: CREAM, sill: 0.6 } }),
-  edgeStore: mill([RED], { hall: 2, roof: 'gabled', pitch: 0.25 }),
   // Across the road: red brick with white ornaments, and the lower houses beside it.
   edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4 }),
   edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3 }),
@@ -51,7 +50,6 @@ export const LOOKS = {
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
   // The black hall: a parking deck (its cars: features/krokslatt-deck-cars.js), a hall with rooflights like saw-teeth, glass to the south, and two flat ones.
-  edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
@@ -98,9 +96,6 @@ const HOUSES = {
   edgeOffice: [
     [2584, 4070],
   ],
-  edgeStore: [
-    [2401, 4043],
-  ],
   edgeDyer: [
     [2617, 3995],
   ],
@@ -133,9 +128,6 @@ const HOUSES = {
   ],
   edgeHallSlate: [
     [2256, 3704, 50], [2274, 3727, 58],
-  ],
-  edgeBlack: [
-    [2618.8, 3888.9],
   ],
   edgeBlackDeck: [
     [2596.4, 3808.8],

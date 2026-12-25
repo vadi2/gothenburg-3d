@@ -24,6 +24,13 @@ YARDS = {
                     *(shapely.affinity.rotate(shapely.box(x - 4.6, z - 3.6, x + 4.6, z + 3.6), -17.8) for x, z in [(2784.4, 3866.4), (2790.6, 3877.6), (2793, 3888.4), (2795.6, 3899.8)]),
                     shapely.affinity.rotate(shapely.box(2796.5, 3908.5, 2803, 3915.5), -17.8)]),
         ("grass", None)]),  # all the rest
+    # Lawns in the yards of three blocks by the main street: one with a car park in its southern half, one all green, one with a path round it. Partly in the shade of the houses
+    "Krokslätts Parkgata, north": (Polygon([(2363.5, 3518), (2393, 3508.4), (2402.5, 3527), (2388, 3533), (2370.5, 3533)]), [
+        ("bare", [LineString([(2391, 3509), (2384, 3520), (2386, 3534)]).buffer(0.9)]), ("grass", None)]),
+    "Krokslätts Parkgata, west": (Polygon([(2323, 3562), (2341, 3556), (2350.5, 3577), (2332.5, 3582.5)]), [
+        ("bare", [LineString([(2341, 3556), (2338, 3566), (2342, 3580)]).buffer(0.9)]), ("grass", None)]),
+    "Krokslätts Parkgata, south": (Polygon([(2349.5, 3622), (2368.5, 3615), (2396.5, 3674.5), (2376.5, 3682.5)]), [
+        ("bare", [LineString([(2367, 3617), (2393.5, 3674), (2377, 3680.5)]).buffer(0.9), LineString([(2366, 3633), (2374, 3630)]).buffer(0.8)]), ("grass", None)]),
 }
 
 

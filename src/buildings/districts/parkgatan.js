@@ -32,7 +32,7 @@ export const LOOKS = {
   // The blocks at Fabriksgatan: dormers with red sheet in a brown roof.
   parkPink: block('#d0a89e', BROWN, { dormers: 1 }),
   parkIvory: block('#e3d9c6', BROWN, { dormers: 1 }),
-  parkMustard: block('#bd9c5e', ORANGE, { dormers: 1 }),
+  parkMustard: block('#bd9c5e', ORANGE),
   parkIvoryOrange: block('#e6d9b4', ORANGE),
   parkBeige: block('#cfae90', BROWN, { roof: 'hipped', dormers: 1, plain: 0, balcony: { cols: ['#e6e4dc'], every: 5, min: 9 } }),
   parkYellow: block('#dfca98', BROWN),
@@ -42,7 +42,6 @@ export const LOOKS = {
   parkOffice: { style: LAMELLA, hall: 3, walls: ['#92938f'], roof: 'hipped', sheet: '#3e3f43', plain: 1 },
   parkWhiteSlab: flat(LAMELLA, '#e8e9e7', GREY, { gable: '#e8e9e7', fresh: 1 }),
   parkHall: { style: INDUSTRY, hall: 1, walls: ['#7d675c'], brick: 1, roof: 'flat', felt: '#b4b6b6', cap: '#8f9192', board: 0.5 },
-  parkShop: { style: INDUSTRY, hall: 1, walls: ['#55575a'], roof: 'flat', felt: '#4b4d51', cap: '#a7a8a6', board: 0.5 },
   parkBlack: { style: MODERN, hall: 3, seed: 80, walls: ['#33353a'], roof: 'flat', felt: '#c9cac9', cap: BLACK },
   parkBlackTower: { style: MODERN, hall: 5, seed: 80, walls: ['#33353a'], roof: 'flat', felt: '#c9cac9', cap: BLACK },
   parkWorksWhite: { style: INDUSTRY, hall: 1, walls: ['#8d8f90'], roof: 'flat', felt: '#d6d7d6', cap: '#7f8183', board: 0.5 },
@@ -66,7 +65,6 @@ export const LOOKS = {
   parkNursery: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', pitch: 0.4, felt: '#8a7a6c', tiles: 1, plain: 1 },
   parkBrickGlass: { style: MODERN, seed: 80, walls: ['#6d4339'], brick: 1, roof: 'flat', felt: '#66696e', cap: BLACK },
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
-  parkSheet: { style: INDUSTRY, hall: 1, walls: ['#a5adb8'], roof: 'gabled', sheet: '#c3ae84' },
   parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#8b7c6e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
   parkPassage: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, blind: 1, gable: '#ae8f59', roof: 'flat', felt: '#5f645e', cap: '#5f645e', noPlant: 1 },
   parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f645e', lights: 0, balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
@@ -119,13 +117,13 @@ const HOUSES = [
   [2421, 3555, 'parkRed'], [2417, 3535, 'parkOrange', 143], [2394, 3510, 'parkGreyHovding', 109], [2362, 3523, 'parkPaleBrown', 134], [2371, 3549, 'parkPaleOrange', 134], [2396, 3567, 'parkNewWhite', 143],
   [2378, 3476, 'parkCream'], [2348, 3467, 'parkPaleBrown', 134],
   // The two blocks at Fabriksgatan, and the houses round them.
-  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2318, 3577, 'parkMustard'], [2337, 3569, 'parkIvoryOrange', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
+  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2320.6, 3575.4, 'parkMustard'], [2337, 3569, 'parkIvoryOrange', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
   [2351, 3765, 'parkIvoryOrange', 109, 1],
   // Krokslätts Parkgata: rendered houses of two floors under tiles, two offices and the car dealer.
   [2289, 3467, 'parkRowOrange'], [2247, 3478, 'parkRowOrange'], [2205, 3488, 'parkRow'], [2158, 3500, 'parkRow', 72], [2122, 3509, 'parkRow', 72], [2310, 3402, 'parkOffice', 124],
   [2233, 3429, 'parkWhiteSlab', 205],
   // Along the river: a car hall, a shop, a black office with its tower, three works end to end and a long garage.
-  [2460, 3370, 'parkHall', 80], [2495, 3442, 'parkShop', 72], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
+  [2460, 3370, 'parkHall', 80], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
   [2561, 3743, 'parkWorksDark', 90], [2514, 3819, 'parkGarage', 42],
   // Offices and works between Krokslättsgatan and Åbäcksgatan.
   [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2224.5, 3738, 'parkWorkshopRibs', 75], [2220.5, 3738.3, 'parkLantern', 82],
@@ -135,7 +133,7 @@ const HOUSES = [
   ...POINTS.map(point), [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135],
   [2431, 3925, 'parkHipped', 135], [2381, 3941, 'parkHipped', 135], [2336, 3952, 'parkNursery'], [2341, 3968, 'parkNursery'], [2345, 3984, 'parkNursery'],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
-  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
+  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
   // The villas up the slope, those that show in the photo.
   [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown'], [2094, 3664, 'parkVillaWhiteBrown'], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown'],

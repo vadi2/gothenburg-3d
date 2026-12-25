@@ -129,6 +129,7 @@ import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
+import * as molndalTops from './molndal-tops.js';
 import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
@@ -319,6 +320,7 @@ const DISTRICTS = [
   worksRoofs,
   parkingWest,
   flojelbergsgatan, // before molndal: five of its works
+  molndalTops,
   molndal,
   porslinsfabriken,
   ringon,

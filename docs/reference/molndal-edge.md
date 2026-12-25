@@ -27,9 +27,24 @@ Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
 | (2821, 3790) | the northern half grey, the southern one white, a stair house at the east side | how much higher the white half is, 0.5 m |
 | (2730, 3752) | slate grey with gables and valleys | red brick |
 
-Added in `pipeline/molndal-edge-sheds.json`: a shed (2692, 3626) and an open roof over cars (2796, 3780). All ground between the houses is asphalt: three yards in `asphalt_yards.py`, 23 rows of bays in `traced_bays.py`, how full
-they are counted by hand. The game leaves out bays on ground that falls more than 0.5 m over their length, and beside the lanes: in front of (2785, 3724) and along (2718, 3674) they lie in the data but do not show until the ground
-has its terraces.
+Added in `pipeline/molndal-edge-sheds.json`: a shed (2692, 3626) and an open roof over cars (2796, 3780). All ground between the houses is asphalt: three yards in `asphalt_yards.py`. The bays and how
+full they are, counted by hand: `pipeline/molndal_bays.py`, its first 15 rows. Eight more (`STEEP` there) are left out until the ground has its terraces: now it falls 0.8 to 3.4 m over the length of a bay, in front of (2785, 3724) and
+round (2696, 3640).
+
+## Large roofs, and yards round them
+
+`src/buildings/districts/molndal-tops.js`, off the photo of 2021. Walls as they were, a guess there too.
+
+| House | Seen | Guess |
+|---|---|---|
+| (2196, 2848), the car dealer | dark felt round a field of pale sheet; the low hall in the east (2244, 2838) in brown felt with two red-brown heads of stairs | height of the boxes |
+| (2331, 3155), the southern hall of the mill | one white rooflight 46 m long, a shorter one behind it, a box in the east; no other plant | that the two are rooflights |
+| (2495, 3442), the shop | five boxes in a row; west of it an open roof with solar panels, which the game shows as dark sheet without them; north of it a low pale part | what lies under its eastern edge, in the shade |
+| (2377, 4067) and (2401, 4042) | ridges with a pale and a darker side; by their shadows about 8 and 6 m high, not 15 and 12 | |
+| (2619, 3889), the black hall | three groups of plant, two low boxes at the southern edge, no strips of glass | height of the boxes |
+
+The block at (2337, 3569): its western wing was cut off along the hips, so the rest got a flat lid. It is cut square now (`pipeline/blocks/krokslatts_parkgata.py`), and all four sides have ridges. The three yards of that quarter are
+mostly green in the photo, half in the shade: `pipeline/molndal_yards.py`, the paths in them a guess. Asphalt behind the mill, round the shop and behind the black tower: `asphalt_yards.py`, their bays in `molndal_bays.py`.
 
 ## The power yard at (2800, 3880)
 
