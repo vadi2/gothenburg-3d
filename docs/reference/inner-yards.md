@@ -1,6 +1,6 @@
 # Courtyards of the inner city
 
-How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and Masthugget is made (T42, `pipeline/inner_yards.py`, `src/yards/courts.js`, `src/yards/court-plants.js`).
+How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Masthugget, Stampen, Gårda, Olskroken and Bagaregården is made (T42, `pipeline/inner_yards.py`, `src/yards/courts.js`, `src/yards/court-plants.js`).
 
 **From data**
 - What is a yard: ground from which at least three quarters of all directions end at a house wall before a street (outlines of the houses and the
@@ -8,8 +8,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel.
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (about 420 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
-  drawn as grass, asphalt does (45 pieces, 9.0 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
+  lies there (about 430 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+  drawn as grass, asphalt does (49 pieces, 9.4 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
   Drottningtorget, the ground round Karlatornet). Not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
@@ -32,6 +32,6 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
   the walls) is a typical yard, not that very yard.
 
 **Left out**
-- Heden and the blocks inside the moat (yards of offices, mostly paved), Chalmers and Guldheden (T35).
+- Heden, Ullevi and the blocks inside the moat (yards of offices, mostly paved), Chalmers and Guldheden (T35).
 
 **Still missing:** cellar stairs; what stands on the hard ground (kiosks, posts, markings).
