@@ -53,8 +53,8 @@ export function skin(p, f, F, { band, eave, shade, joint = JOINT }) {
   }
 }
 /** Two floors of windows at the distances `ts`; [t, width] for a wide one. */
-export function floors(F, ts, sills, { trim }, h = 1.8) {
-  for (const [t, w = 1.1] of ts.map((q) => [q].flat())) for (const y of sills) { F.window(t, y, w, h, { frame: trim, bar: SASH, bars: [w > 1.5 ? 3 : 1, 1], fw: 0.13, out: 0.05, depth: 0.12, lit: 0.42 }); F.hood(t, y + h + 0.14, w + 0.5, trim); F.block(t, w + 0.4, y - 0.25, y - 0.13, 0.14, trim); }
+export function floors(F, ts, sills, { trim, bar = SASH }, h = 1.8) {
+  for (const [t, w = 1.1] of ts.map((q) => [q].flat())) for (const y of sills) { F.window(t, y, w, h, { frame: trim, bar, bars: [w > 1.5 ? 3 : 1, 1], fw: 0.13, out: 0.05, depth: 0.12, lit: 0.42 }); F.hood(t, y + h + 0.14, w + 0.5, trim); F.block(t, w + 0.4, y - 0.25, y - 0.13, 0.14, trim); }
 }
 export const SHOP = (clay, w) => ({ frame: clay, bar: SASH, bars: [w > 1.5 ? 2 : 1, 1], fw: 0.14, out: 0.04, arch: 0.22, lit: 0.85 });
 /** Where the edges of the eaves, `d` out from two walls that follow each other, meet. */
