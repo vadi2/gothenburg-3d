@@ -35,7 +35,7 @@ const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494,
   [1574, 4981.5, 5], [1621, 4942, 5], [1651.5, 4979.5, 5], [1701, 5039.5, 5], [1731.5, 5076.5, 5], [1684.5, 5116, 5]]; // the last six: the yards of Bifrost, see docs/reference/bifrost.md
   // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py, skar-late.js and docs/reference/south-edge.md
 const BUILT = [
-  [0, -3130, 1000, -2712], [0, -3450, 1003, -3130], // pipeline/beyond_edge.py, brunnsbohills and brunnsbonorth
+  [0, -3130, 1000, -2712], [0, -3450, 1003, -3130], [0, -3950, 1003, -3450], // pipeline/beyond_edge.py, brunnsbohills, brunnsbonorth and selma
   [-4560, 3880, -4340, 4210], [-4480, 4240, -4330, 4640], [-4500, 4640, -4330, 4850], [-4335, 5030, -4000, 5490], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
@@ -283,7 +283,7 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 }
 
 const NEARBY = 160; // m beyond the map: as far as the allotments of the city reach
-const GARDENS = [[0, -3450, 1003, -2712], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const GARDENS = [[0, -3950, 1003, -2712], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
 async function farLines(data, out, pause) {
