@@ -456,7 +456,7 @@ try { pw = await import('playwright'); } catch { pw = createRequire(execSync('np
 mkdirSync(a.out, { recursive: true });
 const t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000);
 const PORT = 5200 + Math.floor(Math.random() * 1000);
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: ['ignore', 'pipe', 'inherit'] });
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: ['ignore', 'pipe', 'inherit'] });
 let browser, exit = 0;
 try {
   await new Promise((r, j) => {
