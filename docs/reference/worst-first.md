@@ -8,7 +8,7 @@ Fixed one? Say so in your PR; I check and strike it here.
 The area follows the division in CLAUDE.md ("Who builds which house"). New rows take a free number, so numbers do not move and the order is rough.
 House numbers are those on 62f6bc7f and shift ([README](README.md)); **the coordinates decide**.
 
-Compared from the same positions in Standard. In Cinematic, with the same differences: row 6 on 9d51c52f, row 15 on a23feb97. For the other rows it is still to be done.
+Compared from the same positions in Standard. In Cinematic, with the same differences: row 6 on 9d51c52f, row 15 on a23feb97, rows 38, 41 and 42 on a254ae0f. For the other rows it is still to be done.
 
 **By session**, each in the order to take them: **T40** 1, 40, 17, 18, 8, 14, 42, 19, 20, 12 (the hall, a) · **T47** 21, 27, 37, 31 · **T41** 24, 28, 30 · **T43** 44, 45, 46, 47 · **T48** 23, 33, 34 (the last two are small) · **T39** 35, 16, 29 · **T23** 38, 10, 5, 9, 11, 15 · **T09** 20, 22 · **T08** 6, 43, 36, 7, 22 · **T01** 4 · **T02** 12, 26 · **T46** 5, 19 · **T10** 12 · **T36** 13 · **T16** 9, 16, 43, 45 · **T17** 41 · **T18** 39 · **T14** 4, 36 · **T49** 11.
 

@@ -3,7 +3,7 @@
 Source: [bridge-report], the city's report on a new bridge for walkers and cyclists, November 2023: twelve numbered views across the river with a map of where each was taken (its page 33), and two long panoramas of the skyline.
 Most under an even cloud cover in summer, two in evening sun, one in bright sun. **Seen** unless marked: (w) = written there, (a) = assumed. Colours are what the pixel shows, "cloud" or "evening" after the light.
 The viewpoints' coordinates were read off the report's map, about 3.1 m to a pixel, checked against three known streets: good to about 50 m. The long panorama was taken a little south of its mark, near -790,-63 (a: only from there do church and houses line up).
-*Game* = Standard on a254ae0f from the same places, at 13:00. Skyline, Kämpebron, the quay and the view from Hisingsbron seen again on cef0597e: unchanged.
+*Game* = Standard on a254ae0f from the same places, at 13:00. Skyline, Kämpebron, the quay and the view from Hisingsbron seen again on cef0597e: unchanged. The skyline from -790,-63 also in Cinematic (a254ae0f): the same faults, the water green there too, with clearer reflections.
 
 **The largest finding: Stora Tullhuset, the widest house on the whole river front, is a cream plaster palace in the game. It is yellow-brown brick, in parts of three different heights.** Because the game's house is
 one box 112 m long and 14 m to the eaves, it also hides all but the top of the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
