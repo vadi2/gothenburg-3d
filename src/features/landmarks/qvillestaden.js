@@ -147,7 +147,7 @@ const TALL = [[-7.9, -67.5], [-32.2, -41.9], [-41.8, -50.9], [-18.3, -75.7]], WI
 function post(p, f, drop) {
   for (const [ring, top, roof] of [[TALL, 13, GRAVEL], [WING, 9.2, PALE]]) { f.walls(ring, -drop, top, OLD); f.quad(roof, ...ring.map(([x, z]) => [x, top - 0.02, z]), UP); f.band(ring, top - 0.25, top + 0.08, 0.06, OLD_TRIM); f.band(ring, -drop, 0.4, 0.04, OLD_TRIM); }
   f.quad(WHITE, [-12.4, 13.02, -70.9], [-8.2, 13.02, -67.2], [-19.9, 13.02, -55.3], [-24.3, 13.02, -58.4], UP);
-  const link = [[-39.2, -48.4], [-40.4, -46.9], [-38.7, -45.4], [-37.5, -46.8]]; f.walls(link, -drop, 3, OLD); f.quad(PALE, ...link.map(([x, z]) => [x, 3, z]), UP); // closes the alley; its height is a guess
+  const link = [[-39.1, -48.5], [-40.4, -46.9], [-38.7, -45.4], [-37.4, -46.9]]; f.walls(link, -drop, 3, OLD); f.quad(PALE, ...link.map(([x, z]) => [x, 3, z]), UP); // closes the alley; its height is a guess
   const rows = (e, first, n, pitch, list) => { const P = along(e); for (const i of range(n)) for (const y of list) pane(f, P, first + i * pitch, y, 1.35, 1.35, 1, 21 + y); };
   const [yard, , west, north] = edges(TALL);
   rows(west, 4.4, 13, (west.len - 8.8) / 12, [1.2, 4.7, 7.7, 10.7]); rows(north, 1.6, 6, (north.len - 3.2) / 5, [1.2, 4.7, 7.7, 10.7]); rows(yard, 20, 6, 2.3, [4.7, 7.7, 10.7]);
@@ -156,6 +156,6 @@ function post(p, f, drop) {
 
 export default [
   { name: 'Qvillestaden, Herkulesgatan', origin: [-1168.8, -1003.3], heading: 0, at: [-1183.6, -1024.1], door: [16, -18], fine: true, build(p, f, drop) { flats(p, f, drop); post(p, f, drop); },
-    solids: [[[14.2, -35.2], [17.8, -40.1], [16.4, -41.3], [12.8, -36.5]]], // a slot between the outlines of the data
+    solids: [[[14.2, -35.2], [17.8, -40.1], [16.4, -41.3], [12.8, -36.5]], [[-5.2, -12], [-2, -16.3], [-0.6, -15.1], [-3.8, -10.8]]], // two slots between the outlines of the data
     also: [[-1150.2, -1036.8], [-1209, -1046], [-1168.4, -1032.5], [-1191.3, -1051], [-1174.6, -1060.6], [-1193.8, -1062]] },
 ];
