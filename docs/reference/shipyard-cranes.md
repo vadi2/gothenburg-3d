@@ -37,6 +37,10 @@ Seen [inv, photos of 2017-18, mostly under cloud]:
 - **10 and 11:** four box legs joined by a frame at about 10 m, above it a framework that narrows to the slewing ring at about 20 m. Blue machine house with
   small windows. The jib is a smooth box girder, widest a little above its foot. From its head hangs a pointed framework; a tie runs from there back to a frame behind
   the house, with the counterweight in a pair of drums. Legs brown-red; jib orange on 10, bleached to salmon on 11.
+  Crane 10 in May 2026 (goteborg.com, `Vassen_Peter-Kvarnstrom_2605-3`, ©, reference only): the house is bleached to a pale blue `#bfcee3`, its rear corners are cut off, the rear wall is a darker
+  grey-blue with a white oval badge (in the game a plain ring), its underside slopes in and is red. A steep stair hangs in one side of the portal. The jib is a paler orange than the drums.
+- **The yard beside crane 10**, same photo, taken from about (-835, 195): new asphalt; from the corner of the long hall eastwards a wall of painted containers, a gateway under a red container,
+  a hoarding of plywood, then wire mesh; strings of lamps above. The aerial photo of 2025 has the fence and not yet the containers. Built in `src/landmarks/painted-containers.js`; all patterns on it are invented.
 - **42:** everything is open framework. Four legs lean in to the ring, crossed bars above the first level, lorries can pass below. House pale sea-green with rust, orange tower and jib.
 - **47:** long skirts over the bogies, an arch, then one square column up to about 35 m. Light blue house. The mast leans back and carries the counterweight; the jib and the tie are boxes,
   only the outermost part is framework. Orange-red above, darker red below.
