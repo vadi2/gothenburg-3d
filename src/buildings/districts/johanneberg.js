@@ -12,7 +12,7 @@ const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, ski
 export const LOOKS = {
   joCream: row('#d9d0b8', '#ddd3b4'),
   joWhite: row('#dcd8cc', '#d8d3c5'),
-  joWhiteSolar: row('#dcd8cc', '#d8d3c5', { solar: { at: [[1004.3, 2310.4, 1006.6, 2315.6, 5.5]] } }), // on one house of a row
+  joWhiteSolar: row('#dcd8cc', '#d8d3c5', { solar: { at: [[1004.3, 2310.4, 1006.6, 2315.6, 5.5, 1.75]] } }), // on one house of a row
   joChalk: row('#e3e1da', '#dcd9d0'),
   joChalkDark: row('#dedbd4', '#55514c'),
   joGrey: row('#c4c3bb', '#cfcdc4'),

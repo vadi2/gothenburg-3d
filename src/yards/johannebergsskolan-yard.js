@@ -42,7 +42,8 @@ export const JOHANNEBERG_GROUND = [
 ];
 
 /** Shrubs, as in landala-beds.js: from, to, width. */
-export const JOHANNEBERG_ROWS = [...LAWN_ROWS, [[1037, 1855.4], [1044.4, 1866.3], 1.2]];
+export const JOHANNEBERG_ROWS = [...LAWN_ROWS, [[1037, 1855.4], [1044.4, 1866.3], 1.2],
+  [[899.4, 2313.4], [903.7, 2323.4], 0.9], [[905.8, 2328.4], [909.3, 2336.4], 0.9], [[911.1, 2340.9], [914.8, 2349.3], 0.9], [[916.6, 2353.6], [919.5, 2360.4], 0.9]]; // by the slab at 917,2339
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const THINGS = [['swings', 1022.6, 1852.6, 0.98, 0.4, 3], ['nest', 1026.8, 1857, 0.98, 0.3, 3]];

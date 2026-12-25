@@ -32,7 +32,7 @@ export const LOOKS = {
   // Upright windows close together, taller ones on the ground floor; up one end a strip of glass and white panels in turn.
   workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 60, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.17, to: 0.26, col: '#cfcdc6' },
     dress: { ribbon: { frame: '#d9d7d0', from: 0.4, to: 3.05, every: 1, pier: 0.33, ways: 1 } }, stairs: { from: 0, to: 0.02, under: 15, col: '#80564a' },
-    works: [onMaskin(698.5, 2016.5, 15, 8.5, { skin: 'light', walls: 2.5 }), onMaskin(707, 2037.5, 26, 11, { skin: 'panel', walls: 0.3, rows: 12, fill: 0.8 }), onMaskin(720, 2060.5, 21, 10, { skin: 'brown', walls: 2.5 })] },
+    works: [onMaskin(698.5, 2016.5, 15, 8.5, { skin: 'concrete', walls: 2.5 }), onMaskin(707, 2037.5, 26, 11, { skin: 'panel', walls: 0.3, rows: 12, fill: 0.8 }), onMaskin(720, 2060.5, 21, 10, { skin: 'brown', walls: 2.5 })] },
   workWing: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.35, sheet: '#50525a' },
   workWingCorner: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', bend: 1, pitch: 0.35, sheet: '#50525a' },
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
