@@ -102,6 +102,9 @@ const MORE = [
   [3129, -1172, 'hrlFlatsTin', 0, 0, '#e0a878'], // the map's colour mixes its orange tiles with the grey sheet of its dormers
 ];
 
+// Villas with one door, in the inner corner, under a canopy or behind steps in the base map. canopy_doors.py finds them too, but entrances.js gives no door to a wall this short.
+const CORNER_DOORS = [[3400.0, -995.8, [3395.4, -995.4]], [3398.3, -981.8, [3393.9, -981.0]], [3274.7, -1032.4, [3272.5, -1028.1]], [3211.2, -996.6, [3205.2, -996.8]]];
+
 /** Sets the looks, and the roofs that were read off the photo. Returns how many houses it found. */
 export function settle(buildings) {
   const listed = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
@@ -111,6 +114,7 @@ export function settle(buildings) {
     const roundCorner = b.look.startsWith('hrlFlats') && b.r[0].length > 8;
     b.gables = houseAt(ROOFS, b.r[0])?.[2] ?? (roundCorner ? 'W' : undefined); // flats round a corner: two wings
     b.attic = 1;
+    b.doors = houseAt(CORNER_DOORS, b.r[0])?.[2] ?? b.doors;
     if ((b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there
   }
   return found;

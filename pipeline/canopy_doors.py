@@ -6,6 +6,7 @@ Source: Baskarta SHP by Göteborgs Stad (CC0), see measure_heights.py, which dow
 The ground's heights end at about x 3870. Doors that are only in entrances-south-east.js are not known here. Run after entrances.py. A canopy counts if it touches a house, 1.8 to 4.4 m over the ground. Which ones have a door under them is a guess by these rules:
   a villa without a door from OpenStreetMap: a canopy up to 10.5 m2 on a side towards a street; of several the smallest, as larger ones are roofs over patios
   flats: canopies up to 3 m2, if each has a mapped door within 4.5 m, which is then moved under it, or if they are lower than 2.9 m: higher ones are over balconies
+In the districts of STEPS a villa that has no door by these rules gets them where the survey has steps at its wall ("Trappa", up to 6 m2): the one nearest to the street, and one on another side.
 """
 import json, pathlib, re, sys
 
@@ -23,6 +24,8 @@ VILLAS, FLATS = {"detached", "house", "semidetached_house", "terrace", None}, {"
 STREETS = {"residential", "living_street", "unclassified", "tertiary", "secondary", "service"}
 LOW, HIGH, TOUCH = 1.8, 4.4, 0.8  # m
 PORCH, VILLA = 10.5, 45  # m2: largest canopy of a villa, smallest villa
+STEPS, STAIR = {"Härlanda"}, 6  # m2: the largest flight of steps before a villa's door
+CORNER = 1.2  # m from the next wall of the house: nearer, the game would set a door in both
 SMALL, BESIDE, BALCONY, SURELY = 3, 4.5, 3.9, 2.9  # m2, m, m, m
 
 
@@ -41,6 +44,37 @@ def canopies(raw, reach):
         else:
             high = float(np.median(s.shape.z) - np.median(ground[rows, cols]))
         yield shapely.LineString(np.c_[(lon - M.ORIGIN[0]) * M.M_LON, (lat - M.ORIGIN[1]) * M.M_LAT]).convex_hull, high
+
+
+def steps(raw, reach):
+    """The outlines of all steps in metres of the game, y north; one in several lines is one."""
+    box = [M.TO_CITY.transform(M.ORIGIN[0] + x / M.M_LON, M.ORIGIN[1] + y / M.M_LAT) for x, y in (reach[:2], reach[2:])]
+    lines = []
+    for layer in ("byggnad_l", "markdetaljer"):
+        for s in shapefile.Reader(str(raw / f"{layer}.shp"), encoding="utf-8").iterShapeRecords(bbox=(*box[0], *box[1])):
+            if s.record["typ"] == "Trappa" and len(s.shape.points) > 1:
+                lon, lat = M.TO_MAP.transform(*np.array(s.shape.points)[:, :2].T)
+                lines.append(shapely.LineString(np.c_[(lon - M.ORIGIN[0]) * M.M_LON, (lat - M.ORIGIN[1]) * M.M_LAT]))
+    joined = shapely.union_all(shapely.buffer(lines, 0.1))
+    return [g.convex_hull for g in shapely.get_parts(joined)]
+
+
+def off_corner(ring, p):
+    """The same place on the outline, but CORNER away from the corners of its wall if the wall is long enough, otherwise in the middle."""
+    c = np.array(ring.coords)
+    a, b = min(zip(c, c[1:]), key=lambda w: shapely.LineString(w).distance(p))
+    long = float(np.hypot(*(b - a)))
+    at = min(max(float(np.dot((p.x, p.y) - a, b - a)) / long, min(CORNER, long / 2)), max(long - CORNER, long / 2))
+    return shapely.Point(a + (b - a) * at / long)
+
+
+def step_doors(house, stairs, streets):
+    """The doors of a villa behind the steps at its walls: the front door, and one on another side."""
+    at = [house.exterior.interpolate(house.exterior.project(s.centroid)) for s in stairs if 0.5 < s.area <= STAIR]
+    at.sort(key=lambda p: streets.geometries[streets.nearest(p)].distance(p))
+    middle = house.centroid
+    away = lambda p, q: (p.x - middle.x) * (q.x - middle.x) + (p.y - middle.y) * (q.y - middle.y) < 0
+    return at[:1] + next(([p] for p in at[1:] if away(at[0], p)), [])
 
 
 def doors_of(house, kind, found, mapped, streets):
@@ -92,6 +126,16 @@ def main(raw, *names):
             if next((n for n, o in outlines if o.contains(houses[i].centroid)), None) == name:
                 found.setdefault(i, []).append((wall.interpolate(wall.project(middle)), high, canopy.area))
         doors = {i: d for i, f in sorted(found.items()) if (d := doors_of(houses[i], buildings[i].get("c"), f, mapped, streets))}
+        if name in STEPS:
+            stairs = {}
+            for s in steps(pathlib.Path(raw), ours.bounds):
+                near = tree.query(s, "dwithin", 0.5)
+                if len(near):
+                    i = min(near, key=lambda i: houses[i].distance(s.centroid))
+                    if ours.contains(houses[i].centroid) and i not in doors and buildings[i].get("c") in VILLAS and houses[i].area >= VILLA:
+                        stairs.setdefault(i, []).append(s)
+            doors |= {i: d for i, s in sorted(stairs.items()) if (d := step_doors(houses[i], s, streets))}
+        doors = {i: [off_corner(houses[i].exterior, p) for p in d] for i, d in doors.items()}
         lines[name] = [round(v) for d in doors.values() for p in d for v in (10 * p.x, -10 * p.y)]
         print(f"{name}: {len(lines[name]) // 2} doors on {len(doors)} houses, from {sum(map(len, found.values()))} canopies" + (f"; {beyond} canopies left out, no ground height there" if beyond else ""))
     FILE.write_text(HEAD + "{\n" + "".join(f"{json.dumps(n, ensure_ascii=False)}: {json.dumps(v, separators=(',', ':'))},\n" for n, v in sorted(lines.items())) + "};\n")
