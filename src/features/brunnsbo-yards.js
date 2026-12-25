@@ -1,11 +1,11 @@
-// What stands in the yards of Brunnsbo (T72): on the square the kerb round its lawn, long seats and hedges, two tables for table tennis at the school, and the frames of the
+// What stands in the yards of Brunnsbo (T72): long seats on the square, two tables for table tennis at the school, and the frames of the
 // raised beds between the pale towers. Where: src/yards/brunnsbo-square.js and brunnsbo-towers.js; the ground is drawn by pitches.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HEDGES, LAWN, SEATS, TABLES } from '../yards/brunnsbo-square.js';
+import { SEATS, TABLES } from '../yards/brunnsbo-square.js';
 import { FRAMES } from '../yards/brunnsbo-towers.js';
 
-const KERB = 0.35, HIGH = 0.4, SEAT = 0.45; // m: wide and high; the height of a seat
+const SEAT = 0.45; // m, its height
 const STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();
 
 export default {
@@ -29,11 +29,6 @@ export default {
       for (let k = 0; k < n; k++) make(at(k), at(k + 1));
     };
 
-    const [w, n, e, s] = LAWN, k = KERB / 2;
-    for (const [a, b] of [[[w - k, n - KERB], [w - k, s + KERB]], [[e + k, n - KERB], [e + k, s + KERB]], [[w, n - k], [e, n - k]], [[w, s + k], [e, s + k]]]) {
-      pieces(a, b, 2.2, (p, q) => bar(p, q, KERB, HIGH + 0.3, -0.3, STONE));
-      solid(a, b, KERB);
-    }
     for (const [a, b] of SEATS) {
       pieces(a, b, 2.4, (p, q) => {
         for (const side of [-0.165, 0, 0.165]) bar(p, q, 0.14, 0.05, SEAT - 0.05, PLANK, side);
@@ -50,10 +45,6 @@ export default {
       solid(a, b, 1.52);
     }
     for (const f of FRAMES) f.forEach((a, i) => bar(a, f[(i + 1) % 4], 0.06, 0.55, -0.2, PLANK));
-    for (const [[ax, az], [bx, bz], wide, h] of HEDGES) {
-      solid([ax, az], [bx, bz], wide * 0.8);
-      (ctx.gardenHedges ??= []).push({ x: (ax + bx) / 2, z: (az + bz) / 2, rot: Math.atan2(bx - ax, bz - az), len: Math.hypot(bx - ax, bz - az), kind: 'hedge', luck: 0.5, h, wide });
-    }
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
     mesh.name = 'brunnsbo-yards';
     mesh.castShadow = mesh.receiveShadow = true;

@@ -60,6 +60,8 @@ const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
+/** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
+const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1 }, 0, 0, '#6b6034'];
 /** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
 const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', every: 4.7, sill: 0.6 } };
 
@@ -100,6 +102,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
   [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
   [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
+  planted(371.8, -2673.7), planted(387.3, -2635.8),
   [418.3, -2716.9, { ...school(0, 0)[2], pitch: 0.2, sheet: '#9fd3bf' }, 0, 0, '#9fd3bf'], // at the end of the pale slab, under green copper; its walls are a guess
   roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
