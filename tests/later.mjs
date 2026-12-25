@@ -100,7 +100,7 @@ const r = await page.evaluate(async () => {
   const names = [];
   window.__ball.traverse((m) => { if (m.isMesh) names.push(m.material.name); });
   return {
-    log: window.__log, ready: ctx.timings.ready, built: ctx.timings.built, stats: ctx.stats.later, errors, names,
+    log: window.__log, ready: ctx.timings.ready, built: ctx.timings.built, stats: ctx.stats.later, firstDraws: ctx.stats.firstDraws, errors, names,
     // Jobs of the city itself, such as the photographed materials: they must all succeed.
     city: Object.keys(ctx.timings).filter((k) => k.startsWith('later:') && !['texture', 'missing', 'broken', 'model'].includes(k.slice(6))),
     sign: halves(window.__sign), ball: halves(window.__ball),
@@ -114,6 +114,7 @@ check('jobs run before the game is ready, once the features are built', starts.l
 check('in order, and all of them at once', starts.map((l) => l.name).join() === 'texture,missing,broken,model' && r.log.findIndex((l) => l.end) >= 4, JSON.stringify(r.log));
 check('a failing job stops neither the others nor the game', r.stats.done === 2 + r.city.length && r.stats.failed === 2 && !errors.length && !r.errors.length, JSON.stringify([r.stats, r.city, errors, r.errors]));
 check('extras are in the scene', r.drawn);
+check('all kinds of things were drawn once behind the screen', r.firstDraws > 20, r.firstDraws); // first-draws.js
 check('a texture is the right way up', r.sign.join() === 'red,blue', r.sign.join());
 check('a compressed model has its texture the right way up and its material name', r.ball.join() === 'red,blue' && r.names.join() === 'ball', `${r.ball} ${r.names}`);
 check('the model loader is only fetched when needed', requests.some((q) => EXTRA.test(q)));
