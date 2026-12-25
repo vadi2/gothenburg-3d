@@ -673,7 +673,7 @@ function facadeSlots(ctx, { b }, runs) {
         if (n > 1) {
           const s = (k + n / 2) * bw, own = door >= k && door < k + n ? door - k : hash01(ax + k) < 0.5 ? 0 : n - 1;
           out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w: n * bw - 0.3, y: 0, drop: 0, head: 0, taken: false, street: null,
-            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone }, clad });
+            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, wood: house.wood }, clad });
         }
         k += n || 1;
       }
@@ -1190,9 +1190,9 @@ function pavement(t, s, atlas, T, shuts, h) {
       if (third) chairs.push([u, d + CHAIR, 1, true]);
       if (mixed && h('mt' + u + d) < 0.6) foldingTable(t, { u, y, d }, foldingPaint(s, `${u},${d}`), KINDS); else cafeTable(t, u, y, d, wood);
       for (const [cu, cd, side, out] of chairs) {
-        const own = foldingPaint(s, `${cu},${cd}`);
+        const own = mixed ? foldingPaint(s, `${cu},${cd}`) : seat;
         if (mixed && h('mc' + cu + cd) < 0.7) foldingChair(t, { u: cu, y, d: cd }, side, own, KINDS, out);
-        else cafeChair(t, cu, y, cd, side, mixed ? own : seat, out);
+        else cafeChair(t, cu, y, cd, side, own, out);
       }
     }
   }

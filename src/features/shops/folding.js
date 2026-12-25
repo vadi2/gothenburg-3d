@@ -1,4 +1,4 @@
-// Small folding tables and chairs outside cafés in old houses: collected over the years, so no two are painted alike.
+// Small folding tables and chairs outside cafés, mostly in old houses: collected over the years, each in a paint of its own.
 import { hash01 } from '../../core/geo.js';
 
 const PAINTS = ['#3f6b5c', '#8c2f2b', '#d9d4c6', '#2f5277', '#c79a3a', '#a9855a', '#3a3d3f', '#7f9a86', '#b86a3c'];
