@@ -73,11 +73,12 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
       if (side === side.toLowerCase()) {
         letter++;
         const sill = Math.min(SILL, main.rise - H - 0.1), n = Math.max(1, Math.round(wide / W));
-        const height = any ? (d) => wingsAt(wings, ...from(d)) : (d) => roofAt(main.planes, ...from(d));
+        const height = any ? (d, e) => wingsAt(wings, ...from(d, e)) : (d, e) => roofAt(main.planes, ...from(d, e));
         const reach = (z) => { let d = wall; while (d > 0 && height(d) < z) d -= STEP; return d; }; // how far out the roof is `z` high
-        const front = reach(sill), slope = H / (front - reach(sill + H)); // steady from its foot to where it closes, also on a gambrel roof
+        const front = reach(sill), back = reach(sill + H), slope = H / (front - back); // steady from its foot to where it closes, also on a gambrel roof
+        const closed = (e) => [-W / 2, W / 2].every((o) => height(back, e + o) > sill + H - 0.3); // not on the slope of a hipped end, over which its back would stand open
         // A wide one is a row of small ones, wall to wall.
-        if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill, letter, +(steep ?? 0)]);
+        if (sill > 0) for (let i = 0; i < n; i++) { const e = (i - (n - 1) / 2) * W; if (closed(e)) dormers.push([...from(front, e), -dy, dx, slope, sill, letter, +(steep ?? 0)]); }
       } else if (wall > CLEAR + 1) {
         const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * (steep ?? STEEP), main.rise) };
         wing.planes = roofPlanes('gabled', wing, wing.rise);
