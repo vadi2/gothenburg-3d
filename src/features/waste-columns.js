@@ -18,7 +18,7 @@ export default {
       mesh.computeBoundingSphere();
       mesh.userData.maxDist = REACH;
       ctx.scene.add(mesh);
-      ctx.posts.push({ kind: 'waste-column', items: places.map(([x, z]) => ({ x, z, rot: 0 })), shade: [], parts: [[0, 0, 0, 0, r]] });
+      ctx.posts.push({ kind: 'waste-column', items: places.map(([x, z]) => ({ x, z })), parts: [[0, 0, 0, 0, r]] });
     }
   },
 };
