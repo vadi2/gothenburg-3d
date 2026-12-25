@@ -67,7 +67,7 @@ const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 
 const WOOD = 1;          // raster: a wood
 const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of birches among them
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
-// about two thirds of it, and little of the open ground. Along streets crowns are cut back.
+// about two thirds of it, and little of the open ground. Along streets crowns are cut back; in a closed belt they spread.
 const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
 const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
@@ -353,6 +353,9 @@ function* plant(mask, mapped, ctx, segments, tall) {
 
   let n = 0;
   const { young = [], ...grown } = mapped;
+  // The squares of 16 m with a tree of a belt in them or beside them: "leafy" ones stand round Skansen Kronan too, by themselves.
+  const inBelt = new Set(), { belt = [] } = mapped;
+  for (let i = 0; i < belt.length; i += 2) for (let u = -16; u <= 16; u += 16) for (let v = -16; v <= 16; v += 16) inBelt.add(cell(belt[i] / 10 + u, -belt[i + 1] / 10 + v));
   for (const [kind, p] of Object.entries(grown)) for (let i = 0; i < p.length; i += 2) {
     if (++n % 200 === 0) yield;
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
@@ -427,7 +430,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
     t.street = kind === 'broad';
-    t.closed = kind === 'leafy' || kind === 'belt';
+    t.closed = kind === 'belt' || (kind === 'leafy' && inBelt.has(cell(mx, mz)));
     const h = t.closed ? closed(mx, mz) : tall(mx, mz);
     if (h && (kind !== 'old' || h > 8)) grow(t, h); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same
   }
