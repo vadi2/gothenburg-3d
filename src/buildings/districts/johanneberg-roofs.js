@@ -51,4 +51,8 @@ const HOUSES = [
   [79.7, 1466.2, 'jrPale'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'jrSlope') b.hut = 1; // an outbuilding, with gates, though the survey has no ground height for it
+  return n;
+}
