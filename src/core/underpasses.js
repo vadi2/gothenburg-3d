@@ -202,7 +202,8 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
   };
   for (const { s, more, len, from, to, floor, ups } of plans) {
     const climbs = ups.map((u) => { for (const slope of SLOPES) { const list = climb(u, slope); if (list) return { slope, list }; } return null; });
-    if (!climbs.every(Boolean) || climbs.some(({ list }) => list.some(([w]) => w.s.sunk || Math.abs(length(w.s) - w.len) > 0.1))) { giveUp(s, more); continue; }
+    const twice = climbs.every(Boolean) && climbs[0].list.some(([w]) => climbs[1].list.some(([o]) => o.s === w.s)); // one path leads up from both mouths
+    if (twice || !climbs.every(Boolean) || climbs.some(({ list }) => list.some(([w]) => w.s.sunk || Math.abs(length(w.s) - w.len) > 0.1))) { giveUp(s, more); continue; }
     const lay = (part, d, y) => {
       const run = sample(part, () => ({ d: 1, depth: 0 }));
       let m = 0;

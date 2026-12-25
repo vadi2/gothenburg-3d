@@ -94,6 +94,12 @@ check('cyclists ride through those on their routes', under.size >= 3, `${under.s
     road('residential', [20 - street, -100, 20 - street, 20]), tunnel([75, 20, 75, 40]), road('cycleway', [75, 20, 75, -80]), road('cycleway', [75, 40, 75, 140]), road('residential', [30, 30, 200, 30])])) {
     if (!tube) for (const q of pts) if (Math.abs(q.x - 75) < 1 && Math.abs(q.z) < 4) worst = Math.max(worst, q.depth);
   }
+  let loops = 0;
+  for (const back of [false, true]) for (let far = 50; far <= 90; far += 10) { // one path from mouth to mouth, across the street further on
+    const p = [0, 0, 0, far, 20, far, 20, 0], list = [...highway(), tunnel([0, 0, 20, 0]), road('cycleway', back ? [20, 0, 20, far, 0, far, 0, 0] : p), road('residential', [10, -200, 10, 200])];
+    try { dig(list); if (list.some((s) => s.p.length < 4)) loops++; } catch { loops++; }
+  }
+  check('a path from one mouth round to the other is not dug twice', loops === 0, `${loops} of 10 layouts`);
   check('two tunnels in a row never dig up the path between them', built > 0 && bad === 0, `${bad} of 78 layouts, ${built} tunnels`);
   check('and no way up runs below a path that leads away from the other tunnel', worst < 0.3, `${worst.toFixed(2)} m`);
 }
