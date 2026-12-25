@@ -73,6 +73,7 @@ import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
+import * as slattaDamm from './slatta-damm.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
 import * as propellern from './propellern.js';
@@ -191,6 +192,7 @@ const DISTRICTS = [
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
+  slattaDamm,
   sannegard,
   landala,
   landalaTown,
