@@ -1,6 +1,6 @@
 // The yard of the school in Toltorp (T63): its ball court behind fences, the play yard before the long house and the garden south of the court, after the
 // city's aerial photo of 2021, to about half a metre. Where each thing stands is seen; which sort it is and how high the fences are is partly guessed from the shadows.
-// The court itself is in the pitches layer. Also the yard of the preschool beyond the southern edge (1110,4175) the court of the homes round the pool (1040,3338) and the ground by the football pitch (1840,4040), after the photos of 2017 and 2021. See docs/reference/toltorp.md.
+// The court itself is in the pitches layer. Also the yard of the preschool beyond the southern edge (1110,4175), the court of the homes round the pool (1040,3338) and the ground by the football pitch (1840,4040), after the photos of 2017 and 2021. See docs/reference/toltorp.md.
 import { onGround } from './skar-play.js';
 import { baysOf, fenceBars } from './preschool.js';
 
@@ -33,9 +33,9 @@ export const TOLTORP_GROUND = [
   ['concrete', [...COURT, COURT[0], ...ISLAND, ISLAND[0]], null, 0.5],
   ['concrete', [...OVER_PATH, OVER_PATH[0], ...ISLAND, ISLAND[0]], null, 1.4],
   ...PITS.map((pit) => ['sand', pit, null, RAISED]),
-  // by the football ground, Toltorpsvallen: the gravel between its car park and the pitch, on both sides of the map's lane, and a court of sand (in the photo of 2021, not in that of 2017)
-  ['greygravel', [[1832, 4012.3], [1838, 4010.4], [1846, 4008.8], [1856, 4006], [1860, 4005], [1860, 4010], [1854, 4011], [1850, 4014], [1846, 4020], [1842, 4026], [1839, 4031], [1836, 4037], [1833.5, 4045], [1834, 4052], [1837, 4059], [1839.5, 4064],
-    [1834.5, 4068], [1830.5, 4056], [1828.5, 4055], [1827, 4049], [1826.7, 4045], [1825.3, 4041.5], [1829, 4039.5], [1832, 4034], [1835, 4027], [1834.5, 4022], [1832.5, 4015]]],
+  // by the football ground, Toltorpsvallen: the gravel between its car park and the pitch, on both sides of the map's lane (what lies over it covers its asphalt from afar), and a court of sand (in the photo of 2021, not in that of 2017)
+  ['greygravel', [[1832.0, 4012.3], [1832.5, 4015.0], [1834.5, 4022.0], [1835.0, 4027.0], [1832.0, 4034.0], [1829.0, 4039.5], [1825.3, 4041.5], [1826.7, 4045.0], [1827.0, 4049.0], [1828.5, 4055.0], [1830.3, 4055.9], [1828.8, 4050.8], [1829.1, 4045.5], [1830.5, 4040.4], [1836.0, 4027.4], [1836.6, 4024.1], [1836.4, 4021.6], [1834.3, 4011.6]]],
+  ['greygravel', [[1839.5, 4064.0], [1837.0, 4059.0], [1834.0, 4052.0], [1833.5, 4045.0], [1836.0, 4037.0], [1839.0, 4031.0], [1842.0, 4026.0], [1850.0, 4014.0], [1854.0, 4011.0], [1860.0, 4010.0], [1860.0, 4005.0], [1846.0, 4008.8], [1837.8, 4010.5], [1840.0, 4020.9], [1840.3, 4024.4], [1839.5, 4028.6], [1834.0, 4041.7], [1832.7, 4046.1], [1832.5, 4050.4], [1837.3, 4065.8]]],
   ['sand', [[1837.3, 4037.7], [1846.8, 4039.5], [1844.8, 4054.4], [1835.8, 4053.3]]],
 ];
 
