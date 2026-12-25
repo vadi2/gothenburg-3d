@@ -6,6 +6,7 @@ export const BIFROST = {
   rowgates({ ux, uy, paint, flat, box }, { cols, post, board, every = 2.8, h = 2.05 }, { ax, ay, L, eaves, ground }) {
     const n = Math.max(1, Math.round(L / every)), bw = L / n;
     let k = 0;
+    paint(post); flat(0, L, Math.min(ground(0), ground(1)) - 0.3, eaves, 0.02);
     for (let i = 0; i < n; i++) {
       const a = i * bw, y = ground((a + bw / 2) / L) - 0.05;
       if (i && hash01(Math.round(ax + ux * a) * 7 + Math.round(ay + uy * a) * 13) < 0.4) k = (k + 1) % cols.length;

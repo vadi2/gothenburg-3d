@@ -48,7 +48,7 @@ import { dressCasements } from './districts/casements.js';
 import { dressRoof } from './districts/dressed-roof.js';
 import { ramp } from './districts/ramps.js';
 import { dressStair } from './districts/stair-corner.js';
-import { groundDoors, levelBay, lowDoor } from './districts/ground-doors.js';
+import { groundDoors, levelBay, lowDoor, wellDoors } from './districts/ground-doors.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, piers, stretchOf, wellBays, hueBays, pairBays, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -329,7 +329,8 @@ export const extruder = {
           let lowDoors = [];
           const atEnd = under && L <= 14 && r.some((x, q) => q % 2 === 0 && !isBack(q) && Math.hypot(r[(q + 2) % n] - x, r[(q + 3) % n] - r[q + 1]) > 14); // the end of a slab
           if (atEnd && !office && !(steep && look.plain)) door = 0; // the way in is not there
-          if (under && !fire && !over && !fronts && !office && !look.shut && !yard && !isEnd(r, i, L) && !isBack(i) && (door || L > (steep && (look.plain || !atEnd) ? 12 : 14))) {
+          if (under && look.wells) { if (wells) lowDoors = wellDoors(wells, (b) => under((b + 0.5) / bays)); }
+          else if (under && !fire && !over && !fronts && !office && !look.shut && !yard && !isEnd(r, i, L) && !isBack(i) && (door || L > (steep && (look.plain || !atEnd) ? 12 : 14))) {
             ({ door, low: lowDoors } = groundDoors(door ? door - 1 : Math.floor(((j * 131 + L * 0.37) % 1) * bays), bays, L > 14 && floors > 2, (b) => under((b + 0.5) / bays),
               (b) => clear(b) && !inBlank(b) && under((b + 0.5) / bays) > Math.min(-0.13, 2.8 - eaves), steep)); // not in a gateway, nor up through the eaves of a low house
           }
@@ -339,7 +340,7 @@ export const extruder = {
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);
             canopies.push(ax + dx * m, base + ch, -ay - dy * m, dx / L, dy / L, w + 0.25, 0, 1, 0.055, 0.06, 0.065);
           }
-          if ((door || lowDoors.length) && !ri) sunny.doors[i] = door || lowDoors[0] + 1;
+          if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const plain = blind && b.doors; // a door in it stands in a wall of one floor, so that no window comes over it
           const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays) };
@@ -553,7 +554,7 @@ export const extruder = {
           t.setCorners(false, false);
           for (const b of lowDoors) {
             const m = (b + 0.5) / bays, y = Math.max(...[-0.8, 0, 0.8].map((d) => -under(m + d / L))) + 0.1;
-            t.setColor(look.foot ? cap.set(look.foot[1]) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, fh: eaves / floors, seed, brick: look.foot ? look.foot[2] : bits & F_BRICK, fresh: look.fresh }, m * L, y);
+            t.setColor(look.foot ? cap.set(look.foot[1]) : wells ? cap.set(look.wells.col) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, fh: eaves / floors, seed, brick: look.foot ? look.foot[2] : wells ? look.wells.brick : bits & F_BRICK, fresh: look.fresh }, m * L, y);
             doorsteps.push(ax + dx * m, base + y + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b); entrances.push(ax + dx * m, -ay - dy * m);
           }
           if (parts || wells || lowDoors.length) t.setColor(col);
