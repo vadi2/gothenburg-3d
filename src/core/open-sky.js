@@ -3,7 +3,7 @@
 export const CELL = 5;       // m
 export const TOP_STEP = 0.5; // m per step of the roofs' height
 export const GROUND_STEP = 0.6, GROUND_BASE = -20; // m, heights above the sea
-const GROUND_CELL = 16;      // m between two known heights of the ground
+export const GROUND_CELL = 16;      // m between two known heights of the ground
 const AWAY = [1, 2, 3, 5, 9]; // cells, at which to look for roofs
 const WAYS = 12;            // ways to look, all around
 const BLOCK = 16;            // cells: where there is no house in the blocks around, nothing has to be worked out
@@ -14,13 +14,14 @@ const INDOORS = 3;           // cells from the outer walls inwards that get the 
 export function gridOf([minx, minz, maxx, maxz]) {
   const edge = (2 * AWAY.at(-1) + 3) * CELL, x0 = Math.floor((minx - edge) / CELL) * CELL, z0 = Math.floor((minz - edge) / CELL) * CELL;
   const w = 2 * Math.ceil((maxx + edge - x0) / CELL / 2), h = 2 * Math.ceil((maxz + edge - z0) / CELL / 2); // even, for the coarse part below
-  return { x0, z0, w, h, gw: Math.ceil(w * CELL / GROUND_CELL) + 2, gh: Math.ceil(h * CELL / GROUND_CELL) + 2, groundCell: GROUND_CELL };
+  return { x0, z0, w, h, gw: Math.ceil(w * CELL / GROUND_CELL) + 2, gh: Math.ceil(h * CELL / GROUND_CELL) + 2 };
 }
 
 /**
  * grid: from gridOf(). houses: [{ rings: [[x, z, ...]], height }] in m. ground: heights at the gw x gh corners of the coarse grid.
  * Returns RGBA, w x 1.5 h. The first h rows, a pixel per cell: the part of the sky that is hidden; the way to where it is hidden, east and south,
- * 128 for as much on both sides; 255. Below them on the left, a pixel for 2 x 2 cells: height of the roofs that hide it, height of the ground.
+ * 128 for as much on both sides; 255. Below them on the left, a pixel for 2 x 2 cells: height of the roofs that hide it,
+ * above the ground there (TOP_STEP); height of the ground above the sea (GROUND_STEP, GROUND_BASE).
  */
 export function openSky({ x0, z0, w, h, gw }, houses, ground) {
   const bw = Math.ceil(w / BLOCK), bh = Math.ceil(h / BLOCK), top = new Float32Array(w * h), busy = new Uint8Array(bw * bh);
@@ -35,17 +36,19 @@ export function openSky({ x0, z0, w, h, gw }, houses, ground) {
     }
   }
 
-  // For each way, one after the other: how far to go in the list of cells, and 1 / m.
+  // For each way, and in it each distance of AWAY: the offset in the list of cells, and 1 / the distance in m.
   const ways = Array.from({ length: WAYS }, (_, n) => [Math.cos(n * 2 * Math.PI / WAYS), Math.sin(n * 2 * Math.PI / WAYS)]);
-  const steps = new Int32Array(ways.length * AWAY.length), near = new Float32Array(steps.length);
+  const steps = new Int32Array(WAYS * AWAY.length), near = new Float32Array(steps.length);
   ways.forEach(([a, b], n) => AWAY.forEach((d, m) => {
     const x = Math.round(a * d), z = Math.round(b * d);
     steps[n * AWAY.length + m] = z * w + x; near[n * AWAY.length + m] = 1 / (Math.hypot(x, z) * CELL);
   }));
   const roof = new Float32Array(w * h), out = new Uint8Array(w * h * 6), reach = AWAY.at(-1) + 1;
   for (let o = 0; o < w * h * 4; o += 4) { out[o + 1] = out[o + 2] = 128; out[o + 3] = 255; }
-  for (let v = 0; v < bh; v++) for (let u = 0; u < bw; u++) if (housesNear(u, v)) {
-    for (let j = Math.max(reach, v * BLOCK); j < Math.min(h - reach, (v + 1) * BLOCK); j++) for (let k = Math.max(reach, u * BLOCK); k < Math.min(w - reach, (u + 1) * BLOCK); k++) look(j * w + k);
+  for (let v = 0; v < bh; v++) for (let u = 0; u < bw; u++) {
+    if (!housesNear(u, v)) continue;
+    const j1 = Math.min(h - reach, (v + 1) * BLOCK), k0 = Math.max(reach, u * BLOCK), k1 = Math.min(w - reach, (u + 1) * BLOCK);
+    for (let j = Math.max(reach, v * BLOCK); j < j1; j++) for (let k = k0; k < k1; k++) look(j * w + k);
   }
   spread();
   for (let j = 0; j < h; j += 2) for (let k = 0; k < w; k += 2) {
@@ -58,20 +61,20 @@ export function openSky({ x0, z0, w, h, gw }, houses, ground) {
   function look(i) {
     if (top[i]) return;
     let hidden = 0, roofs = 0, east = 0, south = 0;
-    for (let n = 0, m = 0; n < ways.length; n++) {
+    for (let n = 0, m = 0; n < WAYS; n++) {
       let steepest = 0, high = 0;
       for (const last = m + AWAY.length; m < last; m++) {
         const q = i + steps[m], t = top[q];
         if (!t) continue;
-        const over = t + level[q] - level[i];
-        if (over * near[m] > steepest) { steepest = over * near[m]; high = over; }
+        const over = t + level[q] - level[i], steep = over * near[m];
+        if (steep > steepest) { steepest = steep; high = over; }
       }
       const part = steepest * steepest / (1 + steepest * steepest); // of the light from an even sky in this direction
       hidden += part; roofs += part * high; east += part * ways[n][0]; south += part * ways[n][1];
     }
     if (!hidden) return;
-    const o = i * 4, all = ways.length;
-    out[o] = byte(255 * hidden / all); out[o + 1] = byte(128 + SIDE * east / all); out[o + 2] = byte(128 + SIDE * south / all);
+    const o = i * 4;
+    out[o] = byte(255 * hidden / WAYS); out[o + 1] = byte(128 + SIDE * east / WAYS); out[o + 2] = byte(128 + SIDE * south / WAYS);
     roof[i] = roofs / hidden;
   }
 

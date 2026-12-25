@@ -5,12 +5,12 @@
 // From the air core/sun-shadow.js has a shade of its own instead. A part of the environment feature, in both levels.
 import * as THREE from 'three';
 import './sky-bounce.js'; // it changes the same line: the light from sunlit walls stays as it is
-import { CELL, GROUND_BASE, GROUND_STEP, SIDE, TOP_STEP, gridOf } from '../core/open-sky.js';
+import { CELL, GROUND_BASE, GROUND_CELL, GROUND_STEP, SIDE, TOP_STEP, gridOf } from '../core/open-sky.js';
 
 const HIDDEN = [0.42, 0.37, 0.31]; // light from a wall, as part of that from the sky it hides
-const LOW = 0.85;                  // the most that a house across the street can take from a wall
+const LOW = 0.85;                  // the most of a wall's sky that houses across the street can hide
 const OUT = 2.5;                   // m in front of a wall at which its light is looked up
-const HIGH = [30, 150];            // m above the ground over which the shade seen from the air takes over (SHADE_FROM in core/sun-shadow.js)
+const HIGH = [30, 150];            // m of the camera above the ground, over which the shade seen from the air takes over (SHADE_FROM in core/sun-shadow.js)
 
 // Shared by all materials: three.js copies vectors for each of them, but hands on a typed array as it is, and this texture is its own copy.
 const place = new Float32Array(4); // west and north edge (m), 1 / width, 1 / height
@@ -40,6 +40,7 @@ vec3 skyLeft( vec3 at, vec3 facing ) {
   vec2 heights = texture2D( openSkyMap, vec2( 0.0, 2.0 / 3.0 ) + spot * vec2( 0.5, 1.0 / 3.0 ) ).xy * 255.0;
   float hidden = here.x / 255.0;
   // Only what is hidden in front of a wall counts, not the wall itself. And low in the sky counts most, where the house across the street is.
+  // 1.57 is pi / 2: with all of the half in front hidden, ahead is 1 (see SIDE).
   float ahead = clamp( hidden + 1.57 / ${SIDE.toFixed(1)} * dot( here.yz - 128.0, facing.xz ), 0.0, 1.0 );
   hidden = mix( ${LOW.toFixed(2)} * sqrt( ahead ), hidden, max( facing.y, 0.0 ) );
   float up = ( at.y - heights.y * ${GROUND_STEP.toFixed(2)} - ${GROUND_BASE.toFixed(1)} ) / max( heights.x * ${TOP_STEP.toFixed(2)}, 1.0 );
@@ -67,7 +68,7 @@ async function make(ctx) {
   const { buildings } = await ctx.load('buildings'), ground = ctx.groundAt ?? ctx.heightAt;
   const houses = [], box = [Infinity, Infinity, -Infinity, -Infinity];
   for (const b of [...buildings, ...(ctx.modelled ?? [])]) {
-    if (!(b.h > 0) || b.mh || b.open || b.c === 'roof') continue; // open below
+    if (!(b.h > 0) || b.mh || b.open || b.c === 'roof') continue; // no height, or open below
     const rings = b.r.map((r) => r.map((v, i) => (i % 2 ? -v : v) / 10));
     for (let i = 0; i < rings[0].length; i += 2) {
       const x = rings[0][i], z = rings[0][i + 1];
@@ -76,8 +77,8 @@ async function make(ctx) {
     houses.push({ rings, height: b.h / 10 });
   }
   if (!houses.length) return;
-  const grid = gridOf(box), { x0, z0, w, h, gw, gh, groundCell } = grid;
-  const levels = Float32Array.from({ length: gw * gh }, (_, i) => ground(x0 + (i % gw) * groundCell, z0 + Math.floor(i / gw) * groundCell));
+  const grid = gridOf(box), { x0, z0, w, h, gw, gh } = grid;
+  const levels = Float32Array.from({ length: gw * gh }, (_, i) => ground(x0 + (i % gw) * GROUND_CELL, z0 + Math.floor(i / gw) * GROUND_CELL));
   const data = await inWorker({ grid, houses, ground: levels });
   map.dispose(); // another size
   map.image = { data, width: w, height: h * 1.5 };
