@@ -83,7 +83,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## The others, shortly
 - **Kungsparken**: open lawn under oaks and elms with wide crowns; a dark asphalt path `#4d4e53` a few metres from the moat; low spreading bushes and hedges only towards Parkgatan and the water.
-- **Nya Allén**: rows of limes on strips of grass, **mostly young, trunks 20–30 cm** (w), the crowns `#43511e` in shade, `#858e71` where the sun shines through; the road worn pale grey `#888689`.
+- **Nya Allén**: rows of limes on strips of grass, **trunks mostly 20–30 cm** (w), so young ones (a), the crowns `#43511e` in shade, `#858e71` where the sun shines through; the road worn pale grey `#888689`.
 - **Vasaparken**: reddish asphalt `#6a6176`, lawns that rise to a wood, a trunk wrapped in shoots, long dark benches before a clipped hedge; a stone wall towards the west (w); shrubs only along the street.
 - **Örgryte's old churchyard**: graves close together, slabs, broken columns and low cast-iron fences round family graves, under birches and elms; a path of setts. A row of limes outside the wall (w).
 - **Slottsskogen in November**: orange and rust-brown oaks and beeches round a lawn that is still green, leaves so thick that they hide the ground.

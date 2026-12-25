@@ -39,5 +39,5 @@ A house of 5 to 18 floors is planned there (w); whether it has been begun is not
 4. **Gone: the long house on the south front** (395,-739 to 446,-774, 62 m from the map), three floors: **orange-brown brick**, a white band with a sun screen over the windows of each floor, thin wide roof edge. The ground floor is tall panes of glass between brick piers, some with pale green curtains or film.
    It and the hall were most likely one building (a).
 
-**The street before it.** Between the house and the bridge ramp of Mårten Krakowgatan: a narrow lane, a row of grey steel hoops with bicycles, a black asphalt cycle path with white dashes, and **a retaining wall of pale concrete** about 1.5 m high (a), rising towards the west. The game has wall and road, but no cycle path or bicycle stands at the foot of the house.
+**The street before it**, in the photos from before the demolition. Between the southern strip and the bridge ramp of Mårten Krakowgatan: a narrow lane, a row of grey steel hoops with bicycles, a black asphalt cycle path with white dashes, and **a retaining wall of pale concrete** about 1.5 m high (a), rising towards the west. The game has wall and road, but no cycle path or bicycle stands there.
 **Kämpegatan** on the east side: the brown brick block opposite with even rows of small windows in pale stone frames is right in the game.
