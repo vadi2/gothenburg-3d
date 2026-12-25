@@ -475,19 +475,18 @@ export function groundSurface(ctx, material, wild) {
       {
         vec2 above = vGround.xz, p = above, px = dFdx(p), py = dFdy(p);
         float ux = dFdx(vSide.w), uy = dFdy(vSide.w);
-        if (vSide.y < 0.83) {
-          vec2 ragged = textureGrad(groundNoise, p * 0.23, px * 0.23, py * 0.23).rg - 0.5; // no straight seam between two planes
-          if (vSide.y + 0.1 * ragged.x < 0.8) {
-            vec2 down = vSide.xz + 0.15 * ragged, size = abs(down); // to the nearest of the eight directions
-            unrollWay = min(size.x, size.y) > 0.414 * max(size.x, size.y) ? 0.7071 * sign(down) : size.x > size.y ? vec2(sign(down.x), 0.0) : vec2(0.0, sign(down.y));
-            p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
-          }
+        // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
+        const mat2 turned = 0.027 * mat2(0.8, 0.6, -0.6, 0.8);
+        vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
+        vec3 mid = texture2D(groundNoise, turned * p).rgb - 0.5;
+        if (vSide.y + 0.1 * near.r < 0.8) { // the noise makes the seams ragged, here and between two planes
+          vec2 down = vSide.xz + 0.15 * near.rg, size = abs(down); // to the nearest of the eight directions
+          unrollWay = min(size.x, size.y) > 0.414 * max(size.x, size.y) ? 0.7071 * sign(down) : size.x > size.y ? vec2(sign(down.x), 0.0) : vec2(0.0, sign(down.y));
+          p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
+          near = textureGrad(groundNoise, p * 0.19, px * 0.19, py * 0.19).rgb - 0.5;
+          mid = textureGrad(groundNoise, turned * p, turned * px, turned * py).rgb - 0.5;
         }
         groundPhotoAt = alongStreets(p);
-        // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
-        vec3 near = textureGrad(groundNoise, p * 0.19, px * 0.19, py * 0.19).rgb - 0.5;
-        const mat2 turned = 0.027 * mat2(0.8, 0.6, -0.6, 0.8);
-        vec3 mid = textureGrad(groundNoise, turned * p, turned * px, turned * py).rgb - 0.5;
         float wide = sin(above.x * 0.031 + 2.0 * sin(above.y * 0.017)) * sin(above.y * 0.027 + 2.0 * sin(above.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
         // Mapped rock: bare in the middle, with grass in its hollows, and a ragged edge.
