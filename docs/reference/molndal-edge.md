@@ -86,6 +86,7 @@ The five are in `pipeline/molndal-edge-south.json`; where they stand the game ha
 |---|---|---|
 | (2930, 4443), offices round a court | white roof over the hall in three pieces, four fields of solar panels, two rows of plant with a house between them, small vents | heights, 1 to 2.2 m. The low pale house in the court with nine boxes on it (2931, 4442) is missing |
 | (2947, 4522), works | some fifty square vents, a field of smaller things on dark ground, four ducts, three houses for plant, coolers, a passage that crosses the eastern part | heights, 0.5 to 3 m. The passage goes on across the yard and the street in truth, here it ends with the roof |
+| (2867, 4106), a hall in three parts | dark felt, ten long roof lights, vents; pale offices along its western end | the offices are 8 m higher than the hall by their shadow, to 2 m |
 | (2965, 4612), a deck for cars | nine gaps along the northern edge, two walls, four huts, 22 cars where they stood that day | the bays' lines are worn: how many; open sides between bands, four decks from the lower road, the roof 5 m above the upper one. The ramp along the south is part of the roof |
 
 The school in the wood (2133, 4016): asphalt from its eastern wall to the edge of the court, which stands on a wall with a fence (`src/yards/traced-fences.js`). In truth the court is level and the wall over 2 m high; the ground of the game slopes there.

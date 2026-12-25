@@ -1,6 +1,7 @@
 // The edge of the map in Mölndal, south of Krokslätt: the old cotton mill Krokslätts Fabriker, halls on both sides of the river, and the villas parkgatan.js does not have.
 // Roofs are read off the city's aerial photo of 2021 (pipeline/roof_colours_molndal.py), the mill off photos on Wikimedia Commons.
 // What is measured and what is a guess: docs/reference/molndal-krokslatt.md. The mill's chimney and towers: features/landmarks/krokslatt-mill.js.
+import { HALL, OFFICES } from './molndal-south-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -60,6 +61,7 @@ export const LOOKS = {
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
   edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
+  edgeLongHall: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#5b605f', noPlant: 1, works: HALL, tower: OFFICES },
   edgeRedShed: hall(['#8d4537']),
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
   edgePaleHalf: villa(['#d9d8d2'], { roof: 'hipped', tiles: undefined, pitch: 0.4, sheet: '#b4b7b7' }),
@@ -153,8 +155,9 @@ const HOUSES = {
     [2644.5, 3934.6],
   ],
   edgeGlassy: [
-    [2867, 4106, 94], [2922, 4003, 84],
+    [2922, 4003, 84],
   ],
+  edgeLongHall: [[2867, 4106, 94]],
   edgeRedShed: [
     [2960, 4138, 60],
   ],

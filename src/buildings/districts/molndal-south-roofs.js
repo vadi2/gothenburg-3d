@@ -1,5 +1,7 @@
-// What stands on three large roofs by the motorway in Mölndal: the office round a court (2930, 4443), the works south of it (2947, 4522) and the deck for cars (2965, 4612).
+// What stands on four large roofs by the motorway in Mölndal: the office round a court (2930, 4443), the works south of it (2947, 4522) the deck for cars (2965, 4612) and the hall (2867, 4106).
 // Off the city's aerial photo of 2021, in metres, x east and z south. Heights are guesses, by the shadows. docs/reference/molndal-edge.md
+
+import { MODERN } from '../styles.js';
 
 const box = (skin, walls, at, more) => ({ at, skin, walls, ...more });
 /** Small square pieces, turned as the houses there are: [x, z] of the middle of each. */
@@ -47,6 +49,16 @@ export const PLANT = [
   box('glass', 0.4, [2973, 4497.5, 2974.2, 4497.3, 2974.9, 4502, 2973.7, 4502.2]), box('glass', 0.4, [2976, 4497, 2977.2, 4496.8, 2977.9, 4501.5, 2976.7, 4501.7]),
   box('light', 2.6, [2956.8, 4492.4, 2959.3, 4492, 2963.8, 4512.8, 2961.3, 4513.2]),
 ];
+
+const lamp = ([x, z]) => box('light', 0.6, [x - 2.3, z - 0.3, x + 2, z - 1.2, x + 2.3, z + 0.3, x - 2, z + 1.2]); // a long roof light
+export const HALL = [
+  ...[[2849.6, 4088.4], [2858.3, 4087], [2867, 4085.2], [2872, 4086.8], [2880.3, 4082.2], [2889.6, 4083.2], [2850.6, 4094.6], [2859.5, 4092.6], [2868, 4090.9], [2881.4, 4088]].map(lamp),
+  box('tarred', 0.15, [2844.5, 4101.6, 2898.6, 4090, 2898.7, 4090.5, 2844.6, 4102.1]), box('tarred', 0.15, [2848.5, 4118.4, 2901, 4108.2, 2901.1, 4108.7, 2848.6, 4118.9]), // seams between its three parts
+  ...units('pale', 0.9, 1.2, [[2849, 4108.2], [2853.5, 4110.4], [2877.3, 4106.4], [2880, 4104.8], [2884.4, 4103.8], [2888.8, 4102.8], [2864.4, 4121.3], [2851, 4132]]),
+  box('pale', 0.4, [2880.8, 4097.4, 2885.2, 4096.6, 2885.5, 4098.2, 2881.1, 4099]), box('sheet', 1.6, [2869, 4116.4, 2872.4, 4115.8, 2872.7, 4117.8, 2869.3, 4118.4]),
+];
+/** The offices at its western end, twice as high by their shadow. Corners x east, y north. */
+export const OFFICES = { style: MODERN, ring: [2825.2, -4101, 2832.5, -4135.8, 2843.8, -4133.4, 2836.2, -4098.6], h: 17.5, wall: '#d5d7d6', cap: '#d5d7d6', top: '#b4bbc2', noPlant: 1 };
 
 // The deck: lines of its bays. A row: where it begins and ends on one side, how deep it is to the right of that way, how many bays. In the photo they are worn: how many is a guess.
 const BAYS = [
