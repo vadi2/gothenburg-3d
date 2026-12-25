@@ -123,18 +123,23 @@ export function* openGates(villas, rows, taken) {
       if (best === Infinity) return false;
       g.ax += g.nx * best; g.az += g.nz * best;
       const gx = x + g.nx * best, gz = z + g.nz * best;
+      const ends = [];
       for (const r of near.near(gx, gz, LONGEST)) {
         const dx = Math.sin(r.rot), dz = Math.cos(r.rot), u = (gx - r.x) * dx + (gz - r.z) * dz, end = r.len / 2;
         if (Math.abs((gx - r.x) * dz - (gz - r.z) * dx) > 0.7 || Math.abs(u) > end + half) continue;
-        const parts = [[-end, u - half], [u + half, end]].filter(([a, b]) => b - a >= STUB), { x: x0, z: z0 } = r;
+        const parts = [[-end, u - half, u - half], [u + half, end, u + half]].filter(([a, b]) => b - a >= STUB), { x: x0, z: z0 } = r;
         r.len = 0; // nothing left of it, or the first of what is
-        parts.forEach(([a, b], i) => {
+        parts.forEach(([a, b, cut], i) => {
           const piece = i ? { ...r } : r;
+          ends.push([x0 + dx * cut, z0 + dz * cut, r.kind]);
           Object.assign(piece, { x: x0 + (dx * (a + b)) / 2, z: z0 + (dz * (a + b)) / 2, len: b - a });
           if (i) { rows.push(piece); near.insert(piece, piece.x, piece.z, piece.x, piece.z); }
         });
       }
-      for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half) q[0] = Infinity;
+      // Free are only spots on what was cut out: another hedge or fence close by keeps its own, and each new end gets one.
+      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = ([qx, qz]) => left.some((r) => { const dx = Math.sin(r.rot), dz = Math.cos(r.rot); return Math.abs((qx - r.x) * dx + (qz - r.z) * dz) <= r.len / 2 && Math.abs((qx - r.x) * dz - (qz - r.z) * dx) < 0.1; });
+      for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half && !on(q)) q[0] = Infinity;
+      for (const q of ends) taken.insert(q, q[0], q[1], q[0], q[1]);
       return true;
     });
     yield;
