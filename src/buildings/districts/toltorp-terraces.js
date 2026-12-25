@@ -29,7 +29,7 @@ const { LOOKS, named } = nameLooks('toltorpTerraces', ROWS.flatMap(([look, roof,
 
 /** A point, [x, z] in metres, on the wall of the ring `r` that lies furthest towards [east, north]: a quarter of the way along it, in the middle of the first
  * of its two window bays. Its middle is the line between the bays: rounding would choose one. */
-function doorOf(r, [ex, ey]) {
+export function doorOf(r, [ex, ey]) {
   let best = -Infinity, at;
   for (let i = 0; i < r.length; i += 2) {
     const k = (i + 2) % r.length, x = (r[i] + r[k]) / 20, y = (r[i + 1] + r[k + 1]) / 20, far = x * ex + y * ey;
