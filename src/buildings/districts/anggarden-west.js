@@ -13,6 +13,7 @@ export const LOOKS = {
   awBrown: villa(YELLOW, { felt: '#94796c' }),
   awRed: villa(PALE, { sheet: '#8a4841' }),
   awSlope: villa(WHITE, { roof: 'lean_to', felt: '#b87b5c', pitch: 0.46, falls: [-1300, -3279] }), // the survey: 4.8 m lower in the west than in the east
+  awHill: villa('#8c4a3e', { roof: 'lean_to', felt: '#80594b', pitch: 0.35, falls: [-1300, -3000] }), // the survey: 2.4 m lower in the north than in the south
 };
 
 /** x, z of the middle of the house (m, east and south), its look, its roof in the words of gables.js, and its height to the lower eaves where the survey has it (dm). */
@@ -25,6 +26,8 @@ const VILLAS = [
   [-1525, 3682, 'awOrange', 'U@0.8:5 D@3.7:4'], [-1569, 3676, 'awGrey', 'V R@2:6.5'],
   // Beside the Botanical Garden, and below the rows
   [-743, 3172, 'awOrange', 'W'], [-1203, 3279, 'awSlope', '', 46],
+  // On the hill west of Lilla Änggården, cut from its low rooms in pipeline/blocks/anggarden.py
+  [-1183, 3414, 'awHill', '', 36],
 ];
 
 /** Sets the looks and the roofs. Returns how many houses were found. */
@@ -37,6 +40,7 @@ export function settle(buildings) {
     b.rs = look.roof;
     if (eaves) b.e = eaves; // measured there, not a part of the roof above it
     if (roof) b.gables = roof;
+    if (b.look === 'awHill') b.panes = ''; // no roof windows on the photo
     b.attic = roof ? 1 : 'row'; // under one slope: upstairs in the high part
   }
   return n;
