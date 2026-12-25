@@ -6,7 +6,7 @@ const PARTS = [DECK, APRON, BAYS, MOUTH].map((ring) => { const flat = Float64Arr
 const ends = (pick, key) => pick(...PARTS.map((p) => p.box[key]));
 const ROUND = { minx: ends(Math.min, 'minx'), maxx: ends(Math.max, 'maxx'), minz: ends(Math.min, 'minz'), maxz: ends(Math.max, 'maxz') };
 /** Which part of the car park lies at x, z: 0 to 3 as in levelAt(), -1 for none. */
-export const partAt = (x, z) => PARTS.findIndex(({ flat, box }) => x > box.minx && x < box.maxx && z > box.minz && z < box.maxz && pointInRing(x, z, flat));
+export const partAt = (x, z) => (x <= ROUND.minx || x >= ROUND.maxx || z <= ROUND.minz || z >= ROUND.maxz ? -1 : PARTS.findIndex(({ flat, box }) => x > box.minx && x < box.maxx && z > box.minz && z < box.maxz && pointInRing(x, z, flat)));
 
 export default {
   name: 'campus-deck-ramp',
