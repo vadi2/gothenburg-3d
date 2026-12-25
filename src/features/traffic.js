@@ -21,7 +21,7 @@ import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/live
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { carShapes } from '../traffic/car-shapes.js';
 import { CARS, PAINTS } from './cars/specs.js';
-import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS } from './cars/rubber.js';
+import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS, WHEEL_NORMAL } from './cars/rubber.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
@@ -368,7 +368,14 @@ export default {
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
-      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return false; }
+      const next = exit.waiting; // who has waited longest for room in that street: the first space is theirs, or the stream from another side takes them all
+      const theirs = next && next.v !== v && !next.v.gone && time - next.at < 0.5 && next.v.stuck > Math.max(5, v.stuck);
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) {
+        if (!theirs) exit.waiting = { v, at: time };
+        v.waits = last;
+        return false;
+      }
+      if (theirs) { v.waits = next.v; return false; }
       x.holders.set(v, { from: lane, to: exit, path });
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;
@@ -674,15 +681,16 @@ export default {
     }
 
     // ---------- people on foot
-    // Drivers see the people that are drawn: people.js keeps where they stand in its instanced meshes.
+    // Drivers see the people that are drawn: people.js keeps where they stand in its instanced meshes, scanned.js (which comes later) in a list like one.
+    const CROWDS = ['people-close', 'people-near', 'people-far', 'people-scanned'];
     const FOOT = 6, footCells = new Map(), crowd = [];
-    let crowds = null;
+    let crowds = [];
     function watchPeople() {
       if (frame % 3) return;
-      crowds ||= ctx.scene.getObjectByName('people-near') && ['people-close', 'people-near', 'people-far'].map((n) => ctx.scene.getObjectByName(n)).filter(Boolean);
+      if (crowds.length < CROWDS.length) crowds = CROWDS.map((n) => ctx.scene.children.find((o) => o.name === n)).filter(Boolean);
       for (const [k, c] of footCells) if (c.length) c.length = 0; else footCells.delete(k);
       let n = 0;
-      for (const mesh of [...(crowds || []), ...(ctx.cyclists?.meshes || [])]) {
+      for (const mesh of [...crowds, ...(ctx.cyclists?.meshes || [])]) {
         const m = mesh.instanceMatrix.array, size = mesh.instanceMatrix.count;
         if (!mesh.visible || !m) continue;
         for (let i = 0, o = 0; i < Math.min(mesh.count, size); i++, o += 16) {
@@ -1730,16 +1738,15 @@ export function vehicleShader(material, night, glass) {
         uniform float uNight;
         int P;
         vec3 spin(vec3 v) {
-          if (P != P_WHEEL && P != P_STEERED_WHEEL) return v;
-          float c = cos(motion.y), s = sin(motion.y);
-          v.yz = vec2(c * v.y - s * v.z, s * v.y + c * v.z);
-          if (P == P_STEERED_WHEEL) { c = cos(motion.w); s = sin(motion.w); v.xz = vec2(c * v.x + s * v.z, c * v.z - s * v.x); }
+          bool rolls = P == P_WHEEL || P == P_STEERED_WHEEL; float c, s;
+          if (rolls) { c = cos(motion.y); s = sin(motion.y); v.yz = vec2(c * v.y - s * v.z, s * v.y + c * v.z); }
+          if (P == P_STEERED_WHEEL || P == P_STEERED) { c = cos(motion.w); s = sin(motion.w); v.xz = vec2(c * v.x + s * v.z, c * v.z - s * v.x); }
           return v;
         }`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         P = int(part + 0.5);
         bool lettered = P == P_SIGNED && hub.z > 1.5 && hub.z < 3.5; // on the paint of a van or a taxi
-        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT ? 1.3 : P == P_BRAKE_LIGHT ? 0.8 : P == P_FIXED ? 0.25 : 0.0;
+        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT ? 1.3 : P == P_BRAKE_LIGHT ? 0.8 : P == P_FIXED || P == P_STEERED ? 0.25 : 0.0;
         vFlakes = P == P_PAINTED && fract(looks * 17.0) < 0.7 ? vGloss * (1.0 - smoothstep(0.5, 0.7, vColor.g)) : 0.0; // white is plain paint
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
         vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
@@ -1788,7 +1795,7 @@ export function vehicleShader(material, night, glass) {
 #include <color_fragment>
 ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }' + WHEEL_NORMAL + 'if (vBare.z > 5.0) { metalnessFactor = 0.9 * alloy; roughnessFactor = mix(0.8, 0.34, alloy); }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
         .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film)'};
@@ -1827,7 +1834,7 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
 #include <color_fragment>
 ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' + WHEEL_NORMAL}`)
       .replace('#include <opaque_fragment>', `
         outgoingLight += vLamp${glass ? '' : ' * glow'};
         #if NUM_HEMI_LIGHTS > 0
@@ -1846,7 +1853,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
           if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
           float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
-          float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = vFlakes${glass ? '' : ' * (1.0 - film)'}; // none through dirt
+          float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = ${glass ? 'vFlakes' : 'max(vFlakes * (1.0 - film), alloy)'}; // none through dirt
           vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (flakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint

@@ -1,0 +1,61 @@
+// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few seconds.
+// Usage: node tests/far-houses.mjs
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { createServer } from 'vite';
+
+globalThis.location = { search: '' }; // passages.js reads the address
+const { settleHeights } = await import('../src/buildings/classify.js');
+const { extruder } = await import('../src/buildings/extrude.js');
+const { HOUSES } = await import('../src/buildings/districts/eastern-estates.js');
+const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
+const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { inflate } = await import('../src/core/unpack.js');
+const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
+const { ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const { boxMiddle } = await import('../src/buildings/districts/settle.js');
+
+let bad = 0;
+const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')).buildings;
+const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
+
+const middles = houses.map((b) => boxMiddle(b.r[0]));
+const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
+check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
+const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x]) => x > 3600);
+const twice = middles.filter((m) => city.some((c) => near(m, c)));
+check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
+check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
+
+settleHeights({ stats: {} }, houses);
+const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);
+check(!wrong.length && HOUSES.some((h) => h[4]), `heights set by hand are kept${wrong.map((h) => ` ${h[0]},${h[1]}`)}`);
+
+// The boxes that outskirts.js still sets down: none may stand in one of these houses
+const rings = houses.map((b) => flatToXZArray(b.r[0])).map((ring) => {
+  const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
+  return { ring, kind: 'building', minx: Math.min(...xs), maxx: Math.max(...xs), minz: Math.min(...zs), maxz: Math.max(...zs) };
+});
+const inside = (x, z) => rings.find((c) => x > c.minx && x < c.maxx && z > c.minz && z < c.maxz && pointInRing(x, z, c.ring)) ?? null;
+const cell = { flat: [], pitched: [], tanks: [] };
+const outskirts = unpack(await inflate(Uint8Array.from(readFileSync('public/data/outskirts.bin')).buffer));
+const [west, south, east, north] = JSON.parse(readFileSync('public/data/meta.json', 'utf8')).extent_m;
+const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
+await placeHouses({ blockedAt: inside }, outskirts, () => cell, out, () => {});
+const boxes = Object.values(cell).flat(), left = boxes.filter(([x, z, long, , , , turn, short]) => {
+  let hit = 0;
+  for (let u = -0.45; u < 0.5; u += 0.1) for (let v = -0.45; v < 0.5; v += 0.1) hit += !!inside(x + Math.cos(turn) * u * long + Math.sin(turn) * v * short, z - Math.sin(turn) * u * long + Math.cos(turn) * v * short);
+  return hit >= 5; // of 100 points
+});
+check(boxes.length > 1000 && !left.length, `none of the ${boxes.length} boxes round them reaches into one${left.map((b) => ` ${b.slice(0, 2).map(Math.round)}`)}`);
+
+const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
+check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
+check(stacks.length > 1000, 'balconies on the long houses');
+// The car parks between them, far-yards-plan.js: bays on their asphalt, none in a house or over another one
+const inYard = YARDS.map(([ring]) => ring.flat()), middle = ROWS.flatMap(([x0, z0, x1, z1, n], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1) })));
+const off = middle.filter(({ x, z }) => !inYard.some((ring) => pointInRing(x, z, ring)) || inside(x, z)), over = middle.filter((a, i) => middle.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
+check(middle.length > 600 && !off.length && !over.length, `${middle.length} bays on their car parks${[...off, ...over].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+process.exit(bad ? 1 : 0);

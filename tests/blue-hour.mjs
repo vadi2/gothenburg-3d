@@ -7,13 +7,13 @@ let city, exit = 0;
 const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
 
 try {
-  city = await cityPage({ t: 14 });
+  city = await cityPage({ draws: true, t: 14 });
   const seen = await city.page.evaluate(async () => {
     const { ctx } = window.__game, { THREE, scene, renderer, sky, camera } = ctx, was = { time: sky.time, position: camera.position.clone() };
     const board = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#d8d4cc', fog: false }));
     const eye = new THREE.PerspectiveCamera(30, 1, 0.1, 10), gl = renderer.getContext(), pixels = new Uint8Array(8 * 8 * 4);
     scene.add(board);
-    const dome = scene.getObjectByName('sky'), others = scene.children.filter((o) => o !== board && o !== dome && !o.isLight && o.visible);
+    const dome = scene.getObjectByName('sky');
     const x = 930, z = 640, y = ctx.heightAt(x, z) + 40;
     const draw = (what) => {
       board.visible = what === board; dome.visible = what === dome;
@@ -30,6 +30,7 @@ try {
       for (let i = 0; i < 300 && ctx.stats.photoSky !== 'dusk'; i++) { ctx._update(0.1); await new Promise((r) => setTimeout(r, 100)); } // its picture of the sky arrives
       for (let i = 0; i < 20; i++) ctx._update(0.1); // and fades in
       const away = -Math.sign(sky.sunDir.x); // 1 east, -1 west: the board looks away from the sunset
+      const others = scene.children.filter((o) => o !== board && o !== dome && !o.isLight && o.visible); // now: lamps come on at dusk
       for (const o of others) o.visible = false;
       board.position.set(x, y, z); board.rotation.y = away * Math.PI / 2;
       eye.position.set(x + away, y, z); eye.lookAt(x, y, z); eye.updateMatrixWorld();

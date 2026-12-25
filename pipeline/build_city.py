@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
+import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_edges, path_room, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -323,6 +323,9 @@ def main(raw, out):
                 water.append({"r": rg, "c": r.get("class"), "n": (r.get("names") or {}).get("primary")})
         for ln in lines(g):
             water.append({"l": dm(ln.coords), "c": r.get("class")})
+    for w in water:  # the basin at the north end of Lindholmen's dock holds the dock's water (aerial photo of 2025), it is no pond
+        if w["c"] == "water" and w.get("r") and any(abs(x + 14600) < 150 and abs(y - 730) < 150 for x, y in zip(w["r"][0][::2], w["r"][0][1::2])):
+            w["c"] = "canal"
     write(out / "water.json", {"water": water})
     if layout:  # needs the water, and the parking bays if bays.py has run before
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []
@@ -330,6 +333,9 @@ def main(raw, out):
         street_widths.lanes(segs, layout[0])
         _, along = street_middles.fix(segs, layout[1], solid, rows)
         street_widths.fix(segs, *layout, solid, rows)
+        slid = {}
+        path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
+        path_room.fix(segs, blds)
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     landuse = []
@@ -362,6 +368,7 @@ def main(raw, out):
     if layout:
         for name in street_middles.ON_STREETS:
             along(pts.get(name, []))
+        path_edges.take_along(pts, slid)
     write(out / "furniture.json", {"points": pts, "lines": lin})
 
     # ---------------- places (for shop signs, labels). Names kept for reference; the
