@@ -1,10 +1,10 @@
-"""Lays out two gardens of which the map has little more than the paths: the yard of Öster om Heden, and the square and beds round the mirror pool in
-the Botanical garden (T46).
+"""Lays out places of which the map has little more than the paths: the southern end of Heden with the grove by the hotel, the yard of Öster om Heden, and
+the square and beds round the mirror pool in the Botanical garden (T46). Rubber, sand and paving on Heden's playground: src/yards/heden-play.js.
 
 Usage: python3 -I pipeline/gardens.py [DATA_DIR]   (default: public/data)
 Run after build_city.py; needs numpy and shapely. Running it twice changes nothing. The hedges are in cemetery_hedges.py (BY_EYE).
-Source: the aerial photos of 2021 and 2025 (Göteborgs Stad, CC0): each has in the sun what lies in shade in the other. Of the yard's southern corner
-neither shows much; that the lawns go on there is assumed. Left out: the coloured rubber under the climbing frames, the steps of the small stage, the
+Source: the aerial photos of 2021 and 2025 (Göteborgs Stad, CC0): each has in the sun what lies in shade in the other. Of the southern corner of Öster om Heden's yard
+neither shows much; that the lawns go on there is assumed. Left out there: the coloured rubber under the climbing frames, the steps of the small stage, the
 curved benches between the round beds, and the new house south-west of them, which the map lacks too: gravel lies there, as in 2021.
 """
 import json, pathlib, sys
@@ -43,7 +43,16 @@ MIRROR_POOL = [
     ("flowerbed", [(-934.2, 2736.8), (-929.4, 2740.8), (-933.1, 2745.5), (-938, 2741.8)]),  # on the bank between the steps
     ("flowerbed", [(-926.6, 2742.6), (-923.9, 2745.2), (-927.3, 2749.3), (-930.3, 2746.9)]),
 ]
-GARDENS = [(shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
+HEDEN_SOUTH = [
+    ("gravel", [(689.5, 736), (693.5, 733), (764, 677.5), (767, 681), (785, 707), (794, 719), (802, 729), (807.5, 737.5), (789, 752), (784, 755), (770, 766.5), (767, 768), (757, 768), (749, 765), (742, 762), (733, 759),
+                (722, 757), (717, 750), (707, 738), (699, 737)]),  # the whole playground, from the pitches to the car park
+    ("gravel", [(767, 682), (798, 657.5), (802, 657), (804, 663), (806, 670), (811, 673), (817, 673), (812, 682), (795, 698), (786, 705), (783, 704)]),  # the preschool's yard
+    ("grass", [(786, 705), (796, 702), (806, 716), (814, 721), (804, 729.5), (802, 729)]),
+    # The grove between the hotel and Sten Sturegatan, on both sides of the footpath.
+    ("grass", [(917, 627), (925, 622), (933, 626), (941, 637), (950, 649), (956.5, 660), (951.4, 662.4), (948, 663.1), (939.6, 670.1), (932.5, 667.5), (921, 664.1), (908, 663), (911, 660), (912, 650), (916, 645), (918.5, 638)]),
+    ("grass", [(904, 663), (908, 663), (921, 664.1), (932.5, 667.5), (936, 669), (929, 671), (923, 673.5), (915, 678.5), (906, 683), (904, 683)]),
+]
+GARDENS = [(shapely.box(685, 620, 958, 770), HEDEN_SOUTH), (shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
 POOLS = {"Spegeldammen": "reflecting_pool"}  # a basin with a rim of stone, on the map a pond
 
 # Paths of the map that would cut into the beds, dm, north up: points that move, and one that comes in between two others.
@@ -58,11 +67,12 @@ def without(rings, beds):
 
 
 def lay_out(items, box, areas):
-    """The items of the landuse layer with this garden behind the mapped lawns in its box, marked "new": see pack.py."""
+    """The items of the landuse layer with this garden behind the mapped lawns in its box, or behind all that is mapped there, marked "new": see pack.py."""
     outline = lambda item: shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10 * (1, -1))
     inside = lambda item: box.contains(outline(item).representative_point())
     items = [a for a in items if not ("new" in a and inside(a))]
-    last = max(k for k, a in enumerate(items) if a["c"] == "grass" and inside(a))
+    mapped = [k for k, a in enumerate(items) if inside(a)]
+    last = max([k for k in mapped if items[k]["c"] == "grass"] or mapped)
     beds = [shapely.Polygon(rings[0]) for kind, *rings in areas if kind == "flowerbed"] + [outline(a) for a in items if a["c"] == "flowerbed" and inside(a)]
     ours = []
     for kind, *rings in areas:

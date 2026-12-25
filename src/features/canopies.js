@@ -90,7 +90,7 @@ function build(ctx, list, material) {
     const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
-    const all = v2.flat(), col = wood ? stain : roofs[bi % roofs.length], top = topOf(b, area);
+    const all = v2.flat(), col = b.edge ? c(b.edge) : wood ? stain : roofs[bi % roofs.length], top = topOf(b, area);
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
       solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
