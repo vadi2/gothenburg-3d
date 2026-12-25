@@ -27,7 +27,7 @@ Numbers such as 53-2 stay with their row.
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-1 to 68-15, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
 - **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-7 · **T70:** 70-1 to 70-8; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
-- **T72:** 72-1, 72-7, 72-11, 72-15, 72-16 · **T73:** 73-1 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-5
+- **T72:** 72-1, 72-7, 72-11 · **T73:** 73-1 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-5
 
 ## The ten to start with
 
@@ -347,11 +347,9 @@ The strip north of z -2545 has real houses since T72's second pull request; unti
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 72-1 | Brunnsboskolan's new building, 78,-2518 | One flat dark roof with solar panels. The yard is right since T72's third pull request, but for the shed at 37,-2491 and the two table-tennis tables at 29,-2431. | The roof has a low ridge with the panels on its south-west slope, and ends in the north-west in a wing with a white slope and a dark one. | A seen; walls not known | 90,-2430, 45 m up, yaw 0 |
-| 72-7 | The recycling works' yard, x 900 to 1200, z -2200 to -2040, the depot's at 1071,-1979 and the crane yard's round 1437,-2540 | Bare, cracked paving with tufts of grass, almost nothing on it (the halls are right since T72's third pull request). | Brown gravel; heaps of scrap and wood between concrete walls, many rows of blue and rust-red containers. At the depot blue containers on three sides. At the crane yard red and yellow machines. | A seen | from above |
+| 72-1 | Brunnsboskolan's yard, 37,-2491 and 29,-2431 | Nothing there. | A shed, and two table-tennis tables. | A seen | 90,-2430, 45 m up, yaw 0 |
+| 72-7 | The crane yard round 1437,-2540 | A few yellow boxes and red containers, and grass between them. | Yellow parts of cranes in long rows, lorries, frames of steel, on pale gravel. | A seen | from above |
 | 72-11 | 814,-2582 | One flat roof over one floor, brick; asphalt car park. | The west wing is far taller than the rest, by its shadow about three floors; the rest is one or two, round a small green court; ducts on the roof. | A seen | 820,-2480, 60 m up, yaw 0 |
-| 72-15 | The timber yard, 1195,-2540 | The two halls and the shed stand right since T72's third pull request; nothing on the ground. | Stacks of timber in long rows on asphalt, west and south of the halls. | A seen | from above |
-| 72-16 | The large hall north of it, 1245,-2588 | Two wide slopes with a ridge (since T72's second pull request); dry ground all round. | A small field of solar cells in the south-west of the roof. Asphalt all round, stacks of timber along the western side. | A and A21 seen | from above |
 
 ## T73: Slätta Damm
 

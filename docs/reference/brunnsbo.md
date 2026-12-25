@@ -43,7 +43,7 @@ Nine floors like the slabs by the square, but **smooth pale panels**, off-white 
 
 ## The schools (x 60 to 210, z -2660 to -2480)
 - **The old school**: long low parts round a court, pale yellow brick, dark roofs that hardly slope. The slab at 162,-2557, 144 m long, and the part at 159,-2634 have one floor more. The courts are asphalt.
-- **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark. The game has a flat roof there.
+- **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark.
 - The pre-school (240,-2551): low, dark roof in several parts, a yard of sand in front.
 
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
@@ -55,6 +55,7 @@ Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,
 - The works at 1161,-1906: a dark ridged hall in the middle, white wings in the north-west and south-east, lower dark parts in the south-west.
 - The recycling works: black flat roofs at 1068,-2080 and 1091,-2064, then grey ones in four heights to 1163,-2049. The depot at 1071,-1979 has a flat dark grey roof.
 - The timber yard (1202,-2527): a ridged hall 10 m high with a lower flat one along its north side, blue-grey sheet, and an open-fronted store south of it. The large shop (1042,-2464): six flat grey roofs with white walls between them, solar cells in the south.
+- **Their yards.** The recycling works stand on brown gravel. Walls of concrete, about 4 m high, part it into bays of scrap: a curved one from 1007,-2178 to 1076,-2139, others in the west and the middle; red containers two high hold wood chips in the south-west. Open containers, mostly blue, some rusty, stand in rows of three to eight; small blue ones along the wall south of the hall. The timber yard and the large hall north of it (1245,-2588) have dark asphalt, packs of timber two deep along the western fence, and pale ones south of the open store.
 - The crane yard's three halls at 1437,-2540 have low ridges; solar cells cover the western one and the eastern slope of the third.
   The walls of all of these are a guess, except the office's white ones, which show from above.
 - The three sheds at 1218,-2328, 1228,-2295 and 1265,-2326 are gone, a cleared site of gravel; marked parking places where the map has a hut at 1299,-1961.
@@ -62,6 +63,8 @@ Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,
 ## In the game
 Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
 Since the second: the church with its belfry and the hall, `src/features/landmarks/brunnsbo.js`; the garage that is gone; the site cabins by the river; the estate, the schools and the works north of z -2545, which were plain boxes until then (`pipeline/beyond_edge.py north`, `pipeline/blocks/brunnsbo.py`); 35 houses on slopes, nearly all villas, whose wall on the uphill side stood too deep in the ground.
+Since the fourth: the new school's roof, and what stands in the yards by the river (`src/yards/brunnsbo-works.js`): how many containers and packs lie on each other and how high the scrap is, was guessed from shadows.
+
 **Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight; how high the church (10.8 m), its wing and the prism on the hall (6.3 m over the roof) are, judged from photos and shadows; the backs of both; the walls of all the works, of the new school and of the pre-school; which way the garages open; the ends of the pale slabs beyond the one in the photo.
 **Measured** in the city's height data: the eaves and the roofs of the estate, the old school's eight parts and the works (119 of 141 houses; for most of the rest, sheds and roofs on posts, the survey has nothing; three of those heights are judged by shadows).
 **Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); shops under the slab at 268,-2342; the restaurant; the house by the playground; patios.
