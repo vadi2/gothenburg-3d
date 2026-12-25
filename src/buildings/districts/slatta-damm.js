@@ -39,7 +39,7 @@ function lookOf(kind, [e, n], drive, wall) {
   const [street, garden] = drive > 0 ? [left, right] : [right, left];
   const low = [facing(street, LOW), facing(garden, LOW)];
   const flat = (unit, fronts) => ({ ...SHARED, walls: [wall], roof: 'flat', terrace: { unit, white: FRAME, alike: 1, fronts } });
-  if (kind === 'low') return flat(4, low);
+  if (kind === 'low') return { ...flat(4, low), shut: 1 }; // entered from the house
   if (kind === 'porch') return flat(3.4, [facing(street, ENTRANCE)]);
   // The entrance is next to the main house, the garage beyond it. The parts have the entrance on the left, as seen from the drive.
   const drives = (parts, width) => facing(street, (kind !== 'knil') === (drive > 0) ? turned(parts, width) : parts);
@@ -55,7 +55,7 @@ function lookOf(kind, [e, n], drive, wall) {
     if (kind === 'last') fronts.push(facing([e, n], GABLE));
   }
   return {
-    ...SHARED, walls: [wall], ...(wall === BRICK && { brick: 1 }), tip: TIP, roof: 'gabled', pitch: 0.33, eaves: 0.35, lights: 0, sober: 1, ridge: [e, n],
+    ...SHARED, walls: [wall], ...(wall === BRICK && { brick: 1 }), ...((kind === 'wing' || kind === 'back') && { shut: 1 }), tip: TIP, roof: 'gabled', pitch: 0.33, eaves: 0.35, lights: 0, sober: 1, ridge: [e, n],
     terrace: { unit: link ? link.unit : kind === 'wing' ? 4 : MAIN, white: FRAME, alike: 1, fronts },
   };
 }
