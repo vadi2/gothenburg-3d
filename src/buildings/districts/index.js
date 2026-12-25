@@ -63,7 +63,7 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
-import * as haradsgatan from './haradsgatan.js';
+import * as hokegardsgatan from './hokegardsgatan.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
@@ -226,7 +226,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
-  haradsgatan,
+  hokegardsgatan,
   toltorp,
   valhalla,
   parks,
