@@ -10,6 +10,7 @@ import { Grid } from '../src/core/spatial.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
 import { between } from '../src/features/elbow-room.js';
 import { cityPage } from './lib/city-page.mjs';
+import { near } from './lib/near.mjs';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands between the houses
@@ -627,6 +628,7 @@ try {
     const limit = LIMITS[kind] ?? 0, bad = places.length > limit;
     if (bad) exit = 1;
     console.log(`${bad ? 'FAIL' : 'ok  '} ${kind}: ${places.length} (limit ${limit})${places.length < limit ? ' - lower the limit' : ''}`);
+    near(kind, places.length, limit);
     for (const p of places.slice(0, bad ? 40 : 8)) console.log(`       ${p}`);
   }
   for (const e of [...errors, ...r.errors]) { console.log('FAIL', e); exit = 1; }
