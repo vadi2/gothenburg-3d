@@ -21,6 +21,8 @@ export const LOOKS = {
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
   // Homes round small gardens, all under low roofs of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'flat', deck: ['#6f777b'], cap: '#5f666a', board: 0.35 },
+  // Rows of homes that each stand a little back from the last, just west of the map's edge: flat, dark grey. The walls are a guess.
+  grimmeredTerrace: { style: LAMELLA, walls: ['#b59a86'], brick: 1, plain: 1, roof: 'flat', deck: ['#59636a'], cap: '#4d565c', board: 0.3 },
   // Preschools of one floor. The walls are a guess.
   grimmeredPreschool: { style: WOOD, walls: ['#8f4a3b', '#c7a560'], roof: 'gabled', pitch: 0.4 },
   grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', pitch: 0.3, tiles: 1 },
@@ -34,6 +36,7 @@ const NAMED = [
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
   [-3432, 3567, 'grimmeredBrickRow'], [-3451, 3596, 'grimmeredBrickRow'], [-3468, 3637, 'grimmeredBrickRow'], [-3493, 3677, 'grimmeredBrickRow'],
+  [-4059, 3653, 'grimmeredTerrace'], [-4101, 3684, 'grimmeredTerrace'], [-4064, 3695, 'grimmeredTerrace'], [-4030, 3695, 'grimmeredTerrace'], [-3999, 3740, 'grimmeredTerrace'], [-4119, 3757, 'grimmeredTerrace'],
   [-3776, 3860, 'grimmeredAtrium'], [-3810, 3857, 'grimmeredAtrium'], [-3845, 3854, 'grimmeredAtrium'],
   [-3413, 3396, 'grimmeredPreschool'], [-3380, 3402, 'grimmeredPreschool'], [-3400, 3378, 'grimmeredPreschool'],
   [-3571, 3856, 'grimmeredPreschool'], [-3600, 3824, 'grimmeredPreschool'], [-3576, 3814, 'grimmeredPreschool'],
@@ -95,6 +98,7 @@ const HOUSES = {
 const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
+const beyond = (x, z) => x < -3560 && z > 3034 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: their walls were not looked at, wings by the outline
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
 const NEAR = 25; // metres from a garage to the house whose colour it has
@@ -107,15 +111,15 @@ export function settle(buildings, chance) {
   const homes = [], garages = [];
   for (const b of buildings) {
     const r = b.r[0];
-    if (b.mh || b.look || !inside(RING, r[0] / 10, -r[1] / 10)) continue;
+    if (b.mh || b.look || !inside(RING, r[0] / 10, -r[1] / 10) && !beyond(r[0] / 10, -r[1] / 10)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
     const x = (x0 + x1) / 20, z = -(y0 + y1) / 20;
     if (GARAGES.has(b.c)) { garages.push({ b, x, z }); continue; }
     if (!HOMES.has(b.c) || (x1 - x0) * (y1 - y0) < 5500) continue; // sheds and cabins keep the colours of sheds
-    b.gables = readAt(roofs, x, z);
+    b.gables = readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
-    let k = readAt(colours, x, z) ?? 'white';
+    let k = readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
     if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat') b.rs = 'flat'; } // read off the photo, goes before the look's gables

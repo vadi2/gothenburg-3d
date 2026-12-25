@@ -51,6 +51,7 @@ python3 -I pipeline/market_square.py public/data             # Kungstorget: sett
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; before the next line
+python3 -I pipeline/beyond_edge.py houses data-raw public/data southwest  # the same in the south-west
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
@@ -61,6 +62,7 @@ python3 -I pipeline/missing_houses.py public/data            # houses the map la
 python3 -I pipeline/cut_levels.py public/data              # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
