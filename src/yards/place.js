@@ -27,6 +27,7 @@ import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
+import { ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
@@ -135,12 +136,12 @@ export function* placeRows(ctx) {
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.stairs = steps.count;
 
-  // The beds in the gardens of Kärralund's new quarter: of every row the longest part that is clear of paths, doors, walls, tables and trunks.
+  // The beds in the gardens of Kärralund's new quarter, and the hedges between those of Härlanda's long rows: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
   const bare = (x, z) => {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len]] of GARDEN_ROWS.entries()) {
+  for (const [i, [x, z, dx, dz, len, hedge]] of [...GARDEN_ROWS, ...ROW_HEDGES].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {
@@ -148,7 +149,7 @@ export function* placeRows(ctx) {
       else if (k - from > best[1] - best[0]) best = [from, k];
     }
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
-    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, 'shrubs', 'bed', hash(x, z, 5), 0.6 + 0.3 * (i % 3) / 2);
+    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
   }
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
@@ -175,6 +176,7 @@ export function* placeRows(ctx) {
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
+  for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
