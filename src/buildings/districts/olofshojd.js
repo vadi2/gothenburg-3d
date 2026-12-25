@@ -2,8 +2,8 @@
 // without a window, orange-red roofs with one slope behind a high edge, 1.9 m from eaves to edge (base map; 14 degrees in the city's plan of 2016).
 // Colours and floors after an air photo, docs/reference/krokslatt.md. The city museum's book, see docs/reference/chalmers-and-guldheden.md, has the rest. Which
 // houses belong to it is read off the book's map.
-import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { LAMELLA, MODERN } from '../styles.js';
+import { boxMiddle, settleHouses } from './settle.js';
 
 const HOME = { style: LAMELLA, walls: ['#a96f50', '#a56b4d', '#ad7454'], brick: 1, roof: 'skillion', steep: 1, pitch: 0.55, highest: 1.9, felt: '#d9764f', clay: [0.76, 0.6], trim: 1, plain: 1,
     pairs: { white: '#e4e3dd', edge: '#7d6b5c', copper: '#6b5344', door: '#2f3a38' } };
@@ -14,6 +14,8 @@ export const LOOKS = Object.fromEntries(Object.entries(SIDES).flatMap(([way, fal
   [`olofshojd${way}Tall`, { ...HOME, falls, foot: [3.1, '#96958f'] }], // where the ground falls away, the floor of concrete stands free
 ]));
 LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#d8875e' }; // the two of about 2020: twice as deep, so their high edge is higher
+// The porches along the rows, two floors high and glazed under blue-grey sheet (pipeline/krokslatt-north-porches.json).
+LOOKS.olofshojdPorch = { style: MODERN, walls: ['#9fb0ae'], seed: 255, roof: 'flat', felt: '#74818c', noPlant: 1 };
 
 const TALL = 117; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres) by the side its roof falls to, read off the heights of both eaves in the city's base map; a third number: its measured
@@ -39,6 +41,11 @@ const HOUSES = {
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([way, list]) => list.map(([x, z, h]) => [x, z, `olofshojd${way}`, h, 1])), LOOKS);
   for (const b of buildings) {
+    if (b.c === 'conservatory') {
+      const [x, z] = boxMiddle(b.r[0]);
+      if (x > 1450 && x < 1670 && z > 2060 && z < 2340) b.look = 'olofshojdPorch';
+      continue;
+    }
     if (!LOOKS[b.look]) continue;
     b.e = b.h; // all measured at the eaves, see isMeasured()
     if (LOOKS[`${b.look}Tall`] && b.h >= TALL) b.look += 'Tall';
