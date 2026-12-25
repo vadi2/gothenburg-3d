@@ -16,7 +16,7 @@ const DECK_CARS = [
   [2613.6, 3837.3, 1.4, 0], [2616.2, 3837, 1.4, 1], [2618.7, 3836.5, 1.4, 2],
 ];
 const PAINT = ['#d9dadb', '#3a3f44', '#7d8387', '#a5281f', '#3c566f'].map((c) => new Color(c).lerp(new Color('#7f8c9a'), 0.12)); // white, black, grey, red, blue, each with a little of the sky in it
-const CORNER = [2596.4, 3808.8], DECK = 5.8; // m: the roof above the ground at that spot, measured in the game
+const CORNER = [2596.4, 3808.8], DECK = 4.9; // m: the roof above the ground at that spot, measured in the game
 
 /** A car of 4.5 x 1.8 x 1.45 m: wheels, body, bonnet and boot, windows, roof. */
 function shape() {
