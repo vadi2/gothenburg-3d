@@ -7,7 +7,7 @@ const K = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 
 const GREEN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'cemetery',
   'allotments', 'pitch', 'golf_course', 'fairway', 'green', 'tee', 'playground']);
-const PLAZA = new Set(['plaza', 'pedestrian']);
+const PLAZA = new Set(['plaza', 'pedestrian']); // and squares of asphalt, marked 8 by pipeline/gronsakstorget_square.py
 const MAIN = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 
@@ -47,7 +47,7 @@ export async function packCity({ segments, water, landuse, buildings }) {
   }
 
   await each(landuse, (l) => {
-    if (GREEN.has(l.c)) shape(K.green, l.r); else if (PLAZA.has(l.c)) shape(K.plaza, l.r);
+    if (GREEN.has(l.c)) shape(K.green, l.r); else if (PLAZA.has(l.c) || l.yard === 8) shape(K.plaza, l.r);
   });
   await each(water, (w) => {
     if (w.r) shape(K.water, w.r); else if (w.l?.length) shape(K.stream, [w.l], 2);

@@ -23,6 +23,13 @@ const GARAGES = [
   [-1131, 3111, garage(WHITE, [0.26, -0.96]), 'V'],
   [-1100, 3229, garage(RED, [-0.29, 0.96], { street: 1 })],
   [-970, 3154, garage(RED, [-0.99, 0.13], { street: 1 })],
+  // Not on the map: pipeline/missing_houses.json has them from the city's survey.
+  [-1282, 3225, garage(WHITE, [-0.28, 0.96], { ...dark, street: 1 })],
+  [-1261, 3218, garage(CREAM, [0.28, -0.96], { ...flat('#7d7468', '#e2e0d8'), street: 1 })],
+  [-1020, 3145, garage(WHITE, [0.29, -0.96], { ...flat('#4f5a45', DARK), street: 1 })],
+  [-953, 2977, garage(WHITE, [-0.99, 0.1], { ...dark, street: 1 })],
+  [-1556, 3561, garage(CREAM, [-0.17, -0.98], { street: 1 })],
+  [-1351, 2994, garage('#e2e4e2', [-0.17, -0.98], flat('#e4e6e6', '#d8dada'))],
 ];
 const { LOOKS, named } = nameLooks('angDrive', GARAGES.map(([x, z, look]) => [x, z, look]));
 export { LOOKS };
