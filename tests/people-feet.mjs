@@ -82,13 +82,13 @@ try {
   // Everybody who is drawn, as [x, y, z, how they sit (0: not)]: the built figures, and near the camera the photographed people.
   await page.evaluate(() => {
     window.__everybody = () => {
-      const { ctx } = window.__game, all = [], seats = ctx.crowd.groups.filter((g) => g.mode === 'sit' && g.up < 0.5);
+      const { ctx } = window.__game, all = [];
       for (const layer of ['people-close', 'people-near', 'people-far', 'people-scanned']) {
         const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry?.attributes.aAnim.array;
         for (let i = 0; i < m.count; i++) {
           const [x, y, z] = a.slice(i * 16 + 12, i * 16 + 15);
-          // The photographed ones do not tell: whoever is in the place of a group that sits.
-          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : seats.some((g) => Math.hypot((g.bench?.x ?? g.x) - x, (g.bench?.z ?? g.z) - z) < (g.bench ? 0.8 : 1.6)) ? 5 : 0;
+          // The photographed ones have their group beside them: who walks close by a bench does not sit on it.
+          const g = m.groups?.[i], sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : g.mode === 'sit' && g.up < 0.5 ? 5 : 0;
           all.push([x, y, z, sits]);
         }
       }

@@ -533,8 +533,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   let frame = 0, dt = 0, moved = false;
-  // sky-contact.js puts a soft shadow under everybody listed here.
-  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
+  // sky-contact.js puts a soft shadow under everybody listed here; groups: whom each of them belongs to, for tests/people-feet.mjs.
+  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, groups: [], instanceMatrix: { array: new Float32Array(ROWS * 16) } });
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },
@@ -596,7 +596,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       m[o + 8] = sin; m[o + 9] = 0; m[o + 10] = cos; m[o + 11] = 0; m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = 1 - g.shown * (1 - p.gone); w[i * 4 + 2] = g.lx - x; w[i * 4 + 3] = g.lz - z;
       const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour;
-      if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count++ * 16; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
+      if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count * 16; feet.groups[feet.count++] = g; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
       return true;
     },
     end() {
