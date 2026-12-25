@@ -153,6 +153,13 @@ outline and eaves (57.8 m). **Seen from above:** the posts, the flat middle, a c
 its northern end; the southern wing white panels over its windows and a green copper edge; the northern part two storeys; a round stair of brick between them; white cloth held out over some windows; a low hall of glass with a porch. **Measured:** outlines, and
 57.1 m for the top of the main part, 54.0 m for the northern one. **Seen from above:** grey felt, the boxes on the roofs. **Guessed:** the walls towards the hill.
 
+**The library's southern end** (705,1912; `src/features/landmarks/chalmers-library.js`). **Read off the owner's photograph:** a glass door with a broad pane beside it under a white beam, the name in white letters, and to the west one above the other a broad window, a tall one behind a white balcony on posts and a casement, with a caged ladder to the roof;
+heights and places from the photo's perspective, to about 0.3 m. **Seen from above:** solar panels in rows on the southern half of the offices, roof lights in rows and pale sheet on the hall.
+
+**Maskin, the long slab** (706,2035; `workSlab`). **Read off the owner's photograph:** five storeys, upright windows close together, taller ones on the ground floor, and up the southern end a strip of glass and white panels in turn. The aerial photo of 2025 shows some more windows high up in that end, too small to place: left out.
+
+**The square before Sven Hultins gata 8** (612,2330): setts with a path of red brick to the doors, as in the owner's photograph; its edge is where the aerial photo changes colour. `SQUARES` in `pipeline/johanneberg_ground.py`.
+
 **Sven Hultins gata 8** (629,2320; `src/features/landmarks/sven-hultins-gata-8.js`). **Read off the owner's photograph:** plum-red brick with corner piers, rows of broad windows of dark metal under a thin green line, brown copper at the top, a ground floor of glass
 between close uprights, low parts of darker brick in front, the way in under a slab of concrete, a path of red brick, a bent bench, and the sculpture of two brick pillars that lean apart. **Measured:** outlines and roofs (61.5 to 63.9 m, the low ones 52.7 m). **Worked out:** the
 sculpture stands about 10 m from the wall (from the photograph's perspective) and is about 9 m high (its shadow against that of the house). **Guessed:** the northern and southern high parts, drawn like the middle one, and the walls towards the yard. Not drawn: the rings of setts round the sculpture.

@@ -1,12 +1,14 @@
 // Chalmers' library of 1960, after a photo from the path in front of it and the text in the city museum's book on the modern city: three parts in
 // yellow brick, one for each use. A plain wing of offices with windows close together, a glazed hall with a reading room between white posts,
 // and behind them a closed tower for the books with a white storey set back under a roof that falls inwards.
+// The offices' southern end follows a photo of the house's owner, the solar panels and the lights in the hall's roof the city's aerial photo of 2025.
 // The plan is the map's; heights are measured in the photo (the camera's place follows from the plan). Guesses: the west and north sides, the
 // east side of the reading room, and the extension in the north, which is only seen from the air.
 import { paint } from '../../core/landmark-kit.js';
-import { LIT, edges, lid, wall } from './facade.js';
+import { LIT, ROOM as INSIDE, edges, lid, wall } from './facade.js';
+import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#9a8f6c', 'brick'), WHITE = paint('#dcdbd4', 0), RENDER = paint('#d3d2cb', 'trim'), BLACK = paint('#37322f', 0), RIB = paint('#46403c', 0), IRON = paint('#25282a', 0);
+const BRICK = paint('#a08c64', 'brick'), WHITE = paint('#dcdbd4', 0), RENDER = paint('#d3d2cb', 'trim'), BLACK = paint('#37322f', 0), RIB = paint('#46403c', 0), IRON = paint('#25282a', 0), STEEL = paint('#9a9ea0', 0), PANEL = paint('#262c35', 0);
 const FELT = paint('#55595b', 'roofing'), EDGE = paint('#3a3f40', 0), COPPER = paint('#8aa595', 'copper'), PALE = paint('#a9bdb0', 'copper'), SOFFIT = paint('#c4c3bc', 0);
 
 const O = [698.7, 1916.5], HEADING = 25.23; // the south corner of the offices; +x along the front of the hall, +z towards the path
@@ -32,7 +34,7 @@ function library(p, f, drop) {
     }
   };
 
-  offices(f, foot, rows);
+  offices(p, f, foot, rows);
   hall(p, f, foot);
   readingRoom(f, foot);
   books(f, foot);
@@ -46,14 +48,38 @@ function library(p, f, drop) {
 }
 
 /** Two floors over a basement that lies in the hill, under a thin dark eave. */
-function offices(f, foot, rows) {
-  const TOP = 7.6, [back, east, south, west] = edges(WING);
-  for (const e of [back, east, south, west]) wall(f, e, foot, TOP, BRICK);
-  rows(east, [1.55, 4.75], { over: (x, z) => (z < -26.7 ? 3.6 : -9) });
+function offices(p, f, foot, rows) {
+  const TOP = 7.6, [back, east, , west] = edges(WING);
+  for (const e of edges(WING)) wall(f, e, foot, TOP, BRICK);
+  rows(east, [-1.65, 1.55, 4.75], { over: (x, z) => (z < -26.7 ? 3.6 : -9) });
   rows(west, [1.55, 4.75]);
-  for (const y of [1.55, 4.75]) f.window(...at(south, south.len / 2), ...south.n, y, 1.22, 1.75, { frame: WHITE, fw: 0.1, out: 0.05, bars: [0, 0], depth: 0.1, lit: 0.5 });
+  southEnd(p, f);
   roof(f, WING, TOP, 0.55, EDGE);
   for (const [x, z, a, b] of [[7.6, -36, 4.2, 3], [6, -12, 1.6, 1.6]]) for (const e of edges(box(x - a / 2, x + a / 2, z - b / 2, z + b / 2))) { wall(f, e, TOP, TOP + 1.7, EDGE); lid(f, box(x - a / 2, x + a / 2, z - b / 2, z + b / 2), [x, z], TOP + 1.7, FELT); }
+  for (let z = -25; z < -2; z += 1.75) for (const [x0, x1] of z > -14 && z < -10 ? [[1.6, 4.6], [7.4, 13.4]] : [[1.6, 13.4]]) { // rows of solar panels that lean to the south
+    const y = TOP + 0.34; f.quad(PANEL, [x0, y, z + 1], [x1, y, z + 1], [x1, y + 0.24, z], [x0, y + 0.24, z], [0, 1, 0.24]); f.quad(EDGE, [x0, y - 0.1, z], [x1, y - 0.1, z], [x1, y + 0.24, z], [x0, y + 0.24, z], [0, 0, -1]);
+  }
+}
+
+/** The way in at the southern end: a glass door under a white beam, and above each other a broad window, a tall one with a balcony and a casement, with a ladder down from the roof. */
+function southEnd(p, f) {
+  const zero = p.ground(11, 0.6), X = 7.5, white = { frame: WHITE, fw: 0.1, out: 0.05, bar: WHITE, depth: 0.1, lit: 0.5 }, put = (x, y, w, h, o) => f.window(x, 0, 0, 1, y, w, h, { ...white, ...o });
+  put(X, 5.2, 1.7, 1.75, { bars: [1, 0] }); put(X, 1.15, 1.9, 3.05, { bars: [1, 1] }); put(X, Math.max(zero + 0.35, -1.4), 2.1, 2.1, { bars: [2, 0] });
+  put(10.05, zero + 0.06, 1.1, 2.35, { frame: STEEL, bars: [0, 0], glass: INSIDE }); put(11.95, zero + 0.06, 2.4, 2.35, { frame: STEEL, bars: [0, 0], glass: INSIDE });
+  f.block(10.5, 0.02, 0, 1, 0.04, zero + 0.9, zero + 1.5, 0.12, STEEL); f.block(11.3, 0, 0, 1, 4.1, zero + 2.5, zero + 2.9, 0.22, WHITE);
+  const D = 1.15, A = 2.6, B = 8.7, Y = 1.05; // the balcony: from, to, its floor
+  f.block((A + B) / 2, 0, 0, 1, B - A, Y - 0.14, Y, D, SOFFIT); f.block((A + B) / 2, D - 0.04, 0, 1, B - A, Y + 0.98, Y + 1.03, 0.05, WHITE);
+  for (let x = A; x <= B + 0.01; x += (B - A) / 48) f.block(x, D - 0.03, 0, 1, 0.022, Y, Y + 1, 0.03, WHITE);
+  for (const x of [A, B]) for (let z = 0.1; z < D; z += 0.15) f.block(x, z, 0, 1, 0.022, Y, Y + 1, 0.022, WHITE);
+  for (const x of [A + 0.3, B - 0.3]) p.limb([x, zero - 0.2, D - 0.15], [x, Y - 0.1, D - 0.15], 0.05, 0.05, STEEL, 6);
+  // The ladder from the balcony to the roof, in a cage above a man's height; a grating under the casement.
+  for (const x of [4.75, 5.25]) p.limb([x, Y, 0.22], [x, 7.5, 0.22], 0.025, 0.025, WHITE, 5);
+  for (let y = Y + 0.3; y < 7.4; y += 0.3) f.block(5, 0.21, 0, 1, 0.5, y, y + 0.03, 0.03, WHITE);
+  const hoop = [[4.75, 0.22], [4.6, 0.55], [4.75, 0.88], [5.25, 0.88], [5.4, 0.55], [5.25, 0.22]];
+  for (let y = Y + 2.3; y < 7.3; y += 0.8) hoop.slice(1).forEach((b, i) => p.limb([hoop[i][0], y, hoop[i][1]], [b[0], y, b[1]], 0.02, 0.02, WHITE, 4));
+  for (const [x, z] of hoop.slice(1, 5)) p.limb([x, Y + 2.3, z], [x, 7.2, z], 0.015, 0.015, WHITE, 4);
+  f.block(6.75, 0, 0, 1, 2.6, 5, 5.08, 0.8, STEEL);
+  for (const [word, y] of [['CHALMERS', 3.5], ['BIBLIOTEK', 2.45]]) capitals(f, (u, v, d) => [11.9 + u, y + v, 0.12 + d], word, 0.085, 0.05, WHITE);
 }
 
 /** One floor of glass between white posts, a green edge of copper, and the entrance beside a white wall. */
@@ -69,6 +95,8 @@ function hall(p, f, foot) {
   for (const x of [27.55, 28.3]) f.block(...u(x), 0, 1, 0.05, 0.9, 1.25, 0.14, SOFFIT); // handles
   const slab = box(15.2, 33, -45.3, -26.2);
   lid(f, slab, [24, -36], H + 0.3, FELT);
+  f.quad(PALE, [15.4, H + 0.34, -33], [33, H + 0.34, -33], [33, H + 0.34, -26.3], [15.4, H + 0.34, -26.3], [0, 1, 0]);
+  for (let x = 16; x < 32; x += 1.35) for (const [s, hex] of [[0, PALE], [1, PANEL]]) f.quad(hex, [x + s * 1.1, H + 0.34, -44.6], [x + 0.55, H + 0.85, -44.6], [x + 0.55, H + 0.85, -33.6], [x + s * 1.1, H + 0.34, -33.6], [s ? 1 : -1, 1, 0]); // roof lights in rows
   f.block(24.1, -26.7 - IN, 0, 1, 17.8, H, H + 0.06, IN + 0.45, SOFFIT); f.block(24.1, -26.3, 0, 1, 17.8, H + 0.02, H + 0.34, 0.16, COPPER);
   // A small awning of copper in front of the café's windows.
   const A = [17.4, H - 0.1, -26.2], B = [22.2, H - 0.1, -26.2], C = [22.2, 2.65, -24.3], D = [17.4, 2.65, -24.3];
