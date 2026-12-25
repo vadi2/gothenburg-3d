@@ -1,15 +1,14 @@
 // Fills a car park whose bays are known one by one: skanstorget.js, kungstorget.js, hogsbo-deck.js. Adds the lines and the cars to the lists of parked.js.
+import { ringBounds } from '../core/geo.js';
+
 const LINE = 5; // m: the painted lines of parked.js
 
 /** bays: [{ x, z: the middle, ax, az: the way it is driven into, long, wide, painted: has it lines already? }]; full: how many of them are taken (0 to 1), on(x, z): is this on
  * the square, off(x, z): no car here, floor: how far the ground they stand on lies above the asphalt that parked.js lays elsewhere. Returns { bays, cars }. */
 export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0 }, cars, pick, found, random) {
   const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: bays.length, cars: 0 };
-  const box = { minx: Infinity, minz: Infinity, maxx: -Infinity, maxz: -Infinity }; // round the bays: only few of the city's trees need the look at the square
-  for (const { x, z, long, wide } of bays) {
-    const r = long + wide + 5; // no car reaches further from the middle of its bay, nor does a trunk that touches it
-    box.minx = Math.min(box.minx, x - r); box.minz = Math.min(box.minz, z - r); box.maxx = Math.max(box.maxx, x + r); box.maxz = Math.max(box.maxz, z + r);
-  }
+  // Round the bays, with room to spare for any car and a trunk that touches it: only few of the city's trees need the look at the square.
+  const box = ringBounds(bays.flatMap(({ x, z, long, wide }) => { const r = long + wide + 5; return [x - r, z - r, x + r, z + r]; }));
   const trees = (ctx.trees?.list ?? []).filter((t) => t.x > box.minx && t.x < box.maxx && t.z > box.minz && t.z < box.maxz && on(t.x, t.z));
   const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   for (const { x, z, ax, az, long, wide, painted } of bays) {

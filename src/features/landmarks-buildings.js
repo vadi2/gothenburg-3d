@@ -79,8 +79,7 @@ export default {
     for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const banks = decks.filter((d) => d.bank);
     const laidGrid = new Grid(40); // the steps and paths over the banks: asked for every spot where a fence or a plant might go
-    for (const d of banks) for (const w of [d.flight, ...d.walks]) {
-      if (!w) continue;
+    for (const w of banks.flatMap((d) => [d.flight, ...d.walks]).filter(Boolean)) {
       const { from: [ax, az], to: [bx, bz] } = w, m = Math.max(...w.half.map(([, half]) => half)) + 0.01;
       laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
