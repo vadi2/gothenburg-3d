@@ -29,6 +29,7 @@ import * as entrancesSouthEast from './entrances-south-east.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
+import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as kubhusen from './kubhusen.js';
 import * as oddHouses from './odd-houses.js';
@@ -50,6 +51,7 @@ import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
 import * as nyaVarvet from './nya-varvet.js';
+import * as pavelund from './pavelund.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -285,10 +287,12 @@ const DISTRICTS = [
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
+  pavelund, // likewise
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
+  kortedala,
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   grimmeredAnnexes,
   grimmeredSolar,

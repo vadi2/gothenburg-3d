@@ -1,0 +1,50 @@
+name: Slow machine
+
+# GitHub's machines are shared, and now and then one is several times slower than the others. Every night the tests that open the game themselves run with a browser
+# that is slow on purpose (tests/lib/slow-machine.mjs; not those on the shared city, which step the game), so a test that needs a fast machine is found here and not when it stops the site. No pull request waits for it.
+on:
+  schedule:
+    - cron: '43 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: slow-tests
+
+jobs:
+  slow:
+    name: Tests on a slow machine
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_VERSION: '1.63.0' # as in ci.yml
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+      - id: tests
+        run: node tests/run-all.mjs --slow
+      - name: Upload screenshots and reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results-slow
+          path: test-results/
+          if-no-files-found: warn
+      - name: Write down what failed
+        if: ${{ failure() && steps.tests.outputs.failed != '' }}
+        run: bash scripts/note-unstable.sh "Failed in a browser as slow as GitHub's worst" "$FAILED"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.tests.outputs.failed }}
