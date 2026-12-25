@@ -16,12 +16,16 @@ const within = (r, x, z) => {
 };
 export const inGarden = (x, z) => x > 364 && x < 644 && z > -2 && z < 414 && within(GARDEN, x, z);
 /** Where gravel yards are of the garden's pink-grey stone: there, and at the southern end of Heden, on the playground and in the preschool's yard. */
-export const pinkGravel = (x, z) => inGarden(x, z) || (x > 685 && x < 825 && z > 650 && z < 770);
+export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || (x > 685 && x < 825 && z > 650 && z < 770);
+
+/** The entrance park of Slottsskogsvallen: its outline is that of its paths and gravel, see pipeline/small_parks.py. */
+const atEntrance = (x, z) => x > -1692 && x < -1560 && z > 3044 && z < 3192;
 
 const nearby = (x, y) => x > 3640 && x < 6440 && y < 20 && y > -4140; // dm, as in the data
 /** Width in m of street s if it is a path in the garden, at least a third of it, else undefined. */
-export function gardenPath({ c, p, br }) {
+export function gardenPath({ c, p, br, s }) {
   const n = p.length;
+  if (c === 'footway' && s !== 1 && !br && atEntrance(p[0] / 10, -p[1] / 10) && atEntrance(p[n - 2] / 10, -p[n - 1] / 10)) return WIDE;
   if ((c !== 'footway' && c !== 'path') || br || !(nearby(p[0], p[1]) || nearby(p[n - 2], p[n - 1]))) return undefined;
   let there = 0;
   for (let i = 0; i < n; i += 2) if (within(GARDEN, p[i] / 10, -p[i + 1] / 10)) there++;

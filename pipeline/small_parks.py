@@ -1,0 +1,155 @@
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, two woods, a gravel pitch and a nursery.
+
+Usage: python3 -I pipeline/small_parks.py [DATA_DIR]    (default: public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
+Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges or park-fences. Running it again changes nothing.
+Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park) and 2025, outlines read off them to about half a metre,
+and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket").
+
+The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
+a stage and a court of concrete steps. src/features/entrance-park.js sets the stage, the steps and the mirrors, src/yards/entrance-ground.js the pads and lines on the ground.
+"""
+import json, pathlib, sys
+
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import pack
+from build_city import dm
+from cemetery_walls import QUAY, outline
+
+# World metres, x east and z south, as in the game.
+TRIANGLE = [(-1674.4, 3061.8), (-1670.2, 3061), (-1664.6, 3069), (-1586.4, 3056.6), (-1583.4, 3051.4), (-1573, 3053.6), (-1573, 3055), (-1594.4, 3096), (-1604.7, 3115.6), (-1595, 3120.6),
+            (-1592, 3122), (-1593.2, 3124.2), (-1605.6, 3118.4), (-1619.3, 3146), (-1619.3, 3172.6), (-1628.9, 3172.6), (-1628.9, 3146.2), (-1665, 3089.8), (-1675.2, 3072.6)]
+LABYRINTH = [(-1573, 3055), (-1564, 3056.4), (-1561.2, 3059.8), (-1568.2, 3074), (-1577, 3088.6), (-1583.2, 3101.6), (-1594.4, 3096)]
+LAWN = [(-1564, 3056.4), (-1551, 3056.2), (-1546, 3059.8), (-1543.4, 3066), (-1546.6, 3069.6), (-1550, 3066.6), (-1555, 3063), (-1556.6, 3067.4), (-1555.8, 3074), (-1558.2, 3079), (-1557.6, 3082), (-1562.4, 3090.6),
+        (-1567.9, 3095.2), (-1570.4, 3100.6), (-1575.6, 3097.8), (-1577, 3088.6), (-1568.2, 3074), (-1561.2, 3059.8)]
+YARD = [(-1551, 3056.2), (-1541, 3056.6), (-1536, 3060), (-1535.2, 3067.4), (-1537.9, 3070), (-1540.4, 3068.8), (-1545.8, 3079.4), (-1541, 3081.9), (-1544.1, 3088), (-1546.2, 3087), (-1550.9, 3095.9), (-1545.5, 3098.7),
+        (-1551.3, 3110.1), (-1546.1, 3113), (-1549.6, 3120), (-1545.9, 3122), (-1553.9, 3137.7), (-1558.6, 3135.6), (-1567, 3131.6), (-1577, 3130.4), (-1585, 3126.4), (-1590.6, 3122.6), (-1579, 3099.4),
+        (-1570.4, 3100.6), (-1567.9, 3095.2), (-1562.4, 3090.6), (-1557.6, 3082), (-1558.2, 3079), (-1555.8, 3074), (-1556.6, 3067.4), (-1555, 3063), (-1555.6, 3059)]
+COURT = [(-1594.4, 3096), (-1583.2, 3101.6), (-1592, 3122), (-1595, 3120.6), (-1604.7, 3115.6)]
+PARK = (-1610, 3055, -1526, 3140)  # x, z: every fence of park_fences.py in here is the outline of a hedge
+# The middle lines of the hedges and the walls. A wall's first number is its top above the sea, m.
+HEDGES = [
+    [(-1561.4, 3091), (-1557.1, 3082.3)], [(-1574.4, 3097.7), (-1570.3, 3099.8)], [(-1529.5, 3056.9), (-1534.7, 3067.8)], [(-1539.5, 3070), (-1544.1, 3079.2)], [(-1545.4, 3088.1), (-1549.2, 3095.8)],
+    [(-1559, 3105.5), (-1564.7, 3102.7)], [(-1557, 3102.3), (-1555.1, 3098.5)], [(-1549.3, 3058.3), (-1551.3, 3061.9)], [(-1556.2, 3124.2), (-1558.6, 3128.9)], [(-1560.9, 3135.1), (-1566.1, 3132.3)], [(-1552.2, 3117.8), (-1556.5, 3115.5)],
+    # the labyrinth
+    [(-1593.2, 3096.9), (-1586.5, 3084.1)], [(-1584.9, 3080.8), (-1572, 3055.6)], [(-1576.7, 3089.2), (-1581.8, 3099.2)], [(-1580.2, 3094.2), (-1586, 3091.4)], [(-1585.6, 3100.3), (-1588.8, 3098.4), (-1586.6, 3094.2)],
+    [(-1575.1, 3086.1), (-1572.9, 3081.6), (-1579.4, 3078.2)], [(-1572, 3078.1), (-1577.1, 3075.5), (-1575.1, 3071.7)], [(-1574.2, 3069.8), (-1572.4, 3066.2), (-1565.9, 3069.4)],
+    [(-1565.6, 3065.7), (-1570.7, 3063), (-1569.3, 3060.2)], [(-1568.7, 3057.4), (-1562.3, 3060.3), (-1564, 3063.7)],
+]
+WALLS = [
+    (21.8, (-1553.6, 3137.9), (-1545.5, 3121.8)), (22.2, (-1535.7, 3067.4), (-1530.3, 3056.2), (-1527.2, 3057.7)),
+    (21.8, (-1548.9, 3119.7), (-1545.7, 3112.8), (-1550.9, 3110), (-1545.1, 3098.6), (-1550.5, 3095.8), (-1546.1, 3087.4), (-1544, 3088.4), (-1540.7, 3081.7), (-1545.4, 3079.3), (-1540.3, 3069.1), (-1537.6, 3070.5), (-1536.6, 3068.8)),
+    (21.5, (-1554.3, 3062.8), (-1557, 3061.4)), (21.8, (-1545.3, 3060.1), (-1550, 3057.6)), (21.5, (-1556.1, 3073.5), (-1553.7, 3068.7), (-1556.5, 3067.2)), (21.7, (-1547.8, 3068.9), (-1545.2, 3070.1), (-1544.3, 3068.2)),
+    (21.6, (-1556.1, 3082.7), (-1558.6, 3087.6)), (21.6, (-1554, 3098.8), (-1556.3, 3103.1), (-1560.5, 3100.9)), (21.5, (-1558.5, 3104.6), (-1564, 3101.8), (-1560.4, 3094.6)), (21.3, (-1567.7, 3095.3), (-1570.3, 3100.5)),
+    (21.6, (-1552.6, 3118.6), (-1556.9, 3116.5), (-1558.2, 3119)), (21.5, (-1558.5, 3122.8), (-1555.4, 3124.3)), (21.3, (-1560.7, 3112.2), (-1564.2, 3110.3)),
+    # seats on the slope above, looking down at the stage
+    (24.1, (-1529.1, 3076.2), (-1531, 3075.3), (-1534, 3081.1), (-1532.2, 3082.1)), (25.6, (-1529.5, 3094.3), (-1531.5, 3093.3), (-1528.9, 3088), (-1526.8, 3089.1)), (26.1, (-1528.9, 3100.4), (-1531.6, 3105.7), (-1530, 3106.5)),
+    (25.1, (-1522.3, 3077), (-1519.6, 3071.7), (-1517.1, 3073)), (26.6, (-1522.4, 3093), (-1519.8, 3087.6), (-1517.8, 3088.6)), (21.6, (-1555.2, 3150.8), (-1558.7, 3157.7), (-1555.3, 3159.4)),
+]
+MADE, THICK, HIGH = "concrete", 4, 5  # as cemetery-walls.js calls it; dm; dm above the ground, all of them within a hand
+
+# Where the paths run now, by what they were in the map: their first and last point there, dm. None: gone. CUT: the points of the map's line that are left out;
+# in the yard nothing but white lines shows where people run, see src/yards/entrance-ground.js.
+BASIN = [(-1668, 3071.8), (-1640, 3067.3), (-1577.5, 3057.8), (-1582.6, 3069), (-1606, 3114), (-1607.5, 3117), (-1619.4, 3140), (-1624.2, 3149), (-1636, 3130), (-1662.6, 3089.3), (-1668, 3071.8)]
+PATHS = {
+    (-16149, -31260, -15884, -30688): [*BASIN[7:], *BASIN[1:3]],
+    (-15719, -30461, -16242, -31893): [(-1577, 3052.5), *BASIN[2:8], (-1624.3, 3176.9)],
+    (-15919, -31233, -16086, -31146): [(-1591.9, 3123.3), BASIN[5]],
+    (-16332, -31257, -16613, -31457): [BASIN[8], (-1661.3, 3145.7)],
+    (-16598, -30865, -16877, -31069): [BASIN[9], (-1687.7, 3106.9)],
+    (-16744, -30608, -16644, -30741): [(-1674.4, 3060.8), BASIN[0]],
+    (-16222, -31769, -15669, -30425): None,  # a drive
+    (-15439, -30508, -15670, -31037): None,  # across the pads and walls of the yard
+    (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
+}
+CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
+PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
+BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
+MORE = [(-1649.8, 3090.2)]
+FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4)]  # on the lane and beside it: nothing stands there
+
+# Woods up to the street and the plots, where the map's wood ends too early. The second one's western side is the edge of the map.
+WOODS = {
+    "Eklandagatan": [(1143, 1524), (1147, 1528), (1157.6, 1536), (1165.6, 1549), (1172, 1563.6), (1176, 1577), (1174, 1584), (1162, 1594), (1157.6, 1608), (1145, 1623), (1132, 1629), (1100, 1640), (1100, 1500), (1114, 1506), (1130, 1529)],
+    "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
+}
+# Beyond the eastern edge: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
+GROUND = [
+    ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
+    ("gravel", [(4044, -563), (4051, -554), (4056, -556), (4076, -544), (4071.5, -537.5), (4078, -520), (4082, -513), (4076, -508), (4066, -514), (4030.5, -542)]),
+    ("allotments", [(4044, -563), (4050, -551), (4046, -544), (4059, -538), (4054, -532), (4070, -520), (4066, -514), (4048, -526), (4030.5, -542)]),
+    ("allotments", [(4056, -556), (4076, -544), (4071.5, -537.5), (4053, -550)]),
+]
+
+
+def flat(points):
+    return dm([(x, -z) for x, z in points])
+
+
+def ring(points):
+    return shapely.Polygon([(x, -z) for x, z in points])
+
+
+def main(data="public/data"):
+    data = pathlib.Path(data)
+    load = lambda name: json.loads((data / f"{name}.json").read_text())
+
+    layer = load("landuse")
+    first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
+    basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND]
+    ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
+    items = [o for o in layer["landuse"] if o not in ours]
+    old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
+    layer["landuse"] = items[:old] + ours + items[old:]
+    pack.write_layer(data / "landuse.json", layer)
+
+    layer = load("roads")
+    segments = []
+    for s in layer["segments"]:
+        key = (*s["p"][:2], *s["p"][-2:])
+        if key in PATHS and PATHS[key] is None:
+            continue
+        if key == CUT:
+            south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
+            s = s | {"p": flat([LANES_END]) + s["p"][south:]}
+        segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
+    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1} for p in PAVED]
+    layer["segments"] = segments + [s for s in ends if s not in segments]
+    pack.write_layer(data / "roads.json", layer)
+
+    layer = load("trees")
+    round_basin, birches = ring(BIRCHES), []
+    gone = [tuple(flat([p])) for p in FELLED]
+    for kind, p in layer["trees"].items():
+        here = [(x, y) for x, y in zip(p[::2], p[1::2])]
+        if kind != "birch":
+            birches += [q for q in here if round_basin.contains(shapely.Point(q[0] / 10, q[1] / 10))]
+        layer["trees"][kind] = [v for q in here if q not in gone and (kind == "birch" or q not in birches) for v in q]
+    known = layer["trees"]["birch"]
+    pairs = set(zip(known[::2], known[1::2]))
+    known += [v for q in birches + [tuple(flat([p])) for p in MORE] if q not in pairs for v in q]
+    for name, points in WOODS.items():
+        wood = ring(points)
+        near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
+        print(name, "touches", len(near), "woods")
+        parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
+        layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
+    pack.write_layer(data / "trees.json", layer)
+
+    path = data / "cemetery-walls.json"
+    layer = json.loads(path.read_text())
+    ours = [{"s": MADE, "t": THICK, "p": [v for p in line for v in (*flat([p]), round((top - QUAY) * 10), HIGH, HIGH)]} for top, *line in WALLS]
+    layer["walls"] = sorted([w for w in layer["walls"] if w["s"] != MADE] + ours, key=lambda w: w["p"])
+    path.write_text(json.dumps(layer, separators=(",", ":")))
+
+    here = lambda p: PARK[0] < p[0] / 10 < PARK[2] and PARK[1] < -p[1] / 10 < PARK[3]
+    path = data / "park-fences.json"
+    path.write_text(json.dumps({"fences": [f for f in load("park-fences")["fences"] if not here(f["p"])]}, separators=(",", ":")))
+    path = data / "park-hedges.json"
+    path.write_text(json.dumps({"hedges": sorted([h for h in load("park-hedges")["hedges"] if not here(h)] + [flat(h) for h in HEDGES])}, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

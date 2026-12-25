@@ -28,6 +28,7 @@ const MADE = {
   ashlar: { out: [BLOCKS, [0.3, 0.295, 0.285]], cap: [RENDER, [0.36, 0.355, 0.34]], jut: 0, slab: 0.05, post: 'tall' },
   brick: { out: [BRICK, [0.41, 0.315, 0.195]], in: [RENDER, [0.32, 0.31, 0.29]], cap: [RENDER, [0.2, 0.195, 0.18]], jut: 0.06, slab: 0.07 },
   plinth: { out: [RENDER, [0.32, 0.315, 0.3]], cap: [RENDER, [0.3, 0.29, 0.27]], jut: 0.04, slab: 0.06 },
+  concrete: { out: [RENDER, [0.4, 0.385, 0.35]], cap: [RENDER, [0.5, 0.48, 0.435]], jut: 0, slab: 0.05 }, // the entrance park of Slottsskogsvallen: pipeline/small_parks.py
   curb: { out: [RENDER, [0.29, 0.28, 0.265]], cap: [RENDER, [0.33, 0.32, 0.305]], jut: 0, slab: 0.05 },
 };
 // Örgryte gamla: posts of sandstone with a round cap; Mariebergs: heavy ones of granite. [x, z, m around, kind]
