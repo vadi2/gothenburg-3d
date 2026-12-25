@@ -48,18 +48,20 @@ export function wingsOf(outer, pitch, shape) {
     left -= most;
     let box = [U[i0], U[i1 + 1], V[k0], V[k1 + 1]], turned = box[3] - box[2] > box[1] - box[0];
     const main = out[0];
+    let cut = 0; // the end of a side wing that lies under the main ridge: 1 the far one along its ridge, -1 the near one
     if (main) {
       // A side wing starts under the ridge of the main one; its own runs across, unless the two lie side by side.
       const m = main.turned ? [box[0], box[1], main.box[0], main.box[1]] : [box[2], box[3], main.box[2], main.box[3]], mid = (m[2] + m[3]) / 2, o = main.turned ? 0 : 2;
       const before = m[0] < m[2] - 0.1, after = m[1] > m[3] + 0.1;
-      if (before && !after && m[1] > m[2] - 0.1) { box[o + 1] = mid; turned = !main.turned; }
-      else if (after && !before && m[0] < m[3] + 0.1) { box[o] = mid; turned = !main.turned; }
+      if (before && !after && m[1] > m[2] - 0.1) { box[o + 1] = mid; turned = !main.turned; cut = 1; }
+      else if (after && !before && m[0] < m[3] + 0.1) { box[o] = mid; turned = !main.turned; cut = -1; }
       else if (before && after) turned = !main.turned;
     }
     const [u0, u1, v0, v1] = box, u = (u0 + u1) / 2, v = (v0 + v1) / 2, hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
     const w = { cx: u * ax - v * ay, cy: u * ay + v * ax, ax: turned ? -ay : ax, ay: turned ? ax : ay, hl: turned ? hv : hu, hw: turned ? hu : hv, box, turned };
     w.rise = Math.min(w.hw * pitch, main?.rise ?? Infinity);
     w.planes = roofPlanes(shape, w, w.rise);
+    if (cut && (shape === 'hipped' || shape === 'half_hipped')) w.planes.splice(cut > 0 ? 2 : 3, 1); // no hip there: its ridge runs on into the main roof
     out.push(w);
   }
   return misfit(outer, out) > MISFIT ? null : out;
