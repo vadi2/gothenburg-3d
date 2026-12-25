@@ -128,8 +128,8 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **The estate round -4215, 4620** (between Grimmeredsvägen and the wood, down to the edge at z 4710): neither map has its inner lanes. `LANES`, `CAR_PARKS`, `SQUARES` and `GROUNDS` in `pipeline/grimmered_grounds.py`
   are traced from the photo of 2025: asphalt lanes 2 to 3.2 m wide, car parks between the garages, four squares and a playground. Slabs on the squares are a guess: the photo shows pale, pinkish ground. The lanes run between
   the surveyed hedges and are cut there.
-- **The two estates beyond the old edge** (row 70-11 of [worst-first-team-b.md](worst-first-team-b.md); `pipeline/grimmered-estates.json`, `districts/grimmered-estates.js`): the northern one, x -4545 to -4340, z 3880 to 4200, and the one
-  south of it, x -4500 to -4330, z 4640 to 4850. 219 houses, sheds and garages with the outlines and eaves of the city's survey; ridges, wings, dormers, tiles and 25 roofs with solar panels by eye off the photo of 2025.
+- **The two estates beyond the old edge** (row 70-11 of [worst-first-team-b.md](worst-first-team-b.md); `pipeline/grimmered-estates.json`, `districts/grimmered-estates.js`): the northern one, x -4535 to -4325, z 3890 to 4200, and the one
+  south of it, x -4495 to -4315, z 4650 to 4835. 219 houses, sheds and garages with the outlines and eaves of the city's survey; ridges, wings, dormers, tiles and 25 roofs with solar panels by eye off the photo of 2025.
   The northern estate's pitch, 22 degrees, is from how far the ridges lean in the photo, and its white walls from the strips of gable one sees there. The walls of the southern one are a guess. Some of its homes have a long
   southern slope and a short northern one; the game gives both the same length. Doors and windows are a guess in both. Lanes, garage yards, squares and playgrounds are traced as in the estate above; no hedges, and
   the patios behind the homes are lawn.

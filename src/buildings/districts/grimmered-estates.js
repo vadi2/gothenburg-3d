@@ -1,4 +1,4 @@
-// Two estates west of Grimmered, beyond the old edge of the map: x -4545 to -4340, z 3880 to 4200 and z 4640 to 4850 (pipeline/grimmered-estates.json).
+// Two estates west of Grimmered, beyond the old edge of the map: x -4535 to -4325, z 3890 to 4200, and x -4495 to -4315, z 4650 to 4835 (pipeline/grimmered-estates.json).
 // Outlines and eaves are the city's survey; ridges, dormers, tiles and solar panels were read by eye off its aerial photo of 2025, home by home (docs/reference/grimmered.md).
 import { houseAt } from './settle.js';
 import { WOOD } from '../styles.js';
