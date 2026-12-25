@@ -103,11 +103,13 @@ export default {
       // Nor inside a house just beyond the map: those come while the trees are being planted.
       while ((ctx.furniture && !ctx.furniture.done) || ctx.outskirtsComing) yield true; // ends the turn
       const { room, placed } = ctx.furniture ?? {}, trees = [];
+      for (const t of ctx.outerTrees ?? []) planted.push(outer(t));
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
-        if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
+        const hit = ctx.blockedAt(t.x, t.z);
+        if ((!hit || (hit.kind !== 'outskirts' && !t.outer)) && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
-      ctx.stats.treesTrimmed = yield* trimByWalls(trees, buildings, [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
+      ctx.stats.treesTrimmed = yield* trimByWalls(trees, buildings, [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? []), ...(ctx.outerWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
@@ -527,6 +529,14 @@ function* plant(mask, mapped, ctx, segments, tall) {
     }
   }
   return gone.size ? trees.filter((t) => !gone.has(t)) : trees;
+}
+
+/** A tree just beyond the map, where outskirts.js has one. That knows no more than how wide and high it is, and whether it stands in a wood. */
+function outer([x, z, wide, high, spruce, luck, a, wood]) {
+  const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN, s = high / TOP[sp], lot = (luck * 53) % 1;
+  const t = { x, z, sp, s, sunk: 0, a, tint: ((luck * 7) % 1) * (wood ? 0.5 : 1), wide: Math.max(NARROWEST, Math.min(WIDEST[sp] * (wood ? WIDER : 1), wide / 2 / REACH[sp] / s)), outer: true };
+  if (sp === LINDEN && lot < (wood ? 0.35 : 0.8)) t.form = FULL; else if (sp === LINDEN && lot > 0.7) t.form = OVAL;
+  return t;
 }
 
 function valueNoise(rand) {
