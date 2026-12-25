@@ -10,9 +10,9 @@ import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
-const CITY = 1000;                     // m beyond the map up to which a house may already stand in buildings.json
+const CITY = 2100;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
-  [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4],
+  [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
   [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
@@ -44,7 +44,8 @@ export default {
   order: 6,
   init(ctx) {
     ctx.outskirtsComing = true; // until its houses are walls, or it is certain that they won't be: trees.js and shops.js keep clear of them
-    ctx.later('outskirts', (tools) => build(ctx, tools).finally(() => { ctx.outskirtsComing = false; }), { standard: true, first: true });
+    ctx.outskirtsBuilding = true; // until all of it stands, or it is certain that it won't: eastern-estates.js stands on this ground
+    ctx.later('outskirts', (tools) => build(ctx, tools).finally(() => { ctx.outskirtsComing = ctx.outskirtsBuilding = false; }), { standard: true, first: true });
   },
 };
 
@@ -74,6 +75,7 @@ async function build(ctx, { add, pause: rest }) {
   const map = await groundMap(ctx, data, pause);
   await sowTrees(ctx, data, cellAt, out, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
+  await ctx.farHouses?.catch(() => {}); // without them their boxes stay
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const streets = await streetGeometries(ctx, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
@@ -142,7 +144,7 @@ async function build(ctx, { add, pause: rest }) {
 }
 
 /** outskirts.bin, inflated: see pipeline/build_outskirts.py. */
-function read(buf) {
+export function read(buf) {
   const bytes = new Uint8Array(buf);
   let at = bytes.indexOf(10) + 1;
   const head = JSON.parse(new TextDecoder().decode(bytes.subarray(0, at)));
@@ -355,7 +357,7 @@ function streetMaterial(THREE) {
 }
 
 /** Sorts the houses into cells. Returns the outlines of those that one can ride to. */
-async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
+export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
   const solid = [];
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
