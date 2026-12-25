@@ -90,7 +90,7 @@ export function* placeThickets({ free, crowded, add }) {
     for (let z = Math.min(...zs); z < Math.max(...zs); z += 1.1) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += 1.1) {
         const px = x + hash(x, z, 91) * 0.6, pz = z + hash(x, z, 92) * 0.6, a = hash(x, z, 93) * Math.PI;
-        if (inside(ring, px, pz) && free(px, pz, 0.6, true) && !crowded(px, pz, 0.45)) add(px, pz, Math.sin(a), Math.cos(a), 1.6, 'shrubs', 'thicket', 0, 0.9 + 0.4 * hash(x, z, 94)).tint = IVY;
+        if (inside(ring, px, pz) && free(px, pz, 0.6, true) && !crowded(px, pz, 0.75)) add(px, pz, Math.sin(a), Math.cos(a), 1.6, 'shrubs', 'thicket', 0, 0.9 + 0.4 * hash(x, z, 94)).tint = IVY;
       }
     }
     yield;
