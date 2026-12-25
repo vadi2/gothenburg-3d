@@ -58,7 +58,7 @@ def main(raw, data):
     cut += [g.buffer(0.3) for o in kept if o["c"] not in SAYS and near(g := shape(o))]
     cut += [shapely.union_all([shape(o) for o in kept if o["c"] in SITES]).intersection(team_b(districts()))]  # Team B's building sites are Team B's
     cut += [g.buffer(1) for w in load("water")["water"] if w.get("r") and near(g := shape(w))]
-    cut += [g.buffer(0.3) for a in load("car-parks")["areas"] if near(g := shape({"r": a}))]
+    cut += [g.buffer(0.3) for a in load("car-parks")["areas"] if near(g := shape({"r": [r for r in a if len(r) > 4]}))]  # one has a hole of a single corner
     for s in segments:
         if s["t"] != "road" or s.get("tu") or s.get("br") or s["c"] in WALKS or s["c"] == "unknown":
             continue  # high above the ground or deep below it, or drawn on top of it, without a pavement
