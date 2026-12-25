@@ -6,6 +6,10 @@ import { settleHouses } from './settle.js';
 const RED = '#cd8672'; // tiles as an air photo shows them: the map's colours are darkened in the game
 const BLOCK = { style: LAMELLA, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: 'gabled', tiles: 1, balcony: { cols: ['#857d70'], every: 4, min: 9 } };
 
+// The hall of the school's gym rises out of the low rooms round it: how far, from the length of its shadow in the aerial photo of 2025. A box of walls, and one just inside it for the roof.
+const hall = (d, walls, skin) => ({ at: [1076.2 + d, 1818.95 + d / 3, 1084.75 - d / 3, 1814.15 + d, 1093.3 - d, 1826.7 - d / 3, 1084.5 + d / 3, 1831.9 - d], walls, skin });
+const HALL = [hall(0, 2.8, 'straw'), hall(0.12, 2.9, 'steel')];
+
 export const LOOKS = {
   // Nos. 23 to 25, 1934: pale render over a grey floor of shops, black balconies.
   eklaPlaster: { style: LAMELLA, walls: ['#d6d6c3'], roof: 'flat', cap: '#45403d', board: 0.3, foot: [3.7, '#8b8e8c'], balcony: { cols: ['#303234'], every: 3, min: 9 } },
@@ -27,15 +31,15 @@ export const LOOKS = {
   // The student homes Volrat Tham, 1960: black enamelled sheet between white windows, end walls of pale concrete, roofs of green copper and one of grey sheet.
   volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#7fa396', trim: 1, gable: '#b8b2a7' },
   volratSlabGrey: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#8f919a', trim: 1, gable: '#b8b2a7' },
-  // The tower, a hotel now: white rows of windows between dark brown bands.
-  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#4f463f', from: 0, to: 0.36 } },
+  // The tower, a hotel now: white rows of windows between dark bands, white ends with a column of green panels.
+  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' } },
+  volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4 }, // the low parts at its foot: a guess
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
-  rudbeck: { style: LAMELLA, felt: RED, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
-  // Homes for pensioners, 1949, and the pumping station of 1923: yellow brick under hipped tiles.
+  rudbeck: { style: LAMELLA, felt: RED, lights: 0, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
+  // Homes for pensioners, 1949: yellow brick under hipped tiles.
   brodhen: { style: LAMELLA, felt: '#93807a', walls: ['#ab9a76'], brick: 1, roof: 'hipped', plain: 1 },
-  pumpStation: { style: LAMELLA, felt: RED, walls: ['#ad9668'], brick: 1, roof: 'hipped', pitch: 0.7, hall: 1, plain: 1 },
   // Johannebergsskolan, 1950.
-  johaGym: { style: LAMELLA, walls: ['#b59a6d'], brick: 1, roof: 'flat', cap: '#4b5054', deck: ['#7b8084'], plain: 1, noPlant: 1 }, // the school's gym
+  johaGym: { style: LAMELLA, walls: ['#b59a6d'], brick: 1, roof: 'flat', cap: '#4b5054', deck: ['#7b8084'], plain: 1, noPlant: 1, works: HALL }, // the school's gym
   johaSchool: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', plain: 1 },
   johaSchoolCorner: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', bend: 1, plain: 1 },
   // Student homes in a ring round the water tower: brown-red brick under dark grey sheet.
@@ -59,11 +63,11 @@ const HOUSES = [
   // Eklandagatan 52 to 72.
   [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.
-  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1236, 1965, 'volratTower'],
+  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1233.4, 1972, 'volratTower'], [1241.2, 1938.4, 'volratLow'], [1242.6, 1972.7, 'volratLow'],
   // Olof Rudbecksgatan.
-  [1086, 1685, 'rudbeck'], [1106, 1720, 'rudbeck'], [1122, 1747, 'rudbeck'], [1145, 1820, 'rudbeck'],
+  [1086, 1685, 'rudbeck', 0, 0, '#b48f7a'], [1106, 1720, 'rudbeck', 0, 0, '#b8957f'], [1122, 1747, 'rudbeck', 0, 0, '#b48f7a'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
-  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaGym'], [1018, 1753, 'towerRing'],
+  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaGym'], [1018, 1753, 'towerRing'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
