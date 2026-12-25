@@ -11,8 +11,6 @@ const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
 export const LOOKS = {
   campusRows: { style: MODERN, walls: BRICKS, brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9 },
   campusSquares: { style: MODERN, walls: BRICKS, brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9 },
-  // The administration: a white panel over every window and small grey awnings, half of them down.
-  campusOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9, dress: { panel: '#d5d3cb', awning: '#74777a' } },
   campusLibrary: { style: MODERN, walls: ['#9d9072'], brick: 1, seed: 141, roof: 'flat', cap: '#d8d8d2', board: 0.5 },
   // Parts of the large blocks, with roofs as in the city's aerial photo of 2025.
   schoolTower: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, deck: ['#4a4e53'] },
@@ -58,9 +56,8 @@ LOOKS.lightHall = { style: MODERN, walls: ['#cfbd95'], seed: 60, roof: 'flat', c
 const CAMPUS = [440, -2350, 870, -1760], NORTH = [400, -1760, 640, -1500]; // west, south, east, north in metres
 const M = (floors, floor = 3.5) => Math.round((floors * floor + 0.8) * 10);
 
-// By name on the map: look, height in decimetres (written: administration, library; the others read off an air photo).
+// By name on the map: look, height in decimetres (written: library; the others read off an air photo).
 const NAMED = {
-  'CA-Huset': ['campusOffice', M(3, 3.3)],
   'Chalmers Bibliotek Huvudbibliotek': ['campusLibrary', M(3, 3.2)],
   'Fysik': ['campusRows', M(4, 3.3)],
   'Maskinteknik': ['campusSquares', M(3, 3.8)],

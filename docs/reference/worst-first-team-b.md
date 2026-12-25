@@ -20,7 +20,7 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T51:** 51-16, 51-19, 51-21 · **T59:** 51-2, 51-10, 59-2 to 59-8
+- **T59:** 51-2, 51-10, 59-2 to 59-8
 - **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-1, 61-2, 61-5, 61-7, 61-10, 61-11, 61-16
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-20, 54-23 to 54-27, 54-29 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
@@ -48,7 +48,7 @@ Numbers such as 53-2 stay with their row.
 - **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (72-1, 53-25, 63-7, 68-6).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (68-1, 53-24, 63-2, 73-3, 74-6).
-- **Car parks between houses are lawn** (51-21, 53-29, 54-20, 56-23, 56-24, 68-8).
+- **Car parks between houses are lawn** (53-29, 54-20, 56-23, 56-24, 68-8).
 - **Parking decks look wrong.** Decks a storey high are drawn as a closed box or hall (53-23, 54-29, 57-19, 63-4), or as a house with a roof (54-23). The one at Marklandsgatan, -2162,4202, is right since #1398.
 
 ## Houses that are missing, and houses that are not there
@@ -78,9 +78,6 @@ One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 | 59-7 | The large pale house at 560,2585 | Two flat parts, a white rim round the larger. | One pale roof, folded, with slanting edges; a field of solar cells in the middle. | A and A21 seen | from above |
 | 59-8 | The round playground at 215,1735 | Since #1466 the eastern half is sand with play things, a hedge and a fence round it. The western half is lawn. Round the ring runs a narrow lane with lawn on both sides. | The western half planted; broad asphalt all round, up to the ring. | A seen | 215,1775, 14 m up, yaw 0 |
 | 59-2 | Two bent houses, 204,1450 and 75,1600 | Plain tiles. | 204: fields of solar cells along the south-western slope, on both sides of the bend. 75: three fields of solar cells towards the yard. | A seen | from above |
-| 51-16 | The link between Kårhuset and its northern wing, 432,1988 | Since #1463 two heights with a row of windows between, as in A, but the roof is dark grey. The wing in the north is blue-grey. | The roof of the link is copper green. The wing north of it (442,1950) is grey-brown. | A seen | from above |
-| 51-19 | 745,2110 | Solar cells only on a short piece of the southern wing. | Cells over the whole eastern wing too, x 742 to 762, z 2095 to 2130. | A seen | from above |
-| 51-21 | The car park beside 1224,1920, about 1210,1915 | Lawn between two lanes. | Asphalt from the street to the house, about ten cars. | A seen | from above |
 
 ## T52: Norra Guldheden, Guldheden, Änggården
 
@@ -527,11 +524,14 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 51-8 | 883,2263 and 915,2250 | #1366 | Brown tiles with the bright red part in the middle. |
 | 51-12 | The car park, 715,2330 | #1503 | An open deck with cars on it, a ramp with planted beds on its eastern side, a stair house at each end; steel screens, green ones to the east. |
 | 51-13 | Johannebergskyrkan, 795,1790 | #1503 | Yellow brick, the tall slim tower in the south-west with its low green top, no turret; the south slope grey, the north slope and the apse green. |
-| 51-11 | The house at 1224,1920 | #1503 | Solar panels over the whole roof. Left: 51-21. |
+| 51-11 | The house at 1224,1920 | #1503 | Solar panels over the whole roof. |
 | 51-15 | The heat and power plant, 625,1990 | #1503 | Near-black roofs, the north-east taller, coolers in the middle, a strip of glass in the south. Left: the low pale part in the south-west stands as high as the rest. |
+| 51-16 | The link between Kårhuset and its northern wing, 432,1988 | PRNUM | Pale green copper on the link and the box on it. The wing is a model of its own now, with roofs of grey felt. |
+| 51-19 | 745,2110 | PRNUM | Three fields of solar cells on the eastern wing. |
+| 51-21 | The car park beside 1224,1920 | PRNUM | Asphalt from the street to the garages, two rows of bays. |
 | 51-17 | The yard by the water tower, 1000,1770 | #1503 | Asphalt in the south, twelve open carports in two rows. |
 | 51-18 | The gym of the school, 1081,1825 | #1503 | Flat and grey. Left: one height, in A two; the pitch in the yard is not green. |
-| 51-19, four | Solar cells: 625,1805; 575,1800; 645,2280; 660,2340 | #1463, #1503 | Fields of cells where A has them. Left: 51-19. |
+| 51-19, four | Solar cells: 625,1805; 575,1800; 645,2280; 660,2340 | #1463, #1503 | Fields of cells where A has them. |
 | 55-2 | Kvarteret Smaragdödlan, 2650 to 2800, 590 to 700 | #1366 | No board under the eaves, a round window over every stairwell. |
 | 55-11 | Iskällareliden, 3260 to 3430, 780 to 980 | #1366 | Eight-sided windows, doors with crossed bars in a stone frame, balconies of corrugated sheet, seen at 3301,869. Left: no bay windows seen. |
 | 55-13 | Broströmsgården, 3281,217 | #1366 | Bands of windows in red frames, green boards above. |
