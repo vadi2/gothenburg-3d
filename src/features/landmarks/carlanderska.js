@@ -174,8 +174,7 @@ function spread(f, ground, x0, x1, z0, z1, hex, up) {
 
 /** Before the restaurant in the west: a paved terrace with rows of tables, two hedges and an awning of white cloth. What stands on it is a guess from above. */
 function cafe(p, f, ground) {
-  spread(f, ground, -15.5, -3.7, -16.8, -1.2, PAVED, 0.05);
-  p.bare([-15.5, -16.8], [-3.7, -16.8], [-3.7, -1.2], [-15.5, -1.2]);
+  spread(f, ground, -15.5, -3.7, -16.8, -1.2, PAVED, 0.05); p.bare(...rect(-15.5, -3.7, -16.8, -1.2));
   const box = (w, h, d, hex, x, y, z) => p.box(w, h, d, hex, x, ground(x, z) + y, z);
   for (const x of [-4.8, -7.4]) for (const z of [-15.6, -13.8, -12, -6.8, -5, -3.2]) {
     box(0.8, 0.05, 0.8, TABLE, x, 0.74, z); box(0.08, 0.7, 0.08, IRON, x, 0.38, z);
