@@ -57,3 +57,5 @@ The long hall at 2475, 2826, photo of 2025: eight lanterns with a ridge in two l
 The two low houses at the wood, 3652, 2328 and 3680, 2329, photo of 2025: smooth roofs of pale blue sheet, no chimney; a paved strip along the south-east side of the first (its surface is a guess).
 Doors: nearly every look of the lamella kind in Kallebäck, along Krokslätts Parkgata and beyond the southern edge has `grounded` (`ground-doors.js`), so that none hangs over a hollow. Where the real doors are is not known.
 Twenty doors of works and offices south of z 3600 stand where OpenStreetMap has them, and six by hand, a guess: `src/buildings/districts/entrances-south-east.js`. The school at 2535, 4096 keeps the ones the game gives it: its panels under the windows do not follow a stretch of wall that is moved for a door.
+
+The short pieces of wall on the lawn before the office at 2558, 3149 stand in the city's survey, 2 to 6 m long, and stay. The photo of 2025 has deep shadow there: what they hold cannot be seen.
