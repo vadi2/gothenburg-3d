@@ -7,7 +7,7 @@ import { ROOM, UNLIT, at } from './facade.js';
 import { edge } from './linne-row.js';
 
 const flat = (hex) => paint(hex, 0);
-const BRICK = paint('#cdb99c', 'brick'), SOLDIER = flat('#c3ad8e'), SLATE = flat('#4a4c4e'), BRONZE = flat('#8a7045'), BLACK = flat('#25262a'), ROOF = paint('#55585b', 'roofing'), PLANT = flat('#8d9091'), CEDAR = paint('#3a2f28', 'wood');
+const BRICK = paint('#c9bba5', 'brick'), SOLDIER = flat('#bfae96'), SLATE = flat('#4a4c4e'), BRONZE = flat('#8a7045'), BLACK = flat('#25262a'), ROOF = paint('#55585b', 'roofing'), PLANT = flat('#8d9091'), CEDAR = paint('#3a2f28', 'wood');
 
 const O = [-1773, 880], L = (x, z) => [x - O[0], z - O[1]];
 // The corner at the top of the street, the bend in the front, its lower end, then the back.
@@ -25,9 +25,9 @@ function house(p, f, drop) {
   let count = 0;
   const window = (w, t, floor, wide = 1.3, tall = 1.55, bars = [1, 0], sill = 0.85) => f.window(...at(w, t), ...w.n, floor * STOREY + sill, wide, tall, { frame: BLACK, fw: 0.05, out: 0.02, bars, depth: 0.18, glass: count++ % 4 ? UNLIT : ROOM });
   /** A balcony cut into the house: a deep opening with glazed doors at the back and a front of bronze sheet. */
-  const loggia = (w, t, floor, wide) => {
-    f.window(...at(w, t), ...w.n, floor * STOREY + 0.08, wide, 2.45, { frame: SOLDIER, fw: 0, bars: [Math.max(1, Math.round(wide / 1.2)), 0], bar: BLACK, depth: 1.5, glass: count++ % 3 ? UNLIT : ROOM });
-    f.block(...at(w, t, -0.12), ...w.n, wide, floor * STOREY + 0.05, floor * STOREY + 1.15, 0.1, BRONZE);
+  const loggia = (w, t, floor, wide, depth = 1.5) => {
+    f.window(...at(w, t), ...w.n, floor * STOREY + 0.08, wide, 2.45, { frame: SOLDIER, fw: 0.04, out: 0.02, bars: [Math.max(1, Math.round(wide / 1.2)), 0], bar: BLACK, depth, glass: count++ % 3 ? UNLIT : ROOM });
+    f.fine.block(...at(w, t), ...w.n, wide + 0.02, floor * STOREY + 0.02, floor * STOREY + 1.15, 0.05, BRONZE); // `fine`, or the opening would cut a hole in it
   };
   /** A bay of sheet over the upper five floors, wide windows in front and a narrow one in each side. */
   const bay = (w, t, wide, out) => {
@@ -46,7 +46,7 @@ function house(p, f, drop) {
 
   // Round the corner at the top of the street: windows above, three floors of balconies behind a pier of brick below.
   for (let k = 3; k < FLOORS; k++) { window(corner, corner.len - 1.9, k); window(corner, corner.len - 4.2, k); window(west, 2.2, k); }
-  for (let k = 0; k < 3; k++) { loggia(corner, corner.len - 3.3, k, 4.3); loggia(west, 1.75, k, 1.3); }
+  for (let k = 0; k < 3; k++) { loggia(corner, corner.len - 3.3, k, 4.3); loggia(west, 1.75, k, 1.3, 1); }
   // West end: a flat bay, two windows under it, a narrow window towards the rock, a door to the lane.
   bay(west, 5.35, 2.1, 0.35);
   for (const k of [1, 2]) window(west, 5.4, k, 1.15);

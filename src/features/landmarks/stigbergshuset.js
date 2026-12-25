@@ -10,7 +10,7 @@ import { edge } from './linne-row.js';
 import { corbels } from './masonry.js';
 
 const flat = (hex) => paint(hex, 0), brick = (hex) => paint(hex, 'brick');
-const BRICK = brick('#c58d58'), FRIEZE = brick('#ad7145'), HEAD = flat('#b9814f'), BAND = flat('#83503d'), STONE = flat('#b3a795'), SASH = flat('#5b3128'), GATE = paint('#2f2b28', 'wood'), VERD = paint('#a3c6b2', 'copper');
+const BRICK = brick('#cb9a64'), FRIEZE = brick('#b57e4e'), HEAD = flat('#bd8a58'), BAND = flat('#83503d'), STONE = flat('#b3a795'), SASH = flat('#5b3128'), GATE = paint('#2f2b28', 'wood'), VERD = paint('#a3c6b2', 'copper');
 const YARD = flat('#c9d6c0'), PALE = flat('#e3e1da'), ROOF = paint('#6d6f70', 'roofing'), PANE = paint('#aebac2', 'pane'), PLANT = flat('#c4c6c4');
 
 const O = [-1736.9, 861.6], L = (x, z) => [x - O[0], z - O[1]];
@@ -53,7 +53,7 @@ function block(p, f, drop) {
     f.quad(VERD, V(at(w, 0, 0.3), EAVES + 0.08), V(at(w, w.len, 0.3), EAVES + 0.08), V(to, DECK), V(from, DECK), [w.n[0], 1, w.n[1]]);
     for (let k = 0; k < 7; k++) {
       const sill = TOP_SILL - k * STOREY;
-      if (sill > Math.min(ground(w, 0.5), ground(w, w.len - 0.5))) f.fine.block(...at(w, w.len / 2), ...w.n, w.len, sill - 0.24, sill - 0.08, 0.05, BAND);
+      if (sill > Math.min(ground(w, 0.5), ground(w, w.len - 0.5))) for (const [t0, t1] of w === south && k > 2 ? [[0, GATE_AT - 1.7], [GATE_AT + 1.7, w.len]] : [[0, w.len]]) f.fine.block(...at(w, (t0 + t1) / 2), ...w.n, t1 - t0, sill - 0.24, sill - 0.08, 0.05, BAND);
       for (const [t0, t1, n] of groups) for (let i = 0; i < n; i++) {
         const t = t0 + 0.55 + ((t1 - t0 - 1.1) * (i + 0.5)) / n;
         if (w !== south || Math.abs(t - GATE_AT) > 1.7 || k < 3) window(w, t, sill);
@@ -75,7 +75,7 @@ function block(p, f, drop) {
 
   // The gate: a round arch in a stone frame, and over it a piece of brick that rises into the copper.
   f.window(...at(south, GATE_AT), ...south.n, Math.max(0, ground(south, GATE_AT)) + 0.03, 2.5, 3.5, { frame: STONE, fw: 0.45, out: 0.12, bars: [1, 1], arch: true, glass: GATE, bar: GATE, door: true, depth: 0.5 });
-  put(south, GATE_AT, 4.4, 4.1, 4.5, 0.25, STONE);
+  put(south, GATE_AT, 3.6, 4.02, 4.24, 0.16, STONE);
   put(south, GATE_AT, 2.2, EAVES - 1.3, EAVES + 0.9, 0.12, FRIEZE); f.back(...at(south, GATE_AT), ...south.n, 2.2, EAVES, EAVES + 0.9, FRIEZE);
 
   // The short east end over the low neighbour: smooth and pale, only a few windows by the yard.

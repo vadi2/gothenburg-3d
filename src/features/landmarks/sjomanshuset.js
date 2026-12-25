@@ -5,9 +5,10 @@
 // Local frame: +z = the front to the street, x along it uphill towards the west, y = 0 at the sill of the gate.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
+import { ivy } from './klippan-chapel.js';
 
 const flat = (hex) => paint(hex, 0), tile = (hex) => paint(hex, 'tile');
-const PLASTER = flat('#ddd9cf'), TRIM = flat('#e4e1d9'), FOOT = flat('#cdc8bd'), SILL = flat('#8f8b83'), SASH = flat('#e9e8e3'), RED_SASH = flat('#6b2a30'), GARAGE = paint('#6b2a30', 'wood'), LEAF = flat('#34502b'), BRICK = paint('#8a4a38', 'brick'), PASSAGE = flat('#4b4842'), STONE = flat('#a59c8e');
+const PLASTER = flat('#ddd9cf'), TRIM = flat('#e4e1d9'), FOOT = flat('#cdc8bd'), SILL = flat('#8f8b83'), SASH = flat('#e9e8e3'), RED_SASH = flat('#6b2a30'), GARAGE = paint('#6b2a30', 'wood'), BRICK = paint('#8a4a38', 'brick'), PASSAGE = flat('#4b4842'), STONE = flat('#a59c8e');
 const DARK = tile('#64402f'), RED = tile('#8d5745'), SHEET = paint('#8b908f', 'copper'), BROWN = flat('#46342d'), VENT = flat('#4c5254'), GREEN = flat('#7f9c8b'), IRON = flat('#26282b'), BLUE = flat('#2b3a55'), ORANGE = flat('#c98235');
 
 // Along the front: the east end, the bay under the gable, the tower, the west end. Heights over the gate's sill (9.5 m above the sea).
@@ -66,7 +67,7 @@ function house(p, f, drop) {
   // The hostel's glazed door between two lanterns.
   const sill = p.ground(10.65, 0.5) + 0.05;
   f.window(10.65, 0, 0, 1, sill, 1.1, 2.75 - sill, { ...pane, bars: [1, 3], depth: 0.22 });
-  for (const x of [9.75, 11.55]) f.fine.block(x, 0, 0, 1, 0.2, 2.75, 3.15, 0.3, IRON);
+  for (const x of [9.75, 11.55]) f.fine.block(x, 0, 0, 1, 0.14, 2.8, 3.1, 0.24, IRON);
   roof(-TOWER, WEST, [[0.34, HIGH, RED], [RIDGE, HIGH_RIDGE, RED], [BACK - 0.34, HIGH, RED]], HIGH, [1, 1], 0.12);
 
   // The tower over the gate, with a cap of four slopes.
@@ -127,5 +128,5 @@ function yard(p, f, drop, { yardE, yardW, look, cornice }) {
   }
   // The passage's other end, without a gate, and the ivy round it.
   const step = open(yardW, TOWER) + 0.02; f.window(0, BACK, 0, -1, step, 2.4, 2.7, { frame: PLASTER, fw: 0.1, out: 0.03, bars: [0, 0], arch: true, glass: PASSAGE, depth: 0.6 });
-  for (const [x, w, y0, y1] of [[-1.75, 0.8, step, 3.4], [1.85, 1, step, 3.7], [0.1, 3.4, step + 2.85, 3.9]]) f.fine.block(x, BACK, 0, -1, w, y0, y1, 0.16, LEAF);
+  ivy(f.fine, yardW, TOWER - 2.5, TOWER + 2.4, (x) => step + (Math.abs(x) < 1.35 ? 2.75 : 0), step + 4.1, 7);
 }

@@ -4,6 +4,8 @@ From colour photos in [klavestenen-plan] (the city's plan for the block Klåvest
 **Seen** unless marked (a) = assumed, (w) = in its text, (r) = only in a drawing of what was to be built. The photos are dated by their report, so shops and signs may have changed.
 Some street and air pictures in that report come from a map service or have no named origin; nothing here is taken from those.
 Compared on e3cde5295 at 13:00, in Standard only.
+**Built since** (T39, 25 December): Sjömanshuset, the office house and Stigbergsliden 12 as models in `src/features/landmarks/` (`sjomanshuset.js`, `stigbergshuset.js`, `stigbergsliden12.js`), looks for
+the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. Still open: Henriksberg, the street, the hill, the church, the two new houses on Kjellmansgatan.
 
 | Look from | Yaw | What |
 |---|---|---|
@@ -19,6 +21,13 @@ Compared on e3cde5295 at 13:00, in Standard only.
 - **Between them a low square tower** with a flat four-sided tiled cap, two small half-round windows high up, a round sign, and below a dark gate in an arch with a carved seal in stone.
 - **West part**: two full floors under a low roof of red tiles, with moulded eaves.
 - Plaster white (pinkish in the evening sun) on a low grey foot. Tall white windows with many panes. On the south side a yard in the shape of a horseshoe, paved in stone, and a terraced garden (w).
+
+From [sjomanshuset-report], photos of every side, winter 2017:
+- **Street**: windows of six lights with sills of sheet; a dark blue round plate with 1831 in gold; right of the gable three windows, right of the tower five above and five round a glazed door below, between two lanterns.
+  In the arch a black iron grille, and through it the yard. Over it the seal of 1753, a flagpole, a round sign that stands out sideways. Red-brown sheet on the edges of the roofs, three chimneys of red brick, two vents of sheet.
+- **Yard**: every window and door is dark red. East: two wide dormers in the steep roof over an almost blind ground floor; the east wing has two rows of narrow windows over a garage's double doors. West: two rows of windows,
+  ivy round the open arch. The wings have nearly flat roofs of sheet. Ground of setts; a wall of granite with a stair towards the slope.
+- The west gable has no windows; the new house of 2023 hides it.
 
 *Game*: one long wall of two floors, grey below and white above, with even square windows and a flat edge at one height. No gable, no tower, no gate, no tiles to be seen from the street. The map gives the whole house 4.6 m.
 
@@ -45,5 +54,7 @@ Round Masthuggskyrkan the opposite: dark rock, heath, single birches, paths, sma
 *Game*: from the air **pale grey rock with patches of lawn and single round trees**; one belt of wood behind Sjömanshuset is there, the rest is open. St Johannes church (-1640,937) has **pale yellow-brown walls under dark grey roofs**. The top of the tower of Masthuggskyrkan fits the photo.
 
 ## The new houses of the plan
-They are on the game's map: -1773,878 (20.7 m); -1768,920 (22.1 m); -1728,965 (18.9 m). Only drawings (r), so look for a photo before building: the first in pale silver-white cladding with level ribs, eight floors, brown-framed glazed bays, a glass shop floor; the two on Kjellmansgatan in pale grey-beige brick with a brown top floor and long balconies in orange-brown and dark glass.
-*Game*: red-brown brick with a gable, cream plaster with rows of small windows, and yellow brick.
+They are on the game's map: -1773,878 (20.7 m); -1768,920 (22.1 m); -1728,965 (18.9 m). The two on Kjellmansgatan are known only from drawings (r), so look for a photo before building: pale grey-beige brick with a brown top floor and long balconies in orange-brown and dark glass.
+*Game*: cream plaster with rows of small windows, and yellow brick.
+The first is finished, **Stigbergsliden 12** ([sverigehuset-12]), and not as drawn: pale yellow-beige brick over a foot of slate, black window frames in pairs, bays of bronze-coloured sheet on the upper five floors of eight.
+Under them balconies cut into the house, with bronze fronts between piers of brick, also round the corner at the top of the street.

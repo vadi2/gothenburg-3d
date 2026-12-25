@@ -24,7 +24,7 @@ export const LOOKS = {
   // The square. North side, both of the 1940s: yellow brick with an old cinema in it, and orange-brown brick down the slope.
   stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
   stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },
-  // East side, 1960s, and down the slope: pale grey-white tiles, stacks of balconies behind glass in green frames, a red edge along the roof.
+  // East side, 1960s, and down the slope: pale grey-white tiles, stacks of green balconies with glass over their fronts (in life closed up to the next one).
   stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9 } },
   // Stigbergsliden below Sjömanshuset: yellow brick over a dark shop floor under orange tiles, with brown box dormers.
   slidenYellow: { style: LAMELLA, plain: 1, walls: ['#bf9a5c'], brick: 1, hall: 5, foot: [3.3, '#4b4037'], streetFoot: 1, roof: 'gabled', dormers: { col: '#5c4236', every: 7 } },
