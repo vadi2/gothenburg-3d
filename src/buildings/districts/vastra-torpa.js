@@ -88,9 +88,9 @@ const HOUSES = [
   // Six villas under tiles, each with a garage and a passage beside it under dark felt.
   ...[[4477.3, -928.9, '#d2824c'], [4472.6, -906, '#c2a077'], [4503.2, -879.3, '#d2824c'], [4458.6, -884.3, '#d2824c'], [4436.9, -878.9, '#cf7a48'], [4501.2, -855, '#cb7c4b']].map(([x, z, felt]) => [x, z, villa(felt)]),
   ...[[4483.8, -934.9], [4473.4, -895.3], [4499, -888.9], [4456.1, -875.5], [4438.4, -870.4], [4494.2, -861.7]].map((at) => [...at, ANNEX]),
-  // Two houses of flats with grey roofs and a low link; the brick house with a row of small dormers on both long sides; the arched hall by the railway.
+  // Two houses of flats with grey roofs and a low link; the brick house with small pointed dormers towards the street, more on its roof in bjorkekarr-tops.js; the arched hall by the railway.
   [4001.6, -1800.3, FLATS], [4010.3, -1810.8, { ...FLATS, balcony: undefined }], [4020.1, -1819.7, FLATS],
-  [2498.4, -1930, { style: LAMELLA, plain: 1, walls: ['#8c4f42'], brick: 1, roof: 'hipped', pitch: 0.75, sheet: '#ae5048', dormers: 1, stack: 0, lights: 0 }],
+  [2498.4, -1930, { style: LAMELLA, plain: 1, walls: ['#8c4f42'], brick: 1, roof: 'hipped', pitch: 0.75, sheet: '#8f5a54', gables: 'Hip U@21.5:2 U@18.4:2 U@13.4:2 U@8.5:2 U@3.5:2 U@-1.4:2 U@-6.3:2', stack: 0, lights: 0 }],
   [3586, -2131.2, { style: INDUSTRY, walls: ['#c3c8c4'], roof: 'round', pitch: 0.7, steep: 1, sheet: '#c3c8c4' }],
   // Works: three halls of red brick in Torpa, long windows in all; glass lanterns on the first two, a long box of dark sheet on the third. A store by the main street.
   [2962, -2165, hall('#59646e', [box(2956, -2165, 3, 6.4, 0.9, 'glass'), box(2962.7, -2165.2, 3, 6.4, 0.9, 'glass'), box(2971.2, -2165.4, 3, 6.4, 0.9, 'glass'), box(2976.3, -2165.8, 3, 6.4, 0.9, 'glass'), box(2973, -2175, 5.6, 3.8, 1.6, 'green'), box(2978.8, -2157, 3, 3, 1.6, 'green')])],
@@ -100,4 +100,8 @@ const HOUSES = [
 ];
 
 export const { LOOKS, named } = nameLooks('vastra', HOUSES);
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
+  return found;
+}
