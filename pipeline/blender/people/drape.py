@@ -99,9 +99,13 @@ for n,c in P.items():
     bmesh.ops.delete(bm,geom=[v for il in small for v in il],context='VERTS');bm.to_mesh(o.data);bm.free()
     if n in LOOSE: LOOSE[n]+=(np.array([v.co[:] for v in o.data.vertices]),)
     m=o.modifiers.new('sub','SUBSURF');m.levels=1;bpy.ops.object.modifier_move_to_index(modifier='sub',index=0);bpy.ops.object.modifier_apply(modifier='sub')
-    if 'long' in c: # a shirt that ends above the waistband gets longer
-        low=min(v.co.z for v in o.data.vertices)
-        for v in o.data.vertices: v.co.z-=c['long']*max(0,1-(v.co.z-low)/.2)
+    if 'long' in c: # a shirt cut to be tucked in hangs over the waistband: longer, wider towards the hem, and level there, however its pattern ends
+        me=o.data;n_=np.zeros(len(me.edges),int);np.add.at(n_,[l.edge_index for l in me.loops],1);co=np.array([v.co[:] for v in me.vertices]);low=co[:,2].min()
+        rim=co[sorted({i for e in me.edges if n_[e.index]==1 for i in e.vertices})];rim=rim[rim[:,2]<low+.15];mid=rim[:,:2].mean(0);turn=np.arctan2(*(rim[:,:2]-mid).T)
+        for v in me.vertices:
+            if v.co.z>low+.2: continue
+            to=np.arctan2(v.co.x-mid[0],v.co.y-mid[1]);ends=rim[abs(np.angle(np.exp(1j*(turn-to)))).argsort()[:3],2].mean();u=min(1.05,(low+.2-v.co.z)/(low+.2-ends))
+            v.co.z=low+.2-u*(.2+c['long']);f=1+c.get('wide',0)*u;v.co.x*=f;v.co.y=mid[1]+(v.co.y-mid[1])*f
     # stand off from the body before starting
     m=o.modifiers.new('sw','SHRINKWRAP');m.target=col;m.offset=c['off'];m.wrap_method='NEAREST_SURFACEPOINT';m.wrap_mode='OUTSIDE';bpy.ops.object.modifier_move_to_index(modifier='sw',index=0);bpy.ops.object.modifier_apply(modifier='sw')
     g=o.vertex_groups.new(name='PIN');zs=[v.co.z for v in o.data.vertices];hi=max(zs);wide=max(abs(v.co.x) for v in o.data.vertices);k=max(o.dimensions.z,.1)
@@ -123,8 +127,8 @@ for f in range(1,91):
 # no body under the clothes
 bw=body.vertex_groups;keep=set()
 def inside(v): return .16<v.co.z<1.47 and not any(any(k in bw[g.group].name for k in ('Hand','ForeArm','Neck','Head')) and g.weight>.02 for g in v.groups if 'mixamo' in bw[g.group].name)
-if CAST[who].get('short'): # the arm is seen from just inside the sleeve
-    end=max(abs(v.co.x) for n in P for v in O['Human.'+n].data.vertices)-.09;hidden=inside
+if CAST[who].get('short'): # the arm is seen from well inside the sleeve, which slides up when the arms come down
+    end=max(abs(v.co.x) for n in P for v in O['Human.'+n].data.vertices)-.16;hidden=inside
     def inside(v): return hidden(v) and abs(v.co.x)<end
 hid=body.vertex_groups.new(name='UNDER');hid.add([v.index for v in body.data.vertices if inside(v)],1,'REPLACE')
 # hems and cuffs: the open edge runs smoothly
