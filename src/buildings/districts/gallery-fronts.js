@@ -169,10 +169,12 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       for (let i = 0; i < n; i++) { const l = a + i * step + 0.2, r = l + step - 0.4; if (free(l, r, 0) && over(l, r) < 1.5) windows(l, r, 0.15, fh - 0.55, '#4a4a48', 40); }
     },
   };
+  /** Does this point lie before the wall, at most 45 m away? */
+  const before = ([x, y]) => { const u = (x - ax) * ux + (y - ay) * uy, o = (x - ax) * nx + (y - ay) * ny; return u > 0 && u < L && o > 0 && o < 45; };
   for (const r of rows) {
     if (r.to && nx * r.to[0] + ny * r.to[1] < 0.85 || L < (r.min ?? 0) || L > (r.max ?? Infinity)) continue;
     if (r.near && Math.hypot(ax + (ux * L) / 2 - r.near[0], ay + (uy * L) / 2 - r.near[1]) > 6) continue;
-    if (r.yards && r.yards.some(([x, y]) => { const u = (x - ax) * ux + (y - ay) * uy, o = (x - ax) * nx + (y - ay) * ny; return u > 0 && u < L && o > 0 && o < 45; }) === !!r.away) continue;
+    if (r.yards && r.yards.some(before) === !!r.away) continue;
     const times = r.every ? Math.max(1, Math.round(L / r.every)) : 1, M = L / times;
     for (let k = 0; k < times; k++) for (const p of r.parts) for (const kind in KINDS) if (p[kind]) KINDS[kind](p, (k + p.from) * M, (k + p.upto) * M, p.first ?? 0);
   }

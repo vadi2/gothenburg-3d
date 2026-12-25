@@ -2,14 +2,14 @@
 // high on its tall side, a door of plain wood, and a slim bell tower on three legs by the road. The outline is the map's; where the hall and the tower stand and how high they are is read off the city's aerial photos of 2021 and 2025 and their
 // shadows, the boards and the windows off photos (looked at only). Guesses: the windows of the low rooms and the exact place of the door. docs/reference/kaveros-flatas.md
 import { paint } from '../../core/landmark-kit.js';
-import { beam, boarded, edges, joints, lid, rect, wall } from './facade.js';
+import { beam, boarded, edges, lid, rect, wall } from './facade.js';
 
 const BOARDS = paint('#30332d', 0), JOINT = paint('#1f211d', 0), SHEET = paint('#69747a', 'copper'), FOOT = paint('#8d8a82', 0), WOOD = paint('#a87a4c', 0), IRON = paint('#24262a', 0), BELL = paint('#5b5746', 0);
 // x to the tall side in the east, z to the south, y = 0 at the ground by the door.
 const LOW = rect(-12, 11.1, -8.85, 9.35), HALL = [-6.2, 6.1, -4.4, 12.95], HALL_RING = rect(...HALL);
 const EAVE = 4.2, WEST = 5.2, EAST = 10, TOWER = [-16.2, -25.6];
 const slant = (x) => WEST + ((x - HALL[0]) / (HALL[1] - HALL[0])) * (EAST - WEST);
-const PANE = { frame: IRON, bar: IRON, fw: 0.07, bars: [0, 0], lit: 0.7 }, low = (t) => [t, 1.4, 1.3, 1.1, { ...PANE, bars: [1, 0] }];
+const PANE = { frame: IRON, bar: IRON, lit: 0.7 }, low = (t) => [t, 1.4, 1.3, 1.1, { ...PANE, bars: [1, 0] }];
 const DOOR = [3.9, 1.9, 0.12, 2.3, { frame: WOOD, glass: WOOD, bar: BOARDS, bars: [1, 0], door: true, fw: 0.14, depth: 0.1, lit: 0 }];
 
 export default [{ name: 'Kaverös kyrka', at: [-2567, 5016], origin: [-2567, 5015], heading: 26.8, door: [-13, -5], fine: true, open: true,
@@ -24,12 +24,9 @@ function build(p, f, drop) {
   lid(f, rect(-12.3, 11.4, -9.15, 9.65), [0, 0], EAVE + 0.2, SHEET);
 
   f.walls(HALL_RING, foot, 0.12, FOOT);
-  const grid = []; // five rows of eight small windows, over the low roof
+  const grid = []; // four rows of eight small windows, over the low roof
   for (let i = 0; i < 8; i++) for (let k = 0; k < 4; k++) grid.push([4 + i * 1.35, 0.55, EAVE + 1.2 + k * 1.05, 0.6, PANE]);
-  edges(HALL_RING).forEach((e, i) => {
-    wall(f, e, 0.12, (x) => slant(x), BOARDS); joints(f, e, 0.12, (x) => slant(x), JOINT, i === 1 ? grid : []);
-    if (i === 1) for (const [m, w, y, h, o] of grid) f.window(e.a[0], e.a[1] + m, 1, 0, y, w, h, { out: 0.05, depth: 0.09, ...o });
-  });
+  edges(HALL_RING).forEach((e, i) => { wall(f, e, 0.12, slant, BOARDS); boarded(f, e, 0.12, slant, JOINT, i === 1 ? grid : []); });
   const o = 0.35, [x0, x1, z0, z1] = HALL, P = (x, z, up) => [x, slant(x) + up, z], at = [[x0 - o, z0 - o], [x1 + o, z0 - o], [x1 + o, z1 + o], [x0 - o, z1 + o]];
   f.quad(SHEET, ...at.map(([x, z]) => P(x, z, 0.28)), [-0.4, 1, 0]); f.quad(IRON, ...at.map(([x, z]) => P(x, z, 0)), [0.4, -1, 0]);
   at.forEach((a, i) => { const b = at[(i + 1) % 4], n = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]][i]; f.quad(IRON, P(...a, 0), P(...b, 0), P(...b, 0.28), P(...a, 0.28), n); });
