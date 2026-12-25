@@ -255,6 +255,12 @@ export function slopeSpan(uv, v) {
   return from < to ? [from, to] : null;
 }
 
+/** The side of the sky a slope faces: N, E, S or W. */
+export function sideOf(east, south) {
+  if (Math.abs(east) > Math.abs(south)) return east > 0 ? 'E' : 'W';
+  return south > 0 ? 'S' : 'N';
+}
+
 /** Where a row of roof windows fits on a slope: [start, length, height up the slope], or null. */
 export function rowOfLights(uv, share) {
   let top = -Infinity;

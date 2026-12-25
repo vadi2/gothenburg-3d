@@ -44,7 +44,10 @@ Three floors under hipped tiled roofs round a green: **yellow brick in the west,
 | 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick. Modelled by hand from the published plan (`landmarks/harlanda-terminal.js`). Roofs in the photos of 2017 and 2025: grey-brown on the nave and the parish hall (3342,-1304), redder on the aisle and the sacristy, all edged in green copper; a low copper pyramid on the bell tower (3307,-1308) |
 | 3425,-1407 | Kålltorpshemmet, 1954, Ralph Erskine: two floors, red brick to the street, roughcast to the yard, orange tiles |
 | 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass. Roofs by the photo of 2025 (`districts/kalltorp-roofs.js`): dark blue-grey sheet with beds of red-brown or green sedum, a row of low stair heads, two cross houses in the north half dark sheet and half planted, a strip of blue solar panels on three of the others; how high these stand is a guess. A pale brown gravel walk behind the three long houses by the road, planted courts and narrow paths between the others (`pipeline/munkeback_courts.py`); the northern courts lie in shadow in the photo, so what grows there is a guess |
-| 3544,-1308 | Munkebäckstorget: a low centre and a slab under orange tiles |
+| 3544,-1308 | Munkebäckstorget, five parts of different height (city survey, metres to the eaves): the slab (3550,-1321) 11.9 with three floors, a cross wing (3527,-1284) 12.5 and a south end (3526,-1278) 10.4, all under orange tiles; the shops in front of them (3536,-1311) 4.9, flat and dark brown with two glass roofs; a small house (3515,-1262) 3.2 under pinkish hipped tiles. No photo of its walls was found: their colour is a guess |
+| 3305,-1798 | Supermarket: flat grey roof with white edges, seven lights in the south half, plant in the north; red front to the car park with a white band (photo of 2017), other walls grey. The city's plan says "sheets in white, grey, yellow and red" |
+| 3367,-1800 | Offices, four floors, 11.7 m (survey): white walls, dark flat roof with a long plant room; a low wing behind, 3.3 m. Only the south-east wall is seen in the photos |
+| 3516,-1424 | Shops under a garden, 9 m up: grey paving, planted beds along the edges |
 | 3711,-1220 | Terraces, pale, flat roofs; west of them (3635,-1225) a long house of flats, white edges and balconies, dark flat roof |
 
 ## Beyond the edge of the map, x 3760 to 4060
@@ -68,7 +71,11 @@ Real houses since December 2026 up to just west of Stabbegatan: 570, 544 of them
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
 
+**Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
+where in the row is a guess. North slopes lie in shadow, so some may be missed.
+
 ## Still missing
+- The red sheet dormers and cut-out terraces of the courtyard blocks, nearly all towards the yards.
 - Heights and floors: they wait for the count of floors of the whole city.
 - The front gardens with low walls along Björcksgatan, sheds in its yards, the porches of the villas.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
