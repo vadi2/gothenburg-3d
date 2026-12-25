@@ -4,6 +4,7 @@
 // report (Higab, 2013), scaled to the width on the map; colours, canopy and lyre are read off two photos of the city's guides.
 // Assumed: the second statue on the front (the photos show one), and the colour of the roofs.
 import { C, paint } from '../../core/landmark-kit.js';
+import { capitals } from './stroke-letters.js';
 import { edges, rect } from './facade.js';
 
 const WALL = paint('#d9d8d3', 'ochre'), LOW = paint('#cbc9c2', 'ochre'), JOINT = paint('#85827a', 'ochre'), SHADE = paint('#b3b1a9', 'ochre'), PLINTH = paint('#b4b1a9', 'ochre'), TRIM = paint('#e2e0da', 'ochre');
@@ -20,14 +21,6 @@ const EAVE = 14.1, ATTIC = 15.1, FOOT = 15.3, DECK = 18.05, TOP = 19.3;
 const BODY = rect(-10.9, 23.5, -15.6, 15.2), FRONT = rect(23.5, 30, -10.2, 10.9), BACK = rect(-17.7, -10.9, -10.2, 10.6), UPPER = rect(-11, 23.4, -10.7, 10.9);
 const ANNEX = rect(-23.8, -10.9, -15.6, 15.2), DOCK = rect(-27.9, -23.8, -10.5, 10.6);
 const MID = 0.35, BAY = 2.83, SIDE = [20.3, 16.4, 12.9, 9.4, 6.15, 2.85, -0.75, -4.2, -7.9];
-
-// Capitals of straight strokes on a grid four wide and six high.
-const STROKES = {
-  S: [[4, 5, 3, 6], [3, 6, 1, 6], [1, 6, 0, 5], [0, 5, 0, 4], [0, 4, 4, 2], [4, 2, 4, 1], [4, 1, 3, 0], [3, 0, 1, 0], [1, 0, 0, 1]], T: [[0, 6, 4, 6], [2, 6, 2, 0]],
-  O: [[1, 0, 3, 0], [3, 0, 4, 1.5], [4, 1.5, 4, 4.5], [4, 4.5, 3, 6], [3, 6, 1, 6], [1, 6, 0, 4.5], [0, 4.5, 0, 1.5], [0, 1.5, 1, 0]],
-  R: [[0, 0, 0, 6], [0, 6, 3, 6], [3, 6, 4, 5], [4, 5, 4, 4], [4, 4, 3, 3], [3, 3, 0, 3], [2, 3, 4, 0]], A: [[0, 0, 2, 6], [2, 6, 4, 0], [0.8, 2, 3.2, 2]],
-  E: [[4, 0, 0, 0], [0, 0, 0, 6], [0, 6, 4, 6], [0, 3, 3, 3]], N: [[0, 0, 0, 6], [0, 6, 4, 0], [4, 0, 4, 6]],
-};
 
 function theatre(p, f, drop) {
   /** Points of a wall face: `u` to the right as seen from outside, `v` up, `d` out. */
@@ -52,15 +45,6 @@ function theatre(p, f, drop) {
     }
     for (const v of [y0, y1 - t]) f.block(x, z, nx, nz, half * 2, v, v + t, d, hex);
     for (const s of [-1, 1]) f.block(x + nz * s * (half - t / 2), z - nx * s * (half - t / 2), nx, nz, t, y0 + t, y1 - t, d, hex);
-  };
-  const text = (P, words, size, d, hex) => {
-    const u0 = -((words.length * 5.6 - 1.6) * size) / 2, h = size * 0.42, a = P(0, 0, 0), b = P(0, 0, 1), N = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    [...words].forEach((c, i) => {
-      for (const [x0, y0, x1, y1] of STROKES[c] ?? []) {
-        const l = Math.hypot(x1 - x0, y1 - y0), ex = ((x1 - x0) / l) * h, ey = ((y1 - y0) / l) * h, X = u0 + i * 5.6 * size, q = (u, v, s) => P(X + u * size - ey * s, v * size + ex * s, d);
-        f.quad(hex, q(x0, y0, -1), q(x1, y1, -1), q(x1, y1, 1), q(x0, y0, 1), N);
-      }
-    });
   };
 
   /** Ground floor of dressed plaster: pale courses with dark joints between them, on a plinth. */
@@ -145,7 +129,7 @@ function theatre(p, f, drop) {
   for (const s of [-1, 1]) f.quad(WHITE, Q(30, 4.35, s * half), Q(lip[1], 4.35, s * half), Q(lip[1], 5, s * half), Q(30, 5, s * half), [0, 0, s]);
   for (let i = -5; i <= 5; i++) p.limb(Q(30.1, 4.3, i * 1.4), Q(33.5, 4.3, i * 1.4), 0.04, 0.04, WHITE, 4);
   for (const s of [-1, 1]) p.limb([33.2, 5.1, MID + s * 5], [30.05, 8.2, MID + s * 5], 0.025, 0.025, INK, 4);
-  text(face(lip[1], MID, 1, 0, 4.35 + rise(lip[1]) + 0.17), 'STORA TEATERN', 0.055, 0.02, INK);
+  capitals(f, face(lip[1], MID, 1, 0, 4.35 + rise(lip[1]) + 0.17), 'STORA TEATERN', 0.055, 0.02, INK);
 
   // Attic over the front, with the name in gold, the lyre between scrolls and a statue on each corner.
   const inner = rect(23.5, 29.45, -9.65, 10.35), attic = edges(FRONT).slice(0, 3);
@@ -153,7 +137,7 @@ function theatre(p, f, drop) {
   function wallOf(e, y0, y1) { f.quad(WALL, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]); }
   for (const s of [-1, 1]) { panel([30, MID + s * 6.2, 1, 0], 3, 14.25, 14.88, SHADE, 0.06, 0.05); panel([26.7, s < 0 ? -10.2 : 10.9, 0, s], 2.7, 14.25, 14.88, SHADE, 0.06, 0.05); }
   f.block(29.5, MID, 1, 0, 5.4, EAVE, 15.35, 0.72, WALL); f.back(29.5, MID, 1, 0, 5.4, EAVE, 15.35, WALL); f.block(29.4, MID, 1, 0, 5.7, 15.35, 15.5, 0.95, TRIM); panel([30.22, MID, 1, 0], 2.35, 14.3, 15.2, TRIM, 0.08, 0.05);
-  text(face(30.22, MID, 1, 0, 14.6), 'STORA TEATERN', 0.052, 0.03, C.gold);
+  capitals(f, face(30.22, MID, 1, 0, 14.6), 'STORA TEATERN', 0.052, 0.03, C.gold);
   const L = (u, v) => [29.8, 15.5 + v, MID + u];
   for (const s of [-1, 1]) {
     const arm = [[0.22, 0.28], [0.5, 0.55], [0.55, 0.9], [0.36, 1.25], [0.34, 1.5], [0.52, 1.72]];
