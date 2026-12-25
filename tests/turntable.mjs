@@ -25,12 +25,15 @@ try {
     const stops = ctx.posts.filter((p) => p.kind === 'buffer-stop').flatMap((p) => p.items);
     return {
       pit: [[0, -7], [2, -6], [0, 6], [-3, 7]].map(([a, b]) => down(X + a, Z + b)), bridge: down(X - 0.6, Z - 2.3), // on the walkway: between the sleepers one looks through
+      // Beside the pit in the north the ground is a bank: how far the wheels would be in it or over it.
+      bank: Math.max(...[[1, -11.5], [-4, -11], [-7, -9.5], [0, -12.5]].map(([a, b]) => { ray.set(new THREE.Vector3(X + a, yard + 4, Z + b), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(ground, false).find((h) => h.face.normal.y > 0.5); return Math.abs((hit?.point.y ?? NaN) - ctx.heightAt(X + a, Z + b)); })),
       closed: [[0, 0], [0, -7], [6, 5]].every(([a, b]) => ctx.blockedAt(X + a, Z + b)), yard: !!ctx.blockedAt(X, Z + 14),
       near: stops.filter((q) => Math.hypot(q.x - X, q.z - Z) < 40).length, all: stops.length,
     };
   }, { X, Z });
   check('the pit is open and 1.5 m deep', r.pit.every((d) => d > 1.2 && d < 2), r.pit.map((d) => d.toFixed(2)).join(' '));
   check('the bridge lies level with the yard', Math.abs(r.bridge) < 0.5, r.bridge.toFixed(2));
+  check('the bike stands on the bank beside the pit, not in it', r.bank < 0.08, r.bank.toFixed(3));
   check('no bike rides into the pit, but the yard beside it is free', r.closed && !r.yard, `${r.closed}, ${!r.yard}`);
   check('no buffer stops at the pit and before the gates, but elsewhere', !r.near && r.all > 5, `${r.near} of ${r.all}`);
   const errors = await city.errors();

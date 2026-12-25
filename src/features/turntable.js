@@ -31,12 +31,16 @@ export default {
     const { site, solid, circle, noGrass } = await createSites(ctx, 'turntable', { flood: 0.3 });
     (ctx.groundHoles ??= []).push(...strips(R + RIM - 0.05).map((q) => q.flatMap(([x, z]) => [X + x, Z + z])));
     const model = site('The turntable in Sävenäs', X, Z, TURN, circle(X, Z, R + RIM, 32), (p) => build(p, tracks));
-    const earth = new ctx.THREE.Mesh(floor(ctx, model.position.y), ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ color: '#85776a' }), 'gravel'));
+    const level = model.position.y, bank = bankOf(ctx.heightAt.bind(ctx), level);
+    const earth = new ctx.THREE.Mesh(floor(ctx.THREE, bank, level), ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ color: '#85776a' }), 'gravel'));
     earth.name = 'turntable-earth';
     earth.receiveShadow = true;
     ctx.scene.add(earth);
     model.userData.maxDist = earth.userData.maxDist = 1500;
     solid(X, Z, R + 0.2, 24);
+    const reach = R + RIM + BANK, box = { minx: X - reach, minz: Z - reach, maxx: X + reach, maxz: Z + reach };
+    let raised = false; // from the first frame on, when everything on the ground has been laid on the ground of the map
+    ctx.onUpdate(() => { if (!raised) { raised = true; ctx.raiseGround((x, z, h) => onBank(bank, level, x, z, h), box); } });
     noGrass();
   },
 };
@@ -58,16 +62,32 @@ function tracksToPit(segments) {
 /** From the world to the model's own metres. */
 const local = (x, z) => [(x - X) * Math.cos(TURN) - (z - Z) * Math.sin(TURN), (x - X) * Math.sin(TURN) + (z - Z) * Math.cos(TURN)];
 
-/** The bottom of the pit, which falls a little towards the drain in the middle, and a bank up to the rim where the ground beside it lies lower. */
-function floor({ THREE, heightAt }, level) {
-  const pos = [], at = (r, i) => { const a = (i / SIDES) * 2 * Math.PI; return [X + Math.cos(a) * r, Z + Math.sin(a) * r]; };
-  const foot = (i) => { const [x, z] = at(R + RIM + BANK, i); return [x, heightAt(x, z) - 0.02, z]; };
+const at = (r, i) => { const a = (i / SIDES) * 2 * Math.PI; return [X + Math.cos(a) * r, Z + Math.sin(a) * r]; };
+
+/** Where the ground beside the pit lies lower than the concrete, a bank leads up to it: how high its foot is at each corner, or NaN where there is none. */
+function bankOf(heightAt, level) {
+  const low = Array.from({ length: SIDES }, (_, i) => level + TOP - Math.min(...[0, 1, 2].map((k) => heightAt(...at(R + RIM + (BANK * k) / 2, i)))) > 0.2);
+  return low.map((here, i) => (here || low[(i + 1) % SIDES] || low[(i + SIDES - 1) % SIDES] ? heightAt(...at(R + RIM + BANK, i)) - 0.02 : NaN));
+}
+
+/** The height of the bank and of the concrete above it at (x, z), or h where the ground is higher. */
+function onBank(bank, level, x, z, h) {
+  const r = Math.hypot(x - X, z - Z), out = Math.max(0, (r - R - RIM) / BANK);
+  if (r < R || out > 1) return h;
+  const turn = ((Math.atan2(z - Z, x - X) / (2 * Math.PI) + 1) % 1) * SIDES, i = Math.floor(turn) % SIDES, foot = bank[i] + (bank[(i + 1) % SIDES] - bank[i]) * (turn - Math.floor(turn));
+  const y = level + TOP - 0.03 + (foot - level - TOP + 0.03) * out;
+  return y > h ? y : h; // also where foot is NaN
+}
+
+/** The bottom of the pit, which falls a little towards the drain in the middle, and the bank. */
+function floor(THREE, bank, level) {
+  const pos = [];
+  const foot = (i) => { const [x, z] = at(R + RIM + BANK, i); return [x, bank[i % SIDES], z]; };
   const rim = (i) => { const [x, z] = at(R + RIM - 0.05, i); return [x, level + TOP - 0.03, z]; };
-  const low = (i) => level + TOP - Math.min(...[0, 1, 2].map((k) => heightAt(...at(R + RIM + (BANK * k) / 2, i)))) > 0.2;
   for (let i = 0; i < SIDES; i++) {
     const [ax, az] = at(R, i), [bx, bz] = at(R, i + 1);
     pos.push(X, level - DEEP - 0.12, Z, bx, level - DEEP, bz, ax, level - DEEP, az);
-    if (low(i) || low(i + 1)) pos.push(...rim(i), ...rim(i + 1), ...foot(i + 1), ...rim(i), ...foot(i + 1), ...foot(i));
+    if (bank[i] + bank[(i + 1) % SIDES]) pos.push(...rim(i), ...rim(i + 1), ...foot(i + 1), ...rim(i), ...foot(i + 1), ...foot(i));
   }
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
