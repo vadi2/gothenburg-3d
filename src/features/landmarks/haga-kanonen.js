@@ -32,7 +32,7 @@ export default [
 ];
 
 /** Stone foot along a front, in pieces that follow the ground, open at its doors. */
-function foot(p, F, hex = STONE, high = 0.4) {
+export function foot(p, F, hex = STONE, high = 0.4) {
   let from = 0;
   for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[F.e.len, 0]])) {
     const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;

@@ -40,10 +40,10 @@ export function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, st
     if (streets.includes(i)) { ledge(f, e, band - 0.05, band + 0.22, 0.14, trim); ledge(f, e, eave - 0.62, eave - 0.45, 0.08, trim); }
   });
 }
-/** What is only drawn once the windows of a street front are known: joints, boards and foot. */
+/** What is only drawn once the windows of a street front are known: joints (none if `joint` is null), boards and foot. */
 export function skin(p, f, F, { band, eave, shade, joint = JOINT }) {
   const e = F.e, rows = (y0, y1, s) => Array.from({ length: Math.floor((y1 - y0) / s) }, (_, i) => y0 + (i + 1) * s);
-  F.lines(rows(0.2, band - 0.2, 0.42), 0.05, joint); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
+  if (joint) F.lines(rows(0.2, band - 0.2, 0.42), 0.05, joint); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
   let from = 0; // the foot, in pieces that follow the ground, open at doors and gateways
   for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[e.len, 0]])) {
     const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;
