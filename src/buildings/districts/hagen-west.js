@@ -73,14 +73,36 @@ function doorsOf(r, wing) {
   return [...at(-1, 1.6), ...(wing ? [] : at(1, 1.6))];
 }
 
+/** Villas of a list like VILLAS get roof, walls and panels, `garages` their ridge, and what stands apart but `within(x, z)` the walls of the nearest villa. Returns how many villas it found. */
+export function settleVillas(buildings, chance, { villas, panels, garages = [], within }) {
+  const homes = [], apart = [];
+  for (const b of buildings) {
+    const r = b.r[0];
+    if (b.look || r[0] > -45000 || r[0] < -50500 || r[1] > -29000 || r[1] < -41500) continue;
+    const [x, z] = boxMiddle(r), villa = houseAt(villas, r);
+    if (!villa) { b.gables = houseAt(garages, r)?.[2] ?? b.gables; if (b.c !== 'annexe' && within(x, z)) apart.push({ b, x, z }); continue; }
+    const j = chance(b), paint = PAINT[villa[3] ?? UNSEEN[Math.floor(j * UNSEEN.length)]] ?? WHITE;
+    b.rs = villa[2].includes('W Hip') ? 'hipped' : villa[2] === 'flat' ? 'flat' : 'gabled';
+    b.gables = villa[2];
+    b.attic = 1;
+    b.fc = paint[Math.floor((j * 977) % 1 * paint.length)];
+    b.solar = houseAt(panels, r)?.[2];
+    homes.push({ x, z, wall: b.fc });
+  }
+  for (const { b, x, z } of apart) {
+    let best = NEAR;
+    for (const h of homes) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; b.fc = h.wall; } }
+  }
+  return homes.length;
+}
+
 /** Sets roofs, walls and panels; the walls of the villas' annexes are for grimmered-annexes.js. Comes after grimmered.js, which has every villa out here. Returns how many homes it found. */
 export function settle(buildings, chance) {
-  const homes = [], garages = [];
   let inRows = 0;
   for (const b of buildings) {
     const r = b.r[0];
     if (b.look || r[0] > -45000 || r[0] < -50500 || r[1] > -30000 || r[1] < -41500) continue;
-    const [x, z] = boxMiddle(r);
+    const [x] = boxMiddle(r);
     if (b.c === 'annexe' && b.rs === 'skillion' && x < -4640) { b.look = 'carnegieWing'; b.rs = 'lean_to'; continue; }
     if (b.c === 'terrace' && x < -4640) {
       b.look = b.h > 45 ? 'carnegieTall' : 'carnegieLow';
@@ -89,21 +111,7 @@ export function settle(buildings, chance) {
       b.doors = doorsOf(r, b.h > 45); // else a door may take the place of the balcony
       b.solar = houseAt(PANELS, r)?.[2];
       inRows++;
-      continue;
     }
-    const villa = houseAt(VILLAS, r);
-    if (!villa) { b.gables = houseAt(GARAGES, r)?.[2] ?? b.gables; if (b.c !== 'annexe' && within(x, z)) garages.push({ b, x, z }); continue; }
-    const j = chance(b), paint = PAINT[villa[3] ?? UNSEEN[Math.floor(j * UNSEEN.length)]] ?? WHITE;
-    b.rs = villa[2].includes('W Hip') ? 'hipped' : 'gabled';
-    b.gables = villa[2];
-    b.attic = 1;
-    b.fc = paint[Math.floor((j * 977) % 1 * paint.length)];
-    b.solar = houseAt(PANELS, r)?.[2];
-    homes.push({ x, z, wall: b.fc });
   }
-  for (const { b, x, z } of garages) {
-    let best = NEAR;
-    for (const h of homes) { const d = Math.hypot(h.x - x, h.z - z); if (d < best) { best = d; b.fc = h.wall; } }
-  }
-  return homes.length + inRows;
+  return inRows + settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, garages: GARAGES, within });
 }
