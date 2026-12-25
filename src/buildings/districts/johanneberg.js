@@ -14,8 +14,9 @@ export const LOOKS = {
   joWhite: row('#dcd8cc', '#d8d3c5'),
   // Three houses with something on the roof. Walls count from 0.7 m under the eaves, and the middle of these roofs lies 1.6 m over them.
   joWhiteSolar: row('#dcd8cc', '#d8d3c5', { solar: { at: [[1002.2, 2310.3, 1004.4, 2315, 5, 2]] } }),
-  joRedRaised: row('#dedbd2', '#a03f35', { solar: { at: [[978.1, 1979.6, 978.1, 1985.1, 5.6, 2.6]] },
-    works: [{ at: [968.4, 1979.4, 981.8, 1979.4, 981.8, 1985.4, 968.4, 1985.4], skin: 'steel', walls: 2.9 }, { at: [970.2, 1985.6, 979, 1985.6, 979, 1988.2, 970.2, 1988.2], skin: 'dark', walls: 2.4 }] }),
+  joRedRaised: row('#dedbd2', '#a03f35', { stacks: {}, solar: { at: [[978.1, 1979.6, 978.1, 1985.1, 5.6, 2.6]] },
+    works: [{ at: [968.4, 1979.4, 981.8, 1979.4, 981.8, 1985.4, 968.4, 1985.4], skin: 'steel', walls: 2.9 }, { at: [970.2, 1985.6, 979, 1985.6, 979, 1988.2, 970.2, 1988.2], skin: 'dark', walls: 2.4 },
+      { at: [972.0, 1993.1, 972.6, 1993.1, 972.6, 1994.3, 972.0, 1994.3], skin: 'johannebergRose', walls: 3.4 }, { at: [977.8, 1995.1, 978.4, 1995.1, 978.4, 1996.3, 977.8, 1996.3], skin: 'johannebergRose', walls: 3.4 }] }),
   joChalkBox: row('#e3e1da', '#dcd9d0', { works: [{ at: [1034.8, 1970.2, 1039, 1967.8, 1041.2, 1971.8, 1037, 1974.2], skin: 'white', walls: 2.9 }] }),
   joChalk: row('#e3e1da', '#dcd9d0'),
   joChalkDark: row('#dedbd4', '#55514c'),
