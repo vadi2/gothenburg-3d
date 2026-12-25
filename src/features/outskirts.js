@@ -180,6 +180,7 @@ async function build(ctx, { add, pause: rest }) {
   foldApron(terrain, inner);
   inner.beyond = ring.heightAt;
   inner.drawnAt = drawnAt;
+  inner.surfaceAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : surfaceHeight(ring, x, z));
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
@@ -277,6 +278,13 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
   const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
   return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
+}
+
+/** Height of the land around in the picture: the triangles of ringGeometry(), all cut the same way and 0.1 m down. Up to 1.7 m below heightAt(), which is curved between the corners. */
+function surfaceHeight({ cols, rows, cell, x0, z0, h }, x, z) {
+  const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
+  const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
+  return (fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv)) - 0.1;
 }
 
 /** Every street, path, hedge and bed: [its number, its kind, its points]. */

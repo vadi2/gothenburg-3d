@@ -1,0 +1,24 @@
+# South of Stensjön (Mölndal, beyond the height grid of the city)
+
+x 3400 to 4400, z 5150 to 5415: the south of Enerbacken, Ormås, Stensjöhöjd and the new houses at Kvarnbyvallen, taken over from T64 by T55 on 25 December. Until then every house here was one of the plain boxes of `outskirts.js`.
+Houses: `pipeline/stensjon-far.json` (284, of which 88 garages and sheds), put into `public/data/far-houses.json` by `python3 -I pipeline/far_houses.py data-raw public/data lists`; looks: `src/buildings/districts/stensjon-far.js`. What lies north of them is T64's.
+
+## Read off sources
+- **Outlines and places**: Overture Maps (OpenStreetMap, and for most sheds Microsoft's outlines from satellite pictures). Under 12 m2 left out. No free aerial photo reaches here: the city's end at z 4750. No survey either.
+- **Enerbacksgatan, Eduard Boyes gata**: owner-built homes from 1946 on ([Wikipedia](https://sv.wikipedia.org/wiki/Enerbacken)). The slabs of the housing co-operative beside them, (3440, 5206): 1964, three floors, yellow brick (same page).
+- **Gustavsgatan 19 to 35**: ten villas of one kind built into the slope, 1979 and 1980, with their garages in rows (adverts of estate agents, read for the year only). Number 12: 1946. Nine of the ten are here, by their equal outlines.
+- **Skräddaregatan**: number 5 of 1944, 7B of about 1922, 9 of 1982, the pairs at (3814, 5336) and (3792, 5352) of 2003 (likewise).
+- **Höjdgatan**, the eight long houses x 4306 to 4355: HSB Stensjöhöjd, 1981, terraced homes. **Stensjögatan 22**, (4203, 5201): flats of 1949 (likewise).
+- **Kvarnbyvallen**: built 2015 to 2017 to drawings by Semrén & Månsson, terraced homes on two floors with the car in front and the garden behind (the builder's and an agent's page).
+
+## Guesses
+- **All colours and materials** but the yellow brick of the slab, and all heights: from age, size and number of floors.
+- Roofs: gabled everywhere, but flat at Kvarnbyvallen and on rows of garages.
+- Kvarnbyvallen's two rows are cut into homes of about 6 m, six and nine, each a step up the slope; white, a field of boards round the door.
+- The flats of 1949 at (4189, 5156): like their neighbour. The long house at (3673, 5288): one high floor, render.
+- The rows of garages open towards the lane beside them.
+
+## The ground
+Out here it is one height every 48 m, from a satellite. It is drawn as flat triangles, up to 1.7 m lower than `ctx.heightAt` says. These houses stand on what is drawn (`ctx.terrain.surfaceAt`).
+Where the slope would cover an uphill wall, the house is higher: 42 of them, by up to 1.7 m.
+The streets, paths, trees and the ground are Team A's. South of z 5415 the boxes stay.
