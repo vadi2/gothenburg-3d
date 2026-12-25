@@ -1,5 +1,5 @@
 // What single walls carry that no other house has: paintings, an outside stair, a hotel's balconies and awnings, black slabs, bars before glass. A look asks for
-// it with `art`, a list of { kind, to: only walls that face this way, [east, north], near: only the wall within 4 m of this point, [east, north],
+// it with `art`, a list of { kind, to: only walls that face this way, [east, north], skip: not those, near: only the wall within 4 m of this point, [east, north],
 // part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { JOHANNA } from './johanna-art.js';
