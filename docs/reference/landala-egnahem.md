@@ -19,12 +19,12 @@ sides of it (Höjdmodell 2022).
 
 **Measured too.** How high the eaves of every house are, in the base map; until 24 December they were all 4.8 m, and 9 m at the two rows. The two halves of a double house get the same.
 **The roofs, house by house** (`src/buildings/districts/landala-roofs.js`). Every roof was looked at by itself in the aerial photo of 2025 (25 cm to a pixel), turned so that its ridge lies level.
-*Seen:* which side has dormers, how many and how wide; the chimneys on the ridge, one or two; roof windows; the copper-green dormer at 416,2171 and those with moss at 338,2253, 481,2375 and 457,2392; the
+*Seen:* which side has dormers, how many and how wide; the chimneys on the ridge, one or two, three on the long rows; roof windows; the copper-green dormer at 416,2171 and those with moss at 338,2253, 481,2375 and 457,2392; the
 gable to the south at 333,2197; the wing under red sheet at 443,2413; on the long rows the small round dormers, red on one and dark on the other, also over the hipped ends. A dormer here is low and wide, two windows
 side by side under tiles that run up into the slope; many houses have them on one side only. *From the map:* which roofs are broken. *From photos in the heritage report of the city's south (WSP, for Kulturmiljöunderlag), used as reference only:* the
 five houses of 1917 on Skjutbanegatan have a high foot of rough stone with cellar windows, and before one gable a timber porch with a little tiled gable, stairs down its side and a green door.
 *Guessed:* the other porches look like those: the photo shows only their small tiled roofs. Dormers in deep shade or under a tree (371,2217 to 395,2219 and 450,2221 on one side, 418,2245, 461,2241, 434,2366, 513,2318) follow the other half of the house or its neighbours.
-All roofs are about as steep as they are high in the photos from the street: rise 1.05 to 1; the lean of the aerial photo is too small here to measure it.
+All roofs but those of the two long rows (0.8) rise 1.05 m for each metre from the eaves to the ridge, judged from the photos taken in the street; the lean of the aerial photo is too small here to measure it.
 
 # Guldhedskyrkan (371,2445)
 

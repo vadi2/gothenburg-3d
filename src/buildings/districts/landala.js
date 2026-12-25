@@ -5,10 +5,10 @@ import { settleHouses } from './settle.js';
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleRoofs } from './landala-roofs.js';
 
-const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], SHED_TILES = ['#c0714c', '#b86845', '#a9604a'];
+const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], SHED_WALLS = ['#5d4336', '#66503f', '#54463c', '#6f3a30'];
 const TILES = '#d0a080'; // most roofs here in the aerial photo of 2025, for those that lie in the shade of trees in it
-const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, dormers: 1, clay: [0.76, 0.85] };
-const asBuilt = { roof: 'gabled', dormers: 'gables', steep: 1, lights: 0, stack: 0 };
+const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, clay: [0.76, 0.85] };
+const asBuilt = { ...own, roof: 'gabled', dormers: 'gables', steep: 1, lights: 0, stack: 0 };
 const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
 
 // The blocks of flats round green yards by the pond: three floors of smooth pale render on a foot of stone, low tiled roofs.
@@ -17,9 +17,9 @@ const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hippe
 export const LOOKS = {
   pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
   // Dormers, chimneys and porches of each are in landala-roofs.js, for all but two (`egnahemWings`); `egnahemPorch`: the door is in the porch; `egnahemHigh`: Skjutbanegatan.
-  egnahem: { ...own, ...asBuilt },
-  egnahemHigh: { ...own, ...asBuilt, loft: 1, shut: 1 },
-  egnahemPorch: { ...own, ...asBuilt, shut: 1 },
+  egnahem: asBuilt,
+  egnahemHigh: { ...asBuilt, loft: 1, shut: 1 },
+  egnahemPorch: { ...asBuilt, shut: 1 },
   egnahemWings: { ...own, roof: 'gabled', dormers: 0 },
   // The two long rows of 1921: two floors, hipped.
   egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 0, stack: 0, lights: 0 },
@@ -41,13 +41,13 @@ function shared(p, q) {
 
 const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream'], [358, 2128, 'pondWhite']];
 
-/** Sets look, height and tiles of the houses on the hill, and the colours of their sheds. Returns how many houses were found. */
+/** Sets look, height and tiles of the houses on the hill, and the walls of their sheds, whose roofs keep the colour read off the photo. Returns how many houses were found. */
 export function settle(buildings, chance) {
   const homes = [];
   settleHouses(buildings, FLATS, LOOKS);
   for (const b of buildings) {
     if (b.mh || b.look || !inside(HILL, b.r[0][0] / 10, b.r[0][1] / 10)) continue;
-    if (SHEDS.has(b.c)) { b.fc = '#5d4336'; b.rc = SHED_TILES[Math.floor(chance(b) * SHED_TILES.length)]; continue; }
+    if (SHEDS.has(b.c)) { b.fc = SHED_WALLS[Math.floor(chance(b) * SHED_WALLS.length)]; b.rc ??= TILES; continue; }
     if (!HOMES.has(b.c)) continue;
     b.look = 'egnahemWings'; b.gables = 'W'; b.attic = 1;
     if (!b.rc || inShade(b.rc)) b.rc = TILES; // the others keep the colour that was read off the photo

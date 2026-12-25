@@ -1,5 +1,5 @@
 // The roofs of Landala Egnahem, house by house: where each has dormers, on which side, how wide, where its chimneys and roof windows are and where a
-// porch stands before a gable. Read off the city's aerial photo of 2025 (docs/reference/landala-egnahem.md says what is seen and what is guessed).
+// porch stands before a wall. Read off the city's aerial photo of 2025 (docs/reference/landala-egnahem.md says what is seen and what is guessed).
 import { houseFrame, trimmed } from './dressed-roof.js';
 
 // [x, z of the middle of a house or a pair under one roof, degrees from east to south of its ridge, then in metres along that ridge from the middle:
@@ -12,7 +12,7 @@ const ROOFS = [
   [299, 2202, 62, [[1.3, 5]], [[-0.7, 3]], { chimneys: [0.1] }],
   [316, 2195, 89, [], [[0.9, 4.5]], { chimneys: [-0.8] }],
   [354, 2196, 2, [[-0.2, 5]], [], { chimneys: [0.1], lights: [-2, 1.5] }],
-  [374, 2196, -90, [], [[0.9, 3]], { chimneys: [2] }],
+  [374, 2196, 90, [[-0.9, 3]], [], { chimneys: [-2] }],
   [416, 2209, -32, [[-2, 2], [1.9, 2]], [[-2, 2], [1.9, 2]], { chimneys: [0.2] }],
   [434, 2197, 58, [[-2.1, 2], [3.1, 2]], [[-0.7, 2.4], [3.5, 2]], { chimneys: [0.2] }],
   [281, 2235, 57, [[0.6, 5]], [], { chimneys: [-1], lights: [0.8], body: [-5, 3.8, -4.7, 4.7], porches: [['B', -1.3, 3, 1.4]] }],
@@ -78,30 +78,26 @@ const ROOFS = [
   [498, 2464, -25, [[-2.5, 2.6], [3, 1.8]], [[-2, 2.4], [2.7, 2.1]], { chimneys: [0.2], lights: [-1.4, 1.2], porches: [['A', 1.4, 2.2, 1.7]], high: 1 }],
 ];
 
-/** Gives the houses of the list their dormers, chimneys and porches; `homes`: the houses on the hill. Returns how many roofs were found. */
+/** Gives the houses of the list their dormers, chimneys and porches; `homes`: the houses on the hill. */
 export function settleRoofs(homes) {
-  const found = new Set();
   for (const b of homes) for (const roof of ROOFS) {
     const [x, z, angle, left, right, more] = roof, frame = houseFrame(x, z, angle);
-    const { from, to } = frame.span(b.r[0]);
-    if (Math.abs(frame.across(b.r[0])) > 2 || Math.abs(from + to) > 10) continue;
-    const doors = (more.porches ?? []).filter(([side, u]) => (side === 'A' ? from < -1 : side === 'B' ? to > 1 : u >= from && u < to)); // of a pair each house has its own part
-    const mine = (u) => u >= from && u < to;
-    if (more.body) b.r = [trimmed(b.r[0], frame, more.body)];
+    const { from, to, across } = frame.reach(b.r[0]);
+    if (Math.abs(across) > 2 || Math.abs(from + to) > 10) continue;
+    const mine = (u) => u >= from && u < to; // of a pair each house has its own part
+    const porches = (more.porches ?? []).filter(([side, u]) => (side === 'A' ? from < -1 : side === 'B' ? to > 1 : mine(u)));
+    if (more.body) b.r = [trimmed(frame, more.body, from, to)];
     b.way = [frame.ux, -frame.uz];
-    if (!more.row) b.look = more.high ? 'egnahemHigh' : doors.length ? 'egnahemPorch' : 'egnahem';
+    if (!more.row) b.look = more.high ? 'egnahemHigh' : porches.length ? 'egnahemPorch' : 'egnahem';
     delete b.gables; delete b.attic;
     b.dressed = {
-      frame,
+      place: [x, z, angle],
       dormers: [...left.map((d) => [-1, ...d]), ...right.map((d) => [1, ...d])].flatMap((d) => part(d, from, to)),
-      chimneys: (more.chimneys ?? []).filter(mine), lights: (more.lights ?? []).filter(mine),
-      porches: doors,
-      eyes: more.eyes ?? [], annexe: more.annexe, corners: more.row && '#9a4a3c', deep: more.high ? 1.3 : 0.9,
+      chimneys: more.chimneys.filter(mine), lights: (more.lights ?? []).filter(mine), porches,
+      eyes: more.eyes, annexe: more.annexe, corners: more.row && '#9a4a3c', deep: more.high ? 1.3 : 0.9,
     };
-    found.add(roof);
     break;
   }
-  return found.size;
 }
 
 /** The part of a dormer over the house from `from` to `to`: each half of a pair draws its own. */
