@@ -21,6 +21,8 @@ ok('the slope runs down all the way, into the water', down.every((y, i) => y !==
 ok('a bike gets down: nowhere steeper than one in four', down.every((y, i) => !i || down[i - 1] - y < 0.25));
 ok('beside it the ground is that of the map', [[-3345, 990], [-3298, 990], [-3319, 955], [-3319, 1030]].every(([x, z]) => slopeAt(ground, x, z) === null));
 
+const { landuse } = data('landuse'), over = [[-3319, 975], [-3319, 1005], [-3330, 990], [-3306, 1000]].filter(([x, z]) => landuse.some((a) => pointInRing(x * 10, -z * 10, a.r[0])));
+ok('no lawn or yard of the map lies over the slope', over.length === 0, `${over.length}`);
 const { water } = data('water'), wet = (x, z) => water.some((w) => w.r && pointInRing(x * 10, -z * 10, w.r[0]) && !w.r.slice(1).some((h) => pointInRing(x * 10, -z * 10, h)));
 const grid = []; for (let x = -3345; x < -3285; x += 0.5) for (let z = 955; z < 1034; z += 0.5) grid.push([x, z]);
 const open = (x, z) => pointInRing(x, z, SLOPE_HOLE) || wet(x, z);

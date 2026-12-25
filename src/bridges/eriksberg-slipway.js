@@ -53,9 +53,11 @@ export const SLOPE_BARS = [
   [0.06, [line(NW, SW), line(NE, SE), ...PANELS.map(([x, z]) => line([x - PANEL.half, z], [x + PANEL.half, z]))]],
 ];
 
+/** Would the light fall on this level piece from below? */
+const facesDown = ([a, b, c]) => (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < -1e-9;
 /** bar: from slipway.js. ground(x, z): height of the map. */
 export function drawOldSlope(structure, bar, ground) {
-  const deep = (x, z) => floor(ground, x, z), put = (list, colour) => structure.quad(...list.flat(), colour), on = ([x, z], up = 0) => [x, deep(x, z) + up, z], top = ([x, z], up) => [x, ground(x, z) + up, z];
+  const deep = (x, z) => floor(ground, x, z), put = (list, colour) => structure.quad(...(facesDown(list) ? [...list].reverse() : list).flat(), colour), on = ([x, z], up = 0) => [x, deep(x, z) + up, z], top = ([x, z], up) => [x, ground(x, z) + up, z];
   const west = (s) => mix(NW, SW, s), east = (s) => mix(NE, SE, s), ROWS = 18, STRIPS = 13, PAST = 3; // it goes on below the water
   for (let i = 0; i < ROWS + PAST; i++) for (let k = 0; k < STRIPS; k++) {
     const P = (j, l) => on(mix(west(j / ROWS), east(j / ROWS), l / STRIPS)), run = Math.floor((i + 3 * hash(k, 1, 1)) / 4); // cast in long strips, each piece in its own grey
