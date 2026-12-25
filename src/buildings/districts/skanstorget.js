@@ -3,7 +3,7 @@
 import { LAMELLA, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', PALE = '#aeb8bd';
+const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', GREY_BROWN = '#6f605a', PALE = '#aeb8bd';
 /** Tan brick of the 1940s with a stack of balconies. */
 const tan = (balcony, sheet) => ({ style: LAMELLA, walls: ['#9a8968'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet, balcony: { cols: [balcony], every: 2, from: 1, long: 1 } });
 /** A long block of the 1970s: brick, a pale top floor set back from the edge, a flat roof. */
@@ -26,9 +26,10 @@ export const LOOKS = {
   skTan: { style: LAMELLA, plain: 1, walls: ['#978668'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet: BROWN },
   skTanPale: tan('#d9d2b4', '#a4483a'),
   skTanYellow: tan('#d3b95e', RED),
-  skGable: { style: STONE, walls: ['#d3cdb8'], sheet: BROWN },
-  skMansard: { style: STONE, walls: ['#dcdcd8'], sheet: '#4d3f3d' },
-  skBrick: { style: STONE, walls: ['#9b7354'], brick: 1, seed: 91, sheet: RED },
+  // Four roofs in a row of the same grey-brown sheet on the aerial photo of 2025.
+  skGable: { style: STONE, walls: ['#d3cdb8'], sheet: GREY_BROWN },
+  skMansard: { style: STONE, walls: ['#dcdcd8'], sheet: GREY_BROWN },
+  skBrick: { style: STONE, walls: ['#9b7354'], brick: 1, seed: 91, sheet: GREY_BROWN },
   skDark: { style: STONE, walls: ['#83695a'], brick: 1, seed: 100, sheet: RED },
   // Annedal
   anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64' }),

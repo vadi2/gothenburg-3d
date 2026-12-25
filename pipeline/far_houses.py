@@ -34,13 +34,18 @@ APART = {(4846.9, -786.7): 100, (4196.1, -2598.6): 150}  # x, z and smallest par
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
 GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
+        (3774.5, -2269.6),  # a shed by the railway where cars are parked
+        (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
         (4641.2, -824.6), (4660, -794.6), (3804.2, -2486.05), (3772.8, -2477.2), (3793.65, -2479.5),  # buildings.json has these
         (5156, -1455.7), (4745.2, -867), (4833.2, -895.5), (4973.9, -1424.6), (4990.8, -1338.7), (5062.6, -1869),  # "roofs" of the base map that the photo does not show: a car park, a fringe, spots under trees and in a flower bed
         (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2), (5655.6, -994.8),  # ... and pieces of balconies, bays and a ridge, and two sheds as one that the look of the homes has
         (4082.8, -2456.5), (4128.2, -2491.8), (4135.9, -2482.8), (4139.9, -2474.3), (4092.7, -2530.2), (4075.3, -2518.0), (4050.3, -2487.0),  # the heating plant: a slab and bunkers without a roof, a bridge, and what src/features/savenas-heat.js builds: tanks and the chimney
         (3838.3, -2481.2), (3978.3, -2492.8), (3884.9, -2495.8), (4136.6, -3101.3), (3960.4, -2887.6)]  # two houses pulled down, a lorry, a playground and a row of patios
 
-ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
+ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärrs kyrka, roof by roof off the base map: the bell tower, the church, its higher northern end, the parish hall, and the low part by the door
+         [[47543, 7486, 47779, 7564, 47745, 7653, 47602, 7606, 47583, 7665, 47491, 7634]], [[47491, 7634, 47592, 7668, 47566, 7756, 47539, 7747, 47528, 7783, 47463, 7763]],
+         [[47760, 7401, 47830, 7429, 47778, 7564, 47705, 7540]], [[47602, 7606, 47648, 7621, 47631, 7705, 47639, 7726, 47615, 7737, 47603, 7714, 47579, 7711, 47583, 7665]],
+         [[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
          [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
          [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]],  # and the dark one beside its western end, not on the base map either
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]]]  # a new hall by the siding west of the heating plant
@@ -57,6 +62,8 @@ BESIDE, ROOM = 0.4, 25  # m: a roof that near to a house is an annexe of it; m2:
 PORCH = 12, 2.5  # m2 and m: a smaller one that near to a home in a row is its porch
 GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
+ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
+KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -131,6 +138,19 @@ def homes(b):
         cuts = [0, *((END + HOME * i) / (END * 2 + HOME * 6) for i in range(7)), 1]
     at = lambda s, e, k: [round(v * 10) for v in (s + (e - s) * k).tolist()]
     return [{**b, "c": "terrace", "r": [at(a, z, k) + at(a, z, m) + at(c, y, m) + at(c, y, k)], "d": d, "t": i} for i, (k, m) in enumerate(zip(cuts, cuts[1:]))]
+
+
+def arcade(b):
+    """A house whose roof runs on over an arcade ends at its wall: far-yards-plan.js has the roof and the posts before it."""
+    place = named(b, ARCADES)
+    if place is None:
+        return b
+    *way, deep = ARCADES[place]
+    p, n = edge.outline(b), np.array(way) / np.hypot(*way)
+    end, side = max(np.dot(n, c) for c in p.exterior.coords) - deep, np.array([-n[1], n[0]])
+    mid = n * end + side * np.dot(side, p.centroid.coords[0])
+    kept = p.intersection(shapely.Polygon([mid + side * 99, mid - side * 99, mid - side * 99 - n * 99, mid + side * 99 - n * 99]))
+    return {**b, "r": [[round(v * 10) for c in shapely.geometry.polygon.orient(kept).exterior.coords[:-1] for v in c]]}
 
 
 def turn(a, b):
@@ -227,7 +247,7 @@ def read(raw, survey, name, area):
         b["k"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
         if "rs" not in b:
             b["ro"] = "pitched" if b["c"] in ("detached", "allotment_house") or col[0] > col[2] * edge.TILED else "flat"
-    return found
+    return [arcade({**b, **KINDS.get(named(b, KINDS), {})}) for b in found]
 
 
 def main(raw, data, only=None):

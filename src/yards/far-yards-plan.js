@@ -137,6 +137,8 @@ const frame = (x, z, w, d, wide) => [0, wide].map((s) => [[-1, -1], [1, -1], [1,
 /** Ball courts, rubber and sand of playgrounds, the slabs of squares and terraces, gravel: colour, outline, holes in it. They lie on the ground, or on the yard. */
 export const COURTS = [
   ...bands,
+  // The floor of the arcades on either side of them
+  ['#75716a', [[5309.6, -948.4], [5332.4, -959.2], [5330.3, -963.5], [5307.5, -952.7]]], ['#75716a', [[5317.3, -932.3], [5340.2, -943.2], [5342, -939.4], [5319.1, -928.5]]],
   // Stabbetorget: paving round three lawns and a bed of shrubs, from the slab to the hedge
   ['#7b7067', [[4772, -886.5], [4799, -884.7], [4800.5, -872], [4803.5, -849], [4804, -830.5], [4777.5, -830.5], [4775.8, -852], [4772.8, -876]],
     [[4777, -880.5], [4780, -881.5], [4786, -880.5], [4789.5, -878.7], [4787.5, -874.5], [4785.5, -872.3], [4783, -874]], [[4774.3, -878.5], [4776.5, -878.8], [4782, -872.5], [4782.8, -868], [4783.3, -861], [4777.5, -850.2], [4776.8, -851]],
@@ -180,8 +182,18 @@ const along = (wide, high, colour, line, step = 3) => line.slice(1).flatMap(([u,
   return Array.from({ length: n }, (_, k) => [at(k, x, u), at(k, z, v), long / n + 0.2, wide, high, (Math.atan2(z - v, u - x) * 180) / Math.PI, colour]);
 });
 
+/** Spåntorget: the middle of the edge of a shop's roof over its arcade, how long it is and how deep, how it is turned (degrees) and the way to its wall [x, z]: the roof, its white edge and the posts; heights by a photo, so about right. */
+const roofed = (x, z, long, deep, turn, [i, j]) => {
+  const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180), at = (u, v) => [x + c * u + i * v, z - s * u + j * v], n = Math.round(long / 3.3);
+  return [
+    [...at(0, deep / 2), long, deep, 0.3, turn, '#3a4045', 2.75], [...at(0, 0.15), long, 0.12, 0.3, turn, '#dcdcd6', 2.46],
+    ...Array.from({ length: n + 1 }, (_, k) => [...at((k / n - 0.5) * (long - 0.8), 0.4), 0.12, 0.12, 2.75, turn, '#e6e6e1']),
+  ];
+};
+
 /** What stands on the yards, straight pieces: middle x and z, long, wide, high, turned by (degrees, 0 east, 90 north), colour, and how high its foot is above the ground. */
 export const BLOCKS = [
+  ...roofed(5321, -954.2, 26, 4.7, 26.1, [-0.44, -0.898]), ...roofed(5328.8, -937.55, 25.9, 4.1, 25.4, [0.43, 0.903]),
   // Containers and skips in the yard north of the children's hospital
   [5006, -1483.6, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1481, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1478.4, 6.1, 2.5, 2.6, 0, '#445663'], [5006, -1475.1, 4, 2, 1.4, 0, '#9a4a2c'], [5006, -1472.6, 4, 2, 1.4, 0, '#9a4a2c'],
   [5017.2, -1491.3, 6.1, 2.5, 2.6, 90, '#2a5f80'], [5013, -1491, 4, 2, 1.4, 80, '#9a4a2c'], [5027.3, -1494, 3.6, 1.8, 1.3, 90, '#35647f'], [5031.3, -1493, 4, 2, 1.4, 90, '#9a4a2c'],
