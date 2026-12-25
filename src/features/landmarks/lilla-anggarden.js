@@ -1,5 +1,5 @@
 // Lilla Änggården, the white farmhouse below the wood at the southern end of the Botanical Garden: begun in the 1780s, done up in 1944, a museum since 1963. Three parts round a yard of gravel, two floors
-// of boards and battens under old tiles, doors of grey-green boards laid in chevrons, a porch under red sheet with the farm's bell beside it.
+// of boards and battens under old tiles, doors of grey-green boards that slope down from the middle, a porch under red sheet with the farm's bell beside it.
 // The edges of the roofs are the city's survey (Baskarta), 1.75 degrees off north; ridges, the gable to the north, dormers, chimneys and colours are read off its aerial photos of 2021 to 2025, the yard front off
 // photos of the museum. The heights come from a person in one of those, against whom the door is 2.1 m and the eaves are 5.7 m; the survey has 4 to 6 m.
 // Guesses: every window that is not on the yard front, how steep the roofs are, the stone foot in the west, and what stands under the red roof in the north. docs/reference/anggarden.md
@@ -7,8 +7,8 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { board, field, ledge } from './boards.js';
 import { at, edges, rect } from './facade.js';
 
-const WHITE = paint('#e9e8e3', 0), BATTEN = paint('#f1f0ec', 0), TRIM = paint('#f3f2ee', 0), GREEN = paint('#75877f', 0), GROOVE = paint('#4f5f58', 0), STONE = paint('#8f8a80', 'rubble'), STEP = paint('#a29d92', 'step');
-const MOSSY = paint('#a0835a', 'tile'), RED_TILE = paint('#b9694a', 'tile'), BROWN_TILE = paint('#b07a50', 'tile'), SHEET = paint('#93352e', 'roofing'), GUTTER = paint('#3b2f2a', 0), BRICK = paint('#9a5a45', 'brick');
+const WHITE = paint('#e9e8e3', 0), BATTEN = paint('#f1f0ec', 0), TRIM = paint('#f3f2ee', 0), GREEN = paint('#6a7f73', 0), GROOVE = paint('#46574e', 0), STONE = paint('#8f8a80', 'rubble'), STEP = paint('#a29d92', 'step');
+const MOSSY = paint('#9a7355', 'tile'), RED_TILE = paint('#b9694a', 'tile'), BROWN_TILE = paint('#b07a50', 'tile'), SHEET = paint('#93352e', 'roofing'), GUTTER = paint('#3b2f2a', 0), BRICK = paint('#9a5a45', 'brick');
 const LEAD = paint('#5f716f', 0), BELL = paint('#2e2b28', 'bronze'), LAMP = paint('#33383a', 0), BENCH = paint('#2f5a45', 'wood'), PIPE = paint('#b9b4a8', 0), GLASS = paint('#36454e', 'paneRoom');
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
@@ -30,6 +30,7 @@ export default [{ name: 'Lilla Änggården', at: [-1182, 3345], origin: [-1172, 
 
 function build(p, f, drop) {
   for (const [ring, top] of [[WEST, EAVE], [MIDDLE, LOW], [EAST, EAVE], [BACK, BACK_EAVE]]) { f.walls(ring, -drop, FOOT, STONE); f.walls(ring, FOOT, top, WHITE); }
+  f.quad(WHITE, [-6.2, LOW, NORTH], [-2.3, LOW, NORTH], [-2.3, 5.45, NORTH], [-6.2, 5.45, NORTH], [0, 0, -1]); // the middle roof ends higher on this side
   for (const roof of Object.values(ROOFS)) tiled(p, f, roof);
   windows(f); battens(f);
   backRoof(f);
@@ -38,7 +39,7 @@ function build(p, f, drop) {
   for (const [x, w] of [[3.5, 0.55], [6.1, 0.55], [9.5, 1.1]]) f.chimney(x, -6.3, 8, 9.75, w, 0.6, BRICK);
   p.box(0.5, 0.9, 0.5, PIPE, -6.4, 7, -8.3);
   const front = edges(EAST)[2], yard = edges(WEST)[1];
-  for (const [e, t] of [[front, 0.25], [front, front.len - 0.3], [yard, yard.len - 0.3]]) f.drain(e, t, 0, EAVE - 0.15, { out: 0.06, hex: GUTTER });
+  for (const [e, t] of [[front, 0.25], [front, front.len - 8.55], [front, front.len - 0.3], [yard, yard.len - 0.3]]) f.drain(e, t, 0, EAVE - 0.15, { out: 0.06, hex: GUTTER });
 }
 
 /** Both slopes, the boards under them, white boards along the ends that stand free, gutters, and the wall in such an end. */
@@ -141,14 +142,20 @@ function doorway(f, P, w, h) {
   ledge(f, P, STEP, -w - 0.2, w + 0.2, -0.3, 0.12, 0.45);
 }
 
-/** The double door in the yard front: two leaves of boards that meet in chevrons. */
+/** The joints of boards that slope down from the middle of a door to both sides, with room for a window that stands on its corner: [height of its middle, half its height]. */
+function slanting(f, P, w, h, d, [cy, q] = [0, 0]) {
+  for (let y = 0.2; y < h + w; y += 0.12) for (const s of [-1, 1]) {
+    const beside = Math.abs(y - cy) < q ? (q + y - cy) / 2 : 0, t0 = Math.max(beside, y - h), t1 = Math.min(w, y - 0.12);
+    if (t1 > t0) line(f, P, GROOVE, [s * t0, y - t0], [s * t1, y - t1], d);
+  }
+}
+
+/** The double door in the yard front: two leaves of boards that slope down from the middle, under a cornice with a strip of red sheet. */
 function yardDoor(f) {
   const P = board([2.5, FRONT], [1, 0], [0, 1]), w = 0.62, h = 2.25, D = 0.036;
   doorway(f, P, w, h);
-  for (let y = 0.12 - w; y < h; y += 0.13) for (const s of [-1, 1]) { // from the middle up to the sides
-    const t0 = Math.max(0, 0.12 - y), t1 = Math.min(w, h - y);
-    if (t1 > t0) line(f, P, GROOVE, [s * t0, y + t0], [s * t1, y + t1], D);
-  }
+  ledge(f, P, TRIM, -w - 0.26, w + 0.26, h + 0.22, h + 0.32, 0.22); ledge(f, P, SHEET, -w - 0.28, w + 0.28, h + 0.32, h + 0.345, 0.24);
+  slanting(f, P, w, h, D);
   line(f, P, GROOVE, [0, 0.12], [0, h], D + 0.004, 0.016); ledge(f, P, BELL, 0.05, 0.09, 1.02, 1.2, 0.08);
 }
 
@@ -162,10 +169,7 @@ function porch(p, f, drop) {
   for (const e of [front, ...sides]) for (let t = 0.2; t < e.len; t += 0.27) if (e !== front || Math.abs(t - e.len / 2) > w + 0.18) f.block(...at(e, t), ...e.n, 0.06, 0.2, eave - 0.14, 0.022, BATTEN);
   doorway(f, P, w, h);
   const cy = 1.62, q = 0.24;
-  for (let r = q + 0.06; r < 2.2; r += 0.13) for (const [s, v] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { // squares on their corners, one round the other, cut off by the door's edges
-    const y1 = v > 0 ? h : 0.12, reach = Math.abs(y1 - cy), t0 = Math.max(0, r - reach), t1 = Math.min(w, r);
-    if (t1 > t0) line(f, P, GROOVE, [s * t0, cy + v * (r - t0)], [s * t1, cy + v * (r - t1)], D);
-  }
+  slanting(f, P, w, h, D, [cy, q]);
   const corner = (r, d) => [P(0, cy - r, d), P(r, cy, d), P(0, cy + r, d), P(-r, cy, d)];
   f.quad(TRIM, ...corner(q + 0.03, D + 0.004), P.n); f.quad(GLASS, ...corner(q - 0.02, D + 0.008), P.n); ledge(f, P, BELL, 0.42, 0.46, 1.02, 1.2, 0.08);
   p.limb([m, 2.95, z], [m, 3.02, z + 0.35], 0.02, 0.02, LAMP, 5); p.cyl(0.05, 0.17, 0.12, 10, LAMP, m, 2.94, z + 0.4); // its lamp, a shade on an arm
