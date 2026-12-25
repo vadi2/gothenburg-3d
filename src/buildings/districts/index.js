@@ -45,6 +45,7 @@ import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
+import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredFloors from './grimmered-floors.js';
@@ -60,6 +61,7 @@ import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
+import * as southOfTheHospital from './south-of-the-hospital.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
@@ -161,6 +163,7 @@ import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as lackareback from './lackareback.js';
+import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
@@ -189,6 +192,7 @@ import * as vastraTorpa from './vastra-torpa.js';
 import * as torpaHospital from './torpa-hospital.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
+import * as gropegardsgatan from './gropegardsgatan.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
@@ -234,6 +238,7 @@ const DISTRICTS = [
   graberget,
   grimmered,
   hagen, // after grimmered
+  klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
@@ -245,6 +250,7 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  southOfTheHospital,
   biskopsgarden,
   hogsbohojd,
   torpaHospital,
@@ -324,6 +330,7 @@ const DISTRICTS = [
   skarShallow,
   southEdge,
   lackareback,
+  easternWoods,
   skarFlats,
   skarSouth,
   skar,
@@ -352,6 +359,7 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
   konstepidemin,
