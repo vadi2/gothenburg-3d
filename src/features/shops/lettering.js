@@ -1,6 +1,7 @@
 // What is stuck on the glass: opening hours and small stickers on the door, words in vinyl and bands of frosted film on
 // the windows, menus and notices behind them. All on one see-through sheet, drawn only close by.
 import { uploadCanvas } from '../../core/upload-canvas.js';
+import { typeface } from './signs.js';
 
 export const LETTERS = 240; // metres to the middle of a tile, whose corners are 141 m from it: a shop keeps its lettering to 100 m at least
 
@@ -24,7 +25,7 @@ const NOTES = [['Katt', 'bortsprungen'], ['Loppis', 'på lördag'], ['Extraperso
 const MENUS = 2, W = 1024, WORD_H = 48, HOURS_H = 160, PAPER_W = 128, PAPER_H = 176, SMALL = 64;
 const FROSTED = new Set(['kontor', 'klinik', 'halsa', 'bank', 'gym', 'tryck']), EATING = new Set(['restaurang', 'bar', 'kafe', 'snabbmat']), GILT = new Set(['bar', 'restaurang', 'bok', 'hotell', 'galleri', 'musik']);
 const BY_DAY = new Set(['kontor', 'klinik', 'bank', 'tryck', 'apotek']); // nobody would believe hours until nine at night there, though the game keeps them open
-const FONTS = ['italic 700 34px Georgia, "Liberation Serif", serif', '600 32px "Gill Sans", "Liberation Sans", Arial, sans-serif', '700 33px Georgia, "DejaVu Serif", serif'];
+const FONTS = [typeface('playfair', 33), typeface('josefin', 34), typeface('lobster', 36), typeface('montserrat', 30), typeface('berkshire', 33)];
 
 /** The sheet, in steps: { texture, words: {type: [[uv, width / height]]}, hours, menus, notes, small, film }, a uv being [left, foot, right, top]. `sharp`: twice as fine. */
 export function* letterSheet(THREE, renderer, sharp) {
@@ -47,15 +48,15 @@ export function* letterSheet(THREE, renderer, sharp) {
     if (r % 8 === 7) yield;
   }
   const hours = HOUR_SIGNS.map((lines, i) => cell(i % 4 * W / 4, rows + (i >> 2) * HOURS_H, W / 4, HOURS_H, (w) => {
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'italic 700 34px Georgia, "Liberation Serif", serif';
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = typeface('playfair', 31);
     g.fillText(lines[0][0] === 'Lunch' ? 'Köket öppet' : 'Öppettider', w / 2, 26, w - 20);
-    g.font = '600 23px "Gill Sans", "Liberation Sans", Arial, sans-serif';
+    g.font = typeface('montserrat', 22);
     lines.forEach(([day, time], k) => { g.textAlign = 'left'; g.fillText(day, 9, 68 + k * 32); g.textAlign = 'right'; g.fillText(time, w - 9, 68 + k * 32); });
   }));
   const paper = (k, draw) => cell(k * PAPER_W, rows + 2 * HOURS_H, PAPER_W, PAPER_H, (w, h) => { g.textAlign = 'center'; draw(w, h); });
   const menus = Array.from({ length: MENUS }, (_, k) => paper(k, (w, h) => {
     g.fillStyle = '#2a2521'; g.fillRect(0, 0, w, h); g.fillStyle = '#efe8d6'; g.fillRect(7, 7, w - 14, h - 14);
-    g.fillStyle = '#3a2a22'; g.font = 'italic 700 22px Georgia, "Liberation Serif", serif'; g.fillText(k ? 'Dagens' : 'Meny', w / 2, 26);
+    g.fillStyle = '#3a2a22'; g.font = typeface('playfair', 22); g.fillText(k ? 'Dagens' : 'Meny', w / 2, 26);
     for (let y = 46; y < h - 18; y += 11) {
       if ((y - 46) % 44 === 0) { g.fillRect(w / 2 - 20, y, 40, 3); continue; } // the name of a course
       const long = 44 + (y * 37 + k * 23) % 27;
@@ -65,8 +66,8 @@ export function* letterSheet(THREE, renderer, sharp) {
   const notes = NOTES.map(([a, b], k) => paper(MENUS + k, (w, h) => {
     const [ground, ink] = [['#f1efe8', '#22262b'], ['#e9c64a', '#3b2415'], ['#f1efe8', '#7d2320'], ['#c9d8d4', '#23424c'], ['#2b3350', '#f0c98a']][k];
     g.fillStyle = ground; g.fillRect(3, 3, w - 6, h - 6); g.fillStyle = ink;
-    g.font = '700 21px "Trebuchet MS", "DejaVu Sans", sans-serif'; g.fillText(a, w / 2, 26, w - 18);
-    g.font = '600 15px "Trebuchet MS", "DejaVu Sans", sans-serif'; g.fillText(b, w / 2, 48, w - 18);
+    g.font = typeface('rokkitt', 23); g.fillText(a, w / 2, 26, w - 18);
+    g.font = typeface('montserrat', 14); g.fillText(b, w / 2, 48, w - 18);
     if (k === 0) { // the cat
       g.fillStyle = '#b9b2a6'; g.fillRect(24, 62, 80, 62); g.fillStyle = '#4a4038';
       g.beginPath(); g.ellipse(64, 108, 22, 15, 0, 0, 7); g.fill(); g.beginPath(); g.arc(64, 86, 13, 0, 7); g.fill();
@@ -77,7 +78,7 @@ export function* letterSheet(THREE, renderer, sharp) {
   // Small stickers, in the corner that is left: pull, push, no smoking, a camera, a dog that waits outside; the sixth place is for the film.
   const at = (k, draw) => cell((MENUS + NOTES.length) * PAPER_W + k % 2 * SMALL, rows + 2 * HOURS_H + (k >> 1) * 56, SMALL, 56, draw);
   const badge = (ground) => { g.fillStyle = ground; g.beginPath(); g.arc(32, 28, 25, 0, 7); g.fill(); g.fillStyle = g.strokeStyle = '#fff'; };
-  const word = (text) => () => { g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 21px "Gill Sans", "Liberation Sans", Arial, sans-serif'; g.fillText(text, 32, 29, 58); };
+  const word = (text) => () => { g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = typeface('montserrat', 21); g.fillText(text, 32, 29, 58); };
   const small = [word('Drag'), word('Tryck'),
     () => { badge('#fff'); g.fillStyle = '#26282a'; g.fillRect(14, 26, 32, 6); g.strokeStyle = '#b3272a'; g.lineWidth = 5; g.beginPath(); g.arc(32, 28, 21, 0, 7); g.moveTo(17, 13); g.lineTo(47, 43); g.stroke(); },
     () => { badge('#d9b93c'); g.fillStyle = '#26282a'; g.fillRect(15, 20, 25, 15); g.beginPath(); g.moveTo(40, 27); g.lineTo(49, 20); g.lineTo(49, 35); g.fill(); },
