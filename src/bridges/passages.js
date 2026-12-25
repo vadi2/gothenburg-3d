@@ -39,3 +39,25 @@ function room({ a, b, d }, x, z, half) {
   if (Math.abs(along - t) * Math.sqrt(l2) > half || Math.abs((x - a.x) * dz - (z - a.z) * dx) / Math.sqrt(l2) > d.hw + 0.4 + half / 2) return -Infinity;
   return a.y + t * (b.y - a.y);
 }
+
+/** Walls across deck d where a solid part of it ends, also at its joint with another deck: { p, l, r }, the sample and how far it goes to the left and right. */
+export function endWalls(d, deckAt) {
+  const { pts } = d, walls = [], solid = (q) => !!q && isSolid(q.a, q.b);
+  // In the gap beside another deck there is a filler; it needs a wall only where that deck is solid too.
+  const width = (p, q, side) => {
+    const gap = side > 0 ? q.gapL : q.gapR, o = side * (d.hw + (gap ?? 0) + 0.3);
+    return gap !== null && solid(deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d)?.piece) ? d.hw + gap : d.hw + 0.4;
+  };
+  const add = (p, q) => walls.push({ p, l: width(p, q, 1), r: width(p, q, -1) });
+  const solidPast = (p, from) => {
+    const l = Math.hypot(p.x - from.x, p.z - from.z) || 1, n = deckAt(p.x + (p.x - from.x) / l * 0.4, p.z + (p.z - from.z) / l * 0.4, p.y, d);
+    return !!n && Math.abs(n.y - p.y) < 0.3 && n.piece.d.land && solid(n.piece);
+  };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], q = a.piece, before = i ? pts[i - 1].piece : null;
+    if (!q) continue;
+    if (before) { if (solid(q) !== solid(before)) add(a, solid(q) ? q : before); } else if (!solid(q) && solidPast(a, b)) add(a, q);
+    if (!b.piece && !solid(q) && solidPast(b, a)) add(b, q);
+  }
+  return walls;
+}

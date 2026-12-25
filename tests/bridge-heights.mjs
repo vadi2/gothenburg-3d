@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { findRaised, widthOf } from '../src/bridges/raised.js';
 import { isJetty, openPlan, packPlan } from '../src/bridges/plan.js';
-import { isSolid, onGround, roomFor } from '../src/bridges/passages.js';
+import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -13,6 +13,7 @@ import { inflate } from '../src/core/unpack.js';
 import { distSqToSegment } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
+import { Grid } from '../src/core/spatial.js';
 import { readLayer } from './lib/sense.mjs';
 import { streetY, thingY } from '../src/core/street-height.js';
 
@@ -134,6 +135,21 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     }
   }
   check('no wall of a bridge stands across a street, path or track that has room to pass below', open > 20 && !walls.length, `${open} m opened, walls: ${walls.slice(0, 5).join(', ') || 'none'}`);
+  // Nor do the walls that end the solid parts reach further into one than a fifth of its width.
+  const ways = new Grid(20), into = new Set();
+  let ends = 0;
+  for (const s of segments) if (onGround(s, raised)) for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const [ax, az, bx, bz] = [s.p[i] / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10];
+    ways.insert({ s, ax, az, bx, bz }, Math.min(ax, bx) - 9, Math.min(az, bz) - 9, Math.max(ax, bx) + 9, Math.max(az, bz) + 9);
+  }
+  for (const d of decks) if (d.land && !d.sides) for (const { p, l, r } of endWalls(d, surfaceAt)) {
+    ends++;
+    for (let o = -r; o <= l; o += 0.2) {
+      const x = p.x + p.nx * o, z = p.z + p.nz * o, room = p.y - heightAt(x, z);
+      for (const { s, ax, az, bx, bz } of ways.at(x, z)) if (room >= roomFor(s) + 0.05 && distSqToSegment(x, z, ax, az, bx, bz) < (0.29 * widthOf(s)) ** 2) into.add(`${s.c} at (${x.toFixed(0)}, ${z.toFixed(0)})`);
+    }
+  }
+  check('nor one of those that end its solid parts', ends > 100 && !into.size, `${ends} of them, in a way: ${[...into].slice(0, 5).join(', ') || 'none'}`);
 }
 {
   const steep = [];
