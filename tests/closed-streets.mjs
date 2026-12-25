@@ -204,7 +204,7 @@ try {
     const roofs = ctx.posts.filter((p) => p.kind === 'vehicle' && p.onDeck).flatMap((p) => p.items).map((c) => { // how far each car on a roof stands above it, wheels at LIFT over y
       ray.set(new ctx.THREE.Vector3(c.x, c.y + 1, c.z), down);
       const hits = [];
-      for (const m of ctx.buildings.group.children) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
+      for (const m of [...ctx.buildings.group.children, ...ctx.scene.getObjectByName('eastern-estates')?.children ?? []]) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
       return +(Math.min(...hits.map((h) => h.distance)) - 1 + 0.08).toFixed(2);
     });
     return { air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };

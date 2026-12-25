@@ -25,7 +25,7 @@ Numbers such as 53-2 stay with their row.
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-5, 63-6, 63-8, 63-9
 - **T54:** 54-8, 54-20, 54-24, 54-29, 54-30, 54-32 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-15 to 55-17 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
-- **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11, 67-12 · **T68:** 68-4, 68-16, 56-3, 56-21, 56-22; T67's is 68-6
+- **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11, 67-12 · **T68:** 68-4, 56-3, 56-21, 56-22; T67's is 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** none but one roof in 69-4 · **T70:** 69-4, 70-2, 70-3, 70-5, 70-7, 70-9, 70-10
 - **T72:** 72-1, 72-5 to 72-9, 72-11 to 72-18 · **T73:** 73-3, 73-5, 73-12 to 73-15 · **T74:** 74-2 to 74-7
 
@@ -220,7 +220,6 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 |---|---|---|---|---|---|
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
 | 68-6 | The yard of the school, 3920,-930 (T67) | Asphalt with painted games and a half round of grass, since T67. | The steps along the straight side of the grass, 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
-| 68-16 | The sand of the school yard, 3875,-390 and 3890,-460 | Large pieces of asphalt with sharp edges lie across the sand, also at bike height: two surfaces at nearly the same height. | Pale sand from edge to edge. | Seen in the game | 3872,-380, 2 m up, yaw 0 |
 
 ## T69: Grimmered north of z 3650
 
@@ -434,7 +433,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 68-7 | The flats at 3577,-813 | #1506 | Six deep dormers one behind the other to the east. |
 | 68-8 | Car parks: 3582,50; 3885,-1728 | #1506 | Asphalt at both, without the cars; at the first a strip of lawn between the rows. |
 | 68-9 | The play yard by the shops, 3580,-1410 | #1506 | Sand, a green patch and paving. Left: the play houses. |
-| 68-10 | The school yard round 3860,-430 | #1506 | Pale sand and gravel with play things, asphalt in the north-west, a green pitch in the north. Left: 68-16. |
+| 68-10 | The school yard round 3860,-430 | #1506 | Pale sand and gravel with play things, asphalt in the north-west, a green pitch in the north. |
 | 68-11 | The shopping hall, 3325,-1790 | #1506 | A dark northern and a lower, paler southern hall, a white edge between them. |
 | 68-13 | Between three houses, 3483,-22; 3522,-50; 3527,-15 | #1506 | The street and its places are paved. Left: more lawn in the middle than in A. |
 | 68-14 | The playground at 3805,-1100 | #1506 | Sand with a round place beside it. |
