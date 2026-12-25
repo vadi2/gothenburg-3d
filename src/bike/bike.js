@@ -99,19 +99,22 @@ export function createBike(ctx) {
         for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
         const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
-        const over = (q) => { start(q); return overCar(); };
-        if (over(at)) {
-          const better = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).find((q) => q && !over(q));
+        const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
+        if (overCar(at)) {
+          const better = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).find((q) => q && !overCar(q));
           start(better ?? at);
         }
-      } else { // beyond the streets: there, or beside it if a wall or a parked car is in the way of the bike or the camera
-        const free = (px, pz) => {
-          if (!clear(px, pz) || ctx.parkedAt?.(px, pz, ctx.heightAt(px, pz), 0.5)) return false;
-          player.spawn(px, pz, 0);
-          return !overCar();
+      } else {
+        // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls and parked cars, the camera too. None: where you asked.
+        const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
+        const taken = (px, pz) => {
+          player.spawn(px, pz, 0); chase.view(eye, aim);
+          const { y } = player.position;
+          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 0.5) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
         };
-        const spots = [0, 3, 6, 9, 12].flatMap((d) => Array.from({ length: d ? 12 : 1 }, (_, a) => [x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]));
-        if (!spots.some(([px, pz]) => free(px, pz))) player.spawn(x, z, 0);
+        const spots = [[x, z]];
+        for (let d = 3; d <= 60; d += 3) for (let a = 0; a < 12; a++) spots.push([x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]);
+        if (!spots.some(([px, pz]) => !taken(px, pz))) player.spawn(x, z, 0);
       }
       return !!r;
     },
@@ -126,12 +129,6 @@ export function createBike(ctx) {
   /** Height to stand at on street `seg` itself: up on its ramp or bridge, or under the one that crosses it. */
   function surfaceOf(seg, x, z) {
     return ctx.heightAt(x, z, ctx.bridges ? ctx.bridges.heightOn(seg.way, x, z) ?? ctx.groundAt(x, z) : undefined);
-  }
-
-  /** Does the camera start inside a parked car, with the bike where it is now? */
-  function overCar() {
-    chase.view(eye, aim);
-    return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3);
   }
 
   /** Room for the bike at x,z whichever way it points. */
