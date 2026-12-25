@@ -1,7 +1,7 @@
 """Trees that no map has: at the edges of woods, in courtyards and in a grove beside a building site (T46).
 
-Usage: python3 -I pipeline/wood_edges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, scipy, shapely, tifffile)
-Run it last of all that changes trees, landuse, buildings, roads or canopy (after small_parks.py). Running it again changes nothing.
+Usage: python3 -I pipeline/wood_edges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
+Run it last of all that changes trees, landuse, buildings, roads or canopy (after small_parks.py and yards_east.py). Running it again changes nothing.
 Sources, both as in crowns.py: canopy heights from space (Meta and World Resources Institute, CC BY 4.0) and the aerial photo of 2025 (Göteborgs Stad, CC0).
 The outlines of the woods end up to 10 m before their last trees, behind the houses and along the roads. One top of a crown gives one tree there, if the
 photo, which is the younger, has the look of crowns at that place too. Without a photo (south of the city's border) none is added.
@@ -74,7 +74,7 @@ def main(raw="data-raw", data="public/data"):
     grid = grid[shapely.contains_xy(shapely.Polygon(GROVE), grid)]
     new = np.concatenate([new, grid[cKDTree(known).query(grid)[0] > ROOM / 2]])
     layer = load("canopy")  # it leaves out what had no tree
-    found = canopy.framed(canopy.squares(tall, new, np.zeros_like(forest), WEST, NORTH), WEST) if len(new) else layer["rows"]
+    found = canopy.framed(canopy.squares(tall, new, np.zeros_like(forest), WEST, NORTH), WEST)
     layer["rows"] = [{"h": "".join(b if a == "0" else a for a, b in zip(r["h"], f["h"]))} for r, f in zip(layer["rows"], found)]
     pack.write_layer(data / "canopy.json", layer)
     trees["trees"]["seen"] += [int(v) for v in snapped(new).ravel()]

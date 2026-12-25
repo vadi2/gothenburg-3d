@@ -129,6 +129,7 @@ for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930,
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
 const grove = stems.filter(([x, z]) => Math.hypot(x - 1008, z - 1182) < 18).length;
 check('The grove east of Götaplatsen stands', grove >= 15, `${grove} trees`);
+for (const [name, x, z] of [['in the south', 1590.4, 2972.4], ['in the west', -3432.4, 449.6], ['in the east', 2100.4, 862.4]]) check(`A tree stands behind the edge of a wood ${name}`, stems.some(([a, b]) => Math.hypot(a - x, b - z) < 0.2), `${x}, ${z}`);
 // A fence on the line of a park's wall stands on the wall (park_walls.py), not at its foot.
 const spots = readLayer('park-walls').walls.filter((w) => w.f).flatMap(({ p }) => p.flatMap((_, i) => (i % 5 || i + 5 >= p.length ? [] : [[(p[i] + p[i + 5]) / 2, (p[i + 1] + p[i + 6]) / 2]])));
 const alongside = spots.filter(([x, y]) => readLayer('park-fences').fences.some(({ p }) => p.some((_, i) => {
