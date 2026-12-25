@@ -24,16 +24,21 @@ export function settle(buildings) {
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
   const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
+  const BESIDE = NEAR * 20, boxes = near.map((b) => { // dm: only the few houses beside a door are looked at closely
+    const x = b.r[0].filter((_, i) => i % 2 === 0), y = b.r[0].filter((_, i) => i % 2);
+    return [Math.min(...x) - BESIDE, Math.max(...x) + BESIDE, Math.min(...y) - BESIDE, Math.max(...y) + BESIDE];
+  });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
+    const beside = near.filter((_, k) => x > boxes[k][0] && x < boxes[k][1] && y > boxes[k][2] && y < boxes[k][3]);
     let best = null, house = null;
-    for (const b of near) for (const r of b.r) {
+    for (const b of beside) for (const r of b.r) {
       const w = wallAt(r, x, y);
       if (w && (!best || w.far < best.far)) { best = w; house = b; }
     }
     // Houses stand on both sides of the wall: a door from one into the other, which nobody sees.
-    if (!best || [-1, 1].every((side) => near.some((b) => holds(b, best.x + best.nx * side * NEAR * 10, best.y + best.ny * side * NEAR * 10)))) continue;
+    if (!best || [-1, 1].every((side) => beside.some((b) => holds(b, best.x + best.nx * side * NEAR * 10, best.y + best.ny * side * NEAR * 10)))) continue;
     own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
     room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
