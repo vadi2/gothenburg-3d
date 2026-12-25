@@ -14,6 +14,9 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   is 19 of 255 in the worst channel. Where the two years differ by more than 45 the roof is new, and 2021 counts. 206 roofs are too small to read. The chapel's slate shines in the photo of 2021; its colour is that of 2017.
 - **Roof shapes** of 755 houses, read by eye off the same photos: 607 gabled (112 with the ridge across), 53 hipped, 81 flat, 14 like a tent.
 - **The lines of the fences**, off the photos, to about half a metre. The southern one is then moved, see the end.
+- **281 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
+  (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
+  left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
 
 ## Seen in street photos
 - **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
@@ -27,6 +30,7 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 ## Guessed
 - The heights of the fences (by eye, beside cars and people), the distance between their posts, and the balconies' places on the slabs.
 - The red-brown brick of the schools (970,4096) and (1661,3366) is seen, how it is spread over their walls is not.
+- The heights of those garages and covered terraces (2.6 m), sheds (2.3 m) and conservatories (2.8 m). A pale roof on a house's wall is taken for an open one on posts, a dark one for a closed room.
 - Walls of every house not named here: the game's own choice.
 
 ## Still wrong
