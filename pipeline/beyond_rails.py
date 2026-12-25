@@ -2,8 +2,8 @@
 
 Usage: python3 -I pipeline/beyond_rails.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
 Run after build_city.py. Writes beyond-rails.json, which src/features/beyond-rails.js draws: {"tracks": [{"c": "standard_gauge" or "tram", "p": [x, y, ...],
-"br": [[from, to], ...]}]}, coordinates as in roads.json, br: numbers of the points between which it is on a bridge. From Overture Maps, without tunnels and
-without what has no gauge there: sidings and tracks that are only planned. A track that goes on from one of the city begins exactly where that one ends.
+"br": [[from, to], ...]}]}, coordinates as in roads.json, br: numbers of the points between which it is on a bridge. From Overture Maps, only
+standard gauge and trams: no narrow gauge, no tracks of unknown gauge (mostly sidings), no tunnels, nothing that is being built, abandoned or disused. A track that goes on from one of the city begins exactly where that one ends.
 """
 import json, math, pathlib, sys
 
@@ -16,7 +16,6 @@ from shapely import wkb
 from shapely.geometry import LineString, MultiLineString, box
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack
 from beyond_edge import lonlat
 from build_city import CLIP, dm, proj_geom
 from extract_overture import RELEASE, THEMES
@@ -75,13 +74,14 @@ def join(line, cls, ends):
         p = list(line.coords)[::-1 if last else 1]
         if CLIP.exterior.distance(shapely.Point(p[0])) > 1:
             continue
-        near = min(((math.dist(p[0], e[1:]), e) for e in ends if e[0] == cls), default=(math.inf, None))
-        if near[0] > JOIN:
+        gap, end = min(((math.dist(p[0], e[1:]), e) for e in ends if e[0] == cls), default=(math.inf, None))
+        if gap > JOIN:
             continue
-        met.append(near[1])
-        dx, dy, d, moved = near[1][1] - p[0][0], near[1][2] - p[0][1], 0, []
-        for q, r in zip(shapely.segmentize(LineString(p), 10).coords, [None, *shapely.segmentize(LineString(p), 10).coords]):
-            d += math.dist(q, r) if r else 0
+        met.append(end)
+        dx, dy, d, moved = end[1] - p[0][0], end[2] - p[0][1], 0, []
+        fine = shapely.segmentize(LineString(p), 10).coords
+        for q, r in zip(fine, [fine[0], *fine]):
+            d += math.dist(q, r)
             k = max(0, 1 - d / EASE) ** 2
             moved.append((q[0] + dx * k, q[1] + dy * k))
         line = LineString(moved[::-1] if last else moved)
@@ -91,15 +91,16 @@ def join(line, cls, ends):
 def tracks(rows, segs):
     found, ends, out, met = pieces(rows), city_ends(segs), [], set()
     for cls in CLASSES:
-        bridges = shapely.union_all(found.get((cls, True), []))
-        lines = [*found.get((cls, True), []), *found.get((cls, False), [])]
-        for line in shapely.get_parts(shapely.line_merge(MultiLineString(lines))):
+        bridges = found.get((cls, True), [])
+        deck = shapely.union_all(bridges).buffer(1.0, cap_style="flat")  # the lines move when they are joined, so with room beside it
+        merged = shapely.get_parts(shapely.line_merge(MultiLineString(bridges + found.get((cls, False), []))))
+        for n, line in enumerate(merged):
+            linked = any(other.distance(line) < 0.1 for k, other in enumerate(merged) if k != n)
             line, here = join(line, cls, ends)
             met.update(here)
-            if not here and line.length < SHORT:
+            if not here and not linked and line.length < SHORT:
                 continue
             line = line.simplify(FINE)
-            deck = bridges.buffer(1.0, cap_style="flat") if not bridges.is_empty else bridges  # after the join, so with room beside it
             spans = [p for p in shapely.get_parts(line.intersection(deck)) if p.geom_type == "LineString" and p.length > 2]
             cuts = [sorted(line.project(shapely.Point(p.coords[i])) for i in (0, -1)) for p in spans]
             at = {round(line.project(shapely.Point(q)), 2): q for q in line.coords}
@@ -114,7 +115,7 @@ def tracks(rows, segs):
                 del order[-2]
             t = {"c": cls, "p": dm([at[d] for d in order])}
             if len(t["p"]) != 2 * len(order):  # dm() drops points that fall together
-                order = [order[0], *(b for a, b in zip(order, order[1:]) if dm([at[a], at[b]])[:2] != dm([at[a], at[b]])[2:])]
+                order = [order[0], *(b for a, b in zip(order, order[1:]) if dm([at[a]]) != dm([at[b]]))]
             if cuts:
                 t["br"] = sorted([min(range(len(order)), key=lambda k: abs(order[k] - d)) for d in cut] for cut in cuts)
             out.append(t)

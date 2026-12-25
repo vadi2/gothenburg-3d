@@ -64,10 +64,7 @@ async function build(ctx, { add, pause: rest }) {
   const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
   /** How far beyond the play area, m. */
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
-  const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
-  const heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
-  /** Height of the ground as it is drawn, here and there. */
-  const drawnAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z));
+  const { inGrid, drawnAt } = groundDrawn(inner, ring), heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
 
   const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [], tanks: [] }
   const cellAt = (x, z) => {
@@ -226,8 +223,14 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
   }
 }
 
+/** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */
+export function groundDrawn(inner, ring) {
+  const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
+  return { inGrid, drawnAt: (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z)) };
+}
+
 /** Height of the ground as it is drawn: in triangles, cut along whichever diagonal lies higher. */
-export function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
+function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
   const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
   const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
   return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
@@ -276,11 +279,16 @@ function onGround(line, level, half) {
       return Math.abs(at(0.5) - (at(0) + at(1)) / 2) > 0.15;
     });
   };
-  for (let pass = 0; pass < 2; pass++) line = line.flatMap((p, i) => (i && uneven(line[i - 1], p) ? [[(line[i - 1][0] + p[0]) / 2, (line[i - 1][1] + p[1]) / 2], p] : [p]));
+  const halved = (p, i, all) => {
+    const q = all[i - 1];
+    return q && uneven(q, p) ? [[(q[0] + p[0]) / 2, (q[1] + p[1]) / 2], p] : [p];
+  };
+  for (let pass = 0; pass < 2; pass++) line = line.flatMap(halved);
   return line;
 }
 
 const LAP = 0.6;  // m that it goes on below the city's road
+const WIDEN = 150; // m over which it goes over from the width of the city's road to its own
 const REACH = 15; // m between the end of a road of the city and the street that goes on from it
 /** The city's roads end where the map does, the streets out here begin a few metres on. Gives a function: the end that a street from `at` on towards `next` should start from, or null. */
 export function cityEnds(segments, out) {
@@ -300,7 +308,7 @@ export function cityEnds(segments, out) {
       const dx = x - e.x, dz = z - e.z;
       if (Math.abs(dx) > REACH || Math.abs(dz) > REACH) continue; // first: there are thousands of streets
       const on = dx * e.ux + dz * e.uz, d = Math.hypot(dx, dz);
-      if (d < least && on > 0.2 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < 3) { best = e; least = d; }
+      if (d < least && on > -1 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < 3) { best = e; least = d; }
     }
     return best;
   };
@@ -334,11 +342,13 @@ export async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0
     const { pos, nor, lane, idx } = parts[Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8 + (kind === HEDGE ? 8 : 0)], last = line.length - 1;
     const from = level(line[0]), to = level(line[last]);
     let along = 0;
+    const length = line.reduce((sum, [x, z], i) => sum + (i && Math.hypot(x - line[i - 1][0], z - line[i - 1][1])), 0);
+    const widthAt = (d) => half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - d : d) / WIDEN) : 0), 0);
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
       const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], meets = i === 0 ? joined[0] : i === last ? joined[1] : null, turn = i ? -1 : 1;
       if (i) along += Math.hypot(x - ax, z - az);
-      const wide = meets?.half ?? half, l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
+      const wide = kind === HEDGE ? half : meets?.half ?? widthAt(along), l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
       if (kind === HEDGE) {
         // Some are kept low, others grow to eye level.
         const y = level([x, z]), tall = 0.8 + 0.9 * ((s * 0.61803) % 1), k = pos.length / 3;

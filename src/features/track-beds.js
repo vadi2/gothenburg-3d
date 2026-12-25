@@ -1,5 +1,5 @@
 // What tram and train tracks lie in where they leave the carriageway (T11): grass, setts, asphalt or ballast with sleepers.
-// In a street the asphalt is the track bed, so nothing is drawn there. Built after `ready`, a few ms at a time.
+// In a street the asphalt is the track bed, so nothing is drawn there. Built a few ms at a time behind the loading screen.
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';

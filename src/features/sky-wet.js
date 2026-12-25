@@ -3,7 +3,7 @@
 // so dry weather costs nothing and the features that own the materials need not know about it.
 // In Cinematic the ground also notes in the alpha of the picture how much of a mirror it is (1: none, 0: a perfect one).
 // core/post.js then finds the houses, people and lamps that are seen in it. Without that, a street mirrors only the sky.
-const GROUND = ['roads', 'paths', 'landuse', 'terrain', 'ground', 'bridge-surface', 'tram-platforms', 'track-beds'];
+const GROUND = ['roads', 'paths', 'landuse', 'terrain', 'ground', 'bridge-surface', 'tram-platforms', 'track-beds', 'beyond-rails'];
 
 export function addWetGround(ctx) {
   const wet = new Map(); // material -> what to put back
