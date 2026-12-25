@@ -5,10 +5,10 @@
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
-const FELT = '#4d5458', SHEET = '#7f898e', GLASS = '#a9b1b3', PLAIN_ROOF = { hearth: 0, stack: 0, lights: 0 };
+const FELT = '#4d5458', SHEET = '#7f898e', GLASS = '#a9b1b3', PLAIN_ROOF = { stack: 0, lights: 0 };
 const brick = (col, more) => ({ style: LAMELLA, plain: 1, walls: [col], brick: 1, ...PLAIN_ROOF, ...more });
 /** Something of one colour that stands on a roof, up to `h` metres above the ground. */
-const box = (h, col, ring, more) => ({ ring, h, wall: col, gable: col, blind: 1, cap: col, noPlant: 1, ...more });
+const box = (h, col, ring, more) => ({ ring, h, wall: col, gable: col, blind: 1, cap: col, top: col, noPlant: 1, ...more });
 const BRICK = '#80503f', WEST = [-0.74, -0.68], NORTH = [-0.68, 0.74]; // the long hall faces the brook and the car park
 /** Windows of small panes between piers. */
 const tall = (to, every, w, h, bars, more) => ({ kind: 'grid', to, wall: BRICK, brick: 1, every, w, h, frame: '#3a3f41', bars, ...more });
@@ -27,25 +27,28 @@ export const LOOKS = {
   gateLean: brick('#7d4a3b', { hall: 1, roof: 'flat', cap: SHEET, board: 0.15, deck: [SHEET], noPlant: 1 }),
   gateShed: brick('#6f4538', { hall: 1, roof: 'gabled', pitch: 0.35, sheet: ['#59636a'] }),
   // The police station of two floors round a small yard, brown tiles falling both ways.
-  kvillePolice: brick('#a0674f', { hall: 2, roof: 'hipped', pitch: 0.36, felt: '#83594b' }),
+  kvillePolice: brick('#a0674f', { hall: 2, roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#83594b' }),
   // Four floors of brick, 60 m long, under red sheet.
   redRange: brick('#96553f', { hall: 4, roof: 'gabled', pitch: 0.36, sheet: ['#8f4c46'] }),
   redRangeEnd: brick('#96553f', { hall: 1, roof: 'flat', cap: '#4d5458', board: 0.3, deck: [FELT], noPlant: 1 }),
   // Three high floors of brick with pale windows; brown tiles, and white sheet on the western wing.
-  kvilleYard: brick('#a8694f', { hall: 3, tight: 1, roof: 'hipped', pitch: 0.36, felt: '#94644f' }),
-  kvilleYardWhite: brick('#a8694f', { hall: 3, tight: 1, roof: 'gabled', pitch: 0.12, sheet: ['#dfe0dc'] }),
+  kvilleYard: brick('#a8694f', { hall: 3, tight: 1, roof: 'hipped', pitch: 0.36, tiles: 1, felt: '#94644f' }),
+  kvilleYardWhite: brick('#a8694f', { hall: 3, tight: 1, roof: 'gabled', pitch: 0.12, sheet: ['#bfc2be'] }),
 };
 
-// A point inside each house (metres east and north), its look, its height at the eaves.
+// A point inside each house (metres east and north), its look; its height at the eaves where the data has another.
 const HOUSES = [
   [-1000, 1430, 'boltHall'], [-969, 1389, 'boltEnd'], [-991, 1443, 'boltMiddle'], [-958, 1446, 'boltFlat'], [-953, 1413, 'boltFlat'], [-924, 1430, 'boltShops'],
-  [-1024, 1384, 'gateHouse', 7.6, 2], [-1012, 1382, 'gateLean'], [-1019, 1401, 'gateLean'], [-1042, 1394, 'gateHouse', 5.2, 2], [-1038, 1418, 'gateShed'], [-1026, 1410, 'gateHouse', 8.6, 2],
-  [-1255, 1428, 'kvillePolice', 6.6, 2], [-1127, 1443, 'redRange', 12.3, 2], [-1133, 1476, 'redRangeEnd'],
-  [-1062, 1450, 'kvilleYard', 11.1, 2], [-1089, 1443, 'kvilleYardWhite', 11.1, 2],
+  [-1024, 1384, 'gateHouse'], [-1012, 1382, 'gateLean'], [-1019, 1401, 'gateLean'], [-1042, 1394, 'gateHouse', 5.2, 2], [-1038, 1418, 'gateShed'], [-1026, 1410, 'gateHouse'],
+  [-1255, 1428, 'kvillePolice'], [-1127, 1443, 'redRange'], [-1133, 1476, 'redRangeEnd'],
+  [-1062, 1450, 'kvilleYard'], [-1089, 1443, 'kvilleYardWhite'],
 ];
 
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (LOOKS[b.look]) b.rc = LOOKS[b.look].felt; // the colours in the layer 'roofs' were read off the outlines before they were cut
+  for (const b of buildings) if (LOOKS[b.look]) {
+    b.rc = LOOKS[b.look].felt; // the measured colours were read off the outlines before most of them were cut
+    b.e = b.h; // all heights are measured at the eaves: see isMeasured()
+  }
   return found;
 }
