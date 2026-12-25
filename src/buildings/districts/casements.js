@@ -40,11 +40,11 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
   const clear = (u, r) => u - r > EDGE && u + r < L - EDGE;
   if (foot) { // on a slope its top falls with the ground, and the boards go down to it
     const n = Math.max(1, Math.round(L / 2)), top = (k) => Math.min(lift - 0.12, ground(k / n) + 0.8), low = Math.min(...Array.from({ length: n + 1 }, (_, k) => ground(k / n))) - 0.3;
-    const strip = (hex, from, to) => {
+    const strip = (hex, from, to, boards) => {
       paint(hex); t.setNormal(nx, 0, nz);
-      for (let k = 0; k < n; k++) { const [u0, u1] = [(L * k) / n, (L * (k + 1)) / n]; if (to(k) - from(k) + to(k + 1) - from(k + 1) > 0.01) { P(u0, from(k), 0.015); P(u1, from(k + 1), 0.015); P(u1, to(k + 1), 0.015); P(u0, to(k), 0.015); t.quad(); } }
+      for (let k = 0; k < n; k++) { const [u0, u1] = [(L * k) / n, (L * (k + 1)) / n]; if (to(k) - from(k) + to(k + 1) - from(k + 1) > 0.01) { for (const [u, y] of [[u0, from(k)], [u1, from(k + 1)], [u1, to(k + 1)], [u0, to(k)]]) P(u, y, 0.015, ...(boards ? [u, y, L, eaves + 9] : [])); t.quad(); } }
     };
-    strip(foot, () => low, top); strip(wall, top, () => lift - 0.12);
+    strip(foot, () => low, top); strip(wall, top, () => lift - 0.12, true);
   }
   const middles = [];
   if (gable) middles.push(...(L > 5 ? [L * 0.3, L * 0.7] : [L / 2]));
