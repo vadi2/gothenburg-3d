@@ -147,6 +147,7 @@ function row(p, f, drop) {
   f.row(K[2], 7, 4.4, 1.35, 1.7, { ...open, arch: 0.3 }); f.row(K[2], 7, 7.4, 0.85, 1.3, { ...open, arch: 0.25 }); f.row(K[2], 7, 1.4, 0.55, 1.5, { ...open, glass: BLIND, bars: [0, 0], door: false });
   f.row(K[0], 6, 4.4, 1.2, 1.6, { ...iron, arch: 0.3 }); f.row(K[0], 6, 7.4, 0.85, 1.3, { ...iron, arch: 0.25, skip: (i) => i === 4 });
   slopes(f, p, 45.7, 68.7, 0, 12, CELLAR + 0.05, CELLAR + 2.8, 'x', DARK);
+  f.tri(YELLOW, [68.7, CELLAR, -0.1], [68.7, CELLAR, 12.1], [68.7, CELLAR + 2.8, 6], [1, 0, 0]);
   { const [x] = at(K[0], K[0].len * 0.75); f.block(x, 0, 0, -1, 2.3, 7, 10.6, 0.25, WOOD); f.dormer(x, -0.9, 0, -1, 10.4, 2.8, 0.4, 4, WOOD, DARK, { rise: 1.3, sill: 0, trim: 2.4, bars: [0, 0], fw: 0 }); }
   f.window(...at(K[0], 16), 0, -1, 0, 2.2, 2.7, { ...iron, glass: DOOR, door: true, arch: 0.3 });
   for (const z of [1.3, 10.7]) for (let x = 47.7; x < 68; x += 3.4) { p.box(0.55, 1.1, 0.55, DARK, x, CELLAR + 0.9, z); p.box(0.75, 0.12, 0.75, DARK, x, CELLAR + 1.5, z); }
