@@ -52,7 +52,7 @@ def main(raw, data):
             g = [at(r[k] / 10, r[k + 1] / 10) for k in range(0, len(r), 2)]
             ends.append((min(g), max(g)))
         near = shapely.STRtree(shapes)
-        rows = []
+        rows, sheds = [], 0
         measured = {}
         if houses:
             x0, y0, x1, y1 = shapely.total_bounds(shapes)
@@ -63,6 +63,7 @@ def main(raw, data):
             x, y = measure_heights.middle(b)
             place = round(x / 10), round(-y / 10)
             if shapes[i].area < measure_heights.HUT and not annexe:  # small sheds stand by a rule of their own
+                sheds += 1
                 continue
             if annexe:  # a part of a house goes up as far as the house does
                 hi = max(ends[k][1] for k in near.query(shapes[i], "dwithin", 0.3))
@@ -73,7 +74,8 @@ def main(raw, data):
         pathlib.Path(f"src/buildings/districts/floors-{name}.js").write_text(
             "// Written by pipeline/house_floors.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m.\nexport default [\n"
             + "".join(f"  {line},\n" for line in lines) + "];\n")
-        print(f"{name}: {len(rows)} of {len(here)} houses. Not looked at: {len(here) - len(houses)} whose height is not from the survey (it ends at the city's limits), {len(houses) - len(measured)} without a roof in it")
+        print(f"{name}: {len(rows)} of {len(here)} houses. Not judged: {len(here) - len(houses)} without a measured height in buildings.json (sheds, or outside the city, where the survey ends), "
+              f"{len(houses) - len(measured)} with no roof in the survey over at least half of them, {sheds} small sheds")
 
 
 if __name__ == "__main__":
