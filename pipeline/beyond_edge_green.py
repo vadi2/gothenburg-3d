@@ -26,13 +26,13 @@ from build_trees import ROW_STEP, kind
 from measure_heights import Remote
 
 ROUND = 150                                 # m beyond the line all around: the other half of what it cuts through
-STRIPS = {name: shapely.box(*area).difference(CLIP) for name, (area, _) in beyond_edge.STRIPS.items()}
-NEAR = shapely.union_all([CLIP.buffer(ROUND, join_style="mitre"), *STRIPS.values()]).difference(CLIP)
 WIDE = -4300, -4600, 4800, 2700             # m west, south, east, north: what is fetched
 SMALL = 20                                  # m2, as in build_city.py
 WOOD = 150                                  # m2, as in build_trees.py
 SQUARES = {"east": (3700, 1920, 2120), "southwest": (-4200, -3030, 2610)}  # west, north and side of a square round each strip, m
 TILES = {"east": (3000, -1000, 5000, 2000), "southwest": (-5000, -5000, -1000, -3000)}  # and whole km round it: west, south, east, north
+STRIPS = {name: shapely.box(*beyond_edge.STRIPS[name][0]).difference(CLIP) for name in SQUARES}  # the other strips have houses, but no trees and lawns yet
+NEAR = shapely.union_all([CLIP.buffer(ROUND, join_style="mitre"), *STRIPS.values()]).difference(CLIP)
 # Sand in the yard of the school at (3870, 430), traced from the city's aerial photo of 2025, m
 SAND = [[(3855.6, 405.4), (3861.5, 403.9), (3876.5, 411.3), (3880.4, 407.0), (3888.3, 403.1), (3890.6, 401.5), (3890.2, 394.4), (3883.5, 388.9), (3883.5, 375.5), (3863.9, 375.5), (3859.1, 380.2), (3856.0, 390.5), (3852.8, 403.1)],
         [(3876.9, 459.8), (3885.9, 459.0), (3889.8, 462.1), (3885.5, 474.7), (3896.1, 475.5), (3896.9, 466.9), (3906.4, 463.7), (3904.8, 447.2), (3900.9, 451.9), (3893.0, 455.0), (3887.5, 453.5), (3882.0, 445.6)],
