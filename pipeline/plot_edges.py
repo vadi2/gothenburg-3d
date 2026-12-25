@@ -330,7 +330,7 @@ def main(raw="data-raw", out="public/data", *names):
         raise SystemExit(f"Not set to CLEARED, CLEARED, ALL, RAILED or INNER in DISTRICTS: {', '.join(wrong)}")
     file = out / "plot-edges.json"
     blocks = json.loads(file.read_text())
-    traced = {n: blocks.pop(n) for n in TRACED if n in blocks}
+    traced = {n: blocks.pop(n) for n in list(blocks) if n in TRACED}
     if not names:
         blocks = {}
     if names and (gone := [n for n, setting in DISTRICTS.items() if setting and n not in names and not blocks.get(n)]):

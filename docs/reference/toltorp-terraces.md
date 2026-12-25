@@ -22,7 +22,7 @@ x is east, z south, in metres. Source: the city's aerial photos (Ortofoto, CC0) 
 
 ## The courts between the homes and their sheds
 Traced by eye off the photo of 2021 (`pipeline/toltorp-terraces-yards.json`, laid by `pipeline/toltorp_yards.py`): a white wall on the line between two homes, from the house to the shed, and paving on both sides of it; in front of 1803,3256
-one long paved court with a wall along the street; behind 1749,3271 a lane of asphalt past five flat grey sheds. The photo shows lawn or bushes in the courts at 1866,3246 and 1920,3270. **Guessed:** how high the walls are (1.8 m, along the street 1 m), what the paving is made of,
+one long paved court with a wall along the street; behind 1749,3271 a lane of asphalt past five flat grey sheds. The photo shows lawn or bushes in the courts at 1866,3246 and 1920,3270. Seventeen of the walls stand 0.1 to 0.5 m beside the photo's line, or the game would leave a gap in them for a door that is only guessed. **Guessed:** how high the walls are (1.8 m, along the street 1 m), what the paving is made of,
 and the courts in deep shade (north of 1857,3285, east of 1803,3256).
 
 ## Still wrong
