@@ -2,10 +2,12 @@
 // Usage: node tests/far-houses.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { settleHeights } from '../src/buildings/classify.js';
-import { extruder } from '../src/buildings/extrude.js';
-import { HOUSES } from '../src/buildings/districts/eastern-estates.js';
-import { boxMiddle } from '../src/buildings/districts/settle.js';
+
+globalThis.location = { search: '' }; // passages.js reads the address
+const { settleHeights } = await import('../src/buildings/classify.js');
+const { extruder } = await import('../src/buildings/extrude.js');
+const { HOUSES } = await import('../src/buildings/districts/eastern-estates.js');
+const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
