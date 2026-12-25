@@ -131,7 +131,7 @@ function decks(s) {
   for (const [a, b, y] of DECKS) {
     const n = Math.ceil((b - a) / 2.6), L = 0.28, m = Math.ceil(BEAM / L);
     for (let i = 0; i < n; i++) {
-      const u0 = a + ((b - a) * i) / n, u1 = a + ((b - a) * (i + 1)) / n, w0 = Math.max(0, wide(Math.max(-20.4, u0), y) - 0.1), w1 = Math.max(0, wide(u1, y) - 0.1), on = (u, w, v) => [u, Math.max(-w, Math.min(w, v)), y];
+      const u0 = a + ((b - a) * i) / n, u1 = a + ((b - a) * (i + 1)) / n, w0 = Math.max(0, wide(Math.max(-20.4, u0), y) - 0.1), w1 = Math.max(0, wide(u1, y) - 0.1 - Math.max(0, u1 - 19.5) * 0.4), on = (u, w, v) => [u, Math.max(-w, Math.min(w, v)), y];
       for (let k = -m; k < m; k++) { const v = k * L; if (Math.max(w0, w1) > (k < 0 ? -v - L : v)) s.quad(on(u0, w0, v), on(u1, w1, v), on(u1, w1, v + L), on(u0, w0, v + L), DECK[(k * k * 5 + k + (i >> 1) * 2 + 99) % 3]); }
     }
   }
