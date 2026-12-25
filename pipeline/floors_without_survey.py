@@ -1,0 +1,62 @@
+"""Where the ground floor of a house stands beyond the city's border, for those that sink into the slope in the game (T59).
+
+South of the border neither the city's survey (house_floors.py) nor its height model reaches: the ground comes from a satellite, one height every 30 m, and is one even slope
+where the photo of 2021 shows terraces cut into the hill, level from wall to wall. A house then belongs at the middle height of the ground below it: that also stays right if
+the ground is made level one day. Where the slope would still cover most of a wall, it stands so high that LEFT of it is free at the highest corner.
+Parts of one house of a single storey, wall to wall and equally high, share the highest of their floors; taller rows may step down a slope.
+
+Usage: python3 -I pipeline/floors_without_survey.py [DATA_DIR]   (default public/data; run it again after a change of the ground or the houses). Writes src/buildings/districts/floors-molndal.js.
+"""
+import json, pathlib, re, sys
+
+import shapely
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
+from build_rocks import ground
+from house_floors import begins
+
+BOX = (2000, 2500, 3000, 4700)  # m, west, north, east, south (z), without the houses in an outline of districts.js: T59's
+LEFT, LOW, LEFT_LOW = 0.3, 5.0, 0.65  # of the height of a wall; for a house lower than LOW m more
+SMALL = 60    # m2: sheds stand by a rule of their own
+LOOKS = ("molndal", "parkgatan", "flojelbergsgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
+LEAST = 0.5   # m that a house has to stand too low
+
+
+def main(data="public/data"):
+    data, houses = pathlib.Path(data), []
+    at = ground(data)
+    outlines = [shapely.Polygon([(int(x), -int(z)) for x, z in zip(v.split(",")[::2], v.split(",")[1::2])])
+                for v in re.findall(r"\['[^']+', \[([-\d,]+)\]\]", (HERE.parent / "src/ui/map/districts.js").read_text())]
+    taller = [tuple(map(float, m)) for name in LOOKS for m in re.findall(r"\[(\d+(?:\.\d+)?), (\d+(?:\.\d+)?),(?: '\w+',)? (\d{2,})\]", (HERE.parent / f"src/buildings/districts/{name}.js").read_text())]
+    for b in json.loads((data / "buildings.json").read_text())["buildings"]:
+        r, h = b["r"][0], b["h"] / 10
+        corners = [(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]
+        shape = shapely.Polygon(corners)
+        west, south, east, north = shape.bounds
+        x, y = (west + east) / 2, (south + north) / 2  # as houseAt() in settle.js finds it, within 2 m
+        h = next((dm / 10 for u, v, dm in taller if abs(u - x) < 2 and abs(v + y) < 2), h)
+        if b.get("mh") or shape.area < SMALL or not (BOX[0] <= x < BOX[2] and BOX[1] <= -y < BOX[3]) or any(o.contains(shapely.Point(x, y)) for o in outlines):
+            continue
+        inner = [(u, v) for u in range(int(west), int(east) + 1, 3) for v in range(int(south), int(north) + 1, 3) if shape.contains(shapely.Point(u, v))]
+        g = [at(*p) for p in corners]
+        floor = max(sum(at(*p) for p in inner or corners) / len(inner or corners), max(g) - h * (1 - (LEFT_LOW if h < LOW else LEFT)))
+        houses.append((shape, h, x, y, floor, begins(h, min(g), max(g))))
+    rows, near = [], shapely.STRtree([s for s, *_ in houses])
+    for i, (_, h, x, y, _, base) in enumerate(houses):
+        whole, look = {i}, [i]
+        for k in look:  # wall to wall with one that belongs to it already
+            more = [int(j) for j in near.query(houses[k][0].buffer(0.2)) if h < LOW and j not in whole and houses[j][1] == h and houses[k][0].buffer(0.2).intersection(houses[j][0]).area > 0.4]  # 0.4 m2: 2 m of wall
+            whole.update(more), look.extend(more)
+        floor = max(houses[k][4] for k in whole)
+        if floor > base + LEAST:
+            rows.append(f"[{round(x)}, {round(-y)}, {floor:.1f}]")
+    lines = [", ".join(rows[k:k + 8]) for k in range(0, len(rows), 8)]
+    (HERE.parent / "src/buildings/districts/floors-molndal.js").write_text(
+        "// Written by pipeline/floors_without_survey.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m.\nexport default [\n"
+        + "".join(f"  {line},\n" for line in lines) + "];\n")
+    print(f"{len(rows)} of {len(houses)} houses")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
