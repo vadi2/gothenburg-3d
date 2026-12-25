@@ -96,8 +96,8 @@ export default {
   },
 };
 
-const BUILDING_SITE = SITE.flat(), HOGSBO_YARD_FLAT = HOGSBO_YARD.flat();
-/** (x, z) => whether that is on a pitch, or on Kallebäck's building site: for what is planted or set out by chance. */
+const KEPT_CLEAR = [SITE, HOGSBO_YARD].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site or in Högsbo's play yard: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -109,7 +109,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => pointInRing(px, pz, BUILDING_SITE) || pointInRing(px, pz, HOGSBO_YARD_FLAT) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+  return (px, pz) => KEPT_CLEAR.some((ring) => pointInRing(px, pz, ring)) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
     return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
   });

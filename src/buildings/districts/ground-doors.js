@@ -1,6 +1,6 @@
 // Doors for looks with `grounded`: a long wall can cross a hollow between its corners, and then a door at the height of the ground floor hangs in the air.
 // The wall is told the real ground at every bay, so the shader draws a door only where a few steps lead up to it. The other stairwells get their door here,
-// down at the ground with half a flight of stairs behind it, as in most blocks of the 1950s and 1960s on a slope.
+// down at the ground with at most a flight of stairs up or down behind it, as in most blocks of the 1950s and 1960s on a slope.
 import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA } from '../styles.js';
 
 const STEPS = [-0.13, 0.66]; // m the ground may lie below the ground floor at a door of the shader's, see `stairs` there
@@ -14,7 +14,8 @@ export function groundDoors(want, bays, row, rise, clear) {
   const near = (range) => { for (let d = 0; d < bays; d++) for (const b of [want - d, want + d]) if (within(b, range) && (!row || (b > 0 && b < bays - 1))) return b; return -1; };
   const level = near(STEPS), first = level < 0 ? near(REACH) : level, low = [];
   if (first < 0) return { door: 0, low };
-  for (let b = row ? first % ENTRANCES || ENTRANCES : first; b < (row ? bays - 1 : first + 1); b += ENTRANCES) if (within(b, REACH) && !(level >= 0 && within(b, STEPS))) low.push(b);
+  if (!row) return { door: level + 1, low: level < 0 ? [first] : low };
+  for (let b = first % ENTRANCES || ENTRANCES; b < bays - 1; b += ENTRANCES) if (within(b, REACH) && !(level >= 0 && within(b, STEPS))) low.push(b);
   return { door: level + 1, low };
 }
 

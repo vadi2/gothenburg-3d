@@ -293,10 +293,12 @@ export const extruder = {
           if (door && !ri && !office && style === LAMELLA && L > 14 && floors > 2 && !look?.tight && !blanks.length) door = openStairs(door - 1, bays, g[i / 2] - base, g[k / 2] - base, clear) + 1;
           // The real ground along this wall, where the look asks for it, and the doors down there.
           const under = look?.grounded && !ri && !mh && bays ? (s) => base - ctx.heightAt(ax + dx * s, -ay - dy * s) : null;
+          const isBack = (q) => sunny.backs && sunny.sides.includes(q); // the entrances are on the other side
           let lowDoors = [];
-          if (under && L <= 14 && r.some((x, q) => q % 2 === 0 && !(sunny.backs && sunny.sides.includes(q)) && Math.hypot(r[(q + 2) % n] - x, r[(q + 3) % n] - r[q + 1]) > 14)) door = 0; // the way in is not at the end of a slab
-          if (under && !fire && !over && !fronts && !office && !look.shut && !yard && !isEnd(r, i, L) && !(sunny.backs && sunny.sides.includes(i)) && (door || L > 14)) {
-            ({ door, low: lowDoors } = groundDoors(door ? door - 1 : Math.floor(((j * 131 + L * 0.37) % 1) * bays), bays, L > 14 && floors > 2, (b) => under((b + 0.5) / bays), clear));
+          if (under && L <= 14 && r.some((x, q) => q % 2 === 0 && !isBack(q) && Math.hypot(r[(q + 2) % n] - x, r[(q + 3) % n] - r[q + 1]) > 14)) door = 0; // the way in is not at the end of a slab
+          if (under && !fire && !over && !fronts && !office && !look.shut && !yard && !isEnd(r, i, L) && !isBack(i) && (door || L > 14)) {
+            ({ door, low: lowDoors } = groundDoors(door ? door - 1 : Math.floor(((j * 131 + L * 0.37) % 1) * bays), bays, L > 14 && floors > 2, (b) => under((b + 0.5) / bays),
+              (b) => clear(b) && !blanks.some((o) => (b + 1) / bays > o[0] + 1e-9 && b / bays < o[1] - 1e-9) && under((b + 0.5) / bays) > Math.min(-0.13, 2.8 - eaves))); // not in a gateway, nor up through the eaves of a low house
           }
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
@@ -489,10 +491,10 @@ export const extruder = {
           t.setCorners(false, false);
           for (const b of lowDoors) {
             const m = (b + 0.5) / bays, y = Math.max(...[-0.8, 0, 0.8].map((d) => -under(m + d / L))) + 0.1;
-            t.setColor(col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, fh: eaves / floors, seed, brick: bits & F_BRICK, fresh: look.fresh }, m * L, y);
+            t.setColor(look.foot ? cap.set(look.foot[1]) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, fh: eaves / floors, seed, brick: look.foot ? look.foot[2] : bits & F_BRICK, fresh: look.fresh }, m * L, y);
             doorsteps.push(ax + dx * m, base + y + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b); entrances.push(ax + dx * m, -ay - dy * m);
           }
-          if (parts || wells) t.setColor(col);
+          if (parts || wells || lowDoors.length) t.setColor(col);
           if (hues) { hue += hues.length; t.setColor(col.copy(before)); }
           if (look?.penny && !fire) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, yard, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.pairs && !ri) {

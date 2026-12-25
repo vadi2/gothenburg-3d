@@ -79,7 +79,7 @@ export const LOOKS = {
   // By the tram stop at Marklandsgatan: its roof off the aerial photo of 2025, the brown boards a guess.
   marklandsHut: { style: WOOD, walls: ['#7d4f40'], roof: 'gabled', pitch: 0.55, sheet: '#4c5358', plain: 1 },
 };
-// Blocks of homes on slopes and across hollows: their doors stand on the ground (Pennygången has doors of its own).
+// Doors on the real ground in front of them, also on slopes and across hollows: every LAMELLA look, the school and the hall too. Pennygången has doors of its own.
 for (const look of Object.values(LOOKS)) if (look.style === LAMELLA && !look.penny) look.grounded = 1;
 
 // Middle of each house on the map (x east, z south, metres) and its look.
