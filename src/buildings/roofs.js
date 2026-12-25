@@ -204,6 +204,7 @@ const CAPS = {
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
   cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
   tent: [[1, 0], [0.02, 0.42]],
+  shell: [[1, 0], [0.95, 0.3], [0.8, 0.56], [0.52, 0.76], [0.02, 0.86]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
   hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
   plate: [[1, 0], [0.02, 0.25]], // lower still, over a whole round house
@@ -215,7 +216,8 @@ const CAPS = {
  * radius,
  * cap,
  * metres above the eaves,
- * floors left out at the foot].
+ * floors left out at the foot,
+ * colour of the cap, colour of what stands above the eaves].
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
