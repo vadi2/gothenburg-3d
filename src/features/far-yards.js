@@ -14,6 +14,7 @@ const SIDE = 5;                  // m: no triangle has a longer side, so that th
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
 const STEP = 0.5;                // m: what a bike does not get over
+const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3;                // of a line of 5 m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
@@ -113,13 +114,15 @@ function sectors(x, z, r, R, from, to) {
 
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
 function standing(ctx, material) {
-  const { THREE } = ctx, high = ctx.terrain.drawnAt;
+  const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [];
   const parts = BLOCKS.map(([x, z, long, wide, tall, turn, colour, lift]) => {
-    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z);
-    if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
+    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
+    if (lift === undefined && long < THIN) posts.push({ x, z });
+    else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
     return [new THREE.BoxGeometry(long, top - foot, wide).rotateY(a).translate(x, y + (foot + top) / 2, z), colour];
   });
-  const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z), rot, luck, paint }));
+  const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
+  ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
   ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
   const pieces = [grain(THREE, model(THREE, parts), parts, () => 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
   const mesh = new THREE.Mesh(mergeGeometries(pieces), material);

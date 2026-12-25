@@ -55,7 +55,7 @@ export const YARDS = [
     [[5311, -1018], [5314, -1023], [5320, -1027.5], [5332, -1033], [5336.5, -1034], [5337.5, -1022], [5338.5, -996], [5331, -990.5], [5325, -991], [5319, -999], [5313, -1010]],
     [[5341, -1007], [5340.5, -1034], [5346, -1039.5], [5355, -1043.5], [5359.5, -1036], [5367, -1021], [5371.5, -1010], [5362, -1005], [5350, -999.5]]],
   // ... beside the square by the street, behind its southern shops, and along the western side of the long house
-  [[[5309, -948.8], [5317, -932.3], [5317.8, -929], [5311, -929.5], [5303.5, -943], [5301.5, -950]]],
+  [[[5309, -948.8], [5317, -932.3], [5317.8, -929], [5311, -928], [5302.5, -929.5], [5299.8, -939.5], [5288.5, -966], [5293, -968], [5299.5, -951], [5301.5, -950]]],
   [[[5326.6, -912.6], [5337, -917.4], [5341.4, -908], [5338, -904.5], [5331, -903.5], [5327.5, -907]]],
   [[[5333, -896], [5344, -900.6], [5353.5, -880], [5371.5, -841.5], [5372, -836], [5361, -835], [5355, -847], [5347.5, -862.5], [5341, -879]]],
   // For bathers and walkers at Härlanda tjärn
@@ -66,10 +66,10 @@ export const YARDS = [
 const SQUARE = [[[5309.6, -948.4], [5332.4, -959.2]], [[5317.3, -932.3], [5340.2, -943.2]]], BANDS = 13;
 const bands = Array.from({ length: BANDS }, (_, i) => [[i, i + 0.8], [i + 0.8, i + 1]]).flat().map(([a, b], i) => {
   const at = ([p, q], t) => [p[0] + (q[0] - p[0]) * t / BANDS, p[1] + (q[1] - p[1]) * t / BANDS];
-  return [i % 2 ? '#6e6b65' : '#8f8b83', [at(SQUARE[0], a), at(SQUARE[0], b), at(SQUARE[1], b), at(SQUARE[1], a)]];
+  return [i % 2 ? '#524f4a' : '#75716a', [at(SQUARE[0], a), at(SQUARE[0], b), at(SQUARE[1], b), at(SQUARE[1], a)]];
 });
 /** Round beds with a wall: middle, how far it reaches and how high it is, metres. The height is a guess. */
-export const BEDS = [[5322.6, -945.4, 2.3, 0.45]];
+export const BEDS = [[5322.6, -945.4, 2.3, 0.45], [4790, -837.2, 3.4, 0.4]];
 
 // Edges that two of the courts below share: sand and blue, green and blue, and the path between blue and green at the school
 const SHORE = [[4822.5, -764], [4823.4, -768.5], [4825, -770.2], [4828, -769.8], [4830.5, -768], [4834, -766], [4837, -762.5], [4834, -757.5]];
@@ -82,6 +82,10 @@ const frame = (x, z, w, d, wide) => [0, wide].map((s) => [[-1, -1], [1, -1], [1,
 /** Ball courts, rubber and sand of playgrounds, and the slabs of a square: colour, outline, holes in it. They lie on the ground, or on the yard. */
 export const COURTS = [
   ...bands,
+  // Stabbetorget: paving round three lawns and a bed of shrubs, from the slab to the hedge
+  ['#7b7067', [[4772, -886.5], [4799, -884.7], [4800.5, -872], [4803.5, -849], [4804, -830.5], [4777.5, -830.5], [4775.8, -852], [4772.8, -876]],
+    [[4777, -880.5], [4780, -881.5], [4786, -880.5], [4789.5, -878.7], [4787.5, -874.5], [4785.5, -872.3], [4783, -874]], [[4774.3, -878.5], [4776.5, -878.8], [4782, -872.5], [4782.8, -868], [4783.3, -861], [4777.5, -850.2], [4776.8, -851]],
+    [[4785, -859.5], [4790, -860.3], [4796, -858], [4797, -848], [4795.5, -846.3], [4784.5, -844.2], [4781, -846.5], [4780, -850.5]], [[4789.5, -875], [4792, -879], [4797.5, -877], [4798.3, -864], [4796, -862], [4790, -865], [4788.5, -870]]],
   // The green court south-east of Spåntorget in its ring of rubber, the sand of the playground beside it and of the one in the northern court
   ['#4d8a55', [[5378.5, -907.5], [5392, -905], [5391, -897.5], [5377.5, -900.5]]],
   ['#a98f7a', [[5374.5, -911], [5384, -913], [5395, -912.5], [5398, -905], [5394.5, -896.5], [5388, -894], [5378, -896.5], [5374, -901.5]], [[5378.5, -907.5], [5392, -905], [5391, -897.5], [5377.5, -900.5]]],
@@ -114,14 +118,16 @@ export const BLOCKS = [
   // Containers and skips in the yard north of the children's hospital
   [5006, -1483.6, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1481, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1478.4, 6.1, 2.5, 2.6, 0, '#445663'], [5006, -1475.1, 4, 2, 1.4, 0, '#9a4a2c'], [5006, -1472.6, 4, 2, 1.4, 0, '#9a4a2c'],
   [5017.2, -1491.3, 6.1, 2.5, 2.6, 90, '#2a5f80'], [5013, -1491, 4, 2, 1.4, 80, '#9a4a2c'], [5027.3, -1494, 3.6, 1.8, 1.3, 90, '#35647f'], [5031.3, -1493, 4, 2, 1.4, 90, '#9a4a2c'],
-  // Solar panels on posts over the bays in the west of the car park
+  // Three roofs of solar panels on posts, west of the car park
   ...[4957.7, 4967.7, 4977.2].flatMap((x) => [[x, -1443.5, 11, 4.4, 0.12, 90, '#263243', 2.6], ...[-1447.5, -1439.5].map((z) => [x, z, 0.2, 0.2, 2.6, 0, '#8e9498'])]),
+  // The hedge round the southern end of Stabbetorget
+  [4788.5, -831.6, 21.5, 1.6, 1.4, 0, '#3c5227'], [4798.7, -838.4, 12, 1.2, 1.4, 90, '#3c5227'], [4779, -837, 8, 1.8, 1.4, 86, '#3c5227'],
   // The school: stone steps to sit on, the edges of the sand and of the bed, boxes for vegetables, the roof of a hut
   ...[0, 1, 2, 3].flatMap((i) => [[4815.8, -784.6 - i * 0.85, 3.2, 0.5, 0.2 + i * 0.16, -4, '#8d867a'], [4819.9 + i * 0.35, -785.6 - i * 0.75, 3, 0.5, 0.2 + i * 0.16, 38, '#8d867a']]),
   ...SHORE.slice(0, -1).map(([x, z], i) => { const [u, v] = SHORE[i + 1]; return [(x + u) / 2, (z + v) / 2, Math.hypot(u - x, v - z) + 0.2, 0.3, 0.35, Math.atan2(z - v, u - x) * 180 / Math.PI, '#8b7c68']; }),
   [4846, -794.3, 16.6, 0.3, 0.45, 18, '#7d694b'],
   ...[0, 1].flatMap((i) => [0, 1, 2].map((k) => [4869 + i * 3.4 + k * 0.6, -747.4 + k * 2.2, 2.2, 1.1, 0.45, 17, '#7d694b'])),
-  [4860, -770.8, 5, 1.6, 0.12, 24, '#dcd8cc', 2.3], ...[-2.2, 2.2].map((u) => [4860 + u * 0.914, -770.8 - u * 0.407, 0.14, 1.4, 2.3, 24, '#7d694b']),
+  [4860, -770.8, 5, 1.6, 0.12, 24, '#dcd8cc', 2.3], ...[-2.2, 2.2].map((u) => [4860 + u * 0.914, -770.8 - u * 0.407, 0.14, 0.14, 2.3, 24, '#7d694b']),
 ];
 
 /** Play things: sort, x, z, how it is turned, luck and paint, see play-models.js. Where they stand is seen, which sort it is often a guess. */

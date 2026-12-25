@@ -55,7 +55,10 @@ def parts(b, shapes, corners, tree):
     for k in sorted(on, key=lambda k: shapes[k].area):  # a small roof inside the outline of a large one is a part of its own
         out.append(left.intersection(shapes[k]))
         left = left.difference(shapes[k].buffer(0.05))
-    out.append(left)
+    if apart:
+        out[-1] = out[-1].union(left.buffer(0.06))  # over the gap cut above; nothing of these houses is a yard: what lies under no roof of the base map goes to the largest
+    else:
+        out.append(left)
     rings = []
     for g in out:
         for p in shapely.get_parts(g.buffer(-1, join_style="mitre").buffer(1, join_style="mitre")):  # without slivers along the walls
