@@ -7,6 +7,7 @@ import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
 import { placeCourts } from './courts.js';
 import { SCHOOL_STANDS, SCHOOL_BENCHES } from './johannebergsskolan-yard.js';
+import { LAWN_GRILL } from './johanneberg-lawns.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearerEdge } from '../core/near-kerb.js';
@@ -119,6 +120,7 @@ export function* placeDoorThings(ctx) {
   // Known from a photo.
   for (const [x, z, rot, full] of SCHOOL_STANDS) park(x, z, rot, full);
   for (const [x, z, rot] of SCHOOL_BENCHES) add('bench', x, z, rot, 0.95);
+  add('grill', ...LAWN_GRILL, 1);
 
   // At the doors. One landlord per house: stands beside every door or none.
   const houses = [];
