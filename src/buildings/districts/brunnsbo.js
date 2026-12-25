@@ -110,8 +110,8 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
 
 export const LOOKS = {
   ...NAMED,
-  // One floor and an attic: upright dark brown boards, a steep roof that ends at the gables, two box dormers for every home on each slope.
-  brunnsboRow: { style: WOOD, walls: ['#46322a'], brick: 1, roof: 'gabled', pitch: 0.85, steep: 1, eaves: 0.3, boxes: { col: '#3b3634', every: 6.5, sill: 0.9 } },
+  // One floor and an attic: upright dark brown boards, a steep roof that ends at the gables, for every home two box dormers to the south-west, a wide one to the north-east and a chimney in black sheet.
+  brunnsboRow: { stacks: { every: 6.4, rows: [1.1], to: [1, 1], size: [0.35, 0.35], high: 1.1, col: '#2c2b2b' }, style: WOOD, walls: ['#46322a'], brick: 1, roof: 'gabled', pitch: 0.85, steep: 1, eaves: 0.3, boxes: [{ col: '#3b3634', every: 6.5, sill: 0.9, to: [-1, -1] }, { col: '#3b3634', bay: 6.5, wide: 2, sill: 0.9, to: [1, 1] }] },
 };
 
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */

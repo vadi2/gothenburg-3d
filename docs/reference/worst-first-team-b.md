@@ -225,7 +225,7 @@ The strip north of z -2545 has real houses since #1541; until then it held the b
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 72-13 | The crane yard round 1437,-2540 | A few yellow boxes, red containers and open skips on worn paving. | Yellow parts of cranes in long rows, lorries, frames of steel, close together on pale, dusty ground. | A seen | from above |
+| 72-13 | The crane yard round 1437,-2540 | Yellow masts and jibs in rows, red containers and open skips. No lorry, no car. | Red and white cars in a row before the halls at 1435,-2574; a white mobile crane with its boom up at 1461,-2583; rusty frames and machines close together along the quay. | A seen | from above |
 
 ## T73: Slätta Damm
 
