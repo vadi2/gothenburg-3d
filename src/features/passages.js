@@ -124,8 +124,8 @@ export default {
     }
     ctx.addRoof((x, z) => {
       for (const q of roofs.at(x, z)) if (distSqToSegment(x, z, q.ax, q.az, q.bx, q.bz) < q.r2) {
-        const y = ctx.heightAt(x, z), under = Math.min(y + q.h, limitOf(q.b));
-        return under - y < HEADROOM ? null : { under, top: y + q.top };
+        const y = ctx.heightAt(x, z);
+        return { under: Math.min(y + q.h, limitOf(q.b)), top: y + q.top };
       }
       return null;
     });
@@ -133,7 +133,7 @@ export default {
 };
 
 const LAMP_EVERY = 7; // m between the ceiling lamps, as in passage-look.js
-const HEADROOM = 2.2; // m, a lower ceiling than this is left without lamps, and the camera stays above it
+const HEADROOM = 2; // m, a lower ceiling than this is left without lamps
 const FLOOR_Y = 0.2; // clears the streets, see ROAD_Y in roads.js
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const CEILING = 1, SIDE = 2, GLASS = 3, IRON = 4; // what a vertex belongs to, see `bits` in the shaders
