@@ -9,7 +9,7 @@ import { edge } from './linne-row.js';
 import { arch, field, on, rake, rakeTeeth, teeth } from './two-bricks.js';
 
 const brick = (h) => paint(h, 'brick'), flat = (h) => paint(h, 0);
-const RED = brick('#ad7765'), YELLOW = brick('#d3b38c'), ARCH = brick('#9c6655'), CHIMNEY = brick('#4a4544'), FOOT = paint('#7f7a74', 'granite');
+const RED = brick('#a27268'), YELLOW = brick('#cbb48f'), ARCH = brick('#9c6655'), CHIMNEY = brick('#4a4544'), FOOT = paint('#7f7a74', 'granite');
 const BROWN = paint('#7d6358', 'tile'), CLAY = paint('#c9774f', 'tile'), VERGE = flat('#2f3033'), SASH = flat('#3f3c3b'), SILL = flat('#8f8a83'), DOOR = paint('#4b3a30', 'wood'), HOOD = flat('#3a3b3d'), SKY = flat('#39424b');
 const UP = [0, 1, 0], SEA = 2; // y is the game's own height: metres above the sea, less 2
 
