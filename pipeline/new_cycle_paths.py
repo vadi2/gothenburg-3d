@@ -33,7 +33,7 @@ REDRAWN = [
 MOVED = [
     # At Rondo, on the pavement before the hedge: along the hall there is planting, with only a stair through it (base map, aerial photos of 2023 and 2025).
     ([15407, -11050, 15385, -11082, 15347, -11111, 15053, -11156], [15407, -11050, 15360, -11047, 15270, -11061, 15220, -11071, 15120, -11077, 15040, -11105, 14990, -11135]),
-    ([14540, -11259, 15053, -11156], [14540, -11259, 14990, -11135]),  # Lisebergsallén, which ends there
+    ([14540, -11259, 15053, -11156], [14540, -11259, 14900, -11187, 14990, -11135]),  # Lisebergsallén, which ends there
 ]
 
 
