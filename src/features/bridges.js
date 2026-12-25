@@ -214,6 +214,7 @@ export default {
     // terrain-grass.js looks from above where grass may grow, and takes a hole for green: a sheet only it can see, in the blue of water, keeps it off.
     const spots = [], corner = (i) => [HOLE[2 * i], ground(HOLE[2 * i], HOLE[2 * i + 1]) + 1, HOLE[2 * i + 1]];
     for (let i = 2; i < HOLE.length / 2; i++) spots.push(...corner(0), ...corner(i - 1), ...corner(i));
+    drawShoreDeck({ quad: (...q) => spots.push(...q.slice(0, 9), ...q.slice(0, 3), ...q.slice(6, 12)) }, ground); // nor does it grow through concrete
     const sheet = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
     sheet.geometry.setAttribute('position', new THREE.Float32BufferAttribute(spots, 3));
     sheet.name = 'stone-over-holes'; sheet.layers.set(2); sheet.renderOrder = 2.7; sheet.frustumCulled = false; sheet.userData.noTile = true;
