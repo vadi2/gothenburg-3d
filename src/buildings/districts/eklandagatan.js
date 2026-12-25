@@ -27,7 +27,7 @@ const TOWER_PLANT = [
 ];
 // The hall at the tower's northern end lies under one smooth blue surface, sheet or glass; over the pale strip along the street two stretches of glass stand in narrow bars.
 const HALL_BLUE = [{ at: [1236.4, 1928.9, 1246.9, 1932.1, 1242.6, 1946.3, 1232.1, 1943.1], walls: 0.3, skin: 'johannebergBlue' }, alongTower(1245.9, 1945, 3, 2.2, 0.9, 'glass')];
-const STREET_GLASS = [{ ...alongTower(1250.5, 1948, 2.8, 6, 0.5, 'glass'), rows: 8, fill: 0.75 }, { ...alongTower(1241.1, 1980.5, 2.8, 14, 0.5, 'glass'), rows: 18, fill: 0.75 }];
+const STREET_GLASS = [{ ...alongTower(1250.2, 1948, 2.6, 5.6, 0.5, 'glass'), rows: 8, fill: 0.75 }, { ...alongTower(1240.5, 1980.3, 2.8, 14, 0.5, 'glass'), rows: 18, fill: 0.75 }];
 
 export const LOOKS = {
   // Nos. 23 to 25, 1934: pale render over a grey floor of shops, black balconies.
@@ -51,9 +51,9 @@ export const LOOKS = {
   volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#7fa396', trim: 1, gable: '#b8b2a7' },
   volratSlabGrey: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#8f919a', trim: 1, gable: '#b8b2a7' },
   // The tower, a hotel now: white rows of windows between dark bands, white ends with a column of green panels.
-  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' }, felt: '#868a8a', stacks: {}, works: TOWER_PLANT },
-  volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#d2cdbf', stacks: {}, works: STREET_GLASS }, // the low parts at its foot: a guess
-  volratRock: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, shut: 1, stacks: {}, works: HALL_BLUE }, // its northern end stands against the rock; the hotel's doors are on the street
+  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' }, felt: '#868a8a', works: TOWER_PLANT },
+  volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#d2cdbf', works: STREET_GLASS }, // the low parts at its foot: a guess
+  volratRock: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, shut: 1, works: HALL_BLUE }, // its northern end stands against the rock; the hotel's doors are on the street
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, lights: 0, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
   // Homes for pensioners, 1949: yellow brick under hipped tiles.
