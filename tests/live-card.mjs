@@ -184,7 +184,7 @@ async function phone() {
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, body > button, #sky-ui')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
@@ -300,6 +300,7 @@ async function pins() {
   check('back in the air: pins again', await page.locator('#change-pins .note').isVisible() && await onScreen.count() > 0);
   await page.locator('#change-pins .note button:last-child').click();
   await page.evaluate(() => new Promise(requestAnimationFrame));
+  same('and the names on the skyline may stand there again', await page.evaluate(() => window.__game.ctx.pinWords.length), 0);
   check('hidden for good', !(await page.locator('#change-pins').count()) && await page.evaluate(() => !!localStorage.getItem('gothenburg3d.hiddenPins')));
   await page.context().close();
   const quiet = await visit({ saves: { ...copy, updates: [placed(16, 'Doors', 90, 8, 5)] }, closed: [], only: 'roads,change-pins', reducedMotion: 'reduce' });
@@ -328,7 +329,7 @@ async function pins() {
   await two.keyboard.press('Escape');
   await two.locator('#change-pins .pin[title^="2 changes"]').focus();
   await height(600);
-  same('and a pin with the focus of the keyboard keeps it', await two.evaluate(() => document.activeElement.className), 'pin');
+  check('and a pin with the focus of the keyboard keeps it', await two.evaluate(() => document.activeElement.classList.contains('pin')));
   await two.context().close();
   // Together with the card: one list, asked for once. And a dozen pins at most, the newest of those in sight.
   const many = Array.from({ length: 16 }, (_, i) => placed(i + 40, `Place ${i}`, 70 + i, 150 * (i % 4) - 225, 120 * Math.floor(i / 4) - 180));
@@ -338,6 +339,10 @@ async function pins() {
   await both.page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 800, pitch: 1.4, yaw: 0, still: true }); });
   await played(both.page, 1);
   same('a dozen at most', await both.page.locator('#change-pins .pin:visible').count(), 12);
+  await both.page.waitForTimeout(700); // which have room for their words is looked at twice a second
+  const words = await both.page.evaluate(() => { const all = window.__game.ctx.pinWords.map((b) => b.slice(0, 4)), wide = all.filter(([l, , r]) => r - l > 30);
+    return { named: document.querySelectorAll('#change-pins .pin.named:not([hidden])').length, wide: wide.length, clash: wide.flatMap((a, i) => wide.slice(i + 1).filter((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1])).length }; });
+  check('some have room for their words, and no words lie on others', words.named >= 2 && words.wide === words.named && !words.clash, JSON.stringify(words));
   same('card and pins ask once', [both.asked.filter((u) => u === 'updates.json').length, both.asked.filter((u) => u.startsWith(API)).length], [1, 1]);
   await both.page.locator('#live-card header button').last().click();
   await later(both.page, 4);
@@ -389,6 +394,7 @@ async function pins() {
     same('no button that would do nothing', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', false]);
     await hid.evaluate(() => { document.querySelector('#live-card').removeAttribute('style'); });
     const under = await hid.evaluate(() => { // the HUD's own card lets clicks through
+      Object.assign(document.querySelector('#hud-card').style, { minWidth: '200px', minHeight: '60px' }); // as with the name of a long district
       const { fly, camera } = window.__game.ctx, r = document.querySelector('#hud-card').getBoundingClientRect(), metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
       fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
       return r.width;

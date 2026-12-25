@@ -326,7 +326,7 @@ export const extruder = {
           }
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
-            const m = (door - 0.5) / bays, rise = under ? under(m) : look?.footing ? riseAt(r, i, m) : base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
+            const m = (door - 0.5) / bays, rise = under ? under(m) : base - (b.dips || look?.footing ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`, `footing`: the ground between two corners is lower than at both
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0) + (look?.sober === 2 ? HIDDEN : 0), inward = ri ? !!look?.well : court?.includes(i),
@@ -823,13 +823,14 @@ export const extruder = {
       }
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
+      const main = roof.planes ?? roof.wings?.[0].planes; // a roof read in words (gables.js): of its main part
       if (look?.boxes && roof.box) for (const set of [look.boxes].flat()) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide, to } = set, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (set.col ? cap.set(set.col) : roofCol).clone();
         const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
         for (const e of [-1, 1]) for (const u of along) {
           if (to && (ay * to[0] - ax * to[1]) * e < 0) continue;
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
-          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - set.sill / slope);
+          const slope = roofAt(main, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - set.sill / slope);
           dormer(t, x, y, yE + set.sill, ax * e, ay * e, slope, zinc, zinc, seed, 0, wide);
         }
       }
@@ -848,7 +849,7 @@ export const extruder = {
         const front = sheet ? col.set(sheet).clone() : wall, lead = (sheet ? front : roofCol).clone().multiplyScalar(0.8);
         for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
           const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
-          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
+          const slope = roofAt(main, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
           dormer(t, x, y, yE + sill, ax * e, ay * e, slope, front, lead, seed, look.arch ?? 0);
         }
       }
@@ -858,7 +859,7 @@ export const extruder = {
         t.setColor(col.set(look.walls[Math.floor(j * look.walls.length)])); t.setFac(DORMER_FRONT, seed, 0, 0);
         for (const e of [-1, 1]) for (const v of [-0.7, 0.7]) {
           const at = (w) => [cx + ax * (hl + 0.05) * e - ay * (v + w) * e, cy + ay * (hl + 0.05) * e + ax * (v + w) * e], [px, py] = at(-W / 2), [qx, qy] = at(W / 2);
-          if (Math.min(roofAt(roof.planes, px, py), roofAt(roof.planes, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
+          if (Math.min(roofAt(main, px, py), roofAt(main, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
           if (look.loft && ![[px, py], [qx, qy]].every(([x, y]) => inside(outer, x - ax * e * 0.3, y - ay * e * 0.3))) continue; // the outline steps back here
           t.setNormal(ax * e, 0, -ay * e);
           const id = Math.abs(Math.round((px * 7 + py * 13) * 10)) % 97 + 1;
@@ -891,12 +892,12 @@ export const extruder = {
           t.quad();
         }
       } else if (look?.solar && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;
+        const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), [upper, lower] = look.solar.over ?? [0.14, 0.88], fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;
         t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(ay * e, 1, ax * e);
-        const put = (u, v) => { const x = cx + ax * u + ay * v * e, y = cy + ay * u - ax * v * e; t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v, 0, 0); };
+        const put = (u, v) => { const x = cx + ax * u + ay * v * e, y = cy + ay * u - ax * v * e; t.vert(x, yE + roofAt(main, x, y) + 0.1, -y, u, v, 0, 0); };
         for (let q = 0; q < fields; q++) {
           const u0 = 0.6 - hl + q * long + 0.25, u1 = u0 + long - 0.5, a = e > 0 ? u1 : u0, b = e > 0 ? u0 : u1;
-          put(b, hw * 0.88); put(a, hw * 0.88); put(a, hw * 0.14); put(b, hw * 0.14); t.quad();
+          put(b, hw * lower); put(a, hw * lower); put(a, hw * upper); put(b, hw * upper); t.quad();
         }
       }
 
@@ -1204,7 +1205,7 @@ export const extruder = {
         const shape = b.rx && (!rs || rs === 'hipped') ? 'gabled' : rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
         const rise = LOOKS[b.look]?.boxes || LOOKS[b.look]?.steep ? Math.min(box.hw * own, LOOKS[b.look].highest ?? Infinity) : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
-        const planes = roofPlanes(shape, box, rise), hip = LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
+        const planes = roofPlanes(shape, box, rise), hip = b.hipAt ?? LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
         if (hip) planes.push(hipEnd(box, rise, hip));
         return { kind: 'planes', planes, eaves: eavesFor(rise), box };
       }
