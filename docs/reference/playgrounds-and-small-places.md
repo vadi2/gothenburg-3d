@@ -36,7 +36,7 @@ Photos [seminarie-house], [seminarie-path], April 2023; [seminarie-arch], August
 | Trees | **Japanese cherries** in rows along the main path: trunk 0.25 m thick, forked at 1.5 to 2 m, crowns 6 to 8 m wide (a) that **meet as a roof over the path** at 3 m; full pink bloom in April, otherwise green | Changed in #1111; the cherries not seen in flower |
 | Paths | Pale grey fine crushed stone between **flat granite edging** (seen in [seminarie-arch] and [seminarie-path]). The gaps between the mapped lawns are **2.0 to 2.9 m**; the main one looks wider in the photo, up to 4 m (a) | Right since T16's round 29: 2.5 m of gravel and 0.18 m of granite on each side |
 | Beside it | **Dug beds of dark earth with bulbs**, not lawn, behind a low fence of **black iron hoops** (0.5 m, a); clipped round evergreens; benches of thin brown slats on black cast legs; round black bins | Beds and hoops since #1111, brown benches since round 29 |
-| Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Built in #1111, without the glass drops |
+| Arbour | An **arched tunnel of climbers on black iron hoops**, about 3 m high and 25 m long (a), glass drops hanging from the top, a gravel path with a stone edge | Built in #1111; its glass drops can be seen since T02's round 41 |
 
 Position and direction of the first photo are from the outline: the side with two small steps faces the park.
 

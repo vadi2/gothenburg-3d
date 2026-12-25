@@ -75,7 +75,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.repeat || landing) return; // F held down must not land and take off again, nor take off while a landing is being prepared
   if (ctx.mode === 'fly' && (e.code === 'KeyF' || (e.code === 'Enter' && !e.target?.closest?.('button, a, summary')))) land(fly.target.x, fly.target.z);
-  else if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
+  else if ((e.code === 'KeyF' || e.code === 'Escape') && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
 });
 
 const PREPARE_MS = 4000; // the longest wait before a landing; whatever is not there by then comes as you ride

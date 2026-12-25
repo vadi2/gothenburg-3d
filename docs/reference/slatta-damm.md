@@ -63,7 +63,7 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 
 ## North of Scholandersgatan, beyond the edge of the map
 
-203 houses that were boxes until 25 December (208 since five slabs were cut in two), brought in by `pipeline/beyond_edge.py` (strip `slattadamm`), nearly all with measured eaves. Looks: `slatta-damm-north.js`; the point houses `bjurslatt.js`; terraced homes `gulmarevagen.js`.
+203 houses that were boxes until 25 December (208 since five slabs were cut in two), brought in by `pipeline/beyond_edge.py` (strips `slattadamm` and, for the two houses of T43, `scholandersgatan`), nearly all with measured eaves. Looks: `slatta-damm-north.js`; the first zigzag block and the point houses `bjurslatt.js`; west of x -2600 `biskopsgarden.js` (T48); terraced homes `gulmarevagen.js`.
 
 | Place (x, z) | Really | In the game |
 |---|---|---|
@@ -71,6 +71,7 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 | **-2240,-2552**, -2201,-2545 | The two western ones of six plastered point houses (museum, page 352); the second has a roof terrace cut into its north slope | Made |
 | **-2172,-2576**, -2239,-2588, -2724,-2598, -2682,-2561, -2187,-2625 | Slabs under a ridge, orange tiles, balconies on the long side, chimneys in a row north of the ridge; eight pale roof windows on the second. On -2724,-2598 three broad grey chimneys and two low strips of dormers by the ridge, on -2682,-2561 four chimneys and six small dormers near its northern eaves | Made; how many balconies is a guess |
 | **-2091,-2560**, -1990,-2679, -2012,-2641, -2035,-2603, -2228,-2658 | Slabs of two parts, one stepped back about 3 m, each under a ridge of its own (`pipeline/blocks/slatta_damm_north.py`); solar panels along both parts of -2012,-2641 | Made |
+| **-1943,-2765**, -1943,-2740; -1986,-2721, -1950,-2714 | Two long houses of two floors just outside the district, each in two parts with a step of about 3 m, brown-pink tiles, small brown vents on the slope away from the gardens; a shed beside each (aerial photo of 2025, eaves in the city's survey) | Made by T43 (strip `scholandersgatan`, `pipeline/blocks/scholandersgatan.py`); pale plaster, windows and doors are a guess |
 | **-2275,-2675**, -2284,-2614 | Hipped, brown tiles | Made |
 | **-1933,-2650**, -1955,-2611, -1977,-2573; -2489,-2706, -2453,-2698 | Square houses, hipped, two red chimneys on the first three, brown-pink tiles on the others | Made |
 | **-1908,-2688** | Pensioners' home of the shipping line Transatlantic: red brick, hipped orange tiles, a glass lantern on top, chimneys clad in copper (museum, page 352) | Made; the lantern is a plain pale block |

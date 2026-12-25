@@ -33,6 +33,9 @@ export const LOOKS = {
   northLong: modern('#66727b'), northLink: modern('#66727b', { shut: 1 }), // the narrow parts between the houses of a row
   northSchool: house('#d9d6cc', 'flat', { hall: 1, noPlant: 1, cap: '#d2d4d2', deck: ['#c9ccca'] }),
   northShed: house('#8b7a68', 'flat', { cap: '#5a646b', deck: ['#66727b'] }),
+  // Two long houses of two floors just beyond that part, with a shed each: brown-pink tiles, each house in two steps.
+  northLane: slab('#d8cda9', '#c4aaa0'),
+  northLaneShed: house('#d8cda9', 'gabled', { tiles: 1, pitch: 0.4, felt: '#bca79c', shut: 1 }),
   northHut: house('#8d4f42', 'gabled', { pitch: 0.4, felt: '#c98363' }), // sheds and bicycle stores under tiles
 };
 
@@ -62,10 +65,12 @@ const HOUSES = [
   ...all('northLink', [[-1456.3, -2702.6], [-1438.9, -2689.1], [-1429.8, -2668.4]]),
   ...all('northShed', [[-1816.8, -2633.9], [-1815.7, -2622.1], [-1820.8, -2561.2], [-1769.6, -2667.5], [-1726.3, -2588.7], [-2345.8, -2556.4]]),
   ...all('northHut', [[-1964.2, -2662.7], [-1988.2, -2624.4], [-2006, -2584.2], [-1995.6, -2554.8], [-2271.4, -2607.4], [-1936.3, -2664.8], [-1959.3, -2627.8], [-1980.8, -2590.1]]),
+  ...all('northLane', [[-1942.5, -2764.7], [-1942.8, -2740.5], [-1986.3, -2721.5], [-1950, -2714.4]]),
+  ...all('northLaneShed', [[-1962.5, -2731.8], [-1931, -2727.9]]),
 ];
 
 const stack = (col, w, d, up, at) => ({ kind: 'stack', w, d, up, col, at });
-const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at), shaft = (...at) => stack(SHAFT, 1, 1, 1.4, at);
+const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at), shaft = (...at) => stack(SHAFT, 1, 1, 1.4, at), vents = (...at) => stack('#6b4a42', 0.6, 0.6, 0.7, at);
 const broad = (w, ...at) => stack('#a09c93', w, 0.9, 1.8, at), dormers = (w, d, ...at) => ({ kind: 'box', col: '#84949a', w, d, at }); // under blue-grey sheet
 const panes = (...at) => ({ kind: 'pane', w: 0.9, d: 1, at }), panels = (w, d, ...at) => ({ kind: 'solar', w, d, at });
 // The middle of the house, then what stands on its roof: `b.tops`, see slope-works.js. How far the chimneys rise is a guess from their shadows.
@@ -95,6 +100,10 @@ const TOPS = [
   [-2549.8, -2552.8, [shaft(-2587.2, -2541.7, -2546.3, -2551.3, -2517.5, -2567.1), small(-2523.3, -2577.1, -2513.1, -2570.8, -2500, -2563.3, -2598.2, -2555.4, -2585.6, -2547.5, -2573.3, -2538.8, -2565.3, -2527.7, -2554, -2534.6, -2547, -2545.3)]],
   [-2723.8, -2598.2, [broad(1.6, -2739.5, -2604.2, -2711, -2593.4), broad(2.8, -2725.5, -2599.3), dormers(4.8, 1.8, -2735.5, -2603.6, -2715, -2596.2), stack(SHAFT, 0.6, 0.6, 1, [-2740.6, -2600.2, -2727.5, -2595.7, -2710.1, -2589.3])]],
   [-2681.6, -2560.9, [broad(1, -2694.8, -2565.2, -2687.8, -2562.8, -2673.6, -2558, -2666.4, -2555.2), dormers(1.1, 1.2, -2695, -2568.6, -2691.8, -2567.6, -2680.8, -2563.7, -2677.8, -2562.7, -2666.8, -2558.8, -2664, -2557.8)]],
+  [-1942.5, -2764.7, [vents(-1943.6, -2769.4, -1943.7, -2762.9, -1944.7, -2758.9)]],
+  [-1942.8, -2740.5, [vents(-1943.5, -2748.0, -1943.9, -2741.5, -1945.2, -2737.5)]],
+  [-1986.3, -2721.5, [vents(-2000.0, -2726.3, -1996.2, -2725.0, -1989.5, -2725.2, -1981.9, -2724.0, -1978.2, -2722.8, -1971.4, -2722.8)]],
+  [-1950, -2714.4, [vents(-1963.9, -2719.3, -1960.3, -2718.0, -1953.6, -2718.0, -1945.8, -2717.0, -1942.0, -2715.8, -1935.4, -2715.7)]],
   [-1908.5, -2687.7, [stack('#a9bcc2', 3.8, 3.8, 0.9, [-1908.4, -2687.8]), stack('#7fae9b', 1, 1, 1.1, [-1912.7, -2688.4, -1907.7, -2692.2, -1904, -2687, -1908.8, -2683.4])]], // the lantern and chimneys clad in copper
 ];
 
