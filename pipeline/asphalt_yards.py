@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T51, T54, T55, T56, T57);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57);
 those of gravel go to public/data/landuse.json (T53).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -170,10 +170,6 @@ YARDS = {
     "preschool north of the school": [[(-2768, 3720), (-2758, 3717.5), (-2755.5, 3726), (-2752, 3728), (-2750, 3738), (-2763, 3742), (-2790, 3749), (-2803, 3751.5), (-2803, 3748.5), (-2765, 3738), (-2766, 3729)],
         [(-2762.5, 3727), (-2758, 3726), (-2755.5, 3732.5), (-2760, 3735), (-2762.5, 3732)]],
     "behind the slab on Marklandsgatan": [[(-1949, 3700.5), (-1919, 3700.9), (-1919.5, 3759.8), (-1905, 3760), (-1877, 3760.5), (-1877, 3771), (-1917, 3771), (-1930, 3757.5), (-1936, 3757), (-1942, 3708.5), (-1949, 3707.5)]],
-    "north of the school on Marklandsgatan": [[(-1932, 3950), (-1926, 3943), (-1904, 3943), (-1909, 3964), (-1932, 3964)]],
-    "preschool beside it": [[(-1953, 3930), (-1936, 3930), (-1936, 3958), (-1953, 3958)]],
-    "drive to the parking deck on Riksdalersgatan": [[(-2544.9, 3879.5), (-2535, 3879.5), (-2538, 3890.5), (-2545.6, 3890.5)]],
-    "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
     # at and beyond the old edge of the map: round Marklandsgatan and Lantmilsgatan, the end of Bankogatan, the schools south of Högsbohöjd, the terraces west of Grimmered (T57)
     "car park of Marklandsgatan's western rows": [[(-2138, 4173), (-2121, 4173.5), (-2121, 4175.5), (-2108.3, 4176), (-2108.3, 4331), (-2121, 4333), (-2121.5, 4334.5), (-2138, 4334.5)]],
     "bins north of it": [[(-2120, 4150), (-2107.5, 4150), (-2107.5, 4160), (-2120, 4160)]],
@@ -198,6 +194,14 @@ YARDS = {
     "the preschool beside it": [[(-2921, 4391), (-2912, 4391), (-2912, 4426), (-2917, 4427), (-2924, 4425), (-2928, 4419), (-2927.5, 4413), (-2924.5, 4410), (-2921, 4409)], disc(-2921.5, 4416.5, 6.3)],
     "in front of that preschool": [[(-2933, 4426), (-2917, 4430), (-2916.5, 4449), (-2925, 4450), (-2923, 4440), (-2927, 4434)]],
     "garages of the terraces west of Grimmered": [[(-4086, 3713), (-4043.7, 3715.7), (-4043.7, 3740), (-4049, 3742.8), (-4090.7, 3743.7), (-4094, 3732), (-4087, 3731)]],
+    "north of the school on Marklandsgatan": [[(-1932, 3950), (-1926, 3943), (-1904, 3943), (-1909, 3964), (-1932, 3964)]],
+    "preschool beside it": [[(-1953, 3930), (-1936, 3930), (-1936, 3958), (-1953, 3958)]],
+    "drive to the parking deck on Riksdalersgatan": [[(-2544.9, 3879.5), (-2535, 3879.5), (-2538, 3890.5), (-2545.6, 3890.5)]],
+    "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
+    # T43. Tuve, partly beyond the northern edge of the map
+    "building market on Minelundsvägen": [[(-1322, -2632), (-1328, -2582), (-1300, -2560), (-1290, -2546), (-1270, -2534), (-1240, -2526), (-1120, -2521), (-1050, -2522), (-1040, -2535), (-1031, -2537), (-1031, -2640), (-1040, -2648), (-1320, -2645)]],
+    "red hall by the pitch on Minelundsvägen": [[(-1030, -2536), (-988, -2534), (-984, -2549), (-984, -2566), (-982, -2615), (-985, -2636), (-1030, -2636)]],
+    "car park of the pitch on Minelundsvägen": [[(-978, -2508), (-962, -2507), (-925, -2509), (-892, -2510), (-889, -2518.5), (-911, -2518.5), (-978, -2523), (-1008, -2520), (-1008, -2502), (-985, -2500)]],
     # Majorna (T39): the sports ground Majvallen, from the gate by the trams to its club house, and before the changing house
     "Majvallen, entrance": [[(-1908.2, 1938), (-1900, 1943.2), (-1888, 1941), (-1887.5, 1947.9), (-1890.3, 1948.5), (-1893.5, 1953.9), (-1895.7, 1963.2), (-1896.4, 1977), (-1896.5, 1985), (-1891.9, 1996.5), (-1887.5, 2003.5), (-1892, 2006),
         (-1902.8, 2003.4), (-1910.8, 2001.6), (-1910.2, 1994), (-1911, 1990), (-1914.3, 1980), (-1916.6, 1979), (-1916.4, 1974.7), (-1914.6, 1973.8), (-1911, 1964.3), (-1905.6, 1960.5), (-1907.4, 1948.5)]],
