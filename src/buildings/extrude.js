@@ -32,7 +32,7 @@ import { fronton } from './districts/fronton.js';
 import { wallArt } from './districts/wall-art.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
-import { panelFields, solarCells } from './districts/solar.js';
+import { NEW, panelFields, solarCells } from './districts/solar.js';
 import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressTerrace } from './districts/terrace.js';
@@ -583,7 +583,7 @@ export const extruder = {
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
       const rounded = seen ? seen.round : quarter?.round; // a close row of dormers with round tops
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
-      const lights = look?.lights ??
+      const lights = b.cells ? 0 : look?.lights ??
         (steeple
         || mh
         || low
@@ -739,7 +739,7 @@ export const extruder = {
       if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, o.from ? base + o.from : yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
       if (look?.cells && roof.planes) solarCells(t, look.cells, upAt, yE, seed, cap);
-      if (b.cells) solarCells(t, panelFields(b.cells, outer), upAt, yE, seed, cap);
+      if (b.cells) solarCells(t, panelFields(b.cells, outer), upAt, yE, NEW, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone(), ring = orient(o.ring.map((v) => v * 10), true); // orient() takes decimetres

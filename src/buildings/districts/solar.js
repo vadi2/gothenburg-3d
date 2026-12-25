@@ -6,6 +6,7 @@ import { towardsR } from '../gables.js';
 import { PLAIN, F_RAISED } from '../styles.js';
 
 const CELLS = '#27313d', OVER = 0.12, PANEL = [1.05, 1.7]; // m above the roof; m, width and height of one panel
+export const NEW = 128; // a seed with which the shader does not wear their colour
 
 /** The fields of `text`, `u0:u1,v0:v1` with a space between, in metres from the middle of a house as in gables.js: panels side by side with a thin line round each. */
 export function panelFields(text, outer) {
