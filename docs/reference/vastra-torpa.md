@@ -81,6 +81,16 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **4488,-669 and the low house behind it.** Base map: eaves 7.1 and 3.9 m above the ground. [A]: orange tiles from gable to gable, pale grey-green hips on the low one. White walls: the gables look white in [A].
 
 
+## The hospital's villas and garden, more yards and rows of cars
+[A] of 2025, from above, unless it says otherwise.
+- **Villas in the hospital's park:** 3966,-773; 4125,-741; 3963,-732; 4080,-706; 4092,-636; 4086,-583; 3907,-582. Tiles from orange to pink-brown, gabled or hipped, most with a cross gable or two. The width of the
+  gables is read off to about half a metre; how high they reach, how steep the roofs are and the white of the walls are guesses.
+- **The three white rows at 3978,-1135; 4013,-1133; 4046,-1131:** orange, brown and pink-brown tiles; the third has eight pale boxed dormers to the south-east, whose height is a guess.
+- **The old garden, 4058,-540.** Two glasshouses with glass gables on a low sill, reddish slabs between them, plots and beds round three sides. What grows there is invented.
+- **Yards of asphalt with counted cars:** the rows by the wood (4430,-645), Torpagatan (4342,-1021), behind the round block (4326,-985), between the white rows (4061,-1132 and 3962,-1145). The last two lie partly in
+  deep shadow: how many cars stand there is an estimate. Smaller ones without marked bays: the red house by the roundabout, three cars at 3990,-1116, the two nurseries, the villa at 4086,-583.
+- **The low hall, 4246,-883.** The survey has its foot at 56.3 m in a pit, the street round it at 59 to 63 m, and a stair outside at 4251,-848. The game's ground has no pit, so the gate stands where the ground is lowest, in the south-west.
+
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.

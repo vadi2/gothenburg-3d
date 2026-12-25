@@ -59,9 +59,10 @@ const HOUSES = [
   // School, nurseries and homes in the woods: a ridge for every wing.
   [4134, -1291, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })], [4130, -1247, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })],
   [4251, -1276, low('#e2d3ab', '#c4683f', { pitch: 0.45 })], [4188, -1271, metal('#8f5b48', '#6f7880', { brick: 1 })], [4373, -1263, low('#8f5b48', '#7b5548', { brick: 1, wings: 1 })],
-  [4073.5, -1236, low('#e2d3ab', '#c9714a', { wings: 1 })], [4169, -1231, flat('#e2dccb', '#68747a')], [4251, -1225, metal('#e2d3ab', '#bf6a58', { wings: 1 })], [4279, -1197, low('#e2d3ab', '#c4683f')],
+  [4073.5, -1236, low('#e2d3ab', '#d98a5c', { wings: 1 })], [4169, -1231, flat('#e2dccb', '#68747a')], [4251, -1225, metal('#e2d3ab', '#bd7c6c', { wings: 1 })], [4279, -1197, low('#e2d3ab', '#d2824f')],
   [4387, -1226, low('#8f5b48', '#6d6058', { brick: 1, solar: { to: [0.55, -0.83] } })], [4348, -1200, low('#8f5b48', '#857b75', { brick: 1, wings: 1 })], [4410, -1198, low('#8f5b48', '#857b75', { brick: 1, wings: 1 })],
   // Flats and shops along the streets in the middle.
+  [3978, -1135, tiled('#eceae3', '#d08048')], [4013, -1133, tiled('#eceae3', '#a87a64')], [4046, -1131, tiled('#eceae3', '#bf8068', null, { pitch: 0.55, boxes: { col: '#e3bfa8', at: [0.12, 0.23, 0.34, 0.45, 0.56, 0.67, 0.78, 0.89], wide: 1.8, sill: 1.2, to: [0.86, -0.5] } })],
   [4081, -1129, tiled('#eceae3', '#cf7f52')], [4100, -1103, tiled('#e5dcc3', '#cf7f52')],
   [4393, -1105, tiled('#eceae3', '#a8604f', { cols: ['#eceae3'], every: 2, from: 1, min: 12, to: [0, -1] })],
   [4148, -1100, flat('#a5695a', '#4d5359', { brick: 1 })], [4350, -1124, flat('#a5695a', '#4d5359', { brick: 1 })],
@@ -73,7 +74,6 @@ const HOUSES = [
   [4292.5, -956.4, flat('#e6dfcf', '#535b5c', { balcony: { cols: ['#eceae3'], every: 2, from: 1, min: 20, to: [-0.146, -0.989] } })],
   [4372.9, -874.7, low('#e2d3ab', '#c08a76', { tiles: 1 })], [4388.2, -876.8, flat('#e2d3ab', '#5c676c', { noPlant: 1 })],
   [4373.4, -855.1, low('#e2d3ab', '#c98a68', { tiles: 1 })], [4394.7, -865.5, low('#e2d3ab', '#c98a68', { tiles: 1, pitch: 0.45 })],
-  [4086, -583, low('#e6d9b8', '#c4683f', { pitch: 0.6, dormers: 2 })],
   // Two floors under orange tiles and a low house behind under pale green sheet.
   [4488.2, -669.4, tiled('#eceae3', '#cf8a6c', null, { stack: 1 })], [4487.9, -684.6, { ...low('#eceae3'), roof: 'hipped', sheet: '#9aa7a0', stack: 1 }],
   // The house that climbs its hill in steps of orange sheet: two with a terrace before the flats above, the top one and a wing up the hill.
