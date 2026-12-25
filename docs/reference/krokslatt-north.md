@@ -29,7 +29,7 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 | Garden (1442, 1959) | a lawn with paths and shrubs, level with the ground above it. The base map has the roof of something under it, 5 m high towards the car park in the west; the game has the garden only |
 | The row on Södra vägen (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden (the game has one colour a house), every house its own dormers |
 
-`pipeline/krokslatt-north-sheds.json` has 23 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
+`pipeline/krokslatt-north-sheds.json` has 24 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
 porches along the western slab, garages, bicycle stores, a house with a green roof at (1661, 1751), an annexe at (1796, 1883).
 
 **Guessed:** how steep these roofs are, how high dormers stand, and the roof colours of the sheds that lie in shadow in the photo.
@@ -62,6 +62,8 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 | Clinic (1261, 1728) | a low pyramid of grey sheet, eaves 7.9 m above the ground; OpenStreetMap: once a chapel, brown brick |
 | House (1318, 2262) | eaves 49.8 m above the sea, 7.7 m above the ground downhill and 2 m uphill |
 | Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
+
+**Not yet:** the felt of the point falls to the court in the same slope as the tiles, and has a dormer there.
 
 **Guessed:** how steep the tiles are and the number of their dormers, the clinic's windows.
 

@@ -105,7 +105,7 @@ export const LOOKS = {
     { at: field([1461.5, 1907.5], [1464, 1917], [1475.5, 1914]).quad(0, 0, 9.8, 11.9), skin: 'dark', walls: 0.2 },
     { at: field([1471, 1881], [1481.5, 1921], [1485.5, 1920]).quad(0, 0, 41, 4.1), skin: 'brown', walls: 0.4 },
   ] },
-  // Where Eklandagatan's block ends in a point: steep tiles with dormers to the three streets, a flat top of mauve felt that goes on to the walls of the court.
+  // Where Eklandagatan's block ends in a point: steep tiles with dormers to the streets, a flat top of mauve felt. That goes on level to the court in the photo; here it falls to it in the same slope.
   krokNorthTip: { ...EKLANDAGATAN.eklaRender, roof: 'flat', skirt: [4.4, 3.2, '#a58f92', 1], felt: '#c98452', clay: [0.76, 0.85], sheetBy: { col: '#a58f92', at: [[1249, 1362]] } },
   // The clinic in the corner of Carlanderska's park, once a chapel: OpenStreetMap has its walls as brown brick, the photo a low pyramid of grey sheet.
   krokNorthClinic: { style: LAMELLA, walls: ['#6f4a3a'], brick: 1, plain: 1, roof: 'hipped', pitch: 0.35, sheet: '#7d8286' },

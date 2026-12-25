@@ -43,7 +43,7 @@ function modern(p, f, drop) {
   const EAVE = 14, TOP = 17, ring = [[-3.6, -17.4], [29.4, -17.4], [29.4, 0], [18.2, 0], [18.2, 43], [-0.1, 43], [-0.1, 0], [-3.6, 0]], [nn, ee, , court, south, west, , ww] = edges(ring);
   f.walls(ring, -drop, EAVE, NEW); f.band(ring, EAVE - 0.05, EAVE + 0.12, 0.08, BROWN);
   slopes(f, p, -3.6, 29.4, -17.4, 0, EAVE + 0.1, TOP, 'x', SLATE, 0.05); slopes(f, p, -0.1, 18.2, -8.7, 43, EAVE + 0.1, TOP, 'z', SLATE, 0.05);
-  p.box(0.8, 0.14, 50, BROWN, 9.05, TOP + 0.04, 18); // the ridge
+  p.box(0.8, 0.14, 51.5, BROWN, 9.05, TOP + 0.04, 17.25); // the ridge
   for (const [x, s] of [[-3.6, -1], [29.4, 1]]) f.tri(NEW, [x, EAVE, -17.4], [x, EAVE, 0], [x, TOP, -8.7], [s, 0, 0]);
   f.tri(NEW, [-0.1, EAVE, 43], [18.2, EAVE, 43], [9.05, TOP, 43], [0, 0, 1]);
   // Windows stand in rows, but not one above the other: every floor skips some of its own.
