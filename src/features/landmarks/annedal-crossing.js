@@ -119,7 +119,7 @@ function vaults(p, f, drop) {
   // Entrance: glass doors a step or two above the ramp, under a round hood.
   const y = Math.max(...[-1.3, 0, 1.3].map((u) => p.ground(...at(WEST, DOOR + u, 0.3)))) + 0.05;
   f.window(...at(WEST, DOOR), ...WEST.n, y, 2.6, 2.5, { frame: POST, fw: 0.1, out: 0.04, bars: [3, 0], glass: POST, bar: POST, door: true, panes: true, depth: 0.16 });
-  p.steps(...at(WEST, DOOR, 0.1), ...WEST.n, 2.9, y - 0.02, 0.6);
+  put(WEST, DOOR, 2.9, -drop, y - 0.02, 0.55, CONCRETE); put(WEST, DOOR, 3.3, -drop, y - 0.19, 0.9, CONCRETE); // two steps down to the ramp
   { const W = on(WEST), r = 1.5, c = (i) => [Math.cos((i / 10) * Math.PI) * r, Math.sin((i / 10) * Math.PI) * r], Y = 4.1, D = 1.9;
     for (let i = 0; i < 10; i++) { const [a, ya] = c(i), [b, yb] = c(i + 1), n = [WEST.n[1] * (a + b), ya + yb, -WEST.n[0] * (a + b)]; f.quad(BAND, W(DOOR + a, Y + ya, 0), W(DOOR + b, Y + yb, 0), W(DOOR + b, Y + yb, D), W(DOOR + a, Y + ya, D), n); f.tri(STRIP, W(DOOR, Y, D), W(DOOR + a, Y + ya, D), W(DOOR + b, Y + yb, D), N(WEST)); }
     put(WEST, DOOR, 3, 3.75, Y, D + 0.02, STRIP); }
