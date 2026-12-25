@@ -19,9 +19,9 @@ const TILED = [
 // <table
 ];
 
-// Two with a roof of another shape, seen in the photo: a turret, and a wing of two floors. How steep they are is a guess.
+// Two with a roof of another shape, seen in the photo: a many-sided bay under a low tent, and a wing of two floors. How steep they are is a guess.
 const SHAPED = [
-  [-3632, 3381, { roof: 'pyramidal', pitch: 2 }],
+  [-3632, 3381, { roof: 'pyramidal', pitch: 0.5 }],
   [-3872, 3588, { roof: 'gabled', pitch: 0.5, ridge: [1, 0] }],
 ];
 const UNDER_SLOPES = [...TILED.map(([x, z, fx, fz]) => [x, z, { roof: 'skillion', pitch: 0.4, falls: [fx, -fz] }]), ...SHAPED];
