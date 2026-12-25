@@ -40,8 +40,7 @@ import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
 import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.js';
 import { DECK, PANELS as BRUNNSBO_HILLS } from '../src/buildings/districts/brunnsbo-hills.js';
 import { PANELS as BRUNNSBO_NORTH } from '../src/buildings/districts/brunnsbo-north.js';
-import { BACKA_DECKS } from '../src/yards/backa-yards.js';
-import { PANELS as BACKA } from '../src/buildings/districts/backa.js';
+import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
@@ -54,7 +53,7 @@ PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...H
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
-PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA); FLOORS.push(DECK, ...BACKA_DECKS.map(({ ring, floor }) => [...boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), floor])); // north of Brunnsbo (T72)
+PANELS.push(...BRUNNSBO_HILLS, ...BRUNNSBO_NORTH, ...BACKA); FLOORS.push(DECK, ...FLOORS_BACKA); // north of Brunnsbo, and Backa (T72)
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;

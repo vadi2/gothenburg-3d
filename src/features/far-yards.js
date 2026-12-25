@@ -47,8 +47,8 @@ export default {
       await add(draw(ctx, boards, gravel));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
-    let decks = []; // the hospital's and Backa's, once the houses have come
-    ctx.farHouses?.then(() => { decks = [DECK, ...BACKA_DECKS]; }, () => {}); // eastern-estates.js says so
+    let housesThere = false; // the parking decks are houses: no cars on them before
+    ctx.farHouses?.then(() => { housesThere = true; }, () => {}); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
       while (ctx.outskirtsBuilding) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
@@ -59,9 +59,9 @@ export default {
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, xz)]);
       };
-      if (decks.length) onDeck(decks[0]);
+      if (housesThere) onDeck(DECK);
       for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...BACKA_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
-      decks.slice(1).forEach(onDeck);
+      if (housesThere) BACKA_DECKS.forEach(onDeck);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel

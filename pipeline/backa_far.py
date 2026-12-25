@@ -9,6 +9,7 @@ import json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
+from roof_colours import middle_m
 
 WEST, SOUTH, EAST, NORTH = 0, 34500, 10030, 39500  # dm: the strip "selma" of beyond_edge.py
 GRID = 35600  # dm north: the last row of heights is 80 dm farther out
@@ -21,13 +22,8 @@ CUT = {(7294, 37865): [
 KEEP = ("h", "e", "g", "c", "f", "rs", "ro")
 
 
-def middle(b):
-    xs, ys = b["r"][0][::2], b["r"][0][1::2]
-    return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-
-
 def is_far(b):
-    x, y = middle(b)
+    x, y = pack.middle(b)
     return bool(b.get("new")) and WEST <= x <= EAST and SOUTH <= y <= NORTH and max(b["r"][0][1::2]) > GRID
 
 
@@ -36,17 +32,18 @@ def main(data):
     far = [b for b in houses["buildings"] if is_far(b)]
     if not far:
         sys.exit("none there: moved already")
-    lines = []
+    colours, lines = {tuple(r["p"]): r for r in roofs["roofs"]}, []
     for b in far:
-        n, ring = len(b["r"][0]) // 2, b["r"][0]
-        x, y = sum(ring[::2]) / n / 10, sum(ring[1::2]) / n / 10
-        own = [r for r in roofs["roofs"] if r.get("new") and abs(r["p"][0] - x) < 1.5 and abs(r["p"][1] - y) < 1.5]
-        row = min(own, key=lambda r: abs(r["p"][0] - x) + abs(r["p"][1] - y), default=None)
+        ring, *holes = b["r"]
+        row = colours.get(middle_m(b))
         if row:
             roofs["roofs"].remove(row)
-        out = {"r": ring} | {k: b[k] for k in KEEP if k in b} | ({"holes": b["r"][1:]} if len(b["r"]) > 1 else {}) | ({"k": row["k"]} if row else {})
-        parts = CUT.get(tuple(ring[:2]))
-        lines += [json.dumps(p, separators=(",", ":")) for p in ([{**{a: v for a, v in out.items() if a != "ro"}, "r": q, "h": h, "k": k, "rs": rs} for q, h, k, rs in parts] if parts else [out])]
+        out = {"r": ring, **{k: b[k] for k in KEEP if k in b}, **({"holes": holes} if holes else {}), **({"k": row["k"]} if row else {})}
+        pieces = [out]
+        if parts := CUT.get(tuple(ring[:2])):
+            whole = {k: v for k, v in out.items() if k != "ro"}
+            pieces = [{**whole, "r": r, "h": h, "k": k, "rs": rs} for r, h, k, rs in parts]
+        lines += [json.dumps(piece, separators=(",", ":")) for piece in pieces]
     houses["buildings"] = [b for b in houses["buildings"] if not is_far(b)]
     pathlib.Path(__file__).with_name("backa-far.json").write_text("[\n" + ",\n".join(lines) + "\n]\n")
     for name, layer in (("buildings", houses), ("roofs", roofs)):

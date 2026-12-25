@@ -19,6 +19,7 @@ const hut = (x, z) => [x, z, { style: WOOD, walls: ['#7d4a38'], brick: 0, plain:
 // Backa Röd: concrete panels, plastered since, under low hipped roofs of dark sheet. Doors on the north or the west, balconies towards the sun
 const slab = (x, z, wall, to) => [x, z, { style: LAMELLA, walls: [wall], brick: 0, roof: 'hipped', pitch: 0.24, sheet: SHEET, eaves: 0.25, soffit: WHITE, stack: 0, sober: 1, lights: 0,
   balcony: { cols: [WHITE], from: NOWHERE, to }, dress: { stacks: [{ to, every: 11, w: 3.4, deep: 1.3, field: SHADE }] } }, 0, 0, SHEET];
+// S, E, W: south, east and west as the streets of Backa Röd run, turned by 25 degrees
 const S = [-0.42, -0.91], E = [0.91, -0.42], W = [-0.91, 0.42], PALE = '#d5d6cf', GREY = '#a9a59b';
 /** Six floors of orange-red plaster under a grey roof, balconies at the corners. */
 const POINT = { style: LAMELLA, walls: ['#b4573a'], brick: 0, roof: 'flat', felt: '#8f9495', cap: '#c9ccca', sober: 1, balcony: { cols: [WHITE], min: 6, every: 8, from: 1 } };
@@ -26,7 +27,7 @@ const POINT = { style: LAMELLA, walls: ['#b4573a'], brick: 0, roof: 'flat', felt
 const WHITES = { style: LAMELLA, walls: ['#e3e3de'], brick: 0, roof: 'gabled', wings: 1, pitch: 0.36, sheet: SHEET, eaves: 0.35, soffit: WHITE, stack: 0, sober: 1, balcony: { cols: [WHITE], min: 9, every: 9, from: 1 } };
 /** Twelve homes in two rows, the ridge along the row, pale sheet. */
 const ROW = { style: LAMELLA, walls: ['#d9d7cf'], brick: 0, roof: 'gabled', pitch: 0.3, sheet: '#8b918f', eaves: 0.3, soffit: WHITE, stack: 0, sober: 1, lights: 0 };
-const ROWS = [30, -3950, 110, -3860];
+const ROW_AREA = [30, -3950, 110, -3860]; // x0, z0, x1, z1, m: every house in it is one of these
 
 const CREAM = '#e6dcc4', TILES = '#d07a50', PLANTED = '#6d5d45';
 /** The old school: pale plaster under tiles. */
@@ -100,20 +101,37 @@ const LEVEL = [[328, -3484]]; // flat roofs
 /** The panels alone, for tests/solar-panels.mjs. */
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
+/** The parking decks: x, z and the height of the floor, m, as in the base map, for their cars stand on them; also for tests/solar-panels.mjs. */
+export const FLOORS = BACKA_DECKS.map(({ ring, floor }) => [...boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), floor]);
+
+/** Bällskär's pairs of houses and their stores, told by their size: the name of the look, or undefined. */
+function ballskarLook(b) {
+  const r = b.r[0], [x, z] = boxMiddle(r);
+  if (x < 860 || x > 1003 || z < -3920 || z > -3560 || r.length !== 8) return undefined;
+  const u = [r[2] - r[0], r[3] - r[1]], v = [r[4] - r[2], r[5] - r[3]], a = Math.hypot(...u) / 10, c = Math.hypot(...v) / 10, area = a * c, long = a > c ? u : v;
+  if (b.h > 50 && b.h < 62 && area > 120 && area < 170) return Math.abs(long[0]) > Math.abs(long[1]) ? 'backaPairSouth' : 'backaPairWest';
+  if (b.h < 32 && (b.c === 'garages' || (b.c === 'shed' && area > 34 && area < 52))) return 'backaStore';
+  return undefined;
+}
+
 export function settle(buildings) {
   let placed = settleHouses(buildings, HOUSES, LOOKS);
-  for (const { ring, floor } of BACKA_DECKS) { // as high as in the base map: their cars stand on them
-    const middle = boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), deck = buildings.find((b) => b.c === 'parking' && houseAt([middle], b.r[0]));
-    if (deck) Object.assign(deck, { floor, exact: 1 });
+  for (const place of FLOORS) {
+    const deck = buildings.find((b) => b.c === 'parking' && houseAt([place], b.r[0]));
+    if (deck) Object.assign(deck, { floor: place[2], exact: 1 });
   }
   for (const b of buildings) {
+    if (b.look) continue;
     const [x, z] = boxMiddle(b.r[0]);
-    if (!b.look && b.c === 'house' && x > ROWS[0] && x < ROWS[2] && z > ROWS[1] && z < ROWS[3]) { Object.assign(b, { look: 'backaRow', gables: 'V' }); placed++; continue; }
-    if (b.look || x < 860 || x > 1003 || z < -3920 || z > -3560 || b.r[0].length !== 8) continue;
-    const r = b.r[0], u = [r[2] - r[0], r[3] - r[1]], v = [r[4] - r[2], r[5] - r[3]], a = Math.hypot(...u) / 10, c = Math.hypot(...v) / 10, long = a > c ? u : v;
-    if (b.h > 50 && b.h < 62 && a * c > 120 && a * c < 170) { b.look = Math.abs(long[0]) > Math.abs(long[1]) ? 'backaPairSouth' : 'backaPairWest'; b.c = 'house'; }
-    else if (b.h < 32 && (b.c === 'garages' || (b.c === 'shed' && a * c > 34 && a * c < 52))) b.look = 'backaStore';
-    else continue;
+    if (b.c === 'house' && x > ROW_AREA[0] && x < ROW_AREA[2] && z > ROW_AREA[1] && z < ROW_AREA[3]) {
+      Object.assign(b, { look: 'backaRow', gables: 'V' });
+      placed++;
+      continue;
+    }
+    const look = ballskarLook(b);
+    if (!look) continue;
+    b.look = look;
+    if (look !== 'backaStore') b.c = 'house';
     placed++;
   }
   settleVillas(buildings, [0, -3950, 1003, -3450], ROOFS, LEVEL);
