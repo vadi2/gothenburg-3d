@@ -4,7 +4,8 @@
 import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', GREY = '#a9aaa8', BLACK = '#3c3e42', DARK = '#5a5c61'; // roofs, before the game darkens them
+const ORANGE = '#d9976f', ROSE = '#b5867a', BROWN = '#83594f', RED = '#a4615a', GREY = '#a9aaa8', BLACK = '#3c3e42', DARK = '#5a5c61', // roofs, before the game darkens them
+  PALE_RED = '#cd8f78', DUN = '#968a7e', TAUPE = '#8f7161', STONE_GREY = '#75706b';
 
 const block = (wall, felt, more) => ({ style: LAMELLA, felt, walls: [wall], roof: 'gabled', tiles: 1, plain: 1, ...more });
 const flat = (style, wall, felt, more) => ({ style, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.4, plain: 1, ...more });
@@ -24,32 +25,32 @@ export const LOOKS = {
   // The block on Göteborgsvägen: every house another.
   parkRed: { style: LAMELLA, walls: ['#96543f'], brick: 1, roof: 'hipped', sheet: '#c08478', balcony: { cols: ['#dcdcd6'], every: 3, min: 5 } },
   parkOrange: block('#b27a50', ORANGE, { brick: 1, dormers: 1, plain: 0, balcony: { cols: ['#e0ded6'], every: 4, min: 9 } }),
-  parkGreyHovding: { style: LANDSHOVDING, felt: '#b0605e', walls: ['#99a1a8'], seed: 60, roof: 'gabled', tiles: 1 },
-  parkPaleBrown: block('#e0cfa6', BROWN),
+  parkGreyHovding: { style: LANDSHOVDING, felt: '#c98c7c', walls: ['#99a1a8'], seed: 60, roof: 'gabled', tiles: 1 },
+  parkPaleBrown: block('#e0cfa6', '#a27e6d'),
   parkPaleOrange: block('#e2dccb', ORANGE, { dormers: 1 }),
   parkNewWhite: flat(LAMELLA, '#e2e1db', GREY),
-  parkCream: block('#e6dfc6', RED, { dormers: 1 }),
-  // The blocks at Fabriksgatan: dormers with red sheet in a brown roof.
-  parkPink: block('#d0a89e', BROWN, { dormers: 1 }),
-  parkIvory: block('#e3d9c6', BROWN, { dormers: 1 }),
-  parkMustard: block('#bd9c5e', ORANGE, { dormers: 1 }),
-  parkIvoryOrange: block('#e6d9b4', ORANGE),
-  parkBeige: block('#cfae90', BROWN, { roof: 'hipped', dormers: 1, plain: 0, balcony: { cols: ['#e6e4dc'], every: 5, min: 9 } }),
-  parkYellow: block('#dfca98', BROWN),
+  parkCream: block('#e6dfc6', '#c08374', { dormers: 1 }),
+  // The blocks at Fabriksgatan: dormers with red sheet in roofs of rose or orange tiles.
+  parkPink: block('#d0a89e', ROSE, { dormers: 1 }),
+  parkIvory: block('#e3d9c6', ROSE, { dormers: 1 }),
+  parkMustard: block('#bd9c5e', ORANGE, { joined: [6, 0.55], dormers: 5 }), // one ridge with the next house, round the corners
+  parkIvoryJoined: block('#e6d9b4', ORANGE, { joined: [6, 0.55], dormers: 5 }),
+  parkIvoryOrange: block('#e6d9b4', ORANGE, { roof: 'hipped' }),
+  parkBeige: block('#cfae90', ROSE, { roof: 'hipped', dormers: 1, plain: 0, balcony: { cols: ['#e6e4dc'], every: 5, min: 9 } }),
+  parkYellow: block('#dfca98', ORANGE, { roof: 'hipped' }),
   parkRow: block('#dcdcd8', BROWN),
   parkRowOrange: block('#d5d5d1', ORANGE),
   // Offices, dealers and works.
   parkOffice: { style: LAMELLA, hall: 3, walls: ['#92938f'], roof: 'hipped', sheet: '#3e3f43', plain: 1 },
   parkWhiteSlab: flat(LAMELLA, '#e8e9e7', GREY, { gable: '#e8e9e7', fresh: 1 }),
   parkHall: { style: INDUSTRY, hall: 1, walls: ['#7d675c'], brick: 1, roof: 'flat', felt: '#b4b6b6', cap: '#8f9192', board: 0.5 },
-  parkShop: { style: INDUSTRY, hall: 1, walls: ['#55575a'], roof: 'flat', felt: '#4b4d51', cap: '#a7a8a6', board: 0.5 },
   parkBlack: { style: MODERN, hall: 3, seed: 80, walls: ['#33353a'], roof: 'flat', felt: '#c9cac9', cap: BLACK },
   parkBlackTower: { style: MODERN, hall: 5, seed: 80, walls: ['#33353a'], roof: 'flat', felt: '#c9cac9', cap: BLACK },
   parkWorksWhite: { style: INDUSTRY, hall: 1, walls: ['#8d8f90'], roof: 'flat', felt: '#d6d7d6', cap: '#7f8183', board: 0.5 },
   parkWorksRed: { style: INDUSTRY, hall: 1, walls: ['#9d917b'], roof: 'gabled', sheet: '#8d4540' },
   parkWorksDark: { style: INDUSTRY, hall: 2, walls: ['#3a3c40'], roof: 'flat', felt: '#b9bab8', cap: BLACK, board: 0.6 },
   parkGarage: { style: INDUSTRY, hall: 1, walls: ['#8f836c'], roof: 'gabled', sheet: '#874842' },
-  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#b36a55', tiles: 1 },
+  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: ORANGE, tiles: 1 },
   parkPavilion: { style: MODERN, hall: 1, walls: ['#5e4a44'], roof: 'flat', felt: '#c4d8d0', cap: '#d5e2dc', board: 0.6 },
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#5f6462', cap: '#5d6064', board: 0.5 },
   parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },
@@ -66,7 +67,6 @@ export const LOOKS = {
   parkNursery: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', pitch: 0.4, felt: '#8a7a6c', tiles: 1, plain: 1 },
   parkBrickGlass: { style: MODERN, seed: 80, walls: ['#6d4339'], brick: 1, roof: 'flat', felt: '#66696e', cap: BLACK },
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
-  parkSheet: { style: INDUSTRY, hall: 1, walls: ['#a5adb8'], roof: 'gabled', sheet: '#c3ae84' },
   parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#8b7c6e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
   parkPassage: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, blind: 1, gable: '#ae8f59', roof: 'flat', felt: '#5f645e', cap: '#5f645e', noPlant: 1 },
   parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f645e', lights: 0, balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
@@ -83,6 +83,11 @@ export const LOOKS = {
   parkVillaCreamDark: villa('#e4dcc4', DARK),
   parkVillaYellowOrangeGambrel: villa('#d9c491', ORANGE, 1),
   parkVillaYellowBrown: villa('#d9c491', BROWN),
+  // Two houses newer than the villas they stand among: white flats of three floors under dark tiles with their garage, and a broad low roof of pale sheet.
+  parkFlatsDark: block('#e4e4df', '#4a5054', { dormers: 2 }),
+  parkGarageFlat: flat(PLAIN, '#d5d5d1', '#7d8388', { hall: 1 }),
+  parkPaleSheet: { style: WOOD, walls: ['#cfd3d4'], roof: 'gabled', pitch: 0.2, sheet: '#98a1a9' },
+  parkShed: { style: PLAIN, walls: ['#8b8f90'], roof: 'gabled', pitch: 0.3, sheet: '#6d7478', stack: 0 },
   parkVillaYellowDark: villa('#d9c491', DARK),
   parkVillaGreyRed: villa('#cdd0ce', RED),
   parkVillaGreyBrown: villa('#cdd0ce', BROWN),
@@ -119,13 +124,13 @@ const HOUSES = [
   [2421, 3555, 'parkRed'], [2417, 3535, 'parkOrange', 143], [2394, 3510, 'parkGreyHovding', 109], [2362, 3523, 'parkPaleBrown', 134], [2371, 3549, 'parkPaleOrange', 134], [2396, 3567, 'parkNewWhite', 143],
   [2378, 3476, 'parkCream'], [2348, 3467, 'parkPaleBrown', 134],
   // The two blocks at Fabriksgatan, and the houses round them.
-  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2318, 3577, 'parkMustard'], [2337, 3569, 'parkIvoryOrange', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
-  [2351, 3765, 'parkIvoryOrange', 109, 1],
+  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2318.2, 3577.2, 'parkMustard'], [2337, 3569, 'parkIvoryJoined', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
+  [2351, 3765, 'parkIvoryOrange', 109, 1], [2363.6, 3631, 'parkShed'], [2378.5, 3664.5, 'parkShed'],
   // Krokslätts Parkgata: rendered houses of two floors under tiles, two offices and the car dealer.
-  [2289, 3467, 'parkRowOrange'], [2247, 3478, 'parkRowOrange'], [2205, 3488, 'parkRow'], [2158, 3500, 'parkRow', 72], [2122, 3509, 'parkRow', 72], [2310, 3402, 'parkOffice', 124],
+  [2289, 3467, 'parkRowOrange'], [2247, 3478, 'parkRowOrange'], [2205, 3488, 'parkRowOrange'], [2158, 3500, 'parkRow', 72], [2122, 3509, 'parkRow', 72], [2310, 3402, 'parkOffice', 124],
   [2233, 3429, 'parkWhiteSlab', 205],
   // Along the river: a car hall, a shop, a black office with its tower, three works end to end and a long garage.
-  [2460, 3370, 'parkHall', 80], [2495, 3442, 'parkShop', 72], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
+  [2460, 3370, 'parkHall', 80], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
   [2561, 3743, 'parkWorksDark', 90], [2514, 3819, 'parkGarage', 42],
   // Offices and works between Krokslättsgatan and Åbäcksgatan.
   [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2224.5, 3738, 'parkWorkshopRibs', 75], [2220.5, 3738.3, 'parkLantern', 82],
@@ -135,21 +140,21 @@ const HOUSES = [
   ...POINTS.map(point), [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135],
   [2431, 3925, 'parkHipped', 135], [2381, 3941, 'parkHipped', 135], [2336, 3952, 'parkNursery'], [2341, 3968, 'parkNursery'], [2345, 3984, 'parkNursery'],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
-  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
+  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2348.6, 4157.8, 'parkForestSlate', 164, 1], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
   // The villas up the slope, those that show in the photo.
-  [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown'], [2094, 3664, 'parkVillaWhiteBrown'], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown'],
-  [2280, 3500, 'parkVillaWhiteBrown'], [2011, 3449, 'parkVillaWhiteOrange'], [2044, 3449, 'parkVillaWhiteBrown'], [1945, 3511, 'parkVillaWhiteRed'], [1980, 3422, 'parkVillaWhiteBrown'],
+  [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown', 0, 0, ORANGE], [2094, 3664, 'parkVillaWhiteBrown', 0, 0, ORANGE], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown', 0, 0, TAUPE],
+  [2280, 3500, 'parkVillaWhiteBrown', 0, 0, TAUPE], [2011, 3449, 'parkVillaWhiteOrange'], [2044, 3449, 'parkVillaWhiteBrown', 0, 0, ORANGE], [1945, 3511, 'parkVillaWhiteRed'], [1980, 3422, 'parkVillaWhiteBrown'],
   [2059, 3557, 'parkVillaWhiteOrange'], [2025, 3571, 'parkVillaWhiteOrange'], [2040, 3563, 'parkVillaWhiteOrange'], [1841, 3540, 'parkVillaWhiteBrown'], [2262, 3546, 'parkVillaWhiteDark'],
   [2140, 3664, 'parkVillaWhiteDark'], [2145, 3628, 'parkVillaWhiteDark'], [2058, 3673, 'parkVillaWhiteFlat'], [1994, 3585, 'parkVillaWhiteDark'], [2263, 3606, 'parkVillaWhiteOrange'],
-  [2167, 3577, 'parkVillaWhiteDark'], [2165, 3617, 'parkVillaWhiteBrownGambrel'], [2202, 3520, 'parkVillaWhiteDark'], [1760, 3617, 'parkVillaWhiteDark'], [2203, 3597, 'parkVillaWhiteOrangeGambrel'],
-  [2225, 3514, 'parkVillaWhiteBrownGambrel'], [1824, 3572, 'parkVillaWhiteBrownGambrel'], [2125, 3591, 'parkVillaCreamBrown'], [2084, 3516, 'parkVillaCreamDark'], [2034, 3617, 'parkVillaCreamRed'],
-  [1963, 3493, 'parkVillaCreamBrownGambrel'], [1940, 3484, 'parkVillaCreamBrownGambrel'], [2066, 3442, 'parkVillaCreamDark', 72], [2180, 3646, 'parkVillaYellowBrown'], [2124, 3679, 'parkVillaYellowBrown'],
-  [2237, 3555, 'parkVillaYellowBrown'], [2228, 3586, 'parkVillaYellowBrown'], [2176, 3528, 'parkVillaYellowBrown'], [1964, 3454, 'parkVillaYellowBrown'], [2159, 3659, 'parkVillaYellowDark'],
-  [2156, 3534, 'parkVillaYellowDark'], [2049, 3491, 'parkVillaYellowDark'], [2078, 3615, 'parkVillaGreyRed'], [2055, 3624, 'parkVillaGreyRed'], [2025, 3493, 'parkVillaGreyBrown', 86],
-  [1990, 3451, 'parkVillaGreyBrown', 66, 1], [2056, 3525, 'parkVillaYellowOrangeGambrel'], [1912, 3501, 'parkVillaGreyBrown'], [2304, 3502, 'parkVillaGreyDark'], [2217, 3561, 'parkVillaGreyDark'],
-  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown'], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange'],
-  [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1], [2074, 3479, 'parkVillaSlateDark'], [2087, 3699, 'parkVillaRustDark'], [1946, 3438, 'parkVillaRustBrown', 66, 1],
+  [2167, 3577, 'parkVillaWhiteDark'], [2165, 3617, 'parkVillaWhiteBrownGambrel', 0, 0, TAUPE], [2202, 3520, 'parkVillaWhiteDark'], [1760, 3617, 'parkVillaWhiteDark'], [2203, 3597, 'parkVillaWhiteOrangeGambrel'],
+  [2225, 3514, 'parkVillaWhiteBrownGambrel', 0, 0, ORANGE], [1824, 3572, 'parkVillaWhiteBrownGambrel'], [2125, 3591, 'parkVillaCreamBrown', 0, 0, TAUPE], [2084, 3516, 'parkVillaCreamDark'], [2034, 3617, 'parkVillaCreamRed', 0, 0, ORANGE],
+  [1963, 3493, 'parkVillaCreamBrownGambrel'], [1940, 3484, 'parkVillaCreamBrownGambrel'], [2066, 3442, 'parkVillaCreamDark', 72], [2180, 3646, 'parkVillaYellowBrown', 0, 0, ORANGE], [2124, 3679, 'parkVillaYellowBrown', 0, 0, STONE_GREY],
+  [2237, 3555, 'parkVillaYellowBrown', 0, 0, ORANGE], [2228, 3586, 'parkVillaYellowBrown', 0, 0, DUN], [2176, 3528, 'parkVillaYellowBrown', 0, 0, ORANGE], [1964, 3454, 'parkVillaYellowBrown'], [2159, 3659, 'parkVillaYellowDark'],
+  [2156, 3534, 'parkVillaYellowDark'], [2049, 3491, 'parkVillaYellowDark', 0, 0, STONE_GREY], [2078, 3615, 'parkVillaGreyRed', 0, 0, PALE_RED], [2055, 3624, 'parkVillaGreyRed', 0, 0, ORANGE], [2025, 3493, 'parkVillaGreyBrown', 86, 0, DUN],
+  [1990, 3451, 'parkVillaGreyBrown', 66, 1], [2056, 3525, 'parkVillaYellowOrangeGambrel'], [1912, 3501, 'parkVillaGreyBrown'], [2304.6, 3494.3, 'parkPaleSheet'], [2217, 3561, 'parkVillaGreyDark', 0, 0, DUN],
+  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown', 0, 0, DUN], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange', 0, 0, '#cd8672'],
+  [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1, DUN], [2078.4, 3478.9, 'parkFlatsDark'], [2082.3, 3459, 'parkGarageFlat'], [2087, 3699, 'parkVillaRustDark'], [1946, 3438, 'parkVillaRustBrown', 66, 1],
   [1886, 3537, 'parkVillaRustBrownGambrel'],
 ];
 

@@ -14,6 +14,7 @@ const INSIDE = 34;                                   // m from the middle of the
 const PIECE = 2.4;                                   // m of arbour: two hoops and a pair of trees
 const IRON = [0.012, 0.012, 0.013], BARK = [0.075, 0.056, 0.04], LEAF = [0.24, 0.39, 0.12];
 const PETALS = [[0.72, 0.7, 0.62], [0.1, 0.17, 0.05], [0.12, 0.2, 0.06], [0.3, 0.16, 0.42], [0.72, 0.7, 0.62], [0.09, 0.15, 0.05]]; // white, lilac, and plants not in flower
+const DROP = { high: 0.28, wide: 0.21 };             // m, a drop of glass; read off a photo beside the hoops
 const ARCH = { wide: 0.34, high: 0.5, step: 0.27 };  // m, the fence
 
 export default {
@@ -58,10 +59,19 @@ export default {
         bodies.push({ body, places, many: Math.round(level.many * (closed ? 1 : 0.6)) });
       }
       ctx.posts.push({ kind: 'planting', shade: [], items: runs.flatMap(({ ends: [a, b] }) => [-1, 1].map((s) => ({ x: a.x, z: a.z, rot: 0, s, bx: b.x - a.x, bz: b.z - a.z, nx: -a.dz * s * (half + thick / 2), nz: a.dx * s * (half + thick / 2) }))), parts: (t) => [[t.nx, t.nz, t.bx + t.nx, t.bz + t.nz, thick / 2]] });
-      // Glass drops, in threes at different heights.
-      const drops = [];
-      for (const { places, L } of runs) places.forEach((p, i) => { for (const [k, y] of [[-0.3, 2.5], [0.02, 2.72], [0.3, 2.36]]) if ((i + k * 10) % 3 !== 0) drops.push(p.clone().multiply(new THREE.Matrix4().makeTranslation((rand() - 0.5) * 0.3, y - 0.1 * rand(), k * L))); });
-      glasses = set(drop(THREE), glass(THREE), 'arbour-glass', drops, false);
+      // Glass drops at different heights, to the left and right of the middle: from the two hoops of a piece and from the rod along the top.
+      const drops = [], wires = [];
+      for (const { places, L } of runs) places.forEach((p, i) => {
+        for (const along of [-1, 0, 1]) {
+          if ((i + along + 3) % 3 === 0) continue;
+          const from = hoop(along ? 0.5 + (rand() - 0.5) * 0.24 : 0.5), wire = 0.25 + 0.4 * rand();
+          drops.push(p.clone().multiply(new THREE.Matrix4().makeTranslation(from.x, from.y - wire, (along * L) / 4)));
+          wires.push(wire);
+        }
+      });
+      const egg = drop(THREE);
+      egg.setAttribute('aWire', new THREE.InstancedBufferAttribute(new Float32Array(wires), 1));
+      glasses = set(egg, glass(THREE), 'arbour-glass', drops, false);
 
       // Beds: soil draped over the ground, plants, fence.
       const pos = [], index = [], plants = [], arches = [], fences = [];
@@ -189,22 +199,31 @@ function foliage(THREE, closed, L) {
   return mergeGeometries(parts);
 }
 
-/** A drop of glass on its wire, hanging from 0. */
+/** A drop of glass on its wire of 1 m, which glass() draws as long as aWire says, hanging from 0: an egg, fullest below its middle. */
 function drop(THREE) {
-  const outline = [[0.0, 0], [0.004, 0.02], [0.03, 0.05], [0.07, 0.13], [0.1, 0.22], [0.1, 0.28], [0.07, 0.345], [0, 0.37]].map(([r, y]) => new THREE.Vector2(r, -y)).reverse();
-  const g = mergeGeometries([new THREE.LatheGeometry(outline, 10), new THREE.CylinderGeometry(0.003, 0.003, 0.5, 3).translate(0, 0.25, 0)]);
-  return g;
+  const { high, wide } = DROP, n = 11;
+  const outline = Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI; return new THREE.Vector2(Math.sin(a) * (wide / 2) * (1 + 0.16 * Math.cos(a)), -high / 2 - Math.cos(a) * (high / 2)); }); // from the foot up
+  return mergeGeometries([new THREE.LatheGeometry(outline, 14), new THREE.CylinderGeometry(0.003, 0.003, 1, 3).translate(0, 0.5, 0)]);
 }
 
-/** Clear in the middle, bright at the rim, like a drop of water. */
+/** Clear glass among leaves: it shows the light of the sky in its bowl, the dark leaves overhead near its top, bright streaks at its sides and a seam round its middle. */
 function glass(THREE) {
   const m = new THREE.MeshLambertMaterial({ color: 0xdfeaea, transparent: true, depthWrite: false });
   m.name = 'arbour-glass';
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-      float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
-      diffuseColor.a = 0.1 + 0.75 * rim * rim * rim;
-      outgoingLight += vec3(0.5) * smoothstep(0.93, 0.99, dot(normalize(vNormal), normalize(normalize(vViewPosition) + vec3(-0.5, 0.8, 0.2))));
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aWire;\nvarying float vDown;').replace('#include <begin_vertex>', `#include <begin_vertex>\nif (position.y > 0.0) transformed.y *= aWire;\nvDown = -position.y / ${DROP.high.toFixed(3)};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDown;').replace('#include <opaque_fragment>', `
+      vec3 out1 = normalize(vNormal), eye = normalize(vViewPosition);
+      float rim = 1.0 - abs(dot(out1, eye));
+      float bowl = smoothstep(0.5, 0.95, vDown), dark = smoothstep(0.42, 0.2, vDown) * smoothstep(0.75, 0.3, rim + 0.25 * sin(out1.x * 9.0));
+      float streak = smoothstep(0.12, 0.02, abs(abs(out1.x) - 0.62)) * smoothstep(0.12, 0.3, vDown) * smoothstep(0.75, 0.5, vDown);
+      float seam = smoothstep(0.022, 0.008, abs(vDown - 0.6));
+      float bright = 0.35 * bowl + 0.55 * streak + 0.3 * seam + 0.5 * rim * rim;
+      if (vDown > 0.0) {
+        outgoingLight *= 0.7 + 1.6 * bright - 0.62 * dark;
+        diffuseColor.a = clamp(0.16 + bright + 0.45 * dark, 0.0, 0.92);
+      } else outgoingLight *= 0.4; // the wire
+      outgoingLight *= 1.0 + 2.5 * smoothstep(0.93, 0.99, dot(out1, normalize(eye + vec3(-0.5, 0.8, 0.2))));
       #include <opaque_fragment>`);
   };
   return m;

@@ -110,17 +110,10 @@ export const SEEN = [
   { at: [-954, -1636], style: 2, wall: '#cfc8b6', roof: '#8a5548', tiles: 1, bays: [[-967, -1629, 7.8, 5.6, 0]] }, // Nordenskiöldsgatan 20
   { at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' },  // Bäckebron
   { at: [-745, -1716], style: 2, wall: '#cdbb94', brick: 1, seed: 91, roof: '#8f4a40', iron: 1, towers: [[-742.6, -1713.8, 3.1, 'hood', 0.6, 1]] }, // Olivedalsgatan's corner, 1904, docs/reference/annedal.md
-  // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
-  { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },
   // The canal and the harbour
   // Järntorget
   { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#8f5a50', cap: '#66788e', towers: [[-848.2, -857.6, 2.4, 'onion', 2.2], [-828.4, -853.8, 2.6, 'onion', 2.8], [-807, -859.2, 2.4, 'onion', 2.2]] },
   { at: [-786, -872], style: 2, wall: '#ddd0c6', roof: '#96493c' },
-  // Korsvägen, docs/reference/korsvagen-liseberg-orgryte.md: the block above the corner house of 1912, which is in districts/skanegatan.js
-  { at: [1098, -1168], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
-  { at: [1099, -1161], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 }, // the same house, cut by cut_levels.py
-  { at: [1080, -1149], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
-  { at: [1083, -1190], style: 3, wall: '#7c594c', brick: 1, roof: '#a5533c', tiles: 1 },
 ];
 export const BALCONY = ['#d8d4c8', '#c9b98e', '#8fa3a0', '#b7a48c', '#7f8f9c', '#a8553f'];
 export const TILE_ROOF = ['#97523c', '#84452f', '#7c4534', '#6b3828', '#5a352c', '#403c3a'];

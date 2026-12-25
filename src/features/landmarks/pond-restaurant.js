@@ -3,6 +3,7 @@
 // canvas on posts along its whole curve. With its terrace, the low pavilion and the white chairs on the shore. Outlines, eaves and the canvas from
 // the city's base map, the roofs from its aerial photo (docs/reference/slottsskogen-houses.md); the north front, the block, the terrace and the shore are read off four
 // photos (looked at only), heights scaled from the widths of the outline. The house's name is left out, the plain words on the wall are real.
+// The ground of the terraces: pipeline/pond_terraces.py, their other tables: src/yards/pond-terraces.js.
 // Guesses: the whole east side, how steep the roofs are, the windows of the rounded end, how the pavilion looks close up, where each table stands.
 // Local frame: x along the north front to the east, the front at -z, y = 0 on the terrace in front of the door.
 import { C, paint } from '../../core/landmark-kit.js';
@@ -11,7 +12,7 @@ import { LIT, ROOM, UNLIT, edges, lid, rect } from './facade.js';
 
 const WALL = paint('#d2c195', 'ochre'), FOOT = paint('#bcad87', 'ochre'), WHITE = paint('#deddd8', 0), EAVE = paint('#d2cfc6', 0), FELT = paint('#4b4c4b', 0), BOX = paint('#5c6467', 0), ROOFING = paint('#73787d', 0), PALE = paint('#92979b', 0), PIPE = paint('#d9d3bd', 0);
 const LETTER = paint('#86433b', 0), CLOTH = paint('#ddd6c4', 0), FOLD = paint('#c3bfb4', 0), PLUM = paint('#54404a', 0), TEAK = paint('#75502f', 'wood'), LATH = paint('#7f6b52', 0), STEEL = paint('#2c2f31', 0), WICKER = paint('#474a52', 0), CANE = paint('#8d7d68', 0), TOP = paint('#d6d3cb', 0);
-const PAVE = paint('#9d8f84', 'paving'), STONE = paint('#a29d93', 'step'), POT = paint('#a2664a', 0), SHEET = paint('#7d8c7c', 0), GLOBE = paint('#fff1d2', 42), LEAF = ['#33491f', '#3f5727', '#2b3f1d', '#4b6430'].map((h) => paint(h, 0));
+const STONE = paint('#a29d93', 'step'), POT = paint('#a2664a', 0), SHEET = paint('#7d8c7c', 0), GLOBE = paint('#fff1d2', 42), LEAF = ['#33491f', '#3f5727', '#2b3f1d', '#4b6430'].map((h) => paint(h, 0));
 
 const ORIGIN = [-1178, 2660], TURN = -26.6, COS = Math.cos((TURN * Math.PI) / 180), SIN = Math.sin((TURN * Math.PI) / 180);
 /** From the map's metres to the house's own. */
@@ -185,11 +186,6 @@ function house(p, f, drop, ground) {
 }
 
 function terrace(p, f, fine, ground) {
-  // Slabs laid on the ground between the house and the path round it.
-  const inner = [[-13.3, -15], [-13.3, -10], [-13.3, -5], [-9.2, -5], [-9, 0.7], [-8.7, 6.35], [-8.2, 9.6], [-7.15, 12.75], [-5.45, 15.25], [-3.5, 17.15]], outer = [[-17.3, -14.2], [-17.8, -10.8], [-18.3, -7], [-18.3, -3.5], [-18.2, 0.7], [-18, 6.3], [-17, 11.4], [-14.8, 16.8], [-11.6, 21.2], [-7.5, 24.6]];
-  const pave = (a, b, c, d, n, m) => { p.bare(a, b, c, d); const q = (u, v) => { const x = (a[0] * (1 - u) + b[0] * u) * (1 - v) + (d[0] * (1 - u) + c[0] * u) * v, z = (a[1] * (1 - u) + b[1] * u) * (1 - v) + (d[1] * (1 - u) + c[1] * u) * v; return [x, ground(x, z) + 0.05, z]; }; for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) f.quad(PAVE, q(i / n, k / m), q((i + 1) / n, k / m), q((i + 1) / n, (k + 1) / m), q(i / n, (k + 1) / m), [0, 1, 0]); };
-  for (let i = 0; i + 1 < inner.length; i++) pave(inner[i], inner[i + 1], outer[i + 1], outer[i], 3, 4);
-  pave([-4.1, -15.05], [-13.3, -15.05], [-15, -17.6], [-4.1, -18.5], 5, 2);
   // Plum-coloured posts under the canvas, one row along its outer edge.
   const IN = 3.35, OUT = 2.35, posts = RIM.map((v, i) => [v, SHELTER[i]]); // each post, and the place on the wall behind it
   const between = ([a, b], t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -203,7 +199,7 @@ function terrace(p, f, fine, ground) {
   for (const [x, z] of SHADES) umbrella(p, f, x, z, ground(x, z) + 0.05, hash01(x) * 0.5, 3.5);
   for (const [x, z] of LAWN) umbrella(p, f, x, z, ground(x, z), 0.4, 3.2);
   for (const [x, z] of CLOSED) { const y = ground(x, z); p.cyl(0.03, 0.03, 3, 6, WHITE, x, y + 1.5, z); p.cyl(0.07, 0.24, 1.9, 8, FOLD, x, y + 2, z); crate(fine, x, z, 0, 0.6, 0.6, y, y + 0.1, STONE); }
-  const seats = [...SHADES.flatMap(([x, z]) => (x < -16 ? [[x - 0.2, z + 0.6]] : [[x - 1, z - 0.8], [x + 1, z + 0.9]])), ...LAWN.map(([x, z]) => [x + 0.5, z + 0.7]), [-12, -17.4], [-8.4, -17.1], [-5.2, -16.9], [-11.6, -3], [-11.8, 0.6], [-11.6, 4.4], [-11, 8.4], [-9.8, 12.2], [-7.8, 15.6], [-5, 18.4], [-15.8, 8.6], [-12.7, 16.9]];
+  const seats = [...LAWN.map(([x, z]) => [x + 0.5, z + 0.7]), [-12, -17.4], [-8.4, -17.1], [-5.2, -16.9], [-11.6, -3], [-11.8, 0.6], [-11.6, 4.4], [-11, 8.4], [-9.8, 12.2], [-7.8, 15.6], [-5, 18.4]];
   seats.forEach(([x, z], i) => table(p, fine, x, z, ground(x, z) + 0.05, i * 1.3, i % 3 ? 3 : 4, i % 5 < 3 ? CANE : WICKER));
   // White garden tables on the lawn north of the house, in no order, as the aerial photo shows them.
   GARDEN.forEach(([x, z], i) => gardenTable(fine, x, z, ground(x, z), hash01(i * 5.3) * 1.57));

@@ -1,11 +1,13 @@
-// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
+// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5800, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
 import { signedArea } from '../shapes.js';
-import { PALETTE } from '../colours.js';
-import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { PALETTE, SHED_WALLS } from '../colours.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { all, nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
+import { HOUSES as STABBETORGET } from './stabbetorget.js';
+import { HOUSES as CHURCH } from './bjorkekarr-church.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -22,6 +24,11 @@ const estate = (felt, to, more) => tiled(YELLOW, felt, '#eceae4', to, more);
 const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
 const black = (to) => ({ ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to } });
 const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, ...side } });
+/** White walls down to the ground and a grey roof: flat, or one slope that falls towards `to` with its edge along `ridge`, both [east, north]. */
+const cube = (to, ridge, pitch) => flat(['#eceae4'], '#626f75', { noPlant: 1, fresh: 1, ...(to && { roof: 'skillion', sheet: '#626f75', falls: [5500 + to[0] * 9000, 1000 + to[1] * 9000], ridge, pitch, eaves: 0 }) });
+const [WEST, EAST, NORTH, SOUTH] = [[-0.86, 0.51], [0.86, -0.51], [0.51, 0.86], [-0.51, -0.86]], [ALONG, ACROSS] = [NORTH, EAST];
+/** The low shops at Spåntorget: white walls, glass towards the square behind the posts that far-yards-plan.js puts there. */
+const arcade = (to, felt) => ({ style: MODERN, walls: ['#dddbd3'], blind: 1, gable: '#dddbd3', roof: 'flat', felt, cap: '#3a4045', noPlant: 1, shop: { to: [to], h: 2.4, canopy: '#dddbd3', portal: null } });
 const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 };
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 /** A round slab on a roof in `n` strips, and a ring of `n` pieces on it; metres. */
@@ -54,6 +61,19 @@ const children = flat(['#a9b0af'], '#66727c', {
 });
 const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#3b3c3c', walls: ['#3b3c3c'], roof: 'flat', cap: '#a9a79f', board: 1.1, noPlant: 1, street: 1, hall: 2, bands: { col: '#a9a79f', from: 0, to: 0.4 },
   works: [box(5176.8, -1447.9, 5.3, 3.4, 3.6, 'concrete'), box(5175.8, -1349.9, 5.3, 3.2, 3.6, 'concrete'), box(5189, -1436, 0.3, 14, 1.7, 'concrete'), box(5188.8, -1387, 0.3, 66, 1.7, 'concrete')] };
+/** The deck's southern part, 100 m long: a planted roof, brown in the photo, two fields of solar panels and two stair houses. */
+const deckSouth = { ...deck, board: 0, felt: '#6d5836', works: [box(5177.4, -1342, 5, 7, 3, 'slate'), box(5193, -1253.8, 4.5, 4, 3, 'slate')],
+  solar: { at: [[5183.5, -1335.8, 5196.4, -1259.5, 13.5], [5200, -1339.3, 5209.8, -1284, 13.4], [5207.6, -1283, 5209, -1271, 7]] } };
+/** The school's southern house: a planted strip in the north, a high wall along it, and a slope of grey sheet down to the south with a small white-fronted gable three times. */
+const gable = ([x, z]) => { // x, z: the foot of its front, in the middle
+  const [ax, az] = [0.955, -0.296], [bx, bz] = [-0.296, -0.955], at = (u, v) => [x + ax * u + bx * v, z + az * u + bz * v]; // along the eaves, up the slope
+  return [[0, 7, 0, 'slate'], [-0.12, 0.06, 0.12, 'white']].map(([from, to, more, skin]) => ({ at: [...at(-2.2 - more, from), ...at(-2.2 - more, to), ...at(2.2 + more, to), ...at(2.2 + more, from)], skin, walls: 0.6, rise: 1.4 + more }));
+};
+const southern = flat(['#8e4a3a'], '#4a4630', { style: WOOD, noPlant: 1, works: [
+  { at: [4825.6, -744.4, 4861.4, -755.5, 4862.4, -752.6, 4824.4, -741.1], skin: 'moss', walls: 0.35 }, { at: [4809.9, -741.9, 4824.8, -746.4, 4824.6, -740.6, 4811.2, -736.4], skin: 'moss', walls: 0.35 },
+  { at: [4811, -735.6, 4862.8, -751.9, 4866.6, -739.3, 4815.3, -723.4], skin: ['white', 'slate'], walls: 0.4, rise: 3, ridge: 0 },
+  ...[[4825, -726.3], [4845.2, -732.6], [4856, -736]].flatMap(gable),
+] });
 const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.
@@ -64,14 +84,19 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4723.9, -1146.2, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])], [4704, -1099, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])],
   [4756.9, -1075.8, tiled(YELLOW, '#bd6c57', '#3f4648', [-0.6, -0.8])], [4893.9, -1031.4, tiled(['#a9583f'], '#bc6450', '#46536a', [0, -1])],
   [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
-  [4836.7, -911, tiled(YELLOW, '#cf7a45', '#e8d9a0', [0, -1])], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.2], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  // The slab, pale render, yellow and brown balconies, green sheet and a white lift house; the shops at its foot
-  [4790.3, -890.7, flat(['#e8dcb8'], '#8fbba0', { gable: '#8d7a62', noPlant: 1, works: [box(4788, -896.5, 6, 4, 2)], balcony: { cols: ['#d8b23c', '#7a5a34'], every: 3, from: 1, min: 14, to: [-0.1, -0.99] } })],
-  [4811.7, -856.9, { style: MODERN, walls: ['#96523f'], brick: 1, roof: 'flat', felt: '#4c5650', cap: '#9cc2a6' }],
-  [4846.95, -786.7, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
+  ...CHURCH, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
+  // The school: a low pale corner, the long wing and the one along the street under tiles, six pale stacks on that, the hall with solar panels (walls white where one shows), and the house south of the yard
+  [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
+  [4834.6, -802.9, { ...tiled(RED, '#e08a55'), balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
+    chimneys: [{ at: [0.13, 0.48, 0.6, 0.97], off: 0.15, size: [0.45, 0.4], up: 0.8, col: '#cfdad4' }, { at: [0.53], off: 0.15, size: [0.6, 0.45], up: 0.9, col: '#c4615a' }] }],
+  [4801.4, -769.8, tiled(RED, '#d58a58', null, null, { balcony: null, roof: 'gabled', pitch: 0.2, plain: 1, stack: 0,
+    chimneys: [{ at: [0.26, 0.34, 0.43, 0.52, 0.61, 0.7], off: 0.2, size: [0.8, 0.7], up: 1, col: '#cfdad4' }] })],
+  [4886.25, -786.85, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
     [4872.8, -810, 4875.8, -799, 3.6], [4876.2, -813, 4880.3, -799, 1.8], [4880.9, -822, 4891.6, -789, 3.2], [4883.2, -797.2, 4887.4, -783.6, 4.9], [4879, -787, 4881, -780.7, 4.6], [4880.7, -778.1, 4885.2, -760.7, 6.4],
     [4890.3, -782.1, 4898.3, -756.9, 6.6], [4896.7, -784.5, 4904.7, -759.4, 5.8]] } })],
+  [4838.1, -739.6, southern],
   [4934.2, -925.1, school], [4937.6, -906.7, school], [4914.6, -897.8, school], [4928.9, -889, school],
   // The new houses west of the street, on a deck with a garden
   [4736.6, -1287.4, white(4737, -1288)], [4711.5, -1244.6, white(4712, -1245)], [4699, -1217.5, white(4699, -1218)], [4688.3, -1189.9, white(4688, -1190)],
@@ -102,12 +127,26 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   // The hospital: the high house, white since its new cladding
   [4964.7, -1543.9, flat(['#e2e4e2'], '#dfe4e5', { style: MODERN, noPlant: 1, works: [box(4966, -1543, 14, 22, 3.6, 'slate')] })],
   // The one with the helipad, and the parking deck
-  [5010.95, -1393.25, children], [5188.95, -1398.85, deck, DECK.high * 10, 1],
+  [5010.95, -1393.25, children], [5188.95, -1398.85, deck, DECK.high * 10, 1], [5195.7, -1299.2, deckSouth],
+  // South-east of them a white-roofed one of two storeys round a yard, with its plant in the south-west, and the dark one beside it: walls of both and the height of the second are a guess
+  [5133.8, -1289.9, flat(['#cfcabd'], '#cdd5d3', { noPlant: 1, works: [box(5125.6, -1276.5, 7, 9, 3, 'white')] })], [5098.4, -1295, { style: INDUSTRY, walls: ['#7d8285'], roof: 'flat', felt: '#454b54', noPlant: 1 }, 46, 1],
+  // Behind the wards in the north, and the workshop at the western gate
+  [5168, -1677.1, flat(['#b9b4a8'], '#66717a', { noPlant: 1 })], [5011.9, -1515.6, { style: INDUSTRY, walls: ['#9aa0a2'], roof: 'flat', felt: '#7b858b', noPlant: 1 }],
+  // North of it a long low house with a ribbed roof, not in the map: its height and walls are a guess
+  [5024.4, -1463.2, flat(['#c3c6c4'], '#7a8790', { noPlant: 1, works: [{ at: [5004, -1467.5, 5004, -1459, 5045, -1459, 5045, -1467.5], skin: 'steel', walls: 0.35, rise: 0.12, rows: 11, fill: 0.93 }] })],
   // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
   ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
   [5435, -804.8, garages('#8f9391'), 30, 1],
-  // White houses with flat, dark roofs on the hill between Spåntorget and Robertshöjd; the walls that show in the photo are white, one end of the small ones is round
-  ...[[5533.7, -1082.2], [5514.7, -1072.2], [5498.0, -1054.9], [5543.2, -1047.2], [5513.1, -1037.5], [5534.5, -1033.6], [5485.4, -1033.8], [5526.0, -1019.2], [5475.0, -1016.6], [5500.4, -1013.1], [5551.8, -1012.2], [5517.9, -1004.8], [5509.9, -990.2], [5484.9, -988.4], [5535.2, -984.9], [5501.4, -975.2], [5501.5, -957.2]].map(([x, z]) => [x, z, flat(['#eceae4'], '#626f75', { noPlant: 1 })]),
+  // White houses on the hill between Spåntorget and Robertshöjd, each roof one slope: single ones with a round bay in the east, two long ones for two homes, and five pairs of two storeys with a low house between them and a terrace on either end
+  ...all(cube(WEST, ALONG, 0.24), [[5474.6, -1016.9], [5514.7, -1072.2], [5533.6, -1082.2], [5542.8, -1047.5], [5534.5, -1033.6], [5526.4, -1019.3], [5518.5, -1005], [5510.7, -990.8], [5485.1, -1034.5], [5497.8, -1055.5]]),
+  [5502.8, -975.5, cube([-0.95, 0.32], [0.32, 0.95], 0.24)], [5501.2, -958.7, cube([-1, 0], [0, 1], 0.24)],
+  ...all(cube(), [[5480, -1015.8], [5520.1, -1071], [5539.1, -1081.2], [5548.3, -1046.4], [5539.9, -1032.5], [5531.9, -1018.2], [5524, -1004], [5516.1, -989.6], [5508.6, -975.6], [5507.1, -960.4], [5527.3, -1084.1]]),
+  ...all(cube(SOUTH, ACROSS, 0.2), [[5517.1, -1043.8], [5502.2, -1019.1], [5487.4, -994.2], [5553.4, -1018.5], [5537.1, -991.2]]),
+  ...all(cube(NORTH, ACROSS, 0.2), [[5511.2, -1034.2], [5496.3, -1009.4], [5481.4, -984.4], [5547.4, -1008.7], [5531.2, -981.3]]),
+  // ... 2.6 to 2.8 m over the ground uphill; below 3 m extrude.js would start their walls lower
+  ...[[5515.9, -1037.8], [5501, -1013], [5486.1, -988], [5552.2, -1012.3], [5535.9, -984.9]].map(([x, z]) => [x, z, cube(EAST, ALONG, 0.22), 30, 1]),
+  ...all({ ...cube(), felt: '#b3aca2' }, [[5519.2, -1047.9], [5504.5, -1023], [5489.6, -998.1], [5555.7, -1022.4], [5539.4, -995], [5508.9, -1030.3], [5494.1, -1005.5], [5479.1, -980.5], [5545.2, -1004.8], [5528.9, -977.5]]),
+  [5513.4, -1009.1, { ...cube(), felt: '#dfe2e1' }], [5523.5, -961.6, cube(EAST, ALONG, 0.24)],
   // North of Björkekärr: four more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
   ...[[4285.4, -1955.8], [4355.2, -1944], [4220.2, -1924.2], [4390.3, -1917.5]].map(([x, z]) => [x, z, ROSENDAL.rosRender]),
   [4216.8, -2076.5, flat(['#ddd6c4'], '#5c666d', { works: [box(4231, -2094, 11, 12, 2.4, 'slate')] })], [4188.8, -2031.5, flat(['#ddd6c4'], '#5c666d')],
@@ -128,21 +167,79 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5277.9, -1214.8, point(5278, -1215, '#93503f', '#69737a')], [5292, -1169.6, point(5292, -1169.5, '#93503f', '#747f7a', 2.6)], [5307.3, -1134.2, point(5307, -1134, '#93503f', '#747f7a', 2.6)],
   // Spåntorget: one block under black sheet round its yard, French windows; the shops south of it
   [5341.4, -1016.4, { style: LAMELLA, walls: ['#9a4f3c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#454c50', pitch: 0.3, balcony: { cols: ['#e3e4e1'], every: 2, from: 1, min: 12, court: 1 } }],
-  [5332.6, -927.7, flat(['#9a4f3c'], '#77797a', { style: MODERN, brick: 1 })],
+  [5332.2, -925.9, arcade([-0.43, 0.9], '#77797a')],
   // The point house in the park behind it, with roof terraces
   [5379.4, -942, flat(['#9a4f3c'], '#4f5961', { brick: 1, balcony: { cols: ['#e3e4e1'], every: 2, from: 0, min: 5, to: [0.4, -0.9] } })],
-  [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
+  [5314.3, -962.2, arcade([0.43, -0.9], '#59656d')],
 ]);
 
 /** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */
 LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
 const COLONY = [4500, -1810, 4790, -1490], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
 
+/** Garages and sheds whose doors face a known way, `d` in far-houses.json: 0 to 7, eighths of a turn from east over north. */
+const doorway = (d) => `eastEstateDoors${d}`;
+for (let d = 0; d < 8; d++) LOOKS[doorway(d)] = { style: PLAIN, walls: SHED_WALLS, roof: 'flat', gates: [Math.cos((d * Math.PI) / 4), Math.sin((d * Math.PI) / 4)] };
+
+/**
+ * Rows cut into homes: `d` in far-houses.json is the way their fronts look, `t` the place in the row from left to right.
+ * The 29 rows of Robertshöjd south of Spåntorget (1961 to 1963) have eight homes each. Two and two share a wall with a chimney of each on either side of the ridge; the homes at the ends are wider. A shed in dark
+ * boards runs from every party wall to the lane: all this as in the photo from above. Red brick, low roofs, boards on the upper part of the gables, dark sheds behind white posts and a white edge, windows that join a
+ * French one with a white panel, glass porches towards the garden: as in the photos and the text of the city museum's programme. Where in the wall each window is, and who has a porch, is a guess.
+ */
+const TRIM = '#eceae3', BOARDS = '#4a382d', SOOT = '#2e2825', FELT = '#7c8688';
+const pane = (win, u, w, y) => ({ win, u, w, y }), DOWN = [0.95, 2.15], UP = [3.1, 4.25], flip = (wide, parts) => parts.map((p) => ({ ...p, u: wide - p.u - p.w }));
+const french = (u) => [pane(2, u, 1.5, UP), { board: TRIM, raised: 1, u: u + 0.8, w: 0.7, y: [2.45, 3.02] }];
+const FRONT = [{ door: '#6b4a35', u: 2.2, w: 0.95, over: 1 }, pane(2, 3.75, 1.4, DOWN), ...french(3.3), pane(1, 2.2, 0.55, [3.65, 4.25])];
+const GARDEN = [{ door: TRIM, u: 3.75, w: 0.9, glass: 1 }, pane(2, 0.7, 1.4, UP), ...french(3.2)], WINDOW = pane(3, 0.6, 2.6, [0.4, 2.2]), PORCH = { box: TRIM, roof: TRIM, u: 0.4, w: 3, h: 2.35, deep: 2.2, win: 4, y: [0.95, 2.05] };
+function rowHome(d, t) {
+  const first = t === 0, last = t === 7, end = first || last, wide = end ? 7.8 : 5.6, left = d !== 3, a = (d * Math.PI) / 4, to = [Math.cos(a), Math.sin(a)]; // `left`: its shed stands at its left edge, seen from the lane
+  const post = (u) => ({ box: TRIM, u, w: 0.12, h: 2, off: 4.7, deep: 0.08 }), gate = left ? wide - 1.3 : 0.2;
+  const yard = [{ box: SOOT, roof: FELT, u: left ? 0 : wide - 1.7, w: 1.7, h: 2.2, deep: 4.6 }, { box: SOOT, roof: TRIM, u: 0, w: wide, h: 1.95, off: 4.62, deep: 0.08 }, post(gate), post(gate + 1)];
+  const back = [...GARDEN, d === 1 || (t * 3 + d) % 4 === 0 ? PORCH : WINDOW, ...(end ? [pane(1, 6.1, 0.6, [3.65, 4.25]), pane(2, 5.3, 1.5, DOWN)] : [])];
+  // Seen from the lane, the chimney is 2.2 m from the wall to its neighbour in a home at the end, else beside the wall that it shares with its twin; `at` runs from west to east
+  const twin = t % 2 === 1, along = first ? 0.72 : last ? 0.28 : twin ? 0.92 : 0.08, at = [-to[1] > 0 ? along : 1 - along], north = Math.sign(to[1]), side = twin === left ? north : -north;
+  return { style: LAMELLA, walls: ['#9a6250'], brick: 1, blind: 1, plain: 1, street: 1, roof: 'gabled', pitch: 0.32, ridge: [-to[1], to[0]], sober: 1, stack: 0, soffit: BOARDS, tip: BOARDS,
+    chimneys: [{ at, off: 0.18 * side, size: [0.42, 0.36], up: 0.9, col: '#dcdad4' }, ...(end ? [{ at, off: 0.72 * north, size: [0.25, 0.25], up: 0.6, col: '#dcdad4' }] : [])],
+    terrace: { unit: wide, white: TRIM, alike: 1, fronts: [{ to, parts: [...(left && !first ? FRONT : flip(wide, FRONT)), ...yard] }, { to: to.map((c) => -c), parts: twin ? back : flip(wide, back) }] } };
+}
+/**
+ * The rows and pairs at Sörensens gata, Sågställaregatan and Bandsågsgatan (H. Hultén, begun in 1956): pale upright boards, plain white frames, tiles, a small chimney for each home; garages in dark level boards with white doors.
+ * All this as in the museum's photo and text, which are black and white: the colours are a guess, and so is where each window is. A small tiled roof stands before the doors, as in the photo from above; it covers the door and a glazed corner.
+ */
+const PALE = ['#e4dfcf', '#dccfa8', '#d5d9d6', '#e6e3da', '#c9d0c6'], TILED = '#a8654a', CHIMNEY = '#8d5244';
+const wooden = (wall, more) => ({ style: WOOD, walls: [wall], gable: wall, roof: 'gabled', pitch: 0.5, sober: 1, stack: 0, ...more });
+const chimney = (at) => [{ at, off: 0, size: [0.4, 0.32], up: 0.8, col: CHIMNEY }];
+function boardHome(d, t) {
+  const wall = PALE[(t * 3 + (t >> 2) + d) % PALE.length], a = (d * Math.PI) / 4, to = [Math.cos(a), Math.sin(a)];
+  const boards = { board: wall, raised: 1, u: 0, w: 6.9, y: [0.2, 5.15] }; // a blind wall is smooth
+  const front = [boards, { door: '#6b4a35', u: 0.75, w: 0.95, over: 1 }, { box: wall, roof: TILED, u: 1.95, w: 1, h: 2.4, deep: 1.3, win: 1, y: [0.9, 2.05], canopy: 1.4 }, pane(2, 3.4, 1.5, DOWN), pane(2, 0.9, 1.2, UP), pane(2, 4.4, 1.2, UP)];
+  const back = [boards, pane(3, 0.7, 2.4, [0.6, 2.15]), { door: TRIM, u: 3.8, w: 0.9, glass: 1 }, pane(1, 5.4, 0.8, DOWN), pane(2, 0.9, 1.4, UP), pane(2, 4.2, 1.4, UP)];
+  return wooden(wall, { blind: 1, ridge: [-to[1], to[0]], chimneys: chimney([0.75]), terrace: { unit: 6.9, white: TRIM, alike: 1, fronts: [{ to, parts: front }, { to: to.map((c) => -c), parts: back }] } });
+}
+const rowName = (d, t) => `eastEstateRow${d}x${t}`, HOMES = { 1: 16, 2: 15, 5: 14 }; // how many homes the rows at Sörensens gata have, by the way they look
+const boardName = (d, t) => `eastEstateBoards${d}x${t}`, SORENSEN = [4770, -740, 4960, -580]; // x0, z0, x1, z1, m
+for (const d of [1, 3, 7]) for (let t = 0; t < 8; t++) LOOKS[rowName(d, t)] = rowHome(d, t);
+for (const [d, n] of Object.entries(HOMES)) for (let t = 0; t < n; t++) LOOKS[boardName(d, t)] = boardHome(+d, t);
+PALE.forEach((wall, i) => { LOOKS[`eastEstatePair${i}`] = wooden(wall, { chimneys: chimney([0.3, 0.7]) }); });
+for (let d = 0; d < 8; d++) LOOKS[`eastEstateGarage${d}`] = { ...LOOKS[doorway(d)], walls: ['#4b3d33', '#5a4636', '#453a34'] };
+
+/** The look of a house by where it stands and by d and t, if it has one. */
+function byPlace(b, x, z) {
+  const sorensen = x > SORENSEN[0] && x < SORENSEN[2] && z > SORENSEN[1] && z < SORENSEN[3];
+  if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
+  if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
+  if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x / 7 + z / 5)) % PALE.length}`;
+  return b.d === undefined ? null : doorway(b.d);
+}
+
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
-    if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
+    if (b.look) continue;
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10, look = byPlace(b, x, z);
+    if (look) { b.look = look; n++; continue; }
+    if (b.c !== 'allotment_house' || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
     const area = Math.abs(signedArea(r)) / 100;
     if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
   }

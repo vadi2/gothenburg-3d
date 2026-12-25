@@ -1,5 +1,5 @@
 // Annedalskyrkan, 1910, by Theodor Wåhlin: grey-brown brick striped with granite, on a shelf in the hillside. A steep nave from north to south,
-// three cross gables on each side, a lower chancel with a round apse to the south, and a tower with an eight-sided brown copper hood.
+// three cross gables on each side, a lower chancel with a round apse to the south, and a tower with an eight-sided hood of pale copper.
 // Places and most heights of the roofs are measured (city base map and aerial photos); brickwork, colours and the south and east sides follow
 // photographs. The windows of the north and west sides are interpretations. Of the doors, three stand where footpaths of the map end: the eastern
 // one in the north front, the north-east wing's and the tower's. What is measured and what is a guess: docs/reference/annedalskyrkan.md.
@@ -8,7 +8,7 @@ import { at, edges, rect } from './facade.js';
 import { corbels, lantern, steppedBase } from './masonry.js';
 
 const BRICK = paint('#7d6d5d', 'brick'), DARK = paint('#625446', 'brick'), STONE = paint('#b5a78f', 'step'), ROCK = paint('#8f897f', 'granite');
-const SHEET = paint('#6f7068', 'copper'), HOOD = paint('#77716a', 'copper'), TRIM = paint('#4e4039', 0);
+const SHEET = paint('#626b71', 'copper'), HOOD = paint('#8b9792', 'copper'), PATINA = paint('#75857f', 'copper'), TRIM = paint('#4e4039', 0);
 const OAK = paint('#4a3324', 'wood'), LOUVRE = paint('#2b2b2a', 'wood'), LEAD = paint('#4d4f4e', 0);
 const GLASS = { arch: true, frame: DARK, fw: 0.16, out: 0.05, bars: [1, 6], bar: LEAD, lit: 1, depth: 0.42 };
 
@@ -159,9 +159,9 @@ export function annedal(p, f, drop) {
   tower(p, f, pane, stripes, drop);
 }
 
-/** Half-round building on a wall across x, bulging towards s: striped foot, tall windows, a frieze of granite strips, a half-cone of sheet. */
+/** Half-round building on a wall across x, bulging towards s: striped foot, tall windows, a frieze of granite strips, a half-cone of greenish copper. */
 function round(f, p, x, z, s, r, foot, eave, top, pane, stripes, drop, [sill, head]) {
-  const ring = f.apse(x, z, s, 0, r, foot, eave, top, BRICK, SHEET, 14, TRIM), facets = edges(ring).slice(0, 14);
+  const ring = f.apse(x, z, s, 0, r, foot, eave, top, BRICK, PATINA, 14, TRIM), facets = edges(ring).slice(0, 14);
   stripes(ring, 0.8, 1.2, 0.4, facets); base(p, f, facets, drop, { seg: 3 });
   for (const e of facets) frieze(f, e, eave - 0.75, 0.36, 0.17, 0.75);
   f.band(ring, eave - 1.7, eave - 1.52, 0.07, STONE);
@@ -171,7 +171,7 @@ function round(f, p, x, z, s, r, foot, eave, top, pane, stripes, drop, [sill, he
   }
 }
 
-/** Tower: striped brick with paired louvres, then brown copper: a clock stage between four small turrets, an eight-sided hood, a lantern. */
+/** Tower: striped brick with paired louvres, then copper gone pale grey-green: a clock stage between four small turrets, an eight-sided hood, a lantern. */
 function tower(p, f, pane, stripes, drop) {
   const cx = -16.4, cz = -12.15, h = 3.87, TOP = 37.8, sq = (k) => rect(cx - k, cx + k, cz - k, cz + k), ring = sq(h), all = edges(ring), G = p.ground;
   f.walls(ring, -drop, TOP, BRICK); base(p, f, all, drop, { out: 0.35, above: 1, door: [cx + h, -14.6, 1.1] });
