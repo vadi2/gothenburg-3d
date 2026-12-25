@@ -412,7 +412,7 @@ vHall = step(1000.0, abs(room));
       t.spill.renderOrder = LAMPLIGHT;
       group.add(t.spill);
       const walls = lampWalls(THREE, t.shops);
-      if (walls) { const lit = new THREE.Mesh(walls, lampMat); lit.matrixAutoUpdate = false; t.spill.add(lit); } // seen when the spill is
+      if (walls) { const lit = new THREE.Mesh(walls, lampMat); lit.matrixAutoUpdate = false; lit.renderOrder = LAMPLIGHT; t.spill.add(lit); } // seen when the spill is
     }
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
     let held = false;
