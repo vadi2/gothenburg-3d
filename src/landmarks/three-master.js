@@ -35,7 +35,7 @@ const RAIL = 0.68; // from that moulding to the one along the rail of the waist
 const QUARTER = [-21, -6, 0.95], POOP = [-21, -11.5, 0.85], FORE = [12.2, 19.6, 0.42];
 const railAt = (u) => band(u) + RAIL + [QUARTER, POOP, FORE].reduce((h, [a, b, up]) => h + (u >= a && u <= b ? up : 0), 0);
 /** Decks: from, to, height. */
-const DECKS = [[-6, 12.2, 3.55], [-21, -6, 4.75], [12.2, 19.2, 4.55]];
+const DECKS = [[-6, 12.2, 3.55], [-20.6, -6, 4.75], [12.2, 20.1, 4.55]];
 const deckAt = (u) => DECKS.find(([a, b]) => u >= a && u <= b)[2];
 
 // ---------- The rig ----------
@@ -105,9 +105,9 @@ function sides(s) {
       if (part) for (let u = -19.6; u < -13; u += 1.3) scroll(s, (x, y) => P(u + x, base(u) + 0.42 + y, 0.02), 0.42, u % 2 > -1 ? 1 : -1, 0.022); // gilded scrolls on the upper strip
       below = (u) => base(u) + up;
     }
-    const nose = [12.2, 13.5, 15, 16.5, 17.8, 18.8, 19.5], up = (u) => band(u) + RAIL + FORE[2];
-    s.grid([(u) => band(u) + RAIL, up].map((f) => nose.map((u) => [u, d * wide(u, f(u)), f(u)])), () => BLUE, d < 0);
-    for (let i = 1; i < nose.length; i++) s.beam([nose[i - 1], d * wide(nose[i - 1], up(nose[i - 1])), up(nose[i - 1])], [nose[i], d * wide(nose[i], up(nose[i])), up(nose[i])], 0.08, 0.08, GOLD, 5);
+    const nose = [12.2, 13.5, 15, 16.5, 17.8, 18.8, 19.5], strip = (h, o = 0) => nose.map((u) => { const y = band(u) + RAIL + h; return [u, d * Math.max(0, wide(u, y) + o), y]; }), top = strip(FORE[2]);
+    s.grid([strip(0), top], () => BLUE, d < 0); s.grid([strip(0, -0.16), strip(FORE[2], -0.16)], () => OXBLOOD, d > 0); s.grid([strip(FORE[2], -0.18), top], () => GOLD, d > 0);
+    for (let i = 1; i < nose.length; i++) s.beam(top[i - 1], top[i], 0.08, 0.08, GOLD, 5);
     // Gun ports with their lids up, and the upright skids between them.
     for (const u of [4.6, 2.7, 0.8, -1.1]) {
       const y = band(u) - 1.15, P = (x, z, o) => [u + x * d, d * (wide(u + x * d, z) + o), z];
@@ -142,11 +142,11 @@ function decks(s) {
   const f = wide(12.2, 4.4) - 0.12; s.quad([12.2, f, 3.5], [12.2, -f, 3.5], [12.2, -f, 4.55], [12.2, f, 4.55], OXBLOOD);
   // Rails: stout posts with a hand rail, along the quarterdeck and the poop, and across their forward ends.
   const fence = (p, h) => { for (const q of p) s.beam(q, [q[0], q[1], q[2] + h], 0.075, 0.06, OXBLOOD, 4); for (let i = 1; i < p.length; i++) s.beam([p[i - 1][0], p[i - 1][1], p[i - 1][2] + h], [p[i][0], p[i][1], p[i][2] + h], 0.065, 0.065, OXBLOOD, 4); };
-  const run = (a, b, step, d, h, base) => fence(Array.from({ length: Math.round((b - a) / step) + 1 }, (_, i) => { const u = a + i * step, y = base(u); return [u, d * (wide(u, y) - 0.09), y]; }), h);
+  const run = (a, b, step, d, h) => fence(Array.from({ length: Math.round((b - a) / step) + 1 }, (_, i) => { const u = a + i * step, y = railAt(u); return [u, d * (wide(u, y) - 0.09), y]; }), h);
   for (const d of [-1, 1]) {
-    run(-20.4, -12, 1.4, d, 0.5, (u) => band(u) + RAIL + 1.8); run(-11.2, -7.2, 1, d, 0.75, (u) => band(u) + RAIL + 0.95);
-    run(-5.5, 11.5, 1.7, d, 0.42, (u) => band(u) + RAIL); run(12.6, 18, 0.9, d, 0.5, (u) => band(u) + RAIL + FORE[2]);
+    run(-20.4, -12, 1.4, d, 0.5); run(-11.2, -7.2, 1, d, 0.75); run(12.6, 18, 0.9, d, 0.5);
   }
+  run(-5.5, 11.5, 1.7, 1, 0.42); for (const [a, b] of [[-5.5, -0.55], [0.95, 6.25], [7.75, 11.5]]) run(a, b, (b - a) / 3, -1, 0.42); // open where the gangways come on board
   for (const [u, y, h] of [[-6.1, 4.75, 1.05], [12.4, 4.55, 0.95]]) { const k = wide(u, y) - 0.3; fence(Array.from({ length: 9 }, (_, i) => [u, -k + (k * i) / 4, y]), h); }
 }
 
@@ -224,7 +224,7 @@ function sternWorks(s) {
 /** The bow: stem, the gilded lion, blue head ropes, catheads with the anchors, and the bowsprit with its two yards. */
 function bowWorks(s) {
   const knee = [[18.2, -0.6], [19.2, 1], [20.3, 2.4], [21.2, 3.4], [21.3, 4.2], [20.4, 4.3], [19.2, 3.4], [18.4, 1.4]];
-  for (const d of [-1, 1]) { const p = knee.map(([u, y]) => [u, d * 0.16, y]); for (let i = 1; i < 7; i++) s.quad(...(d > 0 ? [p[0], p[i + 1], p[i]] : [p[0], p[i], p[i + 1]]), p[0], TAR); }
+  for (const d of [-1, 1]) { const p = knee.map(([u, y]) => [u, d * 0.16, y]); s.poly(d > 0 ? [p[0], ...p.slice(1).reverse()] : p, TAR); }
   for (let i = 0; i < 5; i++) { const [a, b] = [knee[i], knee[i + 1]]; s.quad([a[0], -0.16, a[1]], [a[0], 0.16, a[1]], [b[0], 0.16, b[1]], [b[0], -0.16, b[1]], TAR, true); }
   // The lion stands upright against the stem, forepaws on its chest, in a full mane and a crown.
   for (const [u, y, ru, rv, ry, k] of [[21.3, 3.55, 0.3, 0.25, 0.7, CARVED], [21.42, 4.35, 0.36, 0.31, 0.5, CARVED], [21.68, 5.12, 0.27, 0.23, 0.27, GOLD], [21.93, 5.0, 0.2, 0.13, 0.12, GOLD], [21.86, 4.86, 0.15, 0.1, 0.07, CARVED], [21.6, 5.42, 0.2, 0.22, 0.08, GOLD]]) lump(s, u, 0, y, ru, rv, ry, k);
@@ -272,8 +272,9 @@ function mast(s, { u, top, cross, cap, truck, thick, yards, channel: [c0, c1, cy
   const y0 = deckAt(u);
   s.beam([u, 0, y0 - 0.2], [u, 0, top - 2.4], thick, thick * 0.85, PINE, 12, true); s.beam([u, 0, top - 2.4], [u, 0, top + 2.6], thick * 0.9, thick * 0.62, TAR, 9, true);
   for (let y = y0 + 1.6; y < top - 2.6; y += 1.15) s.beam([u, 0, y], [u, 0, y + 0.22], thick + 0.02, thick + 0.02, IRON, 12);
-  s.beam([u + thick * 1.25, 0, top - 0.2], [u + thick * 1.25, 0, cross], thick * 0.6, thick * 0.42, SPAR, 8, true); s.beam([u + thick * 1.25, 0, cross - 1.4], [u + thick * 1.25, 0, cross + 1.2], thick * 0.5, thick * 0.4, TAR, 7);
-  const x = u + thick * 1.25; s.box(u - 0.35, x + 0.35, -0.42, 0.42, top + 2.5, top + 2.75, TAR);
+  const x = u + thick * 1.25; // the poles above stand forward of the mast
+  s.beam([x, 0, top - 0.2], [x, 0, cross], thick * 0.6, thick * 0.42, SPAR, 8, true); s.beam([x, 0, cross - 1.4], [x, 0, cross + 1.2], thick * 0.5, thick * 0.4, TAR, 7);
+  s.box(u - 0.35, x + 0.35, -0.42, 0.42, top + 2.5, top + 2.75, TAR);
   s.beam([x + 0.2, 0, cross - 0.8], [x + 0.2, 0, cap], thick * 0.34, thick * 0.2, SPAR, 7, true); s.beam([x + 0.2, 0, cap], [x + 0.2, 0, truck], thick * 0.18, 0.035, SPAR, 5, true); s.beam([x + 0.2, 0, truck - 0.05], [x + 0.2, 0, truck + 0.08], 0.1, 0.1, GOLD, 6);
   // The top: a black platform, straight behind and round in front, on its brackets.
   const w = thick * 4.6, plan = [[u - w * 0.62, -w], [u + w * 0.3, -w], [u + w * 0.72, -w * 0.72], [u + w * 0.86, 0], [u + w * 0.72, w * 0.72], [u + w * 0.3, w], [u - w * 0.62, w]];
@@ -287,12 +288,12 @@ function mast(s, { u, top, cross, cap, truck, thick, yards, channel: [c0, c1, cy
   }
   for (const d of [-1, 1]) {
     // The channel holds the shrouds clear of the side: a plank on irons, with a pair of deadeyes for each shroud.
-    const side = (a, y) => wide(a, y), P = (a, o, y) => [a, d * (side(a, y) + o), y], out = 0.62;
+    const P = (a, o, y) => [a, d * (wide(a, y) + o), y], out = 0.62;
     const p = [P(c0, 0, cy), P(c1, 0, cy), P(c1 - 0.15, out, cy), P(c0 + 0.15, out, cy)];
     s.quad(...p, TAR, true); s.quad(...p.map(([a, b, y]) => [a, b, y - 0.13]), TAR, true); s.beam(p[2], p[3], 0.085, 0.085, TAR, 4);
     const foot = (k) => P(c0 + 0.35 + ((c1 - c0 - 0.7) * k) / (n - 1), out - 0.05, cy + 0.05), head = [u - 0.1, d * thick * 0.8, top - 0.15], on = (k, f) => foot(k).map((q, i) => q + (head[i] - q) * f);
     for (let k = 0; k < n; k++) {
-      const a = foot(k); s.beam([a[0], a[1], a[2]], on(k, 0.012), 0.12, 0.12, IRON, 6); s.beam(on(k, 0.075), on(k, 0.09), 0.12, 0.12, IRON, 6);
+      const a = foot(k); s.beam(a, on(k, 0.012), 0.12, 0.12, IRON, 6); s.beam(on(k, 0.075), on(k, 0.09), 0.12, 0.12, IRON, 6);
       for (const o of [-0.07, 0, 0.07]) s.rope([a[0] + o, a[1], a[2]], on(k, 0.085).map((q, i) => (i ? q : q + o)));
       s.beam(on(k, 0.09), on(k, 0.55), 0.03, 0.03, IRON, 3); s.beam(on(k, 0.55), head, 0.03, 0.03, IRON, 3);
       s.beam([a[0], a[1] - d * 0.05, cy - 0.1], P(a[0], 0.03, cy - 0.85), 0.035, 0.035, IRON, 4);
@@ -359,5 +360,5 @@ function alongside(s) {
     const v = -8.35 + to * 0.025; s.beam([to, v, PIER - 0.1], [to, v, PIER + 0.5], 0.17, 0.15, IRON, 8, true); s.beam([to, v, PIER + 0.45], [to, v, PIER + 0.6], 0.24, 0.22, IRON, 8, true);
     const p = slack([u, -wide(u, h) - 0.02, h], [to, v, PIER + 0.42], 0.45, 8); for (let i = 1; i < p.length; i++) s.beam(p[i - 1], p[i], 0.035, 0.035, CREAM, 4);
   }
-  for (const u of [-11, 3.4, 9.5]) s.beam([u, -wide(u, 1.4) - 0.36, 0.7], [u, -wide(u, 1.4) - 0.36, 2.1], 0.34, 0.34, IRON, 9, true);
+  for (const u of [-11, 3.4, 9.5]) { const v = -wide(u, 1.4) - 0.36; s.beam([u, v, 0.7], [u, v, 2.1], 0.34, 0.34, IRON, 9, true); s.rope([u, v, 2.1], [u, -wide(u, railAt(u)) - 0.05, railAt(u)]); }
 }
