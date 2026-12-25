@@ -63,11 +63,14 @@ float throughWindow(vec3 p, vec3 d, vec3 car, float soft) {
   return open;
 }`;
 
-/** Looks up what lies in a direction (world, y up). blur: mipmap levels on top of the usual. */
+/**
+ * Looks up what lies in a direction (world, y up): houseRow sharply, houseRowWide blurred as in flakes of metal. That one takes the same
+ * mipmap everywhere, a dozen texels across. Added to the usual one, which jumps from triangle to triangle, the blur left white shards on silver doors.
+ * No sky below the horizon: on a sharp bend a pixel takes in half of the picture, and bright splinters would show in dark paint.
+ */
 export const HOUSE_ROW = `
 uniform sampler2D uSurroundings;
-vec4 houseRow(vec3 to, float blur) {
-  vec4 seen = texture2D(uSurroundings, 0.5 + 0.32 * to.xz / max(length(to.xz), 1e-3) * sqrt((1.0 - max(to.y, -0.4)) / (1.0 + max(to.y, -0.4))), blur);
-  // On a sharp bend a pixel takes in half of the picture. The sky in it must not end up below the horizon: bright splinters in dark paint.
-  return vec4(seen.rgb, saturate(seen.a * 2.0 - 1.0) * smoothstep(-0.08 - 0.08 * blur, 0.02, to.y));
-}`;
+vec2 inStreet(vec3 to) { return 0.5 + 0.32 * to.xz / max(length(to.xz), 1e-3) * sqrt((1.0 - max(to.y, -0.4)) / (1.0 + max(to.y, -0.4))); }
+vec4 overHorizon(vec4 seen, float fade) { return vec4(seen.rgb, saturate(seen.a * 2.0 - 1.0) * fade); }
+vec4 houseRow(vec3 to) { return overHorizon(texture2D(uSurroundings, inStreet(to)), smoothstep(-0.08, 0.02, to.y)); }
+vec4 houseRowWide(vec3 to) { return overHorizon(textureLod(uSurroundings, inStreet(to), 6.0), smoothstep(-0.48, 0.02, to.y)); }`;

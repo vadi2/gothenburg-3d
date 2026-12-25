@@ -3,6 +3,7 @@
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { inParkHarbour } from './park-harbour.js';
+import { pillarQuay } from './pillar-quays.js';
 import { PATHS } from './plan.js';
 import { SLABS, SLAB_WIDTH } from './moat.js';
 
@@ -38,7 +39,7 @@ export function planEdges(shore, segments) {
       }
     }
   }
-  for (const e of shore.edges) if (e.p.harbour && onPierDeck(e.mx, e.mz)) e.edge = 'deck';
+  for (const e of shore.edges) if (e.p.harbour && (onPierDeck(e.mx, e.mz) || pillarQuay(e.mx, e.mz))) e.edge = 'deck';
   // No odd piece between two alike, and none that stands alone.
   const runs = runsOf(shore.edges);
   for (let i = 1; i < runs.length - 1; i++) {

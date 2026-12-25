@@ -22,7 +22,7 @@ M_PER_DEG = 111_320.0  # as in build_city.py
 LINE, LINES, FLIGHT = 520, 1060, 1450  # m
 # Houses, by middle_m(), that stand on the far side of a seam that suits their neighbours, or whose outline takes in a white wall or misses the roof there. Looked at in the photo.
 OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899),
-               (4544, 1099), (4012, 1133), (4525, 1255), (4027, 1157), (4488, 1124), (3837, 1141),  # Kålltorp's east
+               (4544, 1099), (4012, 1133), (4525, 1255), (4027, 1157), (4488, 1124), (3840, 1142),  # Kålltorp's east
                (4040, 1270), (4048, 1271), (4032, 1269), (4055, 1272), (4015, 1276), (3992, 1272), (4007, 1274), (4000, 1273)}
 BLANK_SOUTH = -3100  # m north: about where the photo ends, at the border of Mölndal
 XS, OFFS = np.arange(-4000, 4001, 25), np.arange(-300, 301, 10)  # m: where the seams between the strips are looked for, see strips()
