@@ -26,7 +26,7 @@ for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filt
   const at = streets.filter((s) => s.np && !(s.np.length % 2) && s.np.every((v, i) => i % 2 || (v >= 0 && v < metres(s) * 10 && (!i || v > s.np[i - 2]))));
   check('and each says where in order, within its length', at.length === streets.filter((s) => s.np).length);
   const measured = streets.filter((s) => s.pv), paved = measured.reduce((km, s) => km + (metres(s) / 1000) * s.pv.filter(Boolean).length, 0);
-  check('pavements are as wide as measured', paved >= 215 && measured.every((s) => s.pv.length === 2 && s.pv.every((w) => !w || (w >= 10 && w <= 42))), `${paved.toFixed(0)} km of side, at least 215, each 1 to 4.2 m`);
+  check('pavements are as wide as measured', paved >= 240 && measured.every((s) => s.pv.length === 2 && s.pv.every((w) => !w || (w >= 10 && w <= 42))), `${paved.toFixed(0)} km of side, at least 240, each 1 to 4.2 m`);
 }
 { // Where the houses go on beyond the old edge of the map, the streets do too (pipeline/beyond_edge_streets.py). 12.9 and 9.6 km on 25 December
   const beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > EXTENT.maxx + 1 ? 'east' : x < EXTENT.minx - 1 || z > EXTENT.maxz + 1 ? 'south-west' : '');
