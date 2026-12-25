@@ -78,6 +78,7 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **3907,-582 and 3948,-615.** Hipped roofs, pink-brown and orange [A]. The first has two hipped cross wings, of which the game shows the slight bend in its walls only.
 - **Two groups by Torpagatan, 4299,-986 and 4385,-868.** The map has one outline each. The base map has nine parts with their eaves above the ground: in the first the northern block 7.4 m, the low middle 3.8 to 4 m, the long house in the south 10.4 m; in the second
   two wings of 2.9 and 3.1 m and a flat link of 3.4 m. [A]: roofs and their colours, balconies on the southern front and the eastern side. How many balconies there are, and the colour of the walls, is a guess. The real ridges of the two wings lie north of the middle; the game's are in the middle.
+- **4488,-669 and the low house behind it.** Base map: eaves 7.1 and 3.9 m above the ground. [A]: orange tiles from gable to gable, pale grey-green hips on the low one. White walls: the gables look white in [A].
 
 
 ## Guessed

@@ -74,7 +74,8 @@ const HOUSES = [
   [4372.9, -874.7, low('#e2d3ab', '#c08a76', { tiles: 1 })], [4388.2, -876.8, flat('#e2d3ab', '#5c676c', { noPlant: 1 })],
   [4373.4, -855.1, low('#e2d3ab', '#c98a68', { tiles: 1 })], [4394.7, -865.5, low('#e2d3ab', '#c98a68', { tiles: 1, pitch: 0.45 })],
   [4086, -583, low('#e6d9b8', '#c4683f', { pitch: 0.6, dormers: 2 })],
-  [4488, -676, low('#eceae3', '#b0785a')],
+  // Two floors under orange tiles and a low house behind under pale green sheet.
+  [4488.2, -669.4, tiled('#eceae3', '#cf8a6c', null, { stack: 1 })], [4487.9, -684.6, { ...low('#eceae3'), roof: 'hipped', sheet: '#9aa7a0', stack: 1 }],
   // The house that climbs its hill in steps of orange sheet: two with a terrace before the flats above, the top one and a wing up the hill.
   [4175.9, -797.7, STEP], [4180, -803, STEP], [4186.5, -805.6, metal('#e2d3ab', '#c8643a', { street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, metal('#e2d3ab', '#c8643a')],
   // Two parts that are entered through the house beside them: the dark wooden one at the end of a row, and the wing of a villa in Björkekärr, with that villa.

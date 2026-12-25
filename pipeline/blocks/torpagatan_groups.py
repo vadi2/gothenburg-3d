@@ -1,5 +1,5 @@
 # Two groups by Torpagatan that the map draws as one house each (T67): the northern block, the low middle and the three floors in the south of 4299,-986; and the two wings under tiles
-# with a flat link between them at 4385,-868. Outlines and heights are the city's base map, corner by corner; where the southern wing's narrower head begins is read off the photo of 2025.
+# with a flat link between them at 4385,-868. Farther south the house of two floors at 4488,-669 and the low one behind it. Outlines and heights are the city's base map, corner by corner; where the southern wing's narrower head begins is read off the photo of 2025.
 BLOCKS = [
     ((42710, 9649), 20, [
         (7.4, [43144, 10259, 43099, 9954, 43082, 9956, 43066, 9851, 42966, 9866, 42982, 9970, 42905, 9982, 42929, 10141, 42903, 10145, 42911, 10196, 42861, 10203, 42875, 10300, 43009, 10280, 43011, 10293, 43066, 10285, 43064, 10271]),  # north
@@ -13,5 +13,9 @@ BLOCKS = [
         (3.4, [43839, 8826, 43917, 8859, 43951, 8772, 43882, 8747, 43893, 8703, 43831, 8677, 43813, 8728, 43869, 8750]),  # link
         (3.1, [43653, 8567, 43778, 8618, 43814, 8526, 43687, 8485]),  # head
         (3.1, [43778, 8618, 43765, 8650, 43831, 8677, 43893, 8703, 44021, 8760, 44081, 8785, 44129, 8648, 43972, 8588, 43814, 8526]),  # main
+    ]),
+    ((44972, 6899), 8, [
+        (7.1, [44948, 6606, 44776, 6663, 44790, 6705, 44815, 6781, 44917, 6747, 44987, 6724]),  # south
+        (3.9, [44790, 6789, 44843, 6944, 44968, 6903, 44917, 6747, 44815, 6781], {'rs': 'hipped', 'ro': None}),  # north
     ]),
 ]
