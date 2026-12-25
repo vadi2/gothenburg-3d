@@ -21,7 +21,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
-import { doorSpot, placeShopPaths } from './shop-paths.js';
+import { doorSpot, placeShopPaths, slabDepth } from './shop-paths.js';
 import { placeThickets } from './thicket.js';
 import { placeGardenBushes } from './garden-bushes.js';
 import { placeCourtPlants } from './court-plants.js';
@@ -39,7 +39,7 @@ const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -
 const FAR_STREETS = [[4614, -722, 4677, -763, 3.5], [4677, -763, 4711, -780, 3.5], [4711, -780, 4779, -807, 3.5]]; // along the home for the old, Björkekärr
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
-const FRONT = 3.2;       // m before a shop window that stay free
+const FRONT = 3.2;        // m before a shop window that stay free, more where its slabs reach further
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
 const YARD = 38;          // m from a house: its yard
 const WALKS = new Set(['footway', 'path', 'cycleway', 'pedestrian']);
@@ -70,11 +70,11 @@ export function* placeRows(ctx) {
   const fronts = new Grid(8), ways = []; // ways: [x, z] of every shop door and along the paths to them
   for (const s of ctx.shops ?? []) {
     if (s.indoor) continue;
-    const r = s.w / 2 + FRONT;
-    fronts.insert(s, s.x - r, s.z - r, s.x + r, s.z + r);
+    const deep = Math.max(FRONT, slabDepth(s) + 0.5), r = s.w / 2 + deep;
+    fronts.insert({ s, deep }, s.x - r, s.z - r, s.x + r, s.z + r);
     ways.push(doorSpot(s, 0), doorSpot(s, 2.2));
   }
-  const byShop = (x, z) => fronts.at(x, z).some((s) => { const dx = x - s.x, dz = z - s.z, out = dx * s.nx + dz * s.nz; return out > -0.5 && out < FRONT && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2 + 0.3; });
+  const byShop = (x, z) => fronts.at(x, z).some(({ s, deep }) => { const dx = x - s.x, dz = z - s.z, out = dx * s.nx + dz * s.nz; return out > -0.5 && out < deep && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2 + 0.3; });
   let n = 0;
   for (const t of ctx.trees.list) { trees.insert(t, t.x - ROOM, t.z - ROOM, t.x + ROOM, t.z + ROOM); if (!(++n % 1000)) yield; }
   for (const s of data.roads.segments) {

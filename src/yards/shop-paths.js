@@ -16,6 +16,9 @@ export const doorSpot = (s, out) => [s.x + s.nz * s.door + s.nx * out, s.z - s.n
 /** How many pieces deep the slabs before a shop are: its tables stand on them too. */
 const deepOf = (s) => Math.max(DEEP, ...(s.tables ?? []).map((t) => Math.round((t.d + SEATS) / WIDE + 0.2)));
 
+/** How many metres the slabs before a shop reach from the wall. */
+export const slabDepth = (s) => deepOf(s) * WIDE + 0.08;
+
 /**
  * Generator: pauses often. lawn(x, z): does grass grow there? way(x, z): is that on a street or path? blocked(x, z): a house, water, a track, a pitch or a trunk? taken(x, z): does a bench, a lamp or a rack stand there?
  * Returns { slabs: [{ x, z, rot, len, luck }], spots: [[x, z]], those along the paths that hedges and walls must leave open }.
@@ -39,15 +42,15 @@ export function* placeShopPaths(shops, { lawn, way, blocked, taken }) {
   }
   for (const [i, s] of open.entries()) {
     if (i % 100 === 0) yield;
-    const from = deepOf(s) * WIDE + 0.08, [x, z] = doorSpot(s, from), door = doorSpot(s, 0);
+    const from = slabDepth(s), [x, z] = doorSpot(s, from), door = doorSpot(s, 0);
     if (!lawn(x, z) || way(x, z)) continue;
     if (begun.near(...door, SHARED).some((q) => Math.hypot(q.x - door[0], q.z - door[1]) < SHARED && q.nx * s.nx + q.nz * s.nz > 0.9 && Math.abs((q.x - door[0]) * s.nx + (q.z - door[1]) * s.nz) < 0.5)) continue; // the neighbour's path will do
     let best = null;
     for (const across of [BROAD, NARROW]) for (const turn of best ? [] : TURNS) {
-      const c = Math.cos(turn), n = Math.sin(turn), dx = s.nx * c - s.nz * n, dz = s.nz * c + s.nx * n;
+      const half = across.at(-1) + WIDE / 2, c = Math.cos(turn), n = Math.sin(turn), dx = s.nx * c - s.nz * n, dz = s.nz * c + s.nx * n;
       for (let m = STEP; m <= (best?.m ?? FURTHEST - from); m += STEP) {
         const px = x + dx * m, pz = z + dz * m;
-        if ([0, 2, -2].some((o) => blocked(px - dz * o * across.at(-1), pz + dx * o * across.at(-1))) || across.some((o) => taken(px - dz * o, pz + dx * o))) break;
+        if ([0, half, -half].some((o) => blocked(px - dz * o, pz + dx * o)) || across.some((o) => taken(px - dz * o, pz + dx * o))) break;
         if (!lawn(px, pz) || way(px, pz)) { if (!best || m < best.m - 1) best = { m, dx, dz, across }; break; }
       }
     }
