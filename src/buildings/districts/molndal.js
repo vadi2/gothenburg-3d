@@ -40,8 +40,8 @@ export const LOOKS = {
   // The black hall: a deck for cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
   edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
-  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#474b4b', noPlant: 1 }),
-  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#565b5d', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
+  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
+  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', stack: 0, pitch: 0.6, sheet: '#565b5d', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
   edgeRedShed: hall(['#8d4537']),
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
@@ -132,7 +132,7 @@ const HOUSES = {
     [2596.4, 3808.8],
   ],
   edgeBlackTooth: [
-    [2614, 3848], [2615, 3854.4], [2615.6, 3860.8],
+    [2614, 3848, 71], [2615, 3854.4, 71], [2615.6, 3860.8, 71],
   ],
   edgeBlackLow: [
     [2644.5, 3934.6],
