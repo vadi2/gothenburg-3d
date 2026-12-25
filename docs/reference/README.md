@@ -308,7 +308,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | Church and shops right since #1736; bands on the wrong slabs | annedal-crossing |
 | Stigbergsliden, Masthugget's hill | -1695,872; -1812,862; -1752,1150, 95 m up | Sjömanshuset a flat wall without gables or tower; brick in the wrong colour, no turrets; pale open rock for dark rock and wood | stigbergsliden |
 | Föreningsgatan, Karl Gustavsgatan | -140,1371; -152,1380; 97,1321; 71,1238 | The villas all in the wrong material; plain walls for ornament, a flat roof for a red one with dormers | foreningsgatan-karl-gustavsgatan |
-| Väderkvarnsgatan, Kvilleskolan | -1101,-1177; -1050,-1192 | Cream boards for grey-green ones; the school a plain box without gables | vaderkvarnsgatan-kvilleskolan |
+| Väderkvarnsgatan, Kvilleskolan | -1101,-1177; -1050,-1192 | Both built since; no hedge and no row of limes along the path | vaderkvarnsgatan-kvilleskolan |
 | Head of Eriksberg's dock, the old slipway | -3440,800; -3330,1480, 260 m up | The tower brown over white, real chequered; a square lawn for the slipway | krokangsparken-varvindsgatan |
 | Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Built since from these photos (T39) | graberget |
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | The manor is built since (T23); lawn for gravel; office, flats and the quarter behind them built from photos (T39) | klippan-manor |

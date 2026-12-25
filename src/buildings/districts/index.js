@@ -12,6 +12,7 @@ import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
+import * as bramaregardenBlocks from './bramaregarden-blocks.js';
 import * as bruksgatan from './bruksgatan.js';
 import * as brunnsbo from './brunnsbo.js';
 import * as buras from './buras.js';
@@ -402,6 +403,7 @@ const DISTRICTS = [
   skarFelt, // after them too: which of their grey roofs are smooth, and how dark
   skarDormers, // no looks, only what stands on roofs
   skarTins, // no looks, only dormers and their colours
+  bramaregardenBlocks, // after skarDormers, which clears the dormers of every house
   skarRows, // no looks, only colours of roofs
   skarDoors, // no looks, only where doors are
   skarPanels, // only solar panels
