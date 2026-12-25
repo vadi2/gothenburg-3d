@@ -34,7 +34,7 @@ const LAWNS = new Set(['grass', 'playground', 'gravel', 'pitch', 'garden', 'flow
 const STRIP_MOST = 5;                    // m: no wider than this, what lies between two rows back to back is paved as well
 // Car parks that are asphalt from edge to edge, where the map has lawn between the lanes. World metres.
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
-const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']), PATH_HALF = 1.3;
+const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
 /** Generator: finds the bays. filled(key): the share of them with a car, see car-park-fill.js. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners, with key and bays], strips: [four corners, no cars] }. */
 function* plan(ctx, segments, landuse, pick, filled) {
