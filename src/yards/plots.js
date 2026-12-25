@@ -82,7 +82,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
           const v = owner(x, z, nx, nz);
           if (v && last && v !== last) borders.push([x, z, hash(v.x + last.x, v.z + last.z, 35) < 0.5 ? v : last]);
           last = v;
-          if (!v?.kind || !free(x, z) || crowded(x, z, 0.9) || ctx.blockedAt(x + nx * 0.9, z + nz * 0.9)) return null;
+          if (!v?.kind || !free(x, z) || (v.kind !== 'surveyed' && crowded(x, z, 0.9)) || ctx.blockedAt(x + nx * 0.9, z + nz * 0.9)) return null;
           const beside = Math.abs(((x - v.x) * dx + (z - v.z) * dz) * v.drive - v.half - DRIVE);
           if (beside < STEP && !(v.way?.off <= beside)) v.way = { x, z, nx, nz, off: beside }; // gardens.js lays a drive there
           if (beside < DRIVE) return null;
