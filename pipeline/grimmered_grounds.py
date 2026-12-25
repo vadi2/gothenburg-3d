@@ -10,7 +10,7 @@ from shapely.affinity import rotate
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import pack
 from build_city import dm
-from car_park_ground import polygons, shape
+from car_park_ground import line, polygons, shape
 from garden_paving import ribbons
 from pack import in_lines
 
@@ -36,19 +36,20 @@ PATIOS = [
     (-3818.5, 3843, -3814, 3852), (-3805, 3845, -3797, 3848), (-3818, 3858.5, -3815.5, 3868), (-3806.5, 3859.5, -3803.5, 3868), (-3826, 3872.5, -3816, 3877), (-3806.5, 3874, -3798, 3877),
     (-3789, 3846, -3781, 3848), (-3783.5, 3846, -3780, 3854), (-3771, 3848, -3765, 3855), (-3786, 3861.5, -3782, 3868), (-3772.5, 3862, -3768.5, 3871), (-3786.5, 3876, -3783, 3884), (-3773.5, 3877, -3770.5, 3884),
 ]
-# The same estate. Its lanes, which neither map has: the width in metres and the middle line. And its car parks.
+# The estate west of Grimmeredsvägen again. Its lanes, which neither map has, between the surveyed hedges: the width in metres and the middle line. And its car parks.
 LANES = [
-    (3, [(-4155.4, 4532.6), (-4168.6, 4536.9), (-4178.6, 4541.7), (-4181.1, 4547.1), (-4185.4, 4555), (-4188.6, 4562.9), (-4192.1, 4571.4), (-4197.9, 4578.6), (-4213.6, 4578.9)]),
-    (2, [(-4181.3, 4547.1), (-4181.1, 4578.6)]),
-    (2.4, [(-4197.9, 4578.9), (-4181.4, 4578.3), (-4172.9, 4581.4), (-4161.4, 4586.9), (-4154.3, 4591.4)]),
-    (3, [(-4157.9, 4598.6), (-4162.9, 4612.9), (-4167.9, 4622.9), (-4172.9, 4629.3), (-4184.3, 4641.4), (-4201.4, 4645.7), (-4221.4, 4650.3), (-4234.3, 4651.7)]),
+    (2.6, [(-4155.4, 4532), (-4160, 4533.9), (-4170, 4538.4), (-4178.5, 4542.2), (-4182, 4546), (-4185.2, 4554), (-4188.6, 4562.9), (-4192.1, 4571.4), (-4199, 4579.6), (-4213.6, 4579.7)]),
+    (2, [(-4181.4, 4547.1), (-4181.4, 4579)]),
+    (2.2, [(-4199, 4579.7), (-4181.5, 4579.7), (-4176, 4581.6), (-4162, 4587.5), (-4154.3, 4591.4)]),
+    (3, [(-4157.9, 4598.6), (-4162.9, 4612.9), (-4167.9, 4622.9), (-4172.9, 4629.3), (-4184.3, 4641.4)]),
+    (2.4, [(-4184.3, 4641.6), (-4197.5, 4645.1), (-4207, 4647.6), (-4215, 4650.1), (-4221, 4651.4), (-4226, 4652.6), (-4234.5, 4652.9)]),
     (2.2, [(-4184.3, 4641.4), (-4184.3, 4670.7)]),
     (2, [(-4173.6, 4629), (-4197, 4628.6), (-4196.4, 4643.6)]),
     (2.4, [(-4224, 4577.5), (-4229, 4583), (-4236, 4592), (-4238, 4600)]),
-    (3.2, [(-4230, 4600.5), (-4237.5, 4602.5), (-4238.3, 4607), (-4238, 4652), (-4233.8, 4656), (-4233.5, 4694.5)]),
+    (3.2, [(-4230, 4600.5), (-4237.5, 4602.5), (-4238.3, 4607), (-4238, 4652), (-4233.4, 4656), (-4233.4, 4695)]),
     (3, [(-4238.5, 4627), (-4247, 4640), (-4252.5, 4650)]),
-    (3, [(-4137.9, 4663.6), (-4150, 4662.9), (-4161.4, 4663.6), (-4184.3, 4670.7), (-4194.3, 4675.7), (-4208.6, 4684.3), (-4221.4, 4688.9), (-4231.4, 4694.6), (-4238.6, 4704.3), (-4244.3, 4710)]),
-    (2.6, [(-4184.9, 4670.7), (-4188.6, 4677.1), (-4188.6, 4710)]),
+    (3, [(-4137.9, 4663.6), (-4150, 4662.9), (-4161.4, 4663.6), (-4175, 4667.8), (-4184.3, 4670.4), (-4195.5, 4674.9), (-4200, 4677.2), (-4210, 4682), (-4220.5, 4687.2), (-4226.5, 4691.6), (-4231.5, 4697), (-4236.4, 4702.5), (-4243.3, 4710)]),
+    (2.6, [(-4185, 4671.5), (-4188.8, 4677.1), (-4188.8, 4710)]),
 ]
 CAR_PARKS = [
     [(-4224.5, 4581), (-4235, 4594), (-4230, 4597.5), (-4230, 4604), (-4208, 4604), (-4208, 4597), (-4212, 4597), (-4212, 4577.5), (-4221, 4577)],
@@ -76,12 +77,18 @@ TERRACES = [
 ]
 TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
+HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
 HERE = shapely.box(-4340, -4710, -3450, -3640)  # m east and north
 
 
 def north(points):
     return shapely.Polygon([(x, -z) for x, z in points])
+
+
+def without_strips(area, thin):
+    """An area without what is narrower than twice `thin`, its corners sharp."""
+    return area.buffer(-thin, join_style="mitre").buffer(thin, join_style="mitre")
 
 
 def main(data):
@@ -97,7 +104,8 @@ def main(data):
     paving = read("garden-paving")
     slabs = [north(COURT)] + [rotate(shapely.box(w, -s, e, -n), TURN) for w, n, e, s in PATIOS] + [north(r) for r in SQUARES + TERRACES]
     lanes = [shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, join_style="mitre", cap_style="flat") for width, points in LANES]
-    asphalt = shapely.union_all(lanes + [north(r) for r in CAR_PARKS])
+    hedges = shapely.union_all([line({"p": h}) for h in read("plot-edges")["West of Grimmered"]["hedge"]]).buffer(HEDGE)
+    asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges, THIN)
     ours = shapely.union_all([*slabs, asphalt]).buffer(0.1)
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
     grounds = [north(points) for _, points in GROUNDS]
@@ -108,8 +116,7 @@ def main(data):
         new += rows(1, slab.difference(laid))
         laid = laid.union(slab)
     streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
-    left = asphalt.difference(laid | streets.buffer(-0.5)).buffer(-THIN / 2, join_style="mitre").buffer(THIN / 2, join_style="mitre")
-    new += rows(0, shapely.set_precision(left, 0.1))  # valid in decimetres as well
+    new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way.
     parks = [shape(a) for a in read("car-parks")["areas"]]
     clear = shapely.union_all([ours, *grounds, *(a for a in parks if a.intersects(HERE))])
@@ -120,9 +127,8 @@ def main(data):
         if a in new or not old.intersects(HERE) or old.intersection(inner).area < 0.5:
             kept.append(a)
         else:
-            thin = EDGE if old.intersects(asphalt) else THIN
             left = old.difference(clear)
-            kept += rows(a[0], left.buffer(-thin, join_style="mitre").buffer(thin, join_style="mitre") & left)  # a sharp corner would grow past its point
+            kept += rows(a[0], without_strips(left, EDGE if old.intersects(asphalt) else THIN) & left)  # a sharp corner would grow past its point
     paving["paved"] = kept + [a for a in new if a not in kept]
     (data / "garden-paving.json").write_text(in_lines(paving))
     print(f"{len(new)} places paved")

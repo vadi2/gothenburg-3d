@@ -34,7 +34,7 @@ GREEN, EVER_GREEN = 0.036, 0.1  # (green - the mean of red and blue) / brightnes
 BLUE, BROWN = -0.1, 0.17     # (red - blue) / brightness: a pool; earth, dry leaves, and gravel, which looks the same
 HOUSE = 0.35                 # m round a house where its walls and eaves are seen
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
-HOME = (70, 320)             # m2: a house the map has no kind for is a home if it is this large; smaller ones are sheds and garages
+HOME, TALL = (70, 320), 90   # m2 and decimetres: a house the map has no kind for is a home if it is this large and not a tower; smaller ones are sheds and garages
 WIDTH = {"primary": 6, "secondary": 5.5, "tertiary": 5.7, "residential": 2.9, "unclassified": 2.9, "living_street": 2.4, "service": 1.6}  # m from the middle of a street, with its pavement
 PLOT, STEP = 16, 0.5         # m from the walls of a house that are looked at, and how closely
 GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each m2
@@ -122,7 +122,8 @@ def main(raw="data-raw", out="public/data", *names):
     for n, box in PART.items():
         land[n] &= shapely.box(*box)
     areas = [a for a in (shapely.intersection_all([land[n], *part]) for n in names or DISTRICTS) if not a.is_empty]
-    houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
+    kind_of = lambda b, g: b.get("c") or ("house" if HOME[0] < g.area < HOME[1] and b["h"] < TALL else None)
+    houses = [(kind_of(b, g), g) for b in load("buildings", "buildings") if b.get("c") != "roof" for g in [shape(b["r"])]]
     half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
     lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4] + ribbons(out)
     other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]
@@ -140,7 +141,7 @@ def main(raw="data-raw", out="public/data", *names):
         gain = ndimage.uniform_filter(gain, 2)  # squares of STEP
         begin = shapely.union_all([walls, ways])
         shapely.prepare([begin, ways])
-        for g in sorted((g for c, g in houses if (c in VILLAS or (c is None and HOME[0] < g.area < HOME[1])) and area.contains(g.centroid)), key=lambda g: (g.centroid.x, g.centroid.y)):
+        for g in sorted((g for c, g in houses if c in VILLAS and area.contains(g.centroid)), key=lambda g: (g.centroid.x, g.centroid.y)):
             box = np.array(g.minimum_rotated_rectangle.exterior.coords)
             sides = np.diff(box[:3], axis=0)
             long = np.hypot(*sides.T)
