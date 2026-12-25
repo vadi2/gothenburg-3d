@@ -50,6 +50,7 @@ function ends(ctx, segments) {
       const { p } = s, i = first ? 0 : p.length - 2;
       if (joints.get(key(p, i)) > 1) continue;
       if (Math.min(p[i] - west, east - p[i], p[i + 1] - south, north - p[i + 1]) < EDGE * 10) continue;
+      if (ctx.trackEnds?.some((e) => Math.hypot(p[i] / 10 - e.x, -p[i + 1] / 10 - e.z) < e.r)) continue; // at a turntable, or inside the house behind it
       const line = flatToXZArray(p), at = first ? 0 : line.length - 2, next = first ? 2 : -2;
       const dx = line[at + next] - line[at], dz = line[at + next + 1] - line[at + 1], l = Math.hypot(dx, dz);
       if (l < BACK) continue;
