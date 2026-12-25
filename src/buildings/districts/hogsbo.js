@@ -48,7 +48,7 @@ export const LOOKS = {
   // The low part round the end of a slab on Riksdalersgatan, and the wing of two floors behind the northern slab on Marklandsgatan: roofs off the aerial photo, walls a guess.
   torpLow: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'flat', cap: '#c9c6bc', felt: '#d9d6cb', board: 0.3, plain: 1 },
 // Flat blue-grey roofs with what lies on them in the aerial photo of 2025: a red band along each long side and a dark box; on the other the plant, a red strip and the heads of the stairs.
-  marklandsRed: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, roof: 'flat', felt: '#66767f', cap: '#8a5a5c', board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works: [
+  marklandsRed: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, roof: 'flat', felt: '#66767f', cap: '#6e5254', board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works: [
     { ...plate(-1814.9, 3947.6, -1812.8, 4022.4), skin: 'rose', walls: 0.1 }, { ...plate(-1804.5, 3948.6, -1802.3, 4022.4), skin: 'rose', walls: 0.1 }, { ...plate(-1813, 3981, -1807.6, 3991), skin: 'dark', walls: 1.2 }] },
   marklandsGrey: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'flat', felt: '#66767f', cap: '#7d8a92', board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works: [
     { ...plate(-1912.6, 3684.4, -1905, 3688.2), skin: 'white', walls: 2.2 }, { ...plate(-1913, 3753, -1905.8, 3757), skin: 'cream', walls: 0.6 },
