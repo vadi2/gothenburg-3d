@@ -23,6 +23,7 @@ const ctx = {
   terrain: {},
   stats: {},
   blockedAt: () => false,
+  roadsNearby: () => (x, z, r) => ctx.nearestRoad(x, z, r),
   nearestRoad(x, z, r) {
     let best = null;
     for (const [p, seg] of streets.near(x, z, r)) { const dist = Math.sqrt(distSqToSegment(x, z, ...p)); if (dist < r && dist < (best?.dist ?? Infinity)) best = { dist, seg }; }
