@@ -6,9 +6,9 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges } from './facade.js';
 
-const STONE = paint('#928c84', 'step'), BROWN = paint('#5b3a31', 0), PLUM = paint('#5a3336', 0), TAUPE = paint('#77706c', 0), FASCIA = paint('#69564f', 0), SOFFIT = paint('#4b2f22', 'wood'), WOOD = paint('#5c3b29', 'wood');
-const COPPER = paint('#a9694a', 0), SEAM = paint('#5f3d2e', 0), LEDGE = paint('#b07a58', 0), DARK = paint('#2b2d2f', 0), PALE = paint('#c9cac6', 0), GREY = paint('#8b8b87', 0), EDGE = paint('#b4b6b4', 0);
-const FELT = paint('#8d9194', 0), SLATE = paint('#6f7679', 0), SOLAR = paint('#20252c', 0), WHITE = paint('#d3d4d1', 0), CLAD = paint('#54463f', 0), CLOTH = paint('#d8cdb6', 0), BRASS = paint('#a5814a', 0), RAIL = paint('#8d9395', 0);
+const STONE = paint('#a39f98', 'step'), BROWN = paint('#5b3a31', 0), PLUM = paint('#57403f', 0), TAUPE = paint('#77706c', 0), FASCIA = paint('#69564f', 0), SOFFIT = paint('#4b2f22', 'wood'), WOOD = paint('#5c3b29', 'wood');
+const COPPER = paint('#a26c53', 0), SEAM = paint('#5f3d2e', 0), LEDGE = paint('#ab7a60', 0), DARK = paint('#2b2d2f', 0), PALE = paint('#c9cac6', 0), GREY = paint('#8b8b87', 0), EDGE = paint('#b4b6b4', 0);
+const FELT = paint('#6e7376', 0), SLATE = paint('#5f6568', 0), SOLAR = paint('#20252c', 0), WHITE = paint('#d3d4d1', 0), CLAD = paint('#54463f', 0), CLOTH = paint('#d8cdb6', 0), BRASS = paint('#a5814a', 0), RAIL = paint('#8d9395', 0);
 const PANE = [paint('#3b4a53', 'pane'), paint('#3c4a52', 'paneRoom')], BLUE = [paint('#34505c', 'pane'), paint('#38515b', 'paneRoom')], SHOP = [paint('#2a3337', 'pane'), paint('#303a3e', 'paneLit')];
 
 const ORIGIN = [-490.9, 174.8], HEADING = -132.3, DOOR = [17, 30], C = Math.cos(HEADING * Math.PI / 180), S = Math.sin(HEADING * Math.PI / 180);
@@ -59,7 +59,7 @@ function skeppsbrohuset(p, f, drop, ground) {
   };
   const rail = (e, y, h, step) => { const n = Math.max(1, Math.round(e.len / step)); panel(e, 0, e.len, y + h - 0.05, y + h, RAIL, 0.02, g); panel({ ...e, n: [-e.n[0], -e.n[1]] }, 0, e.len, y + h - 0.05, y + h, RAIL, 0.02, g); for (let i = 0; i < n; i++) post(e, (e.len * i) / n, y, y + h, 0.05, 0.05, RAIL, g); };
   const slab = (e, t0, t1, d0, d1, y0, y1, hex) => p.prism([on(e, t0, d0), on(e, t1, d0), on(e, t1, d1), on(e, t0, d1)], y0, y1, hex, hex);
-  const DEEP = 0.22, foot = (e) => Math.max(ground(...on(e, 0, 0.5)), ground(...on(e, e.len, 0.5)));
+  const DEEP = 0.22, foot = (e, how = Math.min) => how(ground(...on(e, 0, 0.5)), ground(...on(e, e.len, 0.5)));
   /** The courtyard's walls: pale bands and dark windows between them. */
   const yard = (inner, ring, i, side, first, pitch, rows) => {
     const e = edges(inner)[i], hex = side === 'white' ? WHITE : GREY, n = Math.max(1, Math.round(e.len / 2.6));
@@ -79,7 +79,7 @@ function skeppsbrohuset(p, f, drop, ground) {
       const e = E[i];
       if (side === 'party') return;
       if (!outside(side)) { yard(core, ring, i, side, FIRST, H, 5); return; }
-      const base = foot(e) + 0.35, m0 = side === 'street' ? 1.1 : 0, m1 = side === 'square' || side === 'street' ? 1.1 : 0, n = Math.round((e.len - m0 - m1) / 1.33), w = (e.len - m0 - m1) / n;
+      const base = foot(e) + 0.3, m0 = side === 'street' ? 1.1 : 0, m1 = side === 'square' || side === 'street' ? 1.1 : 0, n = Math.round((e.len - m0 - m1) / 1.33), w = (e.len - m0 - m1) / n;
       // Ground floor: wide panes between piers of the same stone.
       belt(core, ring, i, -drop, base, STONE); belt(core, ring, i, HEAD, FIRST, STONE);
       const bays = side === 'round' ? 1 : Math.round(e.len / 4.7), bw = e.len / bays;
@@ -98,6 +98,7 @@ function skeppsbrohuset(p, f, drop, ground) {
         }
         for (const [a, b] of [[y, y + 0.08], [top - 0.08, top]]) panel(e, m0, e.len - m1, a, b, BROWN, 0.12, g);
         belt(core, ring, i, top, k === 4 ? LINE : y + H, STONE);
+        for (const v of [0.5, 1]) panel(e, 0, e.len, top + v - 0.012, top + v + 0.012, TAUPE, DEEP + 0.008, g); // the courses of the stone
       }
       belt(core, inset(ring, sides, () => -0.04), i, LINE, LINE + 0.07, BROWN);
     });
@@ -133,14 +134,14 @@ function skeppsbrohuset(p, f, drop, ground) {
       if (outside(side)) rail(front[i], TOP, 1, 1.8);
     });
     p.prism(inset(ring, sides, (s) => (s === 'round' || s === 'square' ? 3 : s === 'street' ? 5.8 : 0.02)), HIGH - 0.35, HIGH, CLAD, FELT);
-    for (let k = 0; k < 6; k++) slab(U[BEND], 2 + k * 3, 4.4 + k * 3, -6.6, -2.2, HIGH, HIGH + 0.22, SOLAR);
+    for (let k = 0; k < 5; k++) slab(U[BEND], 2 + k * 3, 4.4 + k * 3, -6.6, -2.2, HIGH, HIGH + 0.22, SOLAR);
     for (let k = 0; k < 9; k++) slab(U[BEND + 1], 3 + k * 3.4, 5.9 + k * 3.4, -4, -1.4, HIGH, HIGH + 0.22, SOLAR);
 
     // The way in from the square: a wide roof of copper-coloured sheet on tie rods, lit from below; a smaller one over the restaurant's door.
     const e = edges(ring)[BEND], mid = e.len - 12, y0 = HEAD + 0.25;
     post(e, mid, y0, y0 + 0.55, 15, 3.4, SEAM); panel(e, mid - 7.5, mid + 7.5, y0, y0 + 0.08, BRASS, 3.41, g);
     for (const u of [-6, -2, 2, 6]) { const [a, b] = on(e, mid + u, 0.05), [c, d] = on(e, mid + u, 3.1); p.limb([a, y0 + 2.6, b], [c, y0 + 0.5, d], 0.035, 0.035, BROWN, 5); }
-    const sill = foot(e) + 0.02, way = (q, t, w) => { post(q, t, sill - 1, HEAD - 0.05, w + 0.5, DEEP + 0.12, STONE); panel(q, t - w / 2, t + w / 2, sill, HEAD - 0.25, BRASS, DEEP + 0.14); const n = w > 1.5 ? 4 : 1; for (let k = 0; k < n; k++) panel(q, t - w / 2 + (w * k) / n + 0.09, t - w / 2 + (w * (k + 1)) / n - 0.09, sill + 0.12, HEAD - 0.35, SHOP[1], DEEP + 0.16); };
+    const sill = foot(e, Math.max) + 0.02, way = (q, t, w) => { post(q, t, sill - 1, HEAD - 0.05, w + 0.5, DEEP + 0.12, STONE); panel(q, t - w / 2, t + w / 2, sill, HEAD - 0.25, BRASS, DEEP + 0.14); const n = w > 1.5 ? 4 : 1; for (let k = 0; k < n; k++) panel(q, t - w / 2 + (w * k) / n + 0.09, t - w / 2 + (w * (k + 1)) / n - 0.09, sill + 0.12, HEAD - 0.35, SHOP[1], DEEP + 0.16); };
     way(E[BEND], mid + 0.6, 3.4);
     way(E[5], E[5].len / 2, 1.1); post(E[5], E[5].len / 2, HEAD, HEAD + 0.45, 3, 1.3, SEAM);
   }
@@ -154,8 +155,8 @@ function skeppsbrohuset(p, f, drop, ground) {
       const e = E[i];
       if (side === 'party') return;
       if (side !== 'quay') { yard(core, ring, i, side, FIRST, H, 6); return; }
-      const n = Math.max(1, Math.round(e.len / 4.95)), w = e.len / n, base = foot(e) + 0.2;
-      belt(core, ring, i, -drop, base, DARK); belt(core, inset(ring, sides, () => -0.45), i, 3, 3.32, LEDGE); belt(core, ring, i, 3.32, FIRST, COPPER);
+      const n = Math.max(1, Math.round(e.len / 4.95)), w = e.len / n, base = foot(e) + 0.25;
+      belt(core, ring, i, -drop, base, GREY); belt(core, inset(ring, sides, () => -0.45), i, 3, 3.32, LEDGE); belt(core, ring, i, 3.32, FIRST, COPPER);
       const halves = e.len > 6 ? 2 : 1;
       for (let j = 0; j < n * halves; j++) { glass(e, (j * w) / halves, ((j + 1) * w) / halves, base, 3, SHOP, 0.7); post(e, (j * w) / halves, base, 3, j % 2 ? 0.08 : 0.3, 0.12, j % 2 ? DARK : COPPER); }
       for (let k = 0; k < 6; k++) {
