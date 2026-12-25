@@ -1,7 +1,7 @@
 // Bäckebron, 1924 to 1929, on the corner of Linnégatan and Linnéplatsen: six floors of yellow brick under a red sheet roof.
 // Plan and heights follow the open base map (metres over the sea, less 2), chimneys and dormers the city's aerial photo of 2025. The order of windows,
 // balconies, bays, piers and mouldings is read off photographs (docs/reference/linneplatsen-and-slottsskogen.md).
-// Guesses: the ground floor of the front, half behind trees, the door under the narrow stair windows, and the yard's side.
+// Guesses: the ground floor of the front, half behind trees, the door under the narrow stair windows, and how the windows of the yard's plastered side stand.
 import { paint } from '../../core/landmark-kit.js';
 import { front, spread } from './haga-corners.js';
 import { bay, edge, ledge, off, plate, rail } from './linne-row.js';
@@ -12,13 +12,13 @@ import { arch, field } from './two-bricks.js';
 import { at } from './facade.js';
 
 const BRICK = paint('#c4ad82', 'brick'), SHADE = paint('#ad976e', 'brick'), DARK = paint('#57463b', 'step'), FOOT = paint('#8d867c', 'granite'), SHEET = paint('#a2504b', 'copper');
-const SASH = paint('#43352d', 0), PIPE = paint('#5d3a36', 0), MEDAL = paint('#7f9f8d', 0);
+const PLASTER = paint('#cbbd9b', 'ochre'), SASH = paint('#43352d', 0), PIPE = paint('#5d3a36', 0), MEDAL = paint('#7f9f8d', 0);
 
 const O = [-906, 1756], L = (x, z) => [x - O[0], z - O[1]];
 // Corners: west neighbour, the two of the front to the square, north neighbour; then the yard, from north to west.
 const W = L(-924.6, 1768.4), A = L(-913.1, 1773.1), B = L(-896.1, 1770.6), N = L(-887, 1742.2), Y0 = L(-902.8, 1738.6), Y1 = L(-907.2, 1757.6), Y2 = L(-911.4, 1758.4), Y3 = L(-920.2, 1755.1);
 const EAVE = 33.5, RIDGE = 38.2, DEEP = 7.4;
-const SILLS = [15.4, 18.5, 21.6, 24.7, 27.8, 30.95], PANE = { frame: SASH, bar: SASH, fw: 0.09, out: 0.02, depth: 0.16, bars: [1, 1], lit: 0.4 };
+const SILLS = [15.4, 18.5, 21.6, 24.7, 27.8, 30.95], PANE = { frame: SASH, bar: SASH, fw: 0.09, out: 0.02, depth: 0.16, bars: [1, 2], lit: 0.4 };
 
 export default [
   { name: 'Bäckebron, Linnéplatsen', at: [-906, 1765], origin: O, heading: 0, sea: 2, door: [-12.8, 16.2], fine: true, build },
@@ -44,7 +44,8 @@ export function pent(f, e, t, { eave, rise, sheet, pane, back = 1.5, w = 1.1, h 
 
 function build(p, f, drop) {
   const WEST = edge(W, A), SQUARE = edge(A, B), LINNE = edge(B, N), PARTY = [edge(N, Y0), edge(Y3, W)], YARD = [edge(Y0, Y1), edge(Y1, Y2), edge(Y2, Y3)], STREET = [WEST, SQUARE, LINNE];
-  for (const e of [...STREET, ...YARD]) field(f, e, BRICK, 0, e.len, -drop, EAVE);
+  for (const e of STREET) field(f, e, BRICK, 0, e.len, -drop, EAVE);
+  for (const e of YARD) field(f, e, PLASTER, 0, e.len, -drop, EAVE);
   steppedBase(p, f, STREET, drop, FOOT, { out: 0.07, above: 0.5, least: 0 });
   // Two thin mouldings, over the ground floor and under the top one, and the edge of the roof.
   for (const e of STREET) { for (const y of [17.55, 30.2]) { ledge(f, e, y, y + 0.16, 0.1, DARK); } ledge(f, e, EAVE - 0.5, EAVE - 0.3, 0.08, SHADE); ledge(f, e, EAVE - 0.3, EAVE - 0.1, 0.2, BRICK); }

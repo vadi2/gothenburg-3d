@@ -12,7 +12,7 @@ import { door } from './linne-east.js';
 import { corbels } from './masonry.js';
 import { arch, field } from './two-bricks.js';
 
-const WALL = paint('#cfc1a3', 'brick'), PALE = paint('#d3cdae', 'brick'), LINE = paint('#b5a68a', 'brick'), PINK = paint('#b5a08f', 'step'), STONE = paint('#a4978b', 'granite'), YARD = paint('#cbbf9f', 'ochre');
+const WALL = paint('#cfc1a3', 'brick'), PALE = paint('#d3cdae', 'brick'), LINE = paint('#b5a68a', 'brick'), PINK = paint('#b5a08f', 'granite'), STONE = paint('#a4978b', 'granite'), YARD = paint('#cbbf9f', 'ochre');
 const SHEET = paint('#98504f', 'copper'), LEAD = paint('#8d9aa3', 'copper'), GREEN = paint('#3e5a55', 0), RED = paint('#5b3234', 0), DARK = paint('#2f3234', 0), PIPE = paint('#5e3b38', 0), CLOTH = paint('#6b2f35', 0), GATE = paint('#4b3b35', 'wood');
 const PANE = { frame: GREEN, bar: GREEN, fw: 0.08, out: 0.02, depth: 0.2, bars: [1, 1], lit: 0.4 };
 
@@ -59,7 +59,7 @@ function corner(p, f, drop) {
   const D = { eave: EAVE, rise: h1 / i1, sheet: SHEET, pane: PANE, back: 0.35, w: 1.25, h: 1.5 };
   const win = (F, t, rows = ROWS, w = 1.3) => { for (const y of rows) { F.window(t, y, w, 2.05, PANE); F.block(t, w + 0.3, y - 0.14, y - 0.02, 0.12, LINE); teethUnder(F, t, y, w); } arch(f, F.e, t, ROWS[2] + 2.05, w + 0.1, 0.55, 0.14, LINE, 0.03); };
   const round2 = (F, t, w = 1.3) => { F.window(t, 16.15, w, 2.1, { ...PANE, arch: true }); arch(f, F.e, t, 18.25 - w / 2, w + 0.16, w / 2 + 0.08, 0.26, PINK, 0.06); };
-  const shop = (F, t, w) => { const y = p.ground(...at(F.e, t, 0.6)) + 0.55; F.window(t, y, w, 15.2 - y, { ...PANE, frame: DARK, bar: DARK, bars: [w > 1.8 ? 1 : 0, 0], lit: 0.9 }); };
+  const shop = (F, t, w) => { const y = p.ground(...at(F.e, t, 0.6)) + 0.55; F.window(t, y, w, 15.2 - y, { ...PANE, frame: DARK, bar: DARK, fw: 0.05, bars: [w > 1.8 ? 1 : 0, 0], lit: 0.9 }); };
   /** Two windows on a floor with balconies the width of both, up to a gable with a round window in it. */
   const balconies = (F, t) => {
     for (const s of [-1.55, 1.55]) { for (const y of ROWS) F.window(t + s, y - 0.55, 1.1, 2.6, { ...PANE, bars: [1, 2] }); F.window(t + s, ATTIC - 0.5, 1.05, 2.15, PANE); round2(F, t + s, 1.25); }
