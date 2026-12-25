@@ -190,7 +190,7 @@ Places and outlines are right here, and most colours of tiled roofs. What is mis
 | 56-7 | Student housing at Rosendal (Studiegången), 4180 to 4310, -810 to -480 | Since #1215 one connected chain in the right place, flat dark roofs, yellow-orange walls. The balconies are ordinary boxes, no posts and no glazed gables; a broad bright orange strip lies on several roofs (4250,-660; 4223,-760; 4225,-712); the courts are lawn with a few trees and hedges. | Posts standing free in front, grey access galleries on some, tall glazed gables between the houses. On the roofs only a thin reddish line of roof lights. In the courts paths, paving, sheds, more trees and a playground (4320,-500). | A seen, B3 p. 18 (photo and written) | 4320,-470, 25 m up, yaw 0 |
 | 67-6 | 3975,-1915, one spot | Since T67's yards all of it but a sliver of white wall that sticks through the roof near 4025,-1897. | Whole roofs. | A seen | from above |
 | 67-7 | The villas at 4505 to 4570, -960 to -840 (T56's) | One hipped roof in one colour over house and garage. | The house under a gabled orange or red roof; the garage and the link beside it lower and dark grey. | A seen | from above |
-| 67-11 | Single roof: 4110,-955 | Dark grey since T67, with six large gables, the southern two in red brick. | More and smaller gables, only its southern end red. | A seen | from above |
+| 67-11 | Single roof: 4110,-955 | Dark grey since T67, with six large gables, only its southern end red. | The gables a little smaller, each with a boxed dormer beside it on the street side. | A seen | from above |
 | 56-3 | The square blocks' courtyards, 3500 to 3750, -1180 to -980 | Mostly lawn with small paths. About a quarter of the yard at 3695,-1158 is still grey, with patches at 3520,-1090; the one at 3610,-1015 is a bare lawn. None to two trees in each. | Green yards with trees, shrubs, beds, sheds and small paths. | A seen, B1 p. 74 | above |
 
 ## T57: Högsbotorp, Högsbohöjd, Grimmered
@@ -240,7 +240,7 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
-| 68-6 | The yard of the school, 3920,-930 (T67) | The yard is asphalt with one ring of stones. | Painted games and a half round of grass with steps at 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
+| 68-6 | The yard of the school, 3920,-930 (T67) | Asphalt with painted games and a half round of grass, since T67. | The steps along the straight side of the grass, 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
 | 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | Many roofs as red planks, also the hall at 3540,-1430; about five already olive-brown. Lawn between the houses, crossed by a pale path. | Sedum without joints: brown to green in A, rust-red in A21, so perhaps by season. The yards are planted beds, terraces and gravel with little lawn. The blue-grey sheet along the edges, the dormers and the path are right. | A and A21 seen | 3440,-1540, 25 m up, yaw 70; and from above |
 
 ## T69: Grimmered north of z 3650
