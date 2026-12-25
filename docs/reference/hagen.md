@@ -14,11 +14,11 @@ air photo of 2025 and base map (CC0) and OpenStreetMap on 25 December.
 
 ## West of x -4500 (T69)
 
-The villas on both sides of the tram to Långedrag, x -4770 to -4500, z 3090 to 3685, and x -4640 to -4500 down to z 3830. 388 houses, garages and sheds stand there in place of the plain boxes of `outskirts.js`
+The villas on both sides of the tram to Långedrag, x -4770 to -4500, z 3090 to 3685, and x -4640 to -4500 down to z 3830. 392 houses, garages and sheds stand there in place of the plain boxes of `outskirts.js`
 (`pipeline/hagen-west.json`, `src/buildings/districts/hagen-west.js`).
 
-- **Measured:** outlines and eaves, from the city's base map and height model. Ten garages and sheds dug into the slope get less than 1.9 m from that: they are 2.3 m, a guess. Another 15 so low are terraces and frames
-  and were left out. Where a gable has a survey outline of its own, level with its house, the two are one house here (ten times).
-- **Seen in the photo of 2025**, roof by roof: ridges, gables, dormers, tiles (`roofs.json`), solar panels on nine roofs, and the walls where a strip of them shows. The walls of the others are a guess.
+- **Measured:** outlines and eaves, from the city's base map and height model. Eleven garages and annexes dug into the slope get less than 1.9 m from that: they are 2.3 m, a guess. Another 15 so low are terraces and frames
+  and were left out. Where a gable has a survey outline of its own, level with its house, the two are one house here (eleven times).
+- **Seen in the photo of 2025**, roof by roof: ridges, gables, dormers, tiles (`roofs.json`), solar panels on ten roofs, and the walls where a strip of them shows. The walls of the others are a guess: nine in ten white, as among those that show.
 - **Moved:** the garage at -4679,3397 stands 1.8 m farther north than it is, because the game's street is wider there than the real one.
 - **Not there yet:** the garden walls, fences, hedges and drives, and the rows of brown and orange tiles west of it, x -4900 to -4640, z 3620 to 3900.
