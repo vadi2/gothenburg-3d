@@ -19,6 +19,9 @@ const BY_HAND = [
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
 ];
 
+// Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
+const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+
 export const LOOKS = {};
 export function settle(buildings) {
   const doors = [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()];
@@ -28,6 +31,7 @@ export function settle(buildings) {
   const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
+    if (TOO_LOW.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
     let best = null, house = null;
     for (const b of near) for (const r of b.r) {

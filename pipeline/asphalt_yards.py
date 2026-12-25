@@ -259,7 +259,8 @@ GRAVEL = {
 
 
 # Houses whose outline the game takes away and builds a little farther on: the ground under the outline is asphalt too.
-MOVED = [(-1907.3, 1999.5)]  # Majvallen's store, src/features/landmarks/majvallen.js
+MOVED = [(-1907.3, 1999.5),  # Majvallen's store, src/features/landmarks/majvallen.js
+         (1334, 2877)]  # Buråskyrkan, src/features/landmarks/buraskyrkan.js
 
 
 def outline(rings):

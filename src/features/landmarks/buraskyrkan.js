@@ -10,53 +10,58 @@ const STEEL = paint('#75827d', 0), CANOPY = paint('#6f8580', 0), SILL = paint('#
 // x along the front from its west corner to the tower, z towards the forecourt
 const HALL = rect(5.7, 21.65, -17, 0), OFFICES = rect(0, 5.7, -17, 0), PORCH = rect(10, 21.4, 0, 6.1), TOWER = rect(21.65, 24, -3.1, 0);
 const HIGH = 7.2, LOW = 3, TOP = 15.2;
-const PANE = { frame: DARK, bar: DARK, fw: 0.06, out: 0.02, depth: 0.2, bars: [0, 0], lit: 0.3 };
+const PANE = { frame: DARK, bar: DARK, fw: 0.06, out: 0.02, depth: 0.2, bars: [0, 0], lit: 0.3 }, PAIR = { ...PANE, bars: [1, 0] };
+const TALL = { ...PANE, glass: ROOM, thick: 0.05 }, LEAF = { ...PANE, glass: DOOR, door: true, fan: false };
 
 export default [
-  { name: 'Buråskyrkan', at: [1334, 2877], origin: [1318.2, 2873.7], heading: -37.1, door: [14.4, 8.8], solids: [HALL, OFFICES, PORCH, TOWER], build },
+  { name: 'Buråskyrkan', at: [1334, 2877], origin: [1318.2, 2873.7], heading: -37.1, door: [14.4, 8.8], open: true, tall: 8, solids: [HALL, OFFICES, PORCH, TOWER], build },
 ];
 
-function build(p, f, drop) {
-  const block = (ring, top, roof, rise) => {
+function build(p, f, drop, ground) {
+  const step = (x) => ground(x, 0.3) + 0.03; // where the forecourt falls away, a side door stands on it
+  for (const [ring, top, roof, rise] of [[HALL, HIGH, FELT, 0.8], [OFFICES, LOW, RUST, 0.3], [PORCH, LOW, RUST, 0.45]]) {
     f.walls(ring, -drop, top, BRICK); f.band(ring, top - 0.3, top + 0.06, 0.22, EDGE);
     p.roof(p.grow(ring, 0.2), top + 0.05, top + rise, roof);
-    return edges(ring);
-  };
-  const [garden, , front] = block(HALL, HIGH, FELT, 0.8), offices = block(OFFICES, LOW, RUST, 0.3), porch = block(PORCH, LOW, RUST, 0.45);
+  }
+  const [garden, , front] = edges(HALL), west = edges(OFFICES)[3], short = edges(PORCH)[1];
   p.cyl(0.3, 0.3, 0.7, 10, STEEL, 13.7, HIGH + 0.95, -8.5);
-  for (const x of [6.3, 20.9]) f.drain(front, 21.65 - x, x > 10 ? LOW + 0.3 : 0, HIGH - 0.3, { hex: EDGE });
+  for (const [x, foot] of [[6.3, 0], [20.9, LOW + 0.3]]) f.drain(front, 21.65 - x, foot, HIGH - 0.3, { hex: EDGE }); // the second ends on the porch
 
   // The tall window of the hall, on its bed of pale gravel in the corner beside the porch.
-  f.window(8.8, 0, 0, 1, 0.25, 2, 5.7, { ...PANE, glass: ROOM, bars: [0, 2], thick: 0.05 });
-  p.box(4.2, 0.16, 2.8, GRAVEL, 7.85, 0.02, 1.4);
+  f.window(8.8, 0, 0, 1, 0.25, 2, 5.7, { ...TALL, bars: [0, 2] });
+  p.box(4.2, 0.8, 2.8, GRAVEL, 7.85, -0.3, 1.4);
 
-  // The porch: a double door under a curved canopy on two posts, a notice board, three upright windows.
-  f.window(14.4, 6.1, 0, 1, 0.02, 2.1, 2.35, { ...PANE, glass: DOOR, bars: [1, 0], fan: false });
-  const arch = (x) => LOW - 0.65 + 0.5 * (1 - ((x - 14.4) / 1.75) ** 2), N = 10, X = (i) => 12.65 + (3.5 * i) / N;
-  for (let i = 0; i < N; i++) {
-    const [a, b] = [X(i), X(i + 1)], [ya, yb] = [arch(a), arch(b)], n = [ya - yb, b - a];
-    f.quad(CANOPY, [a, ya + 0.1, 6.1], [b, yb + 0.1, 6.1], [b, yb + 0.1, 8.5], [a, ya + 0.1, 8.5], [...n, 0]);
-    f.quad(EDGE, [a, ya, 6.1], [b, yb, 6.1], [b, yb, 8.5], [a, ya, 8.5], [-n[0], -n[1], 0]);
-    f.quad(CANOPY, [a, ya - 0.06, 8.5], [b, yb - 0.06, 8.5], [b, yb + 0.1, 8.5], [a, ya + 0.1, 8.5], [0, 0, 1]);
+  // The porch: a double door under a curved canopy on two posts, a notice board with two sheets, three upright windows.
+  f.window(14.4, 6.1, 0, 1, 0.02, 2.1, 2.35, { ...LEAF, bars: [1, 0] });
+  const arc = Array.from({ length: 11 }, (_, i) => { const t = i / 5 - 1; return [14.4 + 1.75 * t, LOW - 0.15 - 0.5 * t * t]; }); // from west to east
+  const P = ([x, y], up, z) => [x, y + up, z], back = 6.1, lip = 8.5;
+  for (let i = 1; i < arc.length; i++) {
+    const a = arc[i - 1], b = arc[i];
+    f.quad(CANOPY, P(a, 0.1, back), P(b, 0.1, back), P(b, 0.1, lip), P(a, 0.1, lip), [0, 1, 0]);
+    f.quad(EDGE, P(a, 0, back), P(b, 0, back), P(b, 0, lip), P(a, 0, lip), [0, -1, 0]);
+    f.quad(CANOPY, P(a, -0.06, lip), P(b, -0.06, lip), P(b, 0.1, lip), P(a, 0.1, lip), [0, 0, 1]);
   }
-  for (const s of [-1, 1]) {
-    f.quad(CANOPY, [14.4 + s * 1.75, LOW - 0.71, 6.1], [14.4 + s * 1.75, LOW - 0.71, 8.5], [14.4 + s * 1.75, LOW - 0.55, 8.5], [14.4 + s * 1.75, LOW - 0.55, 6.1], [s, 0, 0]);
-    p.limb([14.4 + s * 1.55, -0.4, 8.3], [14.4 + s * 1.55, LOW - 0.6, 8.3], 0.05, 0.05, EDGE, 6);
+  for (const [end, s] of [[arc[0], -1], [arc.at(-1), 1]]) {
+    f.quad(CANOPY, P(end, -0.06, back), P(end, -0.06, lip), P(end, 0.1, lip), P(end, 0.1, back), [s, 0, 0]);
+    p.limb([14.4 + s * 1.55, -0.4, 8.3], [14.4 + s * 1.55, LOW - 0.5, 8.3], 0.05, 0.05, EDGE, 6);
   }
-  f.block(11.9, 6.1, 0, 1, 1.2, 1.2, 2.1, 0.07, DARK); for (const x of [11.62, 12.12]) f.block(x, 6.1, 0, 1, 0.4, 1.5, 2, 0.08, NOTICE);
+  f.block(11.9, 6.1, 0, 1, 1.2, 1.2, 2.1, 0.07, DARK);
+  for (const x of [11.62, 12.12]) f.block(x, 6.1, 0, 1, 0.4, 1.5, 2, 0.08, NOTICE);
   for (const x of [17.9, 18.8, 19.7]) { f.window(x, 6.1, 0, 1, 0.8, 0.5, 1.6, PANE); f.block(x, 6.1, 0, 1, 0.62, 0.68, 0.76, 0.1, SILL); }
-  f.row(porch[1], 2, 0.8, 0.5, 1.6, PANE);
+  f.row(short, 2, 0.8, 0.5, 1.6, PANE);
 
   // The offices: a door to the forecourt, windows along the side; the parish hall below looks out over the slope behind.
-  f.window(4.7, 0, 0, 1, 0.05, 1, 2.1, { ...PANE, glass: DOOR, fan: false });
-  f.row(offices[3], 5, 0.9, 1.1, 1.3, { ...PANE, bars: [1, 0] });
-  f.row(garden, 5, -2.6, 1.7, 1.3, { ...PANE, bars: [1, 0] });
-  f.window(17.6, -17, 0, -1, 0.3, 1.6, 6, { ...PANE, glass: ROOM, bars: [0, 3], thick: 0.05 }); // the light on the altar
+  f.window(4.7, 0, 0, 1, step(4.7), 1, 2.1, LEAF);
+  f.row(west, 5, 0.9, 1.1, 1.3, PAIR);
+  f.row(garden, 5, -2.6, 1.7, 1.3, PAIR);
+  f.window(17.6, -17, 0, -1, 0.3, 1.6, 6, { ...TALL, bars: [0, 3] }); // the light on the altar
 
   // The tower: louvres to the forecourt between two brick piers, a cross of steel that stands on its north-west side.
+  const mid = (TOWER[0][0] + TOWER[1][0]) / 2;
   f.walls(TOWER, -drop, TOP, BRICK); f.band(TOWER, TOP - 0.02, TOP + 0.12, 0.05, STEEL); p.prism(TOWER, TOP, TOP + 0.1, STEEL, STEEL);
-  f.window(22.95, 0, 0, 1, TOP - 4, 1.5, 3.7, { ...PANE, glass: DARK, depth: 0.3 }); for (let i = 0; i < 9; i++) f.block(22.27 + i * 0.17, -0.22, 0, 1, 0.05, TOP - 4, TOP - 0.3, 0.12, SLATS);
-  f.block(22.95, 0, 0, 1, 1.62, TOP - 0.3, TOP + 0.02, 0.04, STEEL);
-  p.box(0.16, 4.2, 0.16, STEEL, 21.53, TOP + 0.5, -1.4); p.box(0.14, 0.16, 1.5, STEEL, 21.53, TOP + 1.6, -1.4);
-  f.window(22.95, 0, 0, 1, 0.05, 0.95, 2.1, { ...PANE, glass: DOOR, fan: false });
+  f.window(mid, 0, 0, 1, TOP - 4, 1.5, 3.7, { ...PANE, glass: DARK, depth: 0.3 });
+  for (let i = -4; i <= 4; i++) f.block(mid + i * 0.17, -0.22, 0, 1, 0.05, TOP - 4, TOP - 0.3, 0.12, SLATS);
+  f.block(mid, 0, 0, 1, 1.62, TOP - 0.3, TOP + 0.02, 0.04, STEEL);
+  p.box(0.16, 4.2, 0.16, STEEL, 21.53, TOP + 0.5, -1.4); p.box(0.14, 0.16, 1.5, STEEL, 21.53, TOP + 1.6, -1.4); // the cross
+  f.window(mid, 0, 0, 1, step(mid), 0.95, 2.1, LEAF);
 }
