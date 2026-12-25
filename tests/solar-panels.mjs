@@ -38,6 +38,7 @@ import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
 import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.js';
+import { PANELS as BRUNNSBO_HILLS } from '../src/buildings/districts/brunnsbo-hills.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
@@ -49,6 +50,7 @@ PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...H
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
+PANELS.push(...BRUNNSBO_HILLS); // north of Brunnsbo (T72)
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;

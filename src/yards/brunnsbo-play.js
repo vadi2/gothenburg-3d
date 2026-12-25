@@ -1,5 +1,6 @@
 // The yards of Brunnsboskolan, of the housing estate south of it and of the nursery, and the depot's car park (T72), after the city's aerial photo of 2025, to about half a metre: what the ground is
 // made of, and what stands on the playgrounds. Where each thing stands is seen; which sort it is was partly guessed from its shadow. See docs/reference/brunnsbo.md.
+import { HILLS_GROUND, HILLS_PLACES } from './brunnsbo-hills.js';
 import { SQUARE_GROUND } from './brunnsbo-square.js';
 import { disc, TOWER_GROUND } from './brunnsbo-towers.js';
 import { placesOf, thingsIn } from './skar-play.js';
@@ -103,6 +104,7 @@ export const BRUNNSBO_GROUND = [
 
 /** Playgrounds the map does not have: middle, how far they reach, their things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const PLACES = [
+  ...HILLS_PLACES,
   [39, -2484, 55, [['logs', 35.8, -2535.2, 0.4, 0.3, 3], ['tower', 46.2, -2513.6, 0.5, 0.4, 3], ['rocker', 42.2, -2510, 0.3, 0.6, 3], ['tower', 45.2, -2502.8, 2, 0.7, 3], ['rocker', 32.2, -2499, 0.4, 0.2, 1], ['pyramid', 23.2, -2450.2, 0.5, 0.5, 2], ['logs', 35.2, -2455.6, 0.3, 0.6, 3], ['rocker', 39.4, -2461.2, 0, 0.2, 2], ['rocker', 30.8, -2449.6, 1, 0.8, 2], ['nest', 61.4, -2462.4, 1.2, 0.4, 2]]], // the school
   [-79, -2345, 60, [['swings', -77.8, -2323, 0, 0.3, 3], ['tower', -78.8, -2316, 1.2, 0.4, 3], ['rocker', -81.8, -2318.4, 0.3, 0.5, 0], ['logs', -74.8, -2318.4, 1.6, 0.2, 3], ['swings', -100.2, -2375.4, 0, 0.7, 3], ['tower', -92, -2375.4, 2.8, 0.3, 0], ['rocker', -45, -2390, 0.5, 0.6, 1]]], // the western yard, and the one north of it
   [113, -2341, 23, [['swings', 115.4, -2360.2, 1.6, 0.4, 3], ['rocker', 109, -2335, 0.2, 0.3, 1], ['swings', 113.4, -2328.5, 1.6, 0.8, 3]]], // the eastern yards
