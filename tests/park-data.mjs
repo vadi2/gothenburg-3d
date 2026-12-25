@@ -159,4 +159,9 @@ for (const ring of basins) {
   steepest = Math.max(steepest, Math.max(...all) - Math.min(...all));
 }
 check('The basins by Skatås and the pond by Rosendal lie level, and no lawn covers them', basins.length === 6 && !under && steepest < 0.05, `${basins.length}, ${under} m2 covered, ${steepest.toFixed(2)} m`);
+// The woods beyond the map are of the kind the photo shows (outer_woods.py, bits 6-7 of the ground): build_outskirts.py alone leaves all of them not known.
+const land = new Uint8Array(await bin('outskirts')), line = land.indexOf(10), plan = JSON.parse(new TextDecoder().decode(land.subarray(0, line)));
+const kindAt = (x, z) => land[line + 1 + 2 * plan.cols * plan.rows + Math.floor((z - plan.z0) / plan.pixel) * plan.width + Math.floor((x - plan.x0) / plan.pixel)];
+for (const [name, x, z, sort] of [['west of the terraces in the south-west is pine', -4500, 4400, 3], ['by Delsjövägen is oak and birch', 4100, 700, 1], ['in Mölndal is not known', 500, 5700, 0]])
+  check(`The wood ${name}`, (kindAt(x, z) & 7) === 1 && kindAt(x, z) >> 6 === sort, `${kindAt(x, z) >> 6}`);
 process.exit(failed ? 1 : 0);

@@ -641,7 +641,7 @@ try {
   // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
   let beyond = 0;
   for (let i = 0; i < r.crowns.length; i += 6) { const [x, z] = r.crowns.slice(i, i + 2); if ((x < west || x > east || -z < south || -z > north) && !inReal(x, z)) beyond++; }
-  if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
+  if (beyond < 20000) errors.push(`only ${beyond} trees just outside the map and by the houses out there: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room

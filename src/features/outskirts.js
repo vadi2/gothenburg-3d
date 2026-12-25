@@ -2,7 +2,7 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// The trees of the first metres (BY_MAP) are only sown here: trees.js plants them with its own models.
+// The trees of the first metres (BY_MAP) and by real houses are only sown here: trees.js plants them with its own models.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
@@ -45,7 +45,7 @@ const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; /
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
-const BY_MAP = 60;                     // m beyond the map and its strips: up to there trees.js plants what is sown here, for one gets close to them
+const BY_MAP = 60;                     // m beyond the map and its strips: up to there, and by real houses farther out, trees.js plants what is sown here, for one gets close to them
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
   standard: { spacing: [[200, 9], [700, 13], [Infinity, 21]], simple: 300, all: 700, least: 0.3, end: 3000 },
@@ -112,7 +112,8 @@ async function build(ctx, { add, pause: rest }) {
   // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
-  const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
+  const homes = await byHouses(ctx, out);
+  const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || homes(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, beside, (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
@@ -233,6 +234,17 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
   return t;
 }
 
+/** Gives a function: is this place among the real houses beyond the map, or within some 50 m of one? One rides there too. */
+async function byHouses(ctx, out) {
+  const SIZE = 16, REACH = 3, near = new Set(), cell = (v) => Math.floor(v / SIZE), key = (i, j) => i * 16384 + j;
+  for (const { r: [ring] } of (await ctx.load('buildings')).buildings) {
+    const x = ring[0] / 10, z = -ring[1] / 10;
+    if (!out(x, z)) continue;
+    for (let i = -REACH; i <= REACH; i++) for (let j = -REACH; j <= REACH; j++) near.add(key(cell(x) + i, cell(z) + j));
+  }
+  return (x, z) => near.has(key(cell(x), cell(z)));
+}
+
 /** Trees where the map has them, and woods filled up. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, kept, pause) {
   const random = rng(4711), { spacing } = TREES[ctx.quality];
@@ -256,7 +268,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
       if (!away) continue;
       if (!wood) { if (away < 1500 || random() < 0.4) put(x + (random() - 0.5) * pixel, z + (random() - 0.5) * pixel, 6, false); continue; }
       if (v & 24) continue; // a road
-      const step = spacing.find(([m]) => away < m)[1];
+      const step = beside(x, z) ? spacing[0][1] : spacing.find(([m]) => away < m)[1];
       if (random() < (pixel / step) ** 2) put(x + (random() - 0.5) * pixel, z + (random() - 0.5) * pixel, step * 0.95, true, EVERGREENS[v >> 6]);
     }
     if (r % 60 === 59) await pause();
