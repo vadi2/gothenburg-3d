@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges } from './facade.js';
 
-const BRICK = paint('#a07863', 'brick'), COURSE = paint('#936c58', 'brick'), SHEET = paint('#beb8ac', 'copper'), METAL = paint('#646b70', 0), COPING = paint('#8b9194', 0), FRAME = paint('#2b3133', 0);
+const BRICK = paint('#bd9581', 'brick'), COURSE = paint('#ad8673', 'brick'), SHEET = paint('#beb8ac', 'copper'), METAL = paint('#646b70', 0), COPING = paint('#8b9194', 0), FRAME = paint('#2b3133', 0);
 const GLASS = paint('#2f4f55', 'pane'), FELT = paint('#4c5359', 'roofing'), BED = paint('#6b5a34', 0), PANEL = paint('#1d2735', 'pane'), LOUVRE = paint('#394246', 0), DECK = paint('#8d8a82', 'step'), PAVED = paint('#c4bdad', 'step');
 const AT = [-2080, 4505], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]), box = (x0, z0, x1, z1) => from([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 

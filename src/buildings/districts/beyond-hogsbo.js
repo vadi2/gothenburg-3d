@@ -38,7 +38,7 @@ const CARE_PANELS = [
 // The heads of the stairs on the long curve: the middle of its outer side in the survey, the way into the house, how wide and how deep.
 const head = ([x, z, turn, wide, deep]) => {
   const a = (turn * Math.PI) / 180, [ix, iz] = [Math.cos(a), Math.sin(a)], w = wide / 2;
-  return { ring: [[0.2, -w], [deep, -w], [deep, w], [0.2, w]].flatMap(([d, u]) => [x + ix * d - iz * u, -(z + iz * d + ix * u)]), h: 20.3, blind: 1, gable: '#474c50', wall: '#474c50', cap: '#3f4448' };
+  return { ring: [[0.2, -w], [deep, -w], [deep, w], [0.2, w]].flatMap(([d, u]) => [x + ix * d - iz * u, -(z + iz * d + ix * u)]), h: 20.4, blind: 1, gable: '#474c50', wall: '#474c50', cap: '#3f4448', top: '#4a5055' };
 };
 const CURVE_HEADS = [[-2320.6, 4135.1, -25, 3.2, 2.4], [-2312.7, 4151.7, -25, 4, 4.4], [-2305.2, 4168, -23, 3.2, 2.4], [-2299.4, 4184.8, -17, 3.2, 2.4], [-2295.3, 4202, -9, 4, 4.4], [-2293.6, 4219.8, -3, 3.2, 2.4],
   [-2310.3, 4130.3, 155, 1.9, 1.7], [-2302.4, 4146.9, 155, 1.9, 1.7], [-2294.8, 4163.8, 157, 2.2, 1.7], [-2288.7, 4181.9, 163, 2.3, 1.7], [-2284.4, 4200.3, 171, 2.2, 1.7], [-2282.1, 4219, 177, 2.3, 1.7]].map(head);

@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8d8a82', 'step'), EDGE = paint('#b5b2aa', 'step'), FLOOR = paint('#6d6c6e', 0), LINE = paint('#d6d3c8', 0), IRON = paint('#3b4144', 0), BRICK = paint('#a07863', 'brick'), RED = paint('#a8674e', 'tile'), DOOR = paint('#59636a', 0);
+const WALL = paint('#8d8a82', 'step'), EDGE = paint('#b5b2aa', 'step'), FLOOR = paint('#858486', 0), LINE = paint('#d6d3c8', 0), IRON = paint('#3b4144', 0), BRICK = paint('#bd9581', 'brick'), RED = paint('#a8674e', 'tile'), DOOR = paint('#59636a', 0);
 const AT = [-2194.4, 4403], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]), square = (x0, z0, x1, z1) => from([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 const RING = square(-2215.5, 4380.1, -2173.3, 4426);
 export const WAY_IN = [[-2215.5, 4389.4], [-2215.5, 4383.4]], OUT = 3.5; // on the edge of the deck, and how far out the ramp reaches; m
