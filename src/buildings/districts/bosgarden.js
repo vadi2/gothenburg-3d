@@ -9,6 +9,8 @@ const chimneys = (every, more) => ({ every, rows: [[0.5, 1], [-0.7, 2]], size: [
 const slab = (col, more) => ({ style: LAMELLA, walls: [col], roof: 'gabled', tiles: 1, pitch: 0.38, eaves: 0.35, loft: 1.1, dormers: 'gables', grounded: 1, cap: '#7a4b43', stacks: chimneys(9), ...more });
 const brick = (col, more) => slab(col, { brick: 1, ...more });
 const single = (col, to, every = 3) => ({ cols: [col], every, from: 0, to });
+/** A garage beside a villa, its doors on the wall towards the street or the drive on OpenStreetMap. */
+const garage = (gates) => ({ style: PLAIN, walls: ['#d2cec2', '#8c5046', '#c3b48c'], gates });
 
 // The ways the walls face, [east, north]: of the blocks west of Djäknegatan, along Hagåkersgatan, and by Vänortsgatan.
 const W = [-0.83, -0.55], E = [0.83, 0.55], S = [0.39, -0.92], VS = [0.23, -0.97], VN = [-0.23, 0.97], VW = [-0.97, -0.24], VE = [0.97, 0.24], HS = [0.45, -0.89];
@@ -79,7 +81,7 @@ export const LOOKS = {
   bosVillaDark: villa(['#cfc9ba'], { felt: '#3c3e40', pitch: 1.1, steep: 1 }), bosVillaGrey: villa(['#b9b9b4'], { felt: '#8b5a4a', pitch: 1 }), bosVillaYellow: villa(['#d0b878'], { felt: '#8b5a4a' }),
   bosVilla: villa(['#dedbd0', '#cdbb8d', '#c8cac6', '#8c5046', '#d8cdb0', '#a9b3b0']), bosVillaBrick: { style: LAMELLA, villa: 1, walls: ['#b09b72', '#8a5b4b'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.55, eaves: 0.4, plain: 1 },
   bosRow: { style: LAMELLA, villa: 1, walls: ['#a9785f'], brick: 1, roof: 'gabled', tiles: 1, felt: '#8b5a4a', pitch: 0.4, plain: 1 },
-  bosGarage: { style: PLAIN, walls: ['#d2cec2', '#8c5046', '#c3b48c'] },
+  bosGarageN: garage([-0.4, 0.92]), bosGarageE: garage([0.92, 0.4]), bosGarageS: garage([0, -1]), bosGarageW: garage([-1, 0]),
 
   // Mölndals sjukhus: red-brown brick with bands of blue-grey sheet, seen from the nursery; the parking house of concrete. By the river: halls of sheet.
   bosHospital: { style: LAMELLA, walls: ['#8b5f52'], brick: 1, roof: 'flat', cap: '#7f8a95', plain: 1, bands: { col: '#8b97a3', from: 0.02, to: 0.16 } },
@@ -131,7 +133,10 @@ const HOUSES = {
   bosOffice: [[2009.4, 4910.1]],
   bosNorth: [[2546.7, 4709.1], [2574.05, 4719.85]],
   bosNorthRed: [[2630.25, 4691.3], [2629.8, 4730.6]],
-  bosGarage: [[2609.1, 4706.05], [2438.9, 4958.3], [2430.1, 4977.5], [2473.85, 5019.3], [2482.65, 5016.5], [1953.2, 4817.8], [2040.1, 4830.3], [2061.6, 4864.3], [2615.35, 5009.05]],
+  bosGarageN: [[2438.9, 4958.3], [2430.1, 4977.5]],
+  bosGarageE: [[2482.65, 5016.5], [1953.2, 4817.8]],
+  bosGarageS: [[2473.85, 5019.3], [2040.1, 4830.3], [2061.6, 4864.3]],
+  bosGarageW: [[2609.1, 4706.05], [2615.35, 5009.05]],
   bosVillaDark: [[2428.7, 4963.2], [2419.1, 4981.3]],
   bosVillaGrey: [[2486.7, 4964.95]],
   bosVillaYellow: [[2488.9, 4986.8], [2531.95, 5006.6], [2481.15, 4946.2]],

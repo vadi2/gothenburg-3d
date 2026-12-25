@@ -17,7 +17,8 @@ const BY_HAND = [
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
-  [191.4, 2890.0], [212.9, 2918.3], // the stair towers at Syster Estrids gata
+  [191.4, 2890.0], [212.9, 2918.3], [157.8, 2892.4], // the stair towers at Syster Estrids gata, and the western end of the northernmost slab
+  [150.4, 2259.2], // the row of classrooms at Guldhedsskolan, to the school yard
   // Norra Guldheden, slabs with paths or porches along the south or west front, between the balconies of two homes where it has any
   [-141.5, 1860.5], [-132.1, 1875.1], [-170.5, 1817.1], [-161.4, 1830.8], [-87.9, 1911.0], [-72.3, 1916.8], [62.4, 1879.6], [75.8, 1885.7], [88.7, 1891.6], [13.7, 1855.4], [26.3, 1862.0],
   [-251.4, 1898.5], [-251.8, 1910.4], [-252.2, 1922.6], [-227.6, 1935.4], [-227.9, 1947.2], [-228.1, 1959.3], [-203.5, 1972.1], [-203.6, 1983.9], [-203.7, 1996.1],
