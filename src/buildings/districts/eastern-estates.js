@@ -7,6 +7,7 @@ import { all, nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
+import { HOUSES as CHURCH } from './bjorkekarr-church.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -68,7 +69,7 @@ const gable = ([x, z]) => { // x, z: the foot of its front, in the middle
   const [ax, az] = [0.955, -0.296], [bx, bz] = [-0.296, -0.955], at = (u, v) => [x + ax * u + bx * v, z + az * u + bz * v]; // along the eaves, up the slope
   return [[0, 7, 0, 'slate'], [-0.12, 0.06, 0.12, 'white']].map(([from, to, more, skin]) => ({ at: [...at(-2.2 - more, from), ...at(-2.2 - more, to), ...at(2.2 + more, to), ...at(2.2 + more, from)], skin, walls: 0.6, rise: 1.4 + more }));
 };
-const southern = flat(['#b9845f'], '#4a4630', { brick: 1, noPlant: 1, works: [
+const southern = flat(['#8e4a3a'], '#4a4630', { style: WOOD, noPlant: 1, works: [
   { at: [4825.6, -744.4, 4861.4, -755.5, 4862.4, -752.6, 4824.4, -741.1], skin: 'moss', walls: 0.35 }, { at: [4809.9, -741.9, 4824.8, -746.4, 4824.6, -740.6, 4811.2, -736.4], skin: 'moss', walls: 0.35 },
   { at: [4811, -735.6, 4862.8, -751.9, 4866.6, -739.3, 4815.3, -723.4], skin: ['white', 'slate'], walls: 0.4, rise: 3, ridge: 0 },
   ...[[4825, -726.3], [4845.2, -732.6], [4856, -736]].flatMap(gable),
@@ -83,13 +84,15 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4723.9, -1146.2, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])], [4704, -1099, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])],
   [4756.9, -1075.8, tiled(YELLOW, '#bd6c57', '#3f4648', [-0.6, -0.8])], [4893.9, -1031.4, tiled(['#a9583f'], '#bc6450', '#46536a', [0, -1])],
   [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
-  [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.18], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.2], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
-  // The school: a low pale corner, the long wing under tiles, the hall with solar panels (walls white where one shows), and the house south of the yard
+  ...CHURCH, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
+  // The school: a low pale corner, the long wing and the one along the street under tiles, six pale stacks on that, the hall with solar panels (walls white where one shows), and the house south of the yard
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
-  [4834.6, -802.9, { ...tiled(['#e3dcc8'], '#e08a55'), brick: 0, balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
+  [4834.6, -802.9, { ...tiled(RED, '#e08a55'), balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
     chimneys: [{ at: [0.13, 0.48, 0.6, 0.97], off: 0.15, size: [0.45, 0.4], up: 0.8, col: '#cfdad4' }, { at: [0.53], off: 0.15, size: [0.6, 0.45], up: 0.9, col: '#c4615a' }] }],
+  [4801.4, -769.8, tiled(RED, '#d58a58', null, null, { balcony: null, roof: 'gabled', pitch: 0.2, plain: 1, stack: 0,
+    chimneys: [{ at: [0.26, 0.34, 0.43, 0.52, 0.61, 0.7], off: 0.2, size: [0.8, 0.7], up: 1, col: '#cfdad4' }] })],
   [4886.25, -786.85, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
     [4872.8, -810, 4875.8, -799, 3.6], [4876.2, -813, 4880.3, -799, 1.8], [4880.9, -822, 4891.6, -789, 3.2], [4883.2, -797.2, 4887.4, -783.6, 4.9], [4879, -787, 4881, -780.7, 4.6], [4880.7, -778.1, 4885.2, -760.7, 6.4],
     [4890.3, -782.1, 4898.3, -756.9, 6.6], [4896.7, -784.5, 4904.7, -759.4, 5.8]] } })],

@@ -180,7 +180,6 @@ const along = (wide, high, colour, line, step = 3) => line.slice(1).flatMap(([u,
   return Array.from({ length: n }, (_, k) => [at(k, x, u), at(k, z, v), long / n + 0.2, wide, high, (Math.atan2(z - v, u - x) * 180) / Math.PI, colour]);
 });
 
-/** What stands on the yards, straight pieces: middle x and z, long, wide, high, turned by (degrees, 0 east, 90 north), colour, and how high its foot is above the ground. */
 /** Spåntorget: the middle of the edge of a shop's roof over its arcade, how long it is and how deep, how it is turned (degrees) and the way to its wall [x, z]: the roof, its white edge and the posts; heights by a photo, so about right. */
 const roofed = (x, z, long, deep, turn, [i, j]) => {
   const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180), at = (u, v) => [x + c * u + i * v, z - s * u + j * v], n = Math.round(long / 3.3);
@@ -190,6 +189,7 @@ const roofed = (x, z, long, deep, turn, [i, j]) => {
   ];
 };
 
+/** What stands on the yards, straight pieces: middle x and z, long, wide, high, turned by (degrees, 0 east, 90 north), colour, and how high its foot is above the ground. */
 export const BLOCKS = [
   ...roofed(5321, -954.2, 26, 4.7, 26.1, [-0.44, -0.898]), ...roofed(5328.8, -937.55, 25.9, 4.1, 25.4, [0.43, 0.903]),
   // Containers and skips in the yard north of the children's hospital
