@@ -87,14 +87,14 @@ export default {
       const flights = flightsOf(way, half, (x, z) => ground(x, z) + OVER);
       if (!flights.length) return null; // flat ground or a rock face: the ribbon will do
       const stair = new THREE.Group();
-      for (const { way, levels } of flights) {
-        const geometry = stones(THREE, way, levels, half, ground), mesh = new THREE.Mesh(geometry, material);
+      for (const flight of flights) {
+        const { levels } = flight, geometry = stones(THREE, flight.way, levels, half, ground, way.length), mesh = new THREE.Mesh(geometry, material);
         mesh.name = 'stairs';
         mesh.receiveShadow = true; mesh.castShadow = cinematic;
         mesh.userData.noTile = true;
         stair.add(mesh);
         const { min, max } = geometry.boundingBox;
-        standing.insert({ way, half, levels }, min.x, min.z, max.x, max.z);
+        standing.insert({ way: flight.way, half, levels }, min.x, min.z, max.x, max.z);
         ctx.stats.stairs++;
       }
       group.add(stair);
@@ -125,9 +125,10 @@ function rampAt(levels, k, s) {
   return y + up;
 }
 
-function stones(THREE, way, levels, half, ground) {
+/** `seed`: the length of the whole stair, so that all its flights have the same handrail on the same side. */
+function stones(THREE, way, levels, half, ground, seed) {
   const pos = [], nor = [], col = [], cut = [], index = [];
-  const luck = (k, n = 1) => { const v = Math.sin(k * 127.1 * n + way.length * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const luck = (k, n = 1) => { const v = Math.sin(k * 127.1 * n + seed * 311.7) * 43758.5453; return v - Math.floor(v); };
   const stoneOf = (k) => ({ own: 0.92 + 0.16 * luck(k), shift: 1.8 * luck(k, 3), column: 0.6 * Math.floor(3 * luck(k, 7)) + 0.1 }); // each its own brightness and piece of the photo
   const inner = half - SIDE;
   /** Corners round a face, each [x, y, z, brightness, u, v]: u, v in metres of the photo. */

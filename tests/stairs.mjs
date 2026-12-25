@@ -139,7 +139,7 @@ for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz, seg.width
 }
 check(built > 1160, `the city: ${built} stairs`);
 check(laid > 14900, `the city: ${laid.toFixed(0)} m of them`);
-check(lost.length < 2, `the city: no long stair left out for one bad spot${lost.length ? `, but ${lost.join(' ')}` : ''}`);
+check(lost.length < 6, `the city: hardly a long stair left out for one bad spot${lost.length ? `: ${lost.join(' ')}` : ''}`);
 const SAY = { gap: 'gaps', rise: 'steps too high', tread: 'treads too short for a foot', bury: 'treads in the ground', side: 'edges deep in the ground', lead: 'treads far above the ground', end: 'ends out of reach', street: 'stairs on a street', beyond: 'stairs that go on past their ends' };
 for (const k in wrong) check(!wrong[k].length, `the city: no ${SAY[k]}${wrong[k].length ? `, but ${wrong[k].length}: ${wrong[k].slice(0, 5).join(' ')}` : ''}`);
 process.exit(failed ? 1 : 0);

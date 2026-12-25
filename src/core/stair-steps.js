@@ -106,7 +106,7 @@ export function flightsOf(way, half, ground) {
   };
   while (from <= way.length - FLIGHT) {
     let found = null, to = way.length;
-    if (lay(from + FLIGHT)) while (!(found = lay(to)) && to > from + FLIGHT) to = Math.max(from + FLIGHT, to - Math.max(0.5, (to - from) * 0.1)); // where nothing short fits, nothing long does
+    if (lay(from + FLIGHT)) while (!(found = lay(to)) && to > from + FLIGHT) to = Math.max(from + FLIGHT, to - Math.max(0.5, (to - from) * 0.1)); // where nothing short fits, something long rarely does: trying it all the same took a tenth of a second
     if (found?.levels.length >= 3) { flights.push(found); from = to; last = found.levels.at(-1).y; }
     else { from += 0.5; last = null; }
   }
