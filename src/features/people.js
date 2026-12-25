@@ -760,7 +760,7 @@ export default {
         const ux = ((xz[j + 2] - xz[j]) / l) * g.dir, uz = ((xz[j + 3] - xz[j + 1]) / l) * g.dir;
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         g.passing -= dt;
-        g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        g.over += ((g.passing > 0 && !g.squeeze && g.lane >= LEFT ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
         g.mx = cx; g.mz = cz;
         if (g.lane < LEFT) g.lane = Math.min(LEFT, g.lane + 0.1 * g.v * dt); // turned back, and little by little over to the right again
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do

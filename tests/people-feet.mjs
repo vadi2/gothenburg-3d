@@ -352,7 +352,8 @@ try {
       ctx._update(0.1);
       for (const o of some) {
         o.g.pause = 0;
-        if (o.g.v < 0.2) o.slid = Math.max(o.slid, Math.hypot(o.g.x - o.at[0], o.g.z - o.at[1])); else o.at = [o.g.x, o.g.z];
+        o.long = o.g.v < 0.2 && (o.long || o.g.held > 20); // only the turn: before that they may step aside for each other, or end an overtaking
+        if (o.long) o.slid = Math.max(o.slid, Math.hypot(o.g.x - o.at[0], o.g.z - o.at[1])); else o.at = [o.g.x, o.g.z];
         if (o.gone === null && Math.hypot(o.g.x - o.x, o.g.z - o.z) > 6) o.gone = Math.round(t);
       }
       if (Math.round(t * 10) % 50 === 0) await new Promise((r) => setTimeout(r));
