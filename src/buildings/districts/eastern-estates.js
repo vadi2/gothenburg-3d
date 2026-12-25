@@ -120,6 +120,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5277.9, -1214.8, point(5278, -1215, '#93503f', '#69737a')], [5292, -1169.6, point(5292, -1169.5, '#93503f', '#747f7a', 2.6)], [5307.3, -1134.2, point(5307, -1134, '#93503f', '#747f7a', 2.6)],
   // Spåntorget: one block under black sheet round its yard, French windows; the shops south of it
   [5341.4, -1016.4, { style: LAMELLA, walls: ['#9a4f3c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#454c50', pitch: 0.3, balcony: { cols: ['#e3e4e1'], every: 2, from: 1, min: 12, court: 1 } }],
+  [5332.6, -927.7, flat(['#9a4f3c'], '#77797a', { style: MODERN, brick: 1 })],
+  // The point house in the park behind it, with roof terraces
+  [5379.4, -942, flat(['#9a4f3c'], '#4f5961', { brick: 1, balcony: { cols: ['#e3e4e1'], every: 2, from: 0, min: 5, to: [0.4, -0.9] } })],
   [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
 ]);
 
