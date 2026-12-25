@@ -15,6 +15,12 @@ Compared on e3cde5295 at 13:00, in Standard only.
 | 71,1238 | 155 | Karl Gustavsgatan's east side |
 | 150,1284 | 250 | Föreningsgatan from the east |
 
+## Built on 25 December (T40)
+Every *Game* remark below describes e3cde5295. The houses have since got looks of their own in `src/buildings/districts/foreningsgatan.js`, both sides of Föreningsgatan, Södra Viktoriagatan's left
+side and Karl Gustavsgatan with Viktoriaskolan. **Guessed there**, because no photo shows it: how many windows stand on the walls away from the street, the balconies' places on Karl Gustavsgatan,
+which of Södra Viktoriagatan's houses has which pale colour, the shapes in number 12's gable, and the walls of Viktoriaskolan towards its yard.
+Still missing: the willow and the rhododendrons, the stone walls with iron rails.
+
 ## Föreningsgatan, south side, from the west
 T40, 25 December: the first version of this table was one house out. Materials and floors below are from the national register of buildings (Bebyggelseregistret, CC0), checked against the photos and the
 roofs on the city's aerial photo of 2025. *Game before* is what stood there on e3cde5295. The looks are in `src/buildings/districts/foreningsgatan.js`.
