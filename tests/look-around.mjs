@@ -1,5 +1,6 @@
 // Looking around while riding: mouse, touch, keys and gamepad turn the view, not the bike. Build first (npm run build).
 // Usage: node tests/look-around.mjs [outDir]
+// run-all: 37 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -1,5 +1,6 @@
 // Plays the game with sound on in headless Chromium and checks that sound reacts to place and action.
 // Needs a build. Nothing is drawn, so frames are quick. Usage: node tests/audio-ride.mjs
+// run-all: 103 s
 import { createRequire } from 'node:module';
 import { drawing } from './lib/frames.mjs';
 import { execSync } from 'node:child_process';
