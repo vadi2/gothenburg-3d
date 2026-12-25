@@ -16,8 +16,8 @@ const MAX_ABOVE = 120; // m above the ground
 const PLACE = 40;     // m; beds this near to each other are one place
 const APART = { standard: 0.32, cinematic: 0.26 }, DRIFT = 1.1; // m between perennials; m across a drift of one kind
 const GARDEN = 18;    // m; like PLACE, for beds of perennials
-// Perennials: colour of the blossoms and size, 1 is 0.3 m high. Two are only leaves.
-const KINDS = [[0.3, 0.2, 0.55, 1.35], [0.62, 0.16, 0.4, 1.45], [0.75, 0.72, 0.66, 1.2], [0.72, 0.42, 0.05, 1.3], [0.12, 0.2, 0.06, 1.7], [0.2, 0.26, 0.13, 1.2]];
+// Perennials: colour of the blossoms, size, 1 is 0.3 m high, and whether the blossoms are flat heads instead of spikes. Two are grasses.
+const KINDS = [[0.2, 0.09, 0.5, 1.8], [0.42, 0.07, 0.26, 2], [0.7, 0.67, 0.6, 1.9], [0.72, 0.42, 0.05, 1.3, true], [0.16, 0.24, 0.07, 2], [0.42, 0.36, 0.2, 2.3]];
 const VIOLET = [[0.2, 0.09, 0.5, 2], [0.12, 0.12, 0.52, 1.7], [0.36, 0.24, 0.6, 1.6], [0.26, 0.05, 0.36, 2.3], [0.42, 0.36, 0.2, 2.6]]; // the last one is grass
 
 export default {
@@ -61,16 +61,19 @@ export default {
     const plantOut = (place) => {
       const plants = place.plants ?? (place.bed ? inPlanter(ctx, place.bed) : place.rings.flatMap((ring) => perennials(ctx, ring)));
       for (let i = plants.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plants[i], plants[j]] = [plants[j], plants[i]]; } // so that the first few are spread evenly
-      const mesh = place.mesh = new THREE.InstancedMesh(place.bed ? spikes : plant, petals, plants.length);
-      plants.forEach((p, i) => {
-        mesh.setMatrixAt(i, m.compose(at.set(p.x, p.y ?? ctx.heightAt(p.x, p.z) + p.up - 0.03, p.z), q.setFromAxisAngle(Y, p.turn), size.setScalar(p.size)));
-        mesh.setColorAt(i, tint.setRGB(...p.tint));
+      place.meshes = [[plant, plants.filter((p) => !p.spike)], [spikes, plants.filter((p) => p.spike)]].filter(([, list]) => list.length).map(([shape, list]) => {
+        const mesh = new THREE.InstancedMesh(shape, petals, list.length);
+        list.forEach((p, i) => {
+          mesh.setMatrixAt(i, m.compose(at.set(p.x, p.y ?? ctx.heightAt(p.x, p.z) + p.up - 0.03, p.z), q.setFromAxisAngle(Y, p.turn), size.setScalar(p.size)));
+          mesh.setColorAt(i, tint.setRGB(...p.tint));
+        });
+        Object.assign(mesh, { name: 'park-flowers', visible: false, castShadow: false, receiveShadow: true });
+        mesh.userData.noTile = true;
+        mesh.computeBoundingSphere();
+        scene.add(mesh);
+        return { mesh, all: list.length };
       });
-      Object.assign(mesh, { name: 'park-flowers', visible: false, castShadow: false, receiveShadow: true });
-      mesh.userData.noTile = true;
-      mesh.computeBoundingSphere();
-      scene.add(mesh);
-      ctx.stats.parkFlowers += place.all = plants.length;
+      ctx.stats.parkFlowers += plants.length;
       place.plants = place.rings = null;
     };
     for (const place of places) if (place.plants) plantOut(place);
@@ -80,9 +83,8 @@ export default {
       if (settled < 3) settled = !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads) ? settled + 1 : 0; // trees, lamps and benches were there first; posts.js sees them one frame later
       for (const p of places) {
         const above = y - ctx.heightAt(p.x, p.z), d = Math.hypot(p.x - x, p.z - z, Math.max(0, above)), near = d < reach + 20;
-        if (!p.mesh) { if (near && settled > 2 && (!p.bed || ctx.planters)) plantOut(p); continue; } // seen from the next frame on
-        p.mesh.visible = near && above < MAX_ABOVE;
-        p.mesh.count = d < fewer ? p.all : Math.round(p.all * 0.45);
+        if (!p.meshes) { if (near && settled > 2 && (!p.bed || ctx.planters)) plantOut(p); continue; } // seen from the next frame on
+        for (const { mesh, all } of p.meshes) { mesh.visible = near && above < MAX_ABOVE; mesh.count = d < fewer ? all : Math.round(all * 0.45); }
       }
     });
   },
@@ -98,8 +100,8 @@ function perennials(ctx, ring) {
     const path = ctx.nearestRoad(x, z, 6);
     if (path && path.dist < path.seg.width / 2 + 0.2) continue;
     const a = Math.floor((x + 0.3 * Math.sin(z * 2.3)) / DRIFT), b = Math.floor((z + 0.3 * Math.sin(x * 2.1)) / DRIFT);
-    const [red, green, blue, size] = KINDS[Math.floor(hash01(a * 12.99 + b * 78.23) * KINDS.length)], light = 0.75 + 0.5 * rand();
-    out.push({ x, z, up: 0.03, size: size * (0.75 + 0.45 * rand()), turn: rand() * 6.283, tint: [red * light, green * light, blue * light] });
+    const [red, green, blue, size, flat] = KINDS[Math.floor(hash01(a * 12.99 + b * 78.23) * KINDS.length)], light = 0.75 + 0.5 * rand();
+    out.push({ x, z, spike: !flat, up: 0.03, size: size * (0.75 + 0.45 * rand()), turn: rand() * 6.283, tint: [red * light, green * light, blue * light] });
   }
   return out;
 }
@@ -113,7 +115,7 @@ function inPlanter(ctx, bed) {
     if (bed.trees.some(([p, q]) => Math.hypot(p - x, q - z) < 0.3)) continue;
     const drift = Math.floor((a + 0.4 * Math.sin(b * 1.7)) / 0.9) * 78.23 + Math.floor((b + 0.4 * Math.sin(a * 2.3)) / 1.4) * 12.99, stray = rand() < 0.2; // drifts, with some of their neighbours in them
     const [red, green, blue, size] = VIOLET[Math.floor((stray ? rand() : hash01(drift)) * VIOLET.length)], light = 0.75 + 0.5 * rand();
-    out.push({ x, y: soil + lean * b, z, size: size * (0.75 + 0.4 * rand()), turn: rand() * 6.283, tint: [red * light, green * light, blue * light] });
+    out.push({ x, y: soil + lean * b, z, spike: true, size: size * (0.75 + 0.4 * rand()), turn: rand() * 6.283, tint: [red * light, green * light, blue * light] });
   }
   return out;
 }
@@ -137,11 +139,11 @@ export function flower(THREE) {
   return g;
 }
 
-/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. 519 triangles if fine, otherwise 210. */
+/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. 519 triangles if fine, otherwise 135. */
 function spiked(THREE, fine) {
-  const STEMS = fine ? 9 : 8, UP = fine ? 13 : 10, wide = fine ? 1 : 1.25; // blossoms on a stem, and their size
+  const LEAVES = fine ? 14 : 10, STEMS = fine ? 9 : 7, UP = fine ? 13 : 7, wide = fine ? 1 : 1.5; // UP: blossoms on a stem; wide: their size
   const rand = rng(77), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
-  for (let i = 0; i < 14; i++) { // leaves: blades that bend outwards
+  for (let i = 0; i < LEAVES; i++) { // leaves: blades that bend outwards
     const a = i * 2.4 + rand() * 0.5, c = Math.cos(a), s = Math.sin(a), l = 0.05 + 0.06 * rand(), y = 0.1 + 0.07 * rand(), w = 0.007, n = [c * 0.4, 0.9, s * 0.4];
     const foot = [[-s * w, 0, c * w], [s * w, 0, -c * w]], knee = [[c * l * 0.6 - s * w, y, s * l * 0.6 + c * w], [c * l * 0.6 + s * w, y, s * l * 0.6 - c * w]];
     P([foot[0], knee[0], foot[1], foot[1], knee[0], knee[1], knee[0], [c * l * 1.5, y * 0.95, s * l * 1.5], knee[1]], n, 0);
