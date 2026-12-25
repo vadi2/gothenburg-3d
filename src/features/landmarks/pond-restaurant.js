@@ -1,4 +1,4 @@
-// The restaurant by the big pond in Slottsskogen, 1936, one of the town's first functionalist houses: in yellow plaster: a block of
+// The restaurant by the big pond in Slottsskogen, 1936, one of the town's first functionalist houses, in yellow plaster: a block of
 // two floors with wide windows and awnings in the corner towards the water, and behind it one high floor that ends round in the south, with pale
 // canvas on posts along its whole curve. With its terrace, the low pavilion and the white chairs on the shore. Outlines, eaves and the canvas from
 // the city's base map, the roofs from its aerial photo (docs/reference/slottsskogen-houses.md); the north front, the block, the terrace and the shore are read off four
@@ -7,7 +7,7 @@
 // Local frame: x along the north front to the east, the front at -z, y = 0 on the terrace in front of the door.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { LIT, ROOM, UNLIT, edges, rect } from './facade.js';
+import { LIT, ROOM, UNLIT, edges, lid, rect } from './facade.js';
 
 const WALL = paint('#d2c195', 'ochre'), FOOT = paint('#bcad87', 'ochre'), WHITE = paint('#deddd8', 0), EAVE = paint('#d2cfc6', 0), FELT = paint('#4b4c4b', 0), BOX = paint('#5c6467', 0), ROOFING = paint('#73787d', 0), PALE = paint('#92979b', 0), PIPE = paint('#d9d3bd', 0);
 const LETTER = paint('#86433b', 0), CLOTH = paint('#ddd6c4', 0), FOLD = paint('#c3bfb4', 0), PLUM = paint('#54404a', 0), TEAK = paint('#75502f', 'wood'), LATH = paint('#7f6b52', 0), STEEL = paint('#2c2f31', 0), WICKER = paint('#474a52', 0), CANE = paint('#8d7d68', 0), TOP = paint('#d6d3cb', 0);
@@ -30,7 +30,7 @@ const POLE = own(-1173, 2631.5), HUT = [[-1203.2, 2650.9], [-1201.3, 2660.1], [-
 const LAMPS = [[-1191.6, 2636.2], [-1198.4, 2640], [-1193, 2650], [-1200.2, 2664.5], [-1196, 2632.2], [-1207.2, 2638.6]].map((v) => own(...v));
 const SHADES = [[-16.6, -8.6], [-16.2, -1.4], [-16, 4.8], [-14.6, 12.4], [-10.4, 20.6]], CLOSED = [[-10.5, -17.3], [-6.2, -17.5]], LAWN = [[-1188, 2632.2], [-1193.5, 2634.6]].map((v) => own(...v));
 const ON_PATHS = [0, 1, 3, 4, 11, 12, 19, 20, 27, 28]; // these would stand on the two paths across the lawn
-const GARDEN = Array.from({ length: 33 }, (_, i) => i).filter((i) => !ON_PATHS.includes(i)).map((i) => own(-1163.3 + (i % 8) * 2.9 + Math.floor(i / 8) * 0.7 + hash01(i * 3.1) * 1.2, 2628.2 + Math.floor(i / 8) * 2.7 + hash01(i * 7.7) * 1.1)).filter(([, z]) => z < -20);
+const GARDEN = Array.from({ length: 33 }, (_, i) => i).filter((i) => !ON_PATHS.includes(i)).map((i) => own(-1163.3 + (i % 8) * 2.9 + Math.floor(i / 8) * 0.7 + hash01(i * 3.1) * 1.2, 2628.2 + Math.floor(i / 8) * 2.7 + hash01(i * 7.7) * 1.1));
 const BUSH = [[4.4, -18.6, 1.1, 1.7], [2.7, -18.5, 0.95, 1.3], [-11.9, -15.9, 0.6, 0.75], [-9.6, -15.9, 0.6, 0.7]];
 
 /* Roman capitals as strokes in a cell one high: thick stems, thin arms, small feet. */
@@ -106,6 +106,16 @@ function lounger(f, x, z, y, a) {
   for (let i = 0; i < 4; i++) board(-0.28, 0.28, -0.2 + i * 0.15, 0.25 + i * 0.035, -0.07 + i * 0.15, 0.28 + i * 0.035, [0, 1, 0]);
   for (const s of [-1, 1]) { const [ax, , az] = P(s * 0.34, 0.02, 0); crate(f, ax, az, a, 0.13, 0.75, y + 0.53, y + 0.56, WHITE); const [bx, , bz] = P(s * 0.31, 0.33, 0); crate(f, bx, bz, a, 0.04, 0.1, y, y + 0.53, WHITE); const [cx, , cz] = P(s * 0.31, -0.4, 0); crate(f, cx, cz, a, 0.04, 0.1, y, y + 0.53, WHITE); }
 }
+/** Square white garden table on one foot, with four chairs. */
+function gardenTable(f, x, z, y, a) {
+  crate(f, x, z, a, 0.8, 0.8, y + 0.7, y + 0.73, WHITE); crate(f, x, z, a, 0.07, 0.07, y, y + 0.7, WHITE); crate(f, x, z, a, 0.5, 0.5, y, y + 0.03, WHITE);
+  for (let k = 0; k < 4; k++) {
+    const b = a + k * 1.571, spot = (d) => [x + Math.sin(b) * d, z + Math.cos(b) * d];
+    crate(f, ...spot(0.72), b, 0.42, 0.42, y + 0.4, y + 0.44, WHITE); // seat
+    crate(f, ...spot(0.93), b, 0.42, 0.04, y + 0.44, y + 0.85, WHITE); // back
+    for (const d of [0.55, 0.9]) crate(f, ...spot(d), b, 0.4, 0.03, y, y + 0.4, WHITE); // legs
+  }
+}
 /** Three-sided blind on two arms over a window `w` wide. */
 function awning(p, f, e, t, w, y, fall = 0.85, out = 1.35) {
   const P = (u, v, d) => { const [x, z] = on(e, t + u, d); return [x, y + v, z]; }, h = w / 2, N = [e.n[0], 0.9, e.n[1]], F = [e.n[0], 0, e.n[1]], back = (n) => n.map((v) => -v);
@@ -116,7 +126,7 @@ function awning(p, f, e, t, w, y, fall = 0.85, out = 1.35) {
 }
 
 function house(p, f, drop, ground) {
-  const s = edges(RING), [front, east] = s, bend = s.slice(2, 10), west = s[10], block = s[12], north = s[13], fine = f.fine ?? f;
+  const s = edges(RING), [front, east] = s, bend = s.slice(3, 10), west = s[10], block = s[12], north = s[13], fine = f.fine ?? f;
   f.walls(BLOCK, -drop, ROOF + 0.02, WALL); f.walls(HALL, -drop, HIGH + 0.02, WALL); f.walls(TAIL, -drop, LOW + 0.02, WALL); f.band(RING, -drop, 0.3, 0.03, FOOT);
   const pane = { frame: WHITE, fw: 0.07, out: 0.05, bars: [1, 0], sill: 0.09, depth: 0.12, lit: 0.4 }, wide = { ...pane, bars: [0, 0], fw: 0.08, lit: 0.7, sill: 0.12, depth: 0.15 };
   const T = (d) => front.len - d; // metres from the north-east corner
@@ -139,8 +149,8 @@ function house(p, f, drop, ground) {
     letters(fine, e, -4.12, 3.68, 0.62, 'CAFÉ & RESTAURANG', LETTER, 0.07);
     for (const u of e === block ? [-3.05, 0, 3.05] : [-0.55, 2.9]) f.window(...on(e, m + u), ...e.n, UPPER, 2.2, 1.42, { ...wide, lit: 0.4 });
   }
-  // South-west: wide panes in every facet of the rounded end.
-  for (const e of bend.slice(1)) f.window(...on(e, e.len / 2), ...e.n, 1.1, e.len - 0.75, 2.1, { ...wide, bars: [e.len > 3 ? 1 : 0, 0] });
+  // South-west: wide panes in every facet of the rounded end but the first, where the low rooms stand.
+  for (const e of bend) f.window(...on(e, e.len / 2), ...e.n, 1.1, e.len - 0.75, 2.1, { ...wide, bars: [e.len > 3 ? 1 : 0, 0] });
   for (const t of [3.3, 8.6]) f.window(...on(west, west.len - t), ...west.n, 0.12, 2.6, 2.9, { ...wide, fw: 0.1, bars: [2, 1], sill: 0 });
   f.window(...on(west, west.len - 5.95), ...west.n, 1.1, 1.5, 1.92, wide);
   // The east side, towards the drive: casements, goods door, a steel stair to the upper floor.
@@ -155,17 +165,17 @@ function house(p, f, drop, ground) {
     p.limb([x + 1.45, top + 0.95, z - 0.75], [x + 1.45, top + 0.95, z + 0.75], 0.022, 0.022, STEEL, 5); p.limb([x + 0.1, top + 0.95, z - 0.75], [x + 1.45, top + 0.95, z - 0.75], 0.022, 0.022, STEEL, 5);
   }
   // The block: a low hipped roof, and a flat strip over the part that stands forward in the north.
-  const LEVEL = [0, 1, 0], sheet = (hex, y, ring) => { const m = [0, 1].map((k) => ring.reduce((n, v) => n + v[k], 0) / ring.length); ring.forEach((v, i) => { const w = ring[(i + 1) % ring.length]; f.tri(hex, [v[0], y, v[1]], [w[0], y, w[1]], [m[0], y, m[1]], LEVEL); }); };
-  const lid = (ring, y, out = 0.42) => { f.band(ring, y, y + 0.16, out, EAVE); f.band(ring, y + 0.16, y + 0.25, out + 0.05, FELT); };
-  lid(BLOCK, ROOF); sheet(ROOFING, ROOF + 0.23, [[A[0] - 0.4, A[1] - 0.4], [B[0] + 0.4, B[1] - 0.4], [B[0] + 0.4, -15], [A[0] - 0.4, -15]]);
+  const LEVEL = [0, 1, 0], sheet = (hex, y, ring) => lid(f, ring, [0, 1].map((k) => ring.reduce((n, v) => n + v[k], 0) / ring.length), y, hex);
+  const trim = (ring, y, out = 0.42) => { f.band(ring, y, y + 0.16, out, EAVE); f.band(ring, y + 0.16, y + 0.25, out + 0.05, FELT); };
+  trim(BLOCK, ROOF); sheet(ROOFING, ROOF + 0.23, [[A[0] - 0.4, A[1] - 0.4], [B[0] + 0.4, B[1] - 0.4], [B[0] + 0.4, -15], [A[0] - 0.4, -15]]);
   f.slope(rect(-13.7, 9.45, -15.45, -4.6), rect(-8.3, 4.1, -10.05, -10), ROOF + 0.24, ROOF + 1.35, ROOFING);
   // The high floor: its roof rises from the curve to a flat top along the east side, with a step at the edge of that; the machines stand on it.
-  lid(HALL, HIGH); lid(TAIL, LOW, 0.2); sheet(ROOFING, LOW + 0.24, p.grow(TAIL, 0.2));
+  trim(HALL, HIGH); trim(TAIL, LOW, 0.2); sheet(ROOFING, LOW + 0.24, p.grow(TAIL, 0.2));
   const outer = p.grow(HALL, 0.42).slice(1), inner = [[9.3, 11.4], [5.4, 11.2], [4, 10.8], [2.8, 10.1], [1.4, 9.1], [0.3, 7.7], [-0.8, 6], [-1.6, 3.4], [-1.9, 0.6], [-0.7, -5]], rise = HIGH + 1.15, top = rise + 0.4;
   for (let i = 0; i + 1 < inner.length; i++) {
-    const [a, b, c, d] = [outer[i], outer[i + 1], inner[i + 1], inner[i]], n = [d[1] - c[1], 0, c[0] - d[0]];
+    const [a, b, c, d] = [outer[i], outer[i + 1], inner[i + 1], inner[i]], n = [c[1] - d[1], 0, d[0] - c[0]]; // out of the step, towards the curve
     f.quad(ROOFING, [a[0], HIGH + 0.24, a[1]], [b[0], HIGH + 0.24, b[1]], [c[0], rise, c[1]], [d[0], rise, d[1]], LEVEL);
-    f.quad(BOX, [d[0], rise - 0.05, d[1]], [c[0], rise - 0.05, c[1]], [c[0], top, c[1]], [d[0], top, d[1]], [-n[0], 0, -n[2]]);
+    f.quad(BOX, [d[0], rise - 0.05, d[1]], [c[0], rise - 0.05, c[1]], [c[0], top, c[1]], [d[0], top, d[1]], n);
   }
   sheet(ROOFING, top, [[9.3, -5], ...inner]); f.quad(WALL, [9.3, HIGH, 11.4], [9.3, HIGH, -5], [9.3, top, -5], [9.3, top, 11.4], [1, 0, 0]); f.tri(WALL, [9.3, HIGH, 19.6], [9.3, HIGH, 11.4], [9.3, rise, 11.4], [1, 0, 0]);
   for (const [x, z, w, h, d] of [[6.4, 6.9, 5.2, 1.3, 6], [6.2, -2.7, 4.8, 0.7, 3.2], [2.2, -3.6, 1.6, 1, 1.4]]) { p.box(w, h, d, BOX, x, top + h / 2, z); p.box(w + 0.1, 0.08, d + 0.1, PALE, x, top + h, z); }
@@ -181,7 +191,9 @@ function terrace(p, f, fine, ground) {
   for (let i = 0; i + 1 < inner.length; i++) pave(inner[i], inner[i + 1], outer[i + 1], outer[i], 3, 4);
   pave([-4.1, -15.05], [-13.3, -15.05], [-15, -17.6], [-4.1, -18.5], 5, 2);
   // Plum-coloured posts under the canvas, one row along its outer edge.
-  const IN = 3.35, OUT = 2.65, posts = RIM.map((v, i) => [v, SHELTER[i]]); posts.splice(1, 0, ...[1, 2].map((k) => [RIM, SHELTER].map((l) => [0, 1].map((c) => l[0][c] + ((l[1][c] - l[0][c]) * k) / 3))));
+  const IN = 3.35, OUT = 2.35, posts = RIM.map((v, i) => [v, SHELTER[i]]); // each post, and the place on the wall behind it
+  const between = ([a, b], t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  posts.splice(1, 0, ...[1 / 3, 2 / 3].map((t) => [between(RIM, t), between(SHELTER, t)])); // two more along the straight wall
   posts.forEach(([a, b], i) => {
     const y = ground(...a); p.box(0.16, OUT - y + 0.1, 0.16, PLUM, a[0], (OUT + y - 0.1) / 2, a[1]); p.limb([b[0], IN, b[1]], [a[0], OUT, a[1]], 0.045, 0.045, PLUM, 4);
     if (!i) return;
@@ -194,10 +206,7 @@ function terrace(p, f, fine, ground) {
   const seats = [...SHADES.flatMap(([x, z]) => (x < -16 ? [[x - 0.2, z + 0.6]] : [[x - 1, z - 0.8], [x + 1, z + 0.9]])), ...LAWN.map(([x, z]) => [x + 0.5, z + 0.7]), [-12, -17.4], [-8.4, -17.1], [-5.2, -16.9], [-11.6, -3], [-11.8, 0.6], [-11.6, 4.4], [-11, 8.4], [-9.8, 12.2], [-7.8, 15.6], [-5, 18.4], [-15.8, 8.6], [-12.7, 16.9]];
   seats.forEach(([x, z], i) => table(p, fine, x, z, ground(x, z) + 0.05, i * 1.3, i % 3 ? 3 : 4, i % 5 < 3 ? CANE : WICKER));
   // White garden tables on the lawn north of the house, in no order, as the aerial photo shows them.
-  GARDEN.forEach(([x, z], i) => {
-    const y = ground(x, z), q = hash01(i * 5.3) * 1.57; crate(fine, x, z, q, 0.8, 0.8, y + 0.7, y + 0.73, WHITE); crate(fine, x, z, q, 0.07, 0.07, y, y + 0.7, WHITE); crate(fine, x, z, q, 0.5, 0.5, y, y + 0.03, WHITE);
-    for (let k = 0; k < 4; k++) { const b = q + k * 1.571, s = Math.sin(b), c = Math.cos(b); crate(fine, x + s * 0.72, z + c * 0.72, b, 0.42, 0.42, y + 0.4, y + 0.44, WHITE); crate(fine, x + s * 0.93, z + c * 0.93, b, 0.42, 0.04, y + 0.44, y + 0.85, WHITE); for (const d of [0.55, 0.9]) crate(fine, x + s * d, z + c * d, b, 0.4, 0.03, y, y + 0.4, WHITE); }
-  });
+  GARDEN.forEach(([x, z], i) => gardenTable(fine, x, z, ground(x, z), hash01(i * 5.3) * 1.57));
   BUSH.forEach(([x, z, r, h], i) => shrub(fine, x, z, r, h, ground(x, z), i + 1));
   for (const [x, z] of [[-13.9, -15.7], [-13.9, -4.4], [-9.3, 10.4], [-3.4, -18.6]]) { const y = ground(x, z) + 0.05; p.cyl(0.3, 0.21, 0.45, 12, POT, x, y + 0.22, z); shrub(fine, x, z, 0.34, 0.75, y + 0.35, x + 40); }
   // A low lath fence below the windows in the north, on the lawn's side.
@@ -238,6 +247,6 @@ const spot = ([x, z], r = 0.12) => rect(x - r, x + r, z - r, z + r);
 
 export default [
   { name: 'Restaurant by the big pond', at: ORIGIN, origin: ORIGIN, heading: TURN, door: [-9, -18.5], gates: false, fine: true,
-    solids: [spot(POLE, 0.2), ...LAMPS.map((v) => spot(v)), ...[...SHADES, ...LAWN, ...CLOSED].map((v) => spot(v, 0.35)), rect(9, 10.5, -14.5, -5.2)], build: house },
+    solids: [spot(POLE, 0.2), ...LAMPS.map((v) => spot(v)), ...[...SHADES, ...LAWN, ...CLOSED].map((v) => spot(v, 0.35)), rect(9, 10.5, -14.5, -5.2), TAIL], build: house },
   { name: 'Pavilion by the big pond', at: [-1204.6, 2656], origin: ORIGIN, heading: TURN, door: [-22, 8], gates: false, fine: true, build: pavilion },
 ];

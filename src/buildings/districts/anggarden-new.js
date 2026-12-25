@@ -1,5 +1,5 @@
-// Houses built round Änggården since 2021 that the map did not have, see pipeline/missing_houses.json, and a kiosk in Slottsskogen that was drawn as a shed without a door or window: docs/reference/slottsskogen-houses.md. Roofs and the blue
-// frames are read off the city's aerial photo of 2025; no photo shows the walls, so their colours are guesses.
+// Houses round Änggården that the map did not have, see pipeline/missing_houses.json, and a kiosk in Slottsskogen that was drawn as a shed without a door or window: docs/reference/slottsskogen-houses.md. Roofs and the blue
+// frames are read off the city's aerial photo of 2025; no photo shows the walls, so their colours are guesses, but for the kiosk's, which the map gives.
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
