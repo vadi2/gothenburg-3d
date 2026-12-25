@@ -117,7 +117,7 @@ class RideShadow extends SunLightShadow {
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
-    this.needsUpdate = stale;
+    this.needsUpdate ||= stale; // behind the loading screen several updates pass before the next picture
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
   }
 
