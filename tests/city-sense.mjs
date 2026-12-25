@@ -38,6 +38,7 @@ const LIMITS = {
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'person sits on a street': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
+  'plants before a shop door': 0,
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
@@ -211,6 +212,7 @@ try {
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
+      for (const d of [1, 2]) if (!s.indoor && ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.3)?.kind === 'planting') { list.push(['plants before a shop door', s.x, s.z, `${s.type}, ${d} m`]); break; }
       if (!s.house && !s.indoor && s.top === undefined) list.push(['shop front that does not know its windows', s.x, s.z, s.type]);
     }
     for (const t of ctx.cafeTables.items) if (!t.seats || t.shuts) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those that stay out at night stand in yards or on a deck
@@ -370,7 +372,7 @@ try {
       if (s.t !== 'road' || s.tu || s.lv || ['motorway', 'trunk', 'steps'].includes(s.c)) continue;
       const i = Math.min(2 * Math.floor(s.p.length / 4), s.p.length - 4), x = (s.p[i] + s.p[i + 2]) / 20, z = -(s.p[i + 1] + s.p[i + 3]) / 20;
       const on = (px, pz) => ctx.bridges.heightOn(s, px, pz) ?? ctx.groundAt(px, pz);
-      if (on(x, z) - ctx.groundAt(x, z) < 1 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
+      if (on(x, z) - ctx.groundAt(x, z) < 0.7 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
       window.__game.land(x, z);
       const p = ctx.player.position;
       landed++;
@@ -598,7 +600,7 @@ try {
         if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
       }
     });
-    if (onGrass < 3) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
+    if (onGrass < 10) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
     if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));

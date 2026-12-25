@@ -1,12 +1,13 @@
-"""Änggården's gardens: grass instead of paving between the rows and villas. build_terrain.py paves wherever houses stand close together; the city's aerial photo
-of 2025 (CC0) shows lawns, beds and fruit trees behind every house here, and paving only on the streets, which are a layer of their own.
+"""Änggården's gardens, and the woods by its sports halls: grass instead of paving. build_terrain.py paves wherever houses stand close together; the city's aerial photo
+of 2025 (CC0) shows lawns, beds and fruit trees behind the houses, leaves under the trees, and paving only on streets and yards, which are layers of their own.
 Only the "how paved" half of the map in terrain.bin changes, see build_terrain.py for the format. Run it after that; running it again changes nothing.
 
 Usage: python3 -I pipeline/anggarden_gardens.py [DATA_DIR]   (default: public/data)"""
 import gzip, json, pathlib, sys
 
-# m: west, east, north and south edge; the squares of 32 m whose middle lies in here: the rows and villas of the south part, the villas by the Botanical Garden
-GARDENS = [(-1290, -920, 2830, 3290), (-900, -820, 2590, 2660)]
+# m: west, east, north and south edge; the squares of 32 m whose middle lies in here: the rows and villas of the south part, the villas by the Botanical Garden,
+# the three small woods round the sports halls (their yards are in asphalt_yards.py) and the slope behind the ice hall
+GARDENS = [(-1290, -920, 2830, 3290), (-900, -820, 2590, 2660), (-1940, -1690, 3140, 3450), (-1715, -1655, 3390, 3500)]
 
 
 def main(data):

@@ -13,8 +13,10 @@
 //    shader collapses the two an instance is not; the far geometry is one 26-triangle shape that morphs into each
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
 import { REAL, withStrips } from '../core/beyond-edge.js';
-import { distSqToSegment, rng } from '../core/geo.js';
+import { distSqToSegment, flatToXZArray, rng } from '../core/geo.js';
 import { dividedPath, KERBED, roadWidth } from '../core/road-width.js';
+import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
+import { Grid } from '../core/spatial.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
@@ -38,8 +40,8 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
+// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. Without the last number about half of them fork.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
@@ -215,7 +217,19 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
   for (const l of landuse) if (NO_TREES.has(l.c)) { fill(l.r, 0); yield; }
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
   for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + (/^(motorway|trunk)/.test(s.c) ? 2.8 : 1.8), BLOCKED); yield; } // highways have a guard rail
-  for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
+  const tracks = new Grid(20);
+  for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); addTrack(tracks, s, flatToXZArray(s.p)); yield; }
+  for (const s of segments) if (s.t === 'rail' && !s.tu && s.c !== 'tram') { // nothing grows in the ballast between two railway tracks either (track-beds.js)
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i < p.length - 2; i += 2) {
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz), n = Math.ceil(l / 3);
+      for (let k = 0; k < n; k++) for (const side of [1, -1]) {
+        const q = { x: p[i] + dx * k / n, z: p[i + 1] + dz * k / n, nx: -dz / l, nz: dx / l }, half = side * trackBeside(tracks, s, q, side, 6, YARD) / 2;
+        if (Number.isFinite(half)) stroke([q.x * 10, -q.z * 10, (q.x + q.nx * half) * 10, -(q.z + q.nz * half) * 10], 2, FIRM);
+      }
+    }
+    yield;
+  }
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
     yield;
