@@ -43,7 +43,7 @@ round (2696, 3640). The row of 13 along (2718, 3674) is left out as well: the la
 | (2377, 4067) and (2401, 4042) | ridges with a pale and a darker side; by their shadows about 8 and 6 m high, not 15 and 12 | |
 | (2619, 3889), the black hall | three groups of plant, two low boxes at the southern edge, no strips of glass | height of the boxes |
 
-The block at (2337, 3569): its western wing was cut off along the hips, so the rest got a flat lid. It is cut square now (`pipeline/blocks/krokslatts_parkgata.py`), and all four sides have ridges. The three yards of that quarter are
+The block at (2337, 3569): its western wing is a house of its own, cut off along the hips, so the rest got a flat lid. Both have a `joined` roof now: one ridge round the yard. The three yards of that quarter are
 mostly green in the photo, half in the shade: `pipeline/molndal_yards.py`, the paths in them a guess. Asphalt behind the mill, round the shop and behind the black tower: `asphalt_yards.py`, their bays in `molndal_bays.py`, without
 those where a lane of the game runs. The play yard at (2535, 4247) is as small as in the photo, with asphalt from house to house round it.
 

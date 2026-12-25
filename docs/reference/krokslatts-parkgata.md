@@ -10,7 +10,7 @@ seventeen houses in the photo, which all fall within 11 pixels of 2,300, so whic
 | 2389, 3536 | Six houses: a red brick corner of six floors with white balconies; orange brick, four floors, dormers; a grey wooden house on a brick ground floor with shops, red sheet roof; pale yellow under brown tiles; one with an orange roof |
 | 2354, 3467 | A cream corner house under red sheet with a small turret; the rest pale yellow under brown tiles |
 | 2373, 3649 | Pink at the south end, ivory for the rest; brown roof with a dormer with red sheet over every window |
-| 2337, 3569 | Ivory under orange tiles, the west wing mustard, all under one ridge round the yard with a few red dormers, which the game shows on the west wing only |
+| 2337, 3569 | Ivory under orange tiles, the west wing mustard, all under one ridge round the yard with a few red dormers |
 | 2289 to 2122, 3467 to 3509 | Five rendered houses of two floors, white and pale grey, orange or brown tiles |
 | 2310, 3402 and 2233, 3429 | A grey office, three high floors, windows in threes, dark hipped roof; a white slab with a closed end wall |
 | 2460, 3370 to 2543, 3574 | A car hall of brown brick, a black and grey shop, a black office of three floors with a tower of five, white roofs |
