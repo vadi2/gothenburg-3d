@@ -10,8 +10,8 @@ const BAY = 2.9, HALF = 0.5, HIGH = 2.1;       // m: a window bay of these walls
 const COVER = 0.78, HEAD = 2.46;               // m: the surround hides the window that the wall has here, to this side of the middle and up to here
 const SIDES = [[-COVER, -HALF], [HALF, COVER]]; // m: the boards or pilasters left and right of the door
 const LANDING = 1, WIDE = 0.8, TREAD = 0.29, RISER = 0.18, RAILED = 0.5; // m: the landing and half its width, a step, and the height from which there are railings
-const SHALLOW = 0.55;                          // m: the least deep landing
-const KERB = 0.4;                              // m that more than three steps leave free between them and the street
+const SHALLOW = 0.5;                           // m: the least deep landing
+const KERB = 0.4;                              // m that more than three steps straight out leave free before the street
 const PAIR = 14;                               // m: a longer front is a pair drawn as one house
 const PART = 130, SEEN = { standard: 260, cinematic: 500 }; // m of a mesh, m from which it is drawn
 const WHITE = '#e4e2da', STONE = '#a5a29b', IRON = '#26292b', GLASS = '#2c3840', SHEET = '#4a4f52', LAMP = '#e9dcb4';
@@ -86,7 +86,7 @@ export default {
       ring.forEach((a, i) => { const b = ring[(i + 1) % 4], to = (e, m) => e.map((v, k) => v + m[k]); face([to(p, a), to(q, a), to(q, b), to(p, b)], IRON); });
     }
 
-    /** Landing and steps. They run straight out; more than three turn along the wall where they would end in a street. The landing is less deep where a
+    /** Landing and steps. They run straight out, or along the wall where they would end in a street or path. The landing is less deep where a
      * path runs along the wall. Returns what the rider can't pass, [s0, s1, o], or null: a low slab, or a path so near that stone would close it. */
     function steps(door, aside) {
       const ground = (s, o) => { const [x, , z] = put([s, 0, o]); return ctx.heightAt(x, z) - door.y; };
@@ -94,7 +94,7 @@ export default {
       if (front < 0.1) { box(-WIDE, WIDE, -0.5, 0.02, 0, 0.4, STONE, SLAB); return null; }
       const street = (s0, s1, o, spare = 0) => [s0, (s0 + s1) / 2, s1].some((s) => { const [x, , z] = put([s, 0, o]), near = ctx.nearestRoad(x, z, 12); return near && near.dist < (near.seg.width || 2) / 2 + spare; });
       let deep = LANDING;
-      while (deep > SHALLOW && street(-WIDE, WIDE, deep)) deep -= 0.1;
+      while (deep > SHALLOW && street(-WIDE, WIDE, deep)) deep = Math.max(SHALLOW, deep - 0.1);
       const run = (n, sideways) => (sideways ? -ground(aside * (WIDE + n * TREAD), deep / 2) : -ground(0, deep + n * TREAD));
       const count = (sideways) => { let n = 1; while (n < 16 && run(n - 1, sideways) > n * RISER + 0.02) n++; return n; };
       let n = count(false), sideways = false;

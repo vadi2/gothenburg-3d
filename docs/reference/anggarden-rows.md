@@ -26,4 +26,4 @@ printed pages 242 to 246 (its text and black-and-white photos, used as reference
 - The colour of 39 homes that no photo shows in the sun, nearly all in rows that face east or west: white, every third cream. They have a capital letter in the list.
 - That every hipped row has the entrances of the 1920s and every gabled one those of the 1930s: the programme shows a few of each.
 - Which bay a door is in (the middle one of three, the left one of two; at the outer ends of a pair), the colours of the doors, which pediment is curved, and the plain doors to the gardens.
-- The number of steps follows from the ground in the game: a railing from half a metre up, and more than three steps turn along the wall where they would end in a street.
+- The number of steps follows from the ground in the game: a railing from half a metre up, and they turn along the wall where they would end in a street or path. Where a path runs close to a door the landing is only 0.5 to 0.9 m deep.
