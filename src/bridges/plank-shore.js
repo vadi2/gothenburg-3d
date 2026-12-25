@@ -2,7 +2,7 @@
 // of pale concrete. All outlines are read off the city's aerial photo of 2025 (0.05 m a pixel); until 2023 this was a bank of stones and reeds.
 // That there are two steps is from a photo (docs/reference/hisingen-compared.md); how high they are is a guess. In reality the steps lie inside
 // the map's shore, here outside it, 2.2 m further out. No three.js here.
-import { distSqToSegment } from '../core/geo.js';
+import { distSqToSegment, pointInRing } from '../core/geo.js';
 
 const TOP = 0.05, TREADS = 2, DEEP = 1.1, RISE = 0.45, BAND = 2, PIECE = 4; // m; planks lie TOP above the ground, in pieces small enough to follow it
 
@@ -14,16 +14,20 @@ export const DECKS = [
   { ring: [[-1462, 45.4], [-1446.9, 43.8], [-1449.7, 52.9], [-1455, 62.5], [-1462.4, 59.2], [-1462.5, 54.7]], along: [0.91, 0.41] },
   { ring: [[-1455, 62.5], [-1449.7, 52.9], [-1461.5, 90.6], [-1465.3, 87.7]], along: [-0.35, 0.94] },
   { ring: [[-1465.3, 87.7], [-1461.5, 90.6], [-1465, 91.3], [-1471.4, 88.8], [-1470.5, 85.5]], along: [0.91, 0.41] },
-  { ring: [[-1477.1, 56.3], [-1462.5, 54.7], [-1462.8, 66.4], [-1470.5, 85.5], [-1471.4, 88.8], [-1482.4, 84.3]], along: [-0.18, 0.98], kind: 'slab' },
+  { ring: [[-1477.1, 56.3], [-1462.5, 54.7], [-1462.8, 66.4], [-1470.5, 85.5], [-1471.4, 88.8], [-1482.4, 84.3]], along: [-0.18, 0.98], kind: 'concrete' },
 ];
 /** The shore with the steps, and the basin, whose sides go straight down: x, z. */
 const line = (...p) => p.map(([e, n]) => [e, -n]);
 const SHORE = line([-1517.3, 47.7], [-1488.9, 59.9], [-1486.9, 59.2], [-1485.1, 47.8], [-1446.9, 43.8]);
 const BASIN = line([-1465.3, 87.7], [-1455, 62.5], [-1462.4, 59.2], [-1462.8, 66.4], [-1470.5, 85.5], [-1465.3, 87.7]);
-const on = (points, x, z) => points.some(([ax, az], i) => i && distSqToSegment(x, z, ...points[i - 1], ax, az) < 0.25);
+const on = (points, x, z, d = 0.5) => points.some(([ax, az], i) => i && distSqToSegment(x, z, ...points[i - 1], ax, az) < d * d);
 
 /** How many steps go down from this spot of the shore, or null where no planks reach the water. */
 export const planksAt = (x, z) => (x < -1518 || x > -1446 || z > -43 || z < -89 ? null : on(SHORE, x, z) ? TREADS : on(BASIN, x, z) ? 0 : null);
+
+const RINGS = DECKS.map(({ ring }) => ring.flatMap(([e, n]) => [e, -n]));
+/** Is this spot on the decks, or less than `room` from the shore with the steps? Nobody moors there, and no invented beds stand there. */
+export const byPlanks = (x, z, room = 0) => x > -1530 && x < -1435 && z > -100 && z < -30 && (RINGS.some((r) => pointInRing(x, z, r)) || on(SHORE, x, z, room));
 
 /**
  * One piece of shore from a to b ([x, z]). p, q: away from the water at both ends, as long as a mitre asks for. ground(x, z): its height.
