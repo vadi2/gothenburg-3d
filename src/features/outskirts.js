@@ -31,6 +31,8 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
+const REAL = [[3759, -1910, 4640, 200], [-4180, 3034, -1600, 4480]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
+const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
@@ -80,7 +82,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const streets = await streetGeometries(THREE, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -198,6 +200,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // Woods here are oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
+    if (onStreet(ctx, x, z, 0.5)) return;
     cellAt(x, z)[spruce ? 'spruce' : 'broad'].push([x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28]);
   };
   for (let r = 0; r < height; r++) {
@@ -224,6 +227,39 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
   const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
   return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
+}
+
+const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+
+/** Is there one of the real streets of REAL here, its pavement included, or a path? `more`: m beside a path that count too. */
+function onStreet(ctx, x, z, more) {
+  if (!inReal(x, z)) return false;
+  const near = (reach, beside, filter) => { const r = ctx.nearestRoad(x, z, reach, filter); return r && r.dist < r.seg.width / 2 + beside; };
+  return near(9, 2.2, (s) => s.width >= 4.5) || near(4, more, (s) => s.width < 4.5);
+}
+
+/** The parts of a line, whose points are close together, where hidden(x, z) is false. */
+function shown(line, hidden) {
+  const parts = [[]];
+  line.forEach((p, i) => {
+    const q = line[i - 1], gone = hidden(...p);
+    if (q && gone !== hidden(...q)) {
+      let a = q, b = p; // halve the step until it is known where the line crosses the rim
+      for (let k = 0; k < 8; k++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (hidden(...m) === gone) b = m; else a = m; }
+      if (!gone) parts.push([]);
+      parts.at(-1).push(gone ? a : b);
+    }
+    if (!gone) parts.at(-1).push(p);
+  });
+  return parts.filter((part) => part.length > 1);
+}
+
+/** Points on a line, no more than `step` m apart. */
+function dense(line, step) {
+  return line.flatMap(([x, z], i) => {
+    const [px, pz] = line[i - 1] ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / step) || 1;
+    return Array.from({ length: n }, (_, k) => [px + (x - px) * (k + 1) / n, pz + (z - pz) * (k + 1) / n]);
+  });
 }
 
 const LAP = 0.6;  // m that it goes on below the city's road
@@ -254,16 +290,20 @@ function cityEnds(segments, out) {
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause) {
-  const parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0];
+async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause) {
+  const { THREE } = ctx, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
-    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = [];
-    for (let i = first; i < first + way.count[s]; i++) {
-      const x = x0 + way.x[i] * unit, z = z0 + way.z[i] * unit, [px, pz] = line.at(-1) ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / STREET_STEP);
-      if (!line.length) line.push([x, z]);
-      for (let k = 1; k <= n; k++) line.push([px + (x - px) * k / n, pz + (z - pz) * k / n]);
-    }
-    if (line.length < 2) continue;
+    const kind = way.kind[s] & 15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
+    const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
+    let kept = [line];
+    if (kind === HEDGE) {
+      const crossed = (x, z) => onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) ? dense(mapped, 1) : [];
+      if (fine.some((p) => crossed(...p))) kept = shown(fine, crossed);
+    } else if (kind !== BED && !highway) kept = shown(line, inReal);
+    for (const part of kept) if (part.length > 1) runs.push([s, part]);
+  }
+  for (const [n, [s, line]] of runs.entries()) {
+    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16;
     const joined = [null, null]; // the end of the city's road that it goes on from, at either end
     if (kind < PATH) for (const end of [0, 1]) {
       const at = end ? line.at(-1) : line[0], e = cityEnd(at, end ? line.at(-2) : line[1], half);
@@ -300,7 +340,7 @@ async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, c
       }
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     });
-    if (s % 60 === 59) await pause();
+    if (n % 60 === 59) await pause();
   }
   return parts.map(({ pos, nor, lane, idx }, i) => {
     const g = new THREE.BufferGeometry();

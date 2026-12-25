@@ -18,13 +18,11 @@ from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
-from inner_yards import CELL, GREEN, PAVEMENT, STEEP, WIDE, WALKS, photo, ring, shape
+from inner_yards import CELL, GREEN, PAVEMENT, STEEP, TEAM_B, WIDE, WALKS, photo, ring, shape
 from level_streets import heights
 
 SITES = {"construction", "brownfield", "greenfield"}
 SAYS_NOTHING = {"residential", "commercial", "retail", "industrial", "religious", "education", "university"} | SITES  # what a place is for, not what lies there
-TEAM_B = {"Johanneberg", "Landala", "Landala Egnahem", "Norra Guldheden", "Guldheden", "Änggården", "Krokslätt", "Skår", "Kallebäck", "Överås", "Kärralund",
-          "Kålltorp", "Torpa", "Björkekärr", "Högsbotorp", "Högsbohöjd", "Grimmered"}
 SOUTH = -3000    # m north: below this, houses in no outline are Team B's
 LEAST = 60       # m2
 ALONE = 2000     # m2 of stone of one colour beside the other; less takes the colour of the rest

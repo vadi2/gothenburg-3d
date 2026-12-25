@@ -1,5 +1,5 @@
 // Where Trädgårdsföreningen and Seminarieparken lie, for their paths, lamps and benches (docs/reference: tradgardsforeningen.md,
-// playgrounds-and-small-places.md). No three.js or ctx: workers use this too.
+// playgrounds-and-small-places.md), and where else gravel is of the garden's stone. No three.js or ctx: workers use this too.
 
 // Between the moat, Slussgatan and Nya Allén: x, z pairs in m.
 const GARDEN = [364, 214, 376, 183, 391, 162, 416, 144, 443, 127, 474, 107, 491, 86, 495, 69, 474, 24, 464, -2, 603, 0, 618, 1, 632, 11, 641, 23, 644, 172, 640, 186, 625, 218, 594, 283, 558, 288, 548, 276, 512, 306, 512, 366, 440, 414, 372, 372, 380, 347, 372, 276];
@@ -15,6 +15,8 @@ const within = (r, x, z) => {
   return odd;
 };
 export const inGarden = (x, z) => x > 364 && x < 644 && z > -2 && z < 414 && within(GARDEN, x, z);
+/** Where gravel yards are of the garden's pink-grey stone: there, and at the southern end of Heden, on the playground and in the preschool's yard. */
+export const pinkGravel = (x, z) => inGarden(x, z) || (x > 685 && x < 825 && z > 650 && z < 770);
 
 const nearby = (x, y) => x > 3640 && x < 6440 && y < 20 && y > -4140; // dm, as in the data
 /** Width in m of street s if it is a path in the garden, at least a third of it, else undefined. */
