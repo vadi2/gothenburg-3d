@@ -26,11 +26,11 @@ const SIDES = WALLS.map((a, i) => edge(a, WALLS[(i + 1) % 8])), [FRONT] = SIDES,
 /* ---------- the shops ---------- */
 const A = [-451.1, 1545.3], U = [-0.507, 0.862], Q = (t, s) => [U[0] * t + U[1] * s, U[1] * t - U[0] * s]; // t = southwards along the side to the church, s = away from it; the roof's north-west corner is 0, 0
 const NORTH = edge(Q(0.6, 18.7), Q(0.6, 1.2)), WEST = edge(Q(0.6, 1.2), Q(50.4, 1.2)), SOUTH = edge(Q(50.4, 1.2), Q(50.4, 27.4)), EAST = edge(Q(50.4, 27.4), Q(5.2, 27.4)), STEP = edge(Q(5.2, 27.4), Q(5.2, 18.7)), NOOK = edge(Q(5.2, 18.7), Q(0.6, 18.7));
-const VAULT = 6.05, FIRST = 8.5, HALF = VAULT / 2, valley = (k) => FIRST + k * VAULT, TOP = 8.9, CROWN = 10.4, DOOR = valley(3) - 0.6 + 0.9; // along WEST
+const VAULT = 6.05, FIRST = 8.5, HALF = VAULT / 2, valley = (k) => FIRST + k * VAULT, TOP = 8.9, CROWN = 10.4, DOOR = valley(3) - 0.6 + 0.9, STEPS = 0.6; // DOOR: along WEST
 
 export default [
   { name: 'Saronkyrkan', at: [-485.7, 1575.5], origin: C, heading: 0, door: at(FRONT, 1.1, 0.6), sea: SEA, build: church },
-  { name: 'Brunnsgatan, shops under the vaults', at: [-453, 1578], origin: A, heading: 0, door: at(WEST, DOOR, 0.6), sea: SEA, build: vaults, shops: [counter(WEST, [DOOR - 7.6, DOOR - 3.9], DOOR, 3.5, TOP, true)] },
+  { name: 'Brunnsgatan, shops under the vaults', at: [-453, 1578], origin: A, heading: 0, door: at(WEST, DOOR, 0.6), sea: SEA, build: vaults, solids: [[at(WEST, DOOR - 1.65), at(WEST, DOOR + 1.65), at(WEST, DOOR + 1.65, STEPS), at(WEST, DOOR - 1.65, STEPS)]], shops: [counter(WEST, [DOOR - 7.6, DOOR - 3.9], DOOR, 3.5, TOP, true)] },
 ];
 
 function church(p, f, drop) {
@@ -103,7 +103,7 @@ function vaults(p, f, drop) {
       const lit = [0, 1, 2].map((q) => (hash01(k * 7 + q * 3 + s) < 0.5 ? LIT : UNLIT));
       for (let i = 0; i < 12; i++) { const [a, ya] = arc(k, i, THICK), [b, yb] = arc(k, i + 1, THICK); const y0 = k === 6 && i === 11 ? 8.6 : 8.15; f.quad(lit[Math.floor(i / 4)], P(a, s0, y0), P(b, s0, y0), P(b, s0, yb), P(a, s0, ya), N(e)); }
       for (const i of [4, 8]) { const [a, y] = arc(k, i, THICK); put(e, t(a), 0.09, 8.15, y, 0.07, POST); }
-      put(e, t(valley(k)), 0.34, 8.15, TOP, e === WEST ? 1.18 : 0.88, GUTTER);
+      put(e, t(valley(k)), 0.34, 8.15, TOP - 0.02, e === WEST ? 1.18 : 0.88, GUTTER);
     }
     put(e, e.len / 2, e.len, 8, 8.15, 0.06, POST);
   }
@@ -116,10 +116,10 @@ function vaults(p, f, drop) {
   for (let k = 0; k < 2; k++) { const w = STEP.len / 2; high(STEP, (k + 0.5) * w, w - 0.4, 'sheet'); low(STEP, (k + 0.5) * w, w - 0.4, 'bb'); }
   high(NOOK, NOOK.len / 2, NOOK.len - 0.5, 'sheet'); low(NOOK, NOOK.len / 2, NOOK.len - 0.5, 'bb');
 
-  // Entrance: glass doors a step or two above the ramp, under a round hood.
+  // Entrance: glass doors on the highest ground across them, under a round hood.
   const y = Math.max(...[-1.3, 0, 1.3].map((u) => p.ground(...at(WEST, DOOR + u, 0.3)))) + 0.05;
   f.window(...at(WEST, DOOR), ...WEST.n, y, 2.6, 2.5, { frame: POST, fw: 0.1, out: 0.04, bars: [3, 0], glass: POST, bar: POST, door: true, panes: true, depth: 0.16 });
-  put(WEST, DOOR, 2.9, -drop, y - 0.02, 0.55, CONCRETE); put(WEST, DOOR, 3.3, -drop, y - 0.19, 0.9, CONCRETE); // two steps down to the ramp
+  put(WEST, DOOR, 2.9, -drop, y - 0.02, 0.3, CONCRETE); put(WEST, DOOR, 3.3, -drop, y - 0.19, STEPS, CONCRETE); // two steps; the ramp rises to them from the north
   { const W = on(WEST), r = 1.5, c = (i) => [Math.cos((i / 10) * Math.PI) * r, Math.sin((i / 10) * Math.PI) * r], Y = 4.1, D = 1.9;
     for (let i = 0; i < 10; i++) { const [a, ya] = c(i), [b, yb] = c(i + 1), n = [WEST.n[1] * (a + b), ya + yb, -WEST.n[0] * (a + b)]; f.quad(BAND, W(DOOR + a, Y + ya, 0), W(DOOR + b, Y + yb, 0), W(DOOR + b, Y + yb, D), W(DOOR + a, Y + ya, D), n); f.tri(STRIP, W(DOOR, Y, D), W(DOOR + a, Y + ya, D), W(DOOR + b, Y + yb, D), N(WEST)); }
     put(WEST, DOOR, 3, 3.75, Y, D + 0.02, STRIP); }
