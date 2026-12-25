@@ -669,6 +669,9 @@ YARDS = {
     "Rya, behind the halls of the sewage works": [[(-4645.7, 1141.8), (-4622.3, 1148.4), (-4627.3, 1176.8), (-4612.3, 1206.8), (-4545.7, 1216.8), (-4529.0, 1220.1), (-4545.7, 1233.4), (-4549.0, 1260.1), (-4602.3, 1260.1), (-4605.7, 1220.1), (-4632.3, 1193.4)]],
     "Rya, between the workshops by the sewage works": [[(-4277.5, 1011.7), (-4305.8, 1050.0), (-4327.5, 1073.3), (-4341.7, 1090.8), (-4311.7, 1113.3), (-4303.3, 1121.7), (-4279.2, 1096.7), (-4235.8, 1024.2), (-4221.7, 1017.5), (-4236.7, 1019.2), (-4254.2, 1006.7), (-4265.0, 1010.8)]],
     "Rya, behind the workshops by the sewage works": [[(-4235.0, 1025.8), (-4279.2, 1097.5), (-4300.0, 1125.0), (-4309.2, 1140.0), (-4290.0, 1140.0), (-4283.3, 1130.0), (-4251.7, 1090.0), (-4228.3, 1053.3), (-4206.7, 1021.7), (-4220.8, 1018.0)]],
+    "Rya, round the workshop and the eight tanks of the tank farm": [[(-4812.2, 624.4), (-4774.7, 624.4), (-4774.7, 725.9), (-4638.8, 725.9), (-4612.2, 705.6), (-4607.5, 640.0), (-4566.9, 643.1), (-4557.5, 665.0), (-4513.8, 685.3), (-4513.8, 733.8), (-4526.2, 840.0), (-4648.1, 830.6), (-4785.6, 824.4), (-4812.2, 818.1), (-4820.0, 740.0), (-4813.8, 683.8)]],
+    "Rya, a store of pipes in the tank farm": [[(-4907.5, 625.9), (-4827.8, 627.5), (-4826.2, 690.0), (-4879.4, 690.0), (-4901.2, 665.0)]],
+    "Rya, between the spheres of the tank farm": [[(-4920.0, 747.8), (-4829.4, 747.8), (-4829.4, 755.6), (-4876.2, 757.2), (-4877.8, 802.5), (-4910.6, 797.8), (-4920.0, 796.2)]],
     # Bosgården and Bifrost in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, the asphalt of the photo of 2021, and a guess: the pavement before shops and garages (T62)
     **{f"{place}, {kind} {i}": [ring] for place, file in (("Bosgården", "bosgarden-yards.json"), ("Bifrost", "bifrost-yards.json"))
        for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},

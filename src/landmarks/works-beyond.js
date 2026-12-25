@@ -21,10 +21,11 @@ export function beam(p, a, b, w, h, hex) {
 
 /**
  * `tanks`: x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles.
- * `racks`: { n: pipes side by side, `apart` m from one to the next, at: the bends, [x, z, height above the ground of the beam they lie on]; r: all as thick as that, in tin }.
+ * `racks`: { n: pipes side by side, `apart` m from one to the next, at: the bends, [x, z, height above the ground of the beam they lie on]; r: all as thick as that, in tin; `span`: m between two supports, if not about 9 }.
+ * `lying`: rows of tanks that lie on the ground: the middle of the first and of the last, how many, half their length, radius, the way they point.
  * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away.
  */
-export async function worksBeyond(ctx, name, { tanks = [], racks = [], at = tanks[0], stand, draw, fine }) {
+export async function worksBeyond(ctx, name, { tanks = [], racks = [], lying = [], at = tanks[0], stand, draw, fine }) {
   if (!ctx.outskirtsComing) return; // without the rest of what lies out here
   const { kit, mat, circle } = await createSites(ctx, name, { closed: true });
   let stands = true;
@@ -40,6 +41,7 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], at = tank
     const [q, e] = [j / k, (j + 1) / k].map((t) => mix(a, b, t));
     if (Math.min(q[2], e[2]) < 2) solid(strip(q, e, wide(rack) / 2).flat(), 1);
   }
+  for (const row of lying) for (const [x, z] of placesOf(row)) solid(strip([x - row.way[0] * row.half, z - row.way[1] * row.half], [x + row.way[0] * row.half, z + row.way[1] * row.half], row.r).flat(), row.r * 2);
   stand(solid, circle);
   ctx.later(name, async ({ add, until }) => {
     await until(() => !ctx.outskirtsBuilding);
@@ -57,7 +59,7 @@ export async function worksBeyond(ctx, name, { tanks = [], racks = [], at = tank
       mesh.receiveShadow = true;
       await add(Object.assign(mesh, more));
     };
-    await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
+    await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); for (const row of lying) drumsLying(p, to, ground, row); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
     await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
   }, { standard: true });
 }
@@ -78,10 +80,10 @@ function drums(ctx, tanks, feet) {
 
 const wayOf = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
 const wide = ({ n, apart = 0.55 }) => n * apart;
-/** The stretches between two bends of a rack: its ends, the way along, in how many spans of about 9 m it is divided, and where a pipe 1 m to the side of the middle lies at either end, so that it meets the next stretch in the bend. */
-const stretches = ({ at }) => at.slice(1).map((b, i) => {
+/** The stretches between two bends of a rack: its ends, the way along, in how many spans it is divided, and where a pipe 1 m to the side of the middle lies at either end, so that it meets the next stretch in the bend. */
+const stretches = ({ at, span = 9 }) => at.slice(1).map((b, i) => {
   const a = at[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = wayOf(a, b), side = (v) => { const c = 1 + u[0] * v[0] + u[1] * v[1]; return [-(u[1] + v[1]) / c, (u[0] + v[0]) / c]; };
-  return { a, b, u, ends: [side(i ? wayOf(at[i - 1], a) : u), side(at[i + 2] ? wayOf(b, at[i + 2]) : u)], k: Math.max(1, Math.round(l / 9)) };
+  return { a, b, u, ends: [side(i ? wayOf(at[i - 1], a) : u), side(at[i + 2] ? wayOf(b, at[i + 2]) : u)], k: Math.max(1, Math.round(l / span)) };
 });
 
 /** Where the racks of pipes stand on the ground: the place, the height of the beam under the pipes, the width of the rack, the way along. */
@@ -136,6 +138,16 @@ function rails(p, to, tanks, feet) {
     const [a, b, ra, rb] = [end(-1, 0.1), end(1, 0.1), end(-1, 1.1), end(1, 1.1)];
     plate(a(-0.45), b(-0.45), b(0.45), a(0.45));
     for (const o of [-0.45, 0.45]) { rod(ra(o), rb(o)); rod(a(o), b(o), 0.08, DARK); }
+  }
+}
+
+const placesOf = ({ from, to, n }) => Array.from({ length: n }, (_, i) => mix(from, to, i / Math.max(1, n - 1)));
+function drumsLying(p, to, ground, row) {
+  for (const [x, z] of placesOf(row)) {
+    const [u, v] = row.way, y = ground(x, z) + row.r + 0.35, end = (s) => to(x + u * s, y, z + v * s);
+    p.limb(end(-row.half), end(row.half), row.r, row.r, PALE, 14);
+    for (const s of [-row.half - 0.18, row.half + 0.18]) p.limb(end(Math.sign(s) * row.half), end(s), row.r, row.r * 0.75, PALE, 14);
+    for (const s of [-0.6, 0.6]) p.box(0.4, row.r, row.r * 1.7, CONCRETE, ...to(x + u * s * row.half, y - row.r * 0.85, z + v * s * row.half));
   }
 }
 
