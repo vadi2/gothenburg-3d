@@ -476,10 +476,10 @@ export function groundSurface(ctx, material, wild) {
         vec2 above = vGround.xz, p = above, px = dFdx(p), py = dFdy(p);
         float ux = dFdx(vSide.w), uy = dFdy(vSide.w);
         if (vSide.y < 0.83) {
-          float ragged = sin(p.x * 2.3 + 1.9 * sin(p.y * 1.7 + vSide.w)) + sin(p.y * 2.9 + 1.6 * sin(p.x * 2.1 - vSide.w)); // no straight seam between two planes
-          if (vSide.y + 0.015 * ragged < 0.8) {
-            float turn = 0.7854 * floor(atan(vSide.z, vSide.x) / 0.7854 + 0.5 + 0.06 * ragged);
-            unrollWay = vec2(cos(turn), sin(turn));
+          vec2 ragged = textureGrad(groundNoise, p * 0.23, px * 0.23, py * 0.23).rg - 0.5; // no straight seam between two planes
+          if (vSide.y + 0.1 * ragged.x < 0.8) {
+            vec2 down = vSide.xz + 0.15 * ragged, size = abs(down); // to the nearest of the eight directions
+            unrollWay = min(size.x, size.y) > 0.414 * max(size.x, size.y) ? 0.7071 * sign(down) : size.x > size.y ? vec2(sign(down.x), 0.0) : vec2(0.0, sign(down.y));
             p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
           }
         }
