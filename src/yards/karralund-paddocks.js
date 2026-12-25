@@ -27,7 +27,7 @@ export const JUMPS = [[3525.4, 930], [3525.6, 937], [3525.9, 944.1]]; // poles a
 const NEAR = 2.2, ROUND = [3500, 320, 3645, 970]; // m; the box they all lie in, [x0, z0, x1, z1]
 const GATE = [[3533.2, 906.5], [3539.2, 906.4]]; // open: nothing of the survey's fence stays in it
 const LINES = [GATE, ...FENCES.ground, ...FENCES.paddocks].flatMap((line) => line.slice(1).map((to, i) => [...line[i], ...to]));
-/** Does one of these fences stand here? The city's survey has some of them too, a little beside: yards/place.js leaves those out. */
+/** Does one of these fences stand here? The city's survey has some of them too, a little beside: yards/surveyed-edges.js leaves those out. */
 export const byRails = (x, z) => x > ROUND[0] && z > ROUND[1] && x < ROUND[2] && z < ROUND[3] && LINES.some((l) => distSqToSegment(x, z, ...l) < NEAR * NEAR);
 
 // The ground inside; the southern paddock's fence is in four pieces, so its outline is made of them.

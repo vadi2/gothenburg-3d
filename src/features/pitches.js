@@ -26,8 +26,10 @@ import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
-import { COURTS } from '../yards/karralund-courts.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
+import { FLATS_GROUND } from '../yards/motorway-flats-gardens.js';
+import { YARD_GROUND } from '../yards/anggarden-yards.js';
+import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
@@ -43,7 +45,7 @@ const SURFACES = {
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
-  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
+  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], greygravel: ['#8a857e', GRAVEL, '#ffffff', 0], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   pale: ['#b5a98f', GRAVEL, '#ffffff', 0], stone: ['#98958a', ASPHALT, '#ffffff', 0], bark: ['#8a6a45', SOIL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
@@ -52,7 +54,7 @@ const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach:
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
-  ...KARRALUND_GROUND, ...COURTS,
+  ...KARRALUND_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
   ['lime', [[2634.3, 2554.8], [2636.6, 2554.7], [2635.9, 2559.1], [2633.7, 2559.1]]],
@@ -68,7 +70,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['mint', TORPA_COURT],
   ...TOLTORP_WEST_GROUND,
   ...GARDEN_GROUND,
-  ...ROW_GROUND, ...PLACE_GROUND,
+  ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
@@ -120,8 +122,8 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...KARRALUND_GROUND, ...COURTS, ...PATIO_GROUND, ...ROW_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens and yards or of Härlanda's long rows, or on its two small places: for what is planted or set out by chance. */
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -133,7 +135,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  for (const ring of KEPT) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+  for (const ring of [...KEPT, ...KARRALUND_GROUND.map(([, ring]) => ring.flat())]) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   return (px, pz) => grid.at(px, pz).some(({ ring, x, z, hl, hw, wide, c, s }) => {
     if (ring) return pointInRing(px, pz, ring);
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;

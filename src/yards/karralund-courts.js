@@ -1,7 +1,7 @@
 // The courts of the eight terraces in Kärralund's new quarter (T66): small paved yards in front of the homes and behind them, between the sheds, and closed towards the next home by a wall of its own where no shed stands there.
 // Walls of the houses and the sheds: the city's survey; paving, lawn, beds and the walls between: its aerial photo of 2025. How high those walls are is a guess. docs/reference/karralund.md
 
-import { rowsIn } from './karralund-gardens.js';
+import { rowsIn } from './bed-rows.js';
 
 /**
  * One side of a terrace: [x, z] of the two ends of its wall, how deep the courts are (m), the sheds along the wall as [from, to] in metres from the first end, and what the ground is:
@@ -48,9 +48,9 @@ for (const [[ax, az], [bx, bz], deep, sheds, kind] of SIDES) {
   }
 }
 
-/** For BESIDE in features/pitches.js; the later is seen. */
+/** Part of KARRALUND_GROUND; the later is seen. */
 export const COURTS = [...paving.map((ring) => ['concrete', ring]), ...beds.map((ring) => ['mud', ring])];
-/** One more district for placeSurveyed() in surveyed-edges.js, with its walls alone: [height, x, y, x, y] in decimetres. */
+/** One more district for traced-fences.js, with its walls alone: [height, x, y, x, y] in decimetres. */
 export const COURT_EDGES = { area: [], wall: walls, blocks: [], hedge: [], fence: [], steel: [], railing: [] };
-/** Shrubs in the round beds, for yards/place.js. */
+/** Shrubs in the round beds, part of GARDEN_ROWS. */
 export const COURT_ROWS = rowsIn(beds);

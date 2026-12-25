@@ -4,8 +4,9 @@ import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { Grid } from '../core/spatial.js';
-import { KERBED } from '../core/road-width.js';
+import { KERBED, noPavement } from '../core/road-width.js';
 import { nearKerb } from '../core/near-kerb.js';
+import { byRails } from './karralund-paddocks.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
@@ -33,6 +34,21 @@ export function surveyedGround(districts) {
 
 const halfOf = (way, x, z) => way.seg.halfAt?.(x, z) ?? way.seg.width / 2; // m, of the carriageway there
 
+/** Has the street no pavement on the side of x,z? From pipeline/no_pavements.py, as bareSide() of street-index.js. */
+function bareSide({ xz, way: { np } }, x, z) {
+  if (!np) return false;
+  let best = Infinity, sides = 0, from = 0;
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const len = Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]);
+    if (!len) continue;
+    const ux = (xz[i + 2] - xz[i]) / len, uz = (xz[i + 3] - xz[i + 1]) / len, ex = x - xz[i], ez = z - xz[i + 1];
+    const t = Math.max(0, Math.min(len, ex * ux + ez * uz)), d = Math.hypot(ex - ux * t, ez - uz * t);
+    if (d < best) { best = d; sides = noPavement(np, from + t) & (ez * ux - ex * uz > 0 ? 2 : 1); }
+    from += len;
+  }
+  return sides > 0;
+}
+
 /** The points of a line, more of them along long pieces, moved off the pavements: the game's streets are not everywhere as wide as the real ones. */
 function beside(ctx, p) {
   const out = [];
@@ -57,6 +73,7 @@ function beside(ctx, p) {
 
 /**
  * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track?
+ * `look` of a district: { tall, luck } of its rows, where they are known (traced-fences.js).
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
 export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
@@ -81,15 +98,18 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   });
   const onDeck = (x, z) => byPlanks(x, z, 1) || onSlipway(x, z) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
+  /** m from the kerb of the nearest street, less than 0 on the carriageway. */
+  const fromKerb = (x, z) => { const way = ways[1](x, z, 8); return way ? way.dist - halfOf(way, x, z) : 8; };
+  const onPavement = (x, z) => { const way = ways[1](x, z, 8); return way && KERBED.has(way.seg.cls) && way.dist < halfOf(way, x, z) + PAVED - 0.35 && !bareSide(way.seg, x, z); };
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !post(x, z, Math.max(half + 0.1, 0.25))
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
-    for (const [look, row] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line])))) {
+    for (const [look, row, given] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at), mine = []; // m, how high a wall stands
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
@@ -104,14 +124,17 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
         if (line) line.cut += L;
         // Where something is in the way the whole piece may stand a little to the side.
         let ok = [], most = -1, ax = 0, az = 0;
+        // A line that ends on the carriageway, at a corner the game's street is too wide for, or crosses it, stops behind the pavement instead of at the kerb. One that runs along the street doesn't.
+        const off = [0, L / 2, L].map((m) => fromKerb(p[i] + dx * m, p[i + 1] + dz * m)), crosses = Math.min(...off) < 0.15 && Math.max(...off) - Math.min(...off) > 0.4 * L;
+        const clear = (x, z) => !crosses || !onPavement(x, z);
         const gap = Array.from({ length: 2 * many + 1 }, (_, n) => atDoor(p[i] + (dx * n * step) / 2, p[i + 1] + (dz * n * step) / 2, 0)); // but not to pass a door
         for (const aside of kind === 'wall' ? [0] : ASIDE) {
-          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => !gap[n] && open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
+          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => !gap[n] && clear(x + (dx * n * step) / 2, z + (dz * n * step) / 2) && open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
           let free = 0, before = spot(0);
           for (let n = 0; n < many && free + many - n > most; n++) { // until it cannot beat the best so far any more
-            const after = spot(2 * n + 2), clear = before && after && spot(2 * n + 1);
-            now.push(clear);
-            if (clear) free++;
+            const after = spot(2 * n + 2), stands = before && after && spot(2 * n + 1);
+            now.push(stands);
+            if (stands) free++;
             before = after;
           }
           if (free > most) { ok = now; most = free; ax = x; az = z; }
@@ -125,7 +148,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough } : { up }, line && { line });
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough } : { up }, line && { line }, given);
               if (line) line.cut -= len;
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h, dx, dz]);
             }

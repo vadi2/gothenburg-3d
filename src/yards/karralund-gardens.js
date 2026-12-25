@@ -1,6 +1,9 @@
 // The gardens between the blocks of the new quarter in Kärralund (T66): paved places in pairs, the inner one a step higher behind a low wall, beds of shrubs, a round of sand.
 // Outlines of the places and terraces: the city's survey; beds, sand, stones and walls: its aerial photo of 2025. How high the walls are, and what stands on the paving, is a guess. docs/reference/karralund.md
 
+import { rowsIn } from './bed-rows.js';
+import { COURT_ROWS } from './karralund-courts.js';
+
 const PAVED = [
   [[2961.1, 837.9], [2966, 844.5], [2961.9, 847.4], [2957.2, 840.7]], [[2957.5, 841.4], [2955.1, 843.3], [2952.1, 838.9], [2956.6, 835.6], [2959.1, 839.2], [2957.2, 840.7]],
   [[2989.4, 886.4], [2983.4, 881], [2986.6, 877.3], [2992.8, 882.2]], [[2984.8, 879.2], [2981.9, 876.8], [2984.7, 873.7], [2988.3, 876.6], [2987.3, 877.8], [2986.6, 877.3]],
@@ -60,26 +63,5 @@ export const RINGS = [[2926.5, 869.2, 1], [2955.5, 838.6, 0.9], [2952.6, 901.2, 
 /** Tables with chairs on the inner places: x, z, turn. */
 export const TABLES = [[2962.7, 842.4, 0.95], [2989.4, 882.6, -0.7], [2934, 876.2, 0.9], [2959.1, 909.3, 0.95], [2895.6, 896.6, -0.7], [2854.5, 910.3, 1.1], [2866.2, 940.3, 0.18]];
 
-/** Rows of shrubs that fill the beds, for yards/place.js: [x, z, dx, dz, length], along the longest side of each bed and 1.1 m apart. */
-export const rowsIn = (beds) => beds.flatMap((ring) => {
-  let [dx, dz, longest] = [0, 0, 0];
-  for (const [i, [ax, az]] of ring.entries()) for (const [bx, bz] of ring.slice(i + 1)) {
-    const d = Math.hypot(bx - ax, bz - az);
-    if (d > longest) [dx, dz, longest] = [(bx - ax) / d, (bz - az) / d, d];
-  }
-  const along = ring.map(([x, z]) => x * dx + z * dz), across = ring.map(([x, z]) => z * dx - x * dz), low = Math.min(...across), wide = Math.max(...across) - low, n = Math.max(1, Math.round(wide / 1.1)), rows = [];
-  for (let k = 0; k < n; k++) {
-    const v = low + ((k + 0.5) * wide) / n, cuts = []; // where the row enters and leaves the bed
-    for (let i = 0; i < ring.length; i++) {
-      const j = (i + 1) % ring.length, a = across[i] - v, b = across[j] - v;
-      if (a < 0 !== b < 0) cuts.push(along[i] + ((along[j] - along[i]) * a) / (a - b));
-    }
-    cuts.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < cuts.length; i += 2) {
-      const from = cuts[i] + 0.4, to = cuts[i + 1] - 0.4, u = (from + to) / 2;
-      if (to - from > 0.6) rows.push([u * dx - v * dz, u * dz + v * dx, dx, dz, to - from]);
-    }
-  }
-  return rows;
-});
-export const GARDEN_ROWS = rowsIn([...GARDEN_BEDS, ...BAY_BEDS]);
+/** Rows of shrubs in these beds and in those of the courts, for yards/place.js. */
+export const GARDEN_ROWS = [...rowsIn([...GARDEN_BEDS, ...BAY_BEDS]), ...COURT_ROWS];
