@@ -2,10 +2,10 @@
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
 import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
 
-// Colour, and what the shader makes of it.
+// Colour, what the shader makes of it, and 2 for a planted roof.
 const SKIN = {
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
-  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT], moss: ['#5e5936', ROOF_FLAT],
+  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2],
   yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
   glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS],
 };
@@ -16,7 +16,7 @@ const SKIN = {
  * `y`: height of the roof; `col`: a colour to work with.
  */
 export function roofWorks(t, col, works, y, seed) {
-  const paint = (name) => { const [hex, style] = SKIN[name]; t.setColor(col.set(hex)); t.setFac(style, seed, style === PLAIN ? 1 : 0, style === PLAIN ? F_RAISED : 0); };
+  const paint = (name) => { const [hex, style, kind = style === PLAIN ? 1 : 0] = SKIN[name]; t.setColor(col.set(hex)); t.setFac(style, seed, kind, style === PLAIN ? F_RAISED : 0); };
   for (const { at, skin, walls = 0, rise = 0, ridge = 0.5, hip = 0, rows = 1, fill = 1 } of works) {
     const [one, two] = [skin].flat(), P = (u, v, h) => { // u along A-B, v from A-B to D-C
       const mix = (i) => (at[i] * (1 - u) + at[2 + i] * u) * (1 - v) + (at[6 + i] * (1 - u) + at[4 + i] * u) * v;
