@@ -12,7 +12,12 @@ const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, ski
 export const LOOKS = {
   joCream: row('#d9d0b8', '#ddd3b4'),
   joWhite: row('#dcd8cc', '#d8d3c5'),
-  joWhiteSolar: row('#dcd8cc', '#d8d3c5', { solar: { at: [[1002.2, 2310.3, 1004.4, 2315, 5, 2]] } }), // on one house of a row
+  // Three houses with something on the roof. Walls count from 0.7 m under the eaves, and the middle of these roofs lies 1.6 m over them.
+  joWhiteSolar: row('#dcd8cc', '#d8d3c5', { solar: { at: [[1002.2, 2310.3, 1004.4, 2315, 5, 2]] } }),
+  joRedRaised: row('#dedbd2', '#a03f35', { stacks: {}, solar: { at: [[978.1, 1979.6, 978.1, 1985.1, 5.6, 2.6]] },
+    works: [{ at: [968.4, 1979.4, 981.8, 1979.4, 981.8, 1985.4, 968.4, 1985.4], skin: 'steel', walls: 2.9 }, { at: [970.2, 1985.6, 979, 1985.6, 979, 1988.2, 970.2, 1988.2], skin: 'dark', walls: 2.4 },
+      { at: [972.0, 1993.1, 972.6, 1993.1, 972.6, 1994.3, 972.0, 1994.3], skin: 'johannebergRose', walls: 3.4 }, { at: [977.8, 1995.1, 978.4, 1995.1, 978.4, 1996.3, 977.8, 1996.3], skin: 'johannebergRose', walls: 3.4 }] }),
+  joChalkBox: row('#e3e1da', '#dcd9d0', { works: [{ at: [1034.8, 1970.2, 1039, 1967.8, 1041.2, 1971.8, 1037, 1974.2], skin: 'white', walls: 2.9 }] }),
   joChalk: row('#e3e1da', '#dcd9d0'),
   joChalkDark: row('#dedbd4', '#55514c'),
   joGrey: row('#c4c3bb', '#cfcdc4'),
@@ -49,13 +54,13 @@ const HOUSES = [
   // Rosensköldsgatan and Palmstedtsgatan.
   [919, 1905, 'joCream', 0, 0, '#bf7c71', 7], [919, 1949, 'joCream', 0, 0, '#ae876c', 7], [919, 1971, 'joCream', 0, 0, '#c39590', 7], [919, 1993, 'joPink', 0, 0, '#bc837e', 7], [919, 2014, 'joPink', 0, 0, '#bc807c', 7], [919, 2036, 'joCream', 0, 0, '#c18782', 7], [862, 1912, 'joCream', 0, 0, '#8f6658', 7],
   // Spaldingsgatan.
-  [975, 1989, 'joRed', 0, 0, '#bc887b', 7], [975, 2009, 'joWhite', 0, 0, '#c08f8d', 7], [976, 2029, 'joCream', 0, 0, '#7f9093', 7], [976, 2049, 'joRedTiled', 0, 0, '#cf6a50', 7], [976, 2096, 'joWhite', 0, 0, '#8d8182', 8], [976, 2130, 'joCream', 0, 0, '#d1d8ca', 8], [976, 2152, 'joWhite', 0, 0, '#c27c72', 8],
+  [975, 1989, 'joRedRaised', 0, 0, '#bc887b', 7], [975, 2009, 'joWhite', 0, 0, '#c08f8d', 7], [976, 2029, 'joCream', 0, 0, '#7f9093', 7], [976, 2049, 'joRedTiled', 0, 0, '#cf6a50', 7], [976, 2096, 'joWhite', 0, 0, '#8d8182', 8], [976, 2130, 'joCream', 0, 0, '#d1d8ca', 8], [976, 2152, 'joWhite', 0, 0, '#c27c72', 8],
   // Örnehufvudsgatan.
   [1032, 2084, 'joRose', 0, 0, '#798e90', 7], [1033, 2107, 'joCream', 0, 0, '#738d90', 7], [1032, 2129, 'joPink', 0, 0, '#bd7f6c', 7], [1032, 2151, 'joCream', 0, 0, '#bc786e', 7], [1032, 2187, 'joOrange', 0, 0, '#b37b6e', 7], [1032, 2207, 'joOrange', 0, 0, '#b86f65', 7], [1032, 2228, 'joCream', 0, 0, '#c17269', 7], [1032, 2248, 'joWhite', 0, 0, '#c17168', 7], [1032, 2268, 'joCream', 0, 0, '#bc746c', 7],
   // von Gerdesgatan.
   [1089, 2187, 'joChalk', 0, 0, '#b26b62', 7], [1089, 2207, 'joChalkDark', 0, 0, '#bc827a', 7], [1089, 2228, 'joStrawDark', 0, 0, '#a57666', 7], [1089, 2247, 'joChalkDark', 0, 0, '#aeadae', 7], [1088, 2283, 'joCream', 222, 0, '#8fb3a3', 7], [1088, 2306, 'joWhite', 0, 0, '#897e79', 7],
   // Viktor Rydbergsgatan and Richertsgatan.
-  [995, 1899, 'joCream', 0, 0, '#b2b9b4', 7], [1006, 1917, 'joCream', 0, 0, '#c18c89', 7], [1016, 1934, 'joWhite', 0, 0, '#c4908d', 7], [1034, 1966, 'joChalk', 0, 0, '#877c80', 7], [1044, 1983, 'joChalk', 0, 0, '#bd8c8a', 7], [1053, 1999, 'joCream', 0, 0, '#cba594', 7], [1063, 2015, 'joCream', 0, 0, '#a9807d', 7], [1072, 2032, 'joWhite', 0, 0, '#c77f75', 7],
+  [995, 1899, 'joCream', 0, 0, '#b2b9b4', 7], [1006, 1917, 'joCream', 0, 0, '#c18c89', 7], [1016, 1934, 'joWhite', 0, 0, '#c4908d', 7], [1034, 1966, 'joChalkBox', 0, 0, '#877c80', 7], [1044, 1983, 'joChalk', 0, 0, '#bd8c8a', 7], [1053, 1999, 'joCream', 0, 0, '#cba594', 7], [1063, 2015, 'joCream', 0, 0, '#a9807d', 7], [1072, 2032, 'joWhite', 0, 0, '#c77f75', 7],
   // Fribergsgatan.
   [1080, 1935, 'joCreamTiled', 0, 0, '#c8936f', 7], [1091, 1952, 'joCreamTiled', 0, 0, '#c5936e', 7], [1101, 1970, 'joCreamTiled', 0, 0, '#c59478', 7], [1111, 1987, 'joWhiteTiled', 0, 0, '#c79877', 7], [1121, 2004, 'joWhiteTiled', 0, 0, '#c99a81', 8],
   // Meijerbergsgatan.

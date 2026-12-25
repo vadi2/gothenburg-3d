@@ -9,7 +9,7 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - **Skatås** (3990 to 4280, z 205 to 470): about 40 long wooden huts of one floor, on a wooded slope and round a field, and the large house of the sports centre at (4107, 366).
 - **The riding ground** (4550 to 4640, z 700 to 960): huts and two club houses.
 - **A yard with stores** in the wood (4520 to 4580, z 1000 to 1085), one hall white.
-- **The allotments** (3960 to 4310, z 995 to 1265): some 190 cottages and sheds, a club house at (4107, 1036).
+- **The allotments** (3960 to 4310, z 995 to 1265): some 190 cottages and sheds, a club house at (4107, 1036): two gabled parts, the northern one under a redder roof. Reddish gravel paths between the rows.
 - **By the lake** (3860 to 4230, z 1370 to 1945): a large hall, houses by the old basins, three villas, boat houses.
 
 ## Read off data
@@ -18,8 +18,9 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - **Eaves**: the city's survey, 283 of 304 houses. A cottage here is 2.1 to 3.1 m high at the eaves, the large hall 8.1 m, the sports centre 5.8 m.
 - **Colours of roofs**: the same photo. For the dark huts, the stores and the hall one dark sheet, by eye.
 - **Shape of the roof**: by eye: gables nearly everywhere, flat only on the sports centre and the wing at (3831, 450).
-- **Asphalt and gravel**: car parks at Skatås, the lanes, pitches and bays of the camping ground east of x 3759, the depot at (4078, 475), the yard of the stores, round the boat house, and the allotments' southern car park: off the same photo,
+- **Asphalt and gravel**: car parks at Skatås, the lanes, pitches and bays of the camping ground east of x 3759, the depot at (4078, 475), the yard of the stores, and round the boat house: off the same photo,
   `YARDS` and `GRAVEL` in `pipeline/asphalt_yards.py`. No tree grows on them: asphalt is known to `outskirts.js`, the gravel is in `src/yards/outskirts-clear.js`.
+- **Reddish gravel**: the paths, the club house's yard and the southern car park of the allotments, three yards at Skatås: off the same photo, in `src/yards/delsjon-ground.js`, drawn by `pitches.js`.
 
 ## Guesses
 - **All walls**: colour and material. No free photo from the street was found. The huts are red or brown boards with white corners, the cottages in the colours the game gives to wooden houses.
@@ -27,6 +28,7 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - The height of the two long houses: about 2.4 m in the south of each half and 3.7 m in the north, by their shadows.
 
 ## Left
+- The paths in the west of the allotments (x below 4090) come from the map and are grey, not reddish: Team A's.
 - Small sheds and greenhouses in the allotments that the map does not have. Caravans.
 - The ski jumps at (4425, 1225) are no houses: nothing stands there now.
 - **Streets, lanes, woods, pitches, the riding ground at (4610, 870), the basins at (4150, 1530) and the ground** are still the plain ones of `outskirts.js`, and Team A's.
