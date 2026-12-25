@@ -64,9 +64,14 @@ export function* placeRows(ctx) {
 
   const wide = (s) => s.width > 6 || KERBED.has(s.cls);
   const widest = data.roads.segments.reduce((w, s) => (s.t === 'road' ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest wide street, at least
-  // A disc of more than half a metre is put together from five: a cross, not as wide at the corners. Mostly nothing is near, and one question tells.
+  // A disc of more than half a metre is asked about as five small ones, in a cross. Mostly nothing is near: one question about the whole disc shows that first.
   const touch = (x, z, r) => ctx.postAt?.(x, z, r);
-  const post = (x, z, r) => { const o = r - 0.5; return (o <= 0 || r >= MARGIN || touch(x, z, r + 1e-6)) && (touch(x, z, Math.min(r, 0.5)) || (o > 0 && (touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5)))); };
+  const post = (x, z, r) => {
+    if (r <= 0.5) return touch(x, z, r);
+    if (r < MARGIN && !touch(x, z, r + 1e-6)) return null;
+    const o = r - 0.5;
+    return touch(x, z, 0.5) || touch(x + o, z, 0.5) || touch(x - o, z, 0.5) || touch(x, z + o, 0.5) || touch(x, z - o, 0.5);
+  };
   const anyRoad = ctx.roadsNearby();
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);

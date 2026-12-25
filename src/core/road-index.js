@@ -36,6 +36,7 @@ export function createRoadIndex() {
     /** See ctx.nearestRoad. The filter is asked about every street in the cells around, also those further away than r. */
     nearest(x, z, r, filter) {
       const q = ++question, x1 = cell(x + r), z0 = cell(z - r), z1 = cell(z + r);
+      // reach: the root of bd and a hair more, so that rounding never skips a piece that counts.
       let bd = r * r, reach = r + 1e-6, seg = -1, at = 0;
       for (let ix = cell(x - r); ix <= x1; ix++) for (let c = ix * N + z0; c <= ix * N + z1; c++) for (let n = first[c]; n; n = next[n]) {
         const id = item[n];
@@ -49,7 +50,7 @@ export function createRoadIndex() {
         for (let i = start; i < end; i += 2) {
           const ax = bx, az = bz;
           bx = points[i + 2]; bz = points[i + 3];
-          if ((ax > x + reach && bx > x + reach) || (ax < x - reach && bx < x - reach) || (az > z + reach && bz > z + reach) || (az < z - reach && bz < z - reach)) continue; // most are told by their box
+          if ((ax > x + reach && bx > x + reach) || (ax < x - reach && bx < x - reach) || (az > z + reach && bz > z + reach) || (az < z - reach && bz < z - reach)) continue; // too far away by its box: true of most pieces, and cheaper than the distance
           const d = distSqToSegment(x, z, ax, az, bx, bz);
           if (d < bd) { bd = d; reach = Math.sqrt(d) + 1e-6; seg = id; at = i; }
         }

@@ -60,7 +60,7 @@ export function* placeGraves(ctx) {
   lines.forEach((p, line) => {
     for (let i = 0; i + 3 < p.length; i += 2) { const [ax, az, bx, bz] = p.slice(i, i + 4); green.insert([ax, az, bx, bz, line], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)); }
   });
-  /** The number of a hedge within r metres, or undefined. */
+  /** The number of a hedge within r metres, or undefined. not: one to leave out. */
   const hedgeWithin = (x, z, r, not) => { for (const h of green.near(x, z, r)) if (h[4] !== not && distSqToSegment(x, z, h[0], h[1], h[2], h[3]) < r * r) return h[4]; return undefined; };
   yield;
 

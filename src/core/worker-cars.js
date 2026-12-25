@@ -18,8 +18,7 @@ self.onmessage = ({ data: { jobs } }) => {
     let step;
     for (const steps = buildCar(THREE, specOf(name), detail); !(step = steps.next()).done;);
     const { body, glass } = step.value;
-    const plain = (g) => g && { index: g.index, attributes: Object.fromEntries(Object.entries(g.attributes).map(([k, a]) => [k, { array: a.array, itemSize: a.itemSize }])) };
-    const made = { name, detail, body: plain(body), glass: plain(glass) };
-    self.postMessage(made, [made.body, made.glass].flatMap((g) => (g ? [g.index.buffer, ...Object.values(g.attributes).map((a) => a.array.buffer)] : [])));
+    const buffers = [body, glass].flatMap((g) => (g ? [g.index.buffer, ...Object.values(g.attributes).map((a) => a.array.buffer)] : []));
+    self.postMessage({ name, detail, body, glass }, buffers); // the classes arrive as plain objects
   }
 };

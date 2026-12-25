@@ -20,7 +20,7 @@ export class Grid {
   }
   /**
    * For something large with an outline, like the river, whose bounds hold half the city: only into the cells that it touches.
-   * ring: [x, z, ...]; inside(x, z): is that in the ring? A cell that no edge comes near is all in or all out.
+   * ring: [x, z, ...]; inside(x, z): is that in the ring? Cells in the box of an edge always count; any other is all in or all out, so its middle tells.
    */
   insertRing(item, ring, inside) {
     const c = this.cell, cell = (v) => Math.floor(v / c), edge = new Set();

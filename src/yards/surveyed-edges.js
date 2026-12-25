@@ -68,10 +68,10 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
         for (const aside of kind === 'wall' ? [0] : ASIDE) {
           const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
           let free = 0, before = spot(0);
-          for (let n = 0; n < many && free + many - n > most; n++) { // no longer than it can still be the best
-            const after = spot(2 * n + 2);
-            now.push(before && after && spot(2 * n + 1));
-            if (now[n]) free++;
+          for (let n = 0; n < many && free + many - n > most; n++) { // until it cannot beat the best so far any more
+            const after = spot(2 * n + 2), clear = before && after && spot(2 * n + 1);
+            now.push(clear);
+            if (clear) free++;
             before = after;
           }
           if (free > most) { ok = now; most = free; ax = x; az = z; }

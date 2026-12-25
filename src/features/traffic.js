@@ -1816,8 +1816,10 @@ function createFleet(ctx) {
   };
   const models = new Map(), reach = NEAR[ctx.quality] ?? NEAR.standard;
   const finish = (steps) => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
+  // In the order in which details() asks for them: the two simple ones of every type, then those for close by.
+  const own = TYPES.filter((t) => t.own).map((t) => t.name);
+  const carShape = carShapes([...own.flatMap((name) => [{ name, detail: 1 }, { name, detail: 0 }]), ...own.map((name) => ({ name, detail: 2 }))]);
   /** detail: 2 = close by, 1 = the usual, 0 = far away. */
-  const own = TYPES.filter((t) => t.own), carShape = carShapes([...own.flatMap(({ name }) => [{ name, detail: 1 }, { name, detail: 0 }]), ...own.map(({ name }) => ({ name, detail: 2 }))]);
   const shape = (type, detail) => (type.own ? carShape(type.name, detail) : buildVehicle(THREE, type.spec, detail === 2, detail === 0));
   const lampPlaces = new Map(); // per type, where its lamps are: to the side, up, forward
   function* simple(type) {

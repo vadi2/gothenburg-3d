@@ -14,7 +14,7 @@ import { loading } from './loading.js';
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
 const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'roofs'];
-const MANY = 96; // numbers in an outline: one with more is indexed, or each question would walk round the whole river
+const MANY = 96; // numbers in an outline. One with more, like the river, gets an index and goes only into the squares it touches
 
 export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now();

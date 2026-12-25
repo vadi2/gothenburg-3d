@@ -7,7 +7,7 @@ import { specOf } from './car-specs.js';
 
 const SILENT = 30_000; // ms without a shape, then the page makes them itself
 
-/** jobs: [{ name, detail }], in the order in which they are asked for. Returns a generator shape(name, detail) => { body, glass }, once for each. */
+/** jobs: [{ name, detail }], in the order in which they are asked for. Returns shape(name, detail), a generator that ends with { body, glass }. Ask once for each: it is handed over, not kept. */
 export function carShapes(jobs) {
   const made = new Map(), key = (name, detail) => `${name} ${detail}`;
   let worker = null, heard = performance.now(), left = jobs.length;
