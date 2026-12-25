@@ -95,7 +95,7 @@ export const LOOKS = {
   parkVillaRustBrown: villa('#7b4d40', BROWN),
   parkVillaRustBrownGambrel: villa('#7b4d40', BROWN, 1),
 };
-for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA && !look.tight) look.grounded = 1; // doors on the real ground, see ground-doors.js
 
 // The five towers, all of one plan: a strip along the middle of the roof stands higher. Four have panels on it, and a field of them to the south. After the photo of 2021.
 const POINTS = [[2294.65, 3903.1, 1], [2342.45, 3903.6, 1], [2381.55, 3877.7, 1], [2428.1, 3876.6, 1], [2467.6, 3851.05]], RAISED = 1.2;

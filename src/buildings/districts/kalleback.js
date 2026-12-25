@@ -81,7 +81,7 @@ export const LOOKS = {
   kalBlueSheet: { style: LAMELLA, walls: ['#e6e3da'], roof: 'gabled', pitch: 0.4, sheet: '#7d959f', stack: 0, plain: 1 }, // two low houses at the wood in the east, smooth pale blue roofs
   kalCedarDeck: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#8d7257'], roof: 'flat', cap: '#6f6a64', felt: '#9a9290', noPlant: 1 }, // a playground on its roof
 };
-for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
+for (const [name, look] of Object.entries(LOOKS)) if (look.style === LAMELLA && name !== 'kalLab') look.grounded = 1; // doors on the real ground, see ground-doors.js; the low annexe of the laboratories would lose both its doors
 
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
