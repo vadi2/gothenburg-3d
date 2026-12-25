@@ -159,7 +159,7 @@ export default {
   Show: 'Visa',
   'Show the nearest one': 'Visa den närmaste',
   Hide: 'Dölj',
-  'Hide the pins until your next visit': 'Dölj nålarna till ditt nästa besök',
+  'Hide the pins until your next visit': 'Dölj nålarna fram till nästa besök',
   '{n} improvements here, the latest: {title}': '{n} förbättringar här, den senaste: {title}',
   '{places} here improved in the last hour': '{places} här har förbättrats den senaste timmen',
   '{places} improved in the last hour': '{places} har förbättrats den senaste timmen',

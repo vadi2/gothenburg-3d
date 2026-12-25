@@ -21,7 +21,8 @@
 #change-pins .note button { padding: 0 10px; background: #0e1c2866; font-size: 15px; }
 #change-pins .note .go { background: var(--hud-accent); color: #0e1c28; text-shadow: none; }
 #change-pins .note .go:hover { background: #fff; }
-#change-pins :is(.note, header) button:not(.go):hover { background: #ffffff33; }
+#change-pins header button:hover { background: #ffffff1f; }
+#change-pins .note button:not(.go):hover { background: #ffffff33; }
 #change-pins button:disabled { opacity: .35; cursor: default; }
 #change-pins .panel { position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 6px 14px 14px; background: #0e1c28f2; box-shadow: 0 4px 24px #0008; }
 #change-pins header { display: flex; align-items: center; gap: 4px; margin: 0 -8px 4px; }
