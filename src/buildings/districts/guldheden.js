@@ -2,6 +2,7 @@
 // in the city museum's books on the area; colours are read off an air photo in one of them. See docs/reference/chalmers-and-guldheden.md.
 import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
+import { groundAll } from './ground-doors.js';
 
 const WHITE = ['#e4e3de'];
 // Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
@@ -100,9 +101,9 @@ export const LOOKS = {
   scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
   scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
   // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete, paved, over the cars.
-  // North of the ridge a small white house stands on each roof.
+  // North of the ridge a small white house stands on each roof. Only the northern one has a door, a guess, in its end wall.
   ...Object.fromEntries([[169.5, -2885, 27.9], [190.3, -2911.6, 26.9], [210.9, -2938.2, 27]].map(([x, y, h], i) => [`estridNew${i + 1}`, {
-    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
+    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, plain: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
     tower: { ring: [x - 2.8, y - 2, x + 2.8, y - 1.6, x + 2.6, y + 2, x - 3, y + 1.6], h, wall: '#e6e5df', cap: '#bcc6cd', top: '#cdd5da', blind: 1, noPlant: 1 },
   }])),
   estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
@@ -130,7 +131,7 @@ export const LOOKS = {
   // Beside its southern end a low house under six fields of solar panels; the walls, grey boards, are a guess.
   schoolShed: { style: LAMELLA, walls: ['#6f726f'], fresh: 1, roof: 'flat', cap: '#8f979c', felt: '#aab1b6', board: 0.25, plain: 1, sober: 2, noPlant: 1, solar: { at: [[-23.8, 2236.2, -28, 2243.8, 2.1], [-21.6, 2237.4, -25.8, 2245, 2.1], [-19.5, 2238.6, -23.6, 2246.2, 2.1], [-17.3, 2239.8, -21.4, 2247.4, 2.1], [-15.1, 2241, -19.2, 2248.6, 2.1], [-12.9, 2242.2, -17, 2249.8, 2.1]] } },
   schoolLink: { style: LAMELLA, walls: ['#c9a288'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.5, deck: ['#6b5a50'], plain: 1 },
-  schoolWing: { style: LAMELLA, walls: ['#d8d6cf'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#6d6a42'], planted: 1 },
+  schoolWing: { style: LAMELLA, plain: 1, walls: ['#d8d6cf'], fresh: 1, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#6d6a42'], planted: 1 },
   schoolGrey: { style: MODERN, walls: ['#a3a7a3'], seed: 60, roof: 'flat', cap: '#59616a', board: 0.4, deck: ['#4e5a62'] },
   schoolPale: { style: MODERN, walls: ['#d3d1c8'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#c9cdcf'] },
   // Doktor Westrings gata: point houses of dark red brick under two gabled roofs that cross, a small lantern where they meet.
@@ -155,6 +156,7 @@ export const LOOKS = {
   geoGlass: { style: MODERN, walls: ['#6d7f8c'], seed: 20, roof: 'flat', cap: '#4b5a66', board: 0.2, deck: ['#33475a'] },
   geoGrey: { style: LAMELLA, walls: ['#d3c096'], brick: 1, fresh: 1, plain: 1, sober: 2, roof: 'flat', cap: '#8d969c', board: 0.4, deck: ['#69737a'] },
 };
+groundAll(LOOKS);
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [
