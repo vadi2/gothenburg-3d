@@ -5,7 +5,7 @@ export const OPALEN = {
   /** Floors of `fh` metres from the ground up to `top` or the eaves, in fields along the wall: `fields`: [from, to, 1 for balconies set into the wall]. Every floor has a band `sill` metres high in `panel`
    * (without one the brick of the house) and windows above it, a wide one beside a narrow one; from the height `from` up the bands are in `upper`. `fins`: middles of upright strips of brick; `door`: middle of the entrance,
    * under a white canopy; `awning`: colour of the blinds over every other floor. */
-  banded({ paint, flat, pane, box }, { fields, panel, sill = 1.15, fh, from = Infinity, upper, fins = [], fin = '#6b463a', frame = '#c9c8c0', rail = '#b3aea2', door, awning }, { L, eaves, foot }) {
+  banded({ paint, flat, pane, box }, { fields, panel, sill = 1.15, fh, from = Infinity, upper, fins = [], fin = '#80574a', frame = '#c9c8c0', rail = '#b3aea2', door, awning }, { L, eaves, foot }) {
     const n = Math.round(eaves / fh), h = eaves / n;
     for (const [a, b, open] of fields) for (let k = 0; k < n; k++) {
       const y = k * h, y0 = y + sill, y1 = y + h - 0.12, col = y >= from ? upper : panel;
