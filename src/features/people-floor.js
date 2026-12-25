@@ -98,7 +98,7 @@ export function createFloor(ctx, isWalk) {
       if (down !== undefined) return down;
       px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity, ctx.indoorFloor?.(x, z) || -Infinity); // track-beds.js, stairs.js, nordstan-inside.js
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.laidAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity, ctx.indoorFloor?.(x, z) || -Infinity); // track-beds.js, yards/laid-ground.js, stairs.js, nordstan-inside.js
       if (street === -Infinity) street = ctx.baysAt?.(x, z) || -Infinity; // car parks: traffic/parked.js
       if (street === -Infinity) street = ctx.sunkAt ? -ctx.sunkAt(x, z) : LAWN_Y;
       const slab = slabAt(x, z) - h;
