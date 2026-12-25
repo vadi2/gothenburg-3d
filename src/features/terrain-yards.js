@@ -217,7 +217,7 @@ function* place(ctx) {
 
 // ---------- Models: plain geometry with a colour per corner; the paint comes from the instance ----------
 
-function models(THREE) {
+export function models(THREE) {
   /** Triangles or quads [a, b, c, (d)], each flat, anticlockwise seen from outside. */
   const faces = (list) => {
     const pos = [], nor = [], col = [], u = new THREE.Vector3(), v = new THREE.Vector3();
@@ -380,7 +380,7 @@ function models(THREE) {
 }
 
 /** Faded paint, wood and concrete with stains and rust that run down, and dirt thrown up from the ground. Sinks into the ground at the end of its reach. */
-function goods(THREE, reach) {
+export function goods(THREE, reach) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.name = 'yard-goods';
   m.onBeforeCompile = (s) => {

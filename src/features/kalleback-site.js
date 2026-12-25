@@ -1,44 +1,57 @@
-// Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the long planted beds on the paving east of it, and what grows in the
-// courtyards behind them, between the terraces in Skår and between the stepped homes in Mölndal.
+// Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the raised beds on the paving east of it and the growing boxes in the courtyard behind them.
+// What grows in all those beds: yards/court-rows.js.
 // Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js. The last containers and heaps stand in the works yard in Skår, 2170, 1800.
-import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } from 'three';
+import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { pointInRing } from '../core/geo.js';
 import { corners } from '../yards/kalleback-court.js';
-import { RING_BEDS, RING_BOXES, RING_PLAY } from '../yards/kalleback-ring.js';
-import { STEP_BEDS } from '../yards/kalleback-steps.js';
+import { GROWING } from '../yards/court-rows.js';
 import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
-import { TERRACE_BEDS } from '../yards/skar-terraces.js';
-import { WORKS_BEDS } from '../yards/works-courts.js';
+import { goods, models } from './terrain-yards.js';
 
-const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#a9aba6', FELT = '#5d6266', PANE = '#23282c', RUST = '#7a4a35', SOIL = '#5f5143', PLANKS = '#a08a68', LEAVES = ['#55703c', '#647f45'];
+const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } = THREE;
+
+const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#bdbeb8', STEEL = '#777b7d', BLOCKS = '#6f675c', RUST = '#8b5a3c', SOIL = '#5f5143', PLANKS = '#a08a68';
 const PIECE = 2.4, HIGH = 2; // m, of the hoarding
+const PLACES = [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400]]; // far apart, each drawn only when it is in sight
 
 export default {
   name: 'kalleback-site',
   order: 21, // the hoarding leaves the ways in free: after the roads
   init(ctx) {
     const parts = [];
-    const add = (geo, colour, x, y, z, rot) => {
-      const g = (geo.index ? geo.toNonIndexed() : geo).rotateY(rot).translate(x, y, z), c = new Color(colour).toArray();
+    const add = (geo, colour, x, y, z, rot, tone = 1) => {
+      const g = (geo.index ? geo.toNonIndexed() : geo).rotateY(rot).translate(x, y, z), c = new Color(colour).multiplyScalar(tone).toArray();
       g.deleteAttribute('uv');
       g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => c).flat(), 3));
       parts.push(g);
     };
-    /** A box that nobody rides through, from the ground up. Returns the height of its foot. */
-    const block = (x, z, rot, long, deep, high, colour) => {
-      const c = Math.cos(rot), s = Math.sin(rot), ring = corners([0, 0, long / 2, deep / 2]).map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]);
-      const ground = ring.map(([a, b]) => ctx.heightAt(a, b)), foot = Math.max(...ground), under = foot - Math.min(...ground) + 0.3;
-      add(new BoxGeometry(long, high + under, deep), colour, x, foot + (high - under) / 2, z, rot);
+    /** Nobody rides through here. Returns the lowest and the highest ground under it. */
+    const stand = (x, z, rot, long, deep) => {
+      const c = Math.cos(rot), s = Math.sin(rot), ring = corners([0, 0, long / 2, deep / 2]).map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]), ground = ring.map(([a, b]) => ctx.heightAt(a, b));
       ctx.addCollider(Float64Array.from(ring.flat()), 'landmark');
-      return foot;
+      return [Math.min(...ground), Math.max(...ground)];
+    };
+    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour]. */
+    const model = models(THREE), paint = goods(THREE, 1200);
+    const put = (name, shape, places) => {
+      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D();
+      for (const [i, [x, y, z, turn, colour]] of places.entries()) { at.position.set(x, y, z); at.rotation.y = turn; at.updateMatrix(); mesh.setMatrixAt(i, at.matrix); mesh.setColorAt(i, new Color(colour)); }
+      mesh.name = name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.computeBoundingSphere();
+      ctx.scene.add(mesh);
     };
 
     SITE.forEach(([ax, az], i) => {
       const [bx, bz] = SITE[(i + 1) % SITE.length], long = Math.hypot(bx - ax, bz - az), n = Math.round(long / PIECE), rot = -Math.atan2(bz - az, bx - ax);
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t, road = ctx.nearestRoad(x, z, 8);
-        if (!road || road.dist > road.seg.width / 2 + PIECE / 2 + 0.3) block(x, z, rot, long / n, 0.08, HIGH, BOARDS);
+        if (!road || road.dist > road.seg.width / 2 + PIECE / 2 + 0.3) {
+          const [low, foot] = stand(x, z, rot, long / n, 0.08), tone = 0.88 + 0.2 * Math.abs(Math.sin(12.9 * (i + 1) * (k + 1))), c = Math.cos(rot), s = Math.sin(rot);
+          add(new BoxGeometry(long / n - 0.02, HIGH + foot - low + 0.3, 0.05), BOARDS, x, (foot + HIGH + low - 0.3) / 2, z, rot, tone);
+          add(new BoxGeometry(long / n, 0.07, 0.12), BOARDS, x, foot + HIGH, z, rot, 0.7);
+          for (const u of [-0.5, 0]) add(new BoxGeometry(0.07, HIGH + foot - low + 0.25, 0.09), BOARDS, x + (u * long / n) * c, (foot + HIGH + low - 0.3) / 2, z - (u * long / n) * s, rot, 0.72); // posts
+        }
       }
     });
     for (const [i, [x, z, reach, high]] of HEAPS.entries()) {
@@ -51,49 +64,49 @@ export default {
       add(g, GRAVEL[i % 2], x, y + high / 2 - 0.4, z, i);
       ctx.addCollider(Float64Array.from({ length: 16 }, (_, k) => (k % 2 ? z - 0.6 * reach * Math.sin((k >> 1) * Math.PI / 4) : x + 0.6 * reach * Math.cos((k >> 1) * Math.PI / 4))), 'landmark');
     }
-    for (const [x, z, rot, colour] of CONTAINERS) block(x, z, rot, 6.06, 2.44, 2.6, colour);
-    {
-      const [x, z, rot] = CABINS, foot = block(x, z, rot, 23, 8, 5.4, CABIN);
-      add(new BoxGeometry(23.3, 0.2, 8.3), FELT, x, foot + 5.5, z, rot);
-      for (const y of [1.6, 4.3]) for (let k = 0; k < 8; k++) add(new BoxGeometry(1.5, 1, 8.06).translate(-10 + 2.86 * k, 0, 0), PANE, x, foot + y, z, rot);
+    const boxes = CONTAINERS.map(([x, z, rot, colour]) => { // on a slope partly dug in, partly on blocks
+      const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = low + 0.35 * (high - low);
+      if (foot - low > 0.05) add(new BoxGeometry(5.7, foot - low + 0.3, 2.1), BLOCKS, x, (foot + low - 0.3) / 2 + 0.03, z, rot);
+      return [x, foot, z, rot + Math.PI / 2, colour];
+    });
+    for (const [name, here] of PLACES) put(name + '-containers', model.container, boxes.filter(([, , z]) => here(z)));
+    { // two floors of nine cabins, a gallery with stairs before the upper doors
+      const [x, z, rot] = CABINS, [low, foot] = stand(x, z, rot, 23, 8), c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+      const beam = (u, y, v, long, high, deep) => { const [a, b] = at(u, v); add(new BoxGeometry(long, high, deep), STEEL, a, foot + y, b, rot); };
+      const [mx, mz] = at(0, -0.6);
+      add(new BoxGeometry(22.4, foot - low + 0.3, 6.6), BLOCKS, mx, (foot + low - 0.3) / 2 + 0.03, mz, rot);
+      put('kalleback-site-cabins', model.hut, Array.from({ length: 18 }, (_, k) => { const [a, b] = at((k % 9 - 4) * 2.52, -0.6); return [a, foot + (k < 9 ? 0 : 2.76), b, rot, CABIN]; }));
+      stand(...at(12.8, 3.4), rot, 2.9, 1.1); // the stairs
+      for (const y of [0.08, 2.76]) beam(0, y, 3.4, 22.6, 0.08, 1.15);
+      for (const y of [3.3, 3.85]) beam(0, y, 3.94, 22.6, 0.05, 0.05);
+      for (let k = 0; k < 10; k++) beam((k - 4.5) * 2.5, (3.65 + low - foot) / 2, 3.94, 0.06, 4.05 + foot - low, 0.06);
+      for (let k = 0; k < 11; k++) beam(11.4 + 0.27 * k, 2.6 - 0.25 * k, 3.4, 0.28, 0.05, 1);
+      for (const v of [2.88, 3.94]) { // a beam and a rail down each side of the steps
+        for (const [y, high] of [[1.3, 0.2], [2.3, 0.05]]) { const [a, b] = at(12.75, v); add(new BoxGeometry(3.75, high, 0.05).rotateZ(-Math.atan2(0.25, 0.27)), STEEL, a, foot + y, b, rot); }
+        for (const k of [0, 5, 10]) beam(11.4 + 0.27 * k, 3.05 - 0.25 * k, v, 0.05, 1, 0.05);
+      }
     }
-    for (const [x, z, rot, long] of BEDS) {
-      const foot = block(x, z, rot, long, 2, 0.4, RUST), c = Math.cos(rot), s = Math.sin(rot);
-      add(new BoxGeometry(long - 0.1, 0.1, 1.9), SOIL, x, foot + 0.4, z, rot);
-      for (let u = 0.7 - long / 2, k = 0; u < long / 2; u += 0.9, k++) add(new IcosahedronGeometry(0.4 + 0.07 * (k % 4), 1), LEAVES[k % 2], x + u * c, foot + 0.6, z - u * s, k);
+    for (const [line, wide] of BEDS) { // the edge follows the ground
+      const spots = line.slice(1).flatMap(([bx, bz], i) => { const [ax, az] = line[i], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 2); return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }).concat([line.at(-1)]);
+      const sides = [-1, 1].map((side) => spots.map(([x, z], i) => { // the outline, square at a bend
+        const [a, b, c] = [spots[Math.max(0, i - 1)], [x, z], spots[Math.min(spots.length - 1, i + 1)]], unit = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return d ? [(q[0] - p[0]) / d, (q[1] - p[1]) / d] : null; };
+        const u = unit(a, b) ?? unit(b, c), v = unit(b, c) ?? u, nx = -(u[1] + v[1]), nz = u[0] + v[0], k = (side * wide) / (nx * nx + nz * nz);
+        return [x + nx * k, z + nz * k];
+      }));
+      const outline = [...sides[0], ...sides[1].reverse()], n = outline.length, y = outline.map(([x, z]) => ctx.heightAt(x, z)), wall = [], soil = [];
+      const top = (i, up) => [outline[i][0], y[i] + up, outline[i][1]];
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; wall.push(...top(i, -0.3), ...top(i, 0.24), ...top(j, 0.24), ...top(i, -0.3), ...top(j, 0.24), ...top(j, -0.3)); }
+      for (let i = 0; i + 1 < n / 2; i++) { const [a, b, c, d] = [i, i + 1, n - 2 - i, n - 1 - i]; soil.push(...top(a, 0.2), ...top(d, 0.2), ...top(c, 0.2), ...top(a, 0.2), ...top(c, 0.2), ...top(b, 0.2)); }
+      for (const [list, colour] of [[wall, RUST], [soil, SOIL]]) { const g = new THREE.BufferGeometry().setAttribute('position', new Float32BufferAttribute(list, 3)); g.computeVertexNormals(); add(g, colour, 0, 0, 0, 0); }
     }
 
-    const boxes = RING_BOXES.flatMap(([ax, az, bx, bz, n]) => Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / (n - 1), az + ((bz - az) * k) / (n - 1), -Math.atan2(bz - az, bx - ax)]));
-    for (const [x, z, rot] of boxes) {
+    for (const [x, z, rot] of GROWING) {
       const y = ctx.heightAt(x, z);
       add(new BoxGeometry(0.8, 0.7, 1.2), PLANKS, x, y + 0.1, z, rot);
       add(new BoxGeometry(0.7, 0.1, 1.1), SOIL, x, y + 0.42, z, rot);
     }
-    const free = (x, z) => { // of play, growing boxes, houses and paths
-      const road = ctx.nearestRoad(x, z, 5);
-      return !RING_PLAY.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.4) && !boxes.some(([a, b]) => Math.hypot(x - a, z - b) < 1.1) && !ctx.blockedAt(x, z) && !(road && road.dist < road.seg.width / 2 + 0.4);
-    };
-    for (const beds of [[...RING_BEDS, ...STEP_BEDS], TERRACE_BEDS, WORKS_BEDS]) { // three places far apart, each drawn only when it is in sight
-      const spots = [];
-      for (const [i, bed] of beds.entries()) {
-        const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]), ring = bed.flat();
-        for (let x = Math.min(...xs) + 0.5, k = i; x < Math.max(...xs); x += 1.1) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z += 1.1, k++) {
-          const px = x + 0.3 * Math.sin(7 * k), pz = z + 0.3 * Math.cos(5 * k); // no straight rows
-          if (pointInRing(px, pz, ring) && free(px, pz)) spots.push([px, pz, k]);
-        }
-      }
-      const shrubs = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshLambertMaterial(), spots.length), at = new Object3D(), leaf = LEAVES.map((c) => new Color(c));
-      for (const [n, [x, z, k]] of spots.entries()) {
-        at.position.set(x, ctx.heightAt(x, z) + 0.2, z); at.rotation.y = k; at.scale.setScalar(0.32 + 0.09 * (k % 4)); at.updateMatrix();
-        shrubs.setMatrixAt(n, at.matrix); shrubs.setColorAt(n, leaf[k % 2]);
-      }
-      shrubs.name = 'courtyard-shrubs';
-      shrubs.castShadow = shrubs.receiveShadow = true;
-      shrubs.computeBoundingSphere();
-      ctx.scene.add(shrubs);
-    }
 
-    for (const [name, here] of [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400]]) { // far apart, each drawn only when it is in sight
+    for (const [name, here] of PLACES) {
       const mesh = new Mesh(mergeGeometries(parts.filter((g) => here(g.attributes.position.getZ(0)))), new MeshLambertMaterial({ vertexColors: true }));
       mesh.name = name;
       mesh.castShadow = mesh.receiveShadow = true;
