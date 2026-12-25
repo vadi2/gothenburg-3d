@@ -1,6 +1,7 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { KVIBERG } from './kviberg-yards.js';
+import { GARDEN, GROUNDS } from './hospital-ways.js';
 import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
 import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
 
@@ -15,8 +16,8 @@ const way = (wide, line) => {
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
 
-/** The walks between the houses round Spåntorget, and the lanes and walks at Robertshöjd's half rings: outlines and holes. */
-export const WAYS = [...[...WALKS, ...RING_LANES].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES];
+/** The walks between the houses round Spåntorget, the lanes and walks at Robertshöjd's half rings, and the ground between the hospital's houses: outlines and holes. */
+export const WAYS = [...[...WALKS, ...RING_LANES, ...GARDEN].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES, ...GROUNDS];
 
 /** The lanes of Robertshöjd, each by a row whose front looks onto it (a row across the lane shares it): the middle of the row, the way its front looks, and how far the lane runs to the right and to the left for one who faces the front; metres. */
 const [EAST, NORTH] = [[0.859, 0.513], [0.513, -0.859]];
