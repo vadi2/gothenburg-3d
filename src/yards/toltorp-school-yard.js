@@ -1,6 +1,6 @@
 // The yard of the school in Toltorp (T63): its ball court behind fences, the play yard before the long house and the garden south of the court, after the
 // city's aerial photo of 2021, to about half a metre. Where each thing stands is seen; which sort it is and how high the fences are is partly guessed from the shadows.
-// The court itself is in the pitches layer. Also the yard of the preschool beyond the southern edge (1110,4175) the court of the homes round the pool (1040,3338) and the ground by the football pitch (1840,4040), after the photos of 2017 and 2021. See docs/reference/toltorp.md.
+// The court itself is in the pitches layer. Also the yard of the preschool beyond the southern edge (1110,4175), the court of the homes round the pool (1040,3338) and the ground by the football pitch (1840,4040), after the photos of 2017 and 2021. See docs/reference/toltorp.md.
 import { onGround } from './skar-play.js';
 import { baysOf, fenceBars } from './preschool.js';
 
