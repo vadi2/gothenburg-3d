@@ -94,7 +94,11 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [gubbero.md](gubbero.md) | Gubberoparken: one of the city's largest groups of yellow brick, six floors under tiles, and the cinema Flamman |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
 | [krokslatt-car-parks.md](krokslatt-car-parks.md) | Two open car parks by the railway: levels, ramps, bays and cars on the roof; their fronts are not known |
+| [krokslatt-roofs.md](krokslatt-roofs.md) | Southern Krokslätt from above: which houses have dormers, how many and in which colour, where the solar cells lie; the dark bands on the stepped row are chimney shadows |
 | [krokslatt-slope.md](krokslatt-slope.md) | Villa by villa on the slope at Olofshöjd, the yellow-brick mill and the brewery with its red sheet roofs |
+| [krokslatt-yards.md](krokslatt-yards.md) | Buråsskolan's yard with its running track and courts, the yard of the works on Mölndalsvägen, the ball court by the sports hall |
+| [science-park.md](science-park.md) | Johanneberg Science Park: the black and the golden house, storey by storey, and their bridges |
+| [gamla-matte.md](gamla-matte.md) | Eklandagatan 86, two squares of yellow brick round their yards: heights, roofs, rows of windows |
 | [kalleback.md](kalleback.md) | Kallebäck: red-brown slabs with wide pale balconies, towers in fields of red and grey, Smörgatan's white, green and black towers with gold balconies, Kallebäcks Terrasser |
 | [buraskyrkan.md](buraskyrkan.md) | Buråskyrkan: brick hall, porch with a curved canopy and slim tower, with measured heights |
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
@@ -132,6 +136,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
 | [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [hisingen-compared.md](hisingen-compared.md) | Lindholmen's dock in blue-green glass, a shipyard hall painted in all colours, a tin sauna on legs, a brick market hall, World of Volvo |
+| [lundby-works.md](lundby-works.md) | The factory ground at Lundby: a wide brick shaft beside a low eight-sided house; two protected works of 1915 and 1918 still to build |
 | [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate, round hall and harbour close up; a crooked tower in Lundby |
 | [playgrounds-and-small-places.md](playgrounds-and-small-places.md) | Plikta's blue plank whale; the paddling pool Plaskis; the seminary and its cherries; Röhsska's brick; a yard among landshövdingehus |
 | [gotaplatsen-pier-scandinavium.md](gotaplatsen-pier-scandinavium.md) | Hotel The Pier's black glass and dark red; Götaplatsen at dusk; Scandinavium's square; Folkteatern at night; a passage and its yard |

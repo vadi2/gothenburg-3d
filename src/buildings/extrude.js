@@ -837,6 +837,7 @@ export const extruder = {
             && b.c !== 'stadium'
             && !seen?.steps
             && !look?.noPlant
+            && !b.bare
             && !look?.set
             && !look?.works
           ) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
