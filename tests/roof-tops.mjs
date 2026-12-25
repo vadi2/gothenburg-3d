@@ -6,7 +6,7 @@ import { hipBelow, hipRoof, ridgesOf } from '../src/buildings/hip-roof.js';
 import { LOOKS } from '../src/buildings/suburbs.js';
 import { readLayer } from './lib/sense.mjs';
 
-// That there must be at least: 26,083 and 626 on 25 December. With at most four or seven to a house, however long, there were 20,657 chimneys.
+// That there must be at least: 27,068 and 602 on 25 December, and other houses change them a little (626 walls some hours before). With at most four or seven to a house, however long, there were 20,657 chimneys.
 const CHIMNEYS = 25000, FIRE_WALLS = 550;
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { onLimit } from '../src/buildings/tile-buffer.js';
-import { BAY, BAY_BIAS, bayIn, baysOf, DOOR_SHIFT, F_RAISED, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../src/buildings/styles.js';
+import { BAY, BAY_BIAS, bayIn, baysOf, DOOR_SHIFT, F_RAISED, FRESH, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../src/buildings/styles.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
@@ -13,7 +13,7 @@ const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrance
 const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
 const LOWEST = 0.4, BURIED = 230; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 186 on 25 December and room for new ground, 421 while the rule in extrude.js was not that of measure_heights.py
-const SPECKLED = 60; // 24 on 25 December: steep, with several limits in one stretch; 1356 before tile-buffer.js moved them off
+const SPECKLED = 45; // 30 on 25 December: steep, with several limits in one stretch; 1586 before tile-buffer.js moved them off
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -29,7 +29,7 @@ for (const { position: P, aWall: W, aFac: F, color: C } of tiles) {
   for (let i = 0; i + 3 < P.length / 3; i++) {
     // Four corners make a piece of wall, the lower two first; the door is on it if it reaches from the threshold to over your head.
     const u = (k) => W[(i + k) * 4] / 50, v = (k) => W[(i + k) * 4 + 1] / 50;
-    if (u(3) === u(0) && u(2) === u(1) && v(0) < 0 && v(1) < 0 && Math.abs(u(1) - u(0)) > 0.1 && !(F[i * 4] >> 4) && F[i * 4] >= LANDSHOVDING && F[i * 4] <= MODERN) {
+    if (u(3) === u(0) && u(2) === u(1) && v(0) < 0 && v(1) < 0 && Math.abs(u(1) - u(0)) > 0.1 && !(F[i * 4] >> 4) && F[i * 4] >= LANDSHOVDING && (F[i * 4] <= MODERN || F[i * 4] === FRESH)) {
       const depth = (k) => (127 - C[(i + k) * 4 + 3]) / 20, L = Math.abs(W[i * 4 + 2]) / 50, bays = Math.max(1, Math.floor(L / bayIn(F[i * 4], F[i * 4 + 1], F[i * 4 + 2]) + BAY_BIAS));
       if (onLimit(u(0), depth(0), u(1), depth(1), L / bays)) speckled++;
     }

@@ -20,7 +20,7 @@ export const baysOf = (L, bay) => Math.floor(Math.round(L * 50) / 50 / bay + BAY
 export const WALL = 5; // numbers for each house in the list `walls` of extrude.js
 export const TIGHT = 128, TIGHT_BAY = 1.7; // added to the floors of a post-war wall: narrow windows with only a pier between them. On MODERN: people live there, so rooms and lamps of homes, not of offices
 /** Width of a bay as the shader finds it: `bay` in facade-shader.js. `seed` and `floors` are the bytes of setFac(). */
-export const bayIn = (style, seed, floors) => (floors & TIGHT ? TIGHT_BAY : style === MODERN ? (seed / 255 < 0.45 ? 1.6 : seed / 255 < 0.75 ? 2.7 : 1.35) : BAY[style]);
+export const bayIn = (style, seed, floors) => (floors & TIGHT ? TIGHT_BAY : style === MODERN ? (seed / 255 < 0.45 ? 1.6 : seed / 255 < 0.75 ? 2.7 : 1.35) : BAY[style === FRESH ? LAMELLA : style]);
 export const SOBER = 64; // added to the floors of a wall without a moulding under the eaves
 export const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 export const GARAGE_DOORS = 2, SHED_DOOR = 3, STEPS = 4, DRESSED = 5; // sent to the shader as the "floors" of a plain wall
