@@ -7,7 +7,7 @@ const RED = '#cd8672'; // tiles as an air photo shows them: the map's colours ar
 const BLOCK = { style: LAMELLA, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: 'gabled', tiles: 1, balcony: { cols: ['#857d70'], every: 4, min: 9 } };
 
 // The hall of the school's gym rises out of the low rooms round it: how far, from the length of its shadow in the aerial photo of 2025. A box of walls, and one just inside it for the roof.
-const hall = (d, walls, skin) => ({ at: [1076 + d, 1818.6 + d / 3, 1084.7 - d / 3, 1813.8 + d, 1093.5 - d, 1826.7 - d / 3, 1084.5 + d / 3, 1831.9 - d], walls, skin });
+const hall = (d, walls, skin) => ({ at: [1076.2 + d, 1818.95 + d / 3, 1084.75 - d / 3, 1814.15 + d, 1093.3 - d, 1826.7 - d / 3, 1084.5 + d / 3, 1831.9 - d], walls, skin });
 const HALL = [hall(0, 2.8, 'straw'), hall(0.12, 2.9, 'steel')];
 
 export const LOOKS = {
