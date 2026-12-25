@@ -6,7 +6,7 @@ data-raw holds osm_ways.json and kerbs.json of extract_layout.py. build_city.py 
 Without it every ordinary street gets a pavement on both sides, a lane between wooden houses too. OpenStreetMap says for each side whether there is one
 (sidewalk=no, left, right; sidewalk:left=no), or that the pavement is a path of its own. Where the map says nothing, the city's survey answers: between a kerb
 and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. That is decided for a whole side of a street, for drives and gates
-leave gaps, but where the far edge of a pavement is measured it stays. Nor does anybody
+leave gaps, but where the far edge of a pavement is measured it stays. A lane of NARROW needs no wall for that. Nor does anybody
 walk between a street and a busway beside it, where the map says nothing. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
@@ -28,6 +28,7 @@ PAVED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # K
 LEFT, RIGHT, BARE = 1, 2, 4
 LANE = 5.5       # m: in a wider street the asphalt ends at a kerb, with or without a pavement
 LANES = {"residential", "unclassified"}
+NARROW = 4.0     # m: along a lane for both directions that is no wider, the map has no pavement on 96 of 100 m of side that it says anything about
 STEP = 2.0       # m between the places looked at
 TIGHT = 0.8      # m from the kerb to a wall, fence or hedge: no pavement
 ON = 0.4         # m: a hedge may be measured this much before the kerb
@@ -77,9 +78,9 @@ class Survey:
         self.walls = Lines([line_of(g[1:] if kind in ("wall", "blocks") else g, 0.1)  # these two begin with their height
                             for d in walls.values() for kind, rows in d.items() if kind not in ("area", "look") for g in rows])
 
-    def tight(self, line, side, half, places):
+    def tight(self, line, side, half, places, narrow):
         """Those of these places (m along a street) where there is no pavement on this side (1 the left, -1 the right): none, unless the garden begins at the kerb
-        at a fifth of them, and at most of those that have a wall, fence or hedge at all."""
+        at a fifth of them, and at most of those that have a wall, fence or hedge at all, or the lane is narrow."""
         near = far = 0
         walks = [False] * len(places)
         for k, at in enumerate(places):
@@ -93,8 +94,11 @@ class Survey:
             near += wall is not None and wall < TIGHT + ON
             far += wall is not None and wall >= TIGHT + ON
             walks[k] = path is not None and path >= WALK[0] + ON and not (wall is not None and wall < TIGHT + ON)
-        if near < 3 or near < len(places) * 0.2 or near < 3 * far or sum(walks) > len(places) * 0.3:
+        open_ = near < 3 or near < len(places) * 0.2 or near < 3 * far
+        if open_ and not narrow or sum(walks) > len(places) * 0.3:
             return []
+        if narrow:
+            return places
         return [at for walk, run in itertools.groupby(zip(walks, places), lambda q: q[0]) for run in [[at for _, at in run]]
                 if not walk or len(run) * STEP < SHORT for at in run]
 
@@ -175,9 +179,10 @@ def fix(segs, ways, kerbs, walls):
                 elif not beside(own, line, line.length * share, side, half + OWN):
                     places.append(i)
             sides.append(bits)
+        narrow = s["c"] in LANES and not s.get("ow") and s.get("w", 99) / 10 <= NARROW
         for bit, places in asks.items():
             step = line.length / n
-            for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places]) if places else ():
+            for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places], narrow) if places else ():
                 none["by the survey"] += step
                 sides[int(at / step)] |= bit
         lane, stretches = s["c"] in LANES and 0 < s.get("w", 99) / 10 <= LANE, []
