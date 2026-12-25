@@ -11,7 +11,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
+import { DM, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
