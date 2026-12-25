@@ -2,7 +2,7 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// The trees of the first metres (BY_MAP) and by real houses are only sown here: trees.js plants them with its own models.
+// The trees of the first metres (BY_MAP) and by real houses, as far as the city's height grid reaches, are only sown here: trees.js plants them with its own models.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
@@ -115,11 +115,11 @@ async function build(ctx, { add, pause: rest }) {
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
   const homes = await byHouses([...(await ctx.load('buildings')).buildings, ...estates ?? []], out, pause);
   const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || homes(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
+  ctx.farLineAt = await farLines(data, out, homes, pause);
   ctx.edgeTrees = [];
-  await sowTrees(ctx, data, cellAt, out, beside, (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
+  await sowTrees(ctx, data, cellAt, out, beside, (x, z) => ctx.farLineAt(x, z) || onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
-  ctx.farLineAt = await farLines(data, out, homes, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
@@ -257,7 +257,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (ROUND.some(([i, j]) => TAKEN.has(ctx.blockedAt(x + i, z + j)?.kind))) return; // houses and brooks of the city lie out here too
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (beside(x, z) ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (beside(x, z) ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, streets and paths by houses, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;

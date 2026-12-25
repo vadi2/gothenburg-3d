@@ -1,6 +1,6 @@
 // The strips just beyond the edge of the map that have the real houses, streets, lawns and trees, those of STRIPS in
 // pipeline/beyond_edge.py less what lies within the city. Elsewhere out there outskirts.js draws all but the lawns and pitches of the first 150 m
-// and the trees of the first 60 m and by real houses, which it sows and trees.js plants.
+// and the trees of the first 60 m and by real houses (up to 1 km beyond the map), which it sows and trees.js plants.
 
 /** x0, z0, x1, z1, m. The west one begins a whole number of 2 m from the edge of the map: so the raster of trees.js keeps its squares in the city. */
 export const REAL = [[3759, -1910, 4640, 200], [-4181, 3034, -1600, 4480]];

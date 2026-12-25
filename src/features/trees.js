@@ -542,7 +542,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (++n % 200 === 0) yield;
     const sp = !evergreen && luck < BIRCHES ? BIRCH : LINDEN; // the evergreens are pines, as those of crowns.py in the woods within
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
-    if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
+    if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2)) continue;
     const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: evergreen ? 0.62 + luck * 0.2 : 1, next: taken.get(k) };
     if (evergreen) t.pine = true;
     trees.push(t);

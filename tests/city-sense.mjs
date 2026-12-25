@@ -17,7 +17,8 @@ import { cityPage } from './lib/city-page.mjs';
 import { near } from './lib/near.mjs';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
-/** The streets and paths of outskirts.bin, but for those that roads.json has instead: [ax, az, bx, bz, half the width]. The game's own index of streets does not know them. */
+/** The streets and paths of outskirts.bin, but for those that roads.json has instead: [ax, az, bx, bz, half the width]. The game's own index of streets does not know them.
+    Only the trees of trees.js are held against them: the coarse ones of outskirts.js are in no list, but the same rule keeps them off. */
 async function linesBeyond() {
   const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
   const { read, mappedLines, inRealStreets, HEDGE } = await vite.ssrLoadModule('/src/features/outskirts.js');
