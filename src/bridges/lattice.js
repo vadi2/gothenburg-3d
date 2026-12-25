@@ -1,18 +1,12 @@
 // The foot and cycle bridge over Mölndalsån beside Örgrytevägen, near Liseberg: white steel, a girder of slanting bars on
 // either side that is the railing as well, with thin uprights on its inner side. Read off a photo and the city's aerial photo.
+// Which deck it is: lattice-place.js.
 import { lineOf } from './stone.js';
 
-const PLACE = { x: 1528, z: 1070.5, r: 5 }; // m
 const BAY = 2.4;                    // m along the bridge from one foot of the slanting bars to the next
 const TOP = 1.22, LOW = -0.42;      // m above the deck: the middle of the broad rail on top, and of the beam below
 const RAIL = [0.09, 0.065], SLANT = 0.05; // m: half the width and height of those two; half a slanting bar
 const INSIDE = 0.2, BARS = [0.1, 1.02];   // m: how far in the uprights stand, and from where to where
-
-/** Is this deck that bridge? The map gives it no name. */
-export function isLattice({ land, wet, s: { c, p } }) {
-  const mid = (i) => (p[i] + p[p.length - 2 + i]) / 20;
-  return !land && !!wet && c === 'cycleway' && Math.hypot(mid(0) - PLACE.x, -mid(1) - PLACE.z) < PLACE.r;
-}
 
 /** Draws both girders along the edges of the deck, [{ d, side, pts: [{ x, y, z }] }], and its underside. */
 export function drawLattice(sides, structure, bars) {

@@ -7,7 +7,7 @@ import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelTracks } from './tram-decks.js';
 import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
-import { isLattice } from './lattice.js';
+import { isLattice } from './lattice-place.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor

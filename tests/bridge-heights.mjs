@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
 import { openPlan, packPlan } from '../src/bridges/plan.js';
-import { isLattice } from '../src/bridges/lattice.js';
+import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
