@@ -35,6 +35,7 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (3878, -24445),  # a part of Guldhedskyrkan drawn a second time
         (2731, -18520), (2851, -18706), (3196, -19043),  # the car park of the old hospital in Landala, with trees between the rows
         (2313, -12124),  # on the street before Aschebergsgatan 23
+        (29091, -41222), (29062, -40987),  # Mölndal, by the hall at (2867, 4106): two lorries side by side and a van, in the photo of 2021
         (8793, -21857),  # east of Kopparbunken: gravel with parked trailers
         (-30510, 7597), (-37416, 14197),  # a kindergarten on Fyrväpplingsgatan, a house near Sunnerviksgatan (both still there in 2023)
         (-37967, -9540), (-36927, -9766), (-36326, -9943), (-36394, -9745), (-36349, -9706),  # pairs of garden sheds read as one house: districts/eriksberg-rows.js has the sheds
