@@ -13,14 +13,14 @@ export default {
   order: 21, // after the terrain and the roads, before what is set out by chance: that keeps clear of these
   init(ctx) {
     if (!ctx.terrain) return;
-    const parts = [], low = []; // low: what a bike runs into and the camera looks over
+    const parts = [], low = [], walls = []; // low, walls: what a bike runs into and the camera looks over
     for (const line of GARDEN_WALLS) for (const [i, [ax, az]] of line.slice(0, -1).entries()) {
       const [bx, bz] = line[i + 1], long = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / long, uz = (bz - az) / long, n = Math.ceil(long / PIECE), len = long / n, t = THICK / 2;
       for (let k = 0; k < n; k++) {
         const x = ax + ux * (k + 0.5) * len, z = az + uz * (k + 0.5) * len;
         parts.push([new THREE.BoxGeometry(len + (k === n - 1 ? t : 0), HIGH + 0.5, THICK).translate(k === n - 1 ? t / 2 : 0, (HIGH - 0.5) / 2, 0).rotateY(-Math.atan2(uz, ux)).translate(x, ctx.heightAt(x, z), z), CONCRETE[k % 2]]);
       }
-      low.push({ x: ax, z: az, bars: [[0, 0, bx - ax, bz - az, t]] });
+      walls.push({ x: ax, z: az, bars: [[0, 0, bx - ax, bz - az, t]] });
     }
     for (const [[ax, az], [bx, bz], n] of STONES) for (let k = 0; k < n; k++) {
       const x = ax + ((bx - ax) * k) / (n - 1), z = az + ((bz - az) * k) / (n - 1);
@@ -42,7 +42,7 @@ export default {
       chairs.setMatrixAt(i, at.matrix); chairs.setColorAt(i, new THREE.Color(i % 2 ? '#8d7f6c' : '#a08e75'));
       low.push({ x, z, rot, bars: [[-0.35, 0, 0.35, 0, 0.45]] });
     }
-    ctx.posts.push({ kind: 'garden', items: low, shade: [], parts: (it) => it.bars });
+    for (const [kind, items] of [['garden', low], ['fence', walls]]) ctx.posts.push({ kind, items, shade: [], parts: (it) => it.bars });
     chairs.computeBoundingSphere();
     for (const [m, name] of [[mesh, 'karralund-gardens'], [chairs, 'karralund-garden-tables']]) { m.name = name; m.castShadow = m.receiveShadow = true; ctx.scene.add(m); }
   },

@@ -128,10 +128,10 @@ export function* placeRows(ctx) {
 
   const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack: (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4) });
 
-  // The beds in the gardens of Kärralund's new quarter: of every row the longest part that is clear of paths, doors, walls and tables. Trees may stand in it.
+  // The beds in the gardens of Kärralund's new quarter: of every row the longest part that is clear of paths, doors, walls, tables and trunks.
   const bare = (x, z) => {
-    const road = anyRoad(x, z, 5), hit = post(x, z, 0.1);
-    return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !(hit && hit.kind !== 'tree') && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
+    const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
+    return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
   for (const [i, [x, z, dx, dz, len]] of GARDEN_ROWS.entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
