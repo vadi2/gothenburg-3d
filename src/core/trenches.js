@@ -36,7 +36,7 @@ const depthAt = (t, deep) => (t <= 0 ? deep : t >= 1 ? 0 : deep * (1 - (0.45 * t
  * Returns { runs, at(x, z, tube), on(s, x, z) }. runs: [{ s, hw, pts: [{ x, z, nx, nz: to the left, hw: middle to wall, base: ground, y: road, d: m from
  * the mouth, below 0 inside, end: a tunnel is cut off here }] }]. at() gives the lowest road over (x, z) as { y, d, run, x, z: on its middle, off: m from there, ... } or null.
  */
-export function findTrenches(segments, { ground, stop = () => false, wet = () => false, trams = [] }) {
+export function findTrenches(segments, { ground, owns = () => false, stop = () => false, wet = () => false, trams = [] }) {
   const nodes = new Map();
   for (const s of segments) if (sinks(s)) for (const i of [0, s.p.length - 2]) {
     const k = key(s.p, i);
@@ -126,7 +126,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     for (const q of run.pts) { q.depth = q.base - y; q.y = y; }
     runs.push(Object.assign(run, { rail: true }));
   }
-  const dug = digUnderpasses(segments, { ground, length, cut, sample });
+  const dug = digUnderpasses(segments, { ground, owns, length, cut, sample });
   runs.push(...dug.runs);
 
   function sample(s, at) {

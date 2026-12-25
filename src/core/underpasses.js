@@ -1,6 +1,6 @@
 // Underpasses for bikes and walkers: a short tunnel of the roads layer whose floor has been measured (`fl`: its height at the first and the last point, dm,
 // from pipeline/underpasses.py). Here it gets its roof below the road and its ways up. trenches.js takes the result as it takes the highways' tunnels.
-import { flatToXZArray } from './geo.js';
+import { distSqToSegment, flatToXZArray } from './geo.js';
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
@@ -8,10 +8,18 @@ export const HEADROOM = 2.4;  // m from the floor to the ceiling
 const ROOF = 0.45; // m from the ceiling up to the road above: the sheet of the ground lies up to 0.37 below a street, and must not show inside
 const SLOPES = [0.06, 0.08, 0.1, 0.12, 0.15]; // of the way up: the gentlest that comes up before the next street, and within REACH
 const REACH = 60, STEP = 0.5; // m
+const BED = 2, EDGE = 1.2; // m: half a track's bed; between the edge of a street and the front of the tunnel, whose beam is a metre thick
+const MORE = 14; // m that a tunnel may be longer than drawn, to come out from under a street
 const NEAR = 1000; // dm round a tunnel where paths are looked at
 const BESIDE = 1.5; // m between the end of a path and the middle of the one it joins
+const PIT = 0.6; // m between the edge of a path and the wall beside it, as trenches.js digs it
+const KERB = 0.4; // m that the wall may stand on the edge of a street that runs along beside it: how wide that is, is no more exact
+const WALL = 0.5; // m beside a sunk path: the wall and a little air
+const LEVEL = 8; // m: two paths that far from a mouth, give or take, are about as deep there
 const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
 const ON_FOOT = new Set(['cycleway', 'path', 'footway', 'pedestrian']);
+const turned = (p) => { const q = []; for (let i = p.length - 2; i >= 0; i -= 2) q.push(p[i], p[i + 1]); return q; };
+const steps = (len) => Array.from({ length: Math.ceil(len / STEP) + 1 }, (_, i) => Math.min(len, i * STEP));
 const key = (p, i) => `${p[i]},${p[i + 1]}`;
 
 /** The point m metres along the line p (dm, y north) as [x, z] in metres. */
@@ -25,39 +33,28 @@ function along(p, m) {
   return [p[0] / 10, -p[1] / 10];
 }
 
-/** Metres along p, an array, where streets and tracks on the ground cross it. */
-function crossed(segments, lines) {
-  const boxes = lines.map((p) => {
-    const xs = p.filter((_, i) => i % 2 === 0), ys = p.filter((_, i) => i % 2);
-    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  });
-  const out = lines.map(() => []);
+/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks). decks: also below one that lies on a bridge. */
+function streetsNear(segments, near) {
+  const grid = new Grid(20), far = 3;
   for (const s of segments) {
-    if (s.tu || s.sunk || s.br || !(s.t === 'rail' || DRIVEN.has(s.c))) continue;
-    for (let i = 0; i + 3 < s.p.length; i += 2) {
-      const [ax, ay, bx, by] = [s.p[i], s.p[i + 1], s.p[i + 2], s.p[i + 3]];
-      boxes.forEach((b, n) => {
-        if (Math.max(ax, bx) < b[0] || Math.min(ax, bx) > b[2] || Math.max(ay, by) < b[1] || Math.min(ay, by) > b[3]) return;
-        const p = lines[n];
-        for (let k = 0, m = 0; k + 3 < p.length; k += 2) {
-          const dx = p[k + 2] - p[k], dy = p[k + 3] - p[k + 1], ex = bx - ax, ey = by - ay, det = dx * ey - dy * ex, l = Math.hypot(dx, dy) / 10;
-          if (det) {
-            const t = ((ax - p[k]) * ey - (ay - p[k + 1]) * ex) / det, u = ((ax - p[k]) * dy - (ay - p[k + 1]) * dx) / det;
-            if (t >= 0 && t <= 1 && u >= 0 && u <= 1) out[n].push(m + t * l);
-          }
-          m += l;
-        }
-      });
+    if (s.tu || s.sunk || !(s.t === 'rail' || DRIVEN.has(s.c))) continue;
+    const half = s.t === 'rail' ? BED : roadWidth(s) / 2, p = flatToXZArray(s.p);
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [ax, az, bx, bz] = p.slice(i, i + 4), m = half + far;
+      if (near(s.p[i], s.p[i + 1]) || near(s.p[i + 2], s.p[i + 3]) || Math.hypot(bx - ax, bz - az) > NEAR / 10) grid.insert({ ax, az, bx, bz, half, deck: !!s.br }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
   }
-  return out;
+  return (x, z, room, decks) => {
+    for (const { ax, az, bx, bz, half, deck } of grid.at(x, z)) if ((decks || !deck) && distSqToSegment(x, z, ax, az, bx, bz) < (half + room) ** 2) return true;
+    return false;
+  };
 }
 
 /**
  * Cuts the underpasses and the ways up from them in place, like findTrenches(), and returns { runs, skipped }.
- * tools: ground(x, z), and from trenches.js length(s), cut(segments, s, spans, len) and sample(s, at).
+ * tools: ground(x, z), owns(s): whether s belongs to a bridge, which nothing may cut, and from trenches.js length(s), cut(segments, s, spans, len) and sample(s, at).
  */
-export function digUnderpasses(segments, { ground, length, cut, sample }) {
+export function digUnderpasses(segments, { ground, owns = () => false, length, cut, sample }) {
   const runs = [], tunnels = segments.filter((s) => s.fl && s.tu);
   let skipped = 0;
   if (!tunnels.length) return { runs, skipped };
@@ -68,7 +65,7 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
     for (let i = 0; i < p.length; i += 2) if (near(p[i], p[i + 1]) || (i && Math.abs(p[i] - p[i - 2]) + Math.abs(p[i + 1] - p[i - 1]) > NEAR)) return true;
     return false;
   });
-  const paths = local.filter((s) => s.t === 'road' && ON_FOOT.has(s.c) && !s.tu && !s.br);
+  const paths = local.filter((s) => s.t === 'road' && ON_FOOT.has(s.c) && !s.tu && !s.br && !owns(s));
   // Where a path ends on another one, that one is cut there. Not every such place is a corner of it: the end may lie a little beside it.
   const pieces = new Grid(20), marks = new Map(paths.map((s) => [s, []]));
   for (const s of paths) {
@@ -92,23 +89,78 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
       for (const [here, there, first] of [[at[i].k, at[i + 1].k, true], [at[i + 1].k, at[i].k, false]]) nodes.set(here, [...(nodes.get(here) ?? []), { s: part, first, here, there }]);
     });
   }
-  const above = crossed(local, tunnels.map((s) => s.p)), plans = [];
-  tunnels.forEach((s, n) => {
-    const len = length(s), [a, b] = s.fl, hits = above[n], half = roadWidth(s) / 2;
-    const at = (m) => { // the lowest ground across the path there
-      const [x, z] = along(s.p, m), [ax, az] = along(s.p, Math.max(0, m - 1)), [bx, bz] = along(s.p, Math.min(len, m + 1)), l = Math.hypot(bx - ax, bz - az) || 1;
-      const nx = (bz - az) / l * half, nz = -(bx - ax) / l * half;
-      return Math.min(ground(x, z), ground(x + nx, z + nz), ground(x - nx, z - nz));
-    };
-    if (!hits.length) { skipped++; return; }
-    const measured = (m) => (a + (b - a) * m / len) / 10;
-    const lower = Math.max(0, ...hits.map((m) => measured(m) + HEADROOM + ROOF - at(m))); // our ground is not everywhere as high as the road is
+  const over = streetsNear(local, near), plans = [], other = new Grid(20), gone = new Set();
+  /** Notes where path s lies, for blocked(). */
+  const note = (s) => {
+    const p = flatToXZArray(s.p), half = roadWidth(s) / 2;
+    for (let i = 0, m = 0; i + 3 < p.length; i += 2) {
+      const [ax, az, bx, bz] = p.slice(i, i + 4), l = Math.hypot(bx - ax, bz - az);
+      if (near(s.p[i], s.p[i + 1]) || near(s.p[i + 2], s.p[i + 3])) other.insert({ s, ax, az, bx, bz, half, m, l }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+      m += l;
+    }
+  };
+  for (const s of new Set([...local.filter((s) => s.t === 'road' && ON_FOOT.has(s.c) && !s.tu && !s.br && owns(s)), ...[...nodes.values()].flat().map((w) => w.s)])) note(s);
+  /** Whether another path crosses there that is not about as far down: d metres from the mouth of these ways. */
+  const blocked = (points, d, list, own) => points.some(([x, z]) => {
+    for (const { s, ax, az, bx, bz, half, m, l } of other.at(x, z)) {
+      if (s === own || gone.has(s) || distSqToSegment(x, z, ax, az, bx, bz) >= half * half) continue;
+      const w = list.find((o) => o.s === s), k = m + Math.max(0, Math.min(l, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (l || 1)));
+      if (!w || Math.abs(w.d + (w.first ? k : w.len - k) - d) > LEVEL) return true;
+    }
+    return false;
+  });
+  /** The points m metres along p: its middle and both edges. */
+  const across = (p, half, m, len) => {
+    const [x, z] = along(p, m), [ax, az] = along(p, Math.max(0, m - 1)), [bx, bz] = along(p, Math.min(len, m + 1)), l = Math.hypot(bx - ax, bz - az) || 1;
+    const nx = (bz - az) / l * half, nz = -(bx - ax) / l * half;
+    return [[x, z], [x + nx, z + nz], [x - nx, z - nz]];
+  };
+  const below = (s, m, len, room, decks) => across(s.p, roadWidth(s) / 2, m, len).some(([x, z]) => over(x, z, room, decks));
+  /** Makes tunnel s longer at its first or last point, along the only path that goes on there, until it is out from under the streets. Returns by how much, or null. */
+  function lengthen(s, first, stays) {
+    const at = key(s.p, first ? 0 : s.p.length - 2), list = nodes.get(at) ?? [], [w] = list;
+    if (list.length !== 1) return null;
+    const len = length(w.s);
+    let m = 0;
+    for (let k = STEP; k < Math.min(len, MORE); k += STEP) if (stays(w.s, w.first ? k : len - k, len, -k)) m = k + STEP;
+    if (!m) return 0;
+    if (m >= Math.min(len, MORE)) return null;
+    const bits = cut(segments, w.s, w.first ? [[0, m], [m, len]] : [[0, len - m], [len - m, len]], len), [taken, left] = w.first ? bits : [bits[1], bits[0]];
+    const p = w.first === first ? turned(taken.p) : taken.p;
+    s.p = first ? [...p.slice(0, -2), ...s.p] : [...s.p, ...p.slice(2)];
+    segments.splice(segments.indexOf(taken), 1);
+    gone.add(w.s); note(left);
+    const here = key(s.p, first ? 0 : s.p.length - 2);
+    nodes.delete(at);
+    nodes.set(here, [...(nodes.get(here) ?? []), { ...w, s: left, here }]);
+    nodes.set(w.there, nodes.get(w.there).map((o) => (o.s === w.s && o.there === at ? { ...o, s: left, there: here } : o)));
+    return m;
+  }
+  /** A tunnel that can't be dug stays as it is drawn: what it was lengthened by is a path again. */
+  function giveUp(s, more) {
+    skipped++;
+    const len = length(s), [a, b] = more.map((m) => m ?? 0), spans = [[0, a], [a, len - b], [len - b, len]].filter(([p, q]) => q - p > 0.05);
+    cut(segments, s, spans, len).forEach((part, i) => { if (spans[i][0] !== a) for (const k of ['tu', 'lv', 'fl']) delete part[k]; });
+  }
+  for (const s of tunnels) {
+    let len = length(s);
+    const [a, b] = s.fl, drawn = len, decks = !steps(len).some((m) => below(s, m, len, 0, false)); // only a bridge above: it does as well
+    const reach = [0, s.p.length - 2].map((i) => ways(key(s.p, i), 0));
+    /** Whether the tunnel has to go on there: below a street, or below a path that crosses. */
+    const stays = (e) => (w, m, l, d) => below(w, m, l, EDGE, decks) || blocked(across(w.p, roadWidth(w) / 2 + PIT, m, l), -d, reach[e], w);
+    const more = [true, false].map((first, e) => lengthen(s, first, stays(e)));
+    if (more.includes(null) || !steps(len).some((m) => below(s, m, len, 0, decks))) { giveUp(s, more); continue; }
+    len = length(s);
+    const covering = steps(len).filter((m) => below(s, m, len, EDGE, decks) || blocked(across(s.p, roadWidth(s) / 2 + PIT, m, len), 0, reach[m < len / 2 ? 0 : 1], s));
+    const at = (m) => Math.min(...across(s.p, roadWidth(s) / 2 + PIT, m, len).map(([x, z]) => ground(x, z))); // the lowest ground across the path there
+    const measured = (m) => (a + (b - a) * Math.max(0, Math.min(1, (m - more[0]) / drawn))) / 10;
+    let from = covering[0], to = covering.at(-1);
+    const lower = Math.max(0, ...covering.map((m) => measured(m) + HEADROOM + ROOF - at(m))); // our ground is not everywhere as high as the road is
     const floor = (m) => measured(m) - lower, covered = (m) => at(m) >= floor(m) + HEADROOM + ROOF - 0.01;
-    let from = Math.min(...hits), to = Math.max(...hits);
     while (from > 0 && covered(from - STEP)) from = Math.max(0, from - STEP);
     while (to < len && covered(to + STEP)) to = Math.min(len, to + STEP);
-    plans.push({ s, len, from, to, floor, ups: [[0, from], [s.p.length - 2, len - to]].map(([i, gone], e) => ({ ways: ways(key(s.p, i), gone), gone, y: floor(e ? to : from) })) });
-  });
+    plans.push({ s, more, len, from, to, floor, lower, ups: [[0, from], [s.p.length - 2, len - to]].map(([i, gone], e) => ({ ways: ways(key(s.p, i), gone), gone, y: floor(e ? to : from) })) });
+  }
   /** Every path that leads away from a mouth, with its distance from there. */
   function ways(k, from) {
     const out = [], seen = new Set(), todo = [[k, from]];
@@ -124,16 +176,18 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
     }
     return out;
   }
-  const used = [...new Set(plans.flatMap((p) => p.ups.flatMap((u) => u.ways.map((w) => w.s))))], streets = crossed(local, used.map((s) => s.p));
-  const met = new Map(used.map((s, i) => [s, streets[i]]));
   /** How far each way has to be sunk if it climbs that steeply, [[way, m]], or null if a street is in the way. */
   const climb = ({ ways: list, y }, slope) => {
     const out = [], open = new Set();
     for (const w of list) {
       if (w !== list[0] && w.d > list[0].d && !open.has(w.here)) continue; // that one begins where the ground has been reached
       let m = 0;
-      while (m < w.len && ground(...along(w.s.p, w.first ? m : w.len - m)) > y + slope * (w.d + m) + 0.02) m += STEP;
-      if (w.d + m > REACH || met.get(w.s).some((x) => (w.first ? x : w.len - x) < m)) return null;
+      for (; m < w.len; m += STEP) {
+        const k = w.first ? m : w.len - m;
+        if (ground(...along(w.s.p, k)) <= y + slope * (w.d + m) + 0.02) break;
+        if (below(w.s, k, w.len, PIT - KERB, false) || blocked(across(w.s.p, roadWidth(w.s) / 2 + PIT, k, w.len), w.d + m, list, w.s)) return null;
+      }
+      if (w.d + m > REACH) return null;
       if (m >= w.len) {
         if (!list.some((o) => o !== w && o.here === w.there && o.s !== w.s)) return null; // it ends down there
         open.add(w.there);
@@ -142,9 +196,9 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
     }
     return out;
   };
-  for (const { s, len, from, to, floor, ups } of plans) {
+  for (const { s, more, len, from, to, floor, ups } of plans) {
     const climbs = ups.map((u) => { for (const slope of SLOPES) { const list = climb(u, slope); if (list) return { slope, list }; } return null; });
-    if (!climbs.every(Boolean) || climbs.some(({ list }) => list.some(([w]) => w.s.sunk))) { skipped++; continue; }
+    if (!climbs.every(Boolean) || climbs.some(({ list }) => list.some(([w]) => w.s.sunk))) { giveUp(s, more); continue; }
     const lay = (part, d, y) => {
       const run = sample(part, () => ({ d: 1, depth: 0 }));
       let m = 0;
@@ -174,5 +228,16 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
       }
     });
   }
+  trim();
   return { runs, skipped };
+  /** Stairs that lead down to such a path end at its wall, not above the heads of those down there. */
+  function trim() {
+    const over = (x, z) => runs.some(({ pts, tube }) => !tube && pts.some((q, i) => i && Math.max(q.depth, pts[i - 1].depth) > 0.3 && distSqToSegment(x, z, pts[i - 1].x, pts[i - 1].z, q.x, q.z) < (q.hw + WALL) ** 2));
+    for (const s of local) if (s.c === 'steps' && !s.tu && !s.br && !owns(s)) {
+      const len = length(s), free = steps(len).filter((m) => !over(...along(s.p, m)));
+      if (free.length < 2 || free.length === steps(len).length) continue;
+      const from = free[0], spans = [[0, from], [from, free.at(-1)], [free.at(-1), len]].filter(([p, q]) => q > p);
+      s.p = cut([], { ...s }, spans, len)[spans.findIndex(([p]) => p === from)].p;
+    }
+  }
 }

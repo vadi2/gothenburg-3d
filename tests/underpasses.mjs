@@ -1,23 +1,31 @@
 // The underpasses for bikes and walkers, on the ground the game has: built where they were measured, high enough inside, and ridden down to and up again without a step.
 // Needs no browser: node tests/underpasses.mjs. If it fails because heights or paths have changed: `python3 -I pipeline/underpasses.py public/data data-raw`, then level_streets.py.
 import { readFileSync } from 'node:fs';
+import { openPlan, packPlan } from '../src/bridges/plan.js';
+import { buildShore } from '../src/bridges/shore.js';
 import { cycleNetwork } from '../src/cyclists/network.js';
+import { distSqToSegment } from '../src/core/geo.js';
+import { roadWidth } from '../src/core/road-width.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { findTrenches } from '../src/core/trenches.js';
 import { inflate } from '../src/core/unpack.js';
 import { HEADROOM } from '../src/core/underpasses.js';
 
+const PATHS = new Set(['cycleway', 'path', 'footway', 'pedestrian']);
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 const data = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const land = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
-const { segments } = JSON.parse(readFileSync(new URL('roads.json', data)));
+const read = (name) => JSON.parse(readFileSync(new URL(name, data)));
+const { segments } = read('roads.json'), ground = (x, z) => land.heightAt(x, z);
+// The bridges come first, as in the game: some streets and tracks above an underpass are low decks.
+const plan = openPlan(packPlan({ segments, shore: buildShore(read('water.json').water, read('meta.json').extent_m, ground), ground }), segments), was = new Map([...plan.owned].filter((s) => PATHS.has(s.c)).map((s) => [s, s.p]));
 const length = (p) => { let n = 0; for (let i = 2; i < p.length; i += 2) n += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10; return n; };
-const PATHS = new Set(['cycleway', 'path', 'footway', 'pedestrian']), paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).reduce((n, s) => n + length(s.p), 0);
-const measured = segments.filter((s) => s.fl).length, before = paths();
-const T = findTrenches(segments, { ground: (x, z) => land.heightAt(x, z) }), { runs } = T.underpasses, tubes = runs.filter((r) => r.tube);
+const paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).reduce((n, s) => n + length(s.p), 0);
+const long = segments.filter((s) => s.fl).map((s) => length(s.p)), measured = long.length, before = paths();
+const T = findTrenches(segments, { ground, owns: (s) => plan.owned.has(s) }), { runs } = T.underpasses, tubes = runs.filter((r) => r.tube);
 
-check('the measured underpasses are there', tubes.length >= 16, `${tubes.length} of ${measured}`);
+check('the measured underpasses are there', tubes.length >= 10, `${tubes.length} of ${measured}`);
 check('cutting the paths loses none of them', Math.abs(paths() - before) < 5, `${(paths() - before).toFixed(1)} m of ${Math.round(before)}`);
 
 let low = Infinity, steep = 0, step = 0, open = 0, short = 0;
@@ -42,9 +50,28 @@ check('one piece of path ends as high as the next begins', step < 0.05, `${step.
 check('every way up comes up to the ground', open < 0.1, `${open.toFixed(2)} m, ${at.open}`);
 check('no mouth is without a way up', short === 0, `${short} are, ${at.short}`);
 
+// Whatever lies at the height of the ground lies beside the open part, not across it.
+const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
+const pit = runs.filter((r) => !r.tube).flatMap(({ pts }) => pts.flatMap((q, i) => (i && Math.min(q.depth, pts[i - 1].depth) > 0.3 ? [[pts[i - 1], q]] : []))), over = new Set();
+const goesOn = (s, x, z) => [0, s.p.length - 2].some((i) => ends.has(`${s.p[i]},${s.p[i + 1]}`) && Math.hypot(s.p[i] / 10 - x, -s.p[i + 1] / 10 - z) < 2); // the end of a way up, where the path goes on
+for (const s of segments) if (!s.tu && !s.sunk && !s.br && (s.t === 'rail' || DRIVEN.has(s.c) || PATHS.has(s.c) || s.c === 'steps')) {
+  const drive = s.t === 'rail' || DRIVEN.has(s.c), half = s.t === 'rail' ? 1 : drive ? roadWidth(s) / 2 - 0.5 : 0; // a wall may stand on the very edge of a street beside it; of a path only its middle: beside a mouth its edge may be cut off
+  for (let i = 2; i < s.p.length; i += 2) {
+    const [ax, az, bx, bz] = [s.p[i - 2] / 10, -s.p[i - 1] / 10, s.p[i] / 10, -s.p[i + 1] / 10], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5) || 1;
+    for (const [a, b] of pit) {
+      if (Math.max(Math.min(a.x, b.x) - Math.max(ax, bx), Math.min(ax, bx) - Math.max(a.x, b.x), Math.min(a.z, b.z) - Math.max(az, bz), Math.min(az, bz) - Math.max(a.z, b.z)) > 12) continue;
+      if (drive) for (const [q, o] of [[a, 0], [a, a.hw], [a, -a.hw], [b, 0], [b, b.hw], [b, -b.hw]]) { if (distSqToSegment(q.x + q.nx * o, q.z + q.nz * o, ax, az, bx, bz) < half * half) over.add(`${s.c} ${say(q)}`); }
+      for (let k = 0; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; if (goesOn(s, x, z)) continue; const t = (x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z); if (t > 0 && t < (b.x - a.x) ** 2 + (b.z - a.z) ** 2 && distSqToSegment(x, z, a.x, a.z, b.x, b.z) < (a.hw - 0.3) ** 2) over.add(`${s.c} ${Math.round(x)},${Math.round(z)}`); }
+    }
+  }
+}
+check('no street, track or path hangs over a way up', over.size === 0, [...over].slice(0, 6).join('; ') || 'none');
+check('a tunnel that is not built stays as long as it was drawn', segments.filter((s) => s.fl).every((s) => long.some((l) => Math.abs(length(s.p) - l) < 0.3)), `${segments.filter((s) => s.fl).length} of them`);
+check('paths that belong to a bridge stay whole', [...was].every(([s, p]) => s.p === p), `${was.size} of them`);
+
 // Other cyclists ride through too.
 const net = cycleNetwork(segments);
 let found; do found = net.next(); while (!found.done);
 const under = new Set(found.value.edges.filter((e) => e.under).map((e) => (e.xz[0] < e.xz.at(-2) ? [...e.xz.slice(0, 2)] : [...e.xz.slice(-2)]).map(Math.round).join())), rideable = tubes.filter((t) => t.s.c === 'cycleway').length;
-check('cyclists ride through those on their routes', under.size >= 5, `${under.size} of ${rideable}`);
+check('cyclists ride through those on their routes', under.size >= 4, `${under.size} of ${rideable}`);
 process.exit(failed ? 1 : 0);

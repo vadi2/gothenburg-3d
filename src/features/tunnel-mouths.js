@@ -33,7 +33,7 @@ export default {
   async init(ctx) {
     if (!ctx.terrain || !ctx.bridges) return;
     const { THREE } = ctx, { segments } = await ctx.load('roads'), t0 = performance.now(), { bridges } = ctx, ground = ctx.groundAt;
-    const T = findTrenches(segments, { ground, stop: (s) => bridges.owns(s) && bridges.onGround(s).length === 0, wet: bridges.inWater, trams: ctx.tramTubes });
+    const T = findTrenches(segments, { ground, owns: bridges.owns, stop: (s) => bridges.owns(s) && bridges.onGround(s).length === 0, wet: bridges.inWater, trams: ctx.tramTubes });
     if (!T.runs.length) return;
 
     // ---------- The rest of the city.
@@ -53,6 +53,8 @@ export default {
     Object.assign(bridges, {
       owns: (s) => !!s.sunk || owns(s),
       onGround: (s) => (s.sunk ? [] : onGround(s)),
+      /** How high the surface of a sunk road or path lies above its floor, for whoever is down there at height y; undefined: nobody is. */
+      sunkUnder: (x, z, y) => { const q = y < ground(x, z) + 0.01 ? sunkAt(x, z, y) : null; return q && Math.abs(y - q.y) < 1 ? lift(q.run) : undefined; },
       heightOn: (s, x, z, within) => (s.sunk ? T.on(s, x, z) + ROAD_Y : heightOn(s, x, z, within)),
       trackAt: (cls, x, z, reach) => {
         const q = cls === 'standard_gauge' && reach === undefined ? T.at(x, z) : null;
