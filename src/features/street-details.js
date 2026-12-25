@@ -7,7 +7,8 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, streetY, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetY } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';

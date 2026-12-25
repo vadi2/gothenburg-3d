@@ -7,7 +7,8 @@
 import { hash01, pointInRing } from '../core/geo.js';
 import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
-import { MAJOR, RAIL, CARS, M_RAIL, streetY } from './street-index.js';
+import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
+import { streetY } from '../core/street-height.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { likeMesh } from '../core/warm-programs.js';
 

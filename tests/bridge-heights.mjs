@@ -12,7 +12,7 @@ import { distSqToSegment } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
 import { readLayer } from './lib/sense.mjs';
-import { streetY } from '../src/features/street-index.js';
+import { streetY } from '../src/core/street-height.js';
 
 /** Square of the distance from (x, z), m, to the line p of the map, which is in dm. */
 const distSqToLine = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
