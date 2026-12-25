@@ -3,11 +3,14 @@
 //   parts: [[ax, az, bx, bz, r], ...] is the footprint in the model's own metres (front towards +z): bars of
 //   half thickness r from a to b, or round posts where a = b. It may also be a function of the item.
 //   away: (x, z) => true while the thing that stands there has been put away, like café tables at night.
+//   foot: (ctx, x, z) => height of what the thing stands on, if that is not ctx.heightAt: see core/street-height.js.
 //   onDeck: true for things on a viaduct: they stand at their own height, item.y, and the street below stays free.
 // This file indexes the lists and registers ctx.postAt(x, z, r, dx, dz, y), which src/bike/bike.js asks every
 // step: what does a disc of radius r at x,z touch while moving towards (dx, dz), at height y?
 // Without dx and dz: does anything stand there, whichever way one moves? For those who look for a free spot.
 // Posts are kept out of ctx.blockedAt on purpose: a lamp must not pull in the camera or count as a wall.
+import { streetY } from '../core/street-height.js';
+
 const CELL = 8;                           // hashed grid of 8 m cells
 export const MARGIN = 0.8;                // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
@@ -25,17 +28,17 @@ export default {
     const which = new Uint32Array(FIELDS); // bit n: list n, n + 32, ... has something near this cell
     let trees = false, docks = false, taken = 0, work = null, spent = 0;
     ctx.onUpdate(() => {
-      if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', items: ctx.trees.list, parts: (t) => t.crown ? [] : [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
+      if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', foot: streetY, items: ctx.trees.list, parts: (t) => t.crown ? [] : [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
       ctx.postsIndexed = !work && taken === ctx.posts.length; // false while postAt does not know all of them yet
       if (ctx.postsIndexed) return;
-      const { kind, items, parts, onDeck, away } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
+      const { kind, items, parts, onDeck, away, foot } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
       work ??= index(kind, items, parts, near, which, 1 << (lists.length & 31));
       let step;
       const t0 = performance.now(), finished = ctx.spare(() => (step = work.next()).done);
       spent += performance.now() - t0;
       if (!finished) return;
-      lists.push(Object.assign(step.value, { onDeck: onDeck && nearestHeight(items), away }));
+      lists.push(Object.assign(step.value, { height: onDeck ? nearestHeight(items) : foot ? (x, z) => foot(ctx, x, z) : ctx.heightAt, away }));
       ms[kind] = Math.round(spent); // set only now: others wait for it
       work = null; spent = 0;
     });
@@ -47,7 +50,7 @@ export default {
       for (let n = 0; n < lists.length; n++) {
         if (!(some & (1 << (n & 31)))) continue; // of some 60 lists, few have anything here
         const touching = lists[n], hit = touching(x, z, r, dx, dz, touching.away);
-        if (hit && (y === undefined || Math.abs((touching.onDeck ? touching.onDeck(hit.x, hit.z) : ctx.heightAt(hit.x, hit.z)) - y) < HEADROOM)) return hit;
+        if (hit && (y === undefined || Math.abs(touching.height(hit.x, hit.z) - y) < HEADROOM)) return hit;
       }
       return null;
     };

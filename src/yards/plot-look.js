@@ -1,9 +1,12 @@
 // How garden walls and picket fences look close up (T26): every stone of a wall shows its own piece of photographed granite, with worn edges, lichen
-// on top and earth thrown up at the foot; fences show brush strokes, and here and there paint that has come off.
+// on top and earth thrown up at the foot; fences show brush strokes, and here and there paint that has come off. Plain walls are photographed concrete,
+// cast in lengths of 2.4 m, with streaks below the cap and green at the foot.
 // Until the photos are there, only the worn edges and the dirt. The shapes say where on a stone or board a point lies: pieces() below.
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const PHOTOS = ['granite-blocks', 'paint-peeling'];
+const PHOTOS = ['granite-blocks', 'paint-peeling', 'concrete'];
+/** `what` in pieces() for a plain wall. */
+export const PLAIN = 0.25;
 
 /** The middles of the five longest stones in the photo, in metres: a stone of up to 0.6 x 0.4 m cut from there has no joint across it. */
 const CUTS = [[1.03, 1.53], [1.73, 1.08], [1.15, 0.64], [0.76, 0.22], [0.67, 1.98]];
@@ -19,7 +22,7 @@ export function without(box, hidden) {
 export const CLEAN = 50;
 
 /** parts: [geometry, colour][] as for model(), boxes only. Adds to `geometry`, made of them, for each corner: its place on its own box, half the size
- * of that box, and `what`: above 0 a stone (from CLEAN on one without earth at its foot), below 0 a board, 0 the mortar inside a wall. */
+ * of that box, and `what`: 1 and more a stone (from CLEAN on one without earth at its foot), below 0 a board, PLAIN a plain wall, 0 the mortar inside a wall. */
 export function pieces(THREE, geometry, parts, what) {
   const at = [], half = [], box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
   parts.forEach(([g], i) => {
@@ -51,6 +54,13 @@ export function plotLook(ctx, material) {
           float longer = length(plot[2].xyz), deeper = length(plot[0].xyz);
           vPieceAt = vec4(pieceAt.x * deeper, pieceAt.y, pieceAt.z * longer, position.y + (pieceHalf.w >= ${CLEAN}.0 ? 1.0 : 0.0));
           vPieceHalf = vec4(pieceHalf.x * deeper, pieceHalf.y, pieceHalf.z * longer, pieceHalf.w);
+          if (pieceHalf.w > 0.1 && pieceHalf.w < 0.5) { // a plain wall runs on from piece to piece: its place is that along the whole wall
+            float taller = length(plot[1].xyz);
+            vec2 along = normalize(plot[2].xz);
+            if (dot(along, vec2(0.83, 0.56)) < 0.0) along = -along; // half the pieces stand the other way round
+            vPieceAt.yw *= taller; vPieceHalf.y *= taller;
+            vPieceAt.z = dot((plot * vec4(position, 1.0)).xz, along);
+          }
           vPieceFace = normal;
           vec2 key = fract(plot[3].xz * vec2(0.1731, 0.2377)) + pieceHalf.w * vec2(0.377, 0.619);
           vec2 luck = fract(sin(vec2(dot(key, vec2(12.99, 78.23)), dot(key, vec2(39.35, 11.14)))) * 437.585);
@@ -96,6 +106,14 @@ export function plotLook(ctx, material) {
             piece.tilt *= 0.25 + 0.75 * old;
             float algae = smoothstep(0.32, 0.0, foot + 0.2 * (vPieceCut.z - 0.5) - 0.04 * line);
             diffuseColor.rgb = mix(board, board * vec3(0.52, 0.56, 0.4), 0.75 * algae);
+          } else if (vPieceHalf.w > 0.1) {
+            if (photoOn > 0.0) piece = photoFixed(2, f, px, py);
+            float below = h.y - f.y, along = f.x, wide = abs(px.x) + abs(py.x);
+            float cast_ = abs(fract(along / 2.4 + 0.5) - 0.5) * 2.4, seam = (1.0 - smoothstep(0.006, 0.014 + wide, cast_)) * (1.0 - top) * 0.014 / (0.014 + wide);
+            float run = (0.5 + 0.5 * sin(along * 3.1 + 2.0 * sin(along * 1.3))) * (0.6 + 0.4 * sin(along * 23.0 + 3.0 * sin(along * 7.0)));
+            float streak = run * smoothstep(1.1, 0.05, below) * (1.0 - top), green = smoothstep(0.4, 0.0, foot + 0.14 * (run - 0.5)) * (1.0 - top);
+            vec3 wall = diffuseColor.rgb * mix(vec3(1.0), piece.tint, photoOn) * (1.0 - 0.3 * streak) * (1.0 - 0.45 * seam) * (1.0 - 0.18 * top) * (0.93 + 0.14 * fract(sin(floor(along / 2.4) * 12.99) * 437.585));
+            diffuseColor.rgb = mix(wall, wall * vec3(0.5, 0.55, 0.4), 0.7 * green);
           }
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
