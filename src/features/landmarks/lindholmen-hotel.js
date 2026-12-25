@@ -17,12 +17,12 @@ const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const UNDER = 6.2, TOP = 28.1, LOW = 24.5, GLASS_TOP = 28; // the long sides rise from LOW at the town end to TOP at the point
 const SW = [33.3, 8.8], SE = [44.9, -7.8], TOWN = [[-37.6, -7.8], [-38.3, -7.65], [-39.3, -6.9], [-39.7, -6.2], [-44.6, 6.8], [-44.85, 7.6], [-44.7, 8.2], [-44.2, 8.6], [-43.6, 8.8]];
 const SKIN = [SE, ...TOWN, SW]; // the way round, from the point along the east side and the town end to the south-west corner
-const LEGS = [[31, 6.8], [28.8, 0.6], [28.2, -2.4], [27.6, -6.6]], LOBBY = rect(-34, 17, -6, 6.6), VAULT = 23;
+const LEGS = [[31, 6.8], [28.8, 0.6], [28.2, -2.4], [27.6, -6.6]], LOBBY = rect(-34, 17, -6, 6.6), VAULT = 23, DOOR = rect(4.3, 7.7, 6.6, 8.4), POSTS = [[-1, 13.2], [6, 13.2], [13.2, 13.2]]; // DOOR: the drum of the revolving door
 const PERIOD = 3.5, ROW = 0.913; // a room is 3.5 m wide and three rows high
 
 export default [{
   name: 'Hotel at Lindholmen dock', at: [-1541.7, -78.6], origin: [-1541.7, -78.6], heading: -66.7, door: [6, 10], open: true, fine: true, build,
-  solids: [LOBBY, rect(17, VAULT, -6, 6.6), [[-37, -6.9], [-34, -6.9], [-34, 7.9], [-43, 7.9]], ...LEGS.map(([x, z]) => rect(x - 0.6, x + 0.6, z - 0.6, z + 0.6))],
+  solids: [LOBBY, rect(17, VAULT, -6, 6.6), DOOR, [[-31, -7.8], ...TOWN, [-31, 8.8]], ...LEGS.map(([x, z]) => rect(x - 0.6, x + 0.6, z - 0.6, z + 0.6)), ...POSTS.map(([x, z]) => rect(x - 0.12, x + 0.12, z - 0.12, z + 0.12))],
 }];
 
 const topAt = (x) => LOW + ((x + 44.85) / (SE[0] + 44.85)) * (TOP - LOW);
@@ -35,13 +35,13 @@ function build(p, f, drop) {
   let length = 0;
   for (const e of run) { e.from = length; length += e.len; }
   /** A point of the skin: s metres from the point, y high, d out. */
-  const P = (s, y, d) => {
-    const e = run.find((q) => s <= q.from + q.len) ?? run.at(-1), t = (s - e.from) / e.len, x = e.a[0] + (e.b[0] - e.a[0]) * t;
+  const edgeAt = (s) => run.find((q) => s <= q.from + q.len) ?? run.at(-1);
+  const P = (s, y, d, e = edgeAt(s)) => {
+    const t = (s - e.from) / e.len, x = e.a[0] + (e.b[0] - e.a[0]) * t;
     return [x - lean(x, y) + e.n[0] * d, y, e.a[1] + (e.b[1] - e.a[1]) * t + e.n[1] * d];
   };
-  const wayOut = (s) => { const e = run.find((q) => s <= q.from + q.len) ?? run.at(-1); return [e.n[0], 0, e.n[1]]; };
   const xAt = (s) => P(s, TOP, 0)[0];
-  skin(f.fine, P, wayOut, xAt, length);
+  skin(f.fine, P, run, xAt, length);
   // Behind the panels: the dark wall that shows in their joints, and its inner face where it stands over the roof.
   for (const e of run) {
     const n = Math.ceil(e.len / 5), N = [e.n[0], 0, e.n[1]], back = [-e.n[0], 0, -e.n[1]];
@@ -58,7 +58,7 @@ function build(p, f, drop) {
   end(f, P, length);
   roof(p, f);
   // Under the point: ceiling with lines of light, legs, and the glass front of the ground floor that curves back into it.
-  const at = (x, z) => [x, UNDER, z], under = [SE, SW, [-9, 8.8], [-9, -7.8]].map(([x, z]) => at(x - lean(x, UNDER), z));
+  const at = (x, z) => [x, UNDER + 0.04, z], under = [SE, SW, [-9, 8.8], [-9, -7.8]].map(([x, z]) => at(x - lean(x, UNDER), z));
   f.quad(BLACK, ...under, DOWN);
   for (let k = 0; k < 14; k++) {
     const x = 18.5 + (k % 5) * 4.3 + hash01(k * 3.7) * 2, z = -6.4 + Math.floor(k / 5) * 5.4 + hash01(k * 5.1) * 2.4;
@@ -73,11 +73,11 @@ function build(p, f, drop) {
   const roofed = [[-1.6, 8.5], [14, 8.5], [14, 13.9], [11.5, 13.3], [7.3, 13.8], [-1.6, 13.8]]; // the canopy over the entrance, from the base map
   f.walls(roofed, 3.35, 3.95, SILVER); lid(f, roofed, [5, 11], 3.95, LEDGE);
   roofed.forEach((a, i) => { const b = roofed[(i + 1) % roofed.length]; f.tri(GLOW, [a[0], 3.35, a[1]], [b[0], 3.35, b[1]], [5, 3.35, 11], DOWN); });
-  for (const [x, z] of [[-1, 13.2], [6, 13.2], [13.2, 13.2]]) p.cyl(0.09, 0.09, 3.4 + drop, 8, LEDGE, x, 1.65 - drop / 2, z);
+  for (const [x, z] of POSTS) p.cyl(0.09, 0.09, 3.4 + drop, 8, LEDGE, x, 1.65 - drop / 2, z);
 }
 
 /** The panels. Each room has a broad window and two narrow panels; slanting cuts run through both, another way in every room. */
-function skin(f, P, wayOut, xAt, length) {
+function skin(f, P, run, xAt, length) {
   const half = (poly, side) => { // the part of a polygon in [s, y] where side(point) >= 0
     const out = [];
     poly.forEach((a, i) => {
@@ -88,28 +88,29 @@ function skin(f, P, wayOut, xAt, length) {
     return out;
   };
   const JOIN = 0.03, foot = ([s, y]) => y - footAt(xAt(s)) - JOIN, head = ([s, y]) => topAt(xAt(s)) - JOIN - y;
-  const piece = (poly, hex, d = 0) => {
+  const piece = (poly, hex) => {
     const q = half(half(poly, foot), head);
-    if (q.length < 3) return;
-    const N = wayOut(q[0][0]), V = q.map(([s, y]) => P(Math.min(length - 0.02, s), y, d));
-    for (let i = 1; i + 1 < V.length; i++) f.tri(hex, V[0], V[i], V[i + 1], N);
+    for (const e of run) { // a panel at a rounded corner of the town end bends with it
+      const V = half(half(q, ([s]) => s - e.from), ([s]) => e.from + e.len - s).map(([s, y]) => P(s, y, 0, e));
+      for (let i = 1; i + 1 < V.length; i++) f.tri(hex, V[0], V[i], V[i + 1], [e.n[0], 0, e.n[1]]);
+    }
   };
   const cell = (s0, s1, y0, y1) => [[s0 + JOIN, y0 + JOIN], [s1 - JOIN, y0 + JOIN], [s1 - JOIN, y1 - JOIN], [s0 + JOIN, y1 - JOIN]];
   const n = Math.round(length / PERIOD), w = length / n, rows = Math.ceil((TOP - 1.4) / ROW), y0 = UNDER - 6 * ROW;
   for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) {
     const y = y0 + k * ROW, storey = Math.floor(k / 3), row = k % 3, r = hash01(i * 17.3 + storey * 71.7), way = Math.floor(r * 4), a = i * w, odd = (i + storey) % 2;
     if (y > topAt(xAt(a + w / 2)) + 1 || y + ROW < footAt(xAt(a + w / 2)) - 1) continue;
-    const glass = hash01(i * 7.7 + storey * 31.3 + 5) < 0.25 ? PANE_LIT : PANE, cuts = []; // lines [s, y] at the bottom row to [s, y] at the top row of the window
+    const glass = hash01(i * 7.7 + storey * 31.3 + 5) < 0.25 ? PANE_LIT : PANE;
     const b = a + w * 0.5, c = a + w * 0.75, d = a + w, low = y0 + storey * 3 * ROW, high = low + 2 * ROW;
     // The slanting cut over the two rows of the window: from its left or right side, up or down.
     const [sa, sb] = [[a, a + w * 0.25], [a + w * 0.25, a], [b, a + w * 0.3], [a + w * 0.3, b]][way];
-    if (r * 4 - way < 0.8) cuts.push(([s, v]) => ((s - sa) - ((sb - sa) * (v - low)) / (high - low)) * (way < 2 ? 1 : -1));
+    const cut = r * 4 - way < 0.8 ? ([s, v]) => ((s - sa) - ((sb - sa) * (v - low)) / (high - low)) * (way < 2 ? 1 : -1) : null; // above 0 on the side of the glass
     const broad = cell(a, b, y, y + ROW);
     if (row < 2) {
-      if (cuts.length) { const [cut] = cuts; piece(half(broad, (q) => cut(q) - JOIN), glass); piece(half(broad, (q) => -cut(q) - JOIN), (row + odd) % 2 ? GREY : SILVER); } else piece(broad, glass);
+      if (cut) { piece(half(broad, (q) => cut(q) - JOIN), glass); piece(half(broad, (q) => -cut(q) - JOIN), (row + odd) % 2 ? GREY : SILVER); } else piece(broad, glass);
     } else { // between two storeys: metal, cut the other way
-      const s0 = way % 2 ? a + w * 0.12 : b - w * 0.12, tilt = (way % 2 ? 1 : -1) * w * 0.25, cut = ([s, v]) => (s - s0) - (tilt * (v - y)) / ROW;
-      piece(half(broad, (q) => cut(q) - JOIN), odd ? SILVER : GREY); piece(half(broad, (q) => -cut(q) - JOIN), way > 1 ? glass : odd ? GREY : SILVER);
+      const s0 = way % 2 ? a + w * 0.12 : b - w * 0.12, tilt = (way % 2 ? 1 : -1) * w * 0.25, line = ([s, v]) => (s - s0) - (tilt * (v - y)) / ROW;
+      piece(half(broad, (q) => line(q) - JOIN), odd ? SILVER : GREY); piece(half(broad, (q) => -line(q) - JOIN), way > 1 ? glass : odd ? GREY : SILVER);
     }
     const tones = [SILVER, GREY, PALE], tone = (m) => tones[(k + i + m * 2 + (hash01(i * 3.1 + k * 5.9 + m) < 0.3 ? 1 : 0)) % 3];
     piece(cell(b, c, y, y + ROW), tone(0));
@@ -120,7 +121,7 @@ function skin(f, P, wayOut, xAt, length) {
   // The rail for the window cleaners, on arms.
   const railAt = (s) => topAt(xAt(s)) - 0.4 - 1.1 * Math.max(0, (xAt(s) + 44) / 89), G = 0.4;
   for (let i = 0, m = Math.round(length / 3.5); i < m; i++) {
-    const s0 = Math.max(4, (length * i) / m), s1 = Math.min(length - 0.02, (length * (i + 1)) / m), [u, v] = [railAt(s0), railAt(s1)], N = wayOut(s0);
+    const s0 = Math.max(4, (length * i) / m), s1 = Math.min(length - 0.02, (length * (i + 1)) / m), [u, v] = [railAt(s0), railAt(s1)], e = run.find((q) => s0 <= q.from + q.len), N = [e.n[0], 0, e.n[1]];
     if (s1 <= s0) continue;
     f.quad(LEDGE, P(s0, u, G), P(s1, v, G), P(s1, v + 0.12, G), P(s0, u + 0.12, G), N);
     f.quad(LEDGE, P(s0, u, G), P(s1, v, G), P(s1, v, G - 0.12), P(s0, u, G - 0.12), DOWN);
