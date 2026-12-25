@@ -28,18 +28,18 @@ const LIMITS = {
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
+  'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'far tree where one rides': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
-  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
+  'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'person sits on a street': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'tall grass on paving': 0, 'place without its tall grass': 0, // 597 on 25 December
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
-  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
+  'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
   'plants before a shop door': 0, 'house before a shop name': 0, // a canopy, a balcony, a bay or another house: if yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
@@ -476,7 +476,7 @@ try {
     }
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
-    let people = 0;
+    let people = 0, onGrass = 0; // people; those who sit on the ground
     const ray = new ctx.THREE.Raycaster();
     /** Is a floor of a hand-built model drawn at this height? It goes on around the person: the seat of a chair is no floor. */
     const drawnUnder = (x, y, z) => {
@@ -493,9 +493,10 @@ try {
       const dx = x - c.x, dz = z - c.z, side = dx * c.dz - dz * c.dx, along = dx * c.dx + dz * c.dz; // the doors are at -1.3 m
       return c.visible && Math.abs(along) < 5 && side > -1.9 && side < -1.2 && y > ctx.heightAt(x, z, y) - 0.1 && y < c.y + c.slope * along + 0.85;
     }));
-    for (const s of segments) {
-      if (s.t !== 'road' || s.tu || s.br || !['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c)) continue;
-      const x = s.p[0] / 10, z = -s.p[1] / 10, cell = `${Math.floor(x / 1200)},${Math.floor(z / 1200)}`;
+    const starts = segments.filter((s) => s.t === 'road' && !s.tu && !s.br && ['footway', 'pedestrian', 'living_street', 'residential', 'tertiary'].includes(s.c))
+      .map(({ p: [x, y] }) => [x / 10, -y / 10, `${Math.floor(x / 12000)},${Math.floor(-y / 12000)}`]);
+    for (const [x, z] of [[-2440, -2560], [-2640, -2550], [-2790, -2640]]) starts.push([x, z, `${x},${z}`]); // lawns beyond the old edge, where people sat on the streets
+    for (const [x, z, cell] of starts) {
       if (visited.has(cell)) continue;
       visited.add(cell);
       window.__game.land(x, z);
@@ -508,6 +509,11 @@ try {
           if (seen.has(id)) continue;
           seen.add(id); people++;
           const hit = inside(px, pz, 0.1);
+          const pose = Math.floor(m.geometry.attributes.aAnim.array[i / 4 + 2]); // 3 and 4: on the ground, see people.js
+          if (pose === 3 || pose === 4) {
+            if (z < -2529) onGrass++; // beyond the old edge, in the north
+            if (ctx.farLineAt(px, pz)) list.push(['person sits on a street', px, pz]);
+          }
           if (hit === 'building') list.push(['person inside a building', px, pz]);
           else if (hit === 'water') list.push(['person in the water', px, pz]);
           // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
@@ -616,6 +622,18 @@ try {
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);
+    // The trees of outskirts.js are smooth lumps, to be seen from afar. One rides beyond the old edge too: there trees.js draws them.
+    const { extent_m: [w0, s0, e0, n0] } = await ctx.load('meta');
+    let lumps = 0;
+    ctx.scene.traverse((m) => {
+      if (!/^outskirts-(broad|spruce)$/.test(m.name)) return;
+      for (let i = 0, a = m.instanceMatrix.array; i < a.length; i += 16, lumps++) {
+        const x = a[i + 12], z = a[i + 14];
+        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
+      }
+    });
+    if (onGrass < 10) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
+    if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
