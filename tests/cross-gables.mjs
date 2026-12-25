@@ -1,6 +1,7 @@
 // Villas whose middle bay goes on up past the eaves (src/buildings/cross-gables.js, districts/cross-gables-*.js): the gable stands where it was measured, is closed and faces out, and every
 // line of the list finds its house and is drawn. Without a browser, in a few seconds.
 // Usage: node tests/cross-gables.mjs
+// run-all: 1 s
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import GABLES from '../src/buildings/districts/cross-gables-grimmered.js';

@@ -33,7 +33,7 @@ function along(p, m) {
   return [p[0] / 10, -p[1] / 10];
 }
 
-/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks, least). decks: also below one that lies on a bridge. least: not if it lies lower than that. */
+/** Whether (x, z) lies on the lanes of a street or the bed of a track, or up to `room` m beside it: over(x, z, room, decks, least). decks: also below one that lies on a bridge. least: not where the ground under its middle is lower than that, in m; a deck counts all the same. */
 function streetsNear(segments, near, ground) {
   const grid = new Grid(20), far = 3;
   for (const s of segments) {
@@ -45,9 +45,11 @@ function streetsNear(segments, near, ground) {
     }
   }
   return (x, z, room, decks, least = -Infinity) => {
-    for (const { ax, az, bx, bz, half, deck } of grid.at(x, z)) if ((decks || !deck) && distSqToSegment(x, z, ax, az, bx, bz) < (half + room) ** 2) {
-      const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1)));
-      if (deck || ground(ax + (bx - ax) * t, az + (bz - az) * t) >= least) return true;
+    for (const { ax, az, bx, bz, half, deck } of grid.at(x, z)) {
+      if ((deck && !decks) || distSqToSegment(x, z, ax, az, bx, bz) >= (half + room) ** 2) continue;
+      if (deck || least === -Infinity) return true;
+      const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2 || 1))); // how far along the street the place next to it is
+      if (ground(ax + (bx - ax) * t, az + (bz - az) * t) >= least) return true;
     }
     return false;
   };

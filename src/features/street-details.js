@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
-import { streetY } from '../core/street-height.js';
+import { streetY, thingY } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -359,7 +359,7 @@ const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set([
  */
 function hasGarden(streets, { ring, data }, p, k, x, z) {
   if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
-  return GARDENS.has(data?.c) || (SIDE_STREETS.has(p.cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
+  return GARDENS.has(data?.c) || (SIDE_STREETS.has((p.street ?? p).cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
 }
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
@@ -925,7 +925,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   yield;
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
     ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['signal', ownPoles, post(0.06)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
-    ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
+    ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, foot: thingY, items, parts });
 
   const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, crossSignals: crossSignals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
@@ -947,8 +947,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     kind(bikeGeo(THREE), lambert, all.filter((b) => !b.low), { near: fine.bikeFine });
     yield;
     kind(bikeGeo(THREE), lambert, all.filter((b) => b.low), { near: fine.lowBikeFine });
-    ctx.posts.push({ kind: 'rack', items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
-      { kind: 'bike', items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
+    ctx.posts.push({ kind: 'rack', foot: thingY, items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
+      { kind: 'bike', foot: thingY, items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
     yield;
     const { seats, pots } = yield* placeSeats(ctx, streets);
     counts.seats = seats.length; counts.pots = pots.length;
@@ -958,16 +958,16 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       const o = out + ARSENAL.half;
       return { x: ARSENAL.x + along * ARSENAL.ux - o * ARSENAL.uz, z: ARSENAL.z + along * ARSENAL.uz + o * ARSENAL.ux, rot: Math.atan2(-ARSENAL.uz, ARSENAL.ux) + turn };
     });
-    ctx.posts.push({ kind: 'planter', items: tubs, parts: [[-0.3, 0, 0.3, 0, 0.4]] });
+    ctx.posts.push({ kind: 'planter', foot: thingY, items: tubs, parts: [[-0.3, 0, 0.3, 0, 0.4]] });
     if (pots.length) ctx.later('potted-trees', async ({ texture }) => {
       const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 }), leaves = clearLens(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }));
       kind(potGeo(THREE), lambert, pots); kind(tubGeo(THREE), lambert, tubs);
       kind(crownGeo(THREE), leaves, pots); kind(ivyGeo(THREE), leaves, tubs);
       ctx.prepare(all, true);
-      ctx.posts.push({ kind: 'pot', items: pots, parts: [[0, 0, 0, 0, 0.42]] });
+      ctx.posts.push({ kind: 'pot', foot: thingY, items: pots, parts: [[0, 0, 0, 0, 0.42]] });
       lx = Infinity;
     }, { standard: true });
-    ctx.posts.push({ kind: 'seat', items: seats, parts: [[-0.75, 0, 0.75, 0, 0.25]] });
+    ctx.posts.push({ kind: 'seat', foot: thingY, items: seats, parts: [[-0.75, 0, 0.75, 0, 0.25]] });
     lx = Infinity; // draw them now
   }
 
@@ -982,7 +982,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   if (farShelter) ctx.streetDetails.addShelters = (list) => {
     const more = [...shelters, ...list]; // `shelters` itself is in ctx.posts already
     for (const k of kinds) if (k.items === shelters) k.items = more;
-    ctx.posts.push({ kind: 'shelter', items: list, parts: GLASS });
+    ctx.posts.push({ kind: 'shelter', foot: thingY, items: list, parts: GLASS });
     lx = Infinity;
   };
 
@@ -995,7 +995,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
         if (d > VIEW) continue;
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
-        o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
+        o3.position.set(it.x, thingY(ctx, it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
         o3.rotation.set(0, it.rot, it.lean || 0);
         o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
@@ -1017,7 +1017,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       const t = (clock + s.phase) % 24;
       const [y, c] = t < 9 ? [2.55, GREEN] : t < 11 ? [2.83, AMBER] : t < 23 ? [3.11, RED] : [2.83, AMBER];
       const fx = Math.sin(s.rot), fz = Math.cos(s.rot);
-      o3.position.set(s.x + fx * 0.175, ctx.heightAt(s.x, s.z) + y, s.z + fz * 0.175);
+      o3.position.set(s.x + fx * 0.175, thingY(ctx, s.x, s.z) + y, s.z + fz * 0.175);
       o3.rotation.set(0, s.rot, 0);
       o3.updateMatrix();
       lit.setMatrixAt(n, o3.matrix);
@@ -1028,7 +1028,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
     for (const what in figures) figures[what].count = 0;
     for (const k of crossKinds) for (const s of k.near) {
-      const green = mayCross(clock, s.phase), ground = ctx.heightAt(s.x, s.z);
+      const green = mayCross(clock, s.phase), ground = thingY(ctx, s.x, s.z);
       lampsOf(s, green, (what, x, y, z) => {
         const m = figures[what];
         o3.position.set(x, ground + y, z);

@@ -1,6 +1,6 @@
 // Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the long planted beds on the paving east of it, and what grows in the
 // courtyards behind them, between the terraces in Skår and between the stepped homes in Mölndal.
-// Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js.
+// Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js. The last containers and heaps stand in the works yard in Skår, 2170, 1800.
 import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInRing } from '../core/geo.js';
@@ -93,9 +93,11 @@ export default {
       ctx.scene.add(shrubs);
     }
 
-    const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
-    mesh.name = 'kalleback-site';
-    mesh.castShadow = mesh.receiveShadow = true;
-    ctx.scene.add(mesh);
+    for (const [name, here] of [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400]]) { // far apart, each drawn only when it is in sight
+      const mesh = new Mesh(mergeGeometries(parts.filter((g) => here(g.attributes.position.getZ(0)))), new MeshLambertMaterial({ vertexColors: true }));
+      mesh.name = name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      ctx.scene.add(mesh);
+    }
   },
 };

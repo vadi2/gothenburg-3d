@@ -57,12 +57,14 @@ Until 25 December a cycle path ended at every underpass and began again behind i
 mouth. 20 of the city's short tunnels for bikes and walkers are measured that way: `fl` in `roads.json`, the height of the floor at both ends in dm. `level_streets.py` digs the paths in front down to it, and `src/core/underpasses.js` cuts the
 tunnel out, 2.4 m high inside, with ways up of at most 15%; `src/features/tunnel-mouths.js` builds it as it builds the highways' tunnels. Its roof covers every lane, track and path above it; where the drawn tunnel is too short for that it
 gets up to 14 m longer. 12 of them can be ridden through: Klippan (-2573, 1144), Oscarsleden (-3303, 1922), Högsboleden (-2805, 3585), Per Dubbsgatan (-790, 2125), Ullevigatan (1407, -16), Boråsleden (2526, 2234), the E6 at Sofierogatan (1840, 1585), Lundbyleden (-707, -1349)
-and (-512, -1538), (3448, -1628), and two for walkers, (-3690, 2937) and (-2743, 1546). `tests/underpasses.mjs` holds them to it.
-- Eight are measured but not built: a street or another path lies across the ramp before it has come up, or the path ends down there. (-3460, 2066), (2246, 2458), (-3690, -1530), (-3414, -1080), (-3373, -1008), (-3956, -2342),
-  (2235, -2484) and (3469, -1910).
-  Streets above and in front of a measured underpass lie at their measured height (`level_streets.py`): the E6 at Sofierogatan lay 5 m too low until 25 December, and had no room for a path under it.
+and (-512, -1538), Munkebäcks Allé (3448, -1628), and two for walkers, (-3690, 2937) and (-2743, 1546). `tests/underpasses.mjs` holds them to it.
+- Eight are measured but not built. At four a street or another path lies across the ramp before it has come up, or the path ends down there: (2246, 2458), (-3690, -1530), (-3414, -1080) and (2235, -2484).
+  At the other four the tunnel can't be made long enough to come out from under what lies above: it would take more than 14 m, the path in front is too short, or several paths meet at the mouth: (-3460, 2066), (-3373, -1008), (-3956, -2342) and (3469, -1910).
+- Streets above and in front of a measured underpass lie at their measured height (`level_streets.py`), except near a bridge or the mouth of another tunnel, where the ground stays as it was: (2246, 2458), (3469, -1910) and, in part, (-3460, 2066).
+  The E6 at Sofierogatan lay 5 m too low until 25 December, and had no room for a path under it.
 - The scan is not clear, or older than the underpass, at (-3672, -57), (-1961, 3664), (548, 3061), (-813, 2355), (1689, 2278), (-842, -1460), (-548, -1503), (2197, -2068), (1993, -2029), (3474, -1859) and (4204, -877), and for the
   footways at (-1241, 1245), (2397, 843), (-3846, -709), (-1887, -1526) and (2231, -2312). There the path still ends.
+- (-548, -1503) under Hamnbanan and its slip road: the photo of 2025 has ramps from about x -583 to -563 and from -531 to -505. The scan has level ground there on both sides of the bank, so the floor is not known.
 - No photo was compared: walls and portals are plain concrete everywhere, though some are tiled or painted.
 
 ### Beside a house
@@ -138,11 +140,14 @@ once paths were as wide as they are, met kerbs and decks without a step, and sto
 
 | | Before | Now | Worst |
 |---|---|---|---|
-| No path within 5 m of the real one | 856 m | 666 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
-| Narrower than 2 m | 27.3 km | 330 m | Skånegatan, 320 m |
-| Steps of over 6 cm | 260 places | 42 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
-| Wall or water in the way | 2 or 3 places | none | |
-| Something standing on it | 33 places | 8 places | rails at both ends of Älvsborgsbron, -3711, 2247; lamps and signs on Södra Vägen and Skånegatan |
+| No path or lane within 5 m of the real one | 856 m | 234 m | north bank at -1013, -939, 212 m; the underpass at -536, -1503 |
+| Narrower than 2 m, or than 1.5 m if one-way | 27.3 km | 36 m | Skånegatan at 1051, 301, 18 m |
+| Steps of over 6 cm | 260 places | 27 places | 8 on Dag Hammarskjöldsleden, 6 on the south bank; the highest, 43 cm, at -378, -1502 |
+| Wall or water in the way | 2 or 3 places | 3 places | 235, -606; 1253, 1143 |
+| Something standing on it | 33 places | 5 places | rails at both ends of Älvsborgsbron, -3711, 2247; masts at 1187, 1107, -863, 2343 and 2085, 2832 |
+
+"Now" is 25 December. The 212 m on the north bank are not a gap in the game: the map has a temporary path there, across a building site, and the game keeps the whole path beside it.
+A lane painted on the street for bikes only counts as a path since that day.
 
 **Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired, the first two in `src/bridges/plan.js`, the third in `ctx.heightAt` of `src/features/bridges.js`:
 the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river

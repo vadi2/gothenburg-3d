@@ -72,7 +72,7 @@ const HOUSES = [
   [-3783.9, 397.7, 'whiteCourt'], [-3788.2, -610.5, 'clubCream'], [-3359, 382.7, 'clubDark'], [-3033.8, -541.8, 'brickLow'], [-3030.8, -423.4, 'copperVilla'],
   [-3640.9, 25.5, 'careHips'], [-3635.1, -14.6, 'careDormers'], [-3760.5, 71, 'brownRow'], [-3800.4, 31, 'brownRow'], [-3217.3, 552.7, 'wasteHall'], [-3744.2, -16.5, 'blueGreyHall'],
   [-3713.6, -120.1, 'brownHips'], [-2991.8, -462.7, 'nurseryDark'], [-3452.1, -331.7, 'nurseryGrey'], [-2988.4, -2367.9, 'nurseryBrown'],
-  [-3015.6, -2394.2, 'schoolRed'], [-3045.2, -2448.3, 'schoolRed'],
+  [-3015.6, -2394.2, 'schoolRed'], [-3041.9, -2450, 'schoolRed', 0, 0, '#66757e'], [-3047.6, -2449.5, 'schoolRed', 0, 0, '#66757e'],
 ];
 
 export const settle = (buildings) => {

@@ -48,12 +48,17 @@ export function curtain(f, e, y0, y1, storey, step, glass, strip, { lit = 0.4, s
     if (solid) wall(f, e, top, y + h, strip);
   }
 }
+/** A thin shade line every `step` metres along a wall, from y0 to y1 (a height or, under a gable, a function of (x, z)), broken at the `holes` [distance, width, sill, height]; f.holes(e) gives those of the windows drawn so far. */
+export function joints(f, e, y0, y1, shade, holes = [], step = 0.3) {
+  for (let t = step; t < e.len; t += step) {
+    let parts = [[y0, typeof y1 === 'function' ? y1(...at(e, t)) : y1]];
+    for (const [m, w, y, h] of holes) if (Math.abs(t - m) < w / 2 + 0.09) parts = parts.flatMap(([a, b]) => [[a, Math.min(b, y - 0.08)], [Math.max(a, y + h + 0.08), b]]);
+    for (const [a, b] of parts) if (b > a) f.block(...at(e, t), ...e.n, 0.035, a, b, 0.02, shade);
+  }
+}
 /** A wall of upright boards from y0 to y1, a thin shade line at every joint, with `holes` [distance, width, sill, height, options]. */
 export function boarded(f, e, y0, y1, shade, holes = []) {
-  for (let t = 0.3; t < e.len; t += 0.3) {
-    const hole = holes.find(([m, w]) => Math.abs(t - m) < w / 2 + 0.09);
-    for (const [a, b] of hole ? [[y0, hole[2] - 0.08], [hole[2] + hole[3] + 0.08, y1]] : [[y0, y1]]) if (b > a) f.block(...at(e, t), ...e.n, 0.035, a, b, 0.02, shade);
-  }
+  joints(f, e, y0, y1, shade, holes);
   for (const [m, w, y, h, o] of holes) f.window(...at(e, m), ...e.n, y, w, h, { fw: 0.07, out: 0.05, depth: 0.09, bars: [0, 0], lit: 1, ...o });
 }
 export const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);
@@ -211,6 +216,11 @@ export function facade(p, seed = 1, litGlass = ROOM) {
         f.quad(frame, t[0], t[2], r[2], r[0], [0, 1, 0]); f.quad(frame, t[1], t[2], r[2], r[1], [0, 1, 0]);
       }
     },
+    /** The windows and doors drawn so far in wall `e`, as [distance, width, sill, height]. */
+    holes: (e) => openings.filter((o) => o.nx * e.n[0] + o.nz * e.n[1] > 0.999 && Math.abs((o.x - e.a[0]) * e.n[0] + (o.z - e.a[1]) * e.n[1]) < 0.12).map((o) => {
+      const us = o.line.map((q) => q[0]), vs = o.line.map((q) => q[1]), low = Math.min(...vs);
+      return [((o.x - e.a[0]) * (e.b[0] - e.a[0]) + (o.z - e.a[1]) * (e.b[1] - e.a[1])) / e.len, Math.max(...us) - Math.min(...us), o.y + low, Math.max(...vs) - low];
+    }),
     /** `n` windows evenly along a wall. opts.margin = free wall at both ends, opts.skip(i), opts.at(i) = extra options. */
     row(e, n, y, w, h, o = {}) {
       const m = o.margin ?? 0, step = (e.len - 2 * m) / n;
