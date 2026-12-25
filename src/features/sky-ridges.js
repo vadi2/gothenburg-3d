@@ -104,7 +104,7 @@ function hazeOnly({ THREE, terrain: T }) {
         #else
         if ( length( vAirWay ) < fogFar ) discard; // the distance perf.js goes by
         vec3 lit = texture2D( land, vPlace ).rgb * dot( fogColor, vec3( 0.4 ) ); // as light as the day is
-        gl_FragColor.rgb = mix( lit, airColor() * airShade(), airMost() );
+        gl_FragColor.rgb = mix( lit, airColor( vAirWay ) * airShade(), airMost() );
         #endif`);
   };
   return material;

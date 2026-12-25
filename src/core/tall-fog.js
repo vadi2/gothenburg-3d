@@ -45,9 +45,9 @@ patch('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;
 patch('fog_pars_fragment', 'uniform float fogFar;', `uniform float fogFar;
 uniform vec4 airGlow;
 uniform vec2 airSun;
-// The colour of the horizon in this direction, as low in the dome.
-vec3 airColor() {
-  float toSun = max( 0.0, dot( normalize( vAirWay.xz + 1e-5 ), airSun ) );
+// The colour of the horizon this way (in the city's axes), as low in the dome.
+vec3 airColor( vec3 way ) {
+  float toSun = max( 0.0, dot( normalize( way.xz + 1e-5 ), airSun ) );
   return mix( fogColor, airGlow.rgb, airGlow.a * toSun * toSun * toSun );
 }
 ${LOOK_DOWN}
@@ -62,13 +62,22 @@ vec3 airShade() {
 }
 // From up there the land is never quite lost, until it ends.
 float airMost() { return 1.0 - 0.18 * airAloft() * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) ); }`);
+// The colour of the horizon as light, for panes that mirror it. `without`: what they mirror in a scene without fog.
+ShaderChunk.fog_pars_fragment += `
+vec3 airMirrored( vec3 way, vec3 without ) {
+  #ifdef USE_FOG
+    return sRGBTransferEOTF( vec4( airColor( way ), 1.0 ) ).rgb;
+  #else
+    return without;
+  #endif
+}`;
 patch('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
   // In rain it shows against the clouds from the street, but from high up it would float in the grey.
   float tallShare = smoothstep( 6.0, 80.0, vTall ) * ( 1.0 - ( 1.0 - airDry() ) * smoothstep( 80.0, 250.0, cameraPosition.y ) );
   float tallMost = mix( 1.0, min( 1.0, 0.55 + 0.07 * vFogDepth / fogFar + 0.24 * ( 1.0 - airDry() ) ), tallShare );
   // Air in front of something dark is not as bright as the whole sky behind it.
   vec3 tallShade = 1.0 - vec3( 0.36, 0.29, 0.21 ) * smoothstep( tallMost, 1.0, fogFactor ) * tallShare * smoothstep( 1.0, 0.8, tallMost );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, airColor() * min( tallShade, airShade() ), min( fogFactor, min( tallMost, airMost() ) ) );`);
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, airColor( vAirWay ) * min( tallShade, airShade() ), min( fogFactor, min( tallMost, airMost() ) ) );`);
 
 const made = new WeakMap(); // position -> aTall; tiles of one mesh share their corners
 
