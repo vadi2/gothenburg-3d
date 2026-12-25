@@ -75,7 +75,7 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, ramps, stats }) => {
+    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, ramps, gateTops, stats }) => {
       group.clear();
       draw(group, { tiles, stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
@@ -96,10 +96,11 @@ export default {
       ctx.buildings.entrances = entrances;
       ctx.buildings.edges = edges;
       ctx.buildings.walls = walls;
+      ctx.buildings.gateTops = new Map([...gateTops].map(([i, y]) => [buildings[i], y]));
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata) and `walls`, see extrude.js; `data` is final at once.
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
     ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;
