@@ -11,4 +11,10 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
   },
+  // The court of the school in the wood in Mölndal (2170, 4015), off the photo of 2021: its eastern edge stands on a wall over the path. How high both are is a guess.
+  'The school in the wood': {
+    ...none, area: [21000, -39800, 22100, -39800, 22100, -40500, 21000, -40500],
+    look: { tall: 0.8, luck: 0.2 },
+    wall: [[9, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
+  },
 };

@@ -1,5 +1,6 @@
 // Beyond the southern edge of the map in Mölndal, up to z 4620: offices, halls and shops on both sides of the river and the motorway, the houses on the slope behind Krokslätts Fabriker, and
 // the hotel tower. Outlines, roofs and heights: pipeline/south-edge.json. What is measured and what is a guess: docs/reference/south-edge.md.
+import { ATRIUM, DECK as SOUTH_DECK, PLANT } from './molndal-south-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
@@ -19,12 +20,6 @@ const RIDGES = [0, 1, 2, 3, 4, 5].map((k) => {
   return { at: [x, z, x + 5, z + 29.7, x + 9, z + 29, x + 4, z - 0.7], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 };
 });
 const TOP = [{ at: [3006.5, 4440.6, 3032.6, 4435.7, 3037.5, 4464.5, 3009.2, 4469.4], skin: 'tarred', walls: 3.2 }];
-const ATRIUM = [{ at: [2944.6, 4425.8, 2955.8, 4424, 2960.8, 4468.1, 2948.2, 4456.4], skin: 'light', walls: 1.5, rise: 1.5 }];
-const PLANT = [
-  { at: [2911.3, 4489.7, 2950, 4482.5, 2951.8, 4494.2, 2913.3, 4501], skin: 'sheet', walls: 1.8, rows: 3, fill: 0.6 },
-  { at: [2914, 4502.3, 2952.2, 4496, 2953.6, 4506.8, 2915.8, 4517.6], skin: 'sheet', walls: 1.8, rows: 3, fill: 0.6 },
-  { at: [2919.4, 4550, 2932.9, 4539.2, 2935.6, 4547.3, 2922.1, 4557.2], skin: 'tarred', walls: 2.6 },
-];
 const TOWER_TOP = [{ at: [2594.7, 4372.9, 2614, 4371.6, 2614.7, 4388.2, 2595.6, 4389.6], skin: 'dark', walls: 0.6 }];
 const SKYLIGHTS = [{ at: [3016.8, 4332.4, 3020.9, 4331.7, 3025.4, 4362.1, 3021.3, 4362.8], skin: 'glass', rise: 1, walls: 0.4 }, { at: [3026.8, 4330.2, 3030.8, 4329.5, 3035.1, 4360.1, 3031.2, 4360.8], skin: 'glass', rise: 1, walls: 0.4 }, { at: [3036.6, 4328.3, 3040.2, 4327.5, 3044.7, 4358, 3041.1, 4358.7], skin: 'glass', rise: 1, walls: 0.4 }];
 const SHOP_LIGHTS = [{ at: [2582.1, 4502.8, 2610, 4500.9, 2610.4, 4504.3, 2582.5, 4506.3], skin: 'glass', rise: 0.6, walls: 0.3 }, { at: [2583, 4513.1, 2610, 4511.1, 2610.4, 4514.2, 2583.4, 4516.2], skin: 'glass', rise: 0.6, walls: 0.3 }];
@@ -72,7 +67,7 @@ export const LOOKS = {
   seGabledDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.1, sheet: '#6a6e6d', span: 18 }),
   seGreen: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2', noPlant: 1 }),
   seCanopy: { style: INDUSTRY, walls: ['#d5d1c0'], blind: 1, gable: '#d5d1c0', roof: 'flat', felt: '#c9c4b2', cap: '#d5d1c0', noPlant: 1 },
-  seDeck: hall(['#a9aaa6'], { felt: '#a3a19d', cap: '#b9bab6', noPlant: 1 }),
+  seDeck: { style: INDUSTRY, plain: 1, blind: 1, paved: 1, street: 1, hall: 4, walls: ['#3b3c3c'], gable: '#3b3c3c', bands: { col: '#a9aaa6', from: 0, to: 0.4 }, roof: 'flat', deck: ['#a3a19d'], cap: '#b9bab6', board: 1, noPlant: 1, works: SOUTH_DECK },
   // Its open sides as in parking-west.js: dark between bands of concrete.
   seDeckOpen: {
     style: INDUSTRY, plain: 1, blind: 1, paved: 1, street: 1, hall: 4, walls: ['#3b3c3c'], gable: '#3b3c3c', bands: { col: '#8d8e8a', from: 0, to: 0.4 }, roof: 'flat', deck: ['#85847f'], cap: '#9b9c98', board: 1, noPlant: 1, works: DECK,
@@ -105,7 +100,7 @@ const HOUSES = {
   seTiled: [[2648.3, 4201.9], [3142.8, 4335.4]],
   seLong: [[2557.9, 4254.6]],
   seK21: [[2591.6, 4253.8]],
-  seDeck: [[2964.6, 4611.9]],
+  seDeck: [[2964.6, 4611.9, 124, 1]],
   seDeckOpen: [[2534.9, 4360, 132, 1]], // a guess: at 12 m, as in the data, the hill came through the roof in its south-western corner
   seHotelMid: [[2601.6, 4345.9]],
   seHotelLow: [[2587.2, 4352.4]],
