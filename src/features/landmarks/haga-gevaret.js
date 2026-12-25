@@ -65,7 +65,6 @@ function rich(p, f, drop) {
   f.walls(B.ring, y0, y, L.boards); for (const e of [B.left, B.face, B.right]) f.quad(L.trim, V(off(e.a, M.n, -0.7), y0 - 0.5), V(off(e.b, M.n, -0.7), y0 - 0.5), V(e.b, y0), V(e.a, y0), [e.n[0], -1, e.n[1]]); p.prism(p.grow(B.ring, 0.4), y - 0.15, y + 0.02, L.trim, RED); f.slope(p.grow(B.ring, 0.4), out(-1.35), y + 0.02, y + 1.3, RED);
   const axes = spread(0.15, B.face.len - 0.15, 6), pitch = axes[1] - axes[0]; floors(G, axes, S, L);
   for (const [i, t] of axes.entries()) { G.hood(t, S[0] + 1.94, 1.55, L.trim, i % 2 ? 'tri' : 'arc', 0.36); G.block(t, 1.15, S[1] - 0.68, S[1] - 0.32, 0.06, L.trim); if (i) G.block(t - pitch / 2, 0.22, y0, 9.75, 0.07, L.trim); }
-  G.lines(Array.from({ length: 26 }, (_, i) => y0 + 0.2 + i * 0.21), 0.025, L.shade);
   for (const e of [B.left, B.right]) front(f, e).window(e.len / 2, S[0], 0.5, 1.8, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.09, out: 0.04, depth: 0.1 }), front(f, e).window(e.len / 2, S[1], 0.5, 1.8, { frame: L.trim, bar: SASH, bars: [0, 1], fw: 0.09, out: 0.04, depth: 0.1 });
   // The border under the eaves: a ledge, a row of square fields, small teeth and close brackets.
   for (const e of [B.left, B.face, B.right]) {

@@ -204,7 +204,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
           mat2 lay = lap ? mat2(0.0, -BOARDS, BOARDS, 0.0) : mat2(photoKind == 6 && vPane > 1.5 ? 0.5 : 1.0);
           sPhoto = photoPick(photoKind, lay * vSurf, lay * alongX, lay * alongY); sPhoto.tilt *= photoOn;
           if (lap) sPhoto.tilt = vec2(-sPhoto.tilt.y, sPhoto.tilt.x);
-          if (vKind < 0.5) sPhoto.tilt *= 0.5; // paint has smoothed what is under it
+          if (vKind < 0.5) sPhoto.tilt *= 0.3; // paint has smoothed what is under it
         }
         diffuseColor.rgb = surface(diffuseColor.rgb);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
@@ -434,7 +434,7 @@ vec3 surface(vec3 c) {
     c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
   if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
-  if (k == 0) return c * mix(vec3(1.0), sPhoto.tint, 0.6 * photoOn);
+  if (k == 0) return c * mix(vec3(1.0), sPhoto.tint, 0.35 * photoOn);
   if (k == 7 && vPane > 0.5) return boarded(c, p);
   if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
   vec3 real = c * sPhoto.tint;

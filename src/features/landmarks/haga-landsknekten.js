@@ -94,7 +94,7 @@ function shopfront(p, f, F, L) {
 }
 
 function corner(p, f, drop) {
-  const L = { band: 3, eave: 9.1, boards: paint('#e6e1cd', 'lap'), shade: flat('#b9b4a0'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
+  const L = { band: 3, eave: 9.1, boards: paint('#e6e1cd', 'lap'), frieze: paint('#e5e0cc', 'battens'), trim: flat('#ece8da'), clay: plaster('#cfc9b6'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
   const E = round(CORNER), [west, yardS, yardW, lower, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
   for (const [e, ts, doors] of [[north, AXES[1], [3]], [east, spread(0.6, east.len - 0.8, 12), null], [cut, [cut.len / 2], [0]]]) {
@@ -102,7 +102,7 @@ function corner(p, f, drop) {
     if (doors) ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, e === cut ? 1.35 : 1.15, 2.6); const s = low(p, e, t, 0.55); F.window(t, s, 1.15, 2.7 - s, { ...SHOP(L.clay, 1.15), bar: BLUE }); });
     else shopfront(p, f, F, L);
     // A band of upright boards between the ground floor and the first row of windows; level boards only above it.
-    F.keep(0, e.len, 0, FRIEZE + 0.12); skin(p, f, F, L); for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) F.block((e.len * i) / n, 0.05, L.band + 0.24, FRIEZE, 0.02, L.shade);
+    F.keep(0, e.len, 0, FRIEZE + 0.12); skin(p, f, F, L); F.block(e.len / 2, e.len, L.band + 0.24, FRIEZE, 0.02, L.frieze);
     ledge(f, e, FRIEZE, FRIEZE + 0.1, 0.1, L.trim); if (e !== cut) F.drain(e === north ? e.len - 0.2 : 0.3, -drop, y - 0.3, PALE, 0.12);
   }
   const K = mid(meet(east, north, 0), yardS.b), R0 = mid(west.a, west.b), R1 = mid(south.a, south.b), [[s1, c0], [, c1], [, n1]] = eaves(f, E, L.streets, y, 0.6, L.trim, 0.9);
