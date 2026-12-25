@@ -37,12 +37,12 @@ function block(p, f, drop) {
   const ground = (w, t) => p.ground(...at(w, t, 0.8));
   let count = 0;
   /** One opening; where the ground has climbed to its sill it becomes the shop door or window of that storey, and lower ones are left out. */
-  const window = (w, t, sill, tall = TALL, wide = W) => {
+  const window = (w, t, sill, tall = TALL, wide = W, drops = true) => {
     const low = Math.max(sill, ground(w, t) + 0.35); if (sill + tall - low < 1) return;
     f.window(...at(w, t), ...w.n, low, wide, sill + tall - low, { frame: SASH, fw: 0.04, out: 0.01, bars: [0, 1], thick: 0.05, depth: 0.24, glass: count++ % 5 < 1 ? ROOM : UNLIT });
     if (tall !== TALL) return; // towards the streets: a head of brick with a drop at either side
     f.fine.block(...at(w, t), ...w.n, wide + 0.6, sill + tall + 0.06, sill + tall + 0.36, 0.09, HEAD);
-    for (const s of [-1, 1]) f.fine.block(...at(w, t + s * (wide / 2 + 0.2)), ...w.n, 0.2, sill + tall - 0.55, sill + tall + 0.06, 0.07, HEAD);
+    if (drops) for (const s of [-1, 1]) f.fine.block(...at(w, t + s * (wide / 2 + 0.2)), ...w.n, 0.2, sill + tall - 0.55, sill + tall + 0.06, 0.07, HEAD);
   };
 
   const inner = p.grow([A, B, C, D, E, F, G, H, I], -STRIP), [Ai, Bi, Ci, , , , , Hi, Ii] = inner;
@@ -56,7 +56,7 @@ function block(p, f, drop) {
       if (sill > Math.min(ground(w, 0.5), ground(w, w.len - 0.5))) for (const [t0, t1] of w === south && k > 2 ? [[0, GATE_AT - 1.7], [GATE_AT + 1.7, w.len]] : [[0, w.len]]) f.fine.block(...at(w, (t0 + t1) / 2), ...w.n, t1 - t0, sill - 0.24, sill - 0.08, 0.05, BAND);
       for (const [t0, t1, n] of groups) for (let i = 0; i < n; i++) {
         const t = t0 + 0.55 + ((t1 - t0 - 1.1) * (i + 0.5)) / n;
-        if (w !== south || Math.abs(t - GATE_AT) > 1.7 || k < 3) window(w, t, sill);
+        if (w !== south || Math.abs(t - GATE_AT) > 1.7 || k < 3) window(w, t, sill, TALL, W, (t1 - t0 - 1.1) / n > 2.05); // closer together there is no room for the drops
       }
     }
   };
@@ -88,7 +88,7 @@ function block(p, f, drop) {
     const n = Math.floor(y.len / 2.4);
     for (let k = 0; k < 6; k++) for (let i = 0; i < n; i++) window(y, ((i + 0.5) / n) * y.len, k ? TOP_SILL + 0.2 - k * STOREY : EAVES - 1.3, k ? 1.9 : 1.3, 1.25);
   }
-  wall(edge(G, H), EAVES - 6, DECK, PALE); // stands out above the house next door
+  wall(edge(G, H), EAVES - 6, EAVES, PALE); f.quad(PALE, V(G, EAVES), V(H, EAVES), V(Hi, DECK), V(G, DECK), [1, 0, 0]); // stands out above the house next door
 
   // Flat roofs: the street wing, the west end, the wing along the motorway, and the higher block between the yards.
   fan(ROOF, DECK, Ai, Bi, a, e); fan(ROOF, DECK, Bi, Ci, D, E, b, a); fan(ROOF, DECK, Ii, Ai, e, d); fan(ROOF, DECK, Ii, d, c, F, G, Hi);

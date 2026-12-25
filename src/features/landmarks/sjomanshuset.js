@@ -2,16 +2,16 @@
 // under three roofs: a steep dark one with a gable in its middle, the tower's cap, and a low saddle roof of red tiles.
 // Fronts, windows, colours, yard and years: the city museum's report on the house (Göteborgs stadsmuseum, Kulturmiljörapport 2017:01), with photos of every side; outlines of the
 // roofs: the city's aerial photo of 2025; every eaves line: the city's survey. Guesses: how high the ridges rise, exact places of the yard's windows. The hostel's sign has no emblem here.
-// Local frame: +z = the front to the street, x along it uphill towards the west, y = 0 at the sill of the gate.
+// Local frame: +z = the front to the street, x along it uphill towards the west, y = 0 a little above the pavement in the gate.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, rect } from './facade.js';
+import { at, edges, lid, rect } from './facade.js';
 import { ivy } from './klippan-chapel.js';
 
 const flat = (hex) => paint(hex, 0), tile = (hex) => paint(hex, 'tile');
 const PLASTER = flat('#ddd9cf'), TRIM = flat('#e4e1d9'), FOOT = flat('#cdc8bd'), SILL = flat('#8f8b83'), SASH = flat('#e9e8e3'), RED_SASH = flat('#6b2a30'), GARAGE = paint('#6b2a30', 'wood'), BRICK = paint('#8a4a38', 'brick'), PASSAGE = flat('#4b4842'), STONE = flat('#a59c8e');
 const DARK = tile('#64402f'), RED = tile('#8d5745'), SHEET = paint('#8b908f', 'copper'), BROWN = flat('#46342d'), VENT = flat('#4c5254'), GREEN = flat('#7f9c8b'), IRON = flat('#26282b'), BLUE = flat('#2b3a55'), ORANGE = flat('#c98235');
 
-// Along the front: the east end, the bay under the gable, the tower, the west end. Heights over the gate's sill (9.5 m above the sea).
+// Along the front: the east end, the bay under the gable, the tower, the west end. Heights over y = 0, which lies 9.5 m above the sea.
 const EAST = -19.6, BAY = [-15.4, -9], TOWER = 3.05, WEST = 17.85, BACK = -10.2;
 const LOW = 3.2, KNEE = [1.1, 5.1], BAY_TOP = 5.5, HIGH = 6.2, TOWER_TOP = 8.1; // eaves; the break of the steep roof: metres in from the wall, height
 const RIDGE = BACK / 2, LOW_RIDGE = 6.8, HIGH_RIDGE = 8.3;
@@ -68,7 +68,7 @@ function house(p, f, drop) {
   const sill = p.ground(10.65, 0.5) + 0.05;
   f.window(10.65, 0, 0, 1, sill, 1.1, 2.75 - sill, { ...pane, bars: [1, 3], depth: 0.22 });
   for (const x of [9.75, 11.55]) f.fine.block(x, 0, 0, 1, 0.14, 2.8, 3.1, 0.24, IRON);
-  roof(-TOWER, WEST, [[0.34, HIGH, RED], [RIDGE, HIGH_RIDGE, RED], [BACK - 0.34, HIGH, RED]], HIGH, [1, 1], 0.12);
+  roof(TOWER, WEST, [[0.34, HIGH, RED], [RIDGE, HIGH_RIDGE, RED]], HIGH, [0, 1], 0.12); roof(-TOWER, WEST, [[RIDGE, HIGH_RIDGE, RED], [BACK - 0.34, HIGH, RED]], HIGH, [1, 1], 0.12); // behind the tower only the slope to the yard
 
   // The tower over the gate, with a cap of four slopes.
   const tower = rect(-TOWER, TOWER, -6, 0.22), [, , frontT] = edges(tower);
@@ -77,9 +77,10 @@ function house(p, f, drop) {
   p.limb([0, 9.6, -2.9], [0, 10.7, -2.9], 0.03, 0.03, IRON, 5); f.quad(IRON, [0.02, 10.35, -2.9], [0.55, 10.35, -2.9], [0.55, 10.62, -2.9], [0.02, 10.62, -2.9], [0, 0, 1]); f.quad(IRON, [0.02, 10.35, -2.91], [0.55, 10.35, -2.91], [0.55, 10.62, -2.91], [0.02, 10.62, -2.91], [0, 0, -1]);
   for (const s of [-1.25, 1.25]) { look(frontT, TOWER + s, 4.35, 1.35, 0.95); f.window(s, 0.22, 0, 1, 6.65, 0.62, 0.36, { ...pane, fw: 0.04, bars: [0, 0], arch: true }); }
   // An open arch with a grille of iron, before the dark of the passage.
-  f.window(0, 0.22, 0, 1, 0.02, 2.05, 3.1, { frame: PLASTER, fw: 0.1, out: 0.03, bars: [0, 0], arch: true, glass: PASSAGE, depth: 0.6 });
-  for (let i = -6; i <= 6; i++) { const x = i * 0.15; p.limb([x, 0.05, 0.1], [x, 2.05 + Math.sqrt(1 - x * x), 0.1], 0.016, 0.016, IRON, 4); }
-  for (const y of [0.12, 0.95, 1.12, 2.05, 2.22]) p.box(2, 0.05, 0.05, IRON, 0, y, 0.1);
+  const foot = p.ground(0, 0.6) + 0.03;
+  f.window(0, 0.22, 0, 1, foot, 2.05, 3.12 - foot, { frame: PLASTER, fw: 0.1, out: 0.03, bars: [0, 0], arch: true, glass: PASSAGE, depth: 0.6 });
+  for (let i = -6; i <= 6; i++) { const x = i * 0.15; p.limb([x, foot + 0.03, 0.1], [x, 2.05 + Math.sqrt(1 - x * x), 0.1], 0.016, 0.016, IRON, 4); }
+  for (const y of [foot + 0.1, 0.95, 1.12, 2.05, 2.22]) p.box(2, 0.05, 0.05, IRON, 0, y, 0.1);
   f.block(0, 0.22, 0, 1, 0.42, 3.5, 4.1, 0.07, STONE); f.block(0, 0.22, 0, 1, 0.28, 3.36, 3.5, 0.06, STONE); // the seal of 1753 from an older house
   // The round sign, seen from up and down the street, and the flagpole over the seal.
   for (const n of [-1, 1]) { p.disc(0.55, BLUE, 0.75, 6.15, 1.05, n, 0, 0.06); p.disc(0.46, ORANGE, 0.75, 6.15, 1.05, n, 0, 0.08); }
@@ -105,13 +106,13 @@ function yard(p, f, drop, { yardE, yardW, look, cornice }) {
   for (const [ring, top] of wings) {
     f.walls(ring, -drop, top, PLASTER); cornice(ring, top);
     const g = p.grow(ring, 0.34), c = [ring.reduce((s, v) => s + v[0], 0) / ring.length, ring.reduce((s, v) => s + v[1], 0) / ring.length];
-    f.slope(g, g.map(([x, z]) => [c[0] + (x - c[0]) * 0.12, c[1] + (z - c[1]) * 0.6]), top, top + 0.7, SHEET);
-    f.quad(SHEET, ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [c[0] + a * 0.6, top + 0.7, c[1] + b * 3.4]), [0, 1, 0]);
+    const inner = g.map(([x, z]) => [c[0] + (x - c[0]) * 0.12, c[1] + (z - c[1]) * 0.6]);
+    f.slope(g, inner, top, top + 0.7, SHEET); lid(f, inner, c, top + 0.7, SHEET);
     for (const e of edges(ring)) {
-      if (e.len < 4 || (e.n[0] < -0.9 && ring === wings[0][0])) continue; // the last is against the neighbour's wall
+      if (e.len < 4 || e.n[1] > 0.9 || (e.n[0] < -0.9 && ring === wings[0][0])) continue; // inside the house, or against the neighbour's wall
       // The part of the wall that stands free of the house, from its end (z -10.9) outwards.
       const free = [0, e.len].map((t) => Math.min(at(e, t)[1], -10.9)), clear = (z) => e.len * (z - e.a[1]) / (at(e, e.len)[1] - e.a[1]);
-      if (Math.abs(e.n[0]) < 0.9) { const g0 = open(e, e.len * 0.3); if (g0 < 3) look(e, e.len * 0.65, 3.45, 1.35, SMALL, yardPane); f.window(...at(e, e.len * 0.3), ...e.n, g0 + 0.05, 0.95, 2.05, DOOR); continue; }
+      if (Math.abs(e.n[0]) < 0.9) { const g0 = open(e, e.len * 0.3); if (g0 >= 3) continue; look(e, e.len * 0.65, 3.45, 1.35, SMALL, yardPane); f.window(...at(e, e.len * 0.3), ...e.n, g0 + 0.05, 0.95, 2.05, DOOR); continue; }
       const [z0, z1] = free, ts = [0.27, 0.73].map((k) => clear(z0 + (z1 - z0) * k));
       if (ring === wings[0][0]) { // two rows of narrow windows side by side; under them the garage's doors and a door
         for (const t of ts) look(e, t, 3.55, 1.2, 2.5, { ...yardPane, bars: [3, 0] });
