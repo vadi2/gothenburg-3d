@@ -89,9 +89,10 @@ function mirroredLamps(ctx, water) {
   ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {}); // reported by the furniture feature
   const view = new THREE.Vector3(), picked = [];
   ctx.onUpdate((dt) => {
-    if (!(ctx.sky.night > 0.02) || !flat || (wait -= dt) > 0) return;
+    if (!flat) return;
+    uniform.quay = quay ??= lampsByWater(ctx, flat, water); // by day too: behind the loading screen, not in the first frame of the night
+    if (!(ctx.sky.night > 0.02) || (wait -= dt) > 0) return;
     wait = 0.15;
-    uniform.quay = quay ??= lampsByWater(ctx, flat, water);
     const eye = ctx.camera.position;
     ctx.camera.getWorldDirection(view);
     picked.length = 0;

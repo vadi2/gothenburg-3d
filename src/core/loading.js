@@ -13,7 +13,7 @@ const STILL = 60_000;    // ms in which nothing at all moved; a worker may be bu
 const MOST = 400_000;    // ms for one settling, however busy it is: only against something that never gets done
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
-const TIDY = 1500;       // ms for the browser to clear up what loading left behind
+const TIDY = 8000;       // ms at most for the browser to clear up what loading left behind: mostly 1000, but a slow machine once was not done after 1500
 const SCRAP = 16 * 2 ** 20, SCRAPS = 64; // bytes, and how many: these make it do so (16 did not, 32 did)
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 

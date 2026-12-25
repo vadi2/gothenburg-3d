@@ -16,9 +16,10 @@ export function shoreLights(ctx, river, lamps) {
   const near = new Float32Array(BINS), seen = new Float32Array(BINS); // how far, and where a light at HEIGHT would have the same mirror image
   let lights = null, wait = 0;
   ctx.onUpdate((dt) => {
-    if (!(ctx.sky.night > 0.02) || !(lamps() && ctx.buildings?.data) || (wait -= dt) > 0) return;
+    if (!(lamps() && ctx.buildings?.data)) return;
+    lights ??= alongRiver(ctx, river, lamps()); // by day too: behind the loading screen, not in the first frame of the night
+    if (!(ctx.sky.night > 0.02) || (wait -= dt) > 0) return;
     wait = 0.1;
-    lights ??= alongRiver(ctx, river, lamps());
     const { x: ex, y: ey, z: ez } = ctx.camera.position, eye = Math.max(0.5, ey + DROP);
     near.fill(0); seen.fill(0); row.fill(0);
     for (let i = 0; i < lights.length; i += 6) {
