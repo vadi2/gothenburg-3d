@@ -12,7 +12,7 @@ import { slidingDoors } from './glass-doors.js';
 
 const TILES = [['#2f5a70', 'pane'], ['#45758c', 'pane'], ['#73a0b3', 'pane'], ['#1f3f50', 'pane'], ['#24686f', 'paneRoom'], ['#3a6c7e', 'paneLit']].map(([hex, kind]) => paint(hex, kind));
 const DARK = paint('#26323a', 'pane'), DARK_LIT = paint('#2a363e', 'paneLit'), CLEAR = paint('#41555c', 'pane'), CLEAR_LIT = paint('#45595f', 'paneLit'), TEAL = paint('#3f8d93', 'pane');
-const LINE = paint('#1d252b', 0), EAVE = paint('#262d33', 0), ROOF = paint('#474d55', 'roofing'), FIN = paint('#98a5a9', 0), SHEET = paint('#6a747d', 0), BOX = paint('#8f979d', 0), LIGHTS = paint('#9fb2c4', 'pane');
+const LINE = paint('#1d252b', 0), EAVE = paint('#262d33', 0), ROOF = paint('#474d55', 'roofing'), FIN = paint('#98a5a9', 0), SHEET = paint('#6a747d', 0), BOX = paint('#8f979d', 0), AWNING = paint('#a3bcc4', 0), LIGHTS = paint('#9fb2c4', 'pane');
 const PLASTER = paint('#cfc4a4', 'ochre'), WOOD = paint('#d9c593', 0), BOTTLE = paint('#35604c', 0), MINT = paint('#a9c9b4', 0), GREEN = paint('#3c7a5c', 0), RED = paint('#b0483c', 0);
 
 const FLOOR = 7.6, TOP = 24.7, WEST = -38.3, WIDE = -47.9; // the glass floors begin at 7.6 m; the indoor street lies between WEST and WIDE
@@ -35,7 +35,7 @@ function mosaic(f, P, w, y0, y1, seed) {
 }
 /** Thin fins against the sun, from y0 to y1. */
 const fins = (f, P, w, y0, y1, out = 0.55) => {
-  for (let y = y0; y < y1; y += 1.02) { field(f.fine, P, FIN, 0, w, y, y + 0.1, out); f.fine.quad(FIN, P(0, y + 0.1), P(w, y + 0.1), P(w, y + 0.1, out), P(0, y + 0.1, out), UP); f.fine.quad(FIN, P(0, y), P(w, y), P(w, y, out), P(0, y, out), DOWN); }
+  for (let y = y0; y < y1; y += 2.2) { field(f.fine, P, FIN, 0, w, y, y + 0.1, out); f.fine.quad(FIN, P(0, y + 0.1), P(w, y + 0.1), P(w, y + 0.1, out), P(0, y + 0.1, out), UP); f.fine.quad(FIN, P(0, y), P(w, y), P(w, y, out), P(0, y, out), DOWN); }
 };
 const flat = (f, x0, x1, z0, z1, y, hex, dir = UP) => f.quad(hex, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], dir);
 
@@ -52,19 +52,19 @@ function build(p, f, drop) {
   f.walls([[0, 0], [W, 0], [W, -0.01], [0, -0.01]], FLOOR - 0.6, FLOOR, EAVE);
   const gaps = [[0, BAYS[0]], ...BAYS.map((b, i) => [b + DEEP, BAYS[i + 1] ?? W])].filter(([a, b]) => b - a > 1);
   glass(foot, FLOOR, TOP - 1, 11);
+  f.walls(rect(0, W, -0.01, 0), TOP - 1, TOP - 0.6, EAVE);
   for (const [a, b] of gaps) { ledge(f, dock, EAVE, a, b, TOP - 1, TOP, 2.6); ledge(f, dock, EAVE, a, b, FLOOR - 0.6, FLOOR, 2.6); q.grid({ a: [a, 2.5], b: [b, 2.5], len: b - a, n: [0, 1] }, FLOOR, FLOOR + 1.05, 1.5, 1, LINE, 0.05); }
   for (const [i, x] of BAYS.entries()) {
     const ring = [[x, 0], [x + DEEP, DEEP], [x + DEEP, 0]], face = Math.hypot(DEEP, DEEP), s = Math.SQRT1_2;
     mosaic(f, board([x, 0], [s, s], [-s, s]), face, FLOOR - 0.1, TOP - 0.4, i * 2 + 1);
     mosaic(f, board([x + DEEP, DEEP], [0, -1], [1, 0]), DEEP, FLOOR - 0.1, TOP - 0.4, i * 2 + 2);
     f.tri(ROOF, ...ring.map(([a, c]) => [a, TOP - 0.45, c]), UP); f.tri(EAVE, ...ring.map(([a, c]) => [a, FLOOR - 0.1, c]), DOWN);
-    f.walls([[x, 0], [x + DEEP, 0], [x + DEEP, -0.01], [x, -0.01]], TOP - 1, TOP, EAVE);
   }
 
   // The long house: its short sides, the flat roof round the court, skylights.
   for (const [e, seed] of [[south, 21], [north, 22]]) glass(e, 0.35, TOP - 0.6, seed, 1.6);
-  fins(f, along(south), south.len, FLOOR, TOP - 0.8);
-  glass({ ...back, b: [16.5, WEST], a: [0, WEST], len: 16.5 }, 0.35, TOP - 0.6, 23);
+  fins(f, along(south), south.len, 2.6, TOP - 0.8);
+  glass(back, 0.35, TOP - 0.6, 23);
   f.band(HOUSE, TOP - 0.6, TOP, 0.12, EAVE);
   const [cx0, cx1, cz0, cz1] = COURT;
   for (const [a, b, c, d] of [[0, cx0, WEST, 0], [cx1, W, WEST, 0], [cx0, cx1, WEST, cz0], [cx0, cx1, cz1, 0]]) flat(f, a, b, c, d, TOP - 0.02, ROOF);
@@ -82,21 +82,22 @@ function build(p, f, drop) {
     for (const [z, s] of [[WIDE, -1], [WEST, 1]]) f.tri(SHEET, [a, LO, z], [b, LO, z], [b, HI, z], [0, 0, s]);
   }
   for (const [z, s] of [[WIDE, -1], [WEST, 1]]) f.quad(SHEET, [16.5, TOP - 0.4, z], [92.6, TOP - 0.4, z], [92.6, LO, z], [16.5, LO, z], [0, 0, s]);
-  for (const [x, s] of [[16.5, -1], [92.6, 1]]) glass({ a: [x, WIDE], b: [x, WEST], len: WEST - WIDE, n: [s, 0] }, 0, LO, 30 + s);
+  for (const [x, s] of [[16.5, -1], [92.6, 1]]) glass({ a: [x, WIDE], b: [x, WEST], len: WEST - WIDE, n: [s, 0] }, -drop, LO, 30 + s);
   for (const [x0, x1, y] of [[11, 16.5, 4.9], [92.6, 98.4, 5.7]]) { p.box(x1 - x0, 0.25, WEST - WIDE, EAVE, (x0 + x1) / 2, y - 0.13, (WEST + WIDE) / 2); }
   slidingDoors(f, p, 16.4, -43, -1, 0, { metal: LINE, canopy: 0 }); slidingDoors(f, p, 92.7, -43, 1, 0, { metal: LINE, canopy: 0 });
 
   // The wedge round the square.
   f.walls(WEDGE, -drop, 0.35, EAVE); lid(f, WEDGE, [55.9, -54], TOP - 0.22, ROOF); f.band(WEDGE, TOP - 0.9, TOP - 0.2, 0.12, EAVE);
-  const sides = edges(WEDGE), [, end, plazaN, plazaS, sunny] = sides;
-  for (const [e, seed] of [[end, 41], [plazaN, 42], [plazaS, 43], [sunny, 44]]) glass(e, 0.35, TOP - 0.9, seed);
-  for (const e of [plazaS, sunny]) fins(f, along(e), e.len, FLOOR, TOP - 1);
-  for (const e of [plazaN, plazaS]) { const P = along(e); for (const d of [0.6, 1.2, 1.8, 2.3]) ledge(q, P, FIN, 0, e.len, TOP - 1, TOP - 0.88, d, d - 0.12); }
-  p.box(4.1, 0.3, 4.1, EAVE, 55.8, 8.6, -65.9, Math.PI / 4);
+  const [street, end, plazaN, plazaS, sunny] = edges(WEDGE);
+  for (const [e, seed] of [[street, 40], [end, 41], [plazaN, 42], [plazaS, 43], [sunny, 44]]) glass(e, 0.35, TOP - 0.9, seed);
+  fins(f, along(sunny), sunny.len, 2.6, TOP - 1);
+  for (const e of [plazaN, plazaS]) ledge(f, along(e), AWNING, 0, e.len, TOP - 1.05, TOP - 0.92, 2.1);
+  const porch = [[55.9, -60.8], [51.8, -64.9], [55.9, -69], [60, -64.9]]; // the roof over the way in, in the inner corner
+  f.walls(porch, 8.45, 8.75, EAVE); lid(f, porch, [55.9, -65], 8.75, EAVE); f.quad(EAVE, ...porch.map(([x, z]) => [x, 8.45, z]), DOWN);
 
   // Low parts: a deck of pale wood on the sunny side, a glass box towards the dock's end, and the green house of triangles in the north.
   f.walls(DECK, -drop, 6, EAVE); for (const e of edges(DECK)) if (e.len > 4) q.grid(e, 0.2, 5.6, 1.5, 2, LINE);
-  for (const [a, b, c, d] of [[8.2, 13.1, -88.9, -50.5], [6, 8.2, -70.1, -53.6]]) flat(f, a, b, c, d, 6, WOOD);
+  for (const [a, b, c, d] of [[8.2, 13.1, -85.9, -50.5], [11.2, 13.1, -88.9, -85.9], [6, 8.2, -70.1, -53.6]]) flat(f, a, b, c, d, 6, WOOD);
   const annex = rect(-2.7, 0, -33.3, -10.8); f.walls(annex, -drop, 5.2, EAVE); flat(f, -2.7, 0, -33.3, -10.8, 5.2, ROOF);
   for (const e of edges(annex)) if (e.n[0] <= 0) q.grid(e, 0.2, 5, 1.5, 2, FIN);
   f.walls(LOW, -drop, 7.8, BOTTLE); flat(f, 98.2, 114.7, WEST, -2.4, 7.78, ROOF);
