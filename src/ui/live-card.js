@@ -20,7 +20,7 @@ export function createLiveCard() {
   badge.setAttribute('aria-expanded', 'false');
   const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', t('See every improvement, before and after'));
   const shrink = button('', '–', t('Make this small'), (e) => { show(false); if (!e.detail) badge.focus(); });
-  head.append(el('i', 'dot'), name, shrink, button('', '×', t('Close for good'), close));
+  head.append(el('i', 'dot'), name, shrink, button('', '×', t('Close'), close));
   all.href = PAGE;
   all.target = '_blank';
   card.append(head, count, list, all);
@@ -44,9 +44,9 @@ export function createLiveCard() {
     mode = now;
     show(mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
   }
+  /** Until the next visit, like the pins. */
   function close() {
     closed = true;
-    try { localStorage.setItem('gothenburg3d.closedLive', '1'); } catch { /* then until the next visit */ }
     leave();
     clearInterval(ticking);
     root.remove();

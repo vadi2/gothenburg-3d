@@ -21,7 +21,7 @@ export const LOOKS = {
   jrNurserySouth: { ...nursery, stack: 0, cells: [field([51.6, 1601.1], [57.6, 1610.4], [61.2, 1608.1], [54.1, 1597], 12), field([58.2, 1611.3], [63.9, 1620.1], [67.5, 1617.7], [61.8, 1608.9], 10)] },
   jrNurseryFlat: flat('#b9ad95', '#6c6b63', { cap: '#d8d8d2' }),
   jrPavilion: { style: LAMELLA, villa: 1, plain: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
-  jrVilla: { style: STONE, plain: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b7d0c2', foot: [1, '#8b8782'] },
+  jrVilla: { style: STONE, plain: 1, grounded: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b7d0c2', foot: [1, '#8b8782'] },
   jrBarrack: { style: MODERN, walls: ['#b9b7b4'], seed: 60, roof: 'gabled', pitch: 0.08, sheet: '#85828a' },
   jrTiles: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.6 },
   jrShop: flat('#cfcac0', '#5f6463'),
