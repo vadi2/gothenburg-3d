@@ -21,14 +21,15 @@ For `src/buildings/districts/vastra-torpa.js` and `torpa-bays.js` (T67). Coordin
 
 ## Read off [A]
 - No roof windows on any row, and a chimney every ten metres or so.
-- Where a row has a single stack of balconies: the list in `vastra-torpa.js`, house by house. The other rows show none from above. [B] has a photo of a row with many; which one is not known.
+- Where a row has a stack of balconies: the list in `vastra-torpa.js`, house by house. One each, only 4146,-1905 has one at both ends. The other rows show none from above. [B] has a photo of a row with many; which one is not known.
 - The four slabs by the main street (4016,-1740 to 4046,-1682): flat, blue-grey sheet, white fans in the middle, balconies on the western end wall only.
 - Colours of all roofs, the wings of schools and homes in the woods, solar panels, boxes and glass lanterns on the halls.
 
 ## Guessed
-- Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on walls that look south or west. None on the gables yet.
+- Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.
 - The white of the slabs' walls, and all walls that only show their upper edge from above.
 
 ## Not done
+- The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
