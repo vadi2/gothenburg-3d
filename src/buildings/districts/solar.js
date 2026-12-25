@@ -6,7 +6,7 @@ import { toSegment } from '../shapes.js';
 
 const CELLS = '#27313d', OVER = 0.12; // m above the roof
 
-/** For solarCells(): a roof that rises evenly from every wall, as one that goes round a bend does; `outer`: the walls, `slope`: rise per metre. */
+/** For solarCells(): a roof that rises evenly from every wall, as one that goes round a bend does (not over a yard or under a mansard); `outer`: the walls, `slope`: rise per metre. */
 export const fromWalls = (outer, slope) => (x, n) => {
   let near = Infinity;
   for (let i = 0; i < outer.length; i += 2) { const k = (i + 2) % outer.length; near = Math.min(near, toSegment(x, n, outer[i], outer[i + 1], outer[k], outer[k + 1])); }

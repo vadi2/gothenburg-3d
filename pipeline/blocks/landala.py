@@ -1,4 +1,4 @@
-"""Landala, docs/reference/landala.md: four blocks that the map has as one house each, cut where the roofs change in the city's aerial picture of 2025.
+"""Landala, docs/reference/landala.md: blocks that the map has as one house each, cut where the roofs change in the city's aerial picture of 2025.
 The heights of the first block are the eaves measured in the base map (cut_levels.py), the others keep the height that they had. The form is that of BLOCKS in split_blocks.py."""
 BLOCKS = [
     # between Kapellplatsen, Aschebergsgatan and Erik Dahlbergsgatan: eleven houses round a yard, 1913 to 1923
@@ -47,5 +47,10 @@ BLOCKS = [
     ((2852, -15552), 6, [
         (13.6, [2288,-15359,1949,-15586,2081,-15786,2420,-15558]),
         (13.6, [2722,-15357,2420,-15558,2081,-15786,2211,-15980,2852,-15552]),
+    ]),
+    # the day nursery on Landalabergen: two wings, each under a gabled roof, which meet at the bend
+    ((573, -15877), 6, [
+        (6.6, [573,-15877,501,-16034,368,-16035,362,-15886]),
+        (6.6, [573,-15877,759,-16165,638,-16245,501,-16034]),
     ]),
 ]

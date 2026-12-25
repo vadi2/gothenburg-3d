@@ -5,6 +5,8 @@ import { settleHouses } from './settle.js';
 
 const WHITE = ['#e4e3de'];
 
+const careCourt = { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#b0704f', plain: 1, sheetBy: { col: '#8996a0', at: [[592, 2517], [600, 2526], [606, 2518]] } };
+
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
   linds: { style: LAMELLA, walls: ['#84584e'], roof: 'flat', cap: '#3c3e46', board: 0.35, felt: '#3a3c43', gable: '#84584e', strip: { from: 0.28, to: 0.72, col: '#dfddd4', seed: 40 }, balcony: { cols: ['#9c9284'], every: 2, long: 1 } },
@@ -40,11 +42,10 @@ export const LOOKS = {
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
   careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
   // Round the court the slopes are sheet, and at its corner stands a low square tower of it.
-  careCourt: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#b0704f', plain: 1, sheetBy: { col: '#8996a0', at: [[592, 2517], [600, 2526], [606, 2518]] } },
-  careCourtTower: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#b0704f', plain: 1, sheetBy: { col: '#8996a0', at: [[592, 2517], [600, 2526], [606, 2518]] },
-    tower: { ring: [600.5, -2537, 594, -2545.5, 602.5, -2552, 609, -2543.5], h: 11.4, wall: '#93705f', cap: '#8996a0', tent: { rise: 1.8, sheet: '#8996a0' } } },
+  careCourt,
+  careCourtTower: { ...careCourt, tower: { ring: [600.5, -2537, 594, -2545.5, 602.5, -2552, 609, -2543.5], h: 11.4, wall: '#93705f', cap: '#8996a0', tent: { rise: 1.8, sheet: '#8996a0' } } },
   careOctagon: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1,
-    tower: { ring: [566.2, -2518.3, 566.2, -2521.7, 568.6, -2524.1, 572, -2524.1, 574.4, -2521.7, 574.4, -2518.3, 572, -2515.9, 568.6, -2515.9], h: 9.6, wall: '#93705f', cap: '#8996a0', top: '#8996a0' } },
+    tower: { ring: [566.2, -2518.3, 566.2, -2521.7, 568.6, -2524.1, 572, -2524.1, 574.4, -2521.7, 574.4, -2518.3, 572, -2515.9, 568.6, -2515.9], h: 9.6, ground: 1, wall: '#93705f', cap: '#8996a0', top: '#8996a0' } },
   careSheet: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1 },
   wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#cfd1cd', board: 0.45, deck: ['#d6d7d3'], plain: 1, noPlant: 1,
     solar: { at: [[555, 2575.8, 551.2, 2581.2, 3], [558.7, 2577.9, 553.7, 2585.4, 3], [562, 2580.4, 556.2, 2588.3, 3], [565.4, 2582, 558.6, 2591.7, 3]] } },

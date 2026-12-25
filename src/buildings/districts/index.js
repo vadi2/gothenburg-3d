@@ -16,6 +16,7 @@ import * as egnahem from './egnahem.js';
 import * as easternEdge from './eastern-edge.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as entrances from './entrances.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -137,6 +138,7 @@ import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
+import * as toltorpWest from './toltorp-west.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -266,9 +268,11 @@ const DISTRICTS = [
   hokegardsgatan,
   toltorpTerraces,
   toltorp,
+  toltorpWest,
   valhalla,
   parks,
   wieselgren,
+  entrances, // only doors, for houses of any table
   works,
   annedalSlabs,
   konstepidemin,

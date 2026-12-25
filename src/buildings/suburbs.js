@@ -8,9 +8,10 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 /**
  * Looks a building can be given as `b.look`. One option to a line, in alphabetical order, so that two branches that each add one seldom meet:
  * `across`: { to, brick }, the end walls (see `ends`) are the ones that face along `to` instead, 1 for brick.
+ * `arch`: the dormers of a ridged roof have round tops that rise so many metres.
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
- * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one.
+ * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one, `round`: with rounded corners.
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
@@ -24,6 +25,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
+ * `corners`: colour of an upright board at each end of every wall.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
  * `paved`: a flat roof of asphalt, for cars to stand on.
  * `doors`: the way the doors of a row of garages face, [east, north].
@@ -66,7 +68,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
  * `sheet`: a pitched roof of metal in this colour, or one of these.
- * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour.
+ * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).

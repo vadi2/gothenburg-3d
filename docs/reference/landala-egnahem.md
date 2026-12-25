@@ -25,6 +25,7 @@ side by side under tiles that run up into the slope; many houses have them on on
 five houses of 1917 on Skjutbanegatan have a high foot of rough stone with cellar windows, and before one gable a timber porch with a little tiled gable, stairs down its side and a green door.
 *Guessed:* the other porches look like those: the photo shows only their small tiled roofs. Dormers in deep shade or under a tree (371,2217 to 395,2219 and 450,2221 on one side, 418,2245, 461,2241, 434,2366, 513,2318) follow the other half of the house or its neighbours.
 All roofs but those of the two long rows (0.8) rise 1.05 m for each metre from the eaves to the ridge, judged from the photos taken in the street; the lean of the aerial photo is too small here to measure it.
+**Assumed.** The red of the strips at the corners of the long rows. **Still wrong in the game.** The row at 492,2333 has new orange tiles on its southern quarter, from z 2340.
 
 # Guldhedskyrkan (371,2445)
 

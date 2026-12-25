@@ -15,7 +15,7 @@ const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
 const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hipped', pitch: 0.5, foot: [0.9, '#8b8782'] });
 
 export const LOOKS = {
-  pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'), pondRing: { ...flats('#d9d1bb'), roof: 'gabled', joined: [6.4, 0.5] },
+  pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'), pondRing: { ...flats('#d9d1bb'), joined: [6.4, 0.5] },
   // Dormers, chimneys and porches of each are in landala-roofs.js, for all but two (`egnahemWings`); `egnahemPorch`: the door is in the porch; `egnahemHigh`: Skjutbanegatan.
   egnahem: asBuilt,
   egnahemHigh: { ...asBuilt, loft: 1, shut: 1 },
