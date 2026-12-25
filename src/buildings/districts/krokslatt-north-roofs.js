@@ -1,8 +1,23 @@
 // Krokslätt north of z 2300: roofs of houses that have their walls from another table, which gave whole streets the same colour. Colour and shape read house by house
 // off the city's aerial photo of 2025, docs/reference/krokslatt-north.md.
-import { boxMiddle } from './settle.js';
+import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
+import { LOOKS as SLOPE } from './krokslattSlope.js';
+import { boxMiddle, houseAt } from './settle.js';
 
-export const LOOKS = {}; // only roofs
+// The looks of other tables, for houses whose two slopes differ in colour: that of the second slope, and a point far off on the side it falls to.
+const twoTone = (look, col, at) => ({ ...look, sheetBy: { col, at: [at] } });
+export const LOOKS = {
+  eklaSlabTwoTone: twoTone(EKLANDAGATAN.eklaSlab, '#4a4039', [1300, -1e5]),
+  eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
+  slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
+};
+const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278]];
+
+// Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house. The map only guesses them.
+const HEIGHTS = [
+  [1395, 1816, 175], [1353, 1763, 196], [1442, 1836, 170], [1384, 1794, 175], [1389, 1863, 169], [1406, 1857, 169], [1424, 1847, 170], [1379, 1843, 175], [1383, 1830, 175],
+  [1316, 1779, 190], [1356, 1889, 188], [1307, 1849, 161], [1314, 1869, 190], [1292, 1810, 168], [1331, 1810, 197], [1354, 1871, 201], [1342, 1840, 200], [1348, 1855, 200], [1337, 1826, 199],
+];
 
 // [x, z of the middle of the house in metres, east and south, colour, gables and dormers in the words of gables.js]
 export const ROOFS = [
@@ -31,11 +46,15 @@ export const ROOFS = [
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-/** Sets the roofs; it goes after the tables that give the houses their looks. Returns 0: no house gets a look here. */
+/** Sets roofs and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
 export function settle(buildings) {
   const roofs = new Map(ROOFS.map(([x, z, ...roof]) => [`${x},${z}`, roof]));
   for (const b of buildings) {
-    const [x, z] = boxMiddle(b.r[0]), roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
+    const ring = b.r[0], [x, z] = boxMiddle(ring);
+    if (x < 1150 || x > 2020 || z < 1300 || z > 2310) continue;
+    const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
+    if (height && b.g) b.h = height;
+    if (LOOKS[`${b.look}TwoTone`] && houseAt(TWO_TONE, ring)) b.look += 'TwoTone';
     if (!roof) continue;
     const [colour, gables] = roof;
     b.rc = colour;
