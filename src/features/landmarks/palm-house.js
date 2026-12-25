@@ -6,7 +6,7 @@ import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
 import { END, MAIN, PALM_HOUSE, PANES, PORCH, WING } from '../../landmarks/palm-house-plan.js';
 
-const WHITE = paint('#e9e8e0', 0), PANEL = paint('#cbcac3', 0), RIB = paint('#d3d6d1', 0), FOOT = paint('#8f7565', 'brick'), KERB = paint('#a7a39a', 'step'), FLOOR = paint('#6f685e', 'step');
+const WHITE = paint('#e9e8e0', 'smooth'), PANEL = paint('#cbcac3', 0), RIB = paint('#d3d6d1', 0), FOOT = paint('#8f7565', 'brick'), KERB = paint('#a7a39a', 'step'), FLOOR = paint('#6f685e', 'step');
 const MILK = ['#7f8987', '#7a8482', '#858e8b', '#757f7e', '#808985'].map((h) => paint(h, 0)), INSIDE = paint('#8f9a93', 0), CLEAR = ['#9fabac', '#99a6a8', '#a5b0af'].map((h) => paint(h, 0));
 const LEAF = ['#3d5a2b', '#4d6b34', '#5c7a3f', '#344f29', '#6a8246'].map((h) => paint(h, 0)), BARK = paint('#5e4a38', 0), TUB = paint('#24211f', 0), HOOP = paint('#8d8f8e', 0), PANE = paint('#38453f', 'pane'), SEAT = paint('#6d4f38', 'wood'), IRON = paint('#1f2221', 0), KNOB = paint('#8b8878', 0);
 
