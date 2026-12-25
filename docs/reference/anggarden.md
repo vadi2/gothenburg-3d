@@ -138,4 +138,4 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 ## Yards and panels, the photo of 2025
 - **Lawn between two slabs by Lillängsgatan** (-1369,3268): a mat of green turf in a frame of pale slabs, 6.5 by 8.8 m, timber furniture on it, two tables on the grass south of it. What kind of tables is a guess. `src/yards/anggarden-yards.js`
 - **Courts of the old shooting range and the Botanical Garden's working yard:** gravel, an even grey, not the sand colour that the class `gravel` of the map gives.
-- **Solar panels:** -1401,3493 (the south-eastern slope, with a gap at two roof windows, and the south-western one) and four on the southern side of the western gable of -1572,3580. That gable is about 9 m wide.
+- **Solar panels:** -1401,3493 (the south-eastern slope, with a gap at two roof windows; more on a slope to the south-west that the roof in the game does not have) and four on the southern side of the western gable of -1572,3580. That gable is about 9 m wide and stands out 2 m further than the map's outline, so the panels are smaller here.

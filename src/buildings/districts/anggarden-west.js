@@ -7,12 +7,11 @@ const PALE = '#dedacd', YELLOW = '#d9c896', WHITE = '#e4e3de';
 const villa = (wall, more) => ({ style: WOOD, roof: 'gabled', walls: [wall], ...more });
 export const LOOKS = {
   awDark: villa(PALE, { felt: '#6b7073' }),
-  // panels over the lower half of the slope to the south-east and the one to the south-west; a gap where two roof windows are
+  // panels over the lower half of the slope to the south-east, a gap where two roof windows are; those to the south-west lie on a slope that this roof does not have
   awDarkSun: villa(PALE, { felt: '#6b7073', cells: [
     { at: [[-1398.9, 3497.4], [-1394.3, 3494.1], [-1395.9, 3491.8], [-1400.5, 3495.1]], rows: 2, cols: 5, fill: [0.96, 0.97] },
-    { at: [[-1402.3, 3499.8], [-1400.6, 3498.6], [-1402.2, 3496.3], [-1403.9, 3497.5]], rows: 2, cols: 2, fill: [0.96, 0.97] },
-    { at: [[-1408.2, 3491.7], [-1405.4, 3495.7], [-1403.4, 3494.3], [-1406.2, 3490.3]], rows: 2, cols: 4, fill: [0.96, 0.97] }] }),
-  awDarkFour: villa(PALE, { felt: '#6b7073', cells: [{ at: [[-1576.7, 3579.9], [-1572.9, 3580.5], [-1572.6, 3578.5], [-1576.4, 3577.9]], rows: 1, cols: 4, fill: [1, 0.94] }] }), // on the gable towards the street
+    { at: [[-1402.3, 3499.8], [-1400.6, 3498.6], [-1402.2, 3496.3], [-1403.9, 3497.5]], rows: 2, cols: 2, fill: [0.96, 0.97] }] }),
+  awDarkFour: villa(PALE, { felt: '#6b7073', cells: [{ at: [[-1577.3, 3579.1], [-1574.5, 3579.5], [-1574.3, 3578.2], [-1577.1, 3577.8]], rows: 1, cols: 4, fill: [1, 0.94] }] }), // on the gable towards the street
   awGrey: villa(WHITE, { felt: '#7d8183' }),
   awOrange: villa(PALE, { felt: '#c98f68' }),
   awBrick: villa(YELLOW, { felt: '#b57c69' }),
