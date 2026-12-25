@@ -14,6 +14,10 @@ The ground is one height every 30 m from a satellite, so the game has an even sl
 (2667, 3592) and the nursery (2341, 3968). Houses there sank to their eaves. `pipeline/floors_without_survey.py` gives them a floor of their own, in `src/buildings/districts/floors-molndal.js`: the middle height of the ground below the
 house, and more where the slope would still cover most of a wall. Downhill they stand on a high base for it. That is a guess that hides a fault in the ground. If the ground gets its terraces, run it again: most of the list goes away.
 
+Works, shops and offices are different: by the game's own rule their floor was level with the highest corner, and at the other end they stood on 2 m of bare concrete with no gate where one can drive in. The 34 of `HALLS` in that
+script begin at the middle height of the ground along their walls. Ten more are built into a bank (`BANKS`, `LOWER`): they begin at the lower street and are higher by what that takes, so their roofs stay where they were.
+That they have storeys down there is a guess; the photo shows roofs only.
+
 ## The works round Flöjelbergsgatan, (2660, 3530) to (2855, 3865)
 
 Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
@@ -25,7 +29,7 @@ Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
 | (2752, 3674) | grey to the west, dark brown to the east; its red edges left out | walls |
 | (2785, 3724) | pale green, a long box with lights on top, a lower one at the north end, panels at the south | height of the boxes, 1.8 and 1.2 m |
 | (2821, 3790) | the northern half grey, the southern one white, a stair house at the east side | how much higher the white half is, 0.5 m |
-| (2730, 3752) | slate grey with gables and valleys | red brick |
+| (2730, 3752) | slate grey, a long ridge with a hip in the east and a wing to the south; a low dark lean-to in the corner (`pipeline/blocks/flojelbergsgatan.py`) | red brick, lean-to 3.4 m |
 
 Added in `pipeline/molndal-edge-sheds.json`: a shed (2692, 3626) and an open roof over cars (2796, 3780). All ground between the houses is asphalt: three yards in `asphalt_yards.py`. The bays and how
 full they are, counted by hand: `pipeline/molndal_bays.py`, its first 14 rows. Eight more (`STEEP` there) are left out until the ground has its terraces: now it falls 0.8 to 3.4 m over the length of a bay, in front of (2785, 3724) and
@@ -39,8 +43,11 @@ round (2696, 3640). The row of 13 along (2718, 3674) is left out as well: the la
 |---|---|---|
 | (2196, 2848), the car dealer | dark felt round a field of pale sheet; the low hall in the east (2244, 2838) in brown felt with two red-brown heads of stairs | height of the boxes |
 | (2331, 3155), the southern hall of the mill | one white rooflight 46 m long, a shorter one behind it, a box in the east; no other plant | that the two are rooflights |
-| (2495, 3442), the shop | five boxes in a row; west of it an open roof with solar panels, which the game shows as dark sheet without them; north of it a low pale part | what lies under its eastern edge, in the shade |
+| (2495, 3442), the shop | five boxes in a row; west of it an open roof under solar panels; north of it a low pale part | what lies under its eastern edge, in the shade |
 | (2377, 4067) and (2401, 4042) | ridges with a pale and a darker side; by their shadows about 8 and 6 m high, not 15 and 12 | |
+| (2488, 3410) | a store of pale sheet | walls |
+| (2023, 3942), the pre-school in the wood | three houses in a row, each with its ridge and tiles between pale edges, the middle one 2 m wider on both sides | yellow brick |
+| (2399, 3783) and (2427, 3773), another | gabled, orange-brown tiles | brick |
 | (2619, 3889), the black hall | three groups of plant, two low boxes at the southern edge, no strips of glass | height of the boxes |
 
 The block at (2337, 3569): its western wing is a house of its own, cut off along the hips, so the rest got a flat lid. Both have a `joined` roof now: one ridge round the yard. The three yards of that quarter are
