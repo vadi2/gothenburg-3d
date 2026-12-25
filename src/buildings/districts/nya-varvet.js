@@ -1,4 +1,4 @@
-// Nya Varvet, the navy's yard and station from 1700 to 1985, x -5005 to -4500 and z 2500 to 3100 (pipeline/nya-varvet.json): Långa längan's western wing, the prison, Nobis, the barracks and the villas round the cemetery.
+// Nya Varvet, the navy's yard from 1699 and a prison from 1870 to 1902, before the navy came back, x -5005 to -4500 and z 2500 to 3100 (pipeline/nya-varvet.json): Långa längan's western wing, the prison, Nobis, the barracks and the villas round the cemetery.
 // Outlines and eaves are the city's survey, and roofs were read by eye off its aerial photo of 2025. Dates, storeys and what the walls are made of: the city museum's book on its old houses; colours of Långa längan, the
 // prison, the red house and Nobis: photos on Wikimedia Commons. The other walls are a guess. docs/reference/nya-varvet.md
 import { houseAt, settleHouses } from './settle.js';
@@ -6,10 +6,10 @@ import { settleVillas } from './hagen-west.js';
 import { LAMELLA, MODERN, WOOD } from '../styles.js';
 
 const YELLOW = '#e0c47e', PALE = '#e8dfc8', RED = '#84392e', WHITE = '#ece9e1', TILES = '#c07a56', SHEET = '#474d52', FELT = '#5c656b';
-const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', lights: 0, ...more });
-const wood = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', lights: 0, ...more });
+const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, lights: 0, ...more });
+const wood = (wall, more) => ({ style: WOOD, walls: [wall], lights: 0, ...more });
 const tiled = { tiles: 1, felt: TILES };
-const flat = (wall, deck, more) => ({ style: MODERN, walls: [wall], roof: 'flat', deck: [deck], noPlant: 1, stack: 0, ...more });
+const flat = (wall, deck, more) => ({ style: MODERN, walls: [wall], deck: [deck], noPlant: 1, ...more });
 /** White pilasters on the long sides, at these parts of their length. */
 const pilasters = (high, wide, at) => ({ fronts: [{ min: 20, parts: [{ from: 0, upto: 1, plates: at.map((u) => [u, 0.1, wide, high, WHITE]) }] }] });
 const brickStacks = (at) => [{ at, size: [0.75, 0.5], up: 1.3, col: '#b07c4c', brick: 1 }];
@@ -17,44 +17,47 @@ const barrack = (more) => wood(YELLOW, { pitch: 0.3, sheet: FELT, stack: 0, ...m
 
 export const LOOKS = {
   nvLong: plaster(YELLOW, { foot: [0.7, '#9a978f'], pitch: 0.42, sheet: '#3a3f44', eaves: 0.35 }),
-  nvCanteen: wood(RED, { roof: 'gambrel', pitch: 0.8, ...tiled }), nvCanteenNeck: wood(RED, { pitch: 0.7, ...tiled }), nvLink: flat('#cfccc2', '#b9bcba', { style: LAMELLA, plain: 1 }),
+  nvCanteen: wood(RED, { steep: 1, pitch: 0.8, ...tiled }), nvCanteenNeck: wood(RED, { pitch: 0.7, ...tiled }), nvLink: flat('#cfccc2', '#b9bcba', { style: LAMELLA, plain: 1 }),
   nvArrest: plaster('#e3cf98', { brick: 1, foot: [0.6, '#9a978f'], pitch: 0.55, ...tiled }),
-  nvGym: plaster(WHITE, { pitch: 0.5, ...tiled }), nvGymEnd: plaster(WHITE, { pitch: 0.5, ...tiled }),
+  nvGym: plaster(WHITE, { pitch: 0.5, ...tiled }),
   nvCube: flat(WHITE, '#aab8bf', { style: LAMELLA, plain: 1 }), nvCubeLow: flat(WHITE, FELT, { style: LAMELLA, plain: 1 }),
   nvNobis: wood('#e6d594', { pitch: 0.22, sheet: '#5a4a46', stack: 0, chimneys: brickStacks([0.15, 0.55, 0.9]), dress: pilasters(7.7, 0.65, [0.013, 2 / 9, 4 / 9, 5 / 9, 7 / 9, 0.987]) }),
-  nvStaff: plaster(PALE, { roof: 'hipped', pitch: 0.65, ...tiled }),
-  nvVirgin: wood(PALE, { roof: 'gambrel', pitch: 0.75, sheet: SHEET }),
-  nvNobleman: wood(YELLOW, { pitch: 0.55, ...tiled }), nvAlm: wood(YELLOW, { pitch: 0.75, ...tiled }), nvRed: wood(RED, { pitch: 0.55, ...tiled }),
-  nvMorgue: plaster(PALE, { pitch: 0.6, ...tiled }), nvBone: { style: LAMELLA, walls: [WHITE], plain: 1, blind: 1, gable: WHITE, roof: 'pyramidal', pitch: 0.75, ...tiled },
+  nvStaff: plaster(PALE, { pitch: 0.65, ...tiled }),
+  nvVirgin: wood(PALE, { steep: 1, pitch: 0.75, sheet: SHEET }),
+  nvNobleman: wood(YELLOW, { pitch: 0.55, ...tiled }), nvAlm: wood(YELLOW, { pitch: 0.75, ...tiled }), nvRed: wood(RED, { pitch: 0.55, tin: WHITE, ...tiled }), nvRedLow: flat(RED, '#b89078', { style: WOOD }),
+  nvMorgue: plaster(PALE, { pitch: 0.6, ...tiled }), nvBone: { style: LAMELLA, walls: [WHITE], plain: 1, blind: 1, gable: WHITE, pitch: 0.75, ...tiled },
   nvBarrack: barrack(), nvBarrackMid: barrack({ dress: pilasters(9.6, 0.8, [0.012, 0.25, 0.417, 0.583, 0.75, 0.988]) }),
   nvOuthouse: wood(RED, { pitch: 0.6, stack: 0, ...tiled }), nvDark: flat(RED, FELT, { style: WOOD }),
   nvQuay: plaster(PALE, { pitch: 0.35, ...tiled }), nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: flat('#c9c5b9', FELT, { style: LAMELLA, plain: 1 }),
   nvHallWest: flat('#c9ccca', '#454d54'), nvHallTop: flat('#d5d9d8', '#d8dddc'), nvHallSouth: flat('#c9ccca', '#4d565d'), nvHallLow: flat('#c9ccca', '#59636a'),
-  nvFlats: plaster(PALE, { pitch: 0.6, ...tiled }), nvFlatsNorth: plaster(PALE, { pitch: 0.6, ...tiled }),
-  nvShop: plaster('#b0644c', { brick: 1, pitch: 0.22, hall: 1, ...tiled }), nvShopLow: plaster('#b0644c', { brick: 1, pitch: 0.3, hall: 1, ...tiled }),
-  nvPreschool: wood('#c9a77c', { pitch: 0.45, hall: 1, tiles: 1, felt: '#776f68' }),
+  nvFlats: plaster(PALE, { pitch: 0.6, ...tiled }),
+  nvShop: plaster('#b0644c', { brick: 1, pitch: 0.22, ...tiled }), nvShopLow: plaster('#b0644c', { brick: 1, pitch: 0.3, ...tiled }),
+  nvShopWing: flat('#b0644c', FELT, { style: LAMELLA, brick: 1, plain: 1 }), nvCover: flat('#e4e8ea', '#e4e8ea', { blind: 1 }),
+  nvPreschool: wood('#c9a77c', { pitch: 0.45, tiles: 1, felt: '#776f68' }),
 };
 
 // [x, z, look], then the roof in the words of gables.js.
 const NAMED = [
   [-4528.2, 2592.9, 'nvLong'], [-4574.7, 2603.9, 'nvCanteen'], [-4575.1, 2595.1, 'nvCanteenNeck'], [-4573.4, 2590.5, 'nvLink'], [-4530.1, 3050.4, 'nvLink'], [-4506.9, 2566.3, 'nvArrest'],
-  [-4578.4, 2664.2, 'nvGym'], [-4559, 2657.3, 'nvGymEnd'], [-4596, 2647.5, 'nvCube'], [-4602.1, 2653.1, 'nvCubeLow'], [-4525.8, 2686.4, 'nvNobis'], [-4644.1, 2733.5, 'nvStaff'],
+  [-4578.4, 2664.2, 'nvGym'], [-4559, 2657.3, 'nvGym'], [-4596, 2647.5, 'nvCube'], [-4602.1, 2653.1, 'nvCubeLow'], [-4525.8, 2686.4, 'nvNobis'], [-4644.1, 2733.5, 'nvStaff'],
   [-4541.2, 2725.2, 'nvVirgin', 'W'], [-4599.6, 2803.8, 'nvNobleman'], [-4629.4, 2842.7, 'nvAlm'], [-4613.9, 2778.2, 'nvMorgue'], [-4696.6, 2878.1, 'nvBone'],
   [-4559.8, 2907.5, 'nvBarrack'], [-4500.5, 2889.8, 'nvBarrack'], [-4518.1, 2943, 'nvBarrackMid', 'U@0:13'], [-4577.6, 2982.2, 'nvOuthouse'], [-4578.4, 2845.2, 'nvDark'],
   [-4540.3, 2625.2, 'nvRed', 'u@-3.4:1.3 u@0.8:1.3 u@5.8:1.3 d@-3.4:1.3 d@-0.8:1.3 d@3.4:1.3'],
   [-4648.5, 2506.2, 'nvQuay'], [-4682.1, 2506.3, 'nvQuaySmall'], [-4616, 2523.4, 'nvCliff'], [-4596.7, 2545.8, 'nvCliff'],
   [-4583.9, 2507.4, 'nvHallWest'], [-4548.8, 2493.1, 'nvHallTop'], [-4571.3, 2535.5, 'nvHallSouth'], [-4547.6, 2521.2, 'nvHallLow'],
-  [-4552.8, 3039.3, 'nvFlatsNorth'], [-4558.9, 3016.4, 'nvFlats'], [-4547.7, 3061.3, 'nvFlats'], [-4509.3, 3057.6, 'nvFlats'], [-4519.6, 3008.9, 'nvFlats'],
+  [-4552.8, 3039.3, 'nvFlats'], [-4558.9, 3016.4, 'nvFlats'], [-4547.7, 3061.3, 'nvFlats'], [-4509.3, 3057.6, 'nvFlats'], [-4519.6, 3008.9, 'nvFlats'],
   [-4598.2, 3039.4, 'nvShop'], [-4618.2, 3046.8, 'nvShop'], [-4613.6, 3078.9, 'nvShopLow'], [-4654.7, 3042.9, 'nvPreschool', 'W Hip'],
+  // Low wings of those above, in the colour of their house, and a hall under white cloth.
+  [-4545.3, 2634.7, 'nvRedLow'], [-4584.9, 3044.6, 'nvShopWing'], [-4623.8, 3030.8, 'nvShopWing'], [-4567.6, 2545.2, 'nvHallTop'], [-4515.1, 2529.6, 'nvHallLow'], [-4731.3, 2508.2, 'nvCover'],
 ];
 
 // [x, z of the middle in metres, the roof in the words of gables.js].
 const VILLAS = [
   [-4759, 2716, 'D@1.7:6'], [-4754, 2739, 'W Hip'], [-4786, 2744, 'V R@0:4'], [-4769, 2766, ''], [-4782, 2791, ''], [-4813, 2775, ''],
   [-4730, 2691, 'u@0.7:3'], [-4867, 2783, 'U@0.2:3.5 D@0:4.5'], [-4849, 2802, 'V L@0.3:4'], [-4872, 2802, ''], [-4846, 2824, 'W'],
-  [-4857, 2863, 'V L@0.2:4'], [-4886, 2886, 'ud@-0.3:6.5'], [-4918, 2899, 'D@-1.5:6'], [-4939, 2904, ''], [-4976, 2899, 'D@-5.6:4.5 D@4.7:4.5'],
+  [-4857, 2863, 'V L@0.2:4'], [-4886, 2886, 'ud@-0.3:6.5'], [-4918, 2899, 'D@-1.5:6'], [-4939, 2904, 'I'], [-4976, 2899, 'D@-5.6:4.5 D@4.7:4.5'],
   [-4974, 2936, 'Hip U@2:4 D@-1.2:4'], [-4943, 2632, 'W'], [-4757, 2977, 'V R@0:4.5 l@1:1.5 l@-2:1.5'], [-4737, 2998, 'u@0:4'],
-  [-4704, 3018, 'V R@0:4.5 l@1:1.5 l@-2:1.5'], [-4734, 2829, ''], [-4648, 2896, 'W'], [-4678, 2965, 'W'], [-4681, 2951, 'D@0.5:3'], [-4658, 2941, ''],
+  [-4704, 3018, 'V R@0:4.5 l@1:1.5 l@-2:1.5'], [-4734, 2829, ''], [-4648, 2896, 'V[-1:8.5] L@2.6:9.6'], [-4678, 2965, 'W'], [-4681, 2951, 'D@0.5:3'], [-4658, 2941, ''],
   [-4653, 2962, 'W'], [-4652, 2970, 'U@0:3 D@-0.5:5'], [-4628, 2979, 'U@0:5'], [-4676, 3000, 'Hip'], [-4672, 3010, 'd@0:5'], [-4659, 3018, ''],
   [-4673, 3080, 'W Hip'], [-4697, 3084, 'Hip'], [-4706, 3059, 'Hip U@1:4'], [-4754, 3032, ''], [-4740, 3053, ''], [-4755, 3084, ''], [-4524, 2758, ''],
   [-4652, 2928, ''], [-4731, 2723, ''], [-4627, 2884, 'V'], [-4623, 2896, 'W'], [-4674, 2802, 'flat'],
@@ -64,7 +67,7 @@ const PANELS = [[-4731, 2723, '-3.1:0.2,-3:-0.6 0.4:4,-3:-0.6'], [-4628, 2979, '
 
 const within = (x, z) => x > -5005 && x < -4500 && z > 2480 && z < 3100 && (z < 2930 || x > -4766);
 
-/** Sets looks, roofs, walls and panels. Comes after grimmered.js, which has every villa out here. Returns how many houses it found. */
+/** Sets looks, roofs, walls and panels. Comes after grimmered.js, which has the villas south of z 2840. Returns how many houses it found. */
 export function settle(buildings, chance) {
   const found = settleHouses(buildings, NAMED.map(([x, z, look]) => [x, z, look]), LOOKS);
   for (const b of buildings) if (LOOKS[b.look]) b.gables = houseAt(NAMED, b.r[0])[3];
