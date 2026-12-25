@@ -198,11 +198,12 @@ const KINDS = {
     for (const s of [-1, 0.06]) pane(m + s * (w - 0.08), m + (s + 0.94) * (w - 0.08), y + 0.75, y + H - 0.15, D + 0.015);
   },
   /** An iron balcony before the windows of floor `k`, in the middle of the wall or `m` metres from its start, or `y` metres up; `band` as high as that of the wall's `grid`. */
-  balcony({ t, at, nx, ny, paint, box }, { hex, k, w, band = 0, m = 0, y: up }, { L, eaves, floors }) {
+  balcony({ t, at, nx, ny, paint, box }, { hex, k, w, band = 0, m = 0, y: up, front }, { L, eaves, floors }) {
     const y = up ?? (k * (eaves - band)) / floors, a = (m || L / 2) - w / 2, b = a + w, n = Math.round(w / 0.28);
     // The rail stands free, so it has a back as well.
     const rail = (u0, u1, y0, y1, out, from) => { box(u0, u1, y0, y1, out, from); t.setNormal(-nx, 0, ny); at(u1, y0, from); at(u0, y0, from); at(u0, y1, from); at(u1, y1, from); t.quad(); };
     paint(hex); box(a, b, y - 0.15, y, 1.1); rail(a, b, y + 0.92, y + 1, 1.1, 1.03);
+    if (front) { paint(front); rail(a - 0.01, b + 0.01, y + 0.06, y + 0.9, 1.115, 1.02); paint(hex); } // a sheet before the bars
     for (let i = 0; i <= n; i++) { const u = a + ((w - 0.05) * i) / n; rail(u, u + 0.05, y, y + 0.92, 1.09, 1.04); }
     for (const u of [a, b - 0.05]) { box(u, u + 0.05, y + 0.92, y + 1, 1.03); for (const d of [0.22, 0.49, 0.76]) rail(u, u + 0.05, y, y + 0.92, d + 0.05, d); }
   },

@@ -61,7 +61,14 @@ export function wingsOf(outer, pitch, shape) {
     const w = { cx: u * ax - v * ay, cy: u * ay + v * ax, ax: turned ? -ay : ax, ay: turned ? ax : ay, hl: turned ? hv : hu, hw: turned ? hu : hv, box, turned };
     w.rise = Math.min(w.hw * pitch, main?.rise ?? Infinity);
     w.planes = roofPlanes(shape, w, w.rise);
-    if (cut && (shape === 'hipped' || shape === 'half_hipped')) w.planes.splice(cut > 0 ? 2 : 3, 1); // no hip there: its ridge runs on into the main roof
+    if (cut && (shape === 'hipped' || shape === 'half_hipped')) {
+      // No hip there where the main roof covers that end: the ridge runs on into it, and stops at its far slope.
+      const k = cut > 0 ? 2 : 3, open = w.planes.filter((_, i) => i !== k), at = (s) => [w.cx + w.ax * cut * w.hl - w.ay * s * w.hw, w.cy + w.ay * cut * w.hl + w.ax * s * w.hw];
+      if ([-0.9, -0.5, 0, 0.5, 0.9].every((s) => roofAt(main.planes, ...at(s)) > roofAt(open, ...at(s)) - 0.1)) {
+        const [p, q] = main.planes, far = ((p[0] - q[0]) * w.ax + (p[1] - q[1]) * w.ay) * cut < 0 ? p : q;
+        w.planes[k] = [far[0], far[1], far[2] - 0.02];
+      }
+    }
     out.push(w);
   }
   return misfit(outer, out) > MISFIT ? null : out;
