@@ -26,7 +26,7 @@ export const LOOKS = {
   torpaPaleStore: flat({ style: INDUSTRY, walls: ['#cfcdbf'], noPlant: 1 }, '#d3d9bf'), torpaLoading: flat({ style: INDUSTRY, walls: ['#7f8783'], noPlant: 1, shut: 1 }, '#858d88'),
   torpaDepot: flat({ style: INDUSTRY, walls: ['#a48b82'], fields: { col: '#a9583c', at: [[0, 0.06], [0.13, 0.29], [0.36, 0.64], [0.72, 0.87], [0.94, 1]] } }, GREY, roofs.DEPOT_ROOF),
   torpaRoundhouse: flat({ style: INDUSTRY, walls: ['#8b5a48'], brick: 1 }, '#8a7f7b', roofs.ROUNDHOUSE_ROOF),
-  torpaCrescent: flat({ style: MODERN, walls: ['#cbb98f'] }, GREY, roofs.CRESCENT_ROOF),
+  torpaCrescent: flat({ style: MODERN, walls: ['#cbb98f'], noPlant: 1 }, GREY),
   torpaDark: flat({ style: MODERN, walls: ['#d3d0c6'] }, GREY),
   torpaShed: { style: INDUSTRY, walls: ['#a7adb0'], roof: 'gabled', sheet: '#58626b' }, torpaLowShed: flat({ style: INDUSTRY, walls: ['#a3a7a6'] }, '#5a6269'),
   torpaTank: { style: INDUSTRY, walls: ['#cfcfc8'], roof: 'flat', felt: '#dedede' },
@@ -37,7 +37,7 @@ const HOUSES = [
   [3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore'],
   [2847, -2111, 'torpaWorks'], [2868, -2207, 'torpaHead'], [3173, -2163, 'torpaWhiteHall'], [3625, -2343, 'torpaEast'], [3777.8, -2397.5, 'torpaEdge'],
   [3800.8, -2325.2, 'torpaEdgeFront'], [3753.9, -2542.1, 'torpaNorthLights'], [3733.9, -2470.5, 'torpaPaleStore'], [3772.9, -2477.3, 'torpaLoading'], [3793.7, -2479.5, 'torpaLoading'],
-  [3522, -2061, 'torpaDepot'], [3088, -2005, 'torpaRoundhouse'], [2979, -2088, 'torpaCrescent'], [3270, -2292, 'torpaDark'], [3274, -2260, 'torpaTank'],
+  [3522, -2061, 'torpaDepot'], [3088, -2005, 'torpaRoundhouse'], [2962, -2093.2, 'torpaCrescent'], [2973.5, -2088.8, 'torpaCrescent'], [2985.9, -2084, 'torpaCrescent'], [2952.5, -2127.3, 'torpaLowShed'], [3270, -2292, 'torpaDark'], [3274, -2260, 'torpaTank'],
   // Two sheds under dark sheet
   [2549.6, -1942.8, 'torpaShed'], [2992.3, -2165.4, 'torpaLowShed'],
   // The parts of pipeline/blocks/uneven_houses.py: offices and works at the main street, three houses with white roofs, the works by the railway.

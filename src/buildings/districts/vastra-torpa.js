@@ -23,6 +23,8 @@ const VILLA = villa('#c08a58');
 /** One step of a house on a slope: its ground floor stands at the lower end, and it looks out over the roof of the step below. */
 const STEP = { style: LAMELLA, walls: ['#e2d3ab'], roof: 'flat', felt: '#c8643a', cap: '#b9582f', plain: 1, street: 1, noPlant: 1 };
 const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', felt, cap: '#c9cdcb', ...more });
+/** Flats of five floors and more under red tiles; panels and balconies on the side that faces `to`. */
+const tall = (to) => ({ style: LAMELLA, walls: ['#e2d3ab'], roof: 'gabled', tiles: 1, felt: '#b9584a', lights: 0, solar: { to }, balcony: { cols: ['#d9b98a'], every: 2, from: 1, min: 20, to } });
 /** Flats under a roof of tiles without windows in it; with `balcony`, or plain. */
 const tiled = (wall, felt, balcony) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }) });
 const garages = (felt, to) => ({ style: PLAIN, plain: 1, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.4, felt, gates: to });
@@ -70,6 +72,8 @@ const HOUSES = [
   [4175.9, -797.7, STEP], [4180, -803, STEP], [4186.5, -805.6, metal('#e2d3ab', '#c8643a', { street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, metal('#e2d3ab', '#c8643a')],
   // Two parts that are entered through the house beside them: the dark wooden one at the end of a row, and the wing of a villa in Björkekärr, with that villa.
   [4363.9, -1801, { style: WOOD, brick: 1, walls: ['#5d4637'], roof: 'flat', felt: '#7a5c48', shut: 1 }], [4442.3, -312, { ...VILLA, shut: 1 }], [4432.3, -314.3, VILLA],
+  // Two tall blocks over the stepped house: solar panels on their sunny slopes, balconies all along below them.
+  [4142, -784.1, tall([0.69, -0.72])], [4171.1, -753.9, tall([0.81, -0.59])],
   // Six villas under steep tiles, each with a garage and a passage beside it under dark felt.
   [4477.3, -928.9, villa('#d2824c', 0.75)], [4472.6, -906, villa('#c2a077', 0.75)], [4503.2, -879.3, villa('#d2824c', 0.75)], [4458.6, -884.3, villa('#d2824c', 0.75)], [4436.9, -878.9, villa('#cf7a48', 0.75)], [4501.2, -855, villa('#cb7c4b', 0.75)],
   ...[[4483.8, -934.9], [4474.4, -895.9], [4499, -888.9], [4454.9, -875.6], [4438.4, -870.4], [4494.2, -861.7]].map((at) => [...at, ANNEX]),
