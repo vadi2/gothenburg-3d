@@ -20,7 +20,7 @@ const { LOOKS, named } = nameLooks('skarOne', [
   [1925, 1504, plaster({ sheet: '#59646a' })],
   [2507, 1532, plaster({ sheet: '#5c676b' })],
   [2144, 1042, plaster({ sheet: '#717b82' })],
-  [2143, 1001, plaster({ sheet: '#7b8a94' })],
+  [2141, 1004, plaster({ sheet: '#7b8a94' })],
   [2467, 1064, boards({ sheet: '#7f8785', pitch: 0.4 })],
   [2532, 1520, plaster({ sheet: '#4f585d' })],
   [2649, 1583, plaster({ sheet: '#5b656b' })],

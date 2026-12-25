@@ -26,4 +26,5 @@ What was read off open sources for x 1790 to 3720, z 840 to 1700, and what is a 
 - **Sankt Sigfridsgatan 83** (`src/buildings/districts/skar-flats.js`): the top floor of the three blocks is set back behind a terrace along the side to the woods. How high it is, is a guess.
 - **Solar panels** (`src/buildings/districts/skar-panels.js`): on 11 villas, field by field off the photo of 2025. Slopes that look as dark but may only lie in the shade are left out, among them 2186,1423 and 2454,1014.
 - **Garden pools** (`pipeline/skar_pools.py`): three that the map lacks, at 2565,1496, 2645,1571 and 2061,1251, traced in the same photo. The first lies under a cover of panes there, which is not drawn.
+- **A villa at 2141,1004** (`pipeline/blocks/skar_villas.py`): the survey has a house of half the size there; outline and dormers are off the photo of 2025.
 - **The playground** at 2588,1433 (`src/yards/skar-north-play.js`, `pipeline/skar_playground.py`): asphalt, two pits of sand, a tower and swings in a row, off the photo of 2025. The map's outline took in the lawn beside it. Which colours the things have is a guess.

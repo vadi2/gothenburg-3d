@@ -1,4 +1,4 @@
-// Skår north of z 1700: dormers of Jakobsdalsgatan's blocks and of the long house at 2556,1344, one by one off the city's aerial photo of 2025, moved back by the lean of the houses in it.
+// Skår north of z 1700: dormers of Jakobsdalsgatan's blocks, of the villa at 2141,1004 and of the long house at 2556,1344, one by one off the city's aerial photo of 2025, moved back by the lean of the houses in it.
 // That their fronts have windows, and how many, is a guess; so are the dormers on slopes that lie in deep shadow there: none are listed. docs/reference/skar-north.md
 import { houseAt } from './settle.js';
 
@@ -21,6 +21,8 @@ const HOUSES = [
   [1889, 1408, [1883.3, 1410, 1, PINK]], [1906, 1400, [1909.4, 1392.8, 2, RED]],
   [1926, 1395, [1916.5, 1389.7, 2, WHITE], [1935.8, 1396.6, 2, WHITE], [1937.3, 1400.4, 2, WHITE]],
   [1937, 1417, [1939, 1406.2, 1, PINK], [1943.6, 1418, 1, PINK], [1929.6, 1424.4, 1, PINK]],
+  // a villa north of them
+  [2141, 1004, [2138.5, 998.6, 3, '#8b979f'], [2147.7, 1001.6, 1, '#8b979f'], [2134.6, 1006.4, 1, '#8b979f']],
   // the long house: two broad ones to the east, one in each hipped end
   [2556, 1344, [2561.4, 1338.6, 2, '#8f7a6c'], [2561, 1348, 2, PALE], [2556.6, 1326.6, 2, PALE], [2555.2, 1361.4, 2, PALE]],
 ];
