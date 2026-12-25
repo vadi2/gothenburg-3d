@@ -59,6 +59,7 @@ const HOUSES = [
   [-3130, 3539, 'courtHouse', LOW], [-3178, 3760, 'courtHouse', LOW], [-2875, 3725, 'courtHouse', LOW], [-2974, 3676, 'courtHouse', LOW],
   [-3074, 3686, 'courtHouse', LOW], [-3166, 3666, 'courtHouse', LOW], [-3155, 3640, 'courtHouse', LOW], [-3067, 3598, 'courtHouse', LOW],
   [-2974, 3640, 'courtHouse', LOW], [-3124, 3849, 'courtHouse', LOW], [-3136, 3902, 'courtHouse', LOW], [-2783, 3791, 'courtHouse', LOW],
+  [-3323, 3944, 'hojdStore', 24, 1],
 ];
 
 // West, north, east and south of the terraces, in metres; what stands there in the parts that pipeline/blocks/hogsbohojd_rows.py cuts them into.
