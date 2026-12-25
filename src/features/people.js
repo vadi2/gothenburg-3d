@@ -9,6 +9,7 @@
 //  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
 // Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
+import { passagePath } from '../landmarks/flood-wall.js';
 import { createFloor } from './people-floor.js';
 import { SUN_SPOTS } from '../bridges/harbour-pool.js';
 import { MARKET_FOLK } from './landmarks/kville-square.js';
@@ -99,7 +100,7 @@ export default {
     }
 
     // ---------- Path graph. Segments are split where they share a vertex with another one.
-    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && !s.tu && !(s.lv < 0);
+    const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && (s.tube || (!s.tu && !(s.lv < 0))); // tube: an underpass
     const uses = new Map();
     const vkey = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
     function countUses(s) {
@@ -111,11 +112,11 @@ export default {
     }
     const nodes = new Map();
     const nodeAt = (k) => { let n = nodes.get(k); if (!n) nodes.set(k, (n = [])); return n; };
-    const pavements = createPavements(ctx, vkey), apart = (s) => !!(s.br || s.lv || s.sc === 'crosswalk' || s.c === 'living_street');
+    const pavements = createPavements(ctx, vkey), apart = (s) => !!(s.br || s.tube || s.lv || s.sc === 'crosswalk' || s.c === 'living_street');
     const paths = ctx.walkways = []; // for tests/city-sense.mjs
     function addPath(s) {
       const p = s.p, part = dividedPath(s)?.walk, [mult, usual] = WALK[s.c] ?? [WALK.path[0], part ? part.w / 2 - 0.35 : roadWidth(s) / 2 - 0.7];
-      const hw = s.c === 'footway' || s.c === 'path' ? roadWidth(s) / 2 - 0.4 : usual; // up to the path's edge, and not beside it
+      const hw = passagePath(s) ? 0.3 : s.c === 'footway' || s.c === 'path' ? roadWidth(s) / 2 - 0.4 : usual; // up to the path's edge, and not beside it
       let from = 0, run = 0;
       for (let i = 2; i < p.length; i += 2) {
         run += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10;
@@ -127,7 +128,7 @@ export default {
           for (let j = 1; j < n; j++) cum[j] = cum[j - 1] + Math.hypot(xz[2 * j] - xz[2 * j - 2], xz[2 * j + 1] - xz[2 * j - 1]);
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
-          const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br ? 0.35 : 0.1,
+          const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br && !s.sunk ? 0.35 : 0.1, from: s.tube ? -Infinity : s.br ? Infinity : undefined, // the height its walkers come from: what lies there on two levels
             off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
           e.a.push(e); e.b.push(e); paths.push(e);
           const c = cellAt(mx, mz);
@@ -1010,7 +1011,7 @@ export default {
         if (uniforms.uNight.value > 0.05 && (g.fresh || g.lx === 1e6 || (frame + g.id) % 12 === 0)) findLamp(g, cp);
         step(g, dt);
         // Their own last height tells the deck of a footbridge from the street below it; the first time, bridge paths are up.
-        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? (g.e?.y === 0.35 ? Infinity : undefined)));
+        const sin = Math.sin(g.h), cos = Math.cos(g.h), gy = (g.at = ctx.heightAt(g.x, g.z, g.at ?? g.e?.from));
         const d = Math.hypot(g.x - cp.x, gy - cp.y, g.z - cp.z);
         ball.center.set(g.x, gy + 1, g.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue; // close ones may still throw a shadow into view

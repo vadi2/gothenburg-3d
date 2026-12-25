@@ -1,7 +1,7 @@
 // Houses lit on purpose after dark. On Kungsgatan small lamps stand on the moulding above the shops and throw fans of warm light up the
 // piers between the windows, and a line of light runs under the eaves (the city's lighting policy, docs/reference/sky-and-light.md).
 // The light is a sheet on the wall itself that multiplies what is there: plaster and brick keep their pattern, dark panes stay dark.
-// Built the first time the lamps come on; one draw call. Lines of light on other walls (ctx.lightLines, Götaplatsen) are a second one.
+// Built while the city loads, seen when the lamps come on; one draw call. Lines of light on other walls (ctx.lightLines, Götaplatsen) are a second one.
 import { STONE, BAY } from '../buildings/styles.js';
 import { collect } from './house-kit.js';
 
@@ -23,9 +23,9 @@ export default {
     ctx.buildings?.ready?.then(() => { ready = true; });
     ctx.onUpdate(() => {
       const lamps = ctx.sky?.lamps ?? 0;
-      if (lamps > 0.05 && ready && !work) work = build(ctx, (m) => { mesh = m; });
+      if (ready && !work) work = build(ctx, (m) => { mesh = m; });
       if (work && !work.over && ctx.spare(() => work.next().done)) work.over = true;
-      if (lamps > 0.05 && ctx.lightLines && !low) low = underLines(ctx, ctx.lightLines);
+      if (ctx.lightLines && !low) low = underLines(ctx, ctx.lightLines);
       for (const m of [mesh, low]) if (m) {
         m.visible = lamps > 0.05 && ctx.camera.position.distanceTo(m.geometry.boundingSphere.center) < REACH;
         m.material.uniforms.lamps.value = lamps;

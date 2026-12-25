@@ -1,8 +1,11 @@
-// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js. src/traffic/parked.js draws them with all others.
+// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, works-roofs.js and lorensberg-deck.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
 import { PARAPET } from '../buildings/roofs.js';
-import { CARS } from '../buildings/districts/parking-west.js';
+import { CARS as WEST_CARS } from '../buildings/districts/parking-west.js';
+import { DECK_CARS } from '../buildings/districts/works-roofs.js';
+import { CARS as LORENSBERG } from '../buildings/districts/lorensberg-deck.js';
 
+const CARS = [...WEST_CARS, ...DECK_CARS, ...LORENSBERG];
 const LONG = 5, WIDE = 1.95; // m: what fits between the lines
 const LIFT = 0.08, CLEAR = 0.02; // m: what parked.js adds for the asphalt it lays elsewhere, and what is left of it here
 

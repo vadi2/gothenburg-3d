@@ -54,4 +54,12 @@ the garages (only their roofs are seen from the air); all heights there are the 
   solar panels over most of the western slope, four grey vents. *Guess*: the slope (about 22 degrees, from the shadow of the step, some 2.6 m high) and that the wall above the step is brick without windows. The low house (2449, 1891) between the other two wings has two shallow slopes of blue-grey sheet, its ridge across; its walls are a guess.
 - **The yard of Skårsskolan and the two nurseries beside it** (`src/yards/skar-play.js`): fields of green rubber and artificial grass, gravel, pits of sand, and what stands on them, each where the photo of 2025 shows it, to about
   half a metre. From above it is often a **guess** which sort a thing is. **Not done:** the low curved wall, the bike rack, a painted circle, the timber edges of the pits.
+- **The villas with flat or nearly flat roofs in the south** (`src/buildings/districts/skar-shallow.js`, ten houses between z 1980 and 2330): the photo of 2025 shows dark, green-grey, blue-grey or white sheet and
+  felt to a thin edge, no pale parapet. Two have a shallow ridge along the house, one three-part white one steps, two are hipped, one of them with a long glass roof across its top. Two are cut into a main part and lower ones
+  (`pipeline/blocks/skar_shallow.py`); the low parts' heights (2.8 and 3 m), all pitches (0.15) and walls are guesses. The orange awnings at (2709, 2233) are left out.
 - **The six homes behind Sankt Sigfridsgatan** (2126, 1313) (`pipeline/blocks/skar_steps.py`): one outline on the map, six flat roofs in steps and a garage in the north. Eaves of the homes measured; the garage's 2.4 m is a **guess**.
+
+The playground between the houses at 2485, 2330, off the photo of 2025: asphalt with a tower over sand in the north, a corner for small children, a square for swings. Seen: where each surface and thing is; a guess: which sort of thing it is.
+Behind the rows at 2360, 1970; 2545, 2180 and 2575, 2215 some homes have paved the ground by the garden door, pale slabs or concrete, 4 to 8 m long; twelve of them are in `src/yards/skar-terraces.js`. Whether one is stone or a wooden deck cannot be told from above.
+
+The small house at 2701, 2083 is a garage: a drive ends at its south wall with a car in front (photo of 2025), under a hipped grey roof. Two gates are a guess.

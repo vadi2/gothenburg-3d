@@ -1,4 +1,5 @@
-// The player's bike lights at night: glowing lamps, and the light of the front one on what is ahead (beam.js). Built the first time it gets dark.
+// The player's bike lights at night: glowing lamps, and the light of the front one on what is ahead (beam.js).
+// Built behind the loading screen, hidden by day.
 import * as THREE from 'three';
 import { pointBeam } from './beam.js';
 
@@ -23,7 +24,7 @@ export function createLights(ctx, model, { front, frontAt, rear, rearAt }) {
         float r = length(vP), halo = max(0.0, 1.0 - r);
         gl_FragColor = vec4(mix(color, vec3(1.0), 0.7 * exp(-90.0 * r * r)), (halo * halo * halo * 0.65 + exp(-34.0 * r * r)) * vA * night);
       }`));
-    m.position.set(...at);
+    m.name = 'bike-lamp'; m.position.set(...at);
     parent.add(m);
     return m;
   };

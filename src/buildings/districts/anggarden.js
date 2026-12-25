@@ -83,6 +83,8 @@ export const LOOKS = {
   uniRed: brick(BRICK, flat('#4f585e', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#505b63')), uniPale: render(['#dedcd5'], flat('#c3c9ca')), uniMossy: render(['#dedcd5'], flat('#4e4531')),
 };
+// The university's doors stand on the real ground in front of them, also on a slope or across a hollow.
+for (const [name, look] of Object.entries(LOOKS)) if (name.startsWith('uni')) look.grounded = 2;
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
@@ -110,9 +112,6 @@ const HOUSES = [
   [-694, 2664, 'angGarageFlat'], [-1276, 3150, 'angGarage'], [-996, 2949, 'angGarage'], [-1005, 3028, 'angGarage'], [-1284, 3208, 'angGarage'], [-1113, 3159, 'angGarage'], [-1199, 3182, 'angGarage'], [-1089, 3149, 'angGarage'],
   [-1077, 2863, 'angStoreRed'], [-861, 2589, 'angGarage'], [-691, 2502, 'angGarage'], [-970, 3154, 'angGarage'], [-1118, 3151, 'angGarage'], [-1100, 3229, 'angGarage'], [-1168, 3056, 'angGarage'],
   [-1131, 3111, 'angGarage'], [-965, 2948, 'angGarage'], [-724, 2550, 'angGarage'], [-782, 2619, 'angGarage'],
-  [-1130, 2887, 'angHsb'], [-1133, 2890, 'angHsb'], [-1135, 2894, 'angHsb'], [-1138, 2897, 'angHsb'], [-1140, 2901, 'angHsb'], [-1143, 2904, 'angHsb'], [-1145, 2908, 'angHsb'],
-  [-1148, 2911, 'angHsb'], [-1150, 2915, 'angHsb'], [-1155, 2922, 'angHsb'], [-1158, 2925, 'angHsb'], [-1160, 2929, 'angHsb'], [-1153, 2918, 'angHsb'], [-1173, 2946, 'angHsb'],
-  [-1175, 2949, 'angHsb'], [-1178, 2953, 'angHsb'], [-1170, 2942, 'angHsb'], [-1168, 2939, 'angHsb'], [-1163, 2932, 'angHsb'], [-1165, 2935, 'angHsb'],
   [-1278, 3093, 'angHsb'],
   [-1107, 2860, 'angTeachers'],
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab', undefined, undefined, '#6b625c'],
