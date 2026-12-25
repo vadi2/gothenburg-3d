@@ -18,7 +18,7 @@
 | Backen, three towers | Pale concrete panels with visible joints, a dark line of windows up the stair, glazed balconies at the corners, set-back top floor, dark on one and pale on another | All three with a dark top floor (a); no joints |
 | Kajen, ten houses in pairs, falling from ten floors to six | Seen: red-brown brick on a white ground floor; one side light with glazed balconies | So, bays on the light side only; which side is light is read from one evening picture (a) |
 | Platån, courtyard blocks | Dark north walls, dark roofs, white with solar panels on 13680 (seen); three floors and a set-back fourth (p) | Brick for three floors and a pale fourth (13644, a floor lower: two and a pale third), pale round the yard; the top floor does not stand back. 13676, 13681 and 13683 are brick up to the roof towards the streets |
-| Platån, town houses | Pale roofs with a terrace let into each (seen), three floors to the street, two to the garden (p) | White (a), one height, no terraces, too few doors |
+| Platån, town houses | See below | Home by home, `src/buildings/districts/eriksberg-rows.js` |
 | White-roofed slabs east of the dock | North ends in ochre (13750, 13763), rust (13747, 13751) and red (13756), all seen | So, and the south ends alike (a) |
 | 13760, 13761, 13762 | Pale panels with a grid of windows (seen) | Pale |
 | 13776 and the two beside it, at the river | Dark with white balconies (seen from the river) | So |
@@ -27,4 +27,18 @@
 | Dark-roofed slabs 13720, 13729, 13739, 13741 and 13702; point houses in the yards | Only their roofs are known: dark sheet; brown sedum | Pale plaster (a) |
 | Sheds in the yards | Seen: brown, one floor, sedum roof | So, but as high as the map has them: six are 5.2 to 6.7 m and get two rows of windows |
 
-Missing: joints between the panels, terraces on the town houses, a door for each of them, shops in the ends towards the dock (p).
+Missing: joints between the panels, shops in the ends towards the dock (p).
+
+## The town houses on the plateau
+
+Sixteen rows (x -3826 to -3620, z 901 to 1006), in pairs with a garden lane between them. Read off the city's aerial photos of 2021, 2023 and 2025, which each lean another way:
+
+- A home is about 7.6 m wide; the one at the end of a row, under a flat dark grey roof with a white edge, about 9 m. The other roofs are pale sheet. The walls that show are white.
+- Every home has a terrace at the western edge of its top floor, about 2 by 6 m. In the western row of a pair that is the street side, and the wall stands full height before it.
+  In the eastern row it is the garden side, behind a low parapet, with a white box beside it. That agrees with the plan: three floors to the street, two to the garden (p).
+- Each home has a low part under a white lid on both sides (about 1.5 by 4 m to the street, 2 by 4 m to the garden) and a shed of about 2 by 3 m by the lane. Brown fences stand between the gardens.
+- The northern rows have a low wing with a roof terrace along the street to the north.
+- The five small "houses" the map had in the gardens are pairs of these sheds, read as one house by a machine. They are taken away (`GONE` in `pipeline/ghosts.py`).
+
+Assumed: every window and door, what the low parts are (drawn as a glazed room to the garden, a store with a window to the street), 8.8 m to the top edge for all rows (three rows have 8.5 to 8.8 m in the
+map's data; the others less, some measured on the terraces). The eastern third of the roofs in the western rows seems to slope a little; it is flat in the game. The gardens' ground is still partly paved.

@@ -18,6 +18,7 @@ const TEETH = [
   [2587.2, 3856.2, 2642.1, 3846.9, 2643.1, 3852.8, 2588.2, 3862], [2588.3, 3862.6, 2643.2, 3853.3, 2644.2, 3859.2, 2588.9, 3868.2],
 ];
 const tooth = (at) => ({ at, skin: ['tarred', 'glass'], rise: 1.6, ridge: 0.7 }), LANTERN = { at: [2584.6, 3841.2, 2606.7, 3837.2, 2607, 3839.4, 2585, 3843.4], skin: 'panel', walls: 0.4, rise: 0.4 };
+const TOOTHED = { cap: '#6a5753', felt: '#666a6a', noPlant: 1 };
 
 // The school in the wood: white chimneys along its ridge, upright boxes that come out of the roof. Its dormers: SCHOOL_ROOF.
 const SCHOOL_TOPS = [[2135, 4006], [2133.4, 4016], [2131.4, 4026], [2130.8, 4029]].map(([x, z]) => {
@@ -55,7 +56,8 @@ export const LOOKS = {
   edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
-  ...Object.fromEntries(TEETH.map((at, i) => [`edgeBlackTooth${i}`, hall(['#3b3d3f'], { cap: '#6a5753', felt: '#666a6a', noPlant: 1, works: [tooth(at), ...i ? [] : [LANTERN]] })])),
+  edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
+  edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
   edgeRedShed: hall(['#8d4537']),
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
@@ -145,10 +147,12 @@ const HOUSES = {
   edgeBlackDeck: [
     [2596.4, 3808.8],
   ],
-  edgeBlackTooth0: [[2610.2, 3834.5]],
-  edgeBlackTooth1: [[2614, 3848]],
-  edgeBlackTooth2: [[2615, 3854.4]],
-  edgeBlackTooth3: [[2615.6, 3860.8]],
+  edgeBlackTeeth: [
+    [2610.2, 3834.5],
+  ],
+  edgeBlackToothed: [
+    [2614, 3848], [2615, 3854.4], [2615.6, 3860.8],
+  ],
   edgeBlackLow: [
     [2644.5, 3934.6],
   ],

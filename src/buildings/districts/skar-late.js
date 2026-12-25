@@ -3,14 +3,14 @@
 import { INDUSTRY, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const terrace = (to, felt) => ({ style: PLAIN, walls: ['#c4c1b8', '#d2cec2'], roof: 'flat', felt, cap: '#b9b8b2', gates: to, street: 1, noPlant: 1 });
+const terrace = (felt, gates = [-1, 0]) => ({ style: PLAIN, walls: ['#c4c1b8', '#d2cec2'], roof: 'flat', felt, cap: '#b9b8b2', gates, street: 1, noPlant: 1 });
 const cabin = (wall, sheet, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: undefined, sheet, pitch: 0.42, hall: 1, ...more });
 
 export const LOOKS = {
-  lateTerrace: terrace([-1, 0], '#9f9e99'),
-  lateTerracePale: terrace([-1, 0], '#c6c3ba'),
-  lateTerraceGreen: terrace([-1, 0], '#6f6a45'),
-  lateTerraceEast: terrace([1, 0], '#c9cac8'),
+  lateTerrace: terrace('#9f9e99'),
+  lateTerracePale: terrace('#c6c3ba'),
+  lateTerraceGreen: terrace('#6f6a45'),
+  lateTerraceEast: terrace('#c9cac8', [1, 0]),
   lateHall: { style: INDUSTRY, walls: ['#5d3b30'], roof: 'gabled', sheet: '#56616a', pitch: 0.28 },
   lateClub: cabin('#dcd8cc', undefined, { wings: 1, tiles: 1, felt: '#8a6a5c' }),
   lateStand: { style: INDUSTRY, walls: ['#8d8f8e'], blind: 1, gable: '#8d8f8e', roof: 'flat', felt: '#a9adb0', cap: '#8d8f8e', noPlant: 1 },

@@ -16,6 +16,7 @@ const tooth = (sheet, falls) => ({ style: LAMELLA, hall: 1, walls: ['#6d7370'], 
 const RIBS = [
   [2208.1, 3725.3, 2224.7, 3718.9], [2210.4, 3730.8, 2227.2, 3724.2], [2212.5, 3736.1, 2229.1, 3729.5], [2214.4, 3741.5, 2231.2, 3735], [2216.7, 3746.8, 2233.3, 3740.3], [2218.8, 3752.2, 2235.6, 3745.6], [2221.4, 3757.4, 2238, 3750.9],
 ].map(([ax, az, bx, bz]) => ({ at: [ax, az, bx, bz, bx + 0.1, bz + 0.25, ax + 0.1, az + 0.25], skin: 'dark', walls: 0.35 }));
+const WORKSHOP_GREY = { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#7d807d', cap: '#8a8d8a', board: 0.4 };
 
 export const LOOKS = {
   parkWhite: flat(LAMELLA, '#e2e3e0', GREY, { cap: '#cfd0cd' }),
@@ -55,10 +56,10 @@ export const LOOKS = {
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#5f6462', cap: '#5d6064', board: 0.5 },
   parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },
   parkWorkshop: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#5b605f', cap: '#5f6463', board: 0.4 },
-  parkWorkshopGrey: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#7d807d', cap: '#8a8d8a', board: 0.4 },
+  parkWorkshopGrey: WORKSHOP_GREY,
   parkWorkshopYard: { style: LAMELLA, hall: 1, walls: ['#c5b282'], roof: 'flat', felt: '#4d5254', cap: '#5f6463', board: 0.4, noPlant: 1 }, // between the two, in deep shade on the photos
   parkTooth: tooth('#7d807d', [1294, -4165]),
-  parkWorkshopRibs: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#7d807d', cap: '#8a8d8a', board: 0.4, works: RIBS },
+  parkWorkshopRibs: { ...WORKSHOP_GREY, works: RIBS },
   parkLantern: tooth('#646a6d', [1281, -4072]),
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
   parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },

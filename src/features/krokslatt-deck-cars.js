@@ -2,7 +2,7 @@
 import { Color } from 'three';
 import { rng } from '../core/geo.js';
 
-// x, z, how far the car is turned (0: east-west), number of its paint.
+// x, z, how far the car is turned from east to south, number of its paint.
 const DECK_CARS = [
   [2576.7, 3782.7, 1.4, 0], [2579.1, 3782.5, 1.4, 0], [2581.5, 3782.3, 1.4, 3], [2584, 3782, 1.4, 4], [2586.4, 3781.8, 1.4, 0], [2588.8, 3781.6, 1.4, 1], [2591.2, 3781.4, 1.4, 4],
   [2593.7, 3781.1, 1.4, 0], [2571.9, 3787.1, -0.17, 1], [2573.1, 3789.2, -0.2, 1], [2572.8, 3792.9, -0.55, 0], [2573.5, 3795.5, -0.55, 0], [2573.8, 3798.2, -0.55, 1], [2574.2, 3801.3, -0.55, 0],
@@ -27,7 +27,7 @@ export default {
       for (const [x, z, turn, paint] of DECK_CARS) {
         let { type } = pick(random);
         while (type.length > 5) ({ type } = pick(random)); // no vans
-        cars.push({ x, z, y, rot: turn + (random() < 0.7 ? 0.5 : -0.5) * Math.PI, pitch: 0, roll: 0, type, paint: PAINT[paint], looks: random() });
+        cars.push({ x, z, y, rot: -turn + (random() < 0.7 ? 0.5 : -0.5) * Math.PI, pitch: 0, roll: 0, type, paint: PAINT[paint], looks: random() });
       }
       yield;
     });
