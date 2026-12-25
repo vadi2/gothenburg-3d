@@ -123,8 +123,8 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Measured**: outlines and eaves (base map); colours of the roofs of the annexes and of the station (photo of 2025). **Guesses**: walls, doors and windows of the annexes.
 
 ## Doors
-777 doors at house numbers and 7 more entrances, both from OpenStreetMap (`pipeline/entrances.py`). In Kålltorp a number at a wall is a door: of 118 entrances on the map 84 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
-- **By hand** (`BY_HAND` in `districts/entrances.js`): five villas whose door opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front.
+784 doors from OpenStreetMap, 762 of them with a house number (`pipeline/entrances.py`); the game finds room for 777. In Kålltorp a number at a wall is a door: of its 82 mapped entrances 59 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
+- **By hand** (`BY_HAND` in `districts/entrances.js`): four villas and the small house beside one (3549,-790), whose doors opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front.
 - **Guesses**: the look of every door. Rendered villas without a number at the wall get a front door and one to the garden, on their longest walls.
 
 ## Play yards and courts
