@@ -23,6 +23,9 @@ export const LOOKS = {
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
+  // One wide box of sheet for each home, on the side of the balconies: 4 homes and 5.
+  grimmeredBrickRow4: row('#9d5a44', { col: '#6b7780', at: [0.15, 0.39, 0.63, 0.87], wide: 3, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickRow5: row('#9d5a44', { col: '#6b7780', at: [0.1, 0.29, 0.49, 0.69, 0.89], wide: 3, to: [-1, 0] }, { brick: 1 }),
   // Homes round small gardens, all under low roofs of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'flat', deck: ['#6f777b'], cap: '#5f666a', board: 0.35 },
   // Rows of homes that each stand a little back from the last, just west of the map's edge: flat, dark grey. The walls are a guess.
@@ -54,7 +57,7 @@ const NAMED = [
   [-3797, 3318, 'grimmeredGreen'], [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
-  [-3432, 3567, 'grimmeredBrickRow'], [-3451, 3596, 'grimmeredBrickRow'], [-3468, 3637, 'grimmeredBrickRow'], [-3493, 3677, 'grimmeredBrickRow'],
+  [-3433, 3567, 'grimmeredBrickRow4'], [-3453, 3596, 'grimmeredBrickRow5'], [-3468, 3637, 'grimmeredBrickRow5'], [-3493, 3677, 'grimmeredBrickRow'],
   [-4059, 3653, 'grimmeredTerrace'], [-4101, 3684, 'grimmeredTerrace'], [-4064, 3695, 'grimmeredTerrace'], [-4030, 3695, 'grimmeredTerrace'], [-3999, 3740, 'grimmeredTerrace'], [-4119, 3757, 'grimmeredTerrace'],
   [-4002, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
   [-3776, 3860, 'grimmeredAtrium'], [-3810, 3857, 'grimmeredAtrium'], [-3845, 3854, 'grimmeredAtrium'],
