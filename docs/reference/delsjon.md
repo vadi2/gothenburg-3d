@@ -15,7 +15,7 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 ## Read off data
 - **Outlines**: Overture Maps, each looked at over the City of Gothenburg's aerial photo of 2025 (CC0). 32 of them have no house in it (caravans and pitches, cars, a ski jump, benches, beds): `GONE` in the script.
   The sports centre's outline is redrawn off the photo, because the map lacks its western part. The wing at (3831, 450) is not in the map: outline off the photo, height a guess.
-- **Eaves**: the city's survey, 283 of 303 houses. A cottage here is 2.1 to 3.1 m high at the eaves, the large hall 8.1 m, the sports centre 5.8 m.
+- **Eaves**: the city's survey, 283 of 304 houses. A cottage here is 2.1 to 3.1 m high at the eaves, the large hall 8.1 m, the sports centre 5.8 m.
 - **Colours of roofs**: the same photo. For the dark huts, the stores and the hall one dark sheet, by eye.
 - **Shape of the roof**: by eye: gables nearly everywhere, flat only on the sports centre and the wing at (3831, 450).
 - **Asphalt and gravel**: car parks at Skatås, the lanes, pitches and bays of the camping ground east of x 3759, the depot at (4078, 475), the yard of the stores, round the boat house, and the allotments' southern car park: off the same photo,
@@ -24,7 +24,7 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 ## Guesses
 - **All walls**: colour and material. No free photo from the street was found. The huts are red or brown boards with white corners, the cottages in the colours the game gives to wooden houses.
 - The slopes of the roofs, and where the doors are.
-- The height of the two long houses: 2.4 m in the south of each half and about 3.6 m in the north, by their shadows.
+- The height of the two long houses: about 2.4 m in the south of each half and 3.7 m in the north, by their shadows.
 
 ## Left
 - Small sheds and greenhouses in the allotments that the map does not have. Caravans.
