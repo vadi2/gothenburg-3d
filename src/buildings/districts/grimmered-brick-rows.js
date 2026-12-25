@@ -8,14 +8,14 @@ const DEEP = 1.5, WIDE = 3, IN = 0.6, WALL = 0.12, RAIL = 1.75, SILL = 1.5; // m
 function balcony([x, z], [ex, ez], at, h) {
   const p = (u, d) => [x + ex * (at + u) + ez * d, z + ez * (at + u) - ex * d], half = WIDE / 2; // d: in from the wall
   return [[-half, IN, half, IN + WALL], [-half, IN, WALL - half, IN + DEEP], [half - WALL, IN, half, IN + DEEP]]
-    .map(([u0, d0, u1, d1]) => ({ ring: [p(u0, d0), p(u1, d0), p(u1, d1), p(u0, d1)].flat(), h: h + RAIL, wall: '#e6e5e0', cap: '#e6e5e0', blind: 1, noPlant: 1 }));
+    .map(([u0, d0, u1, d1]) => ({ ring: [p(u0, d0), p(u1, d0), p(u1, d1), p(u0, d1)].flatMap(([px, pz]) => [px, -pz]), h: h + RAIL, wall: '#e6e5e0', cap: '#e6e5e0', blind: 1, noPlant: 1 }));
 }
-/** `from`, `to`: the ends of the west wall, x and z in metres; `share`: where along it the dormers are. */
-const look = (from, to, h, share, more) => {
+/** `from`, `to`: the ends of the west wall, x and z in metres; `share`: where along it the balconies are, `dormers`: the same as `boxes` counts it, the way the outline runs. */
+const look = (from, to, h, share, dormers, more) => {
   const long = Math.hypot(to[0] - from[0], to[1] - from[1]), way = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
   return {
     style: LAMELLA, walls: ['#9d5a44'], brick: 1, plain: 1, roof: 'gabled', pitch: 0.75, ...more,
-    boxes: { sill: SILL, col: '#6b7780', at: share.map((s) => 1 - s), wide: 2, to: [-1, 0] }, tower: share.flatMap((s) => balcony(from, way, s * long, h)),
+    boxes: { sill: SILL, col: '#6b7780', at: dormers, wide: 2, to: [-1, 0] }, tower: share.flatMap((s) => balcony(from, way, s * long, h)),
   };
 };
 
@@ -29,7 +29,7 @@ const HOMES = [
 const name = (i) => `grimmeredBrickHome${i}`;
 
 export const LOOKS = {
-  ...Object.fromEntries(HOMES.map(([, , x0, z0, x1, z1, h], i) => [name(i), look([x0, z0], [x1, z1], h, [0.64], { ridge: [0.06, 1] })])),
-  grimmeredBrickRow4: look([-3438.7, 3552.1], [-3440.4, 3580.8], 5.3, [0.15, 0.38, 0.62, 0.86]),
+  ...Object.fromEntries(HOMES.map(([, , x0, z0, x1, z1, h], i) => [name(i), look([x0, z0], [x1, z1], h, [0.64], [i < 5 ? 0.36 : 0.64], { ridge: [0.06, 1] })])),
+  grimmeredBrickRow4: look([-3438.7, 3552.1], [-3440.4, 3580.8], 5.3, [0.15, 0.38, 0.62, 0.86], [0.14, 0.38, 0.62, 0.85]),
 };
 export const NAMED = [...HOMES.map(([x, z], i) => [x, z, name(i)]), [-3433, 3567, 'grimmeredBrickRow4']];
