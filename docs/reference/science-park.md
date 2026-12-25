@@ -13,4 +13,4 @@ solar cells on a slope over its middle. The photo leans north by 0.12 m for each
 
 **From the architects' section:** storeys of 3.6 m, so the steps end at 63.4 and 67 m and the top at about 70.4.
 
-**Guesses:** where the doors are, how high the solar cells stand, how the bridges end inside the houses, and that the lower bridge is no wider than its roof in the survey.
+**Guesses:** where the doors are, how high the solar cells stand, how the bridges end at the walls (made longer than surveyed, up to the innermost storey they meet), and that the lower bridge is no wider than its roof in the survey.

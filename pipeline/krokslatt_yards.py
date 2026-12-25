@@ -23,7 +23,7 @@ SAND = [(1560.9, 2533.6), (1563, 2533.2), (1564.2, 2534.6), (1563.6, 2536.6), (1
 # Middle, half length and half width, degrees from east to north, game, what it is made of.
 BALL = [(1558.1, 2560.6), (10.4, 5.6), 83.5, "football", "mint"]
 BASKET = [(1559.7, 2580.7), (8.9, 5.9), 86.3, "basketball", "asphalt"]  # with the 0.4 m that pitches.js leaves outside the lines
-BY_HALL = [(1022.1, 2787.6), (10.5, 5.7), -65.6, "football", "mint"]
+BY_HALL = [(1021.3, 2785.8), (8.5, 5.7), -65.6, "football", "mint"]
 EDGE = [(1010.6, 2780.2), (1022.9, 2774.2), (1033.2, 2794.6), (1021, 2800.4)]  # the pale strip round it
 MARKS = [  # painted on the green court: a line in front of each goal, and the area before it
     [(1553.7, 2550.7), (1564.5, 2551.8)], [(1555.8, 2551), (1555.5, 2554.2), (1561.9, 2554.7), (1562, 2551.4)],

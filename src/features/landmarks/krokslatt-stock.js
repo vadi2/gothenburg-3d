@@ -13,7 +13,7 @@ const spot = (x, z, w, d, turn = 0) => { const c = Math.cos(turn), s = Math.sin(
 const CONTAINER = spot(987.4, 2575.3, 6, 2.5, -0.1);
 const PIPES = [[984.2, 2567.2, STEEL, 0.1], [985.4, 2568.8, RUST, 0.06], [986.6, 2570.2, ORANGE, 0.08], [987.2, 2571.6, DARK, 0.06]].map(([x, z, hex, r]) => ({ ring: spot(x, z, 6, 1.1, -0.17), hex, r })); // r: of one pipe
 const PLANKS = [[976.2, 2557, 5, 1.1, -0.08, PLANK, 1.1], [976, 2558.6, 4.6, 1, -0.02, GREY, 0.8], [975.6, 2560.4, 4.6, 1.1, 0.12, PLANK, 0.6], [976.4, 2561.9, 4, 1, 0.05, GREY, 0.9], // along the wood
-  [1011.4, 2581.8, 6, 0.5, -0.12, RED, 0.4], [1012.6, 2589.6, 5, 0.6, 1.3, GREY, 0.5]].map(([x, z, w, d, turn, hex, high]) => ({ ring: spot(x, z, w, d, turn), hex, high }));
+  [1010.6, 2581.7, 5, 0.5, -0.12, RED, 0.4], [1012.6, 2589.6, 5, 0.6, 1.3, GREY, 0.5]].map(([x, z, w, d, turn, hex, high]) => ({ ring: spot(x, z, w, d, turn), hex, high }));
 const CRATES = [[973.2, 2550.6, 1.6, 1.2, BLUE, 1.2], [975.4, 2550.2, 1.6, 1.2, BLUE, 0.9], [975.4, 2554.6, 4, 2.2, DARK, 1.8], [980.4, 2550.8, 1.2, 2.6, GREY, 1], [1005.2, 2576, 3, 1.5, ORANGE, 0.9],
   [1012.8, 2585.4, 2.6, 2.2, WHITE, 1], [1013.6, 2588, 2, 1.6, DARK, 1.2], [1020.2, 2603.6, 5.4, 0.8, BLUE, 0.7]].map(([x, z, w, d, hex, high]) => ({ ring: spot(x, z, w, d, -0.1), hex, high }));
 const RACK = { x: 1004.1, z: 2568.4, long: 12.6, wide: 2, turn: 1.4, places: 9 };

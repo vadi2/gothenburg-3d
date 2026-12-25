@@ -55,7 +55,7 @@ const EAST = outlines([
   [TOP, [[705.3, 2427.3, 707.1, 2435], [708.2, 2436.6, 721.5, 2430.2], [721.8, 2429.5, 719.6, 2423.9], [718.4, 2423.1, 706.5, 2426.2]], 0.8],
 ]);
 const local = (ring) => ring.map(([x, z]) => [x - ORIGIN[0], z - ORIGIN[1]]);
-const LOW_BRIDGE = local([[682.5, 2430.6], [686.4, 2434.7], [687.8, 2434.4], [695.3, 2427.2], [694.9, 2425.4]]), HIGH_BRIDGE = local([[686.4, 2434.7], [690.7, 2439.2], [697.2, 2433], [695.6, 2426.9]]); // both reach a little into the houses
+const LOW_BRIDGE = local([[681, 2432], [684.9, 2436.1], [687.8, 2434.4], [695.7, 2427.1], [695.3, 2425.3]]), HIGH_BRIDGE = local([[684.7, 2436.3], [689, 2440.8], [698.8, 2432.6], [697.8, 2426.4]]); // longer than surveyed, up to the innermost wall they meet
 const SKYLIGHT = local(upright(RIMS[4] + 1.5, [[700.3, 2427.4], [705, 2426.2], [706.6, 2434.1], [702.6, 2436]]));
 
 /** Machines on the closed top as the photo has them: a box by its middle, half its sizes and the turn of its long side, clockwise from the east. */
@@ -63,13 +63,13 @@ const machine = (x, z, long, wide, turn) => {
   const [c, s] = [Math.cos(turn), Math.sin(turn)];
   return local(upright(TOP + 1, [[-long, -wide], [long, -wide], [long, wide], [-long, wide]].map(([a, b]) => [x + a * c - b * s, z + a * s + b * c])));
 };
-const WEST_TOP = [machine(671, 2447.8, 1.9, 0.9, 1.1), machine(665.8, 2440.6, 0.9, 0.8, 1.1)], EAST_TOP = [machine(718.9, 2428.3, 1.9, 1, 1.25), machine(715.8, 2425.2, 1, 0.9, 1.25)];
+const WEST_TOP = [machine(671, 2447.8, 1.9, 0.9, 1.1), machine(666.4, 2440.8, 0.9, 0.8, 1.1)], EAST_TOP = [machine(718.9, 2428.3, 1.9, 1, 1.25), machine(715.8, 2425.2, 1, 0.9, 1.25)];
 
 const WEST_DOOR = [-8, 11.2], EAST_DOOR = [9.8, 5]; // guesses: where the paving between the houses meets each
 
-const ground = (rings) => ({ origin: ORIGIN, heading: 0, sea: SEA, open: true, unplanted: true, solids: [rings[0]], roofs: [{ ring: rings[2], under: 3.9, top: TOP }] });
+const ground = (rings, bridges = []) => ({ origin: ORIGIN, heading: 0, sea: SEA, open: true, unplanted: true, solids: [rings[0]], roofs: [{ ring: rings[2], under: 3.9, top: TOP }, ...bridges] });
 export default [
-  { name: 'Johanneberg Science Park, the black house', at: [673, 2447], door: WEST_DOOR, ...ground(WEST), build: (p, f, drop) => { house(p, f, drop, WEST, BLACK, WEST_TOP, 0); entrance(f, WEST[0], WEST_DOOR); bridges(p, f); } },
+  { name: 'Johanneberg Science Park, the black house', at: [673, 2447], door: WEST_DOOR, ...ground(WEST, [{ ring: LOW_BRIDGE, under: 3.9, top: 9.5 }, { ring: HIGH_BRIDGE, under: 7.5, top: 16.4 }]), build: (p, f, drop) => { house(p, f, drop, WEST, BLACK, WEST_TOP, 0); entrance(f, WEST[0], WEST_DOOR); bridges(p, f); } },
   { name: 'Johanneberg Science Park, the golden house', at: [713, 2432], door: EAST_DOOR, ...ground(EAST), build: (p, f, drop) => { house(p, f, drop, EAST, GOLD, EAST_TOP, 50); entrance(f, EAST[0], EAST_DOOR); skylight(f); } },
 ];
 
@@ -102,8 +102,9 @@ function entrance(f, ring, spot) {
 
 /** Metal in sheets two bays wide from y0 to y1, with an underside. */
 function metalBand(p, f, ring, y0, y1, { skin, line }, seed) {
-  p.prism(p.grow(ring, -0.03), y0, y1 - 0.05, line, line);
-  f.quad(line, ...[0, 6, 12, 18].map((i) => [ring[i][0], y0 + 0.01, ring[i][1]]), [0, -1, 0]);
+  const core = p.grow(ring, -0.03);
+  p.prism(core, y0, y1 - 0.05, line, line);
+  ring.forEach((a, i) => { const k = (i + 1) % ring.length; f.quad(line, [a[0], y0, a[1]], [ring[k][0], y0, ring[k][1]], [core[k][0], y0, core[k][1]], [core[i][0], y0, core[i][1]], [0, -1, 0]); });
   edges(ring).forEach((e, k) => bays(e, 2.7, (bay, i, joint) => {
     wall(f, bay, y0, y1, skin[Math.floor(hash01(seed * 37 + k * 11 + i) * 3)]);
     if (joint) f.block(...bay.a, ...e.n, 0.035, y0, y1, 0.012, line);
@@ -146,7 +147,7 @@ function skylight(f) {
 
 /** The lower bridge has one storey, the upper one two; glass on both sides, the metal of the black house under and over it. */
 function bridges(p, f) {
-  for (const [ring, bands] of [[LOW_BRIDGE, [[3.9, 4.4], [8.6, 9.5]]], [HIGH_BRIDGE, [[7.5, 8.2], [11, 11.8], [15.4, 16.4]]]]) {
+  for (const [ring, bands] of [[LOW_BRIDGE, [[3.94, 4.4], [8.6, 9.46]]], [HIGH_BRIDGE, [[7.54, 8.2], [11, 11.8], [15.4, 16.38]]]]) {
     bands.forEach(([y0, y1], i) => {
       p.prism(ring, y0, y1, BLACK.skin[0], SEDUM);
       const next = bands[i + 1];
