@@ -30,7 +30,6 @@ export const LOOKS = {
   njPlate: { style: LAMELLA, walls: ['#cfcfca'], roof: 'flat', cap: '#8d9192', plain: 1 },
   // The workhouse of 1888, later Vasa hospital: smooth pale render under green copper, and the yard between two of its houses under glass.
   njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
-  njWardGlass: { style: MODERN, walls: ['#c3cacc'], seed: 60, roof: 'flat', cap: '#c9ced0', deck: ['#8f9baa'] },
   // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top. No. 3, the electricity station: small square windows under a dark hipped roof.
   njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, set: [3, 1.2, COPPER], deck: [COPPER] },
   njStation: { style: MODERN, walls: ['#cfcac4'], seed: 140, roof: 'hipped', pitch: 0.5, sheet: '#5b6066', foot: [1, '#8b8782'] },
@@ -52,7 +51,7 @@ const BLOCKS = [
 ]; // [x0, z0, x1, z1, look]: every block of flats whose middle lies there
 
 const HOUSES = [
-  [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [488.2, 1542.5, 'njWardGlass'], [454.6, 1558.3, 'njWardLink'],
+  [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
   [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'], [649.3, 1737.6, 'njStation'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
   [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],

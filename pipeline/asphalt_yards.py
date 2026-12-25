@@ -79,7 +79,7 @@ def main(out):
     kept = [a for a in read("car-parks", "areas") if not ours.contains(shape(a))]
     added = []
     for name, yard in yards.items():
-        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
+        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").intersection(yard).simplify(0.15)
         pieces = [p.normalize() for p in polygons(left) if p.area >= LEAST]
         if not pieces:
             print(f"nothing left of: {name}", file=sys.stderr)

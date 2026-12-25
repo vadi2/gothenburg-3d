@@ -12,6 +12,9 @@ const SW = [653.8, 2406.8], ORIGIN = [677.3, 2379.9], ALONG = [0.917, -0.3988], 
 const P = (u, v) => [SW[0] + ALONG[0] * u + ALONG[1] * v - ORIGIN[0], SW[1] + ALONG[1] * u - ALONG[0] * v - ORIGIN[1]];
 const ring = (u0, u1, v0, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
 
+/** Stretch of a wall from `t0` to `t1` metres, moved `d` metres out. */
+const part = (e, t0, t1, d = 0) => ({ ...e, a: at(e, t0, d), b: at(e, t1, d), len: t1 - t0 });
+
 const BAY = L / 27, FLOOR = 3.66, HALL = [7.25 * BAY, 13.9 * BAY], DOOR = [9.3 * BAY, 11.9 * BAY]; // m along the front
 const HALL_TOP = 13.15;
 // Outline and top of each part from the ground up, [u0, u1, v0, v1, top].
@@ -27,8 +30,8 @@ function band(f, e, sill, head, top, seed, skip) {
   for (let i = 0; i < n; i++) {
     const bay = { ...e, a: at(e, i * w), b: at(e, (i + 1) * w) }, h = hash01(seed * 131 + i * 17);
     if (!skip?.((i + 0.5) * w)) wall(f, bay, sill, head, h < 0.45 ? ROOM : h < 0.6 ? LIT : UNLIT);
-    if (top > head) wall(f, bay, head, top, IRON);
-    if (top > head) f.block(...at(e, (i + 0.5) * w), ...e.n, w - 0.03, head, top, 0.09, RED[Math.floor(hash01(seed * 37 + i) * 3)]);
+    wall(f, bay, head, top, IRON);
+    f.block(...at(e, (i + 0.5) * w), ...e.n, w - 0.03, head, top, 0.09, RED[Math.floor(hash01(seed * 37 + i) * 3)]);
     f.block(...at(e, i * w), ...e.n, 0.07, sill, head, 0.1, IRON);
   }
   f.block(...at(e, e.len / 2), ...e.n, e.len, sill - 0.06, sill + 0.04, 0.12, IRON);
@@ -50,7 +53,7 @@ function lab(p, f, drop) {
         const sill = 0.54 + FLOOR * n;
         if (side) { band(f, e, sill, sill + 1.62, n < 3 ? sill + FLOOR : top, n * 7 + side); continue; }
         // The front: the bands stop at both sides of the hall.
-        const piece = (t0, t1, s) => band(f, { ...e, a: at(e, t0), b: at(e, t1), len: t1 - t0 }, sill, sill + 1.62, n < 3 ? sill + FLOOR : top, n * 7 + s);
+        const piece = (t0, t1, s) => band(f, part(e, t0, t1), sill, sill + 1.62, n < 3 ? sill + FLOOR : top, n * 7 + s);
         piece(0, HALL[0], 0.3); piece(HALL[1], L, 0.6);
       }
       if (!side) front(f, e, top);
@@ -65,16 +68,16 @@ function lab(p, f, drop) {
 
 /** The hall's wall of glass and the entrance under it. */
 function front(f, e, top) {
-  const [h0, h1] = HALL, n = 7, w = (h1 - h0) / n, part = (t0, t1, d = 0) => ({ ...e, a: at(e, t0, d), b: at(e, t1, d), len: t1 - t0 });
+  const [h0, h1] = HALL, n = 7, w = (h1 - h0) / n;
   for (let i = 0; i < n; i++) {
-    const bay = part(h0 + i * w, h0 + (i + 1) * w);
+    const bay = part(e, h0 + i * w, h0 + (i + 1) * w);
     wall(f, bay, 4.2, HALL_TOP, LIT); wall(f, bay, HALL_TOP, top, IRON);
     f.block(...at(e, h0 + (i + 0.5) * w), ...e.n, w - 0.03, HALL_TOP, top, 0.09, RED[i % 3]);
   }
   for (let i = 0; i <= n; i++) f.block(...at(e, h0 + i * w), ...e.n, 0.07, 4.2, HALL_TOP, 0.1, IRON);
   for (const y of [4.2, 5.82, 7.86, 9.48, 11.52, HALL_TOP]) f.block(...at(e, (h0 + h1) / 2), ...e.n, h1 - h0, y - 0.04, y + 0.04, 0.09, IRON);
   // Three metres in: the doors, between glass sides.
-  const [d0, d1] = DOOR, back = part(d0, d1, -2.2), H = 2.15, Q = (t, d, y) => { const [x, z] = at(e, t, d); return [x, y, z]; };
+  const [d0, d1] = DOOR, back = part(e, d0, d1, -2.2), H = 2.15, Q = (t, d, y) => { const [x, z] = at(e, t, d); return [x, y, z]; };
   wall(f, back, 0, H, LIT);
   for (let i = 0; i <= 5; i++) f.block(...at(back, (back.len * i) / 5), ...e.n, 0.09, 0, H, 0.1, IRON);
   f.quad(CONCRETE, Q(d0, 0, 0.03), Q(d1, 0, 0.03), Q(d1, -2.2, 0.03), Q(d0, -2.2, 0.03), [0, 1, 0]);
@@ -104,8 +107,8 @@ function roof(f) {
     if (free(u, u + 3, v, v + ROW)) f.quad(PANEL, ...up(ring(u, u + 3, v, v + ROW - 0.25), [top + 0.12, top + 0.12, top + 0.38, top + 0.38]), [0, 1, 0]);
   }
   for (const [u, w, v, q, h] of lights) {
-    const r = ring(u - w / 2, u + w / 2, v - q / 2, v + q / 2), y0 = top - 0.1, low = top + 0.25, high = top + h, [a, b, c, d] = up(r, [low, low, high, high]), base = r.map(([x, z]) => [x, y0, z]);
-    f.quad(FELT, a, b, c, d, [0, 1, 0]);
-    edges(r).forEach((e, i) => { const T = [a, b, c, d]; f.quad(i === 2 ? UNLIT : IRON, base[i], base[(i + 1) % 4], T[(i + 1) % 4], T[i], [e.n[0], 0, e.n[1]]); });
+    const r = ring(u - w / 2, u + w / 2, v - q / 2, v + q / 2), y0 = top - 0.1, low = top + 0.25, high = top + h, T = up(r, [low, low, high, high]), base = r.map(([x, z]) => [x, y0, z]);
+    f.quad(FELT, ...T, [0, 1, 0]);
+    edges(r).forEach((e, i) => { const j = (i + 1) % 4; f.quad(i === 2 ? UNLIT : IRON, base[i], base[j], T[j], T[i], [e.n[0], 0, e.n[1]]); });
   }
 }

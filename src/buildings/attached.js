@@ -144,7 +144,7 @@ export function roundBalcony(t, d, concrete, steel) {
   if (!concrete) { strip(out, 0.07, 0.93); strip(inner, 0.07, 0.93, -1); lid(out, -0.01, 1); lid(out, -0.01, -1); return; }
   t.setColor(concrete); const slab = bow(d, 0.03); strip(slab, -0.16, 0); lid(slab, -0.16, -1);
   t.setColor(steel); strip(out, 1.01, 1.05); strip(bow(d, 0.045), 1.01, 1.05, -1);
-  for (const i of [1, 5, 6, 10]) { const [x, z, nx, nz] = inner[i], w = 0.015 / 1.45; t.setNormal(nx, 0, nz); for (const [s, y] of [[-w, -0.1], [w, -0.1], [w, 1.01], [-w, 1.01]]) t.vert(x + s, y, z, 0.1, 4, 0, 5); t.quad(); }
+  for (const i of [1, 5, 6, 10]) { const [x, z, nx, nz] = inner[i], w = 0.015 / 1.45; t.setNormal(nx, 0, nz); for (const [s, y] of [[-w, -0.1], [w, -0.1], [w, 1.01], [-w, 1.01]]) t.vert(x + s * nz, y, z - s * 1.45 * nx, 0.1, 4, 0, 5); t.quad(); }
 }
 
 /** What holds that front, for balconies nearby: the edge and underside of a concrete slab, posts and a handrail. */
