@@ -102,14 +102,14 @@ check(!hanging.length, `and over its walls and eaves, not beside them ${hanging.
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
-// The same for the chimneys, boxes and dormers of Kärralund, placed piece by piece, see slope-works.js.
+// The same for the chimneys, boxes, dormers and roof windows of Kärralund, placed piece by piece, see slope-works.js.
 const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
-const astray = roofed.flatMap((b) => b.tops.map((o) => o.at).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
+const astray = roofed.flatMap((b) => b.tops.flatMap(({ at: p }) => p.flatMap((x, i) => (i % 2 ? [] : [[x, p[i + 1]]]))).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
 check(roofed.length === STACKS.length, `${roofed.length} houses for ${STACKS.length} lines of chimneys`);
 check(!astray.length, `all of them stand on their house ${astray.join(' ')}`);
 const said = [], { warn } = console;
 console.warn = (...a) => said.push(a.join(' '));
-const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
+const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < (o.kind === 'pane' ? 2 * o.at.length : 20)); }); // each alone: one face for each roof window, five or more for what stands up
 console.warn = warn;
 check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
 // A slope has hollows: with `dips` the steps at a door follow the ground under it, not a line between the corners of the wall.
