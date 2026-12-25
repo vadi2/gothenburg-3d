@@ -21,7 +21,7 @@ const local = ([x, z], ring) => ring.map(([a, b]) => [a - x, b - z]);
 const T = [-768, 1364], H = [-745, 1450];
 // Both plans run with the house on the left: along the street fronts first, then the yard.
 const TIP = local(T, [[-741.6, 1365.9], [-769.8, 1349], [-777.3, 1354.4], [-770.4, 1386.8], [-759.1, 1384.3], [-763.4, 1367.9], [-762.3, 1366.5], [-760.4, 1367.5], [-747.6, 1376.3]]);
-const GARDEN = (() => { const e = edge(TIP[1], TIP[2]), P = (t, d) => off(at(e, t), e.n, d); return [[P(0.4, 0.3), P(0.4, 0.9)], [P(0.4, 0.9), P(1.2, 1.5)], [P(1.2, 1.5), P(6.6, 1.5)]]; })();
+const GARDEN = (() => { const e = edge(TIP[1], TIP[2]), P = (t, d) => off(at(e, t), e.n, d); return [[P(0.4, 0.3), P(0.4, 0.9)], [P(0.4, 0.9), P(1.2, 1.5)], [P(1.2, 1.5), P(3.55, 1.5)], [P(5.7, 1.5), P(8, 1.5)]]; })();
 /** The rounded corner: five facets, the middle one wide enough for the windows. */
 const HEDLUND = (() => {
   const [a, b, c, ...yard] = local(H, [[-760.1, 1434], [-754.42, 1463.22], [-727.5, 1457.6], [-729.9, 1445.9], [-744.2, 1448.9], [-747.9, 1431.4]]), w = edge(a, b), s = edge(b, c), round = [at(w, w.len - 3.67)];
@@ -116,7 +116,7 @@ function tip(p, f, drop) {
     A.faces(r, 0.95, (q) => { for (const y of [2.6, 5.7, 8.8, 11.9, 15, 17.2]) front(f, q).window(q.len / 2, y, 0.5, 1.35, { ...inYard, lit: 0.5, bars: [0, 1], depth: 0 }); });
   }
   for (const [e, t, b] of [[R, 11, 5.4], [R, 26, 5.4], [V, 9, 5], [V, 24, 5]]) f.chimney(...at(e, t, -b), EAVE + 2.8, EAVE + 5, 1.5, 0.8, CHIMNEY);
-  // Front garden: a low wall of granite with an iron fence; the way in is from Sveagatan.
+  // Front garden: a low wall of granite with an iron fence. In the photograph it is closed before the portal; the map's footpath leads to the door there, so it is open here.
   for (const [a, b] of GARDEN) {
     const e = edge(a, b), g = Math.max(p.ground(...a), p.ground(...b)), ring = [a, b, off(b, e.n, -0.35), off(a, e.n, -0.35)], top = g + 0.45; f.walls(ring, -drop, top, ROUGH); f.quad(STONE, ...ring.map(([x, z]) => [x, top, z]), UP);
     const M = (t) => off(at(e, t), e.n, -0.17), k = Math.max(2, Math.round(e.len / 0.16)); for (const y of [0.14, 0.86]) { const [x, z] = M(0), [u, w] = M(e.len); p.limb([x, top + y, z], [u, top + y, w], 0.018, 0.018, IRON, 4); }
