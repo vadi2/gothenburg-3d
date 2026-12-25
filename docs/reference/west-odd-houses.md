@@ -1,7 +1,7 @@
 # Single larger houses on Hisingen west of about x -2600 (T48)
 
-Fifty houses that stand alone or in small groups. The game drew them with the wrong walls or the wrong roof: brick that is not there, a flat roof for a ridged one, or each house of a group different.
-Code: `src/buildings/districts/west-odd-houses.js`.
+Fifty-one houses that stand alone or in small groups. The game drew them with the wrong walls or the wrong roof: brick that is not there, a flat roof for a ridged one, or each house of a group different.
+Code: `src/buildings/districts/west-odd-houses.js`; the one at (-3574,-64) in `ovre-eriksberg.js`.
 
 Source: the City of Gothenburg's aerial photos of 2021, 2023 and 2025 (CC0). They lean a little, so roofs hide the walls to the north and strips of the southern walls show.
 Heights are those the game already had, and the storeys follow from them. Searches on the web found nothing that describes any of these houses, so there are no years or architects here, only what lies between two photos.
