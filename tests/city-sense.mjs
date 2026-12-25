@@ -26,11 +26,11 @@ const LIMITS = {
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
   'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
-  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree crown in a house': 18, // 8 on 24 December, of 615
+  'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree crown in a house': 18, // 8 on 24 December, of 615
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
-  'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
+  'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
@@ -517,7 +517,7 @@ try {
     }
     ctx.placing = false;
     // Things that stand on grass or bare ground, against the ground as it is drawn: some of it lies lower than ctx.heightAt.
-    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far)|doorstep$|trees-near|furniture)/;
+    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far|frame)|doorstep$|trees-near|furniture)/;
     const down = new ctx.THREE.Raycaster(), top = new ctx.THREE.Vector3(), south = new ctx.THREE.Vector3(0, -1, 0), place = new ctx.THREE.Matrix4(), measured = new Set();
     down.far = 3;
     for (const [px, pz] of [[604, 3950], [-2129, 2639], [-3048, 2751], [1435, 1141], [300, 2450], [2700, -700]]) {
@@ -562,6 +562,8 @@ try {
     if (laid < 20) errors.push(`only ${laid} tables on the pavement were measured, too few to check`);
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
+    for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);
+    if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
     return JSON.stringify({ list, kinds, crowns, huts, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });

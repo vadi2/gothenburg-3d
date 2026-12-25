@@ -1,13 +1,13 @@
 // Three landmarks modelled after photos and drawings: Härlanda kyrka with its bell tower and parish house (1958, Peter
 // Celsing), the white wooden Brämaregårdens kyrka (1925, Sigfrid Ericson) and the glass bus terminal at the central station
 // (1996, Niels Torp). Härlanda kyrka's heights, roof steps and openings are measured off the published plan and sections;
-// the others follow photos. Not seen in any picture, so guessed: the parish houses, the tower's sides and back, the wooden
+// the others follow photos. Guessed, as pictures show only their roofs, from the air: the parish houses, the tower's sides and back; the wooden
 // church's south side and wing, and how the terminal meets its neighbours.
 import { C, paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, edges, lid, rect, wall } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
 
-const CLINKER = paint('#77625a', 'brick'), COPPER = paint('#7d9a8c', 'copper'), BROWN_TILE = paint('#5d4338', 'tile'), LATTICE = paint('#2d3733', 0), OAK = paint('#7a5636', 'wood'), CONCRETE = paint('#a19c92', 'step'), GILT = paint('#c9a24a', 'gold'), BELL = paint('#5b6d62', 'bronze'), VOID = paint('#17191a', 0), FELT = paint('#5e5c58', 'roofing');
+const CLINKER = paint('#77625a', 'brick'), COPPER = paint('#7d9a8c', 'copper'), GREY_TILE = paint('#69635c', 'tile'), ROSE_TILE = paint('#86675f', 'tile'), PATINA = paint('#93b8aa', 'copper'), LATTICE = paint('#2d3733', 0), OAK = paint('#7a5636', 'wood'), CONCRETE = paint('#a19c92', 'step'), GILT = paint('#c9a24a', 'gold'), BELL = paint('#5b6d62', 'bronze'), VOID = paint('#17191a', 0), FELT = paint('#5e5c58', 'roofing');
 const BOARDS = paint('#e4e3da', 0), BATTEN = paint('#dbdad1', 0), WHITE = paint('#f1efe7', 0), RED_TILE = paint('#9c5a43', 'tile'), LOUVRE = paint('#c3c3bb', 0), IRON = paint('#232627', 0), PLINTH = paint('#8c8880', 'granite');
 const STEEL = paint('#6d7577', 0), STEEL_DARK = paint('#434a4c', 0), SHELL = paint('#b4aea4', 0), SHELL_UNDER = paint('#c9b89c', 0), SOCLE = paint('#87827a', 'granite'), RED_BRICK = paint('#8b5a4c', 'brick'), BRICK_RIB = paint('#7a4c40', 'brick'), TIMBER = paint('#75593f', 'wood'), AMBER = paint('#b98a45', 'paneLit'), PANEL = paint('#2a2f33', 0), DIGIT = paint('#e6e4da', 0);
 
@@ -48,9 +48,9 @@ function harlanda(p, f, drop) {
   f.quad(CLINKER, [NAVE, aisle(NAVE), STEP], [X1, aisle(X1), STEP], [X1, main(X1), STEP], [NAVE, main(NAVE), STEP], [0, 0, -1]);
   side(NAVE, N, STEP, aisle(NAVE) - 0.1, main(NAVE), 1);
   for (const [z, s] of [[W - 1.1, 1], [N + 1.1, -1]]) for (const [a, b] of [[X0 + 0.1, RIDGE], [RIDGE, NAVE]]) wall(f, { a: [a, z], b: [b, z], n: [0, s] }, G, (x) => main(x) - 0.1, VOID); // dark inside, behind hairlines between the pieces of wall
-  // Roofs: brown tiles between copper edges; the aisle lies lower than the gable in front of it.
-  const slope = (x0, x1, z0, z1, h) => f.quad(BROWN_TILE, [x0, h(x0), z0], [x1, h(x1), z0], [x1, h(x1), z1], [x0, h(x0), z1], [0, 1, 0]);
-  slope(X0, RIDGE, N, W, main); slope(RIDGE, NAVE, N, W, main); slope(NAVE, X1, STEP, W, main); slope(NAVE, X1, N, STEP, aisle);
+  // Roofs, in the colours of the city's aerial photos: grey-brown tiles between copper edges, redder ones on the aisle and the sacristy; the aisle lies lower than the gable in front of it.
+  const slope = (x0, x1, z0, z1, h, hex = GREY_TILE) => f.quad(hex, [x0, h(x0), z0], [x1, h(x1), z0], [x1, h(x1), z1], [x0, h(x0), z1], [0, 1, 0]);
+  slope(X0, RIDGE, N, W, main); slope(RIDGE, NAVE, N, W, main); slope(NAVE, X1, STEP, W, main); slope(NAVE, X1, N, STEP, aisle, ROSE_TILE);
   const P = (x, h, z) => [x, h(x), z];
   for (const [z, s] of [[W, 1], [N, -1]]) { coping(f, P(X0, main, z), P(RIDGE, main, z), [0, s]); coping(f, P(RIDGE, main, z), P(s > 0 ? X1 : NAVE, main, z), [0, s]); }
   coping(f, P(NAVE, aisle, N), P(X1, aisle, N), [0, -1]); coping(f, P(NAVE, main, STEP), P(X1, main, STEP), [0, -1], 0.3);
@@ -76,7 +76,7 @@ function harlanda(p, f, drop) {
 
   // Sacristy: a low cube at the north-east corner.
   const s = rect(-13.9, X0, N + 0.02, -4.1), S = 6.4, se = edges(s);
-  f.walls(s, G, S, CLINKER); lid(f, s, [-9, -8.5], S, FELT); se.forEach((e) => coping(f, [e.a[0], S, e.a[1]], [e.b[0], S, e.b[1]], e.n, 0.4));
+  f.walls(s, G, S, CLINKER); lid(f, s, [-9, -8.5], S, ROSE_TILE); se.forEach((e) => coping(f, [e.a[0], S, e.a[1]], [e.b[0], S, e.b[1]], e.n, 0.4));
   { const g = p.ground(-9, N - 0.6) + 0.08; f.window(-5.4, N + 0.02, 0, -1, g, 1, 2.1, { glass: OAK, panes: true, frame: LATTICE, fw: 0.06, out: 0.03, bars: [1, 1], bar: OAK, depth: 0.4, door: true }); f.window(-12.4, N + 0.02, 0, -1, g + 0.9, 0.9, 1.2, { frame: LATTICE, fw: 0.05, bars: [0, 0], depth: 0.3 }); }
   lattice(-13.9, -9, -1, 0, 0.9, 2.6, 2.2, 5, 4); f.window(-7.5, -4.1, 0, 1, 1, 0.7, 1.4, { frame: LATTICE, fw: 0.05, bars: [0, 1], depth: 0.3 });
 }
@@ -92,7 +92,11 @@ function belfry(p, f, drop) {
     f.quad(CONCRETE, [-R + t, FLOOR + 0.01, z[0]], [R - t, FLOOR + 0.01, z[0]], [R - t, FLOOR + 0.01, z[1]], [-R + t, FLOOR + 0.01, z[1]], [0, 1, 0]);
     f.quad(CONCRETE, [-R + t, HEAD, z[0]], [R - t, HEAD, z[0]], [R - t, HEAD, z[1]], [-R + t, HEAD, z[1]], [0, -1, 0]);
   }
-  lid(f, ring, [0, 0], TOP, FELT); edges(ring).forEach((e) => coping(f, [e.a[0], TOP, e.a[1]], [e.b[0], TOP, e.b[1]], e.n));
+  for (const e of edges(ring)) {
+    const a = [e.a[0], TOP, e.a[1]], b = [e.b[0], TOP, e.b[1]];
+    f.tri(PATINA, a, b, [0, TOP + 1.1, 0], [e.n[0] * 0.26, 0.96, e.n[1] * 0.26]); // a low pyramid of sheet copper
+    coping(f, a, b, e.n);
+  }
   for (const [x, r] of [[-1.9, 0.62], [1.9, 0.75], [1.9, 0.5]].slice(0, 3)) { // three bells on timber beams
     const z = r === 0.5 ? 1.6 : -0.4, y = 7.7;
     p.box(0.22, 0.24, 2 * (R - t), OAK, x + 0.0, y + 0.18, 0); if (r > 0.6) p.box(3, 0.16, 0.2, IRON, x, y + 0.02, z);
@@ -110,7 +114,7 @@ function belfry(p, f, drop) {
 function parishHouse(p, f, drop) {
   const r = rect(-18.6, 18.6, -4.5, 4.5), top = (x, z) => 4 - (z - 4.5) * 0.1, [back, right, front, left] = edges(r);
   for (const e of [back, right, front, left]) { wall(f, e, -drop, top, CLINKER); coping(f, [e.a[0], top(...e.a), e.a[1]], [e.b[0], top(...e.b), e.b[1]], e.n, 0.4); }
-  f.quad(FELT, ...r.map(([x, z]) => [x, top(x, z), z]), [0, 1, 0]);
+  f.quad(GREY_TILE, ...r.map(([x, z]) => [x, top(x, z), z]), [0, 1, 0]);
   const slot = { frame: OAK, fw: 0.06, out: 0.03, depth: 0.32, lit: 0.5 };
   for (const [x, w, y, h] of [[-16.4, 0.7, 1, 1.5], [-13.8, 0.7, 1, 1.5], [-5.2, 0.7, 0.9, 1.8], [-3.4, 0.7, 0.9, 1.8], [2.8, 1.9, 0.9, 1.5], [6.6, 0.7, 1, 1.5], [14.2, 1.9, 0.9, 1.5], [16.9, 0.7, 1, 1.5]]) f.window(x, 4.5, 0, 1, y, w, h, { ...slot, bars: [w > 1 ? 1 : 0, 0] });
   for (const x of [-10.2, 0, 10.4]) { const y = Math.max(p.ground(x, 5.2), -0.2) + 0.05; f.window(x, 4.5, 0, 1, y, 1.1, 2.2, { glass: OAK, panes: x === 0, frame: OAK, fw: 0.06, out: 0.02, bars: [1, 1], bar: OAK, depth: 0.45, door: true }); f.block(x, 4.5, 0, 1, 1.8, y - 0.8, y - 0.02, 0.9, CONCRETE); }

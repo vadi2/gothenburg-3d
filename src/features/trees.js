@@ -33,6 +33,8 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
+// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
@@ -65,8 +67,8 @@ const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 
 const WOOD = 1;          // raster: a wood
 const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of birches among them
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
-// about two thirds of it, and little of the open ground. Along streets crowns are cut back.
-const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8; // m at size 1, and times that: linden, birch, spruce
+// about two thirds of it, and little of the open ground. Along streets crowns are cut back; in a closed belt they spread.
+const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
 const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
@@ -90,11 +92,12 @@ export default {
       const mask = yield* paintMask(meta.extent_m, { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
       const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy));
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
-      while (ctx.furniture && !ctx.furniture.done) yield;
+      // Nor inside a house just beyond the map: those come while the trees are being planted.
+      while ((ctx.furniture && !ctx.furniture.done) || ctx.outskirtsComing) yield true; // ends the turn
       const { room, placed } = ctx.furniture ?? {}, trees = [];
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
-        if (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed)) trees.push(t);
+        if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
@@ -225,6 +228,8 @@ function* plant(mask, mapped, ctx, segments, tall) {
   const from = (a, b) => rng((Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ 1621) >>> 0); // the year Gothenburg was founded
   const grid = rng(1621); // three numbers for each square, whatever comes of it
   let rand = grid; // of the tree at hand
+  // The houses beyond the map may be there or not yet: they don't count until all is planted, or the trees would be others every time.
+  const wallAt = (x, z) => { const c = ctx.blockedAt(x, z); return c?.kind === 'outskirts' ? null : c; };
   const trees = [];
   // Trees by the 4 m bucket they stand in, chained by `next` where there are more. It stays on them: deleting it from 200,000 trees
   // takes 75 ms, and leaves objects that everything after this reads more slowly.
@@ -252,7 +257,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (sunk !== undefined) rand = from(Math.round(x * 10), Math.round(z * 10));
     // Obstacles other features added (landmarks, ...) are not in the raster. Water is, holes included,
     // whereas its colliders would also rule out islands.
-    const hit = ctx.blockedAt(x, z);
+    const hit = wallAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
     const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: 1, high: 0, street: false, next: undefined };
@@ -270,6 +275,13 @@ function* plant(mask, mapped, ctx, segments, tall) {
     t.sunk = Math.max(0, t.high - TALL) * LOW_CROWN;
     t.s = (t.high + t.sunk) / TOP[t.sp];
   }
+  /** In a closed belt a low square is often a gap between old crowns or the edge of one: halfway from its height to the tallest one beside it. */
+  function closed(x, z) {
+    const own = tall(x, z);
+    let h = own;
+    if (own) for (let i = -8; i <= 8; i += 8) for (let j = -8; j <= 8; j += 8) h = Math.max(h, tall(x + i, z + j));
+    return (own + h) / 2;
+  }
   /** Makes a crown as wide as the third nearest tree lets it. */
   function spread(t) {
     const own = REACH[t.sp] * t.s, far = own * 2, n = Math.ceil(far / B), k = bucket(t.x, t.z);
@@ -279,7 +291,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (o === t || d >= c) continue;
       if (d < a) { c = b; b = a; a = d; } else if (d < b) { c = b; b = d; } else c = d;
     }
-    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : 1), (0.9 * Math.sqrt(c)) / own));
+    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : 1), (0.9 * Math.sqrt(c)) / own));
   }
   /** Off these streets and paths? stem: its radius, m, where it is known. */
   function clear(x, z, streets, stem = 0) {
@@ -302,7 +314,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (m < FIRM) return true;
     if (m === FIRM) return false;
     if (!clear(x, z, streets)) return false;
-    return !ctx.blockedAt(x + 1.4, z) && !ctx.blockedAt(x - 1.4, z) && !ctx.blockedAt(x, z + 1.4) && !ctx.blockedAt(x, z - 1.4);
+    return !wallAt(x + 1.4, z) && !wallAt(x - 1.4, z) && !wallAt(x, z + 1.4) && !wallAt(x, z - 1.4);
   }
   /** The mapped spot or the nearest free one: streets here are drawn a little wider or narrower than they are. */
   function settle(x, z) {
@@ -325,7 +337,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
       const u = r.x + ux * out - uz * along, v = r.z + uz * out + ux * along, ways = [];
       ctx.nearestRoad(u, v, 12, (s) => { ways.push(s); return false; }); // only collects
       if (ways.every((s) => { const w = ctx.nearestRoad(u, v, 12, (o) => o === s); return !w || w.dist > Math.max(1.3, s.width / 2 + (kerbed(s) ? 0.6 : 0.2)); })
-        && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => ctx.blockedAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
+        && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => wallAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
     }
     return null;
   }
@@ -341,6 +353,9 @@ function* plant(mask, mapped, ctx, segments, tall) {
 
   let n = 0;
   const { young = [], ...grown } = mapped;
+  // The squares of 16 m with a tree of a belt in them or beside them: "leafy" ones stand round Skansen Kronan too, by themselves.
+  const inBelt = new Set(), { belt = [] } = mapped;
+  for (let i = 0; i < belt.length; i += 2) for (let u = -16; u <= 16; u += 16) for (let v = -16; v <= 16; v += 16) inBelt.add(cell(belt[i] / 10 + u, -belt[i + 1] / 10 + v));
   for (const [kind, p] of Object.entries(grown)) for (let i = 0; i < p.length; i += 2) {
     if (++n % 200 === 0) yield;
     const mx = p[i] / 10, mz = -p[i + 1] / 10;
@@ -353,13 +368,13 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (trees.length > stood) Object.assign(trees[stood], { s: 1.34 + rand() * 0.1, sunk: 1.3, wide: 1.12, deep: 0.5, tint: rand() * 0.12, a: r.dir + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
       continue;
     }
-    if (kind === 'alder') { // at the edge of a pond, where the raster allows no tree (FIRM), so settle() is not asked: with a second stem from the same root, a bush beside it, or both; leaves low over the water
+    if (kind === 'alder') { // at the edge of a pond or river, where the raster allows no tree (FIRM), so settle() is not asked: with a second stem from the same root, a bush beside it, or both; leaves low over the water
       const s = 1.1 + rand() * 0.4, way = rand() * 6.283, tint = rand() * 0.3, lot = rand();
       const streets = streetsAt(mx, mz), fits = (x, z, k) => clear(x, z, streets, STEM[LINDEN] * s * k);
       let root = fits(mx, mz, 1) && [mx, mz]; // where a path runs along the bank: beside it, on whichever side is nearer and dry
       for (let r = 0.5; !root && r <= 4; r += 0.5) for (let k = 0; !root && k < 12; k++) {
         const x = mx + Math.cos(k * Math.PI / 6) * r, z = mz + Math.sin(k * Math.PI / 6) * r;
-        if (fits(x, z, 1) && !ctx.blockedAt(x, z) && !crowded(x, z, 2.2)) root = [x, z];
+        if (fits(x, z, 1) && !wallAt(x, z) && !crowded(x, z, 2.2)) root = [x, z];
       }
       if (!root) continue;
       const parts = [[1, 0, 0]]; // size, m from the root, which way
@@ -367,7 +382,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (lot > 0.3) parts.push([0.42, 2.2, way + 2.4]);
       for (const [k, off, a] of parts) {
         const x = root[0] + Math.sin(a) * off, z = root[1] + Math.cos(a) * off, stood = trees.length;
-        if (off && (ctx.blockedAt(x, z) || !fits(x, z, k))) continue;
+        if (off && (wallAt(x, z) || !fits(x, z, k))) continue;
         add(x, z, LINDEN, s * k);
         if (trees.length > stood) Object.assign(trees[stood], { sunk: s * k * (k < 0.5 ? 2.6 + rand() : 1.1 + rand() * 0.9), wide: 0.95 + rand() * 0.25, tint });
       }
@@ -390,6 +405,12 @@ function* plant(mask, mapped, ctx, segments, tall) {
     }
     const spot = settle(mx, mz);
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
+    if (ROW[kind]) { // kept alike, so the lot has little to say
+      const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
+      add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
+      if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });
+      continue;
+    }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
@@ -409,8 +430,9 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
     t.street = kind === 'broad';
-    const h = tall(mx, mz);
-    if (h) grow(t, h);
+    t.closed = kind === 'belt' || (kind === 'leafy' && inBelt.has(cell(mx, mz)));
+    const h = t.closed ? closed(mx, mz) : tall(mx, mz);
+    if (h && (kind !== 'old' || h > 8)) grow(t, h); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same
   }
   ctx.stats.treesMapped = trees.length;
 
@@ -503,11 +525,11 @@ function* buildTiles({ THREE, heightAt, terrain }, trees) {
     const box = new THREE.Box3();
     list.forEach((t, i) => {
       p.set(t.x, heightAt(t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
-      // Neighbours differ in height and width, and half of the lindens fork low.
+      // Neighbours differ in height and width, and half of the lindens fork low, unless fork says which.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks. flat: as much, for a tree by a wall.
       m.compose(p, q.setFromAxisAngle(up, t.a), s.set(wide, tall, wide * (t.deep ?? t.flat ?? 1))).toArray(mat, i * 16);
-      kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && vary(53) < 0.5 ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
+      kind[2 * i] = t.pine ? PINE : t.sp === LINDEN && !t.deep && (t.fork ?? vary(53) < 0.5) ? FORKED : t.sp; kind[2 * i + 1] = t.tint;
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });

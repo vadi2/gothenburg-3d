@@ -1,4 +1,4 @@
-// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so],
+// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof],
 // x and z the middle of the box around the house, in metres.
 
 /** The middle of the box around the ring `r`, x east and z south in metres. */
@@ -6,6 +6,21 @@ export function boxMiddle(r) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i + 1]); y1 = Math.max(y1, r[i + 1]); }
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
+}
+
+/** The line of `list`, [x, z, ...], that means the house with the ring `r`: its middle to within 2 m. */
+export function houseAt(list, r) {
+  const [cx, cz] = boxMiddle(r);
+  return list.find(([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2);
+}
+
+/** For a list with the look itself in each line: the table of looks (equal ones share a name: `prefix0`, `prefix1` ...) and the list with names. */
+export function nameLooks(prefix, houses) {
+  const kinds = [...new Set(houses.map((h) => JSON.stringify(h[2])))];
+  return {
+    LOOKS: Object.fromEntries(kinds.map((k, i) => [prefix + i, JSON.parse(k)])),
+    named: houses.map(([x, z, look]) => [x, z, prefix + kinds.indexOf(JSON.stringify(look))]),
+  };
 }
 
 /** Sets look and height of the listed `houses`. `looks`: the district's table. Returns how many were found. */
@@ -17,12 +32,13 @@ export function settleHouses(buildings, houses, looks) {
     if (b.mh || b.look) continue;
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
     if (x < west || x > east || z < north || z > south) continue;
-    const [cx, cz] = boxMiddle(r), house = houses.find(([hx, hz]) => Math.abs(cx - hx) < 2 && Math.abs(cz - hz) < 2);
+    const house = houseAt(houses, r);
     if (!house) continue;
     const look = looks[house[2]];
     b.look = house[2]; found++;
     if (house[3] && (b.g || house[4])) b.h = house[3];
     if (look.felt) b.rc = look.felt; // the map's colour is read off a sunlit roof
+    if (house[5]) b.rc = house[5];
     if (look.roof === 'flat') b.rs = 'flat';
   }
   return found;
